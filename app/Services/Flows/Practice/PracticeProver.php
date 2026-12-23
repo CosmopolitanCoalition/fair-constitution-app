@@ -70,7 +70,7 @@ final class PracticeProver
         'routines', 'routine_runs', 'device_pairings', 'personal_calendars', 'personal_events', 'households', 'household_members',
         'household_homes', 'household_link_invites', 'invites', 'assistant_refusals', 'sign_in_tries',
         // Lane GF6-B: the executive, election board and organization flows' rows.
-        'executives', 'executive_members', 'executive_orders', 'election_boards', 'election_board_members', 'tabulations', 'tabulation_rounds',
+        'executives', 'executive_members', 'executive_orders', 'election_boards', 'election_board_members', 'tabulations', 'tabulation_rounds', 'published_rankings',
         'race_results', 'election_certifications', 'terms',
         'juries', 'jury_members', 'matrix_identities', // lane GF6-A: the court room guides
         // Lane GF9: referendum, petition start, committee preferences, emergency powers, department governors.

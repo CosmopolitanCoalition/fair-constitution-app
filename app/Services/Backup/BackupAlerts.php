@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Schema;
  *
  *   failed()  a backup, its check or its copy to the second place failed: one P2 signal to the
  *             operator of the box. Called by the backup commands, the check and the delivery.
- *   missed()  the newest backup of a kind is older than its schedule allows (people: hourly;
- *             messages and files: nightly), or there is no people backup on a box that has run
+ *   missed()  the newest backup of a kind is older than its schedule allows (people and messages: hourly;
+ *             files: nightly; the whole database: weekly, when chosen), or there is no people backup on a box that has run
  *             longer than that: one P2 signal. Called by the scheduler each hour (routes/console.php).
  *
  * Each problem raises one signal: the key names the action, the kind and the backup, and a second
@@ -34,7 +34,7 @@ class BackupAlerts
 
     private const KIND_WORDS = ['people' => 'the people backup', 'matrix' => 'the messages backup', 'files' => 'the files backup', 'database' => 'the database backup'];
 
-    private const ACTION_WORDS = ['make' => 'did not finish', 'check' => 'failed its check', 'deliver' => 'did not reach the second place'];
+    private const ACTION_WORDS = ['make' => 'did not finish', 'check' => 'failed its check', 'deliver' => 'did not reach the second place', 'restore' => 'did not pass its restore test'];
 
     public function __construct(private readonly BackupStore $store) {}
 
@@ -89,7 +89,7 @@ class BackupAlerts
             }
             // Every box has people, so a box with no people backup missed one. A box with no messages or files
             // backup has nothing of that kind to back up (the command ends with "Nothing to back up").
-            if ($made === null && ($kind !== 'people' || ! $this->runningLongerThan($hours))) {
+            if ($made === null && (! in_array($kind, ['people', 'database'], true) || ! $this->runningLongerThan($hours))) {
                 continue;
             }
             $what = self::KIND_WORDS[$kind];
@@ -100,6 +100,12 @@ class BackupAlerts
                 $reported[] = $kind;
             }
         }
+        // W-0513: the monthly restore test of the whole-database backup is late.
+        $plan = app(DatabasePlan::class);
+        if ($plan->weekly() && $plan->testLate() && $this->raise('backup:missed:restore:'.($plan->lastTest()?->format('YmdHis') ?? 'none'), __('A restore test did not run'),
+            __('No restore test of the database backup passed in the last :days days. Open the Backups page to see the last one.', ['days' => $plan->testDays()])) !== null) {
+            $reported[] = 'restore';
+        }
 
         return $reported;
     }
@@ -107,7 +113,12 @@ class BackupAlerts
     /** @return array<string, int> the hours each kind may be old before it counts as missed */
     public function limits(): array
     {
-        return array_map('intval', (array) config('backup.missed_hours', ['people' => 3, 'matrix' => 26, 'files' => 26]));
+        $limits = array_map('intval', (array) config('backup.missed_hours', ['people' => 3, 'matrix' => 3, 'files' => 26, 'database' => 192]));
+        if (! app(DatabasePlan::class)->weekly()) {
+            unset($limits['database']);
+        }
+
+        return $limits;
     }
 
     /** The time the newest backup of a kind was made: the manifest's time, else the folder name. */

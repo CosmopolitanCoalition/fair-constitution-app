@@ -161,7 +161,7 @@ class NodeMailOut
         }
 
         // The mail is built once. The copies for this node and for the mail server are the same text.
-        $email = $this->build($draft, $from, $to);
+        $email = self::build($draft, $from, $to);
         // A retry after a partial failure skips the addresses that were reached already.
         $done = DB::table('node_mail_log')->where('draft_id', $draft->id)->where('outcome', 'sent')->pluck('peer')->all();
         try {
@@ -204,7 +204,7 @@ class NodeMailOut
     }
 
     /** @param list<string> $to */
-    private function build(object $draft, string $from, array $to): Email
+    public static function build(object $draft, string $from, array $to): Email
     {
         $email = (new Email)->from(new Address($from))->to(...$to)
             ->subject((string) $draft->subject)->text((string) $draft->body);
@@ -277,6 +277,7 @@ class NodeMailOut
         if ($final) {
             // The draft goes back to the approval list with the reason, so the person sees it and decides again.
             DB::table('mail_drafts')->where('id', $draft->id)->where('status', 'approved')->update(['status' => 'pending', 'updated_at' => now()]);
+            \App\Services\Outside\OutsideThreads::mailFailed((string) $draft->id, $note);
         }
 
         return $final ? 'failed' : 'waiting';

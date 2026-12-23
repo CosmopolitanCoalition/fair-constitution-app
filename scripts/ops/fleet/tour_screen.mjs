@@ -23,15 +23,30 @@
  *   --shots <dir>    a picture of the first spoken step of each guide goes here. On a slow box leave it out: the page
  *                    does not answer while it makes the picture, and a short line then counts as not said
  *   --only           play the one stop of --from and end
+ *   --record <dir>   record mode (guide videos): one video file for each branch of each guide goes here, named
+ *                    <guide>.mp4 or <guide>--<branch>.mp4, with the text of the screen as captions beside it
+ *                    (<name>.vtt). The pictures come from the display browser over the driver port, at most --fps
+ *                    a second, and only when the screen changed. ffmpeg on the desk makes the file at the end of
+ *                    each branch. With no ffmpeg the pictures stay in <name>.frames with their list (<name>.ffconcat).
+ *   --fps <n>        the most pictures a second in record mode (4). The next picture is asked for only after this
+ *                    wait, so a slow box makes fewer pictures and keeps answering.
+ *   --width <n>      the most pixels across of a picture in record mode (1280)
+ *   --quality <n>    the JPEG quality of a picture in record mode, 1 to 100 (70)
+ *   --sound <file>   the sound of the whole run, as tour_sound.mjs writes it while the run goes on. Each video takes
+ *                    its part of it. The file may still grow: a video reads only what came before its end.
+ *   --sound-start <ms>  the moment that sound starts, in milliseconds of the desk clock (tour_sound.mjs prints it)
+ *   --sound-rate <n>    the sound file is plain samples (16 bit, one channel) at this rate, as tour_sound.mjs
+ *                    writes them. Leave it out for a file with a header (wav).
  *
  * A guide is `ok` when it came to its summary, every step showed its text, every step was said by
  * the voice, and no step showed an error. Exit code 0: every guide played was ok. 1: not.
  */
-import { appendFile, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { appendFile, mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { HOST, Session, pickPage, socketUrl } from './kiosk_drive.mjs';
 
-const DEFAULTS = { port: 9222, from: 'first-start', minutes: 18, stall: 150, out: '', shots: '', only: false };
+const DEFAULTS = { port: 9222, from: 'first-start', minutes: 18, stall: 150, out: '', shots: '', only: false, record: '', fps: 4, width: 1280, quality: 70, sound: '', 'sound-start': 0, 'sound-rate': 0 };
 
 export function parseTourArgs(argv) {
     const o = { ...DEFAULTS };
@@ -47,6 +62,10 @@ export function parseTourArgs(argv) {
         } else o[name] = value;
     }
     if (!/^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?$/.test(o.from)) throw new Error('--from is a guide, or guide:branch');
+    if (o.fps > 30) throw new Error('--fps is at most 30');
+    if (o.quality > 100) throw new Error('--quality is from 1 to 100');
+    if (!o.sound !== !o['sound-start']) throw new Error('--sound and --sound-start go together');
+    if (o.sound && !o.record) throw new Error('--sound needs --record');
     return o;
 }
 
@@ -54,6 +73,113 @@ export const stopPath = stop => {
     const [flow, walk] = String(stop).split(':');
     return `/tour/flows/${flow}${walk ? `?walk=${walk}` : ''}`;
 };
+
+/* ── Record mode (guide videos) ─────────────────────────────────────────────────────────────── */
+
+/** The file name of the video of one stop: "guide" or "guide--branch". */
+export const takeName = stop => String(stop).replace(':', '--');
+
+/** A moment of a video as WebVTT writes it: 00:01:02.345. */
+export function vttTime(ms) {
+    const t = Math.max(0, Math.round(ms));
+    const two = n => String(n).padStart(2, '0');
+    return `${two(Math.floor(t / 3600000))}:${two(Math.floor(t / 60000) % 60)}:${two(Math.floor(t / 1000) % 60)}.${String(t % 1000).padStart(3, '0')}`;
+}
+
+/** The captions of one video. `cues` are { text, from, to } in milliseconds from the start of the video. */
+export function vttOf(cues) {
+    const lines = ['WEBVTT', ''];
+    cues.filter(c => c.text && c.to > c.from).forEach((c, i) => lines.push(String(i + 1), `${vttTime(c.from)} --> ${vttTime(c.to)}`, c.text.replace(/-->/g, '->'), ''));
+    return lines.join('\n');
+}
+
+/**
+ * The list ffmpeg reads to make one video of the pictures: each picture shows until the next one
+ * came, and the last one until the end. `frames` are { file, t }; `end` is the moment the video ends.
+ */
+export function concatList(frames, end) {
+    const lines = ['ffconcat version 1.0'];
+    frames.forEach((f, i) => {
+        const until = i + 1 < frames.length ? frames[i + 1].t : Math.max(end, f.t + 40);
+        lines.push(`file '${f.file}'`, `duration ${(Math.max(1, until - f.t) / 1000).toFixed(3)}`);
+    });
+    // ffmpeg reads the duration of the last picture only when the picture is named once more.
+    if (frames.length) lines.push(`file '${frames[frames.length - 1].file}'`);
+    return lines.join('\n') + '\n';
+}
+
+/** The ffmpeg arguments that make the video of one stop. `sound` is { file, offset in seconds, rate of plain samples or 0 }, or null. */
+export function ffmpegArgs(list, out, seconds, sound = null) {
+    return ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list,
+        ...(sound ? [...(sound.rate ? ['-f', 's16le', '-ar', String(sound.rate), '-ac', '1'] : []), '-ss', sound.offset.toFixed(3), '-t', seconds.toFixed(3), '-i', sound.file] : []),
+        '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-fps_mode', 'vfr', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26',
+        ...(sound ? ['-c:a', 'aac', '-b:a', '96k'] : []), '-t', seconds.toFixed(3), '-movflags', '+faststart', out];
+}
+
+/**
+ * The recorder of record mode. It keeps the pictures and the screen text of one stop at a time and
+ * makes one video file at the end of the stop. `io` does the work on the disk and stands in for it
+ * in a test: { mkdir(dir), write(file, data), remove(dir), size(file), encode(args) -> true when the
+ * video was made }. Pictures that come while no stop is open are dropped. The next stop may begin while
+ * the video of the one before is still made. A disk that refuses a file is a fault in the answer of end():
+ * it never ends the tour.
+ *
+ * @param {{ dir: string, fps: number, sound?: string, soundStart?: number, soundRate?: number }} o
+ */
+export function createRecorder(o, io) {
+    let take = null, work = Promise.resolve();
+    const disk = (it, step) => { work = work.then(step).catch(e => { it.broken ??= e.message; }); };
+    const gap = 1000 / o.fps;
+    const rel = name => `${o.dir}/${name}`;
+    return {
+        /** A new stop starts at the moment `t`. */
+        begin(stop, t) {
+            const name = takeName(stop);
+            take = { stop, name, t0: t, frames: [], cues: [], said: '', saidAt: t, dropped: 0, broken: null };
+            disk(take, () => io.mkdir(rel(`${name}.frames`)));
+        },
+        /** One picture of the screen. A picture that comes sooner than the gap after the one before is dropped. */
+        frame(data, t) {
+            if (!take) return false;
+            const last = take.frames[take.frames.length - 1];
+            if (last && t - last.t < gap * 0.9) { take.dropped++; return false; }
+            const file = `${take.name}.frames/${String(take.frames.length + 1).padStart(6, '0')}.jpg`;
+            take.frames.push({ file, t });
+            disk(take, () => io.write(rel(file), data));
+            return true;
+        },
+        /** The text the screen shows now. A new text ends the caption before it. */
+        caption(text, t) {
+            if (!take || text === take.said) return;
+            if (take.said) take.cues.push({ text: take.said, from: take.saidAt - take.t0, to: t - take.t0 });
+            take.said = text; take.saidAt = t;
+        },
+        /** The stop is over at the moment `t`: the video and its captions are written. Answers what was made. */
+        async end(t) {
+            if (!take) return null;
+            const it = take;
+            take = null;
+            if (it.said) it.cues.push({ text: it.said, from: it.saidAt - it.t0, to: t - it.t0 });
+            const seconds = Math.max(0.04, (t - it.t0) / 1000);
+            const out = { file: null, captions: `${it.name}.vtt`, seconds: Math.round(seconds * 10) / 10, frames: it.frames.length, dropped: it.dropped, cues: it.cues.length, bytes: 0, sound: false };
+            try {
+                await work;
+                if (it.broken) return { ...out, fault: `the pictures could not be kept: ${it.broken}` };
+                await io.write(rel(out.captions), vttOf(it.cues));
+                if (!it.frames.length) return { ...out, fault: 'no picture came from the screen' };
+                // The first picture shows from the start of the stop, so the video and the captions keep one clock.
+                const frames = it.frames.map((f, i) => ({ file: f.file, t: i === 0 ? it.t0 : f.t }));
+                await io.write(rel(`${it.name}.ffconcat`), concatList(frames, t));
+                const sound = o.sound && o.soundStart && it.t0 >= o.soundStart ? { file: o.sound, offset: (it.t0 - o.soundStart) / 1000, rate: o.soundRate || 0 } : null;
+                const made = await io.encode(ffmpegArgs(rel(`${it.name}.ffconcat`), rel(`${it.name}.mp4`), seconds, sound));
+                if (!made) return { ...out, fault: 'ffmpeg made no video; the pictures stay beside their list' };
+                await io.remove(rel(`${it.name}.frames`));
+                await io.remove(rel(`${it.name}.ffconcat`));
+                return { ...out, file: `${it.name}.mp4`, bytes: await io.size(rel(`${it.name}.mp4`)), sound: !!sound };
+            } catch (e) { return { ...out, fault: `the video could not be made: ${e.message}` }; }
+        },
+    };
+}
 
 /* What the viewer sees now. Runs in the page. */
 export function tourInPage(doc, win) {
@@ -130,7 +256,7 @@ const wall = ms => new Promise((_, no) => setTimeout(() => no(new Error('no answ
 
 /** Plays the tour. `env` stands in for the browser in a test: { page, now, sleep, line, shot }. */
 export async function playTour(o, env) {
-    const { page, now, sleep, line = async () => {}, shot = async () => {}, lost = wall } = env;
+    const { page, now, sleep, line = async () => {}, shot = async () => {}, lost = wall, record = null } = env;
     // A page that is being replaced may never answer. Each question to it ends after a few seconds, and the next one asks the new page.
     const soon = (asked, ms = 5000) => Promise.race([asked, lost(ms)]).catch(() => null);
     const press = selector => soon(page.press(selector));
@@ -138,10 +264,19 @@ export async function playTour(o, env) {
     const stopOf = v => (v.flow ? v.flow + (v.walk ? `:${v.walk}` : '') : null);
     await page.open(stopPath(o.from));
     let stop = o.from, log = createLog(stop), pressed = 0, changedAt = now(), lookAt = now(), pictured = false, said = '';
-    const end = async (fault = null) => {
+    record?.begin(stop, now());
+    let written = Promise.resolve();
+    const end = (fault = null) => {
         const r = { at: new Date(now()).toISOString(), ...log.result(fault) };
-        results.push(r);
-        await line(r);
+        // Record mode: the video of this stop is made now. A stop with no video is a fault of the recording, not of the guide.
+        const making = record ? record.end(now()) : null;
+        written = written.then(async () => {
+            const video = await making;
+            if (video) r.video = video;
+            results.push(r);
+            await line(r);
+        });
+        return written;
     };
     for (;;) {
         await sleep(400);
@@ -155,15 +290,19 @@ export async function playTour(o, env) {
         lookAt = t;
         const here = stopOf(v);
         if (v.door || (here && here !== stop)) {
-            await end();
+            // The tour plays on by itself. In record mode the next guide is kept from this moment, while the video of the last one is made.
+            const closing = o.only || v.door || !record || t - began > o.minutes * 60000;
+            if (closing) await end(); else end().catch(() => {});
             if (v.door) return { results, next: null, ended: true };
             if (o.only || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
             stop = here; log = createLog(stop); changedAt = t; pressed = 0; pictured = false;
+            record?.begin(stop, now());
         }
         if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end('the guide did not open'); return { results, next: stop, ended: false }; } continue; }
         if (v.watch === false) { await press('[data-tour="watch"]'); continue; }
         if (log.look(v, ms)) changedAt = t;
         if (v.caption !== said) { said = v.caption; changedAt = t; }
+        record?.caption(v.caption_shown ? v.caption : '', t);
         if (v.speaking) {
             changedAt = t;
             // The picture is not waited for: a slow box needs seconds for it, and a short line is said in that time.
@@ -189,8 +328,40 @@ export async function playTour(o, env) {
             }
             if (stop === from || o.only) return { results, next: stop, ended: false };
             log = createLog(stop); changedAt = now(); lookAt = now(); pressed = 0; pictured = false;
+            record?.begin(stop, now());
         }
     }
+}
+
+/* The disk and ffmpeg of record mode on the desk. */
+function deskIo() {
+    return {
+        mkdir: dir => mkdir(dir, { recursive: true }),
+        write: (file, data) => writeFile(file, data),
+        remove: path => rm(path, { recursive: true, force: true }),
+        size: async file => (await stat(file)).size,
+        encode: args => new Promise(resolve => {
+            let child;
+            try { child = spawn('ffmpeg', args, { stdio: ['ignore', 'ignore', 'inherit'] }); } catch { resolve(false); return; }
+            child.on('error', () => resolve(false));
+            child.on('close', code => resolve(code === 0));
+        }),
+    };
+}
+
+/**
+ * Starts the pictures of record mode: the display browser sends a picture when the screen changed,
+ * and the next one only after this file said it took the one before. The wait before that answer
+ * is the gap of --fps, so the box makes no more pictures than the video keeps.
+ */
+async function startPictures(session, o, recorder, sleep) {
+    const gap = 1000 / o.fps;
+    const off = session.on('Page.screencastFrame', p => {
+        recorder.frame(Buffer.from(p.data ?? '', 'base64'), Date.now());
+        sleep(gap).then(() => session.send('Page.screencastFrameAck', { sessionId: p.sessionId })).catch(() => {});
+    });
+    await session.send('Page.startScreencast', { format: 'jpeg', quality: o.quality, maxWidth: o.width, maxHeight: o.width, everyNthFrame: 1 });
+    return async () => { off(); await Promise.race([session.send('Page.stopScreencast'), sleep(3000)]).catch(() => {}); };
 }
 
 /* The page of a real display. A press is a real pointer press on the middle of the part. */
@@ -225,9 +396,17 @@ async function main() {
     if (!target) { console.log(JSON.stringify({ ok: false, error: 'no page to drive' })); return 1; }
     const session = new Session(socketUrl(target, o.port), WebSocket);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
+    let stopPictures = async () => {};
     try {
+        let record = null;
+        if (o.record) {
+            await mkdir(o.record, { recursive: true });
+            record = createRecorder({ dir: o.record.replace(/\\/g, '/').replace(/\/$/, ''), fps: o.fps, sound: o.sound, soundStart: o['sound-start'], soundRate: o['sound-rate'] }, deskIo());
+            await session.send('Page.enable');
+            stopPictures = await startPictures(session, o, record, sleep);
+        }
         const run = await playTour(o, {
-            page: displayPage(session, sleep), now: () => Date.now(), sleep,
+            page: displayPage(session, sleep), now: () => Date.now(), sleep, record,
             line: async r => { const s = JSON.stringify(r); console.log(s); if (o.out) await appendFile(o.out, s + '\n'); },
             shot: async stop => {
                 if (!o.shots) return;
@@ -237,7 +416,7 @@ async function main() {
         });
         console.log(JSON.stringify({ ok: run.results.every(r => r.ok), played: run.results.length, faults: run.results.filter(r => !r.ok).length, ended: run.ended, next: run.next }));
         return run.results.every(r => r.ok) ? 0 : 1;
-    } finally { session.close(); }
+    } finally { await stopPictures(); session.close(); }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().then(c => { process.exitCode = c; }, e => { console.log(JSON.stringify({ ok: false, error: e.message })); process.exitCode = 1; });

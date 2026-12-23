@@ -35,8 +35,8 @@ class OrgMembershipService
     // Memberships (F-IND-013 → F-ORG-001 accept/decline)
     // =========================================================================
 
-    /** F-IND-013 — apply for the org's ownership class. */
-    public function apply(User $actor, Organization $org, ?string $kind): OrgMembership
+    /** F-IND-013 — apply for the org's ownership class. W-1104: a person may name the level they want to join at. */
+    public function apply(User $actor, Organization $org, ?string $kind, ?string $levelId = null): OrgMembership
     {
         if ($org->status !== Organization::STATUS_ACTIVE) {
             throw new ConstitutionalViolation(
@@ -77,13 +77,26 @@ class OrgMembershipService
             );
         }
 
-        return OrgMembership::create([
+        $levels = $levelId !== null ? app(OrgMemberLevels::class) : null;
+        if ($levels !== null && ($kind !== OrgMembership::KIND_MEMBER || $levels->levelName((string) $org->id, $levelId) === null)) {
+            throw new ConstitutionalViolation(__('That level was not found.'), 'CGA Forms Catalog (F-IND-013)');
+        }
+        if ($levels !== null && $levels->isLocked($levelId)) {
+            throw new ConstitutionalViolation(__('That level is locked. It takes no new member.'), 'CGA Forms Catalog (F-IND-013)');
+        }
+
+        $membership = OrgMembership::create([
             'organization_id' => (string) $org->id,
             'user_id'         => (string) $actor->getKey(),
             'kind'            => $kind,
             'status'          => OrgMembership::STATUS_APPLIED,
             'applied_at'      => now(),
         ]);
+        if ($levelId !== null) {
+            $membership->forceFill(['level_id' => strtolower($levelId)])->save();
+        }
+
+        return $membership;
     }
 
     /** F-ORG-001 'accept_member' — grants R-24 on ACCEPTANCE. */
@@ -105,6 +118,8 @@ class OrgMembershipService
         $this->roles->flushUser((string) $membership->user_id); // R-24
         // W-1100: the report of members over time counts the join in its month.
         app(OrgMemberReport::class)->joined((string) $membership->organization_id, $membership->level_id !== null ? (string) $membership->level_id : null);
+        app(OrgReferrals::class)->joined((string) $membership->id); // W-1105
+        \App\Services\Organizations\Discord\OrgDiscordRoles::changed((string) $membership->organization_id, (string) $membership->user_id); // W-1106
 
         return $membership;
     }
@@ -149,6 +164,7 @@ class OrgMembershipService
         // W-1100: the report counts the leaving in its month. W-1095: a seat the member sat on is free again.
         app(OrgMemberReport::class)->left((string) $membership->organization_id, $membership->level_id !== null ? (string) $membership->level_id : null);
         app(OrgSeatGroups::class)->membershipEnded((string) $membership->id);
+        \App\Services\Organizations\Discord\OrgDiscordRoles::changed((string) $membership->organization_id, (string) $membership->user_id); // W-1106: the Discord role of the level is taken
 
         return $membership;
     }

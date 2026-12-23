@@ -32,7 +32,12 @@ if ! stage psg; then say piper-sample-generator
   (cd piper-sample-generator && git checkout -q v2.0.0 2>/dev/null || true; git log --oneline -1)
   mkdir -p piper-sample-generator/models
   wget -q -O piper-sample-generator/models/en_US-libritts_r-medium.pt 'https://github.com/rhasspy/piper-sample-generator/releases/download/v2.0.0/en_US-libritts_r-medium.pt'
-  wget -q -O piper-sample-generator/models/en_US-libritts_r-medium.pt.json 'https://github.com/rhasspy/piper-sample-generator/releases/download/v2.0.0/en_US-libritts_r-medium.pt.json' || true
+  # The settings file of the voice is in the code of the generator, not in a release. Seen on 2026-12-23: the
+  # v2.0.0 code holds no such file and the release address answers 404, which left an empty file and stopped
+  # the next stage. An empty file is a failure of this stage.
+  cfg=piper-sample-generator/models/en_US-libritts_r-medium.pt.json
+  [ -s "$cfg" ] || wget -q -O "$cfg" 'https://raw.githubusercontent.com/rhasspy/piper-sample-generator/master/models/en_US-libritts_r-medium.pt.json'
+  [ -s "$cfg" ]
   mark psg
 fi
 if ! stage samples; then say samples

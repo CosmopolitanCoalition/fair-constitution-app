@@ -207,6 +207,37 @@ class DistrictChildSeatsTest extends TestCase
         $this->assertSame([$this->j['G2'] => ['seats' => 5, 'bonus' => 0]], $gone);
     }
 
+    /** W-0670: the parts of one page share one reader, so a district's members are read once. */
+    public function test_one_reader_reads_the_members_once_and_gives_the_same_answers(): void
+    {
+        $giants = [$this->j['G'], $this->j['G2']];
+        foreach ([$this->mapA, $this->mapB, null] as $map) {
+            $alone = DistrictChildSeats::sums($this->scope, $giants, $this->leg, $map, 2);
+            $want = DB::table('district_subdivisions as ds')
+                ->join('legislature_district_jurisdictions as ldj', 'ldj.subdivision_id', '=', 'ds.id')
+                ->join('legislature_districts as ld', 'ld.id', '=', 'ldj.district_id')
+                ->whereNull('ds.deleted_at')->whereNull('ld.deleted_at')->where('ld.legislature_id', $this->leg)
+                ->when($map !== null, fn ($q) => $q->where('ld.map_id', $map))
+                ->groupBy('ds.parent_jurisdiction_id')
+                ->selectRaw('ds.parent_jurisdiction_id AS cid, SUM(ld.seats) AS s')
+                ->pluck('s', 'cid')->map(fn ($s) => (int) $s)->all();
+
+            $reader = new \App\Support\DistrictMemberReader(5000);
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $drawn = $reader->drawnSeats($this->leg, $map);
+            $shared = DistrictChildSeats::sums($this->scope, $giants, $this->leg, $map, 5000, $reader);
+            $log = array_column(DB::getQueryLog(), 'query');
+            DB::disableQueryLog();
+
+            $this->assertEquals($alone, $shared);
+            $this->assertEquals($want, $drawn, 'the drawn seats are those of the grouped statement they replaced');
+            foreach (['legislature_districts', 'legislature_district_jurisdictions', 'district_subdivisions'] as $t) {
+                $this->assertLessThanOrEqual(1, count(array_filter($log, fn ($q) => str_contains($q, "from \"{$t}\""))), "{$t} is read once");
+            }
+        }
+    }
+
     public function test_the_page_no_longer_walks_subtrees_down(): void
     {
         $m = new ReflectionMethod(LegislatureController::class, 'districts');

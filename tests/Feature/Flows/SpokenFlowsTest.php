@@ -572,7 +572,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame([], SpokenCarry::open((string) $this->ann->id, $this->carry)['held'], 'the token holds the order no more after the cast');
         $this->assertStringContainsString('"status":"accepted"', (string) $this->flowRun('ranked-ballot')->acts);
         $this->assertNoPartOfTheOrder($ids, $mine, $before, $head);
-        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballots')->count() + DB::table('ballot_pool')->count());
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
 
         $this->on('next', 'check', 'option');
@@ -1195,7 +1195,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame('Yes.', $count['heard'], 'the words of a step that is not sealed come back as before');
         $this->assertStringContainsString('"status":"accepted"', (string) $this->flowRun('ranked-ballot')->acts);
         $this->assertNoPartOfTheOrder($ids, $mine, $this->everything(), $this->chainHead());
-        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballots')->count() + DB::table('ballot_pool')->count());
 
         $store = Cache::getStore();
         $cache = $store instanceof \Illuminate\Cache\ArrayStore ? serialize((fn () => $this->storage)->call($store)) : '';

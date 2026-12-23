@@ -18,6 +18,9 @@
 #   (10) a failed interface build retries with the workers stopped, the cap is at least 1536 MB
 #   (11) migrate runs out of time and still runs in the container: needs_person, nothing reset
 #   (12) migrate runs out of time and the container is quiet: rolled_back
+#   (14) the code is at the target but the built interface is older than it: built again, not "unchanged"
+#   (15) the sent interface when only public/i18n belongs to another account
+#   (16) another git command holds the index during the rollback
 #   (2) also checks that public/i18n comes back with the saved build
 #
 # Run from the repository:  bash tests/deploy/test_box_update.sh
@@ -69,8 +72,12 @@ case "$1" in
     esac ;;
   fetch) cp "$S/remote_head" "$S/fetch_head" ;;
   merge-base) exit 0 ;;
+  log) cat "$S/interface_time" 2>/dev/null ;;
   symbolic-ref) echo refs/heads/main ;;
-  merge|checkout|reset) echo "$last" > "$S/head" ;;
+  reset) n="$(cat "$S/lock_tries" 2>/dev/null || echo 0)"
+    if [ "$n" -gt 0 ]; then echo $((n - 1)) > "$S/lock_tries"; echo "fatal: Unable to create '.git/index.lock': File exists."; exit 128; fi
+    echo "$last" > "$S/head" ;;
+  merge|checkout) echo "$last" > "$S/head" ;;
   diff)
     seen=0
     for a in "$@"; do
@@ -332,6 +339,59 @@ eq "exit 1" "$(cat "$D/rc")" 1
 eq "state rolled_back" "$(field "$D" state)" rolled_back
 eq "code reset" "$(cat "$D/s/head")" "$OLD"
 has "container checked" "$D/s/calls" "docker compose top app"
+
+echo "(13) the web port is bound to one address (a box behind a tunnel): the health address holds one host and one port"
+D="$ROOT/boundport"; make_case "$D"; printf 'NGINX_HOST_PORT=127.0.0.1:8099\n' > "$D/app/.env"
+run_case "$D" -- --state --box thirteen
+eq "healthy" "$(field "$D" healthy)" true
+has "the health address" "$D/s/calls" "http://127.0.0.1:8099/up"
+hasnot "no address in the place of the port" "$D/s/calls" "127.0.0.1:127.0.0.1"
+
+echo "(14) the code is at the target, but the built interface is older than the code: it is made again"
+D="$ROOT/oldbuild"; make_case "$D"; echo "$NEW" > "$D/s/head"; : > "$D/s/changed"
+touch -d @1000 "$D/app/public/build/manifest.json"; echo 2000 > "$D/s/interface_time"
+run_case "$D" -- --state --box fourteen
+has "the state says it" "$D/out" '"interface":"old"'
+run_case "$D" -- --to main --box fourteen
+eq "state updated" "$(field "$D" state)" updated
+eq "healthy" "$(field "$D" healthy)" true
+has "the interface is built" "$D/app/public/build/manifest.json" "build of $NEW"
+has "it says why" "$D/err" "older than this code"
+: > "$D/s/calls"; run_case "$D" -- --to main --box fourteen
+eq "the next update changes nothing" "$(field "$D" state)" unchanged
+hasnot "no second build" "$D/s/calls" "npm run build"
+D="$ROOT/oldbuild_fail"; make_case "$D"; echo "$NEW" > "$D/s/head"; touch -d @1000 "$D/app/public/build/manifest.json"; echo 2000 > "$D/s/interface_time"
+run_case "$D" BOX_UPDATE_FAIL_STEP=interface -- --to main --box fourteen
+eq "a failed build: rolled back" "$(field "$D" state)" rolled_back
+has "the former build is back" "$D/app/public/build/manifest.json" "old build"
+eq "healthy" "$(field "$D" healthy)" true
+
+echo "(15) the sent interface on a box where only the locale folder belongs to another account: sudo is used, not a rollback"
+D="$ROOT/i18nowner"; make_case "$D"; mkdir -p "$D/sent/build" "$D/sent/i18n"
+echo "sent build" > "$D/sent/build/manifest.json"; echo "sent i18n" > "$D/sent/i18n/en.json"; echo "$NEW" > "$D/sent/fleet-build-commit"
+tar -czf "$D/sent.tgz" -C "$D/sent" build i18n fleet-build-commit
+printf '#!/usr/bin/env bash\necho "sudo $*" >> "$STUB_STATE/calls"; shift; chmod -R u+w public/i18n 2>/dev/null; "$@"\n' > "$D/bin/sudo"; chmod +x "$D/bin/sudo"
+chmod 555 "$D/app/public/i18n"
+if [ ! -w "$D/app/public/i18n" ]; then
+  run_case "$D" -- --to main --box fifteen --build-archive "$D/sent.tgz"
+  eq "state updated" "$(field "$D" state)" updated
+  has "the sent build is in place" "$D/app/public/build/manifest.json" "sent build"
+  has "the sent locale file is in place" "$D/app/public/i18n/en.json" "sent i18n"
+  has "sudo for the folder of the other account" "$D/s/calls" "sudo -n rm -rf public/build"
+else
+  echo "  SKIP: this account writes every folder, so the case cannot be made here"
+fi
+chmod -R u+w "$D" 2>/dev/null
+
+echo "(16) another git command holds the index during a rollback: tried again; a lock that stays needs a person"
+D="$ROOT/lock"; make_case "$D"; echo 2 > "$D/s/lock_tries"
+run_case "$D" BOX_UPDATE_FAIL_STEP=restart BOX_UPDATE_LOCK_SECONDS=0 -- --to main --box sixteen
+eq "state rolled_back" "$(field "$D" state)" rolled_back
+eq "code reset" "$(cat "$D/s/head")" "$OLD"
+D="$ROOT/lockstays"; make_case "$D"; echo 99 > "$D/s/lock_tries"
+run_case "$D" BOX_UPDATE_FAIL_STEP=restart BOX_UPDATE_LOCK_SECONDS=0 -- --to main --box sixteen
+eq "state needs_person" "$(field "$D" state)" needs_person
+eq "step back_code" "$(field "$D" step)" back_code
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi

@@ -334,6 +334,7 @@ class Sites
             DB::table('site_pages')->where('site_id', $site->id)->delete();
             // Wave V: the form entries and the rules of events leave with the site.
             app(SiteForms::class)->removeAll((string) $site->id);
+            app(SiteToolkits::class)->removeAll((string) $site->id); // W-1050
             if (SiteEvents::rulesReady()) {
                 DB::table('site_event_rules')->where('site_id', $site->id)->delete();
             }
@@ -483,7 +484,7 @@ class Sites
             // W-1035: the share card picture of the site and the search engine choice.
             'share' => (string) ($site->share_file_id ?? ''),
             'search_hidden' => (bool) ($site->search_hidden ?? false),
-        ] : []);
+        ] : []) + (SiteSearchServices::ready() ? SiteSearchServices::copyOf($site) : []); // W-1107: the marks of the search services
     }
 
     /** The pages of a site in order. */

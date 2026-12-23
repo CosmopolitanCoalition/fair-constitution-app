@@ -394,6 +394,8 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::put('/{id}/files/{file}', [$st, 'fileMedia'])->whereUuid('id')->whereUuid('file')->middleware('throttle:60,1,sit-file')->name('sites.files.media');
     Route::delete('/{id}/files/{file}', [$st, 'removeFile'])->whereUuid('id')->whereUuid('file')->name('sites.files.remove');
     Route::post('/{id}/hosts', [$st, 'addHost'])->whereUuid('id')->middleware('throttle:20,1,sit-host-add')->name('sites.hosts.add');
+    // W-1037: the main host name of a site. Every other verified host name of the site redirects to it.
+    Route::post('/{id}/hosts/main', [$st, 'mainHost'])->whereUuid('id')->middleware('throttle:20,1,zo-sit-host-main')->name('sites.hosts.main');
     Route::post('/{id}/hosts/{host}/check', [$st, 'checkHost'])->whereUuid('id')->whereUuid('host')->middleware('throttle:12,1,sit-host-check')->name('sites.hosts.check');
     Route::put('/{id}/hosts/{host}', [$st, 'hostShare'])->whereUuid('id')->whereUuid('host')->middleware('throttle:30,1,sit-host-share')->name('sites.hosts.share');
     Route::delete('/{id}/hosts/{host}', [$st, 'removeHost'])->whereUuid('id')->whereUuid('host')->name('sites.hosts.remove');
@@ -406,6 +408,15 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::post('/{id}/entries', [$st, 'formEntries'])->whereUuid('id')->middleware('throttle:60,1,sit-entries')->name('sites.entries');
     Route::delete('/{id}/entries/{entry}', [$st, 'removeFormEntry'])->whereUuid('id')->whereUuid('entry')->name('sites.entries.remove');
     Route::put('/{id}/edge', [$st, 'edge'])->whereUuid('id')->middleware('throttle:30,1,sit-edge')->name('sites.edge');
+    // W-1107: the verification marks of the search services, the search data connection and the figures.
+    Route::put('/{id}/search-marks', [$st, 'searchMarks'])->whereUuid('id')->middleware('throttle:30,1,sit-search-marks')->name('sites.search.marks');
+    Route::put('/{id}/search-connection', [$st, 'searchConnection'])->whereUuid('id')->middleware('throttle:30,1,sit-search-conn')->name('sites.search.connection');
+    // W-1050: the toolkit requests of a site, for its officers.
+    Route::get('/{id}/toolkit-requests', [$st, 'toolkitRequests'])->whereUuid('id')->middleware('throttle:60,1,sit-toolkit')->name('sites.toolkit.list');
+    Route::post('/{id}/toolkit-requests/import', [$st, 'toolkitImport'])->whereUuid('id')->middleware('throttle:120,1,sit-toolkit-import')->name('sites.toolkit.import');
+    Route::put('/{id}/toolkit-requests/{toolkit}', [$st, 'toolkitState'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:120,1,sit-toolkit-save')->name('sites.toolkit.state');
+    Route::post('/{id}/toolkit-requests/{toolkit}/send', [$st, 'toolkitSend'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:30,1,sit-toolkit-send')->name('sites.toolkit.send');
+    Route::post('/{id}/search-figures', [$st, 'searchFigures'])->whereUuid('id')->middleware('throttle:6,1,sit-search-figures')->name('sites.search.figures');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
 Route::middleware('throttle:120,1,lpo-public')->group(function () {
@@ -526,6 +537,17 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/across/votes/{vote}/answer', [$x, 'answer'])->whereUuid('vote')->middleware('throttle:30,1,jv-htb-answer')->name('household.across.answer');
     Route::post('/{id}/across/members', [$x, 'admit'])->whereUuid('id')->middleware('throttle:20,1,jv-htb-admit')->name('household.across.admit');
 });
+// W-0667: the home cut-over list. Each device of the home is moved only after it was seen working on this box.
+Route::middleware('auth')->prefix('household/cutover')->group(function () {
+    $hc = \App\Http\Controllers\Personal\HomeCutoverController::class;
+    Route::get('/', [$hc, 'page'])->name('household.cutover');
+    Route::get('/data', [$hc, 'data'])->middleware('throttle:60,1,hco-data')->name('household.cutover.data');
+    Route::post('/', [$hc, 'store'])->middleware('throttle:30,1,hco-save')->name('household.cutover.store');
+    Route::put('/{device}/seen', [$hc, 'seen'])->whereUuid('device')->middleware('throttle:60,1,hco-save')->name('household.cutover.seen');
+    Route::post('/{device}/check', [$hc, 'check'])->whereUuid('device')->middleware('throttle:20,1,hco-check')->name('household.cutover.check');
+    Route::put('/{device}/moved', [$hc, 'moved'])->whereUuid('device')->middleware('throttle:60,1,hco-save')->name('household.cutover.moved');
+    Route::delete('/{device}', [$hc, 'destroy'])->whereUuid('device')->middleware('throttle:30,1,hco-save')->name('household.cutover.destroy');
+});
 // room-behaviour lane (W-0560, W-0562, W-0563): the rooms of a household with their screens, microphones and speakers, each room's rules, and the room state a screen shows.
 Route::middleware('auth')->prefix('household/rooms')->group(function () {
     $rm = \App\Http\Controllers\Personal\HomeRoomsController::class;
@@ -578,6 +600,17 @@ Route::middleware('auth')->group(function () {
     // Wave W (W-1095 to W-1101): the card, the seats, the levels a joiner reads, the report and the reason on leaving.
     Route::get('/organizations/{organization}/join-levels', [$ml, 'joinLevels'])->whereUuid('organization')->middleware('throttle:120,1,org-join-levels')->name('organizations.join-levels');
     Route::put('/organizations/{organization}/levels/{level}', [$ml, 'update'])->whereUuid(['organization', 'level'])->middleware('throttle:60,1,org-levels')->name('organizations.levels.update');
+    // W-1104: the price of a level, by place or chosen by the member, and the dues a member pays at the organization's own provider.
+    Route::get('/organizations/{organization}/level-dues', [$ml, 'dues'])->whereUuid('organization')->middleware('throttle:120,1,org-dues')->name('organizations.level-dues');
+    Route::post('/organizations/{organization}/level-dues/pay', [$ml, 'payDues'])->whereUuid('organization')->middleware('throttle:10,1,org-dues-pay')->name('organizations.level-dues.pay');
+    Route::get('/organizations/{organization}/level-prices', [$ml, 'levelPrices'])->whereUuid('organization')->middleware('throttle:60,1,org-level-prices')->name('organizations.level-prices');
+    Route::put('/organizations/{organization}/levels/{level}/price', [$ml, 'savePrice'])->whereUuid(['organization', 'level'])->middleware('throttle:60,1,org-levels')->name('organizations.levels.price');
+    Route::delete('/organizations/{organization}/levels/{level}/price', [$ml, 'clearPrice'])->whereUuid(['organization', 'level'])->name('organizations.levels.price.clear');
+    // W-1105: the link of a member that invites others, and the switch and the counts for an officer.
+    Route::get('/organizations/{organization}/my-link', [$ml, 'myLink'])->whereUuid('organization')->middleware('throttle:120,1,org-my-link')->name('organizations.my-link');
+    Route::post('/organizations/{organization}/my-link', [$ml, 'makeMyLink'])->whereUuid('organization')->middleware('throttle:10,1,org-my-link-make')->name('organizations.my-link.make');
+    Route::get('/organizations/{organization}/referrals', [$ml, 'referrals'])->whereUuid('organization')->middleware('throttle:60,1,org-referrals')->name('organizations.referrals');
+    Route::put('/organizations/{organization}/referrals', [$ml, 'allowLinks'])->whereUuid('organization')->middleware('throttle:20,1,org-referrals-set')->name('organizations.referrals.allow');
     Route::put('/organizations/{organization}/members/{user}/level', [$ml, 'memberLevel'])->whereUuid(['organization', 'user'])->middleware('throttle:60,1,org-levels')->name('organizations.members.level');
     Route::get('/organizations/{organization}/card', [$ml, 'card'])->whereUuid('organization')->middleware('throttle:120,1,org-card')->name('organizations.card');
     Route::post('/organizations/{organization}/leave', [$ml, 'leave'])->whereUuid('organization')->middleware('throttle:10,1,org-leave')->name('organizations.leave');
@@ -587,6 +620,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/organizations/{organization}/seats', [$ml, 'openSeats'])->whereUuid('organization')->middleware('throttle:20,1,org-seats-save')->name('organizations.seats.open');
     Route::post('/organizations/{organization}/seats/give', [$ml, 'giveSeat'])->whereUuid('organization')->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.give');
     Route::delete('/organizations/{organization}/seats/{seat}', [$ml, 'takeSeat'])->whereUuid(['organization', 'seat'])->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.take');
+    // W-1106: a Discord role given and taken with a membership level.
+    $dr = \App\Http\Controllers\Organizations\OrgDiscordRolesController::class;
+    Route::get('/organizations/{organization}/discord-roles', [$dr, 'show'])->whereUuid('organization')->middleware('throttle:120,1,org-discord')->name('organizations.discord-roles');
+    Route::put('/organizations/{organization}/discord-roles/me', [$dr, 'mine'])->whereUuid('organization')->middleware('throttle:20,1,org-discord-save')->name('organizations.discord-roles.mine');
+    Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
+    Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
@@ -815,6 +854,8 @@ Route::middleware('auth')->prefix('broadcasts')->group(function () {
     Route::get('/{id}', [$b, 'show'])->whereUuid('id')->name('broadcasts.show');
     Route::post('/{id}/chunk', [$b, 'chunk'])->whereUuid('id')->name('broadcasts.chunk');
     Route::post('/{id}/stop', [$b, 'stop'])->whereUuid('id')->name('broadcasts.stop');
+    // Work row W-0545: the host of a private room lets a person whose broadcast the host ended start again.
+    Route::delete('/refusals/{id}', [$b, 'allow'])->whereUuid('id')->middleware('throttle:60,1,zo-refusal')->name('broadcasts.refusals.allow');
 });
 // A stream sent in by another tool or node: the page that starts one, and the person's own list of broadcasts.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {
@@ -853,6 +894,7 @@ Route::middleware('auth')->prefix('outside')->group(function () {
     Route::get('/', [$oc, 'show'])->name('outside.show');
     Route::get('/list', [$oc, 'list'])->middleware('throttle:60,1,olc-list')->name('outside.list');
     Route::get('/threads/{id}', [$oc, 'thread'])->whereUuid('id')->middleware('throttle:120,1,olc-thread')->name('outside.thread');
+    Route::post('/threads', [$oc, 'begin'])->middleware('throttle:30,1,olc-begin')->name('outside.begin');
     Route::post('/threads/{id}/reply', [$oc, 'reply'])->whereUuid('id')->middleware('throttle:30,1,olc-reply')->name('outside.reply');
     Route::post('/threads/{id}/call', [$oc, 'call'])->whereUuid('id')->middleware('throttle:20,1,olc-call')->name('outside.call');
     Route::post('/messages/{id}/send', [$oc, 'send'])->whereUuid('id')->middleware('throttle:30,1,olc-send')->name('outside.send');
@@ -917,6 +959,15 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     $ma = \App\Http\Controllers\Personal\AccountsController::class;
     Route::get('/services/list', [$ma, 'names'])->middleware('throttle:120,1,jv-mac-names')->name('connections.accounts.names');
     Route::post('/accounts', [$ma, 'store'])->middleware('throttle:20,1,jv-mac-add')->name('connections.accounts.store');
+});
+// W-0568, W-0547: the plain mailboxes (IMAP and SMTP) of the signed-in person.
+Route::middleware('auth')->prefix('connections/mailboxes')->group(function () {
+    $mbx = \App\Http\Controllers\Personal\MailboxController::class;
+    Route::get('/', [$mbx, 'index'])->middleware('throttle:120,1,mbx-list')->name('connections.mailboxes');
+    Route::post('/', [$mbx, 'store'])->middleware('throttle:12,1,mbx-add')->name('connections.mailboxes.store');
+    Route::post('/{id}/copy', [$mbx, 'copy'])->whereUuid('id')->middleware('throttle:12,1,mbx-copy')->name('connections.mailboxes.copy');
+    Route::patch('/{id}', [$mbx, 'update'])->whereUuid('id')->middleware('throttle:30,1,mbx-switch')->name('connections.mailboxes.update');
+    Route::delete('/{id}', [$mbx, 'destroy'])->whereUuid('id')->middleware('throttle:20,1,mbx-remove')->name('connections.mailboxes.destroy');
 });
 // Lane setup-recipes (W-0561): the check step of a guided setup, and the guided setups of the services of the node itself.
 Route::middleware('auth')->prefix('connections')->group(function () {
@@ -1419,12 +1470,17 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
     Route::post('/address-check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.address-check');
     // W-0616 - the node operator asks the box to start or stop the tunnel. The host step of the box carries it out.
     Route::post('/tunnel', [$p, 'tunnel'])->middleware('throttle:12,1,jv-node-reach-tunnel')->name('node.reach.tunnel');
+    // W-0673 - the direct path at home: the node operator asks the box to start or stop port 443, and runs one check from inside the box.
+    Route::post('/direct', [$p, 'direct'])->middleware('throttle:12,1,zo-node-reach-direct')->name('node.reach.direct');
+    Route::post('/direct/check', [$p, 'directCheck'])->middleware('throttle:6,1,zo-node-reach-direct-check')->name('node.reach.direct.check');
     // Lane S2 (wn-reach-check) - the network check: the node operator starts a run on the queue, anyone signed in reads it.
     $nc = \App\Http\Controllers\Node\NetworkCheckController::class;
     Route::post('/check', [$nc, 'start'])->middleware('throttle:6,1,wn-reach-net-check')->name('node.reach.check');
     Route::get('/check/{id}', [$nc, 'show'])->whereUuid('id')->middleware('throttle:120,1,wn-reach-net-read')->name('node.reach.check.show');
 });
 Route::get('/reach-check', [\App\Http\Controllers\Node\PublicAccessController::class, 'answer'])->middleware('throttle:30,1,jv-reach-check')->name('reach.check');
+// W-1037 - the TLS front of a public box asks here before it gets a certificate for a host name: yes only for a host name a site serves on this box, or a verified own domain. It answers a caller inside the box only.
+Route::get('/tls-ask', [\App\Http\Controllers\Node\TlsAskController::class, 'ask'])->middleware('throttle:120,1,zo-tls-ask')->name('tls.ask');
 
 // Join requests and peer links (W-0528): my links, my requests, the requests that wait for me, and the send, decide, withdraw and end actions.
 Route::middleware('auth')->prefix('node/links')->group(function () {
@@ -2590,6 +2646,9 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('election')->name('elections.results');
     Route::get('/elections/{election}/results.csv', [ResultsController::class, 'csv'])
         ->whereUuid('election')->name('elections.results.csv');
+    // W-0760: the published count record, from which anybody recounts the race.
+    Route::get('/elections/{election}/count-record.json', [ResultsController::class, 'countRecord'])
+        ->whereUuid('election')->name('elections.results.count-record');
 
     // FE-B7 — BoardConsole (parallel batch: BoardConsoleController)
     Route::get('/board', [BoardConsoleController::class, 'show'])->middleware('office.training:election_board')->name('board.show');

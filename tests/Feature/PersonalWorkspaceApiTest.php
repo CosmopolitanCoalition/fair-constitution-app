@@ -179,7 +179,13 @@ class PersonalWorkspaceApiTest extends TestCase
     {
         $u = $this->user('kiosk@example.test');
         $this->postJson('/api/v1/kiosk/ticket', [], $this->headers($u, ['calendar:read']))->assertStatus(403);
-        $url = $this->postJson('/api/v1/kiosk/ticket', ['to' => '/node/assistant'], $this->headers($u, ['kiosk:login']))->assertOk()->json('url');
+        $h = $this->headers($u, ['kiosk:login']);
+        $answer = $this->postJson('/api/v1/kiosk/ticket', ['to' => '/node/assistant'], $h)->assertOk();
+        $url = $answer->json('url');
+        // W-0741: the answer names the id of the display's key, never the key. The box takes it as its own display.
+        $keyId = (string) \Illuminate\Support\Facades\DB::table('api_keys')->where('user_id', $u->id)->where('scopes', 'like', '%kiosk:login%')->value('id');
+        $this->assertSame($keyId, $answer->json('display'));
+        $this->assertStringNotContainsString(substr($h['Authorization'], 7), (string) $answer->getContent());
         $this->get($url.'&x=1')->assertStatus(403);   // a changed link is refused
         $this->get($url)->assertRedirect('/node/assistant');
         $this->assertAuthenticatedAs($u, 'web');

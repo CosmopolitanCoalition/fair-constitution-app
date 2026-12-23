@@ -22,6 +22,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import removable   # lane display-box (W-0741): USB drives and Bluetooth
+import display_key  # W-0741: which display is this box's own (the box code and the claim of the node)
 import node_update   # lane node-update (W-0650): update and roll back the node
 import host_agent   # lane wb-agent: the owner's agent program answers a turn
 import host_lab     # work row W-0553: the change lab runs its verbs on this machine
@@ -238,6 +239,9 @@ class H(BaseHTTPRequestHandler):
                 return self._send(500, {"error": "The update service failed: %s" % str(e)[:200]})
         if part in ("drives", "bluetooth"):
             return self._send(*removable.handle(part, d, conf()))
+        # W-0741: the node names the display that opened in the browser of this box (display_key.claim).
+        if part == "display":
+            return self._send(*display_key.claim(d, CONF))
         act = d.get("action")
         try:
             return self._act(act, d)
@@ -349,6 +353,10 @@ H._lab = _lab
 
 
 def main():
+    try:
+        display_key.box_code(CONF)   # W-0741: made once, read by the start program of a display that pairs in its browser
+    except OSError:
+        pass
     s = settings()
     while True:
         try:

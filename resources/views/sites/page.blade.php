@@ -22,6 +22,10 @@
     @endif
     <meta name="twitter:card" content="{{ $head['card'] }}">
     <meta name="twitter:title" content="{{ $head['title'] }}">
+    {{-- W-1107: the verification marks of the search services. Each is a checked token. --}}
+    @foreach ($head['verify'] ?? [] as $mark)
+        <meta name="{{ $mark['name'] }}" content="{{ $mark['content'] }}">
+    @endforeach
     @if ($head['hidden'])
         <meta name="robots" content="noindex, nofollow">
     @endif

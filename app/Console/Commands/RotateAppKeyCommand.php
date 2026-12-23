@@ -119,6 +119,9 @@ class RotateAppKeyCommand extends Command
             throw new RuntimeException('Could not stage the new .env.');
         }
         @chmod($tmp, fileperms($envPath) & 0777);
+        // The command runs as root in the container. The new file keeps the owner, or the web server cannot read it.
+        @chown($tmp, (int) fileowner($envPath));
+        @chgrp($tmp, (int) filegroup($envPath));
 
         return $tmp;
     }

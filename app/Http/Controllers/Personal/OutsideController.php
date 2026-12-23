@@ -41,6 +41,17 @@ class OutsideController extends Controller
         return response()->json($this->threadView($uid, $id));
     }
 
+    /** Begins a conversation with an address or a number. The first message waits for the person's yes. */
+    public function begin(Request $request)
+    {
+        $d = $request->validate(['kind' => 'required|in:email,telephone', 'address' => 'required|string|max:255', 'body' => 'required|string|max:5000']);
+        $uid = (string) $request->user()->id;
+        $held = $this->threads->begin($uid, $d['kind'], $d['address'], $d['body']);
+        abort_if(is_string($held), 422, is_string($held) ? $held : '');
+
+        return response()->json($this->threadView($uid, (string) $held->thread_id));
+    }
+
     /** Holds a reply. Nothing is sent until the person presses Send. */
     public function reply(Request $request, string $id)
     {
@@ -157,6 +168,9 @@ class OutsideController extends Controller
                 ->filter(fn ($p) => in_array(Integrations::base((string) $p), ['microsoft', 'google'], true))
             : collect();
         $used = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->distinct()->limit(20)->pluck('account');
+
+        // W-0547: a connected mailbox can carry conversations before its first mail is copied.
+        $connected = $connected->merge(array_column(app(\App\Services\Mailboxes\Mailboxes::class)->list($uid), 'account'));
 
         return $connected->merge($used)->map(fn ($a) => (string) $a)->unique()->values()->all();
     }

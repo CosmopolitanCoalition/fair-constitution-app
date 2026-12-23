@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Jobs\SendPasswordLink;
 use App\Models\User;
 use App\Services\Address\AddressBook;
 use App\Services\Messages\MessageTransport;
@@ -11,16 +12,20 @@ use App\Services\Node\ZoneData;
 use App\Services\NodeMail\Dns\MailDnsLookup;
 use App\Services\NodeMail\MailRecords;
 use App\Services\NodeMail\MailRoute;
+use App\Services\NodeMail\NodeMailConfig;
 use App\Services\NodeMail\NodeMailOut;
 use App\Services\NodeMail\NodeMailSettings;
 use App\Services\NodeMail\PasswordResetByMail;
 use App\Services\Outside\OutsideThreads;
+use App\Support\CredentialVault;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -517,5 +522,136 @@ class NodeMailTest extends TestCase
         DB::table('users')->where('id', $bo->id)->update(['email' => 'bo@example.test']);
         $this->get("/mail-confirm/{$m2[1]}")->assertRedirect();
         $this->assertSame('bo@example.test', DB::table('users')->where('id', $bo->id)->value('email'));
+    }
+
+    /** W-0683: the page does the same work for every address. The lookup and the mail run apart from it. */
+    public function test_a_known_and_an_unknown_address_cost_the_page_the_same_work(): void
+    {
+        $ann = $this->person('ann@example.test', true);
+        $this->serverOn($ann);
+        Queue::fake();
+        $work = [];
+        foreach (['ann@example.test', 'nobody@example.test'] as $email) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->postJson('/forgot', ['email' => $email])->assertOk()->assertJsonPath('message', PasswordResetByMail::ANSWER);
+            $work[] = array_column(DB::getQueryLog(), 'query');
+        }
+        DB::disableQueryLog();
+        $this->assertSame($work[0], $work[1], 'The page runs the same statements for both.');
+        $this->assertSame([], preg_grep('/from "users"/', $work[0]), 'The page looks nobody up.');
+        $this->assertSame([], $this->sentMail());
+        Queue::assertPushed(SendPasswordLink::class, 2);
+        $this->assertInstanceOf(ShouldBeEncrypted::class, new SendPasswordLink('a@example.test', 'x'));
+
+        foreach (Queue::pushed(SendPasswordLink::class) as $job) {
+            $job->handle(app(PasswordResetByMail::class));
+        }
+        $this->assertCount(1, $this->sentMail());
+        $this->assertSame(1, DB::table('account_reset_requests')->where('sent', true)->count());
+    }
+
+    public function test_old_mail_records_are_removed_and_fresh_ones_stay(): void
+    {
+        $ann = $this->person('ann@example.test', true);
+        foreach ([1, 89, 91, 400] as $days) {
+            DB::table('node_mail_log')->insert(['id' => (string) Str::uuid(), 'direction' => 'in', 'outcome' => 'kept', 'bytes' => 1, 'created_at' => now()->subDays($days)]);
+        }
+        foreach ([0, 6, 8] as $days) {
+            DB::table('account_reset_requests')->insert(['id' => (string) Str::uuid(), 'address_hash' => 'a', 'sender_hash' => 'b', 'sent' => false, 'created_at' => now()->subDays($days)]);
+            DB::table('account_mail_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'email' => 'ann@example.test', 'token_hash' => hash('sha256', (string) $days),
+                'expires_at' => now()->subDays($days)->addHour(), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $this->artisan('node:mail-upkeep')->assertSuccessful();
+        $this->assertSame([2, 2, 2], [DB::table('node_mail_log')->count(), DB::table('account_reset_requests')->count(), DB::table('account_mail_confirmations')->count()]);
+    }
+
+    /** W-0501: a household name under this box takes mail, so the zone names its mail server and its senders. */
+    public function test_a_household_name_has_its_mail_records_in_the_zone_and_the_signature_of_the_box(): void
+    {
+        $ann = $this->person('ann@example.test', true);
+        $this->serverOn($ann);
+        $this->address('household', (string) Str::uuid(), 'elm-house');
+        $this->address('user', (string) $ann->id, 'ann');
+        $file = (string) app(ZoneData::class)->zoneFile();
+        foreach (['elm-house IN MX 10 mail', 'elm-house IN TXT "v=spf1 mx -all"', '_dmarc.elm-house IN TXT "v=DMARC1; p=quarantine"',
+            'elm-house IN A 198.51.100.7', '*.elm-house IN A 198.51.100.7'] as $line) {
+            $this->assertStringContainsString("\n".$line."\n", $file);
+        }
+        $this->assertStringNotContainsString("\nann IN", $file, 'The name of a person is not a name of the zone.');
+
+        $this->actingAs($ann)->postJson('/settings/mail/keys', ['domain' => self::ORIGIN])->assertOk();
+        $mail = (new \Symfony\Component\Mime\Email)->from('ann@elm-house.'.self::ORIGIN)->to('sam@outside.example')->subject('S')->text('T');
+        $signed = app(\App\Services\NodeMail\NodeMailKeys::class)->sign($mail, 'elm-house.'.self::ORIGIN)->toString();
+        $this->assertStringContainsString('d='.self::ORIGIN.';', $signed);
+
+        // With the mail service off the zone names no mail server.
+        app(ZoneData::class)->save((string) $ann->id, ['services' => []]);
+        $this->assertStringNotContainsString(' MX ', (string) app(ZoneData::class)->zoneFile());
+    }
+
+    /** W-0501: the mail server uses the issued certificate of the mail host while the node holds one. */
+    public function test_the_mail_server_gets_the_issued_certificate_of_its_name(): void
+    {
+        $ann = $this->person('ann@example.test', true);
+        $this->serverOn($ann);
+        config(['nodemail.dir' => 'framework/testing/mail-'.Str::random(8)]);
+        $config = app(NodeMailConfig::class);
+        try {
+            $config->write();
+            $this->assertFileDoesNotExist($config->dir().'/tls.crt');
+
+            $mine = $this->certificate('mail.'.self::ORIGIN, $ann, now()->addDays(60));
+            $this->certificate('other.example.test', $ann, now()->addDays(90), self::ORIGIN); // It names another host.
+            $this->certificate('mail.'.self::ORIGIN, $ann, now()->subDay()); // It has ended.
+            $this->assertSame(['tls.key', 'tls.crt'], $config->write());
+            $this->assertSame(trim($mine), trim((string) file_get_contents($config->dir().'/tls.crt')));
+            $this->assertTrue(openssl_x509_check_private_key($mine, (string) file_get_contents($config->dir().'/tls.key')));
+            $this->assertSame([], $config->write(), 'Nothing changed, so nothing is written.');
+            // The key is never printed.
+            \Illuminate\Support\Facades\Artisan::call('node:mail-config', ['--print' => true]);
+            $this->assertStringNotContainsString('PRIVATE KEY', \Illuminate\Support\Facades\Artisan::output());
+
+            // The certificate ends: the files go, and the server makes its own again.
+            $this->travel(61)->days();
+            $config->write();
+            $this->assertFileDoesNotExist($config->dir().'/tls.key');
+            $this->assertFileDoesNotExist($config->dir().'/tls.crt');
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($config->dir());
+        }
+        $script = (string) file_get_contents(base_path('docker/mail/entrypoint.sh'));
+        $this->assertStringContainsString('cp "$SRC/tls.crt" /etc/postfix/tls.crt', $script);
+        $this->assertStringContainsString('"$SRC/tls.crt" "$SRC/tls.key" 2>/dev/null | md5sum', $script, 'A new certificate reloads the server.');
+    }
+
+    /** A certificate asset of the node for a host, signed by itself. Returns the public text. */
+    private function certificate(string $host, User $by, \DateTimeInterface $ends, ?string $keptAs = null): string
+    {
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_x509_export(openssl_csr_sign(openssl_csr_new(['commonName' => $host], $key), null, $key, 365), $pem);
+        openssl_pkey_export($key, $private);
+        $id = (string) Str::uuid();
+        DB::table('user_secrets')->insert(CredentialVault::seal('user', (string) $by->id, $id, $private) + ['id' => $id, 'user_id' => $by->id, 'name' => 'c'.$id, 'provider' => 'certificate',
+            'owner_type' => 'user', 'owner_id' => $by->id, 'kind' => 'asset', 'credential_type' => 'certificate', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('credential_assets')->insert(['credential_id' => $id, 'asset_type' => 'certificate', 'domain' => $keptAs ?? $host, 'state' => 'issued', 'expires_at' => $ends,
+            'certificate_pem' => $pem, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $pem;
+    }
+
+    public function test_a_message_with_bytes_that_are_no_text_is_kept_as_clean_text(): void
+    {
+        $ann = $this->person('ann@example.test', true);
+        $this->address('user', (string) $ann->id, 'ann');
+        $this->serverOn($ann);
+        $to = 'ann@'.self::ORIGIN;
+        $raw = "From: =?x-none?Q?S=FF=00m?= <sam@outside.example>\r\nTo: {$to}\r\nSubject: Caf\xE9\r\nMessage-ID: <bad@outside.example>\r\nContent-Type: text/plain; charset=x-none\r\n\r\nCaf\xE9\x00 ok\r\n";
+        $this->deliver($raw, 'sam@outside.example', $to)->assertOk();
+        $row = DB::table('mail_messages')->where('user_id', $ann->id)->first();
+        foreach ([$row->from_name, $row->subject, $row->body, $row->preview] as $text) {
+            $this->assertTrue(mb_check_encoding((string) $text, 'UTF-8') && ! str_contains((string) $text, "\0"));
+        }
+        $this->assertStringContainsString('ok', $row->body);
     }
 }

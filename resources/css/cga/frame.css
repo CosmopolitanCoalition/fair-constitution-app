@@ -22,6 +22,9 @@
      under the header and end above the touch bar (Shell/DockHost, the floating indicators). */
   --frame-head-h: calc(var(--frame-target) + var(--space-2) + 1.25rem);
   --frame-foot-h: 0rem;
+  /* Room of the microphone line and of the timer strip. useCornerStack.js sets both while they show. */
+  --voice-chip-h: 0rem;
+  --timer-strip-h: 0rem;
 }
 [data-screen="touch"] { --frame-target: 3rem; --frame-foot-h: calc(var(--frame-target) * 1.5 + 0.5rem + env(safe-area-inset-bottom, 0px)); }
 [data-screen="tv"] { --frame-target: 3.5rem; --frame-head-h: calc(var(--frame-target) * 2 + 4rem); }
@@ -432,9 +435,10 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
 }
 .frame-card-head h2, .frame-row-s, .frame-empty p, .frame-empty h3 { overflow-wrap: anywhere; }
 /* The page ends above every fixed part: on a monitor the floating parts stand on the page's bottom
-   padding, never on the last card. */
-.app-shell--frame > .main-content { padding-block-end: calc(var(--frame-foot-h) + var(--space-8, 2.5rem)); }
-:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content { padding-block-end: var(--space-8, 2.5rem); }
+   padding, never on the last card. The microphone line and the count downs of the corner name
+   their own height (composables/useCornerStack.js), so the last control scrolls clear of them. */
+.app-shell--frame > .main-content { padding-block-end: calc(var(--frame-foot-h) + var(--space-8, 2.5rem) + var(--voice-chip-h, 0rem) + var(--timer-strip-h, 0rem)); }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content { padding-block-end: calc(var(--space-8, 2.5rem) + var(--voice-chip-h, 0rem) + var(--timer-strip-h, 0rem)); }
 
 @media print {
   .frame-spaces, .frame-tools, .frame-back { display: none !important; }

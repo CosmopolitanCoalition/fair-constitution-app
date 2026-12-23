@@ -3,10 +3,18 @@
 namespace App\Http\Controllers\Organizations;
 
 use App\Http\Controllers\Controller;
+use App\Services\Credentials\AssetOwners;
+use App\Services\Node\BoxAddress;
+use App\Services\Organizations\OrgDues;
 use App\Services\Organizations\OrgMemberCard;
 use App\Services\Organizations\OrgMemberLevels;
 use App\Services\Organizations\OrgMemberReport;
+use App\Services\Organizations\OrgReferrals;
 use App\Services\Organizations\OrgSeatGroups;
+use App\Services\Payments\Money;
+use App\Services\Payments\PaymentAccounts;
+use App\Services\Payments\PaymentButtons;
+use App\Services\Payments\Providers\PaymentProviders;
 use App\Services\Sites\SiteRefused;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -93,6 +101,97 @@ class OrgMemberLevelsController extends Controller
             $this->levels->setMemberLevel($r->user(), $organization, $user, $d['level_id']);
 
             return ['ok' => true];
+        });
+    }
+
+    /** W-1104: the price of each level as this person pays it, and their own dues. */
+    public function dues(Request $r, string $organization, OrgDues $dues): JsonResponse
+    {
+        return response()->json(['prices' => (object) $dues->prices($organization, (string) $r->user()->getKey()), 'mine' => $dues->mine($r->user(), $organization)]);
+    }
+
+    /** W-1104: a member pays their dues. The answer is the address of the provider's own page. */
+    public function payDues(Request $r, string $organization, OrgDues $dues): JsonResponse
+    {
+        $d = $r->validate(['level_id' => 'nullable|uuid', 'amount' => 'nullable|string|max:12']);
+
+        return $this->act(fn () => ['url' => $dues->pay($r->user(), $organization, $d['level_id'] ?? null, $d['amount'] ?? null)]);
+    }
+
+    /** W-1104: the prices of the levels and the connected providers, for the people who set the prices. */
+    public function levelPrices(Request $r, string $organization, PaymentButtons $buttons, PaymentAccounts $accounts, AssetOwners $owners): JsonResponse
+    {
+        if (! $owners->manages($r->user(), 'organization', $organization, 'spending')) {
+            return response()->json(['message' => __('Only a person who acts for the money of the organization sets a price.')], 403);
+        }
+        $names = array_column(PaymentProviders::forms(), null, 'id');
+
+        return response()->json([
+            'prices' => (object) $buttons->levelPriceForms($organization),
+            'providers' => array_map(fn (array $a) => ['id' => $a['provider'], 'name' => $names[$a['provider']]['name'], 'recurring' => $names[$a['provider']]['recurring']], $accounts->forOwner('organization', $organization)),
+            'currencies' => Money::CURRENCIES, 'intervals' => PaymentButtons::INTERVALS,
+        ]);
+    }
+
+    /** W-1104: set the price of a level: fixed or chosen by the member, and by place. */
+    public function savePrice(Request $r, string $organization, string $level, OrgDues $dues, PaymentButtons $buttons): JsonResponse
+    {
+        $d = $r->validate([
+            'provider' => 'required|string|max:16', 'currency' => 'required|string|size:3', 'interval' => 'required|string|max:8', 'amount' => 'nullable|string|max:12',
+            'minimum' => 'nullable|string|max:12', 'suggested' => 'nullable|array|max:'.PaymentButtons::MAX_SUGGESTED, 'suggested.*' => 'nullable|string|max:12',
+            'places' => 'nullable|array|max:'.PaymentButtons::MAX_PLACES, 'places.*.id' => 'required|uuid', 'places.*.amount' => 'required|string|max:12',
+        ]);
+
+        return $this->act(function () use ($r, $organization, $level, $d, $dues, $buttons) {
+            $dues->setPrice($r->user(), $organization, $level, $d);
+
+            return ['prices' => (object) $buttons->levelPriceForms($organization)];
+        });
+    }
+
+    public function clearPrice(Request $r, string $organization, string $level, OrgDues $dues, PaymentButtons $buttons): JsonResponse
+    {
+        return $this->act(function () use ($r, $organization, $level, $dues, $buttons) {
+            $dues->clearPrice($r->user(), $organization, $level);
+
+            return ['prices' => (object) $buttons->levelPriceForms($organization)];
+        });
+    }
+
+    /** W-1105: the link of the member who is signed in, and the people who joined by it. */
+    public function myLink(Request $r, string $organization, OrgReferrals $referrals): JsonResponse
+    {
+        return response()->json($this->linkView($referrals->mine($r->user(), $organization), $r));
+    }
+
+    public function makeMyLink(Request $r, string $organization, OrgReferrals $referrals): JsonResponse
+    {
+        return $this->act(function () use ($r, $organization, $referrals) {
+            $referrals->make($r->user(), $organization);
+
+            return $this->linkView($referrals->mine($r->user(), $organization), $r);
+        });
+    }
+
+    private function linkView(array $mine, Request $r): array
+    {
+        return ['on' => $mine['on'], 'url' => $mine['link'] !== null ? BoxAddress::link('/i/'.$mine['link']->handle, $r) : null, 'joined' => $mine['joined'], 'paid' => $mine['paid']];
+    }
+
+    /** W-1105: an officer reads which members brought people, and switches the links on or off. */
+    public function referrals(Request $r, string $organization, OrgReferrals $referrals): JsonResponse
+    {
+        return $this->act(fn () => $referrals->forOfficer($r->user(), $organization));
+    }
+
+    public function allowLinks(Request $r, string $organization, OrgReferrals $referrals): JsonResponse
+    {
+        $d = $r->validate(['on' => 'required|boolean']);
+
+        return $this->act(function () use ($r, $organization, $referrals, $d) {
+            $referrals->allow($r->user(), $organization, (bool) $d['on']);
+
+            return $referrals->forOfficer($r->user(), $organization);
         });
     }
 

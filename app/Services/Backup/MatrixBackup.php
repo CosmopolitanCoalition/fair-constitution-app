@@ -4,8 +4,6 @@ namespace App\Services\Backup;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Symfony\Component\Process\ExecutableFinder;
-use Symfony\Component\Process\Process;
 
 /**
  * Backup of the chat server's databases (the Matrix homeserver and its sign-in service).
@@ -15,7 +13,8 @@ use Symfony\Component\Process\Process;
  *   pg_dump  Used when the program is in the app container. One dump per database in directory
  *            format: one consistent snapshot, one compressed file per table, schema included.
  *            pg_dump streams rows, so memory use does not grow with the database. A stopped run
- *            loses the database it was on. Restore with `pg_restore --dbname=<database> <folder>`.
+ *            loses the database it was on. The rows of each table are counted in the same snapshot,
+ *            so a restore can compare them (`backup:restore-matrix`).
  *
  *   php      The fallback when pg_dump is absent or older than the server. Each table is read
  *            through a server-side cursor in bounded batches and written as gzip JSON lines.
@@ -23,16 +22,17 @@ use Symfony\Component\Process\Process;
  *            tables together are not, and the schema is not included. Stop the chat server first
  *            when the fallback is the only method. Binary values are written as {"$bytea": base64}.
  *
- * Every file is named in the manifest with its size and SHA-256.
+ * Every file is sealed with the backup key of this box (SealedFolder) and named in the signed
+ * manifest with its size and SHA-256.
  */
 class MatrixBackup
 {
-    public function __construct(private readonly BackupStore $store) {}
+    public function __construct(private readonly BackupStore $store, private readonly PgTools $pg) {}
 
     /** The pg_dump program, or null when the container has none. */
     public function pgDump(): ?string
     {
-        return (new ExecutableFinder)->find('pg_dump');
+        return $this->pg->find('pg_dump');
     }
 
     /**
@@ -85,7 +85,9 @@ class MatrixBackup
         if ($method === 'pg_dump' && $bin === null) {
             throw new \RuntimeException('pg_dump is not in this container.');
         }
-        $state = $this->store->readProgress($dir) + ['databases' => [], 'files' => []];
+        $state = $this->store->readProgress($dir);
+        $seal = SealedFolder::begin($state);
+        $state += ['databases' => [], 'files' => []];
         foreach ($sources as $db => $connection) {
             if (isset($state['databases'][$db])) {
                 continue;
@@ -93,7 +95,7 @@ class MatrixBackup
             $done = null;
             if ($bin !== null && DB::connection($connection)->getDriverName() === 'pgsql') {
                 try {
-                    $done = $this->dumpWithPgDump($bin, $db, $connection, $dir, $state, $progress);
+                    $done = $this->dumpWithPgDump($bin, $db, $connection, $dir, $state, $progress, $seal);
                 } catch (\RuntimeException $e) {
                     // A pg_dump older than the server refuses to run. With the automatic setting the PHP stream takes over.
                     if ($method !== 'auto' || ! str_contains($e->getMessage(), 'version mismatch')) {
@@ -102,22 +104,23 @@ class MatrixBackup
                     $progress && $progress("$db: pg_dump is older than the server, reading rows through PHP", 0, 0);
                 }
             }
-            $done ??= $this->dumpWithPhp($db, $connection, $dir, $state, $progress);
+            $done ??= $this->dumpWithPhp($db, $connection, $dir, $state, $progress, $seal);
             $state['databases'][$db] = $done;
             $this->store->writeProgress($dir, $state);
         }
         $manifest = [
             'kind' => 'matrix', 'made_at' => now()->toIso8601String(),
             'databases' => $state['databases'], 'absent' => array_values($absent), 'files' => $state['files'],
-            'restore' => 'pg_dump folders: pg_restore --dbname=<database> <folder>. php folders: data only, one gzip JSON-lines file per table.',
+            'restore' => 'backup:restore-matrix opens this backup with its key. pg_dump folders hold the schema and the rows. php folders hold the rows only, one gzip JSON-lines file per table.',
         ];
+        $manifest = $seal->sign($manifest);
         $this->store->writeManifest($dir, $manifest);
 
         return $manifest;
     }
 
     /** One database through pg_dump, into $dir/$db. Returns the facts for the manifest. */
-    private function dumpWithPgDump(string $bin, string $db, string $connection, string $dir, array &$state, ?callable $progress): array
+    private function dumpWithPgDump(string $bin, string $db, string $connection, string $dir, array &$state, ?callable $progress, SealedFolder $seal): array
     {
         $cfg = (array) config("database.connections.$connection");
         $out = "$dir/$db";
@@ -126,45 +129,39 @@ class MatrixBackup
         // Files of an earlier, unfinished try at this database are gone now. The manifest must not name them.
         $state['files'] = array_filter($state['files'], fn ($k) => ! str_starts_with((string) $k, "$db/"), ARRAY_FILTER_USE_KEY);
         $tables = (int) DB::connection($connection)->table('information_schema.tables')->where('table_schema', 'public')->where('table_type', 'BASE TABLE')->count();
-        $process = new Process([
-            $bin, '--format=directory', '--jobs='.$this->store->jobs(), '--compress=6', '--file='.$out.'.part',
-            '--host='.($cfg['host'] ?? 'localhost'), '--port='.($cfg['port'] ?? 5432), '--username='.($cfg['username'] ?? ''), '--no-password', $db,
-        ]);
-        $process->setEnv(['PGPASSWORD' => (string) ($cfg['password'] ?? '')]);
-        $process->setTimeout(null);
         $started = microtime(true);
-        $process->start();
-        $told = 0.0;
-        while ($process->isRunning()) {
-            usleep(250000);
-            if ($progress && microtime(true) - $told >= 5) {
-                $told = microtime(true);
-                $written = count(glob("$out.part/*.dat*") ?: []);
-                $progress(__(':db: pg_dump has written :written of about :tables table files, :started', ['db' => $db, 'written' => $written, 'tables' => $tables, 'started' => BackupStore::pace($started, min($written, $tables), max(1, $tables))]), min($written, $tables), max(1, $tables));
-            }
-        }
-        if (! $process->isSuccessful()) {
+        try {
+            // The dump and the counts read one snapshot, so the counts are those of the dumped rows.
+            $rows = $this->pg->inSnapshot(DB::connection($connection), function (string $snapshot) use ($bin, $cfg, $db, $connection, $out, $progress, $started, $tables) {
+                $this->pg->run([$bin, '--format=directory', '--jobs='.$this->store->jobs(), '--compress=6', '--snapshot='.$snapshot, '--file='.$out.'.part'], $cfg, $db,
+                    function () use ($progress, $out, $db, $started, $tables) {
+                        $written = count(glob("$out.part/*.dat*") ?: []);
+                        $progress && $progress(__(':db: pg_dump has written :written of about :tables table files, :started', ['db' => $db, 'written' => $written, 'tables' => $tables, 'started' => BackupStore::pace($started, min($written, $tables), max(1, $tables))]), min($written, $tables), max(1, $tables));
+                    });
+
+                return $this->pg->counts(DB::connection($connection));
+            });
+        } catch (\RuntimeException $e) {
             $this->store->remove("$out.part");
-            throw new \RuntimeException("pg_dump failed for $db: ".mb_substr(trim($process->getErrorOutput()), 0, 500));
+            throw $e;
         }
         rename("$out.part", $out);
         $bytes = 0;
         $count = 0;
         foreach (scandir($out) ?: [] as $name) {
             if (is_file("$out/$name")) {
-                $size = (int) filesize("$out/$name");
-                $state['files']["$db/$name"] = ['bytes' => $size, 'sha256' => hash_file('sha256', "$out/$name")];
-                $bytes += $size;
+                $bytes += (int) filesize("$out/$name");
+                $state['files'] += $seal->put($dir, "$db/$name");
                 $count++;
             }
         }
         $progress && $progress(sprintf('%s: pg_dump done, %d files, %d bytes, %.1fs', $db, $count, $bytes, microtime(true) - $started), 1, 1);
 
-        return ['method' => 'pg_dump', 'format' => 'directory', 'tables' => $tables, 'files' => $count, 'bytes' => $bytes];
+        return ['method' => 'pg_dump', 'format' => 'directory', 'tables' => $tables, 'files' => $count, 'bytes' => $bytes, 'rows' => array_sum($rows), 'table_rows' => $rows];
     }
 
     /** One database through PHP, one file per table under $dir/$db. A table finished earlier is kept. */
-    private function dumpWithPhp(string $db, string $connection, string $dir, array &$state, ?callable $progress): array
+    private function dumpWithPhp(string $db, string $connection, string $dir, array &$state, ?callable $progress, SealedFolder $seal): array
     {
         $this->store->ensure("$dir/$db");
         $conn = DB::connection($connection);
@@ -177,10 +174,11 @@ class MatrixBackup
         $batch = $this->store->batchRows();
         $started = microtime(true);
         foreach ($names as $i => $table) {
-            $path = "$db/$table.jsonl.gz";
+            $clear = "$db/$table.jsonl.gz";
+            $path = $seal->stored($clear);
             if (! isset($state['files'][$path])) {
-                $rows = $this->streamTable($conn, $table, "$dir/$path", $batch);
-                $state['files'][$path] = ['bytes' => (int) filesize("$dir/$path"), 'sha256' => hash_file('sha256', "$dir/$path"), 'rows' => $rows];
+                $rows = $this->streamTable($conn, $table, "$dir/$clear", $batch);
+                $state['files'][$path] = $seal->put($dir, $clear)[$path] + ['rows' => $rows];
                 $this->store->writeProgress($dir, $state);
             }
             $progress && $progress(sprintf('%s.%s: %d rows, table %d of %d, %s', $db, $table, $state['files'][$path]['rows'], $i + 1, count($names), BackupStore::pace($started, $i + 1, count($names))), $i + 1, count($names));

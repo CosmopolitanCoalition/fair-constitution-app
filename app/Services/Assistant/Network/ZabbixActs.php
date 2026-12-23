@@ -9,10 +9,12 @@ use Illuminate\Http\Client\PendingRequest;
 /**
  * Lane network-voice (W-0738): the Zabbix calls of the assistant tools, in one place.
  *
- * UNVERIFIED: the method names, parameters and fields below follow the Zabbix API reference of
- * version 6 and 7 (event.acknowledge, item.get, history.get, trend.get, JSON-RPC 2.0 at
- * api_jsonrpc.php, the API token as a bearer token). They were not tried against a real Zabbix
- * server. Change them here, and only here, when a real server answers differently.
+ * Tried against a real server: Zabbix 7.0.33, on 2026-12-23 (work row W-0738). event.acknowledge,
+ * item.get, history.get and trend.get at api_jsonrpc.php (JSON-RPC 2.0, the API token as a bearer
+ * token) answer with the fields below; every value comes as text. After event.acknowledge with
+ * action 6 the event reads acknowledged "1" with the note, in event.get and in problem.get. The
+ * recorded answers are in tests/fixtures/monitoring/zabbix_7_0. Change a name here, and only here,
+ * when another version answers differently.
  *
  * The client comes from Integrations::client: the owner's own address and API token. The only
  * change these calls make in Zabbix is the acknowledgement a person approved on a card.

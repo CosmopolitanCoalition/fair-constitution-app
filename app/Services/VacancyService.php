@@ -219,7 +219,8 @@ class VacancyService
             'struck'       => $countback->struck,
             'sitting'      => $countback->sitting,
             'replacements' => $countback->replacements,
-        ]);
+        ], input: new \App\Domain\Counting\CountInput($input->candidacyIds, $input->seats, $input->ballots,
+            array_values(array_unique(array_merge($input->excluded, $struck))), $input->tieSeedBase));
 
         $vacancy->forceFill(['countback_tabulation_id' => $tabulation->id])->save();
 

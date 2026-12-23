@@ -40,14 +40,17 @@ final class MimeReader
             $text = self::plain($html);
         }
         [$fromEmail, $fromName] = self::address($headers['from'] ?? '');
+        // Text that names a wrong charset can hold bytes the database refuses. Those are replaced, so one bad mail never blocks the rest.
+        $clean = fn (?string $v): ?string => $v === null ? null : str_replace("\0", '', mb_scrub($v, 'UTF-8'));
+        $files = array_map(fn ($f) => ['name' => $clean($f['name']), 'mime' => $clean($f['mime'])] + $f, $files);
 
         return [
             'from_email' => $fromEmail,
-            'from_name' => $fromName,
-            'subject' => mb_substr(self::decodeHeader($headers['subject'] ?? ''), 0, 400),
-            'message_id' => self::messageId($headers['message-id'] ?? ''),
-            'in_reply_to' => self::messageId($headers['in-reply-to'] ?? ''),
-            'text' => trim((string) $text),
+            'from_name' => $clean($fromName),
+            'subject' => mb_substr((string) $clean(self::decodeHeader($headers['subject'] ?? '')), 0, 400),
+            'message_id' => $clean(self::messageId($headers['message-id'] ?? '')),
+            'in_reply_to' => $clean(self::messageId($headers['in-reply-to'] ?? '')),
+            'text' => trim((string) $clean($text)),
             'files' => $files,
         ];
     }

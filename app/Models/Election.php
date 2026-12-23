@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Only kinds general/special are writable in Phase B (engine-gated); the
  * full enum lands now so later phases do not migrate.
  *
+ * `ballot_public_key` (W-0762) is the half of the ballot key that closes a ballot at the cast.
  * `ballot_key_wrapped` (per-election sodium data key, wrapped by the app
  * key) is HIDDEN from serialization — it must never reach Inertia props
  * or API output.
@@ -106,6 +107,7 @@ class Election extends Model
     /** The wrapped ballot key must never serialize (design §B.5.2). */
     protected $hidden = [
         'ballot_key_wrapped',
+        'ballot_public_key',
     ];
 
     protected $casts = [

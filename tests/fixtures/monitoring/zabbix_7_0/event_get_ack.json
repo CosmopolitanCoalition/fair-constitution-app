@@ -1,0 +1,17 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "eventid": "26",
+   "acknowledged": "1",
+   "acknowledges": [
+    {
+     "action": "6",
+     "message": "Acknowledged by Test Owner",
+     "clock": "1798020651"
+    }
+   ]
+  }
+ ],
+ "id": 1
+}

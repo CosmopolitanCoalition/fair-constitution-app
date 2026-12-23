@@ -81,7 +81,36 @@ class DeviceActions
             return __('The :name cannot do that.', ['name' => $d['name']]);
         }
 
-        return $this->perform($userId, $d, $action, $value);
+        return $this->perform($userId, $d, $action, self::level($action, $value));
+    }
+
+    /**
+     * Play one sound file on the person's device with this key (W-0554): the device is given the web
+     * address of the file, then it is told to play. An empty text means it plays. Any other text says why not.
+     */
+    public function playFile(string $userId, string $key, string $url, string $title, string $mime): string
+    {
+        $d = collect($this->devices($userId))->firstWhere('key', $key);
+        if (! $d) {
+            return __('That speaker was not found.');
+        }
+        $actions = collect($d['template']['actions']);
+        $load = $actions->firstWhere('role', 'play_media');
+        $play = $actions->firstWhere('role', 'play');
+        if (! $load || ! $play) {
+            return __('The :name takes play, pause, skip and volume, but no chosen file.', ['name' => $d['name']]);
+        }
+        // The title stands inside a small XML text of its own, so its marks are written as XML first.
+        $plain = (string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $title);
+        $said = $this->perform($userId, $d, $load, ['link' => $url, 'title' => htmlspecialchars($plain, ENT_XML1 | ENT_SUBSTITUTE), 'mime' => $mime]);
+
+        return $said !== '' ? $said : $this->perform($userId, $d, $play, []);
+    }
+
+    /** @return array<string, string> the value of an action that takes one level */
+    private static function level(array $action, ?int $value): array
+    {
+        return $value !== null && isset($action['params'][0]) ? [$action['params'][0]['key'] => (string) $value] : [];
     }
 
     /**
@@ -122,7 +151,7 @@ class DeviceActions
             return __('The :name cannot do that.', ['name' => $d['name']]);
         }
 
-        return $this->perform($userId, $d, $action, $which === 'level' ? $value : null);
+        return $this->perform($userId, $d, $action, self::level($action, $which === 'level' ? $value : null));
     }
 
     /**
@@ -130,13 +159,10 @@ class DeviceActions
      *
      * @param  array{key: string, name: string, template: array<string, mixed>, config: array<string, mixed>}  $d
      * @param  array<string, mixed>  $action
+     * @param  array<string, string>  $given  the values of the action's fields
      */
-    private function perform(string $userId, array $d, array $action, ?int $value): string
+    private function perform(string $userId, array $d, array $action, array $given): string
     {
-        $given = [];
-        if ($value !== null && isset($action['params'][0])) {
-            $given[$action['params'][0]['key']] = (string) $value;
-        }
         $call = ConnectorTemplates::call($d['template'], (string) $action['id'], $d['config'], $given);
         if (is_string($call)) {
             return $call;
@@ -145,12 +171,21 @@ class DeviceActions
             $loaded = $this->integrations->load($userId, $d['key']);
             $out = $loaded ? $this->socketCall($userId, $d['key'], $d['template'], $loaded, $call, 4.0) : ['ok' => false];
 
+            if ($out['ok']) {
+                \App\Services\HomeCutover\HomeCutover::commandWorked($userId, $d['key']); // W-0667: the device was seen working
+            }
+
             return $out['ok'] ? '' : __('The :name did not do that.', ['name' => $d['name']]);
         }
         try {
             $client = $this->integrations->client($userId, $d['key']);
 
-            return $client && ConnectorTemplates::send($client->timeout(6), $call)->successful() ? '' : __('The :name refused that.', ['name' => $d['name']]);
+            $done = $client && ConnectorTemplates::send($client->timeout(6), $call)->successful();
+            if ($done) {
+                \App\Services\HomeCutover\HomeCutover::commandWorked($userId, $d['key']); // W-0667: the device was seen working
+            }
+
+            return $done ? '' : __('The :name refused that.', ['name' => $d['name']]);
         } catch (\Throwable) {
             return __('The :name did not answer.', ['name' => $d['name']]);
         }

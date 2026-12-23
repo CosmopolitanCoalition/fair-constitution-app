@@ -8,7 +8,10 @@ namespace App\Services\Integrations;
  *
  * The password is sent only on a protected line: the protected port from the start, or a plain port
  * after the server agreed to STARTTLS. When neither is possible the check stops before the password.
- * No mail is read and no mail is sent.
+ * The check reads no mail and sends no mail.
+ *
+ * imapLine() and smtpLine() do the same sign-in and hand the open line to the caller: ImapReader
+ * reads the inbox on it (W-0568) and SmtpSender sends one approved mail on it (W-0547).
  */
 final class MailServerCheck
 {
@@ -30,98 +33,136 @@ final class MailServerCheck
     /** @return array{ok: bool, reason: string, message: string} */
     public function imap(string $host, int $port, string $user, string $password): array
     {
+        [$line, $answer] = $this->imapLine($host, $port, $user, $password);
+        if ($line !== null) {
+            $line->send('a2 LOGOUT');
+            $line->close();
+        }
+
+        return $answer;
+    }
+
+    /**
+     * Signs in for reading. The line is open only when the sign-in worked. The caller closes it.
+     *
+     * @return array{0: ?MailLine, 1: array{ok: bool, reason: string, message: string}}
+     */
+    public function imapLine(string $host, int $port, string $user, string $password): array
+    {
         $port = $port > 0 ? $port : self::TLS_PORTS['imap'];
         if ($bad = self::refuse($host, $port, $user, $password)) {
-            return $bad;
+            return [null, $bad];
         }
         $tls = $port === self::TLS_PORTS['imap'];
         $line = ($this->dial)($host, $port, $tls);
         if (! $line instanceof MailLine) {
-            return self::out(false, 'unreachable', __('The mail server did not answer on port :port.', ['port' => $port]));
+            return [null, self::out(false, 'unreachable', __('The mail server did not answer on port :port.', ['port' => $port]))];
         }
+        $signedIn = false;
         try {
             $hello = $line->read();
             if ($hello === null || ! str_starts_with($hello, '* OK')) {
-                return self::out(false, 'other', __('Something answered, but not like a mail server for reading mail. Check the host name and the port.'));
+                return [null, self::out(false, 'other', __('Something answered, but not like a mail server for reading mail. Check the host name and the port.'))];
             }
             if (! $tls) {
                 $line->send('a0 STARTTLS');
                 $agreed = $this->tagged($line, 'a0');
                 if ($agreed === null || ! str_starts_with($agreed, 'a0 OK') || ! $line->startTls()) {
-                    return self::out(false, 'no_tls', __('The server offers no protected connection on port :port. The password was not sent.', ['port' => $port]));
+                    return [null, self::out(false, 'no_tls', __('The server offers no protected connection on port :port. The password was not sent.', ['port' => $port]))];
                 }
             }
             $line->send('a1 LOGIN '.self::quote($user).' '.self::quote($password));
             $answer = $this->tagged($line, 'a1');
             if ($answer !== null && str_starts_with($answer, 'a1 OK')) {
-                $line->send('a2 LOGOUT');
+                $signedIn = true;
 
-                return self::out(true, 'ok', __('The mail server accepted the user name and the password.'));
+                return [$line, self::out(true, 'ok', __('The mail server accepted the user name and the password.'))];
             }
 
-            return $answer === null
+            return [null, $answer === null
                 ? self::out(false, 'unreachable', __('The mail server stopped answering during the sign-in.'))
-                : self::out(false, 'refused', __('The mail server refused the user name or the password.'));
+                : self::out(false, 'refused', __('The mail server refused the user name or the password.'))];
         } finally {
-            $line->close();
+            if (! $signedIn) {
+                $line->close();
+            }
         }
     }
 
     /** @return array{ok: bool, reason: string, message: string} */
     public function smtp(string $host, int $port, string $user, string $password): array
     {
+        [$line, $answer] = $this->smtpLine($host, $port, $user, $password);
+        if ($line !== null) {
+            $line->send('QUIT');
+            $line->close();
+        }
+
+        return $answer;
+    }
+
+    /**
+     * Signs in for sending. The line is open only when the sign-in worked. The caller closes it.
+     *
+     * @return array{0: ?MailLine, 1: array{ok: bool, reason: string, message: string}}
+     */
+    public function smtpLine(string $host, int $port, string $user, string $password): array
+    {
         $port = $port > 0 ? $port : self::TLS_PORTS['smtp'];
         if ($bad = self::refuse($host, $port, $user, $password)) {
-            return $bad;
+            return [null, $bad];
         }
         $tls = $port === self::TLS_PORTS['smtp'];
         $line = ($this->dial)($host, $port, $tls);
         if (! $line instanceof MailLine) {
-            return self::out(false, 'unreachable', __('The mail server did not answer on port :port.', ['port' => $port]));
+            return [null, self::out(false, 'unreachable', __('The mail server did not answer on port :port.', ['port' => $port]))];
         }
+        $signedIn = false;
         try {
             if ($this->reply($line)[0] !== 220) {
-                return self::out(false, 'other', __('Something answered, but not like a mail server for sending mail. Check the host name and the port.'));
+                return [null, self::out(false, 'other', __('Something answered, but not like a mail server for sending mail. Check the host name and the port.'))];
             }
             $line->send('EHLO '.self::helloName());
             [$code, $lines] = $this->reply($line);
             if ($code !== 250) {
-                return self::out(false, 'other', __('The mail server did not accept the greeting of this box.'));
+                return [null, self::out(false, 'other', __('The mail server did not accept the greeting of this box.'))];
             }
             if (! $tls) {
                 $offers = (bool) preg_grep('/^250[ -]STARTTLS\b/i', $lines);
                 if (! $offers) {
-                    return self::out(false, 'no_tls', __('The server offers no protected connection on port :port. The password was not sent.', ['port' => $port]));
+                    return [null, self::out(false, 'no_tls', __('The server offers no protected connection on port :port. The password was not sent.', ['port' => $port]))];
                 }
                 $line->send('STARTTLS');
                 if ($this->reply($line)[0] !== 220 || ! $line->startTls()) {
-                    return self::out(false, 'no_tls', __('The protected connection could not be started. The password was not sent.'));
+                    return [null, self::out(false, 'no_tls', __('The protected connection could not be started. The password was not sent.'))];
                 }
                 $line->send('EHLO '.self::helloName());
                 if ($this->reply($line)[0] !== 250) {
-                    return self::out(false, 'other', __('The mail server did not accept the greeting of this box.'));
+                    return [null, self::out(false, 'other', __('The mail server did not accept the greeting of this box.'))];
                 }
             }
             $line->send('AUTH PLAIN '.base64_encode("\0".$user."\0".$password));
             $code = $this->reply($line)[0];
             if ($code === 235) {
-                $line->send('QUIT');
+                $signedIn = true;
 
-                return self::out(true, 'ok', __('The mail server accepted the user name and the password.'));
+                return [$line, self::out(true, 'ok', __('The mail server accepted the user name and the password.'))];
             }
 
-            return match (true) {
+            return [null, match (true) {
                 $code === 0 => self::out(false, 'unreachable', __('The mail server stopped answering during the sign-in.')),
                 in_array($code, [530, 534, 535], true) => self::out(false, 'refused', __('The mail server refused the user name or the password.')),
                 default => self::out(false, 'other', __('The mail server answered the sign-in with code :code.', ['code' => $code])),
-            };
+            }];
         } finally {
-            $line->close();
+            if (! $signedIn) {
+                $line->close();
+            }
         }
     }
 
     /** Reads lines until the line that carries the tag. Null when the server closed first. */
-    private function tagged(MailLine $line, string $tag): ?string
+    public function tagged(MailLine $line, string $tag): ?string
     {
         for ($i = 0; $i < self::MAX_LINES; $i++) {
             $text = $line->read();
@@ -141,7 +182,7 @@ final class MailServerCheck
      *
      * @return array{0: int, 1: list<string>} the code (0 when the server closed) and the lines
      */
-    private function reply(MailLine $line): array
+    public function reply(MailLine $line): array
     {
         $lines = [];
         for ($i = 0; $i < self::MAX_LINES; $i++) {

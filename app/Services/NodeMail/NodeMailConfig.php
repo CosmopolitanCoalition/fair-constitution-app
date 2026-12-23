@@ -2,6 +2,10 @@
 
 namespace App\Services\NodeMail;
 
+use App\Services\Credentials\Domains\CertificateIssuer;
+use App\Support\CredentialVault;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -15,6 +19,9 @@ use Illuminate\Support\Str;
  *   own_senders   the same domains as an access list. A client inside the box may send only from them.
  *   settings.env  the host name, the size limit and the address of the app inside the box network.
  *   inbound.secret  the shared secret, made once.
+ *
+ *   tls.crt, tls.key  the certificate of the mail host, when the domain has an issued one (DomainAssets).
+ *                   Without one the container makes its own certificate.
  *
  * Recipients are not listed in a file. The container asks the app for each recipient while the
  * sender is still connected (NodeMailInbox::check), so a new address works at once.
@@ -95,6 +102,85 @@ class NodeMailConfig
             }
             @chmod($secretFile, 0640);
             $written[] = 'inbound.secret';
+        }
+
+        return array_merge($written, $this->writeCertificate($dir));
+    }
+
+    /**
+     * W-0501: the issued certificate that names the mail host and lasts longest, with its key. Null when
+     * the node holds none.
+     *
+     * @return array{certificate: string, key: string}|null
+     */
+    public function certificate(): ?array
+    {
+        $host = $this->domains->mailHost();
+        if ($host === null || ! Schema::hasTable('credential_assets') || ! function_exists('openssl_x509_parse')) {
+            return null;
+        }
+        // The certificate is kept under the mail host itself or under one of the names above it.
+        $labels = explode('.', $host);
+        $names = array_map(fn ($i) => implode('.', array_slice($labels, $i)), range(0, max(0, count($labels) - 2)));
+        $rows = DB::table('credential_assets')->where('asset_type', 'certificate')->where('state', CertificateIssuer::ISSUED)->whereIn('domain', $names)
+            ->where('expires_at', '>', now())->whereNotNull('certificate_pem')->orderByDesc('expires_at')->limit(20)->get(['credential_id', 'certificate_pem']);
+        foreach ($rows as $row) {
+            if (! self::names((string) $row->certificate_pem, $host)) {
+                continue;
+            }
+            $secret = DB::table('user_secrets')->where('id', $row->credential_id)->first();
+            $key = $secret ? CredentialVault::open($secret) : null;
+            if ($key !== null && @openssl_x509_check_private_key((string) $row->certificate_pem, $key) === true) {
+                return ['certificate' => trim((string) $row->certificate_pem)."\n", 'key' => trim($key)."\n"];
+            }
+        }
+
+        return null;
+    }
+
+    /** Does the certificate name this host, or a wildcard one label above it? */
+    private static function names(string $pem, string $host): bool
+    {
+        $info = @openssl_x509_parse($pem);
+        if (! is_array($info)) {
+            return false;
+        }
+        $wild = '*.'.substr($host, (int) strpos($host, '.') + 1);
+        $has = array_map(fn ($e) => strtolower(trim(str_replace('DNS:', '', $e))), explode(',', (string) ($info['extensions']['subjectAltName'] ?? '')));
+        $cn = $info['subject']['CN'] ?? null;
+        if (is_string($cn)) {
+            $has[] = strtolower($cn);
+        }
+
+        return in_array($host, $has, true) || in_array($wild, $has, true);
+    }
+
+    /** @return list<string> */
+    private function writeCertificate(string $dir): array
+    {
+        $held = $this->certificate();
+        $written = [];
+        // The key comes first, so the container never sees a new certificate without its key.
+        foreach (['tls.key' => $held['key'] ?? null, 'tls.crt' => $held['certificate'] ?? null] as $name => $text) {
+            $path = $dir.DIRECTORY_SEPARATOR.$name;
+            if ($text === null) {
+                if (is_file($path) && @unlink($path)) {
+                    $written[] = $name.' (removed)';
+                }
+
+                continue;
+            }
+            if (is_file($path) && (string) @file_get_contents($path) === $text) {
+                continue;
+            }
+            if (! is_file($path)) {
+                @touch($path);
+            }
+            @chmod($path, 0640);
+            if (@file_put_contents($path, $text) === false) {
+                throw new \RuntimeException(__('The file could not be written: :path', ['path' => $path]));
+            }
+            $written[] = $name;
         }
 
         return $written;

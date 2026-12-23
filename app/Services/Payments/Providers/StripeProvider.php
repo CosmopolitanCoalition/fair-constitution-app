@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Http;
  * UNVERIFIED: every address, field name and event name below is written from Stripe's public
  * reference and has not been tried with a Stripe test account yet. They are all in this one class.
  *
- * The narrowest key is a restricted key that may only write Checkout Sessions. The signing secret
+ * The narrowest key is a restricted key that may only write Checkout Sessions (Stripe lets such a key
+ * read them too, which finish() uses). The signing secret
  * is the one Stripe shows for the notice address the owner adds in the Stripe dashboard.
  */
 final class StripeProvider implements PaymentProvider
@@ -31,8 +32,16 @@ final class StripeProvider implements PaymentProvider
 
     public const EVENT_RENEWAL = 'invoice.paid';
 
+    /** The notice of a payment that reached the owner some days after the checkout (a bank debit). */
+    public const EVENT_LATER = 'checkout.session.async_payment_succeeded';
+
     /** The name the node gives its button id in the provider's metadata. */
     public const META_BUTTON = 'cga_button';
+
+    /** The name the node gives the membership a dues payment is for. */
+    public const META_SUBJECT = 'cga_subject';
+
+    private const SESSION_PATTERN = '/^cs_[A-Za-z0-9_]{5,200}$/';
 
     private const KEY_PATTERN = '/^(sk|rk)_(test|live)_[A-Za-z0-9]{10,200}$/';
 
@@ -84,9 +93,12 @@ final class StripeProvider implements PaymentProvider
             $price['recurring'] = ['interval' => $button['interval']];
         }
         $meta = [self::META_BUTTON => $button['id']];
+        if (($button['subject'] ?? null) !== null) {
+            $meta[self::META_SUBJECT] = $button['subject'];
+        }
         $fields = [
             'mode' => $recurring ? 'subscription' : 'payment',
-            'success_url' => $returnUrl.'?result=paid',
+            'success_url' => $returnUrl.'?result=paid&session_id={CHECKOUT_SESSION_ID}', // Stripe writes the id of the session here
             'cancel_url' => $returnUrl.'?result=cancelled',
             'client_reference_id' => $button['id'],
             'metadata' => $meta,
@@ -111,10 +123,38 @@ final class StripeProvider implements PaymentProvider
         return self::CHECKOUT_HOSTS;
     }
 
-    public function finish(array $account, string $key, string $ref): bool
+    /** Stripe takes the payment on its own page. The node asks Stripe whether this session was paid. */
+    public function finish(array $account, string $key, string $ref): array
     {
-        // Stripe takes the payment on its own page. Nothing is left for the node to do.
-        return true;
+        if (! preg_match(self::SESSION_PATTERN, $ref)) {
+            return ['state' => 'failed', 'payment' => null, 'report' => null];
+        }
+        try {
+            $r = Http::timeout(15)->acceptJson()->withToken($key)->get(self::API.self::CHECKOUT_PATH.'/'.$ref);
+        } catch (\Throwable) {
+            return ['state' => 'waiting', 'payment' => null, 'report' => null];
+        }
+        $o = $r->json();
+        if (! $r->successful() || ! is_array($o) || ($o['id'] ?? '') !== $ref || ($o['payment_status'] ?? '') !== 'paid') {
+            return ['state' => 'waiting', 'payment' => null, 'report' => null];
+        }
+
+        // A session stays open for one day at most, so its own time is the time of the payment within a day.
+        return ['state' => 'paid', 'payment' => mb_substr($ref, 0, 120), 'report' => self::sessionReport($o, (int) ($o['created'] ?? now()->getTimestamp()))];
+    }
+
+    /** The payment a finished checkout session holds. The notice and the return of the payer read it the same way. */
+    private static function sessionReport(array $o, int $when): array
+    {
+        return [
+            'amount_minor' => (int) ($o['amount_total'] ?? 0),
+            'currency' => strtoupper((string) ($o['currency'] ?? '')),
+            'ref' => self::text($o['payment_intent'] ?? null) ?? self::text($o['subscription'] ?? null) ?? self::text($o['id'] ?? null),
+            'button' => self::text($o['metadata'][self::META_BUTTON] ?? null) ?? self::text($o['client_reference_id'] ?? null),
+            'subject' => self::text($o['metadata'][self::META_SUBJECT] ?? null),
+            'payer' => self::text($o['customer_details']['name'] ?? null),
+            'paid_at' => $when,
+        ];
     }
 
     public function verify(string $body, array $headers, array $account, string $signing, ?string $key): ?array
@@ -147,29 +187,24 @@ final class StripeProvider implements PaymentProvider
         $o = is_array($event['data']['object'] ?? null) ? $event['data']['object'] : [];
         $when = (int) ($event['created'] ?? time());
         $report = null;
-        if (($event['type'] ?? '') === self::EVENT_CHECKOUT && ($o['payment_status'] ?? '') === 'paid') {
-            $report = [
-                'amount_minor' => (int) ($o['amount_total'] ?? 0),
-                'currency' => strtoupper((string) ($o['currency'] ?? '')),
-                'ref' => self::text($o['payment_intent'] ?? null) ?? self::text($o['subscription'] ?? null) ?? self::text($o['id'] ?? null),
-                'button' => self::text($o['metadata'][self::META_BUTTON] ?? null) ?? self::text($o['client_reference_id'] ?? null),
-                'payer' => self::text($o['customer_details']['name'] ?? null),
-                'paid_at' => $when,
-            ];
+        if (in_array($event['type'] ?? '', [self::EVENT_CHECKOUT, self::EVENT_LATER], true) && ($o['payment_status'] ?? '') === 'paid') {
+            $report = self::sessionReport($o, $when);
         } elseif (($event['type'] ?? '') === self::EVENT_RENEWAL && ($o['billing_reason'] ?? '') === 'subscription_cycle') {
             // The first charge of a subscription is reported by the finished checkout. Only the later charges are reported here.
+            $meta = ($o['subscription_details']['metadata'] ?? null) ?: ($o['parent']['subscription_details']['metadata'] ?? []);
             $report = [
                 'amount_minor' => (int) ($o['amount_paid'] ?? 0),
                 'currency' => strtoupper((string) ($o['currency'] ?? '')),
                 'ref' => self::text($o['id'] ?? null),
-                'button' => self::text($o['subscription_details']['metadata'][self::META_BUTTON] ?? null)
-                    ?? self::text($o['parent']['subscription_details']['metadata'][self::META_BUTTON] ?? null),
+                'button' => self::text($meta[self::META_BUTTON] ?? null),
+                'subject' => self::text($meta[self::META_SUBJECT] ?? null),
                 'payer' => self::text($o['customer_name'] ?? null),
                 'paid_at' => $when,
             ];
         }
 
-        return ['event_id' => mb_substr($event['id'], 0, 120), 'report' => $report];
+        // The session or the invoice names the payment: its id is the same in every notice about it.
+        return ['event_id' => mb_substr($event['id'], 0, 120), 'payment' => self::text($o['id'] ?? null), 'report' => $report];
     }
 
     private static function text(mixed $value): ?string

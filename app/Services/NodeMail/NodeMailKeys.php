@@ -163,11 +163,13 @@ class NodeMailKeys
 
     /**
      * Signs a message with the key of the sender's domain. A domain with no key returns the message
-     * as it is. The use is recorded on the credential.
+     * as it is. The use is recorded on the credential. A household or organization name under this box
+     * has no key of its own: its mail carries the signature of the box name above it.
      */
     public function sign(Message $message, string $domain, ?string $actorId = null): Message
     {
-        $row = $this->row($domain);
+        $origin = $this->domains->origin();
+        $row = $this->row($domain) ?? ($origin !== null && str_ends_with(strtolower($domain), '.'.$origin) ? $this->row($origin) : null);
         if ($row === null) {
             return $message;
         }
@@ -176,7 +178,7 @@ class NodeMailKeys
         if ($private === null || $private === '') {
             return $message;
         }
-        $signer = new DkimSigner($private, strtolower($domain), (string) ($row->issuer ?: $this->settings->selector()));
+        $signer = new DkimSigner($private, (string) $row->domain, (string) ($row->issuer ?: $this->settings->selector()));
         $signed = $signer->sign($message);
         $this->access->log((object) ['id' => $row->credential_id], $actorId, 'sign', 'ok', null, 'dkim');
 

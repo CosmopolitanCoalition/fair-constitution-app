@@ -778,6 +778,15 @@ class VoiceCommands
                 return __('Reply dropped. Nothing was sent.');
             }
         }
+        // W-0568: copies the connected mailboxes now. The copy runs apart, so the answer comes at once.
+        if (preg_match('/^(get|fetch|copy|check for)( me)?( my| the| any)?( new)? (mail|email|emails)( now)?$/', $t)) {
+            if (($no = $this->refused($uid, 'inbox')) !== null) {
+                return $no;
+            }
+            $n = app(\App\Services\Mailboxes\Mailboxes::class)->copyAll($uid);
+
+            return $n === 0 ? __('You have no connected mailbox. Connect one on the mail page.') : __('I am getting your new mail. Say read my mail in a moment.');
+        }
         if (preg_match('/^(read|check)( me)?( my| the)?( unread| new)? (mail|email|emails|inbox)$/', $t)) {
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;

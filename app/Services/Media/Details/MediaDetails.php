@@ -56,6 +56,12 @@ class MediaDetails
     /** How many times one item is tried before it is marked as failed. */
     private const TRIES = 3;
 
+    /** The mark of an item that has its details but whose picture did not arrive. */
+    private const NO_PICTURE = 'The picture did not arrive.';
+
+    /** Seconds before a picture that did not arrive is asked for again. */
+    private const PICTURE_WAIT = 10;
+
     /** The most items one page of the list gives. */
     private const PAGE = 60;
 
@@ -330,6 +336,7 @@ class MediaDetails
             'backdrop' => $r->backdrop_path !== null ? '/workspace/media/details/'.$r->id.'/art/backdrop'.$v : null,
             'provider' => $r->provider !== null ? (string) $r->provider : null,
             'picked' => (string) $r->state === 'picked',
+            'picture_late' => (string) ($r->error ?? '') === self::NO_PICTURE,
             'error' => $r->error !== null ? (string) $r->error : null,
         ];
     }
@@ -363,6 +370,7 @@ class MediaDetails
         } else {
             // A new run tries again the items that failed before.
             DB::table(self::TABLE)->where('user_id', $userId)->where('state', 'failed')->update(['state' => 'pending', 'tries' => 0, 'updated_at' => $now]);
+            DB::table(self::TABLE)->where('user_id', $userId)->whereIn('state', ['matched', 'picked'])->where('error', self::NO_PICTURE)->update(['tries' => 0]);
             $fresh = ['state' => 'finding', 'pending' => json_encode([['', 0, 0]]), 'found' => 0, 'looked' => 0, 'look_ms' => 0,
                 'resume_at' => null, 'message' => null, 'started_at' => $now, 'finished_at' => null, 'updated_at' => $now];
             if ($run !== null) {
@@ -462,6 +470,9 @@ class MediaDetails
 
         $row = DB::table(self::TABLE)->where('user_id', $userId)->where('state', 'pending')->whereIn('kind', $kinds)
             ->orderBy('created_at')->orderBy('path')->orderBy('id')->first();
+        if ($row === null && ($again = $this->pictureAgain($userId, $kinds)) !== null) {
+            return $again;
+        }
         if ($row === null) {
             DB::table(self::RUNS)->where('user_id', $userId)->whereIn('state', self::ACTIVE)->update(['state' => 'done', 'message' => null, 'finished_at' => now(), 'updated_at' => now()]);
 
@@ -497,6 +508,38 @@ class MediaDetails
         ]);
 
         return ['more' => true, 'wait_ms' => self::delayMs()];
+    }
+
+    /**
+     * After the last item: an item that has its details but not its picture is asked for once more,
+     * after a pause. The picture server of a catalogue is often slow, and one late answer must not
+     * leave an album with no cover. Null when no such item is left.
+     *
+     * @param  list<string>  $kinds
+     * @return array{more: bool, wait_ms: int}|null
+     */
+    private function pictureAgain(string $userId, array $kinds): ?array
+    {
+        $row = DB::table(self::TABLE)->where('user_id', $userId)->whereIn('state', ['matched', 'picked'])->where('error', self::NO_PICTURE)
+            ->where('tries', '<', self::TRIES)->whereNotNull('provider_ref')->whereIn('kind', $kinds)->orderBy('looked_at')->orderBy('id')->first();
+        $p = $row !== null ? $this->providerFor($userId, (string) $row->kind) : null;
+        if ($p === null) {
+            return null;
+        }
+        $due = Carbon::parse($row->looked_at ?? $row->updated_at)->getTimestamp() + self::PICTURE_WAIT;
+        $left = $due - now()->getTimestamp();
+        if ($left > 0) {
+            DB::table(self::RUNS)->where('user_id', $userId)->whereIn('state', self::ACTIVE)->update(['state' => 'waiting', 'resume_at' => now()->addSeconds($left),
+                'message' => __('A picture did not arrive. It is asked for again after the time shown.'), 'updated_at' => now()]);
+
+            return ['more' => true, 'wait_ms' => $left * 1000];
+        }
+        $out = $this->apply($userId, $row, $p, (string) $row->provider_ref, (string) $row->state === 'picked', true);
+        if ($out['status'] !== 'ok') {
+            DB::table(self::TABLE)->where('id', $row->id)->update(['tries' => (int) $row->tries + 1, 'looked_at' => now(), 'updated_at' => now()]);
+        }
+
+        return ['more' => true, 'wait_ms' => $out['retry_after'] !== null ? max(1, (int) $out['retry_after']) * 1000 : self::delayMs()];
     }
 
     /** Marks a run that cannot go on, so the page does not show it as running. */
@@ -671,26 +714,29 @@ class MediaDetails
     /**
      * Reads the details of one result, stores the art beside the item and keeps the row. A picture
      * this node stored for an earlier match is removed first, so a new match never keeps old art.
+     * A picture that did not arrive leaves a mark on the row, and the run asks for it again at its end.
+     * "again" is that second ask: a details call that fails then leaves the row as it is.
      *
      * @return array{status: string, retry_after: ?int}
      */
-    private function apply(string $userId, object $row, DetailsProvider $p, string $ref, bool $picked): array
+    private function apply(string $userId, object $row, DetailsProvider $p, string $ref, bool $picked, bool $again = false): array
     {
         $d = $p->details($userId, (string) $row->kind, $ref);
         if (in_array($d['status'], ['limited', 'no_key', 'refused'], true)) {
             return ['status' => $d['status'], 'retry_after' => $d['retry_after']];
         }
         if ($d['status'] !== 'ok' || ! is_array($d['details'])) {
-            return $picked ? ['status' => 'failed', 'retry_after' => null] : $this->failRow($row, __('The catalogue did not give the details.'));
+            return $picked || $again ? ['status' => 'failed', 'retry_after' => null] : $this->failRow($row, __('The catalogue did not give the details.'));
         }
         $details = $d['details'];
         $root = $this->folder->root($userId);
-        $poster = [$row->poster_path, (bool) $row->poster_downloaded];
-        $backdrop = [$row->backdrop_path, (bool) $row->backdrop_downloaded];
+        $poster = [$row->poster_path, (bool) $row->poster_downloaded, false];
+        $backdrop = [$row->backdrop_path, (bool) $row->backdrop_downloaded, false];
         if ($root !== null) {
             $poster = $this->storeArt($userId, $root, $row, 'poster', $details['poster_url'] ?? null, $p);
             $backdrop = $this->storeArt($userId, $root, $row, 'backdrop', $details['backdrop_url'] ?? null, $p);
         }
+        $late = $poster[2] || $backdrop[2];
         $artist = $details['artist'] ?? null;
         $info = $details['artist_info'] ?? null;
         $more = $this->keepsArtistInfo() ? ['artist_info' => is_array($info) ? json_encode($info) : null] : [];
@@ -703,7 +749,7 @@ class MediaDetails
             'artist' => is_string($artist) && $artist !== '' ? mb_substr($artist, 0, 300) : $row->artist,
             'poster_path' => $poster[0], 'poster_downloaded' => $poster[1],
             'backdrop_path' => $backdrop[0], 'backdrop_downloaded' => $backdrop[1],
-            'tries' => 0, 'error' => null, 'looked_at' => now(), 'updated_at' => now(),
+            'tries' => $late && $again ? (int) $row->tries + 1 : 0, 'error' => $late ? self::NO_PICTURE : null, 'looked_at' => now(), 'updated_at' => now(),
         ]);
 
         return ['status' => 'ok', 'retry_after' => null];
@@ -796,9 +842,10 @@ class MediaDetails
     /**
      * Stores one picture beside the item and gives its path and whether this node wrote it. Art
      * that was there before stays and is used. A picture that is too large or is not a JPEG is
-     * not stored.
+     * not stored. The third value is true when the picture server did not answer in time or was
+     * busy, so the picture is worth asking for again. An address with no picture is not.
      *
-     * @return array{0: ?string, 1: bool}
+     * @return array{0: ?string, 1: bool, 2: bool}
      */
     private function storeArt(string $userId, string $root, object $row, string $which, ?string $url, DetailsProvider $p): array
     {
@@ -809,30 +856,33 @@ class MediaDetails
         }
         $local = $this->localArt($root, $row, $which);
         if ($local !== null) {
-            return [$local, false];
+            return [$local, false, false];
         }
         $place = $this->artPlace($root, $row, $which);
         if ($place === null || $url === null || $url === '') {
-            return [null, false];
+            return [null, false, false];
         }
         $got = $p->art($userId, $url);
         $bytes = $got['bytes'] ?? null;
+        if (in_array($got['status'], ['unreachable', 'limited'], true)) {
+            return [null, false, true];
+        }
         if ($got['status'] !== 'ok' || ! is_string($bytes) || strlen($bytes) > self::artMaxBytes() || ! str_starts_with($bytes, "\xFF\xD8\xFF")) {
-            return [null, false];
+            return [null, false, false];
         }
         $target = $place['dir'].DIRECTORY_SEPARATOR.$place['ours'];
         if (file_exists($target) || is_link($target)) {
-            return [null, false];
+            return [null, false, false];
         }
         // Written beside the target, then moved in one step, so a stop never leaves half a picture.
         $part = $target.'.part';
         if (@file_put_contents($part, $bytes) !== strlen($bytes) || ! @rename($part, $target)) {
             @unlink($part);
 
-            return [null, false];
+            return [null, false, false];
         }
 
-        return [ltrim($place['dir_rel'].'/'.$place['ours'], '/'), true];
+        return [ltrim($place['dir_rel'].'/'.$place['ours'], '/'), true, false];
     }
 
     /** Removes a picture this node wrote. A link, or a path that leaves the folder, is left alone. */

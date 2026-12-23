@@ -103,6 +103,10 @@ class MonitorPoller
         $open = $this->zabbix->openProblems($client, $size, $pages);
         foreach ($open['items'] as $p) {
             $this->problems->seen($source, $p);
+            // An acknowledgement made in Zabbix itself, or one of this box that was answered too late, shows on the node.
+            if ($p['acknowledged'] ?? false) {
+                $this->problems->acknowledgedThere($source, $p['id']);
+            }
         }
         // The problems the node holds open are asked about by id, a page at a time.
         $ids = DB::table('monitor_problems')->where('source_id', $source->id)->where('status', 'open')->orderBy('opened_at')
@@ -148,15 +152,17 @@ class MonitorPoller
         $pages = max(1, (int) config('monitoring.max_pages', 10));
         $config = json_decode((string) DB::table('user_integrations')->where('user_id', $source->user_id)->where('provider', $source->provider)->value('config'), true) ?: [];
         $siteName = trim((string) ($config['site'] ?? '')) ?: 'default';
-        $siteId = $this->unifi->siteId($client, $siteName);
+        // A console serves the paths under a prefix, a self-hosted controller without one. The read finds which.
+        $prefix = $this->unifi->prefix($client);
+        $siteId = $this->unifi->siteId($client, $siteName, $prefix);
         if ($siteId === null) {
             return __('The UniFi controller has no site named :site_name.', ['site_name' => mb_substr($siteName, 0, 40)]);
         }
-        $devices = $this->unifi->devices($client, $siteId, $size, $pages);
+        $devices = $this->unifi->devices($client, $siteId, $size, $pages, $prefix);
         $this->network->devices($source, $devices['items']);
-        $this->network->wan($source, $this->unifi->wanUp($client, $siteName));
+        $this->network->wan($source, $this->unifi->wanUp($client, $siteName, $prefix));
         if (MonitorSources::networks($source) !== []) {
-            $this->network->clients($source, $this->unifi->clients($client, $siteId, $size, $pages));
+            $this->network->clients($source, $this->unifi->clients($client, $siteId, $size, $pages, $prefix));
         }
 
         return null;

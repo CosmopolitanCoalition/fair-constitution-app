@@ -725,9 +725,12 @@ class LegislatureController extends Controller
         // has about 650,000 descendants) and held one query for minutes.
         // Stops here when the browser has left or the page's time is up (lane page-abort, W-0672).
         \App\Support\PageAbort::check();
+        // One reader for the whole page, so the districts and their members are read once (W-0670).
+        $memberReader = $this->districting instanceof \App\Services\Districting\DistrictPageSeats
+            ? $this->districting->reader() : new \App\Support\DistrictMemberReader();
         // One row per child with its district: three index reads (App\Support\DistrictChildRows).
         // type_a_apportioned comes from computeSeatBudget() below.
-        $children = \App\Support\DistrictChildRows::read((string) $scopeId, (string) $legislature_id, $mapId, (float) $quota);
+        $children = \App\Support\DistrictChildRows::read((string) $scopeId, (string) $legislature_id, $mapId, (float) $quota, reader: $memberReader);
 
         // Giant children of this scope, by the cascade (the one-frame law).
         // giantChildrenForScope() returns direct children of the scope only,
@@ -738,7 +741,7 @@ class LegislatureController extends Controller
             array_map('strval', array_keys($this->districting->giantChildrenForScope($scopeId, $legislature_id))),
             fn ($id) => $id !== (string) $scopeId && preg_match($uuidShape, $id)
         ));
-        $childSeats = \App\Support\DistrictChildSeats::sums((string) $scopeId, $giantChildIds, (string) $legislature_id, $mapId);
+        $childSeats = \App\Support\DistrictChildSeats::sums((string) $scopeId, $giantChildIds, (string) $legislature_id, $mapId, reader: $memberReader);
         foreach ($children as $c) {
             $c->child_assigned_seats = $childSeats[$c->id]['seats'] ?? 0;
             $c->child_bonus_seats    = $childSeats[$c->id]['bonus'] ?? 0;
@@ -760,24 +763,13 @@ class LegislatureController extends Controller
 
         // Drawn-district seats per DIRECT child (Phase 5e): a childless leaf
         // giant holds its seats on district_subdivisions rows, keyed by
-        // parent_jurisdiction_id — one grouped sum over the (tiny, indexed)
-        // subdivisions table gives every leaf-giant child its progress figure.
+        // parent_jurisdiction_id. One sum over the drawn pieces of this map
+        // gives every leaf-giant child its progress figure.
         // Joined through live legislature_districts so a retired plan's rows
         // never count. Emitted as the ADDITIVE `drawn_seats` children prop.
         $drawnSeatsByChild = [];
         if (count($children) > 0) {
-            $drawnSeatsByChild = DB::table('district_subdivisions as ds')
-                ->join('legislature_district_jurisdictions as ldj', 'ldj.subdivision_id', '=', 'ds.id')
-                ->join('legislature_districts as ld', 'ld.id', '=', 'ldj.district_id')
-                ->whereIn('ds.parent_jurisdiction_id', array_map(fn ($c) => $c->id, $children))
-                ->whereNull('ds.deleted_at')
-                ->whereNull('ld.deleted_at')
-                ->where('ld.legislature_id', $legislature_id)
-                ->when($mapId !== null, fn ($q) => $q->where('ld.map_id', $mapId))
-                ->groupBy('ds.parent_jurisdiction_id')
-                ->selectRaw('ds.parent_jurisdiction_id AS cid, SUM(ld.seats)::int AS s')
-                ->pluck('s', 'cid')
-                ->all();
+            $drawnSeatsByChild = $memberReader->drawnSeats((string) $legislature_id, $mapId);
         }
 
         // ── Non-giant quota adjustment ────────────────────────────────────────
@@ -834,17 +826,23 @@ class LegislatureController extends Controller
         // color_index is NOT pulled here — it's computed below from the
         // adjacency graph of the result set (colorIndicesForDistricts()).
         \App\Support\PageAbort::check();
-        // The member list of the legislature's districts is read first, as one set. The children
-        // of the scope then join it from the covering index, so no place row is read per member.
-        $dmRows = DB::select("
-            WITH m AS MATERIALIZED (
-                SELECT ld.id AS district_id, ldj.jurisdiction_id
-                  FROM legislature_districts ld
-                  JOIN legislature_district_jurisdictions ldj
-                    ON ldj.district_id = ld.id AND ldj.jurisdiction_id IS NOT NULL
-                 WHERE ld.legislature_id = :leg_id
-                   AND ld.deleted_at IS NULL
-                   {$mapFilter}
+        // W-0670: the statement starts from the few districts that hold a child of this scope
+        // (DistrictChildRows found them) and reads the children from the covering index. The old
+        // statement started from every member of the legislature's map and read one place row for
+        // each: 5,085 rows for Brazil, to keep 27.
+        $scopeDistrictIds = array_values(array_unique(array_merge([], ...array_map(fn ($c) => $c->district_ids, $children))));
+        $childCountOf     = array_column($children, 'child_count', 'id');
+        $scopeDistrictList = implode(', ', array_map(fn (string $id) => DB::getPdo()->quote($id), $scopeDistrictIds));
+        $dmRows = $scopeDistrictIds === [] ? [] : DB::select("
+            WITH kids AS MATERIALIZED (
+                SELECT id, name, population, iso_code, adm_level
+                  FROM jurisdictions
+                 WHERE parent_id = :scope_id AND deleted_at IS NULL
+            ), m AS MATERIALIZED (
+                SELECT ldj.district_id, ldj.jurisdiction_id
+                  FROM legislature_district_jurisdictions ldj
+                 WHERE ldj.district_id IN ({$scopeDistrictList})
+                   AND ldj.jurisdiction_id IS NOT NULL
             )
             SELECT
                 ld.id               AS district_id,
@@ -867,8 +865,6 @@ class LegislatureController extends Controller
                 j.iso_code          AS jiso,
                 j.adm_level         AS jadm,
                 ROUND(CAST(j.population AS numeric) / :quota, 4) AS jfrac,
-                (SELECT COUNT(*) FROM jurisdictions c WHERE c.parent_id = j.id AND c.deleted_at IS NULL)
-                                    AS jchild_count,
                 j_dscope.name       AS district_scope_name,
                 j_dscope.iso_code   AS district_scope_iso,
                 j_dscope.adm_level  AS district_scope_adm,
@@ -881,6 +877,9 @@ class LegislatureController extends Controller
                 (j_dspar.parent_id IS NULL) AS district_scope_gp_is_root
             FROM m
             JOIN legislature_districts ld ON ld.id = m.district_id
+                AND ld.legislature_id = :leg_id
+                AND ld.deleted_at IS NULL
+                {$mapFilter}
                 -- EMISSION EXCLUSIVITY (2026-07-24): drawn districts render via
                 -- the drawn branch; absorption riders must not resurface them
                 -- here (the Perpignan-3 ghost row).
@@ -888,10 +887,7 @@ class LegislatureController extends Controller
                     SELECT 1 FROM legislature_district_jurisdictions ldx
                      WHERE ldx.district_id = ld.id AND ldx.subdivision_id IS NOT NULL
                 )
-            JOIN jurisdictions j
-                ON j.id = m.jurisdiction_id
-               AND j.parent_id = :scope_id
-               AND j.deleted_at IS NULL
+            JOIN kids j ON j.id = m.jurisdiction_id
             JOIN jurisdictions j_dscope ON j_dscope.id = ld.jurisdiction_id AND j_dscope.deleted_at IS NULL
             LEFT JOIN jurisdictions j_dspar ON j_dspar.id = j_dscope.parent_id AND j_dspar.deleted_at IS NULL
             ORDER BY ld.seats DESC, j.population DESC
@@ -936,7 +932,7 @@ class LegislatureController extends Controller
                 'name'             => $row->jname,
                 'population'       => (int) $row->jpop,
                 'fractional_seats' => (float) $row->jfrac,
-                'child_count'      => (int) $row->jchild_count,
+                'child_count'      => (int) ($childCountOf[$row->jid] ?? 0),
             ];
             $districtMap[$did]['_member_codes'][] = $this->makeShortCode($row->jname, $row->jiso, (int) $row->jadm);
         }

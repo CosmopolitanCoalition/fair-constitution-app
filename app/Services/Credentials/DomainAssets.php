@@ -3,6 +3,7 @@
 namespace App\Services\Credentials;
 
 use App\Models\User;
+use App\Services\Credentials\Domains\AcmeDelegation;
 use App\Services\Credentials\Domains\CertificateIssuer;
 use App\Services\Credentials\Domains\DnsTxtLookup;
 use App\Services\Credentials\Domains\NoAcmeIssuer;
@@ -30,6 +31,12 @@ use Illuminate\Support\Str;
  * node has no ACME service: the request is recorded with the state "needs_acme" and no outside
  * call is made. The DNS check goes to the DnsTxtLookup bound in the container, or to the resolver
  * of this machine.
+ *
+ * Certificates by challenge delegation (wave O): the holder publishes one more record, a CNAME
+ * that hands the certificate challenge to a zone of the mesh (AcmeDelegation). The issuer then
+ * gets a certificate with a key made on this box. renewDue() asks again before a certificate
+ * ends. When the verification record is removed, the domain is no longer verified, its
+ * certificates are revoked, and the box stops serving it (DomainHosting).
  */
 class DomainAssets
 {
@@ -52,6 +59,12 @@ class DomainAssets
 
     /** The most boxes one domain is granted to. */
     private const MAX_BOXES = 20;
+
+    /** A certificate in this state is no longer used: the verification record of its domain was removed. */
+    public const REVOKED = 'revoked';
+
+    /** The most certificates one scheduled run asks for again. */
+    private const MAX_RENEW = 20;
 
     /** The most certificates kept for one domain. */
     private const MAX_CERTIFICATES = 10;
@@ -309,6 +322,7 @@ class DomainAssets
             }
         });
         $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'delete', 'ok', null, 'domain');
+        app(DomainHosting::class)->syncServedQuietly();
 
         return null;
     }
@@ -328,13 +342,108 @@ class DomainAssets
             return __('Check the domain first. A certificate is issued for a verified domain only.');
         }
         $waiting = DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
-            ->where('state', CertificateIssuer::NEEDS_ACME)->exists();
-        if ($waiting) {
+            ->where('state', CertificateIssuer::NEEDS_ACME)->limit(self::MAX_CERTIFICATES)->pluck('credential_id')->all();
+
+        $answer = $this->ask((string) $row->domain);
+        if ($answer['state'] !== CertificateIssuer::ISSUED && $waiting !== []) {
+            // The request still waits. The newest reason is shown.
+            DB::table('credential_assets')->whereIn('credential_id', $waiting)->update(['note' => $answer['note'], 'updated_at' => now()]);
+
             return null;
         }
+        if ($answer['state'] === CertificateIssuer::ISSUED) {
+            // The waiting request is answered. The certificate takes its place.
+            $this->dropCertificates($waiting);
+        }
+        $error = $this->storeCertificate((string) $by->id, $row, $answer['state'], $answer['certificate'], $answer['private_key'], $answer['expires_at'], $answer['issuer'], $answer['note']);
+        if ($error === null && $answer['state'] === CertificateIssuer::ISSUED) {
+            app(DomainHosting::class)->syncServedQuietly();
+        }
 
+        return $error;
+    }
+
+    /**
+     * The scheduled renewal. Each issued certificate of a verified domain that ends within the
+     * renewal days is asked for again, with a new key made on this box. The new certificate
+     * replaces the old one. A certificate that cannot be renewed stays, with the reason in its
+     * note. At most MAX_RENEW certificates are asked for in one run. A box with no certificate
+     * service asks for nothing.
+     *
+     * @return array{due: int, renewed: int, failed: int}
+     */
+    public function renewDue(): array
+    {
+        $out = ['due' => 0, 'renewed' => 0, 'failed' => 0];
+        if (! $this->ready() || $this->issuer() instanceof NoAcmeIssuer) {
+            return $out;
+        }
+        $limit = now()->addDays(max(1, (int) config('cga.own_domains.acme.renew_days', self::SOON_DAYS)));
+        $due = DB::table('credential_assets as c')
+            ->join('credential_assets as d', 'd.credential_id', '=', 'c.domain_credential_id')
+            ->join('user_secrets as s', 's.id', '=', 'd.credential_id')
+            ->join('user_secrets as cs', 'cs.id', '=', 'c.credential_id')
+            ->where('c.asset_type', 'certificate')->where('c.state', CertificateIssuer::ISSUED)->where('c.expires_at', '<=', $limit)
+            ->where('d.asset_type', 'domain')->where('d.state', 'verified')
+            ->orderBy('c.expires_at')->limit(self::MAX_RENEW)
+            ->get(['c.credential_id as certificate_id', 'c.expires_at', 'cs.user_id as holder_user_id', 'd.credential_id', 'd.domain', 's.owner_type', 's.owner_id']);
+        foreach ($due as $row) {
+            // A newer certificate of the same domain already covers the time ahead.
+            $covered = DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
+                ->where('state', CertificateIssuer::ISSUED)->where('expires_at', '>', $limit)->exists();
+            if ($covered) {
+                continue;
+            }
+            $out['due']++;
+            $answer = $this->ask((string) $row->domain);
+            if ($answer['state'] !== CertificateIssuer::ISSUED) {
+                $out['failed']++;
+                DB::table('credential_assets')->where('credential_id', $row->certificate_id)
+                    ->update(['note' => mb_substr(__('Renewal did not succeed.').' '.($answer['note'] ?? ''), 0, 200), 'updated_at' => now()]);
+
+                continue;
+            }
+            // Both steps or none: a fault while the new one is stored keeps the old certificate.
+            $error = DB::transaction(function () use ($row, $answer) {
+                $this->dropCertificates([(string) $row->certificate_id]);
+
+                return $this->storeCertificate((string) $row->holder_user_id, $row, CertificateIssuer::ISSUED, $answer['certificate'], $answer['private_key'], $answer['expires_at'], $answer['issuer'], __('Renewed by this box.'));
+            });
+            $out[$error === null ? 'renewed' : 'failed']++;
+        }
+        if ($out['renewed'] > 0) {
+            app(DomainHosting::class)->syncServedQuietly();
+        }
+
+        return $out;
+    }
+
+    /**
+     * The records the holder publishes for a domain: the verification record, and the CNAME record
+     * of the challenge delegation when this box has a challenge zone.
+     *
+     * @return list<array{type: string, host: string, value: string, purpose: string}>
+     */
+    public function records(object $row): array
+    {
+        $out = [$this->record($row) + ['purpose' => 'verify']];
+        $cname = app(AcmeDelegation::class)->record((string) $row->domain);
+        if ($cname !== null) {
+            $out[] = $cname + ['purpose' => 'certificate'];
+        }
+
+        return $out;
+    }
+
+    /**
+     * One request to the issuer, in a fixed shape.
+     *
+     * @return array{state: string, certificate: ?string, private_key: ?string, expires_at: ?Carbon, issuer: ?string, note: ?string}
+     */
+    public function ask(string $domain): array
+    {
         try {
-            $answer = $this->issuer()->request((string) $row->domain);
+            $answer = $this->issuer()->request($domain);
         } catch (\Throwable) {
             $answer = ['state' => CertificateIssuer::NEEDS_ACME, 'note' => __('The certificate service did not answer. The request is saved.')];
         }
@@ -343,9 +452,25 @@ class DomainAssets
             && is_string($answer['certificate'] ?? null) && $answer['certificate'] !== ''
             && is_string($answer['private_key'] ?? null) && $answer['private_key'] !== '';
 
-        return $this->storeCertificate($by, $row, $issued ? CertificateIssuer::ISSUED : CertificateIssuer::NEEDS_ACME,
-            $issued ? $answer['certificate'] : null, $issued ? $answer['private_key'] : null, $issued ? $expires : null,
-            is_string($answer['issuer'] ?? null) ? $answer['issuer'] : null, is_string($answer['note'] ?? null) ? $answer['note'] : null);
+        return [
+            'state' => $issued ? CertificateIssuer::ISSUED : CertificateIssuer::NEEDS_ACME,
+            'certificate' => $issued ? $answer['certificate'] : null, 'private_key' => $issued ? $answer['private_key'] : null,
+            'expires_at' => $issued ? $expires : null,
+            'issuer' => is_string($answer['issuer'] ?? null) ? $answer['issuer'] : null, 'note' => is_string($answer['note'] ?? null) ? $answer['note'] : null,
+        ];
+    }
+
+    /** Removes certificate rows with their sealed keys. */
+    private function dropCertificates(array $ids): void
+    {
+        if ($ids === []) {
+            return;
+        }
+        DB::transaction(function () use ($ids) {
+            DB::table('credential_grants')->whereIn('credential_id', $ids)->delete();
+            DB::table('credential_assets')->whereIn('credential_id', $ids)->where('asset_type', 'certificate')->delete();
+            DB::table('user_secrets')->whereIn('id', $ids)->where('kind', CredentialAccess::ASSET_KIND)->delete();
+        });
     }
 
     /**
@@ -376,8 +501,13 @@ class DomainAssets
         }
         $issuer = $info['issuer']['O'] ?? $info['issuer']['CN'] ?? null;
 
-        return $this->storeCertificate($by, $row, CertificateIssuer::ISSUED, $certificate, $privateKey,
+        $error = $this->storeCertificate((string) $by->id, $row, CertificateIssuer::ISSUED, $certificate, $privateKey,
             Carbon::createFromTimestamp((int) $info['validTo_time_t']), is_string($issuer) ? $issuer : null, null);
+        if ($error === null) {
+            app(DomainHosting::class)->syncServedQuietly();
+        }
+
+        return $error;
     }
 
     /** Removes one certificate or one waiting request. */
@@ -393,6 +523,7 @@ class DomainAssets
             DB::table('user_secrets')->where('id', $row->credential_id)->where('kind', CredentialAccess::ASSET_KIND)->delete();
         });
         $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'delete', 'ok', null, 'certificate');
+        app(DomainHosting::class)->syncServedQuietly();
 
         return null;
     }
@@ -429,6 +560,8 @@ class DomainAssets
                 'can_manage' => $manages,
                 'state' => (string) $r->state,
                 'record' => $manages ? $this->record($r) : null,
+                // The CNAME record of the challenge delegation, when this box has a challenge zone.
+                'delegation' => $manages ? app(AcmeDelegation::class)->record((string) $r->domain) : null,
                 'checked_at' => $this->iso($r->checked_at),
                 'verified_at' => $this->iso($r->verified_at),
                 'renews_at' => $this->iso($r->renews_at),
@@ -578,6 +711,13 @@ class DomainAssets
         if (! $found) {
             // The name is free again for a holder that can prove it.
             $assets()->update(['state' => 'unverified', 'domain_key' => null, 'checked_at' => now(), 'note' => __('The verification record was not found at the last check.'), 'updated_at' => now()]);
+            if ($row->state === 'verified') {
+                // The record is removed: the certificates of the domain are revoked and the box stops serving it.
+                DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
+                    ->where('state', CertificateIssuer::ISSUED)
+                    ->update(['state' => self::REVOKED, 'note' => __('Revoked: the verification record of the domain was removed.'), 'updated_at' => now()]);
+                app(DomainHosting::class)->syncServedQuietly();
+            }
 
             return 'missing';
         }
@@ -622,9 +762,8 @@ class DomainAssets
             ->where('credential_id', '!=', $row->credential_id)->where('verified_at', '>', $row->verified_at)->exists();
     }
 
-    private function storeCertificate(User $by, object $domain, string $state, ?string $certificate, ?string $privateKey, ?Carbon $expires, ?string $issuer, ?string $note): ?string
+    private function storeCertificate(string $uid, object $domain, string $state, ?string $certificate, ?string $privateKey, ?Carbon $expires, ?string $issuer, ?string $note): ?string
     {
-        $uid = (string) $by->id;
         if (DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $domain->credential_id)->count() >= self::MAX_CERTIFICATES) {
             return __('This domain has too many certificates. Remove an old one first.');
         }

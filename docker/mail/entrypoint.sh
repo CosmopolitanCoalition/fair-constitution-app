@@ -42,7 +42,14 @@ configure() {
         [ -n "$SUBNET" ] && echo "$SUBNET own_senders"
     } > "$CONF/mynet.cidr"
 
-    if [ ! -s /etc/postfix/tls.key ]; then
+    if [ -s "$SRC/tls.crt" ] && [ -s "$SRC/tls.key" ]; then
+        # The issued certificate of the domain. The app writes it (NodeMailConfig).
+        cp "$SRC/tls.crt" /etc/postfix/tls.crt
+        cp "$SRC/tls.key" /etc/postfix/tls.key
+        chmod 0600 /etc/postfix/tls.key
+        : > /etc/postfix/tls.issued
+    elif [ ! -s /etc/postfix/tls.key ] || [ -e /etc/postfix/tls.issued ]; then
+        rm -f /etc/postfix/tls.issued
         # A certificate made here, for TLS between mail servers. It names the mail host.
         openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=$MAIL_HOSTNAME" \
             -keyout /etc/postfix/tls.key -out /etc/postfix/tls.crt >/dev/null 2>&1
@@ -78,7 +85,7 @@ configure() {
 }
 
 fingerprint() {
-    cat "$SRC/domains" "$SRC/own_senders" "$SRC/settings.env" "$SRC/inbound.secret" 2>/dev/null | md5sum | cut -d' ' -f1
+    cat "$SRC/domains" "$SRC/own_senders" "$SRC/settings.env" "$SRC/inbound.secret" "$SRC/tls.crt" "$SRC/tls.key" 2>/dev/null | md5sum | cut -d' ' -f1
 }
 
 until configure; do

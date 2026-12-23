@@ -334,6 +334,10 @@ class NetworkTools
             $ok = $this->zabbix->acknowledge($client, (string) $p->external_id, $this->note($userId));
         } catch (MonitorReadFailed $e) {
             return self::say($e->getMessage().' '.__('Nothing was acknowledged.'));
+        } catch (\Illuminate\Http\Client\ConnectionException) {
+            // The request may have left the box before the wait ended. Seen on a slow real server (W-0738):
+            // Zabbix kept the acknowledgement after the box had stopped waiting. The next read of Zabbix shows which it is.
+            return self::say(__('Zabbix did not answer in time. The acknowledgement may still have reached it. The box reads Zabbix again in a few minutes and shows the result.'));
         } catch (\Throwable) {
             // Only plain words are said. The error of a request can hold the address of the service.
             return self::say(__('Zabbix did not answer. Nothing was acknowledged.'));
@@ -561,7 +565,7 @@ class NetworkTools
                 continue;
             }
             try {
-                $clients = $this->unifi->clients($client, $this->siteOf($source), max(1, (int) config('network_voice.clients_read', 2000)));
+                $clients = $this->unifi->clients($client, $this->siteOf($source), max(1, (int) config('network_voice.clients_read', 2000)), app(\App\Services\Monitoring\UniFiAdapter::class)->prefix($client));
             } catch (MonitorReadFailed $e) {
                 $failed = $e->getMessage();
 

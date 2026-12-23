@@ -30,6 +30,10 @@ class BroadcastController extends Controller
             'accounts' => $targets->accounts($uid),
             'push_to' => config('room_broadcast.rtmp_public') ? rtrim((string) config('room_broadcast.rtmp_public'), '/').'/live' : null,
             'in_room' => $inRoom,
+            'host' => $this->broadcasts->hosts($r->user(), $room),
+            // Work row W-0545: the person sees their own refusal. The host sees whom the host refused.
+            'refused' => $this->broadcasts->refused($uid, $room),
+            'refusals' => $this->broadcasts->refusals($r->user(), $room),
             'live' => $live->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['can_end' => $this->broadcasts->mayEnd($r->user(), $b) !== null])->values(),
         ]);
     }
@@ -105,9 +109,15 @@ class BroadcastController extends Controller
     {
         $b = DB::table('room_broadcasts')->find($id);
         abort_unless($b, 404);
-        $by = $this->broadcasts->mayEnd($r->user(), $b);
-        abort_unless($by, 403);
-        $this->broadcasts->end($id, $by);
+        abort_unless($this->broadcasts->stop($r->user(), $b), 403);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Work row W-0545: the host lets a person broadcast the room again. */
+    public function allow(Request $r, string $id)
+    {
+        abort_unless($this->broadcasts->allow($r->user(), $id), 404);
 
         return response()->json(['ok' => true]);
     }

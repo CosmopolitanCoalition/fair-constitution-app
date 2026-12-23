@@ -76,8 +76,15 @@ screen_target() {
   SCREEN_URL="$url"; profile="$base_profile"
   if [ "$name" = statecraft ] && [ "$mode" = tv ] && [ -r "$conf/kiosk_key" ]; then
     base=$(printf '%s' "$url" | sed -E 's#^(https?://[^/]+).*#\1#')
-    ticket=$(curl -s -m 20 -X POST "$base/api/v1/kiosk/ticket" -H "Authorization: Bearer $(cat "$conf/kiosk_key")" \
-      -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{"to":"/workspace"}' | sed -n 's/.*"url":"\([^"]*\)".*/\1/p' | tr -d '\\')
+    answer=$(curl -s -m 20 -X POST "$base/api/v1/kiosk/ticket" -H "Authorization: Bearer $(cat "$conf/kiosk_key")" \
+      -H 'Accept: application/json' -H 'Content-Type: application/json' -d '{"to":"/workspace"}')
+    ticket=$(printf '%s' "$answer" | sed -n 's/.*"url":"\([^"]*\)".*/\1/p' | tr -d '\\')
+    # W-0741: the node names the id of this display's key. The device service of this box takes it as its own
+    # display, so USB drives and Bluetooth work with no file to edit by hand. A failure here never stops the display.
+    display=$(printf '%s' "$answer" | sed -n 's/.*"display":"\([A-Za-z0-9-]*\)".*/\1/p')
+    if [ -n "$display" ] && [ -r "$here/../device-control/display_key.py" ] && command -v python3 >/dev/null 2>&1; then
+      python3 "$here/../device-control/display_key.py" "$display" >/dev/null 2>&1 || true
+    fi
     if [ -n "$ticket" ]; then SCREEN_URL="$ticket"; profile="$base_profile-tv"; else echo "no sign-in link; opening the normal page" >&2; fi
   fi
 }

@@ -19,6 +19,10 @@ use Symfony\Component\HttpFoundation\Response;
  * holds that host, this class answers the request itself and nothing else of the app runs: no
  * session, no sign-in, no app page. Only the published pages and pictures of that one site are
  * served there. Every other path answers "not found".
+ *
+ * W-1037: when the site has a main host name, a request at any other host name of the site is
+ * answered with a permanent redirect to the same path at the main host name. A name under a
+ * whole-domain entry is answered the same way.
  */
 class ServeSiteHost
 {
@@ -31,9 +35,16 @@ class ServeSiteHost
         if ($this->ownHost($host)) {
             return $next($request);
         }
-        $siteId = app(SiteHosts::class)->siteFor($host);
-        if ($siteId === null) {
+        $served = app(SiteHosts::class)->servedAt($host);
+        if ($served === null) {
             return $next($request);
+        }
+        $siteId = $served['site_id'];
+        // W-1037: every other host name of the site goes to the main host name, with the same path and query.
+        if ($served['redirect_to'] !== null && in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+            $query = $request->getQueryString();
+
+            return response('', 301, ['Location' => 'https://'.$served['redirect_to'].'/'.ltrim($request->getPathInfo(), '/').($query !== null && $query !== '' ? '?'.$query : ''), 'Cache-Control' => 'public, max-age=3600']);
         }
 
         // W-0983: a site host has no session and no account, so the browser names the language of the fixed words.

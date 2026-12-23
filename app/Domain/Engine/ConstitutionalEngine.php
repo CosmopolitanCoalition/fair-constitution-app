@@ -200,6 +200,9 @@ class ConstitutionalEngine
                     $recorded[ConfirmedBy::KEY] = $how;
                 }
 
+                // Ruling console-casts-ballot (2026-12-23): a ballot that the command line cast says so.
+                $recorded += MadeBy::mark($canonical);
+
                 // Self-creating filings (F-IND-001): the actor does not exist
                 // until the handler creates them. Adopt the created individual
                 // as the actor so their own record slice (WI-8 My Record)
@@ -249,7 +252,7 @@ class ConstitutionalEngine
                     'form_id' => $canonical,
                     'citation' => $violation->citation,
                     'payload' => $this->sanitize($payload),
-                ] + (($how = ConfirmedBy::forFiling($canonical, $actor !== null, $this->onScreen())) !== null ? [ConfirmedBy::KEY => $how] : []),
+                ] + (($how = ConfirmedBy::forFiling($canonical, $actor !== null, $this->onScreen())) !== null ? [ConfirmedBy::KEY => $how] : []) + MadeBy::mark($canonical),
                 ref: $canonical,
                 actorId: $actorId,
                 jurisdictionId: $jurisdictionId,

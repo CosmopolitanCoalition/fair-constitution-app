@@ -177,9 +177,9 @@ class SitesController extends Controller
 
     public function addHost(Request $request, string $id): JsonResponse
     {
-        $d = $request->validate(['host' => 'required|string|max:253', 'share' => 'required|string|in:'.implode(',', SiteHosts::SHARES)]);
+        $d = $request->validate(['host' => 'required|string|max:253', 'share' => 'required|string|in:'.implode(',', SiteHosts::SHARES), 'with_subdomains' => 'nullable|boolean']);
 
-        return $this->act($request, $id, fn ($site) => $this->hosts->add($site, $d['host'], $d['share']));
+        return $this->act($request, $id, fn ($site) => $this->hosts->add($site, $d['host'], $d['share'], (bool) ($d['with_subdomains'] ?? false)));
     }
 
     /** One lookup the owner starts. The answer says in plain words what was found. */
@@ -193,6 +193,14 @@ class SitesController extends Controller
         $d = $request->validate(['share' => 'required|string|in:'.implode(',', SiteHosts::SHARES)]);
 
         return $this->act($request, $id, fn ($site) => $this->hosts->setShare($site, $host, $d['share']));
+    }
+
+    /** W-1037: one verified host name becomes the main one. Every other host name of the site then redirects to it. No host clears the choice. */
+    public function mainHost(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['host' => 'nullable|uuid']);
+
+        return $this->act($request, $id, fn ($site) => $this->hosts->setMain($site, $d['host'] ?? null));
     }
 
     public function removeHost(Request $request, string $id, string $host): JsonResponse
@@ -289,6 +297,35 @@ class SitesController extends Controller
         });
     }
 
+    /** W-1107: the owner enters or removes the verification mark of a search service. It goes live at the next publish. */
+    public function searchMarks(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['google' => 'sometimes|nullable|string|max:600', 'bing' => 'sometimes|nullable|string|max:600']);
+
+        return $this->act($request, $id, fn ($site) => app(\App\Services\Sites\SiteSearchServices::class)->saveMarks($site, $d));
+    }
+
+    /** W-1107: an editor picks one of their own search data connections for the figures of the site, or none. */
+    public function searchConnection(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['integration_id' => 'nullable|uuid']);
+
+        return $this->act($request, $id, function ($site) use ($request, $d) {
+            $refused = app(\App\Services\Sites\SiteSearchServices::class)->setConnection($request->user(), $site, $d['integration_id'] ?? null);
+            if ($refused !== null) {
+                throw new SiteRefused($refused);
+            }
+
+            return null;
+        });
+    }
+
+    /** W-1107: the editor asks for the search figures now. The answer says what the search service answered. */
+    public function searchFigures(Request $request, string $id): JsonResponse
+    {
+        return $this->act($request, $id, fn ($site) => ['search_refresh' => app(\App\Services\Sites\SiteSearchServices::class)->refresh($site)]);
+    }
+
     private function act(Request $request, string $id, callable $change): JsonResponse
     {
         return $this->attempt(function () use ($request, $id, $change) {
@@ -296,6 +333,58 @@ class SitesController extends Controller
             $extra = $change($this->sites->site($user, $id));
 
             return (is_array($extra) ? $extra : []) + $this->editorView($user, $this->sites->site($user, $id));
+        });
+    }
+
+    /** W-1050: one page of the toolkit requests of the site, for its officers. */
+    public function toolkitRequests(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['state' => 'nullable|string|max:10', 'before' => 'nullable|uuid']);
+
+        return $this->attempt(function () use ($request, $id, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+
+            return $kits->list($site, $d['state'] ?? null, $d['before'] ?? null) + ['view' => $kits->view($site)];
+        });
+    }
+
+    /** W-1050: an officer changes the state of one request, with the tracking code of the parcel. */
+    public function toolkitState(Request $request, string $id, string $toolkit): JsonResponse
+    {
+        $d = $request->validate(['state' => 'required|string|max:10', 'tracking' => 'nullable|string|max:240']);
+
+        return $this->attempt(function () use ($request, $id, $toolkit, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+            $kits->setState($site, (string) $request->user()->id, $toolkit, $d['state'], array_key_exists('tracking', $d) ? (string) $d['tracking'] : null);
+
+            return ['view' => $kits->view($site)];
+        });
+    }
+
+    /** W-1050: an officer orders the toolkit of one approved request from the connected print service. */
+    public function toolkitSend(Request $request, string $id, string $toolkit): JsonResponse
+    {
+        return $this->attempt(function () use ($request, $id, $toolkit) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+
+            return ['said' => $kits->send($site, (string) $request->user()->id, $toolkit), 'view' => $kits->view($site)];
+        });
+    }
+
+    /** W-1050: one chunk of a list of old requests. */
+    public function toolkitImport(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['columns' => 'required|array|max:8', 'columns.*' => 'nullable|string|max:120',
+            'rows' => 'required|array|min:1|max:'.\App\Services\Sites\SiteToolkits::IMPORT_CHUNK, 'rows.*' => 'array|max:60']);
+
+        return $this->attempt(function () use ($request, $id, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+
+            return ['result' => $kits->import($site, $d['columns'], $d['rows']), 'view' => $kits->view($site)];
         });
     }
 
@@ -327,7 +416,12 @@ class SitesController extends Controller
             'event_members' => (string) $site->owner_type === 'organization' && \App\Services\Sites\SiteEvents::rulesReady(),
             'form_entries_new' => \App\Services\Sites\SiteForms::ready() ? \Illuminate\Support\Facades\DB::table('site_form_entries')->where('site_id', $site->id)->whereNull('read_at')->limit(\App\Services\Sites\SiteForms::MAX_KEPT)->count() : 0,
             'video_subjects' => app(\App\Services\Sites\SiteVideos::class)->subjects((string) $site->owner_type, (string) $site->owner_id),
+            // W-1046: the donation buttons of the owner, for the donation block.
+            'gift_buttons' => array_values(array_map(fn (array $b) => ['id' => $b['id'], 'name' => $b['name'], 'currency' => $b['currency']], array_filter(
+                app(\App\Services\Payments\PaymentButtons::class)->forOwner((string) $site->owner_type, (string) $site->owner_id), fn (array $b) => $b['kind'] === 'gift'))),
             'edge' => app(\App\Services\Sites\SiteEdgeCache::class)->view($user, $site),
+            'toolkit' => app(\App\Services\Sites\SiteToolkits::class)->view($site), // W-1050
+            'search_services' => app(\App\Services\Sites\SiteSearchServices::class)->view($user, $site), // W-1107
         ];
     }
 }

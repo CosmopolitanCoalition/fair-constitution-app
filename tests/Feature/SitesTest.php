@@ -87,7 +87,7 @@ class SitesTest extends TestCase
             $t->timestampsTz();
             $t->unique(['user_id', 'provider']);
         });
-        foreach (['2026_12_18_140000_create_feed_posts', '2026_12_31_100000_create_sites'] as $m) {
+        foreach (['2026_12_18_140000_create_feed_posts', '2026_12_31_100000_create_sites', '2027_01_29_120000_site_hosts_main_and_subdomains'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
@@ -384,6 +384,158 @@ class SitesTest extends TestCase
         \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
         $this->actingAs($ann)->deleteJson("/settings/sites/{$annSite['id']}/hosts/{$hosts[0]['id']}")->assertOk();
         $this->actingAs($bo)->postJson("/settings/sites/{$boSite['id']}/hosts/{$boHosts[0]['id']}/check")->assertOk()->assertJsonPath('checked.result', 'verified');
+    }
+
+    /** W-1037: every host name points to the box, and each proving record a site was given is found. */
+    private function hostRecordsFound(): void
+    {
+        $this->app->instance(SiteDnsLookup::class, new class implements SiteDnsLookup
+        {
+            public function records(string $host): ?array
+            {
+                return $host === 'node.example.net' ? ['cname' => [], 'address' => ['203.0.113.7']] : ['cname' => ['node.example.net'], 'address' => ['203.0.113.7']];
+            }
+        });
+        $this->app->instance(DnsTxtLookup::class, new class implements DnsTxtLookup
+        {
+            public function txt(string $host): ?array
+            {
+                return DB::table('site_hosts')->where('host', substr($host, strlen('_cga-site.')))->pluck('verify_token')
+                    ->map(fn ($t) => 'cga-site-verify='.$t)->all();
+            }
+        });
+    }
+
+    /** Adds a host name to a site and checks it. Returns the id of the entry. */
+    private function verifiedHost(User $u, array $site, string $host, bool $whole = false): string
+    {
+        $hosts = $this->actingAs($u)->postJson("/settings/sites/{$site['id']}/hosts", ['host' => $host, 'share' => 'private', 'with_subdomains' => $whole])->assertOk()->json('hosts');
+        $id = collect($hosts)->firstWhere('host', $host)['id'];
+        $this->actingAs($u)->postJson("/settings/sites/{$site['id']}/hosts/$id/check")->assertOk()->assertJsonPath('checked.result', 'verified');
+
+        return $id;
+    }
+
+    public function test_every_other_host_name_of_a_persons_site_redirects_to_the_main_one_and_a_whole_domain_is_one_entry(): void
+    {
+        $this->hostRecordsFound();
+        config(['cga.sites.max_hosts' => 4]);
+        $ann = $this->person('ann@example.test');
+        $site = $this->siteOf($ann, 'ann-seeds', 'Ann sells seeds');
+        $about = $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/pages", ['title' => 'About', 'slug' => 'about'])->assertOk()->json('pages.1.id');
+        $this->blocks($ann, $site, $site['front_page_id'], [['kind' => 'heading', 'data' => ['text' => 'Seeds of Ann']]])->assertOk();
+        $this->blocks($ann, $site, $about, [['kind' => 'heading', 'data' => ['text' => 'About Ann']]])->assertOk();
+        $this->publishSite($ann, $site);
+
+        // One entry covers a whole domain with every name under it. The page shows the record for the names under it.
+        $main = $this->verifiedHost($ann, $site, 'annseeds.example.org', true);
+        $second = $this->verifiedHost($ann, $site, 'seeds-of-ann.example.com');
+        $third = $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/hosts", ['host' => 'not-checked.example.com', 'share' => 'private'])->assertOk()->json('hosts');
+        $entry = collect($third)->firstWhere('host', 'annseeds.example.org');
+        $this->assertTrue($entry['with_subdomains']);
+        $this->assertSame(['type' => 'CNAME', 'host' => '*.annseeds.example.org', 'value' => 'node.example.net'], $entry['pointing_subdomains']);
+        $pending = collect($third)->firstWhere('host', 'not-checked.example.com')['id'];
+
+        // With no main host name each verified host name shows the site, and so does a name under the whole domain.
+        $this->signOut();
+        $this->get('http://seeds-of-ann.example.com/about')->assertOk()->assertSee('About Ann');
+        $this->get('http://shop.annseeds.example.org/')->assertOk()->assertSee('Seeds of Ann');
+        // A name under a host name that is one name only is not served.
+        $this->assertNull(app(\App\Services\Sites\SiteHosts::class)->servedAt('www.seeds-of-ann.example.com'));
+        \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
+
+        // Only a verified host name can be the main one.
+        $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/hosts/main", ['host' => $pending])->assertStatus(422);
+        $hosts = $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/hosts/main", ['host' => $main])->assertOk()->json('hosts');
+        $this->assertSame(['annseeds.example.org'], collect($hosts)->where('is_main', true)->pluck('host')->values()->all());
+        // Another person cannot change it.
+        $this->actingAs($this->person('bo@example.test'))->postJson("/settings/sites/{$site['id']}/hosts/main", ['host' => $second])->assertStatus(404);
+
+        // Every other host name goes to the main one, with the same path and query.
+        $this->signOut();
+        $this->get('http://seeds-of-ann.example.com/about?from=card')->assertStatus(301)->assertHeader('Location', 'https://annseeds.example.org/about?from=card');
+        $this->get('http://seeds-of-ann.example.com/')->assertStatus(301)->assertHeader('Location', 'https://annseeds.example.org/');
+        $this->get('http://www.annseeds.example.org/about')->assertStatus(301)->assertHeader('Location', 'https://annseeds.example.org/about');
+        $this->get('http://annseeds.example.org/about')->assertOk()->assertSee('About Ann');
+        // The host name that was never checked serves nothing of the site.
+        $this->assertNull(app(\App\Services\Sites\SiteHosts::class)->servedAt('not-checked.example.com'));
+        \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
+
+        // A certificate is made only for a host name the box serves. The question comes from inside the box.
+        foreach (['annseeds.example.org' => 200, 'www.annseeds.example.org' => 200, 'seeds-of-ann.example.com' => 200,
+            'not-checked.example.com' => 404, 'www.seeds-of-ann.example.com' => 404, 'someone-else.example.net' => 404, 'not a name' => 404, '' => 404] as $name => $status) {
+            $this->get('/tls-ask?domain='.urlencode((string) $name))->assertStatus($status);
+        }
+        $this->withHeaders(['X-Forwarded-For' => '198.51.100.9'])->get('/tls-ask?domain=annseeds.example.org')->assertStatus(404);
+        $this->flushHeaders();
+
+        // The number of entries of a site has a limit the box sets. One whole domain is one entry.
+        $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/hosts", ['host' => 'fourth.example.com', 'share' => 'private'])->assertOk();
+        $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/hosts", ['host' => 'fifth.example.com', 'share' => 'private'])->assertStatus(422);
+
+        // With no main host name each host name shows the site by itself again.
+        $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/hosts/main", ['host' => null])->assertOk();
+        $this->signOut();
+        $this->get('http://seeds-of-ann.example.com/about')->assertOk()->assertSee('About Ann');
+        \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
+
+        // The main host name is removed: the choice goes with it, and the name gets no certificate from then on.
+        $this->actingAs($ann)->postJson("/settings/sites/{$site['id']}/hosts/main", ['host' => $main])->assertOk();
+        $this->actingAs($ann)->deleteJson("/settings/sites/{$site['id']}/hosts/$main")->assertOk();
+        $this->signOut();
+        $this->get('http://seeds-of-ann.example.com/about')->assertOk()->assertSee('About Ann');
+        \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
+        $this->get('/tls-ask?domain=annseeds.example.org')->assertStatus(404);
+    }
+
+    public function test_an_organization_site_has_a_main_host_name_that_only_an_officer_sets(): void
+    {
+        $this->hostRecordsFound();
+        $agent = $this->person('ann@example.test');
+        $member = $this->person('bo@example.test');
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Bean Club', 'status' => 'active', 'agent_user_id' => $agent->id, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'user_id' => $member->id, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $site = $this->siteOf($agent, 'bean-club', 'Bean Club', 'organization', $org);
+        $this->blocks($agent, $site, $site['front_page_id'], [['kind' => 'heading', 'data' => ['text' => 'Beans for all']]])->assertOk();
+        $this->publishSite($agent, $site);
+
+        $main = $this->verifiedHost($agent, $site, 'beanclub.example.org', true);
+        $this->verifiedHost($agent, $site, 'bean-club.example.net');
+        $this->verifiedHost($agent, $site, 'beans.example.com');
+        // A member who is not an officer cannot choose the main host name.
+        $this->actingAs($member)->postJson("/settings/sites/{$site['id']}/hosts/main", ['host' => $main])->assertStatus(404);
+        $this->actingAs($agent)->postJson("/settings/sites/{$site['id']}/hosts/main", ['host' => $main])->assertOk();
+        $this->assertSame(1, DB::table('site_hosts')->where('site_id', $site['id'])->where('is_main', true)->count());
+
+        $this->signOut();
+        foreach (['bean-club.example.net', 'beans.example.com', 'www.beanclub.example.org'] as $other) {
+            $this->get("http://$other/?ref=flyer")->assertStatus(301)->assertHeader('Location', 'https://beanclub.example.org/?ref=flyer');
+        }
+        $this->get('http://beanclub.example.org/')->assertOk()->assertSee('Beans for all');
+        // A form of the site still takes its entry at any host name: a POST is not redirected.
+        $this->post('http://beans.example.com/settings/sites', [])->assertStatus(405);
+        \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
+
+        // The main host name no longer points to the box: the next check takes it back to pending, and the others show the site again.
+        $this->app->instance(SiteDnsLookup::class, new class implements SiteDnsLookup
+        {
+            public function records(string $host): ?array
+            {
+                return match (true) {
+                    $host === 'node.example.net' => ['cname' => [], 'address' => ['203.0.113.7']],
+                    $host === 'beanclub.example.org' => ['cname' => [], 'address' => ['198.51.100.44']],
+                    default => ['cname' => ['node.example.net'], 'address' => ['203.0.113.7']],
+                };
+            }
+        });
+        $this->actingAs($agent)->postJson("/settings/sites/{$site['id']}/hosts/$main/check")->assertOk()->assertJsonPath('checked.result', 'not_pointing');
+        $this->assertSame(0, DB::table('site_hosts')->where('site_id', $site['id'])->where('is_main', true)->count());
+        $this->signOut();
+        $this->get('http://beans.example.com/')->assertOk()->assertSee('Beans for all');
+        \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
+        $this->get('/tls-ask?domain=beanclub.example.org')->assertStatus(404);
+        $this->get('/tls-ask?domain=beans.example.com')->assertStatus(200);
     }
 
     public function test_the_analytics_tag_appears_only_on_that_owners_public_pages_and_only_with_a_valid_id(): void

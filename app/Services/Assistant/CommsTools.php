@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Services\Integrations\Integrations;
+use App\Services\Mailboxes\Mailboxes;
 use App\Services\NodeMail\NodeMailInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ use Illuminate\Support\Str;
  * WHAT EACH TOOL DOES AFTER THE YES
  *   draft_mail  puts the mail in the person's outgoing mail as approved (mail_drafts, status
  *               "approved"). The approved card is the owner's yes, the same yes the approval list
- *               records (ConnectionsController::approveDraft). NodeMailOut sends it.
+ *               records (ConnectionsController::approveDraft). NodeMailOut or MailboxOut sends it.
  *   texts       sends the text through the person's text service, the same request as the texts
  *               page (ServicesApiController::sendText).
  *   phone       dials through the person's softphone, the same request as the phone page
@@ -153,7 +154,8 @@ class CommsTools
     {
         $id = (string) Str::uuid();
         DB::table('mail_drafts')->insert([
-            'id' => $id, 'user_id' => $userId, 'account' => NodeMailInbox::ACCOUNT, 'to_addresses' => json_encode([$address]),
+            'id' => $id, 'user_id' => $userId, // W-0547: the address on this box when the person has one, else their connected mailbox.
+            'account' => app(Mailboxes::class)->senders($userId)[0]['account'] ?? NodeMailInbox::ACCOUNT, 'to_addresses' => json_encode([$address]),
             'subject' => mb_substr($subject, 0, 400), 'body' => $body, 'in_reply_to' => null,
             'status' => 'approved', 'approved_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);

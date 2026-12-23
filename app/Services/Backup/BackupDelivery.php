@@ -20,7 +20,8 @@ use Symfony\Component\Process\Process;
  * A target is one of: a folder (a mounted disk or share), an rsync-over-ssh destination, or an
  * S3-compatible bucket. A key for the target is kept in the credential vault, never in a settings
  * file. A backup is checked against its manifest before the first file leaves; a backup that fails
- * the check is not sent. Files go one at a time and the manifest goes last, so a folder at the
+ * the check is not sent. A backup without a seal is not sent either (W-1039): the target holds only
+ * files it cannot read, and the key stays on this box. Files go one at a time and the manifest goes last, so a folder at the
  * target that holds `manifest.json` is complete. A stopped delivery continues: a file already at
  * the target with the right size and hash is not sent again. Each delivery is one row in
  * backup_events.
@@ -189,6 +190,15 @@ class BackupDelivery
             if ($problems) {
                 throw new \RuntimeException(__('The backup did not pass its check, so it was not sent.').' '.implode(' ', array_slice($problems, 0, 5)));
             }
+            $manifest = $this->store->manifest($dir) ?? [];
+            if (! BackupSeal::isSealed($manifest)) {
+                throw new \RuntimeException(__('This backup has no seal, so it was not sent. The next backup is sealed and is sent then.'));
+            }
+            // A backup of an earlier key of this box is sealed too. Its signature is checked only when the key is still here.
+            $key = BackupSeal::configuredKey();
+            if ($key !== null && ($manifest['seal']['key_id'] ?? null) === BackupSeal::keyId($key) && ($why = BackupSeal::checkManifest($manifest, $key)) !== null) {
+                throw new \RuntimeException($why);
+            }
             match ($target->kind) {
                 'folder' => $this->toFolder($target, "$kind/$backup", $dir, $files, $tick),
                 'rsync' => $this->toRsync($target, "$kind/$backup", $dir, $files, $tick, $progress),
@@ -246,7 +256,8 @@ class BackupDelivery
     }
 
     /**
-     * Sends with rsync over ssh into <path>/<kind>/<backup>. rsync itself skips files that are
+     * Sends with rsync over ssh into <path>/<kind>/<backup>. Only the files the manifest names are
+     * sent, so a clear file of a stopped run never leaves. rsync itself skips files that are
      * already there and continues a file that stopped part way. The first contact stores the host's
      * key; a different key later is refused.
      */
@@ -272,8 +283,8 @@ class BackupDelivery
         $shell = implode(' ', array_map('escapeshellarg', $sshArgs));
         try {
             $this->command([...$sshArgs, $login, 'mkdir -p '.escapeshellarg($remote)]);
-            $this->command([$rsync, '-a', '--partial', '--info=progress2', '--exclude=manifest.json', '--exclude=progress.json', '--exclude=*.part',
-                '-e', $shell, "$dir/", "$login:$remote/"], $progress);
+            $this->command([$rsync, '-a', '--partial', '--info=progress2', '--files-from=-',
+                '-e', $shell, "$dir/", "$login:$remote/"], $progress, implode("\n", array_keys($files))."\n");
             $this->command([$rsync, '-a', '-e', $shell, "$dir/manifest.json", "$login:$remote/manifest.json"]);
         } finally {
             $keyFile && @unlink($keyFile);
@@ -362,9 +373,10 @@ class BackupDelivery
     }
 
     /** Runs one program and throws with its error text when it fails. */
-    private function command(array $argv, ?callable $progress = null): void
+    private function command(array $argv, ?callable $progress = null, ?string $input = null): void
     {
         $process = new Process($argv);
+        $input !== null && $process->setInput($input);
         $process->setTimeout(max(30, (int) config('backup.transfer_timeout', 3000)));
         $told = 0.0;
         $process->run(function (string $type, string $text) use ($progress, &$told) {
