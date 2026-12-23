@@ -33,9 +33,14 @@ use Tests\TestCase;
  * The files in tests/fixtures/monitoring/zabbix_7_0 are the answers of a Zabbix 7.0.33 server to the
  * exact calls of ZabbixAdapter and ZabbixActs, recorded on 2026-12-23 from a test server with one
  * host (Test box), a filled test disk past its trigger and a WAN item with one day of readings.
- * The files in tests/fixtures/monitoring/unifi_network_10 are the answers of a self-hosted UniFi
- * Network Application. No key is in any file. The services are faked with Http::fake from those
- * files. Runs on the sqlite fixture connection.
+ * No key is in any file. Zabbix is faked with Http::fake from those files.
+ *
+ * UniFi: a self-hosted UniFi Network Application 10.6.109 was started on 2026-12-23. Seen on it,
+ * with no key: the path /integration/v1/sites is served with no prefix, and a path under
+ * /proxy/network (the prefix of a UniFi console) is answered with a web page, code 200, type
+ * text/html. The fake controller below answers the same way. The fields of a device and of a
+ * client were not seen on a real controller with devices; they follow the fakes of MonitoringTest.
+ * Runs on the sqlite fixture connection.
  */
 class MonitoringRealAnswersTest extends TestCase
 {
@@ -53,6 +58,15 @@ class MonitoringRealAnswersTest extends TestCase
 
     /** @var list<array<string, mixed>> the params of each acknowledge call */
     private array $acks = [];
+
+    /** The devices the fake self-hosted UniFi controller holds. */
+    private array $unifiDevices = [];
+
+    /** @var list<string> the paths the fake self-hosted controller was asked for */
+    private array $unifiPaths = [];
+
+    /** When true, the address answers every path with a web page: it is not a UniFi controller. */
+    private bool $unifiOnlyPage = false;
 
     protected function setUp(): void
     {
@@ -165,6 +179,33 @@ class MonitoringRealAnswersTest extends TestCase
                 }
 
                 return Http::response(['jsonrpc' => '2.0', 'error' => ['message' => 'no'], 'id' => 1]);
+            }
+
+            // A self-hosted controller: no prefix. A console path gets the web page of the application.
+            if (str_contains($url, 'selfhosted.example.test')) {
+                $path = (string) parse_url($url, PHP_URL_PATH);
+                $this->unifiPaths[] = $path;
+                if (str_starts_with($path, '/proxy/network') || $this->unifiOnlyPage) {
+                    return Http::response('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>UniFi Network</title></head><body></body></html>', 200, ['Content-Type' => 'text/html']);
+                }
+                if ($request->header('X-API-KEY') === []) {
+                    return Http::response(['statusCode' => 401, 'statusName' => 'UNAUTHORIZED', 'message' => 'Unauthorized'], 401);
+                }
+                if ($path === '/integration/v1/sites') {
+                    return Http::response(['offset' => 0, 'limit' => 200, 'count' => 1, 'totalCount' => 1, 'data' => [['id' => 'site-1', 'internalReference' => 'default', 'name' => 'Default']]]);
+                }
+                if ($path === '/integration/v1/sites/site-1/devices') {
+                    return Http::response(['offset' => 0, 'limit' => 100, 'count' => count($this->unifiDevices), 'totalCount' => count($this->unifiDevices), 'data' => array_values($this->unifiDevices)]);
+                }
+                if ($path === '/integration/v1/sites/site-1/clients') {
+                    return Http::response(['offset' => 0, 'limit' => 100, 'count' => 0, 'totalCount' => 0, 'data' => []]);
+                }
+                if ($path === '/api/s/default/stat/health') {
+                    return Http::response(['meta' => ['rc' => 'ok'], 'data' => [['subsystem' => 'wan', 'status' => 'ok']]]);
+                }
+                if ($path === '/api/s/default/stat/sta') {
+                    return Http::response(['meta' => ['rc' => 'ok'], 'data' => [['name' => 'Phone', 'mac' => '11:22:33:44:55:66', 'ap_mac' => 'bb:bb:00:00:00:02', 'signal' => -61, 'is_wired' => false]]]);
+                }
             }
 
             return Http::response('not found', 404);
@@ -312,5 +353,55 @@ class MonitoringRealAnswersTest extends TestCase
         // An hour is read from the single readings (history.get), which carry "value" and "ns" as text.
         $this->assertStringContainsString('over the last hour', (string) $this->hears($owner, 'Graph WAN for the last hour'));
         $this->assertCount(count(self::recorded('zabbix_7_0', 'history_get')['result']), NetworkTools::lastGraph((string) $owner->id)['points']);
+    }
+
+    // ── A self-hosted UniFi Network Application ──────────────────────────────────────────────
+
+    public function test_a_self_hosted_unifi_controller_connects_and_an_access_point_taken_down_raises_one_alert_and_the_tree_draws(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $this->unifiDevices = [
+            'gw' => ['id' => 'gw', 'name' => 'Gateway', 'model' => 'UXG-Lite', 'macAddress' => 'aa:aa:00:00:00:01', 'state' => 'ONLINE', 'features' => ['switching']],
+            'ap' => ['id' => 'ap', 'name' => 'Hall', 'model' => 'U6-Lite', 'macAddress' => 'BB:BB:00:00:00:02', 'state' => 'ONLINE', 'features' => ['accessPoint'], 'uplink' => ['deviceId' => 'gw']],
+        ];
+        $source = $this->connect($owner, 'unifi', ['base_url' => 'https://selfhosted.example.test:8443']);
+
+        // The test of the guided setup: the console path answers with a web page, so the plain path is tried and accepted.
+        $this->actingAs($owner)->postJson('/connections/services/unifi/test')->assertOk()->assertJson(['ok' => true]);
+        $this->assertSame(['/proxy/network/integration/v1/sites', '/integration/v1/sites'], $this->unifiPaths);
+
+        $this->assertNull($this->poll($source));
+        $this->assertSame(0, DB::table('notifier_signals')->where('source', 'monitoring')->count());
+        $this->assertSame('up', DB::table('monitor_sources')->where('id', $source)->value('wan_state'));
+        $this->assertContains('/api/s/default/stat/health', $this->unifiPaths);
+        $this->assertNotContains('/proxy/network/api/s/default/stat/health', $this->unifiPaths);
+
+        // The access point is taken down.
+        $this->unifiDevices['ap']['state'] = 'OFFLINE';
+        $this->assertNull($this->poll($source));
+        $this->assertNull($this->poll($source));
+        $signals = DB::table('notifier_signals')->where('source', 'monitoring')->get();
+        $this->assertCount(1, $signals);
+        $this->assertSame('The access point Hall is offline', $signals[0]->title);
+
+        // The topology the display draws: the access point hangs under the gateway.
+        $this->actingAs($owner)->getJson('/machines/'.$source)->assertOk()
+            ->assertJsonPath('tree.0.name', 'Gateway')->assertJsonPath('tree.0.children.0.name', 'Hall')->assertJsonPath('tree.0.children.0.state', 'offline');
+
+        // The access point of a device is read from the plain path too.
+        $this->assertSame('Phone is on the access point Hall. The signal is -61 dBm, which is good.', $this->hears($owner, 'Which access point is the phone on'));
+        $this->assertContains('/api/s/default/stat/sta', $this->unifiPaths);
+    }
+
+    public function test_an_address_that_is_not_a_unifi_controller_is_told_in_plain_words(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $this->unifiOnlyPage = true;
+        $source = $this->connect($owner, 'unifi', ['base_url' => 'https://selfhosted.example.test:8443']);
+
+        $this->actingAs($owner)->postJson('/connections/services/unifi/test')->assertOk()
+            ->assertJson(['ok' => false, 'message' => 'The address answers, but not as this service. Check the address and the port.']);
+        $this->assertSame('The address answers, but not as a UniFi Network controller. Check the address and the port.', $this->poll($source));
+        $this->assertSame(0, DB::table('monitor_devices')->count());
     }
 }
