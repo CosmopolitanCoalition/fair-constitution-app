@@ -1644,6 +1644,8 @@
   "ifc_scope_kiosk_login": "sign in a screen as you",
   "ifc_scope_approvals_request": "ask you for a yes or a no",
   "ifc_scope_receptionist_use": "answer callers and book appointments for you",
+  "ifc_scope_assistant_alexa": "let your Alexa skill talk with your assistant",
+  "ifc_scope_dav": "read and change your calendar and contacts from a phone app",
   "ifc_maker_title": "For a device you set up yourself",
   "ifc_maker_body": "A voice speaker that runs the Statecraft voice program gets its code with this command. It shows the code, waits for you to type it here, and saves its own key.",
   "ifc_maker_note": "Other devices ask this box for a code in the same way. The device never sees your password.",

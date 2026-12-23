@@ -193,6 +193,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         <span v-if="it.artist" class="frame-row-s">{{ t('c_personal.mdt_artist') }}: {{ it.artist }}</span>
                         <span v-if="it.artist_info && artistLine(it.artist_info)" class="frame-row-s" data-artist-info>{{ t('c_personal.mdt_artist_about', { name: it.artist_info.name }) }}: {{ artistLine(it.artist_info) }}</span>
                         <span v-if="it.artist_info?.note" class="frame-row-s">{{ it.artist_info.note }}</span>
+                        <span v-if="it.picture_late" class="frame-row-s" data-picture-late>{{ t('c_me_routines.mdt_picture_late') }}</span>
                         <p v-if="it.plot" class="mdt-plot">{{ it.plot }}</p>
                         <p v-if="it.people.length" class="frame-row-s">
                             {{ t('c_personal.mdt_people') }}:

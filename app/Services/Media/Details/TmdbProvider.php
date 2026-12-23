@@ -156,9 +156,12 @@ class TmdbProvider implements DetailsProvider
         try {
             $r = Http::timeout(20)->withUserAgent((string) config('app.name', 'Statecraft').' node')->get($url);
         } catch (\Throwable) {
-            return ['status' => 'failed', 'retry_after' => null, 'bytes' => null];
+            return ['status' => 'unreachable', 'retry_after' => null, 'bytes' => null];
         }
         $status = $this->status($r);
+        if ($status === 'failed' && $r->serverError()) {
+            $status = 'unreachable';
+        }
 
         return ['status' => $status, 'retry_after' => $this->retryAfter($r), 'bytes' => $status === 'ok' ? $r->body() : null];
     }

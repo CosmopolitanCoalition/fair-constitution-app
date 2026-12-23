@@ -155,7 +155,8 @@ env_value() { # the plain value of KEY in .env, never printed
   [ -f .env ] || return 0
   sed -n "s/^$1=[[:space:]]*//p" .env | tail -n 1 | tr -d '"'"'"' \r'
 }
-PORT="$(env_value NGINX_HOST_PORT)"
+# The value may hold the address the port is bound to (127.0.0.1:8080, a box behind a tunnel) and a remark.
+PORT="$(env_value NGINX_HOST_PORT | sed 's/#.*//; s/.*://' | tr -cd '0-9')"
 HEALTH_URL="${BOX_UPDATE_HEALTH_URL:-http://127.0.0.1:${PORT:-8080}/up}"
 STATE_BASE="${BOX_UPDATE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/statecraft-fleet}"
 # One place per app folder: the folder name plus a checksum of its full path.
@@ -336,6 +337,20 @@ tree_state() {
   n="$(git status --porcelain 2>/dev/null | grep -c . || true)"
   if [ "${n:-0}" -eq 0 ] 2>/dev/null; then echo clean; else echo "${n}_changed"; fi
 }
+# The files the build reads: the interface code, its styles, the Blade views (a Tailwind source,
+# see resources/css), the build setup and the locale bundler.
+INTERFACE_PATHS="resources/js resources/css resources/views package.json package-lock.json vite.config.js scripts/i18n"
+# interface_old: true when the built interface is older than the code it is made from. A box whose code
+# was moved by hand keeps its former build, and every page then runs old interface code.
+interface_old() {
+  local coded built
+  [ "$KIND" = node ] && ! dev_profile || return 1
+  coded="$(git log -1 --format=%ct -- $INTERFACE_PATHS 2>/dev/null | tr -cd '0-9')"
+  [ -n "$coded" ] || return 1
+  built="$(stat -c %Y public/build/manifest.json 2>/dev/null)"
+  [ "${built:-0}" -lt "$coded" ]
+}
+interface_state() { if interface_old; then echo old; else echo current; fi; }
 # display_page: the page the display of this box shows.
 #   a path        the desk driver port is on (KIOSK_DRIVE_PORT) and the browser told its page.
 #                 Only the path is kept: never the question-mark part (a one-time sign-in link).
@@ -396,7 +411,7 @@ if [ "$MODE" = state ]; then
   if [ "$KIND" = satellite ]; then
     STATE_EXTRA="\"kind\":\"satellite\",\"services\":\"$(sat_services)\",\"pending\":-1,\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
   else
-    STATE_EXTRA="\"kind\":\"node\",\"pending\":$(pending_count),\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
+    STATE_EXTRA="\"kind\":\"node\",\"interface\":\"$(interface_state)\",\"pending\":$(pending_count),\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
   fi
   finish state "$ok" 0
 fi
@@ -460,7 +475,8 @@ build_interface() { # build_interface <name>. When the build fails, the workers 
 # fleet-build-commit with the commit it was built for.
 # The files get the owner of the box's public folder.
 as_owner_of_public() { # runs a command; with "sudo -n" when this account cannot write public/
-  if [ -w public ] && { [ ! -e public/build ] || [ -w public/build ]; }; then "$@"; else sudo -n "$@"; fi
+  # Each folder can have its own owner: a build in the container leaves folders of root.
+  if [ -w public ] && { [ ! -e public/build ] || [ -w public/build ]; } && { [ ! -e public/i18n ] || [ -w public/i18n ]; }; then "$@"; else sudo -n "$@"; fi
 }
 put_desk_build() { # put_desk_build <name>
   local name="$1" log="$WORK/$1.log" x="$WORK/desk_build" stamp owner
@@ -512,7 +528,13 @@ CODE_BACK=0; PACKAGES_BACK=0
 back_code() {
   [ "$CODE_BACK" = 1 ] && return 0
   STEP=back_code
-  run_cmd back_code 120 git reset --hard -q "$FROM" || needs_person
+  # Another git command on the box can hold the index for a short time. It is waited for, never removed.
+  local try=1
+  until run_cmd back_code 120 git reset --hard -q "$FROM"; do
+    if [ "$try" -ge 6 ] || ! grep -q 'index\.lock' "$WORK/back_code.log"; then needs_person; fi
+    say "  Another git command holds the code of this box. Trying again."
+    try=$((try + 1)); sleep "${BOX_UPDATE_LOCK_SECONDS:-20}"
+  done
   remove_switch_created
   CODE_BACK=1
 }
@@ -724,7 +746,11 @@ if [ -z "$TO" ]; then
   refuse "The code $TARGET could not be fetched. Nothing was changed."
 fi
 
-if [ "$TO" = "$FROM" ]; then
+OLD_BUILD=0
+if [ "$TO" = "$FROM" ] && interface_old; then
+  OLD_BUILD=1
+  say "The box already runs ${TO:0:12}, but its built interface is older than this code. The interface is made again."
+elif [ "$TO" = "$FROM" ]; then
   STEP=health
   say "The box already runs ${TO:0:12}."
   if health "$FROM"; then finish unchanged true 0; fi
@@ -733,7 +759,7 @@ fi
 if ! git merge-base --is-ancestor "$FROM" "$TO" 2>/dev/null; then
   refuse "${TO:0:12} is not a fast-forward of ${FROM:0:12}. Nothing was changed."
 fi
-say "Updating to ${TO:0:12}."
+[ "$OLD_BUILD" = 1 ] || say "Updating to ${TO:0:12}."
 
 STEP=batch
 OLD_BATCH_READ="$(max_batch batch)" || { log_tail batch; refuse "The migration batch could not be read. Nothing was changed."; }
@@ -762,9 +788,6 @@ fi
 fail_after packages
 
 STEP=interface
-# The files the build reads: the interface code, its styles, the Blade views (a Tailwind source,
-# see resources/css), the build setup and the locale bundler.
-INTERFACE_PATHS="resources/js resources/css resources/views package.json package-lock.json vite.config.js scripts/i18n"
 if [ "$KIND" = satellite ]; then
   :
 elif [ -n "$BUILD_ARCHIVE" ]; then
@@ -773,7 +796,7 @@ elif [ -n "$BUILD_ARCHIVE" ]; then
   step_or_roll put_desk_build interface
 elif dev_profile; then
   say "  Developer profile: the Vite dev server serves the interface. No build."
-elif [ "${BOX_UPDATE_FAIL_STEP:-}" = interface ] || changed "$FROM" "$TO" $INTERFACE_PATHS || [ ! -f public/build/manifest.json ]; then
+elif [ "${BOX_UPDATE_FAIL_STEP:-}" = interface ] || [ "$OLD_BUILD" = 1 ] || changed "$FROM" "$TO" $INTERFACE_PATHS || [ ! -f public/build/manifest.json ]; then
   if [ -d public/build ]; then save_build || say "  The interface build could not be saved. A rollback builds it from the old code."; fi
   DID_BUILD=1
   step_or_roll build_interface interface
