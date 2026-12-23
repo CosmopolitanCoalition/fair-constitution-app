@@ -98,11 +98,12 @@ def irreversible(path):
     return body in ("", "return;")
 
 
-def interface_archive(source, version):
+def interface_archive(source, version, folder=None):
     """A gzip tar of the built interface files under build/ and of the texts beside them (public/i18n)
-    under i18n/, the same bytes for the same files."""
+    under i18n/, the same bytes for the same files. folder: where the file goes (default
+    storage/app/releases; scripts/release/release_set.py gives the folder of the release set)."""
     # storage/app is outside git, so the archive is never part of the release files themselves.
-    folder = os.path.join(ROOT, "storage", "app", "releases")
+    folder = folder or os.path.join(ROOT, "storage", "app", "releases")
     os.makedirs(folder, exist_ok=True)
     name = "interface-build-%s.tar.gz" % version
     target = os.path.join(folder, name)
@@ -193,7 +194,8 @@ def main():
     print("  git commit -m \"Release %s\"" % a.version)
     print("  git tag -s v%s -m \"Release %s\"     (or -a when you have no signing key)" % (a.version, a.version))
     print("  git push origin main v%s" % a.version)
-    print("  Make the release v%s on the code source with the notes%s." % (a.version, " and attach storage/app/releases/" + manifest["assets"]["name"] if manifest["assets"] else ""))
+    print("  bash scripts/release/build-release.sh %s --push     (makes the release v%s with every file the update page" % (a.version, a.version))
+    print("  and the light install read%s; docs/operations/release/PUBLISH.md has the whole order)" % (": " + manifest["assets"]["name"] + " is attached from storage/app/releases" if manifest["assets"] else ""))
     return 0
 
 
