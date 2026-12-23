@@ -85,7 +85,7 @@ export function tourInPage(doc, win) {
 /** Collects the looks at one stop of the tour into its result. */
 export function createLog(stop) {
     const steps = [];
-    let summary = '', error = '', spokeSummary = 0, last = null, early = 0;
+    let summary = '', error = '', spokeSummary = 0, last = null, early = 0, line = '', blank = false;
     return {
         /** One look, `ms` after the look before it. Answers true when the page changed. */
         look(v, ms) {
@@ -100,8 +100,12 @@ export function createLog(stop) {
                 return changed;
             }
             // A screen that reads its facts has no title yet. What the voice says then belongs to the step that comes.
-            if (!v.title) { if (v.speaking) early += ms; return changed; }
-            if (changed && steps[steps.length - 1]?.title !== v.title) { steps.push({ title: v.title, text: false, voice_ms: early }); early = 0; }
+            if (!v.title) { if (v.speaking) early += ms; blank = true; line = v.caption; return changed; }
+            // A screen can change its title when its facts come (the board becomes the name of its organization): the line stays, so it is the same step.
+            const before = steps[steps.length - 1];
+            if (before && !blank && v.caption && v.caption === line) before.title = v.title;
+            blank = false; line = v.caption;
+            if (changed && before?.title !== v.title) { steps.push({ title: v.title, text: false, voice_ms: early }); early = 0; }
             const s = steps[steps.length - 1];
             if (s) {
                 if (v.caption_shown) s.text = true;

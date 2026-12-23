@@ -90,6 +90,16 @@ test('an answer that moves the progress bar stays the same step, and a page that
     assert.equal((await playTour(args('--from', 'one'), b.env)).ended, true);
 });
 
+test('a screen that changes its title when its facts come is one step; a new line is a new step', () => {
+    const log = createLog('one');
+    const at = (title, caption, speaking) => log.look({ title, progress: 20, caption, caption_shown: true, speaking }, 400);
+    at('Your board', 'Who sits on the board.', true);
+    at('Sample workshop', 'Who sits on the board.', false);
+    at('The ballot', 'Open the ballot.', false);
+    log.look({ summary: 'Done.', speaking: true }, 400);
+    assert.deepEqual([log.result().steps, log.result().faults], [2, ['not said: The ballot']]);
+});
+
 test('a guide with no summary, and wrong options', () => {
     const log = createLog('one');
     log.look({ title: 'A', progress: 0, caption: 'x', caption_shown: true, speaking: true }, 400);
