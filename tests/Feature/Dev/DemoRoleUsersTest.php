@@ -37,6 +37,7 @@ class DemoRoleUsersTest extends TestCase
     {
         parent::setUp();
         $this->bootMore();
+        $this->pgTables(['endorsement_requests']);
         Schema::dropIfExists('invites');
         Schema::create('invites', function ($t) {
             $t->uuid('id')->primary();
@@ -58,6 +59,12 @@ class DemoRoleUsersTest extends TestCase
         }
         foreach (['2026_12_13_120000_create_households', '2026_12_15_110000_household_relationship_roles_and_link_invites'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
+        }
+        // The migration after the baseline: a replacement on a board serves the rest of the term (W-1056).
+        foreach (['terms' => 'replaces_term_id'] as $table => $column) {
+            if (! Schema::hasColumn($table, $column)) {
+                Schema::table($table, fn ($t) => $t->uuid($column)->nullable());
+            }
         }
         // The published training of the two tracks as a box holds it, so the gate asks for it and the people pass it.
         Schema::dropIfExists('education_progress');
@@ -93,11 +100,11 @@ class DemoRoleUsersTest extends TestCase
         return $user->refresh();
     }
 
-    /** @return array{string, string, list<User>} legislature, place, members: a chamber of five with twelve more residents and a court */
+    /** @return array{string, string, list<User>} legislature, place, members: a chamber of five with sixteen more residents and a court */
     private function town(?User $extraMember = null): array
     {
         $members = array_map(fn ($n) => $this->madeUp("Member $n"), range(1, $extraMember ? 4 : 5));
-        $residents = array_map(fn ($n) => $this->madeUp("Resident $n"), range(1, 12));
+        $residents = array_map(fn ($n) => $this->madeUp("Resident $n"), range(1, 16));
         $members = $extraMember ? [...$members, $extraMember] : $members;
         $place = $this->realPlace('Riverton', [...$members, ...$residents]);
         [$legislature] = $this->realChamber($members, $place);
@@ -121,7 +128,11 @@ class DemoRoleUsersTest extends TestCase
 
     public function test_fill_makes_the_missing_offices_through_the_forms_and_each_person_holds_the_role(): void
     {
-        [$legislature, $place] = $this->town();
+        [$legislature, $place, $members] = $this->town();
+        // One member stands in an open election, so there is a candidate to endorse.
+        $election = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'kind' => 'general', 'status' => 'approval_open', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('candidacies')->insert(['id' => (string) Str::uuid(), 'election_id' => $election, 'user_id' => $members[4]->id, 'status' => 'registered', 'created_at' => now(), 'updated_at' => now()]);
         $people = app(RoleUsers::class);
         $people->fill(RoleUsers::FILLABLE, $place);
         $found = $people->adopt([...RoleUsers::FILLABLE, 'member', 'resident'], $place);
@@ -132,7 +143,7 @@ class DemoRoleUsersTest extends TestCase
         }
         $this->assertCount(count($found), array_unique(array_map(fn (User $u) => (string) $u->id, $found)), 'no person twice');
         // The records came through the forms: each act stands on the chain.
-        foreach (['F-LEG-008', 'F-LEG-009', 'F-SPK-005', 'F-LEG-011', 'F-LEG-013', 'F-IND-012', 'F-ORG-011', 'F-IND-015'] as $form) {
+        foreach (['F-LEG-008', 'F-LEG-009', 'F-SPK-005', 'F-LEG-011', 'F-LEG-012', 'F-LEG-013', 'F-IND-012', 'F-IND-013', 'F-ORG-001', 'F-ORG-002', 'F-ORG-011', 'F-IND-015'] as $form) {
             $this->assertTrue(DB::table('audit_log')->where('ref', $form)->where('rejected', false)->exists(), $form);
         }
         $this->assertTrue(DB::table('audit_log')->where('ref', 'F-EDU-001')->exists(), 'the training gate was armed');

@@ -10,7 +10,9 @@ use App\Models\LegislatureMember;
 use App\Models\User;
 use App\Services\Education\SeatedMemberTrainingService;
 use App\Services\Household\Households;
+use App\Services\Institutions\InstitutionBreakpoints;
 use App\Services\RoleService;
+use App\Services\SettingsResolver;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -52,11 +54,17 @@ class RoleUsers
     public const GUEST = 'household-guest';
 
     /** The kinds fill() can make through forms. */
-    public const FILLABLE = ['speaker', 'committee-chair', 'alternate-chair', 'committee-member', 'admin-staff', 'org-agent', 'org-delegate', 'advocate', self::GUEST];
+    public const FILLABLE = ['speaker', 'committee-chair', 'alternate-chair', 'committee-member', 'admin-staff', 'election-board', 'org-agent', 'org-delegate', 'org-member', 'endorsed-candidate', 'advocate', self::GUEST];
 
     private const ROSTER = 60;
 
     private const LOOKUP_MS = 15000;
+
+    /** A lookup over the whole box is cheap or it is not done: the disk of a demo box serves its pages too. */
+    private const BOX_LOOKUP_MS = 4000;
+
+    /** So many holders are compared for the one with the fewest roles. Deriving the roles of a person is some thirty reads. */
+    private const COMPARE = 3;
 
     private const PLACES = 200;
 
@@ -64,6 +72,9 @@ class RoleUsers
     private const COMMITTEE = 'Desk test committee';
 
     private const ORGANIZATION = 'Desk test organization';
+
+    /** Members need an organization with an ownership structure. */
+    private const ASSOCIATION = 'Desk test association';
 
     private const HOUSEHOLD = 'Desk test household';
 
@@ -99,7 +110,7 @@ class RoleUsers
         if ($slugOrId !== null && $slugOrId !== '') {
             return $read()->where(Str::isUuid($slugOrId) ? 'id' : 'slug', $slugOrId)->first(['id', 'name', 'slug']);
         }
-        $rows = $this->bounded(fn () => DB::table('legislatures')->where('status', 'active')->whereNull('deleted_at')
+        $rows = $this->bounded(self::LOOKUP_MS, fn () => DB::table('legislatures')->where('status', 'active')->whereNull('deleted_at')
             ->whereBetween('type_a_seats', [5, 9])->where('type_b_seats', 0)->orderBy('id')->limit(self::PLACES)->get(['id', 'jurisdiction_id', 'type_a_seats'])) ?? collect();
         foreach ($rows as $row) {
             $people = $this->members((string) $row->id)->map(fn ($m) => User::query()->find($m->user_id));
@@ -119,6 +130,7 @@ class RoleUsers
      */
     public function adopt(array $kinds, string $placeId): array
     {
+        $this->roles->flush();
         $out = [];
         $taken = [];
         // The order of KINDS, not of the caller: the rare offices choose first.
@@ -150,18 +162,26 @@ class RoleUsers
                 if ($where !== null && $place === null) {
                     continue;
                 }
-                $found = $this->bounded(fn () => $query()->when($where !== null, fn (Builder $q) => $q->where($place, $where))
+                $found = $this->bounded($where === null ? self::BOX_LOOKUP_MS : self::LOOKUP_MS, fn () => $query()->when($where !== null, fn (Builder $q) => $q->where($place, $where))
                     ->whereNotNull($person)->limit(self::ROSTER)->pluck($person));
                 $slow = $slow || $found === null;
                 $ids = [...$ids, ...($found?->map(fn ($id) => (string) $id)->all() ?? [])];
             }
-            $people = User::query()->whereIn('id', array_values(array_unique($ids)))->orderBy('id')->get()
-                ->filter(fn (User $u) => self::madeUp($u) && ! in_array((string) $u->status, ['closed', 'deceased'], true) && $this->holds($u, $kind));
-            $held = $held || $people->isNotEmpty();
-            $free = $people->reject(fn (User $u) => in_array((string) $u->getKey(), $not, true))
-                ->sortBy(fn (User $u) => sprintf('%03d-%s', count($this->roles->rolesFor($u)), $u->getKey()));
-            if ($free->isNotEmpty()) {
-                return $free->first();
+            $free = [];
+            foreach (User::query()->whereIn('id', array_values(array_unique($ids)))->orderBy('id')->get() as $user) {
+                if (! self::madeUp($user) || in_array((string) $user->status, ['closed', 'deceased'], true) || ! $this->holds($user, $kind)) {
+                    continue;
+                }
+                $held = true;
+                if (! in_array((string) $user->getKey(), $not, true)) {
+                    $free[] = $user;
+                }
+                if (count($free) >= self::COMPARE) {
+                    break;
+                }
+            }
+            if ($free !== []) {
+                return collect($free)->sortBy(fn (User $u) => sprintf('%03d-%s', count($this->roles->rolesFor($u)), $u->getKey()))->first();
             }
         }
         $this->why[$kind] ??= match (true) {
@@ -178,7 +198,6 @@ class RoleUsers
         if ($kind === self::GUEST) {
             return DB::table('household_members')->where('user_id', $user->getKey())->where('role', 'guest')->where('status', 'active')->exists();
         }
-        $this->roles->flushUser((string) $user->getKey());
 
         return in_array(self::KINDS[$kind], $this->roles->rolesFor($user), true);
     }
@@ -209,8 +228,14 @@ class RoleUsers
         // The committee offices need a Speaker: the Speaker files the assignment (F-SPK-005).
         $try(['speaker', 'committee-chair', 'alternate-chair', 'committee-member'], fn () => $this->speaker($this->chamber($leg)));
         $try(['committee-chair', 'alternate-chair', 'committee-member'], fn () => $this->committee($this->chamber($leg)));
-        $try(['admin-staff'], fn () => $this->adminOffice($this->chamber($leg), $placeId));
+        $try(['admin-staff'], fn () => $this->office($this->chamber($leg), $placeId, 'F-LEG-013', 'admin_offices'));
+        $try(['election-board'], fn () => $this->office($this->chamber($leg), $placeId, 'F-LEG-012', 'election_boards',
+            // The board works when it holds its least number of members.
+            max(1, InstitutionBreakpoints::boardMinimum($placeId, app(SettingsResolver::class)) - DB::table('election_board_members as m')->join('election_boards as b', 'b.id', '=', 'm.election_board_id')
+                ->where('b.jurisdiction_id', $placeId)->where('b.status', 'forming')->where('b.is_bootstrap', false)->where('m.status', 'seated')->whereNotNull('m.user_id')->count())));
         $try(['org-agent', 'org-delegate'], fn () => $this->organization($placeId, $want('org-delegate')));
+        $try(['org-member'], fn () => $this->orgMember($placeId));
+        $try(['endorsed-candidate'], fn () => $this->endorsement($placeId));
         $try(['advocate'], fn () => $this->advocate($placeId));
         $try([self::GUEST], fn () => $this->guest($placeId));
         $this->roles->flush();
@@ -282,42 +307,70 @@ class RoleUsers
         }
     }
 
-    private function adminOffice(Legislature $leg, string $placeId): void
+    /** An office the chamber fills by consent: the act that names a person, then the consent vote on that person. */
+    private function office(Legislature $leg, string $placeId, string $form, string $kind, int $people = 1): void
     {
-        $staff = $this->residents($placeId, 1)[0] ?? throw new RuntimeException('the place has no free made-up resident');
-        $made = $this->act('F-LEG-013', $this->floor($leg)[0], ['legislature_id' => (string) $leg->id, 'nominees' => [(string) $staff->getKey()]]);
+        $named = array_map(fn (User $u) => (string) $u->getKey(), $this->residents($placeId, $people));
+        if (count($named) < $people) {
+            throw new RuntimeException("the office needs {$people} free made-up residents and the place has ".count($named));
+        }
+        $made = $this->act($form, $this->floor($leg)[0], ['legislature_id' => (string) $leg->id, 'jurisdiction_id' => $placeId, 'nominees' => $named]);
         $this->carry($leg, (string) $made['vote_id']);
-        // The adopted act opens one consent vote for each person it names.
-        $open = DB::table('appointments as a')->join('admin_offices as o', 'o.id', '=', 'a.appointable_id')->where('a.appointable_type', 'admin_offices')
-            ->where('o.legislature_id', $leg->id)->where('a.nominee_user_id', $staff->getKey())->where('a.status', 'nominated')->whereNotNull('a.consent_vote_id')->pluck('a.consent_vote_id');
+        $open = DB::table('appointments')->where('appointable_type', $kind)->whereIn('nominee_user_id', $named)
+            ->where('status', 'nominated')->whereNotNull('consent_vote_id')->pluck('consent_vote_id');
         foreach ($open as $vote) {
             $this->carry($leg, (string) $vote);
         }
     }
 
+    /** @return array{object, User} the test organization of this name and its agent */
+    private function org(string $placeId, string $name, array $more = []): array
+    {
+        $read = fn () => DB::table('organizations')->where('jurisdiction_id', $placeId)->where('name', $name)->where('status', 'active')->whereNull('deleted_at')->first(['id', 'agent_user_id']);
+        if ($read() === null) {
+            $this->act('F-IND-012', $this->resident($placeId), ['type' => 'nonprofit', 'name' => $name, 'jurisdiction_id' => $placeId, 'purpose' => 'An organization of made-up people for the tests of the desk.'] + $more);
+        }
+        $org = $read() ?? throw new RuntimeException('the test organization is not active');
+        $agent = User::query()->findOrFail($org->agent_user_id);
+        if (! self::madeUp($agent)) {
+            throw new RuntimeException('the agent of the test organization is a real account');
+        }
+
+        return [$org, $agent];
+    }
+
     private function organization(string $placeId, bool $delegate): void
     {
-        $org = DB::table('organizations')->where('jurisdiction_id', $placeId)->where('name', self::ORGANIZATION)->where('status', 'active')->whereNull('deleted_at')->first(['id', 'agent_user_id']);
-        if ($org === null) {
-            $agent = $this->residents($placeId, 1)[0] ?? throw new RuntimeException('the place has no free made-up resident');
-            $this->act('F-IND-012', $agent, ['type' => 'nonprofit', 'name' => self::ORGANIZATION, 'jurisdiction_id' => $placeId, 'purpose' => 'An organization of made-up people for the tests of the desk.']);
-            $org = DB::table('organizations')->where('jurisdiction_id', $placeId)->where('name', self::ORGANIZATION)->whereNull('deleted_at')->first(['id', 'agent_user_id']);
-        }
+        [$org, $agent] = $this->org($placeId, self::ORGANIZATION);
         if ($delegate && ! DB::table('org_staff_grants')->where('organization_id', $org->id)->where('status', 'active')->whereNull('deleted_at')->exists()) {
-            $staff = $this->residents($placeId, 1)[0] ?? throw new RuntimeException('the place has no free made-up resident');
-            $agent = User::query()->findOrFail($org->agent_user_id);
-            if (! self::madeUp($agent)) {
-                throw new RuntimeException('the agent of the test organization is a real account');
-            }
-            $this->act('F-ORG-011', $agent, ['action' => 'grant_task', 'organization_id' => (string) $org->id, 'grantee_user_id' => (string) $staff->getKey(), 'bucket' => StaffTask::PROFILE]);
+            $this->act('F-ORG-011', $agent, ['action' => 'grant_task', 'organization_id' => (string) $org->id, 'grantee_user_id' => (string) $this->resident($placeId)->getKey(), 'bucket' => StaffTask::PROFILE]);
         }
+    }
+
+    private function orgMember(string $placeId): void
+    {
+        [$org, $agent] = $this->org($placeId, self::ASSOCIATION, ['structure' => \App\Models\Organization::STRUCTURE_MEMBER_OWNED]);
+        if (! DB::table('org_memberships')->where('organization_id', $org->id)->where('status', 'active')->whereNull('deleted_at')->exists()) {
+            $asked = $this->act('F-IND-013', $this->resident($placeId), ['organization_id' => (string) $org->id]);
+            $this->act('F-ORG-001', $agent, ['action' => 'accept_member', 'organization_id' => (string) $org->id, 'membership_id' => $asked['membership_id']]);
+        }
+    }
+
+    /** The test organization endorses a made-up candidate who stands already. */
+    private function endorsement(string $placeId): void
+    {
+        $candidate = $this->find('candidate', $placeId) ?? throw new RuntimeException('no made-up person stands as a candidate, so there is nobody to endorse');
+        $candidacy = DB::table('candidacies as c')->join('elections as e', 'e.id', '=', 'c.election_id')->where('c.user_id', $candidate->getKey())
+            ->whereIn('c.status', RoleService::STANDING_CANDIDACY_STATUSES)->whereNotIn('e.status', RoleService::CLOSED_ELECTION_STATUSES)->whereNull('c.deleted_at')->value('c.id');
+        [$org, $agent] = $this->org($placeId, self::ORGANIZATION);
+        $this->act('F-ORG-002', $agent, ['action' => 'endorse', 'organization_id' => (string) $org->id, 'candidacy_id' => (string) $candidacy]);
     }
 
     private function advocate(string $placeId): void
     {
         $court = DB::table('judiciaries')->where('jurisdiction_id', $placeId)->where('status', '!=', 'dissolved')->whereNull('deleted_at')->value('id')
             ?? throw new RuntimeException('the place has no court');
-        $user = $this->residents($placeId, 1)[0] ?? throw new RuntimeException('the place has no free made-up resident');
+        $user = $this->resident($placeId);
         $this->act('F-IND-015', $user, ['judiciary_id' => (string) $court, 'qualifications_note' => 'A made-up advocate for the tests of the desk.']);
     }
 
@@ -404,14 +457,19 @@ class RoleUsers
         return User::query()->findOrFail($member->user_id);
     }
 
+    private function resident(string $placeId): User
+    {
+        return $this->residents($placeId, 1)[0] ?? throw new RuntimeException('the place has no free made-up resident');
+    }
+
     /** @return list<User> made-up residents of the place who hold no office: only the roles of a resident */
     private function residents(string $placeId, int $n): array
     {
         $this->roles->flush();
-        $ids = $this->bounded(fn () => DB::table('residency_confirmations')->where('jurisdiction_id', $placeId)->where('is_active', true)->limit(self::ROSTER * 5)->pluck('user_id')) ?? collect();
+        $ids = $this->bounded(self::LOOKUP_MS, fn () => DB::table('residency_confirmations')->where('jurisdiction_id', $placeId)->where('is_active', true)->limit(self::ROSTER * 5)->pluck('user_id')) ?? collect();
 
         return User::query()->whereIn('id', $ids)->orderBy('id')->get()
-            ->filter(fn (User $u) => self::madeUp($u) && array_diff($this->roles->rolesFor($u), ['R-01', 'R-02', 'R-03', 'R-04', 'R-05']) === []
+            ->lazy()->filter(fn (User $u) => self::madeUp($u) && array_diff($this->roles->rolesFor($u), ['R-01', 'R-02', 'R-03', 'R-04', 'R-05']) === []
                 && ! DB::table('household_members')->where('user_id', $u->getKey())->exists())
             ->take($n)->values()->all();
     }
@@ -481,14 +539,14 @@ class RoleUsers
     }
 
     /** One read with a time bound. Null: it took too long (PostgreSQL stopped it). */
-    private function bounded(callable $read): mixed
+    private function bounded(int $ms, callable $read): mixed
     {
         if (DB::getDriverName() !== 'pgsql') {
             return $read();
         }
         try {
-            return DB::transaction(function () use ($read) {
-                DB::statement('SET LOCAL statement_timeout = '.self::LOOKUP_MS);
+            return DB::transaction(function () use ($read, $ms) {
+                DB::statement('SET LOCAL statement_timeout = '.$ms);
 
                 return $read();
             });

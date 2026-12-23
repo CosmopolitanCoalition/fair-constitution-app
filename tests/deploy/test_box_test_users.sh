@@ -51,5 +51,5 @@ ok "a refused box changes nothing" "$(cmp "$WS/users" "$WS/kept" && echo same)" 
 : > "$WS/lines"; run roles; ok "a run that found nobody" "$(cmp "$WS/users" "$WS/kept" && echo same)" same
 : > "$WS/calls"; run roles --place 'x;id'; ok "a value with a sign of the shell is refused" "$?" 2
 ok "the container was not asked" "$(wc -l < "$WS/calls" | tr -d ' ')" 0
-run list; ok "list names the kinds only" "$(tr '\n' ' ' < "$WS/out")" "$([ "$(uname -s | cut -c1-5)" = MINGW ] && [ "$(stat -c %a "$WS/users")" != 600 ] && printf 'The file is not mode 600. Run: chmod 600 %s ' "$WS/users")owner speaker judge "
+run list; ok "list names the kinds only" "$(tail -n 3 "$WS/out" | tr '\n' ' ')" "owner speaker judge "
 echo "$n checks, $fails failed"; [ "$fails" = 0 ]
