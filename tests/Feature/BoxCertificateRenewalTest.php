@@ -293,6 +293,69 @@ class BoxCertificateRenewalTest extends TestCase
         $this->assertCount(2, $sent);
     }
 
+    /**
+     * Wave Q: the same three acts in the guide Certificates of this box (resources/flows/box-certificates.json),
+     * which a person also does by voice. Before, each was a console command only.
+     */
+    public function test_the_owner_gives_a_box_a_name_gets_the_certificate_of_this_box_and_renews_in_the_guide(): void
+    {
+        $this->asAuthority();
+        $peerId = (string) Str::uuid();
+        DB::table('federation_peers')->insert(['id' => (string) Str::uuid(), 'server_id' => $peerId, 'name' => 'Discovery', 'url' => 'https://discovery.example.test',
+            'public_key' => 'public-key-of-discovery', 'status' => FederationPeer::STATUS_TRUST_ESTABLISHED, 'metadata' => json_encode(['reach' => ['name' => 'Discovery']]),
+            'created_at' => now(), 'updated_at' => now()]);
+        $sent = new \ArrayObject;
+        $this->app->instance(MultiplexClient::class, new class($sent) extends MultiplexClient
+        {
+            public function __construct(private readonly \ArrayObject $sent) {}
+
+            public function reach(string $serverId, string $method, string $path, array $payload = []): Response
+            {
+                $this->sent[] = [$serverId, $path, $payload];
+
+                return new Response(new PsrResponse(200, ['Content-Type' => 'application/json'], '{"ok":true}'));
+            }
+        });
+        $person = fn (bool $owner) => \App\Services\Flows\FlowHolder::person((new \App\Models\User)->forceFill(['id' => (string) Str::uuid(), 'name' => 'Ann', 'is_operator' => $owner]));
+        $guide = app(\App\Services\Flows\Box\CertificateGuide::class);
+        $name = ['domain' => self::DOMAIN, 'label' => 'discovery'];
+
+        // A person who is not the owner of the box reads the state and changes nothing.
+        $this->assertFalse($guide->run('cert.state', $person(false), [])['may_act']);
+        foreach (['cert.grant' => $name + ['box' => $peerId], 'cert.request' => $name, 'cert.renew' => [], 'cert.service' => ['authority' => 'off']] as $service => $payload) {
+            $this->assertSame('refused', $guide->run($service, $person(false), $payload)['status'], $service);
+        }
+        $this->assertCount(0, $sent);
+
+        // The owner: the trusted box is offered, and it gets the signed right to one name. The right holds names, public keys and dates only.
+        $owner = $person(true);
+        $this->assertSame([$peerId], array_column($guide->run('cert.boxes', $owner, [])['items'], 'id'));
+        $this->assertSame('refused', $guide->run('cert.grant', $owner, ['domain' => self::DOMAIN, 'label' => 'not a label', 'box' => $peerId])['status']);
+        $this->assertSame('accepted', $guide->run('cert.grant', $owner, $name + ['box' => $peerId])['status']);
+        $this->assertSame([$peerId, '/api/federation/cert-grant', 'discovery'], [$sent[0][0], $sent[0][1], $sent[0][2]['grant']['subdomain']]);
+        $this->assertSame(['discovery.'.self::DOMAIN], array_keys(app(CertGrantLedger::class)->all()));
+        $this->assertStringNotContainsString(self::TOKEN_PLACEHOLDER, json_encode($sent->getArrayCopy()));
+
+        // The certificate of this box's own name: the key is made here, and the certificate is in place with the record for renewal.
+        $said = $guide->run('cert.request', $owner, ['domain' => self::DOMAIN, 'label' => 'voyager', 'target' => 'not an address']);
+        $this->assertSame('refused', $said['status']);
+        $said = $guide->run('cert.request', $owner, ['domain' => self::DOMAIN, 'label' => 'voyager', 'target' => '']);
+        $this->assertSame('accepted', $said['status'], json_encode($said));
+        $fqdn = 'voyager.'.self::DOMAIN;
+        $this->assertFileExists($this->dir.'/tls/'.$fqdn.'.crt');
+        $this->assertTrue(app(MeshCertRequests::class)->how($fqdn)['local'], 'this box holds the DNS key of the domain, so it writes the record itself');
+        $state = $guide->run('cert.state', $owner, []);
+        $this->assertSame(['bc_names', $fqdn], [collect($state['lines'])->firstWhere('key', 'bc_names')['key'], collect($state['lines'])->firstWhere('key', 'bc_names')['args']['names']]);
+
+        // Renewal: nothing ends soon now. A certificate with ten days left is renewed with a new key.
+        $this->assertSame('accepted', $guide->run('cert.renew', $owner, [])['status']);
+        $short = $this->installShortCertificate('vinculum', 10);
+        $old = (string) file_get_contents($this->dir.'/tls/'.$short.'.key');
+        $this->assertSame('accepted', $guide->run('cert.renew', $owner, [])['status']);
+        $this->assertNotSame($old, (string) file_get_contents($this->dir.'/tls/'.$short.'.key'));
+        $this->assertStringNotContainsString(self::TOKEN_PLACEHOLDER, json_encode($said).$this->everyFileText());
+    }
+
     public function test_port_443_serves_each_valid_certificate_and_no_other(): void
     {
         $this->asAuthority();

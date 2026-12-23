@@ -141,9 +141,17 @@ final class DomainGuide
             return ['status' => 'refused', 'reason' => $error];
         }
 
-        return ['status' => 'accepted', 'words' => self::issued($this->mine($holder, $answers))
-            ? __('The certificate is on this box. The box renews it by itself.')
-            : __('The request is saved. The certificate comes when the certificate service answers.')];
+        $now = $this->mine($holder, $answers);
+        if (self::issued($now)) {
+            return ['status' => 'accepted', 'words' => __('The certificate is on this box. The box renews it by itself.')];
+        }
+        // The request waits. The person hears why, in words they can act on.
+        if (! Rehearsal::open() && app(\App\Services\Credentials\Domains\CertificateServiceSettings::class)->state()['authority'] === 'off') {
+            return ['status' => 'accepted', 'waits' => 'service', 'words' => __('The request is saved. This box has no certificate service yet. The owner of the box sets one in the guide Certificates of this box. Then ask again.')];
+        }
+        $note = trim((string) (((array) ($now['certificates'] ?? []))[0]['note'] ?? ''));
+
+        return ['status' => 'accepted', 'waits' => 'answer', 'words' => $note !== '' ? $note : __('The request is saved. The certificate comes when the certificate service answers.')];
     }
 
     /** What happens next, one line for each part: certificate, site, mail. */
