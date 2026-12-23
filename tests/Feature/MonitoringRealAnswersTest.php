@@ -68,6 +68,9 @@ class MonitoringRealAnswersTest extends TestCase
     /** When true, the address answers every path with a web page: it is not a UniFi controller. */
     private bool $unifiOnlyPage = false;
 
+    /** When true, the address is a UniFi console that refuses the key and shows its web page on any other path. */
+    private bool $unifiConsoleRefuses = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -185,7 +188,10 @@ class MonitoringRealAnswersTest extends TestCase
             if (str_contains($url, 'selfhosted.example.test')) {
                 $path = (string) parse_url($url, PHP_URL_PATH);
                 $this->unifiPaths[] = $path;
-                if (str_starts_with($path, '/proxy/network') || $this->unifiOnlyPage) {
+                if ($this->unifiConsoleRefuses && str_starts_with($path, '/proxy/network')) {
+                    return Http::response(['error' => ['code' => 401, 'message' => 'Unauthorized']], 401);
+                }
+                if (str_starts_with($path, '/proxy/network') || $this->unifiOnlyPage || $this->unifiConsoleRefuses) {
                     return Http::response('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>UniFi Network</title></head><body></body></html>', 200, ['Content-Type' => 'text/html']);
                 }
                 if ($request->header('X-API-KEY') === []) {
@@ -403,5 +409,17 @@ class MonitoringRealAnswersTest extends TestCase
             ->assertJson(['ok' => false, 'message' => 'The address answers, but not as this service. Check the address and the port.']);
         $this->assertSame('The address answers, but not as a UniFi Network controller. Check the address and the port.', $this->poll($source));
         $this->assertSame(0, DB::table('monitor_devices')->count());
+    }
+
+    public function test_a_console_that_refuses_the_key_is_not_called_a_wrong_address(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $this->unifiConsoleRefuses = true;
+        $source = $this->connect($owner, 'unifi', ['base_url' => 'https://selfhosted.example.test']);
+
+        $this->actingAs($owner)->postJson('/connections/services/unifi/test')->assertOk()
+            ->assertJson(['ok' => false, 'message' => 'The service answered with 401.']);
+        $this->assertSame(['/proxy/network/integration/v1/sites'], $this->unifiPaths);
+        $this->assertSame('The UniFi controller refused the key.', $this->poll($source));
     }
 }
