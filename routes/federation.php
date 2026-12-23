@@ -7,6 +7,7 @@ use App\Http\Controllers\Federation\CertRequestController;
 use App\Http\Controllers\Federation\DirectMessageController;
 use App\Http\Controllers\Federation\FlipController;
 use App\Http\Controllers\Federation\GeodataController;
+use App\Http\Controllers\Federation\HostedDomainsController;
 use App\Http\Controllers\Federation\JoinLinkController;
 use App\Http\Controllers\Federation\MeshOperatorController;
 use App\Http\Controllers\Federation\PeerController;
@@ -105,6 +106,9 @@ Route::post('/upgrade/consent', [UpgradeConsentController::class, 'store'])
 Route::post('/cert-request', [CertRequestController::class, 'certRequest'])
     ->middleware('federation.signed');
 Route::post('/cert-grant', [CertGrantController::class, 'receiveGrant'])
+    ->middleware('federation.signed');
+// W-0498: a linked box asks which own domains this box granted to it. Names and the CNAME record only.
+Route::post('/hosted-domains', [HostedDomainsController::class, 'list'])
     ->middleware('federation.signed');
 // Mesh Roles ★17 — cross-instance JOIN: an authority delivers a minted capability_grant to the
 // grantee; we apply it ONLY if it verifies against the authority's pinned key + names this box.
