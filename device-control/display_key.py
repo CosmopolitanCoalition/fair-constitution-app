@@ -6,13 +6,21 @@ program writes the id as "display_key" into ~/.config/statecraft-device/settings
 work only for that display (removable.check_caller). Before, a person copied the id into the file by hand, so
 drives and Bluetooth were off on every box.
 
+A display that pairs in its own browser (scripts/install-kiosk-display.sh) holds its key in the browser, so its
+start program cannot ask the node. For it the box keeps a box code (box_code, a random value only this account
+reads). The start program puts the code into the pair address, the node hands it back with the id of the display
+that opened in that browser (claim), and the id is written when the code is the code of this box. The code alone
+does nothing: claim also needs the token of the device service, which only the node holds.
+
 The id is not a secret: the display page shows it to a manager. The key itself is never given to this program.
 The other settings of the file stay. The file is written in one step. Prints one word: set, same, absent
 (no device service is set up for this account) or refused (the id has a wrong form).
 """
+import hmac
 import json
 import os
 import re
+import secrets
 import sys
 
 CONF = os.path.expanduser("~/.config/statecraft-device")
@@ -45,6 +53,41 @@ def set_key(value, conf_dir=None):
         f.write("\n")
     os.replace(tmp, path)
     return "set"
+
+
+def box_code(conf_dir=None, make=True):
+    """The box code of this box: 32 hex digits in a file only this account reads. Made once. "" when there is none."""
+    conf_dir = conf_dir or CONF
+    path = os.path.join(conf_dir, "box_code")
+    try:
+        with open(path) as f:
+            code = f.read().strip()
+        if re.match(r"^[a-f0-9]{32}$", code):
+            return code
+    except OSError:
+        pass
+    if not make or not os.path.isdir(conf_dir):
+        return ""
+    code = secrets.token_hex(16)
+    fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(code + "\n")
+    os.replace(path + ".tmp", path)
+    return code
+
+
+def claim(body, conf_dir=None):
+    """The node says: the display with this id opened in the browser that carried this box code. Returns (status, answer).
+    The id is written only when the code is the code of this box."""
+    body = body if isinstance(body, dict) else {}
+    mine = box_code(conf_dir, make=False)
+    given = body.get("code")
+    if not mine or not isinstance(given, str) or not hmac.compare_digest(mine, given):
+        return 403, {"error": "That is not the code of this box."}
+    out = set_key(body.get("display"), conf_dir)
+    if out not in ("set", "same"):
+        return 422, {"error": "That is not a display this box knows."}
+    return 200, {"display_key": out}
 
 
 if __name__ == "__main__":

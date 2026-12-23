@@ -130,8 +130,19 @@ def load(method, work, threads):
     if kind == "resemblyzer":
         import torch
         torch.set_num_threads(threads)
+        # Seen on a Raspberry Pi 5 on 2026-12-23 (torch 2.16, aarch64): the model stops with "could not create a
+        # primitive" in the oneDNN path. The plain path works.
+        torch.backends.mkldnn.enabled = False
         from resemblyzer import VoiceEncoder, preprocess_wav
-        enc = VoiceEncoder("cpu", verbose=False)
+        # Seen on 2026-12-23 with torch 2.6 or newer: the weights file inside the resemblyzer package is in the old
+        # format, and torch.load refuses it by default. The file is part of the installed package, so it is read
+        # the old way for this one call.
+        plain = torch.load
+        torch.load = lambda *a, **k: plain(*a, **dict(k, weights_only=False))
+        try:
+            enc = VoiceEncoder("cpu", verbose=False)
+        finally:
+            torch.load = plain
         return lambda wav: [float(x) for x in enc.embed_utterance(preprocess_wav(wav, source_sr=RATE))]
     import sherpa_onnx
     cfg = sherpa_onnx.SpeakerEmbeddingExtractorConfig(model=os.path.join(work, "models", file), num_threads=threads, provider="cpu")

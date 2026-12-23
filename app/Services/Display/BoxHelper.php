@@ -18,6 +18,25 @@ class BoxHelper
     }
 
     /**
+     * W-0741: tells the box which display is its own. A display that pairs in its own browser carries the box code
+     * of its box in the pair address. The node hands the code back with the id of the display's key. The box writes
+     * the id only when the code is its own, so a display on another machine cannot claim this box. Returns true
+     * when the box took the id. Nothing is said to the person: with no answer the drives and Bluetooth stay off.
+     */
+    public function claim(string $code, string $displayKeyId): bool
+    {
+        if (! $this->available() || preg_match('/^[a-f0-9]{32}$/', $code) !== 1 || preg_match('/^[A-Za-z0-9\-]{1,60}$/', $displayKeyId) !== 1) {
+            return false;
+        }
+        try {
+            return Http::timeout(3)->acceptJson()->withHeaders(['X-Device-Token' => (string) config('services.device.token')])
+                ->post(rtrim((string) config('services.device.url'), '/').'/display', ['code' => $code, 'display' => $displayKeyId])->status() === 200;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * One call. $part is "drives" or "bluetooth". Returns the status and the answer of the service.
      * A service that does not answer gives 502 with a plain sentence.
      *
