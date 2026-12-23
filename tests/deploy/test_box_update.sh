@@ -18,6 +18,7 @@
 #   (10) a failed interface build retries with the workers stopped, the cap is at least 1536 MB
 #   (11) migrate runs out of time and still runs in the container: needs_person, nothing reset
 #   (12) migrate runs out of time and the container is quiet: rolled_back
+#   (14) the code is at the target but the built interface is older than it: built again, not "unchanged"
 #   (2) also checks that public/i18n comes back with the saved build
 #
 # Run from the repository:  bash tests/deploy/test_box_update.sh
@@ -69,6 +70,7 @@ case "$1" in
     esac ;;
   fetch) cp "$S/remote_head" "$S/fetch_head" ;;
   merge-base) exit 0 ;;
+  log) cat "$S/interface_time" 2>/dev/null ;;
   symbolic-ref) echo refs/heads/main ;;
   merge|checkout|reset) echo "$last" > "$S/head" ;;
   diff)
@@ -339,6 +341,25 @@ run_case "$D" -- --state --box thirteen
 eq "healthy" "$(field "$D" healthy)" true
 has "the health address" "$D/s/calls" "http://127.0.0.1:8099/up"
 hasnot "no address in the place of the port" "$D/s/calls" "127.0.0.1:127.0.0.1"
+
+echo "(14) the code is at the target, but the built interface is older than the code: it is made again"
+D="$ROOT/oldbuild"; make_case "$D"; echo "$NEW" > "$D/s/head"; : > "$D/s/changed"
+touch -d @1000 "$D/app/public/build/manifest.json"; echo 2000 > "$D/s/interface_time"
+run_case "$D" -- --state --box fourteen
+has "the state says it" "$D/out" '"interface":"old"'
+run_case "$D" -- --to main --box fourteen
+eq "state updated" "$(field "$D" state)" updated
+eq "healthy" "$(field "$D" healthy)" true
+has "the interface is built" "$D/app/public/build/manifest.json" "build of $NEW"
+has "it says why" "$D/err" "older than this code"
+: > "$D/s/calls"; run_case "$D" -- --to main --box fourteen
+eq "the next update changes nothing" "$(field "$D" state)" unchanged
+hasnot "no second build" "$D/s/calls" "npm run build"
+D="$ROOT/oldbuild_fail"; make_case "$D"; echo "$NEW" > "$D/s/head"; touch -d @1000 "$D/app/public/build/manifest.json"; echo 2000 > "$D/s/interface_time"
+run_case "$D" BOX_UPDATE_FAIL_STEP=interface -- --to main --box fourteen
+eq "a failed build: rolled back" "$(field "$D" state)" rolled_back
+has "the former build is back" "$D/app/public/build/manifest.json" "old build"
+eq "healthy" "$(field "$D" healthy)" true
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi

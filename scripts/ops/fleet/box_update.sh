@@ -337,6 +337,20 @@ tree_state() {
   n="$(git status --porcelain 2>/dev/null | grep -c . || true)"
   if [ "${n:-0}" -eq 0 ] 2>/dev/null; then echo clean; else echo "${n}_changed"; fi
 }
+# The files the build reads: the interface code, its styles, the Blade views (a Tailwind source,
+# see resources/css), the build setup and the locale bundler.
+INTERFACE_PATHS="resources/js resources/css resources/views package.json package-lock.json vite.config.js scripts/i18n"
+# interface_old: true when the built interface is older than the code it is made from. A box whose code
+# was moved by hand keeps its former build, and every page then runs old interface code.
+interface_old() {
+  local coded built
+  [ "$KIND" = node ] && ! dev_profile || return 1
+  coded="$(git log -1 --format=%ct -- $INTERFACE_PATHS 2>/dev/null | tr -cd '0-9')"
+  [ -n "$coded" ] || return 1
+  built="$(stat -c %Y public/build/manifest.json 2>/dev/null)"
+  [ "${built:-0}" -lt "$coded" ]
+}
+interface_state() { if interface_old; then echo old; else echo current; fi; }
 # display_page: the page the display of this box shows.
 #   a path        the desk driver port is on (KIOSK_DRIVE_PORT) and the browser told its page.
 #                 Only the path is kept: never the question-mark part (a one-time sign-in link).
@@ -397,7 +411,7 @@ if [ "$MODE" = state ]; then
   if [ "$KIND" = satellite ]; then
     STATE_EXTRA="\"kind\":\"satellite\",\"services\":\"$(sat_services)\",\"pending\":-1,\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
   else
-    STATE_EXTRA="\"kind\":\"node\",\"pending\":$(pending_count),\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
+    STATE_EXTRA="\"kind\":\"node\",\"interface\":\"$(interface_state)\",\"pending\":$(pending_count),\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
   fi
   finish state "$ok" 0
 fi
@@ -725,7 +739,11 @@ if [ -z "$TO" ]; then
   refuse "The code $TARGET could not be fetched. Nothing was changed."
 fi
 
-if [ "$TO" = "$FROM" ]; then
+OLD_BUILD=0
+if [ "$TO" = "$FROM" ] && interface_old; then
+  OLD_BUILD=1
+  say "The box already runs ${TO:0:12}, but its built interface is older than this code. The interface is made again."
+elif [ "$TO" = "$FROM" ]; then
   STEP=health
   say "The box already runs ${TO:0:12}."
   if health "$FROM"; then finish unchanged true 0; fi
@@ -734,7 +752,7 @@ fi
 if ! git merge-base --is-ancestor "$FROM" "$TO" 2>/dev/null; then
   refuse "${TO:0:12} is not a fast-forward of ${FROM:0:12}. Nothing was changed."
 fi
-say "Updating to ${TO:0:12}."
+[ "$OLD_BUILD" = 1 ] || say "Updating to ${TO:0:12}."
 
 STEP=batch
 OLD_BATCH_READ="$(max_batch batch)" || { log_tail batch; refuse "The migration batch could not be read. Nothing was changed."; }
@@ -763,9 +781,6 @@ fi
 fail_after packages
 
 STEP=interface
-# The files the build reads: the interface code, its styles, the Blade views (a Tailwind source,
-# see resources/css), the build setup and the locale bundler.
-INTERFACE_PATHS="resources/js resources/css resources/views package.json package-lock.json vite.config.js scripts/i18n"
 if [ "$KIND" = satellite ]; then
   :
 elif [ -n "$BUILD_ARCHIVE" ]; then
@@ -774,7 +789,7 @@ elif [ -n "$BUILD_ARCHIVE" ]; then
   step_or_roll put_desk_build interface
 elif dev_profile; then
   say "  Developer profile: the Vite dev server serves the interface. No build."
-elif [ "${BOX_UPDATE_FAIL_STEP:-}" = interface ] || changed "$FROM" "$TO" $INTERFACE_PATHS || [ ! -f public/build/manifest.json ]; then
+elif [ "${BOX_UPDATE_FAIL_STEP:-}" = interface ] || [ "$OLD_BUILD" = 1 ] || changed "$FROM" "$TO" $INTERFACE_PATHS || [ ! -f public/build/manifest.json ]; then
   if [ -d public/build ]; then save_build || say "  The interface build could not be saved. A rollback builds it from the old code."; fi
   DID_BUILD=1
   step_or_roll build_interface interface

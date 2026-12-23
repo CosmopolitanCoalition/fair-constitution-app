@@ -446,6 +446,8 @@ def line_for(r, seconds):
             text += "  helper box (%s)  tree %s  display %s" % (r.get("services") or "no room service", r.get("tree") or "?", r.get("display") or "?")
         else:
             text += "  pending %s  tree %s  display %s" % ("?" if pending in (None, -1) else pending, r.get("tree") or "?", r.get("display") or "?")
+            if r.get("interface") == "old":
+                text += "  interface OLDER THAN THE CODE (run update)"
     if r.get("state") == "rolled_back" and r.get("commit"):
         text += "  (kept %s)" % r["commit"][:12]
     if r.get("note"):
