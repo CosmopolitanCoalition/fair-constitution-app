@@ -124,6 +124,7 @@ test('the answer to an act: refused by role, stopped at a later rule, nobody sig
     assert.equal(actVerdict({ status: 200, url: 'http://x/login' }), 'sign_in');
     assert.equal(actVerdict({ status: 200, url: 'http://x/a' }), 'accepted');
     assert.equal(actVerdict({ status: 500, url: 'http://x/a' }), 'failed');
+    assert.deepEqual([404, 405].map(status => actVerdict({ status, url: 'http://x/a' })), ['failed', 'failed'], 'a wrong address says nothing about the role');
     assert.equal(actVerdict(null), 'failed');
     assert.ok(!ACT_WANTS.includes('accepted'), 'no plan can want an act to go through');
     assert.throws(() => checkPlan({ steps: [{ act: { post: 'https://elsewhere/x' }, want: 'refused' }] }), UsageError);

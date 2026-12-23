@@ -245,14 +245,15 @@ export function expectFails(want, where) {
 /**
  * What the answer to an act means. `answer` is { status, url, citation }.
  * accepted: the act went through. refused: the role does not carry it. sign_in: nobody is signed in.
- * role_ok: the role gate let it pass and a later rule stopped it. failed: the box failed.
+ * role_ok: the role gate let it pass and a later rule stopped it. failed: the box failed or has no such act.
  */
 export function actVerdict(answer) {
     const { status = 0, url = '', citation = '' } = answer ?? {};
     if (status === 401 || status === 419 || /\/login(\?|$)/.test(url)) return 'sign_in';
     if (status === 403 || (status === 422 && citation === ROLE_RULE)) return 'refused';
     if (status >= 200 && status < 300) return 'accepted';
-    if (status >= 500 || status === 429 || status === 0) return 'failed';
+    // 404 and 405: the address of the act is wrong, so no gate was asked.
+    if (status >= 500 || [0, 404, 405, 429].includes(status)) return 'failed';
     return 'role_ok';
 }
 
