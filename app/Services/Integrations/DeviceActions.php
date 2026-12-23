@@ -171,12 +171,21 @@ class DeviceActions
             $loaded = $this->integrations->load($userId, $d['key']);
             $out = $loaded ? $this->socketCall($userId, $d['key'], $d['template'], $loaded, $call, 4.0) : ['ok' => false];
 
+            if ($out['ok']) {
+                \App\Services\HomeCutover\HomeCutover::commandWorked($userId, $d['key']); // W-0667: the device was seen working
+            }
+
             return $out['ok'] ? '' : 'The '.$d['name'].' did not do that.';
         }
         try {
             $client = $this->integrations->client($userId, $d['key']);
 
-            return $client && ConnectorTemplates::send($client->timeout(6), $call)->successful() ? '' : 'The '.$d['name'].' refused that.';
+            $done = $client && ConnectorTemplates::send($client->timeout(6), $call)->successful();
+            if ($done) {
+                \App\Services\HomeCutover\HomeCutover::commandWorked($userId, $d['key']); // W-0667: the device was seen working
+            }
+
+            return $done ? '' : 'The '.$d['name'].' refused that.';
         } catch (\Throwable) {
             return 'The '.$d['name'].' did not answer.';
         }

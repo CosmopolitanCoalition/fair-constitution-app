@@ -43,6 +43,12 @@
     .site-form input, .site-form textarea, .site-form select { font: inherit; padding: .5rem; border: 1px solid rgba(128, 128, 128, .6); border-radius: 6px; background: transparent; color: inherit; }
     .site-form button { font: inherit; justify-self: start; padding: .6rem 1.2rem; border: 0; border-radius: 6px; background: var(--accent); color: #ffffff; font-weight: 600; cursor: pointer; }
     .site-form-trap { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }
+    .site-toolkit-map { display: block; width: 100%; max-width: 45rem; height: auto; margin-block: 1rem; }
+    .site-toolkit-counts { border-collapse: collapse; margin-block: 1rem; }
+    .site-toolkit-counts caption { text-align: start; font-weight: 600; padding-block-end: .4rem; }
+    .site-toolkit-counts th, .site-toolkit-counts td { text-align: start; padding: .3rem .9rem .3rem 0; }
+    .site-toolkit-counts meter { width: 9rem; }
+    .site-toolkit-hide { position: absolute; left: -200vw; }
     .site-form-note { padding: .6rem .9rem; border-left: 4px solid var(--accent); }
     .site-support { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
     .site-support li { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: center; overflow-wrap: anywhere; }

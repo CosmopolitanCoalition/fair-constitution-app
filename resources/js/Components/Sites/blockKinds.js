@@ -24,6 +24,8 @@ export const BLOCK_KINDS = {
     support: () => ({ title: '', text: '' }),
     // A donation with a goal bar and a chart of the gifts (W-1046).
     donate: () => ({ title: '', text: '', button: '', goal: '', from: '', until: '', chart: true }),
+    // Wave O, lane sites (W-1050): the public counts of the toolkit requests by place.
+    toolkitmap: () => ({ title: '', intro: '' }),
 };
 
 /* A new block of one kind. The node gives it an id when the page is saved. */

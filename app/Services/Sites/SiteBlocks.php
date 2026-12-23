@@ -54,6 +54,8 @@ class SiteBlocks
         'support' => \App\Services\Sites\Blocks\SupportBlock::class,
         // A donation with a goal bar and a chart of the gifts (W-1046).
         'donate' => \App\Services\Sites\Blocks\DonateBlock::class,
+        // Wave O, lane sites (W-1050): the public counts of the toolkit requests by place.
+        'toolkitmap' => \App\Services\Sites\Blocks\ToolkitMapBlock::class,
     ];
 
     /** The most blocks one page holds. */

@@ -14,6 +14,7 @@
     {"id":"workspace-contacts","href":"/workspace/contacts","label":"Contacts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["address book","phone book","contacts","workspace contacts"]},
     {"id":"workspace-pipelines","href":"/workspace/pipelines","label":"Workflows","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["automations","workflows","workspace pipelines","pipelines"]},
     {"id":"workspace-devices","href":"/workspace/devices","label":"Home and TV","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["smart home","lights","home and tv","workspace devices","devices"]},
+    {"id":"household-cutover","href":"/household/cutover","label":"Home cut-over list","area":"workspace","kit":"household","operator":false,"sandbox":false,"spoken":["home cut-over list","household cutover"]},
     {"id":"workspace-texts","href":"/workspace/texts","label":"Texts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["text messages","sms","texts","workspace texts"]},
     {"id":"workspace-messages","href":"/messages","label":"Messages","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["direct messages","messages","workspace messages"]},
     {"id":"workspace-phone","href":"/workspace/phone","label":"Phone","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["calls","phone calls","dialer","phone","workspace phone"]},

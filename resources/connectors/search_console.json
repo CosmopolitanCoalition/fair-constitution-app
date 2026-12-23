@@ -1,0 +1,35 @@
+{
+  "id": "search_console",
+  "name": "Search figures (Google Search Console)",
+  "group": "infra",
+  "does": "Reads the search figures of your own site from your Search Console account: clicks, views and the top queries. The sign-in asks to read search data only. It cannot change anything.",
+  "docs": "https://developers.google.com/webmaster-tools/v1/how-tos/authorizing",
+  "secret": "Client secret of your Google OAuth client",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://www.googleapis.com/webmasters/v3",
+  "ping": "/sites",
+  "oauth": {
+    "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token": "https://oauth2.googleapis.com/token",
+    "scopes": "https://www.googleapis.com/auth/webmasters.readonly",
+    "extra": {
+      "access_type": "offline",
+      "prompt": "consent"
+    }
+  },
+  "actions": [
+    {
+      "id": "my_sites",
+      "name": "My sites",
+      "method": "GET",
+      "path": "/sites",
+      "params": []
+    }
+  ]
+}

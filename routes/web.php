@@ -408,6 +408,15 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::post('/{id}/entries', [$st, 'formEntries'])->whereUuid('id')->middleware('throttle:60,1,sit-entries')->name('sites.entries');
     Route::delete('/{id}/entries/{entry}', [$st, 'removeFormEntry'])->whereUuid('id')->whereUuid('entry')->name('sites.entries.remove');
     Route::put('/{id}/edge', [$st, 'edge'])->whereUuid('id')->middleware('throttle:30,1,sit-edge')->name('sites.edge');
+    // W-1107: the verification marks of the search services, the search data connection and the figures.
+    Route::put('/{id}/search-marks', [$st, 'searchMarks'])->whereUuid('id')->middleware('throttle:30,1,sit-search-marks')->name('sites.search.marks');
+    Route::put('/{id}/search-connection', [$st, 'searchConnection'])->whereUuid('id')->middleware('throttle:30,1,sit-search-conn')->name('sites.search.connection');
+    // W-1050: the toolkit requests of a site, for its officers.
+    Route::get('/{id}/toolkit-requests', [$st, 'toolkitRequests'])->whereUuid('id')->middleware('throttle:60,1,sit-toolkit')->name('sites.toolkit.list');
+    Route::post('/{id}/toolkit-requests/import', [$st, 'toolkitImport'])->whereUuid('id')->middleware('throttle:120,1,sit-toolkit-import')->name('sites.toolkit.import');
+    Route::put('/{id}/toolkit-requests/{toolkit}', [$st, 'toolkitState'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:120,1,sit-toolkit-save')->name('sites.toolkit.state');
+    Route::post('/{id}/toolkit-requests/{toolkit}/send', [$st, 'toolkitSend'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:30,1,sit-toolkit-send')->name('sites.toolkit.send');
+    Route::post('/{id}/search-figures', [$st, 'searchFigures'])->whereUuid('id')->middleware('throttle:6,1,sit-search-figures')->name('sites.search.figures');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
 Route::middleware('throttle:120,1,lpo-public')->group(function () {
@@ -528,6 +537,17 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/across/votes/{vote}/answer', [$x, 'answer'])->whereUuid('vote')->middleware('throttle:30,1,jv-htb-answer')->name('household.across.answer');
     Route::post('/{id}/across/members', [$x, 'admit'])->whereUuid('id')->middleware('throttle:20,1,jv-htb-admit')->name('household.across.admit');
 });
+// W-0667: the home cut-over list. Each device of the home is moved only after it was seen working on this box.
+Route::middleware('auth')->prefix('household/cutover')->group(function () {
+    $hc = \App\Http\Controllers\Personal\HomeCutoverController::class;
+    Route::get('/', [$hc, 'page'])->name('household.cutover');
+    Route::get('/data', [$hc, 'data'])->middleware('throttle:60,1,hco-data')->name('household.cutover.data');
+    Route::post('/', [$hc, 'store'])->middleware('throttle:30,1,hco-save')->name('household.cutover.store');
+    Route::put('/{device}/seen', [$hc, 'seen'])->whereUuid('device')->middleware('throttle:60,1,hco-save')->name('household.cutover.seen');
+    Route::post('/{device}/check', [$hc, 'check'])->whereUuid('device')->middleware('throttle:20,1,hco-check')->name('household.cutover.check');
+    Route::put('/{device}/moved', [$hc, 'moved'])->whereUuid('device')->middleware('throttle:60,1,hco-save')->name('household.cutover.moved');
+    Route::delete('/{device}', [$hc, 'destroy'])->whereUuid('device')->middleware('throttle:30,1,hco-save')->name('household.cutover.destroy');
+});
 // room-behaviour lane (W-0560, W-0562, W-0563): the rooms of a household with their screens, microphones and speakers, each room's rules, and the room state a screen shows.
 Route::middleware('auth')->prefix('household/rooms')->group(function () {
     $rm = \App\Http\Controllers\Personal\HomeRoomsController::class;
@@ -600,6 +620,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/organizations/{organization}/seats', [$ml, 'openSeats'])->whereUuid('organization')->middleware('throttle:20,1,org-seats-save')->name('organizations.seats.open');
     Route::post('/organizations/{organization}/seats/give', [$ml, 'giveSeat'])->whereUuid('organization')->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.give');
     Route::delete('/organizations/{organization}/seats/{seat}', [$ml, 'takeSeat'])->whereUuid(['organization', 'seat'])->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.take');
+    // W-1106: a Discord role given and taken with a membership level.
+    $dr = \App\Http\Controllers\Organizations\OrgDiscordRolesController::class;
+    Route::get('/organizations/{organization}/discord-roles', [$dr, 'show'])->whereUuid('organization')->middleware('throttle:120,1,org-discord')->name('organizations.discord-roles');
+    Route::put('/organizations/{organization}/discord-roles/me', [$dr, 'mine'])->whereUuid('organization')->middleware('throttle:20,1,org-discord-save')->name('organizations.discord-roles.mine');
+    Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
+    Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])

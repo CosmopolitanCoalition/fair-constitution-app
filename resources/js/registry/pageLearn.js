@@ -155,6 +155,8 @@ export const PAGE_LEARN = {
     'settings-folders': { controls: ['c_personal.hsh_make', 'c_personal.hsh_save', 'c_personal.hsh_revoke'], go: ['household', 'settings-calendar-sync'] },
     'settings-own-sync': { controls: ['c_personal.hsh_allow', 'c_personal.hsh_sync_now', 'c_personal.hsh_keep_here'], go: ['settings-sharing', 'workspace-calendar'] },
     'node-change-lab': { controls: ['c_personal.lab_switch_on', 'c_personal.lab_copy_open', 'c_personal.lab_rollback'], go: ['node-lab', 'node-backups'] },
+    // W-0667: the home cut-over list.
+    'household-cutover': { controls: ['c_zo_sites.hc_add', 'c_zo_sites.hc_seen', 'c_zo_sites.hc_moved'], go: ['workspace-devices', 'household'] },
     'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },
     'settings-assistant-voices': { controls: ['c_personal.bvc_voice_label', 'c_personal.bvc_name_label'], go: ['assistant-keys', 'settings-sound'] },
     'settings-assistant-modes': { controls: ['c_personal.amd_use_here', 'c_personal.amd_add', 'c_personal.amd_edit'], go: ['display-screens'] },

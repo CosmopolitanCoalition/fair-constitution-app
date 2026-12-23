@@ -11,6 +11,8 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import BlockForm from '@/Components/Sites/BlockForm.vue';
+import SearchServicesCard from '@/Components/Sites/SearchServicesCard.vue';
+import ToolkitRequestsCard from '@/Components/Sites/ToolkitRequestsCard.vue';
 import { BLOCK_KINDS, kindLabelKey, newBlock } from '@/Components/Sites/blockKinds.js';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -464,6 +466,10 @@ async function removeSite() {
             </form>
             <p v-if="state.edge.message" class="sit-note" :class="state.edge.ok ? 'frame-chip frame-chip--ok' : 'muted'" role="status">{{ state.edge.message }}</p>
         </section>
+
+        <!-- W-1107: the verification marks of the search services and the search figures. -->
+        <ToolkitRequestsCard v-if="state.toolkit && state.toolkit.ready" :site-id="state.id" :view="state.toolkit" />
+        <SearchServicesCard v-if="state.search_services && state.search_services.ready" :data="state.search_services" :busy="busy" :call="call" />
 
         <section class="frame-card" aria-labelledby="sit-hosts">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="sit-hosts">{{ t('c_personal.sit_hosts_title') }}</h2></div>

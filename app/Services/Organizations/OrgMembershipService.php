@@ -119,6 +119,7 @@ class OrgMembershipService
         // W-1100: the report of members over time counts the join in its month.
         app(OrgMemberReport::class)->joined((string) $membership->organization_id, $membership->level_id !== null ? (string) $membership->level_id : null);
         app(OrgReferrals::class)->joined((string) $membership->id); // W-1105
+        \App\Services\Organizations\Discord\OrgDiscordRoles::changed((string) $membership->organization_id, (string) $membership->user_id); // W-1106
 
         return $membership;
     }
@@ -163,6 +164,7 @@ class OrgMembershipService
         // W-1100: the report counts the leaving in its month. W-1095: a seat the member sat on is free again.
         app(OrgMemberReport::class)->left((string) $membership->organization_id, $membership->level_id !== null ? (string) $membership->level_id : null);
         app(OrgSeatGroups::class)->membershipEnded((string) $membership->id);
+        \App\Services\Organizations\Discord\OrgDiscordRoles::changed((string) $membership->organization_id, (string) $membership->user_id); // W-1106: the Discord role of the level is taken
 
         return $membership;
     }
