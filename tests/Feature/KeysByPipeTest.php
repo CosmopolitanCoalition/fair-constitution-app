@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Services\AuditService;
 use App\Services\Federation\BrokerCredentialService;
+use App\Services\Integrations\ConnectorTemplates;
+use App\Services\Integrations\Integrations;
 use App\Services\Node\PublicAccess;
 use App\Support\CredentialVault;
 use App\Support\SecretInput;
@@ -20,7 +22,8 @@ use Tests\TestCase;
 
 /**
  * W-0824, W-0539 - a key reaches the store of the box by a pipe on standard input, with no page:
- * mesh:dns-token for the DNS key of a domain and node:tunnel-token-in for the tunnel token.
+ * mesh:dns-token for the DNS key of a domain, node:tunnel-token-in for the tunnel token and
+ * connect:service-in (W-0543) for the values of a connected service of a person.
  * The value is never in the output, never an argument and never in the audit entry. The check
  * prints names only. Runs on the sqlite fixture connection. No request leaves the test.
  */
@@ -35,6 +38,9 @@ class KeysByPipeTest extends TestCase
     private array $zones = [];
 
     private int $tunnelStatus = 200;
+
+    /** What the faked connected service answers. */
+    private int $serviceStatus = 200;
 
     protected function setUp(): void
     {
@@ -53,7 +59,7 @@ class KeysByPipeTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_12_140000_owned_credentials', '2026_12_17_140000_create_node_public_access'] as $m) {
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_17_140000_create_node_public_access'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
 
@@ -78,6 +84,10 @@ class KeysByPipeTest extends TestCase
                 $name = (string) ($r->data()['name'] ?? '');
 
                 return Http::response(['success' => true, 'result' => array_values(array_filter($this->zones, fn ($z) => $z['name'] === $name))], 200);
+            }
+
+            if (str_starts_with($r->url(), 'http://192.0.2.10:8123/')) {
+                return Http::response(['message' => 'API running.'], $this->serviceStatus);
             }
 
             return Http::response('', 404);
@@ -302,6 +312,144 @@ class KeysByPipeTest extends TestCase
         [$code, $out] = $this->run_('node:tunnel-token-in', ['host' => 'home.example.test', '--operator' => 'two@example.test']);
         $this->assertSame(0, $code, $out);
         $this->assertSame($two, (string) DB::table('user_secrets')->where('provider', PublicAccess::PROVIDER)->value('owner_id'));
+    }
+
+    private function person(string $email): string
+    {
+        $id = $this->operator($email);
+        DB::table('users')->where('id', $id)->update(['is_operator' => false]);
+
+        return $id;
+    }
+
+    public function test_the_values_of_a_service_go_from_standard_input_to_the_store_of_the_page(): void
+    {
+        $uid = $this->person('sam@example.test');
+        $key = 'ha'.Str::random(60);
+        $address = 'http://192.0.2.10:8123';
+
+        // The caller learns the shape without a value and without a person.
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--fields' => true]);
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('base_url: required, not secret', $out);
+        $this->assertStringContainsString('tv_entity: optional, not secret', $out);
+        $this->assertStringContainsString('secret: required, secret', $out);
+
+        $this->pipe(json_encode(['base_url' => $address, 'tv_entity' => 'media_player.den', 'secret' => $key])."\n");
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--user' => 'Sam@Example.test']);
+        $this->assertSame(0, $code, $out);
+        foreach ([$key, $address, 'media_player.den'] as $value) {
+            $this->assertStringNotContainsString($value, $out);
+        }
+
+        // The reader of the page finds the values. At rest the key is sealed.
+        $held = app(Integrations::class)->load($uid, 'home_assistant');
+        $this->assertSame(['base_url' => $address, 'tv_entity' => 'media_player.den'], $held['config']);
+        $this->assertSame($key, $held['secret']);
+        $row = DB::table('user_integrations')->where('user_id', $uid)->first();
+        $this->assertStringNotContainsString($key, json_encode($row));
+        $this->assertStringNotContainsString($key, json_encode(DB::table('user_secrets')->get()));
+        $this->assertStringNotContainsString($key, json_encode($this->audited));
+
+        // The check is the check of the page: it prints the sentence and records the result.
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--user' => $uid, '--check' => true]);
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('Home Assistant: Connected.', $out);
+        $this->assertStringNotContainsString($key, $out);
+        $this->assertStringNotContainsString($address, $out);
+        $this->assertSame('ok', DB::table('user_integrations')->value('last_status'));
+        Http::assertSent(fn (Request $r) => $r->hasHeader('Authorization', 'Bearer '.$key));
+        $this->serviceStatus = 401;
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--user' => $uid, '--check' => true]);
+        $this->assertSame(1, $code);
+        $this->assertStringContainsString('401', $out);
+        $this->assertSame('failed', DB::table('user_integrations')->value('last_status'));
+
+        // A second save replaces the key in the same row. An optional field left out stays, an empty one goes.
+        $next = 'ha'.Str::random(60);
+        $this->pipe(json_encode(['base_url' => $address, 'secret' => $next]));
+        $this->assertSame(0, $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--user' => $uid])[0]);
+        $held = app(Integrations::class)->load($uid, 'home_assistant');
+        $this->assertSame([$next, 'media_player.den'], [$held['secret'], $held['config']['tv_entity']]);
+        $this->pipe(json_encode(['base_url' => $address, 'tv_entity' => '', 'secret' => $next]));
+        $this->assertSame(0, $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--user' => $uid])[0]);
+        $this->assertSame(['base_url' => $address], app(Integrations::class)->load($uid, 'home_assistant')['config']);
+        $this->assertSame([1, 1], [DB::table('user_integrations')->count(), DB::table('user_secrets')->count()]);
+
+        // Forget removes the connection as the page does: the key stays in the vault of the person.
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--user' => $uid, '--forget' => true]);
+        $this->assertSame(0, $code, $out);
+        $this->assertSame([0, 1], [DB::table('user_integrations')->count(), DB::table('user_secrets')->count()]);
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'home_assistant', '--user' => $uid, '--check' => true]);
+        $this->assertSame(1, $code);
+        $this->assertStringContainsString('No connection', $out);
+    }
+
+    public function test_the_values_of_a_service_are_refused_when_they_are_typed_wrong_or_for_nobody(): void
+    {
+        $this->person('sam@example.test');
+        $key = 'ha'.Str::random(60);
+        $good = json_encode(['base_url' => 'http://192.0.2.10:8123', 'secret' => $key]);
+        $in = function (string $text, string $recipe = 'home_assistant', ?string $user = 'sam@example.test', bool $terminal = false) use ($key): string {
+            $this->pipe($text, $terminal);
+            [$code, $out] = $this->run_('connect:service-in', ['recipe' => $recipe] + ($user === null ? [] : ['--user' => $user]));
+            $this->assertSame(1, $code, $out);
+            $this->assertStringNotContainsString($key, $out);
+
+            return $out;
+        };
+
+        $this->assertStringContainsString('pipe', $in($good, terminal: true));
+        foreach (['', 'not json '.$key, '[]', json_encode([$key]), json_encode($key), '7'] as $text) {
+            $this->assertStringContainsString('one JSON object', $in($text));
+        }
+        // A key in the place of a field name is not repeated.
+        $this->assertStringContainsString('base_url, tv_entity, secret', $in(json_encode(['base_url' => 'http://192.0.2.10:8123', 'secret' => 'x', $key => 'y'])));
+        $this->assertStringContainsString('missing: base_url', $in(json_encode(['secret' => $key])));
+        $this->assertStringContainsString('missing: secret', $in(json_encode(['base_url' => 'http://192.0.2.10:8123', 'secret' => ' '])));
+        $this->assertStringContainsString('must be a text', $in(json_encode(['base_url' => [$key], 'secret' => $key])));
+        // The rule of the page on the address holds here too.
+        $this->assertStringContainsString('not allowed', $in(json_encode(['base_url' => 'http://169.254.169.254', 'secret' => $key])));
+        foreach (['nobody@example.test', (string) Str::uuid(), null] as $user) {
+            $this->assertStringContainsString('No person was found', $in($good, user: $user));
+        }
+        $this->assertStringContainsString('home_assistant', $in($good, 'no_such'));
+        $this->assertStringContainsString('/connections/setup/public_access', $in($good, 'public_access'));
+        // A service of the box is for the owner of the box, as on the page.
+        $this->assertStringContainsString('Only an operator', $in($good, 'zabbix'));
+
+        $this->assertSame([0, 0], [DB::table('user_integrations')->count(), DB::table('user_secrets')->count()]);
+        Http::assertNothingSent();
+
+        $this->operator('op@example.test');
+        $this->pipe($good);
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'zabbix', '--user' => 'op@example.test']);
+        $this->assertSame(0, $code, $out);
+    }
+
+    public function test_a_browser_sign_in_is_named_plainly(): void
+    {
+        $uid = $this->person('sam@example.test');
+        // An account sign-in with an app id and an app key: the values are stored and the sign-in is still to do.
+        $this->pipe(json_encode(['client_id' => 'app-id-1', 'secret' => 'app-key-value-1']));
+        [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'google', '--user' => $uid]);
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('still signs in with a browser on the page /connections/services/google/setup', $out);
+        $this->assertStringNotContainsString('app-key-value-1', $out);
+        $this->assertStringNotContainsString('app-id-1', $out);
+
+        // A sign-in with no value to store. No service of the list is like this today, so one is changed for the test.
+        $all = new \ReflectionProperty(ConnectorTemplates::class, 'all');
+        $before = ConnectorTemplates::all();
+        try {
+            $all->setValue(null, array_map(fn ($t) => $t['id'] === 'twitch' ? ['fields' => [], 'secret' => null] + $t : $t, $before));
+            $this->pipe('{}');
+            [$code, $out] = $this->run_('connect:service-in', ['recipe' => 'twitch', '--user' => $uid]);
+            $this->assertSame(1, $code);
+            $this->assertStringContainsString('has no values to store. The person signs in with a browser', $out);
+        } finally {
+            $all->setValue(null, $before);
+        }
     }
 
     public function test_the_real_reader_takes_one_bounded_value_from_a_real_pipe(): void

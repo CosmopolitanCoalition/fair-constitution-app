@@ -80,5 +80,7 @@ A key that is already on another machine of the owner goes to the box by a pipe.
 | `php artisan mesh:dns-token example.org --forget` | Removes the stored key of the domain. |
 | `php artisan node:tunnel-token-in home.example.org` | Reads the tunnel token from standard input, seals it under the node operator and saves the public address, the same as the page `/node/reach`. The box then starts the tunnel. |
 
+The values of a connected service go the same way: `php artisan connect:service-in <service> --user=<email or id>` reads one JSON object from standard input, field name to value, and saves it for that person the same as the page `/connections/services/<service>/setup`. The key of the service is the field `secret`. `--fields` prints the field names. An optional field that is left out keeps its stored value, and an empty text clears it. `--check` tests the stored connection. `--forget` removes the connection; copied calendar and contact items stay, and the key stays in the vault of the person. A service with an account sign-in still needs the sign-in in a browser. Code: `app/Console/Commands/ConnectServiceInCommand.php`.
+
 The form of the pipe: `ssh <machine with the key> '<a command that prints the key and nothing else>' | ssh <box> 'cd ~/fair-constitution-app && docker compose exec -T app php artisan mesh:dns-token example.org'`.
 A command refuses a value that is typed at a terminal. Code: `app/Console/Commands/MeshDnsTokenCommand.php`, `NodeTunnelTokenInCommand.php`, `app/Support/SecretInput.php`. Test: `tests/Feature/KeysByPipeTest.php`.
