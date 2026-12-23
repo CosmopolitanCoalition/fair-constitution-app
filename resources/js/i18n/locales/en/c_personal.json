@@ -922,7 +922,7 @@
   "bkr_size_kb_fmt": "{kb} KB",
   "bkr_size_gb_fmt": "{gb} GB",
   "bkr_database_title": "Whole database",
-  "bkr_database_note": "A copy of every table of this box, without the simulated people. The box operator starts it. It does not run by itself.",
+  "bkr_database_note": "A copy of every table of this box, without the simulated people. The box operator starts it. It runs by itself only when the weekly copy was chosen.",
   "bkr_database_tables": "Tables",
   "bkr_database_test": "Last restore test",
   "bkr_database_tables_fmt": "{written} written, {left_out} left out",
