@@ -51,9 +51,28 @@ class BrokerCredentialService
         $tmp = $path.'.tmp.'.bin2hex(random_bytes(6));
         file_put_contents($tmp, (string) json_encode(['domains' => $domains], JSON_PRETTY_PRINT));
         @chmod($tmp, 0600);
+        $this->handOver($dir, $tmp);
         if (! @rename($tmp, $path)) {
             @unlink($tmp);
             throw new \RuntimeException(__('Could not write the broker credential file.'));
+        }
+    }
+
+    /**
+     * A key stored by a root process (an artisan command in the container) is given to the owner of the
+     * folder above the store, so the web process that shows /operator/dns can read it. Without this the
+     * page reads an empty store, and its next save replaces the file. The modes stay 0700 and 0600.
+     */
+    private function handOver(string $dir, string $file): void
+    {
+        $base = dirname($dir);
+        $owner = @fileowner($base);
+        if (! function_exists('posix_geteuid') || posix_geteuid() !== 0 || ! $owner) {
+            return;
+        }
+        foreach ([$dir, $file] as $path) {
+            @chown($path, $owner);
+            @chgrp($path, (int) @filegroup($base));
         }
     }
 
