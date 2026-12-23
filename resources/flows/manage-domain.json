@@ -38,11 +38,11 @@
     ],
     "practice": "sample-manage-domain",
     "learn": "md_learn",
-    "minutes": 5,
+    "minutes": 9,
     "group": "box",
     "launch": [
         {
-            "surface": "settings.domains",
+            "surface": "settings.domains.manage",
             "label": "md_launch"
         }
     ],
@@ -316,15 +316,15 @@
                 {
                     "id": "key",
                     "q": "md_check_key_q",
-                    "answer": "that-box",
+                    "answer": "there",
                     "options": [
                         {
                             "value": "copied",
                             "label": "md_check_key_copied"
                         },
                         {
-                            "value": "that-box",
-                            "label": "md_check_key_that-box"
+                            "value": "there",
+                            "label": "md_check_key_there"
                         }
                     ]
                 },

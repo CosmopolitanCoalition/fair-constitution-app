@@ -125,6 +125,8 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
 
         <FrameCard :title="t('c_personal.adr_domains_title')" mark="globe" space="box">
             <p class="frame-row-s">{{ t('c_personal.adr_domains_note') }}</p>
+            <!-- Wave Q: host on another box, short name and remove, one step at a time and by voice. -->
+            <FlowStart v-if="state.domains.length" surface="settings.domains.manage" flow="manage-domain" variant="secondary" :label="t('c_boxpages.dom_manage')" />
             <EmptyState v-if="state.domains.length === 0" icon="globe" :title="t('c_personal.adr_domains_empty')" />
 
             <article v-for="d in state.domains" :key="d.id" class="bx-sub" :aria-label="d.name">
