@@ -17,7 +17,8 @@ use Symfony\Component\Process\Process;
  *      piece of its own.
  *   3. The copy. Lanes take pieces from both ends of the size order: one the largest, the next the
  *      smallest. A finished piece is compared by size and gets a mark on the disk. A stop costs the
- *      pieces that were on the way, and rsync goes on inside a large file that arrived in part.
+ *      pieces that were on the way. A file is written under its own name, so a stop leaves no part
+ *      file behind, and rsync goes on inside a large file that arrived in part.
  *   4. The count. A new list of the source is compared with the folder here: files and bytes on both
  *      sides, and every difference by name.
  *
@@ -303,7 +304,7 @@ class FolderCopy
 
     private function send(array $source, string $list, string $into): Process
     {
-        $process = new Process([$this->program('rsync'), '--times', '--partial', '--secluded-args', '--from0', '--files-from='.$list,
+        $process = new Process([$this->program('rsync'), '--times', '--inplace', '--secluded-args', '--from0', '--files-from='.$list,
             ...($source['login'] === null ? [] : ['-e', implode(' ', array_map('escapeshellarg', $this->ssh($source)))]),
             ($source['login'] === null ? '' : $source['login'].':').$source['path'].'/', $into.'/']);
         $process->setTimeout(null);

@@ -83,6 +83,8 @@ class FolderCopyTest extends TestCase
         // No option that deletes or moves a file at the source or here.
         $calls = (string) file_get_contents($this->tmp.'/calls');
         $this->assertDoesNotMatchRegularExpression('/--(del|remove|move|backup)/', $calls);
+        // A killed rsync leaves a hidden part file unless it writes in place (seen in the run of 2026-12-23).
+        $this->assertStringContainsString('--inplace', $calls);
 
         // A file added to the source later comes with the next run, alone.
         file_put_contents($this->tmp.'/old/late.txt', 'late');
