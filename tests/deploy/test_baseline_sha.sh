@@ -16,6 +16,7 @@
 #                         (exit 2) before docker is called
 #   (7) a hostile manifest a table name that is not a plain name refuses the load (exit 2)
 #   (10) a power cut      a table whose rows were saved and whose mark was lost gets its mark back
+#   (11) the start mark   is written to the disk before the first row is loaded
 #   (9) the folder        a folder of the web account is given to this account by the app container,
 #                         and only a folder under storage/app of this code
 #   (8) a foreign spec    a fresh load refuses a spec that differs from the repository's
@@ -197,6 +198,14 @@ grep -q "jurisdictions holds its $STUB_ROWS rows from the run before the stop" "
 [ "$(grep -c 'COPY public' "$STUB_LOG")" = 1 ] && ok "(10) only the table that was not loaded is loaded" || bad "(10) $(grep -c 'COPY public' "$STUB_LOG") tables were loaded, want 1"
 cutrun; [ "$(wc -l < "$C/load/counts.tsv" | tr -d ' ')" = 2 ] && ok "(10) a second run lists each row count once" || bad "(10) the list of row counts grows"
 grep -qE "synchronous_commit=off|full_page_writes=off" "$SCRIPT" && bad "(10) the load switches off a protection against a power cut" || ok "(10) the load keeps the protections against a power cut"
+
+# (11) the mark that says "this load began on an empty box" is on the disk before the first row, so a
+# power cut never makes the next run refuse the rows of this load as data of the box itself.
+B11="$T/eleven"; make_baseline "$B11"
+printf '#!/usr/bin/env bash\necho "sync $*" >> "$STUB_LOG"\n' > "$T/bin/sync"; chmod +x "$T/bin/sync"
+rc=$(run_load "$B11"); rm -f "$T/bin/sync"
+saved=$(grep -n "^sync .*load/migrated" "$B11/stub.log" | head -1 | cut -d: -f1); first=$(grep -n "COPY public" "$B11/stub.log" | head -1 | cut -d: -f1)
+[ -n "$saved" ] && [ "${first:-0}" -gt "$saved" ] && ok "(11) the start mark is on the disk before the first row" || bad "(11) start mark saved at line ${saved:-none}, first row at ${first:-none}"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

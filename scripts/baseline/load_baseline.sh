@@ -75,6 +75,9 @@ if [ "$FRESH" = 1 ] && [ ! -f "$L/migrated" ]; then
   done
   say "FRESH load into $TARGET: $(PG "select count(*) from migrations" </dev/null) migrations recorded"
   touch "$L/migrated"
+  # On the disk before the first row. A power cut that lost this mark after the places were loaded made
+  # every later run stop with "fresh load refused" on its own rows.
+  sync "$L/migrated" "$L" 2>/dev/null
 fi
 if [ ! -f "$L/migrated" ]; then
   if [ "$(PG "select count(*) from pg_database where datname='$TARGET'" postgres)" = 0 ]; then PG "create database \"$TARGET\"" postgres >/dev/null; say "database $TARGET created"; fi
