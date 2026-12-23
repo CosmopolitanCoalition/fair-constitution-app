@@ -47,8 +47,9 @@
 # .well-known delegation (MATRIX_DELEGATE_SERVER=<host>:443) is the primary path, but a
 # portless m.server value means 8448 to a remote homeserver. Serving both removes an
 # entire class of federation failure for one block of config.
-:8448 {
-	tls {$ACME_EMAIL}
+# W-1037: the block is named for the public host name, and takes the certificate of that name.
+# A block with a port and no name would share the rule of the on-demand block below.
+{$PUBLIC_HOSTNAME}:8448 {
 	reverse_proxy nginx:80 {
 		header_up X-Forwarded-Proto https
 	}
