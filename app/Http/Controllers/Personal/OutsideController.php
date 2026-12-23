@@ -169,6 +169,9 @@ class OutsideController extends Controller
             : collect();
         $used = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->distinct()->limit(20)->pluck('account');
 
+        // W-0547: a connected mailbox can carry conversations before its first mail is copied.
+        $connected = $connected->merge(array_column(app(\App\Services\Mailboxes\Mailboxes::class)->list($uid), 'account'));
+
         return $connected->merge($used)->map(fn ($a) => (string) $a)->unique()->values()->all();
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\NodeMail;
 
+use App\Jobs\SendPasswordLink;
 use App\Support\RealPeople;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -15,6 +16,9 @@ use Illuminate\Support\Str;
  * belongs to a person whose address is confirmed, a one-use link goes to it. The link is a row of
  * the existing account_reset_links and is opened by the existing reset page (ResetLinkController):
  * it works once, ends at its time, sets the new password and ends every session of the person.
+ *
+ * The request itself is only counted. The lookup and the mail run apart from it (SendPasswordLink), so
+ * the page answers in the same time for every address.
  *
  * Each request is counted by the address and by the sender's network address (both kept as hashes
  * only). Over either limit nothing is sent, and the answer stays the same.
@@ -59,6 +63,12 @@ class PasswordResetByMail
         if ($byAddress >= $this->settings->limit('reset_per_address_hour') || $bySender >= $this->settings->limit('reset_per_sender_hour')) {
             return;
         }
+        SendPasswordLink::dispatch($email, $requestId);
+    }
+
+    /** The part that runs apart from the page: finds the person and mails the link. */
+    public function deliver(string $email, string $requestId): void
+    {
         if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false || ! $this->out->canSend()) {
             return;
         }
