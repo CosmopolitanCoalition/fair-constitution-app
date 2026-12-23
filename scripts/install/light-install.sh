@@ -21,6 +21,10 @@
 #   CGA_DOCKER_ROOT    the folder Docker keeps its data in (default: measured)
 #   CGA_DISK_SOURCE    the disk that holds that folder, such as /dev/mmcblk0p2 (default: measured)
 #   CGA_NO_ZRAM=1      do not install compressed memory swap on an SD card
+#   CGA_OFFLINE=1      this box has no network (the USB stick, W-0813): the release files are read
+#                      from CGA_RELEASE_BASE (a file:// address), the images are already loaded,
+#                      and no image is downloaded. The app image is checked by its own checksum
+#                      (app_id in images-<version>.txt).
 
 set -euo pipefail
 
@@ -104,6 +108,8 @@ download() {
     say "    to $2"
     return 0
   fi
+  # With no network, a file that an earlier run put here is used. verify checks it again.
+  if [ "${CGA_OFFLINE:-0}" = "1" ] && [ -f "$2" ] && ! curl -fsSL -o /dev/null "$1" 2>/dev/null; then say "  Using the file that is here: $2"; return 0; fi
   say "  Downloading $1"
   curl -fsSL --retry 3 -o "$2.part" "$1" || { rm -f "$2.part"; fail "The download failed: $1. Check the network and run this again."; }
   mv "$2.part" "$2"
@@ -240,6 +246,9 @@ act "unpack the interface files into $REL_DIR/public" tar -xzf "$REL_DIR/cga-ass
 if [ "$DRY" != "1" ] && [ ! -f "$REL_DIR/public/build/manifest.json" ]; then
   fail "The interface files of $VERSION have no manifest. Nothing was started."
 fi
+# The web server puts the media folder of this box at public/media/Subjects. It cannot make that
+# folder itself, because it opens the interface files read-only.
+[ "$DRY" = "1" ] || mkdir -p "$REL_DIR/public/media/Subjects"
 set_env CGA_VERSION "$VERSION"
 set_env CGA_RELEASE_DIR "./release/$VERSION"
 
@@ -249,15 +258,23 @@ if [ "$DRY" = "1" ]; then
   say "  [dry run] would read the app image name and checksum from images-$VERSION.txt"
 else
   APP_IMAGE="$(awk -F= '$1=="app"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
-  case "$APP_IMAGE" in *@sha256:*) ;; *) fail "images-$VERSION.txt does not name the app image by its checksum. Nothing was started." ;; esac
+  APP_ID=""
+  if [ "${CGA_OFFLINE:-0}" = "1" ]; then
+    APP_ID="$(awk -F= '$1=="app_id"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
+    case "$APP_ID" in sha256:*) ;; *) fail "images-$VERSION.txt does not give the checksum of the app image. Nothing was started." ;; esac
+    [ "$(docker image inspect -f '{{.Id}}' "$APP_IMAGE" 2>/dev/null | tr -d '\r')" = "$APP_ID" ] \
+      || fail "REFUSED: the app image $APP_IMAGE on this box is not the image of release $VERSION. Nothing was started."
+  fi
+  case "$APP_IMAGE$APP_ID" in *sha256:*) ;; *) fail "images-$VERSION.txt does not name the app image by its checksum. Nothing was started." ;; esac
   set_env CGA_APP_IMAGE "$APP_IMAGE"
   say "  App image: $APP_IMAGE"
-  say "  Docker checks the image against this checksum when it downloads it."
+  if [ -n "$APP_ID" ]; then say "  Checked: the image on this box has the checksum of the release."
+  else say "  Docker checks the image against this checksum when it downloads it."; fi
 fi
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_swap "Swap memory.")"
-if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
+if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && [ "${CGA_OFFLINE:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
   if command -v zramctl >/dev/null 2>&1 && zramctl 2>/dev/null | grep -q zram; then
     say "  Compressed memory swap is already on. It does not write to the SD card."
     SWAP_FACTOR=2
@@ -281,13 +298,14 @@ done
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_start "Start the light node.")"
-act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
+[ "${CGA_OFFLINE:-0}" = "1" ] || act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
+# The app key is made here, as get-started.sh makes it: the web app cannot write the settings file.
+if [ "$DRY" != "1" ] && [ -z "$(get_env APP_KEY | sed 's/#.*//' | tr -d '[:space:]')" ]; then
+  set_env APP_KEY "base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+fi
 # --remove-orphans stops the services of a full install (etl, horizon, matrix and
 # the others) when a box changes to the light install.
 act "start the six light services (no build)" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
-if [ "$DRY" != "1" ] && [ -z "$(get_env APP_KEY | tr -d '[:space:]' | sed 's/#.*//')" ]; then
-  act "make this node's own app key" docker compose exec -T app php artisan key:generate --force
-fi
 act "load or update the database" docker compose exec -T app php artisan migrate --force
 act "store the settings for fast start" docker compose exec -T app php artisan config:cache
 act "restart the worker and the scheduler with the new settings" docker compose restart worker scheduler

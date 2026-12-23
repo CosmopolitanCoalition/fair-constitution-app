@@ -1361,7 +1361,13 @@ install_docker_apt() {
   fi
   say "      $(txt S0_0_installing "Installing Docker from the system package source (a few minutes)...")"
   $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq || return 1
-  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose docker-buildx git curl ca-certificates openssl python3 || return 1
+  # On Debian 13 the command "docker" and the network rules are packages that docker.io only recommends. A
+  # system that installs no recommended packages ended here with "Docker is not installed" (a blank
+  # Debian 13, 2026-12-22), so they are named. An older system has no package docker-cli.
+  local extra="iptables"
+  if apt-cache show docker-cli >/dev/null 2>&1; then extra="$extra docker-cli"; fi
+  # shellcheck disable=SC2086
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose docker-buildx git curl ca-certificates openssl python3 $extra || return 1
   $SUDO systemctl enable --now docker >/dev/null 2>&1 || true
   if [ "$(id -u)" != "0" ]; then $SUDO usermod -aG docker "$(id -un)" || true; fi
   return 0
@@ -1559,6 +1565,7 @@ bake_config() {
 if { [ "$REDERIVE_ONLY" = "1" ] || [ "$BOOT" = "1" ]; } && [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
   [ "$BOOT" = "1" ] && recreate_unlimited_parts
   say "This box is a light install. Run ./get-started.sh to measure it again and apply the light sizes."
+  memory_control_check say
   exit 0
 fi
 
@@ -2088,20 +2095,45 @@ fi
 # Light install (light-install lane, W-0722): a small board takes the prebuilt
 # image and interface files and builds nothing. The light installer does the
 # rest of the steps itself.
-# The light install needs a published release. A first install that chose light by itself
-# and finds no release (HTTP 404) takes the full install, built on this computer
-# (four-box plan W-0793, found on the first blank Debian machine, 2026-12-16).
-if [ -z "$INSTALL_KIND" ] && [ "$(choose_install_kind)" = "light" ] \
-   && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION | tr -d '[:space:]')" ] \
-   && command -v curl >/dev/null 2>&1; then
-  rel_code="$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}/latest/download/VERSION" 2>/dev/null || true)"
-  if [ "$rel_code" = "404" ]; then
+# The light install takes a published release. When none is published (HTTP 404), a first install that
+# chose light by itself does one of two things (W-0793):
+#   - the full install, built on this computer, when its parts fit (the memory floors);
+#   - else the light install, built on this computer one time (scripts/release/build-local.sh).
+# Before, the second case ended with "too small for the full install" and nothing was installed.
+# A box that runs a version built here (local-...) or taken from the USB stick (usb-...) goes to the
+# published release as soon as there is one. Until then a run with the same code uses the files that
+# are here, and a run with new code builds them again.
+light_code_id() { local c; c="$(git rev-parse HEAD 2>/dev/null || cat .usb-commit 2>/dev/null || true)"; printf '%s' "${c:0:12}"; }
+light_source() {
+  local have rel_code id base="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
+  [ -z "${CGA_VERSION:-}" ] || return 0
+  have="$(get_env CGA_VERSION | tr -d '[:space:]')"
+  case "$have" in ''|local-*|usb-*) ;; *) return 0 ;; esac
+  command -v curl >/dev/null 2>&1 || return 0
+  rel_code="$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "$base/latest/download/VERSION" 2>/dev/null || true)"
+  [ "$rel_code" != "200" ] || return 0
+  id="$(light_code_id)"
+  if [ -n "$have" ] && [ -d "release/$have" ] && { [ "$rel_code" != "404" ] || [ "${have#*-}" = "$id" ]; }; then
+    export CGA_VERSION="$have" CGA_OFFLINE=1
+    return 0
+  fi
+  [ "$rel_code" = "404" ] || return 0
+  if [ -z "$have" ] && [ -z "$INSTALL_KIND" ] && ( set_env() { :; }; MEM_DRY=1; configure_host_memory ) >/dev/null 2>&1; then
     say "      This computer is below the full set's planned memory, and no prebuilt release is published yet."
     say "      It gets the full install, built here. The first start takes longer."
     INSTALL_KIND=full
+    return 0
   fi
-fi
+  set_env CGA_INSTALL_PROFILE light   # a second run goes on with the light install, not the full one
+  say "      $(txt S0_1_light_local "No prebuilt release is published yet. This computer builds its light install now, one time (20 to 60 minutes).")"
+  bash scripts/release/build-local.sh "local-${id:-code}" "$APP_DIR/dist/local-release" \
+    || fail "$(txt S0_1_light_local_failed "The light install could not be built. Nothing was started. Check the network, then run this again: it goes on from the parts that are done.")"
+  export CGA_VERSION="local-${id:-code}" CGA_OFFLINE=1 CGA_RELEASE_BASE="file://$APP_DIR/dist/local-release"
+}
+if [ "$(choose_install_kind)" = "light" ]; then light_source; fi
 if [ "$(choose_install_kind)" = "light" ]; then
+  # The choice is written now, so a run that stops half way goes on with the light install.
+  set_env CGA_INSTALL_PROFILE light
   say "$(txt S0_1_step4_light "[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.")"
   configure_map_data "$FIRST_RUN"
   record_archive_identity

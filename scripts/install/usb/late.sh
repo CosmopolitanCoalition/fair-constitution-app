@@ -17,4 +17,14 @@ mkdir -p "$dest" "$target/etc/systemd/system"
 cp -a "$src/." "$dest/"
 cp "$src/statecraft-firstboot.service" "$target/etc/systemd/system/statecraft-firstboot.service"
 chmod 644 "$target/etc/systemd/system/statecraft-firstboot.service"
+# The answer file sets up no network, so the installer may leave its own host name.
+name="$(sed -n 's/^HOSTNAME=\([a-z0-9-]*\)$/\1/p' "$src/usb.conf" 2>/dev/null | head -n 1)"
+if [ -n "$name" ] && [ -d "$target/etc" ]; then
+  echo "$name" > "$target/etc/hostname"
+  printf '127.0.0.1\tlocalhost\n127.0.1.1\t%s\n' "$name" > "$target/etc/hosts"
+fi
+# The boot menu of the stick looks for this file: a stick that stays in the PC after the install starts
+# the installed system, and does not install a second time.
+mkdir -p "$target/boot"
+echo "Statecraft was installed on this disk from the stick." > "$target/boot/statecraft-box"
 in-target systemctl enable statecraft-firstboot.service

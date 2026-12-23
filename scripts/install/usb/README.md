@@ -13,9 +13,11 @@ the stick says so and starts by itself after ten seconds.
 | `statecraft-firstboot.service` | Runs `firstboot.sh` at the first start of the new system. |
 | `firstboot.sh` | Installs Docker from the stick, loads the container images, puts the code and the map baseline in place, starts Statecraft, loads the base, checks every row count against the manifest, and sets up the screen. |
 | `packages.list` | The Debian packages the stick carries. |
+| `usb.conf` (made by `build-usb.sh`) | The account, the host name, the project name and the version of the light install. |
 | `build-live.sh` | Makes the live system of the stick: a small Debian that starts from the stick and runs in memory. |
 | `live-root.sh` | Runs inside a Debian container and makes the live system files (`build-live.sh` starts it). |
-| `live-start.sh` | Starts Statecraft in the live system: the images and the code go to memory, then the screen opens. |
+| `live-store.sh` | Runs inside a Debian container and makes the program store of live mode: the images and the code in one read-only file. |
+| `live-start.sh` | Starts Statecraft in the live system: the store is opened on the stick, only the lists and the changes are in memory, then the screen opens. |
 | `statecraft-live.service` | Runs `live-start.sh` in a system that was started in live mode. |
 
 ## Live mode: try Statecraft with no install (W-0814)
@@ -23,8 +25,10 @@ the stick says so and starts by itself after ten seconds.
 A stick made with `CGA_USB_LIVE=1` has two lines in its boot menu:
 
 1. **Try Statecraft (no change to this PC)**. This line starts by itself after 30 seconds. A small
-   Debian starts from the stick and runs in the memory of the PC. `live-start.sh` loads the
-   container images and the code from the stick to memory, starts Statecraft and opens the screen.
+   Debian starts from the stick and runs in the memory of the PC. `live-start.sh` opens the
+   container images and the code on the stick (`live/store.squashfs`, read only), starts the light
+   install and opens the screen. Only the lists of Docker, the database and the changes are in
+   memory, so a PC with 3 GB can run it. The stick stays in the PC.
    It mounts no disk of the PC, it uses no swap area, and it keeps no state: after power off the
    PC is as it was. The map baseline is not loaded in live mode (it does not fit in memory).
 2. **Install Statecraft (erases the first disk of this PC)**. The person chooses this line (on a
@@ -38,31 +42,55 @@ CGA_USB_LIVE=1 CGA_DEBIAN_ISO=... CGA_DEBIAN_ISO_SHA256=... bash scripts/install
 ```
 
 The contract tests are `bash tests/deploy/test_usb_live.sh` (every outside program is a stub). The
-real run is left for the desk: start a virtual machine with a blank disk image from the stick,
-take the sha256 of the disk image file, choose the live line, see the Statecraft shell on the
-screen, power off, and take the sha256 of the disk image file again. The two values are equal.
+real run is in a virtual PC (`scripts/ops/usb_vm.sh`, on a box with `/dev/kvm`):
+
+```bash
+bash scripts/ops/usb_vm.sh new-disk
+bash scripts/ops/usb_vm.sh hash                       # the disk before
+bash scripts/ops/usb_vm.sh start --iso dist/usb/statecraft-usb.iso
+bash scripts/ops/usb_vm.sh shot screen.png            # after some minutes: the Statecraft shell
+bash scripts/ops/usb_vm.sh cut
+bash scripts/ops/usb_vm.sh hash                       # the same value
+```
 
 ## What the person sees
 
-1. The boot menu of the stick, then the Debian installer with no question, then a restart.
+1. The boot menu of the stick, then the Debian installer with no question, then a restart. The stick can
+   stay in a UEFI PC: its menu finds the installed box and starts it. On a BIOS PC take it out at the
+   restart.
 2. The lines of the first start on the first screen: each line names the step, the count and the time.
 3. The screen of the box. The box has no account, so the first page is the Statecraft intro (the
    first start, `/first-start`). The first start follows, then the home page.
 
+## Which install the PC gets
+
+The stick carries two installs. `firstboot.sh` measures the memory of the PC and takes one.
+
+- **Full install**: a PC with about 6.3 GB of memory or more. The services of a community box.
+- **Light install**: a PC with less. The app image and the interface are prebuilt, six small services
+  run, and nothing is downloaded. The stick holds this install as a release folder with a checksum
+  list (made by `scripts/release/build-local.sh`).
+
+The box needs a network cable for the network. The stick sets no Wi-Fi.
+
 ## Make the image
 
 ```bash
-CGA_DEBIAN_ISO=/path/to/debian-13-amd64-DVD-1.iso \
+CGA_DEBIAN_ISO=/path/to/debian-13-amd64-netinst.iso \
 CGA_DEBIAN_ISO_SHA256=<the sha256 from the SHA256SUMS file of debian.org> \
 bash scripts/install/usb/build-usb.sh
 ```
+
+The small `netinst` image is enough. The stick has the processor type of the box that makes it (amd64
+or arm64), because the container images do. Give the Debian image of that type. An arm64 stick starts
+arm64 PCs with UEFI. A Raspberry Pi does not start from it; use `get-started.sh` on Raspberry Pi OS.
 
 The image is `dist/usb/statecraft-usb.iso`, with its sha256 beside it. `--dry-run` prints every
 step and changes nothing. The settings are at the top of `build-usb.sh`. A second run goes on after
 the last finished unit.
 
 The image holds the tracked code of the current commit, `vendor/`, `public/build/`, the container
-images of `docker compose config --images`, the Debian packages and the map baseline files. It never
+images a fresh box needs (`docker compose config --images` with the settings of `.env.example`), the Debian packages and the map baseline files. It never
 holds `.env` or anything under `storage/app` except the map baseline, which has no person data.
 
 ## The run in a virtual machine (the desk)
@@ -71,7 +99,10 @@ The contract tests (`bash tests/deploy/test_usb_installer.sh`) run every script 
 programs stubbed. They do not start an installer. The real run is:
 
 1. Make the image on a box with the full install and the baseline.
-2. Start a blank virtual machine from the image (UEFI and then BIOS), with no network card.
+2. Start a blank virtual machine from the image, with no network card:
+   `bash scripts/ops/usb_vm.sh new-disk`, then `bash scripts/ops/usb_vm.sh start --iso <image>`. On an
+   amd64 box do it again with `VM_BOOT=bios`. After the restart of the installer the same PC starts
+   from its disk (`cut`, then `start` with no `--iso`).
 3. Check: no question is asked; the box restarts; the first start lines end with "This box is
    ready"; the screen shows the Statecraft intro; the first start ends on the home page; the row
    counts of `storage/app/baseline/load/counts.tsv` equal the manifest.

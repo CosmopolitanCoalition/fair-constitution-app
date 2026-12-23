@@ -179,7 +179,9 @@ services:
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ./docker/postgres:/cga-pg:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fc_user -d fair_constitution"]
+      # Asked over TCP: the server that sets up a new database answers on its local socket only, then
+      # stops. On a slow disk the schema load started in that time and failed (virtual PC, 2026-12-22).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U fc_user -d fair_constitution"]
       interval: 10s
       timeout: 5s
       retries: 30

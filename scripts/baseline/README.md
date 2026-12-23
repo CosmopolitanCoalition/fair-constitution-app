@@ -9,6 +9,7 @@ of each place. A fresh node loads it and has every place ready.
 |---|---|
 | `spec.json` | The ruling for each of the 151 tables that held data on the demo box: keep all rows, keep some rows (with the filter), or leave out, with the reason and the columns that are reset. Made by reading the code that writes each table. |
 | `gen_export.py` | Writes `baseline_spec.tsv` from `spec.json` and the column list `cols.tsv`. |
+| `gen_sample_spec.py` | Writes the same list for one country only, to try the USB stick or a copy between boxes with small files. |
 | `baseline_spec.tsv` | Load order, table, columns, and the SELECT that exports the kept rows with the resets applied. |
 | `export_baseline.sh` | Runs on the node. One unit per table, from one database snapshot. Writes `NN_table.copy.zst` files and `MANIFEST.tsv` (rows, bytes, sha256). The source database is only read. |
 | `load_baseline.sh` | Creates a second database, runs the same migrate a fresh install runs, loads the tables in foreign-key order, then checks row counts against the manifest and every foreign key. It refuses the live database as target. |

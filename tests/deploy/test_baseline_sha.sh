@@ -15,6 +15,9 @@
 #   (6) a hostile spec    a table or column list that is not a plain name refuses the load
 #                         (exit 2) before docker is called
 #   (7) a hostile manifest a table name that is not a plain name refuses the load (exit 2)
+#   (10) a power cut      a table whose rows were saved and whose mark was lost gets its mark back
+#   (9) the folder        a folder of the web account is given to this account by the app container,
+#                         and only a folder under storage/app of this code
 #   (8) a foreign spec    a fresh load refuses a spec that differs from the repository's
 #   (9) no write access   a marks folder the account cannot write in refuses the load (exit 2)
 #
@@ -146,11 +149,54 @@ rc=$(B="$B8b" STUB_LOG="$B8b/stub.log" FRESH=1 PG_CONTAINER=test_pg APP_CONTAINE
 B9="$T/nine"; make_baseline "$B9"; mkdir -p "$B9/load"; chmod 555 "$B9/load"
 if ( : > "$B9/load/probe" ) 2>/dev/null; then echo "skip (9) this account can write in a folder of mode 555"; else
   rc=$(run_load "$B9")
-  [ "$rc" = 2 ] && ok "(9) a folder with no write access refuses the load (exit 2)" || bad "(9) exit $rc, want 2: $(cat "$B9/out.txt")"
-  grep -q "cannot write in $B9/load" "$B9/out.txt" && ok "(9) the folder is named" || bad "(9) the folder is not named: $(cat "$B9/out.txt")"
+  { [ "$rc" = 2 ] || [ "$rc" = 6 ]; } && ok "(9) a folder with no write access refuses the load (exit 2 or 6)" || bad "(9) exit $rc, want 2 or 6: $(cat "$B9/out.txt")"
+  grep -q "cannot write in $B9" "$B9/out.txt" && ok "(9) the folder is named" || bad "(9) the folder is not named: $(cat "$B9/out.txt")"
   [ ! -s "$B9/stub.log" ] && ok "(9) docker was never called" || bad "(9) docker was called: $(cat "$B9/stub.log")"
 fi
 chmod 755 "$B9/load"
+
+# (9b) the folder belongs to the web account of the app: the app container gives it to this account
+C="$T/code"; mkdir -p "$C/scripts/baseline" "$C/storage/app" "$T/bin9"
+cp "$SCRIPT" "$REPO/scripts/baseline/baseline_spec.tsv" "$C/scripts/baseline/"
+make_baseline "$C/storage/app/baseline"; : > "$C/storage/app/baseline/load"
+cat > "$T/bin9/docker" <<'EOF'
+#!/usr/bin/env bash
+echo "docker $*" >> "$STUB_LOG"
+[ "${STUB_REFUSE:-0}" = 1 ] || { rm -f "$STUB_DIR/load"; mkdir -p "$STUB_DIR/load"; }
+EOF
+chmod +x "$T/bin9/docker"; export STUB_LOG="$T/log9"; : > "$STUB_LOG"
+own() { PATH="$T/bin9:$PATH" STUB_DIR="$C/storage/app/baseline" B="$1" CHECK_ONLY=1 env "${@:2}" bash "$C/scripts/baseline/load_baseline.sh" > "$T/out9" 2>&1; }
+own "$C/storage/app/baseline" STUB_REFUSE=1; [ $? = 6 ] && grep -q "FATAL the account" "$T/out9" && ok "a folder this account cannot write stops the load and says so" || bad "a folder that cannot be written is not reported"
+own "$C/storage/app/baseline" STUB_REFUSE=0; [ $? = 0 ] && ok "the load goes on when the app container gave the folder" || bad "the load does not go on: $(tail -2 "$T/out9")"
+grep -q "docker exec -u 0 fc_app sh -c .*" "$STUB_LOG" && grep -q "_ /var/www/html/storage/app/baseline $(id -u)" "$STUB_LOG" && ok "the app container is asked for the baseline folder only" || bad "the app container is not asked for the folder"
+make_baseline "$T/other"; : > "$T/other/load"; : > "$STUB_LOG"
+own "$T/other"; [ $? = 6 ] && [ ! -s "$STUB_LOG" ] && ok "a folder outside storage/app is never given away" || bad "a folder outside storage/app was asked for"
+
+# (10) a power cut after the rows of a table were saved and before its mark: the next run sees the rows
+# and goes on. The stub database keeps one row count for each table and refuses rows it holds already.
+C="$T/cut"; make_baseline "$C"; mkdir -p "$C/load" "$T/bin10" "$T/db"; touch "$C/load/migrated"
+cat > "$T/bin10/docker" <<'EOF'
+#!/usr/bin/env bash
+q="${*: -1}"; echo "docker $*" >> "$STUB_LOG"
+t=$(printf '%s' "$q" | sed -n 's/.*public\."\([a-z_]*\)".*/\1/p')
+case "$q" in
+  "COPY "*) cat > /dev/null; [ ! -s "$STUB_DB/$t" ] || exit 1; echo "$STUB_ROWS" > "$STUB_DB/$t" ;;
+  "select count(*) from public."*) cat "$STUB_DB/$t" 2>/dev/null || echo 0 ;;
+  *conrelid*|*indexdef*|*indexname*) ;;
+  *) echo 0 ;;
+esac
+EOF
+chmod +x "$T/bin10/docker"; export STUB_LOG="$T/log10" STUB_DB="$T/db"; : > "$STUB_LOG"
+STUB_ROWS=$(awk -F'\t' '$2 == "jurisdictions" { print $3 }' "$C/out/MANIFEST.tsv"); export STUB_ROWS
+awk -F'\t' -v OFS='\t' -v n="$STUB_ROWS" '$2 == "legislatures" { $3 = n } { print }' "$C/out/MANIFEST.tsv" > "$T/m" && mv "$T/m" "$C/out/MANIFEST.tsv"
+cutrun() { PATH="$T/bin10:$PATH" B="$C" bash "$SCRIPT" > "$T/out10" 2>&1; }
+echo 0 > "$C/load/jurisdictions.before"; echo "$STUB_ROWS" > "$STUB_DB/jurisdictions"
+cutrun; rc=$?
+[ "$rc" = 0 ] && ok "(10) the load goes on to its end after the cut" || bad "(10) exit $rc, want 0: $(tail -4 "$T/out10")"
+grep -q "jurisdictions holds its $STUB_ROWS rows from the run before the stop" "$T/out10" && [ -f "$C/load/jurisdictions.loaded" ] && ok "(10) a table with all its rows gets its mark back" || bad "(10) the mark is not put back"
+[ "$(grep -c 'COPY public' "$STUB_LOG")" = 1 ] && ok "(10) only the table that was not loaded is loaded" || bad "(10) $(grep -c 'COPY public' "$STUB_LOG") tables were loaded, want 1"
+cutrun; [ "$(wc -l < "$C/load/counts.tsv" | tr -d ' ')" = 2 ] && ok "(10) a second run lists each row count once" || bad "(10) the list of row counts grows"
+grep -qE "synchronous_commit=off|full_page_writes=off" "$SCRIPT" && bad "(10) the load switches off a protection against a power cut" || ok "(10) the load keeps the protections against a power cut"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

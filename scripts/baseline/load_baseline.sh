@@ -5,8 +5,20 @@
 set -uo pipefail
 # The folder and the container names come from the environment; the defaults are the values of 2026-12-15.
 # CGA_BASELINE_DIR is the folder of the app (W-0794): out/ holds the files, load/ the marks.
-B=${B:-${CGA_BASELINE_DIR:-$HOME/statecraft-baseline}}; OUT=${OUT:-$B/out}; L=${L:-$B/load}; mkdir -p "$L"
+B=${B:-${CGA_BASELINE_DIR:-$HOME/statecraft-baseline}}; OUT=${OUT:-$B/out}; L=${L:-$B/load}
 PG_CONTAINER=${PG_CONTAINER:-fc_postgres}; APP_CONTAINER=${APP_CONTAINER:-fc_app}
+# The baseline folder of the app belongs to the web account of the app container, and this program runs
+# as the account of the box. A first install stopped here with "Permission denied" and no log (virtual
+# PC, 2026-12-22). The app container gives the folder and the marks to this account; the group stays
+# the web account, so the app still writes there. Only a folder under storage/app of this code.
+if ! mkdir -p "$L" 2>/dev/null || [ ! -w "$B" ] || [ ! -w "$L" ] || { [ -e "$B/load.log" ] && [ ! -w "$B/load.log" ]; }; then
+  CODE=$(cd "$(dirname "$0")/../.." && pwd)
+  case "$B" in
+    *..*) ;;
+    "$CODE"/storage/app/*) docker exec -u 0 "$APP_CONTAINER" sh -c 'mkdir -p "$1/load" && chown "$2:www-data" "$1" && chown -R "$2:www-data" "$1/load" && chmod 2775 "$1" "$1/load" && { [ ! -e "$1/load.log" ] || chown "$2:www-data" "$1/load.log"; }' _ "/var/www/html/${B#"$CODE"/}" "$(id -u)" ;;
+  esac
+  [ -w "$B" ] && [ -d "$L" ] && [ -w "$L" ] || { echo "FATAL the account $(id -un) cannot write in $B" >&2; exit 6; }
+fi
 # CHECK_ONLY=1: check every file against the manifest, then stop. Nothing is loaded.
 CHECK_ONLY=${CHECK_ONLY:-0}
 TARGET=${TARGET:-fc_baseline}; LIVE=${LIVE:-fair_constitution}; LOG=$B/load.log
@@ -83,7 +95,9 @@ done < "$OUT/baseline_spec.tsv"
 # Load posture (measured 2026-12-16 on a spinning disk: under an 800 MB container cap the load
 # waited on index page reads and fell to 3 MB/s). For the time of the load the database
 # container takes 75% of the memory that is free now, and the journal checkpoints are spaced
-# out. Both are put back at the end, and at the start of the next run if this one is stopped.
+# out. The writes stay safe against a power cut: the page protection of the journal stays on and each
+# table is on the disk before its mark (2026-12-22). Both are put back at the end, and at the start of
+# the next run if this one is stopped.
 # A fresh load also holds the automatic table cleaning (autovacuum): measured 2026-12-22 on a
 # spinning disk, three cleaning workers read the new tables beside the index build, and an index
 # of 67 seconds was not ready after 6 minutes. The check step at the end analyzes every table.
@@ -107,7 +121,6 @@ else
   echo 0 > "$POSTURE"
 fi
 PG "alter system set max_wal_size='16GB'" postgres >/dev/null; PG "alter system set checkpoint_timeout='30min'" postgres >/dev/null
-PG "alter system set full_page_writes=off" postgres >/dev/null
 [ "$FRESH" = 1 ] && PG "alter system set autovacuum=off" postgres >/dev/null
 PG "select pg_reload_conf()" postgres >/dev/null
 trap restore_posture EXIT
@@ -122,10 +135,23 @@ while IFS=$'\t' read -r n t c q <&3; do
   # A stop in the middle is safe: the saved file is the list of indexes still to build.
   if [ ! -f "$L/$t.indexes.sql" ]; then
     PG "select indexdef || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.indexes.tmp" && mv "$L/$t.indexes.tmp" "$L/$t.indexes.sql"
+    sync "$L/$t.indexes.sql" "$L" 2>/dev/null   # on the disk before the indexes go, or a power cut loses the list
   fi
   PG "select 'drop index if exists public.' || quote_ident(indexname) || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.drop.sql"
   [ -s "$L/$t.drop.sql" ] && docker exec -i "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q < "$L/$t.drop.sql"
-  zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0 -c synchronous_commit=off" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
+  # One table is one COPY, so a cut leaves all of its rows or none. The row count before the first try is
+  # kept: a table that holds that count plus the rows of the manifest was loaded, and only its mark was
+  # lost with the power. Without this the second COPY failed on its own rows at every new start.
+  now=$(PG "select count(*) from public.\"$t\"" </dev/null)
+  if [ -s "$L/$t.before" ]; then
+    want=$(awk -F'\t' -v t="$t" '$2 == t { print $3; exit }' "$OUT/MANIFEST.tsv")
+    if [ "${want:-0}" -gt 0 ] && [ "${now:-0}" = $(( $(cat "$L/$t.before") + want )) ]; then
+      touch "$L/$t.loaded"; say "[load] $t holds its $want rows from the run before the stop"; continue
+    fi
+  else
+    echo "${now:-0}" > "$L/$t.before"; sync "$L/$t.before" "$L" 2>/dev/null
+  fi
+  zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
   if [ $rc -eq 0 ]; then touch "$L/$t.loaded"; say "[load] $(ls "$L" | grep -c '\.loaded$')/$(wc -l < "$OUT/baseline_spec.tsv") :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"
   else say "FAIL load $t rc=$rc"; fi
 done 3< "$OUT/baseline_spec.tsv"
@@ -152,7 +178,7 @@ while IFS=$'\t' read -r n t c q <&3; do
 done 3< "$OUT/baseline_spec.tsv"
 
 say "CHECK start: row counts against the manifest"
-bad=0
+bad=0; : > "$L/counts.tsv"
 while IFS=$'\t' read -r n t rows bytes sha; do
   case "$n" in \#*) continue;; esac
   PG "analyze public.\"$t\"" </dev/null >/dev/null

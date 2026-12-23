@@ -10,7 +10,9 @@
 #
 #   1 check     every file of the stick against PAYLOAD.sha256; a changed file stops the run (exit 5)
 #   2 packages  the Debian packages of the stick (Docker, the screen programs), from the stick only
-#   3 images    the container images of the stick, one unit for each file (docker load)
+#   3 images    the container images this PC starts, one unit for each file (docker load). A PC with
+#               too little memory for the full install gets the light install (light_lib.sh says
+#               which, the same rule as get-started.sh)
 #   4 code      the Statecraft code, with its libraries and its built interface
 #   5 baseline  the map baseline files go to the baseline folder of the app
 #   6 start     get-started.sh starts every part (no code update, no interface build, no question)
@@ -39,6 +41,7 @@ T0=$(date +%s)
 ACCOUNT=statecraft
 APP_DIR=/srv/statecraft/app
 SUDO_MODE=firstboot
+LIGHT_VERSION=""
 if [ -f "$PAYLOAD/usb.conf" ]; then
   while IFS='=' read -r key value; do
     value="$(printf '%s' "$value" | tr -d '\r')"
@@ -46,6 +49,7 @@ if [ -f "$PAYLOAD/usb.conf" ]; then
       ACCOUNT)   [[ $value =~ ^[a-z_][a-z0-9_-]{0,30}$ ]] && ACCOUNT="$value" ;;
       APP_DIR)   [[ $value =~ ^/[A-Za-z0-9._/-]{1,200}$ && $value != *..* ]] && APP_DIR="$value" ;;
       SUDO_MODE) [[ $value == keep || $value == firstboot ]] && SUDO_MODE="$value" ;;
+      LIGHT_VERSION) [[ $value =~ ^usb-[0-9a-f]{4,40}$ ]] && LIGHT_VERSION="$value" ;;
     esac
   done < "$PAYLOAD/usb.conf"
 fi
@@ -60,7 +64,14 @@ say() {
   printf '%s\n' "$line"
 }
 elapsed() { echo "$(( ($(date +%s) - T0) / 60 )) min"; }
-stop() { say "STOPPED: $2"; say "The box runs this again at its next start and goes on after the last finished step. The log: $LOG"; exit "$1"; }
+# A stop line stays on the first screen: the login line that follows prints this file.
+ISSUE="$ROOT/etc/issue.d/statecraft.issue"
+rm -f "$ISSUE" 2>/dev/null
+stop_screen() { mkdir -p "$ROOT/etc/issue.d" && printf '\nStatecraft stopped: %s\n%s\n\n' "$1" "$2" > "$ISSUE"; }
+stop() {
+  local next="The box runs this again at its next start and goes on after the last finished step. The log: $LOG"
+  say "STOPPED: $2"; say "$next"; stop_screen "$2" "$next"; exit "$1"
+}
 done_mark() { [ -f "$STATE/$1.done" ]; }
 mark() { : > "$STATE/$1.done"; }
 # as_account CMD...: the command as the Linux account of the box, in the code folder.
@@ -76,6 +87,22 @@ trap sudo_off EXIT
 
 if [ -f "$STATE/done" ]; then say "The first start of this box is finished. Nothing to do."; exit 0; fi
 [ -d "$PAYLOAD" ] || stop 2 "the files of the stick are not at $PAYLOAD"
+
+# The install kind: full, or light on a PC with too little memory for the full set. It is chosen one
+# time and kept. A stick with no light install gives the full install, which says so when it does
+# not fit.
+KIND=full
+if [ -f "$STATE/kind" ]; then
+  KIND="$(cat "$STATE/kind")"
+elif [ -n "$LIGHT_VERSION" ] && [ -f "$PAYLOAD/light_lib.sh" ]; then
+  KIND="$(bash -c '. "$1"; cga_install_mode "$(cga_host_mb)" 80' _ "$PAYLOAD/light_lib.sh" 2>/dev/null)"
+fi
+[ "$KIND" = light ] || KIND=full
+printf '%s\n' "$KIND" > "$STATE/kind"
+if [ "$KIND" = light ]; then say "This PC gets the light install: your own tools and your household. The full install needs more memory."; fi
+# wanted FILE: does this install kind start an image of this file? The third column of images.list
+# says full, light or both. A list with two columns (an older stick) is for the full install.
+wanted() { awk -F'\t' -v f="$1" -v k="$KIND" '$1 == f { s = ($3 == "" ? "full" : $3); if (s == k || s == "both") y = 1 } END { exit !y }' "$PAYLOAD/images/images.list"; }
 
 # -- 1 check ------------------------------------------------------------------------------------
 if ! done_mark check; then
@@ -103,6 +130,10 @@ if ! done_mark packages; then
   printf 'deb [trusted=yes] file:%s ./\n' "/opt/statecraft-usb/debs" > "$APT_LIST"
   pkgs=$(grep -Ev '^[[:space:]]*(#|$)' "$PAYLOAD/packages.list" | tr -d '\r' | tr '\n' ' ')
   apt_local update || stop 3 "the package list of the stick could not be read"
+  # A PC that lost its power in the middle of this step has packages that are half set up, and the
+  # package program refuses every install until they are finished (virtual PC, 2026-12-22).
+  dpkg --force-confdef --force-confold --configure -a >> "$LOG" 2>&1 || true
+  apt_local install -y --no-install-recommends --fix-broken >> "$LOG" 2>&1 || true
   # shellcheck disable=SC2086
   apt_local install -y --no-install-recommends $pkgs || stop 3 "the programs of the stick could not be installed"
   systemctl enable --now docker || stop 3 "Docker did not start"
@@ -112,16 +143,20 @@ fi
 
 # -- 3 images -----------------------------------------------------------------------------------
 if ! done_mark images; then
-  total=$(find "$PAYLOAD/images" -maxdepth 1 -name '*.tar' 2>/dev/null | wc -l | tr -d ' ')
-  n=0
-  for f in "$PAYLOAD"/images/*.tar; do
+  total=0
+  for f in "$PAYLOAD"/images/*.tar "$PAYLOAD"/images/*.tar.zst; do [ -f "$f" ] && wanted "$(basename "$f")" && total=$((total + 1)); done
+  n=$(find "$STATE" -maxdepth 1 -name 'image-*.done' 2>/dev/null | wc -l | tr -d ' '); total=$((total + n))
+  for f in "$PAYLOAD"/images/*.tar "$PAYLOAD"/images/*.tar.zst; do
     [ -f "$f" ] || continue
-    n=$((n + 1))
     b=$(basename "$f")
+    # A file this PC does not start leaves the disk at once.
+    wanted "$b" || { rm -f "$f"; continue; }
+    n=$((n + 1))
     if done_mark "image-$b"; then continue; fi
     say "[3/$STEPS] Loading container image $n of $total: $b ($(elapsed))"
     docker load -i "$f" >> "$LOG" 2>&1 || stop 3 "the container image $b could not be loaded"
     mark "image-$b"
+    rm -f "$f"
   done
   mark images
 fi
@@ -133,6 +168,22 @@ if ! done_mark code; then
   tar -xzf "$PAYLOAD/code/statecraft-code.tar.gz" -C "$APP" || stop 3 "the code could not be unpacked"
   chown -R "$ACCOUNT:$ACCOUNT" "$APP" || stop 3 "the code folder could not be given to $ACCOUNT"
   mark code
+fi
+
+# The full install keeps the PHP libraries in a volume of Docker, not in the code folder. The volume is
+# made here with the names Compose gives it and is filled from the stick, so the start program of
+# the app finds them and asks no network. The light install has them inside its app image.
+if ! done_mark libraries; then
+  if [ "$KIND" = full ] && [ -f "$APP/vendor/autoload.php" ]; then
+    project="$(basename "$APP_DIR")"
+    tool="$(awk -F'\t' '$2 ~ /^nginx:/ { print $2; exit }' "$PAYLOAD/images/images.list")"
+    if [ -n "$tool" ]; then
+      docker volume create --label "com.docker.compose.project=$project" --label com.docker.compose.volume=vendor "${project}_vendor" >> "$LOG" 2>&1 \
+        && docker run --rm --network none --entrypoint sh -v "${project}_vendor:/to" -v "$APP/vendor:/from:ro" "$tool" -c 'cp -a /from/. /to/' >> "$LOG" 2>&1 \
+        || stop 3 "the libraries could not be put in their volume"
+    fi
+  fi
+  mark libraries
 fi
 
 # -- 5 baseline ---------------------------------------------------------------------------------
@@ -156,7 +207,11 @@ chmod 440 "$SUDOERS"
 # -- 6 start ------------------------------------------------------------------------------------
 if ! done_mark start; then
   say "[6/$STEPS] Starting every part of Statecraft (the first start of the containers takes some minutes) ($(elapsed))"
-  as_account env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 bash get-started.sh --no-pull >> "$LOG" 2>&1 \
+  # The room voice needs programs of the network, so it waits for a run of get-started.sh with a
+  # network. The screen opens in step 8, after the base is loaded.
+  light=()
+  [ "$KIND" != light ] || light=("CGA_OFFLINE=1" "CGA_VERSION=$LIGHT_VERSION" "CGA_RELEASE_BASE=file:///opt/statecraft-usb/release")
+  as_account env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no ${light[@]+"${light[@]}"} bash get-started.sh --no-pull "--$KIND" >> "$LOG" 2>&1 \
     || stop 3 "Statecraft did not start. The lines of get-started.sh are in the log"
   mark start
 fi
