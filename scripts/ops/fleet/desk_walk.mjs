@@ -68,6 +68,16 @@
  *                                                    each sign is reached with the arrows and pressed with OK
  *   { "say": "what time is it" }                     the phrase goes to the voice loop of the box as text
  *   { "sizes": true }                                sizes of text and controls in the view
+ *   { "act": { "post": "/legislatures/<id>/committees/assign", "body": { … } }, "want": "refused" }
+ *                                                    the page files an act as the person who is signed in.
+ *                                                    want: "refused" (the role does not carry it), "role_ok"
+ *                                                    (the role carries it; the act stops at a later rule) or
+ *                                                    "sign_in" (nobody is signed in). Give a body that can
+ *                                                    never be completed: an act that is accepted is a fault.
+ *   { "compare": "name", "reference": "folder", "most": 5 }
+ *                                                    a picture against the kept picture <folder>/<name>.png:
+ *                                                    the share of the view that changed, in percent. With no
+ *                                                    kept picture this one is kept.
  *   { "wait": 500 }  { "wait_for": "css selector" }  { "shot": "name" }
  *   { "expect": { "screen": "tv", "url_has": "/login", "keyboard_open": true, "focus": true,
  *                 "focus_name": "E-mail", "focus_text_field": true, "focus_tag": "input",
@@ -83,6 +93,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pngToGrey } from './qr_read.mjs';
 import { HOST, KEYS, Session, UsageError, keyEvents, pickPage, pressFlags, safeUrl, sizesInPage, socketUrl, whereInPage } from './kiosk_drive.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -101,7 +112,10 @@ export const SCREENS = {
 };
 export const MODE_KEY = 'cga.deviceMode';
 export const USERS_FILE = '~/.statecraft-test-users';
-const STEP_KINDS = ['open', 'key', 'walk', 'seek', 'probe', 'type', 'click', 'touch', 'move', 'osk', 'say', 'sizes', 'wait', 'wait_for', 'shot', 'expect'];
+const STEP_KINDS = ['open', 'key', 'walk', 'seek', 'probe', 'type', 'click', 'touch', 'move', 'osk', 'say', 'sizes', 'wait', 'wait_for', 'shot', 'expect', 'act', 'compare'];
+export const ACT_WANTS = ['refused', 'role_ok', 'sign_in'];
+/* The citation of a refusal by role (ConstitutionalEngine::authorize). */
+const ROLE_RULE = 'CGA Roles & Forms Chart';
 const OPTIONS = { port: 9222, page: '', screen: 'native', size: '', force: false, fresh: false, origin: '', as: '', ssh: '', probe: false, presses: 60, out: '', shots: '', 'no-shots': false, name: '', settle: 200, timeout: 45000 };
 const FLAGS = ['force', 'fresh', 'probe', 'no-shots'];
 const NUMBERS = ['port', 'presses', 'settle', 'timeout'];
@@ -191,6 +205,9 @@ export function checkPlan(plan) {
         if (['open', 'type', 'say', 'osk', 'shot', 'wait_for'].includes(k) && (typeof v !== 'string' || !v)) throw new UsageError(`${at}: ${k} needs a text`);
         if (['click', 'touch', 'move'].includes(k) && !pointOk(v, k !== 'move')) throw new UsageError(`${at}: ${k} needs [x, y]${k !== 'move' ? ', { "text" } or { "selector" }' : ''}`);
         if (k === 'wait' && !(Number.isInteger(v) && v >= 0 && v <= 600000)) throw new UsageError(`${at}: wait is a number of milliseconds`);
+        if (k === 'act' && !(v && typeof v === 'object' && typeof v.post === 'string' && /^\/(?!\/)/.test(v.post))) throw new UsageError(`${at}: act needs { "post": "/path" }`);
+        if (k === 'act' && !ACT_WANTS.includes(s.want)) throw new UsageError(`${at}: want is one of: ${ACT_WANTS.join(' ')}`);
+        if (k === 'compare' && (typeof v !== 'string' || !v || typeof s.reference !== 'string' || !s.reference)) throw new UsageError(`${at}: compare needs a name and "reference", the folder of the kept pictures`);
         if (k === 'expect' && (!v || typeof v !== 'object')) throw new UsageError(`${at}: expect is an object`);
     });
     if (plan.screen !== undefined && plan.screen !== '' && !SCREENS[plan.screen]) throw new UsageError(`the screen of the plan is one of: ${Object.keys(SCREENS).join(' ')}`);
@@ -223,6 +240,40 @@ export function expectFails(want, where) {
         else fails.push(`unknown expectation ${k}`);
     }
     return fails;
+}
+
+/**
+ * What the answer to an act means. `answer` is { status, url, citation }.
+ * accepted: the act went through. refused: the role does not carry it. sign_in: nobody is signed in.
+ * role_ok: the role gate let it pass and a later rule stopped it. failed: the box failed or has no such act.
+ */
+export function actVerdict(answer) {
+    const { status = 0, url = '', citation = '' } = answer ?? {};
+    if (status === 401 || status === 419 || /\/login(\?|$)/.test(url)) return 'sign_in';
+    if (status === 403 || (status === 422 && citation === ROLE_RULE)) return 'refused';
+    if (status >= 200 && status < 300) return 'accepted';
+    // 404 and 405: the address of the act is wrong, so no gate was asked.
+    if (status >= 500 || [0, 404, 405, 429].includes(status)) return 'failed';
+    return 'role_ok';
+}
+
+/**
+ * How much of a picture changed, in percent: the two pictures in blocks of 16 by 16 dots, and the
+ * share of the blocks whose mean grey differs by more than 12 of 255. A clock or a cursor changes
+ * a few blocks. A page that lost its style changes most of them. Two sizes: 100.
+ */
+export function pictureChange(a, b, block = 16, step = 12) {
+    if (a.width !== b.width || a.height !== b.height) return 100;
+    let blocks = 0, changed = 0;
+    for (let y = 0; y < a.height; y += block) {
+        for (let x = 0; x < a.width; x += block) {
+            let sa = 0, sb = 0, n = 0;
+            for (let j = y; j < Math.min(y + block, a.height); j++) for (let i = x; i < Math.min(x + block, a.width); i++) { sa += a.grey[j * a.width + i]; sb += b.grey[j * a.width + i]; n++; }
+            blocks++;
+            if (Math.abs(sa - sb) / n > step) changed++;
+        }
+    }
+    return Math.round((changed / blocks) * 1000) / 10;
 }
 
 /**
@@ -789,6 +840,9 @@ export async function run(argv, env = {}) {
                     const s = await session.call(sizesInPage, 16, 44);
                     Object.assign(rec, { smallest_font_px: s.smallest_font_px, small_text: s.small_text_count, controls: s.controls, small_controls: s.small_controls_count, cut_off: s.cut_off_count, wider_than_view: s.wider_than_view_count, page_scrolls_sideways: s.page_scrolls_sideways,
                         examples: { small_controls: s.small_controls.slice(0, 3), cut_off: s.cut_off.slice(0, 3), wider_than_view: s.wider_than_view.slice(0, 3) } });
+                    // The name of the page file: the switched-off page and an error page answer on any address.
+                    const page = await session.eval(`(() => { try { return JSON.parse((document.querySelector('[data-page]')?.dataset.page || document.querySelector('script[data-page]')?.textContent) ?? 'null')?.component ?? null; } catch (e) { return null; } })()`);
+                    rec.component = typeof page === 'string' ? clip(page, 80) : null;
                 } else if (k === 'wait') {
                     await sleep(step.wait);
                 } else if (k === 'wait_for') {
@@ -802,6 +856,27 @@ export async function run(argv, env = {}) {
                     if (!ok) rec.error = `"${step.wait_for}" not in the view after ${options.timeout} ms`;
                 } else if (k === 'shot') {
                     rec.name = step.shot;
+                } else if (k === 'act') {
+                    // The page itself files the act: its own session and its own form token, as a button does.
+                    const answer = await session.eval(`(async () => { const t = document.querySelector('meta[name="csrf-token"]'); const c = new AbortController(); setTimeout(() => c.abort(), ${JSON.stringify(options.timeout)});
+                        try { const r = await fetch(${JSON.stringify(step.act.post)}, { method: 'POST', signal: c.signal, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': t ? t.content : '' }, body: ${JSON.stringify(JSON.stringify(step.act.body ?? {}))} });
+                            let j = null; try { j = await r.json(); } catch (e) { j = null; } return { status: r.status, url: r.url, citation: j && typeof j.citation === 'string' ? j.citation : '' }; } catch (e) { return { status: 0, url: '', citation: '' }; } })()`, true);
+                    Object.assign(rec, { act: step.act.post, want: step.want, got: actVerdict(answer), http_code: answer?.status ?? null });
+                    if (rec.got !== rec.want) rec.error = `the act was expected to be ${rec.want} and is ${rec.got} (HTTP ${rec.http_code})`;
+                    watch.take(); // the refused call itself is not an error of the page
+                } else if (k === 'compare') {
+                    const shot = Buffer.from((await session.send('Page.captureScreenshot', { format: 'png' })).data ?? '', 'base64');
+                    const file = path.join(step.reference, `${step.compare.replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 80)}.png`);
+                    let kept = null;
+                    try { kept = await read(file); } catch { kept = null; }
+                    if (kept) {
+                        rec.changed_percent = pictureChange(pngToGrey(kept), pngToGrey(shot));
+                        if (rec.changed_percent > (step.most ?? 5)) rec.error = `${rec.changed_percent} percent of the view differs from the kept picture`;
+                    } else {
+                        await makeDir(step.reference, { recursive: true });
+                        await save(file, shot);
+                        rec.kept = true;
+                    }
                 } else if (k === 'expect') {
                     w = await where(session);
                     const fails = expectFails(step.expect, w);
@@ -829,6 +904,8 @@ export async function run(argv, env = {}) {
             }
             if (rec.error) result.faults.push({ fault: 'step_failed', step: i + 1, route, note: rec.error });
             result.steps.push(rec);
+            // A caller in the same process (desk_matrix.mjs) keeps each page as soon as it is done.
+            if (env.onStep) await env.onStep(rec, step, { errors: errs, screen: result.screen, user: result.user, faults: result.faults });
             if (rec.error && parsed.command === 'run' && !plan.keep_going && !step.keep_going) {
                 result.stopped_at = i + 1;
                 result.faults.push({ fault: 'walk_stopped', step: i + 1, route, note: `the plan stopped at step ${i + 1} of ${plan.steps.length}` });
