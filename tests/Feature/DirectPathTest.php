@@ -37,7 +37,7 @@ class DirectPathTest extends TestCase
 {
     private const NAME = 'statecraft.example.org';
 
-    private const HOME = '192.168.1.210';
+    private const HOME = '192.168.50.10';
 
     private string $dir;
 

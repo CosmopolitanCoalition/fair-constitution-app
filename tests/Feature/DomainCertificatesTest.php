@@ -457,4 +457,13 @@ class DomainCertificatesTest extends TestCase
         config(['cga.own_domains.acme.provider' => 'none']);
         $this->assertSame(CertificateIssuer::NEEDS_ACME, app(CertificateIssuer::class)->request('rivers.example')['state']);
     }
+
+    public function test_a_certificate_program_that_writes_much_text_ends_and_its_exit_code_is_kept(): void
+    {
+        $process = new \App\Services\Credentials\Domains\SystemAcmeProcess;
+        // More text on the error stream than a pipe holds, and the environment of the one run reaches the program.
+        $code = $process->run(['timeout', '20', 'sh', '-c', 'head -c 400000 /dev/zero >&2; head -c 400000 /dev/zero; [ "$MARK" = given ] && exit 3; exit 4'], ['MARK' => 'given'], $this->dir);
+        $this->assertSame(3, $code);
+        $this->assertNotSame(0, $process->run([$this->dir.'/no-such-program'], [], $this->dir));
+    }
 }

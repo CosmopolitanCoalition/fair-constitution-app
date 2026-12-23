@@ -403,8 +403,12 @@ class DomainAssets
 
                 continue;
             }
-            $this->dropCertificates([(string) $row->certificate_id]);
-            $error = $this->storeCertificate((string) $row->holder_user_id, $row, CertificateIssuer::ISSUED, $answer['certificate'], $answer['private_key'], $answer['expires_at'], $answer['issuer'], 'Renewed by this box.');
+            // Both steps or none: a fault while the new one is stored keeps the old certificate.
+            $error = DB::transaction(function () use ($row, $answer) {
+                $this->dropCertificates([(string) $row->certificate_id]);
+
+                return $this->storeCertificate((string) $row->holder_user_id, $row, CertificateIssuer::ISSUED, $answer['certificate'], $answer['private_key'], $answer['expires_at'], $answer['issuer'], 'Renewed by this box.');
+            });
             $out[$error === null ? 'renewed' : 'failed']++;
         }
         if ($out['renewed'] > 0) {
