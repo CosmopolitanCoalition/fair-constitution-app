@@ -15,8 +15,10 @@
  * Lane R1c: the page is read at arm's length on a phone and across a room on a TV. Very large
  * type, ONE main action on the screen (the step that comes next), the other steps as large
  * buttons below it, and the reps and weight behind one "Change" button so the screen stays calm.
+ * Lane tv (W-0628): while a workout runs on a phone the head of the page is its name only, so the
+ * countdown and the main button stand on the first screen. The link to the workouts page goes below.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -26,6 +28,8 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { clockOffset, formatLeft } from '@/lib/timerClock.js';
 import { keyStep, restLeft, rowTarget, setsOf } from '@/lib/workoutMode.js';
+import { useDeviceMode } from '@/lib/deviceMode.js';
+import { pageShows } from '@/lib/timersOnPage.js';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 
 const { t } = useI18n();
@@ -41,6 +45,8 @@ const canChange = computed(() => st.value.can_change !== false);
 const rest = computed(() => (live.value ? restLeft(live.value.rest, now.value, offset.value) : 0));
 const resting = computed(() => !!live.value?.rest && (live.value.rest.paused || rest.value > 0));
 const doneSets = computed(() => setsOf(live.value));
+const { isPhone } = useDeviceMode();
+const onPhone = computed(() => isPhone.value && !!live.value); // the short head of a phone during a workout
 const freeWorkout = computed(() => !!live.value && !live.value.plan.length);
 let tick = null, lastRev = -1;
 
@@ -152,6 +158,10 @@ function onKey(e) {
     step(s);
 }
 
+/* The page shows the rest large, so the strip of small count downs leaves that timer out. */
+watch(() => live.value?.rest?.timer_id ?? null, id => pageShows([id]), { immediate: true });
+onBeforeUnmount(() => pageShows());
+
 /* The other screens of the person write to the change feed. This page loads again on a change. */
 useChangeFeed(['workout'], () => { load().catch(() => {}); });
 let endedRest = false;
@@ -191,8 +201,8 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 
 <template>
     <MePage page="workspace-workout-mode" compact>
-        <template #intro>{{ t('c_me_workouts.mode_intro') }}</template>
-        <template #actions>
+        <template v-if="!onPhone" #intro>{{ t('c_me_workouts.mode_intro') }}</template>
+        <template v-if="!onPhone" #actions>
             <a href="/workspace/workouts" class="btn btn--ghost btn--sm"><Icon name="list-checks" size="sm" />{{ t('c_personal.wkt_to_workouts') }}</a>
         </template>
 
@@ -287,6 +297,8 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                     </li>
                 </ol>
             </section>
+
+            <a v-if="onPhone" href="/workspace/workouts" class="btn btn--ghost wm-to-list"><Icon name="list-checks" size="sm" />{{ t('c_personal.wkt_to_workouts') }}</a>
         </template>
 
         <!-- No workout runs: start one. One choice a screen: a program, then its day. -->
@@ -354,6 +366,12 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
   .btn.wm-main { inline-size: 100%; font-size: var(--text-2xl); }
   .wm-more .btn.wm-btn { flex: 1 1 40%; justify-content: center; }
 }
+/* A phone held at arm's length: tight gaps, so the countdown and the main button fit the first screen. */
+[data-device="phone"] .wm-stage { gap: var(--space-2); padding-block: var(--space-3); }
+[data-device="phone"] .wm-rest { gap: 0; inline-size: 100%; padding: var(--space-2) var(--space-4) var(--space-3); }
+[data-device="phone"] .wm-line { font-size: var(--text-lg); }
+[data-device="phone"] .wm-state { font-size: var(--text-lg); }
+.wm-to-list { justify-self: center; }
 [data-screen="tv"] .wm-name { font-size: var(--text-6xl); }
 [data-screen="tv"] .wm-rest-left { font-size: calc(var(--text-6xl) * 1.6); }
 </style>

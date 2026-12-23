@@ -35,6 +35,7 @@ class MediaSoundParityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite(); // a page is rendered; a folder with no built front end has no manifest
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
@@ -314,6 +315,84 @@ class MediaSoundParityTest extends TestCase
         // A speaker plays sound files only. A film stays on the screen.
         $this->assertStringContainsString('I found nothing called "holiday"', $this->tool($ann, 'play', ['what' => 'holiday', 'where' => 'kitchen'])['text']);
         $this->assertSame('Playing Holiday.mp4 on this screen.', $this->tool($ann, 'play', ['what' => 'holiday', 'where' => 'this screen'])['text']);
+    }
+
+    /**
+     * W-0554: a speaker connected directly plays a chosen file with no Home Assistant. The test double is
+     * a speaker that keeps the address it was given and plays only when it has one.
+     */
+    public function test_a_speaker_connected_directly_plays_a_chosen_file(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->connect($ann, 'sonos', ['host' => '192.168.50.9', '_label' => 'Kitchen']);
+        $this->connect($ann, 'upnp_renderer', ['host' => '192.168.50.8', 'port' => '49152', 'av_path' => 'AVTransport/ctrl', 'rc_path' => 'RenderingControl/ctrl', '_label' => 'Den']);
+        $this->library($ann, ['Rock & Roll.flac' => 'sound']);
+        config(['cga.lan_url' => 'http://192.168.50.2:8080']);
+        $held = [];
+        $plays = [];
+        Http::fake(function (OutRequest $r) use (&$held, &$plays) {
+            $host = parse_url($r->url(), PHP_URL_HOST);
+            $x = simplexml_load_string($r->body());
+            $this->assertNotFalse($x, 'The speaker reads well-formed XML.');
+            $act = $x->xpath('//*[local-name()="Body"]/*')[0];
+            if ($act->getName() === 'SetAVTransportURI') {
+                $held[$host] = [(string) $act->xpath('*[local-name()="CurrentURI"]')[0], (string) $act->xpath('*[local-name()="CurrentURIMetaData"]')[0]];
+            } elseif ($act->getName() === 'Play') {
+                if (! isset($held[$host])) {
+                    return Http::response('<no/>', 500);
+                }
+                $plays[] = [$host, $held[$host][0], parse_url($r->url(), PHP_URL_PATH)];
+            }
+
+            return Http::response('<ok/>');
+        });
+
+        // Spoken words reach the speaker: first the address of the file, then "play".
+        $this->assertSame('Playing Rock & Roll.flac on kitchen.', app(SoundTools::class)->phrase((string) $ann->id, 'play rock roll on the kitchen'));
+        $this->assertCount(1, $plays);
+        $this->assertSame('192.168.50.9', $plays[0][0]);
+        $this->assertStringStartsWith('http://192.168.50.2:8080/sound/out/', $plays[0][1], 'The speaker opens the box at its home-network address.');
+        // The details are XML of their own, with the title and the sound type.
+        $didl = simplexml_load_string($held['192.168.50.9'][1]);
+        $this->assertNotFalse($didl);
+        $this->assertSame('Rock & Roll.flac', (string) $didl->xpath('//*[local-name()="title"]')[0]);
+        $this->assertStringContainsString('audio/flac', (string) $didl->xpath('//*[local-name()="res"]/@protocolInfo')[0]);
+
+        // The speaker opens that address with no session.
+        app('auth')->forgetGuards();
+        $this->get((string) parse_url($plays[0][1], PHP_URL_PATH))->assertOk();
+
+        // The button of the page takes the same way to any speaker that speaks UPnP, at its own control path.
+        $this->actingAs($ann)->postJson('/settings/sound/play', ['path' => 'Rock & Roll.flac', 'speaker' => 'device:upnp_renderer'])->assertOk()->assertJsonPath('ok', true);
+        $this->assertSame(['192.168.50.8', '/AVTransport/ctrl'], [$plays[1][0], $plays[1][2]]);
+
+        // A direct speaker keeps no queue of the box, and it is never sent to an address only this computer opens.
+        $out = app(SpeakerOutput::class);
+        $this->assertStringContainsString('one file at a time', $out->playMedia((string) $ann->id, 'device:sonos', 'http://192.168.50.2/x', 'b.mp3', true));
+        $this->assertStringContainsString('home-network address', $out->playMedia((string) $ann->id, 'device:sonos', 'http://localhost:8080/x', 'b.mp3'));
+        $this->assertCount(2, $plays);
+    }
+
+    public function test_a_speaker_connected_directly_that_refuses_or_is_silent_is_said(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->connect($ann, 'sonos', ['host' => '192.168.50.9', '_label' => 'Kitchen']);
+        $sent = [];
+        $answer = 500;
+        Http::fake(function (OutRequest $r) use (&$sent, &$answer) {
+            $sent[] = $r->header('SOAPACTION')[0];
+            if ($answer === 0) {
+                throw new \Illuminate\Http\Client\ConnectionException('silent');
+            }
+
+            return Http::response('', $answer);
+        });
+        $out = app(SpeakerOutput::class);
+        // A refused file is never followed by "play": the speaker would go on with an older sound.
+        $this->assertSame('The kitchen refused that.', $out->playMedia((string) $ann->id, 'device:sonos', 'http://192.168.50.2/x', 'a.mp3'));
+        $this->assertSame(['"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"'], $sent);
+        $answer = 0;
+        $this->assertSame('The kitchen did not answer.', $out->playMedia((string) $ann->id, 'device:sonos', 'http://192.168.50.2/x', 'a.mp3'));
     }
 
     public function test_with_no_connector_the_tools_and_the_page_say_what_to_connect(): void

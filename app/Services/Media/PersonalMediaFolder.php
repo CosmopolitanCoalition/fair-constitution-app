@@ -3,6 +3,7 @@
 namespace App\Services\Media;
 
 use App\Services\Integrations\Integrations;
+use App\Services\Node\BoxAddress;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -209,11 +210,12 @@ class PersonalMediaFolder
 
     /**
      * An address a speaker can open to fetch one file, with no session. It holds a long random
-     * word and no name or path. It stops working after a few hours.
+     * word and no name or path. It stops working after a few hours. A speaker stands on the home
+     * network, so the address starts with the home-network address of the box when that is known.
      */
     public function outAddress(string $userId, string $rel): string
     {
-        return url(self::OUT_PATH.$this->outToken($userId, $rel, self::OUT_HOURS * 3600));
+        return (BoxAddress::lan() ?? rtrim(url('/'), '/')).'/'.ltrim(self::OUT_PATH.$this->outToken($userId, $rel, self::OUT_HOURS * 3600), '/');
     }
 
     /**

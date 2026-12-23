@@ -20,7 +20,9 @@ restart. `lab bridge-off` takes it away. With the bridge off every call is refus
 
 box_admin.py keeps its own rules for every verb: the paths a change may never touch, the backup
 before a deploy, the hash of the approved diff and the rollback. This service adds none and removes
-none. One lab verb runs at a time: a second call while one runs gets "busy".
+none. One lab verb runs at a time: a second call while one runs gets "busy". The exception is
+tree-status: the open page reads it every few seconds and it changes nothing, so it never holds up a
+deploy or a rollback, and it answers while one runs.
 """
 import json
 import os
@@ -110,12 +112,14 @@ def handle(body):
     script = program()
     if not os.path.isfile(script):
         return 409, {"error": "The lab program is not on this box.", "reason": "no-program"}
-    if not _LOCK.acquire(blocking=False):
+    alone = body["verb"] != "tree-status"
+    if alone and not _LOCK.acquire(blocking=False):
         return 429, {"error": "The lab already runs another step.", "reason": "busy"}
     try:
         out = host_agent.run([sys.executable or "python3", script, "lab", body["verb"]] + args, REPO, text, seconds, nbytes, environment())
     finally:
-        _LOCK.release()
+        if alone:
+            _LOCK.release()
     # The service log names the verb and how it ended. It never holds the diff, the request or the output.
     print("lab %s: exit %s, timed out %s, cut %s" % (body["verb"], out["exit"], out["timed_out"], out["cut"]), flush=True)
     return 200, out
