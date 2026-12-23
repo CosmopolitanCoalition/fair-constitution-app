@@ -13,7 +13,8 @@
 # The columns, with a tab between them:
 #   time  uptime_s  available_mb  swap_used_mb  low_available_pct  low_swap_free_pct
 #   screen_mb  screen_pid  voice_mb  voice_pid  oom_kills
-# screen_mb and voice_mb are the shares of the programs in real memory (PSS). A pid 0 means "not running".
+# screen_mb and voice_mb are the shares of the programs in real memory (PSS, or the program's
+# own pages when the system does not show its share). A pid 0 means "not running".
 # The file holds numbers and times only.
 #
 # Settings: MEMORY_RECORD_EVERY (seconds between lines, 600), MEMORY_RECORD_SAMPLE (30),
@@ -46,7 +47,10 @@ memory_now() {
 programs() {
   _p=$(pgrep -f "$1" | grep -vx "$$" | sort -n)
   [ -n "$_p" ] || { echo "0 0"; return; }
-  _kb=$(for _i in $_p; do cat "$proc/$_i/smaps_rollup" 2>/dev/null; done | awk '/^Pss:/ { s += $2 } END { print int(s / 1024) }')
+  # The main program of the browser and its helpers do not show their share. Their own pages (RssAnon) count then.
+  _kb=$(for _i in $_p; do
+      cat "$proc/$_i/smaps_rollup" 2>/dev/null | grep '^Pss:' || grep '^RssAnon:' "$proc/$_i/status" 2>/dev/null
+    done | awk '{ s += $2 } END { print int(s / 1024) }')
   echo "$_kb $(echo "$_p" | head -n 1)"
 }
 

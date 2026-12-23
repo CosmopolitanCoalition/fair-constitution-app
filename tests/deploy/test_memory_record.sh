@@ -32,11 +32,12 @@ sh "$tool" start "$t/a" >/dev/null 2>&1;            ok "a record is never writte
 mkdir "$t/proc" "$t/bin"
 printf 'MemTotal: 925696 kB\nMemAvailable: 307200 kB\nAnonPages: 102400 kB\nSwapTotal: 204800 kB\nSwapFree: 153600 kB\n' > "$t/proc/meminfo"
 echo '5000.10 1.0' > "$t/proc/uptime"; echo 'oom_kill 0' > "$t/proc/vmstat"
-mkdir "$t/proc/11" "$t/proc/12"
+mkdir "$t/proc/11" "$t/proc/12" "$t/proc/13"   # 13 does not show its share
+printf 'RssFile: 90000 kB\nRssAnon: 20480 kB\n' > "$t/proc/13/status"
 echo 'Pss: 102400 kB' > "$t/proc/11/smaps_rollup"; echo 'Pss: 51200 kB' > "$t/proc/12/smaps_rollup"
-printf '#!/bin/sh\ncase "$2" in chromium) echo 12; echo 11 ;; esac\n' > "$t/bin/pgrep"; chmod +x "$t/bin/pgrep"
+printf '#!/bin/sh\ncase "$2" in chromium) echo 12; echo 11; echo 13 ;; esac\n' > "$t/bin/pgrep"; chmod +x "$t/bin/pgrep"
 PATH="$t/bin:$PATH" MEMORY_RECORD_PROC="$t/proc" MEMORY_RECORD_EVERY=600 MEMORY_RECORD_SAMPLE=1 timeout 4 sh "$tool" loop "$t/live"
 ok "one line at the start" 1 "$(wc -l < "$t/live" | tr -d ' ')"
-ok "the values of the line" "5000 300 50 75.0 75.0 150 11 0 0 0" "$(cut -f2- "$t/live" | tr '\t' ' ')"
+ok "the values of the line" "5000 300 50 75.0 75.0 170 11 0 0 0" "$(cut -f2- "$t/live" | tr '\t' ' ')"
 
 [ "$fails" = 0 ] && echo "All checks passed." || { echo "$fails checks failed."; exit 1; }
