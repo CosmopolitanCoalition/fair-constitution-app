@@ -31,8 +31,6 @@ class PublishedCountRecountTest extends TestCase
     {
         parent::setUp();
         $this->ballotStore(['endorsements', 'organizations']);
-        Schema::dropIfExists('published_rankings');
-        (require base_path('database/migrations/2027_01_30_131000_published_rankings.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, HandleInertiaRequests::class]);
     }
 

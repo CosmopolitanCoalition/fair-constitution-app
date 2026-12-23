@@ -182,6 +182,7 @@ class AssistantBallotPathTest extends TestCase
             $t->string('kind')->default('general');
             $t->string('status')->default('scheduled');
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->string('constitutional_version')->nullable();
             $t->timestampTz('ranked_closes_at')->nullable();
             $t->timestampsTz();
@@ -280,6 +281,9 @@ class AssistantBallotPathTest extends TestCase
         $election = (string) Str::uuid();
         $race = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => $status, 'created_at' => now(), 'updated_at' => now()]);
+        if ($status === 'ranked_open') {
+            app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
+        }
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seats' => 5, 'created_at' => now(), 'updated_at' => now()]);
         $ids = [];
         $names = [];
@@ -692,6 +696,7 @@ class AssistantBallotPathTest extends TestCase
         });
         $election = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         $question = (string) Str::uuid();
         DB::table('referendum_questions')->insert(['id' => $question, 'jurisdiction_id' => $place, 'election_id' => $election,
             'question' => 'Shall the library open on Sundays?', 'law_text' => 'The library opens on Sundays.', 'status' => 'scheduled',

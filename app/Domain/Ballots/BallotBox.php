@@ -30,9 +30,9 @@ use RuntimeException;
  *   1. envelope insert (voter-linked, content-free) — the DB unique
  *      (race_id, user_id, kind) is the double-vote authority; a unique
  *      violation surfaces as DoubleVoteException (citation Art. II §2).
- *   2. per-election data key ensured (generated under row lock on first
- *      ballot if WI-B3's ranked_open hook hasn't already — two concurrent
- *      first ballots can never mint two keys).
+ *   2. the PUBLIC half of the election key is read (W-0762). It was made
+ *      when the ranked window opened (ensureElectionKey). The cast never
+ *      makes, unwraps or holds the half that opens a ballot.
  *   3. ballot (content, voter-free): sodium-encrypted canonical
  *      rankings, fresh 32-byte salt, ballot_hash = sha256(salt ‖ canonical),
  *      HOUR-TRUNCATED cast_bucket — deliberately NO other timestamp
@@ -176,14 +176,14 @@ class BallotBox
                 throw new DoubleVoteException(Ballot::KIND_REFERENDUM);
             }
 
-            // 2. Per-election data key (the same wrapped key as ranked).
-            $dataKey = $this->ensureElectionKey($election);
+            // 2. The public half of the election key (the same pair as ranked).
+            $publicKey = self::closingKey($election);
 
             // 3. The anonymous ballot, closed, into the waiting room.
             $salt = BallotCrypto::newSaltHex();
             $hash = BallotCrypto::commitmentHash($salt, $canonical);
 
-            $this->putInPool('referendum_question_id', (string) $question->id, BallotCrypto::encryptCanonical($canonical, $dataKey), $salt, $hash, $dataKey);
+            $this->putInPool('referendum_question_id', (string) $question->id, BallotCrypto::sealCanonical($canonical, $publicKey), $salt, $hash, $publicKey);
 
             return [
                 new BallotReceipt($hash, $salt),
@@ -328,14 +328,14 @@ class BallotBox
             throw new DoubleVoteException($kind);
         }
 
-        // 2. Per-election data key.
-        $dataKey = $this->ensureElectionKey($election);
+        // 2. The public half of the election key.
+        $publicKey = self::closingKey($election);
 
         // 3. The anonymous ballot, closed, into the waiting room.
         $salt = BallotCrypto::newSaltHex();
         $hash = BallotCrypto::commitmentHash($salt, $canonical);
 
-        $this->putInPool('race_id', (string) $race->id, BallotCrypto::encryptCanonical($canonical, $dataKey), $salt, $hash, $dataKey);
+        $this->putInPool('race_id', (string) $race->id, BallotCrypto::sealCanonical($canonical, $publicKey), $salt, $hash, $publicKey);
 
         return [
             new BallotReceipt($hash, $salt),
@@ -371,13 +371,13 @@ class BallotBox
     private const MIX_STEP = 500;
 
     /** Puts one new ballot, closed, into the waiting room. */
-    private function putInPool(string $column, string $of, string $payload, string $salt, string $hash, string $dataKey): void
+    private function putInPool(string $column, string $of, string $payload, string $salt, string $hash, string $publicKey): void
     {
         DB::table(self::POOL)->insert([
             'id' => (string) Str::uuid(), // random v4: an ordered id would encode the time
             $column => $of,
-            'sealed' => BallotCrypto::sealWaiting(['payload' => $payload, 'salt' => $salt, 'hash' => $hash], $dataKey),
-            'seek' => BallotCrypto::seekValue($hash, self::kek()),
+            'sealed' => BallotCrypto::sealWaiting(['payload' => $payload, 'salt' => $salt, 'hash' => $hash], $publicKey),
+            'seek' => BallotCrypto::seekValue($hash, (string) config('app.key')),
             'cast_bucket' => CarbonImmutable::now('UTC')->startOfHour(),
         ]);
     }
@@ -459,7 +459,7 @@ class BallotBox
      */
     public function receipt(string $hash): ?array
     {
-        $waits = DB::table(self::POOL)->where('seek', BallotCrypto::seekValue($hash, self::kek()))->first(['cast_bucket']);
+        $waits = DB::table(self::POOL)->where('seek', BallotCrypto::seekValue($hash, (string) config('app.key')))->first(['cast_bucket']);
         if ($waits !== null) {
             return ['cast_bucket' => CarbonImmutable::parse($waits->cast_bucket, 'UTC'), 'counted' => false];
         }
@@ -550,7 +550,7 @@ class BallotBox
         }
         $key = $this->openingKey($column, $of);
         foreach ($rows as $row) {
-            DB::table(self::POOL)->where('id', $row->id)->update(['seek' => BallotCrypto::seekValue(BallotCrypto::openWaiting((string) $row->sealed, $key)['hash'], self::kek())]);
+            DB::table(self::POOL)->where('id', $row->id)->update(['seek' => BallotCrypto::seekValue(BallotCrypto::openWaiting((string) $row->sealed, $key)['hash'], (string) config('app.key'))]);
         }
     }
 
@@ -627,56 +627,93 @@ class BallotBox
             );
         }
 
-        return BallotCrypto::unwrapDataKey($election->ballot_key_wrapped, self::kek());
+        $key = BallotCrypto::unwrapDataKey($election->ballot_key_wrapped, self::kek());
+        if ($election->ballot_public_key !== null && ! hash_equals(BallotCrypto::publicKeyOf($key), (string) $election->ballot_public_key)) {
+            throw new RuntimeException("The two halves of the ballot key of election {$election->id} do not match. The public half was changed.");
+        }
+
+        return $key;
     }
 
     /**
-     * Ensure the election has a wrapped data key, returning the RAW key.
+     * What a cast closes a ballot with: the public half of the election key, and nothing else. An
+     * election with no public half yet takes no ballot. The minute run (openVotes) makes the half.
+     */
+    private static function closingKey(Election $election): string
+    {
+        if ($election->ballot_public_key === null) {
+            throw new ConstitutionalViolation(__('The ballot box of this election is not ready yet. Try again in one minute.'), 'Art. II §2 · as implemented');
+        }
+
+        return (string) $election->ballot_public_key;
+    }
+
+    /**
+     * Gives an open election its key pair when it has none: an election that was open when this
+     * change arrived on the box, or one whose opening step did not finish. The minute run calls it,
+     * never a cast. One bounded step. Returns how many elections got their public half.
+     */
+    public function openVotes(int $limit = 200): int
+    {
+        $done = 0;
+        foreach (Election::query()->where('status', Election::STATUS_RANKED_OPEN)->whereNull('ballot_public_key')->orderBy('id')->limit($limit)->get() as $election) {
+            try {
+                $this->ensureElectionKey($election);
+                $done++;
+            } catch (RuntimeException $e) {
+                Log::warning("The ballot key of election {$election->id} is not ready: ".$e->getMessage());
+            }
+        }
+
+        return $done;
+    }
+
+    /**
+     * Ensure the election has its key pair, and return the PUBLIC half (W-0762).
      *
-     * The elections.ballot_key_wrapped writer (the only one): WI-B3's
-     * ranked_open transition calls this once up front; commit() calls it
-     * defensively per ballot. Generation runs under a row lock so two
-     * concurrent first-ballots can never mint different keys (which would
-     * leave earlier ballots undecryptable).
+     * The elections.ballot_key_wrapped writer (the only one besides the re-wrap): the step that
+     * opens the ranked window calls this (AdvanceElectionPhaseJob), and openVotes() for an election
+     * that missed it. A cast never calls it. Generation runs under a row lock, so two calls at once
+     * can never mint two pairs (which would leave earlier ballots undecryptable).
      *
      * Key generation is a state change → audited (no key material in the
      * payload, obviously).
      */
     public function ensureElectionKey(Election $election): string
     {
-        $kek = self::kek();
-
-        if ($election->ballot_key_wrapped !== null) {
-            return BallotCrypto::unwrapDataKey($election->ballot_key_wrapped, $kek);
+        if ($election->ballot_key_wrapped !== null && $election->ballot_public_key !== null) {
+            return (string) $election->ballot_public_key;
         }
 
-        return DB::transaction(function () use ($election, $kek): string {
+        return DB::transaction(function () use ($election): string {
             $fresh = Election::query()->whereKey($election->id)->lockForUpdate()->firstOrFail();
+            $new = $fresh->ballot_key_wrapped === null;
 
-            if ($fresh->ballot_key_wrapped !== null) {
-                $election->ballot_key_wrapped = $fresh->ballot_key_wrapped;
-
-                return BallotCrypto::unwrapDataKey($fresh->ballot_key_wrapped, $kek);
+            if ($new || $fresh->ballot_public_key === null) {
+                $dataKey = $new ? BallotCrypto::generateDataKey() : BallotCrypto::unwrapDataKey($fresh->ballot_key_wrapped, self::kek());
+                $fresh->forceFill([
+                    'ballot_key_wrapped' => $new ? BallotCrypto::wrapDataKey($dataKey, self::kek()) : $fresh->ballot_key_wrapped,
+                    'ballot_public_key' => BallotCrypto::publicKeyOf($dataKey),
+                ])->save();
+                sodium_memzero($dataKey);
             }
 
-            $dataKey = BallotCrypto::generateDataKey();
-
-            $fresh->forceFill([
-                'ballot_key_wrapped' => BallotCrypto::wrapDataKey($dataKey, $kek),
-            ])->save();
-
             $election->ballot_key_wrapped = $fresh->ballot_key_wrapped;
+            $election->ballot_public_key = $fresh->ballot_public_key;
+            $election->syncOriginalAttributes(['ballot_key_wrapped', 'ballot_public_key']);
 
-            $this->audit->append(
-                module: 'elections',
-                event: 'election.ballot_key_generated',
-                payload: ['election_id' => $election->id],
-                ref: 'WF-CIV-04',
-                actorId: null,
-                jurisdictionId: $fresh->jurisdiction_id,
-            );
+            if ($new) {
+                $this->audit->append(
+                    module: 'elections',
+                    event: 'election.ballot_key_generated',
+                    payload: ['election_id' => $election->id],
+                    ref: 'WF-CIV-04',
+                    actorId: null,
+                    jurisdictionId: $fresh->jurisdiction_id,
+                );
+            }
 
-            return $dataKey;
+            return (string) $fresh->ballot_public_key;
         });
     }
 

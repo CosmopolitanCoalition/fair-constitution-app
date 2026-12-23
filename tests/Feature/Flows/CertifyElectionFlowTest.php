@@ -137,6 +137,7 @@ class CertifyElectionFlowTest extends TestCase
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
             'status' => 'ranked_open', 'trigger' => 'scheduled', 'election_board_id' => $board, 'legislature_id' => $legislature,
             'ranked_opens_at' => $now->copy()->subDays(7), 'ranked_closes_at' => $now->copy()->subMinute(), 'created_at' => $now, 'updated_at' => $now]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seat_kind' => 'type_b',
             'seats' => 2, 'finalist_count' => 3, 'electorate_type' => 'residents', 'status' => 'ranked_open', 'created_at' => $now, 'updated_at' => $now]);
         $cand = [];

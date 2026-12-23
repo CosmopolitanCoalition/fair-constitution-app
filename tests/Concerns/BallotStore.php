@@ -70,6 +70,7 @@ trait BallotStore
         $place = (string) Str::uuid();
         DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Boxville', 'slug' => 'boxville-'.Str::lower(Str::random(8)), 'adm_level' => 2, 'source' => 'test', 'created_at' => now(), 'updated_at' => now()]);
         $election = Election::create(['jurisdiction_id' => $place, 'kind' => Election::KIND_GENERAL, 'status' => Election::STATUS_RANKED_OPEN, 'trigger' => 'manual', 'voting_method' => 'stv_droop']);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey($election); // the opening step makes the key pair (W-0762)
         $race = ElectionRace::create(['election_id' => $election->id, 'jurisdiction_id' => $place, 'seat_kind' => ElectionRace::SEAT_KIND_TYPE_A, 'seats' => $seats, 'finalist_count' => 15, 'status' => Election::STATUS_RANKED_OPEN]);
         $ids = [];
         for ($i = 0; $i < $standing; $i++) {

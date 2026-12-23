@@ -216,6 +216,7 @@ class BallotSecrecyPinsTest extends TestCase
             $t->string('kind')->default('general');
             $t->string('status')->default('scheduled');
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->string('constitutional_version')->nullable();
             $t->timestampTz('ranked_closes_at')->nullable();
             $t->timestampsTz();
@@ -329,6 +330,7 @@ class BallotSecrecyPinsTest extends TestCase
         $election = (string) Str::uuid();
         $race = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => Election::STATUS_RANKED_OPEN, 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seats' => $seats, 'created_at' => now(), 'updated_at' => now()]);
         $ids = [];
         for ($i = 0; $i < $candidates; $i++) {

@@ -405,6 +405,7 @@ class BallotSecrecyTest extends TestCase
                 'status'          => Election::STATUS_RANKED_OPEN,
                 'voting_method'   => 'stv_droop',
             ]);
+            app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey($election); // the opening step makes the key pair (W-0762)
 
             $race = ElectionRace::create([
                 'election_id'     => $election->id,

@@ -91,7 +91,8 @@ return [
         'verdicts' => [],
         'election_boards' => ['public' => true],
         'election_board_members' => ['public' => true],
-        'elections' => ['except' => ['ballot_key_wrapped']],
+        // The public half stays here too: the other box makes it from the key after the proof (BallotKeyRewrapService).
+        'elections' => ['except' => ['ballot_key_wrapped', 'ballot_public_key']],
         'election_races' => ['public' => true],
         'referendum_questions' => ['public' => true],
         'candidacies' => ['public' => true],
