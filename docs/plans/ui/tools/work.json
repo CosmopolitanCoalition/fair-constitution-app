@@ -37396,10 +37396,10 @@
   {
    "id": "W-0740",
    "title": "Touch: edge swipes for the top and bottom bars, long-press to close an app",
-   "phase": "F12",
-   "order": 298,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Swipe from the top edge shows or hides the quick bar. Swipe from the bottom edge shows or hides the nav bar. Long-press an open-app icon gives a close menu. Where: ~/.local/bin/longpress-daemon, touch-gestures (lisgd), window-menu, lp-start.",
    "done_when": "On the touch display a swipe from the top edge shows and hides the quick bar, from the bottom edge the nav bar. A long press on an open app gives a close menu.",
@@ -37412,7 +37412,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Real run on Vinculum's touch screen 2026-12-22 18:16 UTC: top edge swipe hides and shows the header, bottom edge swipe hides and shows the navigation, long press on an open app gives Close and the app is gone (pictures vin/sheet2.png, a5.png, a6.png in the desk scratch folder). tests/js/touchGestureHost passes on main. Reviewed by a second model. Waves X and Y: the two stopped lanes reviewed; 2 rows closed"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37437,14 +37439,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Real run on Vinculum's touch screen 2026-12-22 18:16 UTC: top edge swipe hides and shows the header, bottom edge swipe hides and shows the navigation, long press on an open app gives Close and the app is gone (pictures vin/sheet2.png, a5.png, a6.png in the desk scratch folder). tests/js/touchGestureHost passes on main. Reviewed by a second model."
     }
    ],
    "build": "built_outside",
    "built_text": "In the display shell: a swipe from the top edge shows or hides the quick bar, from the bottom edge the navigation bar; a long press on an open app gives Close. JS pins pass.",
    "remains": "It has not been tried on a touch screen.",
-   "operator_step": "On the touch display swipe down from the top edge.",
-   "wave": "Y",
-   "lane": "Your device"
+   "operator_step": "On the touch display swipe down from the top edge."
   },
   {
    "id": "W-0741",
@@ -41193,10 +41197,10 @@
   {
    "id": "W-0814",
    "title": "Live mode: try Statecraft from the USB stick with no install",
-   "phase": "F26",
-   "order": 443,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The same stick offers a start with no change to the disk. The person can then choose to install.",
    "done_when": "A PC started in live mode shows the shell. Its disk is unchanged after power off.",
@@ -41209,7 +41213,9 @@
      "wave": "F26"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Blank test PC started from the stick with no network 2026-12-22 20:47 UTC: the intro and the welcome page showed after one tap; the disk hash after power off equals the hash before (SAME). test_usb_live.sh ALL PASS on main. Limits: the disk was blank and the machine was ARM. Reviewed by a second model. Waves X and Y: the two stopped lanes reviewed; 2 rows closed"
+   ],
    "history": [
     {
      "date": "2026-12-16",
@@ -41226,10 +41232,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Blank test PC started from the stick with no network 2026-12-22 20:47 UTC: the intro and the welcome page showed after one tap; the disk hash after power off equals the hash before (SAME). test_usb_live.sh ALL PASS on main. Limits: the disk was blank and the machine was ARM. Reviewed by a second model."
     }
-   ],
-   "wave": "Y",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0815",

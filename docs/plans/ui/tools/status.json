@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-22 20:20 Eastern",
+ "updated_at": "2026-12-22 20:37 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Waves X and Y, all 16 lanes joined",
-  "what": "All 16 lanes are on main and their tests pass. 28 rows closed. The installer and TV lanes were stopped before their report; a review of their 11 rows runs now. Seven questions are open for the operator."
+  "name": "Waves X and Y joined and reviewed",
+  "what": "All 16 lanes are on main, tested and on all four boxes. 30 rows closed on 2026-12-22. The installer and TV lanes left 9 rows open; each has a named left-over. Seven questions are open for the operator."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -23,8 +23,8 @@
    ]
   },
   {
-   "name": "Wave Y: the desk does these as the user on a box: 28 rows open",
-   "what": "Your device 7. Your step or your ruling 6. First start, installers and websites 5. Your account or key 4. Home, monitoring and single box 2. Media, content and workout 2. Household, life areas and node setup 1. Rulings of 12-19 and the tours 1.",
+   "name": "Wave Y: the desk does these as the user on a box: 26 rows open",
+   "what": "Your step or your ruling 6. Your device 6. Your account or key 4. First start, installers and websites 4. Home, monitoring and single box 2. Media, content and workout 2. Household, life areas and node setup 1. Rulings of 12-19 and the tours 1.",
    "rows": [
     "W-0527",
     "W-0532",
@@ -44,13 +44,11 @@
     "W-0670",
     "W-0680",
     "W-0730",
-    "W-0740",
     "W-0779",
     "W-0793",
     "W-0794",
     "W-0795",
     "W-0813",
-    "W-0814",
     "W-1024",
     "W-1025",
     "W-1026"
