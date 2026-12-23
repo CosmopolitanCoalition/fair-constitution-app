@@ -39,6 +39,18 @@ class MonitorTasks
         return $id;
     }
 
+    /** Adds one line to the notes of a task. The state of the task stays. */
+    public function note(string $taskId, string $note): void
+    {
+        if (! Schema::hasTable('personal_tasks')) {
+            return;
+        }
+        $notes = DB::table('personal_tasks')->where('id', $taskId)->value('notes');
+        if ($notes !== null) {
+            DB::table('personal_tasks')->where('id', $taskId)->update(['notes' => mb_substr(trim((string) $notes."\n".$note), -4000), 'updated_at' => now()]);
+        }
+    }
+
     /** Closes the task of a problem that ended. A task someone already closed gets a note only. */
     public function close(string $taskId, string $note): void
     {
