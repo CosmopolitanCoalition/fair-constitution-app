@@ -37,7 +37,7 @@
      --settle <ms>, --timeout <ms>   as in desk_walk.mjs
 
    Each cell is <out>/<box>/<screen>/<user>/<page>.json: what was expected, what the
-   page did (open, moved, sign_in, refused, missing, error), its load time, its small
+   page did (open, moved, sign_in, refused, switched_off, missing, error), its load time, its small
    controls and its faults. An act is a cell too: act-<name>.json.
    summary.json and summary.md in <out> are made from ALL cells of the folder.
 
@@ -114,7 +114,7 @@ export function pagesOf(table, source = phpSource) {
         if (r.method && !String(r.method).includes('GET')) continue;
         const uri = '/' + String(r.uri ?? '').replace(/^\/+/, '');
         const guards = (r.middleware ?? []).filter(m => isAuthClass(m) || /Middleware\\Authenticate/.test(m));
-        if (uri.includes('{') || uri.includes('/api/') || DATA_END.test(uri) || machineReason(uri) || spaceOfPath(uri) === null || answersData(r.action, source)) continue;
+        if (uri.includes('{') || uri.includes('/api/') || ACCESS.pages.not_pages.some(p => new RegExp(p).test(uri)) || DATA_END.test(uri) || machineReason(uri) || spaceOfPath(uri) === null || answersData(r.action, source)) continue;
         // A door for machines, developers or the box operator account is not a page of a person.
         if (guards.some(m => m !== 'auth' && !/^Illuminate\\Auth\\Middleware\\Authenticate$/.test(m))) continue;
         if (spaceOfPath(uri) === 'none' && !/^\/(login|register)$/.test(uri)) continue;
@@ -309,8 +309,10 @@ export async function run(argv, env = {}) {
                         Object.assign(cell, { http_code: rec.http_code ?? null, load_ms: rec.load_ms ?? null, ...(cell.got === 'moved' ? { moved_to: here } : {}) });
                         if (!met(cell.want, cell.got)) cell.faults.push(`expected ${cell.want}, got ${cell.got}${rec.error ? ` (${rec.error})` : ''}`);
                         for (const e of (ctx.errors ?? []).slice(0, 5)) if (!(cell.http_code >= 400)) cell.faults.push(`${e.kind}: ${e.text}`);
-                    } else if (rec.do === 'sizes') Object.assign(cell, { controls: rec.controls ?? null, small_controls: rec.small_controls ?? null, sideways: rec.page_scrolls_sideways ?? null });
+                    } else if (rec.do === 'sizes') Object.assign(cell, { controls: rec.controls ?? null, small_controls: rec.small_controls ?? null, sideways: rec.page_scrolls_sideways ?? null, component: rec.component ?? null });
                     else if (rec.do === 'probe') { cell.reached = rec.reached ?? null; for (const f of rec.probe_faults ?? []) cell.faults.push(`arrow keys: ${f}`); } else if (rec.do === 'compare') { cell.changed_percent = rec.changed_percent ?? null; if (rec.kept) cell.picture = 'kept'; } else if (rec.do === 'act') Object.assign(cell, { got: rec.got ?? 'error', http_code: rec.http_code ?? null });
+                    // A box whose owner switched a part off answers its pages with this page. That is no fault.
+                    if (rec.do === 'sizes' && rec.component === ACCESS.pages.switched_off && cell.got === 'refused') { cell.got = 'switched_off'; cell.faults = []; }
                     if (rec.do !== 'open' && rec.error) cell.faults.push(rec.error);
                     if (cell.last !== rec.n - 1) return;
                     const { name, last, ...kept } = cell;

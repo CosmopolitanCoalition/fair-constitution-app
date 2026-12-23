@@ -839,6 +839,9 @@ export async function run(argv, env = {}) {
                     const s = await session.call(sizesInPage, 16, 44);
                     Object.assign(rec, { smallest_font_px: s.smallest_font_px, small_text: s.small_text_count, controls: s.controls, small_controls: s.small_controls_count, cut_off: s.cut_off_count, wider_than_view: s.wider_than_view_count, page_scrolls_sideways: s.page_scrolls_sideways,
                         examples: { small_controls: s.small_controls.slice(0, 3), cut_off: s.cut_off.slice(0, 3), wider_than_view: s.wider_than_view.slice(0, 3) } });
+                    // The name of the page file: the switched-off page and an error page answer on any address.
+                    const page = await session.eval(`(() => { try { return JSON.parse((document.querySelector('[data-page]')?.dataset.page || document.querySelector('script[data-page]')?.textContent) ?? 'null')?.component ?? null; } catch (e) { return null; } })()`);
+                    rec.component = typeof page === 'string' ? clip(page, 80) : null;
                 } else if (k === 'wait') {
                     await sleep(step.wait);
                 } else if (k === 'wait_for') {

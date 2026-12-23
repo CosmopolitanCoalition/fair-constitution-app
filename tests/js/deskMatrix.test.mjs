@@ -28,7 +28,7 @@ const TABLE = [
 ];
 
 /* A box that answers the route table and the kinds, and a walk that opens what the plan says. */
-function world({ signedIn = true, stopAfter = Infinity, broken = null, over = {} } = {}) {
+function world({ signedIn = true, stopAfter = Infinity, broken = null, off = null, over = {} } = {}) {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'matrix-'));
     const config = { name: 'try', boxes: [{ name: 'one', port: 9231, origin: 'http://192.0.2.5:8080', ssh_command: 'ssh box-one', ids: { legislature: LEG } }], screens: ['tv', 'phone'], users: ['guest', 'resident', 'member'], routes: 'box', ...over };
     writeFileSync(path.join(dir, 'c.json'), JSON.stringify(config));
@@ -45,13 +45,14 @@ function world({ signedIn = true, stopAfter = Infinity, broken = null, over = {}
             checkPlan(plan);
             const user = args.includes('--as') ? args[args.indexOf('--as') + 1] : null;
             walks.push({ args, plan, user });
+            let now = null;
             try {
                 for (const [i, step] of plan.steps.entries()) {
                     if (i >= stopAfter) return 1;
                     const rec = { n: i + 1 };
-                    if (step.open) { const to = !user && step.open === '/workspace' ? '/login' : user && step.open === '/login' ? '/workspace' : step.open; Object.assign(rec, { do: 'open', http_code: step.open === broken ? 500 : 200, load_ms: 100 + i, where: { path: to } }); if (step.open === broken) rec.error = 'the page answered HTTP 500'; }
+                    if (step.open) { const to = !user && step.open === '/workspace' ? '/login' : user && step.open === '/login' ? '/workspace' : step.open; Object.assign(rec, { do: 'open', http_code: step.open === broken ? 500 : 200, load_ms: 100 + i, where: { path: to } }); if (step.open === broken) rec.error = 'the page answered HTTP 500'; if (step.open === off) Object.assign(rec, { http_code: 403, error: 'the page answered HTTP 403' }); now = step.open; }
                     else if (step.act) Object.assign(rec, { do: 'act', got: step.want, http_code: 422 });
-                    else Object.assign(rec, { do: Object.keys(step)[0], controls: 5, small_controls: 0, reached: 5, probe_faults: [] });
+                    else Object.assign(rec, { do: Object.keys(step)[0], controls: 5, small_controls: 0, component: now === off ? 'Node/KitOff' : 'Any/Page', reached: 5, probe_faults: [] });
                     await e.onStep(rec, step, { errors: [], user: user ? { signed_in: signedIn } : null, faults: [] });
                 }
             } catch { return 1; }
@@ -163,6 +164,15 @@ test('a run that stops goes on where it stopped; a broken page is one line of th
         assert.deepEqual([s.cells, s.as_expected, s.open], [5, 4, 0]);
         assert.match(summaryText('try', s.faults), /\| \/workspace \| expected open, got error/);
     } finally { first.end(); }
+});
+
+test('a part the owner of the box switched off is no fault; a refusal without that page is one', async () => {
+    const w = world({ off: '/laws', over: { screens: ['phone'], users: ['resident'], acts: false } });
+    try {
+        assert.equal(await w.go(), 0, w.lines.join('\n'));
+        assert.deepEqual([w.cell('phone', 'resident', 'laws.json').got, w.cell('phone', 'resident', 'workspace.json').got], ['switched_off', 'open']);
+        assert.ok(!existsSync(path.join(w.out, 'one', 'phone', 'resident', 'act-committee-preferences.json')));
+    } finally { w.end(); }
 });
 
 test('a test user who was not signed in leaves no cell, and a kind the box does not have is named', async () => {

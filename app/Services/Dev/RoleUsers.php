@@ -66,7 +66,7 @@ class RoleUsers
     /** So many holders are compared for the one with the fewest roles. Deriving the roles of a person is some thirty reads. */
     private const COMPARE = 3;
 
-    private const PLACES = 200;
+    private const PLACES = 40;
 
     /** The names of what fill() makes: plainly a test, and the same on a second run. */
     private const COMMITTEE = 'Desk test committee';
@@ -101,8 +101,9 @@ class RoleUsers
     }
 
     /**
-     * The place the test users come from: the named one, or the first small chamber (5 to 9 seats,
-     * one chamber) whose serving members are all made-up people.
+     * The place the test users come from: the named one, or the first town with one chamber whose
+     * serving members are all made-up people. A town of 15 to 30 seats comes first: it has enough people
+     * for every office and its votes are still short. Then a village of 5 to 14 seats.
      */
     public function place(?string $slugOrId): ?object
     {
@@ -110,8 +111,11 @@ class RoleUsers
         if ($slugOrId !== null && $slugOrId !== '') {
             return $read()->where(Str::isUuid($slugOrId) ? 'id' : 'slug', $slugOrId)->first(['id', 'name', 'slug']);
         }
-        $rows = $this->bounded(self::LOOKUP_MS, fn () => DB::table('legislatures')->where('status', 'active')->whereNull('deleted_at')
-            ->whereBetween('type_a_seats', [5, 9])->where('type_b_seats', 0)->orderBy('id')->limit(self::PLACES)->get(['id', 'jurisdiction_id', 'type_a_seats'])) ?? collect();
+        $rows = collect();
+        foreach ([[15, 30], [5, 14]] as $seats) {
+            $rows = $rows->concat($this->bounded(self::LOOKUP_MS, fn () => DB::table('legislatures')->where('status', 'active')->whereNull('deleted_at')
+                ->whereBetween('type_a_seats', $seats)->where('type_b_seats', 0)->orderBy('id')->limit(self::PLACES)->get(['id', 'jurisdiction_id', 'type_a_seats'])) ?? []);
+        }
         foreach ($rows as $row) {
             $people = $this->members((string) $row->id)->map(fn ($m) => User::query()->find($m->user_id));
             if ($people->count() >= (int) $row->type_a_seats && $people->every(fn ($u) => $u !== null && self::madeUp($u))) {
