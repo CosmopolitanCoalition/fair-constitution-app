@@ -24,7 +24,8 @@
 #
 # Settings come from usb.conf beside this file (build-usb.sh writes it): ACCOUNT, APP_DIR,
 # SUDO_MODE (firstboot = the account may use sudo with no password only while this script runs;
-# keep = it stays).
+# keep = it stays), BOARD (pi = a Raspberry Pi card, scripts/install/pi/build-pi.sh: the network and
+# the package sources of Raspberry Pi OS stay as they are in step 9).
 #   FIRSTBOOT_ROOT          every path under this folder (for the tests)
 #   FIRSTBOOT_POLL_SECONDS  the wait between two looks at the load (default 30)
 set -uo pipefail
@@ -42,6 +43,7 @@ ACCOUNT=statecraft
 APP_DIR=/srv/statecraft/app
 SUDO_MODE=firstboot
 LIGHT_VERSION=""
+BOARD=""
 if [ -f "$PAYLOAD/usb.conf" ]; then
   while IFS='=' read -r key value; do
     value="$(printf '%s' "$value" | tr -d '\r')"
@@ -50,6 +52,7 @@ if [ -f "$PAYLOAD/usb.conf" ]; then
       APP_DIR)   [[ $value =~ ^/[A-Za-z0-9._/-]{1,200}$ && $value != *..* ]] && APP_DIR="$value" ;;
       SUDO_MODE) [[ $value == keep || $value == firstboot ]] && SUDO_MODE="$value" ;;
       LIGHT_VERSION) [[ $value =~ ^usb-[0-9a-f]{4,40}$ ]] && LIGHT_VERSION="$value" ;;
+      BOARD)     [[ $value == pi ]] && BOARD="$value" ;;
     esac
   done < "$PAYLOAD/usb.conf"
 fi
@@ -273,11 +276,16 @@ fi
 
 # -- 9 finish -----------------------------------------------------------------------------------
 say "[9/$STEPS] Finishing ($(elapsed))"
-mkdir -p "$ROOT/etc/systemd/network" "$ROOT/etc/apt"
-printf '[Match]\nName=en* eth*\n\n[Network]\nDHCP=yes\n' > "$ROOT/etc/systemd/network/80-statecraft-dhcp.network"
-systemctl enable --now systemd-networkd >> "$LOG" 2>&1 || say "The network service did not start. Plug in a network cable and restart the box."
 rm -f "$APT_LIST"
-printf 'deb http://deb.debian.org/debian trixie main non-free-firmware\ndeb http://deb.debian.org/debian trixie-updates main non-free-firmware\ndeb http://security.debian.org/debian-security trixie-security main non-free-firmware\n' > "$ROOT/etc/apt/sources.list"
+if [ "$BOARD" = pi ]; then
+  # Raspberry Pi OS has its own network service (DHCP on a cable) and its own package sources.
+  say "[9/$STEPS] The network and the package sources of Raspberry Pi OS stay as they are."
+else
+  mkdir -p "$ROOT/etc/systemd/network" "$ROOT/etc/apt"
+  printf '[Match]\nName=en* eth*\n\n[Network]\nDHCP=yes\n' > "$ROOT/etc/systemd/network/80-statecraft-dhcp.network"
+  systemctl enable --now systemd-networkd >> "$LOG" 2>&1 || say "The network service did not start. Plug in a network cable and restart the box."
+  printf 'deb http://deb.debian.org/debian trixie main non-free-firmware\ndeb http://deb.debian.org/debian trixie-updates main non-free-firmware\ndeb http://security.debian.org/debian-security trixie-security main non-free-firmware\n' > "$ROOT/etc/apt/sources.list"
+fi
 : > "$STATE/done"
 systemctl disable statecraft-firstboot.service >> "$LOG" 2>&1 || true
 rm -rf "$PAYLOAD"

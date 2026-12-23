@@ -140,6 +140,7 @@ class BoardRaceRulingTest extends TestCase
 
         // Vote: the ranked window opens.
         DB::table('elections')->where('id', $election)->update(['status' => Election::STATUS_RANKED_OPEN]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         $finalist = (string) DB::table('candidacies')->where('race_id', $race)->where('status', Candidacy::STATUS_FINALIST)->value('id');
         $engine->file('F-IND-007', $bo, ['race_id' => $race, 'rankings' => [$finalist]]);
         $this->assertSame(1, DB::table('ballot_envelopes')->where('race_id', $race)->where('user_id', $bo->id)->count());
@@ -197,6 +198,7 @@ class BoardRaceRulingTest extends TestCase
 
         // Vote: the ranked window opens.
         DB::table('elections')->where('id', $election)->update(['status' => Election::STATUS_RANKED_OPEN]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         $finalist = (string) DB::table('candidacies')->where('race_id', $race)->where('status', Candidacy::STATUS_FINALIST)->value('id');
         $engine->file('F-IND-007', $bo, ['race_id' => $race, 'rankings' => [$finalist]]);
         $this->assertSame(1, DB::table('ballot_envelopes')->where('race_id', $race)->where('user_id', $bo->id)->count());

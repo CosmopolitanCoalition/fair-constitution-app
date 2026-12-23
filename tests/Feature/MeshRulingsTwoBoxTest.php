@@ -345,7 +345,7 @@ class MeshRulingsTwoBoxTest extends TestCase
     {
         return $this->on('b', function () {
             $out = [];
-            foreach (['users', 'elections', 'election_races', 'ballots', 'ballot_envelopes', 'legislatures', 'legislature_members', 'laws', 'organizations',
+            foreach (['users', 'elections', 'election_races', 'ballots', 'ballot_pool', 'ballot_envelopes', 'legislatures', 'legislature_members', 'laws', 'organizations',
                 'election_ballot_key_rewraps', 'partition_exports'] as $table) {
                 $out[$table] = DB::table($table)->count();
             }
@@ -1265,6 +1265,7 @@ class MeshRulingsTwoBoxTest extends TestCase
             $t->string('kind')->default('general');
             $t->string('status')->default('scheduled');
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->timestampsTz();
             $t->softDeletesTz();
         });
@@ -1306,6 +1307,8 @@ class MeshRulingsTwoBoxTest extends TestCase
             $t->boolean('counted')->default(false);
             $t->uuid('referendum_question_id')->nullable();
         });
+        Schema::dropIfExists('ballot_pool');
+        (require base_path('database/migrations/2027_01_30_132000_ballot_pool.php'))->up();
         Schema::create('tabulations', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('race_id');

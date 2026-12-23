@@ -241,7 +241,7 @@ function createSchema(): void
             'decided_at TIMESTAMPTZ', 'created_at TIMESTAMPTZ', 'updated_at TIMESTAMPTZ', 'deleted_at TIMESTAMPTZ'],
         'elections' => ['id TEXT PRIMARY KEY', 'jurisdiction_id TEXT', 'legislature_id TEXT', 'kind TEXT', 'status TEXT', 'trigger TEXT', 'voting_method TEXT',
             'district_map_id TEXT', 'election_board_id TEXT', 'approval_opens_at TIMESTAMPTZ', 'finalist_cutoff_at TIMESTAMPTZ', 'ranked_opens_at TIMESTAMPTZ', 'ranked_closes_at TIMESTAMPTZ',
-            'certified_at TIMESTAMPTZ', 'prior_election_id TEXT', 'general_cycle_election_id TEXT', 'triggered_by_timer_id TEXT', 'vacancy_id TEXT', 'ballot_key_wrapped TEXT',
+            'certified_at TIMESTAMPTZ', 'prior_election_id TEXT', 'general_cycle_election_id TEXT', 'triggered_by_timer_id TEXT', 'vacancy_id TEXT', 'ballot_key_wrapped TEXT', 'ballot_public_key TEXT',
             'board_id TEXT', 'executive_id TEXT', 'judiciary_id TEXT', 'constitutional_version TEXT', 'created_at TIMESTAMPTZ', 'updated_at TIMESTAMPTZ', 'deleted_at TIMESTAMPTZ'],
         'election_races' => ['id TEXT PRIMARY KEY', 'election_id TEXT', 'district_id TEXT', 'jurisdiction_id TEXT', 'seat_kind TEXT', 'seats INT', 'finalist_count INT',
             'quota INT', 'total_valid_ballots INT', 'electorate_type TEXT', 'clump_key TEXT', 'status TEXT', 'created_at TIMESTAMPTZ', 'updated_at TIMESTAMPTZ', 'deleted_at TIMESTAMPTZ'],

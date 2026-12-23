@@ -15,7 +15,11 @@ class AccountsController extends Controller
     /** The person's accounts by key, with the name each list shows. */
     public function names(Request $request, ProviderAccounts $accounts)
     {
-        return response()->json(['data' => $accounts->names((string) $request->user()->id)]);
+        return response()->json(['data' => $accounts->names((string) $request->user()->id)
+            // W-0568: the connected mailboxes carry the name the person gave them too.
+            + collect(app(\App\Services\Mailboxes\Mailboxes::class)->list((string) $request->user()->id))->mapWithKeys(fn ($b) => [$b['account'] => [
+                'key' => $b['account'], 'service' => 'mailbox', 'service_name' => $b['address'], 'name' => $b['name'], 'shown' => $b['name'], 'copies' => true,
+            ]])->all()]);
     }
 
     /** Add one more account of a service. The person gives its name. The answer holds the new account's key. */

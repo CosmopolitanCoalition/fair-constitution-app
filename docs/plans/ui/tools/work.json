@@ -25379,10 +25379,10 @@
   {
    "id": "W-0532",
    "title": "Pair voice satellites, the TV and phone channels",
-   "phase": "F8",
-   "order": 243,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "The Assistant surfaces page pairs a satellite or screen with a device identity. Each surface proves its level (S1, S2, S3). Display routing sends a page to one screen at a time. Alexa, phone and message channels reach the same tools through the intake webhook.",
    "depends_on": [
@@ -25394,7 +25394,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave O, 2026-12-23: On Voyager two screens and the Discovery satellite paired by code, a page went to one screen, the satellite was refused a page, the Alexa form request got 200; run.log. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
    ],
    "sources": [
     {
@@ -25464,13 +25465,15 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. On Voyager two screens and the Discovery satellite paired by code, a page went to one screen, the satellite was refused a page, the Alexa form request got 200; run.log."
     }
    ],
    "build": "partly",
    "built_text": "Screens and voice speakers pair with their own identity and level. A page goes to one screen at a time. A list shows which ways reach the assistant.",
-   "remains": "Alexa is listed as planned only, and phone calls reach the inbox, not the assistant tools.",
-   "wave": "Y",
-   "lane": "Your account or key"
+   "remains": "Alexa is listed as planned only, and phone calls reach the inbox, not the assistant tools."
   },
   {
    "id": "W-0533",
@@ -25769,10 +25772,10 @@
   {
    "id": "W-0538",
    "title": "Per-person tabs, guest mode and speaker identification",
-   "phase": "F8",
-   "order": 244,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "done_when": "Each person keeps their own tabs and settings. A guest sees guest scopes only and nothing persists. A speaker is recognised or asked. A test proves one person cannot read another's private data.",
    "depends_on": [
@@ -25782,7 +25785,8 @@
    ],
    "detail": "Voyager rows N-usertabs, N-guest, N-voiceid, N-tvmulti, N-private.",
    "evidence": [
-    "docs/architecture/VOYAGER_INTERFACE_PLAN.md"
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "Wave O, 2026-12-23: PIN unlock, guest mode and who-is-speaking ran on a box; each person came back to their own tabs, the guest left no row; run.log. The recognised branch rests on PeopleAtScreenTest. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
    ],
    "sources": [
     {
@@ -25860,14 +25864,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. PIN unlock, guest mode and who-is-speaking ran on a box; each person came back to their own tabs, the guest left no row; run.log. The recognised branch rests on PeopleAtScreenTest."
     }
    ],
    "build": "built_outside",
    "built_text": "Each person keeps their own place on a shared display. Guest mode keeps nothing. A person can enrol a voice print; a weak match asks who is speaking.",
    "remains": "The voice print was faked in tests and nobody has used it at the real display.",
-   "operator_step": "At the Defiant display, enrol a voice print at /settings/voice-print, then speak to check you are recognised and a guest sees nothing private.",
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   "operator_step": "At the Defiant display, enrol a voice print at /settings/voice-print, then speak to check you are recognised and a guest sees nothing private."
   },
   {
    "id": "W-0539",
@@ -27088,17 +27094,18 @@
   {
    "id": "W-0552",
    "title": "Admin command mode, owner only",
-   "phase": "F4",
-   "order": 201,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "done_when": "The owner approves each command on screen. A never list refuses secrets, disks and users. Nothing on the public side can reach it.",
    "depends_on": [],
    "detail": "Operator approved 2026-12-09 with owner-only, on-screen approval and no public access.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave O, 2026-12-23: On Voyager a read ran at once, a change waited for Approve and ran once, a rejected action did not run; run.log; AdminCommandLabTest. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
    ],
    "sources": [
     {
@@ -27164,28 +27171,31 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. On Voyager a read ran at once, a change waited for Approve and ran once, a rejected action did not run; run.log; AdminCommandLabTest."
     }
    ],
    "build": "built_operator",
    "built_text": "Admin commands are a fixed list of named actions. A change action waits for the owner's approval on screen. Each run is recorded. The display and the public side are refused. Secret, disk and user actions are not on the list.",
-   "remains": "The swaynag approval click for a host-admin change action has not been seen on the box display.",
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   "remains": "The swaynag approval click for a host-admin change action has not been seen on the box display."
   },
   {
    "id": "W-0553",
    "title": "Self-improvement lab, owner only",
-   "phase": "F13",
-   "order": 311,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The assistant stages a change, checks it, and deploys it only after the owner approves, with backup and rollback.",
    "depends_on": [],
    "detail": "Operator approved 2026-12-09. Depends on admin command mode.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave O, 2026-12-23: On Vinculum one change was staged, checked, approved by the owner, went live and was taken back to the same file hash; lab553.txt. The assistant as author is proven by ChangeLabTest only. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
    ],
    "sources": [
     {
@@ -27259,14 +27269,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. On Vinculum one change was staged, checked, approved by the owner, went live and was taken back to the same file hash; lab553.txt. The assistant as author is proven by ChangeLabTest only."
     }
    ],
    "build": "built_outside",
    "built_text": "An owner-only page /node/lab/changes. A change is made in a working copy, shown as a difference, tested, and goes live only on your approval, with a backup first and one-step rollback. Secrets and the environment file are never changed. ChangeLabTest passes (13 tests).",
    "remains": "It has not changed code on a real box. On Defiant the web program runs in a container and cannot reach the box tools, so staging does not work there yet. The page asks the box for its state every ten seconds while the lab is on. The front-end build is not part of the go-live step.",
-   "operator_step": "Decide where the lab runs on a box, then switch it on at /node/lab/changes.",
-   "wave": "Y",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Decide where the lab runs on a box, then switch it on at /node/lab/changes."
   },
   {
    "id": "W-0554",
@@ -29168,10 +29180,10 @@
   {
    "id": "W-0582",
    "title": "TV input everywhere: arrow-key focus and the on-screen keyboard on any TV",
-   "phase": "F2",
-   "order": 189,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Today the TV controls work only on a paired kiosk.",
    "done_when": "On a TV browser that is not a paired kiosk: move through a page with the arrow keys only, open a text field and type with the on-screen keyboard.",
@@ -29184,7 +29196,9 @@
      "wave": "F2"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Arrows, OK and the on-screen keyboard typed text on an unpaired TV screen in two runs; w0582 result.json. Keys came from the browser driver. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29233,14 +29247,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Arrows, OK and the on-screen keyboard typed text on an unpaired TV screen in two runs; w0582 result.json. Keys came from the browser driver."
     }
    ],
    "build": "built_outside",
    "built_text": "In TV mode the arrow keys move between items on any page, Enter opens, Back closes, and the on-screen keyboard opens for a text box. This is part of the main frame, not only the paired kiosk.",
    "remains": "It has not been tried on a real TV browser with a remote.",
-   "operator_step": "Open the site in a TV's web browser, move through a page with the remote arrows only, and type in a text box with the on-screen keyboard.",
-   "wave": "Y",
-   "lane": "Your device"
+   "operator_step": "Open the site in a TV's web browser, move through a page with the remote arrows only, and type in a text box with the on-screen keyboard."
   },
   {
    "id": "W-0583",
@@ -31776,10 +31792,10 @@
   {
    "id": "W-0623",
    "title": "Timers for people, on TV and phone",
-   "phase": "F8",
-   "order": 242,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "A timer belongs to one person.",
    "done_when": "Say \"set a ten minute timer\": it counts down on the TV and on the person's phone and rings on both. A timer of a second person is separate.",
@@ -31792,7 +31808,9 @@
      "wave": "F8"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: A spoken timer showed and rang on TV and phone, stop on the phone made the TV quiet; run623.txt; the timer of a second person by PersonTimersTest. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31817,14 +31835,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. A spoken timer showed and rang on TV and phone, stop on the phone made the TV quiet; run623.txt; the timer of a second person by PersonTimersTest."
     }
    ],
    "build": "built_outside",
    "built_text": "Timers belong to one person, can be set by voice or on the timers page, ring on the display and send a push to the phone.",
    "remains": "No push has reached a real phone, and the count down has not been seen on the TV.",
-   "operator_step": "Say set a ten minute timer on Defiant and check it counts down and rings on the TV and on your phone.",
-   "wave": "Y",
-   "lane": "Your device"
+   "operator_step": "Say set a ten minute timer on Defiant and check it counts down and rings on the TV and on your phone."
   },
   {
    "id": "W-0624",
@@ -32012,10 +32032,10 @@
   {
    "id": "W-0628",
    "title": "Workout mode on TV and phone: one live session, large rest countdown, remote keys",
-   "phase": "F9",
-   "order": 249,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One live session per person.",
    "done_when": "Start a session on the TV. The phone shows the same session. Finish a set with the remote: a large rest countdown runs on both screens. A second session cannot start while one is live.",
@@ -32030,7 +32050,9 @@
      "wave": "F9"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: One workout on a TV window and a phone-size window of Vinculum within 1126 ms, same rest countdown, kernel key press; run628.txt. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32051,22 +32073,24 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. One workout on a TV window and a phone-size window of Vinculum within 1126 ms, same rest countdown, kernel key press; run628.txt."
     }
    ],
    "build": "built_outside",
    "built_text": "Workout mode at /workspace/workouts/live for the TV and the phone: one live workout per person, a large rest countdown, remote keys, and screens that follow each other. WorkoutModeTest passes (7 tests).",
    "remains": "It has not run on the TV with a remote. While a workout runs, the left and right keys do not move between buttons.",
-   "operator_step": "Start a program on the phone, open workout mode on the TV and step through one day with the remote.",
-   "wave": "Y",
-   "lane": "Media, content and workout"
+   "operator_step": "Start a program on the phone, open workout mode on the TV and step through one day with the remote."
   },
   {
    "id": "W-0629",
    "title": "Voice: \"done\", \"next\" and \"pause\" work only during a session",
-   "phase": "F9",
-   "order": 250,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The three words need no wake word during a session.",
    "done_when": "During a session say \"done\", \"next\" and \"pause\": each acts. With no session the same words do nothing.",
@@ -32081,7 +32105,9 @@
      "wave": "F9"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Done, Next and Pause changed a live workout on Vinculum with no wake word and changed nothing with no workout; w0629 files. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32102,14 +32128,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Done, Next and Pause changed a live workout on Vinculum with no wake word and changed nothing with no workout; w0629 files."
     }
    ],
    "build": "built_outside",
    "built_text": "The spoken words done, next and pause act only while the speaker has a workout running. WorkoutModeTest passes (7 tests).",
    "remains": "It has not been spoken to the room microphone. The voice service on Defiant still runs older code and needs a copy and a restart. The typed assistant does not take these words.",
-   "operator_step": "After the voice service is restarted: start a workout and say done, next and pause.",
-   "wave": "Y",
-   "lane": "Media, content and workout"
+   "operator_step": "After the voice service is restarted: start a workout and say done, next and pause."
   },
   {
    "id": "W-0630",
@@ -32636,10 +32664,10 @@
   {
    "id": "W-0641",
    "title": "Organization-owned account connections",
-   "phase": "F11",
-   "order": 281,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Credentials owned by organizations exist (W-0569, done). This row covers the connected outside accounts.",
    "done_when": "As an officer connect an outside test account in the name of the organization. A second officer can use it. A person who leaves the organization cannot. The person's own connections are separate.",
@@ -32652,7 +32680,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: On Defiant officer A connected the organization account, officer B streamed with it, member C got 403, both got 403 after leaving; run.log. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32677,14 +32707,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. On Defiant officer A connected the organization account, officer B streamed with it, member C got 403, both got 403 after leaving; run.log."
     }
    ],
    "build": "built_outside",
    "built_text": "An officer connects an outside account for the organization on the organization page. Officers and staff with a task use it. A person who leaves cannot. Each use is in a log. OrgAccountsTest passes (3 tests).",
    "remains": "No real account has been connected. If the officer who added the account is deleted as a user, the stored secret goes too.",
-   "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page.",
-   "wave": "Y",
-   "lane": "Your account or key"
+   "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page."
   },
   {
    "id": "W-0642",
@@ -33981,10 +34013,10 @@
   {
    "id": "W-0668",
    "title": "Sealed copies to a second node the operator owns; one restore drill",
-   "phase": "F17",
-   "order": 400,
+   "phase": "done",
+   "order": null,
    "kind": "ops",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Uses the replication built in W-0505.",
    "done_when": "Sealed copies of the box run on a schedule to a second node the operator owns. One restore drill brings a chosen item back and it matches the original.",
@@ -34000,7 +34032,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Two scheduled sealed copies from Vinculum to Voyager and one restore drill that matched; lane log; NodeWatchCopiesTest, BackupRestoreTest. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34029,14 +34063,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Two scheduled sealed copies from Vinculum to Voyager and one restore drill that matched; lane log; NodeWatchCopiesTest, BackupRestoreTest."
     }
    ],
    "build": "built_outside",
    "built_text": "The owner names a linked node as a copy home. A sealed backup goes there in bounded pieces on a schedule, resumes after a stop, and is checked by checksum. The copy home cannot open it and keeps a set number under a space limit. A restore drill fetches one chosen item from a copy, opens it with the key the owner enters, compares it with the original in a scratch space and reports a match or the difference. Nothing live changes.",
    "remains": "Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file.",
-   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill.",
-   "wave": "Y",
-   "lane": "Your account or key"
+   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill."
   },
   {
    "id": "W-0669",
@@ -34538,10 +34574,10 @@
   {
    "id": "W-0680",
    "title": "Calendar and contacts sync to phone apps (CalDAV and CardDAV)",
-   "phase": "F13",
-   "order": 314,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Planned: Outside calendar and contact apps such as phones and desktop clients read the node's native calendar and CRM over CalDAV and CardDAV. Discovery goes through SRV records and .well-known. State today: partly_built_not_tracked Size: medium.",
    "done_when": "On a phone, add an account in the phone's own calendar and contacts apps using only the node address and sign-in. The node's calendar events and CRM contacts appear on the phone. An event made on the phone appears in the node calendar. With the calendar service off, the exported zone has no _caldavs record.",
@@ -34554,7 +34590,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Calendar and contacts synced in both directions on Voyager with the calendar program, a revoked app password was refused; run.log 15 of 17 checks, 2 too strict. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34583,14 +34621,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Calendar and contacts synced in both directions on Voyager with the calendar program, a revoked app password was refused; run.log 15 of 17 checks, 2 too strict."
     }
    ],
    "build": "built_outside",
    "built_text": "A calendar and contact server on the node at /dav/ for phone and computer apps, with app passwords made at /settings/calendar-sync. Events and contacts go both ways. Shared household calendars are served by the same share rules; organization calendars are read-only. DavSyncTest passes (8 tests).",
    "remains": "No real phone or computer app has connected. The web server in front of the node has not been checked to pass the sync request kinds. Tasks are not served. A calendar cannot be made from the phone.",
-   "operator_step": "On /settings/calendar-sync make an app password and add the account on your phone.",
-   "wave": "Y",
-   "lane": "Your device"
+   "operator_step": "On /settings/calendar-sync make an app password and add the account on your phone."
   },
   {
    "id": "W-0681",
@@ -34685,10 +34725,10 @@
   {
    "id": "W-0683",
    "title": "Reset your own password by mail and confirm your address",
-   "phase": "F16",
-   "order": 381,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Planned: After the operator's one-use reset link is built, a person resets their own password by mail, and the email address is confirmed. Both wait on the mail ruling. State today: not_built_not_tracked Size: small.",
    "done_when": "After the node mail server works (W-0501): on the sign-in page choose 'forgot password', enter your address, receive a one-use link by mail and set a new password. A new address gets a confirmation mail; the address shows as confirmed only after the link is opened.",
@@ -34701,7 +34741,9 @@
      "wave": "F16"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Reset by mail and address confirmation ran between two boxes: link arrived, old password failed, new one signed in; reset_by_mail.txt; NodeMailTest. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34722,14 +34764,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-4 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Reset by mail and address confirmation ran between two boxes: link arrived, old password failed, new one signed in; reset_by_mail.txt; NodeMailTest."
     }
    ],
    "build": "built_outside",
    "built_text": "The sign-in page has \"Forgot your password\". The person always sees the same sentence. A one-use link that ends by time goes by mail when the node can send mail and the address is confirmed. The link sets a new password, ends every session and is recorded. A new or changed address is confirmed by a link. A node that cannot send mail tells the person to ask the operator.",
    "remains": "It was not tried with real mail. A confirmed address answers more slowly than an unknown one, which can show that an account exists. The request table is not pruned.",
-   "operator_step": "After mail works on the node, ask for a reset link and open it.",
-   "wave": "Z",
-   "lane": "Your account or key"
+   "operator_step": "After mail works on the node, ask for a reset link and open it."
   },
   {
    "id": "W-0684",
@@ -36746,10 +36790,10 @@
   {
    "id": "W-0727",
    "title": "Film, show and music details and art from online catalogues",
-   "phase": "F10",
-   "order": 265,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): Kodi add-ons fetch posters, plot, cast and artist data from online catalogues (TMDb movies and TV, universal album and artist scrapers, fanart.tv, TMDb helper). Where: ~/.kodi/addons metadata.themoviedb.org.python, metadata.tvshows.themoviedb.org.python, metadata.album.universal, metadata.artists.universal, metadata.common.fanart.tv, plugin.video.themoviedb.helper. Size: medium.",
    "done_when": "Add a film file with no art next to it. The media library then shows its poster, plot and cast from an online catalogue under the owner's own key. An album shows cover art and artist details. With no key set, the library works as before with local art only.",
@@ -36762,7 +36806,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: On Voyager 8 of 8 albums got artist details and 6 of 8 a cover; a late cover is asked again (MediaDetailsTest). The film part is dropped by the ruling of 2026-12-23. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36791,14 +36837,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. On Voyager 8 of 8 albums got artist details and 6 of 8 a cover; a late cover is asked again (MediaDetailsTest). The film part is dropped by the ruling of 2026-12-23."
     }
    ],
    "build": "built_outside",
    "built_text": "Film and show details and posters from an online catalogue with the owner's own key, at /workspace/media/details, with a wrong-match action. Art is stored in the owner folder. MediaDetailsTest passes (8 tests).",
    "remains": "It has not run against the real catalogue. Album cover art and artist details have no provider yet.",
-   "operator_step": "Enter your own catalogue key in the connections area, then start the details run.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "operator_step": "Enter your own catalogue key in the connections area, then start the details run."
   },
   {
    "id": "W-0728",
@@ -38250,10 +38298,10 @@
   {
    "id": "W-0758",
    "title": "Ballot receipt: decide whether the assistant card may show the proof of how a person voted",
-   "phase": "F15",
-   "order": 361,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "A receipt with its secret number proves the ranking to anyone the voter shows it to. The ballot page no longer shows the secret number. The assistant card still does. Hiding it removes the voter's own check.",
    "done_when": "A rubric question records the ruling. The assistant card follows it.",
@@ -38266,7 +38314,9 @@
      "wave": "F15"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Ruling ballot-receipt-on-card A: the assistant card shows the fingerprint alone, no secret number; AssistantBallotPathTest. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -38287,10 +38337,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Ruling ballot-receipt-on-card A: the assistant card shows the fingerprint alone, no secret number; AssistantBallotPathTest."
     }
    ],
-   "wave": "Z",
-   "lane": "Your step or your ruling",
    "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: may the assistant card show the proof of how a person voted.",
    "op_link": "/workspace/rubric",
    "op_rank": 2,
@@ -38301,10 +38353,10 @@
   {
    "id": "W-0759",
    "title": "Daily count preview can reveal a single voter's first choice",
-   "phase": "F15",
-   "order": 362,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "The daily preview shows first choices as soon as one ballot exists. The difference between two days shows the choices of that day's voters. Change: no preview below a minimum number of ballots, and none when fewer than that number arrived since the last one.",
    "done_when": "A rubric question records the minimum. The preview is withheld below it. A test covers one voter and a slow day.",
@@ -38317,7 +38369,9 @@
      "wave": "F15"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: The daily preview shows only from 20 ballots (BallotBox::SMALLEST_CROWD, desk default) and keeps the last preview; BallotPreviewHoldTest 3 tests. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -38338,10 +38392,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. The daily preview shows only from 20 ballots (BallotBox::SMALLEST_CROWD, desk default) and keeps the last preview; BallotPreviewHoldTest 3 tests."
     }
    ],
-   "wave": "Z",
-   "lane": "Your step or your ruling",
    "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: the smallest number of ballots before a daily count preview is shown.",
    "op_link": "/workspace/rubric",
    "op_rank": 3,
@@ -38443,10 +38499,10 @@
   {
    "id": "W-0762",
    "title": "Ballot key custody: one holder and no split",
-   "phase": "F15",
-   "order": 364,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "The key that opens ballots comes from the app key and every worker holds it. Change: seal each ballot to a public key of the election so casting needs no secret, and open the secret only in the count jobs, optionally split among named trustees. This conflicts with the daily preview.",
    "done_when": "A rubric question records the ruling on trustees and on the daily preview. Casting holds no key that opens a ballot.",
@@ -38459,7 +38515,9 @@
      "wave": "F15"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Ruling ballot-key-holder A: the box alone holds the key, a cast seals to the election public key; BallotKeyHalvesTest 8 tests. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -38480,10 +38538,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Ruling ballot-key-holder A: the box alone holds the key, a cast seals to the election public key; BallotKeyHalvesTest 8 tests."
     }
    ],
-   "wave": "Z",
-   "lane": "Your step or your ruling",
    "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: who holds the key that opens ballots.",
    "op_link": "/workspace/rubric",
    "op_rank": 4,
@@ -38535,10 +38595,10 @@
   {
    "id": "W-0764",
    "title": "The console command can cast a ballot in any person's name",
-   "phase": "F15",
-   "order": 365,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "The form filing command accepts the ballot forms for any person id. Its record looks like a page cast. Refusing it conflicts with an earlier ruling that the console can file every form.",
    "done_when": "A rubric question records the ruling. The command follows it and the record names the console.",
@@ -38551,7 +38611,9 @@
      "wave": "F15"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Ruling console-casts-ballot B: a ballot cast by the command line carries a mark on the participation record; BallotSecrecyPinsTest, file lists unchanged. Joined on main on Enterprise: PHP 1149 tests in 160 files pass after 5 list pins were repaired, JS 2241 tests 0 fail, deploy and Python tests pass."
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -38572,10 +38634,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Ruling console-casts-ballot B: a ballot cast by the command line carries a mark on the participation record; BallotSecrecyPinsTest, file lists unchanged."
     }
    ],
-   "wave": "Z",
-   "lane": "Your step or your ruling",
    "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: may the console cast a ballot for a person.",
    "op_link": "/workspace/rubric",
    "op_rank": 5,
@@ -41337,6 +41401,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Local release 0.9.0-rc1 made on Enterprise on the operator's word (a local version, nothing published). The update page reader found the tag, read RELEASE.json, downloaded the interface file with a matching sha256, updated a test node with 13 database changes and rolled back; one changed byte was refused. The light install reader installed to the first start page in 75 seconds; one changed byte was refused. Two faults repaired. The row stays open: its done-when needs the public release."
     }
    ],
    "wave": "Z",

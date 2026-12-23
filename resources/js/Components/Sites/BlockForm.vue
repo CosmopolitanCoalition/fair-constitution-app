@@ -15,6 +15,8 @@ const props = defineProps({
     files: { type: Array, default: () => [] }, pages: { type: Array, default: () => [] }, uid: { type: String, required: true },
     // Wave V, lane 10: the calendars of the owner (W-1048) and the subjects of the owner's video library (W-1051).
     calendars: { type: Array, default: () => [] }, subjects: { type: Array, default: () => [] },
+    // W-1046: the donation buttons of the owner.
+    gifts: { type: Array, default: () => [] },
 });
 const { t } = useI18n();
 const d = computed(() => block.value.data);
@@ -36,7 +38,7 @@ function toggleSet(fileId, on) {
 const fileName = (fileId) => props.files.find((f) => f.id === fileId)?.name || '';
 
 /* W-1049: the fields of a form. A choice keeps its answers as lines of text while the owner writes. */
-const FIELD_TYPES = ['text', 'email', 'phone', 'long', 'choice'];
+const FIELD_TYPES = ['text', 'email', 'phone', 'long', 'choice', 'place']; // 'place' (W-1050): one of the places of this box
 const addField = () => { (d.value.fields ||= []).push({ label: '', type: 'text', required: false, options: [] }); };
 const removeField = (i) => { d.value.fields.splice(i, 1); };
 const optionLines = (f) => (f.options || []).join('\n');
@@ -168,8 +170,16 @@ function toggleSubject(sid, on) {
                 <div><button type="button" class="btn btn--ghost btn--sm" @click="removeField(i)">{{ t('c_personal.sit5_field_remove') }}</button></div>
             </fieldset>
             <div><button type="button" class="btn btn--ghost btn--sm" :disabled="(d.fields || []).length >= 12" @click="addField">{{ t('c_personal.sit5_field_add') }}</button></div>
+            <CheckboxField v-model="d.toolkit">{{ t('c_zo_sites.tk_form_is_request') }}</CheckboxField>
+            <p class="muted">{{ t('c_zo_sites.tk_form_hint') }}</p>
             <Field :id="id('form-button')" :label="t('c_personal.sit5_f_form_button')"><template #control="{ id: fid }"><input :id="fid" v-model="d.button" type="text" maxlength="40" class="field-input"></template></Field>
             <Field :id="id('form-thanks')" :label="t('c_personal.sit5_f_form_thanks')"><template #control="{ id: fid }"><input :id="fid" v-model="d.thanks" type="text" maxlength="200" class="field-input"></template></Field>
+        </template>
+
+        <template v-else-if="block.kind === 'toolkitmap'">
+            <p class="muted">{{ t('c_zo_sites.tk_map_note') }}</p>
+            <Field :id="id('toolkitmap-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('toolkitmap-intro')" :label="t('c_personal.sit5_f_form_intro')"><template #control="{ id: fid }"><input :id="fid" v-model="d.intro" type="text" maxlength="300" class="field-input"></template></Field>
         </template>
 
         <template v-else-if="block.kind === 'videos'">
@@ -180,6 +190,27 @@ function toggleSubject(sid, on) {
                 <legend>{{ t('c_personal.sit5_f_subjects') }}</legend>
                 <CheckboxField v-for="s in subjects" :key="s.id" :model-value="hasSubject(s.id)" @update:model-value="toggleSubject(s.id, $event)">{{ s.name }}</CheckboxField>
             </fieldset>
+        </template>
+
+        <template v-else-if="block.kind === 'support'">
+            <p class="muted">{{ t('c_personal.sit6_support_note') }}</p>
+            <Field :id="id('support-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('support-text')" :label="t('c_personal.sit6_f_text')"><template #control="{ id: fid }"><input :id="fid" v-model="d.text" type="text" maxlength="300" class="field-input"></template></Field>
+        </template>
+
+        <template v-else-if="block.kind === 'donate'">
+            <p class="muted">{{ t('c_personal.sit6_donate_note') }}</p>
+            <p v-if="gifts.length === 0" class="muted">{{ t('c_personal.sit6_no_gift_button') }} <a href="/connections/payments">{{ t('c_personal.pay_title') }}</a></p>
+            <Field :id="id('donate-button')" :label="t('c_personal.sit6_f_gift_button')"><template #control="{ id: fid }"><select :id="fid" v-model="d.button" class="select">
+                <option value="">{{ t('c_personal.sit_choose') }}</option>
+                <option v-for="g in gifts" :key="g.id" :value="g.id">{{ g.name }} ({{ g.currency }})</option>
+            </select></template></Field>
+            <Field :id="id('donate-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('donate-text')" :label="t('c_personal.sit6_f_text')"><template #control="{ id: fid }"><input :id="fid" v-model="d.text" type="text" maxlength="300" class="field-input"></template></Field>
+            <Field :id="id('donate-goal')" :label="t('c_personal.sit6_f_goal')" :hint="t('c_personal.sit6_goal_hint')"><template #control="{ id: fid }"><input :id="fid" v-model="d.goal" type="text" inputmode="decimal" maxlength="12" class="field-input"></template></Field>
+            <Field :id="id('donate-from')" :label="t('c_personal.sit6_f_from')" :hint="t('c_personal.sit6_from_hint')"><template #control="{ id: fid }"><input :id="fid" v-model="d.from" type="date" class="field-input"></template></Field>
+            <Field :id="id('donate-until')" :label="t('c_personal.sit6_f_until')" :hint="t('c_personal.sit6_until_hint')"><template #control="{ id: fid }"><input :id="fid" v-model="d.until" type="date" class="field-input"></template></Field>
+            <CheckboxField v-model="d.chart">{{ t('c_personal.sit6_f_chart') }}</CheckboxField>
         </template>
     </div>
 </template>

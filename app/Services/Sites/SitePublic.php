@@ -106,6 +106,8 @@ class SitePublic
         foreach ($blocks as $b) {
             $hasForm = $hasForm || ($b['kind'] === 'form' && ($b['data']['action'] ?? null) !== null);
             // A form carries a stamp with a time, so its page is never kept by a cache.
+            // W-1050: the private address of a toolkit request never goes to an outside measurement service.
+            $measurementId = ! empty($b['data']['asked']) ? null : $measurementId;
             $personal = $personal || ! empty($b['data']['private']) || ($b['kind'] === 'form' && ($b['data']['action'] ?? null) !== null);
         }
 

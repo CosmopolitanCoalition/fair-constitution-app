@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
  */
 class BackupMatrixCommand extends Command
 {
-    protected $signature = 'backup:matrix {--method= : pg_dump or php (default from BACKUP_MATRIX_METHOD, else automatic)} {--keep= : Backups to keep (default from BACKUP_MATRIX_KEEP, else 7)}';
+    protected $signature = 'backup:matrix {--method= : pg_dump or php (default from BACKUP_MATRIX_METHOD, else automatic)} {--keep= : Backups to keep (default from BACKUP_MATRIX_KEEP, else as many hours as the disk holds well, at most 48)}';
 
     protected $description = 'Back up the chat server databases with a checked manifest';
 
@@ -47,7 +47,7 @@ class BackupMatrixCommand extends Command
             return self::FAILURE;
         }
         $this->info('Check passed: every file matches its hash.');
-        $gone = $store->prune('matrix', (int) ($this->option('keep') ?: config('backup.keep.matrix', 7)));
+        $gone = $store->prune('matrix', (int) ($this->option('keep') ?: config('backup.keep.matrix') ?: $store->keepHourly($dir)));
         $gone && $this->line("Removed $gone old backups.");
 
         return self::SUCCESS;

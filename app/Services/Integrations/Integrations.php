@@ -292,6 +292,18 @@ class Integrations
                     }
                 } else {
                     $r = $client->get(ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
+                    // A service that lives under one of several paths names the others in "ping_or". Such a
+                    // service must answer as JSON: a web page with code 200 is not the service.
+                    foreach ((array) ($template['ping_or'] ?? []) as $other) {
+                        // A JSON refusal (401 or 403) is this service too: the key is wrong, not the path.
+                        if (is_array($r->json()) && ($r->successful() || in_array($r->status(), [401, 403], true))) {
+                            break;
+                        }
+                        $r = $client->get(ConnectorTemplates::fill((string) $other, $cfg));
+                    }
+                    if (! empty($template['ping_or']) && $r->successful() && ! is_array($r->json())) {
+                        return ['ok' => false, 'message' => 'The address answers, but not as this service. Check the address and the port.'];
+                    }
                 }
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];

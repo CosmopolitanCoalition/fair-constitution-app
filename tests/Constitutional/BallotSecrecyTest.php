@@ -224,6 +224,11 @@ class BallotSecrecyTest extends TestCase
             'table("ballots")',
             "table('ballot_envelopes')",
             'table("ballot_envelopes")',
+            // W-0757: the waiting room is a ballot table.
+            "table('ballot_pool')",
+            'table("ballot_pool")',
+            "from('ballot_pool')",
+            'from("ballot_pool")',
             // `DB::query()->from('ballots')` is the same raw bypass as
             // `DB::table('ballots')` — the pin caught only one of the two spellings.
             "from('ballots')",
@@ -400,6 +405,7 @@ class BallotSecrecyTest extends TestCase
                 'status'          => Election::STATUS_RANKED_OPEN,
                 'voting_method'   => 'stv_droop',
             ]);
+            app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey($election); // the opening step makes the key pair (W-0762)
 
             $race = ElectionRace::create([
                 'election_id'     => $election->id,
@@ -437,8 +443,10 @@ class BallotSecrecyTest extends TestCase
                 $receipts[$i] = $box->commit($voters[$i], $race, $rankings);
             }
 
+            // W-0757: the ballots wait, closed. No ballot row is written at the cast.
             $this->assertSame(3, BallotEnvelope::query()->where('race_id', $race->id)->count());
-            $this->assertSame(3, Ballot::query()->where('race_id', $race->id)->count());
+            $this->assertSame(3, $conn->table('ballot_pool')->where('race_id', $race->id)->count());
+            $this->assertSame(0, Ballot::query()->where('race_id', $race->id)->count());
 
             // Receipts verify their own rankings, and only their own.
             foreach ($receipts as $i => $receipt) {
@@ -446,9 +454,9 @@ class BallotSecrecyTest extends TestCase
                 $this->assertFalse($receipt->verifies($rankingSets[($i + 1) % 3]));
             }
 
-            // Ballot rows: hour-truncated bucket, random v4 ids.
-            foreach (Ballot::query()->where('race_id', $race->id)->get() as $ballot) {
-                $this->assertSame('00:00', $ballot->cast_bucket->format('i:s'), 'cast_bucket must be hour-truncated.');
+            // Waiting rows: hour-truncated bucket, random v4 ids.
+            foreach ($conn->table('ballot_pool')->where('race_id', $race->id)->get() as $ballot) {
+                $this->assertSame('00:00', \Carbon\CarbonImmutable::parse($ballot->cast_bucket)->format('i:s'), 'cast_bucket must be hour-truncated.');
                 $this->assertSame('4', $ballot->id[14], 'ballot id must be a RANDOM v4 uuid (ordered uuids encode time).');
             }
 
@@ -461,7 +469,7 @@ class BallotSecrecyTest extends TestCase
             }
 
             $this->assertSame(3, BallotEnvelope::query()->where('race_id', $race->id)->count());
-            $this->assertSame(3, Ballot::query()->where('race_id', $race->id)->count());
+            $this->assertSame(3, $conn->table('ballot_pool')->where('race_id', $race->id)->count());
 
             // ── Decrypt round trip: same multiset of rankings ─────────────
             $decrypted = iterator_to_array($box->decryptForCount($race), false);
@@ -559,7 +567,17 @@ class BallotSecrecyTest extends TestCase
                 $conn->table('audit_log')->where('seq', '>', $seqBefore)->where('event', 'ballot.committed')->count(),
                 'commitForEngine must not self-append — the engine records the handler payload.'
             );
+            $this->assertSame(4, $conn->table('ballot_pool')->where('race_id', $race->id)->count());
+
+            // ── The vote closes: the waiting ballots go into the ballot table ──
+            $election->forceFill(['status' => Election::STATUS_VOTING_CLOSED])->save();
+            $this->assertSame(4, $box->drain($race));
+            $this->assertSame(0, $conn->table('ballot_pool')->where('race_id', $race->id)->count());
             $this->assertSame(4, Ballot::query()->where('race_id', $race->id)->count());
+            foreach (Ballot::query()->where('race_id', $race->id)->get() as $ballot) {
+                $this->assertSame('00:00', $ballot->cast_bucket->format('i:s'), 'cast_bucket must be hour-truncated.');
+                $this->assertSame('4', $ballot->id[14], 'ballot id must be a RANDOM v4 uuid (ordered uuids encode time).');
+            }
 
             // Ballots are never system-filed.
             try {

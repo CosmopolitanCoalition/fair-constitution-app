@@ -482,7 +482,9 @@ class SecurityHiddenInstructionsTest extends TestCase
         }
         foreach (app('router')->getRoutes()->getRoutes() as $r) {
             if (in_array('api.key:approvals:request', $r->gatherMiddleware(), true)) {
-                $this->assertStringContainsString('ApprovalsApiController', (string) $r->getActionName(), 'A key that asks for a yes can only ask and read the answer.');
+                // The tool draft also only asks: it files a draft and the request to publish it, and nothing is active before the owner's yes.
+                $asks = str_contains((string) $r->getActionName(), 'ApprovalsApiController') || str_ends_with((string) $r->getActionName(), 'ToolCatalogApiController@draft');
+                $this->assertTrue($asks, 'A key that asks for a yes can only ask and read the answer: '.$r->getActionName());
                 $this->assertStringNotContainsString('decide', (string) $r->getActionName());
             }
             // The receptionist key reaches the receptionist and nothing of the assistant.

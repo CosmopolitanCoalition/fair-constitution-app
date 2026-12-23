@@ -208,3 +208,17 @@ test('the call controls stay on while they wait: they say busy and take no secon
         assert.match(vc, new RegExp(`@click="mediaPending\\.${key} \\|\\| emit\\('${act}'\\)"`));
     }
 });
+
+/* ---------------------------------------------------------------- 4. the lowest row of keys */
+
+test('the keyboard stands above every bar at the bottom of a page', async () => {
+    // Seen on the screen of Vinculum (2026-12-23): the Learn bar of the sign-in page covered Signs, Space and Hide.
+    const level = css => [...css.matchAll(/position: fixed; inset-inline: 0; inset-block-end: [^;]+; z-index: (\d+)/g)].map(m => Number(m[1]));
+    const bars = [...level(await read('resources/css/cga/components-v2.css')), ...level(await read('resources/css/cga/device-modes.css'))];
+    assert.ok(bars.length >= 2, 'the bars are read');
+    const kb = await read('resources/js/Components/Display/OnScreenKeyboard.vue');
+    for (const name of ['osk', 'osk-ready']) {
+        const mine = Number(new RegExp(`\\.${name} \\{[^}]*z-index: (\\d+)`).exec(kb)[1]);
+        assert.ok(mine > Math.max(...bars), `.${name} is above the bars`);
+    }
+});

@@ -9,6 +9,7 @@ use App\Services\Matrix\MatrixPostingGateService;
 use App\Support\HostCapacity;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -60,6 +61,10 @@ class Broadcasts
                     : $this->gate->assertMayAccessCommons($user, (string) $d['jurisdiction_id'], $room);
             } catch (\Throwable) {
                 return ['error' => 'You are not in this room.'];
+            }
+            // Work row W-0545: the host ended this person's broadcast of this room and has not allowed a new one.
+            if ($this->refused($uid, $room)) {
+                return ['error' => self::REFUSED];
             }
         }
         $shown = [];
@@ -116,19 +121,83 @@ class Broadcasts
         }
     }
 
-    /** The broadcaster, the owner of a private room, and an operator may end a broadcast. */
+    /** Work row W-0545: the sentence for a person whose broadcast of the room the host ended. */
+    public const REFUSED = 'The host of this room ended your broadcast. You can broadcast this room again when the host allows it.';
+
+    /**
+     * The broadcaster, the owner of a private room, and an operator may end a broadcast. A host who is
+     * also an operator of the box acts as the host in the own room, so the refusal holds.
+     */
     public function mayEnd(User $user, object $b): ?string
     {
-        if ((string) $b->user_id === (string) $user->getKey()) {
-            return 'owner';
-        }
-        if ($user->is_operator ?? false) {
-            return 'operator';
-        }
-        $room = $b->room ? MatrixRoom::query()->where('matrix_room_id', $b->room)->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->first() : null;
-        $owner = $room ? DB::table('social_spaces')->where('id', $room->entity_id)->value('owner_user_id') : null;
+        return match (true) {
+            (string) $b->user_id === (string) $user->getKey() => 'owner',
+            $this->hosts($user, (string) $b->room) => 'host',
+            (bool) ($user->is_operator ?? false) => 'operator',
+            default => null,
+        };
+    }
 
-        return $owner !== null && (string) $owner === (string) $user->getKey() ? 'host' : null;
+    /** True when the person owns this private room. A public room has no host. */
+    public function hosts(User $user, string $room): bool
+    {
+        $space = $room !== '' ? MatrixRoom::query()->where('matrix_room_id', $room)->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->value('entity_id') : null;
+        $owner = $space ? DB::table('social_spaces')->where('id', $space)->value('owner_user_id') : null;
+
+        return $owner !== null && (string) $owner === (string) $user->getKey();
+    }
+
+    // ── Work row W-0545: a refusal by the host that holds ────────────────────────────────────
+
+    /** Ends a broadcast for the person who asked. When the host ends another person's, that person cannot start again until the host allows it. */
+    public function stop(User $user, object $b): bool
+    {
+        $by = $this->mayEnd($user, $b);
+        if ($by === null) {
+            return false;
+        }
+        // The refusal stands before the broadcast ends, so a start at the same moment meets it. An ended broadcast refuses nobody.
+        if ($by === 'host' && $b->status !== 'ended' && self::refusalsReady()) {
+            DB::table('room_broadcast_refusals')->insertOrIgnore(['id' => (string) Str::uuid(), 'room' => $b->room, 'user_id' => $b->user_id,
+                'refused_by_user_id' => (string) $user->getKey(), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $this->end((string) $b->id, $by);
+
+        return true;
+    }
+
+    /** The host lets a refused person broadcast the room again. False when this person is not the host of that room. */
+    public function allow(User $user, string $refusalId): bool
+    {
+        $row = self::refusalsReady() ? DB::table('room_broadcast_refusals')->find($refusalId) : null;
+        if ($row === null || ! $this->hosts($user, (string) $row->room)) {
+            return false;
+        }
+        DB::table('room_broadcast_refusals')->where('id', $row->id)->delete();
+
+        return true;
+    }
+
+    public function refused(string $userId, string $room): bool
+    {
+        return $room !== '' && self::refusalsReady() && DB::table('room_broadcast_refusals')->where('room', $room)->where('user_id', $userId)->exists();
+    }
+
+    /** @return list<array{id: string, name: string}> the people who cannot broadcast this room. For its host only. */
+    public function refusals(User $host, string $room): array
+    {
+        if (! self::refusalsReady() || ! $this->hosts($host, $room)) {
+            return [];
+        }
+
+        return DB::table('room_broadcast_refusals as r')->join('users as u', 'u.id', '=', 'r.user_id')->where('r.room', $room)
+            ->orderBy('r.created_at')->limit(50)->get(['r.id', 'u.name', 'u.display_name'])
+            ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) ($r->display_name ?: $r->name)])->all();
+    }
+
+    private static function refusalsReady(): bool
+    {
+        return Schema::hasTable('room_broadcast_refusals');
     }
 
     /** Ends broadcasts that stopped sending. Called before each listing, so no timer is needed. */

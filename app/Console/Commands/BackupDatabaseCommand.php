@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 /**
  * Tier 2 backup: the whole app database without the simulated mass. The operator starts it. It
- * is not on the schedule. `--plan` lists what each table would get and writes nothing. A run that
+ * is on the schedule once a week only when BACKUP_DATABASE_PLAN chooses that. `--plan` lists what each table would get and writes nothing. A run that
  * stopped continues in the same folder, one table behind.
  */
 class BackupDatabaseCommand extends Command
@@ -52,6 +52,7 @@ class BackupDatabaseCommand extends Command
         } catch (\Throwable $e) {
             $this->error($e->getMessage());
             $this->line('The folder is kept. The next run continues from it.');
+            \App\Services\Backup\BackupAlerts::report('make', 'database', basename($dir)); // W-0513
 
             return self::FAILURE;
         }

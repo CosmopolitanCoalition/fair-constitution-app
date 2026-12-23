@@ -46,6 +46,7 @@ class LaunchAssertCleanCommand extends Command
         'elections' => 'an election',
         'candidacies' => 'a candidacy',
         'ballots' => 'a ballot',
+        'ballot_pool' => 'a waiting ballot',
         'vote_casts' => 'a cast vote',
         'organizations' => 'an organization',
         'matrix_rooms' => 'a live chat room',

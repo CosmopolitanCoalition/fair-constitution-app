@@ -635,6 +635,69 @@ class MediaDetailsTest extends TestCase
         $this->assertNotNull(DB::table('media_detail_runs')->where('user_id', $ann->id)->value('resume_at'));
     }
 
+    /** Seen on a box on 2026-12-23: the cover archive did not answer in 30 seconds once, and the album stayed with no cover. */
+    public function test_a_cover_that_did_not_arrive_is_asked_for_again_and_a_missing_cover_is_not(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $dir = $this->library($ann, ['Music/Ann Band/Night Songs/01 Blue.mp3' => str_repeat("\x00", 40)]);
+        $this->actingAs($ann)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => true])->assertOk();
+        $cover = 'https://coverartarchive.org/release-group/'.self::ALBUM.'/front-500';
+        $asked = 0;
+        $answers = ['late', 'fault', 'picture'];
+        $this->fakeMusicCatalogue([$cover => function () use (&$asked, &$answers) {
+            $asked++;
+
+            return match (array_shift($answers)) {
+                'late' => throw new \Illuminate\Http\Client\ConnectionException('timed out'),
+                'fault' => Http::response('', 502),
+                'picture' => Http::response("\xFF\xD8\xFF\xE0cover-art", 200),
+                default => Http::response('', 404),
+            };
+        }]);
+
+        // The details are kept at once. The run does not end: it waits for the picture.
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk()->assertJsonPath('run.state', 'waiting');
+        $this->actingAs($ann)->getJson('/workspace/media/details/state')->assertOk()
+            ->assertJsonPath('list.items.0.state', 'matched')->assertJsonPath('list.items.0.picture_late', true)->assertJsonPath('list.items.0.poster', null);
+        $this->assertSame(1, $asked);
+
+        // The second ask meets a fault of the server, the third gives the cover. Then the run ends.
+        $details = app(MediaDetails::class);
+        foreach ([2, 3] as $n) {
+            $this->travel(11)->seconds();
+            $this->assertTrue($details->step((string) $ann->id)['more']);
+            $this->assertSame($n, $asked);
+            $details->step((string) $ann->id);
+        }
+        $album = $this->item($ann, 'album', 'Music/Ann Band/Night Songs');
+        $this->assertSame(['matched', 'Music/Ann Band/Night Songs/folder.jpg', null, 0], [(string) $album->state, $album->poster_path, $album->error, (int) $album->tries]);
+        $this->assertFileExists($dir.'/Music/Ann Band/Night Songs/folder.jpg');
+        $this->assertSame('done', DB::table('media_detail_runs')->where('user_id', $ann->id)->value('state'));
+
+        // A server that never answers ends the asking after three times. Start asks again.
+        @unlink($dir.'/Music/Ann Band/Night Songs/folder.jpg');
+        DB::table('media_details')->where('id', $album->id)->update(['state' => 'pending', 'poster_path' => null, 'poster_downloaded' => false]);
+        $answers = array_fill(0, 20, 'late');
+        $asked = 0;
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk();
+        for ($i = 0; $i < 12 && DB::table('media_detail_runs')->where('user_id', $ann->id)->value('state') !== 'done'; $i++) {
+            $this->travel(11)->seconds();
+            $details->step((string) $ann->id);
+        }
+        $this->assertSame([4, 'done'], [$asked, DB::table('media_detail_runs')->where('user_id', $ann->id)->value('state')]);
+        $answers = ['picture'];
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk();
+        $this->assertFileExists($dir.'/Music/Ann Band/Night Songs/folder.jpg');
+
+        // An album with no cover in the archive is an answer. It is not asked for again.
+        @unlink($dir.'/Music/Ann Band/Night Songs/folder.jpg');
+        DB::table('media_details')->where('id', $album->id)->update(['state' => 'pending', 'poster_path' => null, 'poster_downloaded' => false]);
+        $asked = 0;
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk()->assertJsonPath('run.state', 'done');
+        $this->actingAs($ann)->getJson('/workspace/media/details/state')->assertOk()->assertJsonPath('list.items.0.picture_late', false);
+        $this->assertSame(1, $asked);
+    }
+
     public function test_both_sources_work_side_by_side_and_each_item_goes_to_its_own_catalogue(): void
     {
         $this->fakeMusicCatalogue([

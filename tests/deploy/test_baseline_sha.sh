@@ -16,7 +16,8 @@
 #                         (exit 2) before docker is called
 #   (7) a hostile manifest a table name that is not a plain name refuses the load (exit 2)
 #   (10) a power cut      a table whose rows were saved and whose mark was lost gets its mark back
-#   (11) the start mark   is written to the disk before the first row is loaded
+#   (11) the schema mark  load/migrated is put on the disk when it is written; a cut that lost it after the
+#                         first table does not stop the next fresh run; a box with its own rows is refused
 #   (9) the folder        a folder of the web account is given to this account by the app container,
 #                         and only a folder under storage/app of this code
 #   (8) a foreign spec    a fresh load refuses a spec that differs from the repository's
@@ -199,13 +200,38 @@ grep -q "jurisdictions holds its $STUB_ROWS rows from the run before the stop" "
 cutrun; [ "$(wc -l < "$C/load/counts.tsv" | tr -d ' ')" = 2 ] && ok "(10) a second run lists each row count once" || bad "(10) the list of row counts grows"
 grep -qE "synchronous_commit=off|full_page_writes=off" "$SCRIPT" && bad "(10) the load switches off a protection against a power cut" || ok "(10) the load keeps the protections against a power cut"
 
-# (11) the mark that says "this load began on an empty box" is on the disk before the first row, so a
-# power cut never makes the next run refuse the rows of this load as data of the box itself.
-B11="$T/eleven"; make_baseline "$B11"
-printf '#!/usr/bin/env bash\necho "sync $*" >> "$STUB_LOG"\n' > "$T/bin/sync"; chmod +x "$T/bin/sync"
-rc=$(run_load "$B11"); rm -f "$T/bin/sync"
-saved=$(grep -n "^sync .*load/migrated" "$B11/stub.log" | head -1 | cut -d: -f1); first=$(grep -n "COPY public" "$B11/stub.log" | head -1 | cut -d: -f1)
-[ -n "$saved" ] && [ "${first:-0}" -gt "$saved" ] && ok "(11) the start mark is on the disk before the first row" || bad "(11) start mark saved at line ${saved:-none}, first row at ${first:-none}"
+# (11) the mark of the schema step (load/migrated). It goes to the disk when it is written, before any
+# row is loaded. A power cut that lost it after the first table was loaded does not stop the next fresh
+# run: the row count kept before the first COPY puts it back. A box with rows of its own and no kept
+# count is still refused.
+printf '#!/usr/bin/env bash\necho "sync $*" >> "$STUB_LOG"\n' > "$T/bin10/sync"
+chmod +x "$T/bin10/sync"
+fresh_case() { # NAME: a fresh baseline whose tables hold 50 rows each in the manifest
+  D="$T/$1"; make_baseline "$D"; mkdir -p "$D/load"; rm -rf "$T/db"; mkdir -p "$T/db"
+  awk -F'\t' -v OFS='\t' '$2 == "jurisdictions" || $2 == "legislatures" { $3 = 50 } { print }' "$D/out/MANIFEST.tsv" > "$T/m" && mv "$T/m" "$D/out/MANIFEST.tsv"
+  export STUB_ROWS=50; : > "$STUB_LOG"
+}
+freshrun() { PATH="$T/bin10:$PATH" B="$D" FRESH=1 REF_SPEC="$D/ref_spec.tsv" bash "$SCRIPT" > "$T/out11" 2>&1; }
+fresh_case eleven_a
+freshrun; rc=$?
+[ "$rc" = 0 ] && ok "(11) a fresh load on an empty database ends with 0" || bad "(11) exit $rc, want 0: $(tail -4 "$T/out11")"
+mark_at=$(grep -n -F "sync $D/load/migrated $D/load" "$STUB_LOG" | head -1 | cut -d: -f1)
+copy_at=$(grep -n 'COPY public' "$STUB_LOG" | head -1 | cut -d: -f1)
+[ -n "$mark_at" ] && [ -n "$copy_at" ] && [ "$mark_at" -lt "$copy_at" ] && ok "(11) the mark of the schema step is put on the disk before the first table is loaded" || bad "(11) no sync of load/migrated before the first COPY (sync line '$mark_at', first COPY line '$copy_at')"
+fresh_case eleven_b
+echo 0 > "$D/load/jurisdictions.before"; echo 50 > "$T/db/jurisdictions"
+freshrun; rc=$?
+[ "$rc" = 0 ] && ok "(11) the mark was lost after the first table was loaded: the fresh load goes on to its end" || bad "(11) exit $rc, want 0: $(tail -4 "$T/out11")"
+grep -q "fresh load refused" "$T/out11" && bad "(11) the load was refused after the cut" || ok "(11) the load is not refused after the cut"
+grep -q "the mark is put back" "$T/out11" && [ -f "$D/load/migrated" ] && ok "(11) the mark of the schema step is put back and said" || bad "(11) the mark of the schema step is not put back"
+grep -q -F "sync $D/load/migrated $D/load" "$STUB_LOG" && ok "(11) the mark that is put back goes to the disk too" || bad "(11) the mark that is put back is not synced"
+[ "$(grep -c 'COPY public' "$STUB_LOG")" = 1 ] && [ -f "$D/load/jurisdictions.loaded" ] && ok "(11) the table that was loaded before the cut is not loaded again" || bad "(11) $(grep -c 'COPY public' "$STUB_LOG") tables were loaded, want 1"
+grep -q "MIGRATE start" "$T/out11" && bad "(11) the schema step ran again" || ok "(11) the schema step does not run again"
+fresh_case eleven_c
+echo 50 > "$T/db/jurisdictions"
+freshrun; rc=$?
+[ "$rc" = 2 ] && grep -q "fresh load refused: jurisdictions holds 50 rows" "$T/out11" && ok "(11) a box with rows of its own and no kept count is still refused (exit 2)" || bad "(11) exit $rc, want 2: $(tail -3 "$T/out11")"
+[ "$(grep -c 'COPY public' "$STUB_LOG")" = 0 ] && [ ! -f "$D/load/migrated" ] && ok "(11) nothing is loaded and no mark is written" || bad "(11) rows were loaded into a box with its own data"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

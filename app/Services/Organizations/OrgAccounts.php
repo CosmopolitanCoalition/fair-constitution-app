@@ -38,7 +38,7 @@ use Illuminate\Support\Str;
 class OrgAccounts
 {
     /** The named uses an organization switches on for each account, in the order the page shows them. */
-    public const USES = ['read', 'post', 'upload', 'stream'];
+    public const USES = ['read', 'post', 'upload', 'stream', 'roles'];
 
     /** How many accounts one organization may hold, and how many of one service. */
     public const PER_ORGANIZATION = 40;
@@ -69,6 +69,7 @@ class OrgAccounts
             'post' => 'Publish posts',
             'upload' => 'Upload media',
             'stream' => 'Stream live',
+            'roles' => 'Give and take roles', // W-1106: the Discord role of a membership level
             default => $use,
         };
     }

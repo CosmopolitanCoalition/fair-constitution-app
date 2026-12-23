@@ -43,7 +43,29 @@
     .site-form input, .site-form textarea, .site-form select { font: inherit; padding: .5rem; border: 1px solid rgba(128, 128, 128, .6); border-radius: 6px; background: transparent; color: inherit; }
     .site-form button { font: inherit; justify-self: start; padding: .6rem 1.2rem; border: 0; border-radius: 6px; background: var(--accent); color: #ffffff; font-weight: 600; cursor: pointer; }
     .site-form-trap { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }
+    .site-toolkit-map { display: block; width: 100%; max-width: 45rem; height: auto; margin-block: 1rem; }
+    .site-toolkit-counts { border-collapse: collapse; margin-block: 1rem; }
+    .site-toolkit-counts caption { text-align: start; font-weight: 600; padding-block-end: .4rem; }
+    .site-toolkit-counts th, .site-toolkit-counts td { text-align: start; padding: .3rem .9rem .3rem 0; }
+    .site-toolkit-counts meter { width: 9rem; }
+    .site-toolkit-hide { position: absolute; left: -200vw; }
     .site-form-note { padding: .6rem .9rem; border-left: 4px solid var(--accent); }
+    .site-support { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
+    .site-support li { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: center; overflow-wrap: anywhere; }
+    .site-bar { display: block; }
+    .site-bar-track { fill: rgba(128, 128, 128, .3); }
+    .site-bar-fill { fill: var(--accent); }
+    .site--dark .site-bar-fill { fill: #eed28f; }
+    .site-goal { margin: .25rem 0 .75rem; }
+    .site-goal-text { margin-bottom: 0; font-weight: 600; }
+    .site-amounts { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .site-gifts { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .site-gifts caption { text-align: start; font-weight: 600; }
+    .site-gifts th { text-align: start; font-weight: 400; white-space: nowrap; }
+    .site-gifts thead th { font-size: .85rem; opacity: .8; }
+    .site-gifts th, .site-gifts td { padding: .2rem .5rem .2rem 0; }
+    .site-gifts tbody td:nth-child(2) { width: 60%; }
+    .site-gifts thead th:last-child, .site-gift-amount { text-align: end; white-space: nowrap; }
     .site-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
     .site-videos video, .site-videos img { width: 100%; border-radius: 6px; background: #000000; }
     @media (max-width: 40rem) { .site-profile { flex-direction: column; } }

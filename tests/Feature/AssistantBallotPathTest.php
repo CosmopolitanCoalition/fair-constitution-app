@@ -182,6 +182,7 @@ class AssistantBallotPathTest extends TestCase
             $t->string('kind')->default('general');
             $t->string('status')->default('scheduled');
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->string('constitutional_version')->nullable();
             $t->timestampTz('ranked_closes_at')->nullable();
             $t->timestampsTz();
@@ -234,6 +235,8 @@ class AssistantBallotPathTest extends TestCase
             $t->timestampTz('cast_bucket')->nullable();
             $t->boolean('counted')->default(false);
         });
+        Schema::dropIfExists('ballot_pool');
+        (require base_path('database/migrations/2027_01_30_132000_ballot_pool.php'))->up();
         Schema::create('approvals', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('election_id');
@@ -278,6 +281,9 @@ class AssistantBallotPathTest extends TestCase
         $election = (string) Str::uuid();
         $race = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => $status, 'created_at' => now(), 'updated_at' => now()]);
+        if ($status === 'ranked_open') {
+            app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
+        }
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seats' => 5, 'created_at' => now(), 'updated_at' => now()]);
         $ids = [];
         $names = [];
@@ -380,6 +386,7 @@ class AssistantBallotPathTest extends TestCase
         // Ann approves. The ballot is cast once, and the answer says only that.
         $done = $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertOk()->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::CAST_DONE)->json();
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $done['receipt']['hash']);
+        $this->assertFingerprintAlone($done);
         $after = $this->card($ann);
         $this->assertSame(['approved', null, BallotTools::CAST_DONE], [$after->status, BallotSeal::held((string) $card->id), $after->result], 'The seal is destroyed when the card is approved.');
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
@@ -507,7 +514,7 @@ class AssistantBallotPathTest extends TestCase
             $this->assertNull(BallotSeal::held((string) $made->id));
         }
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
-        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballots')->count() + DB::table('ballot_pool')->count());
         $this->assertNoChoiceIn($this->kept(), $e, 'A store or the log');
     }
 
@@ -689,6 +696,7 @@ class AssistantBallotPathTest extends TestCase
         });
         $election = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         $question = (string) Str::uuid();
         DB::table('referendum_questions')->insert(['id' => $question, 'jurisdiction_id' => $place, 'election_id' => $election,
             'question' => 'Shall the library open on Sundays?', 'law_text' => 'The library opens on Sundays.', 'status' => 'scheduled',
@@ -750,6 +758,7 @@ class AssistantBallotPathTest extends TestCase
         $done = $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['choice' => 'no'])->assertOk()
             ->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::REFERENDUM_DONE)->json();
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $done['receipt']['hash']);
+        $this->assertFingerprintAlone($done);
         $after = $this->card($ann);
         $this->assertSame(['approved', null, BallotTools::REFERENDUM_DONE], [$after->status, BallotSeal::held((string) $card->id), $after->result]);
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
@@ -980,5 +989,13 @@ class AssistantBallotPathTest extends TestCase
         $this->artisan('assistant:tool-coverage', ['--write' => true])->assertFailed();
         $this->artisan('assistant:tool-coverage')->assertSuccessful();
         $this->assertSame($pin, FormCoverage::pinned(), 'A run without a note leaves the pinned file as it was.');
+    }
+
+    /** Ruling ballot-receipt-on-card (W-0758): the answer holds the fingerprint and no other number of the ballot. */
+    private function assertFingerprintAlone(array $done): void
+    {
+        $this->assertSame(['hash'], array_keys($done['receipt']));
+        $this->assertSame(1, preg_match_all('/[0-9a-f]{64}/', (string) json_encode($done)), 'The answer holds one long number, the fingerprint.');
+        $this->assertStringNotContainsString('receipt.salt', (string) file_get_contents(resource_path('js/Components/Assistant/BallotCards.vue')));
     }
 }

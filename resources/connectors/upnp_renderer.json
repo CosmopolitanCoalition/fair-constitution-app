@@ -50,6 +50,39 @@
       }
     },
     {
+      "id": "play_media",
+      "name": "Load a sound file",
+      "method": "POST",
+      "path": "{av_path}",
+      "params": [
+        {
+          "key": "link",
+          "label": "Web address of the sound file",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "required": false
+        },
+        {
+          "key": "mime",
+          "label": "Sound type, for example audio/flac",
+          "required": false
+        }
+      ],
+      "role": "play_media",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:AVTransport:1",
+        "action": "SetAVTransportURI",
+        "args": {
+          "InstanceID": "0",
+          "CurrentURI": "{link}",
+          "CurrentURIMetaData": "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\"><dc:title>{title|Statecraft}</dc:title><upnp:class>object.item.audioItem.musicTrack</upnp:class><res protocolInfo=\"http-get:*:{mime|audio/mpeg}:*\">{link}</res></item></DIDL-Lite>"
+        }
+      }
+    },
+    {
       "id": "pause",
       "name": "Pause",
       "method": "POST",

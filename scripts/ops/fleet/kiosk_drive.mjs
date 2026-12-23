@@ -384,6 +384,14 @@ export class Session {
         });
     }
 
+    /** Calls `fn` with every message of that name. Answers a function that ends the listening. */
+    on(method, fn) {
+        const list = this.listeners.get(method) ?? [];
+        this.listeners.set(method, list);
+        list.push(fn);
+        return () => { const at = list.indexOf(fn); if (at !== -1) list.splice(at, 1); };
+    }
+
     /** Resolves with the next message of that name, or with null after `ms`. */
     once(method, ms) {
         return new Promise(resolve => {
@@ -576,9 +584,11 @@ export async function run(argv, env = {}) {
         const message = e instanceof Error ? e.message : String(e);
         // The list of pages was read, so the port and the tunnel work. Seen on Discovery (2026-12-22):
         // with the browser rules of the display on, the browser lists its pages and refuses each
-        // page socket with HTTP 403 "Target is not inspectable".
+        // page socket with HTTP 403 "Target is not inspectable". Since the ruling of 2026-12-23 the
+        // rule is off while KIOSK_DRIVE_PORT is set under /etc (kiosk/browser-policy.sh), so this
+        // answer now means: the port came from another place, or the screen was not started again.
         if (message === SOCKET_REFUSED) {
-            print({ ok: false, command, error: message, cause: 'The browser answered the list of pages and refused the page. The browser rules of the display do this: LOCK_BROWSER=yes in its settings file turns the developer tools off, and the driver uses them. On such a display the driver lists the pages and does nothing else.' });
+            print({ ok: false, command, error: message, cause: 'The browser answered the list of pages and refused the page. The browser rules of the display do this: with LOCK_BROWSER=yes the developer tools are off, and the driver uses them. The rule is off only while the desk tool port is set in /etc/statecraft-kiosk/kiosk.conf (KIOSK_DRIVE_PORT) and the screen was started again after that: sudo systemctl restart statecraft-kiosk. Until then the driver lists the pages and does nothing else.' });
             return 1;
         }
         print({ ok: false, command, error: message });

@@ -62,15 +62,16 @@ class BallotSecrecyPinsTest extends TestCase
         ['kind' => 'route', 'name' => 'elections.approvals.store', 'method' => 'POST', 'auth' => true, 'holds' => 'an approval on the open ballot (voter-linked row, owner-scoped)'],
         ['kind' => 'route', 'name' => 'elections.approvals.destroy', 'method' => 'DELETE', 'auth' => true, 'holds' => 'revoking an approval on the open ballot'],
         ['kind' => 'route', 'name' => 'assistant-ballot-cards.open', 'method' => 'POST', 'auth' => true, 'holds' => 'the ballot cards of the person, with the sealed ranking opened for the owner'],
-        ['kind' => 'route', 'name' => 'assistant-ballot-cards.approve', 'method' => 'POST', 'auth' => true, 'holds' => 'a ballot cast by the assistant for the person, receipt hash and salt in the answer'],
+        ['kind' => 'route', 'name' => 'assistant-ballot-cards.approve', 'method' => 'POST', 'auth' => true, 'holds' => 'a ballot cast by the assistant for the person, receipt hash alone in the answer'],
         ['kind' => 'route', 'name' => 'assistant-ballot-cards.refuse', 'method' => 'POST', 'auth' => true, 'holds' => 'a refused ballot card, the seal destroyed'],
         ['kind' => 'route', 'name' => 'workspace.overlay.decide', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card, which destroys a ballot seal and casts nothing'],
         ['kind' => 'route', 'name' => 'workspace.overlay.decide.passkey', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card approved with a passkey (work row W-1080), which destroys a ballot seal and casts nothing'],
         ['kind' => 'route', 'name' => 'node.assistant.chat', 'method' => 'POST', 'auth' => true, 'holds' => 'a ranking stated in words, kept only under the card seal'],
         ['kind' => 'route', 'name' => 'system.audit-chain', 'method' => 'GET', 'auth' => true, 'holds' => 'the chain viewer: time, event and refusal text of every entry, how an act was confirmed (never for a ballot), no actor, no other payload'],
-        ['kind' => 'command', 'name' => 'engine:file', 'holds' => 'any form, ballots included, filed as any person named by a shell holder'],
+        ['kind' => 'command', 'name' => 'engine:file', 'holds' => 'any form, ballots included, filed as any person named by a shell holder; the participation record of a ballot says the command line made it'],
         ['kind' => 'command', 'name' => 'ballot:receipt', 'holds' => 'a local commitment or a receipt check, no database'],
         ['kind' => 'command', 'name' => 'elections:receipt-check', 'holds' => 'the console twin of the hash lookup'],
+        ['kind' => 'command', 'name' => 'ballots:mix', 'holds' => 'moves waiting ballots into the ballot table in groups of twenty or more; prints counts only'],
         ['kind' => 'command', 'name' => 'assistant:ballot-cards-sweep', 'holds' => 'destroys the seals of late ballot cards'],
         ['kind' => 'class', 'name' => \App\Domain\Ballots\BallotBox::class, 'holds' => 'the only writer of ballots and envelopes, the only decrypter'],
         ['kind' => 'class', 'name' => \App\Jobs\PublishBallotHashesJob::class, 'holds' => 'reorders the ballot heap at close and publishes the sorted hash list'],
@@ -215,6 +216,7 @@ class BallotSecrecyPinsTest extends TestCase
             $t->string('kind')->default('general');
             $t->string('status')->default('scheduled');
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->string('constitutional_version')->nullable();
             $t->timestampTz('ranked_closes_at')->nullable();
             $t->timestampsTz();
@@ -279,6 +281,8 @@ class BallotSecrecyPinsTest extends TestCase
             $t->timestampTz('cast_bucket')->nullable();
             $t->boolean('counted')->default(false);
         });
+        Schema::dropIfExists('ballot_pool');
+        (require base_path('database/migrations/2027_01_30_132000_ballot_pool.php'))->up();
         Schema::create('approvals', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('election_id');
@@ -326,6 +330,7 @@ class BallotSecrecyPinsTest extends TestCase
         $election = (string) Str::uuid();
         $race = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => Election::STATUS_RANKED_OPEN, 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seats' => $seats, 'created_at' => now(), 'updated_at' => now()]);
         $ids = [];
         for ($i = 0; $i < $candidates; $i++) {
@@ -346,6 +351,14 @@ class BallotSecrecyPinsTest extends TestCase
         $this->assertNotNull($hash, 'The ballot page receives its one-shot receipt hash.');
 
         return (string) $hash;
+    }
+
+    /** The vote closes, the waiting ballots go into the ballot table, and the vote is open again for the rest of the test. */
+    private function closeAndDrain(array $e, ElectionRace|ReferendumQuestion|null $of = null): void
+    {
+        DB::table('elections')->where('id', $e['election'])->update(['status' => Election::STATUS_VOTING_CLOSED]);
+        app(BallotBox::class)->drain($of ?? ElectionRace::query()->findOrFail($e['race']));
+        DB::table('elections')->where('id', $e['election'])->update(['status' => Election::STATUS_RANKED_OPEN]);
     }
 
     /** Every row of every table of the fixture, as table name => list of JSON rows. */
@@ -397,6 +410,12 @@ class BallotSecrecyPinsTest extends TestCase
         ];
         $session = (string) json_encode(session()->all(), JSON_UNESCAPED_SLASHES);
 
+        // W-0757: during the vote no ballot row exists. Two closed rows wait, and no table holds a fingerprint.
+        $this->assertSame([0, 2], [DB::table('ballots')->count(), DB::table('ballot_pool')->count()]);
+        $during = $this->allRows();
+        $this->closeAndDrain($e);
+        $this->assertSame([2, 0], [DB::table('ballots')->count(), DB::table('ballot_pool')->count()]);
+
         // The per-ballot values: id, hash, salt and sealed payload of each ballot row.
         $ballotMarks = [];
         foreach (DB::table('ballots')->get() as $b) {
@@ -409,6 +428,16 @@ class BallotSecrecyPinsTest extends TestCase
         $voterMarks = array_merge([$ann->id, $bo->id], DB::table('ballot_envelopes')->pluck('id')->all());
         $this->assertCount(4, $voterMarks);
 
+        foreach ($during as $table => $rows) {
+            foreach ($rows as $row) {
+                foreach ($ballotMarks as $mark) {
+                    $this->assertStringNotContainsString($mark, $row, "During the vote the table {$table} holds a value of a ballot.");
+                }
+                foreach ($table === 'ballot_pool' ? $voterMarks : [] as $mark) {
+                    $this->assertStringNotContainsString($mark, $row, 'A waiting ballot holds a value of a voter.');
+                }
+            }
+        }
         foreach ($this->allRows() as $table => $rows) {
             foreach ($rows as $row) {
                 foreach ($ballotMarks as $mark) {
@@ -468,6 +497,18 @@ class BallotSecrecyPinsTest extends TestCase
         $ann = $this->voter('Ann', $e['place']);
         $this->travelTo(now('UTC')->setTime(14, 37, 52));
         $this->castOnPage($ann, $e, [$e['ids'][0]]);
+
+        // The waiting row has the hour, a random id and one size for every ranking. It has no other column.
+        $this->castOnPage($this->voter('Bo', $e['place']), $e, [$e['ids'][0], $e['ids'][1], $e['ids'][2]]);
+        $waits = DB::table('ballot_pool')->get();
+        $this->assertCount(2, $waits);
+        $this->assertSame(['id', 'race_id', 'referendum_question_id', 'sealed', 'seek', 'cast_bucket'], array_keys((array) $waits[0]));
+        $this->assertSame(strlen($waits[0]->sealed), strlen($waits[1]->sealed), 'The size of a waiting ballot does not show how many people it ranks.');
+        foreach ($waits as $w) {
+            $this->assertSame('14:00:00', \Carbon\CarbonImmutable::parse($w->cast_bucket, 'UTC')->format('H:i:s'));
+            $this->assertSame('4', $w->id[14]);
+        }
+        $this->closeAndDrain($e);
 
         $row = DB::table('ballots')->first();
         $bucket = \Carbon\CarbonImmutable::parse($row->cast_bucket, 'UTC');
@@ -648,7 +689,7 @@ class BallotSecrecyPinsTest extends TestCase
                 $readers[] = $path;
             }
             if (str_starts_with($path, 'Http/')) {
-                foreach (['ballot_key_wrapped', 'unwrapDataKey(', 'kekFromAppKey(', 'decryptForCount(', 'decryptReferendumForCount(', 'payload_encrypted'] as $word) {
+                foreach (['ballot_key_wrapped', 'unwrapDataKey(', 'kekFromAppKey(', 'decryptForCount(', 'decryptReferendumForCount(', 'payload_encrypted', 'ballot_pool'] as $word) {
                     $this->assertStringNotContainsString($word, $source, "The web file {$path} reaches the ballot key or the ballot content.");
                 }
             }
@@ -679,6 +720,8 @@ class BallotSecrecyPinsTest extends TestCase
         $this->assertSame(['referendum_question_id', 'envelope_id'], array_keys($payload), 'The chain payload is participation only.');
         $this->assertTrue($receipt->verifiesReferendum($question, 'yes'));
         $this->assertFalse($receipt->verifiesReferendum($question, 'no'));
+        $this->assertNull(DB::table('ballots')->where('referendum_question_id', $question)->first(), 'The ballot waits, closed, during the vote.');
+        $this->closeAndDrain($e, ReferendumQuestion::query()->findOrFail($question));
         $row = DB::table('ballots')->where('referendum_question_id', $question)->first();
         $this->assertNull($row->race_id);
         $this->assertStringNotContainsString('"choice"', (string) base64_decode((string) $row->payload_encrypted), 'The choice is sealed, never stored in clear.');
@@ -740,5 +783,52 @@ class BallotSecrecyPinsTest extends TestCase
         DB::table('referendum_questions')->update(['status' => 'scheduled']);
         app(\App\Services\ReferendumService::class)->tallyForElection(Election::query()->findOrFail($e['election']));
         $this->assertSame(2, DB::table('audit_log')->where('event', PublishBallotHashesJob::EVENT)->count());
+    }
+
+    /**
+     * W-0764, ruling console-casts-ballot (2026-12-23): the command line may cast a ballot in a person's
+     * name, and the participation record of that person says so. A page cast keeps the plain record, and
+     * no ballot row takes the mark.
+     */
+    public function test_a_ballot_cast_by_the_command_line_says_so_on_the_participation_record(): void
+    {
+        Queue::fake();
+        $e = $this->election();
+        $ann = $this->voter('Ann', $e['place']);
+        $bo = $this->voter('Bo', $e['place']);
+        $question = (string) Str::uuid();
+        DB::table('referendum_questions')->insert(['id' => $question, 'election_id' => $e['election'], 'jurisdiction_id' => $e['place'], 'status' => 'scheduled',
+            'question' => 'Shall the park open later?', 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->artisan('engine:file', ['form' => 'F-IND-007', '--actor' => $ann->id,
+            '--payload' => json_encode(['race_id' => $e['race'], 'rankings' => [$e['ids'][1]], 'jurisdiction_id' => $e['place']])])->assertSuccessful();
+        $this->artisan('engine:file', ['form' => 'F-IND-008', '--actor' => $ann->id,
+            '--payload' => json_encode(['question_id' => $question, 'choice' => 'yes', 'jurisdiction_id' => $e['place']])])->assertSuccessful();
+        $this->castOnPage($bo, $e, [$e['ids'][1]]);
+
+        $payload = fn (User $who, string $event) => json_decode((string) DB::table('audit_log')->where('actor_user_id', $who->id)->where('event', $event)->value('payload'), true);
+        $ranked = $payload($ann, 'ballot.committed');
+        $this->assertSame(['race_id', 'envelope_id', '_made_by'], array_keys($ranked));
+        $this->assertSame('command_line', $ranked['_made_by']);
+        $this->assertSame(['referendum_question_id', 'envelope_id', '_made_by'], array_keys($payload($ann, 'referendum.ballot_committed')));
+        $this->assertSame(['race_id', 'envelope_id'], array_keys($payload($bo, 'ballot.committed')), 'The mark ends with the command.');
+
+        // A refused second ballot of the command line says it too, and holds nothing of the ranking.
+        $this->artisan('engine:file', ['form' => 'F-IND-007', '--actor' => $ann->id,
+            '--payload' => json_encode(['race_id' => $e['race'], 'rankings' => [$e['ids'][0]], 'jurisdiction_id' => $e['place']])])->assertFailed();
+        $refused = $payload($ann, 'ballot.committed.rejected');
+        $this->assertSame('command_line', $refused['_made_by']);
+        $this->assertStringNotContainsString($e['ids'][0], (string) json_encode($refused));
+
+        // The mark is on the voter side alone. No ballot row and no envelope row holds it.
+        foreach ($this->allRows() as $table => $rows) {
+            if ($table !== 'audit_log') {
+                $this->assertStringNotContainsString('command_line', implode('', $rows), $table);
+            }
+        }
+        // The person sees it on their own record page.
+        $entry = AuditEntry::query()->where('actor_user_id', $ann->id)->where('event', 'ballot.committed')->firstOrFail();
+        $row = \App\Http\Controllers\Civic\MyRecordController::entryRow($entry);
+        $this->assertSame(['command_line', null], [$row['made_by'], $row['confirmed_by']]);
     }
 }

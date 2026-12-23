@@ -365,6 +365,7 @@ async function checkProgram(p) {
                 <ul class="frame-list">
                     <li v-for="e in external" :key="e.id" class="frame-row">
                         <span class="frame-row-main"><span class="frame-row-t">{{ e.name }}</span><span class="frame-row-s">{{ e.kind }}</span></span>
+                        <span class="frame-row-s"><template v-for="(s, i) in e.setups" :key="s.href"><template v-if="i"> · </template><Link :href="s.href">{{ t(`c_personal.bnd_external_${s.label}`, { name: e.name }) }}</Link></template></span>
                     </li>
                 </ul>
             </FrameCard>

@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { KEY_STEPS, STEPS, chartPoints, keyStep, programsAfterChange, restLeft, rowTarget, setsOf, videoLink } from '../../resources/js/lib/workoutMode.js';
+import { CUES_KEY, KEY_STEPS, STEPS, chartPoints, cueFor, keyStep, lastSeconds, phaseOf, programsAfterChange, restLeft, rowTarget, setsOf, speaksCues, videoLink, viewOf } from '../../resources/js/lib/workoutMode.js';
 
 test('the remote keys send the workout steps', () => {
     assert.equal(keyStep({ key: 'Enter' }), 'done');
@@ -175,4 +175,96 @@ test('the page of one exercise shows a list and a chart of weight and repetition
     assert.ok(weights[0].x < weights[1].x && weights[1].x < weights[2].x);
     assert.ok(weights[0].y > weights[2].y, 'a heavier weight sits higher');
     assert.ok(reps[0].y < reps[2].y, 'fewer repetitions sit lower');
+});
+
+// ── Workout routines: timed steps, rounds, the count down and the spoken change ──────────────────
+const T0 = Date.parse('2026-12-28T10:00:00Z');
+const iso = s => new Date(T0 + s * 1000).toISOString();
+const timedLive = more => ({ index: 0, set: 1, round: 1, rounds: 3, timed: true, paused: false, plan_done: false, work: null, rest: null, current: { name: 'Plank', seconds: 30 }, ...more });
+
+test('the phase of a timed step: ready, work, rest, and the step with no time', () => {
+    assert.equal(phaseOf(null, T0), 'none');
+    assert.equal(phaseOf(timedLive(), T0), 'ready');
+    const working = timedLive({ work: { ends_at: iso(30), paused: false, seconds: 30 } });
+    assert.equal(phaseOf(working, T0), 'work');
+    // At zero the phase stays "work" until the node gives the next state: the button does not jump.
+    assert.equal(phaseOf(working, T0 + 31000), 'work');
+    const resting = timedLive({ rest: { ends_at: iso(40), paused: false } });
+    assert.equal(phaseOf(resting, T0 + 31000), 'rest');
+    assert.equal(phaseOf(resting, T0 + 41000), 'rest', 'a rest before a timed step waits for the node at zero');
+    // A step with no time: the rest at zero gives the screen back to "Set done".
+    assert.equal(phaseOf(timedLive({ timed: false, rest: { ends_at: iso(40), paused: false } }), T0 + 41000), 'set');
+    assert.equal(phaseOf(timedLive({ timed: false }), T0), 'set');
+    assert.equal(phaseOf(timedLive({ paused: true, work: { ends_at: null, seconds_left: 12, paused: true } }), T0), 'paused');
+    assert.equal(phaseOf(timedLive({ plan_done: true }), T0), 'done');
+    // The work count down reads the node's end time with the clock difference, as the rest does.
+    assert.equal(restLeft(working.work, T0 + 10000), 20);
+    assert.equal(restLeft(working.work, T0 - 5000, 5000), 30);
+});
+
+test('each change of a timed workout gives one line to say, and the first view says nothing', () => {
+    const ready = viewOf(timedLive(), T0);
+    const work = viewOf(timedLive({ work: { ends_at: iso(30), paused: false, seconds: 30 } }), T0);
+    const rest = viewOf(timedLive({ set: 2, rest: { ends_at: iso(40), paused: false } }), T0 + 30000);
+    const work2 = viewOf(timedLive({ set: 2, work: { ends_at: iso(70), paused: false, seconds: 30 } }), T0 + 40000);
+    assert.equal(cueFor(null, ready), null, 'the first view of a page says nothing');
+    assert.equal(cueFor(viewOf(null, T0), ready), null);
+    assert.deepEqual(cueFor(ready, work), { key: 'cue_work', values: { name: 'Plank', n: 30 } });
+    assert.equal(cueFor(work, viewOf(timedLive({ work: { ends_at: iso(30), paused: false, seconds: 30 } }), T0 + 9000)), null, 'the same step and phase says nothing again');
+    assert.deepEqual(cueFor(work, rest), { key: 'cue_rest_then', values: { n: 10, name: 'Plank' } });
+    assert.deepEqual(cueFor(rest, work2), { key: 'cue_work', values: { name: 'Plank', n: 30 } });
+    // A new round is named with the first step of the round.
+    const round2 = viewOf(timedLive({ index: 2, round: 2, work: { ends_at: iso(100), paused: false, seconds: 30 } }), T0 + 70000);
+    assert.deepEqual(cueFor(rest, round2), { key: 'cue_round_work', values: { round: 2, rounds: 3, name: 'Plank', n: 30 } });
+    // After a pause the line says the seconds that are left.
+    const paused = viewOf(timedLive({ paused: true, work: { ends_at: null, seconds_left: 12, paused: true } }), T0);
+    assert.equal(cueFor(work, paused), null);
+    assert.deepEqual(cueFor(paused, viewOf(timedLive({ work: { ends_at: iso(112), paused: false, seconds: 30 } }), T0 + 100000)), { key: 'cue_work', values: { name: 'Plank', n: 12 } });
+    // A move to a timed step that waits names it. The end of the plan is said once.
+    assert.deepEqual(cueFor(work, viewOf(timedLive({ index: 1, current: { name: 'Wall sit', seconds: 20 } }), T0)), { key: 'cue_ready', values: { name: 'Wall sit' } });
+    const done = viewOf(timedLive({ index: 6, plan_done: true, current: null }), T0);
+    assert.deepEqual(cueFor(work, done), { key: 'cue_done', values: {} });
+    assert.equal(cueFor(done, done), null);
+    // A step with no time says nothing: the ring of the rest timer is its sound.
+    assert.equal(cueFor(work, viewOf(timedLive({ index: 1, timed: false, current: { name: 'Push-up' } }), T0)), null);
+});
+
+test('the last three seconds make one sound each, and a phone stays quiet until the person says otherwise', () => {
+    assert.deepEqual([5, 4, 3, 3, 2, 1, 0].map((left, i, all) => lastSeconds(left, i ? all[i - 1] : 6)), [false, false, true, false, true, true, false]);
+    assert.equal(speaksCues(null, 'phone'), false);
+    for (const mode of ['tv', 'tablet', 'desktop', 'car']) assert.equal(speaksCues(null, mode), true, mode);
+    assert.equal(speaksCues('on', 'phone'), true);
+    assert.equal(speaksCues('off', 'tv'), false);
+    assert.equal(CUES_KEY, 'cga.workoutCues');
+});
+
+test('workout mode shows the work count down and the round, starts a timed step with the main button and says each change', async () => {
+    const page = await readFile(new URL('../../resources/js/Pages/Personal/WorkoutMode.vue', import.meta.url), 'utf8');
+    const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_me_workouts.json', import.meta.url), 'utf8'));
+    // The work count down: the same large figures as the rest, counted from the node's end time.
+    assert.match(page, /<div v-if="live\.work" class="wm-rest wm-work" role="timer" :aria-label="t\('c_me_workouts\.work_label'\)">/);
+    assert.match(page, /const work = computed\(\(\) => \(live\.value\?\.work \? restLeft\(live\.value\.work, now\.value, offset\.value\) : 0\)\);/);
+    assert.match(page, /<p class="wm-rest-left">\{\{ formatLeft\(work\) \}\}<\/p>/);
+    assert.match(page, /v-if="live\.rounds > 1 && !live\.plan_done"[^>]*>\{\{ t\('c_me_workouts\.round_of', \{ n: live\.round, of: live\.rounds \}\) \}\}/);
+    // The one main action: start a timed step that waits; during the work it ends the step early.
+    assert.match(page, /return \{ step: 'start', icon: 'play', label: t\('c_me_workouts\.start_step'/);
+    assert.match(page, /if \(phase\.value === 'work'\) return \{ step: 'done', icon: 'check', label: t\('c_me_workouts\.done_early'\) \};/);
+    // OK on the remote does what the main button says, so it starts the step.
+    assert.match(page, /if \(s === 'done' && mainAct\.value && mainAct\.value\.step !== 'done'\) s = mainAct\.value\.step;/);
+    // A timer that ran out is read from the node at once and again until the next state comes.
+    assert.match(page, /if \(due && now\.value - askedAt >= 2000\) \{ askedAt = now\.value; load\(\)/);
+    // Each change is said through the box voice first, in the language of the screens, from the catalogue.
+    assert.match(page, /if \(cue && cuesOn\.value\) speak\(t\(`c_me_workouts\.\$\{cue\.key\}`, cue\.values\), \{ url: SPEAK_URL, lang: locale\.value \}\);/);
+    assert.match(page, /<CheckboxField v-model="cuesOn">\{\{ t\('c_me_workouts\.speak_cues'\) \}\}<\/CheckboxField>/);
+    for (const key of ['cue_done', 'cue_ready', 'cue_rest', 'cue_rest_then', 'cue_round_work', 'cue_work', 'day_rounds', 'day_rounds_hint', 'done_early', 'round_of', 'rounds_n', 'speak_cues', 'start_step', 'timed_hint', 'work', 'work_label']) {
+        assert.ok(typeof en[key] === 'string' && en[key].length > 3, key);
+    }
+    // Every value a line names is given by cueFor.
+    assert.deepEqual(en.cue_round_work.match(/\{\w+\}/g).sort(), ['{name}', '{n}', '{rounds}', '{round}']);
+    assert.deepEqual(Object.keys(en), Object.keys(en).slice().sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))), 'the keys are in byte order');
+    // The program editor writes the rounds of a day.
+    const editor = await readFile(new URL('../../resources/js/Pages/Personal/Workouts.vue', import.meta.url), 'utf8');
+    assert.match(editor, /<Field :label="t\('c_me_workouts\.day_rounds'\)" :hint="t\('c_me_workouts\.day_rounds_hint'\)">/);
+    assert.match(editor, /v-model="d\.rounds" type="number" min="1" max="20"/);
+    assert.match(editor, /rounds: num\(d\.rounds\) \?\? 1/);
 });

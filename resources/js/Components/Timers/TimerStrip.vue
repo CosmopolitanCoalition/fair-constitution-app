@@ -10,6 +10,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { trapFocus } from '@/lib/focusTrap.js'; // lane F29-W3: Tab stays in the open layer
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+import { stripTimers } from '@/lib/timersOnPage.js';
+import { TIMER_STRIP, useCornerStack } from '@/composables/useCornerStack.js';
 import { clockOffset, formatLeft, isRinging, nextRead, secondsLeft } from '@/lib/timerClock.js';
 
 const { t } = useI18n();
@@ -19,7 +21,9 @@ let readTimer = null, tickTimer = null, beepTimer = null, gone = false, busy = f
 const onTimersPage = () => typeof window !== 'undefined' && window.location.pathname.startsWith('/workspace/timers');
 const all = computed(() => [...mine.value.map(x => ({ ...x, own: true })), ...room.value.map(x => ({ ...x, own: false }))]);
 const ringing = computed(() => all.value.filter(x => isRinging(x, now.value, offset.value) && (x.own || !silenced.value.includes(x.id))));
-const counting = computed(() => all.value.filter(x => !isRinging(x, now.value, offset.value)));
+const counting = computed(() => stripTimers(all.value.filter(x => !isRinging(x, now.value, offset.value))));
+const strip = ref(null);
+useCornerStack(strip, TIMER_STRIP); // the strip stands above the microphone line, never on it
 
 function lengthWords(seconds) {
     const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
@@ -109,7 +113,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div v-if="counting.length && !onTimersPage()" class="tmr-strip" role="status" :aria-label="t('c_personal.tmr_strip_label')">
+    <div v-if="counting.length && !onTimersPage()" ref="strip" class="tmr-strip" role="status" :aria-label="t('c_personal.tmr_strip_label')">
         <a v-for="x in counting.slice(0, 4)" :key="x.id" href="/workspace/timers" class="tmr-chip" :class="{ 'tmr-paused': x.status === 'paused' }">
             <span class="tmr-chip-name">{{ label(x) }}<template v-if="!x.own"> · {{ x.owner }}</template></span>
             <span class="tmr-chip-left">{{ formatLeft(secondsLeft(x, now, offset)) }}</span>
@@ -131,7 +135,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.tmr-strip { position: fixed; inset-inline-start: calc(var(--shell-rail-w, 0rem) + 0.75rem); bottom: calc(var(--frame-foot-h, 0rem) + 0.75rem); z-index: 900; display: grid; gap: 0.35rem; }
+.tmr-strip { position: fixed; inset-inline-start: calc(var(--shell-rail-w, 0rem) + 0.75rem); bottom: calc(var(--frame-foot-h, 0rem) + 0.75rem + var(--voice-chip-h, 0rem)); z-index: 900; display: grid; gap: 0.35rem; }
 .tmr-chip { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem;
     border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); text-decoration: none; font-size: 1rem; }
 .tmr-chip:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 1px; }

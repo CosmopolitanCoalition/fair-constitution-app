@@ -189,6 +189,13 @@ class UpdateCase(unittest.TestCase):
     def git_calls(self, word):
         return [c for c in self.box.calls if c[:3] == ["git", "-C", self.repo] and word in c]
 
+    def test_the_health_address_holds_the_port_when_the_web_port_is_bound_to_one_address(self):
+        for value, port in (("127.0.0.1:8181", "8181"), ("8099", "8099"), ("8099 # the web port", "8099"), ("odd", "8080")):
+            with open(os.path.join(self.repo, ".env"), "w") as f:
+                f.write("NGINX_HOST_PORT=%s\n" % value)
+            run = node_update.Run(self.box, self.s, self.repo, self.sdir, "r1", {"kind": "update"})
+            self.assertEqual("http://127.0.0.1:%s/up" % port, run.health_url)
+
     def test_an_update_runs_the_steps_in_order_and_records_them(self):
         st = self.go({"verb": "start", "kind": "update", "tag": "v2027.2.0"})
         self.assertEqual("done", st["status"], st)
@@ -389,6 +396,8 @@ class UpdateCase(unittest.TestCase):
         self.assertEqual("done", self.go({"verb": "start", "kind": "update", "tag": "v2027.2.0"})["status"])
         self.assertEqual(("new build", "new texts"), (read("build/manifest.json"), read("i18n/en.json")))
         self.assertFalse(os.path.exists(os.path.join(self.repo, "public", "build", "i18n")))
+        # The download and its unpacked copy are gone after the run. The start record of the run stays.
+        self.assertEqual([], [d for d in os.listdir(os.path.join(self.sdir, "runs")) if os.path.isdir(os.path.join(self.sdir, "runs", d))])
         self.assertEqual("done", self.go({"verb": "start", "kind": "rollback", "restore_data": False})["status"])
         self.assertEqual("old texts", read("i18n/en.json"))
         self.assertIn("old", read("build/manifest.json"))

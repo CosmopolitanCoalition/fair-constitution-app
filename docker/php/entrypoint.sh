@@ -293,7 +293,12 @@ fi
 # UI, and the php-fpm pool runs as www-data, so a read-only .env made those
 # saves fail with "Could not write .env: permission". Never world-readable — it
 # holds the APP_KEY + DB credentials.
-if [ -f /var/www/html/.env ]; then
+# PROBE first, as for the storage folder above: when www-data can already read and write the file,
+# nothing is changed. A box keeps the file owned by www-data with the group of the host account
+# (33:1000, mode 660), so the host account reads it for docker compose. An unconditional chgrp took
+# that group away at every start, and the next compose call of a box update failed with
+# "open .env: permission denied" (Defiant, 2026-12-23).
+if [ -f /var/www/html/.env ] && ! su -s /bin/sh www-data -c "test -r /var/www/html/.env && test -w /var/www/html/.env" 2>/dev/null; then
     chgrp www-data /var/www/html/.env 2>/dev/null || true
     chmod 660      /var/www/html/.env 2>/dev/null || true
 fi

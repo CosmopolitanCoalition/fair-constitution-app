@@ -66,6 +66,15 @@ done 3< "$OUT/MANIFEST.tsv"
 say "CHECKSUMS ok"
 [ "$CHECK_ONLY" = 1 ] && exit 0
 
+# The mark of the schema step goes to the disk at once (W-0794). A power cut that lost it after the
+# first table was loaded made the next fresh run stop with "fresh load refused", because that table
+# then held its rows. A row count kept before the first COPY of a table (.before, written to the disk
+# before the rows go) shows that this load passed the schema step already: the mark is put back.
+mark_migrated() { touch "$L/migrated"; sync "$L/migrated" "$L" 2>/dev/null || true; }
+if [ ! -f "$L/migrated" ] && ls "$L"/*.before >/dev/null 2>&1; then
+  mark_migrated
+  say "NOTE the mark of the schema step was lost in a stop. A row count kept before the first table shows the load began: the mark is put back"
+fi
 if [ "$FRESH" = 1 ] && [ ! -f "$L/migrated" ]; then
   # A fresh install has already loaded the schema. A kept table that holds more than the
   # few rows a plain install writes means this box has data of its own: refuse.
@@ -74,10 +83,7 @@ if [ "$FRESH" = 1 ] && [ ! -f "$L/migrated" ]; then
     [ "$n" -le 5 ] || { say "FATAL fresh load refused: $t holds $n rows in $TARGET"; exit 2; }
   done
   say "FRESH load into $TARGET: $(PG "select count(*) from migrations" </dev/null) migrations recorded"
-  touch "$L/migrated"
-  # On the disk before the first row. A power cut that lost this mark after the places were loaded made
-  # every later run stop with "fresh load refused" on its own rows.
-  sync "$L/migrated" "$L" 2>/dev/null
+  mark_migrated
 fi
 if [ ! -f "$L/migrated" ]; then
   if [ "$(PG "select count(*) from pg_database where datname='$TARGET'" postgres)" = 0 ]; then PG "create database \"$TARGET\"" postgres >/dev/null; say "database $TARGET created"; fi
@@ -86,7 +92,7 @@ if [ ! -f "$L/migrated" ]; then
   tail -5 "$L/migrate.out" | cut -c1-200 | tee -a "$LOG"
   grep -q "MIGRATE_EXIT=0" "$L/migrate.out" || { say "FATAL migrate failed, see $L/migrate.out"; exit 3; }
   say "MIGRATE end: $(PG "select count(*) from migrations") migrations recorded, $(PG "select count(*) from pg_tables where schemaname='public'") tables, $(( ($(date +%s)-T0)/60 )) min"
-  touch "$L/migrated"
+  mark_migrated
 fi
 
 # rows already in the kept tables after a plain install (seed rows would collide with the load)

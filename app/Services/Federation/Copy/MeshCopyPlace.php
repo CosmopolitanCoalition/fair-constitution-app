@@ -64,10 +64,12 @@ class MeshCopyPlace
         'approvals' => ['election_id' => 'elections'],
         'approval_standings' => ['race_id' => 'election_races'],
         'ballot_envelopes' => ['race_id' => 'election_races', 'referendum_question_id' => 'referendum_questions'],
+        'ballot_pool' => ['race_id' => 'election_races', 'referendum_question_id' => 'referendum_questions'],
         'ballots' => ['race_id' => 'election_races', 'referendum_question_id' => 'referendum_questions'],
         'tabulations' => ['race_id' => 'election_races'],
         'tabulation_rounds' => ['tabulation_id' => 'tabulations'],
         'race_results' => ['tabulation_id' => 'tabulations'],
+        'published_rankings' => ['tabulation_id' => 'tabulations'],
         'election_certifications' => ['election_id' => 'elections'],
         'election_audits' => ['election_id' => 'elections', 'race_id' => 'election_races'],
     ];

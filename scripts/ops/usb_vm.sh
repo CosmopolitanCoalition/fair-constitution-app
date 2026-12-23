@@ -15,6 +15,8 @@
 #   bash scripts/ops/usb_vm.sh hash                 the sha256 of the whole disk of the PC (only when it is off)
 #   bash scripts/ops/usb_vm.sh read PATH [PATH...]  print files of the installed system (only when it is off; the disk is read only)
 #   bash scripts/ops/usb_vm.sh new-disk             a new blank disk (only when it is off)
+#   bash scripts/ops/usb_vm.sh plug [MB]            plug a USB stick with a few small files into the running PC (W-0741; default 64 MB)
+#   bash scripts/ops/usb_vm.sh unplug               pull that stick out
 #   bash scripts/ops/usb_vm.sh remove               the PC, its disk and its container image leave this box
 #
 # Settings: VM_DIR (default ~/statecraft-vm/pc), VM_MEM_MB (3072), VM_DISK_GB (15), VM_CPUS (the cores of
@@ -37,7 +39,7 @@ make_image() {
   docker image inspect "$IMAGE" >/dev/null 2>&1 && return 0
   docker build -q -t "$IMAGE" - >/dev/null <<'DOCKER' || die "the container image of the PC could not be made"
 FROM debian:13
-RUN apt-get update && apt-get install -y --no-install-recommends socat qemu-utils \
+RUN apt-get update && apt-get install -y --no-install-recommends socat qemu-utils dosfstools mtools \
     $(if [ "$(dpkg --print-architecture)" = arm64 ]; then echo qemu-system-arm qemu-efi-aarch64; else echo qemu-system-x86 ovmf; fi) \
  && rm -rf /var/lib/apt/lists/*
 DOCKER
@@ -134,6 +136,30 @@ case "$cmd" in
       mount -o "ro,noload,loop,offset=$off" /vm/disk.raw /mnt || exit 1
       for f in "$@"; do for g in /mnt$f; do echo "== ${g#/mnt}"; if [ -d "$g" ]; then ls -la "$g"; else cat "$g"; fi; done; done' _ "$@" ;;
   new-disk) off; new_disk; echo "a blank disk of $DISK_GB GB" ;;
+  plug)
+    # W-0741: a USB stick is plugged in while the PC runs, as a person does. The stick is a file of this box with a
+    # label and a few small files (a text, a picture). The display of the installed system then shows its notice.
+    mb="${1:-64}"; [[ $mb =~ ^[0-9]{1,5}$ && $mb -ge 16 ]] || die "give the size of the stick in MB (16 or more)"
+    running || die "the PC is off"
+    [ ! -f "$DIR/plug.img" ] || die "a stick is plugged in already. Pull it out first (unplug)"
+    docker exec "$NAME" sh -c '
+      set -e; mb="$1"; d=$(mktemp -d); mkdir -p "$d/pictures" "$d/notes"
+      printf "This stick was plugged in by the desk (W-0741).\n" > "$d/hello.txt"
+      printf "A second text file, in a folder.\n" > "$d/notes/readme.txt"
+      printf "%s" iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg== | base64 -d > "$d/pictures/dot.png"
+      truncate -s "${mb}M" /vm/plug.img
+      if command -v mkfs.vfat >/dev/null 2>&1 && command -v mcopy >/dev/null 2>&1; then
+        mkfs.vfat -n DESKSTICK /vm/plug.img >/dev/null
+        mcopy -i /vm/plug.img -s "$d/hello.txt" "$d/notes" "$d/pictures" ::
+      else
+        mke2fs -q -F -t ext4 -L DESKSTICK -d "$d" /vm/plug.img
+      fi
+      rm -rf "$d"' _ "$mb" || { rm -f "$DIR/plug.img"; die "the stick could not be made"; }
+    monitor "drive_add 0 if=none,id=plug0,format=raw,file=/vm/plug.img" "device_add usb-storage,bus=usb.0,drive=plug0,id=plugdev0,removable=on"
+    echo "A USB stick of $mb MB is plugged in (label DESKSTICK: hello.txt, notes/readme.txt, pictures/dot.png)." ;;
+  unplug)
+    running && monitor "device_del plugdev0"
+    sleep 1; rm -f "$DIR/plug.img"; echo "The stick is pulled out." ;;
   remove) docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$DIR"; docker rmi "$IMAGE" >/dev/null 2>&1; echo "The PC and its disk are removed." ;;
   *) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

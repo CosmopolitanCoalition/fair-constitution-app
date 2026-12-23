@@ -125,10 +125,14 @@ class HandleTest(LabCase):
         self.bridge()
         self.assertTrue(host_lab._LOCK.acquire(blocking=False))
         try:
-            code, out = host_lab.handle({"verb": "tree-status"})
+            code, out = host_lab.handle({"verb": "tree-diff"})
+            # The open page reads the state every few seconds. That read never waits and never holds up a step.
+            seen, _ = host_lab.handle({"verb": "tree-status"})
         finally:
             host_lab._LOCK.release()
         self.assertEqual((code, out["reason"]), (429, "busy"))
+        self.assertEqual(seen, 200)
+        self.assertFalse(host_lab._LOCK.locked())
 
     def test_a_box_with_no_lab_program_says_so(self):
         self.bridge()

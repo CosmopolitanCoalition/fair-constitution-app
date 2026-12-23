@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Ballot;
+use App\Domain\Ballots\BallotBox;
 use Illuminate\Console\Command;
 
 /**
@@ -31,7 +31,7 @@ class ElectionsReceiptCheckCommand extends Command
             return self::FAILURE;
         }
 
-        $ballot = Ballot::query()->where('ballot_hash', $hash)->first(['cast_bucket', 'counted']);
+        $ballot = app(BallotBox::class)->receipt($hash);
 
         if ($ballot === null) {
             $this->warn('Not found — check for typos; hashes are 64 characters.');
@@ -41,8 +41,8 @@ class ElectionsReceiptCheckCommand extends Command
 
         $this->info(sprintf(
             'Found. Cast %s; counted: %s.',
-            $ballot->cast_bucket?->toIso8601String() ?? 'unknown',
-            $ballot->counted ? 'yes' : 'no',
+            $ballot['cast_bucket']?->toIso8601String() ?? 'unknown',
+            $ballot['counted'] ? 'yes' : 'no',
         ));
         $this->line('This proves a ballot with this receipt exists — it reveals nothing about who cast it or how (Art. II).');
 

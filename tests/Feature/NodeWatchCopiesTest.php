@@ -644,7 +644,7 @@ class NodeWatchCopiesTest extends TestCase
         $root = $this->dir.'/private';
         app(BackupStore::class)->ensure($root.'/letters');
         file_put_contents($root.'/letters/plan.txt', str_repeat("The plan of the summer garden.\n", 40));
-        file_put_contents($root.'/picture.bin', random_bytes(30000));
+        file_put_contents($root.'/picture.bin', random_bytes(250000));
         for ($i = 0; $i < 5; $i++) {
             file_put_contents("$root/small-$i.txt", 'Small file '.$i);
         }
@@ -712,7 +712,7 @@ class NodeWatchCopiesTest extends TestCase
         $this->assertLessThan((int) $copies['files']->chunks / 2, $fetches() - $before, 'Only the parts that hold the file are read.');
         $big = $drill('files', ['kind' => 'file', 'table' => 'private/picture.bin']);
         $this->assertSame('matches', $big['status'], (string) $big['error']);
-        $this->assertSame(30000, $big['result']['bytes']);
+        $this->assertSame(250000, $big['result']['bytes']);
         // With no name the box takes one file.
         $any = $drill('files', ['kind' => 'file']);
         $this->assertSame('matches', $any['status'], (string) $any['error']);

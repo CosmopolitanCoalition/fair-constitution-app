@@ -7,10 +7,10 @@ use Illuminate\Http\Client\PendingRequest;
 /**
  * Lane monitoring (W-0724): every address and field name the node uses with Zabbix, in one place.
  *
- * UNVERIFIED: the method names, parameters and fields below follow the Zabbix API reference of
- * version 6 and 7 (problem.get, event.get, JSON-RPC 2.0 at api_jsonrpc.php, the API token as a
- * bearer token). They were not tried against a real Zabbix server. Change them here, and only
- * here, when a real server answers differently.
+ * Tried against a real server: Zabbix 7.0.33, on 2026-12-23 (work row W-0724). problem.get and
+ * event.get at api_jsonrpc.php (JSON-RPC 2.0, the API token as a bearer token) answer with the
+ * fields below; every value comes as text. The recorded answers are in tests/fixtures/monitoring/zabbix_7_0.
+ * Change a name here, and only here, when another version answers differently.
  *
  * The client comes from Integrations::client: the owner's own address and API token. The node
  * only reads. It never changes anything in Zabbix.
@@ -21,7 +21,10 @@ class ZabbixAdapter
     public const ENDPOINT = '/api_jsonrpc.php';
 
     /** The fields of one problem in the problem.get answer. */
-    public const PROBLEM_FIELDS = ['id' => 'eventid', 'name' => 'name', 'severity' => 'severity', 'clock' => 'clock'];
+    public const PROBLEM_FIELDS = ['id' => 'eventid', 'name' => 'name', 'severity' => 'severity', 'clock' => 'clock', 'acknowledged' => 'acknowledged'];
+
+    /** The value of "acknowledged" that means somebody acknowledged the problem in Zabbix. */
+    public const ACKNOWLEDGED = '1';
 
     /**
      * The fields of the JSON body the inbound push address takes. A Zabbix webhook media type
@@ -39,7 +42,7 @@ class ZabbixAdapter
      * The open problems, read in bounded pages from the oldest to the newest.
      * "complete" is false when the last page was full and the read stopped at max_pages.
      *
-     * @return array{items: list<array{id: string, host: string, name: string, severity: int}>, complete: bool}
+     * @return array{items: list<array{id: string, host: string, name: string, severity: int, acknowledged: bool}>, complete: bool}
      */
     public function openProblems(PendingRequest $client, int $pageSize, int $maxPages): array
     {
@@ -65,6 +68,7 @@ class ZabbixAdapter
                     $items[$id] = [
                         'id' => (string) $id, 'host' => $hosts[$id] ?? '', 'name' => (string) ($row[self::PROBLEM_FIELDS['name']] ?? ''),
                         'severity' => (int) ($row[self::PROBLEM_FIELDS['severity']] ?? 0),
+                        'acknowledged' => (string) ($row[self::PROBLEM_FIELDS['acknowledged']] ?? '') === self::ACKNOWLEDGED,
                     ];
                 }
             }

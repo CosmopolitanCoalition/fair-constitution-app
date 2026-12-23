@@ -152,6 +152,13 @@ const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'fold
                     <template v-if="state.database">
                         <dt>{{ t('c_personal.bkr_database_tables') }}</dt>
                         <dd>{{ t('c_personal.bkr_database_tables_fmt', { written: state.database.tables, left_out: state.database.left_out }) }}</dd>
+                        <template v-if="state.database.last_test">
+                            <dt>{{ t('c_personal.bkr_database_test') }}</dt>
+                            <dd>
+                                <StateChip :state="state.database.last_test.status">{{ t(`c_personal.bkd_status_${state.database.last_test.status}`) }}</StateChip> {{ when(state.database.last_test.at) }}
+                                <span v-if="state.database.last_test.detail" class="bx-detail">{{ state.database.last_test.detail }}</span>
+                            </dd>
+                        </template>
                     </template>
                 </dl>
             </FrameCard>

@@ -24,6 +24,9 @@ class KioskTicketApiController extends Controller
         return response()->json([
             'url' => URL::temporarySignedRoute('kiosk.enter', now()->addMinutes(2), ['key' => $keyId, 'to' => $data['to'] ?? \App\Support\HomePage::PATH, 'n' => Str::random(12)]),
             'expires_in' => 120,
+            // W-0741: the id of this display's key (not the key). The box writes it into the settings of its device
+            // service, so its USB drives and Bluetooth answer this display only. A manager reads the same id on the display page.
+            'display' => $keyId,
         ]);
     }
 }

@@ -1,0 +1,30 @@
+# The Debian packages the Raspberry Pi 3B+ card carries (set pi3 of build-pi.sh, W-0815).
+# One name per line. No Docker and no database: this Pi runs the screen and the voice satellite.
+# The screen of the box (scripts/install-kiosk-display.sh).
+cage
+chromium
+curl
+ca-certificates
+# The screen share of a call on that screen, and the sound session of the room voice.
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+pipewire
+pipewire-pulse
+pipewire-bin
+wireplumber
+rtkit
+# The voice satellite (scripts/install/room-headless.sh with ROOM_SPEECH=node).
+python3
+python3-venv
+ffmpeg
+# Packages the ones above only recommend. The card installs no recommended package.
+dbus-user-session
+libpam-systemd
+libgl1-mesa-dri
+fonts-dejavu-core
+fonts-liberation
+fonts-noto-core
+fonts-noto-cjk
+fonts-noto-color-emoji
+# The memory of a Pi 3B+ is 1 GB: the kernel must not stop the whole box when the browser grows.
+earlyoom

@@ -5,7 +5,7 @@ namespace App\Services\Backup;
 /**
  * The backup folders of this node and the facts every backup kind shares.
  *
- * One folder per kind (people, matrix, files) under the backup root. Each backup is a sub-folder
+ * One folder per kind (people, matrix, files, database) under the backup root. Each backup is a sub-folder
  * named by its UTC time. A backup is complete when it holds `manifest.json`. The manifest names
  * every file of the backup with its SHA-256, so one check serves all kinds. Sizes that depend on
  * the box (rows per batch, bytes per archive part, parallel jobs) are worked out here.
@@ -169,6 +169,17 @@ class BackupStore
         }
 
         return $gone;
+    }
+
+    /**
+     * How many hourly backups the size of $dir to keep: two days of them, or fewer when they would
+     * take more than a twentieth of the free disk, and never fewer than two.
+     */
+    public function keepHourly(string $dir): int
+    {
+        $room = (float) (@disk_free_space($dir) ?: 0) / 20;
+
+        return (int) max(2, min(48, floor($room / max(1, $this->bytes($dir)))));
     }
 
     /** Deletes a folder and what it holds. Links are removed, never followed. */

@@ -327,6 +327,15 @@ class ZoneData
                     if (is_array($dkim)) {
                         $add($dkim['host'], 'TXT', implode(' ', array_map(fn ($p) => '"'.$p.'"', $dkim['pieces'])), 'service', $service);
                     }
+                    // W-0501: a household or an organization with a name here has mail addresses under its own name.
+                    // A name with a record of its own is no longer covered by "*", so it gets its address records too.
+                    foreach ($this->groupNames() as $label) {
+                        $here($label, 'service', $service);
+                        $here('*.'.$label, 'service', $service);
+                        $add($label, 'MX', '10 mail', 'service', $service);
+                        $add($label, 'TXT', '"v=spf1 mx -all"', 'service', $service);
+                        $add('_dmarc.'.$label, 'TXT', '"v=DMARC1; p=quarantine"', 'service', $service);
+                    }
                     break;
                 case 'mail_apps':
                     $add('_imaps._tcp', 'SRV', '0 1 993 mail', 'service', $service);
@@ -378,6 +387,24 @@ class ZoneData
     }
 
     /**
+     * The names of the households and organizations directly under this box, without a name that a box
+     * below this one holds. NodeMailDomains::all() takes mail for the same names.
+     *
+     * @return list<string>
+     */
+    private function groupNames(): array
+    {
+        if (! Schema::hasTable('addresses')) {
+            return [];
+        }
+        $held = array_values(array_filter(array_column($this->children(), 'relative')));
+
+        return DB::table('addresses')->where('zone', $this->name())->where('sub', '')->whereIn('owner_type', ['household', 'organization'])
+            ->orderBy('local')->limit(500)->pluck('local')->map(fn ($v) => (string) $v)
+            ->reject(fn ($label) => self::nameTaken($label, $held))->unique()->values()->all();
+    }
+
+    /**
      * The zone number. A resolver takes a zone again only when this number rises. It is the time
      * of the last change to the zone row, to a community link or to a relay.
      */
@@ -398,6 +425,10 @@ class ZoneData
             if (Schema::hasTable($table)) {
                 $latest[] = DB::table($table)->max('updated_at');
             }
+        }
+        // The households and organizations with a name here have mail records in the zone.
+        if ($this->name() !== null && Schema::hasTable('addresses')) {
+            $latest[] = DB::table('addresses')->where('zone', $this->name())->whereIn('owner_type', ['household', 'organization'])->max('updated_at');
         }
         $serial = 1;
         foreach ($latest as $at) {

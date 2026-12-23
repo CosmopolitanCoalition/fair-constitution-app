@@ -45,6 +45,9 @@ CONF_NAME=kiosk.conf
 LAUNCHER=/usr/local/bin/statecraft-kiosk-browser
 # The start gate and the watch of the screen (kiosk/screen-wait.sh), read by the start program.
 LIB=/usr/local/lib/statecraft-kiosk/screen-wait.sh
+# The writer of the browser rules (kiosk/browser-policy.sh). This script runs it, and the display
+# service runs it as root before each start of the screen.
+POLICY_LIB=/usr/local/lib/statecraft-kiosk/browser-policy.sh
 APP_DIR=$(cd "$(dirname "$0")/.." && pwd)
 UNIT=/etc/systemd/system/statecraft-kiosk.service
 PAM=/etc/pam.d/statecraft-kiosk
@@ -119,7 +122,7 @@ if [ "$mode" = remove ]; then
   if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then
     systemctl disable --now statecraft-kiosk.service >/dev/null 2>&1 || true
   fi
-  rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER" "$root$LIB"
+  rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER" "$root$LIB" "$root$POLICY_LIB"
   for d in $POLICY_DIRS; do rm -f "$root$d/$POLICY_NAME"; done
   if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then systemctl daemon-reload || true; fi
   say "The display session is removed. The settings file and the display account are kept."
@@ -318,7 +321,18 @@ mkdir -p "$profile"
 . "$lib"
 # The desk driver port (KIOSK_DRIVE_PORT, off by default): 127.0.0.1 only, a port number only.
 drive_flags=$(screen_drive_flags "$(setting KIOSK_DRIVE_PORT)")
-screen_target() { SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"; }
+# W-0741: the box code of the device service of this account (device-control/display_key.py), when there is one.
+# The node hands it back to the device service with the display that opens here, so the USB drives and Bluetooth
+# of this box answer this display. With no device service the address is as before.
+box_code() {
+  f="${XDG_CONFIG_HOME:-$HOME/.config}/statecraft-device/box_code"
+  if [ -r "$f" ]; then tr -cd 'a-f0-9' < "$f" | cut -c1-32; fi
+}
+screen_target() {
+  box=$(box_code)
+  SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"
+  [ "${#box}" != 32 ] || SCREEN_URL="$SCREEN_URL&box=$box"
+}
 screen_browser() {
   # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
   exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags \
@@ -335,33 +349,20 @@ say "Start program: $root$LAUNCHER (with $root$LIB)"
 # dialog, downloads, the file chooser, private and guest windows, and the file, view-source and
 # browser-internal addresses. They apply to every Chromium and Chrome on this box, so a box that
 # is also a desktop computer sets LOCK_BROWSER=no.
-for d in $POLICY_DIRS; do
-  if [ "$lock_browser" = yes ]; then
-    mkdir -p "$root$d"
-    put_file "$root$d/$POLICY_NAME" 644 <<'POLICY'
-{
-  "DeveloperToolsAvailability": 2,
-  "PrintingEnabled": false,
-  "DownloadRestrictions": 3,
-  "AllowFileSelectionDialogs": false,
-  "IncognitoModeAvailability": 1,
-  "BrowserGuestModeEnabled": false,
-  "BrowserAddPersonEnabled": false,
-  "BrowserSignin": 0,
-  "SyncDisabled": true,
-  "PasswordManagerEnabled": false,
-  "TaskManagerEndProcessEnabled": false,
-  "EditBookmarksEnabled": false,
-  "ExternalProtocolDialogShowAlwaysOpenCheckbox": false,
-  "URLBlocklist": ["file://*", "view-source:*", "chrome://*", "chrome-untrusted://*", "devtools://*", "chrome-extension://*", "javascript://*", "mailto:*", "tel:*", "sms:*", "ssh:*", "ftp://*"]
-}
-POLICY
-  elif [ -e "$root$d/$POLICY_NAME" ]; then
-    rm -f "$root$d/$POLICY_NAME"
-    CHANGED="$CHANGED $root$d/$POLICY_NAME"
-  fi
-done
-if [ "$lock_browser" = yes ]; then say "Browser rules: $POLICY_NAME in each browser policy folder"; else say "Browser rules: off (LOCK_BROWSER=no)"; fi
+# Operator ruling 2026-12-23 (desk-tool-on-locked-screen): the rule "no developer tools" is off only
+# while the desk tool port (KIOSK_DRIVE_PORT) is set to a valid number. One program writes the rules
+# from the settings file (kiosk/browser-policy.sh). It runs here, and the display service runs it as
+# root before each start of the screen, so the rule follows the setting with no install run.
+[ -r "$APP_DIR/kiosk/browser-policy.sh" ] || fail "kiosk/browser-policy.sh is absent in $APP_DIR. Run this script from the code folder."
+put_file "$root$POLICY_LIB" 755 < "$APP_DIR/kiosk/browser-policy.sh"
+policy_out=$(KIOSK_POLICY_DIRS="$POLICY_DIRS" sh "$APP_DIR/kiosk/browser-policy.sh" --root "$root" --conf "$conf") || fail "the browser rules could not be written"
+for f in $(printf '%s\n' "$policy_out" | sed -n 's/^changed //p'); do CHANGED="$CHANGED $f"; done
+case "$(KIOSK_POLICY_DIRS="$POLICY_DIRS" sh "$APP_DIR/kiosk/browser-policy.sh" --root "$root" --conf "$conf" --state)" in
+  rules=off) say "Browser rules: off (LOCK_BROWSER=no)" ;;
+  tools=on*) say "Browser rules: $POLICY_NAME in each browser policy folder"
+             say "Note: the desk tool port is set (KIOSK_DRIVE_PORT), so the developer tools of the browser are allowed. Empty the setting and restart the screen when the desk run ends." ;;
+  *) say "Browser rules: $POLICY_NAME in each browser policy folder" ;;
+esac
 
 # 5. The sign-in rules of the display session, and the service that owns the first screen.
 mkdir -p "$root$(dirname "$PAM")" "$root$(dirname "$UNIT")"
@@ -397,6 +398,7 @@ Conflicts=getty@tty1.service
 Type=simple
 User=$kiosk_user
 PAMName=statecraft-kiosk
+ExecStartPre=-+/bin/sh $POLICY_LIB
 ExecStart=$cage_bin -- $LAUNCHER
 $stop_line
 Restart=always

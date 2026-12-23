@@ -126,11 +126,13 @@ async function copy(text) {
 
 /* Buttons */
 const connected = computed(() => (state.value.providers || []).filter(p => accountOf(p.id)));
-const button = ref({ provider: '', name: '', amount: '', currency: 'USD', interval: 'once', listed: true });
+const button = ref({ provider: '', name: '', amount: '', currency: 'USD', interval: 'once', listed: true, gift: false, minimum: '', suggested: '' });
 const buttonProvider = computed(() => (state.value.providers || []).find(p => p.id === (button.value.provider || connected.value[0]?.id)) || null);
 async function addButton() {
-    const b = { ...button.value, provider: button.value.provider || connected.value[0]?.id || '', amount: button.value.amount || null };
-    if (await call('/buttons', 'POST', b, t('c_personal.pay_button_added'))) button.value = { ...button.value, name: '', amount: '' };
+    const b = { ...button.value, provider: button.value.provider || connected.value[0]?.id || '', amount: button.value.gift ? null : button.value.amount || null, kind: button.value.gift ? 'gift' : null, minimum: button.value.minimum || null, suggested: String(button.value.suggested).split(/[\s;]+/).filter(Boolean) };
+    if (b.amount) { b.minimum = null; b.suggested = []; }
+    delete b.gift;
+    if (await call('/buttons', 'POST', b, t('c_personal.pay_button_added'))) button.value = { ...button.value, name: '', amount: '', minimum: '', suggested: '' };
 }
 const changeButton = (b, data) => call(`/buttons/${b.id}`, 'POST', data, t('c_personal.pay_saved'));
 const removeButton = b => { if (window.confirm(t('c_personal.pay_button_remove_confirm', { name: b.name }))) call(`/buttons/${b.id}`, 'DELETE', null, t('c_personal.pay_removed')); };
@@ -312,7 +314,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
             <p>{{ t('c_personal.pay_buttons_body') }}</p>
             <ul v-if="state.buttons.length">
                 <li v-for="b in state.buttons" :key="b.id">
-                    <strong>{{ b.name }}</strong>
+                    <strong>{{ b.name }}</strong> <span v-if="b.kind === 'gift'" class="frame-chip">{{ t('c_personal.pay_kind_gift') }}</span>
                     <span class="muted"> {{ b.amount ? `${b.amount} ${b.currency}` : t('c_personal.pay_amount_open') }} · {{ t(`c_personal.pay_interval_${b.interval}`) }}</span>
                     <p><code>{{ payAddress(b) }}</code> <Btn variant="ghost" @click="copy(payAddress(b))">{{ copied === payAddress(b) ? t('c_personal.pay_copied') : t('c_personal.pay_copy') }}</Btn></p>
                     <CheckboxField :model-value="b.active" :disabled="busy" @update:model-value="v => changeButton(b, { active: v })">{{ t('c_personal.pay_button_active') }}</CheckboxField>
@@ -333,9 +335,18 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                 <Field :label="t('c_personal.pay_button_name')">
                     <template #control="{ id }"><input :id="id" v-model="button.name" class="field-input" maxlength="80" autocomplete="off"></template>
                 </Field>
-                <Field :label="t('c_personal.pay_button_amount')" :hint="t('c_personal.pay_button_amount_hint')">
+                <CheckboxField v-model="button.gift">{{ t('c_personal.pay_button_gift') }}</CheckboxField>
+                <Field v-if="!button.gift" :label="t('c_personal.pay_button_amount')" :hint="t('c_personal.pay_button_amount_hint')">
                     <template #control="{ id }"><input :id="id" v-model="button.amount" class="field-input" inputmode="decimal" maxlength="12" autocomplete="off"></template>
                 </Field>
+                <template v-if="button.gift || !button.amount">
+                    <Field :label="t('c_personal.pay_button_suggested')" :hint="t('c_personal.pay_button_suggested_hint')">
+                        <template #control="{ id }"><input :id="id" v-model="button.suggested" class="field-input" maxlength="80" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.pay_button_minimum')" :hint="t('c_personal.pay_button_minimum_hint')">
+                        <template #control="{ id }"><input :id="id" v-model="button.minimum" class="field-input" inputmode="decimal" maxlength="12" autocomplete="off"></template>
+                    </Field>
+                </template>
                 <Field :label="t('c_personal.pay_button_currency')">
                     <template #control="{ id }">
                         <select :id="id" v-model="button.currency" class="field-input">
@@ -364,6 +375,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                     <tr>
                         <SortTh :sort="tableSort" col="paid_at" scope="col">{{ t('c_personal.pay_report_when') }}</SortTh>
                         <SortTh :sort="tableSort" col="button" scope="col">{{ t('c_personal.pay_report_button') }}</SortTh>
+                        <SortTh :sort="tableSort" col="kind" scope="col">{{ t('c_personal.pay_report_kind') }}</SortTh>
                         <SortTh :sort="tableSort" col="amount" scope="col">{{ t('c_personal.pay_report_amount') }}</SortTh>
                         <SortTh :sort="tableSort" col="payer_name" scope="col">{{ t('c_personal.pay_report_payer') }}</SortTh>
                         <SortTh :sort="tableSort" col="provider_ref" scope="col">{{ t('c_personal.pay_report_ref') }}</SortTh>
@@ -373,6 +385,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                     <tr v-for="r in sortedRows" :key="r.id">
                         <td :data-label="t('c_personal.pay_report_when')">{{ day(r.paid_at) }}</td>
                         <td :data-label="t('c_personal.pay_report_button')">{{ r.button || '' }}</td>
+                        <td :data-label="t('c_personal.pay_report_kind')">{{ t(`c_personal.pay_kind_${r.kind || 'payment'}`) }}</td>
                         <td :data-label="t('c_personal.pay_report_amount')">{{ r.amount }}</td>
                         <td :data-label="t('c_personal.pay_report_payer')">{{ r.payer_name || '' }}</td>
                         <td :data-label="t('c_personal.pay_report_ref')"><code>{{ r.provider_ref || '' }}</code></td>

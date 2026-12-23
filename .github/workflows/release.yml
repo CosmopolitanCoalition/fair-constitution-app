@@ -5,6 +5,15 @@
 # the image to the GitHub container registry, and attaches the files and their
 # checksum list to the GitHub release. scripts/release/build-release.sh runs
 # the same steps on a computer.
+#
+# The release has two readers (W-0816). The light install reads cga-assets,
+# images, VERSION and SHA256SUMS. The update page of a node reads RELEASE.json
+# inside the tag and downloads the interface file it names
+# (interface-build-<version>.tar.gz), checked against the sha256 in
+# RELEASE.json. This run attaches that file too: the one it makes from its own
+# build when the bytes are the same, else the one already attached to the
+# release from the desk. scripts/release/release_set.py checks the whole set
+# before anything is attached; a set with a fault is not published.
 name: release
 
 on:
@@ -46,10 +55,18 @@ jobs:
           # The whole public folder of the release: the built files plus the tracked ones
           # (manifest.webmanifest, sw.js, icons, favicon). nginx on the light box serves this folder.
           git ls-files -z public | xargs -0 tar -czf "cga-assets-${{ steps.v.outputs.version }}.tar.gz" public/build public/i18n
+      - name: The interface file of the update page, from this build
+        run: |
+          # Taken only when its sha256 is the one RELEASE.json holds. When it differs, the publish
+          # job looks for the file the desk attached.
+          python3 scripts/release/release_set.py interface "${{ steps.v.outputs.version }}" --out made --build public/build \
+            || echo "::warning::This build did not give the interface file RELEASE.json names. The publish job looks for the attached one."
       - uses: actions/upload-artifact@v4
         with:
           name: assets
-          path: cga-assets-${{ steps.v.outputs.version }}.tar.gz
+          path: |
+            cga-assets-${{ steps.v.outputs.version }}.tar.gz
+            made/interface-build-*.tar.gz
 
   image:
     runs-on: ubuntu-latest
@@ -82,23 +99,42 @@ jobs:
     runs-on: ubuntu-latest
     needs: [assets, image]
     steps:
+      - uses: actions/checkout@v4
       - name: Image name (the registry takes lower case only)
         run: echo "IMAGE_REPO=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/fair-constitution-app" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
           name: assets
-      - name: Image list, version file and checksum list
+          path: got
+      - name: Image list and version file
         run: |
           v="${{ needs.assets.outputs.version }}"
-          printf 'app=%s@%s\n' "$IMAGE_REPO" "${{ needs.image.outputs.digest }}" > "images-$v.txt"
-          printf '%s\n' "$v" > VERSION
-          sha256sum "cga-assets-$v.tar.gz" "images-$v.txt" VERSION > SHA256SUMS
-          cat SHA256SUMS
+          mkdir -p release-set
+          mv "got/cga-assets-$v.tar.gz" release-set/
+          printf 'app=%s@%s\n' "$IMAGE_REPO" "${{ needs.image.outputs.digest }}" > "release-set/images-$v.txt"
+          printf '%s\n' "$v" > release-set/VERSION
+      - name: The interface file of the update page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v="${{ needs.assets.outputs.version }}"
+          # A file the desk attached before this run (scripts/release/build-release.sh --push).
+          mkdir -p attached
+          gh release download "v$v" --repo "${{ github.repository }}" --pattern 'interface-build-*.tar.gz' --dir attached 2>/dev/null || true
+          have=()
+          for f in got/made/interface-build-*.tar.gz attached/interface-build-*.tar.gz; do [ -f "$f" ] && have+=(--have "$f"); done
+          python3 scripts/release/release_set.py interface "$v" --out release-set "${have[@]}"
+      - name: Checksum list, and the check of the whole set
+        run: |
+          v="${{ needs.assets.outputs.version }}"
+          python3 scripts/release/release_set.py sums "$v" release-set
+          python3 scripts/release/release_set.py check "$v" release-set
       - name: Attach the files to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           v="${{ needs.assets.outputs.version }}"
+          python3 -c 'import json; print(json.load(open("RELEASE.json", encoding="utf-8")).get("notes") or "Prebuilt app image and interface files.")' > notes.txt
           gh release view "v$v" --repo "${{ github.repository }}" >/dev/null 2>&1 \
-            || gh release create "v$v" --repo "${{ github.repository }}" --title "v$v" --notes "Prebuilt app image and interface files for the light install."
-          gh release upload "v$v" --repo "${{ github.repository }}" --clobber "cga-assets-$v.tar.gz" "images-$v.txt" VERSION SHA256SUMS
+            || gh release create "v$v" --repo "${{ github.repository }}" --title "v$v" --notes-file notes.txt
+          gh release upload "v$v" --repo "${{ github.repository }}" --clobber release-set/*

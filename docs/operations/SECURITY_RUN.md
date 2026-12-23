@@ -120,6 +120,7 @@ The sweep test fails for any route that changes data (POST, PUT, PATCH, DELETE) 
 | /api/setup/personal/owner | first run | retired; answers 410 and writes nothing |
 | /api/setup/step/{step} | first run | the one save address of the setup flow; before any account exists only the first visitor answers, after that the step list filter and the step handler decide who answers each step |
 | /api/setup/wizard/step1/detect | first run | reads counts only; writes nothing |
+| /site/{slug}/forms/{block} | public form | a visitor sends the form of a published site; the site and the block are looked up, the fields come from the block, throttled per sender |
 | /api/setup/people/email-known | public form | the sign-up form asks if an email has an account; answers nothing while this visitor may not sign up; throttled; writes nothing |
 | /api/flows/{flow}/answer | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box (the first start) while the box has no account, and only from the one device that holds the run (BoxClaim); the handler refuses everyone else |
 | /api/flows/{flow}/position | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box (the first start) while the box has no account, and only from the one device that holds the run (BoxClaim); the handler refuses everyone else |
@@ -425,7 +426,7 @@ There are two display models in the repository:
 | A login shell | Fixed. The installer gave a new account `/bin/sh`. It now gives `nologin` (or `/bin/false`). An account that existed before is not changed; the installer prints the command to change it. |
 | The password | Locked (`passwd -l`). The account cannot sign in by hand. |
 | File addresses, view-source, browser pages | Fixed. With `LOCK_BROWSER=yes` (the default) the installer writes browser rules that block `file://`, `view-source:`, `chrome://`, `devtools://`, extension pages and the external protocols `mailto:`, `tel:`, `sms:`, `ssh:`. |
-| Developer tools | Fixed: off (`DeveloperToolsAvailability` 2). |
+| Developer tools | Off (`DeveloperToolsAvailability` 2). One exception by the operator ruling of 2026-12-23: while the desk tool port `KIOSK_DRIVE_PORT` is set to a number from 1024 to 65535 in `/etc/statecraft-kiosk/kiosk.conf`, the value is 1, so the desk tool can steer the page through 127.0.0.1. The display service writes the rule as root before each start of the screen (`kiosk/browser-policy.sh`); it reads only that file, which only root writes. Every other rule stays on. `check_box.sh` gives a notice while the port is set and a CHECK when the tools are allowed with no port. |
 | Downloads, the print dialog, the file chooser | Fixed: off (`DownloadRestrictions` 3, `PrintingEnabled` false, `AllowFileSelectionDialogs` false). |
 | A second window, a private or guest window | Private and guest windows are off. A new normal window opens full screen in the same browser and shows only blocked or node pages. |
 | The files of another person | The account's own home is now mode 700. It is in no group of another person. Whether it can open another home depends on that home's mode: `check_box.sh` checks every folder under /home. |
@@ -633,8 +634,10 @@ Private text is kept as its SHA-256 digest and its length (`App\Domain\Engine\Re
   credential opens.
 - The key is `BACKUP_SEAL_KEY` when it is set, else the `APP_KEY` of the box that made the backup.
   The backup holds only a short key id. The key is never in the backup folder.
-- `backup:database`, `backup:files` and `backup:matrix` are not sealed yet. Keep them on an
-  encrypted disk or an encrypted bucket. `backup:database` includes `user_secrets` and
+- `backup:database`, `backup:files` and `backup:matrix` are sealed with the same key, file by file,
+  and their list of files is signed. Archive names are plain numbers; the names of people's files are
+  inside the seal. `backup:deliver` sends sealed backups only, so the second place cannot read them.
+  A backup of these kinds made before 2026-12-23 has no seal and stays on the box. `backup:database` includes `user_secrets` and
   `credential_owner_keys`, which stay sealed under `APP_KEY` inside it.
 - After `security:rotate-app-key`, a people backup made before the rotation opens only with the
   old key, unless `BACKUP_SEAL_KEY` was set. Keep the old key with those backups until they age out.
@@ -665,8 +668,11 @@ The operator runs these steps. Nothing here runs by itself.
    It ends with "Restore done".
 8. Prove every row is there: run `php artisan backup:restore-people --from=<folder> --live --missing-only`.
    Every table must show 0 written.
-9. Files: `php artisan backup:restore-files --from=<files folder> --into=<empty scratch folder> --keep`,
-   then copy the scratch folder into the storage folder of the new box.
+9. Files: `php artisan backup:restore-files --from=<files folder> --into=<empty scratch folder> --live`.
+   Each file is compared with its hash and put into the file folder it came from. A file that is there
+   already stays as it is. Add `--key-file=<file>` when the new box has another key than the old one.
+   Chat: `php artisan backup:restore-matrix --from=<chat folder>` makes scratch databases and compares
+   every row count. To use them, stop the chat server and give them the names `matrix` and `matrix_auth`.
 10. Sign in as a real person. Check: the household page lists the same members, a stored
     credential reveals with the password, the second factor asks for a code, notes and tasks are there.
 11. Record the date, the backup folder name, the counts of step 1 and step 8, and any refusal, in
