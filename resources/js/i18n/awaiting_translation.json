@@ -615,7 +615,7 @@
       "zu"
     ],
     "page_texts": 22621,
-    "server_texts": 7784,
+    "server_texts": 7783,
     "groups": [
       {
         "languages": "all",
@@ -3353,7 +3353,6 @@
           "How much",
           "How often the self-draining heartbeat pulls peer tails.",
           "I am getting your new mail. Say read my mail in a moment.",
-          "I am on my way.",
           "I can change only these settings: :settings.",
           "I can no longer read that item, so nothing was saved.",
           "I can read devices and sensors through Home Assistant. It is not connected. Connect it under Connected services.",
