@@ -7,10 +7,16 @@ use Illuminate\Http\Client\PendingRequest;
 /**
  * Lane monitoring (W-0739): every address and field name the node uses with a UniFi controller, in one place.
  *
- * UNVERIFIED: the paths and fields below follow the UniFi Network integration API (an API key in the
- * X-API-KEY header, sites, devices and clients under /proxy/network/integration/v1 with offset and
- * limit) and the older site health call for the internet line. They were not tried against a real
- * controller. Change them here, and only here, when a real controller answers differently.
+ * Seen on a real self-hosted UniFi Network Application 10.6.109 on 2026-12-23 (work row W-0739),
+ * with no key: it serves /integration/v1/sites with no prefix, and it answers a path under
+ * /proxy/network (the prefix of a UniFi console) with a web page, code 200. So the read first
+ * finds the prefix (see prefix()).
+ *
+ * UNVERIFIED: the fields of a site, a device, a client and the health answer below follow the
+ * UniFi Network integration API (an API key in the X-API-KEY header, offset and limit) and the
+ * older site health call. They were not read from a real controller that holds devices: that
+ * needs the owner's own controller and key. Change them here, and only here, when a real
+ * controller answers differently.
  *
  * The client comes from Integrations::client with the connector template resources/connectors/unifi.json:
  * the owner's own controller address and read-only key. The node only reads.
@@ -27,9 +33,6 @@ class UniFiAdapter
     public const SITES = '/integration/v1/sites';
 
     public const DEVICES = '/integration/v1/sites/{site}/devices';
-
-    /** One device with its details. The list of devices does not hold the uplink; this answer does. */
-    public const DEVICE = '/integration/v1/sites/{site}/devices/{id}';
 
     public const CLIENTS = '/integration/v1/sites/{site}/clients';
 

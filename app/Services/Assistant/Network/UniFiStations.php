@@ -9,7 +9,7 @@ use Illuminate\Http\Client\PendingRequest;
  * Lane network-voice (W-0738): the UniFi call that says which access point a client is on.
  *
  * UNVERIFIED: the path and fields below follow the older UniFi Network site call for the active
- * clients (stat/sta under /proxy/network/api/s/{site}). Each row names the client, the MAC address
+ * clients (stat/sta under api/s/{site}, after the prefix UniFiAdapter::prefix finds). Each row names the client, the MAC address
  * of its access point and the signal in dBm. They were not tried against a real controller. Change
  * them here, and only here, when a real controller answers differently.
  *
