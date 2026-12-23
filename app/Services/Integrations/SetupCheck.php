@@ -71,9 +71,9 @@ final class SetupCheck
         if ($ok) {
             return 'ok';
         }
-        foreach (self::WITH_STATUS as $line) {
+        foreach (\App\Support\Words::of(self::WITH_STATUS) as $line) {
             // The language file may put the number at any place of the sentence.
-            [$before, $after] = explode(':status', (string) __($line), 2) + [1 => ''];
+            [$before, $after] = explode(':status', (string) $line, 2) + [1 => ''];
             if (preg_match('/^'.preg_quote($before, '/').'(\d{3})'.preg_quote($after, '/').'$/u', $message, $m)) {
                 $status = (int) $m[1];
 

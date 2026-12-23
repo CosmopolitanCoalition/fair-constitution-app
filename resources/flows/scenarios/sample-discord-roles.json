@@ -6,7 +6,7 @@
     "moves": [],
     "prove": [
         {
-            "name": "a_member_gets_the_role",
+            "name": "a-member-gets-the-role",
             "answers": {
                 "org": {
                     "id": "sample",

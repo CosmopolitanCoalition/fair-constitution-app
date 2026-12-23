@@ -6,7 +6,7 @@
     "moves": [],
     "prove": [
         {
-            "name": "a_pay_button",
+            "name": "a-pay-button",
             "answers": {
                 "owner": {
                     "id": "sample",
@@ -22,7 +22,7 @@
             }
         },
         {
-            "name": "gifts_on_a_site",
+            "name": "gifts-on-a-site",
             "answers": {
                 "owner": {
                     "id": "sample",
@@ -38,7 +38,7 @@
             }
         },
         {
-            "name": "dues_of_members",
+            "name": "dues-of-members",
             "answers": {
                 "owner": {
                     "id": "sample",
@@ -54,7 +54,7 @@
             }
         },
         {
-            "name": "links_of_members",
+            "name": "links-of-members",
             "answers": {
                 "owner": {
                     "id": "sample",

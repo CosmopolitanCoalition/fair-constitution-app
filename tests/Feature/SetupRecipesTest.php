@@ -347,6 +347,7 @@ class SetupRecipesTest extends TestCase
                     in_array($f['key'], ['base_url', 'endpoint'], true) || str_contains((string) $f['key'], 'url') => 'http://'.$host,
                     $f['key'] === 'host' => $host,
                     $f['key'] === 'port' => '8080',
+                    $f['key'] === 'server' => 'rtmps://'.$host.'/app', // W-0543: the check reads the form of a stream address
                     default => 'x1',
                 };
             }

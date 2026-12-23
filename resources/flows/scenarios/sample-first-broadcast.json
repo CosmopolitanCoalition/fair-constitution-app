@@ -17,7 +17,7 @@
             }
         },
         {
-            "name": "another_service",
+            "name": "another-service",
             "answers": {
                 "which": {
                     "value": "rtmp"
