@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 /**
@@ -208,12 +209,37 @@ class KeysByPipeTest extends TestCase
         $this->assertSame([], $this->audited);
 
         // With the zone id given, no question goes to the provider and the key is stored.
-        Http::fake(fn () => $this->fail('No request is expected when the zone id is given.'));
+        $asked = count(Http::recorded());
         $this->pipe($key);
         [$code, $out] = $this->run_('mesh:dns-token', ['domain' => 'example.org', '--zone-id' => 'zone1']);
         $this->assertSame(0, $code, $out);
+        $this->assertCount($asked, Http::recorded(), 'No request is expected when the zone id is given.');
         $this->assertSame($key, $store->tokenFor('example.org'));
         $this->assertStringNotContainsString($key, $out);
+    }
+
+    public function test_a_key_stored_by_a_root_command_belongs_to_the_web_process(): void
+    {
+        if (! function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+            $this->markTestSkipped('Only a root process can give a file to another owner.');
+        }
+        // As on a box: the folder above the store belongs to the web process, the command runs as root.
+        $base = $this->dir.'/app';
+        File::ensureDirectoryExists($base);
+        chown($base, 33);
+        chgrp($base, 33);
+        config(['cga.broker.credentials_path' => $base.'/broker/credentials.json']);
+
+        $this->pipe($this->dnsKey());
+        [$code, $out] = $this->run_('mesh:dns-token', ['domain' => 'example.org', '--zone-id' => 'zone1']);
+        $this->assertSame(0, $code, $out);
+
+        clearstatcache();
+        foreach ([$base.'/broker' => 0700, $base.'/broker/credentials.json' => 0600] as $path => $mode) {
+            $this->assertSame(33, fileowner($path), $path);
+            $this->assertSame(33, filegroup($path), $path);
+            $this->assertSame($mode, fileperms($path) & 0777, $path);
+        }
     }
 
     public function test_the_tunnel_token_goes_from_standard_input_to_the_vault_under_the_node_operator(): void
@@ -278,11 +304,21 @@ class KeysByPipeTest extends TestCase
         $this->assertSame($two, (string) DB::table('user_secrets')->where('provider', PublicAccess::PROVIDER)->value('owner_id'));
     }
 
-    public function test_the_real_reader_takes_one_bounded_value_and_refuses_a_terminal_only_when_there_is_one(): void
+    public function test_the_real_reader_takes_one_bounded_value_from_a_real_pipe(): void
     {
-        // Under the test runner standard input is not a terminal of a person in a pipe run; the reader must not hang or fail.
-        $reader = new SecretInput;
-        $this->assertIsBool($reader->isTerminal());
-        $this->assertSame(8192, SecretInput::MAX_BYTES);
+        // A real process with a real pipe on standard input, as docker compose exec -T gives it.
+        $read = function (string $input): array {
+            $code = 'require $argv[1]; $r = new App\\Support\\SecretInput; echo json_encode([$r->isTerminal(), $r->read()]);';
+            $p = new Process([PHP_BINARY, '-r', $code, '--', app_path('Support/SecretInput.php')]);
+            $p->setInput($input)->setTimeout(30)->mustRun();
+
+            return json_decode($p->getOutput(), true);
+        };
+
+        $key = $this->dnsKey();
+        $this->assertSame([false, $key], $read($key."\r\n"));
+        $this->assertSame([false, ''], $read(''));
+        $this->assertSame([false, str_repeat('a', SecretInput::MAX_BYTES)], $read(str_repeat('a', SecretInput::MAX_BYTES)));
+        $this->assertSame([false, ''], $read(str_repeat('a', SecretInput::MAX_BYTES + 1)));
     }
 }
