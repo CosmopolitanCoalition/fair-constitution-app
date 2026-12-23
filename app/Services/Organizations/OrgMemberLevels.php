@@ -176,7 +176,7 @@ class OrgMemberLevels
         $this->needOpen($levelId);
         DB::table('org_memberships')->where('id', $m->id)->update(['level_id' => $levelId, 'updated_at' => now()]);
         app(OrgMemberReport::class)->moved($orgId, $m->level_id !== null ? (string) $m->level_id : null, $levelId);
-        \App\Services\Organizations\Discord\OrgDiscordRoles::changed($orgId, strtolower($userId)); // W-1106: the Discord role follows the level
+        \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, strtolower($userId)); // W-1106: the Discord role follows the level
     }
 
     /**
@@ -212,7 +212,7 @@ class OrgMemberLevels
             $seats->membershipEnded((string) $m->id); // W-1095: a member on a seat who leaves makes the seat free again
         });
         app(\App\Services\RoleService::class)->flushUser((string) $u->getKey());
-        \App\Services\Organizations\Discord\OrgDiscordRoles::changed($orgId, (string) $u->getKey()); // W-1106
+        \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, (string) $u->getKey()); // W-1106
     }
 
     /**
@@ -348,7 +348,7 @@ class OrgMemberLevels
                     foreach (DB::table('org_memberships')->where('organization_id', $orgId)->whereIn('user_id', $userIds)->where('status', 'active')
                         ->whereNull('deleted_at')->limit(3)->get(['id', 'level_id', 'user_id']) as $m) {
                         DB::table('org_memberships')->where('id', $m->id)->update(['level_id' => $levelId, 'updated_at' => now()]);
-                        \App\Services\Organizations\Discord\OrgDiscordRoles::changed($orgId, (string) $m->user_id); // W-1106
+                        \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, (string) $m->user_id); // W-1106
                         app(OrgMemberReport::class)->moved($orgId, $m->level_id !== null ? (string) $m->level_id : null, $levelId);
                     }
                 }
@@ -416,7 +416,7 @@ class OrgMemberLevels
                 app(OrgSeatGroups::class)->seated((string) $offer->id, $uid, $id);
             }
             app(OrgReferrals::class)->joined($id); // W-1105
-            \App\Services\Organizations\Discord\OrgDiscordRoles::changed($orgId, $uid); // W-1106
+            \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, $uid); // W-1106
 
             return $id;
         });

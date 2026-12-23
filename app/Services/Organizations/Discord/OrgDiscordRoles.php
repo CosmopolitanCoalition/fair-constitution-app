@@ -48,17 +48,7 @@ class OrgDiscordRoles
     /** True when this box has the tables and columns of this row. Only a true answer is kept. */
     public static function ready(): bool
     {
-        $app = app();
-        if ($app->bound(self::READY_KEY)) {
-            return true;
-        }
-        $ok = Schema::hasTable('org_discord_members') && Schema::hasTable('org_discord_grants')
-            && Schema::hasTable('org_member_levels') && Schema::hasColumn('org_member_levels', 'discord_role_id');
-        if ($ok) {
-            $app->instance(self::READY_KEY, true);
-        }
-
-        return $ok;
+        return DiscordRoleSignal::ready();
     }
 
     private function api(): DiscordRoleApi
@@ -72,14 +62,7 @@ class OrgDiscordRoles
      */
     public static function changed(string $organizationId, string $userId): void
     {
-        if (! self::ready() || ! Str::isUuid($organizationId) || ! Str::isUuid($userId)) {
-            return;
-        }
-        $known = DB::table('org_discord_members')->where('organization_id', $organizationId)->where('user_id', $userId)->exists()
-            || DB::table('org_discord_grants')->where('organization_id', $organizationId)->where('user_id', $userId)->exists();
-        if ($known) {
-            SyncDiscordRoles::dispatch($organizationId, $userId)->afterCommit();
-        }
+        DiscordRoleSignal::changed($organizationId, $userId);
     }
 
     /** An officer links a level to a role, or removes the link (all three values empty). */
