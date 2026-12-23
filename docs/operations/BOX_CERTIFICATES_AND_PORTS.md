@@ -68,3 +68,17 @@ The defaults make no real certificate. The desk sets these in the environment fi
 | `CGA_DOMAINS_ACME_PROVIDER` | A box that serves an own domain | `lego` (default `none`, a request is saved and waits) |
 | `CGA_DOMAINS_ACME_DELEGATE_ZONE` | A box that serves an own domain | The zone that answers the challenges. The box holds the token of that zone. |
 | `CGA_DOMAINS_ACME_SERVER` | A box that serves an own domain | The address of the authority. Empty means the test service of Let's Encrypt. |
+
+## 6. A key that comes by a pipe, with no page
+
+A key that is already on another machine of the owner goes to the box by a pipe. It is on no command line and in no page field, and no command prints it.
+
+| Command on the box | What it does |
+|---|---|
+| `php artisan mesh:dns-token example.org` | Reads the DNS key from standard input and stores it for the domain, the same store as `/operator/dns`. Without `--zone-id` it asks the provider for the zone id with the key. |
+| `php artisan mesh:dns-token example.org --check` | Asks the provider what the stored key may do. Prints the zone name, the permission names, whether it may change DNS records and whether it may list tunnels. |
+| `php artisan mesh:dns-token example.org --forget` | Removes the stored key of the domain. |
+| `php artisan node:tunnel-token-in home.example.org` | Reads the tunnel token from standard input, seals it under the node operator and saves the public address, the same as the page `/node/reach`. The box then starts the tunnel. |
+
+The form of the pipe: `ssh <machine with the key> '<a command that prints the key and nothing else>' | ssh <box> 'cd ~/fair-constitution-app && docker compose exec -T app php artisan mesh:dns-token example.org'`.
+A command refuses a value that is typed at a terminal. Code: `app/Console/Commands/MeshDnsTokenCommand.php`, `NodeTunnelTokenInCommand.php`, `app/Support/SecretInput.php`. Test: `tests/Feature/KeysByPipeTest.php`.
