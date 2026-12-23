@@ -19,12 +19,14 @@ Open Twilio: https://console.twilio.com/
 3. Open the front page of the Console and find Account Info. It shows the Account SID and the Auth Token.
 4. Copy the Account SID and your number into the setup page of this box. Write the number with the plus sign and the country code.
 5. Copy the Auth Token into the setup page too. It goes to the vault. Then run the check.
+6. Open the page People outside the mesh. Your number stands under Phone numbers. Press Send its calls and texts to this box. The box needs an outside address for this.
+7. Press Change at the number and enter the phones that ring when someone calls. Under Call rules you can send calls to another number, to a phone system or to voicemail, on the days and hours you choose.
 
 The company can change the names on its pages. Look for the closest name.
 
 ## What works after this
 
-Your texts show on the page Texts.
+Texts and calls stand with your other conversations on the page People outside the mesh. You can say: Text Ann saying I am on my way. Call Ann. Forward my calls to Ann.
 
 ## When it does not work
 

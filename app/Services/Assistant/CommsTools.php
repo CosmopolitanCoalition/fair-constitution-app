@@ -5,6 +5,7 @@ namespace App\Services\Assistant;
 use App\Services\Integrations\Integrations;
 use App\Services\Mailboxes\Mailboxes;
 use App\Services\NodeMail\NodeMailInbox;
+use App\Services\Outside\PhoneLine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -110,10 +111,10 @@ class CommsTools
         if (isset($found['no'])) {
             return $found['no'];
         }
-        if ($toolId === 'texts' && ! $this->connected($userId, 'texts')) {
+        if ($toolId === 'texts' && ! $this->connected($userId, 'texts') && ! $this->line($userId)) {
             return __('Texts are not set up. Connect a text service under Connected services.');
         }
-        if ($toolId === 'phone') {
+        if ($toolId === 'phone' && ! ($this->line($userId) && ! $this->connected($userId, 'phone'))) {
             if (! $this->connected($userId, 'phone')) {
                 return __('The phone is not connected.');
             }
@@ -166,6 +167,12 @@ class CommsTools
     /** @return array{text: string, data: array<string, mixed>} */
     private function text(string $userId, string $name, string $number, string $body): array
     {
+        // W-0547: the person's own number sends the text, so it stands in the one list of conversations.
+        if ($this->line($userId)) {
+            [$sent, $say] = app(PhoneLine::class)->text($userId, $name, $number, $body);
+
+            return ['text' => $say, 'data' => $sent ? ['sent' => true] : []];
+        }
         $cfg = $this->integrations->load($userId, 'texts');
         $client = $this->integrations->client($userId, 'texts');
         if ($cfg === null || $client === null) {
@@ -183,6 +190,12 @@ class CommsTools
     /** @return array{text: string, data: array<string, mixed>} */
     private function dial(string $userId, string $name, string $number): array
     {
+        // W-0622: with no softphone the person's own number places the call.
+        if (! $this->connected($userId, 'phone') && $this->line($userId)) {
+            [$placed, $say] = app(PhoneLine::class)->call($userId, $name, $number);
+
+            return ['text' => $say, 'data' => $placed ? ['dialled' => true] : []];
+        }
         $domain = $this->sipDomain($userId);
         $client = $this->integrations->client($userId, 'phone');
         if ($client === null || $domain === '') {
@@ -249,6 +262,14 @@ class CommsTools
         return \App\Services\Credentials\ServiceUses::within(\App\Services\Credentials\ServiceUses::ASSISTANT_TOOLS, fn () => $this->integrations->load($userId, $provider) !== null, $no) && $no === null;
     }
 
+    /** Does the person have a phone number of their own on this box that the assistant may use? */
+    private function line(string $userId): bool
+    {
+        $line = app(PhoneLine::class);
+
+        return $line->ready($userId) && $line->refusal($userId) === null;
+    }
+
     private function sipDomain(string $userId): string
     {
         $cfg = \App\Services\Credentials\ServiceUses::within(\App\Services\Credentials\ServiceUses::ASSISTANT_TOOLS, fn () => $this->integrations->load($userId, 'phone'), $no);
@@ -266,6 +287,6 @@ class CommsTools
         $words = preg_split('/\s+/u', trim($body)) ?: [];
         $first = implode(' ', array_slice($words, 0, 8));
 
-        return $first === '' ? 'A message' : mb_substr(rtrim($first, '.,;:!?').(count($words) > 8 ? '...' : ''), 0, 400);
+        return $first === '' ? __('A message') : mb_substr(rtrim($first, '.,;:!?').(count($words) > 8 ? '...' : ''), 0, 400);
     }
 }

@@ -34,8 +34,7 @@ class SpokenTexts
             return __(NoTextProvider::NOT_SET_UP);
         }
         if ($read) {
-            // Reading goes on to the texts page and the assistant. This class only dictates.
-            return null;
+            return app(\App\Services\Outside\PhoneLine::class)->readTexts($uid);
         }
         if ($to === '') {
             return __('Who is the text for? Say text, then the name, then saying, then your words.');

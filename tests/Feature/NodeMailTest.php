@@ -591,6 +591,101 @@ class NodeMailTest extends TestCase
     }
 
     /** W-0501: the mail server uses the issued certificate of the mail host while the node holds one. */
+    public function test_outgoing_mail_can_go_through_a_mail_provider(): void
+    {
+        (require base_path('database/migrations/2027_01_30_140000_add_relay_to_node_mail_settings.php'))->up();
+        $ann = $this->person('ann@example.test', true);
+        $this->serverOn($ann);
+        $server = new \Tests\Support\FakeMailServer;
+        $this->app->bind(\App\Services\Integrations\MailServerCheck::class, fn () => $server->check());
+        $store = function (User $u, string $password, string $type = 'smtp'): string {
+            $id = (string) Str::uuid();
+            DB::table('user_secrets')->insert(\App\Support\CredentialVault::seal('user', (string) $u->id, $id, $password) + ['id' => $id, 'user_id' => $u->id, 'name' => 'Provider '.substr($id, 0, 4), 'provider' => $type,
+                'owner_type' => 'user', 'owner_id' => $u->id, 'credential_type' => $type, 'details' => json_encode(['host' => 'smtp.example.test', 'port' => '465', 'username' => 'ann@mail.example.test']), 'created_at' => now(), 'updated_at' => now()]);
+
+            return $id;
+        };
+        config(['nodemail.dir' => 'framework/testing/mail-'.Str::random(8)]);
+        $config = app(NodeMailConfig::class);
+        try {
+            $good = $store($ann, 'app-password-1');
+            $this->actingAs($ann)->postJson('/settings/mail', ['relay_secret_id' => $store($ann, 'wrong')])->assertStatus(422);
+            $this->postJson('/settings/mail', ['relay_secret_id' => $store($this->person('bo@example.test'), 'app-password-1')])->assertStatus(422);
+            $config->write();
+            $this->assertFileDoesNotExist($config->dir().'/relay.env');
+
+            $view = $this->postJson('/settings/mail', ['relay_secret_id' => $good])->assertOk()->assertJsonPath('settings.relay_secret_id', $good);
+            $this->assertStringNotContainsString('app-password-1', $view->getContent());
+            $this->assertSame(['relay.sasl', 'relay.env'], $config->write());
+            $this->assertSame("RELAY_HOST='[smtp.example.test]:465'\nRELAY_WRAP=yes\n", file_get_contents($config->dir().'/relay.env'));
+            $this->assertSame("[smtp.example.test]:465 ann@mail.example.test:app-password-1\n", file_get_contents($config->dir().'/relay.sasl'));
+            \Illuminate\Support\Facades\Artisan::call('node:mail-config', ['--print' => true]);
+            $this->assertStringNotContainsString('app-password-1', \Illuminate\Support\Facades\Artisan::output());
+
+            // The other settings keep the choice. An empty choice takes the files away.
+            $this->postJson('/settings/mail', ['enabled' => true])->assertOk()->assertJsonPath('settings.relay_secret_id', $good);
+            $this->postJson('/settings/mail', ['relay_secret_id' => null])->assertOk();
+            $config->write();
+            $this->assertFileDoesNotExist($config->dir().'/relay.sasl');
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($config->dir());
+        }
+    }
+
+    public function test_an_own_domain_of_a_linked_box_goes_by_the_mesh_only_with_a_proof_from_its_dns(): void
+    {
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $public = (string) preg_replace('/-----[A-Z ]+-----|\s+/', '', openssl_pkey_get_details($key)['key']);
+        $claim = function (string $domain, string $server) use ($key): array {
+            openssl_sign("cga-mail-domain-v1\n{$domain}\n{$server}", $sig, $key, OPENSSL_ALGO_SHA256);
+
+            return ['domain' => $domain, 'selector' => 'cga1', 'proof' => base64_encode($sig)];
+        };
+        $dns = new class implements \App\Services\NodeMail\Dns\MailDnsLookup
+        {
+            public array $txt = [];
+
+            public int $asked = 0;
+
+            public function records(string $host, string $type): ?array
+            {
+                $this->asked++;
+
+                return $this->txt[$type.' '.$host] ?? [];
+            }
+        };
+        $this->app->instance(\App\Services\NodeMail\Dns\MailDnsLookup::class, $dns);
+        $dns->txt['TXT cga1._domainkey.example.org'] = ['v=DKIM1; k=rsa; p='.$public];
+        $peer = function (string $name, array $claims, string $trust = 'trust_established'): string {
+            $server = (string) Str::uuid();
+            $p = \App\Models\FederationPeer::query()->forceCreate(['server_id' => $server, 'name' => $name, 'url' => "https://{$name}.example.test", 'public_key' => 'key-'.$name, 'status' => $trust,
+                'metadata' => ['reach' => ['name' => null, 'datastores' => ['messages'], 'addresses' => [], 'mail_domains' => $claims]]]);
+
+            return (string) $p->server_id;
+        };
+        $claims = app(\App\Services\NodeMail\MailDomainClaims::class);
+
+        // A box that lists the domain with no proof, or with the proof of another box, gets no mail.
+        $honest = $peer('honest', []);
+        $peer('copycat', [$claim('example.org', $honest)]);
+        $peer('liar', [['domain' => 'example.org', 'selector' => 'cga1', 'proof' => base64_encode('nothing')]]);
+        $this->assertSame([], $claims->boxes('example.org'));
+
+        \App\Models\FederationPeer::query()->where('server_id', $honest)->first()->forceFill(['metadata' => ['reach' => ['mail_domains' => [$claim('example.org', $honest)]]]])->save();
+        $this->assertSame([$honest], $claims->boxes('example.org'));
+        $asked = $dns->asked;
+        $found = app(AddressBook::class)->resolve('cy@example.org');
+        $this->assertSame([$honest], array_column($found['boxes'], 'server_id'));
+        $this->assertSame('domain', $found['kind']);
+        $this->assertSame($asked, $dns->asked, 'The answer of the DNS is kept for a while.');
+
+        // The holder of the domain takes the key out of the DNS: the proof ends with the kept answer.
+        $dns->txt = [];
+        Cache::flush();
+        $this->assertSame([], $claims->boxes('example.org'));
+        $this->assertSame([], app(AddressBook::class)->resolve('cy@example.org')['boxes']);
+    }
+
     public function test_the_mail_server_gets_the_issued_certificate_of_its_name(): void
     {
         $ann = $this->person('ann@example.test', true);

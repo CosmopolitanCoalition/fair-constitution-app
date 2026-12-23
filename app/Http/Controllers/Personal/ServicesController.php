@@ -184,6 +184,10 @@ class ServicesController extends Controller
         if ($p['secret'] !== null && trim((string) ($d['secret_value'] ?? '')) !== '') {
             // The person pasted the key on the service's own card. It goes into their vault under the service's name, and this card uses it.
             $secretId = \App\Services\Credentials\PersonalSecrets::keep($uid, $p['name'].' · '.$provider, Integrations::base($provider), trim($d['secret_value']));
+            if (Integrations::base($provider) === 'texts' && ($config['account_sid'] ?? '') !== '') {
+                // W-0622: the Account SID goes with the key, so the key can be picked for a phone number without typing it again.
+                DB::table('user_secrets')->where('id', $secretId)->where('user_id', $uid)->update(['credential_type' => 'twilio', 'details' => json_encode(['account_sid' => $config['account_sid']])]);
+            }
         } elseif ($secretId) {
             $credential = DB::table('user_secrets')->where('id', $secretId)->first();
             abort_unless($credential && app(\App\Services\Credentials\CredentialAccess::class)->mayUse($uid, $credential, 'connect'), 422, __('Pick a stored secret you own or one that is shared with you.'));
@@ -201,6 +205,9 @@ class ServicesController extends Controller
         $exists
             ? DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->update($row)
             : DB::table('user_integrations')->insert($row + ['id' => (string) Str::uuid(), 'user_id' => $uid, 'provider' => $provider, 'created_at' => $now]);
+        // W-0622: the number of the text message service is a phone number of the page People outside the mesh at once.
+        // The service is saved without it, so a fault there does not undo the save.
+        rescue(fn () => app(\App\Services\Outside\TwilioSetup::class)->ensure($uid, $provider));
 
         return response()->noContent();
     }

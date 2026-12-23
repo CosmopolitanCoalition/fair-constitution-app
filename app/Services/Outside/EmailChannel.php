@@ -31,7 +31,11 @@ class EmailChannel implements ChannelAdapter
     {
         $ready = $channel !== null && (string) ($channel->account ?? '') !== '';
 
-        return ['kind' => 'email', 'webhook' => false, 'calls' => 'none', 'ready' => $ready, 'state' => $ready ? 'ready' : 'needs_account'];
+        // A Microsoft or Google account is read only. Its replies go out from another account of the person, or not at all.
+        $from = $ready ? self::boxes()->senderFor((string) $channel->user_id, (string) $channel->account) : null;
+
+        return ['kind' => 'email', 'webhook' => false, 'calls' => 'none', 'ready' => $ready, 'state' => $ready ? 'ready' : 'needs_account',
+            'sends' => $from !== null, 'sends_from' => $from];
     }
 
     /** Mail does not arrive by webhook, so no request is ever accepted. */
@@ -85,11 +89,11 @@ class EmailChannel implements ChannelAdapter
         $subject = trim((string) ($message->subject ?? ''));
         if ($subject === '') {
             $about = trim((string) ($mail->subject ?? $last->subject ?? ''));
-            $subject = $about === '' ? 'Message' : (preg_match('/^re:/i', $about) ? $about : 'Re: '.$about);
+            $subject = $about === '' ? __('Message') : (preg_match('/^re:/i', $about) ? $about : 'Re: '.$about);
         }
         $id = (string) Str::uuid();
         DB::table('mail_drafts')->insert([
-            'id' => $id, 'user_id' => $thread->user_id, 'account' => $mail->account ?? $channel->account,
+            'id' => $id, 'user_id' => $thread->user_id, 'account' => self::boxes()->senderFor((string) $thread->user_id, (string) ($channel->reply_from ?? $mail->account ?? $channel->account)) ?? $channel->account,
             'to_addresses' => json_encode([(string) $thread->address]), 'subject' => mb_substr($subject, 0, 400), 'body' => (string) $message->body,
             'in_reply_to' => $mail->external_id ?? null, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -104,6 +108,21 @@ class EmailChannel implements ChannelAdapter
             return ['state' => 'failed', 'error' => __('The draft of this message is gone.')];
         }
         $draft = DB::table('mail_drafts')->where('id', $message->mail_draft_id)->where('user_id', $message->user_id);
+        // A draft of an account that only reads would stay approved and never leave. Another account of the
+        // person takes it, and the person sees that sender before the mail leaves. With none, the reason stands at
+        // the message. In both cases the person can press Send again.
+        $row = (clone $draft)->first(['account', 'status']);
+        if ($row !== null && $row->status === 'pending' && (string) $row->account !== '') {
+            $from = self::boxes()->senderFor((string) $message->user_id, (string) $row->account);
+            if ($from === null) {
+                return ['state' => 'failed', 'error' => self::readsOnly()];
+            }
+            if ($from !== (string) $row->account) {
+                (clone $draft)->where('status', 'pending')->update(['account' => $from, 'updated_at' => now()]);
+
+                return ['state' => 'failed', 'error' => self::movedTo((string) $message->user_id, $from)];
+            }
+        }
         (clone $draft)->where('status', 'pending')->update(['status' => 'approved', 'approved_at' => now(), 'updated_at' => now()]);
         $state = (clone $draft)->value('status');
 
@@ -113,6 +132,26 @@ class EmailChannel implements ChannelAdapter
             'rejected' => ['state' => 'rejected'],
             default => ['state' => 'failed', 'error' => __('The draft of this message is gone.')],
         };
+    }
+
+    /** Why a mail of an account that only reads does not leave. */
+    public static function readsOnly(): string
+    {
+        return __('This account only reads mail. Connect a mailbox that sends on the mail page, then press Send again.');
+    }
+
+    /** The sender of a waiting mail changed. The person reads the new one and says yes again. */
+    public static function movedTo(string $uid, string $account): string
+    {
+        $address = collect(self::boxes()->senders($uid))->firstWhere('account', $account)['address'] ?? $account;
+
+        return __('This account only reads mail. The mail would now go out from :address. Nothing was sent. If that is right, send it again.', ['address' => $address]);
+    }
+
+    /** Asked for when needed: the mailboxes hold the outside threads, and the threads hold this class. */
+    private static function boxes(): \App\Services\Mailboxes\Mailboxes
+    {
+        return app(\App\Services\Mailboxes\Mailboxes::class);
     }
 
     public function withdraw(object $message): void

@@ -4,7 +4,10 @@ namespace App\Http\Controllers\NodeMail;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Credentials\CredentialAccess;
 use App\Services\Credentials\DomainAssets;
+use App\Services\Integrations\MailServerCheck;
+use App\Services\Mailboxes\Mailboxes;
 use App\Services\Node\BundlePrograms;
 use App\Services\NodeMail\AddressConfirmation;
 use App\Services\NodeMail\Hosted\HostedInboxes;
@@ -64,7 +67,16 @@ class NodeMailSettingsController extends Controller
         foreach (array_keys(NodeMailSettings::LIMITS) as $key) {
             $rules[$key] = 'sometimes|nullable|integer|min:0|max:1048576';
         }
-        $this->settings->save((string) $user->id, $request->validate($rules));
+        $rules['relay_secret_id'] = 'sometimes|nullable|uuid';
+        $d = $request->validate($rules);
+        // W-0501: the mail provider for outgoing mail is a mailbox credential the operator may use. The box signs in one time before it is saved.
+        if (! empty($d['relay_secret_id']) && $d['relay_secret_id'] !== ($this->settings->all()['relay_secret_id'] ?? '')) {
+            $open = app(Mailboxes::class)->open((string) $user->id, $d['relay_secret_id'], 'smtp');
+            abort_if($open === null, 422, __('Pick a stored mailbox credential that you own or that is shared with you.'));
+            $r = app(MailServerCheck::class)->smtp($open['host'], $open['port'], $open['user'], $open['password']);
+            abort_unless($r['ok'], 422, (string) $r['message']);
+        }
+        $this->settings->save((string) $user->id, $d);
 
         return response()->json($this->view($user));
     }
@@ -178,6 +190,15 @@ class NodeMailSettingsController extends Controller
         return $out;
     }
 
+    /** @return list<array{id: string, name: string}> the sending credentials the operator may use, by name. Never a secret. */
+    private function relays(string $userId): array
+    {
+        $names = app(CredentialAccess::class)->usableBy($userId)->pluck('name', 'id');
+
+        return DB::table('user_secrets')->whereIn('id', $names->keys()->all())->where('credential_type', 'smtp')->orderBy('name')->limit(50)->get(['id', 'name'])
+            ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name])->all();
+    }
+
     /** @return array<string, mixed> */
     private function view(User $user): array
     {
@@ -204,6 +225,7 @@ class NodeMailSettingsController extends Controller
             'hosted' => $this->hosted->view($user),
             'host' => $operator && $this->host->ready() ? $this->host->view() : null,
             'settings' => $operator ? $this->settings->all() : null,
+            'relays' => $operator && $this->settings->relayReady() ? $this->relays((string) $user->id) : null,
             'server' => $operator ? rescue(fn () => app(BundlePrograms::class)->health('mail_server'), null, false) : null,
             'commands' => $operator ? [
                 'config' => 'docker compose exec app php artisan node:mail-config',

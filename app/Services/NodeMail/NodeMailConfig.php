@@ -20,6 +20,9 @@ use Illuminate\Support\Str;
  *   settings.env  the host name, the size limit and the address of the app inside the box network.
  *   inbound.secret  the shared secret, made once.
  *
+ *   relay.env, relay.sasl  the mail provider outgoing mail is handed to, and its sign-in, when one is
+ *                   chosen. Without them the server delivers to each other mail server itself.
+ *
  *   tls.crt, tls.key  the certificate of the mail host, when the domain has an issued one (DomainAssets).
  *                   Without one the container makes its own certificate.
  *
@@ -104,7 +107,7 @@ class NodeMailConfig
             $written[] = 'inbound.secret';
         }
 
-        return array_merge($written, $this->writeCertificate($dir));
+        return array_merge($written, $this->writeRelay($dir), $this->writeCertificate($dir));
     }
 
     /**
@@ -159,9 +162,33 @@ class NodeMailConfig
     private function writeCertificate(string $dir): array
     {
         $held = $this->certificate();
-        $written = [];
+
         // The key comes first, so the container never sees a new certificate without its key.
-        foreach (['tls.key' => $held['key'] ?? null, 'tls.crt' => $held['certificate'] ?? null] as $name => $text) {
+        return $this->writeKept($dir, ['tls.key' => $held['key'] ?? null, 'tls.crt' => $held['certificate'] ?? null]);
+    }
+
+    /** @return list<string> W-0501: the two files of the mail provider for outgoing mail. The sign-in comes first. */
+    private function writeRelay(string $dir): array
+    {
+        $relay = $this->settings->enabled() ? $this->settings->relay() : null;
+        $next = $relay === null ? null : '['.$relay['host'].']:'.$relay['port'];
+
+        return $this->writeKept($dir, [
+            'relay.sasl' => $relay === null ? null : $next.' '.$relay['user'].':'.$relay['password']."\n",
+            'relay.env' => $relay === null ? null : "RELAY_HOST='".$next."'\nRELAY_WRAP=".($relay['port'] === 465 ? 'yes' : 'no')."\n",
+        ]);
+    }
+
+    /**
+     * Writes files that hold a private part, readable by the box only. A file with no text is removed.
+     *
+     * @param  array<string, string|null>  $files
+     * @return list<string>
+     */
+    private function writeKept(string $dir, array $files): array
+    {
+        $written = [];
+        foreach ($files as $name => $text) {
             $path = $dir.DIRECTORY_SEPARATOR.$name;
             if ($text === null) {
                 if (is_file($path) && @unlink($path)) {

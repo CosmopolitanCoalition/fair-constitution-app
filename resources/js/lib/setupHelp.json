@@ -39,7 +39,7 @@
     },
     "texts": {
       "name": "Twilio",
-      "steps": 5,
+      "steps": 7,
       "console": "https://console.twilio.com/",
       "setup": "/connections/services/texts/setup",
       "video": "",

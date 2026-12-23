@@ -71,7 +71,7 @@ async function changeAddress() {
     const j = await call('/address', { email: newEmail.value }, t('c_personal.nml_change_sent'));
     if (j) newEmail.value = '';
 }
-const saveSettings = () => call('', { enabled: !!limits.value.enabled, ...Object.fromEntries(LIMIT_KEYS.map(k => [k, limits.value[k] === '' ? null : limits.value[k]])) }, t('c_personal.nml_saved'));
+const saveSettings = () => call('', { enabled: !!limits.value.enabled, ...Object.fromEntries(LIMIT_KEYS.map(k => [k, limits.value[k] === '' ? null : limits.value[k]])), ...(state.value.relays ? { relay_secret_id: limits.value.relay_secret_id || null } : {}) }, t('c_personal.nml_saved'));
 const server = action => call('/server', { action }, t('c_personal.nml_server_asked'));
 const makeKey = d => call('/keys', { domain: d.domain }, t('c_personal.nml_key_made'));
 async function check(d) {
@@ -219,6 +219,9 @@ async function copy(text) {
                         <input :id="id" v-model.number="limits[k]" type="number" min="0" class="field-input">
                     </template></Field>
                 </div>
+                <Field v-if="state.relays" :label="t('c_personal.nml_relay')" :hint="t('c_personal.nml_relay_note')"><template #control="{ id, describedBy }">
+                    <select :id="id" v-model="limits.relay_secret_id" class="select" :aria-describedby="describedBy"><option value="">{{ t('c_personal.nml_relay_none') }}</option><option v-for="r in state.relays" :key="r.id" :value="r.id">{{ r.name }}</option></select>
+                </template></Field>
                 <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.nml_save') }}</Btn></div>
             </form>
             <h3>{{ t('c_personal.nml_server_title') }}</h3>

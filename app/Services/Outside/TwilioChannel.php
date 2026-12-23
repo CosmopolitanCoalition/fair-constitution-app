@@ -3,11 +3,13 @@
 namespace App\Services\Outside;
 
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Node\SelfAddress;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Texts and calls through Twilio (W-0622), behind the channel adapter of W-0547.
@@ -33,7 +35,7 @@ class TwilioChannel implements ChannelAdapter
     public const DEFAULTS = ['adapter' => 'twilio', 'provider' => 'Twilio', 'account_sid' => '', 'from_number' => '', 'ring' => [], 'greeting' => ''];
 
     /** The events Twilio posts to, each with its own address. */
-    public const EVENTS = ['sms', 'sms-status', 'voice', 'dial', 'record', 'recording', 'call-status'];
+    public const EVENTS = ['sms', 'sms-status', 'voice', 'dial', 'record', 'recording', 'call-status', 'bridge'];
 
     public function __construct(private readonly CredentialAccess $access) {}
 
@@ -119,7 +121,7 @@ class TwilioChannel implements ChannelAdapter
         if ($from === null) {
             return __('Enter your Twilio number in full, with a plus and the country code. For example +15555550100.');
         }
-        $sid = $credential ? self::detail($credential, 'account_sid') : '';
+        $sid = $credential ? self::accountOf($credential) : '';
         if ($sid === '') {
             $sid = trim(is_scalar($given['account_sid'] ?? null) ? (string) $given['account_sid'] : '');
         }
@@ -153,7 +155,20 @@ class TwilioChannel implements ChannelAdapter
     /** The address Twilio posts one event of this channel to. */
     public static function hook(object $channel, string $event, ?string $callId = null): string
     {
-        return url('/api/v1/outside/twilio/'.$channel->hook_token.'/'.$event.($callId !== null ? '/'.$callId : ''));
+        $path = '/api/v1/outside/twilio/'.$channel->hook_token.'/'.$event.($callId !== null ? '/'.$callId : '');
+        // Twilio reaches this box at its outside address. The page may be open at the home address,
+        // so the saved outside address comes first.
+        $outside = SelfAddress::saved();
+
+        return $outside !== null ? $outside.$path : url($path);
+    }
+
+    /** True when the addresses of this box can be reached by Twilio: an https address with a public name. */
+    public static function reachable(object $channel): bool
+    {
+        $url = self::hook($channel, 'sms');
+
+        return str_starts_with($url, 'https://') && SelfAddress::isPublic($url);
     }
 
     public function describe(?object $channel = null): array
@@ -210,7 +225,17 @@ class TwilioChannel implements ChannelAdapter
             return false;
         }
 
-        return hash_equals(self::signature($token, $request->fullUrl(), $fields), $given);
+        // Twilio signs the address it was given. Behind a tunnel or a proxy the box can see another host
+        // name or "http", so the saved outside address with the same path is tried too.
+        $outside = SelfAddress::saved();
+        $urls = array_unique(array_filter([$request->fullUrl(), $outside !== null ? $outside.$request->getRequestUri() : null]));
+        foreach ($urls as $url) {
+            if (hash_equals(self::signature($token, $url, $fields), $given)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** One text from the verified request. A picture or a file is named, not fetched. */
@@ -312,7 +337,7 @@ class TwilioChannel implements ChannelAdapter
         }
         try {
             $res = $this->client($cfg['account_sid'], $token)->post('/Accounts/'.rawurlencode($cfg['account_sid']).'/Calls.json', [
-                'To' => $device, 'From' => $cfg['from_number'], 'Twiml' => TwilioVoice::bridge($cfg['from_number'], $to),
+                'To' => $device, 'From' => $cfg['from_number'], 'Twiml' => TwilioVoice::bridge($cfg['from_number'], $to, self::hook($channel, 'bridge')),
                 'StatusCallback' => self::hook($channel, 'call-status'),
             ]);
         } catch (\Throwable) {
@@ -343,6 +368,28 @@ class TwilioChannel implements ChannelAdapter
         return Http::timeout(15)->acceptJson()->asForm()->baseUrl(self::API)->withBasicAuth($accountSid, $token);
     }
 
+    /**
+     * The Account SID of a stored credential: its own detail, or the one the person entered with this
+     * key on the setup page of their text messages. Empty when neither holds one.
+     */
+    public static function accountOf(object $credential): string
+    {
+        $sid = self::detail($credential, 'account_sid');
+        if ($sid !== '' || empty($credential->id) || ! Schema::hasTable('user_integrations')) {
+            return $sid;
+        }
+        $rows = DB::table('user_integrations')->where('secret_id', $credential->id)
+            ->where(fn ($q) => $q->where('provider', 'texts')->orWhere('provider', 'like', 'texts.%'))->limit(5)->pluck('config');
+        foreach ($rows as $config) {
+            $sid = trim((string) (json_decode((string) $config, true)['account_sid'] ?? ''));
+            if ($sid !== '') {
+                return $sid;
+            }
+        }
+
+        return '';
+    }
+
     /** A non-secret detail of a stored credential, for example its Account SID. */
     public static function detail(object $credential, string $key): string
     {
@@ -357,7 +404,11 @@ class TwilioChannel implements ChannelAdapter
     {
         $code = is_scalar($res->json('code')) ? (string) $res->json('code') : '';
 
-        return __('Twilio refused the :what:value.', ['what' => $what, 'value' => ($code !== '' ? ' (error '.mb_substr($code, 0, 12).')' : ' (answer '.$res->status().')')]);
+        $number = $code !== '' ? mb_substr($code, 0, 12) : (string) $res->status();
+
+        return $what === 'text'
+            ? __('Twilio refused the text. Its answer number is :number.', ['number' => $number])
+            : __('Twilio refused the call. Its answer number is :number.', ['number' => $number]);
     }
 
     /** @return array<string, mixed> */
