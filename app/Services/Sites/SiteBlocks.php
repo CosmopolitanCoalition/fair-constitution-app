@@ -50,6 +50,8 @@ class SiteBlocks
         'events' => \App\Services\Sites\Blocks\EventsBlock::class,
         'form' => \App\Services\Sites\Blocks\FormBlock::class,
         'videos' => \App\Services\Sites\Blocks\VideosBlock::class,
+        // Wave O, lane money: the pay buttons and the public payment handles of the owner (W-0750).
+        'support' => \App\Services\Sites\Blocks\SupportBlock::class,
     ];
 
     /** The most blocks one page holds. */

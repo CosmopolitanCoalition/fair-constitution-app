@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Services\Payments;
+
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * W-0750, W-1046: the one record of a payment a provider reported.
+ *
+ * Two paths tell the node that a payment was made: the provider's signed notice, and the answer of
+ * the provider when the payer comes back to the node. Both name the same payment (the checkout
+ * session, the invoice or the capture), and payment_reports keeps one row for it, so a payment
+ * that is reported twice is counted once. The row belongs to the owner of the account: a gift to
+ * an organization is a record of that organization.
+ */
+class PaymentReports
+{
+    /** The months a gift chart shows. */
+    public const CHART_MONTHS = 12;
+
+    /** The columns of W-1046 and W-1104. Only a true answer is kept. */
+    private static bool $kinds = false;
+
+    public static function kindsReady(): bool
+    {
+        if (self::$kinds && ! app()->runningUnitTests()) {
+            return true;
+        }
+
+        return self::$kinds = Schema::hasTable('payment_reports') && Schema::hasColumn('payment_reports', 'kind')
+            && Schema::hasTable('payment_buttons') && Schema::hasColumn('payment_buttons', 'kind');
+    }
+
+    /**
+     * Keep one payment. False when it was kept before, or when it is no payment the node can read.
+     *
+     * @param  string  $payment  the provider's id of the payment, the same on both paths
+     * @param  string|null  $notice  the provider's id of the notice, when a notice brought it
+     * @param  array{amount_minor: int, currency: string, ref: ?string, button: ?string, subject: ?string, payer: ?string, paid_at: int}  $report
+     */
+    public function record(object $account, string $payment, ?string $notice, array $report): bool
+    {
+        if ($payment === '' || $report['amount_minor'] <= 0 || ! Money::known($report['currency']) || ! Schema::hasTable('payment_reports')) {
+            return false;
+        }
+        $kinds = self::kindsReady();
+        $button = $report['button'] !== null && Str::isUuid($report['button']) && Schema::hasTable('payment_buttons')
+            ? DB::table('payment_buttons')->where('id', $report['button'])->where('account_id', $account->id)->first()
+            : null;
+        // A row kept before the payment itself was the key carries the id of its notice.
+        if ($notice !== null && $notice !== $payment && DB::table('payment_reports')->where('account_id', $account->id)->where('event_id', $notice)->exists()) {
+            return false;
+        }
+        $kind = $kinds ? ($button->kind ?? null) : null;
+        $subject = $kinds && $kind === 'dues' && $report['subject'] !== null && Str::isUuid($report['subject']) ? strtolower($report['subject']) : null;
+        $paidAt = Carbon::createFromTimestamp($report['paid_at'], 'UTC');
+
+        return DB::table('payment_reports')->insertOrIgnore([
+            'id' => (string) Str::uuid(), 'account_id' => $account->id, 'button_id' => $button?->id,
+            'owner_type' => $account->owner_type, 'owner_id' => $account->owner_id, 'provider' => $account->provider,
+            'amount_minor' => $report['amount_minor'], 'currency' => $report['currency'], 'event_id' => mb_substr($payment, 0, 120),
+            'provider_ref' => $report['ref'],
+            'payer_name' => $account->payer_names && $report['payer'] !== null ? mb_substr($report['payer'], 0, 120) : null,
+            'paid_at' => $paidAt, 'created_at' => now(),
+        ] + ($kinds ? ['kind' => $kind, 'subject_id' => $subject] : [])) > 0;
+    }
+}

@@ -10936,5 +10936,9 @@
   "mon_snmp_title": "Device watched by this box",
   "mon_kind_port": "Port",
   "mon_row_port_down": "A port loses its link",
-  "mon_add": "Watch another device or service"
+  "mon_add": "Watch another device or service",
+  "pay_result_received": "Thank you. The provider confirmed the payment.",
+  "sit_kind_support": "Support: pay buttons and payment handles",
+  "sit6_support_note": "This block shows the pay buttons you list and the payment handles you show to everyone. Add them on the Payments page. A pay button opens the provider's own payment page.",
+  "sit6_f_text": "A line below the title"
 }

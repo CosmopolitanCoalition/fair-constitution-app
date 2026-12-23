@@ -35,6 +35,14 @@ final class Money
     /** The amount typed as text ("12", "12.5", "12,50"), in the smallest unit. Null when it is not a lawful amount. */
     public static function minor(string $text, string $currency): ?int
     {
+        $minor = self::parse($text, $currency);
+
+        return $minor !== null && self::inRange($minor, $currency) ? $minor : null;
+    }
+
+    /** The amount typed as text, in the smallest unit, with no smallest or largest payment (the goal of a collection). */
+    public static function parse(string $text, string $currency): ?int
+    {
         $digits = self::digits($currency);
         $text = trim($text);
         $pattern = $digits === 0 ? '/^(\d{1,7})$/' : '/^(\d{1,7})(?:[.,](\d{1,2}))?$/';
@@ -42,9 +50,8 @@ final class Money
             return null;
         }
         $fraction = $digits === 0 ? '' : str_pad($m[2] ?? '', $digits, '0');
-        $minor = (int) ($m[1].$fraction);
 
-        return self::inRange($minor, $currency) ? $minor : null;
+        return (int) ($m[1].$fraction);
     }
 
     /** Is this amount, in the smallest unit, between the smallest and the largest payment? */

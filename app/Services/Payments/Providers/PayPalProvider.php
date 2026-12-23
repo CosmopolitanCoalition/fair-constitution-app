@@ -95,7 +95,8 @@ final class PayPalProvider implements PaymentProvider
         $order = [
             'intent' => 'CAPTURE',
             'purchase_units' => [[
-                'custom_id' => $button['id'],
+                // The button, and the membership when the payment is for dues. PayPal gives it back with the payment.
+                'custom_id' => $button['id'].(($button['subject'] ?? null) !== null ? '|'.$button['subject'] : ''),
                 'description' => mb_substr($button['name'], 0, 127),
                 'amount' => ['currency_code' => strtoupper($button['currency']), 'value' => Money::decimal($amountMinor, $button['currency'])],
             ]],
@@ -129,23 +130,51 @@ final class PayPalProvider implements PaymentProvider
     }
 
     /** The payer approved the order at PayPal. The node asks PayPal to take the payment into the owner's account. */
-    public function finish(array $account, string $key, string $ref): bool
+    public function finish(array $account, string $key, string $ref): array
     {
+        $no = ['state' => 'failed', 'payment' => null, 'report' => null];
         if (! preg_match('/^[A-Z0-9]{5,40}$/', $ref)) {
-            return false;
+            return $no;
         }
         $token = $this->token($account, $key);
         if ($token === null) {
-            return false;
+            return $no;
         }
         try {
             $r = Http::timeout(15)->acceptJson()->withToken($token)->withBody('{}', 'application/json')
                 ->post($this->base($account).str_replace('{id}', $ref, self::CAPTURE_PATH));
         } catch (\Throwable) {
-            return false;
+            return $no;
         }
-        // An order taken before answers 422 with ORDER_ALREADY_CAPTURED. That is done too.
-        return $r->successful() || str_contains((string) $r->body(), 'ORDER_ALREADY_CAPTURED');
+        $capture = $r->json('purchase_units.0.payments.captures.0');
+        if ($r->successful() && is_array($capture) && ($capture['status'] ?? '') === 'COMPLETED') {
+            $report = $this->captureReport($capture, time());
+
+            return ['state' => 'paid', 'payment' => $report['ref'] ?? null, 'report' => $report];
+        }
+
+        // An order taken before answers 422 with ORDER_ALREADY_CAPTURED. PayPal's notice reports that payment.
+        return $r->successful() || str_contains((string) $r->body(), 'ORDER_ALREADY_CAPTURED') ? ['state' => 'waiting', 'payment' => null, 'report' => null] : $no;
+    }
+
+    /** The payment a completed capture holds, or null when its amount cannot be read. */
+    private function captureReport(array $res, int $when): ?array
+    {
+        $currency = strtoupper((string) ($res['amount']['currency_code'] ?? ''));
+        $minor = Money::known($currency) ? $this->minorOf((string) ($res['amount']['value'] ?? ''), $currency) : null;
+        if ($minor === null) {
+            return null;
+        }
+        [$button, $subject] = array_pad(explode('|', is_string($res['custom_id'] ?? null) ? mb_substr($res['custom_id'], 0, 120) : '', 2), 2, '');
+
+        return [
+            'amount_minor' => $minor, 'currency' => $currency,
+            'ref' => is_string($res['id'] ?? null) ? mb_substr($res['id'], 0, 120) : null,
+            'button' => $button !== '' ? $button : null, 'subject' => $subject !== '' ? $subject : null,
+            // A capture carries no payer name.
+            'payer' => null,
+            'paid_at' => $when,
+        ];
     }
 
     public function verify(string $body, array $headers, array $account, string $signing, ?string $key): ?array
@@ -183,22 +212,10 @@ final class PayPalProvider implements PaymentProvider
         $report = null;
         $res = is_array($event['resource'] ?? null) ? $event['resource'] : [];
         if (($event['event_type'] ?? '') === self::EVENT_CAPTURED) {
-            $currency = strtoupper((string) ($res['amount']['currency_code'] ?? ''));
-            $minor = Money::known($currency) ? $this->minorOf((string) ($res['amount']['value'] ?? ''), $currency) : null;
-            if ($minor !== null) {
-                $time = strtotime((string) ($res['create_time'] ?? ($event['create_time'] ?? ''))) ?: time();
-                $report = [
-                    'amount_minor' => $minor, 'currency' => $currency,
-                    'ref' => is_string($res['id'] ?? null) ? mb_substr($res['id'], 0, 120) : null,
-                    'button' => is_string($res['custom_id'] ?? null) ? mb_substr($res['custom_id'], 0, 120) : null,
-                    // A capture notice carries no payer name.
-                    'payer' => null,
-                    'paid_at' => $time,
-                ];
-            }
+            $report = $this->captureReport($res, strtotime((string) ($res['create_time'] ?? ($event['create_time'] ?? ''))) ?: time());
         }
 
-        return ['event_id' => mb_substr($event['id'], 0, 120), 'report' => $report];
+        return ['event_id' => mb_substr($event['id'], 0, 120), 'payment' => $report['ref'] ?? null, 'report' => $report];
     }
 
     /** An amount PayPal reports, which may lie outside the range a button allows. */

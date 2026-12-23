@@ -27,6 +27,7 @@ class PaymentButtons
     public function __construct(
         private readonly AssetOwners $owners,
         private readonly PaymentAccounts $accounts,
+        private readonly PaymentReports $reports,
     ) {}
 
     public function ready(): bool
@@ -184,18 +185,35 @@ class PaymentButtons
         return ['ok' => true, 'url' => $url];
     }
 
-    /** The payer came back from the provider. Do the step the provider needs, when it needs one. */
-    public function finish(string $id, string $ref): bool
+    /**
+     * The payer came back from the provider. The provider says whether the payment was made, and a
+     * payment it confirms is kept now, so a box the provider cannot reach still learns of it. Only a
+     * payment of this button counts.
+     *
+     * @return 'paid'|'waiting'|'failed'
+     */
+    public function finish(string $id, string $ref): string
     {
         $b = $this->openRow($id);
         $account = $b !== null ? $this->accounts->find((string) $b->account_id) : null;
         $adapter = $account !== null ? PaymentProviders::get((string) $account->provider) : null;
         if ($adapter === null || $ref === '') {
-            return false;
+            return 'waiting';
         }
         $key = $this->accounts->secret($account, 'key', null);
+        if ($key === null) {
+            return 'waiting';
+        }
+        $out = $adapter->finish($this->accounts->shape($account), $key, $ref);
+        if ($out['state'] !== 'paid' || $out['report'] === null || $out['payment'] === null) {
+            return $out['state'];
+        }
+        if ($out['report']['button'] !== (string) $b->id) {
+            return 'failed';
+        }
+        $this->reports->record($account, $out['payment'], null, $out['report']);
 
-        return $key !== null && $adapter->finish($this->accounts->shape($account), $key, $ref);
+        return 'paid';
     }
 
     /** The button as a visitor sees it. The amount is text. The pay address is on this node. */

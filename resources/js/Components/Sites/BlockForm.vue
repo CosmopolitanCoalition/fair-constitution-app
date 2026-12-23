@@ -181,5 +181,11 @@ function toggleSubject(sid, on) {
                 <CheckboxField v-for="s in subjects" :key="s.id" :model-value="hasSubject(s.id)" @update:model-value="toggleSubject(s.id, $event)">{{ s.name }}</CheckboxField>
             </fieldset>
         </template>
+
+        <template v-else-if="block.kind === 'support'">
+            <p class="muted">{{ t('c_personal.sit6_support_note') }}</p>
+            <Field :id="id('support-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('support-text')" :label="t('c_personal.sit6_f_text')"><template #control="{ id: fid }"><input :id="fid" v-model="d.text" type="text" maxlength="300" class="field-input"></template></Field>
+        </template>
     </div>
 </template>

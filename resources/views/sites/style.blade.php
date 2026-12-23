@@ -44,6 +44,8 @@
     .site-form button { font: inherit; justify-self: start; padding: .6rem 1.2rem; border: 0; border-radius: 6px; background: var(--accent); color: #ffffff; font-weight: 600; cursor: pointer; }
     .site-form-trap { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }
     .site-form-note { padding: .6rem .9rem; border-left: 4px solid var(--accent); }
+    .site-support { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
+    .site-support li { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: center; overflow-wrap: anywhere; }
     .site-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
     .site-videos video, .site-videos img { width: 100%; border-radius: 6px; background: #000000; }
     @media (max-width: 40rem) { .site-profile { flex-direction: column; } }

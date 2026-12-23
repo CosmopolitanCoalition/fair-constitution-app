@@ -48,10 +48,10 @@ class PayController extends Controller
         $card = $this->buttons->publicButton($button);
         abort_if($card === null, 404);
         $result = $r->query('result') === 'paid' ? 'paid' : 'cancelled';
-        $token = is_string($r->query('token')) ? (string) $r->query('token') : '';
-        if ($result === 'paid' && $token !== '' && ! $this->buttons->finish($button, $token)) {
-            // The provider did not take the payment. The payer is told to try again.
-            $result = 'failed';
+        if ($result === 'paid') {
+            // Stripe names the session, PayPal names the order. The provider itself says what happened.
+            $ref = $r->query('session_id') ?? $r->query('token');
+            $result = $this->buttons->finish($button, is_string($ref) ? $ref : '');
         }
 
         return Inertia::render('Pay/Button', ['button' => $card, 'result' => $result]);

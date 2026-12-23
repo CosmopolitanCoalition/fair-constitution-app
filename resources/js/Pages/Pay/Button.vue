@@ -37,7 +37,8 @@ async function go() {
 <template>
     <PageScaffold :title="button.name">
         <template #intro>{{ t('c_personal.pay_page_intro', { owner: button.owner }) }}</template>
-        <p v-if="result === 'paid'" role="status" class="settings-notice">{{ t('c_personal.pay_result_paid') }}</p>
+        <p v-if="result === 'paid'" role="status" class="settings-notice">{{ t('c_personal.pay_result_received') }}</p>
+        <p v-else-if="result === 'waiting'" role="status" class="settings-notice">{{ t('c_personal.pay_result_paid') }}</p>
         <p v-else-if="result === 'cancelled'" role="status" class="settings-notice">{{ t('c_personal.pay_result_cancelled') }}</p>
         <p v-else-if="result === 'failed'" role="alert" class="settings-notice settings-notice--error">{{ t('c_personal.pay_result_failed') }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
