@@ -23,5 +23,5 @@ docker compose --env-file .env exec -T -e CGA_LAN_URL="$want" app php artisan co
 docker compose --env-file .env exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
 umask 077
 awk -v v="$want" '/^[[:space:]]*CGA_LAN_URL=/ { if (!d) print "CGA_LAN_URL=" v; d = 1; next } { print } END { if (!d) print "CGA_LAN_URL=" v }' .env > .env.address \
-  && chmod --reference=.env .env.address 2>/dev/null; sync .env.address 2>/dev/null; mv .env.address .env || exit 1
+  && { chown --reference=.env .env.address; chmod --reference=.env .env.address; } 2>/dev/null; sync .env.address 2>/dev/null; mv .env.address .env || exit 1
 echo "the home network address is new: $want"
