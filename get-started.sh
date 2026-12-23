@@ -6,8 +6,8 @@
 # folder: the map data page in the app gets the map data.
 #
 # Run from anywhere (downloads the app for you). Download this file, read it, then run it
-# (lane sec-box, W-0661: nothing from the network is piped into a shell):
-#   curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
+# (lane sec-box, W-0661: nothing from the network is piped into a shell). A new Debian has wget and no curl:
+#   curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh || wget -O get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
 #   less get-started.sh
 #   bash get-started.sh
 #

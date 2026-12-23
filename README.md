@@ -74,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File .\get-started.ps1
 **macOS / Linux / Raspberry Pi** — open Terminal and paste:
 
 ```bash
-curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
+curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh || wget -O get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
 less get-started.sh
 bash get-started.sh
 ```
