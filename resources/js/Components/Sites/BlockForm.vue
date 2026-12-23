@@ -15,6 +15,8 @@ const props = defineProps({
     files: { type: Array, default: () => [] }, pages: { type: Array, default: () => [] }, uid: { type: String, required: true },
     // Wave V, lane 10: the calendars of the owner (W-1048) and the subjects of the owner's video library (W-1051).
     calendars: { type: Array, default: () => [] }, subjects: { type: Array, default: () => [] },
+    // W-1046: the donation buttons of the owner.
+    gifts: { type: Array, default: () => [] },
 });
 const { t } = useI18n();
 const d = computed(() => block.value.data);
@@ -186,6 +188,21 @@ function toggleSubject(sid, on) {
             <p class="muted">{{ t('c_personal.sit6_support_note') }}</p>
             <Field :id="id('support-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
             <Field :id="id('support-text')" :label="t('c_personal.sit6_f_text')"><template #control="{ id: fid }"><input :id="fid" v-model="d.text" type="text" maxlength="300" class="field-input"></template></Field>
+        </template>
+
+        <template v-else-if="block.kind === 'donate'">
+            <p class="muted">{{ t('c_personal.sit6_donate_note') }}</p>
+            <p v-if="gifts.length === 0" class="muted">{{ t('c_personal.sit6_no_gift_button') }} <a href="/connections/payments">{{ t('c_personal.pay_title') }}</a></p>
+            <Field :id="id('donate-button')" :label="t('c_personal.sit6_f_gift_button')"><template #control="{ id: fid }"><select :id="fid" v-model="d.button" class="select">
+                <option value="">{{ t('c_personal.sit_choose') }}</option>
+                <option v-for="g in gifts" :key="g.id" :value="g.id">{{ g.name }} ({{ g.currency }})</option>
+            </select></template></Field>
+            <Field :id="id('donate-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('donate-text')" :label="t('c_personal.sit6_f_text')"><template #control="{ id: fid }"><input :id="fid" v-model="d.text" type="text" maxlength="300" class="field-input"></template></Field>
+            <Field :id="id('donate-goal')" :label="t('c_personal.sit6_f_goal')" :hint="t('c_personal.sit6_goal_hint')"><template #control="{ id: fid }"><input :id="fid" v-model="d.goal" type="text" inputmode="decimal" maxlength="12" class="field-input"></template></Field>
+            <Field :id="id('donate-from')" :label="t('c_personal.sit6_f_from')" :hint="t('c_personal.sit6_from_hint')"><template #control="{ id: fid }"><input :id="fid" v-model="d.from" type="date" class="field-input"></template></Field>
+            <Field :id="id('donate-until')" :label="t('c_personal.sit6_f_until')" :hint="t('c_personal.sit6_until_hint')"><template #control="{ id: fid }"><input :id="fid" v-model="d.until" type="date" class="field-input"></template></Field>
+            <CheckboxField v-model="d.chart">{{ t('c_personal.sit6_f_chart') }}</CheckboxField>
         </template>
     </div>
 </template>

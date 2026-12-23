@@ -22,6 +22,8 @@ export const BLOCK_KINDS = {
     videos: () => ({ title: '', subjects: [] }),
     // Wave O, lane money: the pay buttons and public payment handles of the owner (W-0750).
     support: () => ({ title: '', text: '' }),
+    // A donation with a goal bar and a chart of the gifts (W-1046).
+    donate: () => ({ title: '', text: '', button: '', goal: '', from: '', until: '', chart: true }),
 };
 
 /* A new block of one kind. The node gives it an id when the page is saved. */

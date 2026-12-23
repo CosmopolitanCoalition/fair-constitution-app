@@ -148,7 +148,7 @@ final class PayPalProvider implements PaymentProvider
         }
         $capture = $r->json('purchase_units.0.payments.captures.0');
         if ($r->successful() && is_array($capture) && ($capture['status'] ?? '') === 'COMPLETED') {
-            $report = $this->captureReport($capture, time());
+            $report = $this->captureReport($capture, now()->getTimestamp());
 
             return ['state' => 'paid', 'payment' => $report['ref'] ?? null, 'report' => $report];
         }

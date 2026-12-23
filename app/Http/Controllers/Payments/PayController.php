@@ -22,12 +22,15 @@ class PayController extends Controller
     public function __construct(private readonly PaymentButtons $buttons) {}
 
     /** The pay page of one button. */
-    public function page(string $button)
+    public function page(Request $r, string $button)
     {
         $card = $this->buttons->publicButton($button);
         abort_if($card === null, 404);
 
-        return Inertia::render('Pay/Button', ['button' => $card, 'result' => null]);
+        // A donation block names the amount the giver chose in the address.
+        $amount = $r->query('amount');
+
+        return Inertia::render('Pay/Button', ['button' => $card, 'result' => null, 'amount' => is_string($amount) ? $this->buttons->takes($card, $amount) : null]);
     }
 
     /** Ask the owner's provider for its checkout page, and give its address to the payer's browser. */
@@ -45,7 +48,7 @@ class PayController extends Controller
     /** The payer comes back from the provider's page. */
     public function back(Request $r, string $button)
     {
-        $card = $this->buttons->publicButton($button);
+        $card = $this->buttons->returnCard($button);
         abort_if($card === null, 404);
         $result = $r->query('result') === 'paid' ? 'paid' : 'cancelled';
         if ($result === 'paid') {

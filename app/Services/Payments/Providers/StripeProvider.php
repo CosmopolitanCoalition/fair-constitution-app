@@ -139,7 +139,8 @@ final class StripeProvider implements PaymentProvider
             return ['state' => 'waiting', 'payment' => null, 'report' => null];
         }
 
-        return ['state' => 'paid', 'payment' => mb_substr($ref, 0, 120), 'report' => self::sessionReport($o, time())];
+        // A session stays open for one day at most, so its own time is the time of the payment within a day.
+        return ['state' => 'paid', 'payment' => mb_substr($ref, 0, 120), 'report' => self::sessionReport($o, (int) ($o['created'] ?? now()->getTimestamp()))];
     }
 
     /** The payment a finished checkout session holds. The notice and the return of the payer read it the same way. */

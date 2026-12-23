@@ -327,6 +327,9 @@ class SitesController extends Controller
             'event_members' => (string) $site->owner_type === 'organization' && \App\Services\Sites\SiteEvents::rulesReady(),
             'form_entries_new' => \App\Services\Sites\SiteForms::ready() ? \Illuminate\Support\Facades\DB::table('site_form_entries')->where('site_id', $site->id)->whereNull('read_at')->limit(\App\Services\Sites\SiteForms::MAX_KEPT)->count() : 0,
             'video_subjects' => app(\App\Services\Sites\SiteVideos::class)->subjects((string) $site->owner_type, (string) $site->owner_id),
+            // W-1046: the donation buttons of the owner, for the donation block.
+            'gift_buttons' => array_values(array_map(fn (array $b) => ['id' => $b['id'], 'name' => $b['name'], 'currency' => $b['currency']], array_filter(
+                app(\App\Services\Payments\PaymentButtons::class)->forOwner((string) $site->owner_type, (string) $site->owner_id), fn (array $b) => $b['kind'] === 'gift'))),
             'edge' => app(\App\Services\Sites\SiteEdgeCache::class)->view($user, $site),
         ];
     }
