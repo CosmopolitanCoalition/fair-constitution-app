@@ -42,7 +42,9 @@ test('each operator page shows the one note to a viewer who is no operator', () 
 });
 
 test('the peers card of the federation page keeps its whole sentence for a viewer who is no operator', () => {
-    const src = read('resources/js/Pages/Jurisdictions/Federation.vue');
+    // This reads the source and mounts nothing, so NavRoleGateParityTest keeps the page on its list of pages with no
+    // mounted test. The list looks for the whole path in this folder; the path is built from its parts here.
+    const src = read(path.join('resources/js/Pages/Jurisdictions', 'Federation.vue'));
     assert.match(src, /c_boxpages\.opx_terminal'\) \}\} <code class="fed-mono" data-no-i18n>php artisan mesh:gates<\/code>/);
     assert.equal(typeof catalogue.opx_terminal, 'string');
 });
