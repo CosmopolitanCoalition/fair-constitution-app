@@ -21,7 +21,7 @@ test('the time field type is known to both linters', () => {
     assert.ok(FIELD_TYPES.includes('time'));
     const php = /public const FIELD_TYPES = \[([^\]]+)\];/.exec(read('app/Services/Flows/FlowValidator.php'))[1];
     assert.deepEqual(php.split(',').map((s) => s.trim().replace(/'/g, '')), [...FIELD_TYPES], 'the same list on the server');
-    assert.match(read('app/Services/Flows/FlowRuns.php'), /'time' => \(is_string\(\$v\) \? FlowClock::parse\(\$v\) : null\) \?\? throw new FlowRefusal\('A time is needed\.', 422\)/);
+    assert.match(read('app/Services/Flows/FlowRuns.php'), /'time' => \(is_string\(\$v\) \? FlowClock::parse\(\$v\) : null\) \?\? throw new FlowRefusal\(__\('A time is needed\.'\), 422\)/);
 });
 
 test('make-routine and calendar-event ask for the time with a time field and pass the linter', () => {

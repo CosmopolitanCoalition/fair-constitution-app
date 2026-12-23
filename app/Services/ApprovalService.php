@@ -68,7 +68,7 @@ class ApprovalService
             Candidacy::STATUS_FINALIST,
         ], true)) {
             throw new ConstitutionalViolation(
-                __('Approvals can only be cast for standing candidacies.'),
+                'Approvals can only be cast for standing candidacies.',
                 'Art. II §2 · CGA open-ballot spec'
             );
         }
@@ -301,7 +301,7 @@ class ApprovalService
 
         if ($status !== Election::STATUS_APPROVAL_OPEN) {
             throw new ConstitutionalViolation(
-                __('Approvals can only be cast or revoked while the approval phase is open (CLK-18).'),
+                'Approvals can only be cast or revoked while the approval phase is open (CLK-18).',
                 'Art. II §2 · CGA open-ballot spec'
             );
         }

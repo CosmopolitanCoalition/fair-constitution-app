@@ -349,7 +349,7 @@ class BallotTools
                     [$ok, $text] = $this->castApprovals($user, (string) ($choices['election_id'] ?? ''), $ids);
                 }
             } catch (ConstitutionalViolation $no) {
-                $text = __('Nothing was cast.').' '.self::safe($no->getMessage());
+                $text = __('Nothing was cast.').' '.self::safe(__($no->getMessage()));
             } catch (\Throwable $e) {
                 // Only the kind of failure is logged. The message of a failure can hold values of the request.
                 Log::warning('A ballot card could not be cast.', ['error' => $e::class]);
@@ -947,7 +947,7 @@ class BallotTools
                 $this->openBallot->cast($user, $candidacy);
                 $done++;
             } catch (ConstitutionalViolation $no) {
-                $refused ??= self::safe($no->getMessage());
+                $refused ??= self::safe(__($no->getMessage()));
             }
         }
         if ($refused === null) {
