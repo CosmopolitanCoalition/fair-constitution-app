@@ -42,6 +42,7 @@ services:
     environment:
       PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME:?set by deploy.sh --public-url}
       ACME_EMAIL: ${ACME_EMAIL:-}
+      EDGE_TLS_MODE: ${EDGE_TLS_MODE:-}
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       # Certificates MUST persist: Let's Encrypt rate-limits duplicate certificates to

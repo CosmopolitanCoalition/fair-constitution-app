@@ -13,6 +13,9 @@
 	email {$ACME_EMAIL}
 	# Uncomment for rehearsals so you never spend production rate limit:
 	# acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+	# Empty on a real box. `./deploy.sh --tls-internal` sets local_certs: the box signs its own
+	# certificates and asks no certificate service.
+	{$EDGE_TLS_MODE}
 }
 
 # ── The app + Matrix ─────────────────────────────────────────────────────────

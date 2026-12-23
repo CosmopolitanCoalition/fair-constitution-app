@@ -33,6 +33,7 @@ CLONE_REKEY=""
 WITH_ETL=""
 PUBLIC_URL=""
 MEDIA_IP=""
+TLS_INTERNAL=""
 
 usage() {
   sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
@@ -53,6 +54,7 @@ while [[ $# -gt 0 ]]; do
     --key)         JOIN_KEY="$2"; shift 2;;
     --clone-rekey) CLONE_REKEY="1"; shift;;
     --with-etl)    WITH_ETL="1"; shift;;
+    --tls-internal) TLS_INTERNAL="1"; shift;;   # rehearsal: the box signs its own certificates
     -h|--help)     usage; exit 0;;
     *) echo "Unknown option: $1" >&2; usage; exit 1;;
   esac
@@ -210,6 +212,17 @@ if [[ -z "$(grep -E '^[[:space:]]*DB_PASSWORD=' .env | tail -1 | cut -d= -f2- | 
   echo "→ Chose a random database password (DB_PASSWORD in .env)."
 fi
 
+# The chat, sign-in and call config files hold secrets, so the code carries only their templates.
+# A fresh clone needs them before the first start: with a file absent Docker makes an empty folder
+# in its place, and the public bundle below has nothing to copy (found on a blank cloud machine,
+# W-1040). An existing file is never changed.
+for f in docker/livekit/livekit.yaml docker/matrix/appservice/registration.yaml docker/matrix/conf.d/10-cga.yaml docker/matrix/conf.d/20-mas.yaml docker/matrix/mas/config.yaml; do
+  [[ ! -d "$f" ]] || rmdir "$f" 2>/dev/null || { echo "ERROR: $f is a folder. Remove it, then run this again." >&2; exit 1; }
+done
+if [[ -f scripts/ops/seed_node_config.py ]]; then
+  python3 scripts/ops/seed_node_config.py --root . || { echo "ERROR: The chat config files were not made (python3 and openssl are needed)." >&2; exit 1; }
+fi
+
 set_env CONTAINER_PREFIX   "$PREFIX"
 # Pin the compose project so the plain `docker compose exec/down` commands in
 # docs/archive/2026-07/FRESH-NODE-START.md resolve to the SAME project this script brought up with `-p "$PROJECT"`.
@@ -288,6 +301,9 @@ if [[ -n "$PUBLIC_URL" ]]; then
     echo "→ Memory profile pinned to 'serving' (apply the caps with: ./get-started.sh --rederive)"
   fi
   set_env ACME_EMAIL         "${ACME_EMAIL:-admin@${PUBLIC_HOST#*.}}"
+  # A rehearsal box signs its own certificates and asks no certificate service. A later run without
+  # --tls-internal goes to real certificates.
+  if [[ -n "$TLS_INTERNAL" ]]; then set_env EDGE_TLS_MODE local_certs; else set_env EDGE_TLS_MODE ""; fi
   # Make every bare `docker compose` command in the runbooks pick up the edge proxy too.
   set_env COMPOSE_FILE "docker-compose.yml:docker-compose.public.yml"
   export COMPOSE_FILE="docker-compose.yml:docker-compose.public.yml"
