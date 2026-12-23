@@ -518,9 +518,11 @@ class RoutinePackTest extends TestCase
         $this->assertSame(array_values(array_unique(array_column($flows, 0))), array_values(array_unique(array_values(app(RoutinePack::class)->waiting((string) $a->id)))));
 
         // The person connects each account. An Alexa skill is a key of the person with the Alexa scope.
-        foreach (['texts', 'phone', 'telegram', 'whatsapp'] as $provider) {
+        foreach (['texts', 'telegram', 'whatsapp'] as $provider) {
             $this->connect($a, $provider);
         }
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'provider' => 'phone', 'enabled' => true, 'created_at' => now(), 'updated_at' => now(),
+            'config' => json_encode(['base_url' => 'http://phone.example.test', 'sip_domain' => 'sip.example.test'])]);
         DB::table('api_keys')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'scopes' => json_encode(['assistant:alexa'])]);
         $this->assertSame([], app(RoutinePack::class)->waiting((string) $a->id));
         $this->assertSame(0, DB::table('user_integrations')->where('provider', 'n8n')->count());

@@ -169,7 +169,7 @@ class NodeCatalog
             ['id' => 'satellite', 'name' => 'Voice satellites', 'level' => 'S1', 'status' => 'planned', 'note' => __('Wake word, speech to text, speech back.')],
             ['id' => 'alexa', 'name' => 'Alexa', 'level' => 'S2', 'status' => 'partial', 'note' => __('A private skill reaches the same tools as a room microphone.')],
             ['id' => 'phone', 'name' => 'Phone line', 'level' => 'S3', 'status' => 'planned', 'note' => __('Callers get the tools their CRM class allows.')],
-            ['id' => 'telegram', 'name' => 'Messaging bots', 'level' => 'S2', 'status' => 'planned', 'note' => __('Telegram and WhatsApp through n8n.')],
+            ['id' => 'telegram', 'name' => 'Messaging bots', 'level' => 'S2', 'status' => 'partial', 'note' => __('Telegram and WhatsApp: the box sends a message after your yes. It takes no messages in.')],
         ];
     }
 
