@@ -54,7 +54,9 @@ return new class extends Migration
                 $t->string('last_error', 300)->nullable();
                 $t->timestampTz('given_at');
                 $t->timestampsTz();
-                $t->unique(['organization_id', 'user_id', 'guild_id', 'role_id']);
+                // The Discord user ID is part of the key: a member who writes another ID has a role to take from the old
+                // account and the same role to give to the new one at the same time.
+                $t->unique(['organization_id', 'user_id', 'guild_id', 'role_id', 'discord_user_id'], 'org_discord_grants_one_role');
             });
         }
     }

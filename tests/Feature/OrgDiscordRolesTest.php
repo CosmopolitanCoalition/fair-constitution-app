@@ -46,6 +46,9 @@ class OrgDiscordRolesTest extends TestCase
     /** The answer the made-up Discord gives in place of doing the change, when set. */
     private ?array $refuse = null;
 
+    /** The Discord user ID every call fails for, or null. */
+    private ?string $refuseMember = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -73,6 +76,9 @@ class OrgDiscordRolesTest extends TestCase
             $this->assertSame('Bot '.self::BOT, $request->header('Authorization')[0] ?? null);
             $this->assertSame(1, preg_match('#/guilds/(\d+)/members/(\d+)/roles/(\d+)$#', $request->url(), $m));
             $this->calls[] = $request->method().' '.$m[2].' '.$m[3];
+            if ($m[2] === $this->refuseMember) {
+                return Http::response(['message' => 'upstream'], 503);
+            }
             if ($this->refuse !== null) {
                 return Http::response($this->refuse['body'], $this->refuse['status']);
             }
@@ -254,6 +260,25 @@ class OrgDiscordRolesTest extends TestCase
         $this->refuse = ['status' => 404, 'body' => ['code' => 10007, 'message' => 'Unknown Member']];
         $this->actingAs($ben)->postJson("/organizations/$org/leave", ['note' => null])->assertOk();
         $this->assertSame(0, DB::table('org_discord_grants')->count());
+    }
+
+    public function test_a_member_who_writes_another_discord_id_while_discord_is_down_gets_the_role_and_the_old_account_loses_it_later(): void
+    {
+        ['org' => $org, 'gold' => $gold] = $this->club();
+        $ada = $this->person('ada@example.org');
+        $this->member($org, $ada, $gold);
+        $this->actingAs($ada)->putJson("/organizations/$org/discord-roles/me", ['discord_user_id' => self::ADA])->assertOk()->assertJsonPath('mine.has_role', true);
+
+        // Discord answers no call for the old account. The role still goes to the new one, and the take stays owed.
+        $this->refuseMember = self::ADA;
+        $this->actingAs($ada)->putJson("/organizations/$org/discord-roles/me", ['discord_user_id' => self::BEN])->assertOk();
+        $this->assertSame([self::ROLE_GOLD], $this->server[self::BEN]);
+        $this->assertSame([self::ROLE_GOLD], $this->server[self::ADA]);
+        $this->assertSame(2, DB::table('org_discord_grants')->count());
+        $this->refuseMember = null;
+        $this->artisan('discord:roles-sweep', ['--limit' => 10])->assertExitCode(0);
+        $this->assertSame([], $this->server[self::ADA]);
+        $this->assertSame([self::BEN], DB::table('org_discord_grants')->pluck('discord_user_id')->all());
     }
 
     public function test_only_an_officer_links_a_level_and_the_organization_must_allow_the_bot_for_roles(): void
