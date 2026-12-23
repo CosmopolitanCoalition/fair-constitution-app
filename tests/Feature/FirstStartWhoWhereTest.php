@@ -214,6 +214,13 @@ class FirstStartWhoWhereTest extends TestCase
         $owner = $this->owner('passkey');
         $this->assertFalse(Hash::check('', $owner->password));
         $this->assertSame('passkey', $this->firstRun()['owner_sign_in']);
+
+        // Read on a virtual PC with no passkey: the owner cancelled, and the last page still said "passkey".
+        Schema::dropIfExists('user_passkeys');
+        Schema::create('user_passkeys', fn ($t) => $t->string('user_id'));
+        $this->postJson('/first-start/summary')->assertOk()->assertJsonPath('sign_in', 'pair');
+        DB::table('user_passkeys')->insert(['user_id' => $owner->id]);
+        $this->postJson('/first-start/summary')->assertOk()->assertJsonPath('sign_in', 'passkey');
     }
 
     public function test_the_home_is_a_household_of_one_made_once(): void
