@@ -126,6 +126,8 @@ case "$cmd" in
   hash) off; sha256sum "$DIR/disk.raw" | cut -d' ' -f1 ;;
   read)
     off; make_image; [ $# -gt 0 ] || die "name a file"
+    # On a box that used no loop device since its start, the first call makes them; the next container sees them.
+    [ -b /dev/loop0 ] || docker run --rm --privileged --network none "$IMAGE" losetup -f >/dev/null 2>&1
     # The largest partition is the system. It is opened read-only, with no journal replay.
     docker run --rm --privileged --network none -v "$DIR:/vm:ro" "$IMAGE" sh -c '
       off=$(partx -b -g -o START,SECTORS /vm/disk.raw | sort -k2 -n | tail -n 1 | awk "{print \$1 * 512}")
