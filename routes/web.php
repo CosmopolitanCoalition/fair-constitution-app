@@ -530,6 +530,17 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/across/votes/{vote}/answer', [$x, 'answer'])->whereUuid('vote')->middleware('throttle:30,1,jv-htb-answer')->name('household.across.answer');
     Route::post('/{id}/across/members', [$x, 'admit'])->whereUuid('id')->middleware('throttle:20,1,jv-htb-admit')->name('household.across.admit');
 });
+// W-0667: the home cut-over list. Each device of the home is moved only after it was seen working on this box.
+Route::middleware('auth')->prefix('household/cutover')->group(function () {
+    $hc = \App\Http\Controllers\Personal\HomeCutoverController::class;
+    Route::get('/', [$hc, 'page'])->name('household.cutover');
+    Route::get('/data', [$hc, 'data'])->middleware('throttle:60,1,hco-data')->name('household.cutover.data');
+    Route::post('/', [$hc, 'store'])->middleware('throttle:30,1,hco-save')->name('household.cutover.store');
+    Route::put('/{device}/seen', [$hc, 'seen'])->whereUuid('device')->middleware('throttle:60,1,hco-save')->name('household.cutover.seen');
+    Route::post('/{device}/check', [$hc, 'check'])->whereUuid('device')->middleware('throttle:20,1,hco-check')->name('household.cutover.check');
+    Route::put('/{device}/moved', [$hc, 'moved'])->whereUuid('device')->middleware('throttle:60,1,hco-save')->name('household.cutover.moved');
+    Route::delete('/{device}', [$hc, 'destroy'])->whereUuid('device')->middleware('throttle:30,1,hco-save')->name('household.cutover.destroy');
+});
 // room-behaviour lane (W-0560, W-0562, W-0563): the rooms of a household with their screens, microphones and speakers, each room's rules, and the room state a screen shows.
 Route::middleware('auth')->prefix('household/rooms')->group(function () {
     $rm = \App\Http\Controllers\Personal\HomeRoomsController::class;

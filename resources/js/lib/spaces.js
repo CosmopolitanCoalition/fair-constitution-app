@@ -120,6 +120,7 @@ export const SPACE_RULES = [
     /* ---- Household: the people you live with, rooms, screens and sound */
     ['/spaces/household', 'household'],
     ['/household', 'household'],
+    ['/household/cutover', 'household'],
     ['/homes', 'household'],
     ['/workspace/devices', 'household'],
     ['/display', 'household'],
