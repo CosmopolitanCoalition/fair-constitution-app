@@ -188,6 +188,8 @@ class OutsideChannelsTest extends TestCase
         Http::fake();
         $a = $this->user('ann@example.test');
         $this->contact($a, 'Cy Park', null, 'cy@example.test');
+        // This person runs their own mail program: its key delivers approved mail, so a Google account can answer.
+        \App\Support\ApiKeys::issue((string) $a->id, 'Mail program', ['mail:send']);
         DB::table('mail_messages')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'account' => 'google', 'external_id' => 'prov-77', 'from_email' => 'cy@example.test',
             'subject' => 'Lunch on Friday', 'body' => 'Are you free?', 'received_at' => now()->subHour(), 'created_at' => now(), 'updated_at' => now()]);
         $view = $this->actingAs($a)->postJson('/outside/channels', ['kind' => 'email', 'account' => 'google'])->assertOk()->json();
@@ -215,6 +217,30 @@ class OutsideChannelsTest extends TestCase
         $this->actingAs($a)->postJson("/outside/messages/{$second['id']}/send")->assertOk();
         $this->assertSame(2, DB::table('mail_drafts')->where('user_id', $a->id)->where('status', 'approved')->count());
         $this->assertSame(0, DB::table('mail_drafts')->where('user_id', $a->id)->where('status', 'sent')->count(), 'This node sends no mail itself.');
+        Http::assertNothingSent();
+    }
+
+    public function test_a_reply_on_an_account_that_only_reads_says_so_and_is_not_left_waiting(): void
+    {
+        Http::fake();
+        $a = $this->user('ann@example.test');
+        $this->contact($a, 'Cy Park', null, 'cy@example.test');
+        DB::table('mail_messages')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'account' => 'google', 'external_id' => 'prov-77', 'from_email' => 'cy@example.test',
+            'subject' => 'Lunch on Friday', 'body' => 'Are you free?', 'received_at' => now()->subHour(), 'created_at' => now(), 'updated_at' => now()]);
+        $view = $this->actingAs($a)->postJson('/outside/channels', ['kind' => 'email', 'account' => 'google'])->assertOk()
+            ->assertJsonPath('channels.0.sends', false)->assertJsonPath('senders', [])->json();
+        $view = $this->postJson("/outside/threads/{$view['threads'][0]['id']}/reply", ['body' => 'Yes, at noon.'])->assertOk()->json();
+        $id = collect($view['messages'])->firstWhere('direction', 'out')['id'];
+        $view = $this->postJson("/outside/messages/{$id}/send")->assertOk()->json();
+        $out = collect($view['messages'])->firstWhere('id', $id);
+        $this->assertSame('failed', $out['status']);
+        $this->assertStringContainsString('This account only reads mail.', $out['error']);
+        // The approval list gives the same answer, and the mail keeps waiting there.
+        $draft = DB::table('mail_drafts')->value('id');
+        $this->postJson("/connections/drafts/{$draft}/approve")->assertStatus(422);
+        $this->assertSame('pending', DB::table('mail_drafts')->value('status'));
+        // No account can send, so a new mail cannot name one.
+        $this->postJson('/outside/threads', ['kind' => 'email', 'address' => 'new@example.test', 'body' => 'Hello', 'from' => 'google'])->assertStatus(422);
         Http::assertNothingSent();
     }
 

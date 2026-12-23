@@ -118,6 +118,17 @@ class MailAloudTest extends TestCase
         \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\CopyMailbox::class, 1);
     }
 
+    public function test_getting_new_mail_copies_a_signed_in_google_account_too(): void
+    {
+        \Illuminate\Support\Facades\Bus::fake();
+        $a = $this->person('ann@example.test');
+        foreach (['google' => 'tok', 'google.family' => 'tok', 'microsoft' => null, 'media' => 'tok'] as $provider => $token) {
+            DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $a, 'provider' => $provider, 'config' => json_encode(array_filter(['_token_id' => $token])), 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $this->assertStringContainsString('getting your new mail', (string) $this->say($a, 'get my new mail'));
+        \Illuminate\Support\Facades\Bus::assertDispatchedTimes(\App\Jobs\CopyAccount::class, 2);
+    }
+
     public function test_mark_it_read_and_flag_it_act_on_the_message_just_read(): void
     {
         $a = $this->person('a@example.test');

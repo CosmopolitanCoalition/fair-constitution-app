@@ -247,6 +247,38 @@ class MailboxTest extends TestCase
         $this->postJson('/outside/threads', ['kind' => 'telephone', 'address' => '+15555550100', 'body' => 'x'])->assertStatus(422);
     }
 
+    public function test_mail_of_a_google_account_is_answered_from_the_mailbox_that_sends(): void
+    {
+        $this->contact('sam@far.example.test');
+        $box = $this->connect();
+        DB::table('mail_messages')->insert(['id' => (string) Str::uuid(), 'user_id' => $this->u->id, 'account' => 'google', 'external_id' => 'g1', 'from_email' => 'sam@far.example.test', 'from_name' => 'Sam Far',
+            'subject' => 'Dinner', 'body' => 'Friday?', 'received_at' => now()->subMinute(), 'created_at' => now(), 'updated_at' => now()]);
+        $view = $this->postJson('/outside/channels', ['kind' => 'email', 'account' => 'google'])->assertOk()->json();
+        $google = collect($view['channels'])->firstWhere('account', 'google');
+        $this->assertSame([true, $box->account], [$google['sends'], $google['sends_from']]);
+        $thread = collect($view['threads'])->firstWhere('address', 'sam@far.example.test');
+        $view = $this->postJson("/outside/threads/{$thread['id']}/reply", ['body' => 'Yes.'])->assertOk()->json();
+        $this->postJson('/outside/messages/'.collect($view['messages'])->firstWhere('direction', 'out')['id'].'/send')->assertOk();
+        $this->artisan('mailboxes:run', ['what' => 'send'])->expectsOutputToContain('Sent: 1.')->assertSuccessful();
+        $this->assertSame('ann@mail.example.test', $this->server->sent[0]['from']);
+
+        // By voice: the message is read with the name of its account, and the answer goes the same way.
+        DB::table('mail_messages')->insert(['id' => (string) Str::uuid(), 'user_id' => $this->u->id, 'account' => $box->account, 'external_id' => 'w1', 'from_email' => 'sam@far.example.test', 'from_name' => 'Sam Far',
+            'subject' => 'Work', 'body' => 'Later.', 'is_read' => true, 'received_at' => now()->subDay(), 'created_at' => now(), 'updated_at' => now()]);
+        $say = fn (string $w) => (string) app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $this->u->id, $w);
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $this->u->id, 'provider' => 'google', 'config' => json_encode(['_label' => 'Family']), 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertStringContainsString('From Sam Far, in Family.', $say('read my mail'));
+        $say('reply saying see you there');
+        $this->assertStringContainsString('approval list', $say('send it'));
+        $this->assertSame($box->account, DB::table('mail_drafts')->where('status', 'pending')->value('account'));
+
+        // A new mail names the account it goes out from. That account becomes a channel by itself.
+        DB::table('outside_channels')->delete();
+        $this->postJson('/outside/threads', ['kind' => 'email', 'address' => 'new@far.example.test', 'body' => 'Hello', 'from' => $box->account])->assertOk();
+        $this->assertSame($box->account, DB::table('outside_channels')->value('account'));
+        $this->assertSame($box->account, DB::table('mail_drafts')->where('to_addresses', json_encode(['new@far.example.test']))->value('account'));
+    }
+
     private function approved(object $box): object
     {
         $id = (string) Str::uuid();

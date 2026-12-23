@@ -940,8 +940,9 @@ class VoiceCommands
             return null;
         }
 
-        return app(\App\Services\Mailboxes\Mailboxes::class)->byAccount($uid, $account)->name
-            ?? (app(\App\Services\Integrations\ProviderAccounts::class)->names($uid)[$account]['shown'] ?? null);
+        $named = app(\App\Services\Integrations\ProviderAccounts::class)->names($uid)[$account] ?? null;
+
+        return app(\App\Services\Mailboxes\Mailboxes::class)->byAccount($uid, $account)->name ?? ($named['name'] ?? $named['service_name'] ?? null);
     }
 
     /** "What is Ann's number" and "what is Ann's email", from the person's own contacts. */
