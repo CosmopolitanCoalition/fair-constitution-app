@@ -51215,10 +51215,10 @@
   {
    "id": "W-1052",
    "title": "Civic data of the Coalition site: zip code areas and a lookup of representatives",
-   "phase": "F33",
-   "order": 477,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Custom plugin \"Civic Data Scraper\" (1 file, about 970 lines): loads United States zip code area data from a file and reads representatives from a civic information service into three tables. The node holds real jurisdictions and map data. Map data is the operator's alone: this row reports and proposes, it does not change map data. Size: M.",
    "done_when": "A written comparison in this row: what the plugin gives a visitor, what the node already gives through jurisdictions, and what is missing. Any change to map data waits for his word.",
@@ -51231,7 +51231,9 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-23: The written comparison is docs/architecture/CIVIC_DATA_COMPARISON.md. The operator ruled on 2026-12-23 (rubric coalition-civic-data, option A): the zip code lookup and the real officeholders stay out; link to the place pages. No map data changed. "
+   ],
    "history": [
     {
      "date": "2026-12-19",
@@ -51248,10 +51250,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave X. The written comparison is docs/architecture/CIVIC_DATA_COMPARISON.md. The operator ruled on 2026-12-23 (rubric coalition-civic-data, option A): the zip code lookup and the real officeholders stay out; link to the place pages. No map data changed."
     }
-   ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-1053",
