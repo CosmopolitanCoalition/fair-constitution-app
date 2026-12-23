@@ -187,7 +187,7 @@ class NodeOperators
         }
         $person = $this->person($personId);
         if ($person === null) {
-            return self::NO_PERSON;
+            return __(self::NO_PERSON);
         }
         if ((bool) $person->is_operator) {
             return null;
@@ -213,14 +213,14 @@ class NodeOperators
             return self::NOT_OWNER;
         }
         if ((string) $by->id === $personId) {
-            return self::OWN;
+            return __(self::OWN);
         }
         if (ResidentVerification::isFirstOwner($personId)) {
-            return self::FIRST_OWNER;
+            return __(self::FIRST_OWNER);
         }
         $person = User::query()->whereKey($personId)->first();
         if ($person === null) {
-            return self::NO_PERSON;
+            return __(self::NO_PERSON);
         }
         if (! (bool) $person->is_operator) {
             return null;

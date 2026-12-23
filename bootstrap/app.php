@@ -187,7 +187,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(function (\Illuminate\Auth\AuthenticationException $e) {
             if (in_array('operator', $e->guards(), true) && \Illuminate\Support\Facades\Auth::guard('web')->check()) {
                 return new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException(
-                    __(\App\Http\Controllers\Auth\OperatorSessionController::NO_PERMISSION), $e);
+                    \App\Http\Controllers\Auth\OperatorSessionController::noPermission(), $e);
             }
 
             return $e;

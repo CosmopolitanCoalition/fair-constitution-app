@@ -20,6 +20,12 @@ class OperatorSessionController extends Controller
 {
     public const NO_PERMISSION = 'Your account does not have the operator permission on this box. An operator of this box can give it on the People page.';
 
+    /** The sentence in the language of the reader. */
+    public static function noPermission(): string
+    {
+        return __(self::NO_PERMISSION);
+    }
+
     public const HOME = '/operator';
 
     /** GET /operator/login */
