@@ -214,6 +214,7 @@ has "G --tls-internal: the box signs its own certificates" "$W/.env" "EDGE_TLS_M
 ( cd "$W" && CALLS="$T/calls" PATH="$SB:$PATH" bash deploy.sh --public-url https://earth.example.org --media-ip 203.0.113.50 ) > "$T/out" 2>&1
 grep -qx 'EDGE_TLS_MODE=' "$W/.env"; ok "G a later run without it goes to real certificates" $?
 has "G the edge reads the setting" "$ROOT_DIR/docker/caddy/Caddyfile" '{$EDGE_TLS_MODE}'
+! grep -Eq '^:8448|^[[:space:]]*tls \{' "$ROOT_DIR/docker/caddy/Caddyfile"; ok "G no part of the edge asks for a certificate without a name (Caddy refuses that beside local_certs)" $?
 has "G the edge container gets the setting" "$ROOT_DIR/docker-compose.public.yml" 'EDGE_TLS_MODE: ${EDGE_TLS_MODE:-}'
 
 echo; if [ "$FAILS" = 0 ]; then echo "ALL CLOUD BOX CASES PASSED"; else echo "$FAILS CASES FAILED" >&2; exit 1; fi

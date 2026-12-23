@@ -42,8 +42,8 @@
 # .well-known delegation (MATRIX_DELEGATE_SERVER=<host>:443) is the primary path, but a
 # portless m.server value means 8448 to a remote homeserver. Serving both removes an
 # entire class of federation failure for one block of config.
-:8448 {
-	tls {$ACME_EMAIL}
+# The host name is given, so this port uses the certificate of the app block above.
+{$PUBLIC_HOSTNAME}:8448 {
 	reverse_proxy nginx:80 {
 		header_up X-Forwarded-Proto https
 	}
