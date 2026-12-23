@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-23 10:10 Eastern",
+ "updated_at": "2026-12-23 13:20 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave O",
-  "what": "16 of 20 lanes joined; 17 rows closed; Defiant, Voyager and Vinculum run the joined code; local release 0.9.0-rc1 proven; install-pc, tours, cloud and words still work"
+  "name": "Wave O closed; wave P join",
+  "what": "Wave O: 22 rows closed. The five lanes of wave P are back and are being joined and tested."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -13,30 +13,25 @@
  },
  "next": [
   {
-   "name": "Wave X: the desk builds these: 2 rows open",
-   "what": "Your step or your ruling 1. Every device and voice acts 1.",
+   "name": "Wave X: the desk builds these: 1 rows open",
+   "what": "Every device and voice acts 1.",
    "rows": [
-    "W-0616",
     "W-0743"
    ]
   },
   {
-   "name": "Wave Y: the desk does these as the user on a box: 15 rows open",
-   "what": "Your step or your ruling 4. First start, installers and websites 4. Your device 3. Your account or key 1. Household, life areas and node setup 1. Home, monitoring and single box 1. Rulings of 12-19 and the tours 1.",
+   "name": "Wave Y: the desk does these as the user on a box: 11 rows open",
+   "what": "First start, installers and websites 4. Your device 3. Your step or your ruling 2. Your account or key 1. Home, monitoring and single box 1.",
    "rows": [
     "W-0527",
     "W-0548",
     "W-0554",
-    "W-0575",
-    "W-0610",
     "W-0670",
     "W-0730",
     "W-0779",
     "W-0793",
-    "W-0794",
     "W-0795",
     "W-0813",
-    "W-1024",
     "W-1025",
     "W-1026"
    ]

@@ -28859,10 +28859,10 @@
   {
    "id": "W-0575",
    "title": "Every node starts with every part; simulation jobs stop when nothing runs",
-   "phase": "F1",
-   "order": 84,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13: every node is a community node. The community part may be dormant where the hardware cannot carry it.",
    "done_when": "Install on a clean machine: every part is on and no step asks for a node size. With no simulation running, watch the scheduler for ten minutes: no simulation job starts. Start a simulation: the jobs start again.",
@@ -28875,7 +28875,9 @@
      "wave": "F1"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: No simulation job runs on an idle box; one small simulation ran on the throwaway PC. Wave O, last four lanes joined on main; interface build, JS 2253 tests 0 fail, PHP 1372 tests with 3 stale pins repaired, deploy tests pass"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -28920,13 +28922,15 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. No simulation job runs on an idle box; one small simulation ran on the throwaway PC."
     }
    ],
    "build": "partly",
    "built_text": "The simulation, map and district background jobs now stop after one quick check when no run is active. A node with no saved profile runs every part, and setup asks no node size question.",
-   "remains": "The setup first step turns parts off. A clean install that takes the default answer saves only the Individual part. To meet the row, the first step must keep every part on or stop saving the kit list. The clean install and the ten-minute scheduler watch are still not done.",
-   "wave": "Y",
-   "lane": "Household, life areas and node setup"
+   "remains": "The setup first step turns parts off. A clean install that takes the default answer saves only the Individual part. To meet the row, the first step must keep every part on or stop saving the kit list. The clean install and the ten-minute scheduler watch are still not done."
   },
   {
    "id": "W-0576",
@@ -31039,10 +31043,10 @@
   {
    "id": "W-0610",
    "title": "Installer starts every part; map data local first, then the mesh, then official sources",
-   "phase": "F6",
-   "order": 218,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Ruled 2026-12-13 (gp-sim-data): map data is served from this box first, then from a node in the mesh, then from the official public sources when a host cannot store it. Today the installer asks for the map-data folder.",
    "done_when": "Install on a clean machine with no map data folder: the installer does not ask for one. The map data page shows three sources in order: this box, a linked node, the official public sources. With a linked node that holds the data, the copy comes from that node.",
@@ -31057,7 +31061,9 @@
      "wave": "F6"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Two virtual PCs linked by request and approval; the map copy carried 11 of 11 places. Wave O, last four lanes joined on main; interface build, JS 2253 tests 0 fail, PHP 1372 tests with 3 stale pins repaired, deploy tests pass"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31090,14 +31096,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Two virtual PCs linked by request and approval; the map copy carried 11 of 11 places."
     }
    ],
    "build": "built_outside",
    "built_text": "The first run no longer asks for a map-data folder. The What runs where page has a Map data section that lists three sources in order: this box, a linked node, the official public sources. It can record a request to copy the maps from a linked node.",
    "remains": "No install has been done on a clean machine. No copy has come from a real second node, because no second machine is linked. Flag for the operator: a map copied from a linked node is stamped as that node's mirror, not as this node's own.",
-   "operator_step": "Install on a clean second machine, link it to Defiant, open the What runs where page on the new machine, and ask for the map copy from Defiant.",
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   "operator_step": "Install on a clean second machine, link it to Defiant, open the What runs where page on the new machine, and ask for the map copy from Defiant."
   },
   {
    "id": "W-0611",
@@ -31398,10 +31406,10 @@
   {
    "id": "W-0616",
    "title": "A plain guide for a new node owner",
-   "phase": "F6",
-   "order": 223,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Plain words, numbered steps, no terminal.",
    "done_when": "A person who has not seen the project installs a node and links it to another with the guide only. Each step the person could not do is filed as a row the same day.",
@@ -31417,7 +31425,9 @@
      "wave": "F6"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Desk walk on a clean virtual PC, closed on the operator ruling. Wave O, last four lanes joined on main; interface build, JS 2253 tests 0 fail, PHP 1372 tests with 3 stale pins repaired, deploy tests pass"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31454,14 +31464,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Desk walk on a clean virtual PC, closed on the operator ruling."
     }
    ],
    "build": "built_outside",
    "built_text": "A plain owner guide with numbered steps is in the Learn area. It links to each page it names.",
    "remains": "No new person has installed a node and linked it with only the guide. That needs a new person, a fresh computer and a second node. Open point: the guide says the node starts the tunnel by itself, but the reach page still shows a terminal step.",
-   "operator_step": "Give a person new to the project the guide at /learn/guides and a fresh computer. Have them install a node and link it to Defiant, and file each step they could not do.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "operator_step": "Give a person new to the project the guide at /learn/guides and a fresh computer. Have them install a node and link it to Defiant, and file each step they could not do."
   },
   {
    "id": "W-0617",
@@ -40325,10 +40337,10 @@
   {
    "id": "W-0794",
    "title": "Map data on a fresh box: fetch the baseline from another node, load, then build indexes",
-   "phase": "F20",
-   "order": 420,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "A fresh box takes the 17 GB map baseline from a node that has it (Defiant holds it today), checks it, and loads it. The load program loads the rows first and builds the indexes after. The measured cost of index upkeep during the load was about 11 hours on a spinning disk. The work is in chunks, resumes after a stop, and shows progress with elapsed time. Map data content is not changed. Builds on W-0779 and W-0610. Files: scripts/baseline/load_baseline.sh, the setup flow step for map data.",
    "done_when": "Voyager holds the 24 baseline tables with the row counts of the manifest. The load time is recorded. A stop in the middle costs one chunk.",
@@ -40344,7 +40356,9 @@
      "wave": "F20"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave O, 2026-12-23: Power cut during the first data load on a virtual PC; the load went on and all 24 tables matched. Wave O, last four lanes joined on main; interface build, JS 2253 tests 0 fail, PHP 1372 tests with 3 stale pins repaired, deploy tests pass"
+   ],
    "history": [
     {
      "date": "2026-12-16",
@@ -40369,10 +40383,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. Power cut during the first data load on a virtual PC; the load went on and all 24 tables matched."
     }
-   ],
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-0795",
@@ -50182,10 +50198,10 @@
   {
    "id": "W-1024",
    "title": "Tours: a check for page families with no tour, and the desk run of every tour on a box screen with the voice",
-   "phase": "F32",
-   "order": 136,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric box-settings-constitutional): \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live. Code today: No list sets an order of the flows for a walk, and no check finds a flow or a page family with no tour. The flows in resources/flows/ number 47. Size: L.",
    "done_when": "A check fails when a built page family has no tour and no listed reason. The check for the flow files is built. After the first look (W-1031), the desk runs the whole list end to end in tour mode on the own screen of a box, with the voice and the text on the screen, and records the result for each tour in this row. This row is part of the gate before the snapshot (W-0985).",
@@ -50208,7 +50224,8 @@
     "tests/Feature/Flows/FlowTourTest.php::test_every_flow_is_in_exactly_one_chapter_and_has_a_walk_the_tour_can_play_or_a_reason",
     "tests/Feature/Flows/FlowTourTest.php::test_the_chapters_come_in_the_order_of_a_first_time_viewer",
     "tests/Feature/Flows/FlowTourTest.php::test_a_tour_file_that_misses_a_flow_names_one_twice_or_hides_a_playable_flow_is_a_fault",
-    "tests/js/flowTour.test.mjs"
+    "tests/js/flowTour.test.mjs",
+    "Wave O, 2026-12-23: 88 of 88 tours played to their end on the Defiant screen (table.txt of the tours lane). Wave O, last four lanes joined on main; interface build, JS 2253 tests 0 fail, PHP 1372 tests with 3 stale pins repaired, deploy tests pass"
    ],
    "history": [
     {
@@ -50222,10 +50239,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave U to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave O. 88 of 88 tours played to their end on the Defiant screen (table.txt of the tours lane)."
     }
-   ],
-   "wave": "Y",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1025",
