@@ -112,8 +112,10 @@ printf 'places' > "$B/base/01_jurisdictions.copy.zst"
   printf '01\tjurisdictions\t3\t6\t%s\n' "$(sha "$B/base/01_jurisdictions.copy.zst")"; } > "$B/base/MANIFEST.tsv"
 printf 'APP_KEY=\n' > "$B/src/.env.example"
 printf '<?php\n' > "$B/src/vendor/autoload.php"; printf '{}\n' > "$B/src/public/build/manifest.json"
+# The texts of the interface travel with it (W-0650): the stick build refuses a code folder without them.
+mkdir -p "$B/src/public/i18n"; printf '{}\n' > "$B/src/public/i18n/en.json"
 printf '#!/usr/bin/env bash\n' > "$B/src/get-started.sh"
-printf '.env\n/vendor/\n/public/build/\n/storage/app/\n/dist/\n' > "$B/src/.gitignore"
+printf '.env\n/vendor/\n/public/build/\n/public/i18n/\n/storage/app/\n/dist/\n' > "$B/src/.gitignore"
 ( cd "$B/src" && git init -q . && git config core.autocrlf false && git add -A 2>/dev/null && git -c user.name=test -c user.email=test@example.org commit -q -m "test code" ) || fail "the test code folder could not be made"
 printf 'debian installer image\n' > "$B/debian.iso"
 stub "$B/bin" xorriso 'while [ $# -gt 0 ]; do [ "$1" = "-outdev" ] && { echo image > "$2"; }; shift; done; exit 0'
