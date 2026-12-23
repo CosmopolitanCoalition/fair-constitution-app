@@ -164,15 +164,15 @@ class WorkoutPrograms
     public function save(string $userId, array $data, ?string $id = null): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
+            return ['id' => null, 'error' => __('Workouts are not set up on this box yet.')];
         }
         if ($id !== null) {
             $row = $this->row($id);
             if ($row === null || (string) $row->user_id !== $userId) {
-                return ['id' => null, 'error' => 'You can change only the programs you own.'];
+                return ['id' => null, 'error' => __('You can change only the programs you own.')];
             }
         } elseif ($this->ownCount($userId) >= self::MAX_OWN) {
-            return ['id' => null, 'error' => 'You have the most programs one person can keep. Delete one first.'];
+            return ['id' => null, 'error' => __('You have the most programs one person can keep. Delete one first.')];
         }
         [$clean, $error] = $this->shapeInput($userId, $data, false);
         if ($error !== null) {
@@ -187,7 +187,7 @@ class WorkoutPrograms
     {
         $program = $this->get($userId, $id);
         if ($program === null) {
-            return ['id' => null, 'error' => 'That program was not found.'];
+            return ['id' => null, 'error' => __('That program was not found.')];
         }
         $program['name'] = mb_substr($program['name'].' (copy)', 0, 120);
         // An entry the copier cannot read (the owner's own entry) is kept by its name only.
@@ -247,7 +247,7 @@ class WorkoutPrograms
     {
         $row = $this->row($id);
         if ($row === null || (string) $row->user_id !== $userId) {
-            return 'You can delete only the programs you own.';
+            return __('You can delete only the programs you own.');
         }
         DB::table('workout_programs')->where('id', $id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         $this->audience->forget('program', $id);
@@ -321,24 +321,24 @@ class WorkoutPrograms
     public function import(string $userId, string $text): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
+            return ['id' => null, 'error' => __('Workouts are not set up on this box yet.')];
         }
         if (strlen($text) > self::MAX_IMPORT_BYTES) {
-            return ['id' => null, 'error' => 'That file is too large for a program.'];
+            return ['id' => null, 'error' => __('That file is too large for a program.')];
         }
         if ($this->ownCount($userId) >= self::MAX_OWN) {
-            return ['id' => null, 'error' => 'You have the most programs one person can keep. Delete one first.'];
+            return ['id' => null, 'error' => __('You have the most programs one person can keep. Delete one first.')];
         }
         try {
             $doc = json_decode($text, true, 12, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            return ['id' => null, 'error' => 'That file is not a program file.'];
+            return ['id' => null, 'error' => __('That file is not a program file.')];
         }
         if (! is_array($doc) || ($doc['format'] ?? null) !== self::FORMAT || ! is_array($doc['program'] ?? null)) {
-            return ['id' => null, 'error' => 'That file is not a program file.'];
+            return ['id' => null, 'error' => __('That file is not a program file.')];
         }
         if (! is_int($doc['version'] ?? null) || $doc['version'] < 1 || $doc['version'] > self::VERSION) {
-            return ['id' => null, 'error' => 'That program file was made by a newer version. This box cannot read it.'];
+            return ['id' => null, 'error' => __('That program file was made by a newer version. This box cannot read it.')];
         }
         // One transaction: a file refused part way leaves no new exercise entries behind.
         try {
@@ -368,20 +368,20 @@ class WorkoutPrograms
         $text = fn ($v, int $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', is_string($v) || is_int($v) || is_float($v) ? (string) $v : '') ?? ''), 0, $max);
         $name = $text($data['name'] ?? '', 120);
         if ($name === '') {
-            return [[], 'Give the program a name.'];
+            return [[], __('Give the program a name.')];
         }
         $days = $data['days'] ?? [];
         if (! is_array($days) || ! array_is_list($days) || count($days) < 1) {
-            return [[], 'A program needs at least one day.'];
+            return [[], __('A program needs at least one day.')];
         }
         if (count($days) > self::MAX_DAYS) {
-            return [[], 'A program can have at most '.self::MAX_DAYS.' days.'];
+            return [[], __('A program can have at most :max_days days.', ['max_days' => self::MAX_DAYS])];
         }
         $made = [];
         $outDays = [];
         foreach ($days as $i => $day) {
             if (! is_array($day)) {
-                return [[], 'A day of the program is not readable.'];
+                return [[], __('A day of the program is not readable.')];
             }
             $dayName = $text($day['name'] ?? '', 80);
             $dayName = $dayName === '' ? 'Day '.($i + 1) : $dayName;
@@ -391,15 +391,15 @@ class WorkoutPrograms
             }
             $list = $day['exercises'] ?? [];
             if (! is_array($list) || ! array_is_list($list)) {
-                return [[], 'The exercises of "'.$dayName.'" are not readable.'];
+                return [[], __('The exercises of ":day_name" are not readable.', ['day_name' => $dayName])];
             }
             if (count($list) > self::MAX_EXERCISES_PER_DAY) {
-                return [[], 'A day can have at most '.self::MAX_EXERCISES_PER_DAY.' exercises.'];
+                return [[], __('A day can have at most :max_exercises_per_day exercises.', ['max_exercises_per_day' => self::MAX_EXERCISES_PER_DAY])];
             }
             $outList = [];
             foreach ($list as $e) {
                 if (! is_array($e)) {
-                    return [[], 'An exercise of "'.$dayName.'" is not readable.'];
+                    return [[], __('An exercise of ":day_name" is not readable.', ['day_name' => $dayName])];
                 }
                 $entry = null;
                 // An id the person cannot read (an entry they removed, or another person's own entry)
@@ -409,7 +409,7 @@ class WorkoutPrograms
                 }
                 $exName = $entry !== null ? (string) $entry->name : $text($e['name'] ?? '', 120);
                 if ($exName === '') {
-                    return [[], 'Each exercise of "'.$dayName.'" needs a name.'];
+                    return [[], __('Each exercise of ":day_name" needs a name.', ['day_name' => $dayName])];
                 }
                 [$sets, $e1] = self::number($e['sets'] ?? 1, 1, 20, false, 'sets');
                 [$reps, $e2] = self::number($e['reps'] ?? null, 0, 1000, true, 'repetitions');
@@ -449,17 +449,17 @@ class WorkoutPrograms
     private static function number(mixed $v, int $min, int $max, bool $nullable, string $what, bool $decimal = false): array
     {
         if ($v === null || $v === '') {
-            return $nullable ? [null, null] : [null, 'Give the number of '.$what.'.'];
+            return $nullable ? [null, null] : [null, __('Give the number of :what.', ['what' => $what])];
         }
         if (is_bool($v) || ! is_numeric($v)) {
-            return [null, 'The '.$what.' must be a number.'];
+            return [null, __('The :what must be a number.', ['what' => $what])];
         }
         $n = $decimal ? round((float) $v, 2) : (float) $v;
         if (! $decimal && floor($n) !== $n) {
-            return [null, 'The '.$what.' must be a whole number.'];
+            return [null, __('The :what must be a whole number.', ['what' => $what])];
         }
         if ($n < $min || $n > $max) {
-            return [null, 'The '.$what.' must be from '.$min.' to '.$max.'.'];
+            return [null, __('The :what must be from :min to :max.', ['what' => $what, 'min' => $min, 'max' => $max])];
         }
 
         return [$decimal ? $n : (int) $n, null];

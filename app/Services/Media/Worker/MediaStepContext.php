@@ -53,7 +53,7 @@ final class MediaStepContext
     {
         $result = $this->runner->run($argv, $this->work, $this->seconds, $this->keepGoing);
         if ($result->stopped) {
-            throw new MediaStepStopped('The worker was switched off during this step.');
+            throw new MediaStepStopped(__('The worker was switched off during this step.'));
         }
 
         return $result;
@@ -68,10 +68,10 @@ final class MediaStepContext
     {
         $result = $this->run($argv);
         if (! $result->started) {
-            throw new MediaStepFailed('The program '.($argv[0] ?? '').' is not on this box. '.$whenFailed, $result->tail);
+            throw new MediaStepFailed(__('The program :argv is not on this box.', ['argv' => $argv[0] ?? '']).' '.$whenFailed, $result->tail);
         }
         if ($result->timedOut) {
-            throw new MediaStepFailed('One step took longer than its time limit. '.$whenFailed, $result->tail);
+            throw new MediaStepFailed(__('One step took longer than its time limit.').' '.$whenFailed, $result->tail);
         }
         if (! $result->ok()) {
             throw new MediaStepFailed($whenFailed, $result->tail);

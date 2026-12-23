@@ -201,36 +201,36 @@ class ParityList
     public function mark(User $by, string $featureId, string $state, ?string $lookedOn, ?string $note): ?string
     {
         if (! (bool) $by->is_operator) {
-            return 'Only the operator of this box sets a mark.';
+            return __('Only the operator of this box sets a mark.');
         }
         if (! $this->ready()) {
-            return 'This box needs a database update before a mark can be saved.';
+            return __('This box needs a database update before a mark can be saved.');
         }
         if ($this->feature($featureId) === null) {
-            return 'That feature is not on the list.';
+            return __('That feature is not on the list.');
         }
         if (! in_array($state, self::STATES, true)) {
-            return 'A mark is seen or not seen.';
+            return __('A mark is seen or not seen.');
         }
         $day = null;
         if ($lookedOn !== null && $lookedOn !== '') {
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $lookedOn) !== 1 || ! checkdate((int) substr($lookedOn, 5, 2), (int) substr($lookedOn, 8, 2), (int) substr($lookedOn, 0, 4))) {
-                return 'Give the day of the look as year-month-day.';
+                return __('Give the day of the look as year-month-day.');
             }
             if ($lookedOn > now()->toDateString()) {
-                return 'The day of the look cannot be in the future.';
+                return __('The day of the look cannot be in the future.');
             }
             $day = $lookedOn;
         }
         if ($state === 'seen' && $day === null) {
-            return 'Give the day you looked at it.';
+            return __('Give the day you looked at it.');
         }
         $note = trim((string) $note);
         if (mb_strlen($note) > self::NOTE_MAX) {
-            return 'The note is too long. Keep it under '.self::NOTE_MAX.' characters.';
+            return __('The note is too long. Keep it under :note_max characters.', ['note_max' => self::NOTE_MAX]);
         }
         if (self::problems($note) !== []) {
-            return 'The note may not hold an email address, a phone number, an IP address or a web address.';
+            return __('The note may not hold an email address, a phone number, an IP address or a web address.');
         }
 
         $now = now();
@@ -313,7 +313,7 @@ class ParityList
     public function text(?array $rows = null): string
     {
         $rows ??= $this->rows();
-        $lines = ['Home assistant parity list, '.now()->toDateString(), ''];
+        $lines = [__('Home assistant parity list, :date', ['date' => now()->toDateString()]), ''];
         foreach ($this->data()['groups'] as $group) {
             $mine = array_values(array_filter($rows, fn ($r) => $r['group'] === $group));
             if ($mine === []) {

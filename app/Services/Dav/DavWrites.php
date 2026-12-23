@@ -60,7 +60,7 @@ final class DavWrites
             $id = (string) ($out['data']['id'] ?? '');
             $row = DB::table('personal_events')->where('id', $id)->first();
             if ($row === null) {
-                return ['status' => 500, 'message' => 'The event was not saved.'];
+                return ['status' => 500, 'message' => __('The event was not saved.')];
             }
             $dav = $this->keep($user, $cal, 'event', $row, $name, $read['uid'], (bool) $read['repeats'], $raw);
 
@@ -92,7 +92,7 @@ final class DavWrites
             $id = (string) ($out['data']['id'] ?? '');
             $row = DB::table('crm_contacts')->where('id', $id)->first();
             if ($row === null) {
-                return ['status' => 500, 'message' => 'The card was not saved.'];
+                return ['status' => 500, 'message' => __('The card was not saved.')];
             }
             $dav = $this->keep($user, $book, 'contact', $row, $name, $read['uid'], false, $raw);
 

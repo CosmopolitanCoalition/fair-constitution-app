@@ -71,7 +71,7 @@ class SoundController extends Controller
         $name = null;
         if ($id !== SoundChoices::SCREEN) {
             $speaker = $this->output->byId($uid, $id);
-            abort_unless($speaker !== null, 422, 'That speaker was not found. Check that its service is connected.');
+            abort_unless($speaker !== null, 422, __('That speaker was not found. Check that its service is connected.'));
             $name = (string) $speaker['name'];
         }
         $this->choices->put($uid, ['output' => $id, 'outputName' => $name]);
@@ -107,11 +107,11 @@ class SoundController extends Controller
         ]);
         $id = $this->speakerId($uid, $data['speaker'] ?? null);
         $root = $folder->root($uid);
-        abort_unless($root !== null, 409, 'Your media folder is not connected. Connect it under Connected services.');
+        abort_unless($root !== null, 409, __('Your media folder is not connected. Connect it under Connected services.'));
         $file = $folder->resolve($root, (string) $data['path']);
-        abort_unless($file !== null && is_file($file) && PersonalMediaFolder::kind($file) === 'audio', 422, 'A speaker plays sound files only.');
+        abort_unless($file !== null && is_file($file) && PersonalMediaFolder::kind($file) === 'audio', 422, __('A speaker plays sound files only.'));
         // W-0607: a file in a locked library plays only while the locked area is open in this session.
-        abort_if(app(\App\Services\Personal\Groupings::class)->mediaHidden($uid, (string) $data['path']), 404, 'File not found.');
+        abort_if(app(\App\Services\Personal\Groupings::class)->mediaHidden($uid, (string) $data['path']), 404, __('File not found.'));
         $said = $this->output->playMedia($uid, $id, $folder->outAddress($uid, trim((string) $data['path'], '/')), basename($file), (bool) ($data['queue'] ?? false));
 
         return response()->json(['ok' => $said === '', 'message' => $said], $said === '' ? 200 : 422);
@@ -121,7 +121,7 @@ class SoundController extends Controller
     private function speakerId(string $uid, ?string $given): string
     {
         $id = $given !== null && $given !== '' ? $given : $this->choices->get($uid)['output'];
-        abort_if($id === SoundChoices::SCREEN, 422, 'Sound plays on this screen. Choose a speaker first.');
+        abort_if($id === SoundChoices::SCREEN, 422, __('Sound plays on this screen. Choose a speaker first.'));
 
         return $id;
     }

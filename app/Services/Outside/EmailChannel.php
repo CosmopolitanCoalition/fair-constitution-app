@@ -101,7 +101,7 @@ class EmailChannel implements ChannelAdapter
     public function send(object $channel, object $thread, object $message): array
     {
         if (empty($message->mail_draft_id)) {
-            return ['state' => 'failed', 'error' => 'The draft of this message is gone.'];
+            return ['state' => 'failed', 'error' => __('The draft of this message is gone.')];
         }
         $draft = DB::table('mail_drafts')->where('id', $message->mail_draft_id)->where('user_id', $message->user_id);
         (clone $draft)->where('status', 'pending')->update(['status' => 'approved', 'approved_at' => now(), 'updated_at' => now()]);
@@ -111,7 +111,7 @@ class EmailChannel implements ChannelAdapter
             'approved' => ['state' => 'approved'],
             'sent' => ['state' => 'sent'],
             'rejected' => ['state' => 'rejected'],
-            default => ['state' => 'failed', 'error' => 'The draft of this message is gone.'],
+            default => ['state' => 'failed', 'error' => __('The draft of this message is gone.')],
         };
     }
 

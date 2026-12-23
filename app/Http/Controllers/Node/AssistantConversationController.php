@@ -30,7 +30,7 @@ class AssistantConversationController extends Controller
     /** Start a new conversation. The one before it stays in the person's saved conversations. */
     public function fresh(Request $request, OneConversation $one): JsonResponse
     {
-        abort_if(DisplaySession::mode($request) !== null, 403, 'This display keeps no conversation.');
+        abort_if(DisplaySession::mode($request) !== null, 403, __('This display keeps no conversation.'));
         $uid = (string) $request->user()->id;
         $one->startNew($uid);
 
@@ -40,9 +40,9 @@ class AssistantConversationController extends Controller
     /** Delete this conversation and all of its turns. */
     public function destroy(Request $request, OneConversation $one, string $id): JsonResponse
     {
-        abort_if(DisplaySession::mode($request) !== null, 403, 'This display keeps no conversation.');
+        abort_if(DisplaySession::mode($request) !== null, 403, __('This display keeps no conversation.'));
         $uid = (string) $request->user()->id;
-        abort_unless($one->remove($uid, $id), 404, 'Conversation not found.');
+        abort_unless($one->remove($uid, $id), 404, __('Conversation not found.'));
 
         return response()->json($one->thread($uid));
     }

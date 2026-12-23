@@ -267,6 +267,12 @@ else
   fi
   case "$APP_IMAGE$APP_ID" in *sha256:*) ;; *) fail "images-$VERSION.txt does not name the app image by its checksum. Nothing was started." ;; esac
   set_env CGA_APP_IMAGE "$APP_IMAGE"
+  # The stick for amd64 carries the database image of the full install, which has another name than the
+  # light one. With no network the image that is on this box is the one that starts (W-0813).
+  if [ "${CGA_OFFLINE:-0}" = "1" ] && [ -z "$(get_env POSTGIS_IMAGE)" ] \
+    && ! docker image inspect imresamu/postgis:17-3.5 >/dev/null 2>&1 && docker image inspect postgis/postgis:17-3.5 >/dev/null 2>&1; then
+    set_env POSTGIS_IMAGE postgis/postgis:17-3.5
+  fi
   say "  App image: $APP_IMAGE"
   if [ -n "$APP_ID" ]; then say "  Checked: the image on this box has the checksum of the release."
   else say "  Docker checks the image against this checksum when it downloads it."; fi
@@ -308,6 +314,8 @@ fi
 act "start the six light services (no build)" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
 act "load or update the database" docker compose exec -T app php artisan migrate --force
 act "store the settings for fast start" docker compose exec -T app php artisan config:cache
+# On the disk now (W-0794): a power cut some seconds later left this file empty.
+[ "$DRY" = "1" ] || docker compose exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
 act "restart the worker and the scheduler with the new settings" docker compose restart worker scheduler
 
 # ---------------------------------------------------------------------------

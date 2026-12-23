@@ -48,8 +48,8 @@ class CalendarApiController extends Controller
         $d = $this->eventRules($r, false);
         $starts = $d['starts_at'] ?? $e->starts_at;
         $ends = $d['ends_at'] ?? $e->ends_at;
-        abort_if(CarbonImmutable::parse($ends)->lte(CarbonImmutable::parse($starts)), 422, 'The end must be after the start.');
-        abort_if(! ($d['force'] ?? false) && $this->conflicts($r->user()->id, $starts, $ends, $e->id), 409, 'That time overlaps another event.');
+        abort_if(CarbonImmutable::parse($ends)->lte(CarbonImmutable::parse($starts)), 422, __('The end must be after the start.'));
+        abort_if(! ($d['force'] ?? false) && $this->conflicts($r->user()->id, $starts, $ends, $e->id), 409, __('That time overlaps another event.'));
         DB::table('personal_events')->where('id', $e->id)->update($this->row($d) + ['updated_at' => now()]);
         app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $e->user_id], 'event', (string) $e->id, 'changed');
 
@@ -76,7 +76,7 @@ class CalendarApiController extends Controller
         $tz = $user->timezone ?: 'UTC';
         $from = CarbonImmutable::parse($d['from'], $tz)->startOfDay();
         $to = CarbonImmutable::parse($d['to'], $tz);
-        abort_if($from->diffInDays($to) > 31, 422, 'Ask for at most 31 days.');
+        abort_if($from->diffInDays($to) > 31, 422, __('Ask for at most 31 days.'));
         $len = (int) ($d['minutes'] ?? 30);
         $rules = DB::table('availability_rules')->where('user_id', $user->id)
             ->when($d['appointment_type'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('appointment_type', $v)->orWhereNull('appointment_type')))
@@ -116,7 +116,7 @@ class CalendarApiController extends Controller
             'rules.*.appointment_type' => 'nullable|string|max:40',
         ]);
         foreach ($d['rules'] as $rule) {
-            abort_if($rule['ends_at'] <= $rule['starts_at'], 422, 'Each window must end after it starts.');
+            abort_if($rule['ends_at'] <= $rule['starts_at'], 422, __('Each window must end after it starts.'));
         }
         DB::transaction(function () use ($r, $d) {
             DB::table('availability_rules')->where('user_id', $r->user()->id)->delete();
@@ -159,7 +159,7 @@ class CalendarApiController extends Controller
         $req = $create ? 'required' : 'sometimes';
 
         return $r->validate([
-            'title' => "$req|string|max:200", 'starts_at' => "$req|date", 'ends_at' => "$req|date",
+            'title' => __(':req|string|max:200', ['req' => $req]), 'starts_at' => "$req|date", 'ends_at' => "$req|date",
             'all_day' => 'nullable|boolean', 'location' => 'nullable|string|max:200', 'notes' => 'nullable|string|max:5000',
             'status' => 'nullable|in:confirmed,tentative,cancelled', 'attendees' => 'nullable|array|max:50',
             'calendar_id' => 'nullable|uuid', 'force' => 'nullable|boolean',

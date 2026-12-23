@@ -80,7 +80,7 @@ class VoiceRelay
     public static function save(string $choice): void
     {
         if (! in_array($choice, self::CHOICES, true) || ! self::available()) {
-            throw new \InvalidArgumentException('Choose automatic, this box or the main box.');
+            throw new \InvalidArgumentException(__('Choose automatic, this box or the main box.'));
         }
         \App\Models\InstanceSettings::current();
         DB::table('instance_settings')->whereNull('deleted_at')->update(['satellite_voice' => $choice, 'updated_at' => now()]);

@@ -82,7 +82,7 @@ class ConsentController extends Controller
     {
         $steps = $this->ledger->history($r->user(), $id);
 
-        return $steps === null ? response()->json(['message' => 'This is not yours to see.'], 404) : response()->json(['steps' => $steps]);
+        return $steps === null ? response()->json(['message' => __('This is not yours to see.')], 404) : response()->json(['steps' => $steps]);
     }
 
     /** The fresh lists after a change, or the sentence that says why nothing changed. */

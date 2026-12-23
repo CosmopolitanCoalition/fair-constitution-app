@@ -387,6 +387,8 @@ Every value has an env override, listed at the top of `box_update.sh`.
   display with the browser rules on. It also takes a picture of the screen.
 - `tour_screen.mjs` plays the grand tour on the screen of a box with voice and text, through the desk driver
   port, and writes one result line for each guide and branch.
+- `tour_run.sh` stands around it: the lock of the display, the driver port, the tunnel and the way back. It plays
+  the whole tour in parts of 20 guides and gives the display back for 15 minutes between them.
 
 ### Guide videos: the record mode of the tour runner
 

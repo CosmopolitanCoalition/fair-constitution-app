@@ -41,7 +41,7 @@ class HouseholdApprovalProbe implements TwoNodeProbe
         try {
             return $this->check($peer, $by);
         } catch (\Throwable $e) {
-            return ['ok' => false, 'detail' => 'The household step stopped with an error of the kind '.class_basename($e).'. No household row was changed.'];
+            return ['ok' => false, 'detail' => __('The household step stopped with an error of the kind :error. No household row was changed.', ['error' => class_basename($e)])];
         }
     }
 
@@ -49,7 +49,7 @@ class HouseholdApprovalProbe implements TwoNodeProbe
     {
         $across = app(HouseholdAcross::class);
         if (! $across->ready() || ! Schema::hasTable('households') || ! Schema::hasTable('household_members')) {
-            return $this->skipped('This node has no tables for households across nodes yet, so there is nothing to check.');
+            return $this->skipped(__('This node has no tables for households across nodes yet, so there is nothing to check.'));
         }
 
         // Older rows keep the case of the id they came with, so the ids are compared in lower case.
@@ -66,28 +66,28 @@ class HouseholdApprovalProbe implements TwoNodeProbe
             }
         }
         if ($member === null) {
-            return $this->skipped('No household of yours has an adult member whose home is that node, so there is no approval to check. Add a member from that node on the household page first.');
+            return $this->skipped(__('No household of yours has an adult member whose home is that node, so there is no approval to check. Add a member from that node on the household page first.'));
         }
 
         if (! app(InstanceIdentityService::class)->isEnabled()) {
-            return $this->fault('Links to other nodes are switched off on this node, so no household proposal can leave it.');
+            return $this->fault(__('Links to other nodes are switched off on this node, so no household proposal can leave it.'));
         }
         // HouseholdAcross sends a household message only to a node this node trusts.
         if (! $peer->isTrusted()) {
-            return $this->fault('This node does not trust that node, so no household proposal can leave for it.');
+            return $this->fault(__('This node does not trust that node, so no household proposal can leave for it.'));
         }
         if (! app(JoinLinks::class)->allows((string) $member->link_id, 'members')) {
-            return $this->fault('The household link of that member does not allow membership now, so a proposal would not be sent.');
+            return $this->fault(__('The household link of that member does not allow membership now, so a proposal would not be sent.'));
         }
         $grantee = ConsentLedger::party('person', null, (string) $member->peer_server_id);
         $grantor = ConsentLedger::party('household', $householdId, null);
         if (! app(ConsentLedger::class)->allowed($grantee, 'members', 'read', $grantor)) {
-            return $this->fault('No live grant lets that member read the member list of the household, so a proposal would wait on this node. Share the member list with that link on the Sharing page.');
+            return $this->fault(__('No live grant lets that member read the member list of the household, so a proposal would wait on this node. Share the member list with that link on the Sharing page.'));
         }
 
         $url = trim((string) ($peer->url ?? ''));
         if ($url === '') {
-            return $this->fault('This node has no address for the other node.');
+            return $this->fault(__('This node has no address for the other node.'));
         }
 
         // A result for a proposal id that exists nowhere. The other node finds no copy and changes nothing.
@@ -95,7 +95,7 @@ class HouseholdApprovalProbe implements TwoNodeProbe
         try {
             $response = app(FederationClient::class)->post($url, HouseholdAcross::WIRE_PATH, $payload);
         } catch (\Throwable) {
-            return $this->fault('The other node did not answer the signed household message.');
+            return $this->fault(__('The other node did not answer the signed household message.'));
         }
         $status = $response->status();
         $state = $response->json('state');
@@ -104,24 +104,22 @@ class HouseholdApprovalProbe implements TwoNodeProbe
         if ($status === 404 && $state === 'not_found') {
             $open = (int) DB::table('household_proposals')->where('household_id', $householdId)->where('status', 'open')->count();
 
-            return $this->ok(sprintf('The other node took a signed household message for the adult member %s and gave a valid answer. %d proposal%s of the household %s open here.',
-                $this->clean((string) $member->name), $open, $open === 1 ? '' : 's', $open === 1 ? 'is' : 'are'));
+            return $this->ok(__('The other node took a signed household message for the adult member :clean and gave a valid answer. :open proposal:value of the household :value_2 open here.', ['clean' => $this->clean((string) $member->name), 'open' => $open, 'value' => $open === 1 ? '' : 's', 'value_2' => $open === 1 ? 'is' : 'are']));
         }
         if ($status >= 200 && $status < 300) {
-            return $this->fault(sprintf('The other node said it holds a proposal that does not exist (its state: %s). Its household records do not match this node.', $this->clean($state) ?: 'none'));
+            return $this->fault(__('The other node said it holds a proposal that does not exist (its state: :value). Its household records do not match this node.', ['value' => ($this->clean($state) ?: 'none')]));
         }
         if ($state === 'not_ready') {
-            return $this->fault('The other node is not ready for households across nodes yet. It needs its database update.');
+            return $this->fault(__('The other node is not ready for households across nodes yet. It needs its database update.'));
         }
         if ($status === 401 || $status === 403) {
-            return $this->fault(sprintf('The other node refused the signed household message (code %d). It may not trust the key of this node.', $status));
+            return $this->fault(__('The other node refused the signed household message (code :status). It may not trust the key of this node.', ['status' => $status]));
         }
         if ($status === 429) {
-            return $this->fault('The other node refused the household message because too many came at once. Run the check again in a minute.');
+            return $this->fault(__('The other node refused the household message because too many came at once. Run the check again in a minute.'));
         }
 
-        return $this->fault(sprintf('The other node answered the household message with code %d%s instead of a valid answer.',
-            $status, $state !== '' ? ' and state '.$this->clean($state) : ''));
+        return $this->fault(__('The other node answered the household message with code :status:value instead of a valid answer.', ['status' => $status, 'value' => ($state !== '' ? ' and state '.$this->clean($state) : '')]));
     }
 
     /** @return list<string> the households where this person is an active member, oldest membership first */

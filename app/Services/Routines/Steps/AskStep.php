@@ -31,23 +31,23 @@ final class AskStep extends BaseStep
     {
         $question = self::text($step['question'] ?? '', 200);
         if ($question === '') {
-            return 'An ask step needs a question.';
+            return __('An ask step needs a question.');
         }
         $choices = $step['choices'] ?? [];
         if (! is_array($choices) || ! array_is_list($choices)) {
-            return 'The choices of an ask step must be a list.';
+            return __('The choices of an ask step must be a list.');
         }
         $kept = [];
         foreach ($choices as $c) {
             $c = self::text($c, 60);
             if ($c === '') {
-                return 'One choice is empty. Fill it in or remove it.';
+                return __('One choice is empty. Fill it in or remove it.');
             }
             $kept[] = $c;
         }
         $kept = array_values(array_unique($kept));
         if (count($kept) === 1 || count($kept) > self::MAX_CHOICES) {
-            return 'An ask step has no choices (a yes or no) or between 2 and '.self::MAX_CHOICES.' choices.';
+            return __('An ask step has no choices (a yes or no) or between 2 and :max_choices choices.', ['max_choices' => self::MAX_CHOICES]);
         }
 
         return ['question' => $question, 'choices' => $kept];
@@ -60,26 +60,26 @@ final class AskStep extends BaseStep
         if ($run->dry) {
             $answer = $run->answers[(string) ($step['id'] ?? '')] ?? ($choices[0] ?? 'yes');
 
-            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => 'Would ask you: '.$question.' This test uses the answer: '.$answer.'.',
+            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => __('Would ask you: :question This test uses the answer: :answer.', ['question' => $question, 'answer' => $answer]),
                 'output' => ['answer' => (string) $answer]];
         }
         $title = mb_substr('Routine '.$run->routine->name.': '.$question, 0, 200);
         if ($choices === []) {
             $a = app(Approvals::class)->create($run->userId, ['kind' => 'routine', 'title' => $title,
-                'detail' => implode("\n", ['Routine: '.$run->routine->name, 'Step '.($run->position + 1).': '.$question, 'Approve for yes. Refuse for no.']),
+                'detail' => implode("\n", ['Routine: '.$run->routine->name, 'Step '.($run->position + 1).': '.$question, __('Approve for yes. Refuse for no.')]),
                 'risk' => 'normal', 'minutes' => RoutineTools::approvalMinutes()]);
 
-            return ['outcome' => 'waiting', 'reason' => 'answer-pending', 'said' => 'The routine asks you: '.$question.' It goes on when you answer.',
+            return ['outcome' => 'waiting', 'reason' => 'answer-pending', 'said' => __('The routine asks you: :question It goes on when you answer.', ['question' => $question]),
                 'approval' => (string) $a->id, 'wait' => ['kind' => 'approval', 'id' => (string) $a->id]];
         }
         if (! Schema::hasTable('assistant_questions')) {
-            return ['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => 'This box needs a database update before a routine can ask a question.'];
+            return ['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => __('This box needs a database update before a routine can ask a question.')];
         }
         $id = (string) Str::uuid();
         DB::table('assistant_questions')->insert(['id' => $id, 'user_id' => $run->userId, 'question' => mb_substr($title, 0, 400),
             'options' => json_encode($choices, JSON_UNESCAPED_UNICODE), 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
 
-        return ['outcome' => 'waiting', 'reason' => 'answer-pending', 'said' => 'The routine asks you: '.$question.' Choose: '.implode(', ', $choices).'.',
+        return ['outcome' => 'waiting', 'reason' => 'answer-pending', 'said' => __('The routine asks you: :question Choose: :choices.', ['question' => $question, 'choices' => implode(', ', $choices)]),
             'wait' => ['kind' => 'question', 'id' => $id]];
     }
 
@@ -97,7 +97,7 @@ final class AskStep extends BaseStep
     public function resume(FlowRun $run, array $step, object $runRow): array
     {
         $n = $run->position + 1;
-        $late = ['outcome' => 'expired', 'reason' => null, 'said' => 'Nobody answered step '.$n.' in time. The routine stopped there.', 'end' => 'expired'];
+        $late = ['outcome' => 'expired', 'reason' => null, 'said' => __('Nobody answered step :count in time. The routine stopped there.', ['count' => $n]), 'end' => 'expired'];
         if (! empty($runRow->question_id)) {
             $q = DB::table('assistant_questions')->where('id', $runRow->question_id)->where('user_id', $run->userId)->first(['status', 'answer']);
             if ($q === null || (string) $q->status !== 'answered') {

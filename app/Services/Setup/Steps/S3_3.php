@@ -91,7 +91,7 @@ class S3_3 extends BaseStepPage
         }
         $scopes = self::scopesOf($data);
         if ($scopes === []) {
-            $this->refuse('Choose at least one thing to ask for.');
+            $this->refuse(__('Choose at least one thing to ask for.'));
         }
         $why = app(JoinLinks::class)->send($request->user(), 'community', (string) $data['peer'], '', $scopes, $data['message'] ?? null);
         if ($why !== null) {

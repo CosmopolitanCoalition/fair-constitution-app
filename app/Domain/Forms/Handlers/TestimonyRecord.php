@@ -53,14 +53,14 @@ class TestimonyRecord implements FormHandler
         JudicialActor::panelSeat($actor, $case, 'F-JDG-017');
 
         if ($case->status !== CourtCase::STATUS_HEARD) {
-            throw new ConstitutionalViolation('Testimony is recorded while the hearing of the case is open.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('Testimony is recorded while the hearing of the case is open.'), 'Art. IV §4');
         }
 
         $witnessId = is_string($payload['witness_user_id'] ?? null) && $payload['witness_user_id'] !== '' ? (string) $payload['witness_user_id'] : null;
         $witness = $witnessId === null ? null : User::query()->find($witnessId);
 
         if ($witnessId !== null && $witness === null) {
-            throw new ConstitutionalViolation('The witness named is not a person of this box. Give the name of the witness in words.', 'CGA Forms Catalog');
+            throw new ConstitutionalViolation(__('The witness named is not a person of this box. Give the name of the witness in words.'), 'CGA Forms Catalog');
         }
 
         $name = $witness !== null
@@ -68,13 +68,13 @@ class TestimonyRecord implements FormHandler
             : trim((string) ($payload['witness_name'] ?? ''));
 
         if ($name === '') {
-            throw new ConstitutionalViolation('A testimony record names the witness.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A testimony record names the witness.'), 'Art. IV §4');
         }
 
         $body = trim((string) ($payload['body'] ?? ''));
 
         if ($body === '') {
-            throw new ConstitutionalViolation('A testimony record holds what the witness said.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A testimony record holds what the witness said.'), 'Art. IV §4');
         }
 
         $filing = $this->filings->docket($case, [
@@ -82,7 +82,7 @@ class TestimonyRecord implements FormHandler
             'filing_kind' => CaseFiling::KIND_TESTIMONY,
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
-            'title' => 'Testimony of '.$name,
+            'title' => __('Testimony of :name', ['name' => $name]),
             'body' => $body,
             'enforce_attach_window' => false,
         ]);

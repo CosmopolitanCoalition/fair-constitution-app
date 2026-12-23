@@ -99,7 +99,7 @@ class DisplayShellController extends Controller
 
     public function alertHistory(Request $r)
     {
-        abort_if(DisplaySession::mode($r) !== null, 403, 'Guest mode shows no alert history.');
+        abort_if(DisplaySession::mode($r) !== null, 403, __('Guest mode shows no alert history.'));
 
         return ['alerts' => $this->alerts->history($this->me($r))];
     }
@@ -133,11 +133,11 @@ class DisplayShellController extends Controller
         if ($d['audience'] === 'person') {
             $to = $me;
         } elseif ($d['audience'] === 'node') {
-            abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this box sends an alert to everyone, from a full sign-in.');
+            abort_unless(DisplaySession::operator($r), 403, __('Only the operator of this box sends an alert to everyone, from a full sign-in.'));
         } else {
             $to = (string) ($d['household_id'] ?? '');
             $member = $to === '' ? null : $this->households->membership($me, $to);
-            abort_unless($member !== null && in_array((string) $member->role, ['head', 'adult'], true) && empty($member->is_minor), 403, 'Only an adult of the household sends an alert to the household.');
+            abort_unless($member !== null && in_array((string) $member->role, ['head', 'adult'], true) && empty($member->is_minor), 403, __('Only an adult of the household sends an alert to the household.'));
         }
         $id = $this->alerts->raise($d['audience'], $to, $d['title'], (string) ($d['body'] ?? ''), $d['level'], $d['presentation'] ?? null, 'person', $me, isset($d['minutes']) ? (int) $d['minutes'] : null);
 
@@ -167,7 +167,7 @@ class DisplayShellController extends Controller
     {
         $this->refuseGuestDevices($r);
         $d = $r->validate(['key' => 'required|string|max:24', 'action' => 'required|in:on,off,level', 'value' => 'nullable|integer|min:0|max:100000']);
-        abort_if($d['action'] === 'level' && ! isset($d['value']), 422, 'Give a level.');
+        abort_if($d['action'] === 'level' && ! isset($d['value']), 422, __('Give a level.'));
         $value = isset($d['value']) ? (int) $d['value'] : null;
         if ($value !== null) {
             // The level stays inside the range the device's template gives. A device gets no other number.
@@ -178,7 +178,7 @@ class DisplayShellController extends Controller
             }
         }
         $result = $devices->control($this->me($r), $d['key'], $d['action'], $value);
-        abort_if($result === null, 404, 'You have no such device.');
+        abort_if($result === null, 404, __('You have no such device.'));
         abort_if($result !== '', 502, (string) $result);
         // Lane layouts-undo (W-0735): the action is kept for "undo that". A device template cannot tell its state
         // before the change, so the action is kept as one that cannot be undone, and undo never reaches past it.
@@ -255,7 +255,7 @@ class DisplayShellController extends Controller
     /** A guest, and a locked display, control no device. */
     private function refuseGuestDevices(Request $r): void
     {
-        abort_if(DisplaySession::mode($r) !== null, 403, 'A guest cannot control devices.');
+        abort_if(DisplaySession::mode($r) !== null, 403, __('A guest cannot control devices.'));
     }
 
     private function me(Request $r): string

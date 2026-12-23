@@ -39,7 +39,7 @@ class TranslationModel
     /** The plain sentence for an owner kind with no connection. */
     public static function missing(string $ownerKind): string
     {
-        return $ownerKind === MediaOwnerFolder::PERSON ? self::NO_MODEL_PERSON : self::NO_MODEL_ORG;
+        return $ownerKind === MediaOwnerFolder::PERSON ? __(self::NO_MODEL_PERSON) : __(self::NO_MODEL_ORG);
     }
 
     /**

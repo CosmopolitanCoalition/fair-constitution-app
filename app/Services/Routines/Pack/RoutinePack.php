@@ -108,12 +108,12 @@ class RoutinePack
         }
         $steps = $parsed['steps'];
         if ($steps === [] || count($steps) > Routines::MAX_STEPS) {
-            return 'A routine has between 1 and '.Routines::MAX_STEPS.' steps.';
+            return __('A routine has between 1 and :max_steps steps.', ['max_steps' => Routines::MAX_STEPS]);
         }
         $ids = [];
         foreach ($steps as $s) {
             if (! is_array($s) || ! is_string($s['id'] ?? null) || ! preg_match('/^[a-z][a-z0-9_]{0,31}$/', $s['id']) || isset($ids[$s['id']])) {
-                return 'Each step needs its own id.';
+                return __('Each step needs its own id.');
             }
             $ids[$s['id']] = true;
         }
@@ -122,19 +122,19 @@ class RoutinePack
             $kind = (string) ($s['kind'] ?? '');
             $handler = RoutineFlow::kind($kind);
             if ($handler === null) {
-                return 'Step '.$n.' is not a kind this box knows.';
+                return __('Step :count is not a kind this box knows.', ['count' => $n]);
             }
             if (array_diff(array_map('strval', array_keys($s)), array_merge(RoutineFlow::SHARED, $handler->fields())) !== []) {
-                return 'Step '.$n.' has a field this box does not know.';
+                return __('Step :count has a field this box does not know.', ['count' => $n]);
             }
             if ($kind === RoutineTools::KIND) {
                 $tool = ToolCatalog::find((string) ($s['tool'] ?? ''));
                 if ($tool === null || $tool['status'] === 'not_built') {
-                    return 'Step '.$n.' names a tool this box does not have.';
+                    return __('Step :count names a tool this box does not have.', ['count' => $n]);
                 }
                 // Lane sec-injection (W-0657): the read of a file drops the mark, so the template's own step is checked here.
                 if (! empty($s['pre_approved']) || (is_array($file['steps'][$i] ?? null) && ! empty($file['steps'][$i]['pre_approved']))) {
-                    return 'Step '.$n.' is approved in advance. A template never is.';
+                    return __('Step :count is approved in advance. A template never is.', ['count' => $n]);
                 }
                 $args = app(RoutineTools::class)->checkArgs((string) $s['tool'], is_array($s['args'] ?? null) ? $s['args'] : []);
                 if (is_string($args)) {
@@ -148,7 +148,7 @@ class RoutinePack
             }
             foreach (['next', 'then', 'else'] as $way) {
                 if (isset($s[$way]) && $s[$way] !== 'end' && ! isset($ids[$s[$way]])) {
-                    return 'Step '.$n.' goes on to a step that does not exist.';
+                    return __('Step :count goes on to a step that does not exist.', ['count' => $n]);
                 }
             }
         }
@@ -213,7 +213,7 @@ class RoutinePack
     {
         $file = self::filled($id, $values);
         if ($file === null) {
-            return 'That template does not exist.';
+            return __('That template does not exist.');
         }
         if (is_string($file)) {
             return $file;
@@ -263,7 +263,7 @@ class RoutinePack
     {
         $r = DB::table('routines')->where('id', $routineId)->whereNull('deleted_at')->first();
         if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {
-            return 'That routine is gone.';
+            return __('That routine is gone.');
         }
         $steps = RoutineFlow::load((string) $r->steps);
         $keys = Placeholders::keys([$steps, (string) ($r->phrase ?? '')]);

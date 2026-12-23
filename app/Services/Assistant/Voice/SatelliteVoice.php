@@ -103,27 +103,27 @@ class SatelliteVoice
     {
         $b = $this->bounds();
         if (! in_array($rate, $b['rates'], true)) {
-            return [422, 'The box does not take audio at this sample rate.'];
+            return [422, __('The box does not take audio at this sample rate.')];
         }
         $len = strlen($bytes);
         if ($len === 0 || $len % 2 !== 0) {
-            return [422, 'A piece of audio must hold whole 16-bit samples.'];
+            return [422, __('A piece of audio must hold whole 16-bit samples.')];
         }
         if ($len > $b['chunk_max_bytes']) {
-            return [413, 'This piece of audio is too large.'];
+            return [413, __('This piece of audio is too large.')];
         }
         $metaKey = $this->key($apiKeyId, $utterance, 'meta');
         $meta = Cache::get($metaKey) ?? ['n' => 0, 'bytes' => 0, 'rate' => $rate];
         if ($seq !== (int) $meta['n'] || $rate !== (int) $meta['rate']) {
             $this->forget($apiKeyId, $utterance, (int) $meta['n']);
 
-            return [409, 'The pieces of this request came out of order. Say it again.'];
+            return [409, __('The pieces of this request came out of order. Say it again.')];
         }
         $total = (int) $meta['bytes'] + $len;
         if ($total > $b['max_seconds'] * $rate * 2) {
             $this->forget($apiKeyId, $utterance, (int) $meta['n']);
 
-            return [413, 'This request is too long.'];
+            return [413, __('This request is too long.')];
         }
         $keep = now()->addSeconds($b['chunk_keep_s']);
         // Base64: a database cache store on PostgreSQL keeps text, and raw samples are not valid text.

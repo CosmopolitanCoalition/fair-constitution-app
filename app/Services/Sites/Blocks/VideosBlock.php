@@ -22,12 +22,12 @@ class VideosBlock extends BaseBlock
     {
         $known = array_column(app(SiteVideos::class)->subjects($ctx->ownerType, $ctx->ownerId), 'id');
         if ($known === []) {
-            throw new SiteRefused('The owner of this site has no video library yet. An organization adds a media library on its page.');
+            throw new SiteRefused(__('The owner of this site has no video library yet. An organization adds a media library on its page.'));
         }
         $chosen = [];
         foreach (array_slice(is_array($input['subjects'] ?? null) ? array_values($input['subjects']) : [], 0, SiteVideos::MAX_SUBJECTS) as $s) {
             if (! is_string($s) || ! in_array($s, $known, true)) {
-                throw new SiteRefused('Choose subjects of the video library of the owner of this site.');
+                throw new SiteRefused(__('Choose subjects of the video library of the owner of this site.'));
             }
             if (! in_array($s, $chosen, true)) {
                 $chosen[] = $s;

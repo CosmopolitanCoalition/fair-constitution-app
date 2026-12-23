@@ -34,7 +34,7 @@ class TestimonyBridgeService
         $room = MatrixRoom::query()->where('matrix_room_id', $matrixRoomId)->whereNull('tombstoned_at')->first();
         if ($room === null || $room->space_type !== MatrixRoom::SPACE_HALLS) {
             throw new ConstitutionalViolation(
-                'Testimony is filed in the halls of governance (the Art. II §2 deliberation record), not the open square.',
+                __('Testimony is filed in the halls of governance (the Art. II §2 deliberation record), not the open square.'),
                 'Art. II §2'
             );
         }
@@ -46,7 +46,7 @@ class TestimonyBridgeService
         // resident could file their own post. Now it must be asserted directly.
         if (! $this->posting->isAssociatedWith($filer, (string) $room->entity_id)) {
             throw new ConstitutionalViolation(
-                "Filing testimony seals your statement into this jurisdiction's deliberative record. A civic act reserved to those associated with the jurisdiction. Visitors may speak freely in the open commons (Art. I), but entering the record is governance participation.",
+                __('Filing testimony seals your statement into this jurisdiction\'s deliberative record. A civic act reserved to those associated with the jurisdiction. Visitors may speak freely in the open commons (Art. I), but entering the record is governance participation.'),
                 'Art. II §2'
             );
         }
@@ -59,7 +59,7 @@ class TestimonyBridgeService
         // OWN-POST only — you may file only YOUR own statement as testimony (Art. I).
         if ($sender === '' || $sender !== $this->posting->matrixUserId($filer)) {
             throw new ConstitutionalViolation(
-                "Testimony enters YOUR own statement into the record. A resident cannot file another resident's message as testimony.",
+                __('Testimony enters YOUR own statement into the record. A resident cannot file another resident\'s message as testimony.'),
                 'Art. I'
             );
         }

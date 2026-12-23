@@ -43,7 +43,7 @@ class RemovalCheck
             $bundleIds = array_map('strval', (array) $program['bundles']);
             $parts = BundleDeclarations::dependentsOf($subjectId);
             $places = array_map('strval', (array) $program['folders']);
-            $keeps = 'Stopping it stops its containers only. Its containers, settings and data folders stay on the box.';
+            $keeps = __('Stopping it stops its containers only. Its containers, settings and data folders stay on the box.');
             $names = array_merge([$subjectId], array_map('strval', (array) $program['services']));
         } elseif ($subjectKind === 'bundle') {
             $bundle = Bundles::find($subjectId);
@@ -92,30 +92,30 @@ class RemovalCheck
 
         $lines = [];
         if ($pages !== []) {
-            $lines[] = 'These pages stop working: '.implode(', ', array_column($pages, 'name')).'.';
+            $lines[] = __('These pages stop working: :pages.', ['pages' => implode(', ', array_column($pages, 'name'))]);
         }
         if ($tools !== []) {
-            $lines[] = 'The assistant loses these tools: '.implode(', ', array_column($tools, 'name')).'.';
+            $lines[] = __('The assistant loses these tools: :tools.', ['tools' => implode(', ', array_column($tools, 'name'))]);
         }
         foreach ($routines as $routine) {
-            $lines[] = 'Your routine "'.$routine['name'].'" uses it in '.$routine['steps'].' '.($routine['steps'] === 1 ? 'step' : 'steps').'. That step will fail.';
+            $lines[] = __('Your routine ":name" uses it in :steps :value. That step will fail.', ['name' => $routine['name'], 'steps' => $routine['steps'], 'value' => $routine['steps'] === 1 ? 'step' : 'steps']);
         }
         if ($others['count'] > 0) {
-            $lines[] = ($others['at_least'] ? 'At least ' : '').$others['count'].' '.($others['count'] === 1 ? 'routine' : 'routines').' of other people on this box use it.';
+            $lines[] = __(':value:count :value_2 of other people on this box use it.', ['value' => $others['at_least'] ? 'At least ' : '', 'count' => $others['count'], 'value_2' => $others['count'] === 1 ? 'routine' : 'routines']);
         }
         if ($connections !== []) {
-            $lines[] = 'These connections stay but nothing here uses them then: '.implode(', ', $connections).'.';
+            $lines[] = __('These connections stay but nothing here uses them then: :connections.', ['connections' => implode(', ', $connections)]);
         }
         foreach ($parts as $part) {
             $lines[] = ucfirst($part).'.';
         }
         if ($lines === []) {
-            $lines[] = 'Nothing else on this box uses it.';
+            $lines[] = __('Nothing else on this box uses it.');
         }
 
         $how = $places === []
-            ? 'It keeps no data folder on the box.'
-            : 'To remove the data too, choose "Remove the data" and type the name to confirm. That is a separate step. It cannot be undone.';
+            ? __('It keeps no data folder on the box.')
+            : __('To remove the data too, choose "Remove the data" and type the name to confirm. That is a separate step. It cannot be undone.');
 
         return [
             'subject' => $subjectId, 'subject_kind' => $subjectKind, 'name' => $name,

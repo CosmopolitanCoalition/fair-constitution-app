@@ -51,27 +51,27 @@ class RoutineStarter
         $action = (string) ($args['action'] ?? 'list');
         if ($action === 'start') {
             if (ServiceUses::current() === ServiceUses::ROUTINES) {
-                return ['text' => 'A routine cannot start another routine.', 'data' => []];
+                return ['text' => __('A routine cannot start another routine.'), 'data' => []];
             }
             $routines = app(Routines::class);
             $r = $routines->byName($userId, (string) ($args['name'] ?? ''));
             if ($r === null) {
-                return ['text' => 'You have no routine with that name that is switched on.', 'data' => []];
+                return ['text' => __('You have no routine with that name that is switched on.'), 'data' => []];
             }
             $said = $routines->run($userId, (string) $r->id, 'button');
 
-            return ['text' => $said ?? 'That routine is gone.', 'data' => ['routine' => (string) $r->id]];
+            return ['text' => $said ?? __('That routine is gone.'), 'data' => ['routine' => (string) $r->id]];
         }
         $rows = DB::table('routines')->where('user_id', $userId)->whereNull('deleted_at')
             ->when(RoutineFlow::ready(), fn ($q) => $q->where('owner_kind', 'person'))->orderBy('name')->limit(Routines::MAX_PER_PERSON)->get();
         $list = $rows->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'enabled' => (bool) $r->enabled,
             'run_at' => $r->run_at, 'starts' => self::starts($r)])->values()->all();
         if ($list === []) {
-            return ['text' => 'You have no routines. You can add one from a template on the Routines page.', 'data' => ['routines' => []]];
+            return ['text' => __('You have no routines. You can add one from a template on the Routines page.'), 'data' => ['routines' => []]];
         }
         $lines = array_map(fn ($r) => '- '.$r['name'].': '.self::words($r), $list);
 
-        return ['text' => "Your routines:\n".implode("\n", $lines), 'data' => ['routines' => $list]];
+        return ['text' => __("Your routines:\n:lines", ['lines' => implode("\n", $lines)]), 'data' => ['routines' => $list]];
     }
 
     /** How a routine starts, in plain words. */

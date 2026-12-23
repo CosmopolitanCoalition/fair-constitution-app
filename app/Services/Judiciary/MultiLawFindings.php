@@ -392,8 +392,7 @@ class MultiLawFindings
 
                 if ($recommendation === null || ! $this->bothWindowsClosed($recommendation)) {
                     throw new ConstitutionalViolation(
-                        'The judiciary applies its own remedy only AFTER both the remedy timeframe and the veto '
-                        .'window have expired (Art. IV §5.5).',
+                        __('The judiciary applies its own remedy only AFTER both the remedy timeframe and the veto window have expired (Art. IV §5.5).'),
                         'Art. IV §5'
                     );
                 }

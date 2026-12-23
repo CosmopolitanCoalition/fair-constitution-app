@@ -72,7 +72,7 @@ class LaborBoardService
             $posting = DB::table('work_postings')->where('id', $postingId)->whereNull('deleted_at')->lockForUpdate()->first();
 
             if ($posting === null || $posting->status !== 'open') {
-                throw new RuntimeException('That posting is not open.');
+                throw new RuntimeException(__('That posting is not open.'));
             }
 
             $alreadyApplied = DB::table('work_applications')
@@ -81,7 +81,7 @@ class LaborBoardService
                 ->exists();
 
             if ($alreadyApplied) {
-                throw new RuntimeException('You have already applied to this posting. Its application remains on the record, including after withdrawal or decline.');
+                throw new RuntimeException(__('You have already applied to this posting. Its application remains on the record, including after withdrawal or decline.'));
             }
 
             $id = (string) Str::uuid();
@@ -116,10 +116,10 @@ class LaborBoardService
             $this->assertPending($application, $posting);
             $this->activeOrganization((string) $posting->organization_id);
             if ($application->offered_at === null || empty($application->offer_terms)) {
-                throw new RuntimeException('The employer has not offered terms for this application yet.');
+                throw new RuntimeException(__('The employer has not offered terms for this application yet.'));
             }
             if ($contractTerms !== null && $contractTerms !== $application->offer_terms) {
-                throw new InvalidArgumentException('Acceptance must use the exact terms offered by the employer.');
+                throw new InvalidArgumentException(__('Acceptance must use the exact terms offered by the employer.'));
             }
             // The constitutional path. NOT a direct write to org_workers.
             $result = $this->engine->file('F-IND-014', $applicant, [
@@ -128,7 +128,7 @@ class LaborBoardService
                 'contract_terms' => (string) $application->offer_terms,
             ]);
             $contractId = $result->recorded['contract_id'] ?? null;
-            if (! is_string($contractId) || ! Str::isUuid($contractId)) throw new RuntimeException('Worker registration did not return an agreement. No offer was accepted.');
+            if (! is_string($contractId) || ! Str::isUuid($contractId)) throw new RuntimeException(__('Worker registration did not return an agreement. No offer was accepted.'));
 
             DB::table('work_applications')->where('id', $application->id)->update([
                 'status'     => 'accepted',
@@ -149,8 +149,8 @@ class LaborBoardService
         $this->withApplication($applicationId, function ($application, $posting) use ($employer, $terms) {
             $this->assertEmployer((string) $posting->organization_id, $employer);
             $this->assertPending($application, $posting);
-            if ($application->offered_at !== null) throw new RuntimeException('An offer is already recorded. Its terms cannot be changed while the applicant decides.');
-            if (trim($terms) === '') throw new InvalidArgumentException('An offer must state the complete work terms.');
+            if ($application->offered_at !== null) throw new RuntimeException(__('An offer is already recorded. Its terms cannot be changed while the applicant decides.'));
+            if (trim($terms) === '') throw new InvalidArgumentException(__('An offer must state the complete work terms.'));
             DB::table('work_applications')->where('id', $application->id)->update([
                 'offered_at' => now(), 'offer_terms' => trim($terms), 'updated_at' => now(),
             ]);
@@ -170,7 +170,7 @@ class LaborBoardService
     {
         $this->withApplication($applicationId, function ($application) use ($applicant) {
             $this->assertApplicant($application, $applicant);
-            if ($application->status !== 'applied') throw new RuntimeException('Only a pending application can be withdrawn. Accepted agreements use their own contract process.');
+            if ($application->status !== 'applied') throw new RuntimeException(__('Only a pending application can be withdrawn. Accepted agreements use their own contract process.'));
             DB::table('work_applications')->where('id', $application->id)->update(['status' => 'withdrawn', 'updated_at' => now()]);
         });
     }
@@ -179,7 +179,7 @@ class LaborBoardService
     {
         return DB::transaction(function () use ($employer, $organizationId, $title, $terms, $rate, $currencyId) {
             $this->assertEmployer($organizationId, $employer);
-            if (trim($title) === '' || trim($terms) === '') throw new InvalidArgumentException('A posting needs a title and complete work terms.');
+            if (trim($title) === '' || trim($terms) === '') throw new InvalidArgumentException(__('A posting needs a title and complete work terms.'));
             return $this->post($organizationId, $title, $terms, $rate, $currencyId);
         });
     }
@@ -190,7 +190,7 @@ class LaborBoardService
             $posting = DB::table('work_postings')->where('id', $postingId)->whereNull('deleted_at')->lockForUpdate()->first();
             abort_if($posting === null, 404);
             $this->assertEmployer((string) $posting->organization_id, $employer);
-            if ($posting->status !== 'open') throw new RuntimeException('Only an open posting can be closed.');
+            if ($posting->status !== 'open') throw new RuntimeException(__('Only an open posting can be closed.'));
             DB::table('work_postings')->where('id', $postingId)->update(['status' => 'closed', 'updated_at' => now()]);
         });
     }
@@ -205,7 +205,7 @@ class LaborBoardService
             app(\App\Services\Organizations\OrgDelegationService::class)
                 ->mayPerform($organizationId, $actor, \App\Domain\Organizations\StaffTask::HIRING),
             403,
-            'Only this organization’s current agent or a hiring delegate can manage hiring.'
+            __('Only this organization’s current agent or a hiring delegate can manage hiring.')
         );
         return $org;
     }
@@ -214,7 +214,7 @@ class LaborBoardService
     {
         $org = DB::table('organizations')->where('id', $id)->whereNull('deleted_at')
             ->when(DB::transactionLevel() > 0, fn ($query) => $query->lockForUpdate())->first(['id', 'name', 'agent_user_id', 'status']);
-        abort_unless($org && $org->status === 'active', 403, 'Hiring is available only for an active organization.');
+        abort_unless($org && $org->status === 'active', 403, __('Hiring is available only for an active organization.'));
         return $org;
     }
 
@@ -224,13 +224,13 @@ class LaborBoardService
         // and is never resolved to a person for the employer's review screen.
         $owns = DB::table('economic_account_bindings')->where('account_id', $application->applicant_account_id)
             ->where('owner_type', 'users')->where('owner_id', (string) $actor->getKey())->exists();
-        abort_unless($owns, 403, 'This application belongs to another applicant.');
+        abort_unless($owns, 403, __('This application belongs to another applicant.'));
     }
 
     private function assertPending(object $application, object $posting): void
     {
-        if ($application->status !== 'applied' || $application->org_contract_id !== null) throw new RuntimeException('That application is no longer awaiting a decision.');
-        if ($posting->status !== 'open' || $posting->deleted_at !== null) throw new RuntimeException('That posting is no longer open.');
+        if ($application->status !== 'applied' || $application->org_contract_id !== null) throw new RuntimeException(__('That application is no longer awaiting a decision.'));
+        if ($posting->status !== 'open' || $posting->deleted_at !== null) throw new RuntimeException(__('That posting is no longer open.'));
     }
 
     private function withApplication(string $id, callable $operation): mixed

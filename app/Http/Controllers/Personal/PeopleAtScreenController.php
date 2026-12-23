@@ -47,7 +47,7 @@ class PeopleAtScreenController extends Controller
     {
         DisplaySession::refuseGuestWrite($r);
         $d = $r->validate(['path' => 'required|string|max:320', 'group_id' => 'nullable|uuid']);
-        abort_unless($this->places->put($this->me($r), DisplaySession::key($r), $d['path'], $d['group_id'] ?? null), 422, 'That page is not kept as a place.');
+        abort_unless($this->places->put($this->me($r), DisplaySession::key($r), $d['path'], $d['group_id'] ?? null), 422, __('That page is not kept as a place.'));
 
         return ['place' => $this->places->get($this->me($r), DisplaySession::key($r))];
     }
@@ -109,8 +109,8 @@ class PeopleAtScreenController extends Controller
      */
     public function start(Request $r)
     {
-        abort_if(DisplaySession::mode($r) !== null || DisplaySession::openedByPin($r), 403, 'Enrol your voice from your own device, or after you unlock the display with your passkey.');
-        abort_unless($this->prints->ready(), 422, 'This box cannot keep voice prints yet. Ask the operator to update it.');
+        abort_if(DisplaySession::mode($r) !== null || DisplaySession::openedByPin($r), 403, __('Enrol your voice from your own device, or after you unlock the display with your passkey.'));
+        abort_unless($this->prints->ready(), 422, __('This box cannot keep voice prints yet. Ask the operator to update it.'));
         $uid = $this->me($r);
         $this->gate->startEnrol($uid, $this->households->ids($uid));
 
@@ -145,7 +145,7 @@ class PeopleAtScreenController extends Controller
 
     private function kiosk(Request $r): void
     {
-        abort_unless(DisplaySession::isKiosk($r), 403, 'Only a shared display can do this.');
+        abort_unless(DisplaySession::isKiosk($r), 403, __('Only a shared display can do this.'));
     }
 
     private function me(Request $r): string

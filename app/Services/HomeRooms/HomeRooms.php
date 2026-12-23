@@ -62,14 +62,14 @@ class HomeRooms
     public function create(string $userId, string $householdId, string $name, ?int $floor): ?string
     {
         if (! $this->mayEdit($userId, $householdId)) {
-            return 'Only the head or an adult of the household adds rooms.';
+            return __('Only the head or an adult of the household adds rooms.');
         }
         $name = trim($name);
         if ($name === '') {
-            return 'Give the room a name.';
+            return __('Give the room a name.');
         }
         if (DB::table('home_rooms')->where('household_id', $householdId)->whereNull('deleted_at')->count() >= self::MAX_ROOMS) {
-            return 'This household has the most rooms it can keep.';
+            return __('This household has the most rooms it can keep.');
         }
         $zone = (string) (DB::table('users')->where('id', $userId)->value('timezone') ?: 'UTC');
         DB::table('home_rooms')->insert([
@@ -90,13 +90,13 @@ class HomeRooms
     {
         $room = $this->room($roomId);
         if ($room === null || ! $this->mayEdit($userId, (string) $room->household_id)) {
-            return 'Only the head or an adult of the household changes a room.';
+            return __('Only the head or an adult of the household changes a room.');
         }
         $set = [];
         if (array_key_exists('name', $data)) {
             $name = trim((string) $data['name']);
             if ($name === '') {
-                return 'Give the room a name.';
+                return __('Give the room a name.');
             }
             $set['name'] = mb_substr($name, 0, 60);
         }
@@ -109,14 +109,14 @@ class HomeRooms
             $from = $from === '' ? null : $from;
             $to = $to === '' ? null : $to;
             if (($from === null) !== ($to === null) || ($from !== null && (! RoomRules::validTime($from) || ! RoomRules::validTime($to)))) {
-                return 'Set both quiet hours as a time like 22:00, or leave both empty.';
+                return __('Set both quiet hours as a time like 22:00, or leave both empty.');
             }
             $set['quiet_from'] = $from;
             $set['quiet_to'] = $to;
         }
         if (array_key_exists('timezone', $data)) {
             if (! in_array((string) $data['timezone'], \DateTimeZone::listIdentifiers(), true)) {
-                return 'That time zone is not known.';
+                return __('That time zone is not known.');
             }
             $set['timezone'] = (string) $data['timezone'];
         }
@@ -139,7 +139,7 @@ class HomeRooms
     {
         $room = $this->room($roomId);
         if ($room === null || ! $this->mayEdit($userId, (string) $room->household_id)) {
-            return 'Only the head or an adult of the household removes a room.';
+            return __('Only the head or an adult of the household removes a room.');
         }
         DB::table('home_room_devices')->where('room_id', $roomId)->delete();
         DB::table('home_rooms')->where('id', $roomId)->update(['deleted_at' => now(), 'updated_at' => now()]);
@@ -155,13 +155,13 @@ class HomeRooms
     {
         $room = $this->room($roomId);
         if ($room === null || ! $this->mayEdit($userId, (string) $room->household_id)) {
-            return 'Only the head or an adult of the household places things in a room.';
+            return __('Only the head or an adult of the household places things in a room.');
         }
         if (! in_array($kind, self::KINDS, true)) {
-            return 'That kind of thing cannot be placed in a room.';
+            return __('That kind of thing cannot be placed in a room.');
         }
         if (DB::table('home_room_devices')->where('room_id', $roomId)->count() >= self::MAX_DEVICES) {
-            return 'This room has the most things it can hold.';
+            return __('This room has the most things it can hold.');
         }
         $row = ['id' => (string) Str::uuid(), 'room_id' => $roomId, 'household_id' => $room->household_id, 'kind' => $kind,
             'owner_id' => $userId, 'created_at' => now(), 'updated_at' => now()];
@@ -169,7 +169,7 @@ class HomeRooms
             $allowed = $kind === 'screen' ? ['display', 'both'] : ['voice', 'both'];
             $device = DB::table('device_pairings')->where('id', $ref)->where('user_id', $userId)->where('status', 'paired')->whereIn('allowed', $allowed)->first(['id', 'name']);
             if ($device === null) {
-                return $kind === 'screen' ? 'Pick one of your own paired screens.' : 'Pick one of your own paired microphones.';
+                return $kind === 'screen' ? __('Pick one of your own paired screens.') : __('Pick one of your own paired microphones.');
             }
             // A screen or a microphone is in one room at a time.
             DB::table('home_room_devices')->where('device_id', $device->id)->where('kind', $kind)->delete();
@@ -184,7 +184,7 @@ class HomeRooms
             $speaker = null;
         }
         if ($speaker === null) {
-            return 'Pick a speaker or a TV from a service you connected.';
+            return __('Pick a speaker or a TV from a service you connected.');
         }
         // A speaker or a TV is in one room of the household at a time.
         DB::table('home_room_devices')->where('household_id', $room->household_id)->where('speaker_id', $ref)->delete();
@@ -197,10 +197,10 @@ class HomeRooms
     {
         $row = DB::table('home_room_devices')->where('id', $rowId)->where('room_id', $roomId)->first();
         if ($row === null) {
-            return 'That thing is not in this room.';
+            return __('That thing is not in this room.');
         }
         if ((string) $row->owner_id !== $userId && ! $this->mayEdit($userId, (string) $row->household_id)) {
-            return 'Only the person who placed it, the head or an adult takes it out.';
+            return __('Only the person who placed it, the head or an adult takes it out.');
         }
         DB::table('home_room_devices')->where('id', $rowId)->delete();
 

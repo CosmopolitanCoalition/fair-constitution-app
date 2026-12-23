@@ -293,10 +293,10 @@ class MusicLibrary
     public function startScan(string $userId): ?string
     {
         if (! $this->ready()) {
-            return 'The music library is not set up on this box yet.';
+            return __('The music library is not set up on this box yet.');
         }
         if ($this->folder->root($userId) === null) {
-            return 'Your media folder is not connected. Connect it under Connected services.';
+            return __('Your media folder is not connected. Connect it under Connected services.');
         }
         $row = ['state' => 'queued', 'pending' => json_encode([['', 0, 0]]), 'files_seen' => 0, 'chunks' => 0, 'error' => null,
             'started_at' => now(), 'finished_at' => null, 'updated_at' => now()];
@@ -326,7 +326,7 @@ class MusicLibrary
         }
         $root = $this->folder->root($userId);
         if ($root === null) {
-            DB::table(self::SCANS)->where('user_id', $userId)->update(['state' => 'failed', 'error' => 'The media folder is not connected.', 'updated_at' => now()]);
+            DB::table(self::SCANS)->where('user_id', $userId)->update(['state' => 'failed', 'error' => __('The media folder is not connected.'), 'updated_at' => now()]);
 
             return false;
         }

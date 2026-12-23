@@ -44,7 +44,7 @@ class OrgDiscordRolesController extends Controller
     {
         $view = $this->roles->view($r->user(), $organization);
         if (! ($view['manage'] ?? false)) {
-            return response()->json(['message' => 'You do not manage the members of that organization.'], 403);
+            return response()->json(['message' => __('You do not manage the members of that organization.')], 403);
         }
         $out = $this->roles->sweep(self::CHECK_NOW, strtolower($organization));
 

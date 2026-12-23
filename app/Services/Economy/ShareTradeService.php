@@ -50,7 +50,7 @@ class ShareTradeService
     {
         $units = OrgOwnershipService::normalizeUnits($units);
         if (bccomp($pricePerUnit, '0', 6) < 0) {
-            throw new RuntimeException('A share price cannot be negative.');
+            throw new RuntimeException(__('A share price cannot be negative.'));
         }
 
         return DB::transaction(function () use ($seller, $organizationId, $units, $pricePerUnit) {
@@ -58,14 +58,14 @@ class ShareTradeService
             // Two offers must never both spend the same currently-unoffered units.
             $org = Organization::query()->whereKey($organizationId)->lockForUpdate()->first();
             if ($org === null) {
-                throw new RuntimeException('Unknown organization.');
+                throw new RuntimeException(__('Unknown organization.'));
             }
             if ($org->status === Organization::STATUS_DISSOLVED) {
-                throw new RuntimeException('A dissolved organization has no shares to offer.');
+                throw new RuntimeException(__('A dissolved organization has no shares to offer.'));
             }
             if (! Organization::hasShares($org->structure)) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'Only a stock organization has shares to trade. Ownership elsewhere is by membership.',
+                    __('Only a stock organization has shares to trade. Ownership elsewhere is by membership.'),
                     'Art. III §5'
                 );
             }
@@ -87,7 +87,7 @@ class ShareTradeService
 
             if (bccomp(bcadd($alreadyOffered, $units, 6), $held, 6) > 0) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'You cannot offer more shares than you hold. Your open offers already cover them.',
+                    __('You cannot offer more shares than you hold. Your open offers already cover them.'),
                     'Art. III §5'
                 );
             }
@@ -131,16 +131,16 @@ class ShareTradeService
             $offer = DB::table('share_offers')->where('id', $offerId)->lockForUpdate()->first();
 
             if ($offer === null) {
-                throw new RuntimeException('Unknown share offer.');
+                throw new RuntimeException(__('Unknown share offer.'));
             }
             if ($offer->status !== 'open') {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'This share offer is no longer open.',
+                    __('This share offer is no longer open.'),
                     'CGA Forms Catalog (F-IND-021)'
                 );
             }
             if ((string) $offer->seller_holder_id === (string) $buyer->id) {
-                throw new RuntimeException('You cannot buy your own share offer.');
+                throw new RuntimeException(__('You cannot buy your own share offer.'));
             }
 
             $sellerId   = (string) $offer->seller_holder_id;
@@ -174,7 +174,7 @@ class ShareTradeService
             // has shares.
             if (! Organization::hasShares($org->structure)) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'Only a stock organization has shares to trade. This organization no longer does.',
+                    __('Only a stock organization has shares to trade. This organization no longer does.'),
                     'Art. III §5'
                 );
             }
@@ -186,7 +186,7 @@ class ShareTradeService
             $held = $this->heldUnits($orgId, $sellerId);
             if (bccomp($held, $units, 6) < 0) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'The seller no longer holds enough shares to honor this offer.',
+                    __('The seller no longer holds enough shares to honor this offer.'),
                     'Art. III §5'
                 );
             }
@@ -258,16 +258,16 @@ class ShareTradeService
             // UPDATE is the backstop — it touches nothing unless still open.
             $offer = DB::table('share_offers')->where('id', $offerId)->lockForUpdate()->first();
             if ($offer === null) {
-                throw new RuntimeException('Unknown share offer.');
+                throw new RuntimeException(__('Unknown share offer.'));
             }
             if ((string) $offer->seller_holder_id !== (string) $seller->id) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
-                    'Only the seller may withdraw their own share offer.',
+                    __('Only the seller may withdraw their own share offer.'),
                     'CGA Forms Catalog (F-IND-021)'
                 );
             }
             if ($offer->status !== 'open') {
-                throw new RuntimeException('Only an open offer can be withdrawn.');
+                throw new RuntimeException(__('Only an open offer can be withdrawn.'));
             }
 
             DB::table('share_offers')->where('id', $offerId)->where('status', 'open')->update([
@@ -325,7 +325,7 @@ class ShareTradeService
             : Currency::query()->where('jurisdiction_id', $rootId)->whereNull('deleted_at')->first();
 
         if ($currency === null) {
-            throw new RuntimeException('No currency exists to price a share trade.');
+            throw new RuntimeException(__('No currency exists to price a share trade.'));
         }
 
         return $currency;

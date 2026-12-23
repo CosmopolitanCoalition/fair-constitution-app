@@ -43,10 +43,10 @@ class DeployPackageService
         $kind = strtolower(trim($kind));
 
         if (! in_array($os, ['windows', 'unix'], true)) {
-            throw new RuntimeException("Unknown OS '{$os}': expected 'windows' or 'unix'.");
+            throw new RuntimeException(__('Unknown OS \':os\': expected \'windows\' or \'unix\'.', ['os' => $os]));
         }
         if (! in_array($kind, ['solo', 'join'], true)) {
-            throw new RuntimeException("Unknown kind '{$kind}': expected 'solo' or 'join'.");
+            throw new RuntimeException(__('Unknown kind \':kind\': expected \'solo\' or \'join\'.', ['kind' => $kind]));
         }
 
         $vars = $this->baseVars();
@@ -104,7 +104,7 @@ class DeployPackageService
 
         if ($selfUrl === '') {
             throw new RuntimeException(
-                'Set your peer-reachable address (operator profile) before generating join packages.'
+                __('Set your peer-reachable address (operator profile) before generating join packages.')
             );
         }
 
@@ -118,7 +118,7 @@ class DeployPackageService
             );
         } catch (\Throwable $e) {
             throw new RuntimeException(
-                'Could not mint a join key for this package: '.$e->getMessage()
+                __('Could not mint a join key for this package: :error', ['error' => $e->getMessage()])
             );
         }
 
@@ -165,12 +165,12 @@ SH, $vars);
     private function unixCommon(string $kind, array $vars): string
     {
         $title = $kind === 'join'
-            ? 'Join an existing Cosmopolitan Governance App world (macOS / Linux / Raspberry Pi)'
-            : 'Start a fresh Cosmopolitan Governance App world (macOS / Linux / Raspberry Pi)';
+            ? __('Join an existing Cosmopolitan Governance App world (macOS / Linux / Raspberry Pi)')
+            : __('Start a fresh Cosmopolitan Governance App world (macOS / Linux / Raspberry Pi)');
 
         $intro = $kind === 'join'
-            ? 'Downloads the app, starts it in Docker, and auto-joins the world it was generated for as a read-only mirror.'
-            : 'Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.';
+            ? __('Downloads the app, starts it in Docker, and auto-joins the world it was generated for as a read-only mirror.')
+            : __('Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.');
 
         return $this->tpl(<<<SH
 #!/usr/bin/env bash
@@ -268,12 +268,12 @@ PS, $vars);
     private function windowsCommon(string $kind, array $vars): string
     {
         $title = $kind === 'join'
-            ? 'Join an existing Cosmopolitan Governance App world (Windows 10/11)'
-            : 'Start a fresh Cosmopolitan Governance App world (Windows 10/11)';
+            ? __('Join an existing Cosmopolitan Governance App world (Windows 10/11)')
+            : __('Start a fresh Cosmopolitan Governance App world (Windows 10/11)');
 
         $intro = $kind === 'join'
-            ? 'Downloads the app, starts it in Docker, and auto-joins the world it was generated for as a read-only mirror.'
-            : 'Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.';
+            ? __('Downloads the app, starts it in Docker, and auto-joins the world it was generated for as a read-only mirror.')
+            : __('Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.');
 
         // NOTE: pure-ASCII only. render() also strips non-ASCII as a backstop.
         return $this->tpl(<<<PS

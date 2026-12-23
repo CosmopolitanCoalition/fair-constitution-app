@@ -73,10 +73,10 @@ class SiteAnalytics
         }
         $choice = collect($this->choices($by))->firstWhere('id', strtolower($integrationId));
         if ($choice === null) {
-            return 'Choose one of your own analytics connections.';
+            return __('Choose one of your own analytics connections.');
         }
         if (! $choice['valid']) {
-            return 'That connection has no valid measurement id. It starts with G-, for example G-ABC123XYZ.';
+            return __('That connection has no valid measurement id. It starts with G-, for example G-ABC123XYZ.');
         }
         DB::table('sites')->where('id', $site->id)->update(['analytics_integration_id' => $choice['id'], 'updated_at' => now()]);
 

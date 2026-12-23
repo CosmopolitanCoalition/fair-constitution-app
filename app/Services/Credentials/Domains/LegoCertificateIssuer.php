@@ -34,27 +34,27 @@ class LegoCertificateIssuer implements CertificateIssuer
         $acme = (array) config('cga.own_domains.acme', []);
         $email = trim((string) ($acme['email'] ?? ''));
         if ($email === '') {
-            return $wait('This box has no contact address for the certificate service yet. The request is saved.');
+            return $wait(__('This box has no contact address for the certificate service yet. The request is saved.'));
         }
         $zone = $this->delegation->zone();
         if ($zone === null) {
-            return $wait('This box has no zone for certificate challenges yet. The request is saved.');
+            return $wait(__('This box has no zone for certificate challenges yet. The request is saved.'));
         }
         $state = $this->delegation->state($domain);
         if ($state !== 'found') {
             return $wait($state === 'unknown'
-                ? 'The lookup of the CNAME record got no answer. The request is saved. Try again in a few minutes.'
-                : 'Publish the CNAME record first. The request is saved.');
+                ? __('The lookup of the CNAME record got no answer. The request is saved. Try again in a few minutes.')
+                : __('Publish the CNAME record first. The request is saved.'));
         }
         $provider = (string) ($acme['dns_provider'] ?? 'cloudflare');
         if (preg_match('/^[a-z0-9]{2,30}$/', $provider) !== 1) {
-            return $wait('The DNS provider setting of this box is not valid. The request is saved.');
+            return $wait(__('The DNS provider setting of this box is not valid. The request is saved.'));
         }
         $env = [];
         if ($provider === 'cloudflare') {
             $token = $this->tokenForZone($zone);
             if ($token === null) {
-                return $wait('This box holds no DNS key for the challenge zone. The request is saved.');
+                return $wait(__('This box holds no DNS key for the challenge zone. The request is saved.'));
             }
             $env['CLOUDFLARE_DNS_API_TOKEN'] = $token;
         }
@@ -67,7 +67,7 @@ class LegoCertificateIssuer implements CertificateIssuer
         $keys = CertificateKeys::make($domain);
         $work = rtrim(sys_get_temp_dir(), '/\\').'/acme-'.bin2hex(random_bytes(6));
         if (! @mkdir($work, 0700, true) && ! is_dir($work)) {
-            return $wait('This box cannot make a work folder for the certificate request. The request is saved.');
+            return $wait(__('This box cannot make a work folder for the certificate request. The request is saved.'));
         }
         try {
             file_put_contents($work.'/req.csr', $keys['csr']);
@@ -84,7 +84,7 @@ class LegoCertificateIssuer implements CertificateIssuer
             $certificate = $code === 0 && is_file($file) ? (string) file_get_contents($file) : '';
             $read = $certificate === '' ? null : CertificateKeys::read($certificate, $keys['private_key']);
             if ($read === null) {
-                return $wait('The certificate service gave no certificate. The request is saved and is tried again.');
+                return $wait(__('The certificate service gave no certificate. The request is saved and is tried again.'));
             }
 
             return ['state' => self::ISSUED, 'certificate' => $certificate, 'private_key' => $keys['private_key'], 'expires_at' => $read['expires_at'], 'issuer' => $read['issuer'] ?? 'ACME'];

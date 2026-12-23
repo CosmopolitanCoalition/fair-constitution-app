@@ -171,7 +171,7 @@ class MeshCopyRestore
                 DB::table('mesh_copy_rows')->where('id', $storeId)->update(['applied_at' => now(), 'error' => null]);
                 $out['applied']++;
             } else {
-                DB::table('mesh_copy_rows')->where('id', $storeId)->update(['error' => 'The election key did not open the ballots of this election.']);
+                DB::table('mesh_copy_rows')->where('id', $storeId)->update(['error' => __('The election key did not open the ballots of this election.')]);
                 $out['key_failures']++;
             }
         }
@@ -192,7 +192,7 @@ class MeshCopyRestore
         $json = $row->sealed ? $this->identity->openSealed((string) $row->payload) : (string) $row->payload;
         $data = json_decode($json, true);
         if (! is_array($data) || strtolower((string) ($data['id'] ?? '')) !== $pk) {
-            throw new \RuntimeException('The copied row does not match its id.');
+            throw new \RuntimeException(__('The copied row does not match its id.'));
         }
         if ($inside !== null && $table !== 'users' && $this->outside($table, $data, $inside, (string) $row->source_server_id)) {
             return 'outside';
@@ -444,7 +444,7 @@ class MeshCopyRestore
         if ($kept === self::OUTSIDE) {
             return true;
         }
-        throw new \RuntimeException(self::NO_PARENT);
+        throw new \RuntimeException(__(self::NO_PARENT));
     }
 
     /**
@@ -511,16 +511,16 @@ class MeshCopyRestore
         $handovers = app(AuthorityHandovers::class);
         $place = $handovers->place($rootId);
         if ($place === null) {
-            return 'This place was not found.';
+            return __('This place was not found.');
         }
         if ($place->authoritative_server_id === null) {
-            return 'This box already holds this place.';
+            return __('This box already holds this place.');
         }
         if (strtolower((string) $place->authoritative_server_id) !== strtolower($serverId)) {
-            return 'Another box holds this place. Choose the box that holds it.';
+            return __('Another box holds this place. Choose the box that holds it.');
         }
         if (! $this->store->ready() || ! DB::table('mesh_copy_sources')->where('source_server_id', $serverId)->exists()) {
-            return 'This box keeps no copy of the records of that box.';
+            return __('This box keeps no copy of the records of that box.');
         }
         $settings = app(MeshSettings::class);
         $days = $settings->daysFor($rootId);
@@ -545,7 +545,7 @@ class MeshCopyRestore
     public function open(User $by, string $serverId, string $rootId): array
     {
         if (! (bool) ($by->is_operator ?? false)) {
-            return ['Only the operator of this box can open a place from the copy.', null];
+            return [__('Only the operator of this box can open a place from the copy.'), null];
         }
         $refusal = $this->openRefusal($serverId, $rootId);
         if ($refusal !== null) {

@@ -38,10 +38,10 @@ class AppearanceController extends Controller
     public function saveBox(Request $request)
     {
         DisplaySession::refuseGuestWrite($request);
-        abort_unless(DisplaySession::operator($request), 403, 'Only the owner of this box sets its default look.');
+        abort_unless(DisplaySession::operator($request), 403, __('Only the owner of this box sets its default look.'));
         $data = $this->validated($request);
         if (! Appearance::saveBox($data)) {
-            abort(409, 'This box has no settings row yet. Finish setup first.');
+            abort(409, __('This box has no settings row yet. Finish setup first.'));
         }
 
         return $request->expectsJson() ? response()->json($this->state($request)) : back(303);
@@ -56,7 +56,7 @@ class AppearanceController extends Controller
         }
         $data = $request->validate($rules);
         if ($data === []) {
-            throw ValidationException::withMessages(['theme' => 'Send at least one of: '.implode(', ', array_keys(Appearance::FIELDS)).'.']);
+            throw ValidationException::withMessages(['theme' => __('Send at least one of: :fields.', ['fields' => implode(', ', array_keys(Appearance::FIELDS))])]);
         }
 
         return $data;

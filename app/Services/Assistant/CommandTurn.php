@@ -71,7 +71,7 @@ class CommandTurn
             return null;
         }
         // The mode is "command", as for a spoken command: the rules did act, so no other connection is offered (BrainSwitch::cannot).
-        $out = ['text' => $done['said'] !== '' ? $done['said'] : 'Done.', 'mode' => 'command', 'tool' => $done['tool'], 'denied' => null];
+        $out = ['text' => $done['said'] !== '' ? $done['said'] : __('Done.'), 'mode' => 'command', 'tool' => $done['tool'], 'denied' => null];
         if ($done['open'] !== null) {
             $out['open'] = $done['open'];
         }
@@ -96,6 +96,6 @@ class CommandTurn
     /** The last check of an answer that no model made: it never names a locked item. */
     public static function seal(string $userId, string $text): string
     {
-        return (string) rescue(fn () => app(LockedAnswers::class)->seal($userId, ['text' => $text])['text'], LockedAnswers::CLOSED, false);
+        return (string) rescue(fn () => app(LockedAnswers::class)->seal($userId, ['text' => $text])['text'], __(LockedAnswers::CLOSED), false);
     }
 }

@@ -59,7 +59,7 @@ class MatrixFederationGateService
     {
         if (! in_array($carveOut, [MatrixServerAcl::CARVE_M1_JUDICIAL, MatrixServerAcl::CARVE_M4_ANTISPAM], true)) {
             throw new ConstitutionalViolation(
-                'A server ACL on a public room is only M-1 (logged judicial order) or M-4 (behavior-based abusive server): never viewpoint.',
+                __('A server ACL on a public room is only M-1 (logged judicial order) or M-4 (behavior-based abusive server): never viewpoint.'),
                 'Art. I'
             );
         }
@@ -70,7 +70,7 @@ class MatrixFederationGateService
         // The self-brick / self-ban footgun (Synapse #5468; matrix-spec #397).
         if (empty($allow) || ! in_array($local, $allow, true)) {
             throw new ConstitutionalViolation(
-                'A server ACL must always retain the local server + every mesh peer (allow:[] self-bricks the room).',
+                __('A server ACL must always retain the local server + every mesh peer (allow:[] self-bricks the room).'),
                 'Art. I'
             );
         }

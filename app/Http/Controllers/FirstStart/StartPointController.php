@@ -59,7 +59,7 @@ class StartPointController extends Controller
     public function find(Request $r): JsonResponse
     {
         $this->allow($r);
-        abort_unless(StartPointAccess::local($r), 403, 'Searching the home network works only from the home network.');
+        abort_unless(StartPointAccess::local($r), 403, __('Searching the home network works only from the home network.'));
         $d = $r->validate(['address' => ['nullable', 'string', 'max:300']]);
         if (trim((string) ($d['address'] ?? '')) !== '') {
             $out = $this->finder->typed((string) $d['address']);
@@ -206,7 +206,7 @@ class StartPointController extends Controller
     private function allow(Request $r): string
     {
         $actor = StartPointAccess::actor($r);
-        abort_if($actor === null, 403, 'Only the owner of this box, or the first person at a new box on its home network, can do this.');
+        abort_if($actor === null, 403, __('Only the owner of this box, or the first person at a new box on its home network, can do this.'));
 
         return $actor;
     }

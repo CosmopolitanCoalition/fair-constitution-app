@@ -69,7 +69,7 @@ class JudicialRemedyService
 
             if ($recommendation === null || $finding === null) {
                 throw new ConstitutionalViolation(
-                    'A judicial remedy requires a recommendation and a finding (Art. IV §5).',
+                    __('A judicial remedy requires a recommendation and a finding (Art. IV §5).'),
                     'Art. IV §5'
                 );
             }
@@ -84,8 +84,7 @@ class JudicialRemedyService
 
             if (now()->lessThan($latest)) {
                 throw new ConstitutionalViolation(
-                    'The judiciary applies its own remedy only AFTER both the remedy timeframe and the veto '
-                    .'window have expired (Art. IV §5.5).',
+                    __('The judiciary applies its own remedy only AFTER both the remedy timeframe and the veto window have expired (Art. IV §5.5).'),
                     'Art. IV §5'
                 );
             }

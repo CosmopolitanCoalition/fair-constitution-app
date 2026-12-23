@@ -72,7 +72,7 @@ class DoubleJeopardyClaims
     {
         if (self::pending($case) !== null) {
             throw new ConstitutionalViolation(
-                'A double jeopardy claim on this case waits for the decision of the panel. The panel decides the claim before any vote on the verdict.',
+                __('A double jeopardy claim on this case waits for the decision of the panel. The panel decides the claim before any vote on the verdict.'),
                 'Art. II §8'
             );
         }
@@ -123,12 +123,12 @@ class DoubleJeopardyClaims
     public function file(CourtCase $case, User $actor, string $reason): DoubleJeopardyClaim
     {
         if (! in_array($case->kind, self::PENALTY_KINDS, true)) {
-            throw new ConstitutionalViolation('A double jeopardy claim is made on a case that can end in a penalty for a person, or on the appeal of one. This case judges a law or an order.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('A double jeopardy claim is made on a case that can end in a penalty for a person, or on the appeal of one. This case judges a law or an order.'), 'Art. II §8');
         }
 
         if (! in_array($case->status, CaseService::CLAIM_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                sprintf('A double jeopardy claim is filed before the case closes. This case is %s, so it takes no claim.', str_replace('_', ' ', (string) $case->status)),
+                __('A double jeopardy claim is filed before the case closes. This case is :value, so it takes no claim.', ['value' => str_replace('_', ' ', (string) $case->status)]),
                 'Art. II §8'
             );
         }
@@ -136,17 +136,17 @@ class DoubleJeopardyClaims
         $standing = $this->standing($case, $actor);
 
         if ($standing === null) {
-            throw new ConstitutionalViolation('A double jeopardy claim is filed by a party of the case, or by an advocate joined to the case.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('A double jeopardy claim is filed by a party of the case, or by an advocate joined to the case.'), 'Art. II §8');
         }
 
         $reason = trim($reason);
 
         if ($reason === '') {
-            throw new ConstitutionalViolation('A double jeopardy claim states its reason: the earlier judgment, and why this case tries the same act again.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('A double jeopardy claim states its reason: the earlier judgment, and why this case tries the same act again.'), 'Art. II §8');
         }
 
         if (self::pending($case) !== null) {
-            throw new ConstitutionalViolation('A double jeopardy claim on this case waits for the decision of the panel. A second claim waits for that decision.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('A double jeopardy claim on this case waits for the decision of the panel. A second claim waits for that decision.'), 'Art. II §8');
         }
 
         return DoubleJeopardyClaim::create([
@@ -170,15 +170,15 @@ class DoubleJeopardyClaims
     public function cast(DoubleJeopardyClaim $claim, CourtCase $case, JudicialSeat $seat, bool $sustain, ?string $reason = null): array
     {
         if ((string) $claim->case_id !== (string) $case->id) {
-            throw new ConstitutionalViolation('The claim named is not a claim on this case.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('The claim named is not a claim on this case.'), 'Art. II §8');
         }
 
         if ($claim->status !== DoubleJeopardyClaim::STATUS_PENDING) {
-            throw new ConstitutionalViolation('The panel has decided this claim. Its decision is on the record.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('The panel has decided this claim. Its decision is on the record.'), 'Art. II §8');
         }
 
         if (! in_array($case->status, CaseService::CLAIM_STATUSES, true)) {
-            throw new ConstitutionalViolation(sprintf('This case is %s. The panel decides a claim before the case closes.', str_replace('_', ' ', (string) $case->status)), 'Art. II §8');
+            throw new ConstitutionalViolation(__('This case is :value. The panel decides a claim before the case closes.', ['value' => str_replace('_', ' ', (string) $case->status)]), 'Art. II §8');
         }
 
         // The same rules as the judgment vote: a full, odd panel, and a judge seated on it.
@@ -195,7 +195,7 @@ class DoubleJeopardyClaims
                 ->exists();
 
             if ($already) {
-                throw new ConstitutionalViolation('A judge votes once on a claim. Your vote is on the record.', 'Art. II §8');
+                throw new ConstitutionalViolation(__('A judge votes once on a claim. Your vote is on the record.'), 'Art. II §8');
             }
 
             DoubleJeopardyClaimVote::create([

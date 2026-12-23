@@ -45,7 +45,7 @@ class MastodonAdapter extends HttpPlatformAdapter
         }
         $server = $this->server();
         if ($server === null) {
-            return PostResult::failed('The address of the Mastodon server is missing or not allowed. Check it on the connections page.', false);
+            return PostResult::failed(__('The address of the Mastodon server is missing or not allowed. Check it on the connections page.'), false);
         }
         $ids = [];
         foreach ($draft->attachments as $file) {
@@ -97,7 +97,7 @@ class MastodonAdapter extends HttpPlatformAdapter
             }
         }
 
-        return PostResult::failed('The Mastodon server did not finish the file in time. The box tries again later.', true);
+        return PostResult::failed(__('The Mastodon server did not finish the file in time. The box tries again later.'), true);
     }
 
     /** The server address: https, a public name, no path. */
@@ -126,7 +126,7 @@ class MastodonAdapter extends HttpPlatformAdapter
     protected function known(Response $r): ?array
     {
         if ($r->status() === 422 && str_contains(strtolower((string) $r->json('error')), 'too long')) {
-            return ['The Mastodon server says the text is too long for it. This server may allow fewer characters than the rule set says.', false];
+            return [__('The Mastodon server says the text is too long for it. This server may allow fewer characters than the rule set says.'), false];
         }
 
         return null;

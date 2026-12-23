@@ -85,7 +85,7 @@ class SupportReportController extends Controller
         ]);
 
         return redirect()->route('support.report')
-            ->with('status', "Report filed: reference {$report->public_id}")
+            ->with('status', __('Report filed: reference :public_id', ['public_id' => $report->public_id]))
             ->with('support_report_public_id', $report->public_id);
     }
 
@@ -154,7 +154,7 @@ class SupportReportController extends Controller
     /** Operator triage — move status / set severity. Attributed, not an engine filing. */
     public function update(Request $request, string $ref): RedirectResponse
     {
-        abort_unless((bool) $request->user()->is_operator, 403, 'Triage is an operator action.');
+        abort_unless((bool) $request->user()->is_operator, 403, __('Triage is an operator action.'));
 
         $report = SupportReport::query()->where('public_id', $ref)->firstOrFail();
 
@@ -170,7 +170,7 @@ class SupportReportController extends Controller
         $report->fill($data)->save();
 
         return redirect()->route('support.ticket', ['ref' => $report->public_id])
-            ->with('status', 'Report updated.');
+            ->with('status', __('Report updated.'));
     }
 
     /** @return array<int, array{id: string, label: string}> */

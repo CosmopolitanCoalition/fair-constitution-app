@@ -260,6 +260,17 @@ test('a check step waits for the viewer; Next goes on when the viewer has answer
 
 /* ------------------------------------------------------------ 4. the controls */
 
+test('the tour does not go on over a line that the box still makes the sound of', async () => {
+    let coming = true, speaking = false, slept = 0;
+    const p = playerOf(defOf('chamber-vote'), { hooks: { voice: () => true, speaking: () => speaking, coming: () => coming },
+        sleep: async (ms) => { slept += ms; if (slept >= 90000 && coming) { coming = false; speaking = true; assert.equal(p.nav.state.at, 'floor', 'the first step waits 90 seconds for its line'); }
+            if (slept >= 100000) p.player.stop(); await tick(); } });
+    p.player.play();
+    for (let i = 0; i < 3000 && slept < 100000; i++) await tick();
+    assert.equal(coming, false);
+    assert.equal(p.nav.state.at, 'floor', 'and until the line is said');
+});
+
 test('pause, one step back, one step on, skip this guide', async () => {
     let voice = true;
     const p = playerOf(defOf('chamber-vote'), { hooks: { voice: () => voice, speaking: () => voice }, sleep: () => new Promise((r) => setTimeout(r, 2)) });
@@ -476,7 +487,7 @@ async function page(def, srv, { unlocked = false, said = [] } = {}) {
         stubs: {
             '@/lib/csrf.js': { csrfFetch: (url, opts) => fetch(url, opts) },
             '@/i18n/index.js': { i18n: { global: { locale: { value: 'en' } } } },
-            '@/firstStart/sound.js': { watchSpeech: noop, unlockAudio: noop, unlocked: () => unlocked, blip: noop, hush: noop, silence: noop, speak: async (text) => { said.push(text); } },
+            '@/firstStart/sound.js': { watchSpeech: noop, unlockAudio: noop, unlocked: () => unlocked, speechComing: () => false, blip: noop, hush: noop, silence: noop, speak: async (text) => { said.push(text); } },
         },
         globals: {
             window: { addEventListener: noop, removeEventListener: noop, matchMedia: () => ({ matches: true }), location: { pathname: '/tour/flows/x', assign: noop } },
@@ -613,5 +624,22 @@ test('a screen the tour draws again with its answer does not say its line twice'
     const line = CAT[def.catalogue + '.rf_choose_lede'];
     assert.ok(line);
     assert.equal(said.filter((x) => x === line).length, 1, JSON.stringify(said));
+    m.unmount();
+});
+
+test('Play and Repeat say the line that the screen made from its facts, not the short line of the step', async () => {
+    const def = defOf('vote-referendum');
+    const srv = server(def, { answers: {} });
+    srv.run.at = 'choose';
+    srv.api.read = async () => ({ open: true, question_id: 'q1', lines: [{ key: 'rf_choose_lede' }], items: [{ id: 'yes', line: null }] });
+    const said = [];
+    const { Page } = await page(def, srv, { unlocked: false, said });
+    const tour = { flow: 'vote-referendum', script: { answers: {} }, index: 0, of: 1, prev: null, next: null, walk: null, walk_index: 0, walk_of: 1, walks: [], next_stop: null, chapter: 'x', chapters: [] };
+    const m = mount(Page, { definition: def, run: structuredClone(srv.run), signed_in: true, tour });
+    await settle(14);
+    assert.deepEqual(said, [], 'no sound before the first press');
+    m.find((n) => n.props.id === 'ft-play')[0].props.onClick();
+    await settle(2);
+    assert.equal(said[0], CAT[def.catalogue + '.rf_choose_lede']);
     m.unmount();
 });

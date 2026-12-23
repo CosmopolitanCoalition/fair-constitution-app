@@ -23,10 +23,10 @@ class RoomParticipantRoster
 
     public function forInstitution(Legislature|CourtCase|Board $institution, array $handles): array
     {
-        if (count($handles) > self::LIMIT) throw new InvalidArgumentException('Too many participants.');
+        if (count($handles) > self::LIMIT) throw new InvalidArgumentException(__('Too many participants.'));
         foreach ($handles as $handle) {
             if (! is_string($handle) || mb_strlen($handle) > 255 || ! preg_match('/^@[^\s:]+:[^\s]+$/u', $handle)) {
-                throw new InvalidArgumentException('Invalid participant identity.');
+                throw new InvalidArgumentException(__('Invalid participant identity.'));
             }
         }
         $handles = array_values(array_unique($handles));

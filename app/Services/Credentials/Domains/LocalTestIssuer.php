@@ -22,13 +22,13 @@ class LocalTestIssuer implements CertificateIssuer
         $state = $this->delegation->state($domain);
         if ($state === 'missing' || $state === 'unknown') {
             return ['state' => self::NEEDS_ACME, 'note' => $state === 'unknown'
-                ? 'The lookup of the CNAME record got no answer. The request is saved. Try again in a few minutes.'
-                : 'Publish the CNAME record first. The request is saved.'];
+                ? __('The lookup of the CNAME record got no answer. The request is saved. Try again in a few minutes.')
+                : __('Publish the CNAME record first. The request is saved.')];
         }
         $keys = CertificateKeys::make($domain);
         $certificate = $this->sign($keys['csr'], $domain, max(1, min(397, (int) config('cga.own_domains.acme.test_days', 90))));
         if ($certificate === null) {
-            return ['state' => self::NEEDS_ACME, 'note' => 'The test authority of this box cannot sign. The request is saved.'];
+            return ['state' => self::NEEDS_ACME, 'note' => __('The test authority of this box cannot sign. The request is saved.')];
         }
 
         return ['state' => self::ISSUED, 'certificate' => $certificate, 'private_key' => $keys['private_key'],

@@ -22,7 +22,7 @@ class OrgOwnershipService
     {
         if (is_float($units)) {
             if (! is_finite($units)) {
-                throw new InvalidArgumentException('Enter a positive share quantity with no more than six decimal places.');
+                throw new InvalidArgumentException(__('Enter a positive share quantity with no more than six decimal places.'));
             }
             // Keep the prior numeric(20,6) rounding for legacy arithmetic
             // callers, including binary floating-point remainders. HTTP sends
@@ -34,7 +34,7 @@ class OrgOwnershipService
 
         if (! is_string($units) || ! preg_match('/\A\d{1,14}(?:\.\d{1,6})?\z/', $units)
             || bccomp($units, '0', 6) <= 0) {
-            throw new InvalidArgumentException('Enter a positive share quantity with up to 14 digits before the decimal point and six after it.');
+            throw new InvalidArgumentException(__('Enter a positive share quantity with up to 14 digits before the decimal point and six after it.'));
         }
 
         return bcadd($units, '0', 6);

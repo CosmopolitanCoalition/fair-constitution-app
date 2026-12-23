@@ -69,7 +69,7 @@ class AssistantChatController extends Controller
         if (DisplaySession::isGuest($request)) {
             // A guest display never shares a picture. The picture is dropped and no model is asked.
             if ($sent !== null) {
-                return response()->json(['text' => 'Guest mode does not share a picture of the screen.', 'mode' => 'router', 'tool' => null, 'denied' => 'guest-no-picture']);
+                return response()->json(['text' => __('Guest mode does not share a picture of the screen.'), 'mode' => 'router', 'tool' => null, 'denied' => 'guest-no-picture']);
             }
 
             // W-0597 - a guest asks for a page. A page a guest may read opens. Any other page is refused. Nothing is kept.
@@ -131,10 +131,10 @@ class AssistantChatController extends Controller
 
         // A locked display shares no picture either.
         if (DisplaySession::mode($request) !== null) {
-            return $done(['text' => 'This display does not share a picture of the screen.', 'mode' => 'router', 'tool' => null, 'denied' => 'guest-no-picture']);
+            return $done(['text' => __('This display does not share a picture of the screen.'), 'mode' => 'router', 'tool' => null, 'denied' => 'guest-no-picture']);
         }
         if (! $pictures->allow($uid)) {
-            return $done(['text' => 'You shared several pictures just now. Wait a minute and try again.', 'mode' => 'router', 'tool' => null, 'denied' => 'picture-throttled']);
+            return $done(['text' => __('You shared several pictures just now. Wait a minute and try again.'), 'mode' => 'router', 'tool' => null, 'denied' => 'picture-throttled']);
         }
         $picture = $pictures->read($sent);
         if (! $picture['ok']) {
@@ -167,7 +167,7 @@ class AssistantChatController extends Controller
         ]);
         $text = trim((string) preg_replace('/\s+/', ' ', $d['text']));
         if ($text === '') {
-            return response()->json(['message' => 'There is nothing to read.'], 422);
+            return response()->json(['message' => __('There is nothing to read.')], 422);
         }
         try {
             $wav = app(\App\Services\Flows\FlowSpeech::class)->wav($text, false, null, $d['lang'] ?? null);
@@ -176,7 +176,7 @@ class AssistantChatController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return response()->json(['message' => 'The speech service of this box did not answer.'], 503);
+            return response()->json(['message' => __('The speech service of this box did not answer.')], 503);
         }
 
         return response($wav, 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'no-store']);

@@ -40,7 +40,7 @@ class CrmApiController extends Controller
     public function identify(Request $r)
     {
         $d = $r->validate(['phone' => 'nullable|string|max:40', 'email' => 'nullable|email|max:255']);
-        abort_if(empty($d['phone']) && empty($d['email']), 422, 'Give a phone or an email.');
+        abort_if(empty($d['phone']) && empty($d['email']), 422, __('Give a phone or an email.'));
         $q = DB::table('crm_contacts')->where('user_id', $r->user()->id)->whereNull('deleted_at');
         if (! empty($d['phone'])) {
             $q->where('phone', self::phone($d['phone']));

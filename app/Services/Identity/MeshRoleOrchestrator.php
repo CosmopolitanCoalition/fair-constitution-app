@@ -133,7 +133,7 @@ class MeshRoleOrchestrator
     {
         $catalog = (array) config('mesh_roles', []);
         if (! isset($catalog[$role])) {
-            throw new InvalidArgumentException("Unknown operator-role [{$role}].");
+            throw new InvalidArgumentException(__('Unknown operator-role [:role].', ['role' => $role]));
         }
 
         return array_values((array) ($catalog[$role]['channels'] ?? []));

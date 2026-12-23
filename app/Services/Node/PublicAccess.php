@@ -147,18 +147,18 @@ class PublicAccess
     {
         $method = (string) ($d['method'] ?? 'tunnel');
         if (! in_array($method, self::METHODS, true)) {
-            throw ValidationException::withMessages(['method' => 'Choose one of the ways in the list.']);
+            throw ValidationException::withMessages(['method' => __('Choose one of the ways in the list.')]);
         }
         $host = self::host((string) ($d['host'] ?? ''));
         if ($host === null) {
-            throw ValidationException::withMessages(['host' => 'Give the address as a name, for example home.example.org.']);
+            throw ValidationException::withMessages(['host' => __('Give the address as a name, for example home.example.org.')]);
         }
         if (! Integrations::safeUrl('https://'.$host)) {
-            throw ValidationException::withMessages(['host' => 'That address is not allowed.']);
+            throw ValidationException::withMessages(['host' => __('That address is not allowed.')]);
         }
         $token = self::token((string) ($d['token'] ?? ''));
         if ($token === false) {
-            throw ValidationException::withMessages(['token' => 'That does not look like a tunnel token. Copy it again from the dashboard.']);
+            throw ValidationException::withMessages(['token' => __('That does not look like a tunnel token. Copy it again from the dashboard.')]);
         }
 
         $old = $this->row();

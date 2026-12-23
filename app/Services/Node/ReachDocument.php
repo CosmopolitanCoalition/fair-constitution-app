@@ -100,7 +100,7 @@ class ReachDocument
     {
         $clean = self::normalizeName($name);
         if ($clean === null && trim((string) $name) !== '') {
-            throw new InvalidArgumentException('Use letters, numbers and hyphens, with a dot between places.');
+            throw new InvalidArgumentException(__('Use letters, numbers and hyphens, with a dot between places.'));
         }
 
         $before = $this->treeName();

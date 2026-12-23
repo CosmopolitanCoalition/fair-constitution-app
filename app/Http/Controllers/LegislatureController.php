@@ -2809,8 +2809,7 @@ class LegislatureController extends Controller
                 $seatBudget = $this->computeSeatBudget($scopeId, $legislature_id);
                 if ($seatBudget === null) {
                     throw new \RuntimeException(
-                        'Seat budget resolver returned null for scope '.$scopeId
-                        .' — refusing to approximate (operator ruling 2026-08-30).'
+                        __('Seat budget resolver returned null for scope :scope_id — refusing to approximate (operator ruling 2026-08-30).', ['scope_id' => $scopeId])
                     );
                 }
             }
@@ -3291,8 +3290,7 @@ class LegislatureController extends Controller
                     : $this->computeSeatBudget($sid, $legislature_id);
                 if ($seatBudget === null) {
                     throw new \RuntimeException(
-                        'Seat budget resolver returned null for scope '.$sid
-                        .' — refusing to approximate (operator ruling 2026-08-30).'
+                        __('Seat budget resolver returned null for scope :sid — refusing to approximate (operator ruling 2026-08-30).', ['sid' => $sid])
                     );
                 }
             }
@@ -3973,7 +3971,7 @@ class LegislatureController extends Controller
                     $progressed = true;
                 }
                 if (!$progressed && !empty($stillPending)) {
-                    throw new \RuntimeException('Subdivision parent cycle in map ' . $map_id);
+                    throw new \RuntimeException(__('Subdivision parent cycle in map :map_id', ['map_id' => $map_id]));
                 }
                 $pending = $stillPending;
             }
@@ -3994,7 +3992,7 @@ class LegislatureController extends Controller
                             // A live district referencing a retired subdivision is
                             // corrupt data — fail loudly, roll back, name the row.
                             throw new \RuntimeException(
-                                "District {$row->district_id} references subdivision {$row->subdivision_id} which is not live on map {$map_id}"
+                                __('District :district_id references subdivision :subdivision_id which is not live on map :map_id', ['district_id' => $row->district_id, 'subdivision_id' => $row->subdivision_id, 'map_id' => $map_id])
                             );
                         }
                     }
@@ -5941,7 +5939,7 @@ class LegislatureController extends Controller
             'id'             => $newId,
             'legislature_id' => $legislature_id,
             'name'           => $name,
-            'description'    => 'Auto-created on first autoseed run.',
+            'description'    => __('Auto-created on first autoseed run.'),
             'status'         => 'draft',
             'created_at'     => now(),
             'updated_at'     => now(),

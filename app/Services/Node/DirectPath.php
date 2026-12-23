@@ -117,7 +117,7 @@ class DirectPath
             try {
                 $this->sites->write();
             } catch (\Throwable) {
-                return 'This box cannot write the list of names for port 443.';
+                return __('This box cannot write the list of names for port 443.');
             }
         }
 

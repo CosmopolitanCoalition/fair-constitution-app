@@ -29,18 +29,18 @@ class CommunityReads
         $places = DB::table('residency_confirmations')->where('user_id', $userId)->where('is_active', true)
             ->limit(self::MAX_PLACES)->pluck('jurisdiction_id')->map(fn ($id) => (string) $id)->unique()->values()->all();
         if ($places === []) {
-            return ['text' => 'You are not a resident of a community on this box yet.', 'data' => ['laws' => []]];
+            return ['text' => __('You are not a resident of a community on this box yet.'), 'data' => ['laws' => []]];
         }
         $rows = DB::table('laws')->whereIn('jurisdiction_id', $places)->where('status', 'in_force')->whereNull('deleted_at')
             ->orderByDesc('enacted_at')->limit(self::MAX_LAWS)->get(['id', 'jurisdiction_id', 'act_number', 'title', 'enacted_at']);
         if ($rows->isEmpty()) {
-            return ['text' => 'No laws are in force where you live.', 'data' => ['laws' => []]];
+            return ['text' => __('No laws are in force where you live.'), 'data' => ['laws' => []]];
         }
         // The names of the places are read by their ids.
         $names = DB::table('jurisdictions')->whereIn('id', $rows->pluck('jurisdiction_id')->unique()->values()->all())->pluck('name', 'id');
         $lines = $rows->map(fn ($l) => '- '.$l->title.' ('.$l->act_number.', '.($names[$l->jurisdiction_id] ?? 'your community').', '.date('j M Y', strtotime((string) $l->enacted_at)).')');
 
-        return ['text' => "The newest laws where you live:\n".$lines->implode("\n"),
+        return ['text' => __("The newest laws where you live:\n:list", ['list' => $lines->implode("\n")]),
             'data' => ['laws' => $rows->map(fn ($l) => ['id' => (string) $l->id, 'title' => (string) $l->title, 'act_number' => (string) $l->act_number])->all()]];
     }
 }

@@ -130,8 +130,8 @@ final class ServiceUses
             default => 'This page',
         };
         $sentence = $why === 'grant'
-            ? $who.' may not use '.$name.'. The credential is shared with you without the permission "'.self::label($use).'". Ask '.($owner ?: 'its owner').' to give it. See '.self::PAGE.'.'
-            : $who.' may not use '.$name.'. The permission "'.self::label($use).'" is off for this service. You can turn it on at '.self::PAGE.'.';
+            ? __(':who may not use :name. The credential is shared with you without the permission ":use". Ask :value to give it. See :page.', ['who' => $who, 'name' => $name, 'use' => self::label($use), 'value' => $owner ?: 'its owner', 'page' => self::PAGE])
+            : __(':who may not use :name. The permission ":use" is off for this service. You can turn it on at :page.', ['who' => $who, 'name' => $name, 'use' => self::label($use), 'page' => self::PAGE]);
         // Outside within() nobody reads the list, so nothing is kept.
         if (self::$current !== null) {
             self::$refusals[] = $sentence;

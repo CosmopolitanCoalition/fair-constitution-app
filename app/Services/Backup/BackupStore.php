@@ -106,21 +106,21 @@ class BackupStore
     {
         $files = $this->files($dir);
         if ($files === null) {
-            return ['No manifest in this folder.'];
+            return [__('No manifest in this folder.')];
         }
         if ($files === []) {
-            return ['The manifest names no files.'];
+            return [__('The manifest names no files.')];
         }
         $bad = [];
         $n = 0;
         foreach ($files as $path => $want) {
             $n++;
             if (! $this->safePath($path) || ! is_file("$dir/$path")) {
-                $bad[] = "$path: file is missing.";
+                $bad[] = __(':path: file is missing.', ['path' => $path]);
             } elseif (! hash_equals($want['sha256'], (string) hash_file('sha256', "$dir/$path"))) {
-                $bad[] = "$path: file does not match its hash.";
+                $bad[] = __(':path: file does not match its hash.', ['path' => $path]);
             } elseif (isset($want['bytes']) && filesize("$dir/$path") !== $want['bytes']) {
-                $bad[] = "$path: file size does not match the manifest.";
+                $bad[] = __(':path: file size does not match the manifest.', ['path' => $path]);
             }
             $progress && $progress($path, $n, count($files));
         }
@@ -203,7 +203,7 @@ class BackupStore
     public function ensure(string $dir): void
     {
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new \RuntimeException("Cannot make the backup folder: $dir");
+            throw new \RuntimeException(__('Cannot make the backup folder: :dir', ['dir' => $dir]));
         }
     }
 

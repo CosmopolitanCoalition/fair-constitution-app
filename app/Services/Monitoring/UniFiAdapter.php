@@ -78,12 +78,12 @@ class UniFiAdapter
                 return $prefix;
             }
             if (in_array($status, [401, 403], true) && ($json || $prefix === '')) {
-                throw new MonitorReadFailed('The UniFi controller refused the key.');
+                throw new MonitorReadFailed(__('The UniFi controller refused the key.'));
             }
         }
 
-        throw new MonitorReadFailed($status >= 200 && $status < 300 ? 'The address answers, but not as a UniFi Network controller. Check the address and the port.'
-            : 'The UniFi controller answered with '.$status.'.');
+        throw new MonitorReadFailed($status >= 200 && $status < 300 ? __('The address answers, but not as a UniFi Network controller. Check the address and the port.')
+            : __('The UniFi controller answered with :status.', ['status' => $status]));
     }
 
     /**
@@ -216,7 +216,7 @@ class UniFiAdapter
     {
         if (! $r->successful()) {
             throw new MonitorReadFailed($r->status() === 401 || $r->status() === 403
-                ? 'The UniFi controller refused the key.' : 'The UniFi controller answered with '.$r->status().'.');
+                ? __('The UniFi controller refused the key.') : __('The UniFi controller answered with :status.', ['status' => $r->status()]));
         }
         $rows = $r->json(self::PAGE_FIELDS['rows']);
 

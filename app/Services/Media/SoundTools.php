@@ -45,9 +45,9 @@ class SoundTools
         $where = trim((string) ($args['where'] ?? ''));
         $target = $this->target($userId, $where);
         if ($target === null) {
-            $hint = $this->output->connected($userId) ? '' : ' No speaker is connected. Connect Home Assistant or a speaker under Connected services.';
+            $hint = $this->output->connected($userId) ? '' : ' '.__('No speaker is connected. Connect Home Assistant or a speaker under Connected services.');
 
-            return $this->say('I do not know a speaker called '.$where.'.'.$hint);
+            return $this->say(__('I do not know a speaker called :where.:hint', ['where' => $where, 'hint' => $hint]));
         }
         $speaker = $target['speaker'];
 
@@ -58,7 +58,7 @@ class SoundTools
                 ? $this->transport($userId, $speaker, 'previous', 'Went back one')
                 : $this->transport($userId, $speaker, 'next', 'Skipped'),
             'volume' => $this->volume($userId, $speaker, $args),
-            default => $this->say('That tool is not built yet.'),
+            default => $this->say(__('That tool is not built yet.')),
         };
     }
 
@@ -168,18 +168,18 @@ class SoundTools
             return $this->transport($userId, $speaker, 'play', 'Playing');
         }
         if ($this->folder->root($userId) === null) {
-            return $this->say('Your media folder is not connected. Connect it under Connected services.');
+            return $this->say(__('Your media folder is not connected. Connect it under Connected services.'));
         }
         // A speaker plays sound files. This screen plays sound and video.
         $items = $this->folder->find($userId, $what, $speaker === null ? ['audio', 'video'] : ['audio']);
         if ($items === []) {
-            return $this->say('I found nothing called "'.$what.'" in your media folder.');
+            return $this->say(__('I found nothing called ":what" in your media folder.', ['what' => $what]));
         }
         $first = $items[0];
         if ($speaker === null) {
             VoiceCommands::sendToScreen($userId, 'media', 'open:'.$first['kind'].':'.$first['path']);
 
-            return $this->say('Playing '.$first['name'].' on this screen.', ['item' => $first, 'where' => SoundChoices::SCREEN]);
+            return $this->say(__('Playing :name on this screen.', ['name' => $first['name']]), ['item' => $first, 'where' => SoundChoices::SCREEN]);
         }
         $said = $this->output->playMedia($userId, (string) $speaker['id'], $this->folder->outAddress($userId, $first['path']), $first['name']);
         if ($said !== '') {
@@ -192,7 +192,7 @@ class SoundTools
             }
         }
 
-        return $this->say('Playing '.$first['name'].' on '.$speaker['name'].'.', ['item' => $first, 'where' => $speaker['id']]);
+        return $this->say(__('Playing :name on :name_2.', ['name' => $first['name'], 'name_2' => $speaker['name']]), ['item' => $first, 'where' => $speaker['id']]);
     }
 
     /**
@@ -206,11 +206,11 @@ class SoundTools
         if ($speaker === null) {
             VoiceCommands::sendToScreen($userId, 'media', ['play' => 'resume', 'pause' => 'pause', 'stop' => 'close', 'next' => 'next', 'previous' => 'prev'][$action]);
 
-            return $this->say($done.' on this screen.', ['where' => SoundChoices::SCREEN]);
+            return $this->say(__(':done on this screen.', ['done' => $done]), ['where' => SoundChoices::SCREEN]);
         }
         $said = $this->output->act($userId, (string) $speaker['id'], $action);
 
-        return $said !== '' ? $this->say($said) : $this->say($done.' on '.$speaker['name'].'.', ['where' => $speaker['id']]);
+        return $said !== '' ? $this->say($said) : $this->say(__(':done on :name.', ['done' => $done, 'name' => $speaker['name']]), ['where' => $speaker['id']]);
     }
 
     /**
@@ -225,7 +225,7 @@ class SoundTools
         $level = is_numeric($args['level'] ?? null) ? max(0, min(100, (int) $args['level'])) : null;
         $direction = in_array($args['direction'] ?? null, ['up', 'down'], true) ? (string) $args['direction'] : null;
         if ($level === null && $direction === null) {
-            return $this->say('Say a volume from 0 to 100, or say up or down.');
+            return $this->say(__('Say a volume from 0 to 100, or say up or down.'));
         }
         if ($speaker !== null) {
             $said = $level !== null
@@ -235,19 +235,19 @@ class SoundTools
                 return $this->say($said);
             }
 
-            return $this->say($level !== null ? 'Volume '.$level.' on '.$speaker['name'].'.' : 'Volume '.$direction.' on '.$speaker['name'].'.', ['where' => $speaker['id']]);
+            return $this->say($level !== null ? __('Volume :level on :name.', ['level' => $level, 'name' => $speaker['name']]) : __('Volume :direction on :name.', ['direction' => $direction, 'name' => $speaker['name']]), ['where' => $speaker['id']]);
         }
         // The speaker of the box with the display. Only the person the box names may change it.
         $room = app(RoomDevices::class);
         if (! $room->allowed($userId)) {
-            return $this->say('I cannot change the volume of this screen for this account. Use the volume control of the player, or name a speaker.');
+            return $this->say(__('I cannot change the volume of this screen for this account. Use the volume control of the player, or name a speaker.'));
         }
         if ($level === null) {
             $now = $room->state();
             $level = max(0, min(100, (int) ($now['speaker']['volume'] ?? 50) + ($direction === 'up' ? 10 : -10)));
         }
 
-        return $room->act('volume', $level) === null ? $this->say('The room devices did not answer.') : $this->say('Volume '.$level.'.', ['where' => SoundChoices::SCREEN]);
+        return $room->act('volume', $level) === null ? $this->say(__('The room devices did not answer.')) : $this->say(__('Volume :level.', ['level' => $level]), ['where' => SoundChoices::SCREEN]);
     }
 
     /**

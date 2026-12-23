@@ -43,11 +43,11 @@ class ScopeSharedDisplay
             DisplaySession::holdOperator($request);
             // Linking an outside sign-in account starts with a GET, so it is refused for every method.
             if (DisplaySession::openedByPin($request) && ($request->is('auth/*') || (! $request->isMethodSafe() && $request->is('connections', 'connections/*', 'assistant-keys', 'assistant-keys/*', 'settings/interfaces/*', 'display/pin')))) {
-                return $this->refuse($request, 'A display opened with a PIN cannot change sign-in settings. Use your own device.', '/display');
+                return $this->refuse($request, __('A display opened with a PIN cannot change sign-in settings. Use your own device.'), '/display');
             }
             // Work row W-0921: a ballot or a vote is marked on the person's own phone, never on a shared display.
             if (\App\Support\OwnPhone::refuses($request)) {
-                return $this->refuse($request, \App\Support\OwnPhone::REFUSAL, '/display');
+                return $this->refuse($request, __(\App\Support\OwnPhone::REFUSAL), '/display');
             }
 
             return $next($request);
@@ -57,8 +57,8 @@ class ScopeSharedDisplay
         }
 
         return $mode === 'guest'
-            ? $this->refuse($request, 'Guest mode shows only what the household shares. It does not change or save anything.', '/display/guest')
-            : $this->refuse($request, 'This display is locked. Pick a person to go on.', '/display');
+            ? $this->refuse($request, __('Guest mode shows only what the household shares. It does not change or save anything.'), '/display/guest')
+            : $this->refuse($request, __('This display is locked. Pick a person to go on.'), '/display');
     }
 
     /**

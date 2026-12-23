@@ -37,7 +37,7 @@ class TwoFactorChallengeController extends Controller
         $user = User::query()->find($uid);
         if (! $user || in_array((string) $user->status, ['closed', 'deceased'], true) || ! $twoFactor->verify($uid, $data['code'])) {
             $tries->fail('second_factor', $uid, $request, $uid);
-            throw ValidationException::withMessages(['code' => 'That code is not right.']);
+            throw ValidationException::withMessages(['code' => __('That code is not right.')]);
         }
         $tries->pass('second_factor', $uid, $request);
 

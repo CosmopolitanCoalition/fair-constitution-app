@@ -102,22 +102,22 @@ class SubkeyRelay
     public function issueToNode(User $issuer, array $d): ?string
     {
         if (! $this->ready() || ! $this->ledger->ready()) {
-            return 'This box is not ready to share a key with another box yet.';
+            return __('This box is not ready to share a key with another box yet.');
         }
         $uid = (string) $issuer->id;
         $credential = DB::table('user_secrets')->where('id', (string) $d['credential_id'])->first();
         if (! $credential || ! $this->access->manages($uid, $credential)) {
-            return 'Choose a key that you hold.';
+            return __('Choose a key that you hold.');
         }
         if (! Integrations::safeUrl((string) $d['endpoint'])) {
-            return 'That model address is not allowed.';
+            return __('That model address is not allowed.');
         }
         $limits = [];
         foreach (self::LIMITS as $k) {
             $limits[$k] = isset($d[$k]) && (int) $d[$k] > 0 ? (int) $d[$k] : null;
         }
         if (array_filter($limits) === []) {
-            return 'Set at least one limit.';
+            return __('Set at least one limit.');
         }
         $as = (string) ($d['as'] ?? '');
         $issuerId = null;
@@ -129,22 +129,22 @@ class SubkeyRelay
         $linkId = (string) ($d['link_id'] ?? '');
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->status !== 'active' || $link->peer_server_id === null || $this->links->linksOf($issuer, $linkId) === []) {
-            return 'Choose an approved link with another box.';
+            return __('Choose an approved link with another box.');
         }
         if (! $this->links->allows((string) $link->id, self::SCOPE)) {
-            return 'That link does not cover computing. Ask for a link that includes it.';
+            return __('That link does not cover computing. Ask for a link that includes it.');
         }
         $server = (string) $link->peer_server_id;
         $grant = $this->computeGrant((string) $link->id, $server);
         if ($grant === null) {
-            return 'First let that box use the computing of this box, under Settings, Sharing.';
+            return __('First let that box use the computing of this box, under Settings, Sharing.');
         }
         $peer = FederationPeer::query()->where('server_id', $server)->first();
         if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
-            return 'This box cannot reach that box yet.';
+            return __('This box cannot reach that box yet.');
         }
         if (DB::table('assistant_subkeys')->where('credential_id', $credential->id)->whereNull('revoked_at')->count() >= 200) {
-            return 'This key has too many shares. End one first.';
+            return __('This key has too many shares. End one first.');
         }
 
         $expires = isset($d['days']) && (int) $d['days'] > 0 ? now()->addDays((int) $d['days']) : null;
@@ -219,10 +219,10 @@ class SubkeyRelay
         $s = $this->ready() && Str::isUuid($subkeyId) ? DB::table('assistant_subkeys')->where('id', $subkeyId)->first() : null;
         $credential = $s ? DB::table('user_secrets')->where('id', $s->credential_id)->first() : null;
         if ($s === null || $s->receiver_server_id === null || ((string) $s->issued_by !== $userId && ! ($credential && $this->access->manages($userId, $credential)))) {
-            return 'This share is not yours.';
+            return __('This share is not yours.');
         }
 
-        return $this->tell((string) $s->id) ? null : 'The other box did not answer. Try again later.';
+        return $this->tell((string) $s->id) ? null : __('The other box did not answer. Try again later.');
     }
 
     /**
@@ -420,20 +420,20 @@ class SubkeyRelay
         $uid = (string) $issuer->id;
         $ownKey = $credential->owner_type === 'user' && (string) $credential->owner_id === $uid;
         if ($as === 'operator') {
-            return ($issuer->is_operator ?? false) && $ownKey ? null : 'Only the box operator can share a key for the box, and only a key of their own.';
+            return ($issuer->is_operator ?? false) && $ownKey ? null : __('Only the box operator can share a key for the box, and only a key of their own.');
         }
         $issuerId = is_string($issuerIdIn) && Str::isUuid($issuerIdIn) ? $issuerIdIn : null;
         if ($as === 'household') {
             return $issuerId !== null && $this->households->membership($uid, $issuerId)?->role === 'head' && $ownKey
-                ? null : 'Only the head of the household can share a key for it, and only a key of their own.';
+                ? null : __('Only the head of the household can share a key for it, and only a key of their own.');
         }
         if ($as === 'organization') {
             return $issuerId !== null && in_array($issuerId, $this->access->organizationsManagedBy($uid), true)
                 && $credential->owner_type === 'organization' && (string) $credential->owner_id === $issuerId
-                ? null : 'Only the agent of the organization can share its key, and only a key the organization owns.';
+                ? null : __('Only the agent of the organization can share its key, and only a key the organization owns.');
         }
 
-        return 'Choose who shares the key.';
+        return __('Choose who shares the key.');
     }
 
     /** @return array{day: array{requests: int, tokens: int}, month: array{requests: int, tokens: int}} */
@@ -498,7 +498,7 @@ class SubkeyRelay
             return [200, ['state' => 'held']];
         }
         $fields = [
-            'label' => self::text($body['label'] ?? null, 80) ?? 'Shared model',
+            'label' => self::text($body['label'] ?? null, 80) ?? __('Shared model'),
             'model' => self::text($body['model'] ?? null, 120) ?? 'model',
             'issuer' => self::text($body['issuer'] ?? null, 160) ?? (self::text($peer->name, 160) ?? 'Another box'),
             'limits' => json_encode(self::cleanLimits($body['limits'] ?? null)),
@@ -611,11 +611,11 @@ class SubkeyRelay
         }
 
         return match ((string) $res->json('state')) {
-            'limit' => 'The key that another box shares with this box has reached its limit. Try again later, or choose another model under Settings, Assistant keys.',
-            'ended', 'not_found' => 'The key that another box shared with this box has ended. Choose another model under Settings, Assistant keys.',
-            'no_grant', 'no_link' => 'The other box no longer lets this box use its key. Choose another model under Settings, Assistant keys.',
-            'unreachable' => 'The box that shares the key did not answer. Try again in a moment.',
-            default => 'The box that shares the key could not answer. Try again in a moment.',
+            'limit' => __('The key that another box shares with this box has reached its limit. Try again later, or choose another model under Settings, Assistant keys.'),
+            'ended', 'not_found' => __('The key that another box shared with this box has ended. Choose another model under Settings, Assistant keys.'),
+            'no_grant', 'no_link' => __('The other box no longer lets this box use its key. Choose another model under Settings, Assistant keys.'),
+            'unreachable' => __('The box that shares the key did not answer. Try again in a moment.'),
+            default => __('The box that shares the key could not answer. Try again in a moment.'),
         };
     }
 
@@ -626,20 +626,20 @@ class SubkeyRelay
     public function accept(User $by, string $id): ?string
     {
         if (! ($by->is_operator ?? false)) {
-            return 'Only the operator of this box can accept a key that another box shares.';
+            return __('Only the operator of this box can accept a key that another box shares.');
         }
         $row = $this->ready() && Str::isUuid($id) ? DB::table('assistant_peer_subkeys')->where('id', $id)->first() : null;
         if ($row === null) {
-            return 'That shared key is not on this box.';
+            return __('That shared key is not on this box.');
         }
         if ($row->status === 'live') {
             return null;
         }
         if ($row->status !== 'offered' || ($row->expires_at !== null && now()->greaterThan($row->expires_at))) {
-            return 'That shared key has ended.';
+            return __('That shared key has ended.');
         }
         if (! $this->linkWith((string) $row->peer_server_id)) {
-            return 'The link with that box does not cover computing now.';
+            return __('The link with that box does not cover computing now.');
         }
         DB::table('assistant_peer_subkeys')->where('id', $row->id)->where('status', 'offered')->update(['status' => 'live', 'updated_at' => now()]);
 
@@ -650,11 +650,11 @@ class SubkeyRelay
     public function release(User $by, string $id): ?string
     {
         if (! ($by->is_operator ?? false)) {
-            return 'Only the operator of this box can stop using a key that another box shares.';
+            return __('Only the operator of this box can stop using a key that another box shares.');
         }
         $row = $this->ready() && Str::isUuid($id) ? DB::table('assistant_peer_subkeys')->where('id', $id)->first() : null;
         if ($row === null) {
-            return 'That shared key is not on this box.';
+            return __('That shared key is not on this box.');
         }
         if ($row->status !== 'ended') {
             DB::table('assistant_peer_subkeys')->where('id', $row->id)->update(['status' => 'ended', 'ended_at' => now(), 'updated_at' => now()]);

@@ -72,8 +72,8 @@ class VoiceConfirm
             // A sentence is owed but the reply has no words (reading aloud off, or a command that said nothing).
             $text = match ($class) {
                 'acknowledge' => 'Okay.',
-                'error' => 'That did not work.',
-                'notice' => 'This needs your approval.',
+                'error' => __('That did not work.'),
+                'notice' => __('This needs your approval.'),
                 default => 'Done.',
             };
         }

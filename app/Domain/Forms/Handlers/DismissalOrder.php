@@ -56,7 +56,7 @@ class DismissalOrder implements FormHandler
 
         if ($reason === '') {
             throw new ConstitutionalViolation(
-                'A dismissal order states its reason. The public record names why the case ended.',
+                __('A dismissal order states its reason. The public record names why the case ended.'),
                 'Art. IV §4'
             );
         }
@@ -71,7 +71,7 @@ class DismissalOrder implements FormHandler
             'filing_kind' => CaseFiling::KIND_ORDER,
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
-            'title' => 'Dismissal order',
+            'title' => __('Dismissal order'),
             'body' => $reason,
             'enforce_attach_window' => false,
         ]);

@@ -40,7 +40,7 @@ class ConversationUpkeepController extends Controller
     {
         $this->ownerOnly($r);
         $s = $this->upkeep->open($this->uid($r), $id);
-        abort_if($s === null, 404, 'That summary was not found.');
+        abort_if($s === null, 404, __('That summary was not found.'));
 
         return response()->json($s);
     }
@@ -49,7 +49,7 @@ class ConversationUpkeepController extends Controller
     public function destroy(Request $r, string $id): JsonResponse
     {
         $this->ownerOnly($r);
-        abort_unless($this->upkeep->delete($this->uid($r), $id), 404, 'That summary was not found.');
+        abort_unless($this->upkeep->delete($this->uid($r), $id), 404, __('That summary was not found.'));
 
         return response()->json($this->state($r));
     }
@@ -62,7 +62,7 @@ class ConversationUpkeepController extends Controller
             'percent' => ['sometimes', 'nullable', 'integer', 'min:10', 'max:90'],
             'always_first_note_id' => ['sometimes', 'nullable', 'uuid'],
         ]);
-        abort_unless($this->upkeep->save($this->uid($r), $d), 422, 'Pick one of your own guide notes.');
+        abort_unless($this->upkeep->save($this->uid($r), $d), 422, __('Pick one of your own guide notes.'));
 
         return response()->json($this->state($r));
     }
@@ -74,7 +74,7 @@ class ConversationUpkeepController extends Controller
 
     private function ownerOnly(Request $r): void
     {
-        abort_if(DisplaySession::mode($r) !== null, 403, 'This display keeps no conversation.');
+        abort_if(DisplaySession::mode($r) !== null, 403, __('This display keeps no conversation.'));
     }
 
     /** @return array<string, mixed> */

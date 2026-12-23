@@ -52,7 +52,7 @@ final class OrgKeyServices
             'id' => $s['id'], 'name' => $s['name'], 'does' => $s['does'], 'secret' => $s['secret'], 'secret_optional' => false,
             'fields' => array_map(fn (array $f) => ['key' => $f['key'], 'label' => $f['label'], 'required' => $f['required']], $s['fields']),
             'redirect_uri' => null, 'kind' => 'key', 'uses' => $s['uses'],
-        ], self::ALL);
+        ], \App\Support\Words::of(self::ALL, ['name', 'does', 'label', 'hint']));
     }
 
     /** One key service by its id, or null. */
@@ -60,7 +60,7 @@ final class OrgKeyServices
     {
         foreach (self::ALL as $s) {
             if ($s['id'] === $id) {
-                return $s;
+                return \App\Support\Words::of($s, ['name', 'does', 'label', 'hint']);
             }
         }
 
@@ -72,7 +72,7 @@ final class OrgKeyServices
     {
         foreach (self::ALL as $s) {
             if ($s['provider'] === $provider) {
-                return $s['name'];
+                return \App\Support\Words::of($s['name']);
             }
         }
 
@@ -84,9 +84,9 @@ final class OrgKeyServices
     {
         return match ($form) {
             'https' => str_starts_with(strtolower($value), 'https://') && filter_var($value, FILTER_VALIDATE_URL) !== false
-                ? null : $label.' must be a web address that starts with https://.',
-            'rtmp' => preg_match('#^rtmps?://[^\s/]+#i', $value) === 1 ? null : $label.' must start with rtmp:// or rtmps://.',
-            'digits' => preg_match('/^\d{1,24}$/', $value) === 1 ? null : $label.' must be a number.',
+                ? null : __(':label must be a web address that starts with https://.', ['label' => $label]),
+            'rtmp' => preg_match('#^rtmps?://[^\s/]+#i', $value) === 1 ? null : __(':label must start with rtmp:// or rtmps://.', ['label' => $label]),
+            'digits' => preg_match('/^\d{1,24}$/', $value) === 1 ? null : __(':label must be a number.', ['label' => $label]),
             default => null,
         };
     }

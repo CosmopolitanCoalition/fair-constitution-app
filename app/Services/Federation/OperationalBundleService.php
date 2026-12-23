@@ -51,7 +51,7 @@ class OperationalBundleService
     public function buildSealedFor(string $rootJurisdictionId, FederationPeer $gainingPeer): array
     {
         if ($gainingPeer->public_key === null) {
-            throw new RuntimeException('Cannot seal an operational bundle — the gaining peer has no pinned public key.');
+            throw new RuntimeException(__('Cannot seal an operational bundle — the gaining peer has no pinned public key.'));
         }
 
         $localKek = BallotCrypto::kekFromAppKey((string) config('app.key'));
@@ -166,7 +166,7 @@ class OperationalBundleService
         $payload = json_decode($this->identity->openSealed($sealedB64), true);
 
         if (! is_array($payload) || ($payload['schema'] ?? null) !== self::SCHEMA) {
-            throw new RuntimeException('Sealed bundle is malformed or not a CGA operational bundle.');
+            throw new RuntimeException(__('Sealed bundle is malformed or not a CGA operational bundle.'));
         }
 
         $rootId = ($payload['root_jurisdiction_id'] ?? null) ?: null;

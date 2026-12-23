@@ -41,13 +41,13 @@ class ThumbnailsJob extends RecordingKind
 
     public function prepare(array $input, ?string $projectId): array|string
     {
-        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['recording', 'cut', 'master'], 'Choose a recording or a master of the project first.');
+        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['recording', 'cut', 'master'], __('Choose a recording or a master of the project first.'));
         if (is_string($item)) {
             return $item;
         }
         $count = is_numeric($input['count'] ?? null) ? (int) $input['count'] : self::DEFAULT_COUNT;
         if ($count < 1 || $count > self::MAX_COUNT) {
-            return 'Choose from 1 to '.self::MAX_COUNT.' pictures.';
+            return __('Choose from 1 to :max_count pictures.', ['max_count' => self::MAX_COUNT]);
         }
 
         return ['item_id' => (string) $item->id, 'count' => $count, 'prepare' => ! empty($input['prepare'])];
@@ -66,7 +66,7 @@ class ThumbnailsJob extends RecordingKind
 
     public function step(MediaStepContext $ctx): MediaStepResult
     {
-        $item = $this->needItem($ctx, 'item_id', 'The recording was removed from the project.');
+        $item = $this->needItem($ctx, 'item_id', __('The recording was removed from the project.'));
         $source = $this->needFile($ctx, $item);
         $count = max(1, (int) ($ctx->input['count'] ?? self::DEFAULT_COUNT));
         if ($ctx->index === 0) {
@@ -74,7 +74,7 @@ class ThumbnailsJob extends RecordingKind
         }
         $seconds = (float) ($ctx->resume['seconds'] ?? 0);
         if ($seconds <= 0) {
-            throw new MediaStepFailed('The job lost its plan. Start a new job for this recording.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new job for this recording.'));
         }
         $i = $ctx->index;
         $at = self::at($i, $count, $seconds);
@@ -84,7 +84,7 @@ class ThumbnailsJob extends RecordingKind
             '-ss', (string) $at, '-i', $source, '-map', '0:v:0', '-frames:v', '1',
             '-vf', 'scale=640:-2', '-q:v', '3', '-update', '1', '-f', 'image2', '-c:v', 'mjpeg',
             '-threads', (string) max(1, $ctx->threads), $temp,
-        ], 'A picture could not be taken. The recording may have no picture.');
+        ], __('A picture could not be taken. The recording may have no picture.'));
         $name = self::base($item).sprintf(' %02d.jpg', $i);
         $rel = $this->place($ctx, $temp, 'Thumbnails', $name);
 

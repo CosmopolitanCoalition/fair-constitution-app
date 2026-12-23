@@ -408,7 +408,7 @@ class FlowActs
     {
         $step = $this->runs->shownStep($def, $row, $holder, $stepId);
         if (($step['kind'] ?? null) !== 'act' || ! is_array($step['act'] ?? null)) {
-            throw new FlowRefusal('This step has no act.', 422);
+            throw new FlowRefusal(__('This step has no act.'), 422);
         }
         $sealed = self::sealedValues($step, $sealed);
         if ($row->mode === 'practice') {
@@ -465,13 +465,13 @@ class FlowActs
         $sent ??= [];
         $json = json_encode($sent);
         if ($json === false || strlen($json) > self::MAX_SEALED_BYTES) {
-            throw new FlowRefusal('The values are too large.', 422);
+            throw new FlowRefusal(__('The values are too large.'), 422);
         }
         $out = [];
         foreach ($keys as $k) {
             $v = $sent[$k] ?? null;
             if ($v === null || $v === '' || $v === []) {
-                throw new FlowRefusal('This step takes its values from its own screen. Use the button on the screen.', 422);
+                throw new FlowRefusal(__('This step takes its values from its own screen. Use the button on the screen.'), 422);
             }
             $out[$k] = $v;
         }
@@ -515,7 +515,7 @@ class FlowActs
         $svc = $step['read']['service'] ?? null;
         // Lane GF3-B: an own screen may read too (the ballot screens read the race they show).
         if (! in_array($step['kind'] ?? null, ['info', 'own'], true) || ! is_string($svc) || ! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {
-            throw new FlowRefusal('This step reads nothing.', 404);
+            throw new FlowRefusal(__('This step reads nothing.'), 404);
         }
         $answers = fn () => $this->onPath($def, FlowRuns::decode($row->answers), FlowRuns::facts($row, $holder));
         if ($row->mode !== 'practice') {
@@ -688,7 +688,7 @@ class FlowActs
     public function probe(string $svc, FlowHolder $holder, array $payload): array
     {
         if (! isset(self::SERVICES[$svc]) || self::SERVICES[$svc]['writes']) {
-            throw new FlowRefusal('This service does not read.', 422);
+            throw new FlowRefusal(__('This service does not read.'), 422);
         }
 
         return $this->service($svc, $holder, $payload);
@@ -750,7 +750,7 @@ class FlowActs
         $blocked = $this->practiceBlock($act, $def);
         if ($blocked !== []) {
             return $base + ['status' => 'practice_unavailable', 'practice' => true,
-                'reason' => 'Practice is not available for this step. Nothing was filed.'];
+                'reason' => __('Practice is not available for this step. Nothing was filed.')];
         }
         try {
             $out = app(Rehearsal::class)->run(function () use ($def, $row, $holder, $step, $sealed) {
@@ -774,7 +774,7 @@ class FlowActs
                 } catch (\Throwable $e) {
                     report($e);
 
-                    return ['status' => 'error', 'reason' => 'This step could not run in practice. Nothing was filed.'];
+                    return ['status' => 'error', 'reason' => __('This step could not run in practice. Nothing was filed.')];
                 }
             });
         } finally {
@@ -1000,7 +1000,7 @@ class FlowActs
         $canonical = FormRegistry::canonical($formId);
         $base = ['form' => $canonical] + $this->formMeta($canonical);
         if (! $holder->isPerson()) {
-            return $base + ['status' => 'refused', 'reason' => 'Sign in first. A form is filed by a person.', 'citation' => null];
+            return $base + ['status' => 'refused', 'reason' => __('Sign in first. A form is filed by a person.'), 'citation' => null];
         }
         try {
             $result = app(ConstitutionalEngine::class)->file($canonical, $holder->user, $payload);
@@ -1043,10 +1043,10 @@ class FlowActs
     private function service(string $id, FlowHolder $holder, array $payload): array
     {
         if (! isset(self::SERVICES[$id])) {
-            throw new FlowRefusal('This service is not on the allow-list.', 422);
+            throw new FlowRefusal(__('This service is not on the allow-list.'), 422);
         }
         if (! $holder->isPerson()) {
-            return ['service' => $id, 'status' => 'refused', 'reason' => 'Sign in first.'];
+            return ['service' => $id, 'status' => 'refused', 'reason' => __('Sign in first.')];
         }
         $uid = (string) $holder->user->getKey();
         $tz = (string) ($holder->user->timezone ?? 'UTC') ?: 'UTC';
@@ -1064,7 +1064,7 @@ class FlowActs
     {
         $title = trim((string) ($payload['title'] ?? ''));
         if ($title === '') {
-            return ['service' => 'tasks.add', 'status' => 'refused', 'reason' => 'Tell me what the task is.'];
+            return ['service' => 'tasks.add', 'status' => 'refused', 'reason' => __('Tell me what the task is.')];
         }
 
         // The task service reads a day said at the end of the words as the due day.

@@ -44,7 +44,7 @@ final class FlowExpression
     {
         $text = trim($text);
         if ($text === '' || strlen($text) > self::MAX_LENGTH) {
-            return 'A value to read needs a path, for example steps.s1.text.';
+            return __('A value to read needs a path, for example steps.s1.text.');
         }
 
         return self::pathProblem($text);
@@ -97,10 +97,10 @@ final class FlowExpression
     {
         $text = trim($text);
         if ($text === '') {
-            return 'The test is empty. Write a test, for example steps.s1.count > 0.';
+            return __('The test is empty. Write a test, for example steps.s1.count > 0.');
         }
         if (strlen($text) > self::MAX_LENGTH) {
-            return 'The test is too long.';
+            return __('The test is too long.');
         }
         $tokens = self::tokens($text);
         if (is_string($tokens)) {
@@ -113,7 +113,7 @@ final class FlowExpression
         while ($i < $n) {
             $left = $tokens[$i] ?? null;
             if ($left === null || $left['t'] !== 'value') {
-                return 'The test needs a path or a value where it has "'.($left['v'] ?? '').'".';
+                return __('The test needs a path or a value where it has ":value".', ['value' => $left['v'] ?? '']);
             }
             $term = ['left' => $left, 'op' => null, 'right' => null];
             $i++;
@@ -121,28 +121,28 @@ final class FlowExpression
                 $term['op'] = $tokens[$i]['v'];
                 $right = $tokens[$i + 1] ?? null;
                 if ($right === null || $right['t'] !== 'value') {
-                    return 'A comparison needs a value on both sides.';
+                    return __('A comparison needs a value on both sides.');
                 }
                 $term['right'] = $right;
                 $i += 2;
             }
             $terms[] = $term;
             if (count($terms) > self::MAX_TERMS) {
-                return 'The test has too many comparisons.';
+                return __('The test has too many comparisons.');
             }
             if ($i >= $n) {
                 break;
             }
             if ($tokens[$i]['t'] !== 'join') {
-                return 'Join two comparisons with "and" or "or".';
+                return __('Join two comparisons with "and" or "or".');
             }
             if ($join !== null && $join !== $tokens[$i]['v']) {
-                return 'Use only "and" or only "or" in one test.';
+                return __('Use only "and" or only "or" in one test.');
             }
             $join = $tokens[$i]['v'];
             $i++;
             if ($i >= $n) {
-                return 'The test ends with "'.$join.'". Add a comparison after it.';
+                return __('The test ends with ":list". Add a comparison after it.', ['list' => $join]);
             }
         }
 
@@ -189,7 +189,7 @@ final class FlowExpression
                 $pos += strlen($word);
                 // A word followed by a bracket is a call. Calls are never allowed.
                 if (preg_match('/^\s*\(/', substr($text, $pos))) {
-                    return 'A test cannot call anything. Use paths and comparisons only.';
+                    return __('A test cannot call anything. Use paths and comparisons only.');
                 }
                 $lower = strtolower($word);
                 if (in_array($lower, ['and', 'or'], true)) {
@@ -208,7 +208,7 @@ final class FlowExpression
                 continue;
             }
 
-            return 'The test has a sign that is not allowed: "'.mb_substr($rest, 0, 1).'". Use paths, plain values and comparisons only.';
+            return __('The test has a sign that is not allowed: ":rest". Use paths, plain values and comparisons only.', ['rest' => mb_substr($rest, 0, 1)]);
         }
 
         return $out;
@@ -217,14 +217,14 @@ final class FlowExpression
     private static function pathProblem(string $path): ?string
     {
         if (! preg_match('/^[a-z][a-z0-9_]*(?:\.[A-Za-z0-9_]{1,40})+$/', $path)) {
-            return 'A path is words joined by dots, for example steps.s1.text. "'.mb_substr($path, 0, 40).'" is not one.';
+            return __('A path is words joined by dots, for example steps.s1.text. ":path" is not one.', ['path' => mb_substr($path, 0, 40)]);
         }
         $parts = explode('.', $path);
         if (! in_array($parts[0], self::ROOTS, true)) {
-            return 'A path starts with steps, values or trigger. "'.mb_substr($path, 0, 40).'" does not.';
+            return __('A path starts with steps, values or trigger. ":path" does not.', ['path' => mb_substr($path, 0, 40)]);
         }
         if (count($parts) - 1 > self::MAX_DEPTH) {
-            return 'A path has at most '.self::MAX_DEPTH.' parts after its first word.';
+            return __('A path has at most :max_depth parts after its first word.', ['max_depth' => self::MAX_DEPTH]);
         }
 
         return null;

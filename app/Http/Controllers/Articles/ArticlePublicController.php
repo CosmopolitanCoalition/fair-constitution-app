@@ -93,7 +93,7 @@ class ArticlePublicController extends Controller
         $email = $request->input('email');
         try {
             $this->mail->ask($request->user(), $row, is_string($email) ? $email : '');
-            $request->session()->flash('lpo_notice', 'Thank you. If the address is right, a mail asks you to confirm it. No other mail comes before that.');
+            $request->session()->flash('lpo_notice', __('Thank you. If the address is right, a mail asks you to confirm it. No other mail comes before that.'));
         } catch (ArticleRefused $e) {
             $request->session()->flash('lpo_problem', $e->getMessage());
         }
@@ -111,10 +111,10 @@ class ArticlePublicController extends Controller
         try {
             if ($request->input('follow') === '0') {
                 $this->followers->unfollow($request->user(), (string) $row->writer_type, (string) $row->writer_id);
-                $request->session()->flash('lpo_notice', 'You no longer follow this writer.');
+                $request->session()->flash('lpo_notice', __('You no longer follow this writer.'));
             } else {
                 $this->followers->follow($request->user(), (string) $row->writer_type, (string) $row->writer_id);
-                $request->session()->flash('lpo_notice', 'You follow this writer. Their new articles show on your articles page.');
+                $request->session()->flash('lpo_notice', __('You follow this writer. Their new articles show on your articles page.'));
             }
         } catch (ArticleRefused $e) {
             $request->session()->flash('lpo_problem', $e->getMessage());
@@ -127,32 +127,32 @@ class ArticlePublicController extends Controller
     public function confirmForm(Request $request, string $reader): Response
     {
         if (! $request->hasValidSignature()) {
-            return $this->note('This link does not work', 'The link is old or not complete. Ask for the mail again on the article page.', 403);
+            return $this->note(__('This link does not work'), __('The link is old or not complete. Ask for the mail again on the article page.'), 403);
         }
 
-        return $this->note('Confirm your address', 'Press the button to get new articles at this address. Every mail has a link that stops the mail.', 200, $request->fullUrl());
+        return $this->note(__('Confirm your address'), __('Press the button to get new articles at this address. Every mail has a link that stops the mail.'), 200, $request->fullUrl());
     }
 
     public function confirm(Request $request, string $reader): Response
     {
         if (! $request->hasValidSignature()) {
-            return $this->note('This link does not work', 'The link is old or not complete. Ask for the mail again on the article page.', 403);
+            return $this->note(__('This link does not work'), __('The link is old or not complete. Ask for the mail again on the article page.'), 403);
         }
 
         return $this->mail->confirm($reader)
-            ? $this->note('Your address is confirmed', 'New articles from this writer now come to this address.')
-            : $this->note('This link does not work', 'This address stopped the mail. Ask for the mail again on the article page.', 410);
+            ? $this->note(__('Your address is confirmed'), __('New articles from this writer now come to this address.'))
+            : $this->note(__('This link does not work'), __('This address stopped the mail. Ask for the mail again on the article page.'), 410);
     }
 
     /** The link in every article mail. Opening it stops the mail at once. */
     public function stop(Request $request, string $reader): Response
     {
         if (! $request->hasValidSignature()) {
-            return $this->note('This link does not work', 'The link is not complete. Use the link in the mail as it is.', 403);
+            return $this->note(__('This link does not work'), __('The link is not complete. Use the link in the mail as it is.'), 403);
         }
         $this->mail->stop($reader);
 
-        return $this->note('The mail is stopped', 'No more article mail from this writer comes to this address. The address was removed.');
+        return $this->note(__('The mail is stopped'), __('No more article mail from this writer comes to this address. The address was removed.'));
     }
 
     private function note(string $title, string $text, int $status = 200, ?string $action = null): Response

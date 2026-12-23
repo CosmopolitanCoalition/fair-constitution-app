@@ -127,7 +127,7 @@ class InstanceIdentityService
         $ed25519Pub = sodium_base642bin($recipientPublicKeyB64, SODIUM_BASE64_VARIANT_ORIGINAL);
 
         if (strlen($ed25519Pub) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
-            throw new RuntimeException('Recipient public key is not a valid Ed25519 key.');
+            throw new RuntimeException(__('Recipient public key is not a valid Ed25519 key.'));
         }
 
         $x25519Pub = sodium_crypto_sign_ed25519_pk_to_curve25519($ed25519Pub);
@@ -161,7 +161,7 @@ class InstanceIdentityService
         sodium_memzero($x25519Secret);
 
         if ($plain === false) {
-            throw new RuntimeException('Sealed bundle could not be opened — not addressed to this instance, or corrupted.');
+            throw new RuntimeException(__('Sealed bundle could not be opened — not addressed to this instance, or corrupted.'));
         }
 
         return $plain;

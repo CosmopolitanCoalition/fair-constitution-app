@@ -85,23 +85,23 @@ class OwnSync
     public function run(User $by, string $linkId): array|string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update first.';
+            return __('This box needs a database update first.');
         }
         $owner = (string) $by->id;
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $this->ownerOf($link) !== $owner) {
-            return 'That link is not yours.';
+            return __('That link is not yours.');
         }
         if ($link->status !== 'active') {
-            return 'This link has ended. Ask for a new link first.';
+            return __('This link has ended. Ask for a new link first.');
         }
         // Lane satellite-node (W-0723): own-sync runs only between two nodes of the same person.
         if (! \App\Services\Satellite\OwnBox::ready() || ! \App\Services\Satellite\OwnBox::isOwnBox($link)) {
-            return 'This link is not to your own box. Join your box to your main box as your own box first.';
+            return __('This link is not to your own box. Join your box to your main box as your own box first.');
         }
         $peer = FederationPeer::query()->where('server_id', $link->peer_server_id)->first();
         if ($peer === null || ! $peer->isTrusted() || (string) $peer->url === '') {
-            return 'This box cannot reach your other box now.';
+            return __('This box cannot reach your other box now.');
         }
 
         $total = ['sent' => 0, 'received' => 0, 'conflicts' => 0, 'stores' => []];
@@ -127,7 +127,7 @@ class OwnSync
                         'link' => (string) $link->wire_id, 'store' => $store, 'items' => $items, 'ack' => $from['theirs'],
                     ]);
                 } catch (\Throwable) {
-                    $problem = 'Your other box did not answer. Nothing was lost. Try again when it is in reach.';
+                    $problem = __('Your other box did not answer. Nothing was lost. Try again when it is in reach.');
                     break 2;
                 }
                 $answer = $response->json();
@@ -138,8 +138,8 @@ class OwnSync
                         continue 2;
                     }
                     $problem = is_array($answer) && ($answer['state'] ?? null) === 'not_covered'
-                        ? 'Your other box does not allow this yet. On that box, allow sync for your '.$store.'.'
-                        : 'Your other box refused the sync. Check the link on both boxes.';
+                        ? __('Your other box does not allow this yet. On that box, allow sync for your :store.', ['store' => $store])
+                        : __('Your other box refused the sync. Check the link on both boxes.');
                     break 2;
                 }
                 // The other node took the items: the next page and the next run start after them.
@@ -171,7 +171,7 @@ class OwnSync
         }
         DB::table('own_sync_peers')->where('id', $state->id)->update([
             'last_run_at' => now(), 'last_ok_at' => $problem === null ? now() : $state->last_ok_at,
-            'last_result' => $problem ?? 'Sent '.$total['sent'].', received '.$total['received'].'.', 'updated_at' => now(),
+            'last_result' => $problem ?? __('Sent :sent, received :received.', ['sent' => $total['sent'], 'received' => $total['received']]), 'updated_at' => now(),
         ]);
 
         return $problem ?? $total;
@@ -262,18 +262,18 @@ class OwnSync
     public function choose(User $by, string $cardId, string $side): ?string
     {
         if (! $this->ready() || ! Str::isUuid($cardId) || ! in_array($side, ['here', 'there'], true)) {
-            return 'That choice does not exist.';
+            return __('That choice does not exist.');
         }
         $owner = (string) $by->id;
         $card = DB::table('own_sync_conflicts')->where('id', $cardId)->where('owner_user_id', $owner)->where('status', 'open')->first();
         if ($card === null) {
-            return 'This card is already closed.';
+            return __('This card is already closed.');
         }
         $store = (string) $card->store;
         $field = (string) $card->field;
         $item = $this->stores->find($store, $owner, (string) $card->item_id);
         if ($item === null) {
-            return 'This item is no longer here.';
+            return __('This item is no longer here.');
         }
 
         return DB::transaction(function () use ($card, $store, $field, $item, $owner, $side) {
@@ -282,7 +282,7 @@ class OwnSync
             $value = $side === 'there' ? json_decode((string) $card->remote_value, true) : $this->stores->values($store, $item)[$field];
             [$ok, $value] = $this->stores->check($store, $field, $value);
             if (! $ok) {
-                return 'That value can no longer be used.';
+                return __('That value can no longer be used.');
             }
             $clock = FieldMerge::bump(FieldMerge::join($local['clock'], $remoteClock), $this->self());
             $this->stores->update($store, (string) $item->id, [$field => $value]);

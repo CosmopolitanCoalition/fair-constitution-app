@@ -107,12 +107,12 @@ class HouseholdKit
                     return $refusal;
                 }
             } elseif (! in_array($byId, $this->adults($householdId), true)) {
-                return 'Only an adult of the household does this.';
+                return __('Only an adult of the household does this.');
             }
         }
         // household-rules lane (W-0719): the organizations rail covers the acts of this kit. The acts added with the per-setting rules keep their own rule.
         if (in_array($act, self::ACTS, true) && ! $this->railAllows($byId, $householdId)) {
-            return 'Your permission to act for this household was taken back on its organization page.';
+            return __('Your permission to act for this household was taken back on its organization page.');
         }
 
         return null;
@@ -143,7 +143,7 @@ class HouseholdKit
             return null;
         }
         if (! Schema::hasTable('household_proposals')) {
-            return 'Every adult must agree to this, and this box cannot save proposals yet.';
+            return __('Every adult must agree to this, and this box cannot save proposals yet.');
         }
         $proposalId = (string) Str::uuid();
         DB::table('household_proposals')->insert(['id' => $proposalId, 'household_id' => $householdId, 'act' => $act,
@@ -152,7 +152,7 @@ class HouseholdKit
         // household-two-box lane (W-0618): the proposal goes to the node of each adult who lives on another node.
         $across->announce($proposalId);
 
-        return 'Every adult must agree to this. It is saved as a proposal. The other adults agree to it on the household page.';
+        return __('Every adult must agree to this. It is saved as a proposal. The other adults agree to it on the household page.');
     }
 
     /** An adult agrees to a proposal. When the last adult agrees, the act runs. Returns a sentence when it cannot be done. */
@@ -160,15 +160,15 @@ class HouseholdKit
     {
         $p = $this->openProposal($householdId, $proposalId);
         if (! $p) {
-            return 'That proposal is not open.';
+            return __('That proposal is not open.');
         }
         $adults = $this->adults($householdId);
         if (! in_array($byId, $adults, true)) {
-            return 'Only an adult of the household agrees to a proposal.';
+            return __('Only an adult of the household agrees to a proposal.');
         }
         // household-rules lane (W-0719): a request for two people is confirmed by a second adult, never by the person who asked.
         if ((string) ($p->needs ?? '') === 'two' && (string) $p->proposed_by === $byId) {
-            return 'You asked for this. A second adult confirms it.';
+            return __('You asked for this. A second adult confirms it.');
         }
         $agreed = array_values(array_unique(array_merge((array) json_decode((string) $p->agreed, true), [$byId])));
         DB::table('household_proposals')->where('id', $p->id)->update(['agreed' => json_encode($agreed), 'updated_at' => now()]);
@@ -186,7 +186,7 @@ class HouseholdKit
     {
         $p = $this->openProposal($householdId, $proposalId);
         if (! $p) {
-            return 'That proposal is not open.';
+            return __('That proposal is not open.');
         }
         $adults = $this->adults($householdId);
         $agreed = array_map('strval', (array) json_decode((string) $p->agreed, true));
@@ -209,7 +209,7 @@ class HouseholdKit
         $lastId ??= $local !== [] ? $local[count($local) - 1] : (string) $p->proposed_by;
         // Only one request closes the proposal. A second request that arrives at the same time finds it closed, so the act runs once.
         if (DB::table('household_proposals')->where('id', $p->id)->where('status', 'open')->update(['status' => 'done', 'decided_by' => $lastId, 'decided_at' => now(), 'updated_at' => now()]) !== 1) {
-            return 'That proposal is not open.';
+            return __('That proposal is not open.');
         }
         $problem = $this->execute($p, $lastId);
         if ($problem !== null) {
@@ -226,10 +226,10 @@ class HouseholdKit
     {
         $p = $this->openProposal($householdId, $proposalId);
         if (! $p) {
-            return 'That proposal is not open.';
+            return __('That proposal is not open.');
         }
         if (! in_array($byId, $this->adults($householdId), true)) {
-            return 'Only an adult of the household says no to a proposal.';
+            return __('Only an adult of the household says no to a proposal.');
         }
         DB::table('household_proposals')->where('id', $p->id)->update(['status' => 'refused', 'decided_by' => $byId, 'decided_at' => now(), 'updated_at' => now()]);
         // household-two-box lane (W-0618): members on other nodes are told that the proposal closed.
@@ -245,7 +245,7 @@ class HouseholdKit
         if ($name === '') {
             return 'Enter a name.';
         }
-        if ($problem = $this->gate($byId, $householdId, 'rename', ['name' => $name], 'Only the head of the household renames it.')) {
+        if ($problem = $this->gate($byId, $householdId, 'rename', ['name' => $name], __('Only the head of the household renames it.'))) {
             return $problem;
         }
         DB::table('households')->where('id', $householdId)->update(['name' => $name, 'updated_at' => now()]);
@@ -257,9 +257,9 @@ class HouseholdKit
     public function setToolkit(string $byId, string $householdId, bool $on): ?string
     {
         if (! Schema::hasColumn('households', 'org_toolkit')) {
-            return 'This box is not set up for the organization toolkit yet.';
+            return __('This box is not set up for the organization toolkit yet.');
         }
-        if ($problem = $this->gate($byId, $householdId, 'toolkit', ['on' => $on], 'Only the head of the household switches the organization toolkit.')) {
+        if ($problem = $this->gate($byId, $householdId, 'toolkit', ['on' => $on], __('Only the head of the household switches the organization toolkit.'))) {
             return $problem;
         }
         DB::table('households')->where('id', $householdId)->update(['org_toolkit' => $on, 'updated_at' => now()]);
@@ -305,7 +305,7 @@ class HouseholdKit
         foreach ($tracked as $row) {
             $key = $row->user_id.'|'.$row->task;
             if (! isset($want[$key])) {
-                $rail->revoke($org, (string) $row->user_id, (string) $row->task, null, 'The household changed who may act for it.');
+                $rail->revoke($org, (string) $row->user_id, (string) $row->task, null, __('The household changed who may act for it.'));
                 DB::table('household_preset_grants')->where('id', $row->id)->delete();
 
                 continue;

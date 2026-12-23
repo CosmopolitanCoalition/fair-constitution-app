@@ -20,7 +20,7 @@ class LastBackupCheck extends AdminAction
 
     public function description(): string
     {
-        return 'Shows, for each kind of backup, when the newest one was made and what its last check found.';
+        return __('Shows, for each kind of backup, when the newest one was made and what its last check found.');
     }
 
     public function changes(): bool
@@ -30,7 +30,7 @@ class LastBackupCheck extends AdminAction
 
     public function preview(array $args): string
     {
-        return 'Read the newest backup folder of each kind and the last recorded check.';
+        return __('Read the newest backup folder of each kind and the last recorded check.');
     }
 
     public function phrases(): array
@@ -43,7 +43,7 @@ class LastBackupCheck extends AdminAction
         try {
             $summary = app(BackupStatus::class)->summary(true);
         } catch (\Throwable) {
-            return 'The backup records could not be read on this box.';
+            return __('The backup records could not be read on this box.');
         }
         $lines = [];
         foreach ($summary['kinds'] as $k) {
@@ -53,6 +53,6 @@ class LastBackupCheck extends AdminAction
                 .(($k['last_check']['detail'] ?? null) ? "\n  ".mb_substr((string) $k['last_check']['detail'], 0, 300) : '');
         }
 
-        return $lines === [] ? 'This box has no backup kinds.' : implode("\n", $lines);
+        return $lines === [] ? __('This box has no backup kinds.') : implode("\n", $lines);
     }
 }

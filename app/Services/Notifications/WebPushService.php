@@ -81,7 +81,7 @@ class WebPushService
                 'owner_type' => self::VAULT_OWNER_TYPE, 'owner_id' => self::VAULT_OWNER_ID,
             ]);
             if ($plain === null) {
-                throw new \RuntimeException('The push key of this box cannot be opened.');
+                throw new \RuntimeException(__('The push key of this box cannot be opened.'));
             }
 
             return $plain;

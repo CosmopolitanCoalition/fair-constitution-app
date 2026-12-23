@@ -98,7 +98,7 @@ class BrainSwitch
         $conversation = is_string($chat['conversation'] ?? null) && Str::isUuid($chat['conversation']) ? $chat['conversation'] : null;
         if ($this->claims($userId, $message)) {
             return $conversation === null
-                ? $this->line('I can switch the brain only inside a conversation.', 'no-conversation')
+                ? $this->line(__('I can switch the brain only inside a conversation.'), 'no-conversation')
                 : $this->switchTo($userId, $conversation, $message, $history, $chat);
         }
         $pick = $conversation !== null ? $this->roster->pick($userId, $conversation) : null;
@@ -169,19 +169,19 @@ class BrainSwitch
         if ($p['target'] === 'back') {
             $to = $pick !== null && is_string($pick->previous) ? $pick->previous : null;
             if ($to === null || ! isset($brains[$to])) {
-                return $this->line('This conversation has no earlier brain to switch back to.', 'no-earlier');
+                return $this->line(__('This conversation has no earlier brain to switch back to.'), 'no-earlier');
             }
         } else {
             $to = $this->roster->find($userId, $p['target']);
             if ($to === null) {
-                return $this->line('You have no connection called '.mb_substr($p['target'], 0, 60).'. Your connections are under Settings, Assistant voices.', 'no-connection');
+                return $this->line(__('You have no connection called :target. Your connections are under Settings, Assistant voices.', ['target' => mb_substr($p['target'], 0, 60)]), 'no-connection');
             }
         }
         if (! $brains[$to]['switchable']) {
-            return $this->line('A conversation cannot be switched to '.$brains[$to]['name'].'. Choose one of your own connections.', 'not-switchable');
+            return $this->line(__('A conversation cannot be switched to :name. Choose one of your own connections.', ['name' => $brains[$to]['name']]), 'not-switchable');
         }
         if ($to === $from) {
-            return $this->line('This conversation already uses '.$brains[$to]['name'].'.', null, $to);
+            return $this->line(__('This conversation already uses :name.', ['name' => $brains[$to]['name']]), null, $to);
         }
         $brief = null;
         if ($p['carry']) {

@@ -36,7 +36,7 @@ class CertGrantStore
     {
         $dir = dirname($this->path());
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('Could not create the broker grant directory.');
+            throw new \RuntimeException(__('Could not create the broker grant directory.'));
         }
         file_put_contents($this->path(), json_encode($all, JSON_PRETTY_PRINT), LOCK_EX);
         @chmod($this->path(), 0600);

@@ -17,14 +17,14 @@ final class CredentialTypes
 
         return [
             ['id' => 'api_key', 'name' => 'API key or token', 'secret' => 'Key or token', 'fields' => [$f('service', 'Service it belongs to')]],
-            ['id' => 'http_header', 'name' => 'HTTP header', 'secret' => 'Header value', 'fields' => [$f('header', 'Header name (for example Authorization or X-API-Key)', true), $f('base_url', 'Address of the service')]],
+            ['id' => 'http_header', 'name' => 'HTTP header', 'secret' => 'Header value', 'fields' => [$f('header', __('Header name (for example Authorization or X-API-Key)'), true), $f('base_url', 'Address of the service')]],
             ['id' => 'http_basic', 'name' => 'HTTP user name and password', 'secret' => 'Password', 'fields' => [$f('username', 'User name', true), $f('base_url', 'Address of the service')]],
             ['id' => 'ssh_key', 'name' => 'SSH private key', 'secret' => 'Private key', 'multiline' => true, 'fields' => $host],
-            ['id' => 'oauth_client', 'name' => 'OAuth app (client ID and secret)', 'secret' => 'Client secret', 'fields' => [$f('provider', 'Provider (for example Microsoft or Google)', true), $f('client_id', 'Client ID', true), $f('tenant', 'Tenant')]],
+            ['id' => 'oauth_client', 'name' => __('OAuth app (client ID and secret)'), 'secret' => 'Client secret', 'fields' => [$f('provider', __('Provider (for example Microsoft or Google)'), true), $f('client_id', 'Client ID', true), $f('tenant', 'Tenant')]],
             ['id' => 'service_principal', 'name' => 'Microsoft Entra service principal', 'secret' => 'Client secret', 'fields' => [$f('tenant_id', 'Tenant ID', true), $f('client_id', 'Application (client) ID', true)]],
             ['id' => 'cloudflare', 'name' => 'Cloudflare API token', 'secret' => 'API token', 'fields' => [$f('zone', 'Domain')]],
             ['id' => 'twilio', 'name' => 'Twilio', 'secret' => 'Auth token', 'fields' => [$f('account_sid', 'Account SID', true)]],
-            ['id' => 'openai', 'name' => 'Model API key (OpenAI and compatible)', 'secret' => 'API key', 'fields' => [$f('base_url', 'Endpoint, when it is not the default')]],
+            ['id' => 'openai', 'name' => __('Model API key (OpenAI and compatible)'), 'secret' => 'API key', 'fields' => [$f('base_url', 'Endpoint, when it is not the default')]],
             ['id' => 'telegram', 'name' => 'Telegram bot', 'secret' => 'Bot token', 'fields' => []],
             ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'secret' => 'Access token', 'fields' => [$f('phone_number_id', 'Phone number ID', true), $f('business_account_id', 'Business account ID')]],
             ['id' => 'imap', 'name' => 'Mailbox, reading (IMAP)', 'secret' => 'Password', 'fields' => $host],
@@ -81,7 +81,7 @@ final class CredentialTypes
         foreach ($type['fields'] as $field) {
             $value = is_scalar($given[$field['key']] ?? null) ? mb_substr(trim((string) $given[$field['key']]), 0, 300) : '';
             if ($value === '' && $field['required']) {
-                return $field['label'].' is required.';
+                return __(':label is required.', ['label' => $field['label']]);
             }
             if ($value !== '') {
                 $out[$field['key']] = $value;

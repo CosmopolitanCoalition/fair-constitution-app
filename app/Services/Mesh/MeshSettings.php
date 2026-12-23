@@ -142,16 +142,16 @@ class MeshSettings
     public function propose(User $by, mixed $days): array
     {
         if (! $this->ready()) {
-            return ['This node is not ready for mesh settings yet.', null];
+            return [__('This node is not ready for mesh settings yet.'), null];
         }
         if (! (bool) ($by->is_operator ?? false)) {
-            return ['Only the operator of this node can propose a mesh setting.', null];
+            return [__('Only the operator of this node can propose a mesh setting.'), null];
         }
         if (! is_numeric($days) || (int) $days != $days || (int) $days < self::MIN_DAYS || (int) $days > self::MAX_DAYS) {
             return [__('The wait is a whole number of days from :min to :max.', ['min' => self::MIN_DAYS, 'max' => self::MAX_DAYS]), null];
         }
         if (DB::table('mesh_setting_proposals')->where('key', self::WAIT_KEY)->where('status', 'open')->whereNull('proposer_server_id')->exists()) {
-            return ['A proposal of this node is still open. Wait for the answers.', null];
+            return [__('A proposal of this node is still open. Wait for the answers.'), null];
         }
         $value = (string) (int) $days;
         $me = $this->identity->serverId();
@@ -179,14 +179,14 @@ class MeshSettings
     public function answer(User $by, string $proposalId, bool $yes): ?string
     {
         if (! (bool) ($by->is_operator ?? false)) {
-            return 'Only the operator of this node can answer a mesh setting.';
+            return __('Only the operator of this node can answer a mesh setting.');
         }
         $p = $this->ready() && Str::isUuid($proposalId) ? DB::table('mesh_setting_proposals')->where('id', $proposalId)->first() : null;
         if ($p === null || $p->proposer_server_id === null) {
-            return 'This proposal was not found.';
+            return __('This proposal was not found.');
         }
         if ($p->status !== 'open') {
-            return 'This proposal is already decided.';
+            return __('This proposal is already decided.');
         }
         $me = $this->identity->serverId();
         $word = $yes ? 'yes' : 'no';

@@ -164,12 +164,12 @@ class RoutineTools
                 continue;
             }
             $kit = (string) $tool['toolkit'];
-            $groups[$kit] ??= ['id' => $kit, 'name' => (string) (ToolCatalog::TOOLKITS[$kit]['name'] ?? $kit), 'note' => (string) (ToolCatalog::TOOLKITS[$kit]['note'] ?? ''), 'tools' => []];
+            $groups[$kit] ??= ['id' => $kit, 'name' => \App\Support\Words::of((string) (ToolCatalog::TOOLKITS[$kit]['name'] ?? $kit)), 'note' => \App\Support\Words::of((string) (ToolCatalog::TOOLKITS[$kit]['note'] ?? '')), 'tools' => []];
             $groups[$kit]['tools'][] = [
                 'id' => (string) $tool['id'], 'name' => (string) $tool['name'], 'does' => (string) $tool['does'],
                 'reads' => (string) $tool['reads'], 'writes' => (string) $tool['writes'],
                 // The values the page asks for. Null means free name and value pairs.
-                'args' => self::ARGS[$tool['id']] ?? null,
+                'args' => \App\Support\Words::of(self::ARGS[$tool['id']] ?? null, ['label', 'hint']),
                 // Whether a step of this tool changes something: never, always, or by its action.
                 'changes' => $tool['class'] === 'R' ? 'never' : (isset(self::READS_WHEN[$tool['id']]) && $tool['class'] === 'W' ? 'by_action' : 'always'),
                 'reads_action' => self::READS_WHEN[$tool['id']][0] ?? null,
@@ -199,27 +199,27 @@ class RoutineTools
         $id = trim((string) ($step['tool'] ?? ''));
         $tool = $id === '' ? null : ToolCatalog::find($id);
         if ($tool === null || $tool['status'] === 'not_built') {
-            return 'One step names a tool this box does not have.';
+            return __('One step names a tool this box does not have.');
         }
         if (! $this->access->decide($userId, $id)['allowed']) {
-            return 'You cannot use the tool '.$tool['name'].' right now. Remove that step, or switch the tool on first.';
+            return __('You cannot use the tool :name right now. Remove that step, or switch the tool on first.', ['name' => $tool['name']]);
         }
         $args = $this->cleanArgs($id, is_array($step['args'] ?? null) ? $step['args'] : []);
         if (is_string($args)) {
-            return 'The step '.$tool['name'].' is not complete. '.$args;
+            return __('The step :name is not complete.', ['name' => $tool['name']]).' '.$args;
         }
         if (($need = $this->tools->missing($userId, $id, $args)) !== null) {
-            return 'The step '.$tool['name'].' is not complete. '.$need;
+            return __('The step :name is not complete.', ['name' => $tool['name']]).' '.$need;
         }
         // Lane routine-pack (W-0677): a routine never starts a routine. An approved card of such a step
         // would run outside the routine, so the step is refused when it is saved.
         // A value read from an earlier step is checked here as a stand-in, so only the plain "list" passes.
         if ($id === 'rpk_routines' && (string) ($args['action'] ?? 'list') !== 'list') {
-            return 'A routine cannot start another routine. A step of the tool Routines only lists them.';
+            return __('A routine cannot start another routine. A step of the tool Routines only lists them.');
         }
         $pre = ! empty($step['pre_approved']) && self::changes($tool, $args);
         if ($pre && ! ToolCatalog::preApprovable($tool)) {
-            return 'The tool '.$tool['name'].' always asks you first. A step with it cannot be approved in advance.';
+            return __('The tool :name always asks you first. A step with it cannot be approved in advance.', ['name' => $tool['name']]);
         }
 
         return ['kind' => self::KIND, 'tool' => $id, 'args' => $args, 'pre_approved' => $pre];
@@ -251,10 +251,10 @@ class RoutineTools
             // A tool with no list here: a few plain name and value pairs.
             foreach ($given as $name => $value) {
                 if (count($out) >= self::MAX_VALUES) {
-                    return 'A step carries at most '.self::MAX_VALUES.' values.';
+                    return __('A step carries at most :max_values values.', ['max_values' => self::MAX_VALUES]);
                 }
                 if (! is_string($name) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name) || ! is_scalar($value)) {
-                    return 'A value name has small letters, numbers and underscores only.';
+                    return __('A value name has small letters, numbers and underscores only.');
                 }
                 if (trim((string) $value) !== '') {
                     $out[$name] = is_bool($value) ? $value : mb_substr(trim((string) $value), 0, 300);
@@ -280,19 +280,19 @@ class RoutineTools
                     $needed = $needed || (string) ($out[$other] ?? '') === $is;
                 }
                 if ($needed) {
-                    return 'Fill in: '.$def['label'].'.';
+                    return __('Fill in: :label.', ['label' => __($def['label'])]);
                 }
 
                 continue;
             }
             if ($def['type'] === 'integer') {
                 if (! is_numeric($value)) {
-                    return $def['label'].' needs a number.';
+                    return __(':label needs a number.', ['label' => __($def['label'])]);
                 }
                 $out[$name] = max((int) $def['min'], min((int) $def['max'], (int) $value));
             } elseif ($def['type'] === 'choice') {
                 if (! in_array((string) $value, $def['options'], true)) {
-                    return $def['label'].' needs one of the listed choices.';
+                    return __(':label needs one of the listed choices.', ['label' => __($def['label'])]);
                 }
                 $out[$name] = (string) $value;
             } else {
@@ -317,18 +317,18 @@ class RoutineTools
         $args = is_array($step['args'] ?? null) ? $step['args'] : [];
         $name = self::name($id);
         if (! $this->ready()) {
-            return self::result('skipped', 'needs-update', 'The step '.$name.' was skipped. This box needs a database update before a routine can use a tool.');
+            return self::result('skipped', 'needs-update', __('The step :name was skipped. This box needs a database update before a routine can use a tool.', ['name' => $name]));
         }
         // The one permission check, at this moment: the kit, the switches, the owner's roles now and the owner's rights.
         $d = $this->access->call($userId, $id, 'routine', $householdId);
         if (! $d['allowed']) {
-            return self::result('skipped', (string) $d['reason'], 'The step '.$name.' was skipped. '.$d['text']);
+            return self::result('skipped', (string) $d['reason'], __('The step :name was skipped.', ['name' => $name]).' '.$d['text']);
         }
         if ($id === 'briefing') {
             return self::result('ran', null, $this->briefing($userId));
         }
         if (($need = $this->tools->missing($userId, $id, $args)) !== null) {
-            return self::result('failed', 'incomplete', 'The step '.$name.' did not run. '.$need);
+            return self::result('failed', 'incomplete', __('The step :name did not run.', ['name' => $name]).' '.$need);
         }
         $tool = ToolCatalog::find($id) ?? [];
         $outcome = 'ran';
@@ -337,7 +337,7 @@ class RoutineTools
             if (empty($step['pre_approved']) || ! ToolCatalog::preApprovable($tool)) {
                 $approval = $this->ask($userId, $routine, $tool, $args, $position);
 
-                return self::result('waiting', 'approval-pending', 'The step '.$name.' waits for your approval. The steps after it run when you approve it.', $approval);
+                return self::result('waiting', 'approval-pending', __('The step :name waits for your approval. The steps after it run when you approve it.', ['name' => $name]), $approval);
             }
             $outcome = 'ran_preapproved';
         }
@@ -358,7 +358,7 @@ class RoutineTools
         // W-0755: a household routine is checked with the household's tool switches too.
         $d = $this->access->call($userId, $toolId, 'routine', $householdId);
 
-        return $d['allowed'] ? null : ['reason' => (string) $d['reason'], 'text' => 'The step '.self::name($toolId).' was skipped. '.$d['text']];
+        return $d['allowed'] ? null : ['reason' => (string) $d['reason'], 'text' => __('The step :tool_id was skipped.', ['tool_id' => self::name($toolId)]).' '.$d['text']];
     }
 
     /**
@@ -477,7 +477,7 @@ class RoutineTools
             $lines[] = $k.': '.mb_substr(is_scalar($v) ? (is_bool($v) ? ($v ? 'yes' : 'no') : (string) $v) : (string) json_encode($v), 0, 300);
         }
         if ($args === []) {
-            $lines[] = 'This step has no values.';
+            $lines[] = __('This step has no values.');
         }
         $a = $this->approvals->create($userId, ['kind' => 'routine', 'title' => mb_substr('Routine '.$routine->name.': '.$tool['name'], 0, 200),
             'detail' => implode("\n", $lines), 'risk' => 'normal', 'minutes' => self::approvalMinutes()]);

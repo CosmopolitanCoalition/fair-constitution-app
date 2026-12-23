@@ -114,6 +114,6 @@ class OrgAssetsController extends Controller
     {
         $max = (int) config('household.files.max_mb', 25);
 
-        return ['file.max' => "This file is too large. The limit is $max MB.", 'file.uploaded' => "This file is too large. The limit is $max MB."];
+        return ['file.max' => __('This file is too large. The limit is :max MB.', ['max' => $max]), 'file.uploaded' => __('This file is too large. The limit is :max MB.', ['max' => $max])];
     }
 }

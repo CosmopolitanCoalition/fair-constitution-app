@@ -24,7 +24,7 @@ class BackgroundJobsController extends Controller
             if ($as->status === 'sizing' || $as->status === 'queued') {
                 $streams[] = [
                     'key'   => 'autoscale-sizing',
-                    'label' => 'Sizing every legislature',
+                    'label' => __('Sizing every legislature'),
                     'done'  => (int) $as->sized_parents,
                     'total' => null,
                     'state' => $as->status,
@@ -32,14 +32,14 @@ class BackgroundJobsController extends Controller
             } else {
                 $streams[] = [
                     'key'   => 'autoscale-singles',
-                    'label' => 'Leaf councils (at-large districts)',
+                    'label' => __('Leaf councils (at-large districts)'),
                     'done'  => (int) $as->singles_done,
                     'total' => (int) $as->singles_total,
                     'state' => $as->status,
                 ];
                 $streams[] = [
                     'key'   => 'autoscale-sweeps',
-                    'label' => 'District-map sweeps',
+                    'label' => __('District-map sweeps'),
                     'done'  => (int) $as->sweeps_done,
                     'total' => (int) $as->sweeps_total,
                     'state' => $as->status,
@@ -53,7 +53,7 @@ class BackgroundJobsController extends Controller
         if ($gr !== null) {
             $streams[] = [
                 'key'   => 'geodata',
-                'label' => 'Geodata ingestion ('.$gr->phase.')',
+                'label' => __('Geodata ingestion (:phase)', ['phase' => $gr->phase]),
                 'done'  => (int) $gr->items_done,
                 'total' => (int) $gr->items_total,
                 'state' => $gr->status,
@@ -71,7 +71,7 @@ class BackgroundJobsController extends Controller
         ") as $pile) {
             $streams[] = [
                 'key'   => 'map-pile-'.$pile->id,
-                'label' => 'Map sweep: '.$pile->name,
+                'label' => __('Map sweep: :name', ['name' => $pile->name]),
                 'done'  => (int) $pile->done,
                 'total' => (int) $pile->total,
                 'state' => 'running',
@@ -89,7 +89,7 @@ class BackgroundJobsController extends Controller
         ") as $boot) {
             $streams[] = [
                 'key'   => 'boot-'.$boot->root_id,
-                'label' => 'Activating: '.$boot->name.' + children',
+                'label' => __('Activating: :name + children', ['name' => $boot->name]),
                 'done'  => (int) $boot->done,
                 'total' => (int) $boot->total,
                 'state' => 'running',

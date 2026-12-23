@@ -350,7 +350,7 @@ class InstallCheck
         }
         $public = $ip === '' || in_array($ip, ['0.0.0.0', '::', '*'], true);
         $hostPort = ctype_digit($published) ? (int) $published : null;
-        $label = $published !== '' ? $published : ($target !== '' ? $target.' (a free port the box picks)' : '?');
+        $label = $published !== '' ? $published : ($target !== '' ? __(':target (a free port the box picks)', ['target' => $target]) : '?');
 
         return ['label' => $label, 'host_port' => $hostPort, 'ip' => $public ? 'every address' : $ip, 'proto' => in_array($proto, ['tcp', 'udp', 'sctp'], true) ? $proto : 'tcp', 'public' => $public];
     }
@@ -427,7 +427,7 @@ class InstallCheck
             }
         }
 
-        return ['level' => 'danger', 'label' => 'Risk'];
+        return ['level' => 'danger', 'label' => __('Risk')];
     }
 
     /** @return list<string> */

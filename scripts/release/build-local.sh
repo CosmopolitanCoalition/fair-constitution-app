@@ -40,13 +40,27 @@ again() {
 }
 
 # A swap file for the time of the build. It needs the rights of the system (root, or sudo with no question).
-SWAP_FILE=""
+SWAP_FILE=""; ZRAM_DEV=""
 as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo -n "$@"; fi; }
 swap_off() {
+  if [ -n "$ZRAM_DEV" ]; then as_root swapoff "$ZRAM_DEV" 2>/dev/null; as_root zramctl -r "$ZRAM_DEV" 2>/dev/null; ZRAM_DEV=""; fi
   [ -n "$SWAP_FILE" ] || return 0
   as_root swapoff "$SWAP_FILE" 2>/dev/null; as_root rm -f "$SWAP_FILE"; SWAP_FILE=""
 }
 trap swap_off EXIT
+# Compressed swap in memory. The build program reads its swapped memory in small pieces all the time. From a
+# spinning disk or an SD card that is some hundred pieces a second and the build does not end (a virtual PC
+# with 2.4 GB on a spinning disk, 2026-12-23). From memory it is fast. The swap file stays the second choice.
+zram_on() { # zram_on MB
+  as_root modprobe zram 2>/dev/null || return 1
+  ZRAM_DEV="$(as_root zramctl -f -s "$1M" -a zstd 2>/dev/null | tr -d '[:space:]')"
+  [[ $ZRAM_DEV =~ ^/dev/zram[0-9]+$ ]] || { ZRAM_DEV=""; return 1; }
+  if as_root mkswap "$ZRAM_DEV" >/dev/null 2>&1 && as_root swapon -p 100 "$ZRAM_DEV" 2>/dev/null; then
+    say "Compressed swap of $1 MB in memory makes the build faster on this computer. It is removed after it"
+    return 0
+  fi
+  swap_off; return 1
+}
 swap_on() { # swap_on MB
   local free; mkdir -p "$OUT" || return 1
   free="$(df -Pm "$OUT" 2>/dev/null | awk 'NR == 2 { print $4 }')"
@@ -58,7 +72,7 @@ swap_on() { # swap_on MB
     say "This computer has little memory. A swap file of $1 MB helps the build and is removed after it"
     return 0
   fi
-  swap_off; return 1
+  as_root rm -f "$SWAP_FILE"; SWAP_FILE=""; return 1
 }
 
 # 1. The interface, when it is not built yet. The memory of the build is read from this box.
@@ -70,9 +84,14 @@ if [ ! -f "$PUB/public/build/manifest.json" ]; then
   mem() { awk -v k="$1:" '$1 == k { print int($2/1024) }' /proc/meminfo 2>/dev/null; }
   need="${CGA_LOCAL_BUILD_MB:-5500}"
   avail="$(mem MemAvailable)"; avail="${avail:-2048}"; swap="$(mem SwapFree)"; swap="${swap:-0}"
+  part=85
+  if [ "$need" -gt "$avail" ] && [ "${CGA_SYSTEM_CHANGES:-yes}" != no ] && zram_on "$avail"; then
+    # The compressed pages need memory too, so the build itself gets a smaller part.
+    part=60; swap="$(mem SwapFree)"; swap="${swap:-0}"
+  fi
   lack=$(( need - avail - swap ))
   if [ "$lack" -gt 0 ] && [ "${CGA_SYSTEM_CHANGES:-yes}" != no ] && swap_on "$(( lack + 256 ))"; then swap="$(mem SwapFree)"; swap="${swap:-0}"; fi
-  cap=$(( avail * 85 / 100 )); [ "$cap" -ge 512 ] || cap=512; [ "$cap" -le 6144 ] || cap=6144
+  cap=$(( avail * part / 100 )); [ "$cap" -ge 512 ] || cap=512; [ "$cap" -le 6144 ] || cap=6144
   heap=$(( (cap + swap) * 80 / 100 )); [ "$heap" -le 4096 ] || heap=4096
   say "Building the interface (memory cap ${cap} MB, swap ${swap} MB)"
   again docker run --rm -m "${cap}m" --memory-swap -1 -v "$PUB:/work" -v /work/node_modules -w /work -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \

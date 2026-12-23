@@ -117,14 +117,14 @@ class TwilioChannel implements ChannelAdapter
     {
         $from = self::e164(is_scalar($given['from_number'] ?? null) ? (string) $given['from_number'] : '');
         if ($from === null) {
-            return 'Enter your Twilio number in full, with a plus and the country code. For example +15555550100.';
+            return __('Enter your Twilio number in full, with a plus and the country code. For example +15555550100.');
         }
         $sid = $credential ? self::detail($credential, 'account_sid') : '';
         if ($sid === '') {
             $sid = trim(is_scalar($given['account_sid'] ?? null) ? (string) $given['account_sid'] : '');
         }
         if (! preg_match('/^AC[0-9a-fA-F]{32}$/', $sid)) {
-            return 'Enter the Account SID. It starts with AC and is shown on the first page of your Twilio account.';
+            return __('Enter the Account SID. It starts with AC and is shown on the first page of your Twilio account.');
         }
         $ring = [];
         foreach (is_array($given['ring'] ?? null) ? $given['ring'] : [] as $value) {
@@ -133,17 +133,17 @@ class TwilioChannel implements ChannelAdapter
             }
             $t = self::target((string) $value);
             if ($t === null) {
-                return 'A device to ring must be a full number with a plus, or a phone system address that starts with sip:.';
+                return __('A device to ring must be a full number with a plus, or a phone system address that starts with sip:.');
             }
             if (! in_array($t, $ring, true)) {
                 $ring[] = $t;
             }
         }
         if (count($ring) > self::MAX_RING) {
-            return 'Ring at most five devices.';
+            return __('Ring at most five devices.');
         }
         if (in_array($from, $ring, true)) {
-            return 'Your Twilio number cannot ring itself.';
+            return __('Your Twilio number cannot ring itself.');
         }
         $greeting = mb_substr(trim((string) preg_replace('/\s+/', ' ', is_scalar($given['greeting'] ?? null) ? (string) $given['greeting'] : '')), 0, 300);
 
@@ -224,7 +224,7 @@ class TwilioChannel implements ChannelAdapter
         $body = trim(is_scalar($f['Body'] ?? null) ? (string) $f['Body'] : '');
         $media = is_numeric($f['NumMedia'] ?? null) ? (int) $f['NumMedia'] : 0;
         if ($media > 0) {
-            $body = trim($body."\n".'('.$media.' picture or file. Open it in your Twilio account.)');
+            $body = trim(__(":body\n(:media picture or file. Open it in your Twilio account.)", ['body' => $body, 'media' => $media]));
         }
         if ($from === '' || $body === '') {
             return [];
@@ -248,11 +248,11 @@ class TwilioChannel implements ChannelAdapter
         $cfg = self::config($channel);
         $token = $this->secret($channel);
         if ($token === null) {
-            return ['state' => 'failed', 'error' => 'The Twilio credential of this number cannot be used.'];
+            return ['state' => 'failed', 'error' => __('The Twilio credential of this number cannot be used.')];
         }
         $to = self::e164((string) $thread->address);
         if ($to === null) {
-            return ['state' => 'failed', 'error' => 'That number is not in full international form.'];
+            return ['state' => 'failed', 'error' => __('That number is not in full international form.')];
         }
         try {
             $res = $this->client($cfg['account_sid'], $token)->post('/Accounts/'.rawurlencode($cfg['account_sid']).'/Messages.json', [
@@ -260,7 +260,7 @@ class TwilioChannel implements ChannelAdapter
                 'StatusCallback' => self::hook($channel, 'sms-status'),
             ]);
         } catch (\Throwable) {
-            return ['state' => 'failed', 'error' => 'Twilio did not answer.'];
+            return ['state' => 'failed', 'error' => __('Twilio did not answer.')];
         }
         if (! $res->successful()) {
             return ['state' => 'failed', 'error' => self::refusal($res, 'text')];
@@ -300,15 +300,15 @@ class TwilioChannel implements ChannelAdapter
         $cfg = self::config($channel);
         $device = $cfg['ring'][0] ?? null;
         if ($device === null) {
-            return ['state' => 'needs_device', 'note' => 'Add a device to ring on the Phone numbers page first.'];
+            return ['state' => 'needs_device', 'note' => __('Add a device to ring on the Phone numbers page first.')];
         }
         $to = self::e164((string) $thread->address);
         if ($to === null) {
-            return ['state' => 'failed', 'note' => 'That number is not in full international form.'];
+            return ['state' => 'failed', 'note' => __('That number is not in full international form.')];
         }
         $token = $this->secret($channel);
         if ($token === null) {
-            return ['state' => 'failed', 'note' => 'The Twilio credential of this number cannot be used.'];
+            return ['state' => 'failed', 'note' => __('The Twilio credential of this number cannot be used.')];
         }
         try {
             $res = $this->client($cfg['account_sid'], $token)->post('/Accounts/'.rawurlencode($cfg['account_sid']).'/Calls.json', [
@@ -316,14 +316,14 @@ class TwilioChannel implements ChannelAdapter
                 'StatusCallback' => self::hook($channel, 'call-status'),
             ]);
         } catch (\Throwable) {
-            return ['state' => 'failed', 'note' => 'Twilio did not answer.'];
+            return ['state' => 'failed', 'note' => __('Twilio did not answer.')];
         }
         if (! $res->successful()) {
             return ['state' => 'failed', 'note' => self::refusal($res, 'call')];
         }
         $sid = is_scalar($res->json('sid')) ? (string) $res->json('sid') : '';
 
-        return ['state' => 'calling', 'external_id' => $sid === '' ? null : mb_substr($sid, 0, 200), 'note' => 'Your device rings first. Answer it to be joined.'];
+        return ['state' => 'calling', 'external_id' => $sid === '' ? null : mb_substr($sid, 0, 200), 'note' => __('Your device rings first. Answer it to be joined.')];
     }
 
     /** The auth token, opened for the person who set up the channel. Null when it is gone or may not be used. Never sent to a browser. */
@@ -357,7 +357,7 @@ class TwilioChannel implements ChannelAdapter
     {
         $code = is_scalar($res->json('code')) ? (string) $res->json('code') : '';
 
-        return 'Twilio refused the '.$what.($code !== '' ? ' (error '.mb_substr($code, 0, 12).')' : ' (answer '.$res->status().')').'.';
+        return __('Twilio refused the :what:value.', ['what' => $what, 'value' => ($code !== '' ? ' (error '.mb_substr($code, 0, 12).')' : ' (answer '.$res->status().')')]);
     }
 
     /** @return array<string, mixed> */

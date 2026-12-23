@@ -72,14 +72,14 @@ class ArticleMail
     public function ask(?User $by, object $article, string $email): void
     {
         if (! $this->available()) {
-            throw new ArticleRefused('Mail is not available on this box.');
+            throw new ArticleRefused(__('Mail is not available on this box.'));
         }
         if ((string) $article->scope !== 'public') {
-            throw new ArticleRefused('Mail is offered for public articles only.');
+            throw new ArticleRefused(__('Mail is offered for public articles only.'));
         }
         $email = mb_strtolower(trim($email));
         if (mb_strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new ArticleRefused('Write a mail address like name@example.org.');
+            throw new ArticleRefused(__('Write a mail address like name@example.org.'));
         }
         $type = (string) $article->writer_type;
         $writerId = (string) $article->writer_id;

@@ -126,7 +126,7 @@ class MilitaryAllocations
             'legislature_id' => (string) $legislature->id,
             'ends_on' => $endsOn->toDateString(),
             'term_ends_on' => $termEnd->toDateString(),
-            'note' => 'The budget line is drafted. It is appropriated only when the chamber enacts the budget (F-LEG-039).',
+            'note' => __('The budget line is drafted. It is appropriated only when the chamber enacts the budget (F-LEG-039).'),
         ];
     }
 

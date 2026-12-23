@@ -79,10 +79,10 @@ class NodeProfileService
         }
         foreach ($scopes as $kit => $row) {
             if (isset($row['scope']) && mb_strlen((string) $row['scope']) > 500) {
-                throw new InvalidArgumentException("Scope text for {$kit} is longer than 500 characters.");
+                throw new InvalidArgumentException(__('Scope text for :kit is longer than 500 characters.', ['kit' => $kit]));
             }
             if (isset($row['mode']) && ! in_array($row['mode'], self::COMMUNITY_MODES, true)) {
-                throw new InvalidArgumentException('Community mode must be simulation or real.');
+                throw new InvalidArgumentException(__('Community mode must be simulation or real.'));
             }
         }
 

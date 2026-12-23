@@ -66,10 +66,10 @@ class FlowRuns
     public function row(array $def, FlowHolder $holder, string $mode = 'real', string $subject = ''): object
     {
         if (! in_array($mode, self::MODES, true)) {
-            throw new FlowRefusal('Unknown run mode.', 422);
+            throw new FlowRefusal(__('Unknown run mode.'), 422);
         }
         if (! preg_match(self::SUBJECT, $subject)) {
-            throw new FlowRefusal('Unknown subject.', 422);
+            throw new FlowRefusal(__('Unknown subject.'), 422);
         }
         $find = fn () => DB::table(self::TABLE)->where('holder', $holder->key)->where('flow_id', $def['id'])
             ->where('mode', $mode)->where('subject_ref', $subject)->first();
@@ -153,7 +153,7 @@ class FlowRuns
             // Work row W-1030: in "watch" the node answers the check step of a tour run itself. The
             // right answers stay on the node: the kept answer holds the score and no values.
             if (! Tour\FlowTour::is($row)) {
-                throw new FlowRefusal('Answer every question.', 422);
+                throw new FlowRefusal(__('Answer every question.'), 422);
             }
             $clean = self::watched($step);
         } elseif ($real && ($step['kind'] ?? null) === 'own' && ! empty($step['server']) && $host->serves($def, $stepId)) {
@@ -185,13 +185,13 @@ class FlowRuns
         $facts = self::facts($row, $holder);
         $kind = $step['kind'] ?? 'own';
         if ($kind === 'act' && ! isset(self::currentActs($row)[$from])) {
-            throw new FlowRefusal('This step files its act first.', 422);
+            throw new FlowRefusal(__('This step files its act first.'), 422);
         }
         if (in_array($kind, ['choice', 'input', 'check'], true) && empty($step['optional']) && ! array_key_exists($from, $answers)) {
-            throw new FlowRefusal('Choose or fill in first.', 422);
+            throw new FlowRefusal(__('Choose or fill in first.'), 422);
         }
         if (! ($skip && ! empty($step['optional'])) && ! FlowPath::canGoOn($def, $from, $answers, $facts)) {
-            throw new FlowRefusal('Choose or fill in first.', 422);
+            throw new FlowRefusal(__('Choose or fill in first.'), 422);
         }
         $next = FlowPath::next($def, $from, $answers, $facts);
         if ($next === null) {
@@ -279,10 +279,10 @@ class FlowRuns
     {
         $step = FlowPath::step($def, $stepId);
         if ($step === null) {
-            throw new FlowRefusal('Unknown step.', 404);
+            throw new FlowRefusal(__('Unknown step.'), 404);
         }
         if (! FlowPath::isShown($step, self::decode($row->answers), self::facts($row, $holder))) {
-            throw new FlowRefusal('This step is not on your path now.', 409);
+            throw new FlowRefusal(__('This step is not on your path now.'), 409);
         }
 
         return $step;
@@ -306,11 +306,11 @@ class FlowRuns
     private function clean(array $step, mixed $answer): array
     {
         if (! is_array($answer)) {
-            throw new FlowRefusal('An answer is an object.', 422);
+            throw new FlowRefusal(__('An answer is an object.'), 422);
         }
         $json = json_encode($answer, JSON_UNESCAPED_UNICODE);
         if ($json === false || strlen($json) > self::MAX_ANSWER_BYTES) {
-            throw new FlowRefusal('The answer is too large.', 422);
+            throw new FlowRefusal(__('The answer is too large.'), 422);
         }
 
         return match ($step['kind'] ?? null) {
@@ -318,7 +318,7 @@ class FlowRuns
             'input' => $this->cleanInput($step, $answer),
             'own' => $answer,
             'check' => self::grade($step, $answer),
-            default => throw new FlowRefusal('This step keeps no answer.', 422),
+            default => throw new FlowRefusal(__('This step keeps no answer.'), 422),
         };
     }
 
@@ -330,7 +330,7 @@ class FlowRuns
     {
         $values = $answer['values'] ?? null;
         if (! is_array($values) || ($values !== [] && array_is_list($values))) {
-            throw new FlowRefusal('Answer every question.', 422);
+            throw new FlowRefusal(__('Answer every question.'), 422);
         }
         $right = 0;
         $kept = [];
@@ -340,7 +340,7 @@ class FlowRuns
             $v = $values[$q['id']] ?? null;
             $options = array_map(fn ($o) => $o['value'], (array) ($q['options'] ?? []));
             if (! is_string($v) || ! in_array($v, $options, true)) {
-                throw new FlowRefusal('Answer every question.', 422);
+                throw new FlowRefusal(__('Answer every question.'), 422);
             }
             $kept[$q['id']] = $v;
             if ($v === ($q['answer'] ?? null)) {
@@ -374,14 +374,14 @@ class FlowRuns
         if (! empty($step['many'])) {
             $picked = $answer['values'] ?? null;
             if (! is_array($picked) || ! array_is_list($picked) || array_diff($picked, $values) !== [] || count(array_unique($picked)) !== count($picked)) {
-                throw new FlowRefusal('Choose from the options.', 422);
+                throw new FlowRefusal(__('Choose from the options.'), 422);
             }
 
             return ['values' => array_values($picked)];
         }
         $v = $answer['value'] ?? null;
         if (! is_string($v) || ! in_array($v, $values, true)) {
-            throw new FlowRefusal('Choose one of the options.', 422);
+            throw new FlowRefusal(__('Choose one of the options.'), 422);
         }
 
         return ['value' => $v];
@@ -397,20 +397,20 @@ class FlowRuns
             }
             if ($v === null || $v === '') {
                 if (! empty($f['required'])) {
-                    throw new FlowRefusal('Fill in every field that is needed.', 422);
+                    throw new FlowRefusal(__('Fill in every field that is needed.'), 422);
                 }
 
                 continue;
             }
             $v = match ($f['type']) {
-                'number' => is_numeric($v) ? $v + 0 : throw new FlowRefusal('A number is needed.', 422),
-                'date' => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : throw new FlowRefusal('A date is needed.', 422),
+                'number' => is_numeric($v) ? $v + 0 : throw new FlowRefusal(__('A number is needed.'), 422),
+                'date' => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : throw new FlowRefusal(__('A date is needed.'), 422),
                 // A time of day is kept as HH:MM (24 hours), the value of a native time field.
-                'time' => (is_string($v) ? FlowClock::parse($v) : null) ?? throw new FlowRefusal('A time is needed.', 422),
-                default => is_string($v) ? $v : throw new FlowRefusal('Text is needed.', 422),
+                'time' => (is_string($v) ? FlowClock::parse($v) : null) ?? throw new FlowRefusal(__('A time is needed.'), 422),
+                default => is_string($v) ? $v : throw new FlowRefusal(__('Text is needed.'), 422),
             };
             if (is_string($v) && isset($f['max']) && mb_strlen($v) > (int) $f['max']) {
-                throw new FlowRefusal('The text is too long.', 422);
+                throw new FlowRefusal(__('The text is too long.'), 422);
             }
             $out[$f['name']] = $v;
         }

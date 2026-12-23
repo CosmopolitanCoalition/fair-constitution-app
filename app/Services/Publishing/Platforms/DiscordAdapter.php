@@ -59,7 +59,7 @@ class DiscordAdapter extends HttpPlatformAdapter
             $p = parse_url($token);
             if (! is_array($p) || ($p['scheme'] ?? '') !== 'https' || ! in_array(strtolower((string) ($p['host'] ?? '')), self::API['hosts'], true)
                 || ! str_starts_with((string) ($p['path'] ?? ''), self::API['hook_path'])) {
-                return PostResult::failed('The webhook is not a Discord webhook address. Paste the address Discord gave on the connections page.', false);
+                return PostResult::failed(__('The webhook is not a Discord webhook address. Paste the address Discord gave on the connections page.'), false);
             }
             $url = $token.(str_contains($token, '?') ? '&' : '?').'wait=true';
             $channel = null;
@@ -67,7 +67,7 @@ class DiscordAdapter extends HttpPlatformAdapter
             $given = trim((string) ($draft->fields['channel'] ?? ''));
             $channel = (string) preg_replace('/[^0-9]/', '', $given !== '' ? $given : (string) ($this->settings['channel_id'] ?? ''));
             if ($channel === '') {
-                return PostResult::failed('Enter the ID of the Discord channel the bot posts to.', false);
+                return PostResult::failed(__('Enter the ID of the Discord channel the bot posts to.'), false);
             }
             $url = self::API['base'].str_replace('{channel}', $channel, self::API['messages']);
         }
@@ -110,6 +110,6 @@ class DiscordAdapter extends HttpPlatformAdapter
     {
         $code = $r->json('code');
 
-        return is_numeric($code) ? (self::CODES[(int) $code] ?? null) : null;
+        return is_numeric($code) ? \App\Support\Words::of(self::CODES[(int) $code] ?? null) : null;
     }
 }

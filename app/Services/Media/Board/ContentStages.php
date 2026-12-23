@@ -57,7 +57,7 @@ class ContentStages
     public static function extend(string $itemKind, string $stage): void
     {
         if ($itemKind === '' || $stage === self::PUBLISHED || ! in_array($stage, self::STAGES, true)) {
-            throw new \InvalidArgumentException('An item kind takes one of the stages recording, cut, captions or translated.');
+            throw new \InvalidArgumentException(__('An item kind takes one of the stages recording, cut, captions or translated.'));
         }
         self::$extra[$itemKind] = $stage;
     }

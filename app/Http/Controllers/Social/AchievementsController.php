@@ -79,7 +79,7 @@ class AchievementsController extends Controller
                 // The proving source, verbatim from the catalog — honest
                 // provenance ("written by the system when the permanent
                 // record shows the act"). A cite-style token, never translated.
-                'trigger' => $meta['trigger'],
+                'trigger' => \App\Support\Words::of($meta['trigger']),
                 'awaiting_ui' => (bool) $meta['awaiting_ui'],
                 'is_arc' => $meta['tier'] === AchievementCatalog::TIER_TOUR,
             ];

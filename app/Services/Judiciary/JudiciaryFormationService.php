@@ -60,7 +60,7 @@ class JudiciaryFormationService
             // Constituent path: equal number per constituent (Art. IV §2).
             if ($judgesPerConstituent !== null && $judgesPerConstituent < 1) {
                 throw new ConstitutionalViolation(
-                    'Each constituent nominates at least one judge (Art. IV §2. An equal number by each).',
+                    __('Each constituent nominates at least one judge (Art. IV §2. An equal number by each).'),
                     'Art. IV §2'
                 );
             }
@@ -71,10 +71,7 @@ class JudiciaryFormationService
         // Committee path: the act states the bench size (≥ min_judges).
         if ($committeeJudgeCount === null || $committeeJudgeCount < $minJudges) {
             throw new ConstitutionalViolation(
-                sprintf(
-                    'A committee-nominated court states a bench of at least %d judges (Art. IV §1 floor).',
-                    $minJudges
-                ),
+                __('A committee-nominated court states a bench of at least :min_judges judges (Art. IV §1 floor).', ['min_judges' => $minJudges]),
                 'Art. IV §1'
             );
         }
@@ -102,11 +99,7 @@ class JudiciaryFormationService
     {
         if ($judgeCount < $minJudges) {
             throw new ConstitutionalViolation(
-                sprintf(
-                    'An elected judiciary elects at least %d judges per race (Art. IV §1 floors the '
-                    .'judicial race at the minimum; there is no ceiling).',
-                    $minJudges
-                ),
+                __('An elected judiciary elects at least :min_judges judges per race (Art. IV §1 floors the judicial race at the minimum; there is no ceiling).', ['min_judges' => $minJudges]),
                 'Art. IV §1'
             );
         }
@@ -185,7 +178,7 @@ class JudiciaryFormationService
 
         if ($judgeCount < $minJudges) {
             throw new ConstitutionalViolation(
-                sprintf('The chartered bench (%d) is below the minimum of %d judges.', $judgeCount, $minJudges),
+                __('The chartered bench (:judge_count) is below the minimum of :min_judges judges.', ['judge_count' => $judgeCount, 'min_judges' => $minJudges]),
                 'Art. IV §1'
             );
         }
@@ -503,7 +496,7 @@ class JudiciaryFormationService
 
         if ($proposal === null) {
             throw new ConstitutionalViolation(
-                'The conversion process has no resolvable F-LEG-018 act payload.',
+                __('The conversion process has no resolvable F-LEG-018 act payload.'),
                 'Art. IV §3 · as implemented'
             );
         }

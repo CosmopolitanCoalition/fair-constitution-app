@@ -334,7 +334,7 @@ class GroupContacts
     {
         $row = $this->find((string) $user->getKey(), $contactId);
         if ($row === null) {
-            return ['status' => 404, 'message' => self::NOT_FOUND];
+            return ['status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         [$type, $groupId] = self::ownerOf($row);
         if ($no = $this->refusal($user, $type, $groupId)) {
@@ -357,7 +357,7 @@ class GroupContacts
     {
         $row = $this->find((string) $user->getKey(), $contactId);
         if ($row === null) {
-            return ['status' => 404, 'message' => self::NOT_FOUND];
+            return ['status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         [$type, $groupId] = self::ownerOf($row);
         if ($no = $this->refusal($user, $type, $groupId)) {
@@ -379,7 +379,7 @@ class GroupContacts
         $uid = (string) $user->getKey();
         $row = $this->find($uid, $contactId);
         if ($row === null) {
-            return ['status' => 404, 'message' => self::NOT_FOUND];
+            return ['status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         [$type, $groupId] = self::ownerOf($row);
         $id = (string) Str::uuid();
@@ -401,7 +401,7 @@ class GroupContacts
         $uid = (string) $user->getKey();
         $own = Str::isUuid($ownContactId) ? DB::table('crm_contacts')->where('id', $ownContactId)->where('user_id', $uid)->whereNull('deleted_at')->first() : null;
         if ($own === null) {
-            return ['status' => 404, 'message' => self::NOT_FOUND];
+            return ['status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         if ($no = $this->refusal($user, $type, $groupId)) {
             return $no;
@@ -428,10 +428,10 @@ class GroupContacts
     private function refusal(User $user, string $type, string $groupId): ?array
     {
         if (! $this->ready() || ! $this->reads((string) $user->getKey(), $type, $groupId)) {
-            return ['status' => 404, 'message' => self::LIST_NOT_FOUND];
+            return ['status' => 404, 'message' => __(self::LIST_NOT_FOUND)];
         }
         if (! $this->edits($user, $type, $groupId)) {
-            return ['status' => 403, 'message' => $type === 'household' ? self::HOUSEHOLD_READS_ONLY : self::OFFICERS_ONLY];
+            return ['status' => 403, 'message' => $type === 'household' ? __(self::HOUSEHOLD_READS_ONLY) : __(self::OFFICERS_ONLY)];
         }
 
         return null;

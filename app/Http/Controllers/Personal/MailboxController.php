@@ -46,7 +46,7 @@ class MailboxController extends Controller
         $uid = (string) $request->user()->id;
         $box = $this->boxes->find($uid, $id);
         abort_unless($box !== null, 404);
-        abort_unless((bool) $box->enabled, 409, 'This mailbox is stopped. Start it first.');
+        abort_unless((bool) $box->enabled, 409, __('This mailbox is stopped. Start it first.'));
         CopyMailbox::dispatch((string) $box->id);
 
         return response()->json($this->view($uid));

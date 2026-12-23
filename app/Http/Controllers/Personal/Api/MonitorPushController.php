@@ -27,7 +27,7 @@ class MonitorPushController extends Controller
         $given = (string) ($r->header('X-Monitor-Secret') ?: $r->bearerToken() ?: '');
         abort_unless($row && $row->kind === 'zabbix' && MonitorSources::pushAllowed($row, $given), 404);
         $p = ZabbixAdapter::fromPush((array) $r->json()->all());
-        abort_unless($p !== null, 422, 'The body needs an event id.');
+        abort_unless($p !== null, 422, __('The body needs an event id.'));
         $changed = $p['resolved'] ? $problems->ended($row, $p['id']) : $problems->seen($row, $p, 'push');
 
         return response()->json(['ok' => true, 'changed' => $changed]);

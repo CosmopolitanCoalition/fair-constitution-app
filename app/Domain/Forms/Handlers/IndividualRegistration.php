@@ -50,15 +50,15 @@ class IndividualRegistration implements FormHandler
         $hash  = $payload['password_hash'] ?? null;
 
         if (! is_string($name) || trim($name) === '' || ! is_string($email) || trim($email) === '') {
-            throw new InvalidArgumentException('F-IND-001 requires name and email (validated upstream).');
+            throw new InvalidArgumentException(__('F-IND-001 requires name and email (validated upstream).'));
         }
 
         if (! is_string($hash) || $hash === '') {
-            throw new InvalidArgumentException('F-IND-001 requires a pre-hashed password (password_hash).');
+            throw new InvalidArgumentException(__('F-IND-001 requires a pre-hashed password (password_hash).'));
         }
 
         if (! ($payload['terms'] ?? false)) {
-            throw new InvalidArgumentException('F-IND-001 requires terms acceptance (validated upstream).');
+            throw new InvalidArgumentException(__('F-IND-001 requires terms acceptance (validated upstream).'));
         }
 
         $languages = array_values(array_filter(

@@ -34,37 +34,37 @@ class ScreenPictures
     {
         $type = (string) ($sent['type'] ?? '');
         if (! isset(self::TYPES[$type])) {
-            return $this->no('picture-type', 'That kind of picture is not accepted. Use a JPEG, PNG or WebP picture.');
+            return $this->no('picture-type', __('That kind of picture is not accepted. Use a JPEG, PNG or WebP picture.'));
         }
         $data = (string) ($sent['data'] ?? '');
         if (str_starts_with($data, 'data:')) {
             $comma = strpos($data, ',');
             // The type named in the data must be the type that was declared.
             if ($comma === false || substr($data, 0, $comma) !== 'data:'.$type.';base64') {
-                return $this->no('picture-type', 'That kind of picture is not accepted. Use a JPEG, PNG or WebP picture.');
+                return $this->no('picture-type', __('That kind of picture is not accepted. Use a JPEG, PNG or WebP picture.'));
             }
             $data = substr($data, $comma + 1);
         }
         $maxKb = max(1, (int) config('assistant.picture.max_kb', 1536));
         // Four base64 characters hold three bytes. A picture over the limit is refused before it is decoded.
         if (strlen($data) > (int) ceil($maxKb * 1024 * 4 / 3) + 4) {
-            return $this->no('picture-too-large', "That picture is too large. The limit is $maxKb KB.");
+            return $this->no('picture-too-large', __('That picture is too large. The limit is :max_kb KB.', ['max_kb' => $maxKb]));
         }
         $bytes = base64_decode($data, true);
         if ($bytes === false || $bytes === '') {
-            return $this->no('picture-type', 'The picture could not be read. Try again.');
+            return $this->no('picture-type', __('The picture could not be read. Try again.'));
         }
         if (strlen($bytes) > $maxKb * 1024) {
-            return $this->no('picture-too-large', "That picture is too large. The limit is $maxKb KB.");
+            return $this->no('picture-too-large', __('That picture is too large. The limit is :max_kb KB.', ['max_kb' => $maxKb]));
         }
         // The bytes must be the declared type: the first bytes, then what the picture itself says.
         $size = str_starts_with($bytes, self::TYPES[$type]['magic']) ? @getimagesizefromstring($bytes) : false;
         if (! is_array($size) || ($size['mime'] ?? '') !== $type) {
-            return $this->no('picture-type', 'That kind of picture is not accepted. Use a JPEG, PNG or WebP picture.');
+            return $this->no('picture-type', __('That kind of picture is not accepted. Use a JPEG, PNG or WebP picture.'));
         }
         $maxEdge = max(1, (int) config('assistant.picture.max_edge', 2048));
         if ((int) $size[0] < 1 || (int) $size[1] < 1 || max((int) $size[0], (int) $size[1]) > $maxEdge) {
-            return $this->no('picture-too-large', "That picture is too large. The longest side may be $maxEdge pixels.");
+            return $this->no('picture-too-large', __('That picture is too large. The longest side may be :max_edge pixels.', ['max_edge' => $maxEdge]));
         }
 
         return ['ok' => true, 'type' => $type, 'bytes' => $bytes];
@@ -90,16 +90,16 @@ class ScreenPictures
     public function keep(string $userId, string $type, string $bytes, ?string $page = null): array|string
     {
         if (! isset(self::TYPES[$type])) {
-            return 'That kind of picture is not kept.';
+            return __('That kind of picture is not kept.');
         }
         $max = max(1, (int) config('assistant.picture.keep_max', 200));
         if (DB::table('screen_pictures')->where('user_id', $userId)->whereNull('deleted_at')->count() >= $max) {
-            return "The picture was not kept. You already keep $max pictures. Delete some first.";
+            return __('The picture was not kept. You already keep :max pictures. Delete some first.', ['max' => $max]);
         }
         $id = (string) Str::uuid();
         $path = "people/{$userId}/screens/{$id}";
         if (! Storage::disk($this->disk())->put($path, $bytes)) {
-            return 'The picture could not be kept. Try again.';
+            return __('The picture could not be kept. Try again.');
         }
         $name = 'Screen '.now()->utc()->format('Y-m-d H.i.s').'.'.self::TYPES[$type]['ending'];
         try {

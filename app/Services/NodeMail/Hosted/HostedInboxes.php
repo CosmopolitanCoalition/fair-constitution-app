@@ -119,18 +119,18 @@ class HostedInboxes
     public function accept(User $user, string $key): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for hosted inboxes yet.';
+            return __('This box is not ready for hosted inboxes yet.');
         }
         $offer = $this->offered($user)[$key] ?? null;
         if ($offer === null) {
-            return 'That offer is not open any more.';
+            return __('That offer is not open any more.');
         }
         $row = $this->choice($user, $offer);
         if ($row !== null && $row->status === 'accepted') {
             return null;
         }
         if ($row !== null && $row->status === 'ending') {
-            return 'The host has not confirmed the end of the last inbox yet. Try again later.';
+            return __('The host has not confirmed the end of the last inbox yet. Try again later.');
         }
         if ($row === null || $row->status !== 'waiting') {
             $values = ['host_name' => $offer['name'], 'domain' => $offer['domain'], 'via_server_id' => $offer['via'], 'local' => $offer['local'], 'home' => $offer['home'],
@@ -153,7 +153,7 @@ class HostedInboxes
     {
         $offer = $this->ready() ? ($this->offered($user)[$key] ?? null) : null;
         if ($offer === null) {
-            return 'That offer is not open any more.';
+            return __('That offer is not open any more.');
         }
         $row = $this->choice($user, $offer);
         if ($row !== null && in_array($row->status, ['waiting', 'accepted', 'ending'], true)) {
@@ -172,7 +172,7 @@ class HostedInboxes
         $row = $this->ready() && Str::isUuid($address)
             ? DB::table('hosted_inbox_choices')->where('user_id', $user->id)->where('address_id', $address)->where('place', $place)->whereIn('status', ['waiting', 'accepted', 'ending'])->first() : null;
         if ($row === null) {
-            return 'That inbox is not open.';
+            return __('That inbox is not open.');
         }
         $this->finish($row);
 
@@ -239,10 +239,10 @@ class HostedInboxes
         $this->closed($row, 'refused');
 
         return match ($state) {
-            'taken' => 'That address is in use at the host.',
-            'full' => 'The host has no room for more inboxes.',
-            'not_offered' => 'The host does not offer inboxes any more.',
-            default => 'The host did not take the request.',
+            'taken' => __('That address is in use at the host.'),
+            'full' => __('The host has no room for more inboxes.'),
+            'not_offered' => __('The host does not offer inboxes any more.'),
+            default => __('The host did not take the request.'),
         };
     }
 

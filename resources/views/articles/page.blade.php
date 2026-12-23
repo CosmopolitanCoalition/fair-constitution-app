@@ -1,6 +1,6 @@
 {{-- Lane long-posts (W-0749): the page of one article. Every value a writer wrote is printed with {{ }}. The page loads no script. --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,13 +29,13 @@
 </head>
 <body class="site site--{{ $theme }}">
     @if ($a['draft'])
-        <p class="site-preview" role="status">Draft. Only you read this until you publish it.</p>
+        <p class="site-preview" role="status">{{ __('Draft. Only you read this until you publish it.') }}</p>
     @endif
     <main class="site-main">
         <article>
             <h1>{{ $a['title'] }}</h1>
-            <p class="lpo-byline">By {{ $a['writer'] }}@if ($a['date']), <time datetime="{{ $a['date'] }}">{{ $a['date'] }}</time>@endif
-                @if ($a['edited'])<span class="lpo-edited">(edited <time datetime="{{ $a['edited'] }}">{{ $a['edited'] }}</time>)</span>@endif
+            <p class="lpo-byline">{{ __('By :name', ['name' => $a['writer']]) }}@if ($a['date']), <time datetime="{{ $a['date'] }}">{{ $a['date'] }}</time>@endif
+                @if ($a['edited'])<span class="lpo-edited">({{ __('edited') }} <time datetime="{{ $a['edited'] }}">{{ $a['edited'] }}</time>)</span>@endif
             </p>
             @if ($a['cover'])
                 <figure class="lpo-cover"><img src="{{ $a['cover'] }}" alt=""></figure>
@@ -59,27 +59,27 @@
 
         @if (! $a['draft'])
             @if ($signedIn && ! $mine)
-                <section class="lpo-box" aria-label="Follow">
+                <section class="lpo-box" aria-label="{{ __('Follow') }}">
                     <form method="post" action="{{ $address }}/follow">
                         <input type="hidden" name="_token" value="{{ $csrf }}">
                         <input type="hidden" name="follow" value="{{ $follows ? '0' : '1' }}">
-                        <button type="submit">{{ $follows ? 'Stop following '.$a['writer'] : 'Follow '.$a['writer'] }}</button>
+                        <button type="submit">{{ $follows ? __('Stop following :name', ['name' => $a['writer']]) : __('Follow :name', ['name' => $a['writer']]) }}</button>
                     </form>
                 </section>
             @endif
             @if ($a['public'])
-                <section class="lpo-box" aria-label="New articles by mail">
-                    <h2>New articles by mail</h2>
+                <section class="lpo-box" aria-label="{{ __('New articles by mail') }}">
+                    <h2>{{ __('New articles by mail') }}</h2>
                     @if ($mailAvailable)
                         <form method="post" action="{{ $address }}/mail">
                             <input type="hidden" name="_token" value="{{ $csrf }}">
-                            <label for="lpo-email">Your mail address</label><br>
+                            <label for="lpo-email">{{ __('Your mail address') }}</label><br>
                             <input id="lpo-email" type="email" name="email" maxlength="254" autocomplete="email" required>
-                            <button type="submit">Ask for mail</button>
+                            <button type="submit">{{ __('Ask for mail') }}</button>
                         </form>
-                        <p class="lpo-byline">A mail asks you to confirm the address first. Every mail has a link that stops the mail. The writer never sees your address.</p>
+                        <p class="lpo-byline">{{ __('A mail asks you to confirm the address first. Every mail has a link that stops the mail. The writer never sees your address.') }}</p>
                     @else
-                        <p>Mail is not available on this box.</p>
+                        <p>{{ __('Mail is not available on this box.') }}</p>
                     @endif
                 </section>
             @endif

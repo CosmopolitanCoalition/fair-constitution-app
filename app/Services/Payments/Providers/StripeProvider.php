@@ -67,13 +67,13 @@ final class StripeProvider implements PaymentProvider
         $key = trim((string) ($in['key'] ?? ''));
         $signing = trim((string) ($in['signing'] ?? ''));
         if ($key === '' && $first) {
-            return 'Enter the secret key or the restricted key from your Stripe account.';
+            return __('Enter the secret key or the restricted key from your Stripe account.');
         }
         if ($key !== '' && ! preg_match(self::KEY_PATTERN, $key)) {
-            return 'A Stripe key starts with sk_ or rk_, then test_ or live_.';
+            return __('A Stripe key starts with sk_ or rk_, then test_ or live_.');
         }
         if ($signing !== '' && ! preg_match(self::SIGNING_PATTERN, $signing)) {
-            return 'A Stripe signing secret starts with whsec_.';
+            return __('A Stripe signing secret starts with whsec_.');
         }
         // The mode is read from the key: a test key never takes real money.
         $mode = $key !== '' ? (str_contains(substr($key, 0, 8), '_test_') ? 'test' : 'live') : (string) ($old['mode'] ?? 'test');
@@ -108,11 +108,11 @@ final class StripeProvider implements PaymentProvider
         try {
             $r = Http::timeout(15)->asForm()->acceptJson()->withToken($key)->post(self::API.self::CHECKOUT_PATH, $fields);
         } catch (\Throwable) {
-            return ['ok' => false, 'message' => 'Stripe did not answer. Try again later.'];
+            return ['ok' => false, 'message' => __('Stripe did not answer. Try again later.')];
         }
         $url = $r->json('url');
         if (! $r->successful() || ! is_string($url)) {
-            return ['ok' => false, 'message' => 'Stripe refused the request. The owner can check the key.'];
+            return ['ok' => false, 'message' => __('Stripe refused the request. The owner can check the key.')];
         }
 
         return ['ok' => true, 'url' => $url, 'ref' => (string) $r->json('id', '')];

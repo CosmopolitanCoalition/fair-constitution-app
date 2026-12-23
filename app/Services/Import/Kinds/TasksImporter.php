@@ -213,7 +213,7 @@ class TasksImporter implements FileImporter
         }
         $id = StoreCall::idOf($answer);
 
-        return $id === null ? 'The task was not saved.' : ['id' => $id];
+        return $id === null ? __('The task was not saved.') : ['id' => $id];
     }
 
     /** The id of the person's list of this name. It is made through the tasks store when missing. */

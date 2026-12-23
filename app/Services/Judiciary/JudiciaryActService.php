@@ -88,14 +88,14 @@ class JudiciaryActService
             }
         } elseif ($judiciary->status !== Judiciary::STATUS_FORMING) {
             throw new ConstitutionalViolation(
-                "The jurisdiction's judiciary is not awaiting creation (status: {$judiciary->status}).",
+                __('The jurisdiction\'s judiciary is not awaiting creation (status: :status).', ['status' => $judiciary->status]),
                 'Art. IV §1'
             );
         }
 
         if (trim($functionText) === '') {
             throw new ConstitutionalViolation(
-                'A judiciary creation act states the court\'s function explicitly (the charter text).',
+                __('A judiciary creation act states the court\'s function explicitly (the charter text).'),
                 'Art. IV §1'
             );
         }
@@ -143,7 +143,7 @@ class JudiciaryActService
 
         if ($judiciary->status !== Judiciary::STATUS_APPOINTED) {
             throw new ConstitutionalViolation(
-                "Conversion applies to an APPOINTED court (status: {$judiciary->status}).",
+                __('Conversion applies to an APPOINTED court (status: :status).', ['status' => $judiciary->status]),
                 'Art. IV §3'
             );
         }
@@ -152,7 +152,7 @@ class JudiciaryActService
 
         if (trim($charterText) === '') {
             throw new ConstitutionalViolation(
-                'A judiciary conversion act carries the charter text of the elected court.',
+                __('A judiciary conversion act carries the charter text of the elected court.'),
                 'Art. IV §3'
             );
         }
@@ -257,8 +257,7 @@ class JudiciaryActService
 
         if ($judiciary === null) {
             throw new ConstitutionalViolation(
-                "{$formId}: no judiciary row exists for this jurisdiction: the setup wizard "
-                .'scaffolds one per legislature.',
+                __(':form_id: no judiciary row exists for this jurisdiction: the setup wizard scaffolds one per legislature.', ['form_id' => $formId]),
                 'Art. IV §1'
             );
         }

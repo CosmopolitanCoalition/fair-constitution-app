@@ -38,14 +38,14 @@ class QuestionsApiController extends Controller
     public function answer(Request $r, string $id)
     {
         $q = DB::table('assistant_questions')->where('id', $id)->where('user_id', $r->user()->id)->first();
-        abort_unless($q, 404, 'Question not found.');
+        abort_unless($q, 404, __('Question not found.'));
         $d = $r->validate(['answer' => 'nullable|string|max:4000', 'defer' => 'nullable|boolean']);
         if (! empty($d['defer'])) {
             DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'deferred', 'updated_at' => now()]);
 
             return ['data' => DB::table('assistant_questions')->find($q->id)];
         }
-        abort_if(trim((string) ($d['answer'] ?? '')) === '', 422, 'Give an answer or defer the question.');
+        abort_if(trim((string) ($d['answer'] ?? '')) === '', 422, __('Give an answer or defer the question.'));
         app(\App\Services\Assistant\Approvals::class)->answer((string) $r->user()->id, $q, $d['answer']);
 
         return ['data' => DB::table('assistant_questions')->find($q->id)];

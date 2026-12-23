@@ -176,7 +176,7 @@ class FoundationDrainService
             $exprs = [];
             foreach ($columns as $c) {
                 if (isset($geometry[$c])) {
-                    $exprs[] = "ST_GeomFromEWKB(decode(?, 'hex'))";
+                    $exprs[] = __('ST_GeomFromEWKB(decode(?, \'hex\'))');
                 } elseif (isset($raster[$c])) {
                     // There is NO bytea→raster cast; the inverse of the donor's rast::bytea (raster WKB)
                     // is ST_RastFromHexWKB, which takes the hex text directly.
@@ -458,7 +458,7 @@ class FoundationDrainService
                     return $response;
                 }
                 if ($response->status() < 500) {
-                    throw new RuntimeException("Foundation page fetch refused (HTTP {$response->status()}).");
+                    throw new RuntimeException(__('Foundation page fetch refused (HTTP :status).', ['status' => $response->status()]));
                 }
                 $last = "HTTP {$response->status()}";
             } catch (NoSurvivingTransport $e) {
@@ -473,7 +473,7 @@ class FoundationDrainService
             }
         }
 
-        throw new RuntimeException("Foundation page fetch failed after {$attempts} attempt(s) (last: {$last}).");
+        throw new RuntimeException(__('Foundation page fetch failed after :attempts attempt(s) (last: :last).', ['attempts' => $attempts, 'last' => $last]));
     }
 
     /** Resume the open cursor for (host, table), or open one at the table head. */

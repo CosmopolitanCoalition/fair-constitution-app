@@ -127,21 +127,21 @@ class AddressBook
     public function claim(User $by, string $ownerType, string $ownerId, string $name, ?string $sub, string $zone): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for addresses yet.';
+            return __('This box is not ready for addresses yet.');
         }
         $name = trim($name);
         $local = AddressText::label($name);
         if ($local === null) {
-            return 'Use letters, numbers and hyphens for the name.';
+            return __('Use letters, numbers and hyphens for the name.');
         }
         if (in_array($local, self::RESERVED, true)) {
-            return 'That name is kept for the system. Choose another name.';
+            return __('That name is kept for the system. Choose another name.');
         }
         $subLabel = '';
         if (trim((string) $sub) !== '') {
             $subLabel = AddressText::label($sub);
             if ($subLabel === null || AddressText::isUnique($subLabel)) {
-                return 'Use letters, numbers and hyphens for the sub-profile.';
+                return __('Use letters, numbers and hyphens for the sub-profile.');
             }
         }
 
@@ -154,37 +154,37 @@ class AddressBook
             }
         }
         if ($place === null) {
-            return 'You cannot add an address in that place.';
+            return __('You cannot add an address in that place.');
         }
         $allowed = false;
         foreach ($place['owners'] as $owner) {
             $allowed = $allowed || ($owner['type'] === $ownerType && $owner['id'] === $ownerId);
         }
         if (! $allowed) {
-            return 'You cannot add an address for that owner in this place.';
+            return __('You cannot add an address for that owner in this place.');
         }
 
         $base = DB::table('addresses')->where('zone', $zone)->where('local', $local)->where('sub', '')->first();
         if ($subLabel === '') {
             if ($base !== null) {
-                return 'That name is taken in this place.';
+                return __('That name is taken in this place.');
             }
         } else {
             // A sub-profile belongs to the holder of the name.
             if ($base === null || $base->owner_type !== $ownerType || (string) $base->owner_id !== $ownerId) {
-                return 'Add the main address first. A sub-profile belongs to the holder of the name.';
+                return __('Add the main address first. A sub-profile belongs to the holder of the name.');
             }
             if (DB::table('addresses')->where('zone', $zone)->where('local', $local)->where('sub', $subLabel)->exists()) {
-                return 'That sub-profile is already there.';
+                return __('That sub-profile is already there.');
             }
             // W-0508: the same text may be the hosted inbox of a person of a place below.
             if (Schema::hasTable('hosted_inboxes') && $zone === $this->reach->treeName()
                 && DB::table('hosted_inboxes')->where('local', $local)->where('chain', $subLabel)->where('status', '!=', 'ended')->exists()) {
-                return 'That address is a hosted inbox. Choose another sub-profile.';
+                return __('That address is a hosted inbox. Choose another sub-profile.');
             }
         }
         if (DB::table('addresses')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->count() >= self::MAX_PER_OWNER) {
-            return 'That owner has too many addresses. Remove one first.';
+            return __('That owner has too many addresses. Remove one first.');
         }
 
         try {
@@ -196,7 +196,7 @@ class AddressBook
             ]);
         } catch (QueryException) {
             // The unique index on (zone, name, sub-profile) refused a second row.
-            return 'That name is taken in this place.';
+            return __('That name is taken in this place.');
         }
 
         return null;
@@ -211,7 +211,7 @@ class AddressBook
     {
         $row = $this->ready() && Str::isUuid($id) ? DB::table('addresses')->where('id', $id)->first() : null;
         if ($row === null) {
-            return 'This address is not yours.';
+            return __('This address is not yours.');
         }
         $mine = $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id);
         if (! $mine && $row->box_slug !== null) {
@@ -219,12 +219,12 @@ class AddressBook
             $mine = $group !== null && $this->owners->manages($by, (string) $group->owner_type, (string) $group->owner_id);
         }
         if (! $mine) {
-            return 'This address is not yours.';
+            return __('This address is not yours.');
         }
         // The name of a group is also the label of its zone. It stays while the zone holds addresses.
         if ($row->sub === '' && $row->box_slug === null && $row->zone_kind === 'tree' && $row->owner_type !== 'user'
             && DB::table('addresses')->where('zone', $row->local.'.'.$row->zone)->exists()) {
-            return 'People still have addresses under this name. Remove those first.';
+            return __('People still have addresses under this name. Remove those first.');
         }
 
         DB::table('addresses')->where('zone', $row->zone)->where('local', $row->local)
@@ -297,17 +297,17 @@ class AddressBook
     public function setAlias(User $by, string $ownerType, string $ownerId, ?string $alias): ?string
     {
         if (! $this->ready() || ! in_array($ownerType, self::OWNER_TYPES, true) || ! $this->owners->manages($by, $ownerType, $ownerId)) {
-            return 'You cannot change that alias.';
+            return __('You cannot change that alias.');
         }
         $clean = null;
         if (trim((string) $alias) !== '') {
             $clean = AddressText::label($alias);
             if ($clean === null) {
-                return 'Use letters, numbers and hyphens for the alias.';
+                return __('Use letters, numbers and hyphens for the alias.');
             }
         }
         if ($this->identityOf($ownerType, $ownerId, $this->owners->label($ownerType, $ownerId)) === null) {
-            return 'The id could not be made. Try again.';
+            return __('The id could not be made. Try again.');
         }
         DB::table('address_ids')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->update(['alias' => $clean, 'updated_at' => now()]);
 
@@ -324,7 +324,7 @@ class AddressBook
     {
         $parts = AddressText::parse($text, $this->roots());
         if ($parts === null) {
-            throw new InvalidArgumentException('Enter an address, for example alex@place.earth.');
+            throw new InvalidArgumentException(__('Enter an address, for example alex@place.earth.'));
         }
         $store = $store === '' ? null : $store;
         $root = $this->roots()[0] ?? null;

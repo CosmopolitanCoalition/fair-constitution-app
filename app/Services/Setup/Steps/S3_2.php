@@ -82,7 +82,7 @@ class S3_2 extends BaseStepPage
     {
         $base = NodeConnect::baseUrl((string) $data['address']);
         if ($base === null) {
-            $this->refuse('Enter an address such as https://box.example.org.');
+            $this->refuse(__('Enter an address such as https://box.example.org.'));
         }
         app(FirstRun::class)->remember([self::PICKED => $base]);
 
@@ -111,7 +111,7 @@ class S3_2 extends BaseStepPage
         $range = $lan ? self::lanRange() : null;
         $out = app(FederationDiscoveryService::class)->search((string) ($d['q'] ?? ''), $lan && $range !== null, $range);
         if ($lan && $range === null) {
-            $out['lan_error'] = 'This box does not know its home-network address.';
+            $out['lan_error'] = __('This box does not know its home-network address.');
         }
         if ($out['lan_error'] !== null) {
             $out['lan_error'] = __($out['lan_error']);

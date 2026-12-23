@@ -55,7 +55,7 @@ class RoutinesImporter implements FileImporter
                 }
             }
             if ($report['made'] === 0) {
-                return 'No flow of the file could be brought in.';
+                return __('No flow of the file could be brought in.');
             }
             $first = collect($report['flows'])->firstWhere('routine_id', '!=', null);
 

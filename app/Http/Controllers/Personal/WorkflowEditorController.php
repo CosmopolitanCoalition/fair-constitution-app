@@ -152,7 +152,7 @@ class WorkflowEditorController extends Controller
 
         return match ($state) {
             'started' => response()->json(['accepted' => true], 202),
-            'refused' => response()->json(['accepted' => false, 'message' => 'The body must be a small JSON object of plain values.'], 422),
+            'refused' => response()->json(['accepted' => false, 'message' => __('The body must be a small JSON object of plain values.')], 422),
             default => response()->json(['accepted' => false], 404),
         };
     }

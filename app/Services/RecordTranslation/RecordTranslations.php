@@ -419,19 +419,19 @@ class RecordTranslations
     public function review(User $user, string $memoryId, ?string $text): ?string
     {
         if (! $this->ready()) {
-            return 'This box has no translation memory yet.';
+            return __('This box has no translation memory yet.');
         }
         $row = DB::table('record_translation_memory')->where('id', $memoryId)->first();
         if ($row === null) {
-            return 'This segment was not found.';
+            return __('This segment was not found.');
         }
         if (! $this->canReview($user, (string) $row->target_lang)) {
-            return 'Only people who read this language can review it. Add the language on your record, then try again.';
+            return __('Only people who read this language can review it. Add the language on your record, then try again.');
         }
         $text = $text !== null ? trim($text) : null;
         $new = ($text !== null && $text !== '') ? $text : (string) $row->translated_text;
         if (trim($new) === '') {
-            return 'Write the translation first.';
+            return __('Write the translation first.');
         }
         DB::transaction(function () use ($row, $user, $new) {
             DB::table('record_translation_reviews')->insert([
@@ -479,7 +479,7 @@ class RecordTranslations
     public function save(User $operator, array $languages, bool $useNodeModel): void
     {
         if (! $this->ready()) {
-            throw ValidationException::withMessages(['languages' => 'This box needs its database update first.']);
+            throw ValidationException::withMessages(['languages' => __('This box needs its database update first.')]);
         }
         $clean = $this->cleanLanguages($languages);
         $old = $this->settings();

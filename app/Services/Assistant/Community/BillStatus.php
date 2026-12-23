@@ -49,7 +49,7 @@ final class BillStatus
         }
         $legislatures = $this->places->legislatures($places);
         if ($legislatures === []) {
-            return ['text' => 'The places you live in have no active legislature yet, so there are no bills to show.', 'data' => ['bills' => [], 'href' => null]];
+            return ['text' => __('The places you live in have no active legislature yet, so there are no bills to show.'), 'data' => ['bills' => [], 'href' => null]];
         }
         $byId = [];
         foreach ($legislatures as $l) {
@@ -65,8 +65,8 @@ final class BillStatus
             ->get(['id', 'legislature_id', 'title', 'status', 'introduced_at']);
         if ($rows->isEmpty()) {
             return ['text' => ($query !== ''
-                ? 'I found no bill named "'.$query.'" in your legislatures.'
-                : 'Your legislatures have no bills yet.').' Page: '.$listPage, 'data' => ['bills' => [], 'href' => $listPage]];
+                ? __('I found no bill named ":query" in your legislatures.', ['query' => $query])
+                : __('Your legislatures have no bills yet.')).' '.__('Page: :list_page', ['list_page' => $listPage]), 'data' => ['bills' => [], 'href' => $listPage]];
         }
 
         $lines = [];
@@ -77,7 +77,7 @@ final class BillStatus
             $data[] = ['id' => (string) $b->id, 'title' => (string) $b->title, 'status' => (string) $b->status, 'legislature_id' => (string) $b->legislature_id, 'href' => $href];
         }
 
-        return ['text' => ($query !== '' ? 'Bills that match "'.$query.'":' : 'The newest bills in your legislatures:')."\n".implode("\n", $lines)
+        return ['text' => ($query !== '' ? 'Bills that match "'.$query.'":' : __('The newest bills in your legislatures:'))."\n".implode("\n", $lines)
             .($query === '' ? "\nAll bills: ".$listPage : ''), 'data' => ['bills' => $data, 'href' => $listPage]];
     }
 

@@ -3,7 +3,7 @@
     <h2>{{ $b['title'] }}</h2>
 @endif
 @if (count($b['months']) === 0)
-    <p>No upcoming events.</p>
+    <p>{{ __('No upcoming events.') }}</p>
 @else
     @foreach ($b['months'] as $month => $events)
         <h3 class="site-month">{{ $month }}</h3>
@@ -16,7 +16,7 @@
                         <span class="site-event-place">{{ $event['location'] }}</span>
                     @endif
                     @if ($event['members'])
-                        <span class="site-event-members">For members</span>
+                        <span class="site-event-members">{{ __('For members') }}</span>
                     @endif
                 </li>
             @endforeach

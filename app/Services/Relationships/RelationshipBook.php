@@ -58,10 +58,10 @@ class RelationshipBook
         }
         $email = mb_strtolower(trim($email));
         if ($email === '' || ! RealPeople::isReal($email) || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            return 'Enter a working email address.';
+            return __('Enter a working email address.');
         }
         if (! $this->links->ready()) {
-            return 'This box is not ready for ties between people yet.';
+            return __('This box is not ready for ties between people yet.');
         }
         $person = RealPeople::byEmail($email);
         if ($person === null) {
@@ -69,7 +69,7 @@ class RelationshipBook
         }
         $other = (string) $person->id;
         if ($other === $me) {
-            return 'You cannot invite yourself.';
+            return __('You cannot invite yourself.');
         }
         // A tie that stands, or a request that waits, takes the word. No second request is sent.
         $standing = $this->tieBetween($me, $other) ?? $this->waitingRequest($me, $other);
@@ -88,18 +88,18 @@ class RelationshipBook
     private function inviteByLink(User $by, string $email, ?string $word, ?string $name, int $days): ?string
     {
         if (! Schema::hasTable('relationship_invites') || ! Schema::hasTable('invites')) {
-            return 'Invite links are not set up on this box yet.';
+            return __('Invite links are not set up on this box yet.');
         }
         if (\App\Support\RegistrationGate::mode() === 'closed') {
-            return 'This box does not take new accounts. The operator of the box makes the account first.';
+            return __('This box does not take new accounts. The operator of the box makes the account first.');
         }
         $name = mb_substr(trim((string) $name), 0, 120);
         if ($name === '') {
-            return 'Nobody on this box has that email address. Enter the name of the person to make an invite link.';
+            return __('Nobody on this box has that email address. Enter the name of the person to make an invite link.');
         }
         $me = (string) $by->id;
         if (DB::table('relationship_invites')->where('inviter_user_id', $me)->where('email', $email)->where('status', 'pending')->where('expires_at', '>', now())->exists()) {
-            return 'That person already has an invite link from you. Cancel it to make a new one.';
+            return __('That person already has an invite link from you. Cancel it to make a new one.');
         }
         try {
             DB::transaction(function () use ($by, $me, $email, $word, $name, $days) {
@@ -121,7 +121,7 @@ class RelationshipBook
         $row = Schema::hasTable('relationship_invites') && Str::isUuid($id)
             ? DB::table('relationship_invites')->where('id', $id)->where('inviter_user_id', (string) $by->id)->where('status', 'pending')->first() : null;
         if ($row === null) {
-            return 'That invite link is not open.';
+            return __('That invite link is not open.');
         }
         DB::table('relationship_invites')->where('id', $row->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
         $handle = DB::table('invites')->where('id', $row->invite_id)->value('handle');
@@ -188,7 +188,7 @@ class RelationshipBook
         $row = $this->links->ready() && Str::isUuid($requestId)
             ? DB::table('join_requests')->where('id', $requestId)->where('kind', 'person')->where('direction', 'local')->where('target_id', $me)->first() : null;
         if ($row === null) {
-            return 'This request is not yours to decide.';
+            return __('This request is not yours to decide.');
         }
         [$w, $problem] = $approve ? $this->wordFrom($me, $word) : [null, null];
         if ($problem !== null) {
@@ -207,7 +207,7 @@ class RelationshipBook
         $row = $this->links->ready() && Str::isUuid($requestId)
             ? DB::table('join_requests')->where('id', $requestId)->where('kind', 'person')->where('direction', 'local')->where('requester_user_id', (string) $by->id)->first() : null;
         if ($row === null) {
-            return 'This request is not yours.';
+            return __('This request is not yours.');
         }
         if (($problem = $this->links->withdraw($by, $requestId)) !== null) {
             return $problem;
@@ -224,7 +224,7 @@ class RelationshipBook
     {
         $link = $this->myTie((string) $by->id, $linkId);
         if ($link === null) {
-            return 'This tie is not yours.';
+            return __('This tie is not yours.');
         }
         [$w, $problem] = $this->wordFrom((string) $by->id, $word);
         if ($problem !== null) {
@@ -238,7 +238,7 @@ class RelationshipBook
     public function end(User $by, string $linkId): ?string
     {
         if ($this->myTie((string) $by->id, $linkId) === null) {
-            return 'This tie is not yours.';
+            return __('This tie is not yours.');
         }
 
         return $this->links->end($by, $linkId);
@@ -250,17 +250,17 @@ class RelationshipBook
     public function setHouseholdRule(User $by, string $householdId, string $act, ?string $word, bool $refuse): ?string
     {
         if (! Schema::hasTable('household_relationship_rules')) {
-            return 'Household rules are not set up on this box yet.';
+            return __('Household rules are not set up on this box yet.');
         }
         if (app(Households::class)->membership((string) $by->id, $householdId)?->role !== 'head') {
-            return 'Only a head of the household sets these rules.';
+            return __('Only a head of the household sets these rules.');
         }
         if (! in_array($act, Ties::ruleActs(), true)) {
-            return 'Choose one of the listed acts.';
+            return __('Choose one of the listed acts.');
         }
         $w = Ties::clean($word);
         if ($w === null) {
-            return 'Choose a relationship word.';
+            return __('Choose a relationship word.');
         }
         $match = DB::table('household_relationship_rules')->where('household_id', $householdId)->where('act', $act)->where('word', $w);
         if (! $refuse) {
@@ -280,12 +280,12 @@ class RelationshipBook
     public function setMemberWord(User $by, string $organizationId, string $userId, ?string $word): ?string
     {
         if (! $this->orgReady()) {
-            return 'Relationship words for organization members are not set up on this box yet.';
+            return __('Relationship words for organization members are not set up on this box yet.');
         }
         $me = (string) $by->id;
         $isAgent = Str::isUuid($organizationId) && DB::table('organizations')->where('id', $organizationId)->where('agent_user_id', $me)->exists();
         if (! $isAgent) {
-            return 'Only the agent of the organization names its members.';
+            return __('Only the agent of the organization names its members.');
         }
         [$w, $problem] = $this->wordFrom($me, $word);
         if ($problem !== null) {
@@ -294,7 +294,7 @@ class RelationshipBook
         $changed = DB::table('org_memberships')->where('organization_id', $organizationId)->where('user_id', $userId)->where('status', 'active')
             ->update(['relationship' => $w, 'updated_at' => now()]);
 
-        return $changed > 0 ? null : 'That person is not an active member.';
+        return $changed > 0 ? null : __('That person is not an active member.');
     }
 
     // ── The page ─────────────────────────────────────────────────────────────────────────────
@@ -368,7 +368,7 @@ class RelationshipBook
         }
         $w = Ties::clean($word);
         if ($w === null) {
-            return [null, 'Use letters, numbers and spaces for the word.'];
+            return [null, __('Use letters, numbers and spaces for the word.')];
         }
         if (($problem = $this->ties->addWord($userId, $w)) !== null) {
             return [null, $problem];
@@ -381,7 +381,7 @@ class RelationshipBook
     private function writeName(string $requestId, string $userId, ?string $word): ?string
     {
         if (! Schema::hasTable('relationship_names')) {
-            return 'Relationship words are not set up on this box yet.';
+            return __('Relationship words are not set up on this box yet.');
         }
         $match = DB::table('relationship_names')->where('join_request_id', $requestId)->where('user_id', $userId);
         if ($word === null) {

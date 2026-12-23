@@ -57,6 +57,6 @@ final class PostFileLinks
     /** The sentence for a platform that must fetch files from a node it cannot reach. */
     public static function notPublic(string $platform): string
     {
-        return $platform.' fetches the files of a post from this box. This box is not reachable from the internet at a secure address yet. Set up public access for this box first.';
+        return __(':platform fetches the files of a post from this box. This box is not reachable from the internet at a secure address yet. Set up public access for this box first.', ['platform' => $platform]);
     }
 }

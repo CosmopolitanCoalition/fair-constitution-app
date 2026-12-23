@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { concatList, createLog, createRecorder, ffmpegArgs, parseTourArgs, playTour, stopPath, takeName, vttOf, vttTime } from '../../scripts/ops/fleet/tour_screen.mjs';
+import { backTo, concatList, createLog, createRecorder, ffmpegArgs, parseTourArgs, playTour, recordInPage, stopPath, takeName, vttOf, vttTime } from '../../scripts/ops/fleet/tour_screen.mjs';
 
 /* A tour of guides, each { stop, steps, silent, stuck }. A step shows for three looks; time moves 400 ms a look. */
 function box(guides, { reload = false } = {}) {
@@ -61,14 +61,31 @@ test('a guide that stands still is a fault, and the next one plays', async () =>
     assert.equal(run.results[1].ok, true);
 });
 
+test('a screen that something else took to another page is named as that', async () => {
+    const b = box([{ stop: 'one', steps: 2 }]);
+    b.env.page.look = async () => ({ flow: null, path: '/other/page', ready: false });
+    const run = await playTour(args('--from', 'one', '--stall', '5'), b.env);
+    assert.deepEqual([run.results[0].faults[0], run.next, run.ended], ['the screen left the tour (/other/page)', 'one', false]);
+});
+
 test('the run ends after its time and says where the next one starts', async () => {
     const run = await playTour(args('--from', 'one', '--minutes', '0.01'), box([{ stop: 'one', steps: 3 }, { stop: 'two', steps: 3 }]).env);
     assert.deepEqual([run.results.length, run.next, run.ended], [1, 'two', false]);
 });
 
+test('a part of the tour ends after its number of guides, also when the last one stood still', async () => {
+    const three = stuck => box([{ stop: 'one', steps: 2 }, { stop: 'two', steps: 2, stuck }, { stop: 'three', steps: 2 }]).env;
+    for (const stuck of [undefined, 1]) {
+        const run = await playTour(args('--from', 'one', '--guides', '2', '--stall', '20'), three(stuck));
+        assert.deepEqual([run.results.length, run.next, run.ended], [2, 'three', false]);
+    }
+    assert.equal((await playTour(args('--from', 'one', '--guides', '0'), three())).ended, true);
+    assert.throws(() => args('--guides', '-1'));
+});
+
 test('an answer that moves the progress bar stays the same step, and a page that never answers does not end the run', async () => {
     const log = createLog('one');
-    for (const [title, progress, speaking] of [['How', 40, true], ['How', 38, false], ['How', 40, false], ['Next', 47, true]]) log.look({ title, progress, caption: 'x', caption_shown: true, speaking }, 400);
+    for (const [title, progress, speaking] of [['How', 40, true], ['How', 38, false], ['How', 40, false], ['Next', 47, true]]) log.look({ title, progress, caption: title, caption_shown: true, speaking }, 400);
     log.look({ title: '', progress: 60, caption: 'x', caption_shown: true, speaking: true }, 400);
     log.look({ title: 'Sample workshop', progress: 60, caption: 'x', caption_shown: true, speaking: false }, 400);
     log.look({ summary: 'Done.', speaking: true }, 400);
@@ -79,6 +96,44 @@ test('an answer that moves the progress bar stays the same step, and a page that
     b.env.lost = async () => { for (let i = 0; i < 20; i++) await null; throw new Error('no answer'); };
     b.env.shot = () => new Promise(() => {});
     assert.equal((await playTour(args('--from', 'one'), b.env)).ended, true);
+});
+
+test('a screen that changes its title when its facts come is one step; a new line is a new step', () => {
+    const log = createLog('one');
+    const at = (title, caption, speaking) => log.look({ title, progress: 20, caption, caption_shown: true, speaking }, 400);
+    at('Your board', 'Who sits on the board.', true);
+    at('Sample workshop', 'Who sits on the board.', false);
+    at('The ballot', 'Open the ballot.', false);
+    log.look({ summary: 'Done.', speaking: true }, 400);
+    assert.deepEqual([log.result().steps, log.result().faults], [2, ['not said: The ballot']]);
+});
+
+test('the page keeps what it showed, so a line of one second between two questions of the desk counts', async () => {
+    let time = 0, tick = null, starts = 0;
+    const win = { performance: { now: () => time }, setInterval: f => { tick = f; starts++; } };
+    let now = { title: 'A', speaking: false };
+    const ask = () => recordInPage({}, win, () => ({ ...now }));
+    ask();
+    for (const speaking of [false, true, true, false, false]) { now = { title: 'A', speaking }; time += 150; tick(); }
+    assert.deepEqual(ask(), [{ title: 'A', speaking: false, ms: 150 }, { title: 'A', speaking: true, ms: 300 }, { title: 'A', speaking: false, ms: 300 }]);
+    assert.equal(starts, 1);
+
+    // The desk takes the kept looks one after another; it presses nothing on a look that is over.
+    const v = { flow: 'one', walk: null, ready: true, watch: true, title: 'A', progress: 0, caption: 'x', caption_shown: true, summary: '', error: '' };
+    const kept = [{ ...v, paused: true, ms: 100 }, { ...v, paused: false, speaking: true, ms: 1000 }, { ...v, paused: false, title: '', caption: '', summary: 'Done.', speaking: true, ms: 1000 }, { door: true, ms: 0 }];
+    const presses = [];
+    let t = 0;
+    const run = await playTour(args('--from', 'one'), { now: () => t, sleep: async ms => { t += ms; },
+        page: { open: async () => {}, press: async s => presses.push(s), look: async () => kept.shift(), more: () => kept.length > 0 } });
+    assert.deepEqual([run.results[0].ok, run.results[0].voice_s, presses], [true, 2, []]);
+});
+
+test('the switch of the check questions goes back to what it was before the run', () => {
+    for (const was of [null, 'off', 'on']) {
+        const kept = new Map([['cga-tour-watch', 'on']]);
+        new Function('localStorage', backTo(was))({ setItem: (k, v) => kept.set(k, v), removeItem: k => kept.delete(k) });
+        assert.equal(kept.get('cga-tour-watch') ?? null, was);
+    }
 });
 
 test('a guide with no summary, and wrong options', () => {
@@ -234,7 +289,7 @@ test('record mode: the options, and the driver session gives every picture to a 
     // The next picture is asked for only after the gap of --fps: a slow box makes fewer pictures.
     assert.match(runner, /sleep\(gap\)\.then\(\(\) => session\.send\('Page\.screencastFrameAck', \{ sessionId: p\.sessionId \}\)\)/);
     assert.match(runner, /session\.send\('Page\.startScreencast', \{ format: 'jpeg', quality: o\.quality, maxWidth: o\.width/);
-    assert.match(runner, /finally \{ await stopPictures\(\); session\.close\(\); \}/);
+    assert.match(runner, /finally \{\s+await stopPictures\(\);[\s\S]*?session\.close\(\);\s+\}/);
     const { Session } = await import('../../scripts/ops/fleet/kiosk_drive.mjs');
     class Socket { constructor() { this.fns = {}; } addEventListener(n, fn) { this.fns[n] = fn; } }
     const session = new Session('ws://127.0.0.1:1/x', Socket), got = [];

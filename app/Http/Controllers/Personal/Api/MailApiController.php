@@ -113,7 +113,7 @@ class MailApiController extends Controller
     {
         $n = DB::table('mail_drafts')->where('id', $id)->where('user_id', $r->user()->id)->where('status', 'draft')
             ->update(['status' => 'pending', 'updated_at' => now()]);
-        abort_unless($n, 409, 'Only a draft can be put forward for approval.');
+        abort_unless($n, 409, __('Only a draft can be put forward for approval.'));
 
         return ['data' => DB::table('mail_drafts')->find($id)];
     }
@@ -128,7 +128,7 @@ class MailApiController extends Controller
     {
         $n = DB::table('mail_drafts')->where('id', $id)->where('user_id', $r->user()->id)->where('status', 'approved')
             ->update(['status' => 'sent', 'sent_at' => now(), 'updated_at' => now()]);
-        abort_unless($n, 409, 'Only an approved draft can be marked sent.');
+        abort_unless($n, 409, __('Only an approved draft can be marked sent.'));
 
         return ['data' => DB::table('mail_drafts')->find($id)];
     }

@@ -59,35 +59,35 @@ class PaymentButtons
     public function add(User $by, string $ownerType, string $ownerId, string $provider, string $name, ?string $amount, string $currency, string $interval, bool $listed, array $open = []): string|array
     {
         if (! $this->ready()) {
-            return 'Pay buttons are not set up on this box yet.';
+            return __('Pay buttons are not set up on this box yet.');
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
-            return 'You do not manage that holder.';
+            return __('You do not manage that holder.');
         }
         $account = $this->accounts->account($ownerType, $ownerId, $provider);
         $adapter = PaymentProviders::get($provider);
         if ($account === null || $adapter === null) {
-            return 'Connect the payment provider first.';
+            return __('Connect the payment provider first.');
         }
         $name = trim($name);
         if ($name === '' || mb_strlen($name) > 80) {
-            return 'Give the button a name of 80 characters or fewer.';
+            return __('Give the button a name of 80 characters or fewer.');
         }
         $currency = strtoupper(trim($currency));
         if (! Money::known($currency)) {
-            return 'Choose a currency from the list.';
+            return __('Choose a currency from the list.');
         }
         if (! in_array($interval, self::INTERVALS, true)) {
-            return 'Choose once, every month or every year.';
+            return __('Choose once, every month or every year.');
         }
         if ($interval !== 'once' && ! $adapter->recurring()) {
-            return 'This provider takes one-time payments only here.';
+            return __('This provider takes one-time payments only here.');
         }
         $minor = null;
         if ($amount !== null && trim($amount) !== '') {
             $minor = Money::minor($amount, $currency);
             if ($minor === null) {
-                return 'Enter an amount from '.Money::MIN_UNITS.' to '.Money::MAX_UNITS.'.';
+                return __('Enter an amount from :min_units to :max_units.', ['min_units' => Money::MIN_UNITS, 'max_units' => Money::MAX_UNITS]);
             }
         }
         $gift = ($open['kind'] ?? null) === self::GIFT;
@@ -102,7 +102,7 @@ class PaymentButtons
             return __('Pay buttons are not set up on this box yet.');
         }
         if ($this->rows($ownerType, $ownerId)->count() >= self::PER_HOLDER) {
-            return 'Remove a button before you add another one.';
+            return __('Remove a button before you add another one.');
         }
         $id = (string) Str::uuid();
         DB::table('payment_buttons')->insert([
@@ -173,7 +173,7 @@ class PaymentButtons
     {
         $row = $this->managed($by, $id);
         if ($row === null) {
-            return 'That button was not found.';
+            return __('That button was not found.');
         }
         $set = array_filter(['active' => $active, 'listed' => $listed], fn ($v) => $v !== null);
         if ($set !== []) {
@@ -187,7 +187,7 @@ class PaymentButtons
     {
         $row = $this->managed($by, $id);
         if ($row === null) {
-            return 'That button was not found.';
+            return __('That button was not found.');
         }
         DB::table('payment_buttons')->where('id', $id)->update(['active' => false, 'deleted_at' => now(), 'updated_at' => now()]);
 
@@ -250,11 +250,11 @@ class PaymentButtons
     {
         $b = $this->openRow($id);
         if ($b === null || ($b->kind ?? null) === self::DUES) {
-            return ['ok' => false, 'message' => 'This pay button is not open.'];
+            return ['ok' => false, 'message' => __('This pay button is not open.')];
         }
         $minor = $b->amount_minor !== null ? (int) $b->amount_minor : Money::minor((string) $amount, (string) $b->currency);
         if ($minor === null || ! Money::inRange($minor, (string) $b->currency)) {
-            return ['ok' => false, 'message' => 'Enter an amount from '.Money::MIN_UNITS.' to '.Money::MAX_UNITS.'.'];
+            return ['ok' => false, 'message' => __('Enter an amount from :min_units to :max_units.', ['min_units' => Money::MIN_UNITS, 'max_units' => Money::MAX_UNITS])];
         }
         if (($b->minimum_minor ?? null) !== null && $minor < (int) $b->minimum_minor) {
             return ['ok' => false, 'message' => __('The lowest amount is :amount.', ['amount' => Money::show((int) $b->minimum_minor, (string) $b->currency)])];
@@ -273,24 +273,24 @@ class PaymentButtons
         $account = $this->accounts->find((string) $b->account_id);
         $adapter = PaymentProviders::get((string) ($account->provider ?? ''));
         if ($account === null || $adapter === null) {
-            return ['ok' => false, 'message' => 'This pay button is not open.'];
+            return ['ok' => false, 'message' => __('This pay button is not open.')];
         }
         $key = $this->accounts->secret($account, 'key', null);
         if ($key === null) {
-            return ['ok' => false, 'message' => 'The owner has to connect the payment provider again.'];
+            return ['ok' => false, 'message' => __('The owner has to connect the payment provider again.')];
         }
         $shape = $this->accounts->shape($account);
         $out = $adapter->checkout($shape, $key, [
             'id' => (string) $b->id, 'name' => (string) $b->name, 'currency' => (string) $b->currency, 'interval' => (string) $b->interval, 'subject' => $subject,
         ], $minor, url('/pay/'.$b->id.'/back'));
         if (! $out['ok']) {
-            return ['ok' => false, 'message' => (string) ($out['message'] ?? 'The payment provider refused the request.')];
+            return ['ok' => false, 'message' => (string) ($out['message'] ?? __('The payment provider refused the request.'))];
         }
         // The payer is sent only to the provider's own checkout host, over https.
         $url = (string) ($out['url'] ?? '');
         $p = parse_url($url);
         if (! is_array($p) || ($p['scheme'] ?? '') !== 'https' || ! in_array(strtolower((string) ($p['host'] ?? '')), $adapter->checkoutHosts($shape), true)) {
-            return ['ok' => false, 'message' => 'The payment provider gave an address the box does not send payers to.'];
+            return ['ok' => false, 'message' => __('The payment provider gave an address the box does not send payers to.')];
         }
 
         return ['ok' => true, 'url' => $url];

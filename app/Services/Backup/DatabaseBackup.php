@@ -117,19 +117,19 @@ class DatabaseBackup
         foreach ($this->catalog() as $name => $size) {
             $mass = $size['rows'] >= $massRows || $size['bytes'] >= $massBytes;
             if (! preg_match('/^[A-Za-z0-9_]+$/', $name)) {
-                [$mode, $why] = ['left_out', 'The name has characters a file name cannot take.'];
+                [$mode, $why] = ['left_out', __('The name has characters a file name cannot take.')];
             } elseif (in_array($name, $exclude, true)) {
-                [$mode, $why] = ['left_out', 'Left out on request.'];
+                [$mode, $why] = ['left_out', __('Left out on request.')];
             } elseif (in_array($name, $include, true)) {
-                [$mode, $why] = ['full', 'Written whole on request.'];
+                [$mode, $why] = ['full', __('Written whole on request.')];
             } elseif (isset($skip[$name])) {
-                [$mode, $why] = ['left_out', 'The app fills this table again by itself.'];
+                [$mode, $why] = ['left_out', __('The app fills this table again by itself.')];
             } elseif (! $mass) {
-                [$mode, $why] = ['full', 'Under the size rule.'];
+                [$mode, $why] = ['full', __('Under the size rule.')];
             } elseif (isset($linked[$name])) {
-                [$mode, $why] = ['people', 'Simulation scale. Only the rows of real people are written.'];
+                [$mode, $why] = ['people', __('Simulation scale. Only the rows of real people are written.')];
             } else {
-                [$mode, $why] = ['left_out', 'Simulation scale, with no link to a person.'];
+                [$mode, $why] = ['left_out', __('Simulation scale, with no link to a person.')];
             }
             $tables[$name] = $size + ['mode' => $mode, 'why' => $why];
         }
@@ -225,9 +225,7 @@ class DatabaseBackup
             $state['tables'][$name] = $fact + ['mode' => $info['mode'], 'file' => $path, 'estimated_rows' => (int) $info['rows'], 'table_bytes' => (int) $info['bytes']];
             $this->store->writeProgress($dir, $state);
             $doneWeight += $weights[$name];
-            $progress && $progress(sprintf('%s: %s, %s, %d bytes in the file, table %d of %d, %s', $name, $info['mode'] === 'people' ? 'real people only' : 'whole',
-                $fact['rows'].' rows', $state['files'][$path]['bytes'], $n, count($weights),
-                BackupStore::pace($started, $doneWeight, $total - $startWeight)));
+            $progress && $progress(__(':name: :value, :value_2, :bytes bytes in the file, table :count of :count_2, :started', ['name' => $name, 'value' => $info['mode'] === 'people' ? 'real people only' : 'whole', 'value_2' => $fact['rows'].' rows', 'bytes' => $state['files'][$path]['bytes'], 'count' => $n, 'count_2' => count($weights), 'started' => BackupStore::pace($started, $doneWeight, $total - $startWeight)]));
         }
 
         $leftOut = [];

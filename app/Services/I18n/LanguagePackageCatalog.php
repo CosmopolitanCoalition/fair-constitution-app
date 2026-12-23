@@ -332,7 +332,7 @@ class LanguagePackageCatalog
     {
         $this->assertLocaleCode($locale);
         if ($locale === self::SOURCE_LOCALE) {
-            throw new InvalidArgumentException('English is the source catalogue. It is never imported.');
+            throw new InvalidArgumentException(__('English is the source catalogue. It is never imported.'));
         }
 
         $report = [

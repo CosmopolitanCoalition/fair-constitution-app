@@ -185,7 +185,7 @@ final class GovernorGuide
     {
         $vote = $dept !== null ? $this->openVote($dept) : null;
         if ($vote === null) {
-            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => 'No consent vote on a governor of this department is open now.', 'citation' => 'Art. III §4'];
+            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => __('No consent vote on a governor of this department is open now.'), 'citation' => 'Art. III §4'];
         }
 
         return CivicFiling::file('F-LEG-004', $holder->user, ['vote_id' => (string) $vote->id, 'value' => $value]);

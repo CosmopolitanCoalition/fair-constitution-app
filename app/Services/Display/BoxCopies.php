@@ -44,28 +44,28 @@ class BoxCopies
     {
         $root = $this->media->root($userId);
         if ($root === null || ! is_writable($root)) {
-            return [409, ['message' => 'Connect your media folder first, under Connected services. The app must be able to write to it.']];
+            return [409, ['message' => __('Connect your media folder first, under Connected services. The app must be able to write to it.')]];
         }
         [$status, $tree] = $this->box->call('drives', [
             'action' => 'tree', 'id' => $drive, 'path' => $path,
             'display' => $caller['display'], 'caller' => ['level' => $caller['level'], 'guest_pair' => false],
         ], max(5, (int) config('display.box_long_seconds', 75)));
         if ($status < 200 || $status >= 300) {
-            return [$status === 401 ? 502 : $status, ['message' => (string) ($tree['error'] ?? 'The box could not list those files.')]];
+            return [$status === 401 ? 502 : $status, ['message' => (string) ($tree['error'] ?? __('The box could not list those files.'))]];
         }
         if (! ($tree['folder'] ?? true) && BoxDriveStream::kind($path) === null) {
-            return [415, ['message' => 'The display does not open that kind of file, so it does not copy it.']];
+            return [415, ['message' => __('The display does not open that kind of file, so it does not copy it.')]];
         }
         $files = $this->cleanList($tree['files'] ?? null, ! ($tree['folder'] ?? true));
         if ($files === null) {
-            return [502, ['message' => 'The box gave a list of files the box cannot use.']];
+            return [502, ['message' => __('The box gave a list of files the box cannot use.')]];
         }
         if ($files === []) {
-            return [422, ['message' => 'There is nothing here the display can open, so there is nothing to copy.']];
+            return [422, ['message' => __('There is nothing here the display can open, so there is nothing to copy.')]];
         }
         $max = max(1, (int) config('display.copy_max_files', 5000));
         if (count($files) > $max) {
-            return [413, ['message' => 'That folder holds too many files to copy at once. Copy a smaller folder.']];
+            return [413, ['message' => __('That folder holds too many files to copy at once. Copy a smaller folder.')]];
         }
         $total = array_sum(array_column($files, 'size'));
         $label = self::segment((string) ($tree['label'] ?? '')) ?: self::segment($drive);
@@ -76,7 +76,7 @@ class BoxCopies
             $name = self::segment(basename($path));
         }
         if ($single && $name === '') {
-            return [422, ['message' => 'That file name cannot be used in the media folder.']];
+            return [422, ['message' => __('That file name cannot be used in the media folder.')]];
         }
         $target = self::FOLDER.'/'.$label.($name !== '' ? '/'.$name : '');
         $short = $this->shortOfSpace($root, $total);
@@ -105,7 +105,7 @@ class BoxCopies
             return null;
         }
         if ($row->status === 'running') {
-            DB::table('box_copies')->where('id', $id)->update(['status' => 'stopped', 'message' => 'Stopped. Press Go on to copy the rest.', 'updated_at' => now()]);
+            DB::table('box_copies')->where('id', $id)->update(['status' => 'stopped', 'message' => __('Stopped. Press Go on to copy the rest.'), 'updated_at' => now()]);
         }
 
         return $this->state($id);
@@ -121,14 +121,14 @@ class BoxCopies
     {
         $row = $this->own($userId, $id);
         if ($row === null) {
-            return [404, ['message' => 'That copy is not yours or no longer exists.']];
+            return [404, ['message' => __('That copy is not yours or no longer exists.')]];
         }
         if (! in_array($row->status, ['stopped', 'failed'], true)) {
             return [200, $this->state($id)];
         }
         $root = $this->media->root($userId);
         if ($root === null) {
-            return [409, ['message' => 'Connect your media folder first, under Connected services.']];
+            return [409, ['message' => __('Connect your media folder first, under Connected services.')]];
         }
         $short = $this->shortOfSpace($root, max(0, (int) $row->bytes_total - (int) $row->bytes_done));
         if ($short !== null) {
@@ -178,7 +178,7 @@ class BoxCopies
         }
         $root = $this->media->root((string) $row->user_id);
         if ($root === null) {
-            return $this->fail($id, 'The media folder cannot be reached. Connect it again, then press Go on.');
+            return $this->fail($id, __('The media folder cannot be reached. Connect it again, then press Go on.'));
         }
         $files = json_decode((string) $row->files, true) ?: [];
         $chunk = max(256 * 1024, min(64 * 1024 * 1024, (int) config('display.copy_chunk_bytes', 4 * 1024 * 1024)));
@@ -197,7 +197,7 @@ class BoxCopies
             $rel = $row->single ? '' : (string) $file['path'];
             $dest = $this->destination($root, (string) $row->target, $rel, (bool) $row->single, (string) $row->source_path);
             if ($dest === null) {
-                return $this->fail($id, 'A file name on the drive cannot be used in the media folder.');
+                return $this->fail($id, __('A file name on the drive cannot be used in the media folder.'));
             }
             if (is_file($dest) && ! is_link($dest) && filesize($dest) === $size && ! is_file($dest.'.part')) {
                 // This file was finished before a stop. It is not copied again.
@@ -214,7 +214,7 @@ class BoxCopies
                 $offset = 0;
             }
             if (! is_file($part) && @touch($part) === false) {
-                return $this->fail($id, 'The app cannot write to the media folder.');
+                return $this->fail($id, __('The app cannot write to the media folder.'));
             }
             $source = $row->single ? (string) $row->source_path : ltrim(rtrim((string) $row->source_path, '/').'/'.$file['path'], '/');
             while ($offset < $size) {
@@ -234,26 +234,26 @@ class BoxCopies
                 if (($status !== 200 && $status !== 206) || $bytes === '') {
                     $this->progress($id, $done, $before + $offset);
 
-                    return $this->fail($id, $error !== '' ? $error.' Press Go on to try again.' : 'The box stopped giving the file. Press Go on to try again.');
+                    return $this->fail($id, $error !== '' ? $error.' '.__('Press Go on to try again.') : __('The box stopped giving the file. Press Go on to try again.'));
                 }
                 // A whole-file answer to a range read past the start would add the start again: it is refused.
                 if (($whole !== null && $whole !== $size) || ($status === 200 && $offset > 0)) {
-                    return $this->fail($id, 'A file changed on the drive while it was copied. Start the copy again.');
+                    return $this->fail($id, __('A file changed on the drive while it was copied. Start the copy again.'));
                 }
                 $bytes = substr($bytes, 0, $size - $offset);
                 if (file_put_contents($part, $bytes, FILE_APPEND) !== strlen($bytes)) {
-                    return $this->fail($id, 'The media folder is full or cannot be written. Make room, then press Go on.');
+                    return $this->fail($id, __('The media folder is full or cannot be written. Make room, then press Go on.'));
                 }
                 $offset += strlen($bytes);
                 $this->progress($id, $done, $before + $offset);
             }
             clearstatcache(true, $part);
             if ((int) filesize($part) !== $size) {
-                return $this->fail($id, 'A copied file has the wrong size. Press Go on to try again.');
+                return $this->fail($id, __('A copied file has the wrong size. Press Go on to try again.'));
             }
             $final = $this->freeName($dest);
             if (! @rename($part, $final)) {
-                return $this->fail($id, 'The app cannot write to the media folder.');
+                return $this->fail($id, __('The app cannot write to the media folder.'));
             }
             // A copied file is never given the right to run.
             @chmod($final, 0644);
@@ -339,7 +339,7 @@ class BoxCopies
             return null;
         }
 
-        return sprintf('There is not enough free space in your media folder. The copy needs %s and %s is free.', self::size($need + $reserve), self::size($free));
+        return __('There is not enough free space in your media folder. The copy needs :need and :free is free.', ['need' => self::size($need + $reserve), 'free' => self::size($free)]);
     }
 
     /**

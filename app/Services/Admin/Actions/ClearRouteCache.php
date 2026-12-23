@@ -20,7 +20,7 @@ class ClearRouteCache extends AdminAction
 
     public function description(): string
     {
-        return 'Removes the stored copy of the list of pages. The box builds the list again on the next request.';
+        return __('Removes the stored copy of the list of pages. The box builds the list again on the next request.');
     }
 
     public function changes(): bool
@@ -42,6 +42,6 @@ class ClearRouteCache extends AdminAction
     {
         Artisan::call('route:clear');
 
-        return trim(Artisan::output()) ?: 'The route cache is cleared.';
+        return trim(Artisan::output()) ?: __('The route cache is cleared.');
     }
 }

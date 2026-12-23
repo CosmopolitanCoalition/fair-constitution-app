@@ -97,7 +97,7 @@ class SnmpClient
         $host = str_contains($this->host, ':') ? '['.trim($this->host, '[]').']' : $this->host;
         $sock = @stream_socket_client("udp://$host:{$this->port}", $no, $why, $this->timeout);
         if (! $sock) {
-            throw new SnmpSilent('The device did not answer.');
+            throw new SnmpSilent(__('The device did not answer.'));
         }
         try {
             for ($try = 0; $try < max(1, $this->tries); $try++) {
@@ -124,7 +124,7 @@ class SnmpClient
         } finally {
             fclose($sock);
         }
-        throw new SnmpSilent('The device did not answer.');
+        throw new SnmpSilent(__('The device did not answer.'));
     }
 
     // ── The message format (BER) ─────────────────────────────────────────────────────────────
@@ -213,21 +213,21 @@ class SnmpClient
     private static function take(string $s, int &$at, ?int $tag): string
     {
         if ($at + 2 > strlen($s) || ($tag !== null && ord($s[$at]) !== $tag)) {
-            throw new \UnexpectedValueException('Not the expected part.');
+            throw new \UnexpectedValueException(__('Not the expected part.'));
         }
         $n = ord($s[$at + 1]);
         $at += 2;
         if ($n >= 128) {
             $more = $n & 0x7F;
             if ($more < 1 || $more > 3 || $at + $more > strlen($s)) {
-                throw new \UnexpectedValueException('A length that cannot be read.');
+                throw new \UnexpectedValueException(__('A length that cannot be read.'));
             }
             for ($n = 0; $more > 0; $more--) {
                 $n = ($n << 8) | ord($s[$at++]);
             }
         }
         if ($at + $n > strlen($s)) {
-            throw new \UnexpectedValueException('The packet is cut.');
+            throw new \UnexpectedValueException(__('The packet is cut.'));
         }
         $body = substr($s, $at, $n);
         $at += $n;
@@ -251,7 +251,7 @@ class SnmpClient
     private static function oidText(string $body): string
     {
         if ($body === '') {
-            throw new \UnexpectedValueException('An empty id.');
+            throw new \UnexpectedValueException(__('An empty id.'));
         }
         $first = min(2, intdiv(ord($body[0]), 40));
         $out = [$first, ord($body[0]) - $first * 40];

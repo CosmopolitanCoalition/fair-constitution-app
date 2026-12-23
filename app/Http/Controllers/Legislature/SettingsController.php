@@ -263,7 +263,7 @@ class SettingsController extends Controller
                 // Same coercion the Bills path uses: a numeric string becomes a
                 // number so the bounds check compares like with like.
                 'value'           => is_numeric($value) ? $value + 0 : $value,
-                'title'           => $validated['title'] ?? "Amend {$validated['setting_key']}",
+                'title'           => $validated['title'] ?? __('Amend :setting_key', ['setting_key' => $validated['setting_key']]),
             ] + ($twoDoorZero ? ['requires_constituent_consent' => true] : []));
         } catch (ConstitutionalViolation $violation) {
             return back()->withErrors([

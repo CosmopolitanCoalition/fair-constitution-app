@@ -88,25 +88,25 @@ class HouseholdFiles
     {
         $me = $this->households->membership($userId, $householdId);
         if (! $me || $me->role === 'guest') {
-            return 'Guests read the files. They do not add files.';
+            return __('Guests read the files. They do not add files.');
         }
         $name = self::safeName($name !== null && trim($name) !== '' ? $name : (string) $file->getClientOriginalName());
         $mime = self::typeOf($name);
         if ($mime === null) {
-            return 'This kind of file is not kept here. Use a document, a picture, a sheet, a sound or video file, or a zip file.';
+            return __('This kind of file is not kept here. Use a document, a picture, a sheet, a sound or video file, or a zip file.');
         }
         $bytes = (int) $file->getSize();
         if ($bytes > ((int) config('household.files.max_mb', 25)) * 1024 * 1024) {
-            return 'This file is too large. The limit is '.(int) config('household.files.max_mb', 25).' MB.';
+            return __('This file is too large. The limit is :value MB.', ['value' => (int) config('household.files.max_mb', 25)]);
         }
         $used = (int) DB::table('household_files')->where('household_id', $householdId)->whereNull('deleted_at')->sum('bytes');
         if ($used + $bytes > ((int) config('household.files.max_total_mb', 2048)) * 1024 * 1024) {
-            return 'The household has no room left for this file. Delete files you no longer need first.';
+            return __('The household has no room left for this file. Delete files you no longer need first.');
         }
         $id = (string) Str::uuid();
         $stored = $file->storeAs("households/{$householdId}", $id, ['disk' => $this->disk()]);
         if (! is_string($stored) || $stored === '') {
-            return 'The file could not be saved. Try again.';
+            return __('The file could not be saved. Try again.');
         }
         try {
             DB::table('household_files')->insert(['id' => $id, 'household_id' => $householdId, 'user_id' => $userId, 'name' => $name, 'mime' => $mime,
@@ -126,7 +126,7 @@ class HouseholdFiles
         $me = $this->households->membership($userId, $householdId);
         $file = $me ? $this->find($householdId, $fileId) : null;
         if (! $file || ! $this->mayChange($me, $file)) {
-            return 'Only the person who added this file, or the head of the household, changes it.';
+            return __('Only the person who added this file, or the head of the household, changes it.');
         }
         $name = self::safeName($name);
         $end = self::ending((string) $file->name);
@@ -144,7 +144,7 @@ class HouseholdFiles
         $me = $this->households->membership($userId, $householdId);
         $file = $me ? $this->find($householdId, $fileId) : null;
         if (! $file || ! $this->mayChange($me, $file)) {
-            return 'Only the person who added this file, or the head of the household, deletes it.';
+            return __('Only the person who added this file, or the head of the household, deletes it.');
         }
         DB::table('household_files')->where('id', $file->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         Storage::disk($this->disk())->delete((string) $file->path);

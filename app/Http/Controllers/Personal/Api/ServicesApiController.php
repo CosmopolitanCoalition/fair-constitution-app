@@ -18,7 +18,7 @@ class ServicesApiController extends Controller
     private function client(Request $r, string $provider)
     {
         $c = $this->integrations->client((string) $r->user()->id, $provider);
-        abort_unless($c, 409, 'This service is not connected. Connect it under Connected services.');
+        abort_unless($c, 409, __('This service is not connected. Connect it under Connected services.'));
 
         return $c;
     }
@@ -28,7 +28,7 @@ class ServicesApiController extends Controller
     {
         $c = $this->client($r, 'n8n');
         $wf = $c->get('/api/v1/workflows', ['limit' => 100]);
-        abort_unless($wf->successful(), 502, 'The workflow service did not answer.');
+        abort_unless($wf->successful(), 502, __('The workflow service did not answer.'));
         $runs = $c->get('/api/v1/executions', ['limit' => 40]);
         $last = [];
         foreach ($runs->successful() ? ($runs->json('data') ?? []) : [] as $e) {
@@ -45,7 +45,7 @@ class ServicesApiController extends Controller
     {
         abort_unless(preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $id), 404);
         $res = $this->client($r, 'n8n')->get('/api/v1/workflows/'.$id);
-        abort_unless($res->successful(), 502, 'The workflow service did not answer.');
+        abort_unless($res->successful(), 502, __('The workflow service did not answer.'));
         $w = $res->json();
         $links = [];
         foreach ($w['connections'] ?? [] as $from => $outs) {
@@ -68,7 +68,7 @@ class ServicesApiController extends Controller
     {
         $c = $this->client($r, 'n8n');
         $runs = $c->get('/api/v1/executions', ['limit' => 25]);
-        abort_unless($runs->successful(), 502, 'The workflow service did not answer.');
+        abort_unless($runs->successful(), 502, __('The workflow service did not answer.'));
 
         return ['data' => collect($runs->json('data') ?? [])->map(fn ($e) => ['id' => $e['id'] ?? null, 'workflow' => $e['workflowId'] ?? null, 'status' => $e['status'] ?? null, 'started' => $e['startedAt'] ?? null, 'stopped' => $e['stoppedAt'] ?? null])->values()];
     }
@@ -85,7 +85,7 @@ class ServicesApiController extends Controller
     public function devices(Request $r)
     {
         $res = $this->client($r, 'home_assistant')->get('/api/states');
-        abort_unless($res->successful(), 502, 'Home Assistant did not answer.');
+        abort_unless($res->successful(), 502, __('Home Assistant did not answer.'));
 
         return ['data' => collect($res->json())->filter(fn ($s) => in_array(explode('.', (string) ($s['entity_id'] ?? ''))[0], self::DOMAINS, true))
             ->map(fn ($s) => ['entity_id' => $s['entity_id'], 'state' => $s['state'], 'name' => $s['attributes']['friendly_name'] ?? $s['entity_id'], 'attributes' => array_intersect_key($s['attributes'] ?? [], array_flip(['brightness', 'temperature', 'current_temperature', 'volume_level', 'is_volume_muted', 'source', 'source_list']))])->values()];
@@ -96,10 +96,10 @@ class ServicesApiController extends Controller
     {
         $d = $r->validate(['entity_id' => ['required', 'string', 'max:120', 'regex:/^[a-z_]+\.[a-z0-9_]+$/'], 'service' => 'required|string|max:40', 'data' => 'nullable|array']);
         $domain = explode('.', $d['entity_id'])[0];
-        abort_unless(in_array($d['service'], self::ACTIONS[$domain] ?? [], true), 422, 'That action is not allowed for this device.');
+        abort_unless(in_array($d['service'], self::ACTIONS[$domain] ?? [], true), 422, __('That action is not allowed for this device.'));
         $payload = ['entity_id' => $d['entity_id']] + array_intersect_key($d['data'] ?? [], array_flip(['temperature', 'volume_level', 'is_volume_muted', 'source', 'brightness_pct']));
         $res = $this->client($r, 'home_assistant')->post("/api/services/{$domain}/{$d['service']}", $payload);
-        abort_unless($res->successful(), 502, 'Home Assistant refused that action.');
+        abort_unless($res->successful(), 502, __('Home Assistant refused that action.'));
 
         return response()->noContent();
     }
@@ -107,9 +107,9 @@ class ServicesApiController extends Controller
     public function texts(Request $r)
     {
         $cfg = $this->integrations->load((string) $r->user()->id, 'texts');
-        abort_unless($cfg, 409, 'This service is not connected. Connect it under Connected services.');
+        abort_unless($cfg, 409, __('This service is not connected. Connect it under Connected services.'));
         $res = $this->client($r, 'texts')->get('/Messages.json', ['PageSize' => 60]);
-        abort_unless($res->successful(), 502, 'The text service did not answer.');
+        abort_unless($res->successful(), 502, __('The text service did not answer.'));
         $me = (string) ($cfg['config']['from_number'] ?? '');
         $threads = [];
         foreach ($res->json('messages') ?? [] as $m) {
@@ -125,9 +125,9 @@ class ServicesApiController extends Controller
     {
         $d = $r->validate(['to' => ['required', 'string', 'regex:/^\+[1-9][0-9]{6,14}$/'], 'body' => 'required|string|max:1600']);
         $cfg = $this->integrations->load((string) $r->user()->id, 'texts');
-        abort_unless($cfg, 409, 'This service is not connected. Connect it under Connected services.');
+        abort_unless($cfg, 409, __('This service is not connected. Connect it under Connected services.'));
         $res = $this->client($r, 'texts')->asForm()->post('/Messages.json', ['To' => $d['to'], 'From' => $cfg['config']['from_number'] ?? '', 'Body' => $d['body']]);
-        abort_unless($res->successful(), 502, 'The text service refused the message.');
+        abort_unless($res->successful(), 502, __('The text service refused the message.'));
 
         return response()->noContent(201);
     }
@@ -135,7 +135,7 @@ class ServicesApiController extends Controller
     public function phoneStatus(Request $r)
     {
         $res = $this->client($r, 'phone')->get('/status');
-        abort_unless($res->successful(), 502, 'The softphone service did not answer.');
+        abort_unless($res->successful(), 502, __('The softphone service did not answer.'));
 
         $j = $res->json() ?: [];
 
@@ -147,9 +147,9 @@ class ServicesApiController extends Controller
         $d = $r->validate(['number' => ['required', 'string', 'regex:/^\+?[0-9]{3,16}$/']]);
         $cfg = $this->integrations->load((string) $r->user()->id, 'phone');
         $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($cfg['config']['sip_domain'] ?? ''));
-        abort_if($domain === '', 409, 'Set the SIP domain under Connected services.');
+        abort_if($domain === '', 409, __('Set the SIP domain under Connected services.'));
         $res = $this->client($r, 'phone')->post('/dial', ['uri' => 'sip:'.ltrim($d['number'], '+').'@'.$domain]);
-        abort_unless($res->successful(), 502, 'The softphone service refused the call.');
+        abort_unless($res->successful(), 502, __('The softphone service refused the call.'));
 
         return $res->json() ?: ['ok' => true];
     }
@@ -158,7 +158,7 @@ class ServicesApiController extends Controller
     {
         abort_unless(in_array($action, ['hangup', 'hold', 'resume', 'mute', 'answer'], true), 404);
         $res = $this->client($r, 'phone')->post('/'.$action);
-        abort_unless($res->successful(), 502, 'The softphone service refused that.');
+        abort_unless($res->successful(), 502, __('The softphone service refused that.'));
 
         return $res->json() ?: ['ok' => true];
     }

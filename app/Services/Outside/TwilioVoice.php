@@ -136,7 +136,7 @@ class TwilioVoice
             RateLimiter::clear(self::pinKeys($uid)[0]);
             RateLimiter::clear(self::pinKeys($uid)[1]);
             Cache::put('twl:assistant:open:'.$call->id, 0, now()->addMinutes(self::ASSISTANT_MINUTES));
-            $this->mark($call, 'answered', 'Answered by the assistant.');
+            $this->mark($call, 'answered', __('Answered by the assistant.'));
 
             return $this->listen($channel, $call, __('Yes? Say what you need.'));
         }
@@ -145,7 +145,7 @@ class TwilioVoice
         RateLimiter::hit(self::pinKeys($uid)[0], 900);
         RateLimiter::hit(self::pinKeys($uid)[1], 86400);
         if ($tries >= self::PIN_TRIES) {
-            $this->mark($call, 'missed', 'A caller from your own number gave a wrong PIN three times.', true);
+            $this->mark($call, 'missed', __('A caller from your own number gave a wrong PIN three times.'), true);
 
             return self::twiml('<Say>'.self::x(__('That PIN is not right. Goodbye.')).'</Say><Hangup/>');
         }
@@ -236,7 +236,7 @@ class TwilioVoice
         }
         if ($status === 'canceled') {
             // The caller hung up while it rang.
-            $this->mark($call, 'missed', 'Missed call.');
+            $this->mark($call, 'missed', __('Missed call.'));
 
             return self::twiml('<Hangup/>');
         }
@@ -251,7 +251,7 @@ class TwilioVoice
         if ((bool) $call->voicemail_after) {
             return $this->voicemail($channel, $call);
         }
-        $this->mark($call, 'missed', 'Missed call.');
+        $this->mark($call, 'missed', __('Missed call.'));
 
         return self::twiml('<Hangup/>');
     }
@@ -261,7 +261,7 @@ class TwilioVoice
     {
         $call = $this->call($channel, $callId);
         if ($call && $call->status === 'recording' && (int) ($f['RecordingDuration'] ?? 0) <= 0) {
-            $this->mark($call, 'missed', 'Missed call.');
+            $this->mark($call, 'missed', __('Missed call.'));
         }
 
         return self::twiml('<Say>Thank you. Goodbye.</Say><Hangup/>');
@@ -320,7 +320,7 @@ class TwilioVoice
         ]);
         // The end-of-call report may have counted this call as missed already. It is counted as unread once.
         $counted = $call->status === 'missed';
-        $body = 'Voicemail'.($seconds ? ', '.$seconds.' seconds' : '').'.';
+        $body = __('Voicemail:value.', ['value' => $seconds ? ', '.$seconds.' seconds' : '']);
         $this->mark(DB::table('telephone_calls')->where('id', $call->id)->first(), 'voicemail', $body, ! $counted);
         if ($counted && $call->thread_id) {
             DB::table('outside_threads')->where('id', $call->thread_id)->update(['last_at' => now(), 'last_preview' => $body, 'updated_at' => now()]);
@@ -354,7 +354,7 @@ class TwilioVoice
         if ($call && $final !== null) {
             DB::table('telephone_calls')->where('id', $call->id)->update(['duration_seconds' => $duration, 'ended_at' => now(), 'updated_at' => now()]);
             if (in_array($call->status, ['ringing', 'recording'], true)) {
-                $this->mark($call, 'missed', 'Missed call.');
+                $this->mark($call, 'missed', __('Missed call.'));
             }
         }
 
@@ -370,7 +370,7 @@ class TwilioVoice
             $code = is_scalar($f['ErrorCode'] ?? null) ? mb_substr((string) $f['ErrorCode'], 0, 12) : '';
             DB::table('outside_messages')->where('channel_id', $channel->id)->where('external_id', mb_substr($sid, 0, 200))->where('direction', 'out')
                 ->where('kind', 'message')->update([
-                    'status' => 'failed', 'error' => 'Twilio could not deliver this text'.($code !== '' ? ' (error '.$code.')' : '').'.', 'updated_at' => now(),
+                    'status' => 'failed', 'error' => __('Twilio could not deliver this text:value.', ['value' => ($code !== '' ? ' (error '.$code.')' : '')]), 'updated_at' => now(),
                 ]);
         }
 
@@ -407,7 +407,7 @@ class TwilioVoice
             $messageId = (string) Str::uuid();
             DB::table('outside_messages')->insertOrIgnore([
                 'id' => $messageId, 'thread_id' => $threadId, 'user_id' => $uid, 'channel_id' => $channel->id,
-                'direction' => 'in', 'kind' => 'call', 'body' => 'Incoming call.', 'external_id' => $sid,
+                'direction' => 'in', 'kind' => 'call', 'body' => __('Incoming call.'), 'external_id' => $sid,
                 'status' => 'ringing', 'created_at' => now(), 'updated_at' => now(),
             ]);
             DB::table('outside_threads')->where('id', $threadId)->update(['last_at' => now(), 'last_preview' => 'Incoming call', 'updated_at' => now()]);
@@ -438,10 +438,10 @@ class TwilioVoice
     private function voicemail(object $channel, object $call): string
     {
         $cfg = TwilioChannel::config($channel);
-        $this->mark($call, 'recording', 'Incoming call. The caller may leave a voicemail.');
+        $this->mark($call, 'recording', __('Incoming call. The caller may leave a voicemail.'));
 
         return self::twiml(
-            '<Say>'.self::x($cfg['greeting'] !== '' ? $cfg['greeting'] : self::GREETING).'</Say>'
+            '<Say>'.self::x($cfg['greeting'] !== '' ? $cfg['greeting'] : __(self::GREETING)).'</Say>'
             .'<Record maxLength="'.self::MAX_RECORD_SECONDS.'" playBeep="true"'
             .' action="'.self::x(TwilioChannel::hook($channel, 'record', (string) $call->id)).'"'
             .' recordingStatusCallback="'.self::x(TwilioChannel::hook($channel, 'recording', (string) $call->id)).'"/>'

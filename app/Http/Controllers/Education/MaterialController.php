@@ -95,7 +95,7 @@ class MaterialController extends Controller
 
         $this->engine->file('F-EDU-002', $request->user(), $data);
 
-        return redirect('/learn/manage')->with('status', 'Publication filed on the public record.');
+        return redirect('/learn/manage')->with('status', __('Publication filed on the public record.'));
     }
 
     // ----------------------------------------------------------------------

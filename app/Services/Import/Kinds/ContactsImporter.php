@@ -44,7 +44,7 @@ class ContactsImporter implements FileImporter
             $n++;
             $parsed = DavText::parse($block);
             if (! $parsed['ok'] || count($parsed['items']) !== 1) {
-                $ctx->refuse($rel.' card '.$n.': '.($parsed['error'] ?? 'the card cannot be read.'));
+                $ctx->refuse(__(':rel card :count: :error', ['rel' => $rel, 'count' => $n, 'error' => $parsed['error'] ?? 'the card cannot be read.']));
 
                 continue;
             }
@@ -72,7 +72,7 @@ class ContactsImporter implements FileImporter
                 }
                 $id = StoreCall::idOf($answer);
 
-                return $id === null ? 'The card was not saved.' : ['id' => $id];
+                return $id === null ? __('The card was not saved.') : ['id' => $id];
             });
         }
 

@@ -213,21 +213,21 @@ class StorePolicy
     {
         $store = self::store($storeId);
         if (! in_array($kind, self::OWNER_KINDS, true) || $store === null || self::ownerKind($store) !== $kind) {
-            return 'That store does not belong to this owner.';
+            return __('That store does not belong to this owner.');
         }
         if (! in_array($audience, self::AUDIENCES, true) || ! in_array($after, self::AFTER, true)) {
-            return 'Choose one of the listed options.';
+            return __('Choose one of the listed options.');
         }
         $relation = $this->relations($byUserId, $kind, $ownerId)[0]['relation'] ?? 'none';
         if (! in_array($relation, ['head', 'officer'], true)) {
             return match ($kind) {
-                'household' => 'Only the head of the household sets this.',
-                'community' => 'Only a serving representative of the community sets this.',
-                default => 'Only an officer of the organization sets this.',
+                'household' => __('Only the head of the household sets this.'),
+                'community' => __('Only a serving representative of the community sets this.'),
+                default => __('Only an officer of the organization sets this.'),
             };
         }
         if (! $this->tableExists()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         $key = ['owner_kind' => $kind, 'owner_id' => $ownerId, 'store' => $storeId];
         $old = DB::table('store_policies')->where($key)->first();

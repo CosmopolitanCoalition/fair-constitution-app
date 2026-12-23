@@ -63,7 +63,7 @@ class BuildProgressController extends Controller
      */
     public function provision(Request $request, InstitutionProvisionService $service): RedirectResponse
     {
-        abort_unless($request->user()?->is_operator === true, 403, 'Provisioning is operator-triggered.');
+        abort_unless($request->user()?->is_operator === true, 403, __('Provisioning is operator-triggered.'));
 
         $step = $request->input('step');
         if ($step !== null && ! in_array($step, InstitutionProvisionService::STEPS, true)) {
@@ -81,7 +81,7 @@ class BuildProgressController extends Controller
 
             return back()->with(
                 'status',
-                'Dry run: missing institutions by step: '.implode(', ', $missing).'. Nothing written.',
+                __('Dry run: missing institutions by step: :missing. Nothing written.', ['missing' => implode(', ', $missing)]),
             );
         }
 
@@ -89,7 +89,7 @@ class BuildProgressController extends Controller
 
         return back()->with(
             'status',
-            'Provisioning queued: set-based and chunked; the build bars fill as it runs.',
+            __('Provisioning queued: set-based and chunked; the build bars fill as it runs.'),
         );
     }
 
@@ -119,7 +119,7 @@ class BuildProgressController extends Controller
                 'seated'            => 0,
                 'awaiting_election' => 0,
                 'binding'           => '',
-                'binding_label'     => 'Counting the world. The first count takes a few minutes. Reload to see it.',
+                'binding_label'     => __('Counting the world. The first count takes a few minutes. Reload to see it.'),
                 'legislatures'      => 0,
                 'target'            => 0,
                 'skipped'           => 0,
@@ -148,15 +148,15 @@ class BuildProgressController extends Controller
         $stages = [
             [
                 'kind'  => 'legislatures',
-                'label' => 'Chambers sized',
+                'label' => __('Chambers sized'),
                 'phase' => 'seating',
                 'total' => $legislatures,
                 'done'  => $legislatures,
-                'note'  => 'One per place, sized from its population. Built when the map was accepted.',
+                'note'  => __('One per place, sized from its population. Built when the map was accepted.'),
             ],
             [
                 'kind'  => 'district_maps',
-                'label' => 'District maps adopted',
+                'label' => __('District maps adopted'),
                 'phase' => 'seating',
                 // ONLY chambers that actually need one. A chamber inside the
                 // 5–9 band elects at large and needs no map, so counting every
@@ -198,49 +198,48 @@ class BuildProgressController extends Controller
                 // is drawn and waiting to be adopted — so the words point at
                 // the pending action instead. (Lane 9, from reading the page
                 // as a person rather than as its author.)
-                'note'  => 'Only for chambers too big to elect in one race. A DRAFT is not enough: '
-                    .'a map has to be adopted before the chamber has districts and can hold its election.',
+                'note'  => __('Only for chambers too big to elect in one race. A DRAFT is not enough: a map has to be adopted before the chamber has districts and can hold its election.'),
             ],
             [
                 'kind'  => 'executives',
-                'label' => 'Executives',
+                'label' => __('Executives'),
                 'phase' => 'institutions',
                 'total' => $target,
                 'done'  => $count('SELECT count(*) FROM executives WHERE deleted_at IS NULL'),
-                'note'  => 'A committee by default, waiting to be filled by the chamber.',
+                'note'  => __('A committee by default, waiting to be filled by the chamber.'),
             ],
             [
                 'kind'  => 'judiciaries',
-                'label' => 'Courts',
+                'label' => __('Courts'),
                 'phase' => 'institutions',
                 'total' => $target,
                 'done'  => $count('SELECT count(*) FROM judiciaries WHERE deleted_at IS NULL'),
-                'note'  => 'One court per place, appointed by default, at least five judges.',
+                'note'  => __('One court per place, appointed by default, at least five judges.'),
             ],
             [
                 'kind'  => 'election_boards',
-                'label' => 'Election boards',
+                'label' => __('Election boards'),
                 'phase' => 'institutions',
                 'total' => $target,
                 'done'  => $count("SELECT count(*) FROM election_boards WHERE deleted_at IS NULL AND status = 'active'"),
-                'note'  => 'Runs the first election, then hands over to a real board.',
+                'note'  => __('Runs the first election, then hands over to a real board.'),
             ],
             [
                 'kind'  => 'social_spaces',
-                'label' => 'Public squares and halls',
+                'label' => __('Public squares and halls'),
                 'phase' => 'rooms',
                 'total' => $target * 2,
                 'done'  => $count('SELECT count(*) FROM social_spaces WHERE deleted_at IS NULL AND is_private = false'),
-                'note'  => 'Two per place: somewhere to talk, and somewhere to govern.',
+                'note'  => __('Two per place: somewhere to talk, and somewhere to govern.'),
             ],
             [
                 'kind'  => 'treasuries',
-                'label' => 'Public treasuries',
+                'label' => __('Public treasuries'),
                 'phase' => 'money',
                 // Only once the world has a currency (founded by the Step 4 run).
                 'total' => $svc->currencyId() !== null ? $target : 0,
                 'done'  => $count("SELECT count(*) FROM treasury_accounts WHERE deleted_at IS NULL AND owner_type = 'jurisdictions'"),
-                'note'  => 'One public treasury per place in the founding currency (Art. II §9, Art. V §5).',
+                'note'  => __('One public treasury per place in the founding currency (Art. II §9, Art. V §5).'),
             ],
         ];
 

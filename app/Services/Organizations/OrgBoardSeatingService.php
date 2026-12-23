@@ -53,14 +53,14 @@ class OrgBoardSeatingService
     {
         if (! in_array($election->kind, [Election::KIND_ORG_BOARD_OWNER, Election::KIND_ORG_BOARD_WORKER], true)) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] is not an org-board election.",
+                __('Election [:election_id] is not an org-board election.', ['election_id' => $election->id]),
                 'CGA Forms Catalog (F-ORG-003/004)'
             );
         }
 
         if (! in_array($election->status, [Election::STATUS_TABULATING, Election::STATUS_VOTING_CLOSED], true)) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] is not ready to certify (status: {$election->status}).",
+                __('Election [:election_id] is not ready to certify (status: :status).', ['election_id' => $election->id, 'status' => $election->status]),
                 'Art. II §2 · as implemented'
             );
         }
@@ -216,7 +216,7 @@ class OrgBoardSeatingService
 
         if ($tabulation === null) {
             throw new ConstitutionalViolation(
-                "Race [{$race->id}] has no complete tabulation. Certification requires every race counted.",
+                __('Race [:race_id] has no complete tabulation. Certification requires every race counted.', ['race_id' => $race->id]),
                 'CGA Forms Catalog (F-ORG-003/004)'
             );
         }

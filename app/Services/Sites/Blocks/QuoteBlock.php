@@ -23,7 +23,7 @@ class QuoteBlock extends BaseBlock
         $text = TextMarks::plain(is_string($input['text'] ?? null) ? $input['text'] : '', self::MAX);
         $lines = $this->lines(mb_substr($text, 0, self::MAX));
         if ($lines === []) {
-            throw new SiteRefused('Write the quote.');
+            throw new SiteRefused(__('Write the quote.'));
         }
 
         return ['text' => implode("\n", $lines), 'source' => $this->line($input, 'source', 160)];

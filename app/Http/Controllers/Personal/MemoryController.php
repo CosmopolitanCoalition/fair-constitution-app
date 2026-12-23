@@ -40,7 +40,7 @@ class MemoryController extends Controller
     {
         $this->ownerOnly($r);
         $d = $r->validate(['text' => ['required', 'string', 'max:'.Memories::TEXT], 'kind' => ['nullable', Rule::in(Memories::KINDS)]]);
-        abort_unless($this->memories->enabled($this->uid($r)), 422, 'Memory is switched off. Switch it on to add a memory.');
+        abort_unless($this->memories->enabled($this->uid($r)), 422, __('Memory is switched off. Switch it on to add a memory.'));
 
         return $this->done($r, fn () => $this->memories->keep($this->uid($r), $d['text'], $d['kind'] ?? null));
     }
@@ -51,14 +51,14 @@ class MemoryController extends Controller
         $this->ownerOnly($r);
         $d = $r->validate(['text' => ['sometimes', 'required', 'string', 'max:'.Memories::TEXT], 'kind' => ['sometimes', Rule::in(Memories::KINDS)], 'pinned' => ['sometimes', 'boolean']]);
 
-        return $this->done($r, fn () => abort_if($this->memories->update($this->uid($r), $id, $d) === null, 404, 'That memory was not found.'));
+        return $this->done($r, fn () => abort_if($this->memories->update($this->uid($r), $id, $d) === null, 404, __('That memory was not found.')));
     }
 
     /** Keep a memory the assistant proposed. */
     public function confirm(Request $r, string $id): JsonResponse
     {
         $this->ownerOnly($r);
-        abort_unless($this->memories->confirm($this->uid($r), $id), 404, 'That proposal was not found.');
+        abort_unless($this->memories->confirm($this->uid($r), $id), 404, __('That proposal was not found.'));
 
         return response()->json($this->state($r));
     }
@@ -66,7 +66,7 @@ class MemoryController extends Controller
     public function destroy(Request $r, string $id): JsonResponse
     {
         $this->ownerOnly($r);
-        abort_unless($this->memories->delete($this->uid($r), $id), 404, 'That memory was not found.');
+        abort_unless($this->memories->delete($this->uid($r), $id), 404, __('That memory was not found.'));
 
         return response()->json($this->state($r));
     }
@@ -107,7 +107,7 @@ class MemoryController extends Controller
     /** A guest or a locked shared display never reaches a member's memory. */
     private function ownerOnly(Request $r): void
     {
-        abort_if(DisplaySession::mode($r) !== null, 403, 'Memory is private. It is not shown on a shared display in guest mode.');
+        abort_if(DisplaySession::mode($r) !== null, 403, __('Memory is private. It is not shown on a shared display in guest mode.'));
     }
 
     /** Runs a change and answers with the page state. A plain refusal from the store becomes a 422. */

@@ -80,8 +80,8 @@ class PeerContact
                 return;
             }
             self::noteError(rtrim($baseUrl, '/'), $e instanceof ConnectionException
-                ? 'The other node did not answer. It may be switched off, or its address may have changed.'
-                : 'This node could not send a message to the other node.');
+                ? __('The other node did not answer. It may be switched off, or its address may have changed.')
+                : __('This node could not send a message to the other node.'));
         } catch (\Throwable) {
             // A note is never a reason for a message to fail.
         }
@@ -107,11 +107,11 @@ class PeerContact
     {
         return match (true) {
             $status >= 200 && $status < 400 => null,
-            $status === 401, $status === 403 => 'The other node did not accept the signature of this node. Its trust in this node may have ended.',
-            $status === 404 => 'The other node does not take this kind of message, or its links to other nodes are switched off.',
-            $status === 429 => 'The other node asked this node to send fewer messages for a while.',
-            $status >= 500 => 'The other node had a fault and did not take the message.',
-            default => 'The other node refused the message.',
+            $status === 401, $status === 403 => __('The other node did not accept the signature of this node. Its trust in this node may have ended.'),
+            $status === 404 => __('The other node does not take this kind of message, or its links to other nodes are switched off.'),
+            $status === 429 => __('The other node asked this node to send fewer messages for a while.'),
+            $status >= 500 => __('The other node had a fault and did not take the message.'),
+            default => __('The other node refused the message.'),
         };
     }
 

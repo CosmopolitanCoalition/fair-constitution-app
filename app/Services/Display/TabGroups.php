@@ -44,11 +44,11 @@ class TabGroups
     {
         $name = self::cleanName($name);
         if ($name === '') {
-            return 'Give the group a name.';
+            return __('Give the group a name.');
         }
         $count = DB::table('display_tab_groups')->where('user_id', $userId)->where('display_key', $displayKey)->count();
         if ($count >= self::MAX_GROUPS) {
-            return 'This display has the most groups it can keep. Close one first.';
+            return __('This display has the most groups it can keep. Close one first.');
         }
         $last = (int) DB::table('display_tab_groups')->where('user_id', $userId)->where('display_key', $displayKey)->max('position');
         DB::table('display_tab_groups')->insert([

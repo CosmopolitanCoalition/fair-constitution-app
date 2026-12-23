@@ -52,7 +52,7 @@ class S1_5 extends BaseStepPage
         return [
             'status' => $node->statusFor($userId),
             'finished' => $node->firstStepDone($userId),
-            'examples' => self::EXAMPLES,
+            'examples' => \App\Support\Words::of(self::EXAMPLES),
             'interview' => [
                 'questions' => GetToKnow::questions($role),
                 'tiles' => GetToKnow::TILES,
@@ -69,7 +69,7 @@ class S1_5 extends BaseStepPage
         return [
             'status' => ['source' => 'none', 'daily_requests' => 0, 'used' => 0],
             'finished' => false,
-            'examples' => self::EXAMPLES,
+            'examples' => \App\Support\Words::of(self::EXAMPLES),
             'interview' => [
                 'questions' => GetToKnow::questions($ctx['role'] ?? null),
                 'tiles' => GetToKnow::TILES,

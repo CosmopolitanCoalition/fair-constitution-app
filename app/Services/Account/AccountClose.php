@@ -166,14 +166,14 @@ class AccountClose
     {
         $reason = trim($reason);
         if ($reason === '') {
-            return 'Write why the account is reopened, for example the date the person asked.';
+            return __('Write why the account is reopened, for example the date the person asked.');
         }
         $row = $this->ready() ? DB::table('account_closures')->where('user_id', $userId)->whereNull('reopened_at')->orderByDesc('closed_at')->first() : null;
         if ($row === null) {
-            return 'This account is not closed.';
+            return __('This account is not closed.');
         }
         if ($row->purged_at !== null || now()->greaterThanOrEqualTo($row->purge_after)) {
-            return 'The waiting period has ended. The account can no longer be reopened.';
+            return __('The waiting period has ended. The account can no longer be reopened.');
         }
         DB::transaction(function () use ($row, $userId, $byId, $reason) {
             DB::table('users')->where('id', $userId)->update(['status' => $row->previous_status ?: 'registered', 'updated_at' => now()]);
@@ -224,7 +224,7 @@ class AccountClose
                 ->whereIn('g.credential_id', $chunk)->whereNull('g.revoked_at')->get(['g.id', 'g.grantee_type', 'g.grantee_id', 's.name']);
             foreach ($grants as $g) {
                 $title = 'A shared key stops working';
-                $body = sprintf('%s closed their account. The key "%s" they shared with you no longer works.', $name !== '' ? $name : 'A person', (string) $g->name);
+                $body = __(':value closed their account. The key ":name" they shared with you no longer works.', ['value' => $name !== '' ? $name : 'A person', 'name' => (string) $g->name]);
                 $kind = $g->grantee_type === 'organization' ? 'organization' : 'person';
                 rescue(fn () => app(Notifier::class)->signal('account', $kind, (string) $g->grantee_id, 2, $title, $body, 'account-close:'.$g->id, $kind === 'organization' ? ['members' => 'officers'] : []), null, false);
                 $out['notified'][] = ['type' => (string) $g->grantee_type, 'id' => (string) $g->grantee_id];

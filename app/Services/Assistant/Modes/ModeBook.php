@@ -132,7 +132,7 @@ class ModeBook
     public function save(string $userId, string $key, array $data, string $scope = 'person', ?string $householdId = null): ?string
     {
         if (! $this->ready()) {
-            return 'Modes cannot be saved on this box yet.';
+            return __('Modes cannot be saved on this box yet.');
         }
         $owner = $this->owner($userId, $scope, $householdId);
         if (is_string($owner)) {
@@ -141,12 +141,12 @@ class ModeBook
         $clean = self::clean(['key' => $key] + $data);
         // "idle" and "data" are addresses of the settings page itself, so a mode cannot be saved under them.
         if ($clean === null || in_array($clean['key'], ['idle', 'data'], true)) {
-            return 'Give the mode a short name made of letters.';
+            return __('Give the mode a short name made of letters.');
         }
         $where = ['owner_kind' => $owner[0], 'owner_id' => $owner[1], 'mode_key' => $clean['key']];
         $exists = DB::table('assistant_modes')->where($where)->exists();
         if (! $exists && DB::table('assistant_modes')->where('owner_kind', $owner[0])->where('owner_id', $owner[1])->count() >= self::MAX_MODES) {
-            return 'There are as many modes as can be kept. Remove one first.';
+            return __('There are as many modes as can be kept. Remove one first.');
         }
         $row = [
             'name' => $clean['name'], 'layout' => json_encode($clean['layout']), 'primed' => json_encode($clean['primed']),
@@ -167,7 +167,7 @@ class ModeBook
     public function remove(string $userId, string $key, string $scope = 'person', ?string $householdId = null): ?string
     {
         if (! $this->ready()) {
-            return 'Modes cannot be changed on this box yet.';
+            return __('Modes cannot be changed on this box yet.');
         }
         $owner = $this->owner($userId, $scope, $householdId);
         if (is_string($owner)) {
@@ -176,7 +176,7 @@ class ModeBook
         $gone = DB::table('assistant_modes')->where(['owner_kind' => $owner[0], 'owner_id' => $owner[1], 'mode_key' => $key])->delete();
         $this->forget($userId, $owner);
 
-        return $gone > 0 ? null : 'There is no such mode to remove.';
+        return $gone > 0 ? null : __('There is no such mode to remove.');
     }
 
     /**
@@ -297,7 +297,7 @@ class ModeBook
             return ['person', $userId];
         }
         if ($scope !== 'household' || $householdId === null || ! $this->mayEditHousehold($userId, $householdId)) {
-            return 'Only an adult of the household changes the household modes.';
+            return __('Only an adult of the household changes the household modes.');
         }
 
         return ['household', $householdId];

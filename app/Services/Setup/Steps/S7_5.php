@@ -88,7 +88,7 @@ class S7_5 extends ConnectStepPage
             $summary[] = 'Digest at '.$time;
         }
 
-        return ['next' => null, 'summary' => $summary === [] ? 'Not now' : implode(', ', $summary), 'reload' => false];
+        return ['next' => null, 'summary' => $summary === [] ? __('Not now') : implode(', ', $summary), 'reload' => false];
     }
 
     public function probe(?User $user): ?string

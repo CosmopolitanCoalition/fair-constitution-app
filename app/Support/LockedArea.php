@@ -278,14 +278,14 @@ class LockedArea
     public static function lock(string $userId, string $kind, string $id): ?string
     {
         if (! self::ready() || ! in_array($kind, self::KINDS, true) || ! Str::isUuid($id)) {
-            return 'That cannot be locked.';
+            return __('That cannot be locked.');
         }
         if (isset(self::OWNED[$kind])) {
             [$table, $soft] = self::OWNED[$kind];
             $mine = Schema::hasTable($table) && DB::table($table)->where('id', $id)->where('user_id', $userId)
                 ->when($soft, fn ($q) => $q->whereNull('deleted_at'))->exists();
             if (! $mine) {
-                return 'You can lock only your own items.';
+                return __('You can lock only your own items.');
             }
         }
         if (isset(self::GROUPINGS[$kind])) {
@@ -293,14 +293,14 @@ class LockedArea
             $mine = Schema::hasTable(self::GROUPING_TABLE) && DB::table(self::GROUPING_TABLE)->where('id', $id)->where('user_id', $userId)
                 ->where('kind', self::GROUPINGS[$kind])->exists();
             if (! $mine) {
-                return 'You can lock only your own items.';
+                return __('You can lock only your own items.');
             }
         }
         if (DB::table('locked_areas')->where('user_id', $userId)->where('kind', $kind)->where('item_id', $id)->exists()) {
             return null;
         }
         if (DB::table('locked_areas')->where('user_id', $userId)->count() >= self::MAX_LOCKS) {
-            return 'You have the most locked items one person can keep.';
+            return __('You have the most locked items one person can keep.');
         }
         DB::table('locked_areas')->insert(['id' => (string) Str::uuid(), 'user_id' => $userId, 'kind' => $kind, 'item_id' => $id, 'created_at' => now()]);
 
@@ -370,10 +370,10 @@ class LockedArea
     public static function pinProblem(string $pin): ?string
     {
         if (! preg_match('/^\d{6,12}$/', $pin)) {
-            return 'The PIN is 6 to 12 digits.';
+            return __('The PIN is 6 to 12 digits.');
         }
         if (count(array_unique(str_split($pin))) === 1 || str_contains('0123456789012', $pin) || str_contains('9876543210987', $pin)) {
-            return 'That PIN is too easy to guess. Pick another one.';
+            return __('That PIN is too easy to guess. Pick another one.');
         }
 
         return null;

@@ -74,7 +74,7 @@ class TrainingCompletion implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'Completing a training is a person\'s own act. System filing is not defined.',
+                __('Completing a training is a person\'s own act. System filing is not defined.'),
                 'CGA Forms Catalog (F-EDU-001)'
             );
         }
@@ -86,14 +86,14 @@ class TrainingCompletion implements FormHandler
 
         if ($trackKey === '' || $moduleKey === '') {
             throw new ConstitutionalViolation(
-                'A completion names its track and module.',
+                __('A completion names its track and module.'),
                 'CGA Forms Catalog (F-EDU-001)'
             );
         }
 
         if (($payload['passed'] ?? null) !== true) {
             throw new ConstitutionalViolation(
-                'Only a PASSED comprehension check files a completion. A failed attempt is never recorded (retakes are unlimited by design).',
+                __('Only a PASSED comprehension check files a completion. A failed attempt is never recorded (retakes are unlimited by design).'),
                 'K2_ENGINE_PLAN §3.5 · as implemented'
             );
         }
@@ -102,7 +102,7 @@ class TrainingCompletion implements FormHandler
 
         if (! is_int($score) || $score < 0 || $score > 100) {
             throw new ConstitutionalViolation(
-                'A completion carries its integer score (0–100).',
+                __('A completion carries its integer score (0–100).'),
                 'CGA Forms Catalog (F-EDU-001)'
             );
         }
@@ -118,7 +118,7 @@ class TrainingCompletion implements FormHandler
 
         if ($module === null) {
             throw new ConstitutionalViolation(
-                'This training does not exist. Completions name a published module of a live track.',
+                __('This training does not exist. Completions name a published module of a live track.'),
                 'CGA Forms Catalog (F-EDU-001)'
             );
         }
@@ -176,7 +176,7 @@ class TrainingCompletion implements FormHandler
         foreach ($payload as $key => $value) {
             if (in_array(strtolower((string) $key), self::FORBIDDEN_KEYS, true)) {
                 throw new ConstitutionalViolation(
-                    'A completion records the pass, never answers. The learner\'s or the correct ones.',
+                    __('A completion records the pass, never answers. The learner\'s or the correct ones.'),
                     'K2_ENGINE_PLAN §2 (the answer-key rail)'
                 );
             }

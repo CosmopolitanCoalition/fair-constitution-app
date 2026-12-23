@@ -58,7 +58,7 @@ class SecurityController extends Controller
     {
         $d = $request->validate(['code' => 'required|string|max:20']);
         $codes = $twoFactor->confirm((string) $request->user()->id, $d['code']);
-        abort_if($codes === null, 422, 'That code is not right. Check the clock on your phone.');
+        abort_if($codes === null, 422, __('That code is not right. Check the clock on your phone.'));
 
         // The recovery codes are returned here and nowhere else.
         return response()->json(['recovery_codes' => $codes]);
@@ -90,7 +90,7 @@ class SecurityController extends Controller
     public function addPasskey(Request $request, Passkeys $passkeys)
     {
         $d = $request->validate(['name' => 'nullable|string|max:80', 'clientDataJSON' => 'required|string|max:4000', 'attestationObject' => 'required|string|max:12000']);
-        abort_unless($passkeys->register($request, (string) $request->user()->id, (string) ($d['name'] ?? ''), $d['clientDataJSON'], $d['attestationObject']), 422, 'That passkey could not be added.');
+        abort_unless($passkeys->register($request, (string) $request->user()->id, (string) ($d['name'] ?? ''), $d['clientDataJSON'], $d['attestationObject']), 422, __('That passkey could not be added.'));
 
         return response()->noContent(201);
     }
@@ -108,7 +108,7 @@ class SecurityController extends Controller
         abort_unless((bool) $request->user()->is_operator, 403);
         $d = $request->validate(['email' => 'required|string|email|max:255', 'clear_second_factor' => 'nullable|boolean']);
         $userId = DB::table('users')->where('email', mb_strtolower(trim($d['email'])))->whereNull('deleted_at')->value('id');
-        abort_unless($userId, 422, 'No account on this box has that email.');
+        abort_unless($userId, 422, __('No account on this box has that email.'));
         $token = Str::random(48);
         DB::table('account_reset_links')->where('user_id', $userId)->whereNull('used_at')->update(['used_at' => now(), 'updated_at' => now()]);
         DB::table('account_reset_links')->insert([
@@ -144,14 +144,14 @@ class SecurityController extends Controller
         $uid = (string) $request->user()->id;
         if (! empty($d['credential_id'])) {
             $c = DB::table('user_secrets')->where('id', $d['credential_id'])->first();
-            abort_unless($c && $access->manages($uid, $c) && ! in_array($c->kind ?? null, [CredentialAccess::ASSET_KIND, CredentialAccess::ORG_ACCOUNT_KIND], true), 422, 'Pick a stored secret you own for the client secret.');
+            abort_unless($c && $access->manages($uid, $c) && ! in_array($c->kind ?? null, [CredentialAccess::ASSET_KIND, CredentialAccess::ORG_ACCOUNT_KIND], true), 422, __('Pick a stored secret you own for the client secret.'));
         }
         $row = [
             'name' => $d['name'], 'issuer' => rtrim($d['issuer'], '/'), 'client_id' => $d['client_id'], 'credential_id' => $d['credential_id'] ?? null,
             'scopes' => trim((string) ($d['scopes'] ?? '')) ?: 'openid email profile',
             'enabled' => $d['enabled'] ?? true, 'allow_registration' => $d['allow_registration'] ?? false, 'updated_at' => now(),
         ];
-        abort_if($oidc->discovery((object) $row) === null, 422, 'That address did not return an OpenID Connect discovery document.');
+        abort_if($oidc->discovery((object) $row) === null, 422, __('That address did not return an OpenID Connect discovery document.'));
         DB::table('signin_providers')->where('slug', $d['slug'])->exists()
             ? DB::table('signin_providers')->where('slug', $d['slug'])->update($row)
             : DB::table('signin_providers')->insert($row + ['id' => (string) Str::uuid(), 'slug' => $d['slug'], 'created_by' => $uid, 'created_at' => now()]);

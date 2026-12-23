@@ -23,17 +23,17 @@ class ContactBlock extends BaseBlock
     {
         $kind = in_array($input['type'] ?? null, self::KINDS, true) ? (string) $input['type'] : 'text';
         $label = $this->line($input, 'label', 60);
-        $value = $this->line($input, 'value', 200, 'Write the contact details.');
+        $value = $this->line($input, 'value', 200, __('Write the contact details.'));
         if ($kind === 'email' && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
-            throw new SiteRefused('Write a whole email address.');
+            throw new SiteRefused(__('Write a whole email address.'));
         }
         if ($kind === 'phone' && preg_match('/^[0-9+() .\/-]{3,40}$/', $value) !== 1) {
-            throw new SiteRefused('Write the phone number with digits, spaces and the plus sign only.');
+            throw new SiteRefused(__('Write the phone number with digits, spaces and the plus sign only.'));
         }
         if ($kind === 'web') {
             $href = SafeLink::clean($value);
             if ($href === null || ! SafeLink::external($href)) {
-                throw new SiteRefused('A web address must start with https:// or http://.');
+                throw new SiteRefused(__('A web address must start with https:// or http://.'));
             }
             $value = $href;
         }

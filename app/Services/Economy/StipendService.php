@@ -98,7 +98,7 @@ class StipendService
     private function prepare(string $jurisdictionId, Currency $currency, array $recipients, string $treasuryAccountId, bool $joinTransaction): \Closure
     {
         if (! $this->enabled($jurisdictionId)) {
-            throw new RuntimeException('The civic stipend is disabled for this jurisdiction.');
+            throw new RuntimeException(__('The civic stipend is disabled for this jurisdiction.'));
         }
 
         $floor = (string) $this->settings->resolveInt($jurisdictionId, 'civic_stipend_floor', 50);
@@ -121,7 +121,7 @@ class StipendService
         }
 
         if ($lines === []) {
-            throw new RuntimeException('No eligible recipients: a stipend run with nobody to pay is not a run.');
+            throw new RuntimeException(__('No eligible recipients: a stipend run with nobody to pay is not a run.'));
         }
 
         // 2. Funding, and the short-pay ratio if the treasury cannot cover it.

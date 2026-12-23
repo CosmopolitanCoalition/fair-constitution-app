@@ -96,11 +96,11 @@ final class Placeholders
     public static function refusal(string $kind): string
     {
         return match ($kind) {
-            'secret' => 'A key or a password is never kept in a routine. Leave this empty, and connect the service on the Services page.',
-            'time' => 'Write the time of day as hour:minute, for example 07:30.',
-            'minutes' => 'Write a number of minutes from 1 to 1440.',
-            'level' => 'Write a level from 0 to 100.',
-            default => 'This value cannot be kept. It may not hold a key, a password, an email address, a phone number or a web address.',
+            'secret' => __('A key or a password is never kept in a routine. Leave this empty, and connect the service on the Services page.'),
+            'time' => __('Write the time of day as hour:minute, for example 07:30.'),
+            'minutes' => __('Write a number of minutes from 1 to 1440.'),
+            'level' => __('Write a level from 0 to 100.'),
+            default => __('This value cannot be kept. It may not hold a key, a password, an email address, a phone number or a web address.'),
         };
     }
 

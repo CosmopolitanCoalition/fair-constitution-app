@@ -98,7 +98,7 @@ class MessengerController extends Controller
         } catch (ConstitutionalViolation $e) {
             abort(403, $e->getMessage());
         } catch (\Throwable $e) {
-            abort(503, 'Posting could not be confirmed. Your draft has been kept; try again.');
+            abort(503, __('Posting could not be confirmed. Your draft has been kept; try again.'));
         }
 
         return response()->json(['sent' => true], 201);

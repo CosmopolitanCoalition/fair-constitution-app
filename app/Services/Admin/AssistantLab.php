@@ -97,7 +97,7 @@ class AssistantLab
     /** The notes as one plain text file. Dropped notes are left out. */
     public function export(string $userId): string
     {
-        $out = ['Assistant lab notes', 'Written by the box owner for a developer. Exported '.now()->utc()->format('Y-m-d H:i').' UTC.', ''];
+        $out = ['Assistant lab notes', __('Written by the box owner for a developer. Exported :date UTC.', ['date' => now()->utc()->format('Y-m-d H:i')]), ''];
         $n = 0;
         foreach ($this->notes($userId) as $note) {
             if ($note['status'] === 'dropped') {
@@ -113,7 +113,7 @@ class AssistantLab
             $out[] = '';
         }
         if ($n === 0) {
-            $out[] = 'There are no notes.';
+            $out[] = __('There are no notes.');
         }
 
         return implode("\n", $out)."\n";

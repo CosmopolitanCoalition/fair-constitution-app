@@ -150,8 +150,7 @@ class Organization extends Model
         static::saving(function (self $org) {
             if ($org->is_cgc && $org->ip_is_public_domain === false) {
                 throw new \RuntimeException(
-                    'A Common Good Corporation\'s intellectual property is ALWAYS public domain: '
-                    .'ip_is_public_domain cannot flip false on a CGC (Art. III §5).'
+                    __('A Common Good Corporation\'s intellectual property is ALWAYS public domain: ip_is_public_domain cannot flip false on a CGC (Art. III §5).')
                 );
             }
 
@@ -160,7 +159,7 @@ class Organization extends Model
             // the dedications already stand and the charter says so.
             if ($org->exists && $org->getOriginal('public_domain_charter') === true && $org->public_domain_charter === false) {
                 throw new \RuntimeException(
-                    'The public-domain charter is irreversible: public_domain_charter cannot flip false once adopted.'
+                    __('The public-domain charter is irreversible: public_domain_charter cannot flip false once adopted.')
                 );
             }
         });

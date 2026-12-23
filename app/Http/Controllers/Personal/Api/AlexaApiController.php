@@ -45,12 +45,12 @@ class AlexaApiController extends Controller
         try {
             $at = Carbon::parse((string) $request->input('request.timestamp'));
         } catch (\Throwable) {
-            abort(400, 'The time of the request cannot be read.');
+            abort(400, __('The time of the request cannot be read.'));
         }
-        abort_if(abs(now()->getTimestamp() - $at->getTimestamp()) > self::FRESH_SECONDS, 400, 'The request is too old.');
+        abort_if(abs(now()->getTimestamp() - $at->getTimestamp()) > self::FRESH_SECONDS, 400, __('The request is too old.'));
         $skill = (string) ($request->input('context.System.application.applicationId') ?? $request->input('session.application.applicationId') ?? '');
         $own = trim((string) config('services.alexa.skill_id', ''));
-        abort_if($own !== '' && ! hash_equals($own, $skill), 403, 'This skill is not the skill of this box.');
+        abort_if($own !== '' && ! hash_equals($own, $skill), 403, __('This skill is not the skill of this box.'));
 
         $type = (string) $request->input('request.type');
         if ($type === 'LaunchRequest') {

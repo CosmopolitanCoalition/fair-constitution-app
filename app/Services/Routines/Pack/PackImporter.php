@@ -59,8 +59,8 @@ class PackImporter
         }
         if (count($data['flows']) > self::MAX_FLOWS) {
             $reports[] = ['key' => 'more', 'name' => 'More flows', 'group' => 'tools', 'routine_id' => null, 'trigger' => '', 'lines' => [], 'fills' => [],
-                'left_out' => [(count($data['flows']) - self::MAX_FLOWS).' more flows were not brought in. One package brings in at most '.self::MAX_FLOWS.' flows. Bring the others in with a second file.'],
-                'problem' => 'Not brought in.'];
+                'left_out' => [__(':count more flows were not brought in. One package brings in at most :max_flows flows. Bring the others in with a second file.', ['count' => (count($data['flows']) - self::MAX_FLOWS), 'max_flows' => self::MAX_FLOWS])],
+                'problem' => __('Not brought in.')];
         }
 
         return ['flows' => $reports, 'features' => count($data['features']), 'made' => $made];
@@ -74,29 +74,29 @@ class PackImporter
     public static function parse(string $text): array|string
     {
         if (trim($text) === '' || strlen($text) > self::MAX_FILE_BYTES) {
-            return 'The file is empty or too large.';
+            return __('The file is empty or too large.');
         }
         try {
             $d = json_decode($text, true, 64, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            return 'The file is not a feature package. It could not be read.';
+            return __('The file is not a feature package. It could not be read.');
         }
         if (! is_array($d) || array_is_list($d)) {
-            return 'The file is not a feature package.';
+            return __('The file is not a feature package.');
         }
         if (($d['format'] ?? null) !== self::FORMAT || ($d['version'] ?? null) !== self::VERSION) {
-            return 'The file is not a feature package of a version this box reads.';
+            return __('The file is not a feature package of a version this box reads.');
         }
         if (array_diff(array_map('strval', array_keys($d)), self::FILE_FIELDS) !== []) {
-            return 'The file has a field this box does not read.';
+            return __('The file has a field this box does not read.');
         }
         foreach (['features', 'flows'] as $k) {
             if (isset($d[$k]) && (! is_array($d[$k]) || ! array_is_list($d[$k]))) {
-                return 'The '.$k.' of the file are not a list.';
+                return __('The :value of the file are not a list.', ['value' => $k]);
             }
         }
         if (empty($d['flows'])) {
-            return 'The file holds no flows.';
+            return __('The file holds no flows.');
         }
 
         return ['features' => $d['features'] ?? [], 'flows' => $d['flows']];
@@ -110,16 +110,16 @@ class PackImporter
     private function one(string $userId, mixed $flow, int $index): array
     {
         $mapper = new FlowMapper;
-        $m = is_array($flow) && ! array_is_list($flow) ? $mapper->map($flow, $index) : 'The flow is not in the right shape.';
+        $m = is_array($flow) && ! array_is_list($flow) ? $mapper->map($flow, $index) : __('The flow is not in the right shape.');
         if (is_string($m)) {
             return ['key' => 'flow-'.($index + 1), 'name' => 'Flow '.($index + 1), 'group' => 'tools', 'routine_id' => null, 'trigger' => '',
-                'lines' => [], 'fills' => [], 'left_out' => [], 'problem' => 'Not brought in. '.$m];
+                'lines' => [], 'fills' => [], 'left_out' => [], 'problem' => __('Not brought in.').' '.$m];
         }
         $steps = $this->checked($userId, $m);
         $report = ['key' => $m['key'], 'name' => $m['name'], 'group' => $m['group'], 'routine_id' => null, 'trigger' => $m['trigger'],
             'lines' => $m['lines'], 'fills' => $m['fills'], 'left_out' => $m['left_out'], 'problem' => null];
         if (is_string($steps)) {
-            return ['problem' => 'Not brought in. '.$steps] + $report;
+            return ['problem' => __('Not brought in.').' '.$steps] + $report;
         }
         $report['lines'] = $steps['lines'];
         // Every value that was taken out is listed. Those still in the steps are open for the person to fill.
@@ -128,7 +128,7 @@ class PackImporter
         $report['fills'] = array_map(fn ($f) => $f + ['open' => in_array($f['key'], $open, true)], $m['fills']);
         $saved = $this->save($userId, $m, $steps['steps'], $report['left_out']);
         if (is_string($saved)) {
-            return ['problem' => 'Not brought in. '.$saved] + $report;
+            return ['problem' => __('Not brought in.').' '.$saved] + $report;
         }
         $report['routine_id'] = $saved['id'];
         $report['name'] = $saved['name'];
@@ -165,10 +165,10 @@ class PackImporter
             }
             $one = $flow->clean($userId, [$alone]);
             if (is_string($one)) {
-                $reason = 'It could not be checked: '.$one;
-                $steps[$i] = ['id' => $s['id'], 'kind' => 'say', 'label' => 'To fill in', 'text' => mb_substr('This step is not filled in yet. '.$reason, 0, 300)]
+                $reason = __('It could not be checked: :one', ['one' => $one]);
+                $steps[$i] = ['id' => $s['id'], 'kind' => 'say', 'label' => __('To fill in'), 'text' => mb_substr(__('This step is not filled in yet.').' '.$reason, 0, 300)]
                     + (isset($s['next']) ? ['next' => $s['next']] : []);
-                $lines[$i] = ['n' => $i + 1, 'label' => 'To fill in', 'state' => 'marked', 'reason' => $reason];
+                $lines[$i] = ['n' => $i + 1, 'label' => __('To fill in'), 'state' => 'marked', 'reason' => $reason];
             }
         }
         // A link may name a step id that the engine gives a new form. Links to unknown ids go to the next step.
@@ -180,9 +180,9 @@ class PackImporter
             // end of a long flow) becomes a marked step, so the rest of the flow is still brought in.
             foreach (['then', 'else'] as $way) {
                 if (isset($s[$way]) && $s[$way] !== 'end' && ! in_array($s[$way], $ids, true)) {
-                    $reason = 'It was a test that went on to a step that is not in the routine.';
-                    $steps[$i] = ['id' => $s['id'], 'kind' => 'say', 'label' => 'To fill in', 'text' => 'This step is not filled in yet. '.$reason];
-                    $lines[$i] = ['n' => $i + 1, 'label' => 'To fill in', 'state' => 'marked', 'reason' => $reason];
+                    $reason = __('It was a test that went on to a step that is not in the routine.');
+                    $steps[$i] = ['id' => $s['id'], 'kind' => 'say', 'label' => __('To fill in'), 'text' => __('This step is not filled in yet.').' '.$reason];
+                    $lines[$i] = ['n' => $i + 1, 'label' => __('To fill in'), 'state' => 'marked', 'reason' => $reason];
                     break;
                 }
             }
@@ -205,7 +205,7 @@ class PackImporter
     {
         $phrase = $m['phrase'];
         if ($phrase !== null && DB::table('routines')->where('user_id', $userId)->whereNull('deleted_at')->where('phrase', $phrase)->exists()) {
-            $leftOut[] = 'Another routine of yours already starts with the words of this flow. The words were left out.';
+            $leftOut[] = __('Another routine of yours already starts with the words of this flow. The words were left out.');
             $phrase = null;
         }
         $base = mb_substr((string) $m['name'], 0, 74);

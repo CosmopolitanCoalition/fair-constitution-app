@@ -78,7 +78,7 @@ class SetLocale
             return (string) $session;
         }
 
-        $negotiated = $this->negotiate((string) $request->header('Accept-Language', ''));
+        $negotiated = self::negotiate((string) $request->header('Accept-Language', ''));
         if ($negotiated !== null) {
             return $negotiated;
         }
@@ -92,7 +92,7 @@ class SetLocale
     }
 
     /** Map the highest-q Accept-Language tag onto a supported locale. */
-    private function negotiate(string $header): ?string
+    public static function negotiate(string $header): ?string
     {
         foreach (explode(',', $header) as $part) {
             $tag = strtolower(trim(explode(';', $part)[0]));

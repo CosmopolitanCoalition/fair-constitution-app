@@ -220,7 +220,7 @@ assert_contains "the stick holds the app image of the light install" "$S/images/
 R="$S/release/download/v$V"
 ( cd "$R" && sha256sum -c --quiet SHA256SUMS ) >/dev/null 2>&1 && pass "the light release on the stick equals its checksum list" || fail "the light release on the stick has no good checksum list"
 assert_contains "the light release names its app image by its checksum" "$R/images-$V.txt" "app_id=sha256:"
-tar -tzf "$R/cga-assets-$V.tar.gz" 2>/dev/null | grep -q '^public/build/manifest.json$' && pass "the light release holds the interface" || fail "the light release holds no interface"
+tar -tzf "$R/cga-assets-$V.tar.gz" 2>/dev/null | grep '^public/build/manifest.json$' >/dev/null && pass "the light release holds the interface" || fail "the light release holds no interface"
 assert_file "the rule that chooses the install kind is on the stick" "$S/light_lib.sh"
 assert_contains "each container image is saved (the cache)" "$B/log" "docker save -o $S/images/03-redis_7.4-alpine.tar.part redis:7.4-alpine"
 assert_contains "the image list names each file" "$S/images/images.list" "03-redis_7.4-alpine.tar"
@@ -250,7 +250,7 @@ stub "$B/dbin" docker 'case "$*" in "exec fc_app test -f /var/www/html/vendor/au
 exec "$STUB_REAL_DOCKER" "$@"'
 build env "$GOOD_ISO" PATH="$B/dbin:$B/bin:$REAL_PATH" STUB_NOVENDOR="$B/novendor" STUB_REAL_DOCKER="$B/bin/docker" CGA_USB_STAGE="$B/vol" CGA_USB_OUT="$B/vol-out/usb.iso"; rc=$?
 assert_eq "a box that keeps the libraries in the volume of the app makes an image" "$rc" "0"
-tar -tzf "$B/vol/statecraft/code/statecraft-code.tar.gz" 2>/dev/null | grep -q '^./vendor/autoload.php$' && pass "the libraries of the volume are on the stick" || fail "the libraries of the volume are not on the stick"
+tar -tzf "$B/vol/statecraft/code/statecraft-code.tar.gz" 2>/dev/null | grep '^./vendor/autoload.php$' >/dev/null && pass "the libraries of the volume are on the stick" || fail "the libraries of the volume are not on the stick"
 mv "$B/novendor/vendor" "$B/src/vendor"
 
 # ── (5) the first start of the box ─────────────────────────────────────────────────────────────
@@ -275,12 +275,15 @@ new_box() {
 case "$*" in
   *"baseline:fetch --state"*)
     n=$(cat "$STUB_DIR/polls" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$STUB_DIR/polls"
+    [ "$n" -gt "${STUB_SILENT:-0}" ] || exit 1
     if [ ! -f "$STUB_DIR/started" ]; then echo "{\"state\":\"fetched\",\"error\":null}"
     elif [ "$n" -lt 4 ]; then mkdir -p "$marks"; : > "$marks/jurisdictions.loaded"; echo "{\"state\":\"loading\",\"error\":null}"
     else mkdir -p "$marks"; : > "$marks/legislatures.loaded"
       printf "jurisdictions\t3\t3\nlegislatures\t2\t%s\n" "${STUB_COUNT:-2}" > "$marks/counts.tsv"
       echo "{\"state\":\"${STUB_END:-loaded}\",\"error\":null}"; fi;;
-  *"baseline:fetch"*) : > "$STUB_DIR/started";;
+  *"baseline:fetch"*) : > "$STUB_DIR/started"
+    a=$(cat "$STUB_DIR/asks" 2>/dev/null || echo 0); a=$((a + 1)); echo "$a" > "$STUB_DIR/asks"
+    [ "$a" -gt "${STUB_BUSY:-0}" ] || { echo busy; exit 1; };;
   *"get-started.sh"*) [ -f "$STUB_DIR/fail-start" ] && exit 1; echo "pwd=$PWD" >> "$STUB_LOG";;
 esac; exit 0'
 }
@@ -294,6 +297,17 @@ assert_contains "the changed file is named" "$F/out.txt" "a file of the stick ch
 assert_absent "nothing is installed after a changed file" "$F/log" "apt-get"
 assert_absent "no image is loaded after a changed file" "$F/log" "docker load"
 assert_no_path "the first start is not marked finished" "$F/root/var/lib/statecraft-firstboot/done"
+
+new_box after-a-cut
+STUB_SILENT=2 first env STUB_SILENT=2; rc=$?
+assert_eq "a first start that goes on while the app still starts ends well" "$rc" "0"
+assert_contains "it says that it waits for the app" "$F/out.txt" "Waiting for Statecraft to start"
+assert_eq "it asks for the load once" "$(grep -c 'artisan baseline:fetch$' "$F/log")" "1"
+
+new_box busy
+first env STUB_BUSY=99; rc=$?
+assert_eq "a load of before the cut that the app finds late is followed to its end" "$rc" "0"
+assert_eq "it asks for that load once" "$(cat "$F/asks")" "1"
 
 new_box good
 first env; rc=$?

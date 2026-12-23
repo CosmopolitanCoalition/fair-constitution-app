@@ -39,7 +39,7 @@ class ThreadsAdapter extends HttpPlatformAdapter
             $out[] = PostFileLinks::notPublic($this->named());
         }
         if ($draft->attachments === [] && trim($draft->text) === '') {
-            $out[] = 'A Threads post needs a text or a file.';
+            $out[] = __('A Threads post needs a text or a file.');
         }
 
         return $out;
@@ -63,7 +63,7 @@ class ThreadsAdapter extends HttpPlatformAdapter
             }
             $link = PostFileLinks::url($draft, $i);
             if ($link === null) {
-                return PostResult::failed('The post has no id yet, so Threads cannot fetch its files.', false);
+                return PostResult::failed(__('The post has no id yet, so Threads cannot fetch its files.'), false);
             }
             $body = ($file['kind'] ?? '') === 'video' ? ['media_type' => 'VIDEO', 'video_url' => $link] : ['media_type' => 'IMAGE', 'image_url' => $link];
             if ($several) {
@@ -137,12 +137,12 @@ class ThreadsAdapter extends HttpPlatformAdapter
                 return null;
             }
             if ($state === 'ERROR' || $state === 'EXPIRED') {
-                return PostResult::failed('Threads could not use the post or one of its files. Check the format and size of each file.', false);
+                return PostResult::failed(__('Threads could not use the post or one of its files. Check the format and size of each file.'), false);
             }
             $this->pause();
         }
 
-        return PostResult::failed('Threads did not finish the post in time. The box tries again later.', true);
+        return PostResult::failed(__('Threads did not finish the post in time. The box tries again later.'), true);
     }
 
     protected function known(Response $r): ?array

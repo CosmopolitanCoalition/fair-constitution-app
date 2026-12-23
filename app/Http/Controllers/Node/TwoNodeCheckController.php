@@ -37,7 +37,7 @@ class TwoNodeCheckController extends Controller
     public function run(Request $r): JsonResponse
     {
         if (! DisplaySession::operator($r)) {
-            return response()->json(['message' => 'Only the owner of this node runs the two-node check.'] + $this->check->view(), 403);
+            return response()->json(['message' => __('Only the owner of this node runs the two-node check.')] + $this->check->view(), 403);
         }
         $data = $r->validate(['node' => ['required', 'string', 'max:200']]);
         $result = $this->check->run($data['node'], $r->user());
@@ -52,7 +52,7 @@ class TwoNodeCheckController extends Controller
     public function cleanup(Request $r): JsonResponse
     {
         if (! DisplaySession::operator($r)) {
-            return response()->json(['message' => 'Only the owner of this node removes test rows.'] + $this->check->view(), 403);
+            return response()->json(['message' => __('Only the owner of this node removes test rows.')] + $this->check->view(), 403);
         }
         $this->check->cleanupPending();
 

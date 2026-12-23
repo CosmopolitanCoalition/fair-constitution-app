@@ -30,10 +30,10 @@ final class CalendarBooking
     {
         $cal = $this->calendarFor($userId, isset($d['calendar_id']) ? (string) $d['calendar_id'] : null);
         if ($cal === null) {
-            return ['status' => 'refused', 'code' => 404, 'reason' => self::NO_CALENDAR];
+            return ['status' => 'refused', 'code' => 404, 'reason' => __(self::NO_CALENDAR)];
         }
         if (! ($d['force'] ?? false) && $this->conflicts($userId, (string) $d['starts_at'], (string) $d['ends_at'])) {
-            return ['status' => 'refused', 'code' => 409, 'reason' => self::OVERLAP];
+            return ['status' => 'refused', 'code' => 409, 'reason' => __(self::OVERLAP)];
         }
         $id = (string) Str::uuid();
         DB::table('personal_events')->insert($this->row($d) + [
@@ -73,7 +73,7 @@ final class CalendarBooking
             ->where('starts_at', '>=', $from->utc()->format('Y-m-d H:i:s'))->where('starts_at', '<', $from->addDays(max(1, $days))->utc()->format('Y-m-d H:i:s'))
             ->orderBy('starts_at')->limit(25)->get(['title', 'starts_at', 'location']);
         if ($rows->isEmpty()) {
-            return $days === 1 ? 'Nothing is on your calendar today.' : 'Nothing is on your calendar today or tomorrow.';
+            return $days === 1 ? __('Nothing is on your calendar today.') : __('Nothing is on your calendar today or tomorrow.');
         }
 
         return "Your calendar:\n".$rows->map(fn ($e) => '- '.CarbonImmutable::parse((string) $e->starts_at, 'UTC')->setTimezone($tz)->format('D j M H:i').'  '.$e->title

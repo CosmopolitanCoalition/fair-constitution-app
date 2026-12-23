@@ -199,7 +199,7 @@ class MonitorSources
     public function savePriorities(string $userId, object $source, array $given): ?string
     {
         if (! $this->keeps($userId, $source)) {
-            return 'Only the person who made this connection changes it.';
+            return __('Only the person who made this connection changes it.');
         }
         $table = [];
         foreach (array_keys(self::priorities($source)) as $key) {
@@ -216,11 +216,11 @@ class MonitorSources
     public function setOwner(string $userId, object $source, string $type, ?string $id): ?string
     {
         if (! $this->keeps($userId, $source)) {
-            return 'Only the person who made this connection changes it.';
+            return __('Only the person who made this connection changes it.');
         }
         $id = $type === 'person' ? $userId : (string) $id;
         if (! in_array($type, self::OWNER_TYPES, true) || ! Str::isUuid($id) || ! $this->belongsTo($userId, $type, $id)) {
-            return 'You can only pick yourself, or a household or organization you belong to.';
+            return __('You can only pick yourself, or a household or organization you belong to.');
         }
         DB::table('monitor_sources')->where('id', $source->id)->update(['owner_type' => $type, 'owner_id' => $id, 'updated_at' => now()]);
 
@@ -231,7 +231,7 @@ class MonitorSources
     public function saveNetworks(string $userId, object $source, array $names): ?string
     {
         if (! $this->keeps($userId, $source)) {
-            return 'Only the person who made this connection changes it.';
+            return __('Only the person who made this connection changes it.');
         }
         $clean = array_values(array_unique(array_filter(array_map(fn ($n) => mb_substr(trim((string) $n), 0, 80), $names), fn ($n) => $n !== '')));
         DB::table('monitor_sources')->where('id', $source->id)->update(['protected_networks' => json_encode(array_slice($clean, 0, 20)), 'updated_at' => now()]);

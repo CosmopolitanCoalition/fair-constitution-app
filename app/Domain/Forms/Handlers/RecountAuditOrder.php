@@ -62,7 +62,7 @@ class RecountAuditOrder implements FormHandler
 
         if ($cause === '') {
             throw new ConstitutionalViolation(
-                'F-ELB-006 requires a stated cause. Audit re-runs are never ordered silently.',
+                __('F-ELB-006 requires a stated cause. Audit re-runs are never ordered silently.'),
                 'CGA Forms Catalog (F-ELB-006)'
             );
         }
@@ -71,7 +71,7 @@ class RecountAuditOrder implements FormHandler
 
         if ($election === null) {
             throw new ConstitutionalViolation(
-                'F-ELB-006 targets an unknown election.',
+                __('F-ELB-006 targets an unknown election.'),
                 'CGA Forms Catalog (F-ELB-006)'
             );
         }
@@ -83,8 +83,7 @@ class RecountAuditOrder implements FormHandler
 
         if (! $certified) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] has no current certification. An audit re-run challenges a "
-                . 'sealed result.',
+                __('Election [:election_id] has no current certification. An audit re-run challenges a sealed result.', ['election_id' => $election->id]),
                 'CGA Forms Catalog (F-ELB-006)'
             );
         }
@@ -93,7 +92,7 @@ class RecountAuditOrder implements FormHandler
 
         if ($raceId !== null && ! $election->races()->whereKey($raceId)->exists()) {
             throw new ConstitutionalViolation(
-                "Race [{$raceId}] does not belong to election [{$election->id}].",
+                __('Race [:race_id] does not belong to election [:election_id].', ['race_id' => $raceId, 'election_id' => $election->id]),
                 'CGA Forms Catalog (F-ELB-006)'
             );
         }

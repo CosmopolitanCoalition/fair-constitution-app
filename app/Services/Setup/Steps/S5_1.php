@@ -81,7 +81,7 @@ class S5_1 extends ConnectStepPage
     {
         $choice = (string) $data['choice'];
         if ($choice === 'later') {
-            return ['next' => null, 'summary' => 'Not now', 'reload' => false];
+            return ['next' => null, 'summary' => __('Not now'), 'reload' => false];
         }
         $access = app(PublicAccess::class);
         if (! $access->ready()) {

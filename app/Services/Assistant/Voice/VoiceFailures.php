@@ -35,7 +35,7 @@ final class VoiceFailures
 
     public static function sentence(string $code): string
     {
-        return self::SENTENCES[$code] ?? self::SENTENCES['server_error'];
+        return __(self::SENTENCES[$code] ?? self::SENTENCES['server_error']);
     }
 
     /**

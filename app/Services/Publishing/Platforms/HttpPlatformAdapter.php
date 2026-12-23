@@ -81,7 +81,7 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
         $this->settings = $this->settingsOf($c);
         $token = $this->token($c);
         if (! is_string($token) || $token === '') {
-            return PostResult::failed('The account gives no valid sign-in. Sign in to '.$this->named().' again on the connections page.', false);
+            return PostResult::failed(__('The account gives no valid sign-in. Sign in to :named again on the connections page.', ['named' => $this->named()]), false);
         }
         $this->secrets[] = $token;
 
@@ -233,7 +233,7 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
     /** The failure for a file that is gone. */
     protected function gone(array $file): PostResult
     {
-        return PostResult::failed('The file '.mb_substr((string) ($file['name'] ?? ''), 0, 120).' is no longer in the media folder of the owner, so nothing was sent.', false);
+        return PostResult::failed(__('The file :name is no longer in the media folder of the owner, so nothing was sent.', ['name' => mb_substr((string) ($file['name'] ?? ''), 0, 120)]), false);
     }
 
     /** The type of content of a file, from its ending. */
@@ -331,21 +331,21 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
         $status = $r->status();
 
         return match (true) {
-            $status === 401 => PostResult::failed($name.' no longer accepts the sign-in of this account. Sign in again on the connections page.', false),
-            $status === 403 => PostResult::failed($name.' refused the post. The account may lack the permission to post, or the app may need approval from '.$name.'.'.$said, false),
-            $status === 404 => PostResult::failed($name.' did not find the page, channel or account this post goes to.'.$said, false),
-            $status === 413 => PostResult::failed('The file is too large for '.$name.'.', false),
-            $status === 408 || $status === 429 => PostResult::failed($name.' asked the box to wait. The box tries again later.', true),
-            $status >= 500 => PostResult::failed($name.' did not answer correctly. The box tries again later.', true),
-            $status >= 400 => PostResult::failed($name.' refused the post.'.$said, false),
-            default => PostResult::failed($name.' gave an answer the box did not understand.', false),
+            $status === 401 => PostResult::failed(__(':name no longer accepts the sign-in of this account. Sign in again on the connections page.', ['name' => $name]), false),
+            $status === 403 => PostResult::failed(__(':name refused the post. The account may lack the permission to post, or the app may need approval from :name.:said', ['name' => $name, 'said' => $said]), false),
+            $status === 404 => PostResult::failed(__(':name did not find the page, channel or account this post goes to.:said', ['name' => $name, 'said' => $said]), false),
+            $status === 413 => PostResult::failed(__('The file is too large for :name.', ['name' => $name]), false),
+            $status === 408 || $status === 429 => PostResult::failed(__(':name asked the box to wait. The box tries again later.', ['name' => $name]), true),
+            $status >= 500 => PostResult::failed(__(':name did not answer correctly. The box tries again later.', ['name' => $name]), true),
+            $status >= 400 => PostResult::failed(__(':name refused the post.', ['name' => $name]).$said, false),
+            default => PostResult::failed(__(':name gave an answer the box did not understand.', ['name' => $name]), false),
         };
     }
 
     /** A failure for an answer that has no id of the post. */
     protected function noId(): PostResult
     {
-        return PostResult::failed($this->named().' did not give the id of the post. Look on '.$this->named().' before you approve it again.', false);
+        return PostResult::failed(__(':named did not give the id of the post. Look on :named before you approve it again.', ['named' => $this->named()]), false);
     }
 
     /** A text from a platform, cut short, with every secret and every web address taken out. */

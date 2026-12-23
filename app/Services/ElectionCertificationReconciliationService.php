@@ -38,10 +38,10 @@ class ElectionCertificationReconciliationService
             ->orderBy('starts_on')->orderBy('id')->first();
         if ($original === null || $chamber->term_starts_on?->toDateString() !== $original->starts_on?->toDateString()
             || $chamber->term_ends_on?->toDateString() !== $original->ends_on?->toDateString()) {
-            $this->refuse('This audit belongs to a different or unresolvable chamber term. Correcting its historical record cannot replace the current chamber.');
+            $this->refuse(__('This audit belongs to a different or unresolvable chamber term. Correcting its historical record cannot replace the current chamber.'));
         }
         if ($previous->count_record_hash === $certification->count_record_hash) {
-            $this->refuse('This count is already certified; a new corrected audit record is required.');
+            $this->refuse(__('This count is already certified; a new corrected audit record is required.'));
         }
 
         $races = $election->races()->orderBy('id')->get();
@@ -57,7 +57,7 @@ class ElectionCertificationReconciliationService
             ->whereIn('tabulation_id', array_map(fn ($count) => $count->id, $counts))
             ->orderByDesc('ordered_at')->first();
         if ($order === null) {
-            $this->refuse('No newly resolved corrected audit covers this superseding count.');
+            $this->refuse(__('No newly resolved corrected audit covers this superseding count.'));
         }
 
         // Verify the exact prior certification snapshot before comparing people.
@@ -72,7 +72,7 @@ class ElectionCertificationReconciliationService
                 ->whereNotNull('record_hash')->where('completed_at', '<', $order->ordered_at)
                 ->orderByDesc('completed_at')->first();
             if ($prior === null) {
-                $this->refuse('The prior certified race record cannot be resolved safely.');
+                $this->refuse(__('The prior certified race record cannot be resolved safely.'));
             }
             $priorHashes[$race->id] = $prior->record_hash;
             $before = $this->winners($prior, $race);
@@ -88,24 +88,24 @@ class ElectionCertificationReconciliationService
                     ->where(fn ($q) => $q->whereNull('vacancy_reason')->orWhere('vacancy_reason', '!=', 'audit_correction'))->exists();
                 if ($independent || array_diff(array_keys($before), $members->keys()->all()) !== []
                     || array_diff($members->keys()->all(), array_keys($before)) !== []) {
-                    $this->refuse('This changed-winner race has independent vacancy or replacement history. Reconcile that history before seating the corrected result; no existing office has been changed.');
+                    $this->refuse(__('This changed-winner race has independent vacancy or replacement history. Reconcile that history before seating the corrected result; no existing office has been changed.'));
                 }
                 if (count($lost) !== count($added)) {
-                    $this->refuse('The corrected count changes the occupied-seat total; an explicit seat reconciliation is required.');
+                    $this->refuse(__('The corrected count changes the occupied-seat total; an explicit seat reconciliation is required.'));
                 }
                 if ($certification->certified_at->startOfDay()->greaterThan($original->ends_on)) {
-                    $this->refuse('The original term has expired; a corrected result cannot create a replacement beyond that expiry.');
+                    $this->refuse(__('The original term has expired; a corrected result cannot create a replacement beyond that expiry.'));
                 }
                 foreach ($added as $userId) {
                     if ($current->contains('user_id', $userId)) {
-                        $this->refuse('A corrected winner already holds another current seat in this chamber.');
+                        $this->refuse(__('A corrected winner already holds another current seat in this chamber.'));
                     }
                 }
                 foreach ($lost as $userId) {
                     $member = $members[$userId];
                     $term = $member->term;
                     if ($term === null || $term->status !== Term::STATUS_ACTIVE || ! $term->ends_on->isSameDay($original->ends_on)) {
-                        $this->refuse('The displaced seat does not have the original active term expiry.');
+                        $this->refuse(__('The displaced seat does not have the original active term expiry.'));
                     }
                     $displaced[] = $member;
                 }
@@ -116,11 +116,11 @@ class ElectionCertificationReconciliationService
         ksort($priorHashes);
         $priorHash = hash('sha256', implode("\n", array_map(fn ($id) => $id.':'.$priorHashes[$id], array_keys($priorHashes))));
         if (! hash_equals($previous->count_record_hash, $priorHash)) {
-            $this->refuse('The recovered prior race records do not match the certification being superseded.');
+            $this->refuse(__('The recovered prior race records do not match the certification being superseded.'));
         }
         $successors = Election::query()->where('prior_election_id', $election->id)->where('kind', Election::KIND_GENERAL)->limit(2)->get(['id']);
         if ($successors->count() !== 1) {
-            $this->refuse('The original successor election is missing or ambiguous; no new cycle will be created by an audit.');
+            $this->refuse(__('The original successor election is missing or ambiguous; no new cycle will be created by an audit.'));
         }
 
         $winners = $terms = $displacedIds = $newIds = $preservedIds = $vacancyIds = $delegatedIds = [];
@@ -188,7 +188,7 @@ class ElectionCertificationReconciliationService
         foreach (RaceResult::query()->where('tabulation_id', $count->id)->whereNotNull('seat_no')->orderBy('seat_no')->get() as $result) {
             $candidate = Candidacy::query()->whereKey($result->candidacy_id)->where('race_id', $race->id)->firstOrFail();
             if (isset($winners[$candidate->user_id])) {
-                $this->refuse('A corrected count contains duplicate winner identities.');
+                $this->refuse(__('A corrected count contains duplicate winner identities.'));
             }
             $winners[(string) $candidate->user_id] = ['candidacy' => $candidate, 'result' => $result];
         }

@@ -39,7 +39,7 @@ class AppearanceStep implements FirstStartStep
     {
         $values = Appearance::clean($values);
         if ($values === []) {
-            throw ValidationException::withMessages(['theme' => 'Send at least one of: '.implode(', ', array_keys(Appearance::FIELDS)).'.']);
+            throw ValidationException::withMessages(['theme' => __('Send at least one of: :fields.', ['fields' => implode(', ', array_keys(Appearance::FIELDS))])]);
         }
         if ($ctx->hasPerson() && Schema::hasTable('node_choices')) {
             Appearance::savePersonal((string) $ctx->userId(), $values);

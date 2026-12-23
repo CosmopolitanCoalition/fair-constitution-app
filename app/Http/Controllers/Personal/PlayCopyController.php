@@ -35,7 +35,7 @@ class PlayCopyController extends Controller
     public function copy(Request $r, string $id): BinaryFileResponse
     {
         $file = $this->copies->copyFile((string) $r->user()->id, $id);
-        abort_unless($file !== null, 404, 'File not found.');
+        abort_unless($file !== null, 404, __('File not found.'));
 
         return response()->file($file, ['Content-Type' => 'video/mp4']);
     }

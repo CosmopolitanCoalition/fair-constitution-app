@@ -64,14 +64,14 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ($map === null) {
             throw new ConstitutionalViolation(
-                'F-ELB-003 targets an unknown district map.',
+                __('F-ELB-003 targets an unknown district map.'),
                 'CGA Forms Catalog (F-ELB-003)'
             );
         }
 
         if ($map->status !== LegislatureDistrictMap::STATUS_DRAFT) {
             throw new ConstitutionalViolation(
-                "District map [{$map->id}] is not a draft (status: {$map->status}).",
+                __('District map [:map_id] is not a draft (status: :status).', ['map_id' => $map->id, 'status' => $map->status]),
                 'CGA Forms Catalog (F-ELB-003)'
             );
         }
@@ -90,7 +90,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ($districts->isEmpty()) {
             throw new ConstitutionalViolation(
-                'A district map must contain at least one district.',
+                __('A district map must contain at least one district.'),
                 'Art. II §8'
             );
         }
@@ -157,7 +157,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ($emptyDistricts > 0) {
             throw new ConstitutionalViolation(
-                "{$emptyDistricts} district(s) in the map have no member jurisdictions.",
+                __(':empty_districts district(s) in the map have no member jurisdictions.', ['empty_districts' => $emptyDistricts]),
                 'Art. II §8'
             );
         }
@@ -174,7 +174,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ($duplicated > 0) {
             throw new ConstitutionalViolation(
-                "{$duplicated} jurisdiction(s) appear in more than one district of the map. Voter pools may not overlap.",
+                __(':duplicated jurisdiction(s) appear in more than one district of the map. Voter pools may not overlap.', ['duplicated' => $duplicated]),
                 'Art. II §8'
             );
         }
@@ -199,7 +199,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ((int) ($outside->n ?? 0) > 0) {
             throw new ConstitutionalViolation(
-                "{$outside->n} member jurisdiction(s) lie outside the legislature's jurisdiction subtree.",
+                __(':count member jurisdiction(s) lie outside the legislature\'s jurisdiction subtree.', ['count' => $outside->n]),
                 'Art. II §8'
             );
         }

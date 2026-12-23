@@ -633,12 +633,14 @@ cga_host_mb() {
 }
 
 # cga_lan_ip: the IPv4 address this host uses on its network (the source address of the route to
-# the internet), else the first address of the host, else the address of en0 on macOS.
+# the internet), else the first address of the host that is not one of Docker, else the address of en0 on macOS.
 # CGA_LAN_IP overrides. Prints nothing when no address can be read. It opens no connection.
 cga_lan_ip() {
   local ip="${CGA_LAN_IP:-}"
   [ -n "$ip" ] || ip="$( (ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p') || true)"
-  [ -n "$ip" ] || ip="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"
+  # With no network only the bridges of Docker have an address. That is no address for another device.
+  [ -n "$ip" ] || ip="$( (ip -4 -o addr show scope global 2>/dev/null | awk '$2 !~ /^(docker|br-|veth)/ { sub("/.*", "", $4); print $4; exit }') || true)"
+  if [ -z "$ip" ] && ! command -v ip >/dev/null 2>&1; then ip="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"; fi
   [ -n "$ip" ] || ip="$( (ipconfig getifaddr en0 2>/dev/null) || true)"
   case "$ip" in ''|*[!0-9.]*) return 0 ;; esac
   printf '%s' "$ip"
