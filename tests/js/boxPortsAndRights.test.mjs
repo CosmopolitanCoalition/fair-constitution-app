@@ -210,10 +210,18 @@ test('no installer or image pipes a download into a shell', () => {
 });
 
 test('the display installer makes an account with no shell and writes the browser rules', () => {
-    const s = read('scripts/install-kiosk-display.sh');
+    let s = read('scripts/install-kiosk-display.sh');
     assert.ok(/useradd [^\n]*--shell "\$no_shell"/.test(s), 'the display account gets no login shell');
     assert.ok(!/useradd [^\n]*--shell \/bin\/(ba)?sh/.test(s), 'the display account must not get a shell');
-    assert.ok(s.includes('"DeveloperToolsAvailability": 2'), 'the developer tools are off');
+    // The rules are written by kiosk/browser-policy.sh, which the installer and the display service run.
+    const p = read('kiosk/browser-policy.sh');
+    assert.ok(s.includes('kiosk/browser-policy.sh') && /ExecStartPre=-\+\/bin\/sh \$POLICY_LIB/.test(s), 'the installer and the service run the writer of the rules');
+    assert.ok(p.includes('"DeveloperToolsAvailability": $tools') && /\ntools=2\n/.test(p), 'the developer tools are off by default');
+    // Operator ruling 2026-12-23: the rule is off only for a valid desk tool port from the settings file under /etc.
+    assert.ok(/if drive_port_valid "\$port"; then tools=1; else port=""; fi/.test(p), 'the developer tools are allowed only for a valid port');
+    assert.equal((p.match(/tools=1/g) || []).length, 1, 'one place allows the developer tools');
+    assert.ok(!/\$HOME|XDG_CONFIG_HOME|\$\{?KIOSK_DRIVE_PORT/.test(p), 'the writer reads no file of the display account and no port from the environment');
+    s = p;
     for (const rule of ['"PrintingEnabled": false', '"DownloadRestrictions": 3', '"AllowFileSelectionDialogs": false', '"file://*"', '"view-source:*"']) {
         assert.ok(s.includes(rule), `the browser rules hold ${rule}`);
     }

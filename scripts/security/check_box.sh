@@ -278,6 +278,30 @@ else
   done
   if [ -n "$found_policy" ]; then ok kiosk "the browser rules of the display are in place ($found_policy)"
   else check kiosk "no browser rules of the display: set LOCK_BROWSER=yes in $KIOSK_CONF and run the display installer again"; fi
+  # The lock rule (operator ruling 2026-12-23): the rule "no developer tools" is off only while the
+  # desk tool port (KIOSK_DRIVE_PORT) is set to a whole number from 1024 to 65535. Every rules file
+  # is read, because each browser reads its own folder.
+  drive_port=""
+  if [ -r "$KIOSK_CONF" ]; then
+    drive_port=$(sed -n 's/^[[:space:]]*KIOSK_DRIVE_PORT[[:space:]]*=[[:space:]]*//p' "$KIOSK_CONF" | tail -n 1 | tr -d '\r"'"'" | sed 's/[[:space:]]*$//')
+  fi
+  case "$drive_port" in
+    ''|*[!0-9]*) drive_port="" ;;
+    *) if [ "${#drive_port}" -gt 5 ] || [ "$drive_port" -lt 1024 ] || [ "$drive_port" -gt 65535 ]; then drive_port=""; fi ;;
+  esac
+  for d in $POLICY_DIRS; do
+    [ -f "$d/statecraft-kiosk.json" ] || continue
+    tools=$(sed -n 's/^.*"DeveloperToolsAvailability"[[:space:]]*:[[:space:]]*\([0-9]*\).*$/\1/p' "$d/statecraft-kiosk.json" | head -n 1)
+    if [ "$tools" = 2 ] && [ -z "$drive_port" ]; then
+      ok kiosk "the developer tools of the browser are off ($d)"
+    elif [ "$tools" = 2 ]; then
+      info kiosk "the desk tool port $drive_port is set and the developer tools are still off ($d). The rule changes at the next start of the screen: sudo systemctl restart statecraft-kiosk"
+    elif [ -n "$drive_port" ]; then
+      info kiosk "the desk tool port $drive_port is set, so the developer tools of the browser are allowed ($d). Empty KIOSK_DRIVE_PORT in $KIOSK_CONF and restart the screen when the desk run ends"
+    else
+      check kiosk "the developer tools of the browser are not off and no desk tool port is set ($d). Run: sudo systemctl restart statecraft-kiosk. If the line stays, run the display installer again"
+    fi
+  done
 fi
 
 echo "== Summary =="

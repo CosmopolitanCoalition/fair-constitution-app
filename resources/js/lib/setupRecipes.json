@@ -1839,6 +1839,35 @@
                     "kind": "finish"
                 }
             ]
+        },
+        "alexa": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "key",
+                    "kind": "open",
+                    "href": "/settings/interfaces",
+                    "form": "api_key",
+                    "fields": []
+                },
+                {
+                    "key": "skill",
+                    "kind": "read",
+                    "link": "https://developer.amazon.com/en-US/docs/alexa/custom-skills/host-a-custom-skill-as-a-web-service.html"
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
         }
     }
 }
