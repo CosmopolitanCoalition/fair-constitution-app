@@ -479,6 +479,7 @@ class FlowSetupTest extends TestCase
         $this->assertNull($service->save('off', null, null));
         $service->overlay();
         $this->assertInstanceOf(\App\Services\Credentials\Domains\NoAcmeIssuer::class, app(\App\Services\Credentials\Domains\CertificateIssuer::class));
+        $this->assertSame('none', config('cga.broker.acme.provider'), 'the name of the box in the mesh asks nobody too');
     }
 
     public function test_the_owner_makes_a_tunnel_the_token_stays_in_the_vault_and_another_person_is_refused(): void

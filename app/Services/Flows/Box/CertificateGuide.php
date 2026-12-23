@@ -168,7 +168,12 @@ final class CertificateGuide
             return ['status' => 'accepted', 'words' => __('Practice: a sample certificate for :name is in place. Nothing was asked.', ['name' => $fqdn])];
         }
         // A box that holds the DNS key of the domain writes the record itself. Another box asks the box that holds the key.
-        $r = app(MeshCertRequests::class)->request($domain, $label, ['target' => $target === '' ? null : $target, 'local' => app(BrokerCredentialService::class)->has($domain)]);
+        $local = app(BrokerCredentialService::class)->has($domain);
+        // With no service chosen the broker runs its offline stub: it would write the DNS record and install a certificate that no browser trusts.
+        if ($local && $this->service->state()['authority'] === 'off' && config('cga.broker.acme.provider') !== 'lego') {
+            return ['status' => 'refused', 'reason' => __('This box has no certificate service. The owner of the box sets one in the guide Certificates of this box.')];
+        }
+        $r = app(MeshCertRequests::class)->request($domain, $label, ['target' => $target === '' ? null : $target, 'local' => $local]);
 
         return $r['ok'] ? ['status' => 'accepted', 'words' => __('The certificate for :name is on this box. The box renews it by itself.', ['name' => $fqdn])]
             : ['status' => 'refused', 'reason' => (string) $r['message']];

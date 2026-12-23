@@ -615,7 +615,7 @@
       "zu"
     ],
     "page_texts": 22812,
-    "server_texts": 7802,
+    "server_texts": 7803,
     "groups": [
       {
         "languages": "all",
@@ -7386,6 +7386,7 @@
           "This box has no calendar any more.",
           "This box has no calendar yet.",
           "This box has no calendars yet. The event was left out.",
+          "This box has no certificate service. The owner of the box sets one in the guide Certificates of this box.",
           "This box has no community money yet.",
           "This box has no contact address for the certificate service yet. The request is saved.",
           "This box has no credential vault yet, so the key cannot be stored.",

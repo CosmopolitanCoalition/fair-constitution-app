@@ -135,7 +135,8 @@ class CertificateServiceSettings
             return;
         }
         if ($saved['authority'] === 'off') {
-            config(['cga.own_domains.acme.provider' => 'none']);
+            // Both readers: a machine setting for the box's own name must not go on asking an authority.
+            config(['cga.own_domains.acme.provider' => 'none', 'cga.broker.acme.provider' => 'none']);
 
             return;
         }

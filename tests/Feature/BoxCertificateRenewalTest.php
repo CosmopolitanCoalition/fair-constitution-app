@@ -339,6 +339,12 @@ class BoxCertificateRenewalTest extends TestCase
         // The certificate of this box's own name: the key is made here, and the certificate is in place with the record for renewal.
         $said = $guide->run('cert.request', $owner, ['domain' => self::DOMAIN, 'label' => 'voyager', 'target' => 'not an address']);
         $this->assertSame('refused', $said['status']);
+        // With no certificate service the box refuses before a DNS record is written. It does not call the offline sample certificate a real one.
+        $said = $guide->run('cert.request', $owner, ['domain' => self::DOMAIN, 'label' => 'voyager', 'target' => '']);
+        $this->assertSame('refused', $said['status']);
+        $this->assertStringContainsString('no certificate service', $said['reason']);
+        $this->assertFileDoesNotExist($this->dir.'/tls/voyager.'.self::DOMAIN.'.crt');
+        config(['cga.own_domains.acme.provider' => 'lego']);
         $said = $guide->run('cert.request', $owner, ['domain' => self::DOMAIN, 'label' => 'voyager', 'target' => '']);
         $this->assertSame('accepted', $said['status'], json_encode($said));
         $fqdn = 'voyager.'.self::DOMAIN;
