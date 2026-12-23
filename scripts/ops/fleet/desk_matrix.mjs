@@ -85,16 +85,36 @@ export function checkConfig(c) {
 }
 
 /**
+ * True when the controller method of a route answers with data or a file: its return type says so,
+ * or its body gives JSON and never a page. `source` gives the PHP file of a class, or ''.
+ */
+export function answersData(action, source) {
+    const [cls, method = '__invoke'] = String(action ?? '').split('@');
+    const code = /^App\\/.test(cls) ? source(`app/${cls.slice(4).replaceAll('\\', '/')}.php`) : '';
+    const at = code.search(new RegExp(`function ${method}\\s*\\(`));
+    if (at < 0) return false;
+    const rest = code.slice(at), end = rest.slice(1).search(/\n    (?:public|protected|private) (?:static )?function |\n}/);
+    const body = end < 0 ? rest : rest.slice(0, end + 1);
+    const type = (/\)\s*:\s*([^\n{]+)/.exec(body)?.[1] ?? '').trim();
+    if (/Inertia|\bView\b/.test(type) || /Inertia::render|\bview\(/.test(body)) return false;
+    return /JsonResponse|StreamedResponse|BinaryFileResponse|\barray\b/.test(type) || /response\(\)->json/.test(body);
+}
+
+/* The last part of an address that is a data read or a file, also where the PHP does not say it. */
+const DATA_END = /\/(data|list|state|stream|subtitles|tracks|export|picture|templates|item)$/;
+const phpSource = file => { try { return readFileSync(path.join(HERE, '../../..', file), 'utf8'); } catch { return ''; } };
+
+/**
  * The pages of a route table: GET, no parameter, a page of the app and not a file or a machine
  * read. Each one with `session`: the route asks for a session, so a guest meets the sign-in page.
  */
-export function pagesOf(table) {
+export function pagesOf(table, source = phpSource) {
     const pages = new Map();
     for (const r of table) {
         if (r.method && !String(r.method).includes('GET')) continue;
         const uri = '/' + String(r.uri ?? '').replace(/^\/+/, '');
         const guards = (r.middleware ?? []).filter(m => isAuthClass(m) || /Middleware\\Authenticate/.test(m));
-        if (uri.includes('{') || machineReason(uri) || spaceOfPath(uri) === null) continue;
+        if (uri.includes('{') || uri.includes('/api/') || DATA_END.test(uri) || machineReason(uri) || spaceOfPath(uri) === null || answersData(r.action, source)) continue;
         // A door for machines, developers or the box operator account is not a page of a person.
         if (guards.some(m => m !== 'auth' && !/^Illuminate\\Auth\\Middleware\\Authenticate$/.test(m))) continue;
         if (spaceOfPath(uri) === 'none' && !/^\/(login|register)$/.test(uri)) continue;
@@ -305,7 +325,7 @@ export async function run(argv, env = {}) {
                 if (user !== GUEST) args.push('--as', user);
                 const plan = JSON.stringify({ name: config.name, keep_going: true, steps });
                 const code = await (env.walk ?? walk)(args, {
-                    ...env, onStep, DESK_WALK_SSH: box.ssh_command ?? '', out: line => { try { stopped = JSON.parse(line).error ?? ''; } catch { stopped = ''; } },
+                    ...env, onStep, DESK_WALK_SSH: box.ssh_command ?? '', out: line => { try { const j = JSON.parse(line); stopped = j.error ?? (j.faults ?? []).filter(f => ['sign_in', 'walk_stopped'].includes(f.fault)).map(f => f.note).join('; '); } catch { stopped = ''; } },
                     readFile: async (f, enc) => { if (f === 'matrix.json') return plan; return (env.readFile ?? (async (a, b) => readFileSync(a, b)))(f, enc); },
                 });
                 if (finished < total) { left += total - finished; say(`${box.name} ${screen} ${user}: ${total - finished} cells stay open${stopped ? ` (${stopped})` : ` (the walk ended with ${code})`}. Start the same command again.`); }

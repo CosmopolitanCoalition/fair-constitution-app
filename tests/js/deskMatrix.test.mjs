@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { deflateSync } from 'node:zlib';
-import { ACCESS, checkConfig, pageOutcome, pagesOf, rolesFrom, run, summaryText, wantAct, wantPage } from '../../scripts/ops/fleet/desk_matrix.mjs';
+import { ACCESS, answersData, checkConfig, pageOutcome, pagesOf, rolesFrom, run, summaryText, wantAct, wantPage } from '../../scripts/ops/fleet/desk_matrix.mjs';
 import { ACT_WANTS, actVerdict, checkPlan, pictureChange } from '../../scripts/ops/fleet/desk_walk.mjs';
 import { UsageError } from '../../scripts/ops/fleet/kiosk_drive.mjs';
 import { pngToGrey } from '../../scripts/ops/fleet/qr_read.mjs';
@@ -65,6 +65,32 @@ test('the pages of a route table: pages of a person only, and which ones ask for
     assert.deepEqual(pagesOf(TABLE), [{ route: '/laws', session: false }, { route: '/login', session: false }, { route: '/workspace', session: true }]);
     // artisan route:list names the same guard by its class.
     assert.equal(pagesOf([{ method: 'GET|HEAD', uri: 'workspace', middleware: ['web', 'Illuminate\\Auth\\Middleware\\Authenticate'] }])[0].session, true);
+});
+
+test('a data read is not a page: the return type or the body of its PHP method says so', () => {
+    const php = `class A {
+    public function show(Request $r): Response
+    {
+        return Inertia::render('A');
+    }
+
+    public function rows(Request $r): JsonResponse
+    {
+        return response()->json([]);
+    }
+
+    public function either(Request $r)
+    {
+        return $r->wantsJson() ? response()->json([]) : Inertia::render('A');
+    }
+}`;
+    const asked = [];
+    const source = f => { asked.push(f); return php; };
+    assert.deepEqual(['show', 'rows', 'either', 'none'].map(m => answersData(`App\\Http\\Controllers\\A@${m}`, source)), [false, true, false, false]);
+    assert.equal(asked[0], 'app/Http/Controllers/A.php');
+    assert.equal(answersData('Closure', source), false);
+    const row = (uri, action) => ({ method: 'GET|HEAD', uri, middleware: ['web', 'auth'], action });
+    assert.deepEqual(pagesOf([row('settings/mail', 'App\\A@show'), row('settings/mail/rows', 'App\\A@rows'), row('settings/mail/data', 'Closure'), row('workspace/api/tasks', 'Closure')], source).map(p => p.route), ['/settings/mail']);
 });
 
 test('what a user must see: every page for a signed-in person, the sign-in page for a guest, an act by role', () => {

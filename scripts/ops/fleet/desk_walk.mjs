@@ -467,6 +467,13 @@ async function openPage(session, target, opts, sleep) {
             await sleep(100);
         }
     }
+    // On a busy box the page can be loaded before the app has started. The app writes the kind of screen when it starts.
+    for (let i = 0; i < 40; i++) {
+        let up = null;
+        try { up = (await session.call(pageFacts)).device; } catch { up = null; }
+        if (up) break;
+        await sleep(250);
+    }
     await sleep(opts.settle);
     let t = null;
     try {
@@ -524,24 +531,30 @@ export async function probeArrows(session, budget, settle, sleep) {
 /** Type a text with the on-screen keyboard of the app: each sign is reached with the arrows and pressed with OK. */
 export async function typeWithOsk(session, text, settle, sleep) {
     const typed = [], missing = [];
-    for (const ch of [...text]) {
+    const find = async ch => {
         const kb = await session.call(oskKeysInPage);
         if (!kb.open) throw new Error('the on-screen keyboard is not open');
-        const key = ch === ' ' ? kb.keys.find(k => k.sign === 'space') : (kb.keys.find(k => k.sign === ch) ?? kb.keys.find(k => k.sign.length === 1 && k.sign.toLowerCase() === ch.toLowerCase()));
-        if (!key) { missing.push(ch); continue; }
-        // The cursor of the keyboard goes to the key by arrows: rows first, then columns.
-        let ok = false;
-        for (let tries = 0; tries < 60 && !ok; tries++) {
-            const now = await session.call(oskKeysInPage);
-            const cur = now.keys.find(k => k.current);
-            if (!cur) break;
+        return ch === ' ' ? kb.keys.find(k => k.sign === 'space') : (kb.keys.find(k => k.sign === ch) ?? kb.keys.find(k => k.sign.length === 1 && k.sign.toLowerCase() === ch.toLowerCase()));
+    };
+    // The cursor of the keyboard goes to the key by arrows: rows first, then columns. Then OK.
+    const pressKeyOf = async key => {
+        for (let tries = 0; tries < 60; tries++) {
+            const cur = (await session.call(oskKeysInPage)).keys.find(k => k.current);
+            if (!cur) return false;
             if (Math.abs(cur.y - key.y) > 8) await press(session, cur.y < key.y ? 'ArrowDown' : 'ArrowUp', settle, sleep);
             else if (Math.abs(cur.x - key.x) > 8) await press(session, cur.x < key.x ? 'ArrowRight' : 'ArrowLeft', settle, sleep);
-            else ok = true;
+            else { await press(session, 'Enter', settle, sleep); return true; }
         }
-        if (!ok) { missing.push(ch); continue; }
-        await press(session, 'Enter', settle, sleep);
-        typed.push(ch);
+        return false;
+    };
+    for (const ch of [...text]) {
+        let key = await find(ch);
+        if (!key) {
+            // The sign is on the other page of the keyboard: letters or signs. A person presses the key that turns the page.
+            const turn = (await session.call(oskKeysInPage)).keys.find(k => k.sign === 'symbols');
+            if (turn && await pressKeyOf(turn)) key = await find(ch);
+        }
+        if (key && await pressKeyOf(key)) typed.push(ch); else missing.push(ch);
     }
     return { typed_signs: typed.length, by: 'arrows and OK', not_typed: missing.length };
 }
@@ -597,8 +610,8 @@ async function signIn(session, kind, options, env, sleep) {
         if (!ok) throw new Error('the sign-in field did not take the focus');
         await session.send('Input.insertText', { text: value });
     }
-    await session.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r', isSystemKey: false });
-    await session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
+    // The form is sent, not the Enter key: on a television OK on a text field opens the on-screen keyboard.
+    await session.eval(`document.querySelector('input[name="password"]').form.requestSubmit()`);
     const deadline = Date.now() + options.timeout;
     let w = null;
     while (Date.now() < deadline) {

@@ -78,6 +78,31 @@ choice "by hand" of the app for the walk and puts the former choice back at the 
 so it is "a browser that is not a paired display". The window is closed at the end and the display
 keeps its own page and its own sign-in.
 
+### The matrix: boxes, screens, kinds of user, pages (PLAN-harness)
+
+`desk_matrix.mjs` runs one walk for each box, kind of screen and kind of user, and keeps one JSON
+file for each page as soon as the page is done. A run that stops goes on where it stopped. The
+head of the file holds the form of the config and the options.
+
+    node scripts/ops/fleet/desk_matrix.mjs scripts/ops/control/matrix-defiant.json
+    node scripts/ops/fleet/desk_matrix.mjs <config> --only /settings --again
+    node scripts/ops/fleet/desk_matrix.mjs <config> --compare        (against the kept pictures)
+
+- `summary.md` in the folder of the matrix is the one table: a row for each box, screen and user,
+  then each fault with the number of cells it is in. `summary.json` holds the same for a program.
+- What a cell must do is in `matrix/access.json`. Every page is open to every signed-in person. A
+  guest meets the sign-in page where the route asks for a session.
+- An act cell files a form as the person. The body can never be completed (an id of zeros), so
+  nothing changes. The box must refuse it to a person without the role (`refused`) and must stop
+  it at a later rule for a person with the role (`role_ok`). Each one is a rejected line in the
+  audit chain of the box. A box of the class scale_demo waives the role gate: give
+  `"gates": "waived"` and the acts are left out.
+- The address (`origin`) is the one the browser uses. For the display of a box that is often
+  `http://localhost:8080`, because the web server listens on the box only.
+- The pages come from the route table of the box. A route that answers with data is left out.
+- Keep a locked run on a box display under 20 minutes. Stop it, give the display back, and start
+  the same command later.
+
 ### A test user
 
 `--as <kind> --ssh <box>` signs in as a kind of test user. The sign-in name and the password are
@@ -93,6 +118,41 @@ Make the file on the box with `box_test_users.sh` (run it in the app folder of t
 
 `make` creates a plain account with a generated name at example.org and a generated password. It
 refuses a live box. `DESK_WALK_SSH` holds a whole ssh command when the box has no alias on the desk.
+
+### One test user per role (PLAN-user-types)
+
+On a demo class box (`scale_demo` or `sandbox`) `box_test_users.sh roles` takes one made-up person
+for each role, gives the person a new password and puts the line in the users file. The roles
+stand in column 4. A box with real people refuses it, and a real account is never taken.
+
+    bash scripts/ops/fleet/box_test_users.sh roles --place <slug of a small place>
+    bash scripts/ops/fleet/box_test_users.sh roles --fill --place <slug>
+
+`--fill` makes the offices that nobody holds, through the real forms and the training of the role.
+The records stay on the box. A second run makes nothing new.
+
+| kind | role | the record that gives it | --fill |
+|---|---|---|---|
+| resident | R-04 | an active row in residency_confirmations | |
+| candidate, endorsed-candidate | R-06, R-07 | a standing candidacy; an active endorsement of an organization on it | endorsed (F-ORG-002) |
+| election-board | R-08 | a seated row in election_board_members on an active board | F-LEG-012, votes |
+| member | R-09 | an elected or seated row in legislature_members | |
+| speaker | R-10 | legislatures.speaker_id | F-LEG-008 |
+| committee-member, committee-chair, alternate-chair | R-11, R-12, R-13 | a seated row in committee_seats; committees.chair_member_id; committees.alternate_member_id | F-LEG-009, 010, 011, F-SPK-005 |
+| executive | R-14 | a seated principal in executive_members, delegated by the legislature | |
+| elected-committee-executive, elected-executive | R-15, R-16 | the same on an elected executive (committee, individual) | |
+| executive-advisor | R-17 | a seated advisor in executive_members | |
+| governor | R-18 | a seated row in board_seats of a department | |
+| judge, elected-judge | R-19, R-20 | a seated row in judicial_seats of an appointed or an elected court | |
+| advocate | R-21 | a registered row in advocates | F-IND-015 |
+| juror | R-22 | an open row in jury_members | |
+| org-agent, org-delegate | R-23, R-31 | organizations.agent_user_id; an active row in org_staff_grants | F-IND-012, F-ORG-011 |
+| org-member | R-24 | an active row in org_memberships or org_ownership_stakes | F-IND-013, F-ORG-001 |
+| worker | R-25 | an active row in org_workers | |
+| owner-board, worker-board, board-chair | R-26, R-27, R-28 | a seated row in board_seats, by its class; is_chair | |
+| admin-staff | R-29 | a seated appointment to an administrative office | F-LEG-013, votes |
+| civil-officer | R-30 | a seated appointment to a department. No form opens one today, so nobody holds it | |
+| household-guest | none | an active guest row in household_members | the invitation link |
 
 ### A spoken phrase as text
 
