@@ -250,6 +250,19 @@ env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$
   STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=4 sh "$LAUNCH" 2> "$WS/err"
 assert_contains "the start program waits on <NODE_URL>/pair" "$WS/log" "CURL http://localhost:8181/pair 000"
 assert_eq "then opens the pair page" "$(browsers "$WS" | tail -1 | sed 's/?.*//')" "http://localhost:8181/pair"
+# W-0741: the box code of the device service of this account goes into the pair address, when there is one.
+assert_absent "with no device service the pair address carries no box code" "$WS/log" "box="
+mkdir -p "$WS/home/.config/statecraft-device"
+printf '%s\n' 0123456789abcdef0123456789abcdef > "$WS/home/.config/statecraft-device/box_code"
+: > "$WS/log"; echo 0 > "$WS/codes.pos"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= STATECRAFT_KIOSK_CONF="$CONF" \
+  STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=4 sh "$LAUNCH" 2> "$WS/err"
+assert_contains "with a device service the pair address carries the box code" "$WS/log" "kind=tv&box=0123456789abcdef0123456789abcdef"
+printf 'not a code\n' > "$WS/home/.config/statecraft-device/box_code"
+: > "$WS/log"; echo 0 > "$WS/codes.pos"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= STATECRAFT_KIOSK_CONF="$CONF" \
+  STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=4 sh "$LAUNCH" 2> "$WS/err"
+assert_absent "a file that holds no box code adds nothing" "$WS/log" "box="
 WS2=$(make_ws 200)
 cp -r "$APP" "$WS2/app"; rm -f "$WS2/app/.env"
 env PATH="$WS2/bin:$PATH" STUB_DIR="$WS2" STUB_OWNER=root SUDO_USER=statecraft KIOSK_YES=1 KIOSK_USER= sh "$WS2/app/scripts/install-kiosk-display.sh" --stage "$WS2/stage" > "$WS2/out" 2>&1

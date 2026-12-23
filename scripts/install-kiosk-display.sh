@@ -321,7 +321,18 @@ mkdir -p "$profile"
 . "$lib"
 # The desk driver port (KIOSK_DRIVE_PORT, off by default): 127.0.0.1 only, a port number only.
 drive_flags=$(screen_drive_flags "$(setting KIOSK_DRIVE_PORT)")
-screen_target() { SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"; }
+# W-0741: the box code of the device service of this account (device-control/display_key.py), when there is one.
+# The node hands it back to the device service with the display that opens here, so the USB drives and Bluetooth
+# of this box answer this display. With no device service the address is as before.
+box_code() {
+  f="${XDG_CONFIG_HOME:-$HOME/.config}/statecraft-device/box_code"
+  if [ -r "$f" ]; then tr -cd 'a-f0-9' < "$f" | cut -c1-32; fi
+}
+screen_target() {
+  box=$(box_code)
+  SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"
+  [ "${#box}" != 32 ] || SCREEN_URL="$SCREEN_URL&box=$box"
+}
 screen_browser() {
   # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
   exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags \
