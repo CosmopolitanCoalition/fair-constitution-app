@@ -124,7 +124,8 @@ class NetworkTools
             || preg_match('/^(?:what|which|any) (?:network )?(?:devices|machines)(?: are| is)? (?:offline|down|online)$|^(?:is|are) (?:the |my )?network devices online$/', $t)) {
             return [self::PROBLEMS, []];
         }
-        if (preg_match('/^(?:acknowledge|ack) (.+)$/', $t, $m)) {
+        // The speech program of a box can write "acknowledged" for "acknowledge", and "HP" for "AP" (heard on Vinculum, 2026-12-23).
+        if (preg_match('/^(?:acknowledged?|ack) (.+)$/', $t, $m)) {
             return [self::ACK, ['problem' => trim($m[1])]];
         }
         $g = str_replace(['twenty four hours', '24 hours', 'seven days', '7 days', 'sixty minutes', '60 minutes'], ['day', 'day', 'week', 'week', 'hour', 'hour'], $t);
@@ -134,7 +135,7 @@ class NetworkTools
         if (preg_match('/^(?:graph|chart|plot|draw a graph of|show (?:me )?a graph of|make a graph of)(?: the| my)? (.+)$/', $g, $m)) {
             return [self::GRAPH, ['measure' => trim($m[1]), 'range' => 'day']];
         }
-        if (preg_match('/^(?:which|what) (?:access point|ap|a p|wifi point|wi fi point) (?:is )?(?:the |my )?(.+?) (?:on|connected to|using)$/', $t, $m)) {
+        if (preg_match('/^(?:which|what) (?:access point|ap|a p|hp|h p|app|wifi point|wi fi point) (?:is )?(?:the |my )?(.+?) (?:on|connected to|using)$/', $t, $m)) {
             return [self::AP, ['device' => trim($m[1])]];
         }
 

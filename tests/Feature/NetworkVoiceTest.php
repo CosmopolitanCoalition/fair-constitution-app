@@ -410,6 +410,19 @@ class NetworkVoiceTest extends TestCase
 
     // ── Refusals ─────────────────────────────────────────────────────────────────────────────
 
+    /** The speech program of a box wrote these words for "AP" and "acknowledge" (Vinculum, 2026-12-23). */
+    public function test_words_the_speech_program_mishears_reach_the_same_tools(): void
+    {
+        foreach (['which ap is the phone on', 'which a p is the phone on', 'which hp is the phone on', 'which app is the phone on'] as $said) {
+            $this->assertSame([NetworkTools::AP, ['device' => 'phone']], NetworkTools::words($said), $said);
+        }
+        foreach (['acknowledge the disk problem', 'acknowledged the disk problem'] as $said) {
+            $this->assertSame([NetworkTools::ACK, ['problem' => 'the disk problem']], NetworkTools::words($said), $said);
+        }
+        $this->assertNull(NetworkTools::words('which app should i use'));
+        $this->assertNull(NetworkTools::words('i acknowledged the invoice'));
+    }
+
     public function test_a_person_without_the_connection_is_refused(): void
     {
         $lone = $this->person('lone@example.test');

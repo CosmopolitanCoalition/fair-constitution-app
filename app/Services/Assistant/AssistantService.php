@@ -424,7 +424,7 @@ class AssistantService
         }
         // Lane voice-join: "acknowledge" is a command only at the start of the words. Inside other words ("add a task
         // acknowledge the invoice") the longest phrase of another tool takes them.
-        if ($best !== null && $best['tool'] === Network\NetworkTools::ACK && ! Voice\PhraseOrder::startsCommand($norm, ['acknowledge', 'ack'])) {
+        if ($best !== null && $best['tool'] === Network\NetworkTools::ACK && ! Voice\PhraseOrder::startsCommand($norm, ['acknowledge', 'acknowledged', 'ack'])) {
             $best = Voice\PhraseOrder::bestWithout($norm, [Network\NetworkTools::ACK], fn (string $p): string => $this->normalize($p));
         }
         // Work row W-0915: "email", "text" and "call" are the mail, text and phone tools only when the words are a request of that
