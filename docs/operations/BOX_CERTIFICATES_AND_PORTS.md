@@ -1,0 +1,57 @@
+# Box certificates and the ports to open (W-0824, W-0673, W-0498, W-1037)
+
+Last changed 2026-12-23. The code is the authority. Each line names the file that holds the fact.
+
+## 1. Which box holds what
+
+| Item | Where it is | File |
+|---|---|---|
+| The Cloudflare DNS token | On the broker box only. It is sealed in the broker credential file. | `app/Services/Federation/BrokerCredentialService.php` |
+| The key of a certificate | Made on the box that uses the certificate. It never leaves that box. | `app/Services/Federation/MeshCertRequests.php`, `app/Services/Credentials/Domains/CertificateKeys.php` |
+| The right of one box to ask for one name | A signed grant from the authority box. It names one box and one name and has an end date. | `app/Services/Federation/CertGrantService.php`, `app/Services/Federation/CertGrantLedger.php` |
+| The certificate files a box serves | The folder of `cga.broker.tls_path`. The list of names is `conf/sites.conf` in that folder. | `app/Services/Node/TlsSites.php` |
+
+## 2. What runs by itself
+
+| When | Command | What it does |
+|---|---|---|
+| Each day 03:55 | `mesh:cert-grant refresh` | The authority box sends a new grant to each box whose grant ends in 45 days or less. |
+| Each day 04:10 | `mesh:renew-certs` | Each box renews its own certificate when 30 days or less are left. |
+| Each day (the domain sweep) | `domains:check` | Checks each own domain, renews its certificates, reads the domains granted to this box. |
+| Every 10 minutes | `node:tls-sites` | Writes the list of names. The TLS service reads the list again when it changed. |
+
+The times are in `routes/console.php`.
+
+## 3. The ports
+
+Open a port only for the row that applies to the box.
+
+| Port | Protocol | Open it on | From | Needed for | Service in `docker-compose.yml` |
+|---|---|---|---|---|---|
+| 443 | TCP | The box, home network only | Devices at home | The direct path at home with the name of the box (W-0673). | `tlsproxy` (profile `tls`) |
+| 7443 | TCP | The box, home network only | Devices at home | Calls on the direct path. | `tlsproxy` (profile `tls`) |
+| 443 | TCP | Router forward to the box | The internet | A box that is reached with a port forward and no tunnel. Not needed with Cloudflare Tunnel. | `tlsproxy`, or `caddy` in `docker-compose.public.yml` |
+| 80 | TCP | Router forward to the box | The internet | Only a public box with `caddy`: the certificate check of a site host name (W-1037). Not needed with Cloudflare Tunnel. | `caddy` in `docker-compose.public.yml` |
+| 53 | UDP and TCP | Router forward to the box | The internet | Only a box that answers DNS for its own zone. | `names` |
+| 7881 | TCP | Router forward to the box | The internet | Calls with people outside the home. | `livekit` |
+| 7882 | UDP | Router forward to the box | The internet | Calls with people outside the home. | `livekit` |
+| 51820 | UDP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
+| 8443 | TCP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
+| 25 | TCP | Router forward to the box | The internet | Only a box that receives mail. | `mail` |
+
+Outgoing, no forward needed:
+
+| Port | Protocol | To | Needed for |
+|---|---|---|---|
+| 443 | TCP | Cloudflare and the certificate authority | The broker box sets the DNS record of the check and asks for the certificate. A box with a tunnel keeps the tunnel open. |
+| 53 | UDP and TCP | Public DNS | The box checks that a record is published. |
+| The address of each linked box | TCP | The other boxes of the mesh | Signed box calls: the certificate request to the broker box, grants, hosted domains. |
+
+A box that uses Cloudflare Tunnel for the outside path needs no forward for the web address.
+Port 443 on the home network is still needed for the direct path at home.
+
+## 4. The acts that need the operator
+
+1. Paste a Cloudflare token that is limited to DNS for the domain on the broker box: `/connections/services/cloudflare/setup`.
+2. Open the ports of section 3 on the home firewall and the datacenter firewall.
+3. On the home router, add the local name of each box. The reach page of the box shows the exact entry: `/node/reach`.
