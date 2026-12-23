@@ -19,15 +19,17 @@
 #
 # Settings: VM_DIR (default ~/statecraft-vm/pc), VM_MEM_MB (3072), VM_DISK_GB (15), VM_CPUS (the cores of
 # this box less one), VM_BOOT (uefi; bios on an amd64 box), VM_PORT (18080: with --net on, this port of the
-# box leads to port 8080 of the PC). The PC uses the processor of the box (/dev/kvm), so it has the same type.
+# box leads to port 8080 of the PC), VM_CACHE (writeback; unsafe is several times faster on a spinning disk
+# and still holds every write after `cut`, but not after a power cut of this box). The PC uses the processor of the box (/dev/kvm), so it has the same type.
 set -uo pipefail
 
 DIR="${VM_DIR:-$HOME/statecraft-vm/pc}"
-MEM="${VM_MEM_MB:-3072}"; DISK_GB="${VM_DISK_GB:-15}"; PORT="${VM_PORT:-18080}"
+MEM="${VM_MEM_MB:-3072}"; DISK_GB="${VM_DISK_GB:-15}"; PORT="${VM_PORT:-18080}"; CACHE="${VM_CACHE:-writeback}"
 cores=$(nproc 2>/dev/null || echo 2); CPUS="${VM_CPUS:-$(( cores > 1 ? cores - 1 : 1 ))}"
 NAME=statecraft-usb-vm; IMAGE=statecraft-usb-vm:local
 die() { printf 'usb_vm: %s\n' "$1" >&2; exit "${2:-2}"; }
 for n in "$MEM" "$DISK_GB" "$PORT" "$CPUS"; do [[ $n =~ ^[0-9]{1,6}$ ]] || die "a setting is not a whole number"; done
+[[ $CACHE == writeback || $CACHE == unsafe ]] || die "VM_CACHE is writeback or unsafe"
 running() { [ "$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = true ]; }
 off() { ! running || die "the PC runs. Switch it off first (power or cut)"; }
 monitor() { running || die "the PC is off"; printf '%s\n' "$@" | docker exec -i "$NAME" socat - UNIX-CONNECT:/vm/monitor >/dev/null; }
@@ -69,7 +71,7 @@ case "$cmd" in
     [ "${VM_BOOT:-uefi}" = bios ] || args+=(-drive "if=pflash,format=raw,readonly=on,file=$code" -drive if=pflash,format=raw,file=/vm/vars.fd)
     args+=(-accel kvm -cpu host -smp "$CPUS" -m "$MEM" -display none -monitor unix:/vm/monitor,server,nowait -qmp unix:/vm/qmp,server,nowait -chardev socket,id=ser,path=/vm/serial,server=on,wait=off,logfile=/vm/serial.log -serial chardev:ser
       -device qemu-xhci,id=usb -device usb-kbd,bus=usb.0 -device usb-tablet,bus=usb.0
-      -drive if=none,id=disk,format=raw,cache=writeback,discard=unmap,file=/vm/disk.raw -device virtio-blk-pci,drive=disk,bootindex=2)
+      -drive if=none,id=disk,format=raw,cache=$CACHE,discard=unmap,file=/vm/disk.raw -device virtio-blk-pci,drive=disk,bootindex=2)
     opts=(--device /dev/kvm -v "$DIR:/vm")
     if [ -n "$iso" ]; then
       opts+=(-v "$iso:/stick.iso:ro")
@@ -131,5 +133,5 @@ case "$cmd" in
       for f in "$@"; do for g in /mnt$f; do echo "== ${g#/mnt}"; if [ -d "$g" ]; then ls -la "$g"; else cat "$g"; fi; done; done' _ "$@" ;;
   new-disk) off; new_disk; echo "a blank disk of $DISK_GB GB" ;;
   remove) docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$DIR"; docker rmi "$IMAGE" >/dev/null 2>&1; echo "The PC and its disk are removed." ;;
-  *) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
