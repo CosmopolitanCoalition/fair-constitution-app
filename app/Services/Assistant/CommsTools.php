@@ -192,7 +192,9 @@ class CommsTools
     {
         // W-0622: with no softphone the person's own number places the call.
         if (! $this->connected($userId, 'phone') && $this->line($userId)) {
-            return ['text' => app(PhoneLine::class)->call($userId, $name, $number), 'data' => ['dialled' => true]];
+            [$placed, $say] = app(PhoneLine::class)->call($userId, $name, $number);
+
+            return ['text' => $say, 'data' => $placed ? ['dialled' => true] : []];
         }
         $domain = $this->sipDomain($userId);
         $client = $this->integrations->client($userId, 'phone');

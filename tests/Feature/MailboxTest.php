@@ -279,6 +279,19 @@ class MailboxTest extends TestCase
         $this->assertSame($box->account, DB::table('mail_drafts')->where('to_addresses', json_encode(['new@far.example.test']))->value('account'));
     }
 
+    public function test_a_mail_whose_sender_changed_waits_until_the_person_saw_the_new_sender(): void
+    {
+        $box = $this->connect();
+        $id = (string) Str::uuid();
+        DB::table('mail_drafts')->insert(['id' => $id, 'user_id' => $this->u->id, 'account' => 'google', 'to_addresses' => json_encode(['sam@far.example.test']), 'subject' => 'Dinner', 'body' => 'Yes.', 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+        $first = $this->postJson("/connections/drafts/{$id}/approve")->assertStatus(422);
+        $this->assertStringContainsString('ann@mail.example.test', (string) $first->json('message'));
+        $row = DB::table('mail_drafts')->where('id', $id)->first();
+        $this->assertSame(['pending', $box->account], [$row->status, $row->account]);
+        $this->postJson("/connections/drafts/{$id}/approve")->assertSuccessful();
+        $this->assertSame('approved', DB::table('mail_drafts')->where('id', $id)->value('status'));
+    }
+
     private function approved(object $box): object
     {
         $id = (string) Str::uuid();

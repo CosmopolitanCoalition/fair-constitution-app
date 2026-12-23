@@ -141,13 +141,14 @@ class MailDomainClaims
         return $ok;
     }
 
-    private function sign(string $credentialId, string $domain, string $serverId): string
+    /** The proof, or null when the key cannot be opened now. A null is not kept, so the next document tries again. */
+    private function sign(string $credentialId, string $domain, string $serverId): ?string
     {
         $secret = DB::table('user_secrets')->where('id', $credentialId)->first();
         $private = $secret ? CredentialVault::open($secret) : null;
         $signature = '';
         if ($private === null || $private === '' || ! @openssl_sign(self::text($domain, $serverId), $signature, $private, OPENSSL_ALGO_SHA256)) {
-            return '';
+            return null;
         }
         $this->access->log((object) ['id' => $credentialId], null, 'sign', 'ok', null, 'mail domain proof');
 

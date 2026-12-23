@@ -60,20 +60,20 @@ class PhoneLine
         return $no;
     }
 
-    /** Places a call the person said yes to. Returns the sentence to say. */
-    public function call(string $uid, string $name, string $number): string
+    /** Places a call the person said yes to. Returns [placed, the sentence to say]. */
+    public function call(string $uid, string $name, string $number): array
     {
         $address = TwilioChannel::e164($number);
         if ($address === null) {
-            return __('The number of :name has no country code. Add it with a plus on the contact first.', ['name' => $name]);
+            return [false, __('The number of :name has no country code. Add it with a plus on the contact first.', ['name' => $name])];
         }
         $asked = $this->threads->askCall($uid, (string) $this->threads->open($uid, 'telephone', $address, $name)->id);
         if (is_string($asked)) {
-            return $asked;
+            return [false, $asked];
         }
 
-        return $asked->status === 'calling' ? __('Calling :name. Your own phone rings first. Answer it to be joined.', ['name' => $name])
-            : ((string) $asked->body !== '' ? (string) $asked->body : __('The call could not be placed.'));
+        return $asked->status === 'calling' ? [true, __('Calling :name. Your own phone rings first. Answer it to be joined.', ['name' => $name])]
+            : [false, (string) $asked->body !== '' ? (string) $asked->body : __('The call could not be placed.')];
     }
 
     /** Sends a text the person approved. Returns [sent, the sentence to say]. */

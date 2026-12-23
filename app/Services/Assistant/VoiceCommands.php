@@ -382,7 +382,7 @@ class VoiceCommands
             return $line->apply($uid, (string) $c['act'], (string) $c['name'], (string) $c['number']);
         }
         if (! $this->integrations->load($uid, 'phone') && $line->ready($uid)) {
-            return $line->refusal($uid) ?? $line->call($uid, (string) $c['name'], (string) $c['number']);
+            return $line->refusal($uid) ?? $line->call($uid, (string) $c['name'], (string) $c['number'])[1];
         }
         $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($this->integrations->load($uid, 'phone')['config']['sip_domain'] ?? ''));
         $client = $this->integrations->client($uid, 'phone');

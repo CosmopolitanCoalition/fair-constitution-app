@@ -216,7 +216,11 @@ class PhoneLineTest extends TestCase
         $this->assertSame('sent', DB::table('outside_messages')->where('body', 'On my way.')->value('status'), 'The text stands in the one list of conversations.');
         $this->assertStringContainsString('Calling Cy Park', $tools->run($uid, 'phone', ['to' => 'Cy Park'])['text']);
         $this->assertSame([1, 1], [$this->sent('/Messages.json'), $this->sent('/Calls.json')]);
-        $this->assertNotNull($channel);
+
+        // With no phone of the person to ring, no call is placed and the tool does not report one.
+        $this->postJson('/outside/phone/numbers', ['id' => $channel->id, 'secret_id' => $channel->secret_id, 'from_number' => self::NUMBER, 'ring' => []])->assertOk();
+        $this->assertSame([], $tools->run($uid, 'phone', ['to' => 'Cy Park'])['data']);
+        $this->assertSame(1, $this->sent('/Calls.json'));
     }
 
     public function test_a_spoken_forward_waits_for_a_yes_and_the_next_call_follows_it(): void

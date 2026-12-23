@@ -7856,6 +7856,7 @@
     "This account may not post in this community.": "This account may not post in this community.",
     "This account only reads mail, so the reply was not filed. Connect a mailbox that sends on the mail page.": "This account only reads mail, so the reply was not filed. Connect a mailbox that sends on the mail page.",
     "This account only reads mail. Connect a mailbox that sends on the mail page, then press Send again.": "This account only reads mail. Connect a mailbox that sends on the mail page, then press Send again.",
+    "This account only reads mail. The mail would now go out from :address. Nothing was sent. If that is right, send it again.": "This account only reads mail. The mail would now go out from :address. Nothing was sent. If that is right, send it again.",
     "This account uses a key. It has no sign-in.": "This account uses a key. It has no sign-in.",
     "This account uses a key. It is tested when a post or a broadcast uses it.": "This account uses a key. It is tested when a post or a broadcast uses it.",
     "This account uses a key. It is used by the outside posts and the broadcasts.": "This account uses a key. It is used by the outside posts and the broadcasts.",

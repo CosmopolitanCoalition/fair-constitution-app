@@ -89,8 +89,10 @@ const dropAnswer = () => { answers.value = null; draft.value = { to: '', subject
 const ask = d => run(async () => { await wapi(`/mail/drafts/${d.id}/request-send`, 'POST'); await load(); });
 async function decide(d, verb) {
     const response = await csrfFetch(`/connections/drafts/${d.id}/${verb}`, { method: 'POST', headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || t('c_personal.failed'));
+    // A refused yes can change the sender of the mail, so the list is read again in both cases.
+    const refused = response.ok ? '' : (await response.json().catch(() => ({}))).message || t('c_personal.failed');
     await load();
+    if (refused) throw new Error(refused);
 }
 // Spoken: "search for", "open the second one", "next message", and the filters of this page.
 useSpoken('list', cmd => {

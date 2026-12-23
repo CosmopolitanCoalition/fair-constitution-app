@@ -109,7 +109,8 @@ class EmailChannel implements ChannelAdapter
         }
         $draft = DB::table('mail_drafts')->where('id', $message->mail_draft_id)->where('user_id', $message->user_id);
         // A draft of an account that only reads would stay approved and never leave. Another account of the
-        // person takes it. With none, the reason stands at the message and the person can press Send again later.
+        // person takes it, and the person sees that sender before the mail leaves. With none, the reason stands at
+        // the message. In both cases the person can press Send again.
         $row = (clone $draft)->first(['account', 'status']);
         if ($row !== null && $row->status === 'pending' && (string) $row->account !== '') {
             $from = self::boxes()->senderFor((string) $message->user_id, (string) $row->account);
@@ -118,6 +119,8 @@ class EmailChannel implements ChannelAdapter
             }
             if ($from !== (string) $row->account) {
                 (clone $draft)->where('status', 'pending')->update(['account' => $from, 'updated_at' => now()]);
+
+                return ['state' => 'failed', 'error' => self::movedTo((string) $message->user_id, $from)];
             }
         }
         (clone $draft)->where('status', 'pending')->update(['status' => 'approved', 'approved_at' => now(), 'updated_at' => now()]);
@@ -135,6 +138,14 @@ class EmailChannel implements ChannelAdapter
     public static function readsOnly(): string
     {
         return __('This account only reads mail. Connect a mailbox that sends on the mail page, then press Send again.');
+    }
+
+    /** The sender of a waiting mail changed. The person reads the new one and says yes again. */
+    public static function movedTo(string $uid, string $account): string
+    {
+        $address = collect(self::boxes()->senders($uid))->firstWhere('account', $account)['address'] ?? $account;
+
+        return __('This account only reads mail. The mail would now go out from :address. Nothing was sent. If that is right, send it again.', ['address' => $address]);
     }
 
     /** Asked for when needed: the mailboxes hold the outside threads, and the threads hold this class. */
