@@ -128,6 +128,9 @@ onBeforeUnmount(() => clearTimeout(timer));
             <p class="dvs-lead" role="alert">{{ t('c_personal.dvs_pair_voice_only') }}</p>
             <button type="button" class="dvs-big" @click="again">{{ t('c_personal.dvs_pair_again') }}</button>
         </template>
+
+        <!-- W-0813: a person with no second device signs in here, so the box is never closed to its owner. -->
+        <a v-if="phase !== 'opening'" class="dvs-here" href="/login" data-test="pair-sign-in">{{ t('c_personal.dvs_pair_sign_in') }}</a>
     </main>
 </template>
 
@@ -143,6 +146,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 .dvs-where { display: block; font-family: var(--font-mono, monospace); font-size: 0.85em; overflow-wrap: anywhere; }
 .dvs-qr { align-items: center; }
 .dvs-note { font-size: clamp(1rem, 1.8vw, 1.3rem); opacity: 0.85; margin: 0; }
+.dvs-here { font-size: clamp(1rem, 1.8vw, 1.3rem); padding: 0.75rem 1rem; color: inherit; text-decoration: underline; }
+.dvs-here:focus-visible { outline: 4px solid var(--gov-focus, Highlight); outline-offset: 3px; }
 .dvs-big { min-block-size: 5rem; padding-inline: 2.5rem; font: inherit; font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; cursor: pointer; border-radius: 1rem;
     border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
 .dvs-big:focus-visible { outline: 4px solid var(--gov-focus, Highlight); outline-offset: 3px; }

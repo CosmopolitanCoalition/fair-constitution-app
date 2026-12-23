@@ -25,6 +25,8 @@ class DevicePairingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // public/build is not in git: a checkout with no built front end has no Vite manifest.
+        $this->withoutVite();
         Schema::dropIfExists('device_pairings');
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
