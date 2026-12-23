@@ -92,6 +92,14 @@ class OrgMemberLevelsController extends Controller
         });
     }
 
+    /** W-1104: the members with their level, for the officer who moves one to another level. */
+    public function levelMembers(Request $r, string $organization): JsonResponse
+    {
+        $d = $r->validate(['q' => 'nullable|string|max:80']);
+
+        return $this->act(fn () => $this->levels->levelMembers($r->user(), $organization, (string) ($d['q'] ?? '')) + ['levels' => $this->levels->levelFacts($organization)]);
+    }
+
     /** W-1098: an officer moves a member to a level. */
     public function memberLevel(Request $r, string $organization, string $user): JsonResponse
     {
@@ -118,6 +126,16 @@ class OrgMemberLevelsController extends Controller
         return $this->act(fn () => ['url' => $dues->pay($r->user(), $organization, $d['level_id'] ?? null, $d['amount'] ?? null)]);
     }
 
+    /** W-1104: a member stops the repeat payment of their dues. The time that is paid stays paid. */
+    public function stopDues(Request $r, string $organization, OrgDues $dues): JsonResponse
+    {
+        return $this->act(function () use ($r, $organization, $dues) {
+            $dues->stop($r->user(), $organization);
+
+            return ['mine' => $dues->mine($r->user(), $organization)];
+        });
+    }
+
     /** W-1104: the prices of the levels and the connected providers, for the people who set the prices. */
     public function levelPrices(Request $r, string $organization, PaymentButtons $buttons, PaymentAccounts $accounts, AssetOwners $owners): JsonResponse
     {
@@ -130,6 +148,7 @@ class OrgMemberLevelsController extends Controller
             'prices' => (object) $buttons->levelPriceForms($organization),
             'providers' => array_map(fn (array $a) => ['id' => $a['provider'], 'name' => $names[$a['provider']]['name'], 'recurring' => $names[$a['provider']]['recurring']], $accounts->forOwner('organization', $organization)),
             'currencies' => Money::CURRENCIES, 'intervals' => PaymentButtons::INTERVALS,
+            'problems' => app(\App\Services\Payments\PaymentSubscriptions::class)->problems($organization),
         ]);
     }
 

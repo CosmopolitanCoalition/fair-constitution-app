@@ -403,8 +403,12 @@ class PaymentButtons
         if (! $this->owners->manages($by, 'organization', $orgId, 'spending')) {
             return __('Only a person who acts for the money of the organization sets a price.');
         }
-        DB::table('payment_buttons')->where('owner_type', 'organization')->where('owner_id', $orgId)->where('kind', self::DUES)->where('level_id', $levelId)
-            ->whereNull('deleted_at')->update(['active' => false, 'deleted_at' => now(), 'updated_at' => now()]);
+        $ids = DB::table('payment_buttons')->where('owner_type', 'organization')->where('owner_id', $orgId)->where('kind', self::DUES)->where('level_id', $levelId)
+            ->whereNull('deleted_at')->pluck('id')->all();
+        DB::table('payment_buttons')->whereIn('id', $ids)->update(['active' => false, 'deleted_at' => now(), 'updated_at' => now()]);
+        foreach ($ids as $id) {
+            app(PaymentSubscriptions::class)->priceRemoved((string) $id); // the members who pay it every month or year pay no more
+        }
 
         return null;
     }

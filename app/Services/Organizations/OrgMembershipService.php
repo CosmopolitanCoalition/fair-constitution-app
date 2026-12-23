@@ -165,6 +165,7 @@ class OrgMembershipService
         app(OrgMemberReport::class)->left((string) $membership->organization_id, $membership->level_id !== null ? (string) $membership->level_id : null);
         app(OrgSeatGroups::class)->membershipEnded((string) $membership->id);
         \App\Services\Organizations\Discord\DiscordRoleSignal::changed((string) $membership->organization_id, (string) $membership->user_id); // W-1106: the Discord role of the level is taken
+        \App\Services\Payments\DuesSignal::changed((string) $membership->id); // W-1104: the repeat payment of the dues ends
 
         return $membership;
     }

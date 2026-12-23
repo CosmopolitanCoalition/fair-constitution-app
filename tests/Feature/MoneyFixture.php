@@ -18,7 +18,7 @@ trait MoneyFixture
 {
     protected function moneyTables(): void
     {
-        foreach (['org_referrals', 'org_membership_dues', 'payment_prices', 'payment_reports', 'payment_buttons', 'payment_accounts', 'payment_handles', 'residency_confirmations', 'jurisdictions', 'invites'] as $t) {
+        foreach (['payment_subscriptions', 'org_referrals', 'org_membership_dues', 'payment_prices', 'payment_reports', 'payment_buttons', 'payment_accounts', 'payment_handles', 'residency_confirmations', 'jurisdictions', 'invites'] as $t) {
             Schema::dropIfExists($t);
         }
         $this->sitesTables();
@@ -27,7 +27,7 @@ trait MoneyFixture
         Schema::dropIfExists('personal_calendars');
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_12_140000_owned_credentials',
             '2026_12_13_120000_create_households', '2026_12_18_100000_create_item_audiences', '2026_12_31_120000_create_payment_connections',
-            '2027_01_30_100000_gifts_level_prices_and_member_links'] as $m) {
+            '2027_01_30_100000_gifts_level_prices_and_member_links', '2027_01_31_100000_payment_refunds_and_subscriptions'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         // What the membership rows read beside the tables of the sites.
@@ -105,17 +105,52 @@ trait MoneyFixture
     /** The sessions the test double of Stripe holds: id => what Stripe answers for it. */
     protected array $sessions = [];
 
+    /** The repeat payments of the test double: id => active, ends later or canceled. */
+    protected array $subscriptions = [];
+
+    /** The status Stripe answers when it does not end a repeat payment. */
+    protected ?int $stripeRefusesToEnd = null;
+
+    /** Payment intent => invoice, for a refund whose notice names no invoice. */
+    protected array $invoicePayments = [];
+
     /** Stripe as a test double: it makes a checkout session from what the node sends, and answers what became of it. */
     protected function fakeStripe(): void
     {
         $this->sessions = [];
+        $this->subscriptions = [];
         Http::fake(['https://api.stripe.com/*' => function ($r) {
+            $path = (string) parse_url($r->url(), PHP_URL_PATH);
+            if (str_starts_with($path, '/v1/subscriptions/')) {
+                if ($this->stripeRefusesToEnd !== null) {
+                    return Http::response(['error' => ['message' => 'made up']], $this->stripeRefusesToEnd);
+                }
+                $sub = basename($path);
+                if (! isset($this->subscriptions[$sub])) {
+                    return Http::response(['error' => ['code' => 'resource_missing']], 404);
+                }
+                $this->subscriptions[$sub] = $r->method() === 'DELETE' ? 'canceled' : (($r['cancel_at_period_end'] ?? '') === 'true' ? 'ends later' : '?');
+
+                return Http::response(['id' => $sub, 'status' => 'made up']);
+            }
+            if ($path === '/v1/invoice_payments') {
+                parse_str((string) parse_url($r->url(), PHP_URL_QUERY), $q);
+                $invoice = ($q['payment']['type'] ?? '') === 'payment_intent' ? ($this->invoicePayments[$q['payment']['payment_intent'] ?? ''] ?? null) : null;
+
+                return Http::response(['data' => $invoice === null ? [] : [['invoice' => $invoice]]]);
+            }
             if ($r->method() === 'POST') {
                 $id = 'cs_test_'.str_pad((string) (count($this->sessions) + 1), 6, '0', STR_PAD_LEFT);
                 $price = $r['line_items'][0]['price_data'];
                 $this->sessions[$id] = ['id' => $id, 'payment_status' => 'unpaid', 'amount_total' => (int) $price['unit_amount'], 'currency' => $price['currency'],
                     'payment_intent' => 'pi_'.$id, 'client_reference_id' => $r['client_reference_id'], 'metadata' => $r['metadata'],
                     'customer_details' => ['name' => 'Pat Payer'], 'interval' => $price['recurring']['interval'] ?? 'once'];
+                if ($r['mode'] === 'subscription') {
+                    // A repeat payment has a subscription and an invoice, and no payment intent on the session.
+                    $sub = 'sub_'.str_replace('_', '', $id);
+                    $this->sessions[$id] = ['payment_intent' => null, 'subscription' => $sub, 'invoice' => 'in_'.$id] + $this->sessions[$id];
+                    $this->subscriptions[$sub] = 'active';
+                }
 
                 return Http::response(['id' => $id, 'url' => 'https://checkout.stripe.com/c/pay/'.$id]);
             }

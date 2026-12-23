@@ -135,6 +135,7 @@ class OrgSeatGroups
                     app(OrgMemberReport::class)->left($orgId, $m->level_id !== null ? (string) $m->level_id : null);
                     app(\App\Services\RoleService::class)->flushUser((string) $m->user_id);
                     \App\Services\Organizations\Discord\OrgDiscordRoles::changed($orgId, (string) $m->user_id); // W-1106
+                    \App\Services\Payments\DuesSignal::changed((string) $m->id); // W-1104
                 }
             }
             // The offer leaves with the seat, so the same person can be given a seat again later.

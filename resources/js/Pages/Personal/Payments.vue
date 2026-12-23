@@ -301,6 +301,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                         <p v-else class="frame-row-s">{{ t('c_boxspace.pay_s3_first') }}</p>
                     </li>
                 </ol>
+                <p v-if="accountOf(p.id)?.running" class="settings-notice">{{ t('c_zq_connect.pay_running', { n: accountOf(p.id).running }) }}</p>
                 <div v-if="accountOf(p.id)" class="wz-actions">
                     <span class="wz-grow"></span>
                     <Btn variant="danger" :disabled="busy" @click="removeAccount(accountOf(p.id))">{{ t('c_boxspace.wz_disconnect') }}</Btn>
@@ -386,7 +387,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                         <td :data-label="t('c_personal.pay_report_when')">{{ day(r.paid_at) }}</td>
                         <td :data-label="t('c_personal.pay_report_button')">{{ r.button || '' }}</td>
                         <td :data-label="t('c_personal.pay_report_kind')">{{ t(`c_personal.pay_kind_${r.kind || 'payment'}`) }}</td>
-                        <td :data-label="t('c_personal.pay_report_amount')">{{ r.amount }}</td>
+                        <td :data-label="t('c_personal.pay_report_amount')">{{ r.amount }}<span v-if="r.refunded" class="muted"> {{ t('c_zq_connect.pay_refunded', { amount: r.refunded }) }}</span></td>
                         <td :data-label="t('c_personal.pay_report_payer')">{{ r.payer_name || '' }}</td>
                         <td :data-label="t('c_personal.pay_report_ref')"><code>{{ r.provider_ref || '' }}</code></td>
                     </tr>

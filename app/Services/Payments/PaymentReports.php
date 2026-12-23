@@ -24,6 +24,18 @@ class PaymentReports
     /** The columns of W-1046 and W-1104. Only a true answer is kept. */
     private static bool $kinds = false;
 
+    /** The columns of a refund. Only a true answer is kept. */
+    private static bool $refunds = false;
+
+    public static function refundsReady(): bool
+    {
+        if (self::$refunds && ! app()->runningUnitTests()) {
+            return true;
+        }
+
+        return self::$refunds = Schema::hasTable('payment_reports') && Schema::hasColumn('payment_reports', 'refunded_minor');
+    }
+
     public static function kindsReady(): bool
     {
         if (self::$kinds && ! app()->runningUnitTests()) {
@@ -60,12 +72,49 @@ class PaymentReports
 
         // The report and what it changes for the membership are kept together: a retried notice does both or neither.
         return DB::transaction(function () use ($account, $button, $report, $payment, $paidAt, $kinds, $kind, $subject) {
-            $kept = $this->keep($account, $button, $report, $payment, $paidAt, $kinds ? ['kind' => $kind, 'subject_id' => $subject] : []);
+            $kept = $this->keep($account, $button, $report, $payment, $paidAt, ($kinds ? ['kind' => $kind, 'subject_id' => $subject] : [])
+                + (self::refundsReady() ? ['invoice_ref' => $report['invoice'] ?? null] : []));
             if ($kept && $subject !== null && (string) $account->owner_type === 'organization' && $button->level_id !== null) {
                 app(\App\Services\Organizations\OrgDues::class)->paid((string) $account->owner_id, $subject, (string) $button->level_id, (string) $button->interval, $report['amount_minor'], $report['currency'], $paidAt);
             }
+            if ($button !== null && ($report['repeat'] ?? null) !== null) {
+                app(PaymentSubscriptions::class)->keep((string) $account->id, (string) $button->id, $report['repeat'], $subject);
+            }
 
             return $kept;
+        });
+    }
+
+    /**
+     * W-1046: the owner gave back this much of a payment so far. A gift chart and the raised sum go
+     * down by it. Dues that were given back whole count as not paid.
+     *
+     * @param  array{refs: list<string>, amount_minor: int, currency: string}  $refund
+     * @return bool|null null when no payment is kept under these ids; false when it was known before
+     */
+    public function refund(object $account, array $refund): ?bool
+    {
+        if (! self::refundsReady() || $refund['refs'] === [] || $refund['amount_minor'] <= 0) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($account, $refund) {
+            $row = DB::table('payment_reports')->where('account_id', $account->id)->where('currency', $refund['currency'])
+                ->where(fn ($q) => $q->whereIn('event_id', $refund['refs'])->orWhereIn('provider_ref', $refund['refs'])->orWhereIn('invoice_ref', $refund['refs']))
+                ->lockForUpdate()->first();
+            if ($row === null) {
+                return null;
+            }
+            $minor = min((int) $row->amount_minor, $refund['amount_minor']);
+            if ($minor <= (int) $row->refunded_minor) {
+                return false; // the same notice again, or an older one
+            }
+            DB::table('payment_reports')->where('id', $row->id)->update(['refunded_minor' => $minor]);
+            if ($minor === (int) $row->amount_minor && ($row->kind ?? null) === 'dues' && $row->subject_id !== null) {
+                app(\App\Services\Organizations\OrgDues::class)->refunded((string) $row->subject_id, Carbon::parse($row->paid_at));
+            }
+
+            return true;
         });
     }
 
@@ -94,10 +143,12 @@ class PaymentReports
             return ['raised' => 0, 'gifts' => 0, 'months' => []];
         }
         $first = now('UTC')->startOfMonth()->subMonths(self::CHART_MONTHS - 1);
-        $select = 'COUNT(*) AS gifts, COALESCE(SUM(amount_minor), 0) AS raised';
+        // A refund lowers the sum and its month. A gift that was given back whole is no gift.
+        $net = self::refundsReady() ? '(amount_minor - COALESCE(refunded_minor, 0))' : 'amount_minor';
+        $select = "COALESCE(SUM(CASE WHEN $net > 0 THEN 1 ELSE 0 END), 0) AS gifts, COALESCE(SUM($net), 0) AS raised";
         $bind = [];
         for ($i = 0; $i < self::CHART_MONTHS; $i++) {
-            $select .= ", COALESCE(SUM(CASE WHEN paid_at >= ? AND paid_at < ? THEN amount_minor ELSE 0 END), 0) AS m$i";
+            $select .= ", COALESCE(SUM(CASE WHEN paid_at >= ? AND paid_at < ? THEN $net ELSE 0 END), 0) AS m$i";
             array_push($bind, $first->copy()->addMonths($i), $first->copy()->addMonths($i + 1));
         }
         // Read by the index of the owner and the day.

@@ -39,6 +39,9 @@ final class PayPalProvider implements PaymentProvider
 
     public const EVENT_CAPTURED = 'PAYMENT.CAPTURE.COMPLETED';
 
+    /** The notice of money given back, in part or whole. */
+    public const EVENT_REFUND = 'PAYMENT.CAPTURE.REFUNDED';
+
     private const ID_PATTERN = '/^[A-Za-z0-9_-]{20,200}$/';
 
     private const WEBHOOK_PATTERN = '/^[A-Z0-9]{8,40}$/';
@@ -215,7 +218,34 @@ final class PayPalProvider implements PaymentProvider
             $report = $this->captureReport($res, strtotime((string) ($res['create_time'] ?? ($event['create_time'] ?? ''))) ?: time());
         }
 
-        return ['event_id' => mb_substr($event['id'], 0, 120), 'payment' => $report['ref'] ?? null, 'report' => $report];
+        return ['event_id' => mb_substr($event['id'], 0, 120), 'payment' => $report['ref'] ?? null, 'report' => $report,
+            'refund' => ($event['event_type'] ?? '') === self::EVENT_REFUND ? $this->refundOf($res) : null];
+    }
+
+    /** The refund names its payment in the link "up", and carries the sum given back so far. */
+    private function refundOf(array $res): ?array
+    {
+        $sum = $res['seller_payable_breakdown']['total_refunded_amount'] ?? $res['amount'] ?? [];
+        $currency = strtoupper((string) ($sum['currency_code'] ?? ''));
+        $minor = Money::known($currency) ? $this->minorOf((string) ($sum['value'] ?? ''), $currency) : null;
+        foreach ((array) ($res['links'] ?? []) as $link) {
+            if ($minor !== null && is_array($link) && ($link['rel'] ?? '') === 'up' && preg_match('#/captures/([A-Z0-9]{5,40})$#', (string) ($link['href'] ?? ''), $m)) {
+                return ['refs' => [$m[1]], 'amount_minor' => $minor, 'currency' => $currency];
+            }
+        }
+
+        return null;
+    }
+
+    /** A PayPal button takes one-time payments only, so there is no repeat payment to end. */
+    public function endRepeat(array $account, string $key, string $ref, bool $now): array
+    {
+        return ['ok' => false, 'gone' => true, 'retry' => false, 'message' => __('A PayPal button takes one-time payments only.')];
+    }
+
+    public function invoiceOf(array $account, string $key, string $payment): array
+    {
+        return ['answered' => true, 'invoice' => null];
     }
 
     /** An amount PayPal reports, which may lie outside the range a button allows. */

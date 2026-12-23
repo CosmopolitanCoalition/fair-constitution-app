@@ -5,7 +5,7 @@
  *
  * A member: opens the membership card and prints it, holds seats for other people (gives a seat
  * to an email address, takes it back), and leaves with a reason in their own words.
- * An officer: locks a level, writes its cost text, picks its badge, reads the report of the
+ * An officer: makes a level and moves a member to another one, locks a level, writes its cost text, picks its badge, reads the report of the
  * months, and reads the reasons of the members who left.
  *
  * Each part loads when the person opens it.
@@ -13,6 +13,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import LevelDues from '@/Components/Organizations/LevelDues.vue'; // W-1104
+import LevelMembers from '@/Components/Organizations/LevelMembers.vue'; // W-1104
 import LevelPrices from '@/Components/Organizations/LevelPrices.vue'; // W-1104
 import MemberInviteLink from '@/Components/Organizations/MemberInviteLink.vue'; // W-1105
 import DataTable from '@/Components/Ui/DataTable.vue';
@@ -27,7 +28,7 @@ const base = `/organizations/${props.organization.id}`;
 const message = ref('');
 const failed = ref(false);
 // W-1104, W-1105: these parts load when the person opens them the first time.
-const opened = ref({ dues: false, prices: false, link: false });
+const opened = ref({ dues: false, prices: false, link: false, members: false });
 const open = (e, part) => { if (e.target.open) opened.value[part] = true; };
 
 async function call(url, method = 'GET', body = undefined) {
@@ -90,6 +91,8 @@ async function openLevels(e) {
     const j = await call(`${base}/join-levels`);
     if (j) levels.value = j.levels.map((l) => ({ ...l, cost_text: l.cost_text || '', badge: l.badge || '' }));
 }
+// A level was made: the lists that show the levels are read again when the person opens them.
+function levelsChanged() { levels.value = null; opened.value.prices = false; }
 async function saveLevel(l) {
     const j = await call(`${base}/levels/${l.id}`, 'PUT', { locked: Boolean(l.locked), cost_text: l.cost_text || null, badge: l.badge || null });
     if (j) message.value = t('c_orgspace.mem_level_saved', { name: l.name });
@@ -178,6 +181,11 @@ async function openNotes(e) {
         </details>
 
         <template v-if="organization.officer">
+            <details @toggle="open($event, 'members')">
+                <summary>{{ t('c_zq_connect.lm_title') }}</summary>
+                <LevelMembers v-if="opened.members" :organization-id="organization.id" @levels="levelsChanged" />
+            </details>
+
             <details @toggle="openLevels">
                 <summary>{{ t('c_orgspace.mem_levels_edit') }}</summary>
                 <p v-if="levels && !levels.length" class="muted">{{ t('c_orgspace.mem_levels_none') }}</p>

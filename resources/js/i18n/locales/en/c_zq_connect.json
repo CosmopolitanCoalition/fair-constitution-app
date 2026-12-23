@@ -1,0 +1,22 @@
+{
+  "lm_title": "Levels: make one, move a member",
+  "lm_new": "Name of a new level",
+  "lm_new_hint": "For example: Friend, Supporter, Patron.",
+  "lm_make": "Make the level",
+  "lm_made": "The level {name} is there now.",
+  "lm_find": "Find a member by name",
+  "lm_hint": "Choose a level beside a name and the member moves there at once. The payment for the old level ends, and the member pays for the new one.",
+  "lm_caption": "Members and their level",
+  "lm_level_of": "Level of {name}",
+  "lm_nobody": "No member has that name.",
+  "lm_more": "There are more members. Type a name to find one.",
+  "lm_moved": "{name} is on the level {level} now.",
+  "lm_moved_none": "{name} has no level now.",
+  "du_repeats": "This payment repeats by itself. When you leave, it ends.",
+  "du_stop": "Stop the repeat payment",
+  "du_stopped": "The repeat payment is stopped. The time you paid for stays paid.",
+  "pr_running": "When you take a price away, the members who pay it every month or year pay no more.",
+  "pr_problems": "These repeat payments have not ended yet. The box tries again every hour.",
+  "pay_refunded": "({amount} given back)",
+  "pay_running": "{n} repeat payments run through this account. End them on the page of the provider before you disconnect it."
+}

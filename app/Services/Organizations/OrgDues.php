@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Payments\Money;
 use App\Services\Payments\PaymentButtons;
 use App\Services\Payments\PaymentReports;
+use App\Services\Payments\PaymentSubscriptions;
 use App\Services\Sites\SiteRefused;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -90,7 +91,7 @@ class OrgDues
      *
      * "renews" is true when the last payment repeats at the provider and its next one is not here yet.
      *
-     * @return array{level_id: ?string, paid_at: ?string, paid_until: ?string, paid: bool, renews: bool, on_seat: bool, factor: int}|null
+     * @return array{level_id: ?string, paid_at: ?string, paid_until: ?string, paid: bool, renews: bool, repeats: bool, on_seat: bool, factor: int}|null
      */
     public function mine(User $u, string $orgId): ?array
     {
@@ -106,6 +107,8 @@ class OrgDues
             'paid_until' => $d !== null && $d->paid_until !== null ? Carbon::parse($d->paid_until)->toIso8601String() : null,
             'paid' => $d !== null && $this->current($d),
             'renews' => $d !== null && $d->paid_until !== null && ! $this->current($d),
+            // The provider charges the next month or year by itself until the member stops it.
+            'repeats' => app(PaymentSubscriptions::class)->runs((string) $m->id),
             'on_seat' => $this->seats->seatOf((string) $u->getKey(), $orgId) !== null,
             'factor' => $this->seats->duesFactor((string) $u->getKey(), $orgId),
         ];
@@ -192,6 +195,28 @@ class OrgDues
         if ($m->level_id === null) {
             DB::table('org_memberships')->where('id', $m->id)->update(['level_id' => $levelId, 'updated_at' => $now]);
             app(OrgMemberReport::class)->moved($orgId, null, $levelId);
+            Discord\DiscordRoleSignal::changed($orgId, (string) $m->user_id); // W-1106: the level gives its role at once
+        }
+    }
+
+    /** The member stops their repeat dues. The time that is paid stays paid. */
+    public function stop(User $u, string $orgId): void
+    {
+        $m = $this->ready() ? $this->membership((string) $u->getKey(), $orgId) : null;
+        $problem = $m === null ? __('You are not a member of that organization.') : app(PaymentSubscriptions::class)->stopAfterPaidTime((string) $m->id);
+        if ($problem !== null) {
+            throw new SiteRefused($problem);
+        }
+    }
+
+    /** W-1046: a dues payment was given back whole. When it was the last one, the dues are not paid any more. */
+    public function refunded(string $membershipId, Carbon $paidAt): void
+    {
+        if ($this->ready()) {
+            $d = DB::table('org_membership_dues')->where('membership_id', $membershipId)->first(['paid_at']);
+            if ($d !== null && Carbon::parse($d->paid_at)->equalTo($paidAt)) {
+                DB::table('org_membership_dues')->where('membership_id', $membershipId)->delete();
+            }
         }
     }
 
