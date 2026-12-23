@@ -156,7 +156,7 @@ export const SPACE_RULES = [
     ['/tour', 'community'],
     ['/learn', 'community'],
     // W-0527: the help documents of the services a box connects to.
-    ['/help/setup', 'box'],
+    ['/help/setup', 'me'],
     ['/support', 'community'],
     ['/people', 'community'],
     ['/jurisdictions', 'community'],

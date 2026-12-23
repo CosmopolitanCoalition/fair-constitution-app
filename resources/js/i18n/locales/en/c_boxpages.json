@@ -154,7 +154,7 @@
   "rch_way_name_d": "For a home with a public address. One port on the router is open.",
   "rch_start": "Set up the way in",
   "rch_start_more": "Change or add a way in",
-  "dom_intro": "Use a name you own, for example example.org, for this box, its site and its mail. Your own addresses on this box are here too.",
+  "dom_intro": "Use a name you own, like example.org, for this box, its site and its mail. Your own addresses on this box are here too.",
   "dom_first_t": "Your domains now",
   "dom_none": "No domain is on this box yet.",
   "dom_wait": "waits for its record.",

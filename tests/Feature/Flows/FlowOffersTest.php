@@ -81,6 +81,9 @@ class FlowOffersTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        // W-0527: the first read of the set-up-bundle guide asks which tools a person has on.
+        Schema::dropIfExists('node_choices');
+        (require base_path('database/migrations/2026_11_04_200000_create_node_choices_table.php'))->up();
         (require base_path('database/migrations/2027_01_14_100000_create_flow_offer_marks_table.php'))->up();
         (require base_path('database/migrations/2027_01_14_100100_add_first_try_to_flow_completions.php'))->up();
         $this->resetOffers();
@@ -91,6 +94,7 @@ class FlowOffersTest extends TestCase
         foreach (['legislature_type_b_panel_jurisdictions', 'flow_offer_marks', 'routines', 'households', 'household_members', 'web_push_subscriptions', 'currencies'] as $t) {
             Schema::dropIfExists($t);
         }
+        Schema::dropIfExists('node_choices');
         $this->dropCivic();
         $this->resetOffers();
         parent::tearDown();

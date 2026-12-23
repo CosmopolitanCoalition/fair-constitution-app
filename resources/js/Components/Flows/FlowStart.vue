@@ -33,6 +33,6 @@ const practiceHref = computed(() => '/flows/' + props.flow + '?mode=practice');
 </template>
 
 <style scoped>
-.flow-start { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.flow-start { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2); }
 .flow-start .btn { min-block-size: 2.75rem; white-space: normal; text-align: center; }
 </style>

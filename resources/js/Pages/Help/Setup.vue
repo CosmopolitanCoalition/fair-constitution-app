@@ -54,6 +54,7 @@ const own = k => w(props.service + '_' + k);
 </template>
 
 <style scoped>
-.help-steps { display: grid; gap: var(--space-3); }
+.help-steps { list-style: decimal; padding-inline-start: 1.75rem; }
+.help-steps li { margin-block: var(--space-3); }
 .help-steps img { display: block; max-inline-size: 100%; block-size: auto; margin-block-start: var(--space-2); border-radius: var(--radius-md, .5rem); }
 </style>

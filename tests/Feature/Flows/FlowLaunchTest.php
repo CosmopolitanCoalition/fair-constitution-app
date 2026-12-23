@@ -42,6 +42,9 @@ class FlowLaunchTest extends TestCase
         if (! Schema::hasColumn('election_races', 'type_b_panel_id')) {
             Schema::table('election_races', fn ($t) => $t->uuid('type_b_panel_id')->nullable());
         }
+        // W-0527: the first read of the set-up-bundle guide asks which tools a person has on.
+        Schema::dropIfExists('node_choices');
+        (require base_path('database/migrations/2026_11_04_200000_create_node_choices_table.php'))->up();
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
             $t->uuid('panel_id');
@@ -51,6 +54,7 @@ class FlowLaunchTest extends TestCase
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('node_choices');
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         $this->dropCivic();
         parent::tearDown();
