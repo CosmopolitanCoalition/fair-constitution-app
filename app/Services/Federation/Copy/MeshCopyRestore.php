@@ -116,7 +116,7 @@ class MeshCopyRestore
                         break 3;
                     }
                     $rows = DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->where('table_name', $table)
-                        ->where('id', '>', $after)->when($again, fn ($q) => $q->whereNotNull('error')->whereNotIn('error', [self::OUTSIDE, __(self::NO_KEY)]), fn ($q) => $q->where(fn ($w) => $w->whereNull('error')->orWhere('error', __(self::NO_KEY))))
+                        ->where('id', '>', $after)->when($again, fn ($q) => $q->whereNotNull('error')->whereNotIn('error', [self::OUTSIDE, self::NO_KEY]), fn ($q) => $q->where(fn ($w) => $w->whereNull('error')->orWhere('error', self::NO_KEY)))
                         ->orderBy('id')->limit($this->chunk())->get();
                     if ($rows->isEmpty()) {
                         break;
@@ -137,13 +137,13 @@ class MeshCopyRestore
                                 // An election row: it is marked after its key is taken. In a part of a
                                 // handover it gets a mark, so the next part does not read it again.
                                 if ($this->undoFor !== null) {
-                                    DB::table('mesh_copy_rows')->where('id', $row->id)->update(['error' => __(self::WAITS)]);
+                                    DB::table('mesh_copy_rows')->where('id', $row->id)->update(['error' => self::WAITS]);
                                 }
 
                                 continue;
                             }
                             if ($result === 'no_key') {
-                                DB::table('mesh_copy_rows')->where('id', $row->id)->update(['error' => __(self::NO_KEY)]);
+                                DB::table('mesh_copy_rows')->where('id', $row->id)->update(['error' => self::NO_KEY]);
                                 $out['kept']++;
 
                                 continue;
@@ -176,7 +176,7 @@ class MeshCopyRestore
             }
         }
         $out['failed'] = (int) DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->whereNotNull('error')
-            ->whereNotIn('error', [self::OUTSIDE, __(self::NO_KEY)])->count();
+            ->whereNotIn('error', [self::OUTSIDE, self::NO_KEY])->count();
         $out['left'] = (int) DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->whereNull('error')->count();
 
         return $out;

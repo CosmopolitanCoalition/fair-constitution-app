@@ -153,7 +153,13 @@ class OrgConversionService
             $legislature,
             Law::KIND_ORDINARY,
             'Monopoly Acquisition Act: ' . $org->name,
-            __("Finding: :finding. The legislature acquires :name for the public (Art. III §5). Fair-market floor: :fair_market_floor.\n\nValuation basis: :fair_market_basis", ['finding' => (string) $payload['finding'], 'name' => $org->name, 'fair_market_floor' => number_format((float) $payload['fair_market_floor'], 2), 'fair_market_basis' => (string) $payload['fair_market_basis']]),
+            sprintf(
+                "Finding: %s. The legislature acquires %s for the public (Art. III §5). Fair-market floor: %s.\n\nValuation basis: %s",
+                (string) $payload['finding'],
+                $org->name,
+                number_format((float) $payload['fair_market_floor'], 2),
+                (string) $payload['fair_market_basis']
+            ),
             $vote,
         );
 
@@ -293,9 +299,9 @@ class OrgConversionService
         // Bulk dedication of all acquired IP (Art. III §5).
         app(CgcIpRegisterService::class)->dedicate(
             $org,
-            __('All intellectual property acquired with :name', ['name' => $org->name]),
+            'All intellectual property acquired with ' . $org->name,
             'other',
-            __('Bulk dedication at monopoly acquisition: every acquired work enters the public domain, irreversibly.'),
+            'Bulk dedication at monopoly acquisition: every acquired work enters the public domain, irreversibly.',
             'F-LEG-026',
             $actor?->getKey() !== null ? (string) $actor->getKey() : null,
         );
@@ -423,7 +429,7 @@ class OrgConversionService
                     $legislature,
                     Law::KIND_ORDINARY,
                     'CGC Dissolution Act: ' . $org->name,
-                    __('Wind-down of :name by legislative act (WF-ORG-10, system actor).', ['name' => $org->name]),
+                    'Wind-down of ' . $org->name . ' by legislative act (WF-ORG-10, system actor).',
                     $vote,
                 );
 
@@ -441,7 +447,14 @@ class OrgConversionService
                     $legislature,
                     Law::KIND_ORDINARY,
                     'CGC Sale Act: ' . $org->name,
-                    __('Sale of :name to :buyer_type :buyer_id at recorded consideration :consideration. Existing public-domain dedications are IRREVERSIBLE and survive the sale (Art. III §5); works produced after privatization follow private rules.', ['name' => $org->name, 'buyer_type' => rtrim((string) $payload['buyer_type'], 's'), 'buyer_id' => (string) $payload['buyer_id'], 'consideration' => number_format((float) $payload['consideration'], 2)]),
+                    sprintf(
+                        'Sale of %s to %s %s at recorded consideration %s. Existing public-domain dedications are '
+                        . 'IRREVERSIBLE and survive the sale (Art. III §5); works produced after privatization follow private rules.',
+                        $org->name,
+                        rtrim((string) $payload['buyer_type'], 's'),
+                        (string) $payload['buyer_id'],
+                        number_format((float) $payload['consideration'], 2)
+                    ),
                     $vote,
                 );
 

@@ -296,7 +296,7 @@ class ChamberActService
             $legislature,
             'ordinary',
             'Appropriations act: '.(string) $budget->fiscal_label,
-            __('Enacts budget :budget_id (:fiscal_label). Each budget line stands as an appropriation administered by the executive.', ['budget_id' => $budgetId, 'fiscal_label' => (string) $budget->fiscal_label]),
+            'Enacts budget '.$budgetId.' ('.(string) $budget->fiscal_label.'). Each budget line stands as an appropriation administered by the executive.',
             $vote,
         );
 

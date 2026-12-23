@@ -43,7 +43,9 @@ final class ServerText
     private const SILENT_METHODS = ['selectRaw', 'whereRaw', 'orWhereRaw', 'orderByRaw', 'groupByRaw', 'havingRaw', 'fromRaw', 'raw', 'statement', 'unprepared', 'select', 'selectOne', 'scalar', 'where', 'orWhere', 'whereIn', 'info', 'warning', 'debug', 'log', 'whereExists',
         // The permanent records: the public record and the audit chain hold one language. The record
         // translation (app/Services/RecordTranslation) serves them in the language of the reader.
-        'publish', 'publishSystem', 'publishMany', 'append', 'enact', 'enactFounding', 'enactFoundingMany'];
+        'publish', 'publishSystem', 'publishMany', 'append', 'enact', 'enactDirect', 'enactFounding', 'enactFoundingMany',
+        // The public-domain register (Art. III §5) is a sealed permanent record too.
+        'dedicate'];
 
     /** The kinds of a public record. A row with one of them is on its way to that record. */
     private const RECORD_KINDS = ['act', 'bill', 'certification', 'minutes', 'opinion', 'participation', 'registration', 'testimony', 'vote'];
@@ -64,6 +66,7 @@ final class ServerText
         '#^app/Services/VoteCountingService\.php#' => 'The counting engine. A refusal here is a fault of the caller.',
         '#^app/Services/(ElectionLifecycleService|ApprovalService|ConstitutionalValidator|Organizations/CoDeterminationService)\.php#' => 'The hardened files. ConstitutionalVersionService marks their exact text, and boxes compare the mark, so this work does not change them. The refusals of the validator are in the call already; the two of the approval service enter it where they are shown (bootstrap/app.php, BallotTools).',
         '#/SubforumReconciler\.php\#gatherLiveObjects$#' => 'The names of stored rooms. The reconciler compares them with the names it makes, so they keep one language.',
+        '#^app/Services/Federation/Copy/MeshCopyRestore\.php\#(NO_KEY|WAITS)$#' => 'Marks stored on a copied row. The restore finds its rows by the mark in a query, so the mark is the same for every reader and every run.',
         '#^app/Services/Mesh/(TwoNodeRows|TwoNodeCheck)\.php#' => 'The report of the two-box check, a file for a developer.',
         '#^app/Services/Assistant/ModuleDocs\.php#' => 'Writes the documents under docs/, which are in English.',
         '#^(config/(cga/education|constitution/vote_types)\.php|app/Services/Flows/Offers/OfferFacts\.php\#NO_PLACE|app/Services/Flows/Offers/OfferRules\.php\#NO_GUIDE|app/Services/DataReviewService\.php\#DECISION_VALUES)#' => 'Notes beside a rule, for the reader of the code or of the command line. No page shows them.',
