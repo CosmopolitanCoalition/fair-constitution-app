@@ -586,16 +586,20 @@ class RoomBehaviourTest extends TestCase
 
         // The TV reports the new level only after the quiet speaker was read.
         $levels = [];
+        $this->travel(4)->seconds();
         $id = $turn();
         $reported = 0.15;
+        $this->travel(4)->seconds();
         $this->assertTrue($turns->end($id));
         $this->assertSame([['media_player.tv', 15], ['media_player.tv', 40]], $levels);
 
         // A level the person set with the remote during the turn stays, and it is read fresh.
         $levels = [];
         $reported = 0.4;
+        $this->travel(4)->seconds();
         $id = $turn();
         $reported = 0.25;
+        $this->travel(4)->seconds();
         $this->assertTrue($turns->end($id));
         $this->assertSame([['media_player.tv', 15]], $levels);
     }

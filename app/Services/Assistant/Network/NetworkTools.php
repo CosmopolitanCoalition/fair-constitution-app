@@ -501,7 +501,7 @@ class NetworkTools
     /** Zabbix finds "wan" inside "swan" too. The names where each word starts a word come first, when there are any. */
     private static function startingWith(array $items, string $said): array
     {
-        $words = self::tokens($said);
+        $words = self::nameWords($said);
         $whole = array_values(array_filter($items, fn ($i) => self::covers(self::normal($i['name']), $words)));
 
         return $whole !== [] ? $whole : $items;

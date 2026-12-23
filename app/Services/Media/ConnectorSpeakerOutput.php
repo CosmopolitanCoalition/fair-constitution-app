@@ -19,13 +19,16 @@ use Illuminate\Support\Facades\DB;
  *                    template has the role play_media also plays a chosen file, with no Home Assistant.
  *
  * The list of Home Assistant speakers is kept for a few seconds, so a page and its strip do not
- * ask the home hub twice in a row. A call to a speaker drops the kept list, and no list is kept for the
- * same time after it: a TV reports its new level some seconds late, so a list read at once can hold the old one.
+ * ask the home hub twice in a row. A call to a speaker drops the kept list. For the same time after it
+ * a new list is kept for two seconds only: a TV reports its new level late, so a list read at once can hold the old one.
  */
 class ConnectorSpeakerOutput implements SpeakerOutput
 {
     /** Seconds one read of the Home Assistant speaker list is reused. */
     private const REUSE_SECONDS = 20;
+
+    /** Seconds a list is reused when a speaker was changed a moment ago. */
+    private const CHANGED_SECONDS = 2;
 
     /** The media_player service for each action. */
     private const HA_SERVICES = [
@@ -217,9 +220,7 @@ class ConnectorSpeakerOutput implements SpeakerOutput
             }
         }
         usort($out, fn ($x, $y) => strcasecmp($x['name'], $y['name']));
-        if (! Cache::has(self::cacheKey($userId).':changed')) {
-            Cache::put(self::cacheKey($userId), $out, self::REUSE_SECONDS);
-        }
+        Cache::put(self::cacheKey($userId), $out, Cache::has(self::cacheKey($userId).':changed') ? self::CHANGED_SECONDS : self::REUSE_SECONDS);
 
         return $out;
     }
