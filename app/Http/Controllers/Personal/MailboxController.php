@@ -6,10 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Jobs\CopyMailbox;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Mailboxes\Mailboxes;
-use App\Services\NodeMail\NodeMailDomains;
-use App\Services\NodeMail\NodeMailInbox;
-use App\Services\NodeMail\NodeMailOut;
-use App\Services\NodeMail\NodeMailSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,21 +74,10 @@ class MailboxController extends Controller
     private function view(string $uid): array
     {
         $boxes = $this->boxes->list($uid);
-        // The accounts a new mail can go out from: the address on this box, then each mailbox that sends.
-        $senders = [];
-        $own = rescue(fn () => app(NodeMailSettings::class)->enabled() && app(NodeMailOut::class)->ownServer() ? app(NodeMailDomains::class)->addressOf($uid) : null, null, false);
-        if ($own !== null) {
-            $senders[] = ['account' => NodeMailInbox::ACCOUNT, 'address' => $own];
-        }
-        foreach ($boxes as $box) {
-            if ($box['sends'] && $box['enabled']) {
-                $senders[] = ['account' => $box['account'], 'address' => $box['address']];
-            }
-        }
         $ids = app(CredentialAccess::class)->usableBy($uid)->pluck('id')->all();
         $kept = $ids === [] ? collect() : DB::table('user_secrets')->whereIn('id', $ids)->whereIn('credential_type', ['imap', 'smtp'])->orderBy('name')->get(['id', 'name', 'credential_type']);
         $of = fn (string $type) => $kept->where('credential_type', $type)->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name])->values()->all();
 
-        return ['data' => $boxes, 'senders' => $senders, 'credentials' => ['imap' => $of('imap'), 'smtp' => $of('smtp')]];
+        return ['data' => $boxes, 'senders' => $this->boxes->senders($uid), 'credentials' => ['imap' => $of('imap'), 'smtp' => $of('smtp')]];
     }
 }

@@ -208,6 +208,8 @@ class MailboxTest extends TestCase
         $this->server->put(1, $this->mail('hello', 'Sam Far <sam@far.example.test>', 'Dinner', 'Friday?'), '', now()->format('d-M-Y H:i:s O'));
         $this->server->put(2, $this->mail('ad', 'shop@ads.example.test', 'Sale', 'Buy'), '', now()->format('d-M-Y H:i:s O'));
         $box = $this->connect();
+        // By voice: the copy of every running mailbox of the person starts.
+        $this->assertSame(1, app(\App\Services\Mailboxes\Mailboxes::class)->copyAll((string) $this->u->id));
 
         // Mail of a contact is a conversation. Mail of a stranger stays in the inbox only.
         $threads = OutsideThreads::for($this->u);
@@ -271,6 +273,8 @@ class MailboxTest extends TestCase
             app(MailboxOut::class)->sweep();
         }
         $this->assertSame([MailboxOut::MAX_TRIES, 'pending'], [$tries(), $state($d)]);
+        // The mail page says why it came back.
+        $this->assertStringContainsString('try later', (string) $this->getJson('/workspace/api/mail/drafts')->json('data.0.failed_note'));
 
         // A new yes sends it when the server is back.
         $this->server->smtp = 'ok';

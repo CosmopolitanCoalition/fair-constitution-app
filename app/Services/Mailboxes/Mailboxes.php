@@ -2,9 +2,14 @@
 
 namespace App\Services\Mailboxes;
 
+use App\Jobs\CopyMailbox;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Integrations\MailServerCheck;
 use App\Services\Outside\OutsideThreads;
+use App\Services\NodeMail\NodeMailDomains;
+use App\Services\NodeMail\NodeMailInbox;
+use App\Services\NodeMail\NodeMailOut;
+use App\Services\NodeMail\NodeMailSettings;
 use App\Support\CredentialVault;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +71,28 @@ class Mailboxes
                 'sends' => $b->smtp_secret_id !== null, 'enabled' => (bool) $b->enabled, 'status' => $b->last_status, 'message' => $b->last_message,
                 'checked_at' => $b->last_checked_at,
             ])->all();
+    }
+
+    /**
+     * The accounts a new mail of this person can go out from: the address on this box, then each
+     * running mailbox that sends.
+     *
+     * @return list<array{account: string, address: string}>
+     */
+    public function senders(string $userId): array
+    {
+        $out = [];
+        $own = rescue(fn () => app(NodeMailSettings::class)->enabled() && app(NodeMailOut::class)->ownServer() ? app(NodeMailDomains::class)->addressOf($userId) : null, null, false);
+        if ($own !== null) {
+            $out[] = ['account' => NodeMailInbox::ACCOUNT, 'address' => $own];
+        }
+        foreach ($this->list($userId) as $box) {
+            if ($box['sends'] && $box['enabled']) {
+                $out[] = ['account' => $box['account'], 'address' => $box['address']];
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -161,6 +188,17 @@ class Mailboxes
 
         return $password === null ? null : ['host' => trim((string) ($details['host'] ?? '')), 'port' => (int) ($details['port'] ?? 0),
             'user' => trim((string) ($details['username'] ?? '')), 'password' => $password];
+    }
+
+    /** Starts a copy of each running mailbox of a person. Returns how many. */
+    public function copyAll(string $userId): int
+    {
+        $on = array_filter($this->list($userId), fn ($b) => $b['enabled']);
+        foreach ($on as $box) {
+            CopyMailbox::dispatch($box['id']);
+        }
+
+        return count($on);
     }
 
     /** Stops or starts the copy of a mailbox. A stopped mailbox also sends nothing. */

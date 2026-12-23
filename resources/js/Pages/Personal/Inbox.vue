@@ -16,13 +16,21 @@ import Field from '@/Components/Ui/Field.vue';
 // Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
 import LabelFilter from '@/Components/Labels/LabelFilter.vue';
 import ItemLabels from '@/Components/Labels/ItemLabels.vue';
+// W-0568, W-0547: the connected mailboxes, and the account a new mail goes out from.
+import MailboxList from '@/Components/Mail/MailboxList.vue';
 
 const { t, locale } = useI18n();
-const { accountName } = useAccountNames(); // lane many-accounts
+const { accountName, reload: readNames } = useAccountNames(); // lane many-accounts
 const busy = ref(false), error = ref(''), notice = ref('');
 const counts = ref({ data: [], total: { unread: 0, flagged: 0, due: 0 } });
 const messages = ref([]), drafts = ref([]);
 const view = ref({ unread: false, flagged: false, account: '' });
+const senders = ref([]), from = ref('');
+function onSenders(list) {
+    senders.value = list;
+    if (!list.some(s => s.account === from.value)) from.value = list[0]?.account || '';
+}
+const onMailbox = () => { readNames(); run(load); };
 const opened = ref(null);
 const draft = ref({ to: '', subject: '', body: '' });
 // The mail the person is writing follows them to their next screen until they save it below.
@@ -59,7 +67,7 @@ const addresses = d => (typeof d.to_addresses === 'string' ? JSON.parse(d.to_add
 
 const save = () => run(async () => {
     const to = draft.value.to.split(/[\s,;]+/).filter(Boolean);
-    await wapi('/mail/drafts', 'POST', { to_addresses: to, subject: draft.value.subject, body: draft.value.body });
+    await wapi('/mail/drafts', 'POST', { to_addresses: to, subject: draft.value.subject, body: draft.value.body, account: from.value || null });
     draft.value = { to: '', subject: '', body: '' };
     unsent.sent();
     notice.value = t('c_personal.ws_saved');
@@ -107,6 +115,7 @@ useSpoken('list', cmd => {
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mail" size="sm" /></span><h2 id="mail-list">{{ t('c_personal.mail_messages') }}</h2></div>
                 <p class="muted">{{ t('c_personal.mail_totals', { unread: counts.total.unread, flagged: counts.total.flagged, due: counts.total.due }) }}</p>
                 <EmptyState v-if="!messages.length" icon="mail" :title="t('c_personal.mail_none')" :body="counts.data.length ? '' : t('c_me.mail_none_body')">
+                    <a v-if="!counts.data.length" href="#mbx-h" class="btn btn--primary btn--sm">{{ t('c_personal.mbx_add') }}</a>
                     <a v-if="!counts.data.length" href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
                 </EmptyState>
                 <ul v-else class="frame-list">
@@ -148,6 +157,8 @@ useSpoken('list', cmd => {
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ d.subject }}</span>
                         <span class="frame-row-s">{{ t('c_personal.to') }}: {{ addresses(d) }}</span>
+                        <span v-if="d.account" class="frame-row-s">{{ t('c_personal.mbx_from') }}: {{ accountName(d.account) }}</span>
+                        <span v-if="d.failed_note" class="field-error">{{ t('c_personal.mbx_came_back', { reason: d.failed_note }) }}</span>
                         <span class="ws-body">{{ d.body }}</span>
                     </span>
                     <span class="frame-row-end">
@@ -164,12 +175,18 @@ useSpoken('list', cmd => {
                 <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
                     <Btn variant="ghost" size="sm" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
                 </p>
+                <Field v-if="senders.length" :label="t('c_personal.mbx_from')"><template #control="{ id }">
+                    <select :id="id" v-model="from" class="select"><option v-for="s in senders" :key="s.account" :value="s.account">{{ s.address }}</option></select>
+                </template></Field>
+                <p v-else class="muted">{{ t('c_personal.mbx_from_none') }}</p>
                 <Field :label="t('c_personal.to')"><template #control="{ id }"><input :id="id" v-model="draft.to" required :placeholder="t('c_personal.mail_to_hint')" class="field-input"></template></Field>
                 <Field :label="t('c_personal.mail_subject')"><template #control="{ id }"><input :id="id" v-model="draft.subject" required maxlength="400" class="field-input"></template></Field>
                 <Field :label="t('c_personal.mail_body')"><template #control="{ id }"><textarea :id="id" v-model="draft.body" required rows="6" class="field-input"></textarea></template></Field>
                 <div><Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.mail_save_draft') }}</Btn></div>
             </form>
         </section>
+
+        <MailboxList @senders="onSenders" @changed="onMailbox" />
     </MePage>
 </template>
 

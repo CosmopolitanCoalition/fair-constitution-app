@@ -299,9 +299,10 @@ class OutsideThreads
         }
         $adapter = $this->adapter((string) $thread->channel_kind);
         // A message that left through another queue (the mail approval list) takes its state from there.
-        foreach (DB::table('outside_messages')->where('thread_id', $threadId)->where('user_id', $uid)->whereIn('status', ['pending', 'approved'])->limit(50)->get() as $open) {
+        foreach (DB::table('outside_messages')->where('thread_id', $threadId)->where('user_id', $uid)->whereIn('status', ['pending', 'approved', 'failed'])->limit(50)->get() as $open) {
             $now = $adapter->status($open);
-            if ($now !== null && $now !== $open->status) {
+            // A mail that came back keeps the word "failed" and its reason until the person decides again.
+            if ($now !== null && ! ($open->status === 'failed' && $now === 'pending') && $now !== $open->status) {
                 DB::table('outside_messages')->where('id', $open->id)->update(['status' => $now, 'sent_at' => $now === 'sent' ? now() : $open->sent_at, 'updated_at' => now()]);
             }
         }
