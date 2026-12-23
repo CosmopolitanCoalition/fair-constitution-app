@@ -1067,6 +1067,17 @@ _ANS = {
  'call-starts-with-microphone':('on','The microphone is on at once for a call, as built.','Option picked, no note. (2026-12-23, answers block)'),
  'desk-tool-on-locked-screen':('a',"The install turns the one lock rule off only while the desk tool's port is set on the box, and on again when the port is removed.",'Option picked, no note. (2026-12-23, answers block)'),
  'owner-with-no-password-confirms':('as-built','An owner with no password confirms Update, Roll back and Security with the command on the box, as built.','Option picked, no note. (2026-12-23, answers block)'),
+ 'ballot-receipt-on-card':('A','The assistant card shows the fingerprint only, as the ballot page does. It does not show the secret number.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'ballot-key-holder':('A','The box alone holds the key. A ballot is sealed to a public key of the election. Only the count opens it. The daily preview stays.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'console-casts-ballot':('B',"The command line may cast a ballot in a person's name, and the record says the command line made it. This is an exception to the rule of 2026-12-19 that a ballot takes no mark.",'Option picked, no note. (2026-12-23, second answers block)'),
+ 'open-ballot-linked':('A','The open (approval) ballot stays a record with the person and the candidate, as built. Row W-0765 closes.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'post-platforms-to-prove':('C','Row W-0643 keeps the full list of platforms. The operator registers an app at each platform.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'old-voyager-flows':('c','The operator plugs in the archive drive and allows the desk to read the old flows. The desk does not read the drive before his word at that time.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'film-catalogue-clause':('A','The film part is dropped. Row W-0727 closes on the music proof and the faked film test.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'guide-new-person':('A','A desk walk on a clean virtual machine closes row W-0616. A real new person comes with the pilots.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'phone-window-counts':('C','A phone-size browser window with its own sign-in counts as the phone for rows W-0623, W-0628 and W-0548.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'first-release-publish':('C','Not yet. The desk publishes no release on GitHub.','Option picked, no note. (2026-12-23, second answers block)'),
+ 'simulation-on-test-node':('A','The desk may start one small simulation on a throwaway test node, never on Defiant or a real box.','Option picked, no note. (2026-12-23, second answers block)'),
 }
 for _q in QUESTIONS:
     a = _ANS.get(_q['id'])

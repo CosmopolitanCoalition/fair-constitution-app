@@ -38586,10 +38586,10 @@
   {
    "id": "W-0765",
    "title": "The open (approval) ballot is linked to the voter",
-   "phase": "F15",
-   "order": 366,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Approvals are rows with the person and the candidate. Their secrecy depends on row access only. A scheme that keeps approvals revocable and unlinked is work for the reviewer.",
    "done_when": "A named reviewer proposes a scheme. A rubric question records the choice.",
@@ -38602,7 +38602,9 @@
      "wave": "F15"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Z, 2026-12-23: The operator ruled on 2026-12-23 (rubric open-ballot-linked, option A): the open ballot stays a record with the person and the candidate, as built. "
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -38623,10 +38625,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave Z. The operator ruled on 2026-12-23 (rubric open-ballot-linked, option A): the open ballot stays a record with the person and the candidate, as built."
     }
    ],
-   "wave": "Z",
-   "lane": "Your step or your ruling",
    "op_step": "Same reviewer as W-0757, then answer the rubric question the desk writes at /workspace/rubric.",
    "op_link": "/workspace/rubric",
    "op_rank": 45,

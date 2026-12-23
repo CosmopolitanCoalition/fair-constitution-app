@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-23 02:02 Eastern",
+ "updated_at": "2026-12-23 02:09 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave preparation",
-  "what": "11 choices are in the rubric. Wave O is prepared and waits for the operator's launch."
+  "name": "Wave O",
+  "what": "20 lanes launched on the operator's order of 2026-12-23. 11 answers recorded."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -54,7 +54,7 @@
    ]
   },
   {
-   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 64 rows open",
+   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 63 rows open",
    "what": "",
    "rows": [
     "W-0489",
@@ -92,7 +92,6 @@
     "W-0760",
     "W-0762",
     "W-0764",
-    "W-0765",
     "W-0803",
     "W-0806",
     "W-0809",
