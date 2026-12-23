@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Http\Middleware\SetLocale;
 use App\Support\Words;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Lang;
@@ -243,6 +244,27 @@ class ServerFixedTextTest extends TestCase
             $this->assertSame('Notes', Words::of($row, ['does'])['name']);
             $this->assertSame('Lee tu correo.', Words::of([$row], ['does'])[0]['does']);
             $this->assertSame('No entry for this one.', Words::of('No entry for this one.'));
+        } finally {
+            app()->setLocale('en');
+            unlink($dir.'/es.json');
+            rmdir($dir);
+        }
+    }
+
+    public function test_a_site_page_shows_its_fixed_words_in_the_language_of_the_browser(): void
+    {
+        $dir = sys_get_temp_dir().'/cga_words_'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents($dir.'/es.json', json_encode(['There is no page at this address.' => 'No hay ninguna pagina en esta direccion.']));
+        try {
+            Lang::addJsonPath($dir);
+            Lang::setLoaded([]);
+            $draw = fn () => view('sites.missing', ['nonce' => 'n'])->render();
+            app()->setLocale(SetLocale::negotiate('es-MX,es;q=0.9,en;q=0.5') ?? 'en');
+            $this->assertStringContainsString('<html lang="es"', $draw());
+            $this->assertStringContainsString('No hay ninguna pagina en esta direccion.', $draw());
+            app()->setLocale('en');
+            $this->assertStringContainsString('There is no page at this address.', $draw());
         } finally {
             app()->setLocale('en');
             unlink($dir.'/es.json');
