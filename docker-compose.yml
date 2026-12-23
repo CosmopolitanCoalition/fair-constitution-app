@@ -276,6 +276,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+      # The first start makes the database files. On a slow disk that takes minutes (Voyager
+      # 2026-12-22: longer than the tries above, so the installer stopped). A failed test in this
+      # time does not count, and the first good answer ends it at once.
+      start_period: 900s
     networks:
       - fc_network
 

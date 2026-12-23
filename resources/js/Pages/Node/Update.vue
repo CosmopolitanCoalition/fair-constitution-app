@@ -24,12 +24,14 @@ import Icon from '@/Components/Ui/Icon.vue';
 import { whenText } from '@/lib/boxPages.js';
 
 const props = defineProps({
-    ready: Boolean, two_factor_on: Boolean, daily_check: Boolean, current: Object, check: Object, newer: Boolean, box: Object,
+    ready: Boolean, two_factor_on: Boolean, password_command: String, daily_check: Boolean, current: Object, check: Object, newer: Boolean, box: Object,
     run: Object, busy: Boolean, history: Array, poll_seconds: Number,
 });
 const { t, locale } = useI18n();
-const pick = p => ({ ready: p.ready, two_factor_on: p.two_factor_on, daily_check: p.daily_check, current: p.current || {}, check: p.check || null,
-    newer: p.newer, box: p.box || {}, run: p.run || null, busy: p.busy, history: p.history || [], poll_seconds: p.poll_seconds || 3 });
+// The answer to Update and Roll back names the run by its id; the run itself is then the first of the history.
+const runOf = p => (p.run && typeof p.run === 'object' ? p.run : (p.history || [])[0]) || null;
+const pick = p => ({ ready: p.ready, two_factor_on: p.two_factor_on, password_command: p.password_command || null, daily_check: p.daily_check, current: p.current || {}, check: p.check || null,
+    newer: p.newer, box: p.box || {}, run: runOf(p), busy: p.busy, history: p.history || [], poll_seconds: p.poll_seconds || 3 });
 const state = ref(pick(props));
 const working = ref(false), error = ref(''), notice = ref(''), away = ref(false);
 const code = ref(''), password = ref(''), showPassword = ref(false);
@@ -111,6 +113,7 @@ const dataChoices = computed(() => [
                         <li><p>{{ t('c_personal.nup_box_step_1') }}</p></li>
                         <li><p>{{ t('c_personal.nup_box_step_2') }}</p></li>
                         <li><p>{{ t('c_personal.nup_box_step_3') }}</p></li>
+                        <li><p>{{ t('c_personal.nup_box_step_4') }}</p></li>
                     </ol>
                 </template>
                 <div v-else-if="!state.box.reached" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><div class="wz-msg-body"><p>{{ t('c_personal.nup_box_unreached') }}</p><p v-if="state.box.error" class="frame-row-s">{{ state.box.error }}</p></div></div>
@@ -158,6 +161,7 @@ const dataChoices = computed(() => [
                         <template #control="{ id, describedBy }"><input :id="id" v-model="password" :aria-describedby="describedBy" class="field-input" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" maxlength="500"></template>
                     </Field>
                     <div class="wz-actions"><Btn size="sm" variant="ghost" :pressed="showPassword" @click="showPassword = !showPassword"><Icon name="lock" size="sm" />{{ showPassword ? t('c_personal.nup_hide') : t('c_personal.nup_show') }}</Btn></div>
+                    <p v-if="state.password_command" class="frame-row-s">{{ t('c_personal.nup_no_password', { command: state.password_command }) }}</p>
                 </template>
                 <div v-if="canUpdate" class="wz-actions">
                     <span class="wz-grow"></span>

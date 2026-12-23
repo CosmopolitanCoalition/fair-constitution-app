@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
 use App\Services\Auth\TwoFactor;
+use App\Services\FirstStart\OwnerAccount;
 use App\Services\Node\Update\NodeUpdates;
 use App\Services\Node\Update\UpdateBox;
 use Illuminate\Http\JsonResponse;
@@ -123,6 +124,10 @@ class NodeUpdateController extends Controller
         return [
             'ready' => $ready,
             'two_factor_on' => (bool) rescue(fn () => $this->twoFactor->enabled((string) $r->user()->id), false, false),
+            // An owner who chose no password at the first start has a placeholder email and a hash nobody
+            // holds, so the question below can only be answered after a password is made on the box.
+            'password_command' => OwnerAccount::placeholderEmail((string) $r->user()->email)
+                ? 'docker compose exec app php artisan user:reset-password '.$r->user()->email : null,
             'daily_check' => $this->updates->dailyCheck(),
             'current' => $current,
             'check' => $check,

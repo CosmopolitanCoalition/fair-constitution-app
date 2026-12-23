@@ -9,6 +9,7 @@ ready interface files is refused on a box too small to build them; the interface
 outside its folder."""
 import hashlib
 import io
+import importlib.util
 import json
 import os
 import shutil
@@ -17,7 +18,8 @@ import tarfile
 import tempfile
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 
 import node_update  # noqa: E402
 
@@ -30,10 +32,10 @@ def oid(content):
     return hashlib.sha1(content).hexdigest()
 
 
-def release(version, files):
+def release(version, files, assets=None):
     """The files of one commit with its release file and checksum list."""
     files = dict(files)
-    files["RELEASE.json"] = json.dumps({"version": version, "irreversible": ["2027_01_01_000000_drop_old_column.php"]}).encode()
+    files["RELEASE.json"] = json.dumps({"version": version, "assets": assets, "irreversible": ["2027_01_01_000000_drop_old_column.php"]}).encode()
     files["RELEASE.sha256"] = "".join("%s  %s\n" % (hashlib.sha256(c).hexdigest(), p) for p, c in sorted(files.items())).encode()
     return files
 
@@ -280,6 +282,24 @@ class UpdateCase(unittest.TestCase):
         _, state = self.start({"verb": "state"})
         self.assertTrue(state["busy"])
 
+    def test_a_run_whose_worker_is_gone_is_closed_and_does_not_block_the_next_one(self):
+        code, d = self.start({"verb": "start", "kind": "update", "tag": "v2027.2.0"})
+        path = os.path.join(self.sdir, "state.json")
+        st = node_update.read_json(path)
+        st["status"], st["steps"] = "running", [{"name": "fetch", "status": "running", "started_at": "x", "ended_at": None}]
+        node_update.write_json(path, st)
+        # While the worker holds the lock the run is on its way.
+        code, d = self.start({"verb": "state"})
+        self.assertEqual((True, "running"), (d["busy"], d["state"]["status"]))
+        # The box lost power: the lock names a process that is gone.
+        lock = node_update.read_json(os.path.join(self.sdir, "lock.json"))
+        lock["pid"] = 999999999
+        node_update.write_json(os.path.join(self.sdir, "lock.json"), lock)
+        code, d = self.start({"verb": "state"})
+        self.assertEqual((False, "failed", "failed"), (d["busy"], d["state"]["status"], d["state"]["steps"][0]["status"]))
+        self.assertIn("stopped before its end", d["state"]["error"])
+        self.assertEqual("done", self.go({"verb": "start", "kind": "update", "tag": "v2027.2.0"})["status"])
+
     def test_a_tag_that_is_not_plain_is_refused(self):
         for tag in ["main", "v1;rm -rf /", "../v1", "", None, "v" + "1" * 50]:
             code, _ = self.start({"verb": "start", "kind": "update", "tag": tag})
@@ -342,6 +362,36 @@ class UpdateCase(unittest.TestCase):
         self.assertNotIn("back_data", self.names(st))   # no database change was made
         self.assertFalse(any("npm" in c for c in self.box.calls))
         self.assertEqual(OLD, self.box.head)
+
+    def test_the_texts_of_the_interface_come_with_the_release_and_go_back_with_the_rollback(self):
+        texts = os.path.join(self.repo, "public", "i18n", "en.json")
+        os.makedirs(os.path.dirname(texts))
+        with open(texts, "w") as f:
+            f.write("old texts")
+        # The archive the release script makes: build/ and the texts beside it under i18n/.
+        source = os.path.join(self.dir, "desk", "public")
+        for name, text in (("build/manifest.json", "new build"), ("i18n/en.json", "new texts")):
+            os.makedirs(os.path.dirname(os.path.join(source, name)), exist_ok=True)
+            with open(os.path.join(source, name), "w") as f:
+                f.write(text)
+        spec = importlib.util.spec_from_file_location("make_release", os.path.join(HERE, "..", "scripts", "release", "make_release.py"))
+        mk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mk)
+        mk.ROOT = os.path.join(self.dir, "desk")
+        name, path, sha = mk.interface_archive(os.path.join(source, "build"), "2027.2.0")
+        files = {k: v for k, v in self.box.commits[NEW].items() if not k.startswith("RELEASE.")}
+        self.box.commits[NEW] = release("2027.2.0", files, {"name": name, "sha256": sha})
+        self.box.download = lambda url, to, timeout=600: shutil.copyfile(path, to)
+
+        def read(rel):
+            with open(os.path.join(self.repo, "public", rel)) as f:
+                return f.read()
+        self.assertEqual("done", self.go({"verb": "start", "kind": "update", "tag": "v2027.2.0"})["status"])
+        self.assertEqual(("new build", "new texts"), (read("build/manifest.json"), read("i18n/en.json")))
+        self.assertFalse(os.path.exists(os.path.join(self.repo, "public", "build", "i18n")))
+        self.assertEqual("done", self.go({"verb": "start", "kind": "rollback", "restore_data": False})["status"])
+        self.assertEqual("old texts", read("i18n/en.json"))
+        self.assertIn("old", read("build/manifest.json"))
 
     def test_the_interface_archive_cannot_write_outside_its_folder(self):
         for bad in ["../evil.js", "build/../../evil.js", "/abs.js"]:

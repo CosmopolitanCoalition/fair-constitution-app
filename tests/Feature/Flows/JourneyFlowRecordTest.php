@@ -59,6 +59,8 @@ class JourneyFlowRecordTest extends TestCase
             'kind' => ['value' => 'informal'],
             'name' => ['name' => 'Reading club', 'purpose' => 'It reads books.'],
             'seats' => ['owner_seats' => 3],
+            // Work row W-0894: the founder names no helper and passes the helper steps.
+            'helper' => ['value' => 'later'],
             'check' => ['values' => ['need' => 'residency', 'board' => 'vacant', 'workers' => 'settings', 'cgc' => 'chamber']],
         ]);
         $this->assertSame([], app(JourneyService::class)->recordedSteps($ann, self::ARC));
@@ -77,6 +79,8 @@ class JourneyFlowRecordTest extends TestCase
             'kind' => ['value' => 'informal'],
             'name' => ['name' => 'Reading club', 'purpose' => 'It reads books.'],
             'seats' => ['owner_seats' => 3],
+            // Work row W-0894: the founder names no helper and passes the helper steps.
+            'helper' => ['value' => 'later'],
             'check' => ['values' => ['need' => 'residency', 'board' => 'vacant', 'workers' => 'settings', 'cgc' => 'chamber']],
         ]);
         $this->assertSame('', $walk['at'], 'the walk finished');

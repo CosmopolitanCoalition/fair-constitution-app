@@ -2156,7 +2156,9 @@ build_interface() {
   esac
   # The USB installer (W-0813): the stick carries the built interface and the box has no network
   # at its first run, so no build runs. CGA_INTERFACE_PREBUILT=1 with no built interface builds.
-  if [ "${CGA_INTERFACE_PREBUILT:-0}" = "1" ] && [ -f public/build/manifest.json ]; then
+  # The texts (public/i18n) are part of the built interface: with no texts every page shows the names
+  # of its texts in place of the words (Voyager 2026-12-22), so that box builds too.
+  if [ "${CGA_INTERFACE_PREBUILT:-0}" = "1" ] && [ -f public/build/manifest.json ] && [ -f public/i18n/en.json ]; then
     say "  $(txt S0_1_build_prebuilt "The interface on this box is already built. No build runs.")"
     return 0
   fi

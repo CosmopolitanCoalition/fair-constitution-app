@@ -157,6 +157,33 @@ test('with the baseline key the card shows the download with its measured number
     }
 });
 
+test('while the data loads into the box the card shows the tables done, and no time from the finished download (W-0779)', async () => {
+    const data = {
+        can_copy: true, requests: [],
+        baseline: {
+            state: 'loading', files_total: 24, files_done: 24, bytes_total: 6 * GIB, bytes_done: 6 * GIB, started_at: '2027-01-09T11:50:00Z',
+            eta_seconds: null, source_node: null, error: null, load: { tables_total: 24, loaded: 9, indexed: 2 },
+        },
+    };
+    const { rootEl, app } = await mountCard({ data, live: false, clock });
+    try {
+        const text = textOf(rootEl);
+        assert.match(text, /c_mapserve\.load_progress\{"loaded":9,"indexed":2,"total":24\}/);
+        assert.match(text, /c_setupdata\.dl_left_unknown/);
+        assert.doesNotMatch(text, /c_setupdata\.dl_left\{/);
+    } finally {
+        app.unmount();
+    }
+});
+
+test('a finished download shows no running time and no time left (W-0779)', async () => {
+    const { mod } = await loadCard();
+    const [row] = mod.namespace.downloadsFrom({ baseline: { state: 'loaded', files_total: 24, files_done: 24, bytes_total: GIB, bytes_done: GIB,
+        started_at: '2027-01-09T09:00:00Z', eta_seconds: null } }, NOW);
+    assert.equal(row.elapsed, null);
+    assert.equal(row.left, null);
+});
+
 test('without the baseline key the card shows the copy from a linked box', async () => {
     const data = {
         can_copy: true,

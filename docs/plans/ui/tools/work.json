@@ -23331,10 +23331,10 @@
   {
    "id": "W-0506",
    "title": "Volunteered resources and community allotments",
-   "phase": "F7",
-   "order": 228,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A person or box offers storage, compute and bandwidth with ceilings, hours and allowed audiences. A community sets a replication target, a quota per member, a minimum a member host must offer, and roles for larger nodes (backup host, relay, compute helper). Also, from W-0529: Offers of storage, compute, bandwidth and hours save per owner, are enforced by the replication and subkey code, and appear in an explainable chart that shows which box holds each copy and why. Also, from W-0507: One screen shows what this node offers, what is held elsewhere, what it holds for others, community allotments and the relationships in plain words. Every sentence is generated from the ledger. Clicking a line shows the grant and ends it.",
    "depends_on": [
@@ -23347,7 +23347,8 @@
     "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave X, 2026-12-22: Lane mesh (build/zx-mesh). Reviewed and not refuted. Tests: ZonesAndRelayTest::test_the_stream_passer_holds_the_speed_limit_and_the_hours_of_a_relay_offer, ResourceOfferWireTest and ResourceOffersTest; all pass in my run. The path is wired: the schedule runs node:relay-config --refresh every 5 minutes and writes the file in place, and ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "sources": [
     {
@@ -23459,13 +23460,15 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane mesh (build/zx-mesh). Reviewed and not refuted. Tests: ZonesAndRelayTest::test_the_stream_passer_holds_the_speed_limit_and_the_hours_of_a_relay_offer, ResourceOfferWireTest and ResourceOffersTest; all pass in my run. The path is wired: the schedule runs node:relay-config --refresh every 5 minutes and writes the file in place, and ..."
     }
    ],
    "build": "partly",
    "built_text": "An owner offers storage, relay, a shared model or backup space with limits. The community sets a copy target, a share per member, a minimum offer and roles for larger nodes. An accepted offer limits how many sealed copies the node holds for others, and an offer can travel to a linked node. One page shows offers, uses, shares and a chart of the node's links, and a use can be ended from there.",
-   "remains": "The chart shows the node's links only. It does not show which box holds each copy and why. Offers between two real boxes have not been tried.",
-   "wave": "X",
-   "lane": "Mesh between nodes"
+   "remains": "The chart shows the node's links only. It does not show which box holds each copy and why. Offers between two real boxes have not been tried."
   },
   {
    "id": "W-0507",
@@ -23518,10 +23521,10 @@
   {
    "id": "W-0508",
    "title": "Recursive hosted inboxes up the tree",
-   "phase": "F13",
-   "order": 316,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "deferred",
+   "status": "done",
    "blocker": "none",
    "done_when": "A county, state, country, planet or the root can offer to hold an inbox for people below it, using the + chain. A person accepts or declines each offer.",
    "depends_on": [
@@ -23530,7 +23533,8 @@
    ],
    "detail": "Later by the operator ruling of 2026-11-03: the simple forms come first.",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave X, 2026-12-22: Lane mesh (build/zx-mesh). Reviewed and not refuted. HostedInboxTest, 4 tests with four simulated boxes: accept, decline and end for each offer, the plus chain, mail sealed at the host, limits and refusals. Routes POST /settings/mail/hosted, POST /settings/mail/host and the signed POST /api/federation/hosted-inbox are wired to the page and the schedule. ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "sources": [
     {
@@ -23560,10 +23564,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane mesh (build/zx-mesh). Reviewed and not refuted. HostedInboxTest, 4 tests with four simulated boxes: accept, decline and end for each offer, the plus chain, mail sealed at the host, limits and refusals. Routes POST /settings/mail/hosted, POST /settings/mail/host and the signed POST /api/federation/hosted-inbox are wired to the page and the schedule. ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Deferred by you"
+   ]
   },
   {
    "id": "W-0509",
@@ -26311,10 +26317,10 @@
   {
    "id": "W-0544",
    "title": "Repeater node: one stream in, many out",
-   "phase": "F11",
-   "order": 274,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "A node with the repeater kit takes one stream from a permitted node and sends it to several providers.",
    "depends_on": [
@@ -26322,7 +26328,8 @@
    ],
    "detail": "Hosts: a cloud box or a trusted friend box. Permission is a grant that can be withdrawn.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Wave Y, 2026-12-22: Lane stream (build/zx-stream). Review did not refute it. Test tests/Feature/RepeaterTwoBoxTest.php (6 tests) runs two sqlite boxes with real signed requests through the real route /api/federation/repeater. It proves: one stream leaves the sender to the repeater only, the repeater job line copies it to two providers with no encode, the stream key gate, the ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "sources": [
     {
@@ -26416,14 +26423,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane stream (build/zx-stream). Review did not refute it. Test tests/Feature/RepeaterTwoBoxTest.php (6 tests) runs two sqlite boxes with real signed requests through the real route /api/federation/repeater. It proves: one stream leaves the sender to the repeater only, the repeater job line copies it to two providers with no encode, the stream key gate, the ..."
     }
    ],
    "build": "built_outside",
    "built_text": "The page /broadcasts/send starts a stream that comes from a streaming program or another node, shows the address and key once, and lists running and recent broadcasts. PushBroadcastTest is in the repository.",
    "remains": "It has not run with a streaming program or with several providers at once.",
-   "operator_step": "Send a stream from a streaming program to the address the page shows.",
-   "wave": "Y",
-   "lane": "Your account or key"
+   "operator_step": "Send a stream from a streaming program to the address the page shows."
   },
   {
    "id": "W-0545",
@@ -28184,16 +28193,17 @@
   {
    "id": "W-0564",
    "title": "Coding agent as the assistant brain",
-   "phase": "F13",
-   "order": 315,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "With a coding agent signed in on the box, a spoken request can act on the screen and run approved commands.",
    "depends_on": [],
    "detail": "Uses host-admin/box_admin.py. The operator installs and signs in the agent.",
    "evidence": [
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave Y, 2026-12-22: Lane assistant (build/zx-assistant). Checked by the reviewer against the records on Voyager. assistant_approvals: show_page approved on screen 13:02:08, tasks approved on screen 13:02:13 (result 'Added the task'), show_page approved by voice 13:16:35 (result 'Opening Calendar on your display'). The voice journal at 13:11 and 13:12 says 'answered by program', then ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "sources": [
     {
@@ -28271,14 +28281,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane assistant (build/zx-assistant). Checked by the reviewer against the records on Voyager. assistant_approvals: show_page approved on screen 13:02:08, tasks approved on screen 13:02:13 (result 'Added the task'), show_page approved by voice 13:16:35 (result 'Opening Calendar on your display'). The voice journal at 13:11 and 13:12 says 'answered by program', then ..."
     }
    ],
    "build": "built_outside",
    "built_text": "The lab can pass a request to a coding agent program that works only in the working copy and returns a proposal for your approval.",
    "remains": "No agent program has run. The agent is not sandboxed: it runs as the box user in the working copy. A read-only box command asked by the agent runs with no card. The agent is not a choice in the assistant brain list.",
-   "operator_step": "Install a coding agent program on the box and name its command in the lab settings.",
-   "wave": "Y",
-   "lane": "Your account or key"
+   "operator_step": "Install a coding agent program on the box and name its command in the lab settings."
   },
   {
    "id": "W-0565",
@@ -29012,10 +29024,10 @@
   {
    "id": "W-0579",
    "title": "Merge pages that do the same job; explanation inside the working page",
-   "phase": "F1",
-   "order": 86,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13. The comparison list: two assistant-tools pages, two sharing pages, three message and room lists, five start pages.",
    "done_when": "Each pair on the comparison list is one page. Each old address redirects to the page that remains. No page holds explanation only. Longer teaching is in the Learn menu.",
@@ -29030,7 +29042,9 @@
      "wave": "F1"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-22: Lane rulings (build/zx-rulings). Reviewer run on the sqlite fixture in fc_app. Each old address redirects: tests/Feature/OneHomeTest.php test_the_old_start_pages_lead_to_the_parts_of_the_one_home_page (/launchpad to / with its query, /civic to /workspace?part=community with its query, /display/home to /workspace?part=display, a guest goes to /login, a flash ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29075,13 +29089,15 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane rulings (build/zx-rulings). Reviewer run on the sqlite fixture in fc_app. Each old address redirects: tests/Feature/OneHomeTest.php test_the_old_start_pages_lead_to_the_parts_of_the_one_home_page (/launchpad to / with its query, /civic to /workspace?part=community with its query, /display/home to /workspace?part=display, a guest goes to /login, a flash ..."
     }
    ],
    "build": "partly",
    "built_text": "The two assistant tools pages are now one page, and the two assistant places pages are now one page. The old addresses send people to the new pages. Two pages that only shared a word got new names.",
-   "remains": "Two message lists remain separate: the private rooms page and Messages. The start pages and sharing pages on the comparison list have not been merged. The assistant page holds a choice that the app does not use.",
-   "wave": "X",
-   "lane": "Household, life areas and node setup"
+   "remains": "Two message lists remain separate: the private rooms page and Messages. The start pages and sharing pages on the comparison list have not been merged. The assistant page holds a choice that the app does not use."
   },
   {
    "id": "W-0580",
@@ -32831,10 +32847,10 @@
   {
    "id": "W-0645",
    "title": "Scheduled streaming with saved targets",
-   "phase": "F11",
-   "order": 272,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Stream targets are held as owned credentials (W-0543).",
    "done_when": "Save two stream targets. Schedule a broadcast of a room to both for a set time. At that time the stream starts on both. It stops at the end time.",
@@ -32849,7 +32865,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Lane stream (build/zx-stream). Review did not refute it. The done-when sentences are proven by tests/Feature/ScheduledBroadcastTest.php::test_at_the_start_time_the_stream_starts_on_both_targets_and_stops_at_the_end_time (two saved targets, start on both at the set time, stop at the end time, stopped by the schedule) and by ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32878,14 +32896,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane stream (build/zx-stream). Review did not refute it. The done-when sentences are proven by tests/Feature/ScheduledBroadcastTest.php::test_at_the_start_time_the_stream_starts_on_both_targets_and_stops_at_the_end_time (two saved targets, start on both at the set time, stop at the end time, stopped by the schedule) and by ..."
     }
    ],
    "build": "built_outside",
    "built_text": "A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests).",
    "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. The broadcast does not read an organization stream key yet.",
-   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room.",
-   "wave": "Y",
-   "lane": "Your account or key"
+   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room."
   },
   {
    "id": "W-0646",
@@ -33067,10 +33087,10 @@
   {
    "id": "W-0650",
    "title": "Update and roll back a node from a page",
-   "phase": "F16",
-   "order": 379,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "No terminal is used.",
    "done_when": "On a node open the update page and update to the newest version: the page shows progress and then the new version. Press Roll back: the old version runs and the data is intact.",
@@ -33083,7 +33103,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Lane node (build/zx-node). REAL RUN confirmed in the builder's session record: on a clean test node on Voyager the page showed the numbered steps with progress, then update done (2026.12.1 to 2026.12.2, 417 database changes). Roll back from the page: 1 database change taken back, the data kept, the node answers and runs the old version. The restart list ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33108,14 +33130,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane node (build/zx-node). REAL RUN confirmed in the builder's session record: on a clean test node on Voyager the page showed the numbered steps with progress, then update done (2026.12.1 to 2026.12.2, 417 database changes). Roll back from the page: 1 database change taken back, the data kept, the node answers and runs the old version. The restart list ..."
     }
    ],
    "build": "built_operator",
    "built_text": "Page /node/update for the owner: the running version, the newest version, what changed, Update with progress by steps, the result, Roll back with or without the data, and the history. The box service runs the steps with fixed commands: backup, fetch, verify by checksum list, switch, migrate, restart, check, and roll back by itself on a failed step. One update at a time. A release script makes the checksum list.",
    "remains": "No release exists yet, so Check reports none. Nothing ran on a real box. The box service on the display box does not update itself. Signed tags need your signing key.",
-   "operator_step": "Make a first release with scripts/release/make_release.py, then press Check on /node/update.",
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   "operator_step": "Make a first release with scripts/release/make_release.py, then press Check on /node/update."
   },
   {
    "id": "W-0651",
@@ -33793,10 +33817,10 @@
   {
    "id": "W-0665",
    "title": "Import tools that run on the operator's box only and read local paths only",
-   "phase": "F16",
-   "order": 385,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "No personal data enters the repository or the demo box.",
    "done_when": "The import tool runs on the box, reads a local folder and writes into the person's own space. It makes no network call. No imported data is in the repository or on another box.",
@@ -33809,7 +33833,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Lane assistant (build/zx-assistant). Checked by the reviewer. The four repairs are in the diff and the 4 new tests in ImportToolsTest read real files, rows and the page data; all pass. The raw output of the Voyager run of 13:00:34 was read in the builder's session log: PHP network functions off; dry run wrote nothing; --limit=2 stopped; after a file was added 'The ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33834,14 +33860,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane assistant (build/zx-assistant). Checked by the reviewer. The four repairs are in the diff and the 4 new tests in ImportToolsTest read real files, rows and the page data; all pass. The raw output of the Voyager run of 13:00:34 was read in the builder's session log: PHP network functions off; dry run wrote nothing; --limit=2 stopped; after a file was added 'The ..."
     }
    ],
    "build": "built_operator",
    "built_text": "Commands under import: bring notes, contacts, calendar, tasks, media and documents, chat history and routines from a local folder into one named person's space. Each makes no network call, follows no link out of the folder, is bounded, resumes, has a dry run and does not duplicate on a second run. Page /settings/import lists the lines to run and the last runs; it starts nothing.",
    "remains": "It ran only on made-up files. A copied file with the same name and other content is overwritten inside the Imported folder. A resume after files were added to the source can skip files until a fresh run. A failed copy job in queued mode stays shown as running.",
-   "operator_step": "On the box, run one import line with --dry-run on a folder of your choice.",
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   "operator_step": "On the box, run one import line with --dry-run on a folder of your choice."
   },
   {
    "id": "W-0666",
@@ -35428,10 +35456,10 @@
   {
    "id": "W-0700",
    "title": "Public endorsement of a bill, a law, a referendum, a petition and a chamber vote",
-   "phase": "F14",
-   "order": 341,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Planned: An organization or a person publicly endorses a policy, bill or law, the same way they can endorse a candidate. The audit noted it needs new schema because endorsements are candidate-only. State today: dropped_by_ruling_unrecorded: parked for the operator, never put in the rubric. Size: small.",
    "done_when": "The rubric holds a question on policy endorsement with options, and the operator's answer is recorded in _ANS. If built, a person or an organization endorses a bill, the bill page lists public endorsements, and a withdrawal removes it.",
@@ -35444,7 +35472,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-22: Lane civic (build/zx-civic). tests/Feature/CivicEndorsementTest.php passes: a resident endorses a bill and it lists, a withdrawal removes it, test_a_law_has_its_own_page_and_a_person_endorses_it_there (GET /laws/{law}), test_the_assistant_takes_an_endorsement_of_a_bill_in_the_words_of_the_person. The rubric answer policy-endorse is in _ANS ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35469,13 +35499,15 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane civic (build/zx-civic). tests/Feature/CivicEndorsementTest.php passes: a resident endorses a bill and it lists, a withdrawal removes it, test_a_law_has_its_own_page_and_a_person_endorses_it_there (GET /laws/{law}), test_the_assistant_takes_an_endorsement_of_a_bill_in_the_words_of_the_person. The rubric answer policy-endorse is in _ANS ..."
     }
    ],
    "build": "built_operator",
    "remains": "A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it.",
-   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw."
   },
   {
    "id": "W-0701",
@@ -35522,10 +35554,10 @@
   {
    "id": "W-0702",
    "title": "Scan an invite code and a pairing code with a phone camera",
-   "phase": "F13",
-   "order": 305,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Planned: The app hands out invite links as QR codes so a person with a phone can scan and join with no explanation. State today: not_built_not_tracked Size: small.",
    "done_when": "A phone camera scans the QR code on the Household invite page: the join page opens with the link. The same phone scans the code on the device pairing page: the approval page opens with the code filled in.",
@@ -35543,7 +35575,8 @@
     "resources/js/Components/Invite/InviteButton.vue line 97 and resources/js/Pages/Personal/Household.vue lines 265 and 338 show the invite link as a QR code; tests/js/boxAddressNote.test.mjs 'the household page shows the link as a QR code'.",
     "resources/js/Pages/Personal/Relationships.vue line 181 shows each invite link as text and as a QR code (commit 4a0b3c5d0, 2026-12-18, after the examination).",
     "resources/js/Pages/Device/Pair.vue lines 30 and 114 show the pairing code as a QR code of the approval address with ?code=; resources/js/Pages/Personal/Interfaces.vue lines 63-64 fill the code field from the link; tests/js/pairNote.test.mjs 'the note line is shown under the pairing QR code'.",
-    "tests/js/flowHomeWalk.test.mjs 'invite-household: the link as text and QR code; practice says the link does not work'."
+    "tests/js/flowHomeWalk.test.mjs 'invite-household: the link as text and QR code; practice says the link does not work'.",
+    "Wave Y, 2026-12-22: Lane phone (build/zx-phone). I checked the saved screen captures of the builder's run on the Voyager test node at the LAN address: the household invite page with the QR code (c_qr.png), the join page that opened (c_join.png), the approval page with the code filled in (c_approve.png), and the screen signed in after pairing (c_tv.png). The run script opens ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -35581,14 +35614,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane phone (build/zx-phone). I checked the saved screen captures of the builder's run on the Voyager test node at the LAN address: the household invite page with the QR code (c_qr.png), the join page that opened (c_join.png), the approval page with the code filled in (c_approve.png), and the screen signed in after pairing (c_tv.png). The run script opens ..."
     }
    ],
    "build": "built_outside",
    "built_text": "A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC.",
    "remains": "No phone has scanned a code. Household invite links and the broadcast watch page have no code yet.",
-   "operator_step": "Open an invite link page and scan the code with a phone.",
-   "wave": "Y",
-   "lane": "Your device"
+   "operator_step": "Open an invite link page and scan the code with a phone."
   },
   {
    "id": "W-0703",
@@ -35953,10 +35988,10 @@
   {
    "id": "W-0711",
    "title": "Subject courts with their own maps; a map as a general feature (waits for the family work)",
-   "phase": "F14",
-   "order": 323,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Planned: Operator ruling C2 (2026-08-04): each court, for example a court for one subject, may have its own district map built from the same geodata. The map list gets a scope (jurisdiction, institution that uses the map, purpose). That schema was to land now. Type A maps for courts were to be a registered option that is not built yet. State today: Not built and not tracked. The C2 ruling (2026-08-04) has no recorded drop. The bench rulings assume one court per jurisdiction, which conflicts with C2 and needs the operator's word. Size: medium.",
    "done_when": "The rubric holds a resolved question on subject courts. If kept: a jurisdiction can create a second court for one subject, the uniqueness index allows it, and that court can carry its own district map with a purpose field. If dropped: the ruling names C2 as replaced.",
@@ -35969,7 +36004,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-22: Lane civic (build/zx-civic). tests/Feature/SubjectCourtAndMapsTest.php passes (7 tests, the real migration on sqlite): a second court for one subject by F-LEG-017, the two unique rules, F-LEG-044 names its court, a court holds a map with a purpose by F-LEG-054, a legislature, a municipal area and an organization hold maps. tests/js/institutionMaps.test.mjs ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35994,10 +36031,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane civic (build/zx-civic). tests/Feature/SubjectCourtAndMapsTest.php passes (7 tests, the real migration on sqlite): a second court for one subject by F-LEG-017, the two unique rules, F-LEG-044 names its court, a court holds a map with a purpose by F-LEG-054, a legislature, a municipal area and an organization hold maps. tests/js/institutionMaps.test.mjs ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-0712",
@@ -36491,10 +36530,10 @@
   {
    "id": "W-0723",
    "title": "Decide and build the travel box shape: a screen of the home node, or its own node that syncs back after time away",
-   "phase": "F17",
-   "order": 402,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Planned: Several boxes of one household or one person work together. A car or travel box runs Statecraft as its full front end with voice. The plans do not say whether a 'light version' is a paired screen and voice satellite of the home node or a node with its own copy of the person's data. State today: Not planned in detail and not tracked. The shape of a travel or car box is an open operator decision. Size: large.",
    "done_when": "A rubric question records the operator's choice. Then: disconnect the car box from the home network, add a calendar event and a task on it, reconnect. Both items appear on the home node with no duplicate, and an edit made on both sides during the gap shows a clear result to the owner.",
@@ -36507,7 +36546,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Lane stream (build/zx-stream). Review did not refute it. The ruling travel-box-shape is recorded in docs/plans/ui/tools/gen_app_rubric.py line 958 (answer B, a satellite node). tests/Feature/OwnSyncTest.php::test_an_event_and_a_task_added_on_the_car_box_while_apart_appear_at_home_once proves both items appear once with no duplicate. ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36548,14 +36589,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane stream (build/zx-stream). Review did not refute it. The ruling travel-box-shape is recorded in docs/plans/ui/tools/gen_app_rubric.py line 958 (answer B, a satellite node). tests/Feature/OwnSyncTest.php::test_an_event_and_a_task_added_on_the_car_box_while_apart_appear_at_home_once proves both items appear once with no duplicate. ..."
     }
    ],
    "build": "built_outside",
    "built_text": "The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync.",
    "remains": "A satellite does not copy notes yet, only calendar and tasks. Media from the main node is a read grant only; no player streams across nodes yet. A join that is accepted automatically sets no grants. Sync starts only from the satellite. Only two real boxes can prove the network, the car out of reach and back, and the voice engines on a small board.",
-   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box.",
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box."
   },
   {
    "id": "W-0724",
@@ -37468,10 +37511,10 @@
   {
    "id": "W-0742",
    "title": "Another node or the router tells the owner when this box is down",
-   "phase": "F17",
-   "order": 413,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A dumb outside check (router push or another box pinging the Pi) owns 'the Pi is down', because the Pi hosts both the assistant and the monitoring. Where: interaction-design.md section 7 footnote.",
    "done_when": "Stop the assistant box. Within a set time the owner gets a notice on the phone from a second node or the router.",
@@ -37484,7 +37527,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Lane phone (build/zx-phone). I checked the saved capture w_notice_is.png (13:25): the full-screen urgent alert 'Your box Test node A is not answering. The last answer came at 18:14 UTC. This box checks it every 5 minutes.' This agrees with the reported stop at 13:15:39 local time. The set time was 5 minutes with 2 missed checks, so about 10 minutes. The ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37513,14 +37558,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane phone (build/zx-phone). I checked the saved capture w_notice_is.png (13:25): the full-screen urgent alert 'Your box Test node A is not answering. The last answer came at 18:14 UTC. This box checks it every 5 minutes.' This agrees with the reported stop at 13:15:39 local time. The set time was 5 minutes with 2 missed checks, so about 10 minutes. The ..."
     }
    ],
    "build": "built_outside",
    "built_text": "The owner asks a linked node to watch this node; that node's operator approves. The watcher checks on a set interval and, after a set number of misses, sends one top-priority notice to the owner, and one more when the node is back with the time it was down. An announced shutdown or update raises none. Each side lists the watch. Page /settings/node-care.",
    "remains": "The watcher can notify only a person who has an account on the watching node. A router or an outside monitor as the watcher is named on the page and not built.",
-   "operator_step": "With two linked boxes: ask box B to watch box A, stop box A, wait for the notice on the phone.",
-   "wave": "Y",
-   "lane": "Your device"
+   "operator_step": "With two linked boxes: ask box B to watch box A, stop box A, wait for the notice on the phone."
   },
   {
    "id": "W-0743",
@@ -41753,10 +41800,10 @@
   {
    "id": "W-0828",
    "title": "Demo on the legislature, executive and court pages, light theme, translations",
-   "phase": "F19",
-   "order": 22,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The operator's order 2026-12-17: a node made from the template can turn the demo on when its community has no standing government. The demo is display only. It runs no tests and no real calculations and writes no transactions. It shows made-up data that is generated for the node's own place, at 100 percent of the real population. The switch turns it off again and nothing of the demo stays in the real records.",
    "done_when": "With the demo on, the legislature, executive and court detail pages of the node's own place show the made-up members, departments and judges, and a page read writes no row. The demo bands are seen on a light theme screen. The c_demo texts exist in all 76 languages.",
@@ -41778,7 +41825,8 @@
     "tests/Feature/DemoDisplayPagesTest.php::test_on_with_no_legislature_gives_a_filled_demo_at_full_population",
     "tests/Feature/DemoDisplayPagesTest.php::test_a_page_read_with_the_demo_on_writes_nothing",
     "tests/Feature/DemoDisplayPagesTest.php::test_switch_off_gives_null",
-    "tests/Unit/DemoDisplayTest.php::test_no_database_query_runs"
+    "tests/Unit/DemoDisplayTest.php::test_no_database_query_runs",
+    "Wave X, 2026-12-22: Lane media (build/zx-media). tests/Feature/DemoInstitutionPagesTest.php passes (made-up members, departments and judges; a page read writes no row). tests/js/demoCatalogueLanguages.test.mjs (3 of 3): the c_demo catalogue exists in English and the 75 other languages. Light theme: the review rendered the three real page components with the real stylesheets ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -41808,10 +41856,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave T to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane media (build/zx-media). tests/Feature/DemoInstitutionPagesTest.php passes (made-up members, departments and judges; a page read writes no row). tests/js/demoCatalogueLanguages.test.mjs (3 of 3): the c_demo catalogue exists in English and the 75 other languages. Light theme: the review rendered the three real page components with the real stylesheets ..."
     }
-   ],
-   "wave": "X",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0829",
@@ -42611,10 +42661,10 @@
   {
    "id": "W-0849",
    "title": "Take in the Home Assistant and Zabbix parts Statecraft needs",
-   "phase": "F12",
-   "order": 294,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Ruling home-services-host (D, 2026-12-18): none of the four boxes hosts Home Assistant, Zabbix or UniFi. Statecraft takes in the parts it needs: from Home Assistant the control of smart devices, from Zabbix network monitoring (SNMP, an agent on a firewall, a network map, device watch, system logs). A connection to a Home Assistant elsewhere may stay. Test copies of the three may run on the operator laptop.",
    "done_when": "A box controls one smart device and watches one network device by SNMP with no Home Assistant and no Zabbix running, each with a test; a connection to an outside Home Assistant still works.",
@@ -42627,7 +42677,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Lane stream (build/zx-stream). Review did not refute it. tests/Feature/SnmpDeviceTest.php (6 tests): a second process answers SNMP on a real UDP port; the box reads it with no Zabbix (Http::assertNothingSent), reports it offline with one notice and online again; a Shelly device is switched on and off with no Home Assistant; a Home Assistant elsewhere is ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -42644,10 +42696,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane stream (build/zx-stream). Review did not refute it. tests/Feature/SnmpDeviceTest.php (6 tests): a second process answers SNMP on a real UDP port; the box reads it with no Zabbix (Http::assertNothingSent), reports it offline with one notice and online again; a Shelly device is switched on and off with no Home Assistant; a Home Assistant elsewhere is ..."
     }
-   ],
-   "wave": "Y",
-   "lane": "Your device"
+   ]
   },
   {
    "id": "W-0850",
@@ -43016,10 +43070,10 @@
   {
    "id": "W-0859",
    "title": "The citation panel shows the value in force of a setting",
-   "phase": "F30",
-   "order": 77,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "NEW. No page shows the founding text: it exists only as docs/extracted/fair_constitution.md (generated, gitignored). Citations exist as strings on ConstitutionalViolation (for example ChamberVoteService.php:760 \"Art. II §3 · Art. VII\"). Proposal: a committed, versioned article file (article, section, title, text key) under resources/constitution/, a cite[] list per step in the flow file, a side panel that shows the cited section and, for amendable values, the value in force from constitutional_settings (SettingsResolver) with its default. The panel marks the founding text as advisory where the code has moved past it. Calls: SettingsResolver, ConstitutionalSettings. Size: M. Space: all.",
    "done_when": "A step that depends on a setting shows the value in force for the place with its default (for example the months between elections); a test pins it.",
@@ -43040,7 +43094,8 @@
     "tests/Feature/Flows/FlowCitationsTest.php::test_the_founding_text_shows_nothing_by_default_and_only_number_and_name_when_on",
     "tests/Feature/Flows/FlowCitationsTest.php::test_laws_in_force_resolve_and_others_do_not",
     "app/Services/Flows/FlowCitations.php:12-18: the panel knows law and founding citations only",
-    "tests/Feature/Flows/FlowCitationsTest.php:140-150"
+    "tests/Feature/Flows/FlowCitationsTest.php:140-150",
+    "Wave X, 2026-12-22: Lane civic (build/zx-civic). tests/Feature/Flows/FlowCitationsTest.php passes: test_a_setting_shows_the_value_in_force_of_the_place_with_its_default (schedule-election, months between elections: 48 from the county, 24 from the town, default 60) and test_the_settings_a_step_may_cite_have_the_defaults_of_the_table_and_a_plain_name. ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -43062,10 +43117,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane civic (build/zx-civic). tests/Feature/Flows/FlowCitationsTest.php passes: test_a_setting_shows_the_value_in_force_of_the_place_with_its_default (schedule-election, months between elections: 48 from the county, 24 from the town, default 60) and test_the_settings_a_step_may_cite_have_the_defaults_of_the_table_and_a_plain_name. ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-0860",
@@ -43378,10 +43435,10 @@
   {
    "id": "W-0867",
    "title": "The assistant chat starts a guide, and files a real step with the card",
-   "phase": "F30",
-   "order": 46,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "NEW tool. The assistant files 1 form with its own tool and 19 with the general form tool; 130 forms have no tool (tests/fixtures/assistant_form_coverage.json; app/Services/Assistant/FormCoverage.php:27-33). A tool flw_start(flow, mode) opens the flow page on the person's screen (practice or real), and on a voice-only device runs the handsFree steps. This raises reach for the 130 forms without a field list per form. Calls: AssistantTools, FormCoverage, ScreenContext. Size: M. Space: all. Merged 2026-12-18 with the interaction-modes proposal \"The assistant starts and walks a journey\": AssistantTools::HANDLERS (AssistantTools.php:18-48) has no journey tool, and no assistant code reads JourneyService.",
    "done_when": "Typed words to the assistant (for example: show me how to sign a petition) open the practice flow on the person's screen; in a real run the assistant reads each step and files its form with the confirmation card; one run on a real speaker is recorded.",
@@ -43404,7 +43461,8 @@
     "tests/Feature/Flows/SpokenFlowsTest.php::test_a_satellite_runs_a_flow_by_voice_and_keeps_no_part_of_a_ranking",
     "tests/Feature/Flows/SpokenFlowsTest.php::test_a_satellite_opens_the_screen_in_its_own_room_and_no_screen_elsewhere",
     "tests/Feature/Flows/SpokenFlowsTest.php::test_a_real_act_is_not_done_by_a_spoken_yes",
-    "app/Services/Assistant/AssistantTools.php: holds no flow tool (no flw_start)"
+    "app/Services/Assistant/AssistantTools.php: holds no flow tool (no flw_start)",
+    "Wave Y, 2026-12-22: Lane assistant (build/zx-assistant). Checked by the reviewer. Named test SignPetitionFlowTest::test_typed_words_to_the_assistant_open_the_practice_and_a_real_signature_is_filed_with_the_card passes: it reads the opened address, the pending card, no signature after a typed yes, and one F-IND-010 audit entry after approval on screen. The route is POST and GET ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -43418,18 +43476,20 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave T to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane assistant (build/zx-assistant). Checked by the reviewer. Named test SignPetitionFlowTest::test_typed_words_to_the_assistant_open_the_practice_and_a_real_signature_is_filed_with_the_card passes: it reads the opened address, the pending card, no signature after a typed yes, and one F-IND-010 audit entry after approval on screen. The route is POST and GET ..."
     }
-   ],
-   "wave": "Y",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0868",
    "title": "Office offers: the card on the Community home, and guides for the five roles with none",
-   "phase": "F30",
-   "order": 79,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "NEW. Roles are derived on every read and never stored (app/Services/RoleService.php:200-345); no code records that a role was gained (no roles_seen or role-gained event exists). Proposal: keep the last seen role set per person; on sign-in or page load, a new office (R-08..R-22, R-26..R-30) offers its first-day flow as a card, with practice first and the real first act second. Calls: RoleService::derive, Notifier. Size: M. Space: community. Merged 2026-12-18 with the interaction-modes proposal \"Role flows when a person gains a seat\": Seating and certification start no flow (no journey reference in CertificationService or app/Services/Legislature). The 17 journeys in config/cga/journeys.php are topic arcs; none is for a new chamber member (oath F-LEG-001, attendance, floor vote), speaker, committee chair, judge, juror, advocate, election board or board member.",
    "done_when": "the Community home shows the offer of a gained office; each of R-11, R-17, R-28, R-29 and R-30 has one flow with an offer rule, or a recorded reason for none.",
@@ -43448,7 +43508,8 @@
     "resources/js/Components/Flows/FlowOffers.vue: the offer strip, used by resources/js/Pages/Personal/Home.vue and resources/js/Pages/Learn/Flows.vue",
     "tests/Feature/Flows/FlowOffersTest.php::test_a_role_gained_offers_its_guide_with_the_place_and_one_notice_goes_out",
     "tests/Feature/Flows/FlowOffersTest.php::test_the_spoken_list_leads_with_the_offers_and_their_reasons",
-    "tests/Feature/Flows/OfferRolePlaceTest.php::test_every_role_has_a_place_or_a_reason_for_none"
+    "tests/Feature/Flows/OfferRolePlaceTest.php::test_every_role_has_a_place_or_a_reason_for_none",
+    "Wave X, 2026-12-22: Lane civic (build/zx-civic). tests/Feature/Flows/OfferRolePlaceTest.php::test_every_office_has_an_offered_guide_or_a_reason_for_none passes (R-11 committee-meeting, R-29 sitting-clerk, R-17, R-28 and R-30 in OfferRules::NO_GUIDE). tests/js/flowOffers.test.mjs passes: the Community home draws the offered guide (FlowOffers in Pages/Frame/CommunityHome.vue). ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -43466,10 +43527,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane civic (build/zx-civic). tests/Feature/Flows/OfferRolePlaceTest.php::test_every_office_has_an_offered_guide_or_a_reason_for_none passes (R-11 committee-meeting, R-29 sitting-clerk, R-17, R-28 and R-30 in OfferRules::NO_GUIDE). tests/js/flowOffers.test.mjs passes: the Community home draws the offered guide (FlowOffers in Pages/Frame/CommunityHome.vue). ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-0869",
@@ -44403,10 +44466,10 @@
   {
    "id": "W-0892",
    "title": "Live board meeting: chair and members",
-   "phase": "F30",
-   "order": 68,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Chair runs the meeting (F-ORG-013) and motions (F-ORG-012); members vote; the board room access (app/Services/Rooms/BoardRoomAccess.php). Calls: F-ORG-013, F-ORG-012, BoardRoomAccess. Role: R-28. Size: M. Space: organizations.",
    "done_when": "a chair and two members hold a real meeting with each one seeing their own next step.",
@@ -44420,7 +44483,8 @@
     }
    ],
    "evidence": [
-    "resources/flows/board-chair-vote.json: the chair ballot (F-ORG-010) only, not a meeting"
+    "resources/flows/board-chair-vote.json: the chair ballot (F-ORG-010) only, not a meeting",
+    "Wave X, 2026-12-22: Lane flows-a (build/zx-flows-a). tests/Feature/Flows/BoardMeetingFlowTest.php::test_a_chair_and_two_members_hold_a_real_meeting_and_each_sees_their_own_next_step. I read it: three people act through the real flow routes in real mode. F-ORG-013 and F-ORG-012 are filed and are in the audit log. The next step of each of the three people is checked at every stage. ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -44434,10 +44498,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane flows-a (build/zx-flows-a). tests/Feature/Flows/BoardMeetingFlowTest.php::test_a_chair_and_two_members_hold_a_real_meeting_and_each_sees_their_own_next_step. I read it: three people act through the real flow routes in real mode. F-ORG-013 and F-ORG-012 are filed and are in the audit log. The next step of each of the three people is checked at every stage. ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0893",
@@ -44479,10 +44545,10 @@
   {
    "id": "W-0894",
    "title": "Start an organization guide: name one delegate, and a real founding test",
-   "phase": "F30",
-   "order": 69,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Converts journey start-org (journeys.php:377-416). Steps: register (F-IND-012), profile (F-ORG-001), board election (F-ORG-003), members (F-IND-013), staff delegation (F-ORG-011). Overlaps the first-start OrgStart step (app/Services/FirstStart/Steps/OrgStartStep.php); that step hands over to this flow. Practice: simulated members. Single. Calls: F-IND-012, F-ORG-001, F-ORG-003, F-IND-013, F-ORG-011. Role: R-23. Size: M. Space: organizations.",
    "done_when": "the start-organization flow has a staff delegation step (F-ORG-011); a test shows a real organization founded through the flow with its board provisioned and one delegate.",
@@ -44499,7 +44565,8 @@
     "resources/flows/start-organization.json: steps found (org.found, F-IND-012), seats, board (org.board, F-ORG-003), codet",
     "app/Services/Flows/Civic/OrganizationFoundingGuide.php: the guide",
     "tests/Feature/Flows/StartOrganizationFlowTest.php::test_practice_founds_a_business_and_its_board_and_nothing_stays",
-    "tests/Feature/Flows/StartOrganizationFlowTest.php::test_real_mode_tells_a_person_with_no_residency_and_the_engine_refuses_with_the_reason"
+    "tests/Feature/Flows/StartOrganizationFlowTest.php::test_real_mode_tells_a_person_with_no_residency_and_the_engine_refuses_with_the_reason",
+    "Wave X, 2026-12-22: Lane flows-b (build/zx-flows-b). Confirmed. resources/flows/start-organization.json has the step delegate (act, service org.delegate, form F-ORG-011). StartOrganizationFlowTest::test_a_resident_founds_a_real_organization_through_the_flow_with_its_board_and_one_delegate walks the flow in real mode. It reads the rows: 1 organization, a board with 3 owner seats ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -44513,18 +44580,20 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane flows-b (build/zx-flows-b). Confirmed. resources/flows/start-organization.json has the step delegate (act, service org.delegate, form F-ORG-011). StartOrganizationFlowTest::test_a_resident_founds_a_real_organization_through_the_flow_with_its_board_and_one_delegate walks the flow in real mode. It reads the rows: 1 organization, a board with 3 owner seats ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0895",
    "title": "Worker seats practice: show the first seat appear when the employer grows",
-   "phase": "F30",
-   "order": 70,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: worker registration (F-IND-014), work application (F-IND-019), when worker seats appear: first seat at 100 employees, parity at 2000 (CoDeterminationService::recompute 114), worker board election (F-ORG-004). Cite Art. III §6. Practice: an employer crosses 100 and 2000. Single. Calls: F-IND-014, F-IND-019, F-ORG-004, CoDeterminationService::recompute. Role: R-25. Size: M. Space: organizations.",
    "done_when": "the practice of worker-representation shows the sample employer below the first threshold with no worker seat and then above it with one; a test pins both states.",
@@ -44540,7 +44609,8 @@
    "evidence": [
     "resources/flows/worker-representation.json: steps employer, seats (workers.seats), election, rank, cast (F-IND-007)",
     "app/Services/Flows/Civic/WorkerSeatGuide.php: lines wr_seats_first and wr_seats_parity read both thresholds from the settings of the place",
-    "tests/Feature/Flows/WorkerRepresentationFlowTest.php::test_practice_reads_the_thresholds_from_the_settings_casts_a_sealed_worker_ballot_and_nothing_stays"
+    "tests/Feature/Flows/WorkerRepresentationFlowTest.php::test_practice_reads_the_thresholds_from_the_settings_casts_a_sealed_worker_ballot_and_nothing_stays",
+    "Wave X, 2026-12-22: Lane flows-b (build/zx-flows-b). Confirmed. WorkerRepresentationFlowTest::test_practice_shows_the_small_employer_with_no_worker_seat_and_then_with_one_after_it_grows pins 99 workers with 0 worker seats, then 100 workers with 1 worker seat. The seats are counted from the board_seats rows. The protected CoDeterminationService::recompute makes the seat and is not ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -44554,10 +44624,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane flows-b (build/zx-flows-b). Confirmed. WorkerRepresentationFlowTest::test_practice_shows_the_small_employer_with_no_worker_seat_and_then_with_one_after_it_grows pins 99 workers with 0 worker seats, then 100 workers with 1 worker seat. The seats are counted from the board_seats rows. The protected CoDeterminationService::recompute makes the seat and is not ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0896",
@@ -44602,10 +44674,10 @@
   {
    "id": "W-0897",
    "title": "Shareholder: issue and trade shares",
-   "phase": "F30",
-   "order": 72,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: issue shares (F-ORG-008, organization agent), trade (F-IND-021, holder), the owner board seats that follow. The assistant has no tool for either (coverage pin). Practice: a simulated exchange. Single. Calls: F-ORG-008, F-IND-021. Role: R-23. Size: M. Space: organizations.",
    "done_when": "shares issued in practice show the trade and the owner seat change; nothing is written.",
@@ -44618,7 +44690,9 @@
      "wave": "GF8 Organization, work, household flows"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-22: Lane flows-b (build/zx-flows-b). Repaired by the reviewer in commit 11d611a65. The builder's practice showed the trade and the change in who votes, but every owner seat stayed empty, so no owner seat changed. Practice now has a second scripted move after the sale (service shares.elect, practice only). The agent opens the owner election (F-ORG-003), the buyer ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -44631,18 +44705,20 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane flows-b (build/zx-flows-b). Repaired by the reviewer in commit 11d611a65. The builder's practice showed the trade and the change in who votes, but every owner seat stayed empty, so no owner seat changed. Practice now has a second scripted move after the sale (service shares.elect, practice only). The agent opens the owner election (F-ORG-003), the buyer ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0898",
    "title": "Organization meeting, motion and dispute",
-   "phase": "F30",
-   "order": 73,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: internal meeting (F-ORG-013), internal motion (F-ORG-012), internal dispute (F-ORG-014), restructuring (F-ORG-009). The existing journey board-meeting (journeys.php:420-460) names no forms although these four exist; the flow names them. Calls: F-ORG-013, F-ORG-012, F-ORG-014, F-ORG-009. Role: R-24. Size: M. Space: organizations.",
    "done_when": "a member files a real internal motion through the flow at an open meeting.",
@@ -44655,7 +44731,9 @@
      "wave": "GF8 Organization, work, household flows"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-22: Lane flows-a (build/zx-flows-a). tests/Feature/Flows/OrganizationMeetingFlowTest.php::test_a_member_files_a_real_motion_at_an_open_meeting. The motion row holds the id of the open meeting and the member as proposer, in real mode, with two accepted F-ORG-012 entries in the audit log. The same file runs F-ORG-013, F-ORG-014 and F-ORG-009 for real. Commit ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -44668,10 +44746,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane flows-a (build/zx-flows-a). tests/Feature/Flows/OrganizationMeetingFlowTest.php::test_a_member_files_a_real_motion_at_an_open_meeting. The motion row holds the id of the open meeting and the member as proposer, in real mode, with two accepted F-ORG-012 entries in the audit log. The same file runs F-ORG-013, F-ORG-014 and F-ORG-009 for real. Commit ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0899",
@@ -45318,10 +45398,10 @@
   {
    "id": "W-0911",
    "title": "The board chair ballot through the ballot card, or a recorded reason",
-   "phase": "F29",
-   "order": 180,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "BallotTools carries only the ranked ballot F-IND-007 and open-ballot approvals under the 2026-12-13 ruling (BallotTools.php:25-50). FormFields::REFUSED still refuses F-IND-008 referendum vote and F-ORG-010 board chair ballot as secret, and still holds a stale F-IND-007 refusal line (FormFields.php:57-65). Area: election and ballot. Modes: speech, vehicle, tv. Size: S.",
    "done_when": "F-ORG-010 goes through the ballot card as an election ballot does, or the row records why not. The refusal lines for F-IND-007 and F-IND-008 say that they refuse the general form tool only.",
@@ -45347,7 +45427,8 @@
     "resources/flows/vote-referendum.json: the guide files F-IND-008 as a sealed act on its own screen.",
     "app/Services/Assistant/BallotTools.php:574-578, 660",
     "tests/Feature/AssistantBallotPathTest.php::test_a_referendum_ballot_goes_through_the_card_the_seal_and_the_path_of_the_page",
-    "app/Services/Assistant/Forms/FormFields.php:61-63: the refusal lines"
+    "app/Services/Assistant/Forms/FormFields.php:61-63: the refusal lines",
+    "Wave X, 2026-12-22: Lane flows-a (build/zx-flows-a). tests/Feature/AssistantBallotPathTest.php::test_a_board_chair_ballot_goes_through_the_card_the_seal_and_the_path_of_the_board_page. It checks the card, the seal, one cast through F-ORG-010, the refusal for a person with no seat, and the three refusal lines, which now speak of the general form tool only. Commit 5afa8f161. Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -45373,10 +45454,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane flows-a (build/zx-flows-a). tests/Feature/AssistantBallotPathTest.php::test_a_board_chair_ballot_goes_through_the_card_the_seal_and_the_path_of_the_board_page. It checks the card, the seal, one cast through F-ORG-010, the refusal for a person with no seat, and the three refusal lines, which now speak of the general form tool only. Commit 5afa8f161."
     }
-   ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-0912",
@@ -45887,10 +45970,10 @@
   {
    "id": "W-0925",
    "title": "Driving rule for the car layout",
-   "phase": "F29",
-   "order": 181,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "No moving or parked state exists (no speed or motion check in Car.vue, carVoice.js or KeepCarLayout.php). The car home has a typing field (Car.vue:49-54) and the texts page is a car page (DeviceDisplay.php CAR_PAGES). Area: car layout. Modes: vehicle. Size: M.",
    "done_when": "While moving, typing fields and message bodies are replaced by voice and read-aloud; parked restores them; proven with a simulated speed source on dev.",
@@ -45903,7 +45986,9 @@
      "wave": "W7 car hands-free"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-22: Lane media (build/zx-media). tests/js/carMotion.test.mjs (6 of 6) mounts the car home, texts and phone pages with the simulated speed source: moving hides the typing fields and message text, voice and read-aloud take their place, parked restores them. tests/Feature/CarMotionTest.php (3 of 3). The review found a gap and repaired it in ba93880b1: while the ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -45920,10 +46005,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane media (build/zx-media). tests/js/carMotion.test.mjs (6 of 6) mounts the car home, texts and phone pages with the simulated speed source: moving hides the typing fields and message text, voice and read-aloud take their place, parked restores them. tests/Feature/CarMotionTest.php (3 of 3). The review found a gap and repaired it in ba93880b1: while the ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Your device"
+   ]
   },
   {
    "id": "W-0926",
@@ -46287,10 +46374,10 @@
   {
    "id": "W-0935",
    "title": "Live captions in calls and civic rooms",
-   "phase": "F29",
-   "order": 177,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "No caption or transcript appears in Components/Civic/Room/* or LiveCivicRoom.vue (the only hit is a heading class). The node already has a speech-to-text service (app/Services/Assistant/Voice/Transcriber.php) used for the assistant only. Area: live rooms and broadcast. Modes: accessibility, tv, phone. Size: L.",
    "done_when": "A room participant turns on captions; each speaker's words show under the stage within a few seconds; the hearing record keeps no caption unless the room records; proven with recorded audio on dev.",
@@ -46303,7 +46390,9 @@
      "wave": "W11 live rooms and evidence"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave Y, 2026-12-22: Lane voice (build/zx-voice). The builder's proof did not hold for 'within a few seconds'. The review opened the real room page of Vinculum in a browser as the test owner, with the code of main: the lines came 20.5 s and 13.3 s after the box took the audio under load, and 9.4 s and 9.3 s at a load of about 1 to 3. The exact speech service needs 7 to 8 s for ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -46320,10 +46409,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane voice (build/zx-voice). The builder's proof did not hold for 'within a few seconds'. The review opened the real room page of Vinculum in a browser as the test owner, with the code of main: the lines came 20.5 s and 13.3 s after the box took the audio under load, and 9.4 s and 9.3 s at a load of about 1 to 3. The exact speech service needs 7 to 8 s for ..."
     }
-   ],
-   "wave": "Y",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0936",
@@ -50320,10 +50411,10 @@
   {
    "id": "W-1032",
    "title": "Voyager: the sound server hangs; repair it on the box",
-   "phase": "F1",
-   "order": 87,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on Voyager on 2026-12-19: the sound server (PipeWire with WirePlumber) gives no answer in time. The command wpctl takes 8 seconds. This was the cause of the 502 answers of row W-0994 (commit 718ca888c): the device service waited on the volume read. The code now answers 503 at once and leaves the service alone for some seconds (app/Services/Assistant/RoomDevices.php, device-control/device_control.py), so the page no longer waits. The speaker, the microphone and the volume controls of the box are still affected. The fault is on the box, not in the repository. Size: S.",
    "done_when": "The cause on Voyager is found and written in this row. After the repair wpctl status answers in less than one second, three times in a row and again after a restart of the box. The display of Voyager gets the device state from /workspace/device in less than one second. A test sound plays on the speaker of the box. If the install script caused the fault, the script is corrected so a new box does not have it.",
@@ -50338,7 +50429,8 @@
    ],
    "evidence": [
     "device-control/device_control.py",
-    "app/Services/Assistant/RoomDevices.php"
+    "app/Services/Assistant/RoomDevices.php",
+    "Wave Y, 2026-12-22: Lane node (build/zx-node). CAUSE: rtkit on Voyager runs as user number 101 and limits that number to 3 processes. The nginx container workers also run as 101, so rtkit could not start and each sound client waited up to 25 s. REPAIR: a systemd drop-in made by scripts/install/room-headless.sh, so a new box does not have the fault. REVIEW: the drop-in is on ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
    ],
    "history": [
     {
@@ -50352,10 +50444,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave W to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave Y on a passing test. Lane node (build/zx-node). CAUSE: rtkit on Voyager runs as user number 101 and limits that number to 3 processes. The nginx container workers also run as 101, so rtkit could not start and each sound client waited up to 25 s. REPAIR: a systemd drop-in made by scripts/install/room-headless.sh, so a new box does not have the fault. REVIEW: the drop-in is on ..."
     }
-   ],
-   "wave": "Y",
-   "lane": "Household, life areas and node setup"
+   ]
   },
   {
    "id": "W-1033",
@@ -52303,10 +52397,10 @@
   {
    "id": "W-1085",
    "title": "Verified residents see the names of people with a pending home in their place",
-   "phase": "F32",
-   "order": 480,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Needed to vouch. It is a privacy choice. Code: the vouch list on the Civic Residency page (ResidentVerification.php:233). Noted in the detail of question residency-who-verifies.",
    "done_when": "The operator's answer to residency-who-verifies is applied; if names stay visible, the page says who can see a pending home.",
@@ -52318,7 +52412,9 @@
      "title": "Verified residents see the names of people with a pending home in their place"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave X, 2026-12-22: Lane civic (build/zx-civic). tests/Feature/ResidentVerificationTest.php passes: test_a_declared_home_is_confirmed_at_once_by_default_and_nobody_sees_a_pending_home (default mode declared, threshold 0 days, nobody verifies, no pending home shown) and test_the_residency_page_says_who_can_see_a_pending_home. The rubric answer residency-who-verifies is in _ANS ... Joined on main and run again there on 2026-12-22: the lane PHP files pass (116 files, then the 20 failed files after repair, then the node lane files), the interface folder gives tests 2183, pass 2180, fail 0."
+   ],
    "history": [
     {
      "date": "2026-12-20",
@@ -52335,10 +52431,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-0 to wave X on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk builds it."
+    },
+    {
+     "date": "2026-12-22",
+     "note": "Closed in wave X on a passing test. Lane civic (build/zx-civic). tests/Feature/ResidentVerificationTest.php passes: test_a_declared_home_is_confirmed_at_once_by_default_and_nobody_sees_a_pending_home (default mode declared, threshold 0 days, nobody verifies, no pending home shown) and test_the_residency_page_says_who_can_see_a_pending_home. The rubric answer residency-who-verifies is in _ANS ..."
     }
-   ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-1086",

@@ -9,6 +9,8 @@
 #   1. checks the programs: python3 with venv, ffmpeg, ffplay, PipeWire, pipewire-pulse, WirePlumber.
 #      It installs the absent ones with apt-get when apt-get is there (ROOM_INSTALL_PACKAGES=no turns this off).
 #   2. turns on linger for the room account, so its services and its sound run with nobody signed in.
+#      It also repairs the realtime service of the sound (rtkit) for a box with containers: see
+#      the section "the realtime service" below.
 #   3. turns on the PipeWire, pipewire-pulse and WirePlumber user services of the room account. A unit
 #      counts as on only when it runs. A unit that is turned on and does not run is started. A started
 #      unit is checked again after a wait, and a unit that does not stay up is named with the last
@@ -34,6 +36,8 @@
 #   ROOM_VENV               the Python environment (default <home of the room account>/statecraft-voice/venv)
 #   ROOM_APP_DIR            the code folder (default the folder this script is in, two levels up)
 #   ROOM_MIC                the PipeWire name of the microphone to require (default: any microphone)
+#   ROOM_SYSTEMD_DIR        the folder of the system units of this box (default /etc/systemd/system)
+#   ROOM_RTKIT_UNIT         the unit file of rtkit (default: looked for in /usr/lib and /lib)
 #   ROOM_SND_DIR            the sound device folder (default /dev/snd)
 #   ROOM_RUNTIME_ROOT       the folder of the session folders (default /run/user)
 #   ROOM_KIOSK_CONF         the screen settings file (default /etc/statecraft-kiosk/kiosk.conf)
@@ -239,6 +243,42 @@ fi
 i=0
 while [ ! -d "$RUNTIME" ] && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
 [ -d "$RUNTIME" ] || not_done "the session of $USER_NAME did not start ($RUNTIME is absent). Restart the box, then run this script again."
+
+# ---------------------------------------------------------------- the realtime service (rtkit)
+# Each sound program asks rtkit for realtime priority when it starts, and waits up to 25 seconds for
+# the answer. rtkit limits its own user number to 3 processes (RLIMIT_NPROC). The kernel counts every
+# process of that number on the box, in containers too. The nginx container runs as 101, and on some
+# boxes rtkit is also 101: rtkit then cannot start, and every sound command waits (Voyager
+# 2026-12-22, W-1032). The drop-in keeps the bound on rtkit alone: systemd counts the tasks of the
+# service itself (TasksMax), not those of the user number.
+RTKIT_DIR="${ROOM_SYSTEMD_DIR:-/etc/systemd/system}/rtkit-daemon.service.d"
+RTKIT_FILE="$RTKIT_DIR/statecraft-own-limit.conf"
+RTKIT_UNIT="${ROOM_RTKIT_UNIT:-}"
+if [ -z "$RTKIT_UNIT" ]; then
+  for f in /usr/lib/systemd/system/rtkit-daemon.service /lib/systemd/system/rtkit-daemon.service; do
+    if [ -f "$f" ]; then RTKIT_UNIT="$f"; break; fi
+  done
+fi
+if [ -n "$RTKIT_UNIT" ] && [ -f "$RTKIT_UNIT" ]; then
+  rtkit_exec=$(sed -n 's/^ExecStart=//p' "$RTKIT_UNIT" | head -n 1)
+  rtkit_text="[Service]
+ExecStart=
+ExecStart=$rtkit_exec --no-limit-resources
+TasksMax=8
+LimitNOFILE=50"
+  if [ -z "$rtkit_exec" ]; then
+    :
+  elif [ "$(cat "$RTKIT_FILE" 2>/dev/null)" = "$rtkit_text" ]; then
+    note "The realtime service of the sound is set for a box with containers."
+  elif as_root mkdir -p "$RTKIT_DIR" \
+    && as_root sh -c 'printf "%s\n" "$1" > "$2" && chmod 644 "$2"' _ "$rtkit_text" "$RTKIT_FILE" \
+    && as_root systemctl daemon-reload && as_root systemctl reset-failed rtkit-daemon.service \
+    && as_root systemctl restart rtkit-daemon.service; then
+    note "The realtime service of the sound (rtkit) is set for a box with containers and started."
+  else
+    not_done "the realtime service of the sound (rtkit) did not start, so a sound command can wait up to 25 seconds. Look at: sudo systemctl status rtkit-daemon.service"
+  fi
+fi
 
 # ---------------------------------------------------------------- user units: run, start, stay up
 # A unit counts as on only when it runs (is-active). A unit that is turned on (enabled) and does not

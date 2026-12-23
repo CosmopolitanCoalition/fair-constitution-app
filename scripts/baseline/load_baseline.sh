@@ -18,6 +18,8 @@ FRESH=${FRESH:-0}
 say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 PG() { docker exec -i -e PGOPTIONS="-c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "${2:-$TARGET}" -At -v ON_ERROR_STOP=1 -c "$1"; }
 T0=$(date +%s)
+# With no write access to the marks and the log, a stopped load could not go on and a finished one could not say so.
+{ [ -d "$L" ] && [ -w "$L" ] && : >> "$LOG"; } 2>/dev/null || { echo "FATAL this account ($(id -un)) cannot write in $L or $LOG. Nothing was loaded."; exit 2; }
 [ -f "$OUT/MANIFEST.tsv" ] || { say "FATAL no manifest in $OUT"; exit 2; }
 
 # The spec and the manifest name the tables and columns the load writes. Every line is checked
@@ -82,11 +84,15 @@ done < "$OUT/baseline_spec.tsv"
 # waited on index page reads and fell to 3 MB/s). For the time of the load the database
 # container takes 75% of the memory that is free now, and the journal checkpoints are spaced
 # out. Both are put back at the end, and at the start of the next run if this one is stopped.
+# A fresh load also holds the automatic table cleaning (autovacuum): measured 2026-12-22 on a
+# spinning disk, three cleaning workers read the new tables beside the index build, and an index
+# of 67 seconds was not ready after 6 minutes. The check step at the end analyzes every table.
 POSTURE=$L/posture
 restore_posture() {
   [ -f "$POSTURE" ] || return 0
   PG "alter system reset max_wal_size" postgres >/dev/null 2>&1; PG "alter system reset checkpoint_timeout" postgres >/dev/null 2>&1
-  PG "alter system reset full_page_writes" postgres >/dev/null 2>&1; PG "select pg_reload_conf()" postgres >/dev/null 2>&1
+  PG "alter system reset full_page_writes" postgres >/dev/null 2>&1
+  PG "alter system reset autovacuum" postgres >/dev/null 2>&1; PG "select pg_reload_conf()" postgres >/dev/null 2>&1
   old=$(cat "$POSTURE"); [ "${old:-0}" -gt 0 ] 2>/dev/null && docker update --memory "$old" --memory-swap "$old" "$PG_CONTAINER" >/dev/null 2>&1
   rm -f "$POSTURE"; say "POSTURE restored: database memory cap $(( ${old:-0} / 1048576 )) MB, journal settings reset"
 }
@@ -101,7 +107,9 @@ else
   echo 0 > "$POSTURE"
 fi
 PG "alter system set max_wal_size='16GB'" postgres >/dev/null; PG "alter system set checkpoint_timeout='30min'" postgres >/dev/null
-PG "alter system set full_page_writes=off" postgres >/dev/null; PG "select pg_reload_conf()" postgres >/dev/null
+PG "alter system set full_page_writes=off" postgres >/dev/null
+[ "$FRESH" = 1 ] && PG "alter system set autovacuum=off" postgres >/dev/null
+PG "select pg_reload_conf()" postgres >/dev/null
 trap restore_posture EXIT
 
 say "LOAD start: $(wc -l < "$OUT/baseline_spec.tsv") tables into $TARGET"

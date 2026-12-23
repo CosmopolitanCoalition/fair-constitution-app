@@ -58,6 +58,10 @@ class BaselineLoad
                 $taken = DB::table(BaselineFetch::TABLE)->where('id', $left->id)->where('state', BaselineFetch::LOADING)
                     ->update(['load_claimed_at' => now(), 'updated_at' => now()]);
 
+                if ($taken === 1) {
+                    self::readyHostFolder();
+                }
+
                 return $taken === 1 ? ['id' => (string) $left->id, 'action' => self::ACTION, 'reclaimed' => true] : null;
             }
         }
@@ -68,7 +72,35 @@ class BaselineLoad
         $taken = DB::table(BaselineFetch::TABLE)->where('id', $row->id)->where('state', BaselineFetch::FETCHED)
             ->update(['state' => BaselineFetch::LOADING, 'load_claimed_at' => now(), 'updated_at' => now()]);
 
+        if ($taken === 1) {
+            self::readyHostFolder();
+        }
+
         return $taken === 1 ? ['id' => (string) $row->id, 'action' => self::ACTION] : null;
+    }
+
+    /**
+     * W-0779: makes the folder of the marks and the log file of the load, and gives them to the
+     * account that owns the code on the box. The host step runs as that account, while the app
+     * made the baseline folder as its own. With no write access the load kept no mark and no log
+     * (Voyager 2026-12-22). A change of owner that is not allowed is left: the load program checks
+     * its folder itself and says so.
+     */
+    private static function readyHostFolder(): void
+    {
+        $log = BaselineFiles::dir().'/load.log';
+        @mkdir(BaselineFiles::loadDir(), 0775, true);
+        if (! is_file($log)) {
+            @touch($log);
+        }
+        $owner = @fileowner(base_path('artisan'));
+        $group = @filegroup(base_path('artisan'));
+        foreach ([BaselineFiles::loadDir(), $log, ...(glob(BaselineFiles::loadDir().'/*') ?: [])] as $path) {
+            if ($owner !== false && @fileowner($path) !== $owner) {
+                @chown($path, $owner);
+                @chgrp($path, $group);
+            }
+        }
     }
 
     /** True when the host step must end the load program: the run is no longer loading. */
