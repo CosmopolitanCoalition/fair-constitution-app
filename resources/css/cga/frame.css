@@ -22,6 +22,9 @@
      under the header and end above the touch bar (Shell/DockHost, the floating indicators). */
   --frame-head-h: calc(var(--frame-target) + var(--space-2) + 1.25rem);
   --frame-foot-h: 0rem;
+  /* Room of the microphone line and of the timer strip. useCornerStack.js sets both while they show. */
+  --voice-chip-h: 0rem;
+  --timer-strip-h: 0rem;
 }
 [data-screen="touch"] { --frame-target: 3rem; --frame-foot-h: calc(var(--frame-target) * 1.5 + 0.5rem + env(safe-area-inset-bottom, 0px)); }
 [data-screen="tv"] { --frame-target: 3.5rem; --frame-head-h: calc(var(--frame-target) * 2 + 4rem); }
