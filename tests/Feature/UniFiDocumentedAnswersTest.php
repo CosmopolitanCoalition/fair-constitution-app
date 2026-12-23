@@ -40,6 +40,9 @@ class UniFiDocumentedAnswersTest extends TestCase
     /** When false, the controller refuses the key for the older site calls. */
     private bool $olderCalls = true;
 
+    /** When true, the controller gives no answer for the detail of a device. */
+    private bool $detailSilent = false;
+
     /** @var list<string> the paths the controller was asked for */
     private array $paths = [];
 
@@ -131,6 +134,10 @@ class UniFiDocumentedAnswersTest extends TestCase
                 return Http::response(['meta' => ['rc' => 'error'], 'data' => []], 401);
             }
             if (preg_match('#/devices/([0-9a-f-]{36})$#', $path, $m)) {
+                if ($this->detailSilent) {
+                    throw new \Illuminate\Http\Client\ConnectionException('No answer.');
+                }
+
                 return Http::response($state(self::answer('device_details')[$m[1]]));
             }
             if (str_ends_with($path, '/devices')) {
@@ -205,6 +212,22 @@ class UniFiDocumentedAnswersTest extends TestCase
         $this->states = [];
         $this->assertNull($this->poll($source));
         $this->assertSame(['The access point Garden access point is offline', 'The access point Garden access point is back online'], self::signals());
+    }
+
+    public function test_a_controller_that_stops_answering_is_asked_once_and_the_tree_is_kept(): void
+    {
+        [, $source] = $this->connected();
+        $this->assertNull($this->poll($source));
+        $before = DB::table('monitor_devices')->where('source_id', $source)->orderBy('name')->pluck('uplink_id', 'name')->all();
+        $this->assertCount(4, array_filter($before));
+
+        $this->detailSilent = true;
+        $this->paths = [];
+        $this->states['Garden access point'] = 'OFFLINE';
+        $this->assertNull($this->poll($source));
+        $this->assertCount(1, preg_grep('#/devices/[0-9a-f-]{36}$#', $this->paths), 'One silent answer ends the detail reads of this pass.');
+        $this->assertSame($before, DB::table('monitor_devices')->where('source_id', $source)->orderBy('name')->pluck('uplink_id', 'name')->all());
+        $this->assertSame(['The access point Garden access point is offline'], self::signals());
     }
 
     public function test_the_scheduler_reads_a_controller_each_minute_so_an_access_point_down_for_one_minute_is_seen(): void

@@ -157,17 +157,19 @@ class UniFiAdapter
     {
         $limit = max(1, $limit);
         $part = $turn % max(1, (int) ceil(count($devices) / $limit));
+        $silent = false;
         foreach ($devices as $i => $d) {
             if ($d['uplink'] !== null) {
                 continue;
             }
             $detail = null;
-            if (intdiv($i, $limit) === $part) {
+            if (! $silent && intdiv($i, $limit) === $part) {
                 try {
                     $r = $client->get($prefix.str_replace(['{site}', '{device}'], [rawurlencode($siteId), rawurlencode((string) $d['id'])], self::DEVICE));
                     $detail = $r->successful() ? $r->json() : null;
                 } catch (\Illuminate\Http\Client\ConnectionException) {
-                    // One device with no answer does not end the read of the others.
+                    // The controller stopped answering. The rest waits for a later pass, so one pass never waits once for each device.
+                    $silent = true;
                 }
             }
             if (! is_array($detail)) {
