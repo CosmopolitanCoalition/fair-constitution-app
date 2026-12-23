@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Clocks;
 
+use App\Domain\Ballots\BallotBox;
 use App\Models\ClockTimer;
 use App\Models\Election;
 use App\Services\ElectionLifecycleService;
@@ -61,6 +62,10 @@ class AdvanceElectionPhaseJob implements ShouldQueue
         }
 
         if ($step === 'ranked_open') {
+            // W-0762: the key pair of the election is made before the first ballot can be cast.
+            if ($election->status === Election::STATUS_FINALIST_CUTOFF) {
+                app(BallotBox::class)->ensureElectionKey($election);
+            }
             $lifecycle->openRanked($election);
 
             return;

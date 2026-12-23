@@ -215,6 +215,7 @@
   "my_record.languages_hint": "Records are translated per your selection.",
   "my_record.languages_label": "Languages",
   "my_record.live": "Live",
+  "my_record.made_by_command_line": "Made by the command line of this box",
   "my_record.multiwinner": "Multi-winner seats answer to every resident · Art. II §2",
   "my_record.never_contains": "Never contains ballot content or raw locations, they are never written · Art. II · WF-SYS-04",
   "my_record.newer": "Newer",

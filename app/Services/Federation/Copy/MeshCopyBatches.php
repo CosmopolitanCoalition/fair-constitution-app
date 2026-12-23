@@ -110,7 +110,8 @@ class MeshCopyBatches
                 foreach (array_chunk($out, 200) as $chunk) {
                     DB::table('mesh_copy_held_out')->insertOrIgnore($chunk);
                 }
-                DB::table('mesh_copy_batches_out')->where('id', $id)->increment('ballots', $rows->where('table_name', 'ballots')->count());
+                // The people who voted are counted: a ballot the mixer moves (W-0757) is written a second time and is no new vote.
+                DB::table('mesh_copy_batches_out')->where('id', $id)->increment('ballots', $rows->where('table_name', 'ballot_envelopes')->count());
 
                 return $rows->count();
             });

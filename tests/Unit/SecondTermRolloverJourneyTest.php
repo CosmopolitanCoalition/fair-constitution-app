@@ -1016,6 +1016,7 @@ class SecondTermRolloverJourneyTest extends TestCase
             $t->uuid('triggered_by_timer_id')->nullable();
             $t->uuid('vacancy_id')->nullable();
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->uuid('board_id')->nullable();
             $t->uuid('executive_id')->nullable();
             $t->uuid('judiciary_id')->nullable();

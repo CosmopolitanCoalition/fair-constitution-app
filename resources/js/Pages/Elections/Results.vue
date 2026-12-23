@@ -44,6 +44,8 @@ const props = defineProps({
     certification: { type: Object, default: null },
     can: { type: Object, default: () => ({ certify: false, recount: false }) },
     csvHref: { type: String, required: true },
+    /** W-0760: the published count record, or null for a count of an earlier version. */
+    recordHref: { type: String, default: null },
 });
 
 const { t } = useI18n();
@@ -166,8 +168,10 @@ const phaseBadge = computed(() => ({
         <template #actions>
             <Link :href="`/elections/${election.id}`" class="btn btn--ghost">{{ t('c_civic_frame.ballot_back_election') }}</Link>
             <a v-if="stv" :href="csvHref" class="btn btn--secondary civ-tv-skip"><Icon name="file-text" size="sm" />{{ t('c_elections.results.download_csv', 'Download full count record (CSV)') }}</a>
+            <a v-if="stv && recordHref" :href="recordHref" class="btn btn--secondary civ-tv-skip" data-count-record><Icon name="check" size="sm" />{{ t('c_elections.results.download_record', 'Download the ballots to recount (JSON)') }}</a>
         </template>
         <template #about>
+            <p v-if="recordHref">{{ t('c_elections.results.recount_how', 'Anybody can recount this race. The ballot file holds every ranking and how many ballots carry it. It names no voter. The command elections:recount of this software reads the file alone and gives the winners.') }}</p>
             <p>{{ t('c_elections.results.cite_method', 'STV with Droop quota · fractional (Gregory) surplus transfers · hardened · Art. II §2') }}</p>
             <p v-if="race.seat_kind === 'single'">{{ t('c_elections.results.rcv_body', 'Single-winner ranked-choice voting applies only to the individual executive office model. The top 4 runners-up become the executive advisors and alternates automatically, derived by sequential exclusion.') }}</p>
         </template>

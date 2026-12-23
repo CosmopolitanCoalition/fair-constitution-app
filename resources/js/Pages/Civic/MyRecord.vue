@@ -336,6 +336,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                         </span>
                         <span class="frame-row-end">
                             <ConfirmedByMark :level="entry.confirmed_by" />
+                            <CivicChip v-if="entry.made_by === 'command_line'" tone="warn">{{ t('c_civic.my_record.made_by_command_line', 'Made by the command line of this box') }}</CivicChip>
                             <CivicChip v-if="entry.rejected" tone="bad" icon="x">{{ t('c_civic_leg.mr_refused') }}</CivicChip>
                             <CivicChip v-else tone="ok" icon="check">{{ t('c_civic_leg.mr_recorded') }}</CivicChip>
                         </span>

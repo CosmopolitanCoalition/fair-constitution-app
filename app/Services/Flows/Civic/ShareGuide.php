@@ -277,6 +277,8 @@ final class ShareGuide
         }
         $race->forceFill(['status' => Election::STATUS_RANKED_OPEN])->save();
         $election->forceFill(['status' => Election::STATUS_RANKED_OPEN, 'ranked_opens_at' => $now->copy()->subDay(), 'ranked_closes_at' => $now->copy()->addDay()])->save();
+        // The step that opens a vote makes its ballot key (W-0762).
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey($election);
         $cast = CivicFiling::file('F-IND-007', $holder->user, ['race_id' => (string) $race->id, 'jurisdiction_id' => (string) $race->jurisdiction_id,
             'rankings' => [...$mine, ...$others]]);
         if ($cast['status'] !== 'accepted') {

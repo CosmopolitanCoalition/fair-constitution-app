@@ -51,6 +51,8 @@ class Tabulation extends Model
         'seats'        => 'integer',
         'started_at'   => 'datetime',
         'completed_at' => 'datetime',
+        // The published record of the count (W-0760). Written by PublishedCount alone.
+        'ballot_record' => 'array',
     ];
 
     public function race(): BelongsTo

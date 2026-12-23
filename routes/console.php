@@ -248,6 +248,8 @@ Schedule::call(fn () => app(\App\Services\Setup\SetupProgressRollup::class)->ref
 // rule — never per request, never per approval; identities never leave
 // the approvals table). One chain entry per race per rollup.
 Schedule::job(new ApprovalStandingsRollupJob)->dailyAt('00:10')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+// W-0757: the ballot mixer. Apart from every cast; a vote with few ballots waits for the close.
+Schedule::command('ballots:mix')->everyMinute()->withoutOverlapping()->onOneServer()->skip($worldFrozen);
 // W4 ⑥ — daily ranked-standings rollup (out-of-band decrypt; the ballot page reads its cache).
 Schedule::job(new \App\Jobs\Elections\RankedStandingsRollupJob)->dailyAt('00:15')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
 

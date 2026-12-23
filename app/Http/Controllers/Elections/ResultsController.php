@@ -12,6 +12,7 @@ use App\Models\ElectionAudit;
 use App\Models\ElectionCertification;
 use App\Models\ElectionRace;
 use App\Models\Tabulation;
+use App\Services\Elections\PublishedCount;
 use App\Support\ElectionPhase;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\RedirectResponse;
@@ -142,6 +143,9 @@ class ResultsController extends Controller
                 'recount' => $boardActor !== false && $certification !== null,
             ],
             'csvHref' => "/elections/{$election->id}/results.csv?race={$race->id}",
+            // W-0760: what anybody needs to recount this race. Null for a count of an earlier version.
+            'recordHref' => PublishedCount::has($this->latestComplete($race, null))
+                ? "/elections/{$election->id}/count-record.json?race={$race->id}" : null,
         ]);
     }
 
@@ -212,6 +216,26 @@ class ResultsController extends Controller
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * GET /elections/{election}/count-record.json: the published record of the count. It holds the
+     * grouped rankings and all a third party needs to recount the race (PublishedCount::recount).
+     */
+    public function countRecord(Request $request, Election $election, PublishedCount $published): StreamedResponse
+    {
+        $race = $this->resolveRace($request, $election);
+        $tabulation = $this->latestComplete($race, null);
+
+        abort_unless(PublishedCount::has($tabulation), 404, __('No published count record exists for this race.'));
+
+        $names = array_map(fn ($ref) => $ref['name'], $this->presenter->candidateRefs((string) $race->id));
+
+        return response()->streamDownload(function () use ($published, $tabulation, $names) {
+            foreach ($published->stream($tabulation, $names) as $piece) {
+                echo $piece;
+            }
+        }, "{$race->id}-count-record.json", ['Content-Type' => 'application/json; charset=UTF-8']);
     }
 
     // -------------------------------------------------------------------------

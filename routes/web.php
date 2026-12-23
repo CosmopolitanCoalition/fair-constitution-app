@@ -2590,6 +2590,9 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('election')->name('elections.results');
     Route::get('/elections/{election}/results.csv', [ResultsController::class, 'csv'])
         ->whereUuid('election')->name('elections.results.csv');
+    // W-0760: the published count record, from which anybody recounts the race.
+    Route::get('/elections/{election}/count-record.json', [ResultsController::class, 'countRecord'])
+        ->whereUuid('election')->name('elections.results.count-record');
 
     // FE-B7 — BoardConsole (parallel batch: BoardConsoleController)
     Route::get('/board', [BoardConsoleController::class, 'show'])->middleware('office.training:election_board')->name('board.show');

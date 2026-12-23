@@ -30,7 +30,12 @@ use Illuminate\Support\Facades\Log;
  * TabulateRaceJob's idempotency gate (a COMPLETE 'initial' tabulation is
  * terminal) is never tripped and the race never flips to TABULATING. Only
  * aggregate counts + candidacy ids leave the decrypt; the cache holds no voter
- * linkage. Pass an election id to roll a single election immediately.
+ * linkage.
+ *
+ * THE HOLD (W-0759): a first preview needs BallotBox::SMALLEST_CROWD ballots, and a new one needs
+ * that many new ballots since the last one shown. Below that the last preview stays as it is, with
+ * its own date. The last one shown is kept on the race (election_races.ranked_preview), so a
+ * cleared cache does not lift the hold. Pass an election id to roll a single election immediately.
  */
 class RankedStandingsRollupJob implements ShouldQueue
 {
@@ -109,6 +114,21 @@ class RankedStandingsRollupJob implements ShouldQueue
                 continue; // no ballots yet. leave the card null
             }
 
+            $shown = is_array($race->ranked_preview) ? $race->ranked_preview : null;
+
+            if (! RankedProjectionService::mayShow((int) $aggregate['valid'], $shown['valid'] ?? null)) {
+                // Too few ballots, or too few new ones. The last preview stays, or none is shown.
+                // Nothing is written on the chain: an entry would give the count of the slow day.
+                if ($shown !== null) {
+                    Cache::put(self::CACHE_PREFIX.$race->id, $shown, self::TTL_SECONDS);
+                } else {
+                    Cache::forget(self::CACHE_PREFIX.$race->id);
+                }
+
+                continue;
+            }
+
+            $race->forceFill(['ranked_preview' => $aggregate])->save();
             Cache::put(self::CACHE_PREFIX.$race->id, $aggregate, self::TTL_SECONDS);
 
             // Counts-only audit parity (mirrors ApprovalService standings.rolled):
