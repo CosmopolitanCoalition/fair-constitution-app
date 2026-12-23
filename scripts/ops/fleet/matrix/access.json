@@ -3,7 +3,7 @@
   "pages": {
     "switched_off": "Node/KitOff",
     "not_pages": ["^/kiosk/enter$"],
-    "signed_in": [{ "match": "^/(login|register)$", "want": "moved" }, { "match": "^/simworld$", "want": "open or missing" }],
+    "signed_in": [{ "match": "^/(login|register)$", "want": "moved" }, { "match": "^/setup/operator$", "want": "open or refused" }, { "match": "^/simworld$", "want": "open or missing" }],
     "guest": [{ "match": "^/(people|first-start|setup/operator)$", "want": "sign_in" }, { "match": "^/simworld$", "want": "open or missing" }]
   },
   "acts": [
