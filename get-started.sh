@@ -1550,6 +1550,8 @@ LAN_CHANGED=0
 # bake_config builds the app's config cache and records the address it holds.
 bake_config() {
   docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || return 1
+  # On the disk now (W-0794): a power cut some seconds later left the cache file empty, and the app never started again.
+  docker compose exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
   set_env CGA_LAN_URL_CACHED "$(lan_env CGA_LAN_URL)"
   LAN_CHANGED=0
 }

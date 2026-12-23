@@ -222,6 +222,12 @@ if ! done_mark map; then
   marks="$APP/storage/app/baseline/load"
   tables=$(grep -c . "$APP/storage/app/baseline/out/baseline_spec.tsv" 2>/dev/null || echo 0)
   state="$(load_state)"
+  # After a power cut this step runs while the app still starts. It waits until the app gives an answer.
+  waited=0
+  while [ -z "$state" ] && [ "$waited" -lt 20 ]; do
+    [ "$waited" != 0 ] || say "[7/$STEPS] Waiting for Statecraft to start ($(elapsed))"
+    waited=$((waited + 1)); sleep "$POLL"; state="$(load_state)"
+  done
   if [ "$state" != loaded ] && [ "$state" != loading ]; then
     say "[7/$STEPS] Loading the base: the communities and the map data, $tables tables ($(elapsed))"
     as_account docker compose exec -T app php artisan baseline:fetch >> "$LOG" 2>&1 || stop 4 "the load of the base did not start"

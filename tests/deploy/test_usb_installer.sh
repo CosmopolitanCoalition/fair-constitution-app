@@ -275,6 +275,7 @@ new_box() {
 case "$*" in
   *"baseline:fetch --state"*)
     n=$(cat "$STUB_DIR/polls" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$STUB_DIR/polls"
+    [ "$n" -gt "${STUB_SILENT:-0}" ] || exit 1
     if [ ! -f "$STUB_DIR/started" ]; then echo "{\"state\":\"fetched\",\"error\":null}"
     elif [ "$n" -lt 4 ]; then mkdir -p "$marks"; : > "$marks/jurisdictions.loaded"; echo "{\"state\":\"loading\",\"error\":null}"
     else mkdir -p "$marks"; : > "$marks/legislatures.loaded"
@@ -294,6 +295,12 @@ assert_contains "the changed file is named" "$F/out.txt" "a file of the stick ch
 assert_absent "nothing is installed after a changed file" "$F/log" "apt-get"
 assert_absent "no image is loaded after a changed file" "$F/log" "docker load"
 assert_no_path "the first start is not marked finished" "$F/root/var/lib/statecraft-firstboot/done"
+
+new_box after-a-cut
+STUB_SILENT=2 first env STUB_SILENT=2; rc=$?
+assert_eq "a first start that goes on while the app still starts ends well" "$rc" "0"
+assert_contains "it says that it waits for the app" "$F/out.txt" "Waiting for Statecraft to start"
+assert_before "it asks for the load after the app gave its state" "$F/log" "baseline:fetch --state" "php artisan baseline:fetch"
 
 new_box good
 first env; rc=$?

@@ -33,6 +33,24 @@
 
 set -e
 
+# ── Broken framework cache files ──────────────────────────────────────────
+# W-0794: a power cut some seconds after `config:cache` left bootstrap/cache/config.php with zero bytes
+# (virtual PC, 2026-12-23). Every command and every page then failed, config:cache too, so the box
+# never started again. Each cache file here gives a list. One that does not is removed: Laravel reads the
+# settings themselves until the cache is built again. A second look after one second leaves a file
+# alone that another container writes at this moment.
+cache_file_ok() { php -d opcache.enable_cli=0 -d display_errors=0 -r 'exit(filesize($argv[1]) > 0 && is_array(@include $argv[1]) ? 0 : 1);' "$1" >/dev/null 2>&1; }
+for cache_file in "${CGA_BOOT_CACHE:-/var/www/html/bootstrap/cache}"/{config,packages,services}.php; do
+    [ -f "$cache_file" ] || continue
+    if cache_file_ok "$cache_file"; then continue; fi
+    sleep 1
+    if [ -f "$cache_file" ] && ! cache_file_ok "$cache_file"; then
+        echo "[entrypoint] removed a broken cache file: $cache_file" >&2
+        rm -f "$cache_file"
+    fi
+done
+# ── end of broken cache files
+
 # ── Composer auto-install ─────────────────────────────────────────────────
 if [ -f /var/www/html/composer.json ]; then
     (
