@@ -5,7 +5,6 @@ namespace App\Services\Backup;
 use App\Support\RealPeople;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Symfony\Component\Process\Process;
 
 /**
  * Tier 2 backup: the whole app database, without the simulated mass.
@@ -31,7 +30,10 @@ use Symfony\Component\Process\Process;
  * Two methods write a full table. pg_dump writes one custom-format file per table, and the schema
  * as two SQL files. Without pg_dump, rows go through a server-side cursor in bounded batches as
  * gzip JSON lines, and the schema is not included. Each table is one consistent snapshot. The
- * tables together are not one snapshot.
+ * tables together are not one snapshot. The rows of a table are counted in the snapshot of its
+ * dump, so `backup:restore-database` can compare them.
+ *
+ * Every file is sealed with the backup key of this box and the manifest is signed (SealedFolder).
  */
 class DatabaseBackup
 {
@@ -39,6 +41,7 @@ class DatabaseBackup
         private readonly BackupStore $store,
         private readonly PeopleBackup $people,
         private readonly MatrixBackup $streams,
+        private readonly PgTools $pg,
     ) {}
 
     /** Estimated rows from which a table is simulation scale. */
@@ -147,7 +150,9 @@ class DatabaseBackup
     {
         $this->store->ensure("$dir/tables");
         $this->store->ensure("$dir/people");
-        $state = $this->store->readProgress($dir) + ['plan' => null, 'schema' => null, 'tables' => [], 'files' => []];
+        $state = $this->store->readProgress($dir);
+        $seal = SealedFolder::begin($state);
+        $state += ['plan' => null, 'schema' => null, 'tables' => [], 'files' => []];
         if ($state['plan'] === null) {
             $state['plan'] = $plan;
             $this->store->writeProgress($dir, $state);
@@ -164,7 +169,7 @@ class DatabaseBackup
             try {
                 foreach (['pre-data' => 'schema-pre.sql', 'post-data' => 'schema-post.sql'] as $section => $file) {
                     $this->pgDump($bin, ['--section='.$section], "$dir/$file", null);
-                    $state['files'][$file] = ['bytes' => (int) filesize("$dir/$file"), 'sha256' => hash_file('sha256', "$dir/$file")];
+                    $state['files'] = $seal->put($dir, $file) + $state['files'];
                 }
                 $state['schema'] = ['schema-pre.sql', 'schema-post.sql'];
                 $this->store->writeProgress($dir, $state);
@@ -200,8 +205,12 @@ class DatabaseBackup
             } elseif ($bin !== null) {
                 $path = "tables/$name.dump";
                 try {
-                    $this->pgDump($bin, ['--format=custom', '--compress=6', '--data-only', '--table=public."'.$name.'"'], "$dir/$path", $tick);
-                    $fact = ['method' => 'pg_dump', 'rows' => null];
+                    $rows = $this->pg->inSnapshot(DB::connection(), function (string $snapshot) use ($bin, $name, $dir, $path, $tick) {
+                        $this->pgDump($bin, ['--format=custom', '--compress=6', '--data-only', '--snapshot='.$snapshot, '--table=public."'.$name.'"'], "$dir/$path", $tick);
+
+                        return $this->pg->counts(DB::connection(), [$name])[$name];
+                    });
+                    $fact = ['method' => 'pg_dump', 'rows' => $rows];
                 } catch (\RuntimeException $e) {
                     $bin = $this->fallBack($e, $method, $progress);
                 }
@@ -210,12 +219,14 @@ class DatabaseBackup
                 $path = "tables/$name.jsonl.gz";
                 $fact = ['method' => 'php', 'rows' => $this->streams->streamTable(DB::connection(), $name, "$dir/$path", $this->store->batchRows())];
             }
-            $state['files'][$path] = ['bytes' => (int) filesize("$dir/$path"), 'sha256' => hash_file('sha256', "$dir/$path")];
+            $sealed = $seal->put($dir, $path);
+            $state['files'] = $sealed + $state['files'];
+            $path = (string) array_key_first($sealed);
             $state['tables'][$name] = $fact + ['mode' => $info['mode'], 'file' => $path, 'estimated_rows' => (int) $info['rows'], 'table_bytes' => (int) $info['bytes']];
             $this->store->writeProgress($dir, $state);
             $doneWeight += $weights[$name];
             $progress && $progress(sprintf('%s: %s, %s, %d bytes in the file, table %d of %d, %s', $name, $info['mode'] === 'people' ? 'real people only' : 'whole',
-                $fact['rows'] === null ? 'about '.(int) $info['rows'].' rows' : $fact['rows'].' rows', $state['files'][$path]['bytes'], $n, count($weights),
+                $fact['rows'].' rows', $state['files'][$path]['bytes'], $n, count($weights),
                 BackupStore::pace($started, $doneWeight, $total - $startWeight)));
         }
 
@@ -230,10 +241,11 @@ class DatabaseBackup
             'rule' => ['mass_rows' => $plan['mass_rows'], 'mass_bytes' => $plan['mass_bytes'], 'real_people' => RealPeople::PREDICATE],
             'schema' => $state['schema'] ?? 'not included',
             'written' => $state['tables'], 'left_out' => $leftOut, 'files' => $state['files'],
-            'restore' => 'Into an empty database: load schema-pre.sql, then each tables/*.dump with pg_restore --data-only, then the gzip JSON-lines files '
+            'restore' => 'backup:restore-database opens this backup with its key and does these steps. Into an empty database: load schema-pre.sql, then each tables/*.dump with pg_restore --data-only, then the gzip JSON-lines files '
                 .'(one row per line), then schema-post.sql. Tables under people/ hold the rows of real people only. Rows in other tables that point at a '
                 .'simulated person have no match after a restore, so a rule in schema-post.sql that needs the match can fail for that table.',
         ];
+        $manifest = $seal->sign($manifest);
         $this->store->writeManifest($dir, $manifest);
 
         return $manifest;
@@ -271,25 +283,14 @@ class DatabaseBackup
     {
         $cfg = (array) config('database.connections.'.DB::getDefaultConnection());
         @unlink("$file.part");
-        $process = new Process([
-            $bin, ...$args, '--file='.$file.'.part',
-            '--host='.($cfg['host'] ?? 'localhost'), '--port='.($cfg['port'] ?? 5432), '--username='.($cfg['username'] ?? ''), '--no-password', (string) ($cfg['database'] ?? ''),
-        ]);
-        $process->setEnv(['PGPASSWORD' => (string) ($cfg['password'] ?? '')]);
-        $process->setTimeout(null);
-        $process->start();
-        $told = microtime(true);
-        while ($process->isRunning()) {
-            usleep(250000);
-            if ($tick && microtime(true) - $told >= 5) {
-                $told = microtime(true);
+        try {
+            $this->pg->run([$bin, ...$args, '--file='.$file.'.part'], $cfg, (string) ($cfg['database'] ?? ''), $tick === null ? null : function () use ($tick, $file) {
                 clearstatcache();
                 $tick((int) @filesize("$file.part"));
-            }
-        }
-        if (! $process->isSuccessful()) {
+            });
+        } catch (\RuntimeException $e) {
             @unlink("$file.part");
-            throw new \RuntimeException('pg_dump failed: '.mb_substr(trim($process->getErrorOutput()), 0, 500));
+            throw $e;
         }
         rename("$file.part", $file);
     }

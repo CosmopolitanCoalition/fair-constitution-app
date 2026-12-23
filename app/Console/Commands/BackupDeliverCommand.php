@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Backup\BackupDelivery;
 use App\Services\Backup\BackupStatus;
 use App\Services\Backup\BackupStore;
+use App\Services\Backup\DatabasePlan;
 use Illuminate\Console\Command;
 
 /**
@@ -14,7 +15,7 @@ use Illuminate\Console\Command;
  */
 class BackupDeliverCommand extends Command
 {
-    protected $signature = 'backup:deliver {--kind=* : people, matrix or files (default: all)} {--check : Check the newest backups and send nothing}';
+    protected $signature = 'backup:deliver {--kind=* : people, matrix, files or database (default: all; the database only when its weekly dump was chosen)} {--check : Check the newest backups and send nothing}';
 
     protected $aliases = ['backup:check'];
 
@@ -22,7 +23,8 @@ class BackupDeliverCommand extends Command
 
     public function handle(BackupDelivery $delivery, BackupStatus $status): int
     {
-        $kinds = array_values(array_intersect(BackupStore::KINDS, $this->option('kind') ?: BackupStore::KINDS));
+        $all = [...BackupStore::KINDS, 'database'];
+        $kinds = array_values(array_intersect($all, $this->option('kind') ?: (app(DatabasePlan::class)->weekly() ? $all : BackupStore::KINDS)));
         $checkOnly = $this->option('check') || $this->input->getFirstArgument() === 'backup:check';
         if (! $checkOnly && ! $delivery->target()) {
             $this->info('No backup target is set. Nothing was sent.');

@@ -13,27 +13,46 @@ namespace App\Services\Backup;
  * The unit of work is one part. A finished part is recorded in the scratch folder, so a stopped
  * run loses one part. Files are read and written as streams. Without $keep each file is removed
  * as soon as it is compared, so the scratch folder needs room for one file at a time.
- * The scratch folder is never a folder that holds live files or backups.
+ * The scratch folder is never a folder that holds live files or backups. A sealed archive is opened
+ * into the scratch folder first, one part at a time, and removed after its part.
+ *
+ * With $live each compared file goes from the scratch folder into the file folder of this box it
+ * came from (W-1039, the restore on a fresh box). A file that is there already is never replaced:
+ * an equal one counts as same, another one counts as kept.
  */
 class FilesRestoreCheck
 {
     public function __construct(private readonly BackupStore $store, private readonly FilesBackup $files) {}
 
+    private SealedFolder $folder;
+
+    /** @var array<string, string> the file folders of this box, only for a restore into them */
+    private array $live = [];
+
     /**
+     * @param  string|null  $key  the backup key; null: the key of this box
      * @param  bool  $keep  leave the restored files in the scratch folder
      * @param  callable(string): void|null  $progress  one line of text after each part
-     * @return array{problems: list<string>, parts: int, files: int, bytes: int, gone: int}
+     * @return array{problems: list<string>, parts: int, files: int, bytes: int, gone: int, placed: int, same: int, kept: int}
      */
-    public function run(string $dir, string $into, bool $keep = false, ?callable $progress = null): array
+    public function run(string $dir, string $into, bool $keep = false, ?callable $progress = null, ?string $key = null, bool $allowUnsealed = false, bool $live = false): array
     {
-        $out = ['problems' => [], 'parts' => 0, 'files' => 0, 'bytes' => 0, 'gone' => 0];
+        $out = ['problems' => [], 'parts' => 0, 'files' => 0, 'bytes' => 0, 'gone' => 0, 'placed' => 0, 'same' => 0, 'kept' => 0];
         $m = $this->store->manifest($dir);
         if ($m === null || ($m['kind'] ?? '') !== 'files') {
             $out['problems'][] = 'No file backup in this folder.';
 
             return $out;
         }
-        $out['problems'] = $this->store->check($dir);
+        $this->folder = SealedFolder::of($m, $key);
+        $problem = $this->folder->problem($allowUnsealed);
+        $out['problems'] = $problem !== null ? [$problem] : $this->store->check($dir);
+        if ($live && $out['problems'] === []) {
+            $this->live = $this->files->stores();
+            foreach (array_diff((array) ($m['stores'] ?? []), array_keys($this->live)) as $name) {
+                $out['problems'][] = "This box has no file folder with the name $name. Make it first.";
+            }
+        }
         if ($out['problems']) {
             return $out;
         }
@@ -47,15 +66,17 @@ class FilesRestoreCheck
             }
         }
         $this->store->ensure($into);
-        $state = $this->store->readProgress($into) + ['backup' => basename($dir), 'parts' => []];
-        if ($state['backup'] !== basename($dir)) {
+        // A check and a restore into the live folders are two different runs of the same folder.
+        $run = basename($dir).($live ? ' live' : '');
+        $state = $this->store->readProgress($into) + ['backup' => $run, 'parts' => []];
+        if ($state['backup'] !== $run) {
             throw new \RuntimeException('The scratch folder holds the check of another backup. Empty it or pick another folder.');
         }
         $this->store->writeProgress($into, $state);
 
         $bases = [];
         foreach (array_keys((array) ($m['files'] ?? [])) as $path) {
-            if (preg_match('/^(files-\d{4})\.index\.jsonl\.gz$/', (string) $path, $hit)) {
+            if (preg_match('/^(files-\d{4,})\.index\.jsonl\.gz(\.sealed)?$/', (string) $path, $hit)) {
                 $bases[] = $hit[1];
             }
         }
@@ -76,6 +97,9 @@ class FilesRestoreCheck
             $out['files'] += (int) $part['files'];
             $out['bytes'] += (int) $part['bytes'];
             $out['gone'] += (int) $part['gone'];
+            foreach (['placed', 'same', 'kept'] as $what) {
+                $out[$what] += (int) ($part[$what] ?? 0);
+            }
             array_push($out['problems'], ...(array) $part['problems']);
         }
         if ($out['files'] !== (int) ($m['totals']['files'] ?? -1)) {
@@ -93,17 +117,21 @@ class FilesRestoreCheck
     /**
      * Takes every file of one part out of its archive and compares it with its index line.
      *
-     * @return array{files: int, bytes: int, gone: int, problems: list<string>}
+     * @return array{files: int, bytes: int, gone: int, problems: list<string>, placed: int, same: int, kept: int}
      */
     private function part(string $dir, string $base, string $into, bool $keep): array
     {
-        $zip = new \ZipArchive;
-        $open = is_file("$dir/$base.zip") && $zip->open("$dir/$base.zip", \ZipArchive::RDONLY) === true;
         $files = $bytes = $gone = 0;
+        $moved = ['placed' => 0, 'same' => 0, 'kept' => 0];
         $bad = [];
-        $index = gzopen("$dir/$base.index.jsonl.gz", 'rb');
+        // The opened archive and index of a sealed backup. The name starts with a dot, which no file folder has.
+        $opened = "$into/.opened";
+        $this->store->remove($opened);
+        $zip = new \ZipArchive;
+        $open = is_file("$dir/".$this->folder->stored("$base.zip")) && $zip->open($this->folder->clear($dir, "$base.zip", $opened), \ZipArchive::RDONLY) === true;
+        $index = gzopen($this->folder->clear($dir, "$base.index.jsonl.gz", $opened), 'rb');
         if ($index === false) {
-            return ['files' => 0, 'bytes' => 0, 'gone' => 0, 'problems' => ["$base: the index cannot be read."]];
+            return ['files' => 0, 'bytes' => 0, 'gone' => 0, 'problems' => ["$base: the index cannot be read."]] + $moved;
         }
         try {
             while (($line = gzgets($index)) !== false) {
@@ -149,18 +177,49 @@ class FilesRestoreCheck
                 fclose($outFile);
                 if ($size !== (int) ($row['b'] ?? -1) || ! hash_equals((string) ($row['sha256'] ?? ''), hash_final($hash))) {
                     $bad[] = "$name: the restored file does not match its recorded size and hash.";
+                } elseif ($this->live !== []) {
+                    $moved[$this->place($target, (string) $row['s'], (string) $row['p'])]++;
                 }
                 $files++;
                 $bytes += $size;
-                $keep || @unlink($target);
+                $keep && $this->live === [] || @unlink($target);
             }
         } finally {
             gzclose($index);
             $open && $zip->close();
+            $this->store->remove($opened);
         }
 
         // A long list of the same fault helps nobody. The count is kept, the text is cut.
-        return ['files' => $files, 'bytes' => $bytes, 'gone' => $gone, 'problems' => count($bad) > 20 ? [...array_slice($bad, 0, 20), "$base: ".(count($bad) - 20).' more problems.'] : $bad];
+        return ['files' => $files, 'bytes' => $bytes, 'gone' => $gone, 'problems' => count($bad) > 20 ? [...array_slice($bad, 0, 20), "$base: ".(count($bad) - 20).' more problems.'] : $bad] + $moved;
+    }
+
+    /**
+     * Puts one compared file into its live folder. A file that is there is left as it is. The file
+     * gets the owner of the folder, so the web process can read what a root console wrote.
+     */
+    private function place(string $from, string $store, string $path): string
+    {
+        $root = $this->live[$store];
+        $to = "$root/$path";
+        if (is_file($to) || is_link($to)) {
+            return hash_equals((string) @hash_file('sha256', $to), (string) hash_file('sha256', $from)) ? 'same' : 'kept';
+        }
+        $made = [];
+        for ($up = dirname($to); ! is_dir($up); $up = dirname($up)) {
+            $made[] = $up;
+        }
+        if ((! is_dir(dirname($to)) && ! @mkdir(dirname($to), 0775, true) && ! is_dir(dirname($to))) || ! copy($from, "$to.restoring") || ! rename("$to.restoring", $to)) {
+            throw new \RuntimeException("Cannot write into the file folder $store of this box.");
+        }
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            foreach ([...$made, $to] as $new) {
+                @chown($new, (int) fileowner($root));
+                @chgrp($new, (int) filegroup($root));
+            }
+        }
+
+        return 'placed';
     }
 
     /**
