@@ -115,7 +115,6 @@ export const PIN_PAGES = [
     '/legislatures',
     '/login',
     '/operator/federation',
-    '/operator/login',
     '/operator/operations',
     '/organizations',
     '/reach',

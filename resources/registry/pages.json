@@ -227,7 +227,6 @@
     {"id":"setup-host","href":"/setup/walk/S8.5","label":"Host for other boxes","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["host for other boxes","setup host"]},
     {"id":"setup-money","href":"/setup/walk/S8.4a","label":"Money and the market","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["money and the market","setup money"]},
     {"id":"setup-stage-step","href":"/setup/stage/S1","label":"One setup stage","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["one setup stage","setup stage step"]},
-    {"id":"operator-login","href":"/operator/login","label":"Operator sign-in","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["operator sign-in","operator login","login"]},
     {"id":"operator-home","href":"/operator","label":"Box overview","area":"node","kit":"individual","operator":true,"sandbox":false,"spoken":["host","operator","operator console","box overview","operator home"]},
     {"id":"operator-roles","href":"/operator/roles","label":"Roles & channels","area":"node","kit":"individual","operator":true,"sandbox":false,"spoken":["roles channels","roles and channels","operator roles","roles"]},
     {"id":"operator-mesh","href":"/operator/mesh","label":"Mesh & peers","area":"node","kit":"individual","operator":true,"sandbox":false,"spoken":["mesh peers","mesh and peers","operator mesh","mesh"]},

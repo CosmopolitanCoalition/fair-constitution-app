@@ -23,7 +23,6 @@ const SHELLS = ['AppShellV2', 'DeviceShell', 'CarShell'];
 const NO_SHELL = {
     'Auth/ForgotPassword.vue': 'public sign-in page: nobody is signed in, so no voice key of a person has this screen',
     'Auth/Login.vue': 'public sign-in page: it takes a password, which is never set by voice',
-    'Auth/OperatorLogin.vue': 'public sign-in page: it takes a password, which is never set by voice',
     'Auth/Register.vue': 'public sign-in page: it takes a password, which is never set by voice',
     'Auth/ResetPassword.vue': 'public sign-in page: it takes a password, which is never set by voice',
     'Auth/TwoFactor.vue': 'public sign-in page: it takes a one-time code, which is never set by voice',
@@ -79,7 +78,7 @@ test('every page mounts in the shell that holds the voice contract, or is listed
     // The numbers, stated. A change of a number is a change of coverage: raise or lower it deliberately.
     console.log(`page voice coverage: ${covered.length} pages in the shell, ${listed.length} listed with a reason, ${parts.length} parts of the guided flow page, ${files.length} files`);
     assert.equal(covered.length + listed.length + parts.length, files.length);
-    assert.equal(listed.length, 16);
+    assert.equal(listed.length, 15); // W-0666: the operator sign-in page ended (one sign-in)
     assert.ok(covered.length >= 280, `${covered.length} pages take voice commands`);
 });
 

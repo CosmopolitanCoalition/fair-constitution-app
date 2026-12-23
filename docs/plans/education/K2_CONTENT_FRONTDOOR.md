@@ -4,9 +4,10 @@
 **Authority:** operator ruling `learn-disclosure-auth-pages` = B ("Education is important. If there
 are front door pages that need education surfaces add them.").
 
-These two sign-in screens carry no shell, so they carry no Learn drawer. LE-5 mounts a Learn-only
-command bar on each and authors its guidance here. `auth/register` already has an entry in
-`K2_CONTENT_SURFACES.md` and is not repeated. Both ids below are registered in
+The sign-in screen carries no shell, so it carries no Learn drawer. LE-5 mounts a Learn-only
+command bar on it and authors its guidance here. (The operator sign-in screen ended on 2026-12-23:
+one sign-in, W-0666. Its lesson was removed with it.) `auth/register` already has an entry in
+`K2_CONTENT_SURFACES.md` and is not repeated. The id below is registered in
 `config/cga/surfaces.php`, so this file is settled corpus, not authored-ahead.
 
 **Voice:** second person, present tense, no jargon, no phase words. State where the app does not
@@ -14,7 +15,7 @@ gate a right.
 
 ---
 
-## Wave LE-5 — front-door authentication (2 surfaces)
+## Wave LE-5 — front-door authentication (1 surface)
 
 ### 1. `auth/login` — Log in
 **learn:** Signing in reconnects you to the record you already made. It adds no right and it removes
@@ -30,18 +31,3 @@ none. Your rights ride with where you live, not with this session.
 > fact of living somewhere, so nothing can sit between the two. A session is only a key to your
 > record. It is never the source of a right.
 
----
-
-### 2. `auth/operator-login` — Operator sign-in
-**learn:** This sign-in runs the instance. It is not a way into the government. Operator status is
-infrastructure and carries no vote, no seat, and no standing in any jurisdiction.
-
-| # | do | detail | cite |
-|---|---|---|---|
-| 1 | Enter your operator username and your password | This login is separate from your citizen account. The server allows five tries a minute, then it pauses new tries for a short time and says so on the username field. | — |
-| 2 | Sign in as operator | You reach the operator console: host services, mesh peers, and settings. You gain no governance power by signing in here. | — |
-| 3 | Use your citizen account for anything civic | Voting, standing for office, and filing civic forms all belong to your citizen record, never to this login. | Art. I |
-
-> **The why:** the constitution ties authority to a jurisdiction and to the people in it, never to
-> whoever runs the servers. Keeping this login separate keeps that line bright: administering the
-> software is not a seat in the government.

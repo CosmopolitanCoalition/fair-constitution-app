@@ -35,6 +35,7 @@ class FederationConsolePropsTest extends TestCase
     {
         $this->onLivePg(function () {
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = false; // W-0666 (one sign-in): in memory only. This citizen holds no node operator permission.
             $op = app(OperatorIdentityService::class)->register('consoleop_'.Str::lower(Str::random(8)), 'correct horse battery');
 
             // Populate the host surfaces so the assertions are meaningful.
@@ -64,6 +65,7 @@ class FederationConsolePropsTest extends TestCase
         $this->onLivePg(function () {
             app(InstanceIdentityService::class)->ensureIdentity();
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = false; // W-0666 (one sign-in): in memory only. This citizen holds no node operator permission.
 
             $this->be($citizen, 'web')->get('/operator/federation')
                 ->assertOk()
@@ -80,6 +82,7 @@ class FederationConsolePropsTest extends TestCase
         $this->onLivePg(function () {
             app(InstanceIdentityService::class)->ensureIdentity();
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = false; // W-0666 (one sign-in): in memory only. This citizen holds no node operator permission.
 
             // Mesh Roles ★14 — the Role Board is citizen-public (Art. II §2); it renders without error
             // with one entry per capability channel, each carrying its derived state + gate cluster.
@@ -100,6 +103,7 @@ class FederationConsolePropsTest extends TestCase
             app(InstanceIdentityService::class)->ensureIdentity();
             config(['matrix.homeserver_url' => 'http://synapse:8008']); // matrix.homeserver qualifies
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = false; // W-0666 (one sign-in): in memory only. This citizen holds no node operator permission.
             $op = app(OperatorIdentityService::class)->register('roleop_'.Str::lower(Str::random(8)), 'correct horse battery');
 
             $scope = (string) Jurisdiction::query()->whereNull('parent_id')->whereNull('deleted_at')->value('id');

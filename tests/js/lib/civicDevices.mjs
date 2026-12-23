@@ -83,7 +83,7 @@ export const SPACE_DEFS = {
             ...P('Operator', 'Dns Home Identity Mesh Moderation NodeProfile Operations Roles Versioning'),
             ...P('Setup', 'Bootstrap JoinHost ModeFork OperatorSetup PersonalFirstRun Rehearsal RehearsalSheet SetupFlow StageCard Step0_CosmicAddress Step1_Constants Step6_Confirm Steps/ConnectStep Steps/FirstCall Steps/JoinSteps Steps/Stage8'),
             ...P('Personal', 'Boxes Copies Domains ImportTools Machines MeshHealth NetworkGraph NodeCare OwnSync RecordTranslationSettings RunsWhere TwoNodeCheck'),
-            'Frame/BoxHome', 'Frame/BoxSetup', 'System/Translations', 'System/TranslationReview', 'Build/Progress', 'Jurisdictions/Federation', 'Auth/OperatorLogin',
+            'Frame/BoxHome', 'Frame/BoxSetup', 'System/Translations', 'System/TranslationReview', 'Build/Progress', 'Jurisdictions/Federation',
         ],
     },
 };

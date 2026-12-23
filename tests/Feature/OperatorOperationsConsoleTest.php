@@ -30,6 +30,7 @@ class OperatorOperationsConsoleTest extends TestCase
     {
         $this->onLivePg(function () {
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = false; // W-0666 (one sign-in): in memory only. This citizen holds no node operator permission.
             $op = app(OperatorIdentityService::class)->register('opsconsole_'.Str::lower(Str::random(8)), 'correct horse battery');
 
             $this->be($op, 'operator')->be($citizen, 'web')->get('/operator/operations')
@@ -46,6 +47,7 @@ class OperatorOperationsConsoleTest extends TestCase
     {
         $this->onLivePg(function () {
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = false; // W-0666 (one sign-in): in memory only. This citizen holds no node operator permission.
 
             $this->be($citizen, 'web')->get('/operator/operations')
                 ->assertOk()
@@ -60,6 +62,7 @@ class OperatorOperationsConsoleTest extends TestCase
     {
         $this->onLivePg(function () {
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = false; // W-0666 (one sign-in): in memory only. This citizen holds no node operator permission.
             $op = app(OperatorIdentityService::class)->register('opssec_'.Str::lower(Str::random(8)), 'correct horse battery');
 
             $resp = $this->be($op, 'operator')->be($citizen, 'web')->get('/operator/operations');

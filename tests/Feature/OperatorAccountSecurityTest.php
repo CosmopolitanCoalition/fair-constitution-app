@@ -13,10 +13,10 @@ use Tests\Concerns\FederationSyncSupport;
 use Tests\TestCase;
 
 /**
- * Phase G (G-OP) — operator-account security + lifecycle invariants. The operator
- * password is a LOCAL credential that must never serialize (it never federates),
- * logout clears only the operator plane (a citizen session survives the two-guard
- * design), and a suspended account fails closed at authentication.
+ * Phase G (G-OP) — operator-account security + lifecycle invariants. The stored
+ * hash must never serialize (it never federates). W-0666 (one sign-in): the
+ * operator plane has no sign-in and no sign-out of its own, and a suspended
+ * operator account gives no operator session even to a person with the permission.
  *
  * Live-pg posture.
  */
@@ -40,34 +40,46 @@ class OperatorAccountSecurityTest extends TestCase
         });
     }
 
-    public function test_logout_clears_only_the_operator_guard(): void
+    public function test_the_operator_plane_has_no_sign_in_and_no_sign_out_of_its_own(): void
     {
+        $writes = [];
+        foreach (\Illuminate\Support\Facades\Route::getRoutes()->getRoutes() as $route) {
+            if (in_array($route->uri(), ['operator/login', 'operator/logout'], true)) {
+                $writes = array_merge($writes, array_intersect($route->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']));
+            }
+        }
+        $this->assertSame([], $writes, 'The one sign-in is /login and the one sign-out is /logout.');
+
         $this->onLivePg(function () {
-            $op = $this->operator('correct horse battery');
             $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = true; // in memory only
+            $op = $this->operator('correct horse battery');
+            $op->user_id = $citizen->id;
+            $op->save();
 
-            $this->be($citizen, 'web')->be($op, 'operator')
-                ->post('/operator/logout')
-                ->assertRedirect();
-
-            $this->assertGuest('operator');
-            $this->assertAuthenticated('web');
+            $this->be($citizen, 'web');
+            $this->assertSame((string) $op->id, (string) auth('operator')->id(), 'the operator guard reads the signed-in person');
+            auth('web')->logout();
+            $this->app['auth']->forgetGuards();
+            $this->assertNull(auth('operator')->user(), 'the one sign-out ends the operator access');
         });
     }
 
-    public function test_a_suspended_operator_cannot_authenticate(): void
+    public function test_a_suspended_operator_account_gives_no_operator_session(): void
     {
         $this->onLivePg(function () {
-            $username = 'suspendop_'.Str::lower(Str::random(8));
-            $op = $this->operator('correct horse battery', $username);
+            $citizen = User::query()->whereNull('deleted_at')->firstOrFail();
+            $citizen->is_operator = true; // in memory only
+            $op = $this->operator('correct horse battery', 'suspendop_'.Str::lower(Str::random(8)));
+            $op->user_id = $citizen->id;
+            $op->save();
+            $operators = app(\App\Services\Identity\NodeOperators::class);
+            $this->assertSame((string) $op->id, (string) $operators->accountOf($citizen)?->id);
 
             $op->status = OperatorAccount::STATUS_SUSPENDED;
             $op->save();
 
-            $this->assertNull(
-                app(OperatorIdentityService::class)->authenticate($username, 'correct horse battery'),
-                'a suspended operator fails closed at authentication',
-            );
+            $this->assertNull($operators->accountOf($citizen), 'a suspended operator account fails closed, whatever the permission');
         });
     }
 

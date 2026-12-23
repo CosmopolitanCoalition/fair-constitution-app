@@ -382,7 +382,6 @@ const PAGE_ROWS = [
        stage opens its first step. `match` names every such address for the Learn drawer
        (pageLearn.js pageForUrl); /setup/stage/all is the row setup-stage. */
     { id: 'setup-stage-step', label: 'One setup stage', icon: 'list-checks', href: '/setup/stage/S1', area: 'node', labelKey: 'c_personal.prg_setup_stage_step', sitemap: false, match: '^/setup/stage/(?!all$)[A-Za-z0-9.]+$' },
-    { id: 'operator-login', label: 'Operator sign-in', icon: 'lock', href: '/operator/login', area: 'node', labelKey: 'c_personal.prg_operator_login', sitemap: false },
     { id: 'operator-home', label: 'Box overview', icon: 'sliders', href: '/operator', area: 'node', contract: 'operator/operator-home.html' },
     { id: 'operator-roles', label: 'Roles & channels', icon: 'users', href: '/operator/roles', area: 'node', contract: 'operator/roles.html' },
     { id: 'operator-mesh', label: 'Mesh & peers', icon: 'globe', href: '/operator/mesh', area: 'node', contract: 'operator/mesh.html' },

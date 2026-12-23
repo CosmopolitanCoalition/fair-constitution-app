@@ -265,7 +265,6 @@ class FirstStartOnEngineTest extends TestCase
         $this->assertSame(0, DB::table('users')->count(), 'device B made no account');
 
         // Device A, with its claim, makes the founder.
-        $this->mock(\App\Services\Identity\OperatorIdentityService::class)->shouldReceive('register')->andReturn(new \App\Models\OperatorAccount);
         $this->fsSecondDevice();
         $this->withCredentials()->withCookie(BoxClaim::COOKIE, $token);
         $this->postJson('/api/setup/bootstrap/create-founder', ['name' => 'Lena', 'email' => 'lena@example.test', 'password' => 'a-long-password', 'password_confirmation' => 'a-long-password'])

@@ -55,7 +55,7 @@ class SecurityRailsTest extends TestCase
         ['rail' => 'Locked folder', 'decides' => 'App\Support\LockedArea (checkPin, exclude, hides) and LockedAreaController::unlock', 'guards' => 'POST /locked-area/unlock; every list and read of a locked item; readers with no session such as the assistant and API keys', 'test' => 'test_locked_folder_refuses_a_wrong_pin_and_keeps_a_reader_without_a_session_out', 'attempt' => 'a wrong PIN on the owner session, then a read with no session', 'refusal' => '422; the locked note stays out of the list and out of a read with no session', 'records' => 'locked_area_pins.failed counts the wrong try; blocked_until is set after too many'],
         ['rail' => 'Assistant tools', 'decides' => 'App\Services\Assistant\AssistantAccess::call', 'guards' => 'every tool call of the assistant (AssistantService::runTool) and every store it reads', 'test' => 'test_assistant_rail_refuses_and_records_a_tool_of_a_role_not_held', 'attempt' => 'a person with no organization role calls my_organizations', 'refusal' => 'allowed false, reason role-not-held', 'records' => 'assistant_refusals row'],
         ['rail' => 'Operator gate (is_operator)', 'decides' => 'is_operator checks in the handlers and App\Support\DisplaySession::operator', 'guards' => 'POST /node/kits and every operator write of the setup, map and node pages', 'test' => 'test_operator_gate_refuses_a_person_who_is_not_the_operator', 'attempt' => 'a signed-in person who is not the operator switches a kit off', 'refusal' => '403', 'records' => 'nothing'],
-        ['rail' => 'Operator guard (auth:operator)', 'decides' => 'the operator session guard', 'guards' => 'the operator plane, for example POST /api/simworld/halt', 'test' => 'test_operator_guard_refuses_a_citizen_session', 'attempt' => 'a signed-in citizen with no operator session halts the simulation', 'refusal' => '401', 'records' => 'nothing'],
+        ['rail' => 'Operator guard (auth:operator)', 'decides' => 'App\Auth\NodeOperatorGuard with App\Services\Identity\NodeOperators: the person signed in at /login and the node operator permission of that person', 'guards' => 'the operator plane, for example POST /api/simworld/halt', 'test' => 'test_operator_guard_refuses_a_person_without_the_permission', 'attempt' => 'a signed-in person without the node operator permission halts the simulation; then a guest; then an operator at a display that a short PIN opened', 'refusal' => '403 for the person and for the PIN display; 401 for the guest', 'records' => 'nothing'],
         ['rail' => 'Display guest mode', 'decides' => 'App\Http\Middleware\ScopeSharedDisplay with App\Support\DisplaySession', 'guards' => 'every address except the picker and the guest pages, while a display is in guest mode or locked', 'test' => 'test_display_guest_mode_refuses_a_write', 'attempt' => 'a guest on a shared display saves a note', 'refusal' => '403', 'records' => 'nothing'],
         ['rail' => 'Screen takeover', 'decides' => 'App\Services\Display\ScreenGuard::mayTakeScreen', 'guards' => 'the notifier before it shows a notice in full screen', 'test' => 'test_screen_guard_refuses_a_notice_below_top_priority', 'attempt' => 'a notice of normal priority asks to take the screen', 'refusal' => 'false', 'records' => 'nothing'],
         ['rail' => 'Box service secret (stream server)', 'decides' => 'App\Http\Controllers\Broadcast\StreamServerController (X-Broadcast-Secret)', 'guards' => 'GET /internal/broadcast/jobs and POST /internal/broadcast/auth', 'test' => 'test_stream_server_secret_refuses_a_wrong_secret', 'attempt' => 'a caller with a wrong secret asks for the jobs and for a relay sign-in', 'refusal' => '403 and 401', 'records' => 'nothing'],
@@ -84,7 +84,6 @@ class SecurityRailsTest extends TestCase
         'forgot' => ['sign-in', 'asks for a reset link by mail; the same answer for every address, limited per address and per sender'],
         'internal/mail/check' => ['inbound hook', 'the mail container asks about a recipient; the shared secret is checked in the controller'],
         'internal/mail/inbound' => ['inbound hook', 'the mail container hands a message over; the shared secret is checked in the controller'],
-        'operator/login' => ['sign-in', 'operator sign-in, throttled per name and address'],
         'dev/login-as' => ['sign-in', 'local dev only; DevToolsEnabled; never registered outside the local environment'],
         'api/setup/mode' => ['first run', 'the first question of an empty node; settles once, atomically'],
         'api/setup/bootstrap/migrate' => ['first run', 'open before the founder exists; after that the handler needs the operator'],
@@ -422,12 +421,27 @@ class SecurityRailsTest extends TestCase
         $this->assertSame(['individual', 'household'], json_decode((string) DB::table('instance_settings')->value('hosted_node_types'), true));
     }
 
-    public function test_operator_guard_refuses_a_citizen_session(): void
+    /**
+     * W-0666 (one sign-in): the operator guard reads the person signed in at /login. It refuses a
+     * person without the node operator permission (403: signing in again changes nothing), a guest
+     * (401) and an operator whose display a short PIN opened (403). No route takes an operator password.
+     */
+    public function test_operator_guard_refuses_a_person_without_the_permission(): void
     {
-        $u = $this->person('cit@example.test', true);
+        $member = $this->person('cit@example.test');
+        $owner = $this->person('owner@example.test', true);
 
-        // Even a citizen account marked operator has no operator session, so the operator plane refuses it.
-        $this->actingAs($u)->postJson('/api/simworld/halt')->assertUnauthorized();
+        $this->postJson('/api/simworld/halt')->assertUnauthorized();
+        $this->actingAs($member, 'web')->postJson('/api/simworld/halt')->assertForbidden();
+        $this->actingAs($owner, 'web')->withSession(['display.opened_by' => 'pin'])->postJson('/api/simworld/halt')->assertForbidden();
+
+        $writes = [];
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (in_array($route->uri(), ['operator/login', 'operator/logout'], true)) {
+                $writes = array_merge($writes, array_intersect($route->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']));
+            }
+        }
+        $this->assertSame([], $writes, 'No route takes an operator name and password: the one sign-in is /login.');
     }
 
     public function test_display_guest_mode_refuses_a_write(): void

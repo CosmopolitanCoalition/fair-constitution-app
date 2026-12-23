@@ -11,9 +11,9 @@ use Tests\Concerns\LivePgConnection;
 use Tests\TestCase;
 
 /**
- * Phase G (G-OP) — the LOCAL operator plane end-to-end: register, authenticate,
- * enrol a device, and revoke. Pins the security invariants: the password is
- * hashed at rest, never serializes, and auth fails closed; device auth is by
+ * Phase G (G-OP) — the LOCAL operator plane end-to-end: register, enrol a
+ * device, and revoke. Pins the security invariants: the stored hash never
+ * serializes and is tried nowhere (W-0666, one sign-in); device auth is by
  * KEY POSSESSION (signature), never the password, and a revoked device stops
  * verifying.
  *
@@ -26,7 +26,7 @@ class OperatorIdentityTest extends TestCase
 
     private const LIVE_CONNECTION = 'pgsql_operator_id';
 
-    public function test_register_authenticate_enroll_and_revoke_with_key_possession(): void
+    public function test_register_enroll_and_revoke_with_key_possession(): void
     {
         $this->onLivePg(function () {
             app(InstanceIdentityService::class)->ensureIdentity();
@@ -40,10 +40,8 @@ class OperatorIdentityTest extends TestCase
             $this->assertTrue(Hash::check('correct horse battery', (string) $account->password));
             $this->assertArrayNotHasKey('password', $account->toArray(), 'operator password must never serialize');
 
-            // Local auth: right password works (stamps last_login_at); wrong / unknown fail closed.
-            $this->assertNotNull($svc->authenticate('opnode1', 'correct horse battery'));
-            $this->assertNull($svc->authenticate('opnode1', 'wrong'));
-            $this->assertNull($svc->authenticate('ghost', 'whatever'));
+            // W-0666 (one sign-in): no code tries this hash. The sign-in of a person is /login.
+            $this->assertFalse(method_exists($svc, 'authenticate'), 'the operator plane tries no password');
 
             // Device enrol is idempotent on the public key.
             $kp = sodium_crypto_sign_keypair();
