@@ -42,6 +42,7 @@ services:
     environment:
       PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME:?set by deploy.sh --public-url}
       ACME_EMAIL: ${ACME_EMAIL:-}
+      EDGE_TLS_MODE: ${EDGE_TLS_MODE:-}
       # W-1037: the certificate authority. Empty = the Caddyfile default (Let's Encrypt). Set the staging address for a rehearsal.
       ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
     volumes:
