@@ -1214,6 +1214,18 @@ Say (Txt 'S0_1_step4' '[4/5] Configuring...')
 Configure-MapData $firstRun
 Configure-HostMemory
 
+# Get-DockerFreeMb: the memory that is free in Docker at this moment, in MB. It is MemAvailable of
+# the Linux that runs the containers, read inside the build container. 0: it could not be read.
+function Get-DockerFreeMb {
+    $mb = 0
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        $lines = & docker compose run --rm --no-deps -T vite cat /proc/meminfo 2>$null
+        foreach ($l in @($lines)) { if ("$l" -match '^MemAvailable:\s+(\d+)\s*kB') { $mb = [int][math]::Floor([long]$Matches[1] / 1024) } }
+    } catch { $mb = 0 } finally { $ErrorActionPreference = $prev }
+    return $mb
+}
+
 # Build-Interface (mirrors build_interface of get-started.sh): the interface is a built bundle by
 # default (WoS 2026-09-02), and nginx serves it from /build. The dev profile skips the build.
 # CGA_INTERFACE_PREBUILT=1 with a built interface in public/build skips it too (a computer with
@@ -1232,16 +1244,33 @@ function Build-Interface {
     $hostMb = 0
     try { $hostMb = [int][math]::Floor([long](& docker info --format '{{.MemTotal}}' 2>$null) / 1MB) } catch { }
     if ($hostMb -le 0) { $hostMb = 4096 }
-    # Cap plus an explicit V8 heap limit (WoS D2, 2026-09-02): Node died at a 505 MB heap under a 1024 MB cap.
-    $buildMb = [int][math]::Max(1536, [math]::Min(4096, [math]::Floor($hostMb / 4)))
-    $heapMb = [int]($buildMb * 0.7)
-    Say ('  ' + (Txt 'S0_1_build' 'Building the interface (memory cap {CAP}m, node heap {HEAP}m)...' @{ CAP = $buildMb; HEAP = $heapMb }))
-    $env:MEM_VITE = "${buildMb}m"
+    # The cap is 75% of the memory that is free in Docker at this moment, between 1536 MB and 6144 MB,
+    # and the V8 heap limit is 75% of the cap: the rule of get-started.sh (the build peaked at 2.3 GB
+    # there, 2026-12-16). Measured 2026-12-23 on a first Windows install: with a cap of a quarter of
+    # Docker's memory (1954 MB, heap 1368 MB) the build ended with "JavaScript heap out of memory".
+    # When the build fails, the workers stop, the cap is measured again, the build runs once more,
+    # and the workers start.
     # The old interface stays until the new one is complete (docker/vite/build-swap.sh: the
     # build writes into public/build-next, and only a build that ended with success takes the
     # place of public/build). A failed build changes nothing in public/build.
-    Invoke-Docker compose run --rm --no-deps -e "NODE_OPTIONS=--max-old-space-size=$heapMb" vite sh docker/vite/build-swap.sh
-    if ($LASTEXITCODE -ne 0) {
+    $buildMb = 0; $heapMb = 0; $rc = 1
+    foreach ($try in 1, 2) {
+        $freeMb = Get-DockerFreeMb
+        if ($freeMb -le 0) { $freeMb = [int][math]::Floor($hostMb / 2) }
+        $buildMb = [int][math]::Max(1536, [math]::Min(6144, [math]::Floor($freeMb * 0.75)))
+        $heapMb = [int][math]::Floor($buildMb * 0.75)
+        Say ('  ' + (Txt 'S0_1_build' 'Building the interface (memory cap {CAP}m, node heap {HEAP}m)...' @{ CAP = $buildMb; HEAP = $heapMb }))
+        $env:MEM_VITE = "${buildMb}m"
+        Invoke-Docker compose run --rm --no-deps -e "NODE_OPTIONS=--max-old-space-size=$heapMb" vite sh docker/vite/build-swap.sh
+        $rc = $LASTEXITCODE
+        if ($try -eq 2) { Invoke-Docker compose start horizon scheduler etl }
+        if ($rc -eq 0) { break }
+        if ($try -eq 1) {
+            Say ('  ' + (Txt 'S0_1_build_retry' 'The interface build did not finish. The workers stop for one more try with more memory.'))
+            Invoke-Docker compose stop horizon scheduler etl
+        }
+    }
+    if ($rc -ne 0) {
         if (Test-Path 'public/build/manifest.json') { Say ('  ' + (Txt 'S0_1_build_kept' 'The interface that was in use stays in place. The pages keep working with it.')) }
         throw (Txt 'S0_1_win_build_failed' 'The interface build failed under a {CAP}m cap. Run:  MEM_VITE={CAP}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size={HEAP} vite sh docker/vite/build-swap.sh' @{ CAP = $buildMb; HEAP = $heapMb })
     }

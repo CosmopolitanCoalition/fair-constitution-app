@@ -1,0 +1,21 @@
+Statecraft, first public release.
+
+What this release holds
+- The node: your own tools, your household, your organizations and your community, on one box.
+- Install on a PC from a USB stick, or try it from the stick with no change to the PC.
+- Install on a Raspberry Pi 5 from a card. A Raspberry Pi 3B+ card gives a screen and a voice
+  satellite for a node of the same household.
+- Install on Windows, macOS or Linux with one script (get-started).
+- The light install for a small box: nothing is built on the box.
+- Update and roll back from the Settings page of the node. Every file is checked against the
+  checksum list of the release before anything changes.
+
+How to check a download
+- SHA256SUMS lists the files of the light install and the interface file of the update page.
+- INSTALLERS.sha256 lists the installer images. An image of 2 GiB or more is in parts:
+  join them in order (cat <name>.part-* > <name>) and compare the sha256 of the result with the
+  line "# whole" of that image.
+
+Known limits
+- Wi-Fi on a Raspberry Pi card is set after the first start. The first start uses a network cable.
+- The map data of the installer images is the baseline of the day the image was made.
