@@ -154,7 +154,7 @@ class BallotTools
         BallotSeal::sweep($userId);
         if (array_key_exists('card', $args)) {
             // A yes given on a card that shows no choices reaches here. Its seal is already destroyed.
-            return self::say(self::ELSEWHERE);
+            return self::say(__(self::ELSEWHERE));
         }
         if ($toolId === self::REFERENDUM) {
             return $this->runReferendum($userId, $args);
@@ -200,12 +200,12 @@ class BallotTools
     /** The sentence that names the person's own ballot page, and the words that start the act by voice. */
     public static function pageLine(string $toolId): string
     {
-        $page = self::PAGES[$toolId] ?? null;
+        $page = \App\Support\Words::of(self::PAGES[$toolId] ?? null);
         if ($page === null) {
             return '';
         }
 
-        return trim(__('You can also mark it yourself on your ballot page: :link.', ['link' => $page['link']]).' '.(self::BY_VOICE[$toolId] ?? ''));
+        return trim(__('You can also mark it yourself on your ballot page: :link.', ['link' => $page['link']]).' '.\App\Support\Words::of(self::BY_VOICE[$toolId] ?? ''));
     }
 
     /**
@@ -215,7 +215,7 @@ class BallotTools
      */
     private static function opens(string $toolId, string $text): array
     {
-        return ['text' => $text, 'data' => isset(self::PAGES[$toolId]) ? ['page' => self::PAGES[$toolId]] : []];
+        return ['text' => $text, 'data' => isset(self::PAGES[$toolId]) ? ['page' => \App\Support\Words::of(self::PAGES[$toolId])] : []];
     }
 
     /**
@@ -654,7 +654,7 @@ class BallotTools
         // The receipt goes to the person's screen once, as the ballot page shows it. It is stored nowhere.
         $receipt = $this->receipts->take();
 
-        return [true, self::CAST_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
+        return [true, __(self::CAST_DONE), $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
     }
 
     /**
@@ -773,7 +773,7 @@ class BallotTools
         // The receipt goes to the person's screen once, as the ballot page shows it. It is stored nowhere.
         $receipt = $this->receipts->take();
 
-        return [true, self::REFERENDUM_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
+        return [true, __(self::REFERENDUM_DONE), $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
     }
 
     /**
@@ -899,7 +899,7 @@ class BallotTools
             'rankings' => $ids,
         ]);
 
-        return [true, self::BOARD_CHAIR_DONE];
+        return [true, __(self::BOARD_CHAIR_DONE)];
     }
 
     /**
@@ -951,7 +951,7 @@ class BallotTools
             }
         }
         if ($refused === null) {
-            return [true, self::APPROVE_DONE];
+            return [true, __(self::APPROVE_DONE)];
         }
 
         return [false, ($done > 0 ? __('Some of your approvals were recorded, and some were not.').' ' : __('Nothing was recorded.').' ').$refused];

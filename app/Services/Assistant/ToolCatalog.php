@@ -225,9 +225,9 @@ class ToolCatalog
         foreach (self::TOOLS as $t) {
             $built = AssistantTools::has($t['id']) && in_array($t['state'], ['built', 'partial'], true);
             $out[] = [
-                'id' => $t['id'], 'name' => $t['name'], 'toolkit' => $t['toolkit'],
+                'id' => $t['id'], 'name' => \App\Support\Words::of($t['name']), 'toolkit' => $t['toolkit'],
                 'kit' => $t['store'] === null ? 'individual' : NodeKits::kitForStore($t['store']),
-                'does' => $t['does'], 'reads' => $t['reads'], 'writes' => $t['writes'],
+                'does' => __($t['does']), 'reads' => __($t['reads']), 'writes' => __($t['writes']),
                 'class' => $t['class'], 'needs_approval' => $t['class'] === 'A',
                 'min_surface' => $t['min_surface'], 'phrases' => $t['phrases'], 'store' => $t['store'],
                 'status' => $built ? $t['state'] : 'not_built',
@@ -273,7 +273,7 @@ class ToolCatalog
     {
         $out = [];
         foreach (self::TOOLS as $t) {
-            $out[] = ['id' => $t['id'], 'name' => $t['name'], 'does' => $t['does'], 'class' => $t['class'], 'min_surface' => $t['min_surface'],
+            $out[] = ['id' => $t['id'], 'name' => \App\Support\Words::of($t['name']), 'does' => __($t['does']), 'class' => $t['class'], 'min_surface' => $t['min_surface'],
                 'phrases' => $t['phrases'], 'store' => $t['store'], 'status' => $t['state'], 'role_toolkit' => $t['role_toolkit'] ?? null];
         }
 
@@ -385,7 +385,7 @@ class ToolCatalog
         $node = $this->offRows(self::NODE);
         $toolkits = [];
         foreach (self::TOOLKITS as $id => $kit) {
-            $toolkits[] = ['id' => $id, 'name' => $kit['name'], 'note' => $kit['note'],
+            $toolkits[] = ['id' => $id, 'name' => \App\Support\Words::of($kit['name']), 'note' => __($kit['note']),
                 'node_off' => isset($node['toolkit'][$id]),
                 'mine_off' => ! empty(($mine['toolkits_off'] ?? [])[$id])];
         }

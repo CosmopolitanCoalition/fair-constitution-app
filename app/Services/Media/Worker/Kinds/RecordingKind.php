@@ -66,11 +66,11 @@ abstract class RecordingKind implements MediaJobFollowUp, MediaJobKind
     }
 
     /** An item of the job's project named in the input, or a failed step. */
-    protected function needItem(MediaStepContext $ctx, string $key, string $gone = 'An item of this job was removed from the project.'): object
+    protected function needItem(MediaStepContext $ctx, string $key, ?string $gone = null): object
     {
         $item = $ctx->item((string) ($ctx->input[$key] ?? ''));
         if ($item === null) {
-            throw new MediaStepFailed($gone);
+            throw new MediaStepFailed($gone ?? __('An item of this job was removed from the project.'));
         }
 
         return $item;

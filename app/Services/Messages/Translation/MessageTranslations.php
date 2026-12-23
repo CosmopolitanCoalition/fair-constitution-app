@@ -63,7 +63,7 @@ class MessageTranslations
             // Work row W-1020: the person chose to have all incoming text translated into their language (ServiceChoices).
             'all' => app(\App\Services\Transcripts\ServiceChoices::class)->translateIncoming((string) $me->id)];
         if ($place['e2ee']) {
-            return $base + ['available' => false, 'browser_only' => true, 'engine' => null, 'reason' => self::E2EE];
+            return $base + ['available' => false, 'browser_only' => true, 'engine' => null, 'reason' => __(self::E2EE)];
         }
         $pick = $this->engines->pick((string) $me->id, $place['private'], false);
 
@@ -83,7 +83,7 @@ class MessageTranslations
             return ['missing' => true];
         }
         if ($place['e2ee']) {
-            return ['problem' => self::E2EE, 'status' => 409];
+            return ['problem' => __(self::E2EE), 'status' => 409];
         }
         $target = self::language($target) ?? self::readerLanguage($me);
         // The engine is chosen before the text is read, so a refusal touches no text and no service.
@@ -124,7 +124,7 @@ class MessageTranslations
             : $this->viaModel($text, $target, $engine['llm']);
         $out = $out === null ? null : self::clean($out, $text);
         if ($out === null) {
-            return ['problem' => self::FAILED, 'status' => 502];
+            return ['problem' => __(self::FAILED), 'status' => 502];
         }
         $this->keep($kind, $source, $messageKey, $target, $engine['id'], $audience, $hash, $out);
 

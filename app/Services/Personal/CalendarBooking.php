@@ -30,10 +30,10 @@ final class CalendarBooking
     {
         $cal = $this->calendarFor($userId, isset($d['calendar_id']) ? (string) $d['calendar_id'] : null);
         if ($cal === null) {
-            return ['status' => 'refused', 'code' => 404, 'reason' => self::NO_CALENDAR];
+            return ['status' => 'refused', 'code' => 404, 'reason' => __(self::NO_CALENDAR)];
         }
         if (! ($d['force'] ?? false) && $this->conflicts($userId, (string) $d['starts_at'], (string) $d['ends_at'])) {
-            return ['status' => 'refused', 'code' => 409, 'reason' => self::OVERLAP];
+            return ['status' => 'refused', 'code' => 409, 'reason' => __(self::OVERLAP)];
         }
         $id = (string) Str::uuid();
         DB::table('personal_events')->insert($this->row($d) + [

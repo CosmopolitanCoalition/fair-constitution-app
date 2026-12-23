@@ -91,7 +91,7 @@ class Households
         $relationship = $this->relationshipOrNull($relationship);
         // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head writes it.
         if ($relationship !== null && ! $this->namesMembers($byId, $householdId, 'invite')) {
-            return self::HEAD_NAMES;
+            return __(self::HEAD_NAMES);
         }
         // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
@@ -207,7 +207,7 @@ class Households
         $relationship = $this->relationshipOrNull($relationship);
         // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head changes it. An unchanged word passes.
         if ($relationship !== $target->relationship && ! $this->namesMembers($byId, $householdId, 'set_role')) {
-            return self::HEAD_NAMES;
+            return __(self::HEAD_NAMES);
         }
         // A relationship written in free words before the list existed stays until the head changes it.
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship) && $relationship !== $target->relationship) { // relationship-roles lane (W-0492)
@@ -667,7 +667,7 @@ class Households
         $relationship = $this->relationshipOrNull($relationship);
         // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head writes it.
         if ($relationship !== null && ! $this->namesMembers($byId, $householdId, 'link')) {
-            return self::HEAD_NAMES;
+            return __(self::HEAD_NAMES);
         }
         // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {

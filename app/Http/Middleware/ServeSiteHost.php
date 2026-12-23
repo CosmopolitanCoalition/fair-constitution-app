@@ -36,6 +36,8 @@ class ServeSiteHost
             return $next($request);
         }
 
+        // W-0983: a site host has no session and no account, so the browser names the language of the fixed words.
+        app()->setLocale(SetLocale::negotiate((string) $request->header('Accept-Language', '')) ?? 'en');
         $public = app(SitePublic::class);
         // W-1049: the one address that takes a POST is a form of the site.
         $formBlock = $request->isMethod('POST') && preg_match('#^forms/([0-9a-fA-F-]{36})$#', trim($request->path(), '/'), $fm) === 1 ? $fm[1] : null;

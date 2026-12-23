@@ -677,7 +677,7 @@ class AssistantService
             $body = (string) $reply['text'];
             if ($kept === OneConversation::MAIN) {
                 // The person's one conversation keeps no secret value and no ballot choice (W-0588).
-                $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? TurnRedactor::BALLOT : mb_substr(TurnRedactor::text($body), 0, 8000);
+                $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? __(TurnRedactor::BALLOT) : mb_substr(TurnRedactor::text($body), 0, 8000);
             }
             // Lane wb-turn-model: the late answer names the coding agent as what answered, where the box has the meta column.
             $meta = app(OneConversation::class)->ready() ? ['meta' => json_encode(['answered_by' => 'agent'])] : [];
@@ -865,15 +865,15 @@ class AssistantService
             }
             // Lane sec-injection (W-0657): the card says that the request came after outside text was read.
             if ($outside) {
-                $lines[] = ReadContent::CARD_LINE;
+                $lines[] = __(ReadContent::CARD_LINE);
             }
             $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr('Run: '.$name, 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
-        } elseif ($outside && ! str_contains((string) $a->detail, ReadContent::CARD_LINE)) {
+        } elseif ($outside && ! str_contains((string) $a->detail, __(ReadContent::CARD_LINE))) {
             // Lane sec-injection (W-0657): the same request already waits on a plain card. It now came after outside text too,
             // so that card gets the line before the person decides it.
-            $detail = trim((string) $a->detail."\n".ReadContent::CARD_LINE);
+            $detail = trim((string) $a->detail."\n".__(ReadContent::CARD_LINE));
             DB::table('assistant_approvals')->where('id', $a->id)->where('status', 'pending')->update(['detail' => $detail, 'updated_at' => now()]);
             $a->detail = $detail;
         }

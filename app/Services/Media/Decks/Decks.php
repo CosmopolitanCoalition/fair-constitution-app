@@ -193,7 +193,7 @@ class Decks
             return ['error' => __('That project was not found.')];
         }
         if (! $this->mayChange($user, $p)) {
-            return ['error' => self::MANAGERS_ONLY];
+            return ['error' => __(self::MANAGERS_ONLY)];
         }
         if ($p->status !== 'active') {
             return ['error' => __('Bring the project back from the archive first.')];
@@ -216,11 +216,11 @@ class Decks
         if ($llm !== null) {
             $raw = $this->drafter->draft($concept, $title !== '' ? $title : null, $llm);
             if ($raw === null) {
-                return ['error' => self::NO_ANSWER];
+                return ['error' => __(self::NO_ANSWER)];
             }
             $draft = DeckShape::read($raw);
             if ($draft === null) {
-                return ['error' => self::REFUSED];
+                return ['error' => __(self::REFUSED)];
             }
             $name = $title !== '' ? $title : $draft['title'];
             $slides = $draft['slides'];
@@ -268,7 +268,7 @@ class Decks
         foreach (DeckShape::ROLES as $role => $layout) {
             $slides[] = $role === 'title'
                 ? ['role' => $role, 'layout' => $layout, 'heading' => $title, 'body' => $concept, 'notes' => '']
-                : ['role' => $role, 'layout' => $layout, 'heading' => self::TEMPLATE_HEADINGS[$role], 'body' => '', 'notes' => ''];
+                : ['role' => $role, 'layout' => $layout, 'heading' => \App\Support\Words::of(self::TEMPLATE_HEADINGS[$role]), 'body' => '', 'notes' => ''];
         }
 
         return $slides;
@@ -546,10 +546,10 @@ class Decks
     {
         [$p, $deck] = $this->located($projectId, $deckId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
-            return [null, null, self::NOT_FOUND];
+            return [null, null, __(self::NOT_FOUND)];
         }
         if (! $this->mayChange($user, $p)) {
-            return [null, null, self::MANAGERS_ONLY];
+            return [null, null, __(self::MANAGERS_ONLY)];
         }
         if ($p->status !== 'active') {
             return [null, null, __('Bring the project back from the archive first.')];

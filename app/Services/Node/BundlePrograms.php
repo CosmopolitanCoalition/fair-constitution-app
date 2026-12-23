@@ -143,7 +143,7 @@ class BundlePrograms
     /** @return array<string, mixed>|null one program with its id, or null when it does not exist */
     public static function find(string $id): ?array
     {
-        return isset(self::PROGRAMS[$id]) ? ['id' => $id] + self::PROGRAMS[$id] : null;
+        return isset(self::PROGRAMS[$id]) ? ['id' => $id] + \App\Support\Words::of(self::PROGRAMS[$id], ['name', 'note']) : null;
     }
 
     /**
@@ -625,7 +625,7 @@ class BundlePrograms
         foreach (self::SERVER_TOOLS as $id) {
             $health = $this->health($id);
             $state = $health['waiting'] !== null ? 'waiting' : ($health['state'] === 'running' ? 'running' : 'ready');
-            $out[] = ['id' => $id, 'name' => self::PROGRAMS[$id]['name'], 'note' => self::PROGRAMS[$id]['note'], 'state' => $state,
+            $out[] = ['id' => $id, 'name' => \App\Support\Words::of(self::PROGRAMS[$id]['name']), 'note' => __(self::PROGRAMS[$id]['note']), 'state' => $state,
                 'figures' => $this->figures($id), 'with' => self::with($id), 'waiting' => $health['waiting'], 'lines' => $health['lines']];
         }
 

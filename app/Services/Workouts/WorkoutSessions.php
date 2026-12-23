@@ -96,7 +96,7 @@ class WorkoutSessions
             $started = false;
         }
         if (! $started) {
-            return ['id' => null, 'error' => self::ONE_LIVE];
+            return ['id' => null, 'error' => __(self::ONE_LIVE)];
         }
 
         return ['id' => $id, 'error' => null];

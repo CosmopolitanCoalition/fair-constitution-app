@@ -82,7 +82,7 @@ class AssistantTools
             $lock->saw($kind, $ids);
         }
 
-        return $lock->holds(...array_values($kinds)) ? $text."\n".Locked\LockedAnswers::CLOSED : $text;
+        return $lock->holds(...array_values($kinds)) ? $text."\n".__(Locked\LockedAnswers::CLOSED) : $text;
     }
 
     /**
@@ -236,7 +236,7 @@ class AssistantTools
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
-                ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : \App\Services\Flows\Box\BackupGuide::NOT_OWNER, 'data' => []],
+                ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

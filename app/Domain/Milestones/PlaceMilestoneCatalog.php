@@ -132,7 +132,7 @@ final class PlaceMilestoneCatalog
     {
         $rows = [];
         foreach (self::MILESTONES as $key => $m) {
-            $rows[] = ['id' => $key, 'name_key' => $m['name'], 'description_key' => $m['description'], 'event' => $m['event']];
+            $rows[] = ['id' => $key, 'name_key' => $m['name'], 'description_key' => $m['description'], 'event' => \App\Support\Words::of($m['event'])];
         }
 
         return $rows;

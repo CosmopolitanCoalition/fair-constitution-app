@@ -356,11 +356,11 @@ class FormFields
         }
         $fields = [];
         foreach ($form['fields'] as $f) {
-            $fields[] = $f + self::BLANK + ['choices' => null, 'must_be' => null, 'needed_when' => null, 'needed_unless' => null, 'only_when' => null, 'sure' => true];
+            $fields[] = \App\Support\Words::of($f, ['label', 'hint']) + self::BLANK + ['choices' => null, 'must_be' => null, 'needed_when' => null, 'needed_unless' => null, 'only_when' => null, 'sure' => true];
         }
 
-        return ['id' => $formId, 'name' => (string) FormRegistry::FORMS[$formId]['name'], 'place' => (string) $form['place'],
-            'note' => $form['note'] ?? null, 'derived' => ! isset(self::FORMS[$formId]), 'fields' => $fields];
+        return ['id' => $formId, 'name' => \App\Support\Words::of((string) FormRegistry::FORMS[$formId]['name']), 'place' => (string) $form['place'],
+            'note' => \App\Support\Words::of($form['note'] ?? null), 'derived' => ! isset(self::FORMS[$formId]), 'fields' => $fields];
     }
 
     /** @return list<string> the ids of the covered forms: a field list, and no reason that refuses the form */
@@ -462,7 +462,7 @@ class FormFields
     public static function refusal(string $formId): ?string
     {
         if (isset(self::REFUSED[$formId])) {
-            return self::REFUSED[$formId];
+            return __(self::REFUSED[$formId]);
         }
         if (self::gate($formId)['system']) {
             return __('That form is filed by the system. A person does not file it.');

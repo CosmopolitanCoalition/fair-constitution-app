@@ -26,7 +26,7 @@ class ActionPages
     {
         $kind = self::TOOLS[(string) $toolId] ?? null;
 
-        return $kind === null ? null : ['title' => self::TITLES[$kind], 'link' => TurnResult::LINKS[$kind]];
+        return $kind === null ? null : ['title' => \App\Support\Words::of(self::TITLES[$kind]), 'link' => TurnResult::LINKS[$kind]];
     }
 
     /** The sentence that names the page, or an empty string when the tool has none. */
@@ -42,7 +42,7 @@ class ActionPages
     {
         $lines = [];
         foreach (array_unique(array_values(self::TOOLS)) as $kind) {
-            $lines[] = '- '.self::TITLES[$kind].': '.TurnResult::LINKS[$kind];
+            $lines[] = '- '.\App\Support\Words::of(self::TITLES[$kind]).': '.TurnResult::LINKS[$kind];
         }
 
         return implode("\n", $lines);

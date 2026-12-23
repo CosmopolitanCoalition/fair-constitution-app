@@ -406,7 +406,7 @@ class Memories
         switch ($ask['act']) {
             case 'remember':
                 if ($shared) {
-                    return MemoryRules::SHARED;
+                    return __(MemoryRules::SHARED);
                 }
                 if (! $this->enabled($uid)) {
                     return $off;
@@ -432,7 +432,7 @@ class Memories
                     // Lane context-memory (W-0558): "forget that" with nothing waiting forgets the memory kept last, within the same time.
                     if (preg_match('/^(?:please\s+)?forget\s+(?:that|this)[.!?\s]*$/iu', trim($message))) {
                         if ($shared) {
-                            return MemoryRules::SHARED;
+                            return __(MemoryRules::SHARED);
                         }
                         $newest = $this->mine($uid)->where('status', 'kept')
                             ->where('created_at', '>=', now()->subMinutes(self::ANSWER_MINUTES))->orderByDesc('created_at')->first();
@@ -448,7 +448,7 @@ class Memories
                     return null;
                 }
                 if ($shared) {
-                    return MemoryRules::SHARED;
+                    return __(MemoryRules::SHARED);
                 }
                 if ($ask['act'] === 'decline') {
                     $this->delete($uid, (string) $last->id);
@@ -467,7 +467,7 @@ class Memories
                     return null;
                 }
                 if ($shared) {
-                    return MemoryRules::SHARED;
+                    return __(MemoryRules::SHARED);
                 }
                 $gone = $this->forget($uid, $ask['rest']);
                 if ($gone['deleted'] !== []) {

@@ -293,7 +293,7 @@ class OrgAssets
             return $problem;
         }
         if (! $this->owns($organizationId, $kind, $parentId)) {
-            return self::NOT_FOUND;
+            return __(self::NOT_FOUND);
         }
         if ($kind === 'media_library') {
             if ($file === null) {
@@ -342,7 +342,7 @@ class OrgAssets
             return $problem;
         }
         if (! Str::isUuid($id)) {
-            return self::NOT_FOUND;
+            return __(self::NOT_FOUND);
         }
         $now = now();
         if ($kind === 'event' || $kind === 'task') {
@@ -351,19 +351,19 @@ class OrgAssets
                 ->whereIn($column, fn ($q) => $q->select('id')->from($parentTable)->where('organization_id', $organizationId))
                 ->update(['deleted_at' => $now, 'updated_at' => $now]);
 
-            return $done > 0 ? null : self::NOT_FOUND;
+            return $done > 0 ? null : __(self::NOT_FOUND);
         }
         if ($kind === 'file') {
             $row = $this->file($organizationId, $id);
             if ($row === null) {
-                return self::NOT_FOUND;
+                return __(self::NOT_FOUND);
             }
             $this->dropFiles([$row]);
 
             return null;
         }
         if (! in_array($kind, self::KINDS, true) || ! $this->owns($organizationId, $kind, $id)) {
-            return self::NOT_FOUND;
+            return __(self::NOT_FOUND);
         }
         if ($kind === 'note') {
             DB::table('personal_notes')->where('id', $id)->update(['deleted_at' => $now, 'updated_at' => $now]);
@@ -447,7 +447,7 @@ class OrgAssets
             return __('Organization assets are not set up on this box yet.');
         }
 
-        return $this->mayManage($user, $organizationId) ? null : self::OFFICERS_ONLY;
+        return $this->mayManage($user, $organizationId) ? null : __(self::OFFICERS_ONLY);
     }
 
     /** Does this organization own this calendar, task list, note or media library? */

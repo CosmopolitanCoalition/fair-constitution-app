@@ -108,7 +108,7 @@ class LockedAnswers
             // An approval card could name the item too. It is taken off the answer.
             unset($reply['approval']);
 
-            return ['text' => self::CLOSED, 'denied' => 'locked-closed'] + $reply;
+            return ['text' => __(self::CLOSED), 'denied' => 'locked-closed'] + $reply;
         }
 
         return $reply;

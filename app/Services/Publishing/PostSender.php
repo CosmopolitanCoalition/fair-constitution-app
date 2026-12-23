@@ -126,7 +126,7 @@ class PostSender
         $credential = $this->accounts->open($row, $approverId);
         if (is_string($credential)) {
             // Lane post-org-join: an approver who may no longer use the organization's account loses the approval too.
-            return in_array($credential, [PostAccounts::APPROVER_GONE, PostAccounts::APPROVER_LEFT], true)
+            return in_array($credential, [__(PostAccounts::APPROVER_GONE), __(PostAccounts::APPROVER_LEFT)], true)
                 ? $this->failWithoutApproval($row, $credential) : $this->fail($row, $credential, false);
         }
 

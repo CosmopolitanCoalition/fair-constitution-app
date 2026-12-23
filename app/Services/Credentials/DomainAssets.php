@@ -230,7 +230,7 @@ class DomainAssets
 
         return match ($found) {
             'verified' => ['ok' => true, 'result' => 'verified', 'message' => __('The domain is verified.')],
-            'taken' => ['ok' => false, 'result' => 'taken', 'message' => self::TAKEN_NOTE],
+            'taken' => ['ok' => false, 'result' => 'taken', 'message' => __(self::TAKEN_NOTE)],
             null => ['ok' => false, 'result' => 'no_answer', 'message' => __('The lookup got no answer. Try again in a few minutes.')],
             default => ['ok' => false, 'result' => 'missing', 'message' => __('The record was not found. A new record can take some time to appear. Try again later.')],
         };
@@ -603,7 +603,7 @@ class DomainAssets
             $taken = true;
         }
         if ($taken) {
-            $assets()->update(['checked_at' => now(), 'note' => self::TAKEN_NOTE, 'updated_at' => now()]);
+            $assets()->update(['checked_at' => now(), 'note' => __(self::TAKEN_NOTE), 'updated_at' => now()]);
 
             return 'taken';
         }

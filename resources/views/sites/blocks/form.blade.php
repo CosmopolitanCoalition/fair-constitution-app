@@ -10,21 +10,21 @@
         <p>{{ $b['intro'] }}</p>
     @endif
     @if ($b['action'] === null)
-        <p class="site-form-note">Visitors fill in this form on the published page.</p>
+        <p class="site-form-note">{{ __('Visitors fill in this form on the published page.') }}</p>
     @else
         <form class="site-form" method="post" action="{{ $b['action'] }}">
             <input type="hidden" name="stamp" value="{{ $b['stamp'] }}">
             <div class="site-form-trap" aria-hidden="true">
-                <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                <label>{{ __('Leave this field empty') }} <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
             </div>
             @foreach ($b['fields'] as $f)
                 <label>
-                    <span>{{ $f['label'] }}@if ($f['required']) (required)@endif</span>
+                    <span>{{ $f['label'] }}@if ($f['required']) {{ __('(required)') }}@endif</span>
                     @if ($f['type'] === 'long')
                         <textarea name="f[{{ $f['id'] }}]" rows="6" maxlength="{{ $f['max'] }}" @if ($f['required']) required @endif></textarea>
                     @elseif ($f['type'] === 'choice')
                         <select name="f[{{ $f['id'] }}]" @if ($f['required']) required @endif>
-                            <option value="">Choose</option>
+                            <option value="">{{ __('Choose') }}</option>
                             @foreach ($f['options'] as $option)
                                 <option value="{{ $option }}">{{ $option }}</option>
                             @endforeach

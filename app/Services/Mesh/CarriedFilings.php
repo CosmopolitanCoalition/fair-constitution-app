@@ -231,7 +231,7 @@ class CarriedFilings
     /** The plain words for a refusal code. */
     public static function reasonText(?string $code): string
     {
-        return self::REASONS[(string) $code] ?? self::OTHER_REASON;
+        return isset(self::REASONS[(string) $code]) ? __(self::REASONS[(string) $code]) : __(self::OTHER_REASON);
     }
 
     /**

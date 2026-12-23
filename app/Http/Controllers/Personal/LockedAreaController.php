@@ -108,7 +108,7 @@ class LockedAreaController extends Controller
             }
             $tries->pass('second_factor_step', $uid, $r);
         }
-        abort_unless(LockedArea::open($r, $d['method']), 403, self::SHARED_SCREEN);
+        abort_unless(LockedArea::open($r, $d['method']), 403, __(self::SHARED_SCREEN));
 
         return response()->json($this->view($r));
     }
@@ -131,7 +131,7 @@ class LockedAreaController extends Controller
         ]);
         $userId = $passkeys->assert($r, $d['id'], $d['clientDataJSON'], $d['authenticatorData'], $d['signature']);
         abort_unless($userId !== null && $userId === (string) $r->user()->id, 422, __('That passkey was not accepted.'));
-        abort_unless(LockedArea::open($r, 'passkey'), 403, self::SHARED_SCREEN);
+        abort_unless(LockedArea::open($r, 'passkey'), 403, __(self::SHARED_SCREEN));
 
         return response()->json($this->view($r));
     }
@@ -147,7 +147,7 @@ class LockedAreaController extends Controller
     /** Refuses a shared screen before anything else is read from the request. */
     private function ownScreen(Request $r): void
     {
-        abort_if(LockedArea::shared($r), 403, self::SHARED_SCREEN);
+        abort_if(LockedArea::shared($r), 403, __(self::SHARED_SCREEN));
     }
 
     /** Tells the person's other screens that a list changed. Ids only, no title and no content. */

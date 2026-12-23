@@ -158,7 +158,7 @@ class RedditAdapter extends HttpPlatformAdapter
         $first = $this->errors($r)[0] ?? null;
         $code = is_array($first) ? (string) ($first[0] ?? '') : '';
 
-        return self::CODES[$code] ?? null;
+        return \App\Support\Words::of(self::CODES[$code] ?? null);
     }
 
     protected function failure(Response $r): PostResult

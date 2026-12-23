@@ -43,7 +43,7 @@ class GroupContactsApiController extends Controller
     public function show(Request $r, string $id): array
     {
         $row = $this->groups()->find((string) $r->user()->id, $id);
-        abort_unless($row !== null, 404, GroupContacts::NOT_FOUND);
+        abort_unless($row !== null, 404, __(GroupContacts::NOT_FOUND));
 
         return ['data' => $this->groups()->annotate($r->user(), [$row])[0]];
     }
@@ -70,7 +70,7 @@ class GroupContactsApiController extends Controller
     public function destroy(Request $r, string $id): JsonResponse
     {
         $no = $this->groups()->remove($r->user(), $id);
-        abort_if($no !== null, $no['status'] ?? 404, $no['message'] ?? GroupContacts::NOT_FOUND);
+        abort_if($no !== null, $no['status'] ?? 404, $no['message'] ?? __(GroupContacts::NOT_FOUND));
 
         return response()->json(['done' => true]);
     }
@@ -118,7 +118,7 @@ class GroupContactsApiController extends Controller
     private function answer(Request $r, array $out, int $status = 200): JsonResponse
     {
         if (isset($out['status'])) {
-            abort((int) $out['status'], (string) ($out['message'] ?? GroupContacts::NOT_FOUND));
+            abort((int) $out['status'], (string) ($out['message'] ?? __(GroupContacts::NOT_FOUND)));
         }
         $row = DB::table('crm_contacts')->where('id', (string) $out['id'])->first();
 

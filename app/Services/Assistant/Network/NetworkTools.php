@@ -158,7 +158,7 @@ class NetworkTools
     public function run(string $userId, string $toolId, array $args): array
     {
         if (! MonitorSources::ready()) {
-            return self::say(self::NOT_READY);
+            return self::say(__(self::NOT_READY));
         }
         $args = self::filled($toolId, $args);
 

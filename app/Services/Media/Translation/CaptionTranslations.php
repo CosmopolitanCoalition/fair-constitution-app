@@ -303,10 +303,10 @@ class CaptionTranslations
     {
         $p = $this->seen($user, $projectId);
         if ($p === null) {
-            return [null, self::NOT_FOUND];
+            return [null, __(self::NOT_FOUND)];
         }
         if (! $this->projects->manages($user, $p)) {
-            return [null, self::MANAGERS_ONLY];
+            return [null, __(self::MANAGERS_ONLY)];
         }
 
         return [$p, null];

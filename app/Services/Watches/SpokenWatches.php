@@ -92,7 +92,7 @@ class SpokenWatches
             $tz = 'UTC';
         }
         $said = $words === '' ? null : $this->handle($uid, $words, $tz);
-        $said ??= WatchWords::QUESTION;
+        $said ??= __(WatchWords::QUESTION);
         $list = Watches::ready() ? array_map(fn ($w) => ['id' => (string) $w->id, 'said' => $this->watches->describe($w, $tz)], $this->watches->active($uid)) : [];
 
         return ['text' => $said, 'data' => ['watches' => $list]];

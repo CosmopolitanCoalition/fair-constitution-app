@@ -205,7 +205,7 @@ class OrgAccounts
     public function add(User $by, string $organizationId, string $service, string $name, array $config, ?string $clientSecret, ?array $uses): array
     {
         if (! $this->has('org_accounts') || ! $this->mayManage($by, $organizationId)) {
-            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+            return ['ok' => false, 'code' => 403, 'message' => __(self::OFFICERS_ONLY)];
         }
         // Lane post-org-join: a service added with a key or a bot token has no sign-in step.
         if (OrgKeyServices::find($service) !== null) {
@@ -278,7 +278,7 @@ class OrgAccounts
     public function begin(Request $request, User $by, string $organizationId, string $accountId): array
     {
         if (! $this->mayManage($by, $organizationId)) {
-            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+            return ['ok' => false, 'code' => 403, 'message' => __(self::OFFICERS_ONLY)];
         }
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {
@@ -335,7 +335,7 @@ class OrgAccounts
     public function finish(User $by, string $organizationId, string $accountId, string $code, string $verifier): ?string
     {
         if (! $this->mayManage($by, $organizationId)) {
-            return self::OFFICERS_ONLY;
+            return __(self::OFFICERS_ONLY);
         }
         $row = $this->account($organizationId, $accountId);
         $cred = $row ? $this->credential($row) : null;
@@ -376,7 +376,7 @@ class OrgAccounts
     public function update(User $by, string $organizationId, string $accountId, ?string $name, ?array $uses): array
     {
         if (! $this->mayManage($by, $organizationId)) {
-            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+            return ['ok' => false, 'code' => 403, 'message' => __(self::OFFICERS_ONLY)];
         }
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {
@@ -413,7 +413,7 @@ class OrgAccounts
     public function remove(User $by, string $organizationId, string $accountId): array
     {
         if (! $this->mayManage($by, $organizationId)) {
-            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+            return ['ok' => false, 'code' => 403, 'message' => __(self::OFFICERS_ONLY)];
         }
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {

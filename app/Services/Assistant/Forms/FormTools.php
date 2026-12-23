@@ -66,7 +66,7 @@ class FormTools
             return null;
         }
 
-        return $raw !== '' && FormRegistry::exists($raw) ? (self::GUIDES[FormRegistry::canonical($raw)] ?? null) : null;
+        return $raw !== '' && FormRegistry::exists($raw) ? \App\Support\Words::of(self::GUIDES[FormRegistry::canonical($raw)] ?? null) : null;
     }
 
     /**
@@ -103,7 +103,7 @@ class FormTools
             if ($place !== null && ($entry === null || $entry['place'] !== $place)) {
                 continue;
             }
-            $forms[] = ['id' => $id, 'name' => (string) FormRegistry::FORMS[$id]['name'], 'place' => $entry['place'] ?? null,
+            $forms[] = ['id' => $id, 'name' => \App\Support\Words::of((string) FormRegistry::FORMS[$id]['name']), 'place' => $entry['place'] ?? null,
                 'can_file_here' => $entry !== null && $refusal === null];
         }
         if ($forms === []) {
@@ -140,7 +140,7 @@ class FormTools
             return __('I do not know a form with the id :raw. Ask "what can I file" for the list.', ['raw' => mb_substr($raw, 0, 20)]);
         }
         $id = FormRegistry::canonical($raw);
-        $name = (string) FormRegistry::FORMS[$id]['name'];
+        $name = \App\Support\Words::of((string) FormRegistry::FORMS[$id]['name']);
         if (($refusal = FormFields::refusal($id)) !== null) {
             return __('I cannot file :name for you.', ['name' => $name]).' '.$refusal;
         }

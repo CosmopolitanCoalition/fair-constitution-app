@@ -171,7 +171,7 @@ final class MediaMeta
         $byId = [];
         $order = [];
 
-        foreach (config('cga.media.videos', []) as $video) {
+        foreach (\App\Support\Words::of(config('cga.media.videos', []), ['title', 'description', 'summary', 'label']) as $video) {
             $record = self::enrich($video) + ['source' => 'registry'];
             $byId[$record['id']] = $record;
             $order[] = $record['id'];

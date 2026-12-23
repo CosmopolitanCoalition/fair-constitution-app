@@ -96,7 +96,7 @@ class SiteForms
                     $data['state'] = 'sent';
                 } elseif ($request->query('form') === $id && isset(self::PROBLEMS[(string) $request->query('problem')])) {
                     $data['state'] = (string) $request->query('problem');
-                    $data['problem'] = self::PROBLEMS[$data['state']];
+                    $data['problem'] = __(self::PROBLEMS[$data['state']]);
                 }
             }
             $blocks[$i]['data'] = $data;

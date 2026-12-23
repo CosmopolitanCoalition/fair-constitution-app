@@ -173,7 +173,7 @@ class MapSources
         return [
             'order' => self::ORDER,
             'here' => $this->here(),
-            'official' => self::OFFICIAL,
+            'official' => \App\Support\Words::of(self::OFFICIAL, ['name']),
             'requests' => app(MapSourceCopy::class)->recent(),
             // W-0794: the fetch and load of the map baseline files. The Downloads card reads it.
             'baseline' => app(BaselineFetch::class)->state(),

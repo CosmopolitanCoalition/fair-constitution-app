@@ -34,11 +34,11 @@ class PairApproval
     public function throttled(Request $r, string $userId): ?string
     {
         if (RateLimiter::tooManyAttempts(self::limiterKey($userId), self::WRONG_TRIES)) {
-            return self::TOO_MANY;
+            return __(self::TOO_MANY);
         }
         // Lane sec-signin (W-0655): many accounts from one address cannot try codes without limit either.
         if (app(SecretTries::class)->held('pairing_code', null, $r, $userId)) {
-            return self::TOO_MANY;
+            return __(self::TOO_MANY);
         }
 
         return null;
@@ -51,7 +51,7 @@ class PairApproval
         // Lane sec-signin (W-0655): the wrong code is counted for the address and recorded for the person.
         app(SecretTries::class)->fail('pairing_code', null, $r, $userId);
 
-        return self::WRONG;
+        return __(self::WRONG);
     }
 
     /**

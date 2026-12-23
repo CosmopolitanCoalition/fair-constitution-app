@@ -86,7 +86,7 @@ class AccountSync
             return ['ok' => false, 'message' => __('The provider did not answer or refused the request.')];
         }
         if ($this->stopped($userId, $provider)) {
-            return ['ok' => false, 'message' => self::STOPPED];
+            return ['ok' => false, 'message' => __(self::STOPPED)];
         }
         $this->storeEvents($userId, $provider, $events, $eventsWhole ? [$from, $to] : null);
         $this->storeContacts($userId, $provider, $contacts);
@@ -100,13 +100,13 @@ class AccountSync
         // Mail is its own permission at the provider. An account connected before mail was asked for copies the rest and says so.
         $mail = null;
         if ($this->stopped($userId, $provider)) {
-            return ['ok' => false, 'message' => self::STOPPED, 'events' => count($events), 'contacts' => count($contacts)];
+            return ['ok' => false, 'message' => __(self::STOPPED), 'events' => count($events), 'contacts' => count($contacts)];
         }
         try {
             $mail = $kind === 'microsoft' ? $this->microsoftMail($client) : $this->googleMail($client);
             // A stop pressed while the mail was read saves no mail.
             if ($this->stopped($userId, $provider)) {
-                return ['ok' => false, 'message' => self::STOPPED, 'events' => count($events), 'contacts' => count($contacts)];
+                return ['ok' => false, 'message' => __(self::STOPPED), 'events' => count($events), 'contacts' => count($contacts)];
             }
             $this->storeMail($userId, $provider, $mail);
         } catch (\Throwable) {

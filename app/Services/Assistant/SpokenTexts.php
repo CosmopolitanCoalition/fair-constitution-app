@@ -31,7 +31,7 @@ class SpokenTexts
         }
         $provider = app()->bound(TextProvider::class) ? app(TextProvider::class) : new NoTextProvider;
         if (! $provider->ready($uid)) {
-            return NoTextProvider::NOT_SET_UP;
+            return __(NoTextProvider::NOT_SET_UP);
         }
         if ($read) {
             // Reading goes on to the texts page and the assistant. This class only dictates.

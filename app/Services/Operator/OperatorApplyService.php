@@ -136,7 +136,7 @@ class OperatorApplyService
             // supervisor probably isn't running — the UI surfaces that hint.
             'supervisor_seen' => $running !== null || $done !== null || $failed !== null,
             'applyable' => array_map(
-                fn ($k, $s) => ['key' => $k, 'label' => $s['label'], 'recreate' => $s['recreate']],
+                fn ($k, $s) => ['key' => $k, 'label' => __($s['label']), 'recreate' => $s['recreate']],
                 array_keys(self::APPLYABLE),
                 array_values(self::APPLYABLE),
             ),

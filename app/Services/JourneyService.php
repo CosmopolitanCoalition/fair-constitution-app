@@ -189,7 +189,7 @@ class JourneyService
         }
         if (! in_array($step, $this->recordedSteps($user, $journeyId), true)) {
             throw ValidationException::withMessages([
-                'step' => self::NOT_ON_RECORD,
+                'step' => __(self::NOT_ON_RECORD),
             ]);
         }
 
@@ -208,7 +208,7 @@ class JourneyService
         throw ValidationException::withMessages([
             'step' => $progress?->completed_at !== null
                 ? __('This journey is complete: its steps are frozen on your record.')
-                : self::NOT_ON_RECORD,
+                : __(self::NOT_ON_RECORD),
         ]);
     }
 

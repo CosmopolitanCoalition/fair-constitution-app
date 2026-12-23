@@ -80,7 +80,7 @@ class WorkoutLive
         }
         $out = $this->sessions->start($userId, $programId, $dayId, $name);
         if ($out['error'] !== null) {
-            return ['state' => $this->state($userId), 'error' => $out['error'], 'running' => $out['error'] === WorkoutSessions::ONE_LIVE];
+            return ['state' => $this->state($userId), 'error' => $out['error'], 'running' => $out['error'] === __(WorkoutSessions::ONE_LIVE)];
         }
         $this->feed->record($userId, 'workout', (string) $out['id'], 'added');
 
@@ -137,7 +137,7 @@ class WorkoutLive
             return ['state' => null, 'error' => __('No workout is running.'), 'said' => ''];
         }
         if ($rev !== null && $rev !== (int) $row->live_rev) {
-            return ['state' => $this->state($userId), 'error' => self::CHANGED, 'said' => '', 'conflict' => true];
+            return ['state' => $this->state($userId), 'error' => __(self::CHANGED), 'said' => '', 'conflict' => true];
         }
         if ($act === 'toggle') {
             $act = $row->paused_at !== null ? 'resume' : 'pause';
@@ -155,7 +155,7 @@ class WorkoutLive
         }
 
         return ['state' => $this->state($userId), 'error' => $out['error'], 'said' => $out['said']]
-            + ($out['error'] === self::CHANGED ? ['conflict' => true] : []);
+            + ($out['error'] === __(self::CHANGED) ? ['conflict' => true] : []);
     }
 
     // ── The steps ────────────────────────────────────────────────────────────────────────────
@@ -208,7 +208,7 @@ class WorkoutLive
         try {
             DB::transaction(function () use ($row, $userId, $data, $nextIndex, $nextSet) {
                 if (! $this->claim($row, ['live_index' => $nextIndex, 'live_set' => $nextSet, 'rest_ends_at' => null, 'rest_left_seconds' => null, 'rest_timer_id' => null])) {
-                    throw new \DomainException(self::CHANGED);
+                    throw new \DomainException(__(self::CHANGED));
                 }
                 $out = $this->sessions->recordSet($userId, (string) $row->id, $data);
                 if ($out['error'] !== null) {
@@ -252,7 +252,7 @@ class WorkoutLive
         }
         $to = $by > 0 ? $index + 1 : min($index, $count) - 1;
         if (! $this->claim($row, ['live_index' => $to, 'live_set' => 1, 'rest_ends_at' => null, 'rest_left_seconds' => null, 'rest_timer_id' => null])) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         $this->cancelRest($userId, $row);
         if ($to >= $count) {
@@ -275,7 +275,7 @@ class WorkoutLive
         $set += $restLive ? ['rest_ends_at' => null, 'rest_left_seconds' => $rest['seconds_left']]
             : ['rest_ends_at' => null, 'rest_left_seconds' => null, 'rest_timer_id' => null];
         if (! $this->claim($row, $set)) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         if ($row->rest_timer_id !== null && Timers::ready()) {
             $restLive ? $this->timers->pause($userId, (string) $row->rest_timer_id) : $this->timers->cancel($userId, (string) $row->rest_timer_id);
@@ -295,7 +295,7 @@ class WorkoutLive
         $ends = $left > 0 ? now()->utc()->addSeconds($left) : null;
         $set += ['rest_ends_at' => $ends, 'rest_left_seconds' => null];
         if (! $this->claim($row, $set)) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         if ($ends !== null && $row->rest_timer_id !== null && Timers::ready()) {
             $timer = $this->timers->resume($userId, (string) $row->rest_timer_id);
@@ -312,7 +312,7 @@ class WorkoutLive
     private function end(string $userId, object $row): array
     {
         if (! $this->claim($row, ['rest_ends_at' => null, 'rest_left_seconds' => null, 'rest_timer_id' => null, 'paused_at' => null])) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         $this->cancelRest($userId, $row);
         $said = $this->sessions->finish($userId, (string) $row->id, 'done');

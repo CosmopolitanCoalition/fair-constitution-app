@@ -206,7 +206,7 @@ class Bundles
     /** @return array<string, mixed>|null one bundle with its id, or null when it does not exist */
     public static function find(string $bundleId): ?array
     {
-        return isset(self::CATALOG[$bundleId]) ? ['id' => $bundleId] + self::CATALOG[$bundleId] : null;
+        return isset(self::CATALOG[$bundleId]) ? ['id' => $bundleId] + \App\Support\Words::of(self::CATALOG[$bundleId], ['name', 'note']) : null;
     }
 
     /**
@@ -371,7 +371,7 @@ class Bundles
             }
             $free = $host['memory_free_mb'] ?? null;
             $tiles[] = [
-                'id' => $id, 'name' => $bundle['name'], 'note' => $bundle['note'], 'kit' => $bundle['kit'],
+                'id' => $id, 'name' => \App\Support\Words::of($bundle['name']), 'note' => __($bundle['note']), 'kit' => $bundle['kit'],
                 'node' => $node[$id] ?? 'open', 'on' => ($node[$id] ?? null) === 'installed',
                 'programs' => BundlePrograms::forBundle($id),
                 'memory_bytes' => $kind === 'none' ? null : $memory, 'memory_kind' => $kind, 'disk_bytes' => $disk,

@@ -441,7 +441,7 @@ class TwilioVoice
         $this->mark($call, 'recording', __('Incoming call. The caller may leave a voicemail.'));
 
         return self::twiml(
-            '<Say>'.self::x($cfg['greeting'] !== '' ? $cfg['greeting'] : self::GREETING).'</Say>'
+            '<Say>'.self::x($cfg['greeting'] !== '' ? $cfg['greeting'] : __(self::GREETING)).'</Say>'
             .'<Record maxLength="'.self::MAX_RECORD_SECONDS.'" playBeep="true"'
             .' action="'.self::x(TwilioChannel::hook($channel, 'record', (string) $call->id)).'"'
             .' recordingStatusCallback="'.self::x(TwilioChannel::hook($channel, 'recording', (string) $call->id)).'"/>'

@@ -95,9 +95,9 @@ class PublishTools
 
     public const DECK_STAYS = 'The deck is a draft in the project. Nothing leaves this box.';
 
-    public const DRAFTS_ONLY = 'Only drafts are made. No tool approves or sends a post. You approve each post on the Outside posts page ('.self::PAGE.').';
+    public const DRAFTS_ONLY = 'Only drafts are made. No tool approves or sends a post. You approve each post on the Outside posts page (:page).';
 
-    public const TIME_ONLY = 'Only the time changes. The post stays a draft and waits for its own approval on the Outside posts page ('.self::PAGE.'). An approved post loses its approval and waits again.';
+    public const TIME_ONLY = 'Only the time changes. The post stays a draft and waits for its own approval on the Outside posts page (:page). An approved post loses its approval and waits again.';
 
     private ?bool $hasDescription = null;
 
@@ -172,7 +172,7 @@ class PublishTools
         } catch (\Throwable $e) {
             report($e);
 
-            return self::NOT_READY;
+            return __(self::NOT_READY);
         }
     }
 
@@ -290,7 +290,7 @@ class PublishTools
             $llm = $this->models->forUser($me);
         }
         $out['made_by'] = $llm !== null ? 'your own model connection writes the first draft' : 'the template: six slides with their headings and your words; nothing is invented';
-        $out['sending'] = self::DECK_STAYS;
+        $out['sending'] = __(self::DECK_STAYS);
         if ($row !== null && count(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain((string) $row['name']))) > 1) {
             $out['project_id'] = (string) $row['id'];
         }
@@ -308,7 +308,7 @@ class PublishTools
     private function deckPlan(User $user, array $args): array
     {
         if (! $this->decks->ready()) {
-            return ['problem' => self::NOT_READY];
+            return ['problem' => __(self::NOT_READY)];
         }
         $me = (string) $user->getKey();
         $title = null;
@@ -342,7 +342,7 @@ class PublishTools
             return ['problem' => __('That project was not found.')];
         }
         if (! $this->projects->manages($user, $p)) {
-            return ['problem' => self::NOT_OWNER];
+            return ['problem' => __(self::NOT_OWNER)];
         }
         if ($p->status !== 'active') {
             return ['problem' => __('Bring the project back from the archive first.')];
@@ -455,7 +455,7 @@ class PublishTools
                 $out['project_id'] = (string) $p->id;
             }
         }
-        $out['sending'] = self::DRAFTS_ONLY;
+        $out['sending'] = __(self::DRAFTS_ONLY, ['page' => self::PAGE]);
 
         return $out;
     }
@@ -469,10 +469,10 @@ class PublishTools
     private function draftPlan(User $user, array $args): array
     {
         if (! $this->projects->ready()) {
-            return ['problem' => self::NOT_READY];
+            return ['problem' => __(self::NOT_READY)];
         }
         if (! $this->posts->ready()) {
-            return ['problem' => self::POSTS_NOT_READY];
+            return ['problem' => __(self::POSTS_NOT_READY)];
         }
         [$row, $problem] = $this->exactProject($user, self::str($args, 'project'), self::str($args, 'project_id'));
         if ($problem !== null) {
@@ -486,7 +486,7 @@ class PublishTools
         // The posts belong to the owner of the project: the person, or the organization.
         $postOwner = $ownerKind === MediaOwnerFolder::PERSON ? 'user' : 'organization';
         if (! $this->posts->mayDraft($user, $postOwner, $ownerId)) {
-            return ['problem' => self::NOT_OWNER];
+            return ['problem' => __(self::NOT_OWNER)];
         }
         $accounts = $this->accounts->choices($postOwner, $ownerId);
         if ($accounts === []) {
@@ -606,7 +606,7 @@ class PublishTools
         // A time given with its own zone ("...Z") is turned into the person's zone first, so the card and the act agree.
         $out['time'] = $at !== null ? $at->setTimezone($tz)->format('Y-m-d H:i') : $time;
         $out['time_zone'] = $tz;
-        $out['sending'] = self::TIME_ONLY;
+        $out['sending'] = __(self::TIME_ONLY, ['page' => self::PAGE]);
 
         // The card shows the values in their fixed order.
         $ordered = [];
@@ -628,7 +628,7 @@ class PublishTools
     private function schedulePlan(User $user, array $args): array
     {
         if (! $this->posts->ready()) {
-            return ['problem' => self::POSTS_NOT_READY];
+            return ['problem' => __(self::POSTS_NOT_READY)];
         }
         $platform = $this->platformKey(self::str($args, 'platform'));
         if ($platform === null) {
@@ -693,7 +693,7 @@ class PublishTools
     public function queue(User $user): array
     {
         if (! $this->posts->ready()) {
-            return ['text' => self::POSTS_NOT_READY, 'data' => []];
+            return ['text' => __(self::POSTS_NOT_READY), 'data' => []];
         }
         $me = (string) $user->getKey();
         $tz = self::zone($user);
@@ -833,12 +833,12 @@ class PublishTools
     private function exactProject(User $user, string $given, string $id = ''): array
     {
         if (! $this->projects->ready()) {
-            return [null, self::NOT_READY];
+            return [null, __(self::NOT_READY)];
         }
         $seen = $this->projects->listing($user)['projects'];
         $given = trim($given);
         if (self::meansThis($given)) {
-            return [null, self::NO_THIS];
+            return [null, __(self::NO_THIS)];
         }
         if ($given === '') {
             if (count($seen) === 1) {

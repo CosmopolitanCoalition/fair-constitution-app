@@ -241,11 +241,11 @@ class ExerciseLibrary
     {
         return [
             'id' => (string) $r->id,
-            'name' => (string) $r->name,
+            'name' => $r->user_id === null ? \App\Support\Words::of((string) $r->name) : (string) $r->name,
             'muscles' => (string) $r->muscles,
             'equipment' => (string) $r->equipment,
             'measure' => (string) $r->measure,
-            'description' => (string) $r->description,
+            'description' => $r->user_id === null ? \App\Support\Words::of((string) $r->description) : (string) $r->description,
             'own' => $r->user_id !== null && (string) $r->user_id === $userId,
             'link' => $url,
         ];

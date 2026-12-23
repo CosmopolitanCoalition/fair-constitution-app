@@ -414,14 +414,14 @@ class CopyRestore
         foreach ($parts as $p) {
             $sealed = $sealedOf($p);
             if (! is_string($sealed) || $sealed === '') {
-                return self::MISSING;
+                return __(self::MISSING);
             }
             if (! hash_equals($p[3], hash('sha256', $sealed))) {
-                return self::CHANGED;
+                return __(self::CHANGED);
             }
             $plain = $this->seal->open($key, (string) $copy->id, $p[0], (int) $p[4], $sealed);
             if ($plain === null) {
-                return self::CHANGED;
+                return __(self::CHANGED);
             }
             $rows = [];
             foreach (explode("\n", $plain) as $line) {

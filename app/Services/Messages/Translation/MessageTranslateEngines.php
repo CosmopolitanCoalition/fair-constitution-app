@@ -60,7 +60,7 @@ class MessageTranslateEngines
             return ['engine' => ['kind' => 'model', 'id' => 'self_hosted', 'shared' => false, 'llm' => $local]];
         }
 
-        return ['refusal' => $private ? self::NOT_FOR_PRIVATE : self::NO_CONNECTION];
+        return ['refusal' => $private ? __(self::NOT_FOR_PRIVATE) : __(self::NO_CONNECTION)];
     }
 
     /** True when the node has a real translation engine. */

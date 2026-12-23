@@ -96,6 +96,6 @@ class CommandTurn
     /** The last check of an answer that no model made: it never names a locked item. */
     public static function seal(string $userId, string $text): string
     {
-        return (string) rescue(fn () => app(LockedAnswers::class)->seal($userId, ['text' => $text])['text'], LockedAnswers::CLOSED, false);
+        return (string) rescue(fn () => app(LockedAnswers::class)->seal($userId, ['text' => $text])['text'], __(LockedAnswers::CLOSED), false);
     }
 }

@@ -149,7 +149,7 @@ class MeshGateService
     public function channels(?string $scopeJurisdictionId = null): array
     {
         $serverId = $this->identity->serverId();
-        $catalog = (array) config('mesh_channels', []);
+        $catalog = \App\Support\Words::of((array) config('mesh_channels', []));
         $out = [];
 
         foreach (InstanceCapability::CHANNELS as $cap) {
@@ -218,7 +218,7 @@ class MeshGateService
      */
     public function roles(?string $scopeJurisdictionId = null): array
     {
-        $catalog = (array) config('mesh_roles', []);
+        $catalog = \App\Support\Words::of((array) config('mesh_roles', []));
         $byCap = [];
         foreach ($this->channels($scopeJurisdictionId) as $c) {
             $byCap[$c['capability']] = $c['state'];

@@ -46,7 +46,7 @@ class NodeBundlesController extends Controller
                 foreach (BundlePrograms::forBundle($data['bundle']) as $programId) {
                     // Lane bundle-check (W-0747): a program its install check holds is not started until the operator confirms the check.
                     if ($state === 'installed' && ! app(\App\Services\Node\BundleCheck\BundleChecks::class)->cleared($programId)) {
-                        $held[] = (string) BundlePrograms::PROGRAMS[$programId]['name'];
+                        $held[] = \App\Support\Words::of((string) BundlePrograms::PROGRAMS[$programId]['name']);
 
                         continue;
                     }

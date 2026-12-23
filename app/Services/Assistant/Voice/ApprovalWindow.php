@@ -97,10 +97,10 @@ class ApprovalWindow
         $confirm = app(SpokenConfirmation::class);
         if ($yes && $a->risk === 'high') {
             if (! $confirm->covers($a) || ! $confirm->wasRead($userId, (string) $a->id, $keyId)) {
-                return ['said' => SpokenConfirmation::NOT_READ, 'tool' => null];
+                return ['said' => __(SpokenConfirmation::NOT_READ), 'tool' => null];
             }
             if (! SpokenConfirmation::clearYes($t)) {
-                return ['said' => SpokenConfirmation::UNCLEAR, 'tool' => null];
+                return ['said' => __(SpokenConfirmation::UNCLEAR), 'tool' => null];
             }
         }
         if ($a->risk === 'high') {

@@ -50,7 +50,7 @@ class PlatformRules
      */
     public function for(string $platform): ?array
     {
-        $base = config('outside_posts.platforms.'.$platform);
+        $base = \App\Support\Words::of(config('outside_posts.platforms.'.$platform), ['label', 'help', 'hint', 'note']);
         if (! is_array($base) || ! in_array($platform, $this->platforms(), true)) {
             return null;
         }

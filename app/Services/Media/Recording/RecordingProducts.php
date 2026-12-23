@@ -190,10 +190,10 @@ class RecordingProducts
     {
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
-            return self::NOT_FOUND;
+            return __(self::NOT_FOUND);
         }
         if (! $this->projects->manages($user, $p)) {
-            return self::MANAGERS_ONLY;
+            return __(self::MANAGERS_ONLY);
         }
         $item = $this->takesItem((string) $p->id, $takesId);
         if ($item === null) {
@@ -234,14 +234,14 @@ class RecordingProducts
     {
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p) || ! Str::isUuid($recordingId)) {
-            return [null, self::NOT_FOUND];
+            return [null, __(self::NOT_FOUND)];
         }
         if (! $this->projects->manages($user, $p)) {
-            return [null, self::MANAGERS_ONLY];
+            return [null, __(self::MANAGERS_ONLY)];
         }
         $ok = DB::table(ContentProjects::ITEMS)->where('id', $recordingId)->where('project_id', $p->id)->whereIn('kind', self::SOURCES)->whereNull('deleted_at')->exists();
 
-        return $ok ? [$p, null] : [null, self::NOT_FOUND];
+        return $ok ? [$p, null] : [null, __(self::NOT_FOUND)];
     }
 
     /** @return Collection<int, object> the items of a project, oldest first */

@@ -109,7 +109,7 @@ class VerifyPeerSignature
             }
             // Lane node-block-receipts (W-0691): a blocked node cannot come back under a new key either.
             if (PeerBlocks::blocks($serverId)) {
-                $this->refuse($request, $serverId, 'blocked', 403, PeerBlocks::ANSWER);
+                $this->refuse($request, $serverId, 'blocked', 403, __(PeerBlocks::ANSWER));
             }
             if ($nonce !== '' && ! PeerSignatureV2::claimNonce($serverId, $nonce)) {
                 $this->refuse($request, $serverId, 'replayed', 401, __('Federation request already received.'));
@@ -145,7 +145,7 @@ class VerifyPeerSignature
         // Lane node-block-receipts (W-0691): a blocked node gets one answer to every signed request.
         // The check is made at arrival, so a request signed before the block is refused too.
         if (PeerBlocks::blocks($serverId)) {
-            $this->refuse($request, $serverId, 'blocked', 403, PeerBlocks::ANSWER);
+            $this->refuse($request, $serverId, 'blocked', 403, __(PeerBlocks::ANSWER));
         }
 
         if ($nonce !== '' && ! PeerSignatureV2::claimNonce($serverId, $nonce)) {

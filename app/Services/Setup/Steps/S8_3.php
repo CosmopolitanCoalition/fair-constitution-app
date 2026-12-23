@@ -71,8 +71,8 @@ class S8_3 extends BaseStepPage
             $governed = InstanceCapability::isGoverned($cap);
             $channels[] = [
                 'capability' => $cap,
-                'label' => (string) (config('mesh_channels.'.$cap.'.label') ?? $cap),
-                'what' => (string) (config('mesh_channels.'.$cap.'.what') ?? ''),
+                'label' => \App\Support\Words::of((string) (config('mesh_channels.'.$cap.'.label') ?? $cap)),
+                'what' => \App\Support\Words::of((string) (config('mesh_channels.'.$cap.'.what') ?? '')),
                 'governed' => $governed,
                 'established' => false,
                 'needs_setup' => in_array($cap, ['broker.dns', 'broker.tls', 'matrix.homeserver', 'voice.sfu'], true),
@@ -178,7 +178,7 @@ class S8_3 extends BaseStepPage
     /** The channel names for an error, from the channel config. */
     private function labels(array $caps): string
     {
-        return implode(', ', array_map(fn (string $cap) => (string) (config('mesh_channels.'.$cap.'.label') ?? $cap), $caps));
+        return implode(', ', array_map(fn (string $cap) => \App\Support\Words::of((string) (config('mesh_channels.'.$cap.'.label') ?? $cap)), $caps));
     }
 
     /** The channels with their state. An empty list when the mesh tables cannot be read. */

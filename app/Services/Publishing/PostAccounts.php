@@ -159,13 +159,13 @@ class PostAccounts
     {
         $actor = Str::isUuid($actorId) ? User::query()->find($actorId) : null;
         if ($actor === null) {
-            return self::APPROVER_GONE;
+            return __(self::APPROVER_GONE);
         }
         $uses = self::usesFor(PostDraft::fromRow($post));
         $key = app(OrgAccounts::class)->key((string) $post->account_ref, $actor, $uses, $no, __('Outside post :post_id.', ['post_id' => (string) $post->id]));
         if ($key === null) {
             return ($no['reason'] ?? null) === 'Not an officer or staff member.'
-                ? self::APPROVER_LEFT
+                ? __(self::APPROVER_LEFT)
                 : (string) ($no['message'] ?? __('The account could not be opened.'));
         }
 

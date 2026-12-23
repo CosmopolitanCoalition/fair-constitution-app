@@ -144,7 +144,7 @@ class SiteHosts
             throw new SiteRefused(__('This site has that host name already.'));
         }
         if (DB::table('site_hosts')->where('host_key', $host)->exists()) {
-            throw new SiteRefused(self::TAKEN);
+            throw new SiteRefused(__(self::TAKEN));
         }
         DB::table('site_hosts')->insert([
             'id' => (string) Str::uuid(), 'site_id' => $site->id, 'host' => $host, 'host_key' => null, 'state' => 'pending',
@@ -199,9 +199,9 @@ class SiteHosts
             }
         }
         if ($taken) {
-            DB::table('site_hosts')->where('id', $row->id)->update(['checked_at' => now(), 'note' => self::TAKEN, 'updated_at' => now()]);
+            DB::table('site_hosts')->where('id', $row->id)->update(['checked_at' => now(), 'note' => __(self::TAKEN), 'updated_at' => now()]);
 
-            return ['result' => 'taken', 'message' => self::TAKEN];
+            return ['result' => 'taken', 'message' => __(self::TAKEN)];
         }
         self::forget($host);
 

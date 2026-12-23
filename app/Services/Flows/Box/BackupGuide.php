@@ -44,7 +44,7 @@ final class BackupGuide
     {
         $owner = BoxOwner::is($holder);
         if (! $owner) {
-            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE, 'words' => self::NOT_OWNER];
+            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE, 'words' => __(self::NOT_OWNER)];
         }
         $s = $this->status->summary(true);
 

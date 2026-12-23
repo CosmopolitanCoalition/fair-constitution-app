@@ -82,8 +82,8 @@ class TranslationCoverageController extends Controller
              * for "the videos are dubbed in Spanish". Six cells cannot.
              */
             'matrix'     => $this->rankedMatrix($codes),
-            'modalities' => TranslationReviewService::MODALITIES,
-            'states'     => TranslationReviewService::STATES,
+            'modalities' => \App\Support\Words::of(TranslationReviewService::MODALITIES),
+            'states'     => \App\Support\Words::of(TranslationReviewService::STATES),
             'registry'   => array_intersect_key($registry, array_flip($codes)),
             'totals'     => [
                 'mapped'     => $counts['registered'] ?? count($registry),

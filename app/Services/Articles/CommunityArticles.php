@@ -82,7 +82,7 @@ class CommunityArticles
     public static function assertChangeable(object $row): void
     {
         if (self::isFixed($row)) {
-            throw new ArticleRefused(self::FIXED);
+            throw new ArticleRefused(__(self::FIXED));
         }
     }
 
@@ -168,7 +168,7 @@ class CommunityArticles
             throw new ArticleRefused(__('Write the article first. Add a summary or a block.'));
         }
         if (! $confirmed) {
-            throw new ArticleRefused(self::CONFIRM_FIRST);
+            throw new ArticleRefused(__(self::CONFIRM_FIRST));
         }
 
         try {

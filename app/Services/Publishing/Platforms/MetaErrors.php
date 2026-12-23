@@ -38,6 +38,6 @@ final class MetaErrors
         }
         [$sentence, $retry] = self::CODES[(int) $code];
 
-        return [str_replace(':name', $name, $sentence), $retry];
+        return [__($sentence, ['name' => $name]), $retry];
     }
 }

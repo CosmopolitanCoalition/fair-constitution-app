@@ -155,7 +155,7 @@ class CandidateValidation implements FormHandler
             'decision'         => 'rejected',
             'rejection_reason' => Candidacy::REJECTION_NO_RESIDENCY,
             'election_id'      => (string) $election->id,
-            'appeal'           => self::APPEAL_NOTICE,
+            'appeal'           => __(self::APPEAL_NOTICE),
         ];
     }
 }

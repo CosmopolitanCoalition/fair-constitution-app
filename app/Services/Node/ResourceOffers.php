@@ -384,7 +384,7 @@ class ResourceOffers
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         // The taker is the person who asked for the link on this node.
         if ($link === null || $link->direction !== 'local' || $link->requester_user_id === null || (string) $link->requester_user_id !== (string) $by->id) {
-            return self::NOT_LINKED;
+            return __(self::NOT_LINKED);
         }
         if ($amount < 1) {
             return __('Enter how much you want to use.');
@@ -424,7 +424,7 @@ class ResourceOffers
                 $offer = DB::table(self::OFFERS)->where('id', $use->offer_id)->lockForUpdate()->first();
                 $link = DB::table('peer_links')->where('id', $use->link_id)->first();
                 if ($offer === null || $link === null) {
-                    return self::NOT_LINKED;
+                    return __(self::NOT_LINKED);
                 }
                 if (($problem = $this->mayUse($offer, $link, (int) $use->amount)) !== null) {
                     return $problem;
@@ -508,7 +508,7 @@ class ResourceOffers
             $offer = DB::table(self::OFFERS)->where('id', $offerId)->lockForUpdate()->first();
             $link = DB::table('peer_links')->where('id', $linkId)->first();
             if ($offer === null || $link === null || $link->direction !== 'incoming') {
-                return [self::NOT_LINKED, null];
+                return [__(self::NOT_LINKED), null];
             }
             if (($problem = $this->mayUse($offer, $link, $amount)) !== null) {
                 return [$problem, null];
@@ -803,7 +803,7 @@ class ResourceOffers
         }
         $scope = self::RESOURCES[$offer->resource]['scope'] ?? null;
         if ($scope === null || ! $this->linkFits($link, $offer) || ! $this->links->allows((string) $link->id, $scope)) {
-            return self::NOT_LINKED;
+            return __(self::NOT_LINKED);
         }
         $left = max(0, (int) $offer->amount - $this->used((string) $offer->id));
         if ($amount > $left) {

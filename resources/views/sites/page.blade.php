@@ -1,6 +1,6 @@
 {{-- Lane sites (W-0748): one public page of a site. Every value an owner wrote is printed with {{ }}. --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -45,12 +45,12 @@
         </div>
     @endforeach
     @if ($preview)
-        <p class="site-preview" role="status">Preview. Visitors do not see this version until you publish it.</p>
+        <p class="site-preview" role="status">{{ __('Preview. Visitors do not see this version until you publish it.') }}</p>
     @endif
     <header class="site-head">
         <a class="site-name" href="{{ $home }}">{{ $siteTitle }}</a>
         @if (count($menu) > 0)
-            <nav aria-label="Site menu">
+            <nav aria-label="{{ __('Site menu') }}">
                 <ul class="site-menu">
                     @foreach ($menu as $item)
                         <li><a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['title'] }}</a></li>

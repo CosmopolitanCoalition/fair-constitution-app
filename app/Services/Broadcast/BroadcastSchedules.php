@@ -102,7 +102,7 @@ class BroadcastSchedules
         }
         // Lane post-org-join: one room holds one scheduled broadcast at a time. A schedule that ends when the next one starts does not overlap.
         if ($this->overlaps($room, $starts, $ends)) {
-            return ['error' => self::OVERLAP, 'status' => 422];
+            return ['error' => __(self::OVERLAP), 'status' => 422];
         }
 
         $accounts = collect($this->targets->accounts($uid))->keyBy('key');
@@ -149,7 +149,7 @@ class BroadcastSchedules
             return true;
         });
         if (! $written) {
-            return ['error' => self::OVERLAP, 'status' => 422];
+            return ['error' => __(self::OVERLAP), 'status' => 422];
         }
 
         return ['schedule' => DB::table('broadcast_schedules')->find($id)];

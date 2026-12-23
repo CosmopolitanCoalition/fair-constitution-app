@@ -57,7 +57,7 @@ class EventsBlock extends BaseBlock
             $shown++;
             $private = $private || $rule !== '';
             $start = CarbonImmutable::parse((string) $r->starts_at, 'UTC')->setTimezone($zone);
-            $months[$start->format('F Y')][] = [
+            $months[$start->translatedFormat('F Y')][] = [
                 'title' => (string) $r->title, 'when' => SiteEvents::when($r, $zone), 'date' => $start->toDateString(),
                 'location' => (string) ($r->location ?? ''), 'members' => $rule !== '',
                 'url' => $ctx->base.'/'.SiteEvents::EVENT_PATH.'/'.$r->id,

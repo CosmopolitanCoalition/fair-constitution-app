@@ -419,14 +419,13 @@ class DataExport
             'Your data from '.config('app.name', 'Statecraft'),
             __('Made on :to_date_time_string UTC.', ['to_date_time_string' => now()->toDateTimeString()]),
             '',
-            'This archive holds your own data: what you wrote, what you keep, and your own copy of',
-            'conversations you are in. It does not hold data of other people, any password, key or',
-            'secret, or any ballot. Every file is plain text or your own file.',
+            __('This archive holds your own data: what you wrote, what you keep, and your own copy of conversations you are in.'),
+            __('It does not hold data of other people, any password, key or secret, or any ballot. Every file is plain text or your own file.'),
             '',
-            'The files:',
+            __('The files:'),
         ];
         foreach (ExportSections::README as $file => $what) {
-            $lines[] = '  '.str_pad($file, 32).' '.$what;
+            $lines[] = '  '.str_pad($file, 32).' '.__($what);
         }
         if (! $row->include_media) {
             $lines[] = '';

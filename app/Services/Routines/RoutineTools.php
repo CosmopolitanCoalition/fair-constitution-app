@@ -164,12 +164,12 @@ class RoutineTools
                 continue;
             }
             $kit = (string) $tool['toolkit'];
-            $groups[$kit] ??= ['id' => $kit, 'name' => (string) (ToolCatalog::TOOLKITS[$kit]['name'] ?? $kit), 'note' => (string) (ToolCatalog::TOOLKITS[$kit]['note'] ?? ''), 'tools' => []];
+            $groups[$kit] ??= ['id' => $kit, 'name' => \App\Support\Words::of((string) (ToolCatalog::TOOLKITS[$kit]['name'] ?? $kit)), 'note' => \App\Support\Words::of((string) (ToolCatalog::TOOLKITS[$kit]['note'] ?? '')), 'tools' => []];
             $groups[$kit]['tools'][] = [
                 'id' => (string) $tool['id'], 'name' => (string) $tool['name'], 'does' => (string) $tool['does'],
                 'reads' => (string) $tool['reads'], 'writes' => (string) $tool['writes'],
                 // The values the page asks for. Null means free name and value pairs.
-                'args' => self::ARGS[$tool['id']] ?? null,
+                'args' => \App\Support\Words::of(self::ARGS[$tool['id']] ?? null, ['label', 'hint']),
                 // Whether a step of this tool changes something: never, always, or by its action.
                 'changes' => $tool['class'] === 'R' ? 'never' : (isset(self::READS_WHEN[$tool['id']]) && $tool['class'] === 'W' ? 'by_action' : 'always'),
                 'reads_action' => self::READS_WHEN[$tool['id']][0] ?? null,
@@ -280,19 +280,19 @@ class RoutineTools
                     $needed = $needed || (string) ($out[$other] ?? '') === $is;
                 }
                 if ($needed) {
-                    return __('Fill in: :label.', ['label' => $def['label']]);
+                    return __('Fill in: :label.', ['label' => __($def['label'])]);
                 }
 
                 continue;
             }
             if ($def['type'] === 'integer') {
                 if (! is_numeric($value)) {
-                    return __(':label needs a number.', ['label' => $def['label']]);
+                    return __(':label needs a number.', ['label' => __($def['label'])]);
                 }
                 $out[$name] = max((int) $def['min'], min((int) $def['max'], (int) $value));
             } elseif ($def['type'] === 'choice') {
                 if (! in_array((string) $value, $def['options'], true)) {
-                    return __(':label needs one of the listed choices.', ['label' => $def['label']]);
+                    return __(':label needs one of the listed choices.', ['label' => __($def['label'])]);
                 }
                 $out[$name] = (string) $value;
             } else {

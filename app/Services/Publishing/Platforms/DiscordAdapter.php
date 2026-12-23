@@ -110,6 +110,6 @@ class DiscordAdapter extends HttpPlatformAdapter
     {
         $code = $r->json('code');
 
-        return is_numeric($code) ? (self::CODES[(int) $code] ?? null) : null;
+        return is_numeric($code) ? \App\Support\Words::of(self::CODES[(int) $code] ?? null) : null;
     }
 }

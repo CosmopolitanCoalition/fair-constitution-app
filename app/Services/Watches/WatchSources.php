@@ -43,7 +43,7 @@ class WatchSources
                 'device' => $this->device($uid, $spec),
                 'timer' => $this->timer($uid, (string) $spec['subject']),
                 'calendar' => $this->event($uid, (string) $spec['subject']),
-                default => ['say' => WatchWords::QUESTION],
+                default => ['say' => __(WatchWords::QUESTION)],
             };
         } catch (\Throwable) {
             return ['say' => __('The service did not answer. Try again in a moment.')];

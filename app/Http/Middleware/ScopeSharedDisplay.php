@@ -47,7 +47,7 @@ class ScopeSharedDisplay
             }
             // Work row W-0921: a ballot or a vote is marked on the person's own phone, never on a shared display.
             if (\App\Support\OwnPhone::refuses($request)) {
-                return $this->refuse($request, \App\Support\OwnPhone::REFUSAL, '/display');
+                return $this->refuse($request, __(\App\Support\OwnPhone::REFUSAL), '/display');
             }
 
             return $next($request);

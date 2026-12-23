@@ -380,6 +380,8 @@ class SitePublic
             'Content-Security-Policy' => "default-src 'none'; script-src {$script}; connect-src {$connect}; img-src {$img}; media-src 'self'; style-src 'nonce-{$nonce}'; base-uri 'none'; form-action {$formAction}; frame-ancestors 'self'",
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            // The fixed words of the page follow the language of the reader (W-0983).
+            'Vary' => 'Accept-Language',
         ];
     }
 }

@@ -114,7 +114,7 @@ final class BoxClaim
     public static function admit(Request $request, object $row, bool $write): object
     {
         if (! self::mayRead($request, $row)) {
-            throw new FlowRefusal(self::HELD, 423);
+            throw new FlowRefusal(__(self::HELD), 423);
         }
         if (self::holds($request, $row)) {
             // Renewed at most once a minute: a page that asks every few seconds writes little. A
@@ -134,7 +134,7 @@ final class BoxClaim
         // No claim, or one this device may take (mayTake). Only one of two devices that try at the
         // same moment wins: the update names the claim it replaces.
         if (! self::mayTake($request, $row)) {
-            throw new FlowRefusal(self::HELD, 423);
+            throw new FlowRefusal(__(self::HELD), 423);
         }
         $outside = ! StartPointAccess::local($request);
         $token = Str::random(64);
@@ -142,7 +142,7 @@ final class BoxClaim
             ->where(fn ($q) => empty($row->claim_hash) ? $q->whereNull('claim_hash') : $q->where('claim_hash', $row->claim_hash))
             ->update(['claim_hash' => hash('sha256', $token), 'claimed_at' => now(), 'claim_outside' => $outside]);
         if ($took !== 1) {
-            throw new FlowRefusal(self::HELD, 423);
+            throw new FlowRefusal(__(self::HELD), 423);
         }
         if ($request->hasSession()) {
             $request->session()->put(self::SESSION, $token);

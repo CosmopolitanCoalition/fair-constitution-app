@@ -40,8 +40,8 @@ class Conversations
         // Lane wb-turn-model: the answer keeps what answered it, where the box has the meta column. Both rows carry the column, so the insert has one shape.
         $meta = self::answeredMeta($reply);
         DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? TurnRedactor::BALLOT : $message, 'mode' => null, 'tool' => null, 'created_at' => $now] + ($meta === null ? [] : ['meta' => null]),
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? TurnRedactor::BALLOT : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()] + ($meta === null ? [] : ['meta' => $meta]),
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? __(TurnRedactor::BALLOT) : $message, 'mode' => null, 'tool' => null, 'created_at' => $now] + ($meta === null ? [] : ['meta' => null]),
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? __(TurnRedactor::BALLOT) : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()] + ($meta === null ? [] : ['meta' => $meta]),
         ]);
         $this->count($conversation->id, $reply['usage'] ?? null, 1);
         if ($this->pending($conversation)->count() > self::COMPACT_AFTER) {

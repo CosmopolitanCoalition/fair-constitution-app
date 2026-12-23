@@ -79,7 +79,7 @@ class MemoryRules
     public function refusal(string $uid, string $text, bool $shared): ?string
     {
         if ($shared) {
-            return self::SHARED;
+            return __(self::SHARED);
         }
         $locked = rescue(fn () => app(LockedAnswers::class), null, false);
         if ($locked === null) {
@@ -87,11 +87,11 @@ class MemoryRules
         }
         // A turn that read a locked item may carry its words in any form. Nothing from it is kept.
         if ((bool) rescue(fn () => $locked->used(), false, false)) {
-            return self::LOCKED;
+            return __(self::LOCKED);
         }
         // A text that names a locked item is refused. When the lock cannot be read, the text is refused too.
         if ((bool) rescue(fn () => $locked->mentions($uid, $text), true, false)) {
-            return self::LOCKED;
+            return __(self::LOCKED);
         }
 
         return null;

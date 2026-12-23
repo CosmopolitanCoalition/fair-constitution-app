@@ -446,10 +446,10 @@ class ContentProjects
     {
         $p = $this->find($id);
         if ($p === null || ! $this->sees((string) $user->getKey(), $p)) {
-            return [null, self::NOT_FOUND];
+            return [null, __(self::NOT_FOUND)];
         }
         if (! $this->manages($user, $p)) {
-            return [null, self::MANAGERS_ONLY];
+            return [null, __(self::MANAGERS_ONLY)];
         }
 
         return [$p, null];

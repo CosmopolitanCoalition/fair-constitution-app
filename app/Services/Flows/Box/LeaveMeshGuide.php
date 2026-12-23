@@ -44,7 +44,7 @@ final class LeaveMeshGuide
     private function state(FlowHolder $holder, bool $owner): array
     {
         if (! $owner) {
-            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE, 'words' => self::NOT_OWNER];
+            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE, 'words' => __(self::NOT_OWNER)];
         }
         $rows = $this->rows($holder);
         if ($rows === []) {
@@ -72,7 +72,7 @@ final class LeaveMeshGuide
     private function end(FlowHolder $holder, bool $owner, string $name): array
     {
         if (! $owner) {
-            return ['status' => 'refused', 'reason' => self::NOT_OWNER];
+            return ['status' => 'refused', 'reason' => __(self::NOT_OWNER)];
         }
         $found = array_values(array_filter($this->rows($holder), fn ($l) => mb_strtolower((string) $l['node']) === mb_strtolower($name)));
         if ($name === '' || $found === []) {

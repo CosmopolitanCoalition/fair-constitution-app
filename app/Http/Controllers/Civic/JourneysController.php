@@ -41,7 +41,7 @@ class JourneysController extends Controller
             ->get()
             ->keyBy('journey_id');
 
-        $journeys = collect(config('cga.journeys', []))
+        $journeys = collect(\App\Support\Words::of(config('cga.journeys', [])))
             ->map(function (array $journey, string $id) use ($progressByJourney) {
                 /** @var JourneyProgress|null $progress */
                 $progress = $progressByJourney->get($id);
@@ -68,7 +68,7 @@ class JourneysController extends Controller
 
     public function show(Request $request, string $id): Response
     {
-        $journey = config("cga.journeys.{$id}");
+        $journey = \App\Support\Words::of(config("cga.journeys.{$id}"));
         abort_if(! is_array($journey), 404);
 
         $user     = $request->user();

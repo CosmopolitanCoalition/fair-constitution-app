@@ -111,7 +111,7 @@ class OrgCredentialGrants
     public function grant(User $by, string $organizationId, string $credentialId, string $memberId, array $uses, int $days): ?string
     {
         if (! $this->mayGrant($by, $organizationId)) {
-            return self::NOT_YOURS;
+            return __(self::NOT_YOURS);
         }
         $credential = $this->credential($organizationId, $credentialId);
         if ($credential === null) {
@@ -160,7 +160,7 @@ class OrgCredentialGrants
     public function withdraw(User $by, string $organizationId, string $grantId): ?string
     {
         if (! $this->mayGrant($by, $organizationId)) {
-            return self::NOT_YOURS;
+            return __(self::NOT_YOURS);
         }
         $grant = Str::isUuid($grantId) ? DB::table('credential_grants')->where('id', $grantId)->whereNull('revoked_at')->where('grantee_type', 'user')->first() : null;
         $credential = $grant !== null ? $this->credential($organizationId, (string) $grant->credential_id) : null;

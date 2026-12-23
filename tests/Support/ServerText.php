@@ -61,6 +61,9 @@ final class ServerText
         '#^app/Services/VoteCountingService\.php#' => 'The counting engine. A refusal here is a fault of the caller.',
         '#/SubforumReconciler\.php\#gatherLiveObjects$#' => 'The names of stored rooms. The reconciler compares them with the names it makes, so they keep one language.',
         '#^app/Services/Mesh/(TwoNodeRows|TwoNodeCheck)\.php#' => 'The report of the two-box check, a file for a developer.',
+        '#^app/Services/Assistant/ModuleDocs\.php#' => 'Writes the documents under docs/, which are in English.',
+        '#^(config/(cga/education|constitution/vote_types)\.php|app/Services/Flows/Offers/OfferFacts\.php\#NO_PLACE|app/Services/Flows/Offers/OfferRules\.php\#NO_GUIDE|app/Services/DataReviewService\.php\#DECISION_VALUES)#' => 'Notes beside a rule, for the reader of the code or of the command line. No page shows them.',
+        '#^app/Services/Node/TemplateOrganizations\.php\#ORGS$#' => 'The stored record of an organization: its own words.',
         '#^app/Services/I18n/LanguagePackageCatalog\.php\#(readme|instructions|export|NAMESPACE_CONTEXT)$#' => 'The text for the translator in a language package. It is the English source by design.',
         '#^app/Services/Assistant/AssistantService\.php\#(viaModel|instructions|summarize|remembered|rightNow|guide|toolSchemas)$#' => 'Text for the language model.',
         '#^app/Services/Assistant/(SetupGuide\.php\#promptLines|ThisItem\.php\#line|Memories\.php\#promptBlock|Publish/PostDraftWriter\.php\#instructions|Brain/(AgentQuestionBrain|CodingAgentBrain)\.php\#(prompt|SPOKEN)|Brain/BrainSwitch\.php\#since|ReadContent\.php\#RULE)$#' => 'Text for the language model.',
@@ -78,6 +81,9 @@ final class ServerText
     {
         $this->printer = new Standard;
     }
+
+    /** Data files outside config/: a script writes them, so their text is read like the text of a config file. */
+    private const DATA_FILES = ['app/Services/Assistant/Forms/derived_fields.php'];
 
     /** Is this place on the list of allowed cases? */
     public static function allowed(string $path, string $fn): bool
@@ -117,7 +123,7 @@ final class ServerText
     {
         $out = [];
         foreach ($this->scan($code) as $f) {
-            if (str_starts_with($path, 'config/')) {
+            if (str_starts_with($path, 'config/') || in_array($path, self::DATA_FILES, true)) {
                 $f['kind'] = 'static';
             }
             if (! self::allowed($path, $f['fn'])) {
@@ -513,7 +519,9 @@ final class ServerText
             $p = $p->getAttribute('parent');
         }
         if ($p instanceof Node\ArrayItem) {
-            return $p->value === $child && $p->key instanceof Scalar\String_ && in_array($p->key->value, self::LABEL_KEYS, true);
+            // Under "name" running code also stores the names of records. In a constant it is the name of a part of the product.
+            return $p->value === $child && $p->key instanceof Scalar\String_
+                && (in_array($p->key->value, self::LABEL_KEYS, true) || ($p->key->value === 'name' && $this->isStatic($node)));
         }
         if ($p instanceof Node\Arg) {
             $call = $p->getAttribute('parent');
@@ -546,7 +554,7 @@ final class ServerText
                 return true;
             }
             // A citation is the same in every language.
-            if (($p instanceof Expr\Assign && $p->var instanceof Expr\Variable && $p->var->name === 'citation') || ($p instanceof Node\ArrayItem && $p->key instanceof Scalar\String_ && $p->key->value === 'citation')) {
+            if (($p instanceof Expr\Assign && $p->var instanceof Expr\Variable && $p->var->name === 'citation') || ($p instanceof Node\ArrayItem && $p->key instanceof Scalar\String_ && $p->key->value === 'citation') || ($p instanceof Node\Const_ && $p->name->name === 'CITATION')) {
                 return true;
             }
             if ($p instanceof Expr\FuncCall && $p->name instanceof Node\Name) {

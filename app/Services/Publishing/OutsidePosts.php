@@ -355,7 +355,7 @@ class OutsidePosts
     {
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         if (! in_array((string) $row->state, self::OPEN, true)) {
             return ['ok' => false, 'status' => 422, 'message' => __('A post that is sending, sent or cancelled cannot be changed.')];
@@ -395,7 +395,7 @@ class OutsidePosts
     {
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         if ((string) $row->state !== 'draft') {
             return ['ok' => false, 'status' => 422, 'message' => __('Only a draft can be sent for approval.')];
@@ -423,7 +423,7 @@ class OutsidePosts
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)
             && ! $this->mayApprove($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         if (! $this->mayApprove($user, (string) $row->owner_type, (string) $row->owner_id)) {
             return ['ok' => false, 'status' => 403, 'message' => __('Only an officer of the organization approves its posts.')];
@@ -459,7 +459,7 @@ class OutsidePosts
     {
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         $done = DB::table(self::TABLE)->where('id', $row->id)->whereIn('state', self::OPEN)->update([
             'state' => 'cancelled', 'cancelled_at' => now(), 'approved_by' => null, 'approved_at' => null, 'approved_hash' => null,

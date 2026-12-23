@@ -735,7 +735,7 @@ class FormRegistry
 
         return [
             'id' => $canonical,
-            'name' => self::FORMS[$canonical]['name'],
+            'name' => \App\Support\Words::of(self::FORMS[$canonical]['name']),
             'roles' => self::FORMS[$canonical]['roles'],
             'aliases' => $aliases,
             'catalog_drift' => $drift,

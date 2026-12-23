@@ -129,7 +129,7 @@ class AssistantModesController extends Controller
         return [
             'modes' => $this->book->forPerson($uid),
             'households' => $this->book->editableHouseholds($uid),
-            'toolkits' => collect(ToolCatalog::TOOLKITS)->map(fn ($k, $id) => ['id' => $id, 'name' => $k['name']])->values()->all(),
+            'toolkits' => collect(ToolCatalog::TOOLKITS)->map(fn ($k, $id) => ['id' => $id, 'name' => \App\Support\Words::of($k['name'])])->values()->all(),
             'display' => $current === null ? null : ['current' => $current['key'], 'default' => $current['default'], 'kiosk' => DisplaySession::isKiosk($r)],
             'idle_minutes' => $this->modes->idleMinutes(),
             'can_set_idle' => DisplaySession::operator($r),

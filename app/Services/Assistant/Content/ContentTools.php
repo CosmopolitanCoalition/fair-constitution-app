@@ -222,7 +222,7 @@ class ContentTools
             // A box that lacks a table cannot check the values. Nothing is filed.
             report($e);
 
-            return self::NOT_READY;
+            return __(self::NOT_READY);
         }
     }
 
@@ -308,7 +308,7 @@ class ContentTools
     private function plan(string $userId, string $toolId, array $args): array
     {
         if (! $this->projects->ready() || ! $this->worker->ready()) {
-            return ['problem' => self::NOT_READY];
+            return ['problem' => __(self::NOT_READY)];
         }
         $user = User::query()->find($userId);
         if ($user === null) {
@@ -323,13 +323,13 @@ class ContentTools
             return ['problem' => __('That project was not found.')];
         }
         if (! $this->projects->manages($user, $project)) {
-            return ['problem' => self::NOT_OWNER];
+            return ['problem' => __(self::NOT_OWNER)];
         }
         if ($project->status !== 'active') {
             return ['problem' => __('Bring the project back from the archive first.')];
         }
         if (! $this->worker->on()) {
-            return ['problem' => self::WORKER_OFF];
+            return ['problem' => __(self::WORKER_OFF)];
         }
         [$ownerKind, $ownerId] = ContentProjects::owner($project);
         if ($this->folder->root($ownerKind, $ownerId) === null) {
@@ -472,7 +472,7 @@ class ContentTools
     public function status(string $userId, string $given = '', string $givenId = ''): array
     {
         if (! $this->projects->ready()) {
-            return ['text' => self::NOT_READY, 'data' => []];
+            return ['text' => __(self::NOT_READY), 'data' => []];
         }
         $user = User::query()->find($userId);
         if ($user === null) {
@@ -619,7 +619,7 @@ class ContentTools
         $seen = $this->projects->listing($user)['projects'];
         $given = trim($given);
         if (self::meansThis($given)) {
-            return [null, self::NO_THIS];
+            return [null, __(self::NO_THIS)];
         }
         if ($given === '') {
             if (count($seen) === 1) {

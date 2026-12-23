@@ -93,7 +93,7 @@ class ConversationsApiController extends Controller
         $now = now();
         // W-0602: a ballot choice is stored as the fixed sentence on both sides.
         $ballot = \App\Services\Assistant\TurnRedactor::isBallot($said, is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
-        $mark = \App\Services\Assistant\TurnRedactor::BALLOT;
+        $mark = __(\App\Services\Assistant\TurnRedactor::BALLOT);
         // Lane wb-turn-model: the answer keeps what answered it, where the box has the meta column.
         $meta = \App\Services\Assistant\Conversations::answeredMeta($reply);
         DB::table('assistant_messages')->insert([
