@@ -420,6 +420,10 @@ function displayPage(session, sleep) {
     };
 }
 
+const WATCH_KEY = 'cga-tour-watch';
+/** The line for the page that puts the "watch" switch back to the value it had before the run. */
+export const backTo = was => (typeof was === 'string' ? `localStorage.setItem('${WATCH_KEY}', ${JSON.stringify(was)})` : `localStorage.removeItem('${WATCH_KEY}')`);
+
 async function main() {
     let o;
     try { o = parseTourArgs(process.argv.slice(2)); } catch (e) { console.log(JSON.stringify({ ok: false, error: e.message })); return 2; }
@@ -429,6 +433,7 @@ async function main() {
     const session = new Session(socketUrl(target, o.port), WebSocket);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     let stopPictures = async () => {};
+    const watchBack = backTo(await session.eval(`localStorage.getItem('${WATCH_KEY}')`));
     try {
         let record = null;
         if (o.record) {
@@ -448,7 +453,12 @@ async function main() {
         });
         console.log(JSON.stringify({ ok: run.results.every(r => r.ok), played: run.results.length, faults: run.results.filter(r => !r.ok).length, ended: run.ended, next: run.next }));
         return run.results.every(r => r.ok) ? 0 : 1;
-    } finally { await stopPictures(); session.close(); }
+    } finally {
+        await stopPictures();
+        // The switch "The box answers the check questions" stays in the browser of the display: it goes back to what it was.
+        await Promise.race([session.eval(watchBack), wall(5000)]).catch(() => {});
+        session.close();
+    }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().then(c => { process.exitCode = c; }, e => { console.log(JSON.stringify({ ok: false, error: e.message })); process.exitCode = 1; });

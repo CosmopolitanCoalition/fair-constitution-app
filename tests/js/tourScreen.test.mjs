@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { concatList, createLog, createRecorder, ffmpegArgs, parseTourArgs, playTour, recordInPage, stopPath, takeName, vttOf, vttTime } from '../../scripts/ops/fleet/tour_screen.mjs';
+import { backTo, concatList, createLog, createRecorder, ffmpegArgs, parseTourArgs, playTour, recordInPage, stopPath, takeName, vttOf, vttTime } from '../../scripts/ops/fleet/tour_screen.mjs';
 
 /* A tour of guides, each { stop, steps, silent, stuck }. A step shows for three looks; time moves 400 ms a look. */
 function box(guides, { reload = false } = {}) {
@@ -126,6 +126,14 @@ test('the page keeps what it showed, so a line of one second between two questio
     const run = await playTour(args('--from', 'one'), { now: () => t, sleep: async ms => { t += ms; },
         page: { open: async () => {}, press: async s => presses.push(s), look: async () => kept.shift(), more: () => kept.length > 0 } });
     assert.deepEqual([run.results[0].ok, run.results[0].voice_s, presses], [true, 2, []]);
+});
+
+test('the switch of the check questions goes back to what it was before the run', () => {
+    for (const was of [null, 'off', 'on']) {
+        const kept = new Map([['cga-tour-watch', 'on']]);
+        new Function('localStorage', backTo(was))({ setItem: (k, v) => kept.set(k, v), removeItem: k => kept.delete(k) });
+        assert.equal(kept.get('cga-tour-watch') ?? null, was);
+    }
 });
 
 test('a guide with no summary, and wrong options', () => {
@@ -281,7 +289,7 @@ test('record mode: the options, and the driver session gives every picture to a 
     // The next picture is asked for only after the gap of --fps: a slow box makes fewer pictures.
     assert.match(runner, /sleep\(gap\)\.then\(\(\) => session\.send\('Page\.screencastFrameAck', \{ sessionId: p\.sessionId \}\)\)/);
     assert.match(runner, /session\.send\('Page\.startScreencast', \{ format: 'jpeg', quality: o\.quality, maxWidth: o\.width/);
-    assert.match(runner, /finally \{ await stopPictures\(\); session\.close\(\); \}/);
+    assert.match(runner, /finally \{\s+await stopPictures\(\);[\s\S]*?session\.close\(\);\s+\}/);
     const { Session } = await import('../../scripts/ops/fleet/kiosk_drive.mjs');
     class Socket { constructor() { this.fns = {}; } addEventListener(n, fn) { this.fns[n] = fn; } }
     const session = new Session('ws://127.0.0.1:1/x', Socket), got = [];

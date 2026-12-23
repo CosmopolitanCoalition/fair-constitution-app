@@ -73,7 +73,7 @@ up() {
     $TOUR_BOX -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$port:127.0.0.1:9222" >/dev/null 2>&1 &
     tunnel=$!
     sleep 12
-    ! kill -0 "$tunnel" 2>/dev/null || { echo "tunnel on $port"; return 0; }
+    ! kill -0 "$tunnel" 2>/dev/null || { echo "$tunnel" > "$out/tunnel.pid"; echo "tunnel on $port"; return 0; }
     port=$((port + 1)); tries=$((tries + 1))
   done
   tunnel=""; echo "no free local port for the tunnel"
@@ -81,8 +81,10 @@ up() {
   return 1
 }
 down() {
+  # `down` by hand is another call than `up`: the number of the tunnel is in the folder.
+  [ -n "$tunnel" ] || tunnel=$(cat "$out/tunnel.pid" 2>/dev/null)
   [ -z "$tunnel" ] || kill "$tunnel" 2>/dev/null
-  tunnel=""
+  tunnel=""; rm -f "$out/tunnel.pid"
   on_box 90 "$box_down"
 }
 take() { # the display can be with another lane: ask again every 2 minutes
