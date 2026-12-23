@@ -158,9 +158,9 @@ class ApprovalSignalTest extends TestCase
         }
         $this->assertStringContainsString('Cast my ballot', (string) $signal->body, 'the signal names the tool');
         $this->assertSame('/workspace?assistant_card='.$card->id, $words['url']);
-        // The ballot tools name their tool when they file the card (BallotTools::file and the referendum card).
+        // The ballot tools name their tool when they file the card (BallotTools::file, the referendum card and the kept card of BallotTools::keep).
         $src = (string) file_get_contents(app_path('Services/Assistant/BallotTools.php'));
-        $this->assertSame(2, substr_count($src, "'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' =>"));
+        $this->assertSame(3, substr_count($src, "'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' =>"));
     }
 
     public function test_a_card_with_no_tool_is_named_by_its_kind_and_quiet_hours_hold_the_phone(): void

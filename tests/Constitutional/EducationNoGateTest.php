@@ -163,6 +163,9 @@ class EducationNoGateTest extends TestCase
             // Same ruling: the advocate guide reads the gate to tell the person which training
             // is still open and where it starts. It never enforces the gate.
             $root.'/Services/Flows/Civic/AdvocateGuide.php',
+            // Same ruling, work row W-0877: the guide offered on gaining a seat reads the gate to tell
+            // the member whether the legislature training is passed and where it starts. It never enforces.
+            $root.'/Services/Flows/Civic/CommitteePreferenceGuide.php',
         ];
 
         // May ENFORCE (name assertMayAct): the gate defines it, the engine
