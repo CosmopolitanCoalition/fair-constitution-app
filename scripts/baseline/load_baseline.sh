@@ -93,7 +93,9 @@ done < "$OUT/baseline_spec.tsv"
 # Load posture (measured 2026-12-16 on a spinning disk: under an 800 MB container cap the load
 # waited on index page reads and fell to 3 MB/s). For the time of the load the database
 # container takes 75% of the memory that is free now, and the journal checkpoints are spaced
-# out. Both are put back at the end, and at the start of the next run if this one is stopped.
+# out. The writes stay safe against a power cut: the page protection of the journal stays on and each
+# table is on the disk before its mark (2026-12-22). Both are put back at the end, and at the start of
+# the next run if this one is stopped.
 POSTURE=$L/posture
 restore_posture() {
   [ -f "$POSTURE" ] || return 0
@@ -113,7 +115,7 @@ else
   echo 0 > "$POSTURE"
 fi
 PG "alter system set max_wal_size='16GB'" postgres >/dev/null; PG "alter system set checkpoint_timeout='30min'" postgres >/dev/null
-PG "alter system set full_page_writes=off" postgres >/dev/null; PG "select pg_reload_conf()" postgres >/dev/null
+PG "select pg_reload_conf()" postgres >/dev/null
 trap restore_posture EXIT
 
 say "LOAD start: $(wc -l < "$OUT/baseline_spec.tsv") tables into $TARGET"
@@ -126,10 +128,23 @@ while IFS=$'\t' read -r n t c q <&3; do
   # A stop in the middle is safe: the saved file is the list of indexes still to build.
   if [ ! -f "$L/$t.indexes.sql" ]; then
     PG "select indexdef || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.indexes.tmp" && mv "$L/$t.indexes.tmp" "$L/$t.indexes.sql"
+    sync "$L/$t.indexes.sql" "$L" 2>/dev/null   # on the disk before the indexes go, or a power cut loses the list
   fi
   PG "select 'drop index if exists public.' || quote_ident(indexname) || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.drop.sql"
   [ -s "$L/$t.drop.sql" ] && docker exec -i "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q < "$L/$t.drop.sql"
-  zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0 -c synchronous_commit=off" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
+  # One table is one COPY, so a cut leaves all of its rows or none. The row count before the first try is
+  # kept: a table that holds that count plus the rows of the manifest was loaded, and only its mark was
+  # lost with the power. Without this the second COPY failed on its own rows at every new start.
+  now=$(PG "select count(*) from public.\"$t\"" </dev/null)
+  if [ -s "$L/$t.before" ]; then
+    want=$(awk -F'\t' -v t="$t" '$2 == t { print $3; exit }' "$OUT/MANIFEST.tsv")
+    if [ "${want:-0}" -gt 0 ] && [ "${now:-0}" = $(( $(cat "$L/$t.before") + want )) ]; then
+      touch "$L/$t.loaded"; say "[load] $t holds its $want rows from the run before the stop"; continue
+    fi
+  else
+    echo "${now:-0}" > "$L/$t.before"; sync "$L/$t.before" "$L" 2>/dev/null
+  fi
+  zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
   if [ $rc -eq 0 ]; then touch "$L/$t.loaded"; say "[load] $(ls "$L" | grep -c '\.loaded$')/$(wc -l < "$OUT/baseline_spec.tsv") :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"
   else say "FAIL load $t rc=$rc"; fi
 done 3< "$OUT/baseline_spec.tsv"
@@ -156,7 +171,7 @@ while IFS=$'\t' read -r n t c q <&3; do
 done 3< "$OUT/baseline_spec.tsv"
 
 say "CHECK start: row counts against the manifest"
-bad=0
+bad=0; : > "$L/counts.tsv"
 while IFS=$'\t' read -r n t rows bytes sha; do
   case "$n" in \#*) continue;; esac
   PG "analyze public.\"$t\"" </dev/null >/dev/null
