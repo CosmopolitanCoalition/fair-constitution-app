@@ -3,6 +3,7 @@
 namespace App\Services\Monitoring;
 
 use App\Services\Notifier\Notifier;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -25,7 +26,10 @@ class MonitorProblems
     /**
      * Records one open problem. Returns true when it was new.
      *
-     * @param  array{id: string, host: string, name: string, severity: int}  $p
+     * "since" is the time Zabbix opened the problem. A push does not carry it: then the time the node heard
+     * of the problem stands until the next poll, which corrects it.
+     *
+     * @param  array{id: string, host: string, name: string, severity: int, since?: ?int}  $p
      */
     public function seen(object $source, array $p, string $heardBy = 'poll'): bool
     {
@@ -33,12 +37,18 @@ class MonitorProblems
         $host = $p['host'] !== '' ? $p['host'] : 'Unknown machine';
         $name = $p['name'] !== '' ? $p['name'] : 'A problem';
         $id = (string) Str::uuid();
+        $since = ($p['since'] ?? null) !== null && $p['since'] < now()->getTimestamp() ? Carbon::createFromTimestamp((int) $p['since'], 'UTC') : null;
         $wrote = DB::table('monitor_problems')->insertOrIgnore([
             'id' => $id, 'source_id' => $source->id, 'external_id' => mb_substr($p['id'], 0, 64), 'host' => mb_substr($host, 0, 160),
             'name' => mb_substr($name, 0, 240), 'severity' => $p['severity'], 'priority' => $priority, 'status' => 'open',
-            'heard_by' => $heardBy, 'opened_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            'heard_by' => $heardBy, 'opened_at' => $since ?? now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
         if ($wrote !== 1) {
+            if ($since !== null) {
+                DB::table('monitor_problems')->where('source_id', $source->id)->where('external_id', mb_substr($p['id'], 0, 64))
+                    ->where('opened_at', '>', $since)->update(['opened_at' => $since, 'updated_at' => now()]);
+            }
+
             return false;
         }
         if ($priority === 0) {

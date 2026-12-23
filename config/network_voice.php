@@ -11,8 +11,8 @@ return [
     'problems_matched' => (int) env('NETWORK_VOICE_PROBLEMS_MATCHED', 200),
     // The most connections of one kind one request reads through.
     'sources_read' => (int) env('NETWORK_VOICE_SOURCES_READ', 5),
-    // The most items one search for a measure asks Zabbix for.
-    'items_found' => (int) env('NETWORK_VOICE_ITEMS_FOUND', 10),
+    // The most items one search for a measure asks Zabbix for. Zabbix sorts by name, so a small number hides an exact match.
+    'items_found' => (int) env('NETWORK_VOICE_ITEMS_FOUND', 200),
     // The most numbers one graph read asks Zabbix for. They are then folded down to graph_points.
     'read_points' => (int) env('NETWORK_VOICE_READ_POINTS', 2000),
     // The most points the line chart draws.

@@ -545,4 +545,58 @@ class RoomBehaviourTest extends TestCase
         });
         $this->assertSame([0.15, 0.4], $levels);
     }
+
+    /**
+     * W-0562: a TV reports its new level some seconds late. The room also holds a speaker that is already
+     * quiet, so it is read after the TV was lowered and never lowered itself. That late list is not kept, and
+     * a TV that still reports its old level is set back too.
+     */
+    public function test_a_tv_that_reports_its_level_late_is_returned_in_a_room_with_a_quiet_speaker(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $hid = (string) app(Households::class)->home((string) $ann->id)->id;
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'provider' => 'home_assistant',
+            'config' => json_encode(['base_url' => 'http://ha.example.test:8123']), 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $reported = 0.4;
+        $levels = [];
+        Http::fake(function (OutRequest $r) use (&$reported, &$levels) {
+            if (str_ends_with($r->url(), '/api/states')) {
+                return Http::response([
+                    ['entity_id' => 'media_player.tv', 'state' => 'playing', 'attributes' => ['friendly_name' => 'TV', 'volume_level' => $reported]],
+                    ['entity_id' => 'media_player.sonos', 'state' => 'paused', 'attributes' => ['friendly_name' => 'Sonos', 'volume_level' => 0.1]],
+                ]);
+            }
+            $levels[] = [(string) $r['entity_id'], (int) round($r['volume_level'] * 100)];
+
+            return Http::response([]);
+        });
+        $this->assertNull(app(HomeRooms::class)->create((string) $ann->id, $hid, 'Living room', 0));
+        $room = DB::table('home_rooms')->where('name', 'Living room')->first();
+        foreach ([['tv', 'tv', '1'], ['speaker', 'sonos', '2']] as [$kind, $entity, $n]) {
+            DB::table('home_room_devices')->insert(['id' => "00000000-0000-4000-8000-00000000000$n", 'room_id' => $room->id, 'household_id' => $hid, 'kind' => $kind,
+                'speaker_id' => 'ha:media_player.'.$entity, 'owner_id' => $ann->id, 'name' => $entity, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $turns = app(RoomTurns::class);
+        $turn = fn () => $turns->begin($room, (string) Str::uuid(), (string) $ann->id);
+
+        // The TV reports the old level for the whole short turn.
+        $id = $turn();
+        $this->assertTrue($turns->end($id));
+        $this->assertSame([['media_player.tv', 15], ['media_player.tv', 40]], $levels);
+
+        // The TV reports the new level only after the quiet speaker was read.
+        $levels = [];
+        $id = $turn();
+        $reported = 0.15;
+        $this->assertTrue($turns->end($id));
+        $this->assertSame([['media_player.tv', 15], ['media_player.tv', 40]], $levels);
+
+        // A level the person set with the remote during the turn stays, and it is read fresh.
+        $levels = [];
+        $reported = 0.4;
+        $id = $turn();
+        $reported = 0.25;
+        $this->assertTrue($turns->end($id));
+        $this->assertSame([['media_player.tv', 15]], $levels);
+    }
 }

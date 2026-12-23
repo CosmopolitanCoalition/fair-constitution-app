@@ -42,7 +42,7 @@ class ZabbixAdapter
      * The open problems, read in bounded pages from the oldest to the newest.
      * "complete" is false when the last page was full and the read stopped at max_pages.
      *
-     * @return array{items: list<array{id: string, host: string, name: string, severity: int, acknowledged: bool}>, complete: bool}
+     * @return array{items: list<array{id: string, host: string, name: string, severity: int, acknowledged: bool, since: ?int}>, complete: bool}
      */
     public function openProblems(PendingRequest $client, int $pageSize, int $maxPages): array
     {
@@ -69,6 +69,8 @@ class ZabbixAdapter
                         'id' => (string) $id, 'host' => $hosts[$id] ?? '', 'name' => (string) ($row[self::PROBLEM_FIELDS['name']] ?? ''),
                         'severity' => (int) ($row[self::PROBLEM_FIELDS['severity']] ?? 0),
                         'acknowledged' => (string) ($row[self::PROBLEM_FIELDS['acknowledged']] ?? '') === self::ACKNOWLEDGED,
+                        // The time Zabbix opened the problem. It can be weeks before the node reads it.
+                        'since' => ((int) ($row[self::PROBLEM_FIELDS['clock']] ?? 0)) ?: null,
                     ];
                 }
             }

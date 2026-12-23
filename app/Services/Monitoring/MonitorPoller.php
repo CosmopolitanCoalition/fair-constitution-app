@@ -78,7 +78,7 @@ class MonitorPoller
             }
             $client = ServiceUses::within(ServiceUses::CONNECT, fn () => $this->integrations->client((string) $source->user_id, (string) $source->provider));
             if ($client === null) {
-                $failed = __('The connection is off, or its key cannot be opened.');
+                $failed = $source->kind === 'unifi' ? __('The connection is off, or the controller refused the key or the account.') : __('The connection is off, or its key cannot be opened.');
             } elseif ($source->kind === 'zabbix') {
                 $this->readZabbix($source, $client);
             } else {
@@ -158,6 +158,16 @@ class MonitorPoller
         $pages = max(1, (int) config('monitoring.max_pages', 10));
         $config = json_decode((string) DB::table('user_integrations')->where('user_id', $source->user_id)->where('provider', $source->provider)->value('config'), true) ?: [];
         $siteName = trim((string) ($config['site'] ?? '')) ?: 'default';
+        if (trim((string) ($config['username'] ?? '')) !== '') {
+            // A controller the owner hosts makes no key. A read-only account reads the older calls, which name every uplink at once.
+            $prefix = $this->unifi->accountPrefix($client);
+            $items = $this->unifi->accountDevices($client, $siteName, $size * $pages, $prefix);
+            if ($items === null) {
+                return __('The UniFi controller has no site named :site_name.', ['site_name' => mb_substr($siteName, 0, 40)]);
+            }
+
+            return $this->network($source, $client, $siteName, $prefix, $items, count($items) < $size * $pages);
+        }
         // A console serves the paths under a prefix, a self-hosted controller without one. The read finds which.
         $prefix = $this->unifi->prefix($client);
         $siteId = $this->unifi->siteId($client, $siteName, $prefix);
@@ -167,8 +177,15 @@ class MonitorPoller
         $devices = $this->unifi->devices($client, $siteId, $size, $pages, $prefix);
         $turn = intdiv(now()->getTimestamp(), 60);
         $items = $this->unifi->withUplinks($client, $siteId, $devices['items'], (int) config('monitoring.uplinks_read', 60), $turn, $prefix);
+
+        return $this->network($source, $client, $siteName, $prefix, $items, $devices['complete']);
+    }
+
+    /** Writes what one read of a UniFi site found: the devices, the internet line, and the clients of the protected networks. */
+    private function network(object $source, PendingRequest $client, string $siteName, string $prefix, array $items, bool $complete): ?string
+    {
         $this->network->devices($source, $items);
-        if ($devices['complete'] && $items !== []) {
+        if ($complete && $items !== []) {
             // A device the owner took out of the controller leaves the page too.
             $this->network->forget($source, array_column($items, 'id'));
         }
@@ -176,7 +193,7 @@ class MonitorPoller
         if (MonitorSources::networks($source) !== []) {
             // Only the older client call names the Wi-Fi name and the network of a client.
             try {
-                $clients = $this->stations->clients($client, $siteName, $size * $pages, $prefix);
+                $clients = $this->stations->clients($client, $siteName, max(1, (int) config('monitoring.page_size', 100)) * max(1, (int) config('monitoring.max_pages', 10)), $prefix);
             } catch (MonitorReadFailed) {
                 return __('The devices were read. This controller does not say which network a client is on, so unknown devices cannot be found.');
             }

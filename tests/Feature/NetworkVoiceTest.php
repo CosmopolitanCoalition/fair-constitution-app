@@ -169,7 +169,11 @@ class NetworkVoiceTest extends TestCase
                     return Http::response(['jsonrpc' => '2.0', 'result' => ['eventids' => $params['eventids'] ?? []], 'id' => 1]);
                 }
                 if ($method === 'item.get') {
-                    return Http::response(['jsonrpc' => '2.0', 'result' => $this->items, 'id' => 1]);
+                    // As the real server: every search word must be somewhere in the name.
+                    $words = (array) ($params['search']['name'] ?? []);
+                    $found = array_values(array_filter($this->items, fn ($i) => array_filter($words, fn ($w) => ! str_contains(mb_strtolower($i['name']), $w)) === []));
+
+                    return Http::response(['jsonrpc' => '2.0', 'result' => $found, 'id' => 1]);
                 }
                 if ($method === 'trend.get') {
                     $this->trendCalls[] = $params;
@@ -372,6 +376,40 @@ class NetworkVoiceTest extends TestCase
             ->where('graph.title', 'Interface WAN: Bits received on Gateway')->has('graph.points', 3)->where('graph.latest', fn ($v) => (float) $v === 3000.0));
         // Another person sees no graph of the owner.
         $this->actingAs($this->person('other@example.test'))->getJson('/machines/graph/data')->assertOk()->assertJsonPath('graph', null);
+    }
+
+    /** Seen on the operator's restored Zabbix 7.0 on 2026-12-23: names with marks nobody says, and one name on three machines. */
+    public function test_a_measure_is_found_by_its_words_and_by_its_machine(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $this->zabbix($owner);
+        $item = fn (string $id, string $name, string $host, string $units = '%') => ['itemid' => $id, 'name' => $name, 'units' => $units, 'value_type' => '0', 'hosts' => [['host' => strtolower($host), 'name' => $host]]];
+        $this->items = [$item('1', 'Value cache, % used', 'Monitor'), $item('2', 'Agent availability', 'Alpha', ''), $item('3', 'Agent availability', 'Beta', ''),
+            $item('4', 'Number of processed values per second', 'Monitor', '!vps'), $item('5', 'Unused value cache space', 'Monitor')];
+        $this->trends = [['itemid' => '1', 'clock' => (string) (now()->getTimestamp() - 3600), 'value_min' => '1', 'value_avg' => '2', 'value_max' => '3']];
+
+        $this->assertStringStartsWith('Value cache, % used on Monitor over the last day, in percent: ', (string) $this->hears($owner, 'Graph value cache percent used for the last day'));
+        $this->assertStringStartsWith('Number of processed values per second on Monitor over the last day, in values per second: ', (string) $this->hears($owner, 'Graph processed values'));
+        $said = (string) $this->hears($owner, 'Graph agent availability for the last day');
+        $this->assertStringContainsString('Two measures match. Which one: Agent availability on Alpha, or Agent availability on Beta?', $said);
+        $this->assertStringContainsString('then the name of the machine', $said);
+        $this->assertStringStartsWith('Agent availability on Beta over the last day: ', (string) $this->hears($owner, 'Graph agent availability on beta for the last day'));
+        $this->assertStringContainsString('no measure', (string) $this->hears($owner, 'Graph agent availability on gamma'));
+    }
+
+    public function test_an_open_problem_is_said_with_the_time_zabbix_opened_it(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $source = $this->zabbix($owner);
+        $this->zabbixOpen = ['11' => ['eventid' => '11', 'name' => 'Disk is full', 'severity' => '4', 'clock' => (string) Carbon::parse('2026-12-20 08:30:00', 'UTC')->getTimestamp(), 'acknowledged' => '0']];
+        // A push of the same problem came first. It carries no time, so the poll puts the right time in.
+        app(\App\Services\Monitoring\MonitorProblems::class)->seen(DB::table('monitor_sources')->where('id', $source)->first(), ['id' => '11', 'host' => 'Storage box', 'name' => 'Disk is full', 'severity' => 4], 'push');
+        $this->assertStringContainsString('since 12:00', (string) $this->hears($owner, 'What problems are open'));
+        $this->poll($source);
+        $this->assertStringContainsString('On Storage box, Disk is full, since Sun 20 Dec 08:30.', (string) $this->hears($owner, 'What problems are open'));
+        $this->assertSame(1, DB::table('monitor_problems')->count());
+        $this->poll($source);
+        $this->assertStringStartsWith('2026-12-20 08:30:00', (string) DB::table('monitor_problems')->value('opened_at'));
     }
 
     public function test_the_points_fold_down_to_the_bound(): void

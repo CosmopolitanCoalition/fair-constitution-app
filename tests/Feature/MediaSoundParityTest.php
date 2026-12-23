@@ -293,6 +293,11 @@ class MediaSoundParityTest extends TestCase
         $tools = app(SoundTools::class);
         $this->assertSame(['play', ['what' => 'blue train', 'where' => 'kitchen']], $tools->parse((string) $ann->id, 'play blue train on the kitchen'));
         $this->assertNull($tools->parse((string) $ann->id, 'play blue train on the moon'));
+        // The speaker opens the address itself. At localhost it finds nothing, so the box says so and sends no call (W-0562).
+        config(['cga.lan_url' => 'http://localhost:8080']);
+        $this->assertStringContainsString('home-network address', (string) $tools->phrase((string) $ann->id, 'play blue train on the kitchen'));
+        Http::assertNotSent(fn (OutRequest $r) => str_ends_with($r->url(), '/api/services/media_player/play_media'));
+        config(['cga.lan_url' => 'http://192.168.50.2:8080']);
         $this->assertSame('Playing Blue Train.mp3 on Kitchen.', $tools->phrase((string) $ann->id, 'play blue train on the kitchen'));
         $sent = null;
         Http::assertSent(function (OutRequest $r) use (&$sent) {

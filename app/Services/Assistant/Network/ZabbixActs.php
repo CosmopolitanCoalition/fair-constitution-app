@@ -47,11 +47,13 @@ class ZabbixActs
     }
 
     /**
-     * The items whose name holds the words, at most $limit, with their host.
+     * The items whose name holds every one of the words, at most $limit, with their host. Zabbix is asked for
+     * each word alone: a real name holds marks nobody says ("Value cache, % used").
      *
+     * @param  list<string>  $words
      * @return list<array{id: string, name: string, units: string, type: int, host: string}>
      */
-    public function items(PendingRequest $client, string $words, int $limit): array
+    public function items(PendingRequest $client, array $words, int $limit): array
     {
         $f = self::ITEM_FIELDS;
         $rows = $this->call($client, 'item.get', [
@@ -65,7 +67,8 @@ class ZabbixActs
             }
             $host = $row['hosts'][0] ?? [];
             $out[] = [
-                'id' => (string) $row[$f['id']], 'name' => mb_substr((string) ($row[$f['name']] ?? ''), 0, 200), 'units' => mb_substr((string) ($row[$f['units']] ?? ''), 0, 20),
+                'id' => (string) $row[$f['id']], 'name' => mb_substr((string) ($row[$f['name']] ?? ''), 0, 200), // A leading ! tells the Zabbix page not to shorten the number. It is no part of the unit.
+                'units' => mb_substr(ltrim((string) ($row[$f['units']] ?? ''), '!'), 0, 20),
                 'type' => (int) ($row[$f['type']] ?? -1), 'host' => mb_substr((string) ($host['name'] ?? ($host['host'] ?? '')), 0, 160),
             ];
         }

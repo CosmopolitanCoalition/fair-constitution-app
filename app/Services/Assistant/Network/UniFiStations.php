@@ -16,7 +16,7 @@ use Illuminate\Http\Client\PendingRequest;
  * (UniFiAdapter::clients), which names the access point but no signal. Change the fields here, and only here.
  *
  * The client comes from Integrations::client with the connector template resources/connectors/unifi.json:
- * the owner's own controller address and read-only key. The node only reads.
+ * the owner's own controller address and read-only key or account. The node only reads.
  */
 class UniFiStations
 {
