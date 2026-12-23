@@ -165,7 +165,7 @@ class OutsideThreads
             if ($row['secret_id'] === null) {
                 return __('Choose the stored credential of the telephone service.');
             }
-            $row += ['config' => json_encode($settings), 'label' => mb_substr(trim((string) ($d['label'] ?? '')) ?: ($settings['provider'] ?: 'Telephone'), 0, 80)];
+            $row += ['config' => json_encode($settings), 'label' => mb_substr(trim((string) ($d['label'] ?? '')) ?: ($settings['provider'] ?: __('Telephone')), 0, 80)];
         }
         if ($existing) {
             DB::table('outside_channels')->where('id', $existing->id)->update($row);
@@ -318,7 +318,7 @@ class OutsideThreads
     /**
      * Holds a reply for the owner's yes. Nothing is sent here. Returns a plain sentence when it cannot be held.
      */
-    public function reply(string $uid, string $threadId, string $body): object|string
+    public function reply(string $uid, string $threadId, string $body, ?object $from = null): object|string
     {
         $thread = $this->thread($uid, $threadId);
         if (! $thread) {
@@ -328,7 +328,7 @@ class OutsideThreads
         if ($body === '') {
             return __('Write the reply first.');
         }
-        $channel = $this->channelFor($thread);
+        $channel = $from ?? $this->channelFor($thread);
         if (! $channel) {
             return __('Set up this channel first.');
         }
@@ -394,9 +394,10 @@ class OutsideThreads
 
     /**
      * W-0547: begins a conversation with a person outside the mesh. The first message is held for the
-     * owner's yes, as every reply is. Returns the held message, or a plain sentence when it cannot begin.
+     * owner's yes, as every reply is. $from names the mail account it goes out from; that account becomes
+     * a channel when it is none yet. Returns the held message, or a plain sentence when it cannot begin.
      */
-    public function begin(string $uid, string $kind, string $address, string $body): object|string
+    public function begin(string $uid, string $kind, string $address, string $body, ?string $from = null): object|string
     {
         $clean = in_array($kind, self::KINDS, true) ? self::normalize($kind, $address) : null;
         if ($clean === null) {
@@ -405,7 +406,19 @@ class OutsideThreads
         if (trim($body) === '') {
             return __('Write the message first.');
         }
-        if (! DB::table('outside_channels')->where('user_id', $uid)->where('kind', $kind)->where('enabled', true)->exists()) {
+        $channel = null;
+        if ($kind === 'email' && $from !== null && $from !== '') {
+            $sender = collect(app(\App\Services\Mailboxes\Mailboxes::class)->senders($uid))->firstWhere('account', $from);
+            if ($sender === null) {
+                return __('That mail account cannot send. Choose another one.');
+            }
+            $channel = DB::table('outside_channels')->where('user_id', $uid)->where('kind', 'email')->where('account', $from)->where('enabled', true)->first()
+                ?? $this->saveChannel($uid, ['kind' => 'email', 'account' => $from, 'label' => $sender['address'], 'enabled' => true]);
+            if (is_string($channel)) {
+                return $channel;
+            }
+            $channel->reply_from = $from;
+        } elseif (! DB::table('outside_channels')->where('user_id', $uid)->where('kind', $kind)->where('enabled', true)->exists()) {
             return __('Set up this channel first.');
         }
         $card = $this->contact($uid, $kind, $clean);
@@ -413,7 +426,7 @@ class OutsideThreads
             return __('You blocked this person. Change that on the contact card first.');
         }
 
-        return $this->reply($uid, (string) $this->open($uid, $kind, $clean, null, $card)->id, $body);
+        return $this->reply($uid, (string) $this->open($uid, $kind, $clean, null, $card)->id, $body, $channel);
     }
 
     /** The owner's no. A message that waits, or that failed, is dropped. */
@@ -470,7 +483,15 @@ class OutsideThreads
         $own = fn () => DB::table('outside_channels')->where('user_id', $thread->user_id)->where('kind', $thread->channel_kind)->where('enabled', true);
         $preferred ??= DB::table('outside_messages')->where('thread_id', $thread->id)->where('direction', 'in')->orderByDesc('created_at')->value('channel_id');
 
-        return ($preferred ? $own()->where('id', $preferred)->first() : null) ?? $own()->orderBy('created_at')->first();
+        $named = $preferred ? $own()->where('id', $preferred)->first() : null;
+        if ($named !== null || $thread->channel_kind !== 'email') {
+            return $named ?? $own()->orderBy('created_at')->first();
+        }
+        // W-0547: a mail account that sends comes before one that only reads.
+        $boxes = app(\App\Services\Mailboxes\Mailboxes::class);
+        $all = $own()->orderBy('created_at')->limit(self::MAX_CHANNELS)->get();
+
+        return $all->first(fn ($c) => ! $boxes->readsOnly((string) $c->user_id, (string) $c->account)) ?? $all->first();
     }
 
     /** The contact card of an outside address, or null. Read from this person's own contacts only. */

@@ -322,6 +322,16 @@ class ConnectionsController extends Controller
 
     public function approveDraft(Request $request, string $id)
     {
+        // W-0568: a mail of an account that only reads would stay approved for ever. Another account of the
+        // person that sends takes it. With none, the person is told why and the mail keeps waiting.
+        $account = (string) DB::table('mail_drafts')->where('id', $id)->where('user_id', $request->user()->id)->where('status', 'pending')->value('account');
+        if ($account !== '') {
+            $from = app(\App\Services\Mailboxes\Mailboxes::class)->senderFor((string) $request->user()->id, $account);
+            abort_if($from === null, 422, \App\Services\Outside\EmailChannel::readsOnly());
+            if ($from !== $account) {
+                DB::table('mail_drafts')->where('id', $id)->where('user_id', $request->user()->id)->where('status', 'pending')->update(['account' => $from, 'updated_at' => now()]);
+            }
+        }
         abort_unless(DB::table('mail_drafts')->where('id', $id)->where('user_id', $request->user()->id)->where('status', 'pending')
             ->update(['status' => 'approved', 'approved_at' => now(), 'updated_at' => now()]), 409, __('That draft is not waiting for approval.'));
 

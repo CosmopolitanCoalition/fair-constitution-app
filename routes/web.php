@@ -909,6 +909,8 @@ Route::middleware('auth')->prefix('outside/phone')->group(function () {
     Route::post('/numbers', [$pn, 'save'])->middleware('throttle:20,1,twl-save')->name('outside.phone.save');
     Route::delete('/numbers/{id}', [$pn, 'remove'])->whereUuid('id')->middleware('throttle:20,1,twl-remove')->name('outside.phone.remove');
     Route::post('/numbers/{id}/routes', [$pn, 'routes'])->whereUuid('id')->middleware('throttle:30,1,twl-routes')->name('outside.phone.routes');
+    // W-0622: "check" reads the number at Twilio. "connect" sets the addresses of this box on it.
+    Route::post('/numbers/{id}/{act}', [$pn, 'provider'])->whereUuid('id')->whereIn('act', ['check', 'connect'])->middleware('throttle:20,1,twl-provider')->name('outside.phone.provider');
     Route::get('/voicemail/{id}', [$pn, 'voicemail'])->whereUuid('id')->middleware('throttle:60,1,twl-voicemail')->name('outside.phone.voicemail');
 });
 

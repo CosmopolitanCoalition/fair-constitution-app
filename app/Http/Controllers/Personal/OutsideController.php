@@ -44,9 +44,9 @@ class OutsideController extends Controller
     /** Begins a conversation with an address or a number. The first message waits for the person's yes. */
     public function begin(Request $request)
     {
-        $d = $request->validate(['kind' => 'required|in:email,telephone', 'address' => 'required|string|max:255', 'body' => 'required|string|max:5000']);
+        $d = $request->validate(['kind' => 'required|in:email,telephone', 'address' => 'required|string|max:255', 'body' => 'required|string|max:5000', 'from' => 'nullable|string|max:80']);
         $uid = (string) $request->user()->id;
-        $held = $this->threads->begin($uid, $d['kind'], $d['address'], $d['body']);
+        $held = $this->threads->begin($uid, $d['kind'], $d['address'], $d['body'], $d['from'] ?? null);
         abort_if(is_string($held), 422, is_string($held) ? $held : '');
 
         return response()->json($this->threadView($uid, (string) $held->thread_id));
@@ -154,6 +154,8 @@ class OutsideController extends Controller
             'channels' => $this->threads->channels($uid),
             'credentials' => $credentials,
             'accounts' => $this->mailAccounts($uid),
+            // The accounts a new mail can go out from. A Microsoft or Google account only reads, so it is not one.
+            'senders' => app(\App\Services\Mailboxes\Mailboxes::class)->senders($uid),
             'choices' => ['auth' => TelephoneChannel::AUTH, 'formats' => TelephoneChannel::FORMATS, 'schemes' => TelephoneChannel::SCHEMES, 'defaults' => TelephoneChannel::DEFAULTS],
             // Lane twilio-calls (W-0622): the person's Twilio numbers, their call rules and recent calls.
             'phone' => app(\App\Services\Outside\TwilioNumbers::class)->view($uid),

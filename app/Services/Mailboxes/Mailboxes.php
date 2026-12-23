@@ -4,12 +4,14 @@ namespace App\Services\Mailboxes;
 
 use App\Jobs\CopyMailbox;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Integrations\AccountSync;
+use App\Services\Integrations\Integrations;
 use App\Services\Integrations\MailServerCheck;
-use App\Services\Outside\OutsideThreads;
 use App\Services\NodeMail\NodeMailDomains;
 use App\Services\NodeMail\NodeMailInbox;
 use App\Services\NodeMail\NodeMailOut;
 use App\Services\NodeMail\NodeMailSettings;
+use App\Services\Outside\OutsideThreads;
 use App\Support\CredentialVault;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
@@ -93,6 +95,37 @@ class Mailboxes
         }
 
         return $out;
+    }
+
+    /**
+     * W-0568, W-0547: the account an answer to a mail of $account goes out from. That account when it can
+     * send, else the first account of the person that can. Null when nothing of theirs sends.
+     */
+    public function senderFor(string $userId, ?string $account): ?string
+    {
+        $account = trim((string) $account);
+
+        return $account !== '' && ! $this->readsOnly($userId, $account) ? $account : ($this->senders($userId)[0]['account'] ?? null);
+    }
+
+    /**
+     * True when mail of this account is read and never sent by this box: a Microsoft or Google account,
+     * and a mailbox with no sending server or a stopped one. A person's own mail program with a key
+     * for sending (mail:send) delivers approved mail of every account but a mailbox of this box.
+     */
+    public function readsOnly(string $userId, string $account): bool
+    {
+        $box = $this->byAccount($userId, $account);
+        if ($box !== null) {
+            return $box->smtp_secret_id === null || ! (bool) $box->enabled;
+        }
+        if (! in_array(Integrations::base($account), AccountSync::PROVIDERS, true)) {
+            return false;
+        }
+
+        return ! DB::table('api_keys')->where('user_id', $userId)->whereNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->limit(100)->pluck('scopes')
+            ->contains(fn ($s) => in_array('mail:send', (array) json_decode((string) $s, true), true));
     }
 
     /**

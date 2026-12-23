@@ -61,6 +61,17 @@ class PhoneNumbersController extends Controller
         return response()->json($this->view($uid));
     }
 
+    /** Reads the number at Twilio, or sets the addresses of this box on it. The answer goes with the numbers part. */
+    public function provider(Request $request, string $id, string $act)
+    {
+        $uid = (string) $request->user()->id;
+        $channel = $this->channel($uid, $id);
+        abort_unless(TwilioChannel::is($channel), 404);
+        $setup = app(\App\Services\Outside\TwilioSetup::class);
+
+        return response()->json($this->view($uid) + ['provider' => ['id' => $id] + ($act === 'connect' ? $setup->point($channel) : $setup->check($channel))]);
+    }
+
     /** Replaces the rules for incoming calls on one number. */
     public function routes(Request $request, string $id)
     {

@@ -80,12 +80,37 @@ configure() {
         "smtpd_tls_key_file=/etc/postfix/tls.key" \
         "smtp_tls_security_level=may"
 
+    # Outgoing mail goes to the mail provider the operator chose, over TLS with its sign-in.
+    # Without one it goes straight to each other mail server.
+    RELAY_HOST=
+    RELAY_WRAP=no
+    if [ -s "$SRC/relay.env" ] && [ -s "$SRC/relay.sasl" ]; then
+        # shellcheck disable=SC1090,SC1091
+        . "$SRC/relay.env"
+    fi
+    if [ -n "$RELAY_HOST" ]; then
+        (umask 077; cat "$SRC/relay.sasl" > "$CONF/relay_sasl")
+        chmod 0600 "$CONF/relay_sasl"
+        postconf -e \
+            "relayhost=$RELAY_HOST" \
+            "smtp_sasl_auth_enable=yes" \
+            "smtp_sasl_password_maps=texthash:$CONF/relay_sasl" \
+            "smtp_sasl_security_options=noanonymous" \
+            "smtp_sasl_tls_security_options=noanonymous" \
+            "smtp_tls_wrappermode=$RELAY_WRAP" \
+            "smtp_tls_CAfile=/etc/ssl/certs/ca-certificates.crt" \
+            "smtp_tls_security_level=secure"
+    else
+        rm -f "$CONF/relay_sasl"
+        postconf -e "relayhost=" "smtp_sasl_auth_enable=no" "smtp_sasl_password_maps=" "smtp_tls_wrappermode=no"
+    fi
+
     postconf -M "cga/unix=cga unix - n n - 10 pipe flags=Rq user=nobody argv=/usr/local/bin/cga-deliver \${sender} \${recipient}"
     postconf -M "cga-policy/unix=cga-policy unix - n n - 0 spawn user=nobody argv=/usr/local/bin/cga-policy"
 }
 
 fingerprint() {
-    cat "$SRC/domains" "$SRC/own_senders" "$SRC/settings.env" "$SRC/inbound.secret" "$SRC/tls.crt" "$SRC/tls.key" 2>/dev/null | md5sum | cut -d' ' -f1
+    cat "$SRC/domains" "$SRC/own_senders" "$SRC/settings.env" "$SRC/inbound.secret" "$SRC/tls.crt" "$SRC/tls.key" "$SRC/relay.env" "$SRC/relay.sasl" 2>/dev/null | md5sum | cut -d' ' -f1
 }
 
 until configure; do

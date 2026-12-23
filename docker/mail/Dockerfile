@@ -2,7 +2,7 @@
 # the two calls to the app (the recipient check and the hand-over of each message).
 FROM alpine:3.20
 
-RUN apk add --no-cache postfix ca-certificates curl openssl tini \
+RUN apk add --no-cache postfix cyrus-sasl cyrus-sasl-login ca-certificates curl openssl tini \
     && mkdir -p /run/cga
 
 COPY entrypoint.sh /usr/local/bin/cga-mail-entrypoint

@@ -198,6 +198,11 @@ class ReachDocument
         if ($mapPoint !== null) {
             $document['map_point'] = $mapPoint;
         }
+        // W-0501: the own mail domains of this box, each with its proof (MailDomainClaims). A box with none says nothing.
+        $domains = rescue(fn () => app(\App\Services\NodeMail\MailDomainClaims::class)->mine((string) $document['server_id']), [], false);
+        if ($domains !== []) {
+            $document['mail_domains'] = $domains;
+        }
 
         return $document;
     }
@@ -354,6 +359,10 @@ class ReachDocument
         if ($mapPoint !== null) {
             $opened['map_point'] = $mapPoint;
         }
+        $domains = \App\Services\NodeMail\MailDomainClaims::clean($doc['mail_domains'] ?? null);
+        if ($domains !== []) {
+            $opened['mail_domains'] = $domains;
+        }
 
         return ['document' => $opened, 'reason' => null];
     }
@@ -415,6 +424,11 @@ class ReachDocument
                 // Lane atlas-boot (W-0693): the peer's Atlas point, null when it did not list itself.
                 'map_point' => \App\Services\Atlas\AtlasPoints::cleanPoint($document['map_point'] ?? null),
             ];
+            // W-0501: the mail domains the peer lists. The proof of each is checked when the domain is used.
+            $domains = \App\Services\NodeMail\MailDomainClaims::clean($document['mail_domains'] ?? null);
+            if ($domains !== []) {
+                $metadata['reach']['mail_domains'] = $domains;
+            }
             // W-0613 (first-run-links): the checked document names the address the peer answers
             // at now. The next delivery to the peer goes there. A document made before the one
             // this node already kept does not move the address back.

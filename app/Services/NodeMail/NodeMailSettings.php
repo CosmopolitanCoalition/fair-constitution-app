@@ -2,6 +2,7 @@
 
 namespace App\Services\NodeMail;
 
+use App\Support\CredentialVault;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -53,6 +54,39 @@ class NodeMailSettings
         return max($min, min($max, $value));
     }
 
+    /**
+     * W-0501: the mail provider this box hands its outgoing mail to, or null when it delivers itself.
+     * The password is in the answer. Only NodeMailConfig asks for it, to write the file of the mail server.
+     *
+     * @return array{host: string, port: int, user: string, password: string}|null
+     */
+    public function relay(): ?array
+    {
+        $id = (string) ($this->row()->relay_secret_id ?? '');
+        $secret = $id === '' ? null : DB::table('user_secrets')->where('id', $id)->where('credential_type', 'smtp')->first();
+        if ($secret === null) {
+            return null;
+        }
+        $details = json_decode((string) ($secret->details ?? ''), true) ?: [];
+        $host = strtolower(trim((string) ($details['host'] ?? '')));
+        $port = (int) ($details['port'] ?? 0) ?: 465;
+        $user = trim((string) ($details['username'] ?? ''));
+        $password = (string) CredentialVault::open($secret);
+        // Each value stands on a line of a settings file. A value with a line break or a colon in the name is refused.
+        if (preg_match('/^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/', $host) !== 1 || $port < 1 || $port > 65535 || $user === '' || $password === ''
+            || preg_match('/[\s:\x00-\x1f]/', $user) === 1 || preg_match('/[\x00-\x1f]/', $password) === 1 || $password !== trim($password)) {
+            return null;
+        }
+
+        return ['host' => $host, 'port' => $port, 'user' => $user, 'password' => $password];
+    }
+
+    /** Can this box hold the choice of a mail provider? A box before its database update cannot. */
+    public function relayReady(): bool
+    {
+        return $this->ready() && Schema::hasColumn('node_mail_settings', 'relay_secret_id');
+    }
+
     /** The name in the DNS record of the signing key. */
     public function selector(): string
     {
@@ -73,6 +107,8 @@ class NodeMailSettings
         foreach (array_keys(self::LIMITS) as $key) {
             $out[$key] = $this->limit($key);
         }
+
+        $out['relay_secret_id'] = (string) ($this->row()->relay_secret_id ?? '');
 
         return $out;
     }
@@ -96,6 +132,9 @@ class NodeMailSettings
                 continue;
             }
             $values[$key] = $d[$key] === null || $d[$key] === '' ? null : max($min, min($max, (int) $d[$key]));
+        }
+        if (array_key_exists('relay_secret_id', $d) && $this->relayReady()) {
+            $values['relay_secret_id'] = $d['relay_secret_id'] ?: null;
         }
         $row = $this->row();
         if ($row) {

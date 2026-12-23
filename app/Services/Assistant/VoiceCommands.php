@@ -172,7 +172,8 @@ class VoiceCommands
             'sound' => fn () => $this->sound($uid, $t),
             'things' => fn () => $this->things($uid, $t),
             'home' => fn () => $this->home($uid, $t),
-            'dial' => fn () => $this->dialByName($uid, $t),
+            // W-0622: "forward my calls to Ann", "stop forwarding my calls" and "who called me" act on the person's own number (PhoneLine).
+            'dial' => fn () => app(\App\Services\Outside\PhoneLine::class)->spoken($uid, $t, fn (array $c) => Cache::put('jarvis:confirm:'.$uid, $c, 45)) ?? $this->dialByName($uid, $t),
             'people' => fn () => $this->people($uid, $t),
             'brain' => fn () => $this->brain($uid, $t),
             'call' => fn () => $this->call($uid, $t),
@@ -357,7 +358,8 @@ class VoiceCommands
             }
             [$name, $number] = [$found[0]->name, $found[0]->phone];
         }
-        if (! $this->integrations->load($uid, 'phone')) {
+        // The softphone dials when it is connected. Without it the person's own number places the call (W-0622).
+        if (! $this->integrations->load($uid, 'phone') && ! app(\App\Services\Outside\PhoneLine::class)->ready($uid)) {
             return __('The phone is not connected.');
         }
         Cache::put('jarvis:confirm:'.$uid, ['number' => $number, 'name' => $name], 45);
@@ -373,7 +375,14 @@ class VoiceCommands
         }
         Cache::forget('jarvis:confirm:'.$uid);
         if (str_starts_with($t, 'no') || $t === 'dont') {
-            return __('Not calling.');
+            return empty($c['act']) ? __('Not calling.') : __('Your calls stay as they are.');
+        }
+        $line = app(\App\Services\Outside\PhoneLine::class);
+        if (! empty($c['act'])) {
+            return $line->apply($uid, (string) $c['act'], (string) $c['name'], (string) $c['number']);
+        }
+        if (! $this->integrations->load($uid, 'phone') && $line->ready($uid)) {
+            return $line->refusal($uid) ?? $line->call($uid, (string) $c['name'], (string) $c['number']);
         }
         $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($this->integrations->load($uid, 'phone')['config']['sip_domain'] ?? ''));
         $client = $this->integrations->client($uid, 'phone');
@@ -386,7 +395,7 @@ class VoiceCommands
             return __('The phone service did not answer.');
         }
 
-        return $ok ? 'Calling '.$c['name'].'.' : __('The phone service refused the call.');
+        return $ok ? __('Calling :name.', ['name' => $c['name']]) : __('The phone service refused the call.');
     }
 
     /** The television and the lights, through the person's own Home Assistant. Locks are never touched by voice. */
@@ -783,7 +792,8 @@ class VoiceCommands
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;
             }
-            $n = app(\App\Services\Mailboxes\Mailboxes::class)->copyAll($uid);
+            // The Microsoft and Google accounts of the person are copied the same way (App\Jobs\CopyAccount).
+            $n = app(\App\Services\Mailboxes\Mailboxes::class)->copyAll($uid) + \App\Jobs\CopyAccount::all($uid);
 
             return $n === 0 ? __('You have no connected mailbox. Connect one on the mail page.') : __('I am getting your new mail. Say read my mail in a moment.');
         }
@@ -840,7 +850,7 @@ class VoiceCommands
             $set = ($mark[1] ?? '') !== '' ? ['is_read' => $mark[1] === 'read'] : ['is_flagged' => $mark[2] === 'flag'];
             DB::table('mail_messages')->where('id', $m->id)->where('user_id', $uid)->update($set + ['updated_at' => now()]);
 
-            return isset($set['is_read']) ? ($set['is_read'] ? __('Marked as read.') : __('Marked as unread.')) : ($set['is_flagged'] ? 'Flagged.' : __('Flag removed.'));
+            return isset($set['is_read']) ? ($set['is_read'] ? __('Marked as read.') : __('Marked as unread.')) : ($set['is_flagged'] ? __('Flagged.') : __('Flag removed.'));
         }
         if (! filter_var((string) $m->from_email, FILTER_VALIDATE_EMAIL)) {
             return __('I have no address for that sender.');
@@ -865,7 +875,7 @@ class VoiceCommands
         Cache::put('jarvis:reply:'.$uid, ['mail' => $draft['mail'], 'body' => $words], 600);
         $m = DB::table('mail_messages')->where('id', $draft['mail'])->where('user_id', $uid)->first(['from_name', 'from_email']);
 
-        return __('Your reply to :value says: :words:value_2 Should I put it in your approval list? Say send it, or say cancel.', ['value' => ($m ? ($m->from_name ?: $m->from_email) : 'the sender'), 'words' => $words, 'value_2' => (preg_match('/[.!?]$/', $words) ? '' : '.')]);
+        return __('Your reply to :value says: :words:value_2 Should I put it in your approval list? Say send it, or say cancel.', ['value' => ($m ? ($m->from_name ?: $m->from_email) : __('the sender')), 'words' => $words, 'value_2' => (preg_match('/[.!?]$/', $words) ? '' : '.')]);
     }
 
     /** Files the dictated reply as a draft waiting for the owner's yes on the screen. It is not sent here. */
@@ -876,10 +886,15 @@ class VoiceCommands
         if (! $m || ! filter_var((string) $m->from_email, FILTER_VALIDATE_EMAIL)) {
             return __('That message is gone. Nothing was sent.');
         }
+        // W-0568: a Microsoft or Google account is read only. The reply then goes out from a mailbox that sends.
+        $account = app(\App\Services\Mailboxes\Mailboxes::class)->senderFor($uid, (string) $m->account);
+        if ($account === null) {
+            return __('This account only reads mail, so the reply was not filed. Connect a mailbox that sends on the mail page.');
+        }
         $subject = trim((string) $m->subject);
-        $subject = $subject === '' ? 'Re: your message' : (preg_match('/^re:/i', $subject) ? $subject : 'Re: '.$subject);
+        $subject = $subject === '' ? __('Re: your message') : (preg_match('/^re:/i', $subject) ? $subject : 'Re: '.$subject);
         DB::table('mail_drafts')->insert([
-            'id' => (string) Str::uuid(), 'user_id' => $uid, 'account' => $m->account, 'to_addresses' => json_encode([(string) $m->from_email]),
+            'id' => (string) Str::uuid(), 'user_id' => $uid, 'account' => $account, 'to_addresses' => json_encode([(string) $m->from_email]),
             'subject' => mb_substr($subject, 0, 400), 'body' => (string) $draft['body'], 'in_reply_to' => $m->external_id,
             'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -909,7 +924,24 @@ class VoiceCommands
     {
         $body = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($m->body ?: $m->preview ?: '')), ENT_QUOTES | ENT_HTML5)));
 
-        return trim('From '.($m->from_name ?: $m->from_email ?: 'an unknown sender').'. '.(trim((string) $m->subject) !== '' ? trim((string) $m->subject).(preg_match('/[.!?]$/', trim((string) $m->subject)) ? ' ' : '. ') : 'No subject. ').Str::limit($body, 300, ''));
+        $who = $m->from_name ?: $m->from_email ?: __('an unknown sender');
+        // W-0606: with more than one account the answer names the one the mail came to.
+        $account = $this->accountWords((string) $m->user_id, (string) $m->account);
+        $subject = trim((string) $m->subject);
+
+        return trim(($account === null ? __('From :who.', ['who' => $who]) : __('From :who, in :account.', ['who' => $who, 'account' => $account])).' '
+            .($subject !== '' ? $subject.(preg_match('/[.!?]$/', $subject) ? ' ' : '. ') : __('No subject.').' ').Str::limit($body, 300, ''));
+    }
+
+    /** The name of the account a mail came to, when the person has mail in more than one. Null otherwise. */
+    private function accountWords(string $uid, string $account): ?string
+    {
+        if ($account === '' || DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->distinct()->limit(2)->pluck('account')->count() < 2) {
+            return null;
+        }
+
+        return app(\App\Services\Mailboxes\Mailboxes::class)->byAccount($uid, $account)->name
+            ?? (app(\App\Services\Integrations\ProviderAccounts::class)->names($uid)[$account]['shown'] ?? null);
     }
 
     /** "What is Ann's number" and "what is Ann's email", from the person's own contacts. */

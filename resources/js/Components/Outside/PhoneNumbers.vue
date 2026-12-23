@@ -14,6 +14,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
+import Icon from '@/Components/Ui/Icon.vue';
+
 const props = defineProps({ phone: { type: Object, default: () => ({}) } });
 const emit = defineEmits(['changed']);
 const actions = props.phone.actions || [];
@@ -44,6 +46,10 @@ async function send(path, method, data, done) {
 const save = () => send('/numbers', 'POST', { ...form.value, ring: form.value.ring.filter(x => x.trim() !== '') }, t('c_personal.twl_saved')).then(j => { if (j) form.value = blank(); });
 const edit = n => { form.value = { id: n.id, label: n.label, secret_id: n.secret_id || '', from_number: n.number, account_sid: '', ring: n.ring.length ? [...n.ring] : [''], greeting: n.greeting || '' }; };
 const remove = n => send(`/numbers/${n.id}`, 'DELETE', null, t('c_personal.twl_removed'));
+// W-0622: what Twilio said about a number, by its id. "connect" writes the addresses of this box at Twilio.
+const provider = ref({});
+const ask = (n, act) => send(`/numbers/${n.id}/${act}`, 'POST', null).then(j => { if (j?.provider) provider.value = { ...provider.value, [n.id]: j.provider }; });
+const PARTS = ['sms', 'voice', 'status'];
 const addRing = () => { if (form.value.ring.length < 5) form.value.ring.push(''); };
 const blankRule = () => ({ action: 'devices', target: '', days: [], starts: '', ends: '', ring_seconds: 20, voicemail_after: true, enabled: true });
 const openRules = n => { rulesFor.value = n; rules.value = (n.rules || []).map(r => ({ ...r, target: r.target || '', starts: r.starts || '', ends: r.ends || '', days: [...r.days] })); };
@@ -61,6 +67,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
 <template>
     <div id="twl-phone">
         <p class="muted">{{ t('c_personal.twl_intro') }}</p>
+        <p v-if="state.numbers.length" class="muted">{{ t('c_personal.twl_say') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
@@ -83,7 +90,20 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                     </div>
                     <p v-if="n.credential" class="muted">{{ t('c_personal.twl_uses', { name: n.credential, account: n.account }) }}</p>
                     <p class="muted">{{ n.ring.length ? t('c_personal.twl_rings', { list: n.ring.join(', ') }) : t('c_personal.twl_rings_none') }}</p>
-                    <template v-if="n.hooks">
+                    <div class="cluster">
+                        <Btn variant="secondary" :disabled="busy || !n.ready" @click="ask(n, 'check')">{{ t('c_personal.twl_check') }}</Btn>
+                        <Btn variant="primary" :disabled="busy || !n.ready || !n.reachable" @click="ask(n, 'connect')">{{ t('c_personal.twl_connect') }}</Btn>
+                    </div>
+                    <p v-if="!n.reachable" class="muted">{{ t('c_personal.twl_not_reachable') }} <a href="/flows/reach-box">{{ t('c_personal.twl_reach') }}</a></p>
+                    <p v-else class="muted">{{ t('c_personal.twl_connect_note') }}</p>
+                    <div v-if="provider[n.id]" role="status">
+                        <p>{{ provider[n.id].message }}</p>
+                        <ul v-if="provider[n.id].set" class="settings-list">
+                            <li v-for="p in PARTS" :key="p"><Icon :name="provider[n.id].set[p] ? 'check' : 'alert-triangle'" size="sm" /> {{ t(`c_personal.twl_part_${p}`) }}: {{ provider[n.id].set[p] ? t('c_personal.twl_part_set') : t('c_personal.twl_part_unset') }}</li>
+                        </ul>
+                    </div>
+                    <details v-if="n.hooks">
+                        <summary>{{ t('c_personal.twl_by_hand') }}</summary>
                         <p class="muted">{{ t('c_personal.twl_hooks_note') }}</p>
                         <Field :label="t('c_personal.twl_hook_sms')">
                             <template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="n.hooks.sms" @focus="$event.target.select()"></template>
@@ -94,7 +114,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                         <Field :label="t('c_personal.twl_hook_status')">
                             <template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="n.hooks.status" @focus="$event.target.select()"></template>
                         </Field>
-                    </template>
+                    </details>
                 </li>
             </ul>
         </section>

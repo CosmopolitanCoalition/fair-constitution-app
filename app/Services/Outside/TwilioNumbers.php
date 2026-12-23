@@ -39,6 +39,7 @@ class TwilioNumbers
                 'ring' => $cfg['ring'], 'greeting' => $cfg['greeting'],
                 'secret_id' => $c->secret_id, 'credential' => $c->secret_id ? ($names[$c->secret_id] ?? null) : null,
                 'ready' => $this->twilio->describe($c)['ready'],
+                'reachable' => TwilioChannel::reachable($c),
                 'hooks' => $c->hook_token ? [
                     'sms' => TwilioChannel::hook($c, 'sms'), 'voice' => TwilioChannel::hook($c, 'voice'), 'status' => TwilioChannel::hook($c, 'call-status'),
                 ] : null,

@@ -20,11 +20,11 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { useAccountNames } from '@/composables/useAccountNames.js';
 import PhoneNumbers from '@/Components/Outside/PhoneNumbers.vue';
 
-const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, choices: Object, phone: Object });
+const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, senders: Array, choices: Object, phone: Object });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const { accountName } = useAccountNames();
-const state = ref({ threads: props.threads || [], channels: props.channels || [], credentials: props.credentials || [], accounts: props.accounts || [] });
+const state = ref({ threads: props.threads || [], channels: props.channels || [], credentials: props.credentials || [], accounts: props.accounts || [], senders: props.senders || [] });
 const open = ref(null); // { thread, messages }
 const busy = ref(false), error = ref(''), notice = ref('');
 const reply = ref('');
@@ -43,6 +43,7 @@ async function call(path, method, data, done) {
         if (j.channels) state.value.channels = j.channels;
         if (j.credentials) state.value.credentials = j.credentials;
         if (j.accounts) state.value.accounts = j.accounts;
+        if (j.senders) state.value.senders = j.senders;
         if (j.messages) open.value = { thread: j.thread, messages: j.messages };
         if (done) notice.value = done;
         return j;
@@ -51,9 +52,11 @@ async function call(path, method, data, done) {
 const show = th => call(`/threads/${th.id}`, 'GET');
 const hold = () => call(`/threads/${open.value.thread.id}/reply`, 'POST', { body: reply.value }, t('c_personal.olc_held')).then(j => { if (j) reply.value = ''; });
 // W-0547: begins a conversation with someone new. The first message is held, as a reply is.
-const blankNew = () => ({ kind: 'email', address: '', body: '' });
+const blankNew = () => ({ kind: hasMail() || !hasKind('telephone') ? 'email' : 'telephone', address: '', body: '', from: state.value.senders[0]?.account || '' });
+const hasMail = () => state.value.senders.length > 0;
+const hasKind = kind => state.value.channels.some(c => c.kind === kind && c.enabled);
 const fresh = ref(blankNew());
-const begin = () => call('/threads', 'POST', fresh.value, t('c_personal.olc_held')).then(j => { if (j) fresh.value = blankNew(); });
+const begin = () => call('/threads', 'POST', { ...fresh.value, from: fresh.value.kind === 'email' ? fresh.value.from || null : null }, t('c_personal.olc_held')).then(j => { if (j) fresh.value = blankNew(); });
 const send = m => call(`/messages/${m.id}/send`, 'POST', null, t('c_personal.olc_sent_note'));
 const discard = m => call(`/messages/${m.id}/discard`, 'POST', null, t('c_personal.olc_discarded'));
 // Lane twilio-calls: a Twilio number places the call. The notice follows the state the server gave.
@@ -63,6 +66,7 @@ const callText = m => {
     if (m.status === 'needs_service') return t('c_personal.olc_call_needs');
     return known.includes(m.status) ? t(`c_personal.twl_call_${m.status}`) : t('c_personal.twl_call_other');
 };
+const senderName = account => state.value.senders.find(s => s.account === account)?.address || accountName(account);
 const isTwilio = c => c.adapter === 'twilio';
 // A Twilio number changed: the channel list above is read again.
 const reload = () => call('/list', 'GET', null);
@@ -81,7 +85,6 @@ const editPhone = c => {
 const remove = c => call(`/channels/${c.id}`, 'DELETE', null, t('c_personal.olc_channel_removed'));
 const when = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getTime()) ? localeFmt.dateTime(d) : ''; };
 const who = th => th.name || th.address;
-const hasKind = kind => state.value.channels.some(c => c.kind === kind && c.enabled);
 const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
 const kindIcon = kind => (kind === 'telephone' ? 'phone' : 'mail');
 // The look of a message state: a chip class and an icon. The word comes from the catalogue.
@@ -173,12 +176,16 @@ const channelReady = c => c.state === 'ready';
             </section>
         </div>
 
-        <section v-if="hasKind('email') || hasKind('telephone')" class="frame-card" aria-labelledby="olc-new">
+        <section v-if="hasMail() || hasKind('email') || hasKind('telephone')" class="frame-card" aria-labelledby="olc-new">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="olc-new">{{ t('c_personal.olc_new') }}</h2></div>
             <form class="me-form" @submit.prevent="begin">
                 <Field :label="t('c_personal.olc_new_kind')">
                     <template #control="{ id }"><select :id="id" v-model="fresh.kind" class="select"><option value="email">{{ t('c_personal.olc_kind_email') }}</option><option value="telephone">{{ t('c_personal.olc_kind_telephone') }}</option></select></template>
                 </Field>
+                <Field v-if="fresh.kind === 'email' && state.senders.length" :label="t('c_personal.mbx_from')">
+                    <template #control="{ id }"><select :id="id" v-model="fresh.from" class="select"><option v-for="s in state.senders" :key="s.account" :value="s.account">{{ s.address }}</option></select></template>
+                </Field>
+                <p v-else-if="fresh.kind === 'email'" class="muted">{{ t('c_personal.olc_no_sender') }} <a href="/workspace/inbox#mbx-h">{{ t('c_personal.mbx_add') }}</a></p>
                 <Field :label="t('c_personal.olc_new_address')">
                     <template #control="{ id }"><input :id="id" v-model="fresh.address" class="field-input" :type="fresh.kind === 'telephone' ? 'tel' : 'email'" required maxlength="255" autocomplete="off" :placeholder="fresh.kind === 'telephone' ? '+15555550100' : 'name@example.org'"></template>
                 </Field>
@@ -198,6 +205,8 @@ const channelReady = c => c.state === 'ready';
                     <div class="frame-row-main">
                         <span class="frame-row-t">{{ c.label }}</span>
                         <span v-if="c.credential" class="frame-row-s">{{ t('c_personal.olc_uses_credential', { name: c.credential }) }}</span>
+                        <span v-if="c.kind === 'email' && !c.sends" class="frame-row-s">{{ t('c_personal.olc_reads_only') }} <a href="/workspace/inbox#mbx-h">{{ t('c_personal.mbx_add') }}</a></span>
+                        <span v-else-if="c.kind === 'email' && c.sends_from !== c.account" class="frame-row-s">{{ t('c_personal.olc_replies_from', { account: senderName(c.sends_from) }) }}</span>
                         <Field v-if="c.hook_url" :label="t('c_personal.olc_hook')" :hint="t('c_personal.olc_hook_note')">
                             <template #control="{ id, describedBy }"><input :id="id" class="field-input" type="text" readonly :value="c.hook_url" :aria-describedby="describedBy" @focus="$event.target.select()"></template>
                         </Field>

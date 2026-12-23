@@ -67,12 +67,25 @@ const addresses = d => (typeof d.to_addresses === 'string' ? JSON.parse(d.to_add
 
 const save = () => run(async () => {
     const to = draft.value.to.split(/[\s,;]+/).filter(Boolean);
-    await wapi('/mail/drafts', 'POST', { to_addresses: to, subject: draft.value.subject, body: draft.value.body, account: from.value || null });
+    await wapi('/mail/drafts', 'POST', { to_addresses: to, subject: draft.value.subject, body: draft.value.body, account: from.value || null, in_reply_to: answers.value?.external_id || null });
+    answers.value = null;
     draft.value = { to: '', subject: '', body: '' };
     unsent.sent();
     notice.value = t('c_personal.ws_saved');
     await load();
 });
+// W-0568: an answer to the open mail. It goes out from the account the mail came to when that one sends,
+// else from the first account that does. It waits for the person's yes, as every mail does.
+const answers = ref(null); // the mail the form answers
+function answer(m) {
+    answers.value = m;
+    const about = (m.subject || '').trim();
+    draft.value = { to: m.from_email || '', subject: /^re:/i.test(about) ? about : t('c_personal.mail_re', { subject: about || t('c_personal.mail_no_subject') }), body: draft.value.body };
+    if (senders.value.some(s => s.account === m.account)) from.value = m.account;
+    document.getElementById('mail-form')?.scrollIntoView?.({ block: 'start' });
+    document.querySelector('#mail-form textarea')?.focus?.({ preventScroll: true });
+}
+const dropAnswer = () => { answers.value = null; draft.value = { to: '', subject: '', body: '' }; };
 const ask = d => run(async () => { await wapi(`/mail/drafts/${d.id}/request-send`, 'POST'); await load(); });
 async function decide(d, verb) {
     const response = await csrfFetch(`/connections/drafts/${d.id}/${verb}`, { method: 'POST', headers: { Accept: 'application/json' } });
@@ -145,6 +158,7 @@ useSpoken('list', cmd => {
                 <div class="frame-card-head"><h2 id="mail-open-h">{{ opened.subject || t('c_personal.mail_no_subject') }}</h2></div>
                 <p class="muted">{{ opened.from_name }} {{ opened.from_email }} · {{ stamp(opened.received_at) }} · {{ accountName(opened.account) }}</p>
                 <p class="ws-body">{{ opened.body || opened.preview }}</p>
+                <div v-if="opened.from_email"><Btn variant="primary" size="sm" @click="answer(opened)"><Icon name="mail" size="sm" />{{ t('c_personal.mail_reply') }}</Btn></div>
             </article>
         </div>
 
@@ -171,9 +185,12 @@ useSpoken('list', cmd => {
                     </span>
                 </li>
             </ul>
-            <form class="me-form mail-form" @submit.prevent="save" @focusout="unsent.leave()">
+            <form id="mail-form" class="me-form mail-form" @submit.prevent="save" @focusout="unsent.leave()">
                 <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
                     <Btn variant="ghost" size="sm" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
+                </p>
+                <p v-if="answers" role="status" class="muted">{{ t('c_personal.mail_answers', { who: answers.from_name || answers.from_email }) }}
+                    <Btn variant="ghost" size="sm" @click="dropAnswer">{{ t('c_personal.mail_answer_drop') }}</Btn>
                 </p>
                 <Field v-if="senders.length" :label="t('c_personal.mbx_from')"><template #control="{ id }">
                     <select :id="id" v-model="from" class="select"><option v-for="s in senders" :key="s.account" :value="s.account">{{ s.address }}</option></select>

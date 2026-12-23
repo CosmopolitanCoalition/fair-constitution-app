@@ -36,6 +36,9 @@ class TwilioVoice
 
     private const MAX_RECORD_SECONDS = 120;
 
+    /** The final states Twilio reports, in the words of the store. */
+    private const FINAL = ['completed' => 'completed', 'answered' => 'completed', 'busy' => 'busy', 'no-answer' => 'no_answer', 'failed' => 'failed', 'canceled' => 'canceled'];
+
     private const MAX_RECORDING_BYTES = 20 * 1024 * 1024;
 
     private const GREETING = 'The person you called cannot answer now. Leave a message after the tone.';
@@ -68,10 +71,26 @@ class TwilioVoice
         return htmlspecialchars($text, ENT_XML1 | ENT_QUOTES, 'UTF-8');
     }
 
-    /** The instructions of an outgoing call: once the person's device answers, dial the other number. */
-    public static function bridge(string $from, string $to): string
+    /**
+     * The instructions of an outgoing call: once the person's device answers, dial the other number.
+     * $report is the address Twilio tells whether the other person answered.
+     */
+    public static function bridge(string $from, string $to, string $report): string
     {
-        return self::twiml('<Dial callerId="'.self::x($from).'">'.self::noun($to).'</Dial>');
+        return self::twiml('<Dial callerId="'.self::x($from).'" action="'.self::x($report).'">'.self::noun($to).'</Dial>');
+    }
+
+    /** The other side of a call placed from a conversation ended. Its state is the state of the call. */
+    public function bridgeDone(object $channel, array $f): string
+    {
+        $sid = self::callSid($f['CallSid'] ?? null);
+        $state = self::FINAL[is_scalar($f['DialCallStatus'] ?? null) ? (string) $f['DialCallStatus'] : ''] ?? null;
+        if ($sid !== null && $state !== null) {
+            DB::table('outside_messages')->where('channel_id', $channel->id)->where('external_id', $sid)->where('kind', 'call')->where('direction', 'out')
+                ->update(['status' => $state, 'updated_at' => now()]);
+        }
+
+        return self::twiml('<Hangup/>');
     }
 
     public static function noun(string $target): string
@@ -230,7 +249,7 @@ class TwilioVoice
         }
         $status = is_scalar($f['DialCallStatus'] ?? null) ? (string) $f['DialCallStatus'] : '';
         if (in_array($status, ['completed', 'answered'], true)) {
-            $this->mark($call, 'answered', 'Answered.');
+            $this->mark($call, 'answered', __('Answered.'));
 
             return self::twiml('<Hangup/>');
         }
@@ -264,7 +283,7 @@ class TwilioVoice
             $this->mark($call, 'missed', __('Missed call.'));
         }
 
-        return self::twiml('<Say>Thank you. Goodbye.</Say><Hangup/>');
+        return self::twiml('<Say>'.self::x(__('Thank you. Goodbye.')).'</Say><Hangup/>');
     }
 
     /** Twilio reports that the recording is ready. It is fetched for the owner. */
@@ -320,7 +339,7 @@ class TwilioVoice
         ]);
         // The end-of-call report may have counted this call as missed already. It is counted as unread once.
         $counted = $call->status === 'missed';
-        $body = __('Voicemail:value.', ['value' => $seconds ? ', '.$seconds.' seconds' : '']);
+        $body = $seconds ? __('Voicemail, :seconds seconds.', ['seconds' => $seconds]) : __('Voicemail.');
         $this->mark(DB::table('telephone_calls')->where('id', $call->id)->first(), 'voicemail', $body, ! $counted);
         if ($counted && $call->thread_id) {
             DB::table('outside_threads')->where('id', $call->thread_id)->update(['last_at' => now(), 'last_preview' => $body, 'updated_at' => now()]);
@@ -343,11 +362,12 @@ class TwilioVoice
             return self::twiml();
         }
         $status = is_scalar($f['CallStatus'] ?? null) ? (string) $f['CallStatus'] : '';
-        $final = ['completed' => 'completed', 'busy' => 'busy', 'no-answer' => 'no_answer', 'failed' => 'failed', 'canceled' => 'canceled'][$status] ?? null;
+        $final = self::FINAL[$status] ?? null;
         $duration = is_numeric($f['CallDuration'] ?? null) ? (int) $f['CallDuration'] : null;
         if ($final !== null) {
-            // A call placed from a conversation.
-            DB::table('outside_messages')->where('channel_id', $channel->id)->where('external_id', $sid)->where('kind', 'call')->where('direction', 'out')
+            // A call placed from a conversation. This report is about the person's own device. When the other
+            // side was dialled, bridgeDone wrote its state already, and that state stays.
+            DB::table('outside_messages')->where('channel_id', $channel->id)->where('external_id', $sid)->where('kind', 'call')->where('direction', 'out')->where('status', 'calling')
                 ->update(['status' => $final, 'updated_at' => now()]);
         }
         $call = DB::table('telephone_calls')->where('channel_id', $channel->id)->where('external_id', $sid)->first();
@@ -370,7 +390,7 @@ class TwilioVoice
             $code = is_scalar($f['ErrorCode'] ?? null) ? mb_substr((string) $f['ErrorCode'], 0, 12) : '';
             DB::table('outside_messages')->where('channel_id', $channel->id)->where('external_id', mb_substr($sid, 0, 200))->where('direction', 'out')
                 ->where('kind', 'message')->update([
-                    'status' => 'failed', 'error' => __('Twilio could not deliver this text:value.', ['value' => ($code !== '' ? ' (error '.$code.')' : '')]), 'updated_at' => now(),
+                    'status' => 'failed', 'error' => $code !== '' ? __('Twilio could not deliver this text. Its error number is :number.', ['number' => $code]) : __('Twilio could not deliver this text.'), 'updated_at' => now(),
                 ]);
         }
 
@@ -410,7 +430,7 @@ class TwilioVoice
                 'direction' => 'in', 'kind' => 'call', 'body' => __('Incoming call.'), 'external_id' => $sid,
                 'status' => 'ringing', 'created_at' => now(), 'updated_at' => now(),
             ]);
-            DB::table('outside_threads')->where('id', $threadId)->update(['last_at' => now(), 'last_preview' => 'Incoming call', 'updated_at' => now()]);
+            DB::table('outside_threads')->where('id', $threadId)->update(['last_at' => now(), 'last_preview' => __('Incoming call.'), 'updated_at' => now()]);
         }
         $id = (string) Str::uuid();
         DB::table('telephone_calls')->insert([

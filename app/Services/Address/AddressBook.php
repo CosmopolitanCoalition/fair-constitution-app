@@ -355,6 +355,10 @@ class AddressBook
                 $kind = 'domain';
                 $granted = array_map(fn ($b) => $b + ['tier' => 'granted', 'trust' => 'pinned'], $this->domains->hostBoxes((string) $domain->credential_id));
                 $boxes = $this->offering(array_merge([$this->thisBox()], $granted), $store);
+            } elseif (($claimed = $this->claimedBoxes($parts['chain'])) !== []) {
+                // W-0501: the own domain of a linked box, proved with the DNS of the domain.
+                $kind = 'domain';
+                $boxes = $this->offering($claimed, $store);
             } else {
                 $found = $this->resolver->resolve('@'.$parts['chain'], $store);
                 $boxes = $found['boxes'];
@@ -376,6 +380,29 @@ class AddressBook
             'boxes' => array_values($boxes),
             'stopped' => $stopped,
         ];
+    }
+
+    /** @return list<array<string, mixed>> the linked boxes that proved they hold this own domain, in the form of a found box */
+    private function claimedBoxes(string $domain): array
+    {
+        $ids = app(\App\Services\NodeMail\MailDomainClaims::class)->boxes($domain);
+        if ($ids === []) {
+            return [];
+        }
+        $peers = $this->reach->pinnedPeers();
+        $out = [];
+        foreach ($ids as $id) {
+            $peer = $peers[$id] ?? null;
+            if ($peer !== null) {
+                $out[] = [
+                    'server_id' => $id, 'name' => $peer['name'], 'depth' => 0, 'tier' => 'granted', 'url' => rtrim($peer['url'], '/'),
+                    'addresses' => $peer['addresses'] !== [] ? $peer['addresses'] : [['transport' => 'https', 'url' => rtrim($peer['url'], '/')]],
+                    'datastores' => $peer['datastores'], 'trust' => 'pinned', 'vouched' => true,
+                ];
+            }
+        }
+
+        return $out;
     }
 
     /** The address row for a name in a zone. An unknown sub-profile answers with the name itself. */
