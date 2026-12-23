@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * No row is changed here. An account made before this change has an empty field. The first time
  * its person opens an operator page, App\Services\Identity\NodeOperators finds it by the user name
- * (the email of the person who set the node up) and writes the field on that one row.
+ * (the email of the person who set the node up), or as the account made at setup for the first
+ * owner, and writes the field on that one row.
  */
 return new class extends Migration
 {

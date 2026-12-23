@@ -26,7 +26,12 @@ use Illuminate\Support\Str;
  *   2. else a row of this node with no person yet whose user name is the person's email. This is
  *      how every node made before this change kept its link: the founder's operator account was
  *      registered under the founder's email. The row gets its user_id then (one row, on use);
- *   3. else a new row for the person. Its stored hash belongs to a random phrase nobody holds.
+ *   3. else, for the person who set the node up (instance_settings.first_run_owner_id): the
+ *      oldest operator account of this node, when it has no person yet and its user name is the
+ *      email of no account. That is the account made at setup, for an owner whose email changed
+ *      since (seen on a real box, 2026-12-23);
+ *   4. else a new row for the person. Its stored hash belongs to a random phrase nobody holds.
+ * Before the update that brings user_id has run, steps 2 and 3 are read and nothing is written.
  * A suspended or closed operator account still refuses: the permission alone does not reopen it.
  */
 class NodeOperators
@@ -112,9 +117,24 @@ class NodeOperators
         $byName = fn () => OperatorAccount::withTrashed()->where('server_id', $server)
             ->whereRaw('lower(username) = ?', [$email])->orderBy('created_at')->first();
 
-        // The update that brings the field has not run yet: read by the user name, write nothing.
+        // The account made at setup, for the person who set the node up, when the email changed since.
+        $atSetup = function () use ($server, $person): ?OperatorAccount {
+            if (! ResidentVerification::isFirstOwner($person)) {
+                return null;
+            }
+            $first = OperatorAccount::withTrashed()->where('server_id', $server)->orderBy('created_at')->orderBy('id')->first();
+            if ($first === null || (self::linkReady() && $first->user_id !== null)) {
+                return null;
+            }
+            $name = mb_strtolower(trim((string) $first->username));
+            $taken = User::query()->where('email', $name)->exists() || User::query()->whereRaw('lower(email) = ?', [$name])->exists();
+
+            return $taken ? null : $first;
+        };
+
+        // The update that brings the field has not run yet: read, write nothing.
         if (! self::linkReady()) {
-            return $byName();
+            return $byName() ?? $atSetup();
         }
 
         $own = OperatorAccount::withTrashed()->where('server_id', $server)->where('user_id', (string) $person->id)
@@ -124,10 +144,12 @@ class NodeOperators
         }
 
         $old = $byName();
+        if ($old !== null && $old->user_id !== null) {
+            return null; // the name belongs to the operator account of another person
+        }
+        $how = $old !== null ? 'user_name' : 'set_the_node_up';
+        $old ??= $atSetup();
         if ($old !== null) {
-            if ($old->user_id !== null) {
-                return null; // the name belongs to the operator account of another person
-            }
             // Only the request that finds the field empty writes it.
             $won = DB::table('operator_accounts')->where('id', $old->id)->whereNull('user_id')
                 ->update(['user_id' => (string) $person->id]) === 1;
@@ -135,7 +157,7 @@ class NodeOperators
                 return null;
             }
             $this->audit->append('operator_identity', 'account.linked',
-                ['operator_account_id' => $old->id, 'user_id' => (string) $person->id], 'WF-JUR-06', (string) $person->id);
+                ['operator_account_id' => $old->id, 'user_id' => (string) $person->id, 'found_by' => $how], 'WF-JUR-06', (string) $person->id);
 
             return $old->refresh();
         }

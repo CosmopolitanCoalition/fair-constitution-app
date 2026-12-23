@@ -343,6 +343,49 @@ class OneSignInTest extends TestCase
         $this->assertNotNull(app(NodeOperators::class)->accountOf($pair));
     }
 
+    /** Seen on a real box (Vinculum, 2026-12-23): the owner's email changed after setup, so no user name matches. */
+    public function test_the_person_who_set_the_node_up_keeps_the_setup_account_after_an_email_change(): void
+    {
+        $owner = $this->person('new-address@example.test', true);
+        $second = $this->person('second@example.test', true);
+        DB::table('instance_settings')->update(['first_run_owner_id' => $owner->id]);
+        $server = (string) DB::table('instance_settings')->value('server_id');
+        $setup = (string) Str::uuid();
+        DB::table('operator_accounts')->insert(['id' => $setup, 'server_id' => $server, 'username' => 'old-address@example.test', 'password' => 'old-hash',
+            'status' => 'active', 'created_at' => now()->subYear(), 'updated_at' => now()->subYear()]);
+
+        // Another person with the permission never takes the setup account: that person gets a new one.
+        $this->assertNotSame($setup, (string) app(NodeOperators::class)->accountOf($second)->id);
+        $this->assertNull(DB::table('operator_accounts')->where('id', $setup)->value('user_id'));
+
+        // Before the update ran: read, nothing written.
+        (require base_path('database/migrations/'.self::LINK.'.php'))->down();
+        NodeOperators::forget();
+        $this->recorded = [];
+        $this->assertSame($setup, (string) app(NodeOperators::class)->accountOf($owner)->id);
+        $this->assertSame([], $this->recorded);
+        (require base_path('database/migrations/'.self::LINK.'.php'))->up();
+
+        // After it: the one row gets its person, with one record that says how it was found.
+        $this->assertSame($setup, (string) app(NodeOperators::class)->accountOf($owner)->id);
+        $this->assertSame((string) $owner->id, (string) DB::table('operator_accounts')->where('id', $setup)->value('user_id'));
+        $this->assertSame(['account.linked', 'set_the_node_up'], [$this->recorded[0][1], $this->recorded[0][2]['found_by']]);
+        $this->assertCount(1, $this->recorded);
+    }
+
+    public function test_the_setup_account_is_not_taken_when_its_user_name_is_the_email_of_an_account(): void
+    {
+        $owner = $this->person('owner@example.test', true);
+        $this->person('holder@example.test');
+        DB::table('instance_settings')->update(['first_run_owner_id' => $owner->id]);
+        $setup = (string) Str::uuid();
+        DB::table('operator_accounts')->insert(['id' => $setup, 'server_id' => DB::table('instance_settings')->value('server_id'), 'username' => 'Holder@example.test',
+            'password' => 'old-hash', 'status' => 'active', 'created_at' => now()->subYear(), 'updated_at' => now()->subYear()]);
+
+        $this->assertNotSame($setup, (string) app(NodeOperators::class)->accountOf($owner)->id);
+        $this->assertNull(DB::table('operator_accounts')->where('id', $setup)->value('user_id'));
+    }
+
     public function test_an_owner_with_no_operator_account_gets_one_that_holds_no_password_of_the_person(): void
     {
         $owner = $this->person('passkey-owner@example.test', true);
