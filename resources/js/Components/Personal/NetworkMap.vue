@@ -24,11 +24,11 @@ const label = computed(() => `${t('c_personal.mon_tree_title')}. ${map.value.box
             <path v-for="l in map.links" :key="l.id" :d="l.d" :class="['netmap__link', { 'netmap__link--off': l.state === 'offline' }]" />
             <g v-for="b in map.boxes" :key="b.id" :data-state="b.state">
                 <rect :x="b.x" :y="b.y" :width="BOX.w" :height="BOX.h" rx="10" :class="['netmap__box', { 'netmap__box--off': b.state === 'offline' }]" />
-                <text :x="b.cx" :y="b.y + (lines(b.name).length > 1 ? 22 : 32)" class="netmap__name">
+                <text :x="b.cx" :y="b.y + (lines(b.name).length > 1 ? 22 : 32)" font-size="17" class="netmap__name">
                     <tspan v-for="(line, i) in lines(b.name)" :key="i" :x="b.cx" :dy="i ? 20 : 0">{{ line }}</tspan>
                 </text>
-                <text :x="b.cx" :y="b.y + 62" class="netmap__small">{{ kindWord(b.kind) }}</text>
-                <text :x="b.cx" :y="b.y + 82" class="netmap__small netmap__state">{{ stateWord(b.state) }}</text>
+                <text :x="b.cx" :y="b.y + 62" font-size="14" class="netmap__small">{{ kindWord(b.kind) }}</text>
+                <text :x="b.cx" :y="b.y + 82" font-size="14" class="netmap__small netmap__state">{{ stateWord(b.state) }}</text>
             </g>
         </svg>
     </div>
@@ -42,7 +42,6 @@ const label = computed(() => `${t('c_personal.mon_tree_title')}. ${map.value.box
 .netmap__link { fill: none; stroke: var(--gov-accent); stroke-width: 3; }
 .netmap__link--off { stroke: var(--gov-fg-strong); stroke-dasharray: 8 6; }
 .netmap__name, .netmap__small { fill: var(--gov-fg-strong); text-anchor: middle; }
-.netmap__name { font-size: 17px; font-weight: 700; }
-.netmap__small { font-size: 14px; }
+.netmap__name { font-weight: 700; }
 .netmap__state { font-weight: 600; }
 </style>
