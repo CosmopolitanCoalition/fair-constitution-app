@@ -46,17 +46,19 @@
 
 SCREEN_T0=$(date +%s)
 # screen_media_flags URL: the browser options that let the page at URL use the camera and the
-# microphone of the box (a call in a room). Printed on one line, empty when KIOSK_CAMERA=off.
+# microphone of the box (a call in a room). Printed on one line. With KIOSK_CAMERA=off only the autoplay option is left.
 #   --use-fake-ui-for-media-stream   the browser gives the page the real camera and microphone with
 #                                    no question on the screen. A screen with no keyboard cannot answer one.
-#   --autoplay-policy=...            the sound of the call plays when the call was joined by voice.
+#   --autoplay-policy=...            the sound of a call, and music asked for by voice, play with no press on the
+#                                    screen. Without it the player opens and stays at 0:00 (Voyager, 2026-12-23).
 #   --unsafely-treat-insecure-origin-as-secure=ORIGIN
 #                                    only for an http address that is not this box itself (localhost).
 #                                    A browser gives a camera only to an https page or a localhost page.
 #                                    The option names the one address of the node, no other.
 screen_media_flags() {
+  printf '%s' '--autoplay-policy=no-user-gesture-required'
   [ "${KIOSK_CAMERA:-on}" != off ] || return 0
-  printf '%s' '--use-fake-ui-for-media-stream --autoplay-policy=no-user-gesture-required'
+  printf '%s' ' --use-fake-ui-for-media-stream'
   case "$1" in
     http://localhost|http://localhost[:/]*|http://127.0.0.1|http://127.0.0.1[:/]*|'http://[::1]'*) ;;
     http://*) printf ' --unsafely-treat-insecure-origin-as-secure=%s' "$(printf '%s' "$1" | sed -E 's#^(http://[^/?]+).*#\1#')" ;;
