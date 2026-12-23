@@ -137,7 +137,7 @@ final class ConnectorTemplates
     }
 
     /** The call roles a spoken command can ask of a device. A template marks an action with one of them. */
-    public const ROLES = ['power_on', 'power_off', 'play', 'pause', 'stop', 'next', 'previous', 'volume_up', 'volume_down', 'mute', 'unmute', 'set_volume'];
+    public const ROLES = ['power_on', 'power_off', 'play', 'pause', 'stop', 'next', 'previous', 'volume_up', 'volume_down', 'mute', 'unmute', 'set_volume', 'play_media'];
 
     /**
      * Build one declared call: the method, the path with its values filled and encoded, and the body.
