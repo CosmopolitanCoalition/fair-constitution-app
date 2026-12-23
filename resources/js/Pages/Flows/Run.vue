@@ -412,7 +412,7 @@ const flow = computed(() => {
     const id = step.value?.id
     return flowView({
         step: step.value, nav, state, t, cite, chapterText: chapterText.value,
-        next: () => goNext(true), back: goBack, say, blip, contract: props.definition.screens,
+        next: () => goNext(true), back: goBack, say: (text) => { if (!id || tourRedrawn !== id) say(text) }, blip, contract: props.definition.screens,
         more: {
             get sound() { return soundState.value },
             get signedIn() { return signedIn.value },
@@ -433,6 +433,8 @@ const flow = computed(() => {
  */
 const tourState = reactive({ status: 'paused', doing: '', summary: '', held: false })
 const tourDraw = ref(0)
+// W-1024: the step the tour drew again with its answer. Its screen said its line at the first look and does not say it twice.
+let tourRedrawn = null
 const tourWatch = ref(readTourWatch())
 const tourListening = ref(false)
 function readTourWatch() {
@@ -489,7 +491,7 @@ const player = props.tour ? createTourPlayer({
         speaking: () => orbState.value === 'speaking',
         // The time to read the step: by the length of the text of the step area.
         readMs: () => readingMs(stageEl.value?.querySelector?.('.fs-screen:not(.ft-bar)')?.textContent?.length || 0, 18, 1200, 7000),
-        redraw: () => { tourDraw.value++ },
+        redraw: () => { tourRedrawn = step.value?.id || null; tourDraw.value++ },
         watch: () => tourWatch.value,
         need: () => say(t('need_pick')),
         summary: () => tourSummary(),
@@ -598,6 +600,7 @@ const follower = createFollower({
 watch(() => state.at, async () => {
     const quiet = movedElsewhere
     movedElsewhere = false
+    tourRedrawn = null
     parkedShown.value = false
     await nextTick()
     readOwnNext()

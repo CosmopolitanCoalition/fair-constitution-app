@@ -68,8 +68,10 @@ test('the run ends after its time and says where the next one starts', async () 
 test('an answer that moves the progress bar stays the same step, and a page that never answers does not end the run', async () => {
     const log = createLog('one');
     for (const [title, progress, speaking] of [['How', 40, true], ['How', 38, false], ['How', 40, false], ['Next', 47, true]]) log.look({ title, progress, caption: 'x', caption_shown: true, speaking }, 400);
+    log.look({ title: '', progress: 60, caption: 'x', caption_shown: true, speaking: true }, 400);
+    log.look({ title: 'Sample workshop', progress: 60, caption: 'x', caption_shown: true, speaking: false }, 400);
     log.look({ summary: 'Done.', speaking: true }, 400);
-    assert.deepEqual([log.result().steps, log.result().faults], [2, []]);
+    assert.deepEqual([log.result().steps, log.result().faults], [3, []]);
     const b = box([{ stop: 'one', steps: 2 }]), look = b.env.page.look;
     let n = 0;
     b.env.page.look = () => (++n === 4 ? new Promise(() => {}) : look());
