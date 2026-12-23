@@ -41,6 +41,17 @@ class OutsideController extends Controller
         return response()->json($this->threadView($uid, $id));
     }
 
+    /** Begins a conversation with an address or a number. The first message waits for the person's yes. */
+    public function begin(Request $request)
+    {
+        $d = $request->validate(['kind' => 'required|in:email,telephone', 'address' => 'required|string|max:255', 'body' => 'required|string|max:5000']);
+        $uid = (string) $request->user()->id;
+        $held = $this->threads->begin($uid, $d['kind'], $d['address'], $d['body']);
+        abort_if(is_string($held), 422, is_string($held) ? $held : '');
+
+        return response()->json($this->threadView($uid, (string) $held->thread_id));
+    }
+
     /** Holds a reply. Nothing is sent until the person presses Send. */
     public function reply(Request $request, string $id)
     {
