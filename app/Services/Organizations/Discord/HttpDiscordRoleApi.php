@@ -62,10 +62,13 @@ class HttpDiscordRoleApi implements DiscordRoleApi
         return self::read($r);
     }
 
+    /** A good answer carries no sentence for a person. */
+    private const NOTHING_TO_SAY = '';
+
     private static function read(Response $r): array
     {
         if ($r->successful()) {
-            return ['ok' => true, 'gone' => false, 'retry' => false, 'message' => ''];
+            return ['ok' => true, 'gone' => false, 'retry' => false, 'message' => self::NOTHING_TO_SAY];
         }
         $code = (int) $r->json('code', 0);
         if (isset(self::CODES[$code])) {
