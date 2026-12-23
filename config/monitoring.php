@@ -7,6 +7,12 @@
 return [
     // A connection is read again when its last read is older than this many seconds.
     'poll_seconds' => (int) env('MONITORING_POLL_SECONDS', 120),
+    // A UniFi controller is read again after this many seconds. The scheduler runs once a minute, so 45 means
+    // every minute: an access point that is down for one minute is seen.
+    'poll_seconds_unifi' => (int) env('MONITORING_POLL_SECONDS_UNIFI', 45),
+    // The most UniFi devices one read asks in detail, to learn which device each one is connected to.
+    // A network with more devices is read in parts, one part each pass.
+    'uplinks_read' => (int) env('MONITORING_UPLINKS_READ', 60),
     // The most connections one scheduler pass reads.
     'batch' => (int) env('MONITORING_BATCH', 50),
     // The rows asked for in one page of a read from Zabbix or UniFi.

@@ -25,7 +25,7 @@ class NetworkState
     /**
      * Writes the devices read in one pass. Returns how many went offline.
      *
-     * @param  list<array{id: string, name: string, model: ?string, mac: ?string, online: bool, kind: string, uplink: ?string}>  $devices
+     * @param  list<array{id: string, name: string, model: ?string, mac: ?string, online: ?bool, kind: string, uplink?: ?string}>  $devices  "online" null keeps the last state; no "uplink" keeps the last one
      */
     public function devices(object $source, array $devices): int
     {
@@ -41,9 +41,13 @@ class NetworkState
             ->get(['id', 'external_id', 'state'])->keyBy('external_id');
         $down = 0;
         foreach ($devices as $d) {
-            $state = $d['online'] ? 'online' : 'offline';
-            $set = ['name' => $d['name'], 'kind' => $d['kind'], 'model' => $d['model'], 'mac' => $d['mac'], 'state' => $state, 'uplink_id' => $d['uplink'], 'seen_at' => now(), 'updated_at' => now()];
             $old = $known->get($d['id']);
+            $state = $d['online'] === null ? (string) ($old->state ?? 'unknown') : ($d['online'] ? 'online' : 'offline');
+            $set = ['name' => $d['name'], 'kind' => $d['kind'], 'model' => $d['model'], 'mac' => $d['mac'], 'state' => $state, 'seen_at' => now(), 'updated_at' => now()];
+            // A device that is down may no longer say where it is connected. Its place in the tree is kept.
+            if (array_key_exists('uplink', $d) && ($d['uplink'] !== null || $state === 'online')) {
+                $set['uplink_id'] = $d['uplink'];
+            }
             if (! $old) {
                 DB::table('monitor_devices')->insertOrIgnore($set + ['id' => (string) Str::uuid(), 'source_id' => $source->id, 'external_id' => $d['id'], 'changed_at' => now(), 'created_at' => now()]);
 

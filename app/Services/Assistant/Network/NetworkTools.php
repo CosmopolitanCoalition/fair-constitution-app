@@ -9,6 +9,7 @@ use App\Services\Assistant\VoiceCommands;
 use App\Services\Integrations\Integrations;
 use App\Services\Monitoring\MonitorReadFailed;
 use App\Services\Monitoring\MonitorSources;
+use App\Services\Monitoring\UniFiAdapter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -133,7 +134,7 @@ class NetworkTools
         if (preg_match('/^(?:graph|chart|plot|draw a graph of|show (?:me )?a graph of|make a graph of)(?: the| my)? (.+)$/', $g, $m)) {
             return [self::GRAPH, ['measure' => trim($m[1]), 'range' => 'day']];
         }
-        if (preg_match('/^(?:which|what) (?:access point|ap|wifi point|wi fi point) (?:is )?(?:the |my )?(.+?) (?:on|connected to|using)$/', $t, $m)) {
+        if (preg_match('/^(?:which|what) (?:access point|ap|a p|wifi point|wi fi point) (?:is )?(?:the |my )?(.+?) (?:on|connected to|using)$/', $t, $m)) {
             return [self::AP, ['device' => trim($m[1])]];
         }
 
@@ -200,7 +201,7 @@ class NetworkTools
     /** @return array{text: string, data: array<string, mixed>} */
     private function problems(string $userId): array
     {
-        [$watched] = $this->sourcesOf($userId, 'snmp');
+        $watched = array_merge($this->sourcesOf($userId, 'unifi')[0], $this->sourcesOf($userId, 'snmp')[0]);
         $devices = $watched === [] ? null : $this->watched($watched);
         [$sources, $no] = $this->sourcesOf($userId, 'zabbix');
         if ($no !== null) {
@@ -235,7 +236,7 @@ class NetworkTools
         return self::say(implode("\n", $lines), ['problems' => $rows->map(fn ($p) => ['id' => (string) $p->id, 'host' => (string) $p->host, 'name' => (string) $p->name])->all()]);
     }
 
-    /** Work row W-0849: the devices this box watches itself over SNMP, in one or two sentences. */
+    /** Work row W-0849: the devices this box watches itself over SNMP and the devices of a UniFi controller, in one or two sentences. */
     private function watched(array $sources): string
     {
         $rows = DB::table('monitor_devices')->whereIn('source_id', array_map(fn ($s) => (string) $s->id, $sources))->where('kind', '!=', 'port')->orderBy('name')->limit(50)->get(['name', 'state']);
@@ -566,7 +567,7 @@ class NetworkTools
                 continue;
             }
             try {
-                $clients = $this->unifi->clients($client, $this->siteOf($source), max(1, (int) config('network_voice.clients_read', 2000)), app(\App\Services\Monitoring\UniFiAdapter::class)->prefix($client));
+                $clients = $this->clientsOf($source, $client);
             } catch (MonitorReadFailed $e) {
                 $failed = $e->getMessage();
 
@@ -598,14 +599,14 @@ class NetworkTools
         if ($c['wired']) {
             return self::say($name.' is wired. It is not on an access point.', ['device' => $c['name'], 'access_point' => null]);
         }
-        if ($c['ap'] === null) {
+        if ($c['ap'] === null && ($c['device'] ?? null) === null) {
             return self::say($name.' is on the network, but the controller does not say which access point it uses.', ['device' => $c['name'], 'access_point' => null]);
         }
         // The access point is named from the device table of the monitoring lane.
         $ap = null;
         foreach (DB::table('monitor_devices')->where('source_id', $source->id)->whereNotNull('mac')->orderBy('name')
-            ->limit(max(1, (int) config('monitoring.devices_shown', 2000)))->get(['name', 'mac']) as $d) {
-            if (UniFiStations::mac((string) $d->mac) === $c['ap']) {
+            ->limit(max(1, (int) config('monitoring.devices_shown', 2000)))->get(['name', 'mac', 'external_id']) as $d) {
+            if ($c['ap'] !== null ? UniFiStations::mac((string) $d->mac) === $c['ap'] : (string) $d->external_id === $c['device']) {
                 $ap = (string) $d->name;
                 break;
             }
@@ -617,6 +618,32 @@ class NetworkTools
         }
 
         return self::say($name.' is on the access point '.self::clean($ap).'.'.$signal, ['device' => $c['name'], 'access_point' => $ap, 'signal' => $c['signal']]);
+    }
+
+    /**
+     * The clients of one controller. The older client call is asked first: it names the signal. A controller that does
+     * not serve it, or refuses the key for it, is asked for the official client list, which names the access point only.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function clientsOf(object $source, \Illuminate\Http\Client\PendingRequest $client): array
+    {
+        $adapter = app(UniFiAdapter::class);
+        $prefix = $adapter->prefix($client);
+        $site = $this->siteOf($source);
+        $most = max(1, (int) config('network_voice.clients_read', 2000));
+        try {
+            return $this->unifi->clients($client, $site, $most, $prefix);
+        } catch (MonitorReadFailed $e) {
+            $siteId = $adapter->siteId($client, $site, $prefix);
+            if ($siteId === null) {
+                throw $e;
+            }
+            $size = max(1, min(200, (int) config('monitoring.page_size', 100)));
+
+            return array_map(fn ($c) => ['name' => $c['name'] ?? $c['mac'], 'mac' => UniFiStations::mac($c['mac']), 'ap' => null, 'device' => $c['device'], 'signal' => null, 'wired' => $c['wired'], 'network' => null],
+                $adapter->clients($client, $siteId, $size, (int) ceil($most / $size), $prefix));
+        }
     }
 
     /** A Wi-Fi signal in dBm in plain words. */

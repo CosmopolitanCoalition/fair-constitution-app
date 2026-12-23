@@ -6,12 +6,14 @@ use App\Services\Monitoring\MonitorReadFailed;
 use Illuminate\Http\Client\PendingRequest;
 
 /**
- * Lane network-voice (W-0738): the UniFi call that says which access point a client is on.
+ * Lane network-voice (W-0738): the UniFi call that says which access point a client is on, with its signal and its network.
  *
- * UNVERIFIED: the path and fields below follow the older UniFi Network site call for the active
+ * UNVERIFIED: the path and fields below are the older UniFi Network site call for the active
  * clients (stat/sta under api/s/{site}, after the prefix UniFiAdapter::prefix finds). Each row names the client, the MAC address
- * of its access point and the signal in dBm. They were not tried against a real controller. Change
- * them here, and only here, when a real controller answers differently.
+ * of its access point, the signal in dBm, its Wi-Fi name (essid) and its network. The official document of the
+ * UniFi Network API does not hold this call, and no official call names the signal or the network of a client.
+ * So a controller may refuse it. Then clients() throws, and the caller reads the official client list
+ * (UniFiAdapter::clients), which names the access point but no signal. Change the fields here, and only here.
  *
  * The client comes from Integrations::client with the connector template resources/connectors/unifi.json:
  * the owner's own controller address and read-only key. The node only reads.
@@ -22,12 +24,12 @@ class UniFiStations
     public const STATIONS = '/api/s/{name}/stat/sta';
 
     /** The fields of one client row. */
-    public const FIELDS = ['rows' => 'data', 'name' => 'name', 'host' => 'hostname', 'mac' => 'mac', 'ap' => 'ap_mac', 'signal' => 'signal', 'wired' => 'is_wired', 'network' => 'essid'];
+    public const FIELDS = ['rows' => 'data', 'name' => 'name', 'host' => 'hostname', 'mac' => 'mac', 'ap' => 'ap_mac', 'signal' => 'signal', 'wired' => 'is_wired', 'network' => 'essid', 'lan' => 'network'];
 
     /**
      * The active clients, at most $limit.
      *
-     * @return list<array{name: string, mac: string, ap: ?string, signal: ?int, wired: bool, network: ?string}>
+     * @return list<array{name: string, mac: string, ap: ?string, signal: ?int, wired: bool, network: ?string, lan: ?string}>
      */
     public function clients(PendingRequest $client, string $siteName, int $limit, string $prefix): array
     {
@@ -38,8 +40,12 @@ class UniFiStations
                 ? 'The UniFi controller refused the key.' : 'The UniFi controller answered with '.$r->status().'.');
         }
         $rows = $r->json($f['rows']);
+        if (! is_array($rows)) {
+            // A web page, or an answer with no list: this controller does not serve the call.
+            throw new MonitorReadFailed('The UniFi controller did not list its clients.');
+        }
         $out = [];
-        foreach (array_slice(is_array($rows) ? $rows : [], 0, max(1, $limit)) as $row) {
+        foreach (array_slice($rows, 0, max(1, $limit)) as $row) {
             if (! is_array($row)) {
                 continue;
             }
@@ -54,6 +60,7 @@ class UniFiStations
                 'signal' => is_numeric($row[$f['signal']] ?? null) ? (int) $row[$f['signal']] : null,
                 'wired' => (bool) ($row[$f['wired']] ?? false),
                 'network' => isset($row[$f['network']]) ? mb_substr((string) $row[$f['network']], 0, 80) : null,
+                'lan' => isset($row[$f['lan']]) ? mb_substr((string) $row[$f['lan']], 0, 80) : null,
             ];
         }
 

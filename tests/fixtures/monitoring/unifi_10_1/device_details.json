@@ -1,0 +1,151 @@
+{
+ "529563fd-8dd2-50ff-87d7-1e7026e8962a": {
+  "id": "529563fd-8dd2-50ff-87d7-1e7026e8962a",
+  "macAddress": "02:00:5e:00:00:01",
+  "ipAddress": "192.0.2.1",
+  "name": "Gateway",
+  "model": "UXG Lite",
+  "state": "ONLINE",
+  "supported": true,
+  "firmwareVersion": "6.6.55",
+  "firmwareUpdatable": false,
+  "adoptedAt": "2026-01-01T00:00:00Z",
+  "provisionedAt": "2026-01-01T00:00:00Z",
+  "configurationId": "0123456789abcdef",
+  "features": {
+   "switching": {}
+  },
+  "interfaces": {
+   "ports": [
+    {
+     "idx": 1,
+     "state": "UP",
+     "connector": "RJ45",
+     "maxSpeedMbps": 1000,
+     "speedMbps": 1000
+    }
+   ]
+  }
+ },
+ "c6916516-2a9b-54b9-ad3e-6a1493a19c9f": {
+  "id": "c6916516-2a9b-54b9-ad3e-6a1493a19c9f",
+  "macAddress": "02:00:5e:00:00:02",
+  "ipAddress": "192.0.2.2",
+  "name": "Main switch",
+  "model": "USW Lite 8 PoE",
+  "state": "ONLINE",
+  "supported": true,
+  "firmwareVersion": "6.6.55",
+  "firmwareUpdatable": false,
+  "adoptedAt": "2026-01-01T00:00:00Z",
+  "provisionedAt": "2026-01-01T00:00:00Z",
+  "configurationId": "0123456789abcdef",
+  "features": {
+   "switching": {}
+  },
+  "interfaces": {
+   "ports": [
+    {
+     "idx": 1,
+     "state": "UP",
+     "connector": "RJ45",
+     "maxSpeedMbps": 1000,
+     "speedMbps": 1000
+    }
+   ]
+  },
+  "uplink": {
+   "deviceId": "529563fd-8dd2-50ff-87d7-1e7026e8962a"
+  }
+ },
+ "50d3b558-b5e4-5296-a0d7-7c52116aa9d4": {
+  "id": "50d3b558-b5e4-5296-a0d7-7c52116aa9d4",
+  "macAddress": "02:00:5e:00:00:03",
+  "ipAddress": "192.0.2.3",
+  "name": "Hall access point",
+  "model": "U6 Lite",
+  "state": "ONLINE",
+  "supported": true,
+  "firmwareVersion": "6.6.55",
+  "firmwareUpdatable": false,
+  "adoptedAt": "2026-01-01T00:00:00Z",
+  "provisionedAt": "2026-01-01T00:00:00Z",
+  "configurationId": "0123456789abcdef",
+  "features": {
+   "accessPoint": {}
+  },
+  "interfaces": {
+   "radios": [
+    {
+     "wlanStandard": "802.11ax",
+     "frequencyGHz": 5,
+     "channelWidthMHz": 80,
+     "channel": 36
+    }
+   ]
+  },
+  "uplink": {
+   "deviceId": "c6916516-2a9b-54b9-ad3e-6a1493a19c9f"
+  }
+ },
+ "72e942d8-8ba7-5dde-a3c2-6262b37d12e3": {
+  "id": "72e942d8-8ba7-5dde-a3c2-6262b37d12e3",
+  "macAddress": "02:00:5e:00:00:04",
+  "ipAddress": "192.0.2.4",
+  "name": "Kitchen access point",
+  "model": "U6 Lite",
+  "state": "ONLINE",
+  "supported": true,
+  "firmwareVersion": "6.6.55",
+  "firmwareUpdatable": false,
+  "adoptedAt": "2026-01-01T00:00:00Z",
+  "provisionedAt": "2026-01-01T00:00:00Z",
+  "configurationId": "0123456789abcdef",
+  "features": {
+   "accessPoint": {}
+  },
+  "interfaces": {
+   "radios": [
+    {
+     "wlanStandard": "802.11ax",
+     "frequencyGHz": 5,
+     "channelWidthMHz": 80,
+     "channel": 36
+    }
+   ]
+  },
+  "uplink": {
+   "deviceId": "c6916516-2a9b-54b9-ad3e-6a1493a19c9f"
+  }
+ },
+ "6c2b8c46-6c4c-56e4-8651-28f9f65a7793": {
+  "id": "6c2b8c46-6c4c-56e4-8651-28f9f65a7793",
+  "macAddress": "02:00:5e:00:00:05",
+  "ipAddress": "192.0.2.5",
+  "name": "Garden access point",
+  "model": "U6 Mesh",
+  "state": "ONLINE",
+  "supported": true,
+  "firmwareVersion": "6.6.55",
+  "firmwareUpdatable": false,
+  "adoptedAt": "2026-01-01T00:00:00Z",
+  "provisionedAt": "2026-01-01T00:00:00Z",
+  "configurationId": "0123456789abcdef",
+  "features": {
+   "accessPoint": {}
+  },
+  "interfaces": {
+   "radios": [
+    {
+     "wlanStandard": "802.11ax",
+     "frequencyGHz": 5,
+     "channelWidthMHz": 80,
+     "channel": 36
+    }
+   ]
+  },
+  "uplink": {
+   "deviceId": "c6916516-2a9b-54b9-ad3e-6a1493a19c9f"
+  }
+ }
+}

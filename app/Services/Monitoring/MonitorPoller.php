@@ -2,6 +2,7 @@
 
 namespace App\Services\Monitoring;
 
+use App\Services\Assistant\Network\UniFiStations;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\Integrations;
 use Illuminate\Http\Client\PendingRequest;
@@ -13,7 +14,8 @@ use Throwable;
  * Lane monitoring (W-0724, W-0739): the scheduled read of every Zabbix, UniFi and SNMP connection.
  *
  * One pass reads at most the "batch" setting of connections, each one only when its last read is
- * older than the "poll_seconds" setting. Each read uses the keeper's own connection through
+ * older than the "poll_seconds" setting (a UniFi controller: "poll_seconds_unifi", so an access point
+ * that is down for a minute is seen). Each read uses the keeper's own connection through
  * Integrations::client, under the "connect" use, and reads in pages of "page_size", at most
  * "max_pages" pages of each kind. A read that fails is recorded on the source with a plain sentence.
  */
@@ -26,6 +28,7 @@ class MonitorPoller
         private readonly NetworkState $network,
         private readonly ZabbixAdapter $zabbix,
         private readonly UniFiAdapter $unifi,
+        private readonly UniFiStations $stations,
     ) {}
 
     /** One scheduler pass. Returns the number of sources read. */
@@ -50,9 +53,12 @@ class MonitorPoller
         }
         // The sources never read come first, then the ones read longest ago, up to the batch.
         $due = now()->subSeconds(max(10, (int) config('monitoring.poll_seconds', 120)));
+        $dueUniFi = now()->subSeconds(max(10, (int) config('monitoring.poll_seconds_unifi', 45)));
         $sources = DB::table('monitor_sources')->whereNull('polled_at')->orderBy('created_at')->limit($batch)->get();
         if ($sources->count() < $batch) {
-            $sources = $sources->concat(DB::table('monitor_sources')->where('polled_at', '<=', $due)->orderBy('polled_at')->limit($batch - $sources->count())->get());
+            $sources = $sources->concat(DB::table('monitor_sources')
+                ->where(fn ($q) => $q->where('polled_at', '<=', $due)->orWhere(fn ($w) => $w->where('kind', 'unifi')->where('polled_at', '<=', $dueUniFi)))
+                ->orderBy('polled_at')->limit($batch - $sources->count())->get());
         }
         foreach ($sources as $source) {
             $this->poll($source);
@@ -159,10 +165,24 @@ class MonitorPoller
             return 'The UniFi controller has no site named '.mb_substr($siteName, 0, 40).'.';
         }
         $devices = $this->unifi->devices($client, $siteId, $size, $pages, $prefix);
-        $this->network->devices($source, $devices['items']);
+        $turn = intdiv(now()->getTimestamp(), 60);
+        $items = $this->unifi->withUplinks($client, $siteId, $devices['items'], (int) config('monitoring.uplinks_read', 60), $turn, $prefix);
+        $this->network->devices($source, $items);
+        if ($devices['complete'] && $items !== []) {
+            // A device the owner took out of the controller leaves the page too.
+            $this->network->forget($source, array_column($items, 'id'));
+        }
         $this->network->wan($source, $this->unifi->wanUp($client, $siteName, $prefix));
         if (MonitorSources::networks($source) !== []) {
-            $this->network->clients($source, $this->unifi->clients($client, $siteId, $size, $pages, $prefix));
+            // Only the older client call names the Wi-Fi name and the network of a client.
+            try {
+                $clients = $this->stations->clients($client, $siteName, $size * $pages, $prefix);
+            } catch (MonitorReadFailed) {
+                return 'The devices were read. This controller does not say which network a client is on, so unknown devices cannot be found.';
+            }
+            $protected = MonitorSources::networks($source);
+            $this->network->clients($source, array_values(array_filter(array_map(fn ($c) => ['mac' => $c['mac'], 'name' => $c['name'],
+                'network' => in_array($c['lan'], $protected, true) ? $c['lan'] : $c['network']], $clients), fn ($c) => $c['mac'] !== '')));
         }
 
         return null;

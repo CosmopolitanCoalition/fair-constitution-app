@@ -1,0 +1,94 @@
+{
+ "offset": 0,
+ "limit": 25,
+ "count": 5,
+ "totalCount": 5,
+ "data": [
+  {
+   "id": "529563fd-8dd2-50ff-87d7-1e7026e8962a",
+   "macAddress": "02:00:5e:00:00:01",
+   "ipAddress": "192.0.2.1",
+   "name": "Gateway",
+   "model": "UXG Lite",
+   "state": "ONLINE",
+   "supported": true,
+   "firmwareVersion": "6.6.55",
+   "firmwareUpdatable": false,
+   "features": [
+    "gateway",
+    "switching"
+   ],
+   "interfaces": [
+    "ports"
+   ]
+  },
+  {
+   "id": "c6916516-2a9b-54b9-ad3e-6a1493a19c9f",
+   "macAddress": "02:00:5e:00:00:02",
+   "ipAddress": "192.0.2.2",
+   "name": "Main switch",
+   "model": "USW Lite 8 PoE",
+   "state": "ONLINE",
+   "supported": true,
+   "firmwareVersion": "6.6.55",
+   "firmwareUpdatable": false,
+   "features": [
+    "switching"
+   ],
+   "interfaces": [
+    "ports"
+   ]
+  },
+  {
+   "id": "50d3b558-b5e4-5296-a0d7-7c52116aa9d4",
+   "macAddress": "02:00:5e:00:00:03",
+   "ipAddress": "192.0.2.3",
+   "name": "Hall access point",
+   "model": "U6 Lite",
+   "state": "ONLINE",
+   "supported": true,
+   "firmwareVersion": "6.6.55",
+   "firmwareUpdatable": false,
+   "features": [
+    "accessPoint"
+   ],
+   "interfaces": [
+    "radios"
+   ]
+  },
+  {
+   "id": "72e942d8-8ba7-5dde-a3c2-6262b37d12e3",
+   "macAddress": "02:00:5e:00:00:04",
+   "ipAddress": "192.0.2.4",
+   "name": "Kitchen access point",
+   "model": "U6 Lite",
+   "state": "ONLINE",
+   "supported": true,
+   "firmwareVersion": "6.6.55",
+   "firmwareUpdatable": false,
+   "features": [
+    "accessPoint"
+   ],
+   "interfaces": [
+    "radios"
+   ]
+  },
+  {
+   "id": "6c2b8c46-6c4c-56e4-8651-28f9f65a7793",
+   "macAddress": "02:00:5e:00:00:05",
+   "ipAddress": "192.0.2.5",
+   "name": "Garden access point",
+   "model": "U6 Mesh",
+   "state": "ONLINE",
+   "supported": true,
+   "firmwareVersion": "6.6.55",
+   "firmwareUpdatable": false,
+   "features": [
+    "accessPoint"
+   ],
+   "interfaces": [
+    "radios"
+   ]
+  }
+ ]
+}

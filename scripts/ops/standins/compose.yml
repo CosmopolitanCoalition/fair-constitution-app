@@ -1,0 +1,54 @@
+# Stand-ins for a test of the Machines and network page on a box: a real Zabbix 7.0 server with
+# one test machine, and a stand-in UniFi controller. No port is opened on the box. The app reaches
+# both over the network of its own containers. Nothing here is for real use. See README.md.
+name: zp-standins
+services:
+  zp-db:
+    image: postgres:16-alpine
+    container_name: zp_db
+    environment: { POSTGRES_USER: zabbix, POSTGRES_DB: zabbix, POSTGRES_PASSWORD_FILE: /run/secrets/db_pw }
+    secrets: [db_pw]
+    # In memory: a test server keeps nothing, and a memory card writes slowly.
+    tmpfs: ["/var/lib/postgresql/data:size=900m"]
+    command: ["-c", "fsync=off", "-c", "full_page_writes=off", "-c", "synchronous_commit=off"]
+    mem_limit: 1200m
+  zp-server:
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    container_name: zp_zabbix_server
+    environment: { DB_SERVER_HOST: zp-db, POSTGRES_USER: zabbix, POSTGRES_DB: zabbix, POSTGRES_PASSWORD_FILE: /run/secrets/db_pw, ZBX_CACHESIZE: 16M, ZBX_STARTPOLLERS: "2" }
+    secrets: [db_pw]
+    depends_on: [zp-db]
+    mem_limit: 500m
+  zp-zabbix:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    container_name: zp_zabbix
+    environment: { DB_SERVER_HOST: zp-db, POSTGRES_USER: zabbix, POSTGRES_DB: zabbix, POSTGRES_PASSWORD_FILE: /run/secrets/db_pw, ZBX_SERVER_HOST: zp-server }
+    secrets: [db_pw]
+    depends_on: [zp-server]
+    networks: { default: {}, app: { aliases: [zp-zabbix] } }
+    mem_limit: 300m
+  zp-agent:
+    image: zabbix/zabbix-agent2:alpine-7.0-latest
+    container_name: zp_agent
+    environment: { ZBX_SERVER_HOST: zp-server, ZBX_HOSTNAME: test-box }
+    # The test disk. Fill it past 90 percent to open a problem.
+    tmpfs: ["/testdisk:size=32m,mode=1777"]
+    mem_limit: 100m
+  zp-unifi:
+    image: python:3.11-bookworm
+    container_name: zp_unifi
+    command: ["python3", "/standin.py", "serve", "--port", "8443", "--cert", "/run/secrets/cert", "--key", "/run/secrets/cert_key"]
+    environment: { STANDIN_KEY_FILE: /run/secrets/unifi_key }
+    volumes: ["./unifi_controller.py:/standin.py:ro"]
+    secrets: [unifi_key, cert, cert_key]
+    networks: { app: { aliases: [zp-unifi] } }
+    mem_limit: 100m
+networks:
+  default: {}
+  app: { external: true, name: "${APP_NETWORK:-fair-constitution-app_fc_network}" }
+# Every file is made on the box by "standins.sh up" and is readable only by the account that made it.
+secrets:
+  db_pw: { file: ./secret/db_pw }
+  unifi_key: { file: ./secret/unifi_key }
+  cert: { file: ./secret/cert.pem }
+  cert_key: { file: ./secret/cert_key.pem }

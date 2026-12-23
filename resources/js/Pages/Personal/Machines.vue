@@ -10,9 +10,10 @@ import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow fo
  * bigger so the page reads on a TV. The person who made a connection changes its priority table,
  * who gets its tasks, its protected networks and its push address. Nothing on the page shows a key.
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NetworkMap from '@/Components/Personal/NetworkMap.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -74,6 +75,20 @@ async function act(fn, done) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await fn(); if (done) notice.value = done; } catch (e) { error.value = e.message || t('c_personal.failed'); } finally { busy.value = false; }
 }
+// The state of the machines and devices is read again while the page is in front, so a display on a wall stays right.
+// The fields the keeper may be changing are left as they are.
+const READ_AGAIN_MS = 20000;
+let timer = null;
+async function readAgain() {
+    if (busy.value || document.hidden) return;
+    try {
+        const fresh = (await request('/machines/data', 'GET')).sources || [];
+        const kept = Object.fromEntries(sources.value.map(s => [s.id, s]));
+        sources.value = fresh.map(s => (kept[s.id] ? { ...s, priorities: kept[s.id].priorities, networks: kept[s.id].networks } : s));
+    } catch { /* The next read tries again. The page keeps what it shows. */ }
+}
+onMounted(() => { timer = setInterval(readAgain, READ_AGAIN_MS); });
+onBeforeUnmount(() => clearInterval(timer));
 const refresh = () => act(async () => { const j = await request('/machines/data', 'GET'); sources.value = j.sources || []; });
 const pollNow = s => act(async () => put(await request(`/machines/${s.id}/poll`, 'POST')), t('c_personal.mon_read_done'));
 const savePriorities = s => act(async () => put(await request(`/machines/${s.id}/priorities`, 'PUT', { priorities: s.priorities })), t('c_personal.mon_saved'));
@@ -158,6 +173,7 @@ const dropSecret = s => act(async () => {
 
                     <h3>{{ t('c_personal.mon_tree_title') }}</h3>
                     <p v-if="!s.tree.length" class="muted">{{ t('c_personal.mon_devices_none') }}</p>
+                    <NetworkMap v-if="s.kind === 'unifi'" :tree="s.tree" :kind-keys="KIND_KEYS" :state-keys="STATE_KEYS" />
                     <ul class="mon-tree" :aria-label="t('c_personal.mon_tree_title')">
                         <li v-for="n in flatten(s.tree)" :key="n.id" :style="{ paddingInlineStart: `${n.depth * 1.5}em` }">
                             <span aria-hidden="true">{{ n.depth ? '└ ' : '' }}</span>
