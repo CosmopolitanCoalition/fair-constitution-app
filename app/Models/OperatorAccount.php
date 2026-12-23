@@ -8,15 +8,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
- * Phase G (G-OP) — the LOCAL operator account: the infrastructure / governance-of-
- * the-instance login. A plane DELIBERATELY SEPARATE from the citizen `users`
- * plane: no foreign key, no shared identity. A human may be both, but the app
- * stores them as unrelated rows so that `RoleService` never reads operator state
- * (the plane wall — pinned by OperatorPlaneSeparationTest).
+ * Phase G (G-OP) — the LOCAL operator account: the record of a person's work as
+ * operator of this node (signing devices, consents, the mesh identity).
  *
- * `password` authenticates LOCALLY only and is `$hidden`; it NEVER federates.
- * Cross-mesh recognition is by device-key POSSESSION (OperatorDevice +
- * MeshOperatorKey), never by replaying this credential.
+ * W-0666 (one sign-in, operator order 2026-12-23): it is no sign-in. A person signs
+ * in once at /login. `user_id` names the person; the person's node-operator
+ * permission (users.is_operator) decides, and App\Services\Identity\NodeOperators
+ * finds this row. `RoleService` never reads operator state: operating a node gives
+ * no governance role (the plane wall, pinned by OperatorPlaneSeparationTest).
+ *
+ * `password` is `$hidden`, is tried nowhere and NEVER federates. Cross-mesh
+ * recognition is by device-key POSSESSION (OperatorDevice + MeshOperatorKey).
  */
 class OperatorAccount extends Authenticatable
 {
@@ -48,6 +50,12 @@ class OperatorAccount extends Authenticatable
             'last_login_at' => 'datetime',
             'password'      => 'hashed',
         ];
+    }
+
+    /** The person this operator account belongs to (W-0666). Null on a row made before the link, until its person uses it. */
+    public function person(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function devices(): HasMany

@@ -46,6 +46,7 @@ class PeopleController extends Controller
         $ownerPath = $proofs && ResidentVerification::ownerPath();
         $firstOwner = $ownerPath && ResidentVerification::isFirstOwner($request->user());
         $me = (string) $request->user()->id;
+        $firstId = (string) rescue(fn () => DB::table('instance_settings')->whereNull('deleted_at')->value('first_run_owner_id'), '', false);
         $base = \App\Support\RealPeople::query()
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->whereRaw("lower(email) like ? escape '!'", [$like])->orWhereRaw("lower(name) like ? escape '!'", [$like])));
         $rows = (clone $base)->orderBy('created_at')->orderBy('id')->offset(($page - 1) * self::PAGE)->limit(self::PAGE + 1)
@@ -65,6 +66,10 @@ class PeopleController extends Controller
         return Inertia::render('Node/People', [
             'people' => $rows->map(fn ($u) => [
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'status' => $u->status, 'operator' => (bool) $u->is_operator, 'joined' => $u->created_at,
+                // W-0666: the owner gives or takes the node-operator permission of another open account of this box.
+                'first_owner' => (string) $u->id === $firstId,
+                'can_set_operator' => (string) $u->id !== $me && (string) $u->id !== $firstId && ! in_array((string) $u->status, ['closed', 'deceased'], true)
+                    && ($proofs ? ($u->home_server_id ?? null) === null : true),
                 'two_factor' => $twoFactor->has($u->id), 'passkeys' => (int) ($passkeys[$u->id] ?? 0), 'linked' => (int) ($identities[$u->id] ?? 0),
                 'secrets' => (int) ($secrets[$u->id] ?? 0), 'services' => (int) ($services[$u->id] ?? 0), 'last_seen' => $seen[$u->id] ?? null,
                 'verified' => $proofs && ResidentVerification::verified($u),
@@ -98,6 +103,34 @@ class PeopleController extends Controller
         }
 
         return response()->json(['verified' => true]);
+    }
+
+    /**
+     * W-0666 (one sign-in): an owner gives the node-operator permission to another account of this
+     * node, or takes it. One recorded act each (audit chain: permission.given, permission.taken).
+     * A display that a short PIN opened or a guest uses is never an owner session.
+     */
+    public function givePermission(Request $request, string $id, \App\Services\Identity\NodeOperators $operators): JsonResponse
+    {
+        return $this->permission($request, fn () => $operators->give($request->user(), $id), true);
+    }
+
+    public function takePermission(Request $request, string $id, \App\Services\Identity\NodeOperators $operators): JsonResponse
+    {
+        return $this->permission($request, fn () => $operators->take($request->user(), $id), false);
+    }
+
+    private function permission(Request $request, \Closure $act, bool $operator): JsonResponse
+    {
+        if (! \App\Support\DisplaySession::operator($request)) {
+            return response()->json(['message' => __(\App\Services\Identity\NodeOperators::NOT_OWNER)], 403);
+        }
+        $problem = $act();
+        if ($problem !== null) {
+            return response()->json(['message' => __($problem)], 422);
+        }
+
+        return response()->json(['operator' => $operator]);
     }
 
     /** The owner invites a person by name and email. The same call as the add-person guide. */

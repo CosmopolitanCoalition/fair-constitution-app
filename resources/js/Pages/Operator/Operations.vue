@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Field from '@/Components/Ui/Field.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 
@@ -132,11 +133,8 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
         <Banner v-if="applyError" tone="emergency">{{ applyError }}</Banner>
 
         <!-- Not an operator: the sign-in card, and no data about the host. -->
-        <section v-if="!authed" class="app-setting-card" aria-labelledby="ops-signin-h">
-            <h2 id="ops-signin-h">{{ t('c_operator_pages.operations.signin_title', 'Operator sign-in required') }}</h2>
-            <p>{{ t('c_operator_pages.operations.signin_body', 'The operations inventory is shown only to a signed-in operator.') }}</p>
-            <Btn as="a" href="/operator/login" variant="primary">{{ t('c_operator_pages.operations.signin_link', 'Sign in as an operator →') }}</Btn>
-        </section>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else>
             <!-- The instance class act (operator ruling 2026-09-17) -->

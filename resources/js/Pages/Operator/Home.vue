@@ -26,7 +26,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import AboutSurface from '@/Components/Surface/AboutSurface.vue';
 import Banner from '@/Components/Ui/Banner.vue';
-import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Card from '@/Components/Ui/Card.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -165,15 +165,8 @@ const scope = computed(() => data.value?.scope ?? null);
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>
 
         <!-- ============================== citizen → sign-in gate ========= -->
-        <Card v-if="!authed" as="section">
-            <template #title><h2>{{ text('signin_title', 'Operator sign-in required') }}</h2></template>
-            <p class="cc-small">
-                {{ text('signin_body', 'The mesh console is shown only to a signed-in operator. Operator accounts live on their own plane. They are not citizen users, and signing in here grants no citizen power.') }}
-            </p>
-            <Btn as="a" href="/operator/login" variant="primary" icon="arrow-right">
-                {{ text('signin_cta', 'Sign in as an operator') }}
-            </Btn>
-        </Card>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else>
             <p class="citation">{{ text('signed_in', 'Signed in as') }} <span data-no-i18n>{{ operator }}</span></p>

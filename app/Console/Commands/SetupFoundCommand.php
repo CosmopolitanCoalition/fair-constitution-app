@@ -93,7 +93,7 @@ class SetupFoundCommand extends Command
 
         // ── The founding transaction — identical to the wizard's ─────────────
         DB::transaction(function () use ($name, $email, $password, $settings, $mode) {
-            User::create([
+            $founder = User::create([
                 'name' => $name,
                 'email' => $email,
                 'password' => Hash::make($password),
@@ -101,8 +101,8 @@ class SetupFoundCommand extends Command
                 'is_operator' => true,
             ]);
 
-            // G-OP: the founder is ALSO the first OPERATOR — a separate plane.
-            app(\App\Services\Identity\OperatorIdentityService::class)->register($email, $password);
+            // W-0666 (one sign-in): the founder's operator account, linked to the founder. It holds no password.
+            app(\App\Services\Identity\NodeOperators::class)->open($founder);
 
             if ($mode !== null) {
                 $settings->game_mode = $mode;

@@ -91,6 +91,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // W-0666 (one sign-in): the operator guard reads the person signed in at /login.
+        \Illuminate\Support\Facades\Auth::extend('node-operator', fn ($app) => new \App\Auth\NodeOperatorGuard($app['auth']));
+
         // W-1043: every box template installs and updates with "php artisan migrate". At the end of
         // each run forward the box makes the two community organizations it carries, when missing.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\MigrationsEnded::class, function (\Illuminate\Database\Events\MigrationsEnded $event): void {

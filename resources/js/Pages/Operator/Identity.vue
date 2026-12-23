@@ -24,6 +24,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Card from '@/Components/Ui/Card.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -145,16 +146,8 @@ const checkSteps = forwardedChecks.map((c, i) => ({
         <Banner v-if="flash" tone="info">{{ flash }}</Banner>
 
         <!-- Not an operator → the sign-in gate (the /operator/operations mechanism), no data. -->
-        <Card v-if="!authed" :title="t('c_operator_pages.identity.signin_title', 'Operator sign-in required')">
-            <p>
-                {{ t('c_operator_pages.identity.signin_body', 'The identity plane is shown only to a signed-in operator. Nothing here carries constitutional power. It is how this box proves which box is talking.') }}
-            </p>
-            <div class="cluster">
-                <Btn as="a" href="/operator/login" variant="primary" icon="lock">
-                    {{ t('c_operator_pages.identity.signin_btn', 'Sign in as an operator') }}
-                </Btn>
-            </div>
-        </Card>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else>
             <div class="plane-wall">

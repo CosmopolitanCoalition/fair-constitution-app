@@ -3,76 +3,34 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Services\Identity\OperatorIdentityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
- * Phase G (G3c) — operator session login on the `auth:operator` guard, a SEPARATE
- * principal from the citizen `web` guard (the plane wall). Authenticates against
- * operator_accounts by username + password via OperatorIdentityService (LOCAL
- * only; the password never federates). Wrong tries are counted like the citizen login.
+ * W-0666 (operator order of 2026-12-23): ONE sign-in. There is no operator sign-in page. A person
+ * signs in once at /login; the operator pages read that person's node-operator permission
+ * (App\Auth\NodeOperatorGuard, App\Services\Identity\NodeOperators).
  *
- * The two guards share one session store but different keys, so a human who is
- * both a citizen and an operator can hold both sessions at once; logout clears
- * ONLY the operator guard.
+ * This is the old address /operator/login. It asks for no name and no password:
+ *   a guest goes to /login and comes back to the operator pages after the sign-in;
+ *   a signed-in person goes to the operator pages. Without the permission the pages say so and
+ *   every operator act answers 403.
  */
 class OperatorSessionController extends Controller
 {
-    public function __construct(private readonly OperatorIdentityService $operators) {}
+    public const NO_PERMISSION = 'Your account does not have the operator permission on this box. An operator of this box can give it on the People page.';
+
+    public const HOME = '/operator';
 
     /** GET /operator/login */
-    public function create(): Response
+    public function create(Request $request): RedirectResponse
     {
-        return Inertia::render('Auth/OperatorLogin');
-    }
+        if ($request->user() === null) {
+            $request->session()->put('url.intended', self::HOME);
 
-    /** POST /operator/login */
-    public function store(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ]);
-
-        // Lane sec-signin (W-0655): the same counts as the person sign-in (App\Services\Auth\SecretTries).
-        $tries = app(\App\Services\Auth\SecretTries::class);
-        $subject = Str::lower(trim($data['username']));
-
-        if ($tries->held('operator_password', $subject, $request)) {
-            $seconds = $tries->wait('operator_password', $subject, $request);
-
-            throw ValidationException::withMessages([
-                'username' => trans('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)]),
-            ]);
+            return redirect('/login');
         }
 
-        $account = $this->operators->authenticate($data['username'], $data['password']);
-
-        if ($account === null) {
-            $tries->fail('operator_password', $subject, $request);
-
-            throw ValidationException::withMessages(['username' => trans('auth.failed')]);
-        }
-
-        $tries->pass('operator_password', $subject, $request);
-        Auth::guard('operator')->login($account, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        return redirect()->intended('/federation');
-    }
-
-    /** POST /operator/logout — clears ONLY the operator guard (a citizen session, if any, survives). */
-    public function destroy(Request $request): RedirectResponse
-    {
-        Auth::guard('operator')->logout();
-        $request->session()->regenerateToken();
-
-        return redirect('/federation');
+        return redirect(self::HOME);
     }
 }

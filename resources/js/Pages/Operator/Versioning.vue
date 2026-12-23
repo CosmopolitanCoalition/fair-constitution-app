@@ -22,7 +22,7 @@ import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
-import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Card from '@/Components/Ui/Card.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -127,14 +127,8 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
         <Banner v-if="flash" tone="info" role="status">{{ flash }}</Banner>
 
         <!-- Not an operator → the sign-in gate (the exact /operator/operations mechanism). -->
-        <Card v-if="!authed" as="section" :title="t('c_operator_pages.versioning.signin_title', 'Operator sign-in required')">
-            <p class="gloss">
-                {{ t('c_operator_pages.versioning.signin_body', 'Versions and upgrade proposals are shown only to a signed-in operator. Nothing is decided here without consent. A version change clears the meters, never a console.') }}
-            </p>
-            <Btn as="a" href="/operator/login" variant="primary" size="sm">
-                {{ t('c_operator_pages.versioning.signin_btn', 'Sign in as an operator →') }}
-            </Btn>
-        </Card>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else-if="versioning">
             <!-- Plane wall -->

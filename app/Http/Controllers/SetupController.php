@@ -669,8 +669,7 @@ class SetupController extends Controller
         // The founder is the operator account and accepts the terms by
         // creating the instance (WI-3 users schema: terms_accepted_at is
         // NOT NULL, is_operator unlocks dev tooling like impersonation).
-        $operatorAccount = null;
-        $user = \Illuminate\Support\Facades\DB::transaction(function () use ($data, &$operatorAccount) {
+        $user = \Illuminate\Support\Facades\DB::transaction(function () use ($data) {
             $founder = User::create([
                 'name'              => $data['name'],
                 'email'             => $data['email'],
@@ -679,25 +678,18 @@ class SetupController extends Controller
                 'is_operator'       => true,
             ]);
 
-            // G-OP: the founder is ALSO the first OPERATOR — a separate plane (no
-            // FK to `users`, its own auth:operator guard). Reuses the founder's
-            // email + password for the local operator login; mesh-linking is
-            // opt-in later. Created in the same transaction as the citizen row.
-            $operatorAccount = app(\App\Services\Identity\OperatorIdentityService::class)
-                ->register($data['email'], $data['password']);
+            // W-0666 (one sign-in): the founder holds the node-operator permission (is_operator
+            // above). The operator account is the record of that person's operator work; it is
+            // made here, linked to the founder, and holds no password of the founder.
+            app(\App\Services\Identity\NodeOperators::class)->open($founder);
 
             return $founder;
         });
 
         Auth::login($user);
-        // Establish the OPERATOR session alongside the citizen one so a single-operator box is not asked
-        // to sign in a second time to reach the host controls (adoption approvals, roles). The two guards
-        // share the session store under different keys (OperatorSessionController), and this couples
-        // NOTHING into role derivation — OperatorPlaneSeparationTest still holds (an operator session
-        // confers no governance role). A separate /operator/login remains for a returning/expired session.
-        if ($operatorAccount !== null) {
-            Auth::guard('operator')->login($operatorAccount);
-        }
+        // W-0666 (one sign-in): this one session reaches the operator pages too. The operator guard
+        // reads the signed-in person and the permission. It gives no governance role
+        // (OperatorPlaneSeparationTest).
         $request->session()->regenerate();
 
         return response()->json([
