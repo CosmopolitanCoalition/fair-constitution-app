@@ -169,7 +169,11 @@ class NetworkVoiceTest extends TestCase
                     return Http::response(['jsonrpc' => '2.0', 'result' => ['eventids' => $params['eventids'] ?? []], 'id' => 1]);
                 }
                 if ($method === 'item.get') {
-                    return Http::response(['jsonrpc' => '2.0', 'result' => $this->items, 'id' => 1]);
+                    // As the real server: every search word must be somewhere in the name.
+                    $words = (array) ($params['search']['name'] ?? []);
+                    $found = array_values(array_filter($this->items, fn ($i) => array_filter($words, fn ($w) => ! str_contains(mb_strtolower($i['name']), $w)) === []));
+
+                    return Http::response(['jsonrpc' => '2.0', 'result' => $found, 'id' => 1]);
                 }
                 if ($method === 'trend.get') {
                     $this->trendCalls[] = $params;
@@ -374,6 +378,40 @@ class NetworkVoiceTest extends TestCase
         $this->actingAs($this->person('other@example.test'))->getJson('/machines/graph/data')->assertOk()->assertJsonPath('graph', null);
     }
 
+    /** Seen on the operator's restored Zabbix 7.0 on 2026-12-23: names with marks nobody says, and one name on three machines. */
+    public function test_a_measure_is_found_by_its_words_and_by_its_machine(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $this->zabbix($owner);
+        $item = fn (string $id, string $name, string $host, string $units = '%') => ['itemid' => $id, 'name' => $name, 'units' => $units, 'value_type' => '0', 'hosts' => [['host' => strtolower($host), 'name' => $host]]];
+        $this->items = [$item('1', 'Value cache, % used', 'Monitor'), $item('2', 'Agent availability', 'Alpha', ''), $item('3', 'Agent availability', 'Beta', ''),
+            $item('4', 'Number of processed values per second', 'Monitor', '!vps'), $item('5', 'Unused value cache space', 'Monitor')];
+        $this->trends = [['itemid' => '1', 'clock' => (string) (now()->getTimestamp() - 3600), 'value_min' => '1', 'value_avg' => '2', 'value_max' => '3']];
+
+        $this->assertStringStartsWith('Value cache, % used on Monitor over the last day, in percent: ', (string) $this->hears($owner, 'Graph value cache percent used for the last day'));
+        $this->assertStringStartsWith('Number of processed values per second on Monitor over the last day, in values per second: ', (string) $this->hears($owner, 'Graph processed values'));
+        $said = (string) $this->hears($owner, 'Graph agent availability for the last day');
+        $this->assertStringContainsString('Two measures match. Which one: Agent availability on Alpha, or Agent availability on Beta?', $said);
+        $this->assertStringContainsString('then the name of the machine', $said);
+        $this->assertStringStartsWith('Agent availability on Beta over the last day: ', (string) $this->hears($owner, 'Graph agent availability on beta for the last day'));
+        $this->assertStringContainsString('no measure', (string) $this->hears($owner, 'Graph agent availability on gamma'));
+    }
+
+    public function test_an_open_problem_is_said_with_the_time_zabbix_opened_it(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $source = $this->zabbix($owner);
+        $this->zabbixOpen = ['11' => ['eventid' => '11', 'name' => 'Disk is full', 'severity' => '4', 'clock' => (string) Carbon::parse('2026-12-20 08:30:00', 'UTC')->getTimestamp(), 'acknowledged' => '0']];
+        // A push of the same problem came first. It carries no time, so the poll puts the right time in.
+        app(\App\Services\Monitoring\MonitorProblems::class)->seen(DB::table('monitor_sources')->where('id', $source)->first(), ['id' => '11', 'host' => 'Storage box', 'name' => 'Disk is full', 'severity' => 4], 'push');
+        $this->assertStringContainsString('since 12:00', (string) $this->hears($owner, 'What problems are open'));
+        $this->poll($source);
+        $this->assertStringContainsString('On Storage box, Disk is full, since Sun 20 Dec 08:30.', (string) $this->hears($owner, 'What problems are open'));
+        $this->assertSame(1, DB::table('monitor_problems')->count());
+        $this->poll($source);
+        $this->assertStringStartsWith('2026-12-20 08:30:00', (string) DB::table('monitor_problems')->value('opened_at'));
+    }
+
     public function test_the_points_fold_down_to_the_bound(): void
     {
         $points = [];
@@ -410,13 +448,42 @@ class NetworkVoiceTest extends TestCase
 
     // ── Refusals ─────────────────────────────────────────────────────────────────────────────
 
+    /**
+     * Seen on Voyager, 2026-12-23: an older request also waited. The spoken "approve" and the card on the screen
+     * must mean the request the assistant has just asked about. After two minutes the oldest request is first again.
+     */
+    public function test_a_spoken_yes_means_the_request_that_was_just_asked_about(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $source = $this->zabbix($owner);
+        $this->zabbixOpen['501'] = ['eventid' => '501', 'name' => 'Disk space is low on /srv', 'severity' => '4', 'clock' => '1800000000'];
+        $this->poll($source);
+        $uid = (string) $owner->id;
+        $approvals = app(\App\Services\Assistant\Approvals::class);
+        $older = $approvals->create($uid, ['kind' => 'tool', 'tool' => 'gde_start', 'title' => 'Run: Guides', 'risk' => 'normal']);
+        $this->travel(5)->seconds();
+        $this->hears($owner, 'Acknowledge the disk problem');
+        $card = DB::table('assistant_approvals')->where('user_id', $uid)->where('tool', NetworkTools::ACK)->value('id');
+        $this->assertSame([$card, $older->id], $approvals->pending($uid)->pluck('id')->all());
+        $this->assertSame('Approved.', $approvals->spoken($uid, 'approve'));
+        $this->assertSame('approved', DB::table('assistant_approvals')->where('id', $card)->value('status'));
+        $this->assertSame('pending', DB::table('assistant_approvals')->where('id', $older->id)->value('status'));
+
+        $this->zabbixOpen['502'] = ['eventid' => '502', 'name' => 'High memory use', 'severity' => '2', 'clock' => '1800000001'];
+        $this->poll($source);
+        $this->hears($owner, 'Acknowledge the memory problem');
+        $this->travel(3)->minutes();
+        $this->assertSame($older->id, $approvals->pending($uid)->first()->id);
+    }
+
     /** The speech program of a box wrote these words for "AP" and "acknowledge" (Vinculum, 2026-12-23). */
     public function test_words_the_speech_program_mishears_reach_the_same_tools(): void
     {
         foreach (['which ap is the phone on', 'which a p is the phone on', 'which hp is the phone on', 'which app is the phone on'] as $said) {
             $this->assertSame([NetworkTools::AP, ['device' => 'phone']], NetworkTools::words($said), $said);
         }
-        foreach (['acknowledge the disk problem', 'acknowledged the disk problem'] as $said) {
+        // Heard on Voyager, 2026-12-23. The words went to the language model, which said that it was done.
+        foreach (['acknowledge the disk problem', 'acknowledged the disk problem', 'i acknowledged the disk problem', 'i acknowledge the disk problem'] as $said) {
             $this->assertSame([NetworkTools::ACK, ['problem' => 'the disk problem']], NetworkTools::words($said), $said);
         }
         $this->assertNull(NetworkTools::words('which app should i use'));

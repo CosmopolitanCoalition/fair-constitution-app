@@ -19,12 +19,16 @@ use Illuminate\Support\Facades\DB;
  *                    template has the role play_media also plays a chosen file, with no Home Assistant.
  *
  * The list of Home Assistant speakers is kept for a few seconds, so a page and its strip do not
- * ask the home hub twice in a row. A call to a speaker drops the kept list.
+ * ask the home hub twice in a row. A call to a speaker drops the kept list. For the same time after it
+ * a new list is kept for two seconds only: a TV reports its new level late, so a list read at once can hold the old one.
  */
 class ConnectorSpeakerOutput implements SpeakerOutput
 {
     /** Seconds one read of the Home Assistant speaker list is reused. */
     private const REUSE_SECONDS = 20;
+
+    /** Seconds a list is reused when a speaker was changed a moment ago. */
+    private const CHANGED_SECONDS = 2;
 
     /** The media_player service for each action. */
     private const HA_SERVICES = [
@@ -134,6 +138,10 @@ class ConnectorSpeakerOutput implements SpeakerOutput
 
             return $this->devices->playFile($userId, substr($speakerId, 7), $url, $title, self::mime($title));
         }
+        // Home Assistant takes the call and the speaker then opens the address itself, so a wrong address is silent.
+        if (SelfAddress::isThisMachine($url)) {
+            return __('The :name cannot open a file at this address of the box. Open Statecraft at the home-network address of the box and try again.', ['name' => $speaker['name']]);
+        }
         $data = ['entity_id' => substr($speakerId, 3), 'media_content_id' => $url, 'media_content_type' => 'music'];
         if ($queue) {
             $data['enqueue'] = 'add';
@@ -166,6 +174,7 @@ class ConnectorSpeakerOutput implements SpeakerOutput
         }
         if (! $keepList) {
             Cache::forget(self::cacheKey($userId));
+            Cache::put(self::cacheKey($userId).':changed', true, self::REUSE_SECONDS);
         }
 
         return $ok ? '' : __('The :name refused that.', ['name' => $name]);
@@ -211,7 +220,7 @@ class ConnectorSpeakerOutput implements SpeakerOutput
             }
         }
         usort($out, fn ($x, $y) => strcasecmp($x['name'], $y['name']));
-        Cache::put(self::cacheKey($userId), $out, self::REUSE_SECONDS);
+        Cache::put(self::cacheKey($userId), $out, Cache::has(self::cacheKey($userId).':changed') ? self::CHANGED_SECONDS : self::REUSE_SECONDS);
 
         return $out;
     }

@@ -4,7 +4,7 @@
   "group": "infra",
   "does": "Watches your UniFi network: which devices are online or offline, how they connect, and whether the internet line is up. Read only. See it on the Machines and network page.",
   "docs": "https://help.ui.com/",
-  "secret": "UniFi API key (read only)",
+  "secret": "UniFi API key (read only), or the password of the read-only account",
   "fields": [
     {
       "key": "base_url",
@@ -15,6 +15,11 @@
       "key": "site",
       "label": "Site name (leave empty for default)",
       "required": false
+    },
+    {
+      "key": "username",
+      "label": "Account name (only when your controller makes no API keys)",
+      "required": false
     }
   ],
   "api": "{base_url}",
@@ -23,7 +28,15 @@
   "tls": "lan",
   "auth": {
     "type": "header",
-    "name": "X-API-KEY"
+    "name": "X-API-KEY",
+    "or_session": {
+      "field": "username",
+      "paths": ["/api/login", "/api/auth/login"],
+      "body": { "username": "{username}", "password": "{secret}" },
+      "ttl": 1200,
+      "ping": "/api/self",
+      "ping_or": ["/proxy/network/api/self"]
+    }
   },
   "actions": []
 }

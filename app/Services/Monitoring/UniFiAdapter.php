@@ -20,11 +20,16 @@ use Illuminate\Http\Client\PendingRequest;
  *   A client names the device it is on in "uplinkDeviceId". It does not name its network or its signal.
  *   No call says whether the internet line is up.
  *
- * UNVERIFIED: the health answer. It is an older site call the official document does not hold.
- * Change it here, and only here, when a real controller answers differently.
+ * A self-hosted UniFi Network Application makes no API key. Read in the program of version 10.4.57 on
+ * 2026-12-23: its own key record holds only the name and the id of a key that a UniFi console made. So the
+ * owner of such a controller gives a read-only account in place of a key, and the node reads the older site
+ * calls under api/s/{site} (see accountPrefix() and accountDevices()).
+ *
+ * UNVERIFIED: the older site calls (health, device, sta). The official document does not hold them.
+ * Change them here, and only here, when a real controller answers differently.
  *
  * The client comes from Integrations::client with the connector template resources/connectors/unifi.json:
- * the owner's own controller address and read-only key. The node only reads.
+ * the owner's own controller address and read-only key or account. The node only reads.
  */
 class UniFiAdapter
 {
@@ -46,6 +51,23 @@ class UniFiAdapter
 
     /** The older health call. It takes the short site name, not the site id. */
     public const HEALTH = '/api/s/{name}/stat/health';
+
+    /** The older calls an account opens: who is signed in, and every device of a site with its uplink. */
+    public const SELF = '/api/self';
+
+    public const ACCOUNT_DEVICES = '/api/s/{name}/stat/device';
+
+    /** The fields of one device in the older answer. "uplink" and "last_uplink" are paths inside the device, tried in this order. */
+    public const ACCOUNT_DEVICE_FIELDS = ['id' => '_id', 'name' => 'name', 'model' => 'model', 'mac' => 'mac', 'state' => 'state', 'type' => 'type', 'adopted' => 'adopted',
+        'uplink' => 'uplink.uplink_mac', 'last_uplink' => 'last_uplink.uplink_mac'];
+
+    /** The state numbers of the older answer. 1 is connected. 2, 4, 5, 6 and 7 are on the way: waiting, new software, new settings, one missed report, being added. */
+    public const ACCOUNT_ONLINE = 1;
+
+    public const ACCOUNT_BUSY = [2, 4, 5, 6, 7];
+
+    /** The kind of a device by its type in the older answer. */
+    public const ACCOUNT_KINDS = ['uap' => 'access_point', 'usw' => 'switch', 'ugw' => 'gateway', 'uxg' => 'gateway', 'udm' => 'gateway'];
 
     /** The fields of a page answer. */
     public const PAGE_FIELDS = ['rows' => 'data', 'total' => 'totalCount'];
@@ -72,7 +94,7 @@ class UniFiAdapter
     public const CLIENT_FIELDS = ['mac' => 'macAddress', 'name' => 'name', 'type' => 'type', 'wired' => 'WIRED', 'device' => 'uplinkDeviceId'];
 
     /** The fields of the health answer: one row for each part of the network. */
-    public const HEALTH_FIELDS = ['rows' => 'data', 'part' => 'subsystem', 'status' => 'status', 'wan' => 'wan', 'ok' => 'ok'];
+    public const HEALTH_FIELDS = ['rows' => 'data', 'part' => 'subsystem', 'status' => 'status', 'wan' => 'wan', 'ok' => ['ok', 'warning'], 'down' => ['error']];
 
     /**
      * The prefix this controller answers under: the first of PREFIXES whose site list answers as
@@ -206,7 +228,62 @@ class UniFiAdapter
         return $out;
     }
 
-    /** True when the internet line is up, false when it is down, null when the controller does not say. */
+    /** The prefix the older calls answer under for a signed-in account. */
+    public function accountPrefix(PendingRequest $client): string
+    {
+        $status = 0;
+        foreach (array_reverse(self::PREFIXES) as $prefix) {
+            $r = $client->get($prefix.self::SELF);
+            $status = $r->status();
+            if ($r->successful() && is_array($r->json())) {
+                return $prefix;
+            }
+        }
+
+        throw new MonitorReadFailed(in_array($status, [401, 403], true) ? __('The UniFi controller refused the account.')
+            : __('The address answers, but not as a UniFi Network controller. Check the address and the port.'));
+    }
+
+    /**
+     * The devices of a site as a signed-in account reads them, in the shape of devices(). One call names the
+     * uplink of every device by its MAC address. Null when the controller has no such site.
+     *
+     * @return list<array{id: string, name: string, model: ?string, mac: ?string, online: ?bool, kind: string, uplink: ?string}>|null
+     */
+    public function accountDevices(PendingRequest $client, string $siteName, int $limit, string $prefix): ?array
+    {
+        $r = $client->get($prefix.str_replace('{name}', rawurlencode($siteName), self::ACCOUNT_DEVICES));
+        // An unknown site, and a site the account may not read, both come back as a refusal of the call.
+        if (in_array($r->status(), [400, 403, 404], true)) {
+            return null;
+        }
+        $f = self::ACCOUNT_DEVICE_FIELDS;
+        $rows = array_slice(array_values(array_filter($this->rows($r), fn ($d) => (string) ($d[$f['id']] ?? '') !== '' && ($d[$f['adopted']] ?? true))), 0, max(1, $limit));
+        $byMac = [];
+        foreach ($rows as $d) {
+            $byMac[mb_strtolower((string) ($d[$f['mac']] ?? ''))] = mb_substr((string) $d[$f['id']], 0, 64);
+        }
+        $out = [];
+        foreach ($rows as $d) {
+            $model = isset($d[$f['model']]) ? mb_substr((string) $d[$f['model']], 0, 60) : null;
+            $up = data_get($d, $f['uplink']) ?: data_get($d, $f['last_uplink']);
+            $state = (int) ($d[$f['state']] ?? 0);
+            $out[] = [
+                'id' => mb_substr((string) $d[$f['id']], 0, 64), 'name' => mb_substr((string) ($d[$f['name']] ?? '') ?: ($model ?? (string) $d[$f['id']]), 0, 120), 'model' => $model,
+                'mac' => isset($d[$f['mac']]) ? mb_substr((string) $d[$f['mac']], 0, 32) : null,
+                'online' => in_array($state, self::ACCOUNT_BUSY, true) ? null : $state === self::ACCOUNT_ONLINE,
+                'kind' => self::ACCOUNT_KINDS[(string) ($d[$f['type']] ?? '')] ?? self::kindOf([], $model),
+                'uplink' => is_scalar($up) ? ($byMac[mb_strtolower((string) $up)] ?? null) : null,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * True when the internet line is up, false when it is down, null when the controller does not say. A site with
+     * no UniFi gateway says "unknown": its controller cannot see the line, so that is not a line that is down.
+     */
     public function wanUp(PendingRequest $client, string $siteName, string $prefix): ?bool
     {
         $f = self::HEALTH_FIELDS;
@@ -216,7 +293,9 @@ class UniFiAdapter
         }
         foreach ((array) $r->json($f['rows'], []) as $part) {
             if (is_array($part) && ($part[$f['part']] ?? null) === $f['wan']) {
-                return ($part[$f['status']] ?? null) === $f['ok'];
+                $status = $part[$f['status']] ?? null;
+
+                return in_array($status, $f['ok'], true) ? true : (in_array($status, $f['down'], true) ? false : null);
             }
         }
 

@@ -79,10 +79,23 @@ class Approvals
         return $a;
     }
 
+    /** The waiting requests, oldest first. The request the assistant asked about a moment ago comes before them. */
     public function pending(string $uid): \Illuminate\Support\Collection
     {
-        return DB::table('assistant_approvals')->where('user_id', $uid)->where('status', 'pending')
-            ->where('expires_at', '>', now())->orderBy('created_at')->limit(20)->get(['id', 'kind', 'title', 'detail', 'risk', 'expires_at']);
+        $asked = Cache::get('approvals:asked:'.$uid);
+
+        return DB::table('assistant_approvals')->where('user_id', $uid)->where('status', 'pending')->where('expires_at', '>', now())
+            ->when(is_string($asked), fn ($q) => $q->orderByRaw('case when id = ? then 0 else 1 end', [$asked]))
+            ->orderBy('created_at')->limit(20)->get(['id', 'kind', 'title', 'detail', 'risk', 'expires_at']);
+    }
+
+    /**
+     * The assistant has just said "say approve or reject" about this request. For two minutes a spoken yes or no
+     * and the card on the screen mean this one, and not an older request that also waits (seen on Voyager, 2026-12-23).
+     */
+    public function asked(string $uid, string $id): void
+    {
+        Cache::put('approvals:asked:'.$uid, $id, 120);
     }
 
     /** True when this call decided it. A request that is expired or already decided stays as it is. */

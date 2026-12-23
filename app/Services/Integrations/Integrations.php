@@ -291,6 +291,10 @@ class Integrations
                         return ['ok' => false, 'message' => (string) $call];
                     }
                 } else {
+                    if (ConnectorTemplates::byAccount($template, $cfg)) {
+                        // An account opens other calls than a key does.
+                        $template = array_intersect_key($template['auth']['or_session'], ['ping' => 1, 'ping_or' => 1]) + $template;
+                    }
                     $r = $client->get(ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
                     // A service that lives under one of several paths names the others in "ping_or". Such a
                     // service must answer as JSON: a web page with code 200 is not the service.

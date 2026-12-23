@@ -622,6 +622,7 @@ echo "CAMERA=no" >> "$CONF"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=3 sh "$LAUNCH" 2> "$WS/err"
 assert_contains "CAMERA=no: the page still opens" "$WS/log" "BROWSER http://192.168.1.20:8181/pair"
 assert_absent "CAMERA=no: no camera option" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_contains "CAMERA=no: music asked for by voice still plays with no press" "$WS/log" "--autoplay-policy=no-user-gesture-required"
 
 echo "(16) the stop of the screen"
 UNITF="$STAGE/etc/systemd/system/statecraft-kiosk.service"

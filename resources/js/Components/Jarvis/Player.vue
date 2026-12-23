@@ -492,7 +492,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.pl { position: fixed; z-index: 80; inset: 3rem 3rem 6rem; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
+/* Under the frame's header and above the touch bar (cga/frame.css), so its own buttons stay in reach. */
+.pl { position: fixed; z-index: 80; inset: calc(var(--frame-head-h, 4rem) + 0.75rem) 3rem calc(var(--frame-foot-h, 0rem) + 1.5rem); display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: var(--shadow-lg); }
 .pl.mini { inset: auto auto calc(var(--cmdbar-h, 3.5rem) + 2.5rem) calc(var(--shell-rail-w, 0rem) + 1.5rem); width: min(26rem, 90vw); }
 /* A sound file in the small size: only the sound element stays, with no box. The strip shows it. */

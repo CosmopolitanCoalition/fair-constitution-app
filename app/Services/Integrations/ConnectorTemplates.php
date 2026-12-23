@@ -79,6 +79,9 @@ final class ConnectorTemplates
             case 'bearer':
                 return $req->withToken((string) $secret);
             case 'header':
+                if (isset($auth['or_session']) && self::byAccount($t, $config)) {
+                    return self::withSession($req, $auth['or_session'] + ['lan' => ($t['tls'] ?? '') === 'lan'], $base, $config, (string) $secret, $cacheKey);
+                }
                 $name = (string) ($auth['name'] ?? ($config[$auth['name_field'] ?? ''] ?? ''));
 
                 return preg_match('/^[A-Za-z0-9-]{1,64}$/', $name) ? $req->withHeaders([$name => ($auth['prefix'] ?? '').$secret]) : null;
@@ -94,6 +97,79 @@ final class ConnectorTemplates
                 $token = self::sessionToken($auth, $base, $config, $secret, $cacheKey);
 
                 return $token === null ? null : $req->withToken($token);
+        }
+
+        return null;
+    }
+
+    /** Does the person sign in to this service with an account in place of a key? Then the account name is filled in. */
+    public static function byAccount(array $t, array $config): bool
+    {
+        $field = (string) ($t['auth']['or_session']['field'] ?? '');
+
+        return $field !== '' && trim((string) ($config[$field] ?? '')) !== '';
+    }
+
+    /**
+     * W-0739: a client that signs in with an account and carries the cookies of that session. For a service
+     * that makes no key, for example a UniFi Network application a person hosts themselves. The cookies are kept
+     * sealed for a short time. When the service ended the session, one new sign-in is made.
+     */
+    private static function withSession(PendingRequest $req, array $s, string $base, array $config, string $secret, string $cacheKey): ?PendingRequest
+    {
+        $cookies = self::sessionCookies($s, $base, $config, $secret, $cacheKey);
+        if ($cookies === null) {
+            return null;
+        }
+
+        return $req->withHeaders(['Cookie' => $cookies])->retry(2, 0, function ($e, PendingRequest $again) use ($s, $base, $config, $secret, $cacheKey) {
+            if (! $e instanceof \Illuminate\Http\Client\RequestException || $e->response->status() !== 401) {
+                return false;
+            }
+            $new = self::sessionCookies($s, $base, $config, $secret, $cacheKey, true);
+            if ($new === null) {
+                return false;
+            }
+            $again->replaceHeaders(['Cookie' => $new]);
+
+            return true;
+        }, false);
+    }
+
+    /** The cookies of a signed-in session, or null when the service refused the account. A refusal is not tried again for two minutes, so the account is not locked. */
+    private static function sessionCookies(array $s, string $base, array $config, string $secret, string $cacheKey, bool $fresh = false): ?string
+    {
+        $key = 'connector-session:'.sha1($cacheKey.'|'.json_encode($config).'|'.sha1($secret));
+        $held = Cache::get($key);
+        if ($held === 'refused') {
+            return null;
+        }
+        if ($held && ! $fresh) {
+            try {
+                return Crypt::decryptString($held);
+            } catch (\Throwable) {
+                Cache::forget($key);
+            }
+        }
+        $body = array_map(fn ($v) => self::fill((string) $v, $config, $secret), $s['body'] ?? []);
+        $refused = false;
+        foreach ((array) $s['paths'] as $path) {
+            $http = Http::timeout(15)->acceptJson()->withoutRedirecting()->withUserAgent((string) config('app.name', 'Statecraft').' node');
+            $r = (empty($s['lan']) ? $http : $http->withoutVerifying())->post($base.$path, $body);
+            $pairs = [];
+            foreach ($r->cookies()->toArray() as $c) {
+                $pairs[] = $c['Name'].'='.$c['Value'];
+            }
+            if ($r->successful() && $pairs !== []) {
+                $cookies = implode('; ', $pairs);
+                Cache::put($key, Crypt::encryptString($cookies), max(60, (int) ($s['ttl'] ?? 1200)));
+
+                return $cookies;
+            }
+            $refused = $refused || in_array($r->status(), [400, 401, 403, 429], true);
+        }
+        if ($refused) {
+            Cache::put($key, 'refused', 120);
         }
 
         return null;

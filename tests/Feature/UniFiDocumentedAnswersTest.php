@@ -13,6 +13,9 @@ use App\Services\Notifications\NotificationSettings;
 use App\Services\Notifications\WebPushService;
 use App\Services\Notifier\Notifier;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use App\Services\Integrations\Integrations;
+use App\Services\Monitoring\UniFiAdapter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Illuminate\Http\Client\Request as OutRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -301,5 +304,151 @@ class UniFiDocumentedAnswersTest extends TestCase
 
         $this->assertSame('', $this->hears($owner, 'Show me the network map'));
         $this->assertSame('/machines', Cache::get('jarvis:act:'.$owner->id)['arg']);
+    }
+
+    // ── An account in place of a key ─────────────────────────────────────────────────────────
+    // A UniFi Network program that a person hosts makes no API key (read in version 10.4.57, W-0739).
+
+    private string $session = 's1';
+
+    private int $logins = 0;
+
+    private string $password = '';
+
+    private string $prefix = '';
+
+    private string $wan = 'ok';
+
+    /** @var array<string, int> */
+    private array $numbers = ['Hall access point' => 1, 'Garden access point' => 1, 'Main switch' => 1, 'Gateway' => 1];
+
+    /** A controller that knows no key: it signs an account in and answers the older calls to its session only. */
+    private function accountController(): void
+    {
+        $this->password = 'p-'.Str::random(20);
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(function (OutRequest $r) {
+            $path = (string) parse_url($r->url(), PHP_URL_PATH);
+            if ($path === ($this->prefix === '' ? '/api/login' : '/api/auth/login')) {
+                $this->logins++;
+                if ($r['username'] !== 'viewer' || $r['password'] !== $this->password) {
+                    return Http::response(['meta' => ['rc' => 'error', 'msg' => 'api.err.Invalid'], 'data' => []], 400);
+                }
+
+                return Http::response(['meta' => ['rc' => 'ok'], 'data' => []], 200, ['Set-Cookie' => ['unifises='.$this->session.'; Path=/; Secure; HttpOnly', 'csrf_token=c1; Path=/; Secure']]);
+            }
+            if (! str_starts_with($path, $this->prefix.'/api/s') || $r->method() !== 'GET') {
+                return Http::response('<!doctype html>', $r->method() === 'GET' ? 200 : 404, ['Content-Type' => 'text/html']);
+            }
+            if (! str_contains($r->header('Cookie')[0] ?? '', 'unifises='.$this->session)) {
+                return Http::response(['meta' => ['rc' => 'error', 'msg' => 'api.err.LoginRequired'], 'data' => []], 401);
+            }
+            $d = fn (string $id, string $name, string $type, string $mac, ?string $up) => ['_id' => $id, 'name' => $name, 'type' => $type, 'model' => 'M'.$id, 'mac' => $mac, 'adopted' => true,
+                'state' => $this->numbers[$name]] + ($up !== null ? [$this->numbers[$name] === 1 ? 'uplink' : 'last_uplink' => ['uplink_mac' => $up]] : []);
+
+            return match (substr($path, strlen($this->prefix))) {
+                '/api/self' => Http::response(['meta' => ['rc' => 'ok'], 'data' => [['name' => 'viewer']]]),
+                '/api/s/default/stat/device' => Http::response(['meta' => ['rc' => 'ok'], 'data' => [
+                    $d('a1', 'Gateway', 'ugw', '02:00:5E:00:00:01', null), $d('a2', 'Main switch', 'usw', '02:00:5e:00:00:02', '02:00:5e:00:00:01'),
+                    $d('a3', 'Hall access point', 'uap', '02:00:5e:00:00:03', '02:00:5e:00:00:02'), $d('a4', 'Garden access point', 'uap', '02:00:5e:00:00:04', '02:00:5e:00:00:02'),
+                    ['_id' => 'zz', 'type' => 'uap', 'mac' => '02:00:5e:00:00:99', 'adopted' => false, 'state' => 2],
+                ]]),
+                '/api/s/default/stat/health' => Http::response(['meta' => ['rc' => 'ok'], 'data' => [['subsystem' => 'wan', 'status' => $this->wan]]]),
+                '/api/s/default/stat/sta' => Http::response(['meta' => ['rc' => 'ok'], 'data' => [['name' => 'Phone', 'mac' => '02:00:5e:00:01:01', 'ap_mac' => '02:00:5e:00:00:03', 'signal' => -58, 'is_wired' => false, 'essid' => 'Home']]]),
+                default => Http::response(['meta' => ['rc' => 'error', 'msg' => 'api.err.NoSiteContext'], 'data' => []], 400),
+            };
+        });
+    }
+
+    /** @return array{0: User, 1: string} */
+    private function account(?string $password = null, array $more = []): array
+    {
+        if ($this->password === '') {
+            $this->accountController();
+        }
+        $password ??= $this->password;
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => 'Owner', 'email' => Str::random(6).'@example.test', 'password' => 'x', 'created_at' => now(), 'updated_at' => now()]);
+        $owner = User::query()->findOrFail($id);
+        $this->actingAs($owner)->putJson('/connections/services/unifi', ['config' => ['base_url' => 'https://unifi.example.test:8443', 'username' => 'viewer'] + $more, 'secret_value' => $password])->assertNoContent();
+
+        return [$owner, (string) app(MonitorSources::class)->ensure(DB::table('user_integrations')->where('user_id', $id)->first())->id];
+    }
+
+    public static function controllers(): array
+    {
+        return ['self-hosted' => [''], 'console' => ['/proxy/network']];
+    }
+
+    #[DataProvider('controllers')]
+    public function test_an_account_reads_the_devices_the_tree_the_line_and_the_access_point(string $prefix): void
+    {
+        $this->prefix = $prefix;
+        [$owner, $source] = $this->account();
+        $this->assertSame(['ok' => true, 'message' => 'Connected.'], app(Integrations::class)->ping((string) $owner->id, 'unifi'));
+        $this->assertNull($this->poll($source));
+        $this->assertSame(1, $this->logins, 'One sign-in serves many reads.');
+        $rows = DB::table('monitor_devices')->where('source_id', $source)->get()->keyBy('name');
+        $this->assertCount(4, $rows, 'A device that waits to be added is not one of the network yet.');
+        $this->assertSame(['gateway', null], [$rows['Gateway']->kind, $rows['Gateway']->uplink_id]);
+        $this->assertSame(['switch', 'a1'], [$rows['Main switch']->kind, $rows['Main switch']->uplink_id]);
+        $this->assertSame(['access_point', 'a2', 'online'], [$rows['Hall access point']->kind, $rows['Hall access point']->uplink_id, $rows['Hall access point']->state]);
+        $this->assertSame('up', DB::table('monitor_sources')->where('id', $source)->value('wan_state'));
+        $this->assertSame('Phone is on the access point Hall access point. The signal is -58 dBm, which is good.', app(VoiceCommands::class)->handle((string) $owner->id, 'Which AP is the phone on?', 'UTC'));
+
+        // One missed report raises nothing. Offline raises one alert, and the device keeps its place.
+        $this->numbers['Hall access point'] = 6;
+        $this->assertNull($this->poll($source));
+        $this->assertSame(0, DB::table('notifier_signals')->count());
+        $this->numbers['Hall access point'] = 0;
+        $this->assertNull($this->poll($source));
+        $this->assertSame(['The access point Hall access point is offline'], DB::table('notifier_signals')->pluck('title')->all());
+        $this->assertSame('a2', DB::table('monitor_devices')->where('name', 'Hall access point')->value('uplink_id'));
+    }
+
+    public function test_an_ended_session_is_opened_again_and_no_cookie_or_password_is_kept_in_the_open(): void
+    {
+        [, $source] = $this->account();
+        $this->assertNull($this->poll($source));
+        $this->session = 's2';
+        $this->assertNull($this->poll($source));
+        $this->assertSame(2, $this->logins);
+        $this->assertStringNotContainsString($this->password, json_encode([DB::table('user_integrations')->get(), DB::table('user_secrets')->get(), DB::table('monitor_sources')->get()]));
+    }
+
+    public function test_a_refused_account_is_said_and_is_not_tried_at_each_read(): void
+    {
+        [$owner, $source] = $this->account('p-wrong');
+        $this->assertFalse(app(Integrations::class)->ping((string) $owner->id, 'unifi')['ok']);
+        foreach ([1, 2, 3] as $n) {
+            $this->assertStringContainsString('refused the key or the account', (string) $this->poll($source));
+        }
+        $this->assertSame(1, $this->logins, 'A controller locks an account after many wrong tries.');
+        $this->travel(3)->minutes();
+        $this->poll($source);
+        $this->assertSame(2, $this->logins);
+    }
+
+    public function test_an_unknown_site_is_named(): void
+    {
+        [, $source] = $this->account(null, ['site' => 'cabin']);
+        $this->assertStringContainsString('no site named cabin', (string) $this->poll($source));
+    }
+
+    public function test_a_network_with_no_unifi_gateway_does_not_say_the_internet_line_is_down(): void
+    {
+        $this->wan = 'unknown';
+        [, $source] = $this->account();
+        $this->assertNull($this->poll($source));
+        $this->assertSame('unknown', DB::table('monitor_sources')->where('id', $source)->value('wan_state'));
+        $this->wan = 'error';
+        $this->poll($source);
+        $this->assertSame('down', DB::table('monitor_sources')->where('id', $source)->value('wan_state'));
+        $this->assertSame([true, true, false, null, null], array_map(function (string $s) {
+            $this->wan = $s;
+            $id = (string) DB::table('user_integrations')->value('user_id');
+
+            return app(UniFiAdapter::class)->wanUp(app(Integrations::class)->client($id, 'unifi'), 'default', '');
+        }, ['ok', 'warning', 'error', 'unknown', '']));
     }
 }

@@ -219,6 +219,7 @@ class MusicRooms
         $first = $tracks[0];
         if ($place['speaker'] !== null) {
             $said = '';
+            $one = false;
             foreach (array_slice($tracks, 0, self::SPEAKER_QUEUE) as $i => $track) {
                 $url = $this->library->speakerAddress($viewerId, $track);
                 if ($url === null) {
@@ -228,6 +229,7 @@ class MusicRooms
                 if ($said !== '' && $i > 0) {
                     // A speaker that takes no queue plays the first track only. The room queue still holds every track.
                     $said = '';
+                    $one = $i === 1;
                     break;
                 }
                 if ($said !== '') {
@@ -237,7 +239,8 @@ class MusicRooms
             if ($said === '') {
                 $this->keep($place['key'], $viewerId, $tracks);
 
-                return $this->say(__('Playing :title in :name.', ['title' => $first->title, 'name' => $place['name']]), ['where' => $place['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => false]);
+                return $this->say(__('Playing :title in :name.', ['title' => $first->title, 'name' => $place['name']])
+                    .($one ? ' '.__('This speaker takes one file at a time, so only this one of :count plays.', ['count' => count($tracks)]) : ''), ['where' => $place['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => false]);
             }
             // The speaker did not take the track. The display plays it, and the answer says why.
             $screen = $this->screen($viewerId);

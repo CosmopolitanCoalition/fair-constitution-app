@@ -65,7 +65,7 @@ class NetworkTools
     /** Zabbix units in plain words. A unit not listed here is said as Zabbix writes it. */
     private const UNIT_WORDS = [
         'bps' => 'bits per second', 'Bps' => 'bytes per second', 'B' => 'bytes', '%' => 'percent', 's' => 'seconds', 'ms' => 'milliseconds',
-        'C' => 'degrees Celsius', '°C' => 'degrees Celsius', 'rpm' => 'turns a minute', 'W' => 'watts', 'V' => 'volts', 'A' => 'amperes', 'dBm' => 'dBm',
+        'C' => 'degrees Celsius', '°C' => 'degrees Celsius', 'rpm' => 'turns a minute', 'W' => 'watts', 'V' => 'volts', 'A' => 'amperes', 'dBm' => 'dBm', 'vps' => 'values per second',
     ];
 
     /** Words that name no part of a problem or a device. */
@@ -125,7 +125,8 @@ class NetworkTools
             return [self::PROBLEMS, []];
         }
         // The speech program of a box can write "acknowledged" for "acknowledge", and "HP" for "AP" (heard on Vinculum, 2026-12-23).
-        if (preg_match('/^(?:acknowledged?|ack) (.+)$/', $t, $m)) {
+        // It can also hear "I acknowledged" (heard on Voyager the same day). Then the word problem, alert or issue must be there.
+        if (preg_match('/^(?:acknowledged?|ack) (.+)$/', $t, $m) || preg_match('/^i (?:have )?acknowledged? (.*\b(?:problem|alert|issue)s?\b.*)$/', $t, $m)) {
             return [self::ACK, ['problem' => trim($m[1])]];
         }
         $g = str_replace(['twenty four hours', '24 hours', 'seven days', '7 days', 'sixty minutes', '60 minutes'], ['day', 'day', 'week', 'week', 'hour', 'hour'], $t);
@@ -223,7 +224,7 @@ class NetworkTools
         $tz = $this->zone($userId);
         $lines = [$total === 1 ? __('One problem is open.') : __(':total problems are open.', ['total' => $total])];
         foreach ($rows as $p) {
-            $lines[] = __('On :host, :name, since :when:value.', ['host' => self::clean((string) $p->host), 'name' => self::clean((string) $p->name), 'when' => $this->when((string) $p->opened_at, $tz), 'value' => (! empty($p->acknowledged_at) ? ', acknowledged' : '')]);
+            $lines[] = __('On :host, :name, since :when:value.', ['host' => self::clean((string) $p->host), 'name' => self::clean((string) $p->name), 'when' => $this->when((string) $p->opened_at, $tz), 'value' => (! empty($p->acknowledged_at) ? __(', acknowledged') : '')]);
         }
         if ($total > $rows->count()) {
             $lines[] = __(':total more are on the Machines and network page.', ['total' => ($total - $rows->count())]);
@@ -293,6 +294,7 @@ class NetworkTools
         ]);
         $id = (string) $card->id;
         DB::table('assistant_approvals')->where('id', $id)->update(['tool' => self::ACK, 'tool_args' => json_encode(['card' => $id, 'problem' => (string) $p->id])]);
+        $this->approvals->asked($userId, $id);
 
         return self::say(__('Acknowledge :value? It needs your approval. It is waiting on your screen. You can also say approve or reject.', ['value' => self::problemWords($p)]), [
             'approval' => ['id' => $id, 'title' => (string) $card->title, 'detail' => $card->detail, 'risk' => (string) $card->risk, 'expires_at' => (string) $card->expires_at],
@@ -377,7 +379,7 @@ class NetworkTools
         $u = DB::table('users')->where('id', $userId)->first();
         $name = $u ? trim((string) (($u->display_name ?? null) ?: ($u->name ?? ''))) : '';
 
-        return $name !== '' ? mb_substr($name, 0, 80) : 'a member of this box';
+        return $name !== '' ? mb_substr($name, 0, 80) : __('a member of this box');
     }
 
     // ── The graph ─────────────────────────────────────────────────────────────────────────────
@@ -394,6 +396,13 @@ class NetworkTools
             return self::say(__('Say what to graph. For example: graph WAN for the last day.'));
         }
         $range = isset(self::RANGES[strtolower(trim($range))]) ? strtolower(trim($range)) : 'day';
+        // "Agent availability on Voyager": the words after the last "on" can name the machine.
+        $name = $measure;
+        $machine = [];
+        if (preg_match('/^(.+) on (.+)$/iu', $measure, $m) && self::nameWords($m[1]) !== []) {
+            $name = $m[1];
+            $machine = self::tokens($m[2]);
+        }
         $found = [];
         $failed = null;
         $closed = false;
@@ -405,7 +414,7 @@ class NetworkTools
                 continue;
             }
             try {
-                foreach ($this->zabbix->items($client, $measure, max(1, (int) config('network_voice.items_found', 10))) as $item) {
+                foreach ($this->measures($client, $measure, $name, $machine) as $item) {
                     $found[] = ['client' => $client, 'item' => $item];
                 }
             } catch (MonitorReadFailed $e) {
@@ -418,12 +427,16 @@ class NetworkTools
             return self::say($failed ?? ($closed ? __('The Zabbix connection is off, or its key cannot be opened.') : __('Zabbix has no measure whose name holds ":measure".', ['measure' => $measure])));
         }
         // A name that is exactly the words wins over names that only hold them.
-        $exact = array_values(array_filter($found, fn ($f) => self::normal($f['item']['name']) === self::normal($measure)));
+        $exact = array_values(array_filter($found, fn ($f) => in_array(self::normal($f['item']['name']), [self::normal($measure), self::normal($name)], true)));
         $pick = count($exact) === 1 ? $exact[0] : (count($found) === 1 ? $found[0] : null);
         if ($pick === null) {
-            $choices = array_map(fn ($f) => self::clean($f['item']['name']).($f['item']['host'] !== '' ? ' on '.self::clean($f['item']['host']) : ''), count($exact) > 1 ? $exact : $found);
+            $some = count($exact) > 1 ? $exact : $found;
+            $choices = array_map(fn ($f) => self::onHost($f['item']), $some);
+            // One name on several machines: only the machine tells them apart.
+            $next = count(array_unique(array_map(fn ($f) => self::normal($f['item']['name']), $some))) === 1
+                ? __('Say the same words, then the word on, then the name of the machine.') : __('Say graph and the full name of the measure.');
 
-            return self::say(self::whichOne($choices, 'measures').' '.__('Say graph and the full name of the measure.'));
+            return self::say(self::whichOne($choices, 'measures').' '.$next);
         }
         $item = $pick['item'];
         if (! in_array($item['type'], ZabbixActs::NUMERIC_TYPES, true)) {
@@ -443,9 +456,9 @@ class NetworkTools
         } catch (\Throwable) {
             return self::say(__('Zabbix did not answer.'));
         }
-        $what = self::clean($item['name']).($item['host'] !== '' ? ' on '.self::clean($item['host']) : '');
+        $what = self::onHost($item);
         if ($points === []) {
-            return self::say(__('Zabbix has no numbers for :what in :range_words.', ['what' => $what, 'range_words' => self::RANGE_WORDS[$range]]));
+            return self::say(__('Zabbix has no numbers for :what in :range_words.', ['what' => $what, 'range_words' => __(self::RANGE_WORDS[$range])]));
         }
         $values = array_column($points, 1);
         $low = min($values);
@@ -453,7 +466,7 @@ class NetworkTools
         $latest = (float) end($values);
         $unitWords = self::unitWords($item['units']);
         $graph = [
-            'title' => $what, 'unit' => $item['units'], 'unit_words' => $unitWords, 'range' => $range, 'range_words' => self::RANGE_WORDS[$range],
+            'title' => $what, 'unit' => $item['units'], 'unit_words' => $unitWords, 'range' => $range, 'range_words' => __(self::RANGE_WORDS[$range]),
             'from' => CarbonImmutable::createFromTimestamp($from)->toIso8601String(), 'till' => CarbonImmutable::createFromTimestamp($till)->toIso8601String(),
             'points' => self::fold($points, max(2, (int) config('network_voice.graph_points', 240))),
             'low' => $low, 'high' => $high, 'latest' => $latest, 'made_at' => now()->toIso8601String(),
@@ -461,10 +474,57 @@ class NetworkTools
         Cache::put(self::graphKey($userId), $graph, max(60, (int) config('network_voice.graph_seconds', 900)));
         // The person's screen opens the graph page. The display follows within a few seconds.
         VoiceCommands::sendToScreen($userId, 'nav', self::GRAPH_PAGE);
-        $in = $unitWords !== '' ? ', in '.$unitWords : '';
+        $in = $unitWords !== '' ? __(', in :unit', ['unit' => $unitWords]) : '';
 
-        return self::say(__(':what over :range_words:in: low :low, high :high, latest :latest. The graph is on your screen.', ['what' => $what, 'range_words' => self::RANGE_WORDS[$range], 'in' => $in, 'low' => self::amount($low), 'high' => self::amount($high), 'latest' => self::amount($latest)]),
+        return self::say(__(':what over :range_words:in: low :low, high :high, latest :latest. The graph is on your screen.', ['what' => $what, 'range_words' => __(self::RANGE_WORDS[$range]), 'in' => $in, 'low' => self::amount($low), 'high' => self::amount($high), 'latest' => self::amount($latest)]),
             ['graph' => $graph]);
+    }
+
+    /**
+     * The measures the words name. With a machine named, the measures of that machine; when it has none, the
+     * whole text is read as the name of a measure, because a name can hold the word "on" itself.
+     *
+     * @param  list<string>  $machine
+     * @return list<array{id: string, name: string, units: string, type: int, host: string}>
+     */
+    private function measures(\Illuminate\Http\Client\PendingRequest $client, string $measure, string $name, array $machine): array
+    {
+        $limit = max(1, (int) config('network_voice.items_found', 200));
+        if ($machine !== []) {
+            $there = array_values(array_filter($this->zabbix->items($client, self::nameWords($name), $limit), fn ($i) => self::covers(self::normal($i['host']), $machine)));
+            if ($there !== []) {
+                return self::startingWith($there, $name);
+            }
+        }
+
+        return self::startingWith($this->zabbix->items($client, self::nameWords($measure), $limit), $measure);
+    }
+
+    /** Zabbix finds "wan" inside "swan" too. The names where each word starts a word come first, when there are any. */
+    private static function startingWith(array $items, string $said): array
+    {
+        $words = self::nameWords($said);
+        $whole = array_values(array_filter($items, fn ($i) => self::covers(self::normal($i['name']), $words)));
+
+        return $whole !== [] ? $whole : $items;
+    }
+
+    /**
+     * The words of a measure's name in any alphabet, without the small words. "Percent" is written as a mark in Zabbix.
+     *
+     * @return list<string>
+     */
+    private static function nameWords(string $said): array
+    {
+        $all = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($said), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return array_values(array_unique(array_filter($all, fn ($w) => $w !== 'percent' && ! in_array($w, self::STOP, true)))) ?: array_slice($all, 0, 1);
+    }
+
+    /** "Bits received on Gateway" */
+    private static function onHost(array $item): string
+    {
+        return $item['host'] !== '' ? __(':measure on :host', ['measure' => self::clean($item['name']), 'host' => self::clean($item['host'])]) : self::clean($item['name']);
     }
 
     /** The cache key of a person's last graph. */
@@ -538,7 +598,7 @@ class NetworkTools
     {
         $units = trim($units);
 
-        return self::UNIT_WORDS[$units] ?? $units;
+        return isset(self::UNIT_WORDS[$units]) ? __(self::UNIT_WORDS[$units]) : $units;
     }
 
     // ── The access point ──────────────────────────────────────────────────────────────────────
@@ -629,12 +689,18 @@ class NetworkTools
     private function clientsOf(object $source, \Illuminate\Http\Client\PendingRequest $client): array
     {
         $adapter = app(UniFiAdapter::class);
-        $prefix = $adapter->prefix($client);
-        $site = $this->siteOf($source);
+        $config = json_decode((string) DB::table('user_integrations')->where('user_id', $source->user_id)->where('provider', $source->provider)->value('config'), true) ?: [];
+        $site = trim((string) ($config['site'] ?? '')) ?: 'default';
+        $account = trim((string) ($config['username'] ?? '')) !== '';
+        $prefix = $account ? $adapter->accountPrefix($client) : $adapter->prefix($client);
         $most = max(1, (int) config('network_voice.clients_read', 2000));
         try {
             return $this->unifi->clients($client, $site, $most, $prefix);
         } catch (MonitorReadFailed $e) {
+            if ($account) {
+                // An account opens the older calls only.
+                throw $e;
+            }
             $siteId = $adapter->siteId($client, $site, $prefix);
             if ($siteId === null) {
                 throw $e;
@@ -650,19 +716,11 @@ class NetworkTools
     public static function signalWords(int $dbm): string
     {
         return match (true) {
-            $dbm >= -55 => 'strong',
-            $dbm >= -67 => 'good',
-            $dbm >= -75 => 'fair',
-            default => 'weak',
+            $dbm >= -55 => __('strong'),
+            $dbm >= -67 => __('good'),
+            $dbm >= -75 => __('fair'),
+            default => __('weak'),
         };
-    }
-
-    /** The short site name the owner gave the UniFi connection, or "default". */
-    private function siteOf(object $source): string
-    {
-        $config = json_decode((string) DB::table('user_integrations')->where('user_id', $source->user_id)->where('provider', $source->provider)->value('config'), true) ?: [];
-
-        return trim((string) ($config['site'] ?? '')) ?: 'default';
     }
 
     // ── Shared parts ──────────────────────────────────────────────────────────────────────────
@@ -699,15 +757,21 @@ class NetworkTools
         $count = count($choices);
         $choices = array_values(array_unique($choices));
         $shown = array_slice($choices, 0, self::CHOICES);
-        $list = count($shown) > 1 ? implode(', ', array_slice($shown, 0, -1)).', or '.end($shown) : (string) ($shown[0] ?? '');
+        $list = count($shown) > 1 ? __(':first, or :last', ['first' => implode(', ', array_slice($shown, 0, -1)), 'last' => end($shown)]) : (string) ($shown[0] ?? '');
 
-        return __(':count_words :kind match. Which one: :list?', ['count_words' => (self::COUNT_WORDS[$count] ?? (string) $count), 'kind' => $kind, 'list' => $list]);
+        $named = ['count_words' => isset(self::COUNT_WORDS[$count]) ? __(self::COUNT_WORDS[$count]) : (string) $count, 'list' => $list];
+
+        return match ($kind) {
+            'problems' => __(':count_words problems match. Which one: :list?', $named),
+            'measures' => __(':count_words measures match. Which one: :list?', $named),
+            default => __(':count_words devices match. Which one: :list?', $named),
+        };
     }
 
     /** "Disk space is low on /srv, on Storage box" */
     private static function problemWords(object $p): string
     {
-        return self::clean((string) $p->name).', on '.self::clean((string) $p->host);
+        return __(':problem, on :host', ['problem' => self::clean((string) $p->name), 'host' => self::clean((string) $p->host)]);
     }
 
     /**
@@ -758,12 +822,12 @@ class NetworkTools
     private function when(string $at, string $tz): string
     {
         if ($at === '') {
-            return 'an unknown time';
+            return __('an unknown time');
         }
         try {
             $t = CarbonImmutable::parse($at)->setTimezone($tz);
         } catch (\Throwable) {
-            return 'an unknown time';
+            return __('an unknown time');
         }
 
         return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : $t->format('D j M H:i');

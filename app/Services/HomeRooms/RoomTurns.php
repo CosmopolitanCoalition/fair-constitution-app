@@ -21,8 +21,9 @@ use Illuminate\Support\Str;
  *
  * Speakers and TVs are reached through SpeakerOutput: Home Assistant by default, or a direct
  * connector. Each one is reached with the connected service of the person who placed it in the room.
- * A level the person changed during the turn is kept. A speaker that does not report its level is
- * not lowered, because its level could not be returned.
+ * A level the person changed during the turn is kept. A speaker that still reports the level from before
+ * the turn is slow to report, or the person put it back: its level is set again, which is right in both
+ * cases. A speaker that does not report its level is not lowered, because its level could not be returned.
  */
 class RoomTurns
 {
@@ -92,7 +93,7 @@ class RoomTurns
             try {
                 $now = $this->speakers->byId((string) $entry['owner'], (string) $entry['speaker']);
                 $current = is_numeric($now['volume'] ?? null) ? (int) $now['volume'] : null;
-                if ($current !== null && abs($current - $duck) > self::SAME_LEVEL) {
+                if ($current !== null && abs($current - $duck) > self::SAME_LEVEL && abs($current - (int) $entry['volume']) > self::SAME_LEVEL) {
                     // The person set another level during the turn. That level stays.
                     $sound[$i]['kept'] = true;
 
