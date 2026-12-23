@@ -603,16 +603,37 @@ fi
 # The one-off build is sized on its OWN, never from the running-service ledger: MEM_VITE in
 # .env is the dev server's share of the closed budget (618m on a 16 GB host) and V8 sizes its
 # heap from what it sees, so Node died "heap out of memory" (rc=134) and aborted the deploy
-# (WoS 2026-09-08). Same derivation as get-started's build_interface: cap = clamp(host/4,
-# 1536m, 4096m), heap = 70% of the cap, both passed explicitly. Override: DEPLOY_BUILD_MB.
-host_mb="$(awk '/^MemTotal:/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || true)"
-if [[ -z "$host_mb" ]]; then host_mb="$(( $(sysctl -n hw.memsize 2>/dev/null || echo 4294967296) / 1048576 ))"; fi
-build_mb="${DEPLOY_BUILD_MB:-$(( host_mb / 4 ))}"
+# (WoS 2026-09-08). Same derivation as get-started's build_interface: cap = 75% of the memory
+# that is free now, between 1536m and 6144m, heap = 75% of the cap, both passed explicitly.
+# A build of this interface peaks at 2.3 GB (blank 8 GB machine, 2026-12-16), so a quarter of
+# an 8 GB machine was too little. When the free memory does not hold that peak, the background
+# workers stop first (3 GB virtual machine, 2026-12-23: the worker held 1 GB and the kernel
+# ended the build). Step 7 starts them again, and so does a build that fails.
+# Override: DEPLOY_BUILD_MB.
+build_cap() {
+  local host_mb avail_mb
+  host_mb="$(awk '/^MemTotal:/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || true)"
+  if [[ -z "$host_mb" ]]; then host_mb="$(( $(sysctl -n hw.memsize 2>/dev/null || echo 4294967296) / 1048576 ))"; fi
+  avail_mb="$(awk '/^MemAvailable:/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || true)"
+  if [[ -z "$avail_mb" ]]; then avail_mb=$(( host_mb / 2 )); fi
+  build_mb=$(( avail_mb * 75 / 100 ))
+}
+build_cap
+if (( build_mb < 2400 )); then
+  echo "→ Little free memory: the background workers stop for the build…"
+  "${DC[@]}" stop horizon scheduler || true
+  build_cap
+fi
 if (( build_mb < 1536 )); then build_mb=1536; fi
-if (( build_mb > 4096 )); then build_mb=4096; fi
-heap_mb=$(( build_mb * 70 / 100 ))
+if (( build_mb > 6144 )); then build_mb=6144; fi
+build_mb="${DEPLOY_BUILD_MB:-$build_mb}"
+heap_mb=$(( build_mb * 75 / 100 ))
 echo "→ Building production front-end assets (one-shot — cap ${build_mb}m, node heap ${heap_mb}m)…"
-MEM_VITE="${build_mb}m" "${DC[@]}" run --rm --build --no-deps -e NODE_OPTIONS="--max-old-space-size=${heap_mb}" --entrypoint sh vite -c "npm install --no-audit --no-fund && npm run build"
+if ! MEM_VITE="${build_mb}m" "${DC[@]}" run --rm --build --no-deps -e NODE_OPTIONS="--max-old-space-size=${heap_mb}" --entrypoint sh vite -c "npm install --no-audit --no-fund && npm run build"; then
+  "${DC[@]}" start horizon scheduler || true
+  echo "ERROR: the interface build failed under a ${build_mb}m cap. Run this again with DEPLOY_BUILD_MB set higher." >&2
+  exit 1
+fi
 rm -f public/hot
 
 # 7. Reload the long-lived workers with the FINAL APP_KEY. php-fpm, horizon and

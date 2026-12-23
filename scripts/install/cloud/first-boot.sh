@@ -140,15 +140,16 @@ if ! done_mark packages; then
   extra=""
   # Below 8 GB the build of the pages needs compressed memory.
   [ "$(awk '/^MemTotal:/{printf "%d", $2/1024}' /proc/meminfo)" -ge 7500 ] || extra=zram-tools
+  # Its settings come first: the package starts the swap at its install, and a swap in use keeps its size.
+  [ -z "$extra" ] || printf 'ALGO=zstd\nPERCENT=100\n' > "$ROOT/etc/default/zramswap"
   ok=0
   for _ in 1 2 3 4 5; do
     # shellcheck disable=SC2086
-    if apt-get -o DPkg::Lock::Timeout=600 update -qq && DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -qq \
+    if apt-get -o DPkg::Lock::Timeout=600 update -qq && DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confold install -y -qq \
       docker.io docker-cli docker-compose docker-buildx iptables git curl ca-certificates openssl python3 sudo $extra >> "$STATE/first-boot.log" 2>&1; then ok=1; break; fi
     say "      the package source did not answer; trying again"; sleep "$POLL"
   done
   [ "$ok" = 1 ] || stop "the programs could not be installed"
-  if [ -n "$extra" ]; then printf 'ALGO=zstd\nPERCENT=100\n' > "$ROOT/etc/default/zramswap"; systemctl restart zramswap || true; fi
   systemctl enable --now docker || stop "Docker did not start"
   id "$ACCOUNT" >/dev/null 2>&1 || useradd -m -s /bin/bash "$ACCOUNT" || stop "the account $ACCOUNT could not be made"
   usermod -aG docker "$ACCOUNT" || stop "the account $ACCOUNT could not use Docker"
