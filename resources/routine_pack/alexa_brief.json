@@ -1,0 +1,26 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Short briefing for Alexa",
+  "phrase": "short briefing",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "day",
+      "kind": "tool",
+      "tool": "agenda",
+      "args": {
+        "days": 1
+      },
+      "label": "What is on today"
+    },
+    {
+      "id": "due",
+      "kind": "tasks_due",
+      "label": "Tasks due today"
+    }
+  ]
+}

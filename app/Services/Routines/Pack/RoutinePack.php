@@ -55,6 +55,14 @@ class RoutinePack
         'film_time' => ['title' => ''],
         'play_in_room' => ['title' => '', 'room' => ''],
         'sound_remote' => ['room' => ''],
+        // The channel flows of the earlier assistant (W-0677, wave Q): the day by text, on Telegram
+        // and on WhatsApp, a text and a call to one person, and the short briefing asked through Alexa.
+        'text_my_day' => ['name' => '', 'time' => '07:30'],
+        'telegram_my_day' => ['address' => '', 'time' => '07:30'],
+        'whatsapp_my_day' => ['address' => '', 'time' => '07:30'],
+        'text_person' => ['name' => '', 'text' => 'I am on my way.'],
+        'call_person' => ['name' => ''],
+        'alexa_brief' => [],
     ];
 
     /**
@@ -65,6 +73,8 @@ class RoutinePack
     public const NEEDS = [
         'mail_overview' => 'mail', 'machine_check' => 'monitoring', 'device_switch' => 'device', 'television' => 'device',
         'film_time' => 'media', 'play_in_room' => 'media',
+        'text_my_day' => 'texts', 'text_person' => 'texts', 'call_person' => 'phone',
+        'telegram_my_day' => 'telegram', 'whatsapp_my_day' => 'whatsapp', 'alexa_brief' => 'alexa',
     ];
 
     /** The folder of the template files. */
@@ -142,6 +152,11 @@ class RoutinePack
             'monitoring' => isset($kinds['zabbix']) || isset($kinds['snmp']),
             'device' => app(DeviceActions::class)->devices($userId) !== [],
             'media' => isset($kinds['media']),
+            // The channels (wave Q): each one is open until the person's own account of that service is connected.
+            'texts', 'phone', 'telegram', 'whatsapp' => isset($kinds[$need]),
+            // The Alexa skill holds a key of the person with the scope assistant:alexa (AssistantChannels).
+            'alexa' => Schema::hasTable('api_keys') && DB::table('api_keys')->where('user_id', $userId)->whereNull('revoked_at')
+                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->where('scopes', 'like', '%"assistant:alexa"%')->exists(),
             default => true,
         }));
     }
@@ -218,7 +233,15 @@ class RoutinePack
                 if (! empty($s['pre_approved']) || (is_array($file['steps'][$i] ?? null) && ! empty($file['steps'][$i]['pre_approved']))) {
                     return __('Step :count is approved in advance. A template never is.', ['count' => $n]);
                 }
-                $args = app(RoutineTools::class)->checkArgs((string) $s['tool'], is_array($s['args'] ?? null) ? $s['args'] : []);
+                // A value the step reads from an earlier step is not in the file. A stand-in of its type takes its place in this check.
+                $given = is_array($s['args'] ?? null) ? $s['args'] : [];
+                foreach (array_keys(is_array($s['map'] ?? null) ? $s['map'] : []) as $mapped) {
+                    $def = collect(RoutineTools::ARGS[(string) $s['tool']] ?? [])->firstWhere('name', $mapped);
+                    $given[$mapped] = match ($def['type'] ?? 'text') {
+                        'integer' => (int) ($def['min'] ?? 1), 'choice' => (string) ($def['options'][0] ?? ''), 'flag' => true, default => 'x',
+                    };
+                }
+                $args = app(RoutineTools::class)->checkArgs((string) $s['tool'], $given);
                 if (is_string($args)) {
                     return 'Step '.$n.': '.$args;
                 }

@@ -1112,6 +1112,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'vcj_mode' => ['mode' => ['type' => 'string', 'description' => 'The name of the mode, for example home, network, media or dictation']],
             // Lane routine-pack (W-0677).
             'rpk_routines' => ['action' => ['type' => 'string', 'enum' => ['list', 'start']], 'name' => ['type' => 'string', 'description' => 'The name of one of the person\'s routines, needed when the action is start']],
+            // Work row W-0677.
+            'chn_send' => ['channel' => ['type' => 'string', 'enum' => ['telegram', 'whatsapp']], 'to' => ['type' => 'string', 'description' => 'A Telegram chat number or a public name that starts with @, or a WhatsApp number with its country code'], 'text' => ['type' => 'string', 'description' => 'The full text of the message, as the person said it']],
             // Work row W-0867.
             'flw_guide' => ['words' => ['type' => 'string', 'description' => 'The person\'s words that name the guide, for example practice voting']],
         ];

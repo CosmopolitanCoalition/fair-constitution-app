@@ -1,0 +1,31 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "My day by text",
+  "phrase": "text me my day",
+  "run_at": "[[time]]",
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "day",
+      "kind": "tool",
+      "tool": "briefing",
+      "args": {},
+      "label": "Read my day"
+    },
+    {
+      "id": "send",
+      "kind": "tool",
+      "tool": "texts",
+      "args": {
+        "to": "[[name]]"
+      },
+      "map": {
+        "body": "steps.day.text"
+      },
+      "label": "Send it as a text"
+    }
+  ]
+}

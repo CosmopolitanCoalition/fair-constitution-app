@@ -82,6 +82,19 @@ class RoutineTools
             ['name' => 'device', 'type' => 'text', 'label' => 'The name of the paired screen that opens it'],
         ],
         'rtn_new_laws' => [],
+        // Work row W-0677: the tools of the channel templates. Each one asks the person before it sends or dials.
+        // The receiver is not marked as required here: the tool itself says what is missing at the run.
+        // "max" is the longest text a value keeps; without it a text value keeps 300 letters.
+        'texts' => [
+            ['name' => 'to', 'type' => 'text', 'label' => 'The contact, or a number with its country code'],
+            ['name' => 'body', 'type' => 'text', 'required' => true, 'max' => 1600, 'label' => 'The words of the text'],
+        ],
+        'phone' => [['name' => 'to', 'type' => 'text', 'label' => 'The contact, or a number with its country code']],
+        'chn_send' => [
+            ['name' => 'channel', 'type' => 'choice', 'options' => ['telegram', 'whatsapp'], 'required' => true, 'label' => 'The channel'],
+            ['name' => 'to', 'type' => 'text', 'label' => 'The chat or the number'],
+            ['name' => 'text', 'type' => 'text', 'required' => true, 'max' => 4000, 'label' => 'The words of the message'],
+        ],
     ];
 
     /**
@@ -297,7 +310,7 @@ class RoutineTools
                 }
                 $out[$name] = (string) $value;
             } else {
-                $out[$name] = mb_substr(trim((string) $value), 0, 300);
+                $out[$name] = mb_substr(trim((string) $value), 0, (int) ($def['max'] ?? 300));
             }
         }
 

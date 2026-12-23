@@ -18,10 +18,13 @@ use Illuminate\Support\Str;
  * Work row W-0532: the rule "assistant" names ONE caller number, the owner's own telephone. Only a
  * call from that number takes the rule; every other caller goes on to the next rule. The assistant
  * then asks for the owner's display PIN before it hears a word (TwilioVoice).
+ *
+ * Work row W-0677: the rule "menu" answers with a short spoken menu (TwilioVoice): key 1 rings the
+ * owner's devices, key 2 or no key goes to voicemail. With no device to ring it is voicemail.
  */
 class TelephoneRoutes
 {
-    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant'];
+    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant', 'menu'];
 
     /** The most rules one number holds. */
     public const MAX = 10;
@@ -200,7 +203,7 @@ class TelephoneRoutes
     private static function plan(string $action, ?string $target, array $ring, int $seconds, bool $voicemailAfter, ?string $ruleId): array
     {
         $targets = match ($action) {
-            'devices' => array_values($ring),
+            'devices', 'menu' => array_values($ring),
             'forward', 'pbx', 'assistant' => $target ? [(string) $target] : [],
             default => [],
         };
