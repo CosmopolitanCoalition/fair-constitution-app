@@ -39,7 +39,7 @@ class RoomBroadcastTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table'] as $m) {
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table', '2027_01_29_160000_create_room_broadcast_refusals'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         // The owner of a private room is read from these two tables.
@@ -303,5 +303,104 @@ class RoomBroadcastTest extends TestCase
         $again = $this->actingAs($a)->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => true])->assertOk()->json('broadcast.id');
         $this->assertSame('ended', DB::table('room_broadcasts')->where('id', $first)->value('status'));
         $this->assertSame([$again], DB::table('room_broadcasts')->where('status', '!=', 'ended')->pluck('id')->all());
+    }
+
+    /** Work row W-0545: makes a person the host (the owner) of the private room. */
+    private function hostOf(string $room, bool $operator = false): User
+    {
+        $host = $this->user($operator);
+        $space = (string) Str::uuid();
+        DB::table('social_spaces')->insert(['id' => $space, 'owner_user_id' => $host->id]);
+        DB::table('matrix_rooms')->insert(['id' => (string) Str::uuid(), 'matrix_room_id' => $room, 'entity_type' => \App\Models\MatrixRoom::ENTITY_SOCIAL_SPACE, 'entity_id' => $space]);
+
+        return $host;
+    }
+
+    /** W-0545: the host ends a co-host's broadcast. That person cannot start again in this room until the host allows it. */
+    public function test_a_broadcast_the_host_ended_cannot_start_again_until_the_host_allows_it(): void
+    {
+        $host = $this->hostOf('!open:x');
+        $ann = $this->user();
+        $ben = $this->user();
+        $list = '/broadcasts?room='.urlencode('!open:x');
+        $start = fn (User $u, string $room = '!open:x') => $this->actingAs($u)->postJson('/broadcasts', ['room' => $room]);
+        $first = $start($ann)->assertOk()->json('broadcast.id');
+        $bens = $start($ben)->assertOk()->json('broadcast.id');
+
+        $seen = $this->actingAs($host)->getJson($list)->assertOk();
+        $this->assertSame([true, false, []], [$seen->json('host'), $seen->json('refused'), $seen->json('refusals')]);
+        $this->actingAs($host)->postJson("/broadcasts/$first/stop")->assertOk();
+        $this->assertSame(['ended', 'host'], [DB::table('room_broadcasts')->where('id', $first)->value('status'), DB::table('room_broadcasts')->where('id', $first)->value('ended_by')]);
+        // The stream server no longer carries it. The other co-host is still live.
+        $jobs = $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent();
+        $this->assertStringNotContainsString($first, $jobs);
+        $this->assertStringContainsString($bens, $jobs);
+
+        // A new start is refused with the reason, by hand and through the service a schedule uses. Another room stays open.
+        $this->assertSame(Broadcasts::REFUSED, $start($ann)->assertStatus(422)->json('message'));
+        $this->assertSame(['error' => Broadcasts::REFUSED], app(Broadcasts::class)->start($ann, ['source' => 'browser', 'room' => '!open:x', 'on_node' => true], []));
+        $this->assertSame(1, DB::table('room_broadcasts')->where('room', '!open:x')->where('status', '!=', 'ended')->count());
+        $start($ann, '!open:other')->assertOk();
+
+        // The room shows the refusal: to the person, and to the host with the name. Nobody else reads it.
+        $this->assertSame([true, []], [$this->actingAs($ann)->getJson($list)->json('refused'), $this->getJson($list)->json('refusals')]);
+        $rows = $this->actingAs($host)->getJson($list)->json('refusals');
+        $this->assertSame([$ann->name], array_column($rows, 'name'));
+        $other = $this->actingAs($ben)->getJson($list);
+        $this->assertSame([false, false, []], [$other->json('host'), $other->json('refused'), $other->json('refusals')]);
+
+        // Only the host takes the refusal away. Then the person starts again.
+        foreach ([$ann, $ben, $this->user(true)] as $no) {
+            $this->actingAs($no)->deleteJson('/broadcasts/refusals/'.$rows[0]['id'])->assertStatus(404);
+        }
+        $start($ann)->assertStatus(422);
+        $this->actingAs($host)->deleteJson('/broadcasts/refusals/'.$rows[0]['id'])->assertOk();
+        $start($ann)->assertOk();
+        $this->assertFalse($this->actingAs($ann)->getJson($list)->json('refused'));
+    }
+
+    /** W-0545: only the act of a host refuses. The own stop, and an operator's stop in another person's room, do not. */
+    public function test_the_own_stop_and_the_stop_of_an_operator_refuse_nobody(): void
+    {
+        $host = $this->hostOf('!open:x', operator: true);
+        $ann = $this->user();
+        $start = fn (User $u) => $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x']);
+
+        $id = $start($ann)->json('broadcast.id');
+        $this->actingAs($ann)->postJson("/broadcasts/$id/stop")->assertOk();
+        $id = $start($ann)->assertOk()->json('broadcast.id');
+        $this->actingAs($this->user(true))->postJson("/broadcasts/$id/stop")->assertOk();
+        $this->assertSame('operator', DB::table('room_broadcasts')->where('id', $id)->value('ended_by'));
+        $start($host)->assertOk();
+        $again = $start($ann)->assertOk()->json('broadcast.id');
+        // A press on a broadcast that ended a moment ago refuses nobody.
+        $this->actingAs($host)->postJson("/broadcasts/$id/stop")->assertOk();
+        $this->assertSame(0, DB::table('room_broadcast_refusals')->count());
+        // A host who is also an operator of the box acts as the host in the own room.
+        $this->actingAs($host)->postJson("/broadcasts/$again/stop")->assertOk();
+        $this->assertSame('host', DB::table('room_broadcasts')->where('id', $again)->value('ended_by'));
+        $start($ann)->assertStatus(422);
+        $start($host)->assertOk();
+    }
+
+    /** W-0543: one broadcast goes to several places at once, and one place that fails leaves the others. The places here are other boxes with a one-time key. */
+    public function test_one_broadcast_goes_to_two_boxes_at_once_and_each_place_fails_alone(): void
+    {
+        $u = $this->user();
+        $keys = [];
+        foreach (['rtmp.elm' => '192.0.2.10', 'rtmp.oak' => '192.0.2.20'] as $provider => $host) {
+            $keys[$provider] = Str::uuid().'?token='.Str::random(40);
+            $secret = app(\App\Services\Credentials\PersonalSecrets::class)->keep((string) $u->id, 'Stream key '.$provider, 'rtmp', $keys[$provider]);
+            DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'provider' => $provider,
+                'config' => json_encode(['server' => "rtmp://$host:1935/live"]), 'secret_id' => $secret, 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $id = $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => true, 'accounts' => array_keys($keys)])->assertOk()->json('broadcast.id');
+        $jobs = explode("\n", trim($this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent()));
+        $this->assertCount(1, $jobs, 'one encode for all places');
+        $this->assertSame([
+            '[f=rtsp:rtsp_transport=tcp:onfail=ignore]rtsp://relay:'.self::SECRET.'@127.0.0.1:8554/out/'.$id,
+            '[f=flv:onfail=ignore]rtmp://192.0.2.10:1935/live/'.$keys['rtmp.elm'],
+            '[f=flv:onfail=ignore]rtmp://192.0.2.20:1935/live/'.$keys['rtmp.oak'],
+        ], explode('|', explode("\t", $jobs[0])[5]));
     }
 }

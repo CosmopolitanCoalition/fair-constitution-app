@@ -826,6 +826,8 @@ Route::middleware('auth')->prefix('broadcasts')->group(function () {
     Route::get('/{id}', [$b, 'show'])->whereUuid('id')->name('broadcasts.show');
     Route::post('/{id}/chunk', [$b, 'chunk'])->whereUuid('id')->name('broadcasts.chunk');
     Route::post('/{id}/stop', [$b, 'stop'])->whereUuid('id')->name('broadcasts.stop');
+    // Work row W-0545: the host of a private room lets a person whose broadcast the host ended start again.
+    Route::delete('/refusals/{id}', [$b, 'allow'])->whereUuid('id')->middleware('throttle:60,1,zo-refusal')->name('broadcasts.refusals.allow');
 });
 // A stream sent in by another tool or node: the page that starts one, and the person's own list of broadcasts.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {

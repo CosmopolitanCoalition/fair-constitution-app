@@ -11,9 +11,9 @@ import { Radio, Square } from 'lucide-vue-next';
 import Btn from '@/Components/Ui/Btn.vue';
 import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
 import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue'; // lane scheduled-stream (W-0645)
-import { broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
+import { allowBroadcast, broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
 import { useSpoken } from '@/lib/spokenAct';
-import { LIVE_PART, liveBroadcastChoice, liveBroadcastStep, pullLine, readLiveAct } from '@/lib/liveRoomActs.js';
+import { LIVE_PART, liveBroadcastChoice, liveBroadcastStep, liveHostStep, pullLine, readLiveAct } from '@/lib/liveRoomActs.js';
 
 const props = defineProps({
     room: { type: String, required: true },
@@ -31,6 +31,9 @@ const open = ref(false);
 const ready = ref(true);
 const accounts = ref([]);
 const live = ref([]);
+const refused = ref(false); // the host ended this person's broadcast of this room
+const hosting = ref(false);
+const refusals = ref([]); // for the host: the people the host refused
 const chosen = ref([]);
 const onNode = ref(true);
 const framing = ref('landscape');
@@ -47,7 +50,7 @@ const clock = computed(() => {
     const s = broadcast.seconds;
     return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
 });
-const canStart = computed(() => props.inCall && broadcast.phase === 'idle' && (onNode.value || chosen.value.length > 0));
+const canStart = computed(() => props.inCall && broadcast.phase === 'idle' && !refused.value && (onNode.value || chosen.value.length > 0));
 
 async function load() {
     try {
@@ -55,6 +58,9 @@ async function load() {
         ready.value = r.ready;
         accounts.value = r.accounts;
         live.value = r.live;
+        refused.value = Boolean(r.refused);
+        refusals.value = r.refusals ?? [];
+        hosting.value = Boolean(r.host);
     } catch { /* the list is a courtesy; the next poll tries again */ }
 }
 
@@ -74,7 +80,10 @@ const attach = (sch) => {
         participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
     }).then(load);
 };
-const endOther = (b) => endBroadcast(b.id).then(load);
+const endOther = (b) => endBroadcast(b.id).catch(() => {}).then(load);
+const allow = (r) => allowBroadcast(r.id).catch(() => {}).then(load);
+// The box ended this browser's broadcast: read at once whether the host refused it.
+watch(() => broadcast.phase, (now, before) => { if (now === 'idle' && before !== 'idle') load(); });
 async function copy(text) {
     await navigator.clipboard?.writeText(text);
     copied.value = true;
@@ -94,7 +103,14 @@ let liveWaits = null;
 async function spokenLive(said) {
     const { act, places } = readLiveAct(said) ?? {};
     if (act === 'go_live') await load();
-    const step = liveBroadcastStep(act, { inCall: props.inCall, phase: broadcast.phase, ready: ready.value, mine: Boolean(mineHere.value) });
+    if (act === 'refuse_live' || act === 'allow_live') {
+        await load();
+        const { end, allow: again } = liveHostStep(act, { others: others.value, refusals: refusals.value });
+        for (const id of end) await endOther({ id });
+        for (const id of again) await allow({ id });
+        return;
+    }
+    const step = liveBroadcastStep(act, { inCall: props.inCall, phase: broadcast.phase, ready: ready.value && !refused.value, mine: Boolean(mineHere.value) });
     if (step === 'wait') { liveWaits = said; return; }
     if (step === 'stop') { liveWaits = null; stop(); return; }
     if (step !== 'start') return;
@@ -114,7 +130,7 @@ onBeforeUnmount(() => clearInterval(poll));
 </script>
 
 <template>
-    <div v-if="inCall || others.length || mineHere" class="space-y-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
+    <div v-if="inCall || others.length || mineHere || refusals.length" class="space-y-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
         <!-- The notice every person in the room sees while the room goes out -->
         <p v-if="roomIsOut" class="flex items-start gap-2 rounded-lg bg-red-600/15 px-3 py-2 font-medium text-red-200" role="status">
             <Radio :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
@@ -158,12 +174,13 @@ onBeforeUnmount(() => clearInterval(poll));
         <template v-else-if="inCall">
             <p v-if="others.length && ready" class="text-xs text-gray-300">{{ t('c_personal.coh_also') }}</p>
             <div class="flex flex-wrap items-center gap-2">
-                <Btn variant="secondary" :pressed="open" :disabled="!ready" @click="open = !open">
+                <Btn variant="secondary" :pressed="open" :disabled="!ready || refused" @click="open = !open">
                     <Radio :size="16" class="mr-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
                 </Btn>
                 <span v-if="!ready" class="text-xs text-gray-300">{{ tx('not_ready', 'Broadcasting is not set up on this node.') }}</span>
             </div>
-            <form v-if="open && ready" class="space-y-3" @submit.prevent="start">
+            <p v-if="refused" class="text-sm text-amber-300" role="status">{{ t('c_personal.coh_refused') }}</p>
+            <form v-if="open && ready && !refused" class="space-y-3" @submit.prevent="start">
                 <fieldset class="space-y-1.5">
                     <legend class="font-medium">{{ tx('where', 'Where does it go?') }}</legend>
                     <label class="flex items-center gap-2"><input v-model="onNode" type="checkbox" class="rounded" /> {{ tx('on_node', 'This node. You get a link that anyone can watch.') }}</label>
@@ -187,7 +204,7 @@ onBeforeUnmount(() => clearInterval(poll));
         <!-- Scenes: layouts, title and name strips, and the person's picture. Set up before going live, switched while live. -->
         <BroadcastScenes v-if="inCall || mineHere" />
 
-        <p v-if="broadcast.error" class="text-sm text-amber-300" role="alert">{{ broadcast.error }}</p>
+        <p v-if="broadcast.error && !refused" class="text-sm text-amber-300" role="alert">{{ broadcast.error }}</p>
 
         <!-- Other people live from this room -->
         <ul v-if="others.length" class="space-y-1 text-xs text-gray-300">
@@ -195,9 +212,21 @@ onBeforeUnmount(() => clearInterval(poll));
                 <Radio :size="13" class="text-red-400" aria-hidden="true" />
                 {{ placesOf(b) ? t('c_personal.coh_other_to', { name: b.by, places: placesOf(b) }) : t('c_personal.coh_other', { name: b.by }) }}
                 <a v-if="b.watch_url" :href="b.watch_url" target="_blank" rel="noopener" class="underline">{{ tx('watch', 'Watch') }}</a>
-                <button v-if="b.can_end" type="button" class="underline" @click="endOther(b)">{{ tx('end_other', 'End it') }}</button>
+                <Btn v-if="b.can_end" variant="secondary" size="sm" :aria-label="t('c_personal.coh_end_label', { name: b.by })" @click="endOther(b)">{{ t('c_personal.coh_end') }}</Btn>
             </li>
         </ul>
+        <p v-if="hosting && others.some((b) => b.can_end)" class="text-xs text-gray-300">{{ t('c_personal.coh_end_note') }}</p>
+
+        <!-- Work row W-0545: for the host, the people whose broadcast the host ended -->
+        <div v-if="refusals.length" class="space-y-1 text-xs text-gray-300">
+            <p class="font-medium">{{ t('c_personal.coh_refused_title') }}</p>
+            <ul class="space-y-1">
+                <li v-for="r in refusals" :key="r.id" class="flex flex-wrap items-center gap-2">
+                    {{ r.name }}
+                    <Btn variant="secondary" size="sm" :aria-label="t('c_personal.coh_allow_label', { name: r.name })" @click="allow(r)">{{ t('c_personal.coh_allow') }}</Btn>
+                </li>
+            </ul>
+        </div>
     </div>
     <!-- Lane scheduled-stream (W-0645): the next scheduled broadcast of this room, and the person's own schedules -->
     <ScheduledBroadcasts :room="room" :jurisdiction-id="jurisdictionId" :title="title" :accounts="accounts" :in-call="inCall" class="mt-2" @attach="attach" />
