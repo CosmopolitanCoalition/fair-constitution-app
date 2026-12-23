@@ -317,8 +317,12 @@ Every value has an env override, listed at the top of `box_update.sh`.
 
 ## The screen of a box
 
-- `kiosk_drive.mjs` steers and measures the page of a display through its desk driver port. A display with
-  `LOCK_BROWSER=yes` refuses that port. The browser rules stay on.
+- `kiosk_drive.mjs` steers and measures the page of a display through its desk driver port. On a display with
+  `LOCK_BROWSER=yes` the rule "no developer tools" is off only while the port is set (operator ruling
+  2026-12-23). Set `KIOSK_DRIVE_PORT` in `/etc/statecraft-kiosk/kiosk.conf` and restart the screen
+  (`sudo systemctl restart statecraft-kiosk`): the display service writes the rule as root before each start
+  (`kiosk/browser-policy.sh`). At the end empty the setting and restart the screen: the rule is on again.
+  Every other browser rule stays on. `sudo sh scripts/security/check_box.sh` reports the state.
 - `box_input.py` runs on the box. It is a touch panel and a keyboard made of software, so it works on a
   display with the browser rules on. It also takes a picture of the screen.
 - `tour_screen.mjs` plays the grand tour on the screen of a box with voice and text, through the desk driver

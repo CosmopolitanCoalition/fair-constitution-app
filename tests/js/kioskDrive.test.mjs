@@ -364,5 +364,6 @@ test('a display with the browser rules on: the pages are listed, and the refused
     assert.match(b.last().cause, /LOCK_BROWSER=yes/);
     assert.match(b.last().cause, /lists the pages and does nothing else/);
     const example = await readFile(new URL('../../scripts/kiosk-display.conf.example', import.meta.url), 'utf8');
-    assert.match(example, /With LOCK_BROWSER=yes the rule "no developer tools" refuses the driver/);
+    assert.match(example, /with LOCK_BROWSER=yes the rule "no developer tools" is\r?\n# off only while this port is set/);
+    assert.match(b.last().cause, /off only while the desk tool port is set/);
 });

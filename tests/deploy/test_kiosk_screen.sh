@@ -51,6 +51,13 @@
 #                         child of the full-screen session); with it a session that waits for the
 #                         start program ends in seconds, and the browser is stopped. Found on
 #                         Discovery (Raspberry Pi 3B+): each stop ran into the 90 second time-out.
+#  (17) the lock rule (operator ruling 2026-12-23, desk-tool-on-locked-screen)  the rule "no developer
+#                         tools" is off only while the desk tool port is set: port empty = value 2;
+#                         a valid port = value 1 and every other rule the same; a port that is not
+#                         valid, a removed port = value 2 again; the service runs the writer as root
+#                         before each start of the screen; the writer reads only the settings file
+#                         under /etc, never a file of the display account; LOCK_BROWSER=no removes
+#                         the rules file with or without a port.
 #
 # Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
 #
@@ -226,7 +233,7 @@ APP="$WS/app"
 mkdir -p "$APP/scripts" "$APP/kiosk"
 cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"
 cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"
-cp "$LIB" "$APP/kiosk/screen-wait.sh"
+cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
 printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
 STAGE="$WS/stage"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
@@ -327,7 +334,7 @@ mkdir -p "$APP/scripts/install" "$APP/kiosk" "$WS/fs" "$WS/state" "$WS/khome"
 cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"
 cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"
 cp "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"
-cp "$LIB" "$APP/kiosk/screen-wait.sh"
+cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
 printf 'APP_KEY=x\nNGINX_HOST_PORT=8080\n' > "$APP/.env"
 cat > "$WS/bin/id" <<'STUB'
 #!/usr/bin/env bash
@@ -519,7 +526,7 @@ assert_absent "refused from the settings file too" "$WS/log" "remote-debugging"
 # The start program of the installer reads the same setting from /etc/statecraft-kiosk/kiosk.conf.
 WS=$(make_ws 200)
 APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
-cp "$INSTALL" "$APP/scripts/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/"
+cp "$INSTALL" "$APP/scripts/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
 STAGE="$WS/stage"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= KIOSK_NODE_URL=http://localhost:8181 sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
 CONF="$STAGE/etc/statecraft-kiosk/kiosk.conf"; LAUNCH="$STAGE/usr/local/bin/statecraft-kiosk-browser"
@@ -586,7 +593,7 @@ assert_contains "the display install names the screen share programs" "$INSTALL"
 # The start program of a box with no desktop reads the same function and the setting CAMERA.
 WS=$(make_ws 200 200)
 APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
-cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
 printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
 STAGE="$WS/stage"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
@@ -633,6 +640,74 @@ if [[ -x /usr/bin/pkill ]]; then
 else
   echo "  (no /usr/bin/pkill on this machine: the stop command is checked as text only)"
 fi
+
+echo "(17) the lock rule follows the desk tool port"
+WS=$(make_ws 200 200)
+APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
+printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
+STAGE="$WS/stage"
+stage_install() { env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1; }
+stage_install
+CONF="$STAGE/etc/statecraft-kiosk/kiosk.conf"; UNITF="$STAGE/etc/systemd/system/statecraft-kiosk.service"
+WRITER="$STAGE/usr/local/lib/statecraft-kiosk/browser-policy.sh"
+POLDIRS="etc/chromium/policies/managed etc/chromium-browser/policies/managed etc/opt/chrome/policies/managed"
+# tools_values: the value of the developer tools rule in each of the three folders, on one line.
+tools_values() { for d in $POLDIRS; do sed -n 's/^ *"DeveloperToolsAvailability": \([0-9]*\),$/\1/p' "$STAGE/$d/statecraft-kiosk.json" 2>/dev/null || true; done | tr '\n' ' '; }
+# pre_start: the step the service runs as root before each start of the screen. HOME holds a settings
+# file of the display account that names a port: the writer must not read it.
+pre_start() { mkdir -p "$WS/home/.config/statecraft-kiosk"; echo "KIOSK_DRIVE_PORT=9333" > "$WS/home/.config/statecraft-kiosk/kiosk.conf"
+  env HOME="$WS/home" XDG_CONFIG_HOME="$WS/home/.config" KIOSK_DRIVE_PORT=9444 sh "$WRITER" --root "$STAGE" > "$WS/pol" 2>&1; }
+set_port() { sed -i '/^KIOSK_DRIVE_PORT=/d' "$CONF"; [[ "$1" == "-" ]] || echo "KIOSK_DRIVE_PORT=$1" >> "$CONF"; }
+[[ -x "$WRITER" ]] && pass "the writer of the rules is installed" || fail "the writer of the rules is not installed (see $WS/out)"
+assert_eq "port empty: the developer tools are off in the three folders" "$(tools_values)" "2 2 2 "
+assert_absent "port empty: no note on the developer tools" "$WS/out" "developer tools of the browser are allowed"
+cp "$STAGE/etc/chromium/policies/managed/statecraft-kiosk.json" "$WS/locked.json"
+pre_line=$(grep -n '^ExecStartPre=-+/bin/sh /usr/local/lib/statecraft-kiosk/browser-policy.sh$' "$UNITF" | cut -d: -f1)
+start_line=$(grep -n '^ExecStart=' "$UNITF" | cut -d: -f1)
+[[ -n "$pre_line" && -n "$start_line" && "$pre_line" -lt "$start_line" ]] && pass "the service runs the writer as root before each start of the screen" || fail "the service has no root pre-start step for the rules"
+assert_contains "the display itself runs as the display account" "$UNITF" "User=roomtester"
+pre_start; rc=$?
+assert_eq "pre-start, port empty in /etc: ends with 0" "$rc" "0"
+assert_eq "a port in the display account's own file or in the environment does not turn the rule off" "$(tools_values)" "2 2 2 "
+assert_eq "the state line: off" "$(sh "$WRITER" --root "$STAGE" --state)" "tools=off port="
+set_port 9222
+stage_install
+assert_eq "a valid port, install run: the developer tools are allowed" "$(tools_values)" "1 1 1 "
+assert_contains "the install says so" "$WS/out" "the developer tools of the browser are allowed"
+assert_eq "only the one rule differs from the locked file" "$(diff "$WS/locked.json" "$STAGE/etc/chromium/policies/managed/statecraft-kiosk.json" | grep -c '^[<>]')" "2"
+for rule in '"PrintingEnabled": false' '"DownloadRestrictions": 3' '"AllowFileSelectionDialogs": false' '"IncognitoModeAvailability": 1' '"devtools://*"' '"file://*"' '"chrome://*"'; do
+  assert_contains "with the port set the rule stays: $rule" "$STAGE/etc/opt/chrome/policies/managed/statecraft-kiosk.json" "$rule"
+done
+assert_eq "the state line: on" "$(sh "$WRITER" --root "$STAGE" --state)" "tools=on port=9222"
+set_port -
+pre_start
+assert_eq "the port is removed, screen restart only: the developer tools are off again" "$(tools_values)" "2 2 2 "
+assert_contains "the change is said" "$WS/pol" "browser rules: on, the developer tools are off"
+cmp -s "$WS/locked.json" "$STAGE/etc/chromium/policies/managed/statecraft-kiosk.json" && pass "the file is the locked file again, byte for byte" || fail "the file differs from the locked file"
+set_port 9222
+pre_start
+assert_eq "the port is set, screen restart only: allowed" "$(tools_values)" "1 1 1 "
+assert_contains "the change is said" "$WS/pol" "the developer tools are allowed while the desk tool port 9222 is set"
+for bad in "0.0.0.0:9222" "80" "99999" "9222 --no-sandbox" "nine" "1023" "65536" "-1"; do
+  set_port 9222; pre_start
+  set_port "$bad"; pre_start
+  assert_eq "a port that is not valid ('$bad'): the developer tools are off" "$(tools_values)" "2 2 2 "
+done
+set_port ""
+pre_start
+assert_eq "KIOSK_DRIVE_PORT= with no value: off" "$(tools_values)" "2 2 2 "
+set_port 9222
+sed -i 's/^LOCK_BROWSER=.*/LOCK_BROWSER=no/' "$CONF"; grep -q '^LOCK_BROWSER=no' "$CONF" || echo "LOCK_BROWSER=no" >> "$CONF"
+pre_start
+left=0; for d in $POLDIRS; do [[ -e "$STAGE/$d/statecraft-kiosk.json" ]] && left=1; done
+assert_eq "LOCK_BROWSER=no: the rules file is removed" "$left" "0"
+assert_eq "the state line: rules off" "$(sh "$WRITER" --root "$STAGE" --state)" "rules=off"
+sed -i 's/^LOCK_BROWSER=.*/LOCK_BROWSER=yes/' "$CONF"; set_port -
+pre_start
+assert_eq "LOCK_BROWSER=yes again: the rules are back, tools off" "$(tools_values)" "2 2 2 "
+env PATH="$WS/bin:$PATH" sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" --remove > "$WS/out" 2>&1
+[[ ! -e "$WRITER" ]] && pass "--remove takes the writer away" || fail "--remove left the writer"
 
 echo ""
 if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS check(s) failed."; exit 1; fi

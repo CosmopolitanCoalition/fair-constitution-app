@@ -45,7 +45,12 @@ CAMERA=yes
 # network. It is reached only through an SSH tunnel, by a person who already has the account of this
 # box: ssh -N -L 9222:127.0.0.1:9222 <box>. Only a port number is used here. An address, a host
 # name or any other text is refused and the port stays off.
-# With LOCK_BROWSER=yes the rule "no developer tools" refuses the driver: it lists the pages and does
-# nothing else (checked on a Raspberry Pi 3B+ display, 2026-12-22). The driver says so in its answer.
-# Leave the browser rules on: scripts/ops/fleet/box_input.py presses the keys and touches the screen of such a box.
+# The lock rule (operator ruling 2026-12-23): with LOCK_BROWSER=yes the rule "no developer tools" is
+# off only while this port is set. The driver uses the developer tools of the browser. The display
+# service writes the rule from this file, as root, before each start of the screen. So set the port,
+# restart the screen (sudo systemctl restart statecraft-kiosk), do the desk run, then empty the
+# setting and restart the screen again: the developer tools are off again. Every other browser rule
+# stays on all the time. Only this file under /etc counts for the rule.
+# With no port set the driver lists the pages and does nothing else; scripts/ops/fleet/box_input.py
+# presses the keys and touches the screen of a box with no port.
 KIOSK_DRIVE_PORT=

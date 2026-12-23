@@ -67,7 +67,7 @@ EOF
     echo "volume|/var/lib/docker/volumes/x/_data|/data|true" > "$dir/mounts"
     echo "5432/tcp -> 127.0.0.1:5432" > "$dir/ports"
     mkdir -p "$dir/policy"
-    echo '{}' > "$dir/policy/statecraft-kiosk.json"
+    printf '{\n  "DeveloperToolsAvailability": 2,\n  "PrintingEnabled": false\n}\n' > "$dir/policy/statecraft-kiosk.json"
   fi
 
   cat > "$dir/bin/ss" <<EOF
@@ -156,6 +156,31 @@ hasnot "(5) no secret value in the output" "$T/good.out" "$SECRET_VALUE"
 # The good box still runs one container as a numbered user with no-new-privileges: no CHECK lines at all.
 if grep -q '^CHECK' "$T/good.out"; then fail "(6) no CHECK line on the good box"; grep '^CHECK' "$T/good.out" >&2; else pass "(6) no CHECK line on the good box"; fi
 [[ "$rc" == 0 ]] && pass "(6) exit 0 with no CHECK line" || fail "(6) exit 0 with no CHECK line (got $rc)"
+
+has    "(7) port empty and tools off is OK" "$T/good.out" "OK     kiosk      the developer tools of the browser are off"
+
+echo "== the lock rule and the desk tool port (operator ruling 2026-12-23) =="
+# lock_case NAME TOOLS-VALUE PORT-LINE: the good box with one rules value and one settings file.
+lock_case() {
+  make_case "$T/$1" good
+  printf '{\n  "DeveloperToolsAvailability": %s,\n  "PrintingEnabled": false\n}\n' "$2" > "$T/$1/policy/statecraft-kiosk.json"
+  printf 'KIOSK_USER=statecraft-kiosk\n%s\n' "$3" > "$T/$1/kiosk.conf"
+  PATH="$T/$1/bin:$PATH" APP_DIR="$T/$1/app" HOME_ROOT="$T/$1/home" KIOSK_USER=statecraft-kiosk \
+    KIOSK_CONF="$T/$1/kiosk.conf" POLICY_DIRS="$T/$1/policy" sh "$SCRIPT" > "$T/$1.out" 2>&1
+}
+lock_case on_port 1 "KIOSK_DRIVE_PORT=9222"; rc=$?
+has    "(7) port set and tools allowed is a notice" "$T/on_port.out" "INFO   kiosk      the desk tool port 9222 is set, so the developer tools of the browser are allowed"
+[[ "$rc" == 0 ]] && pass "(7) a notice is not a fault (exit 0)" || fail "(7) a notice is not a fault (got $rc)"
+lock_case on_none 1 "KIOSK_DRIVE_PORT="; rc=$?
+has    "(7) port empty and tools allowed is a CHECK" "$T/on_none.out" "CHECK  kiosk      the developer tools of the browser are not off and no desk tool port is set"
+[[ "$rc" == 1 ]] && pass "(7) the fault gives exit 1" || fail "(7) the fault gives exit 1 (got $rc)"
+lock_case on_bad 1 "KIOSK_DRIVE_PORT=0.0.0.0:9222"; rc=$?
+has    "(7) a port that is not valid counts as no port: CHECK" "$T/on_bad.out" "CHECK  kiosk      the developer tools of the browser are not off and no desk tool port is set"
+lock_case on_low 0 "KIOSK_DRIVE_PORT=80"; rc=$?
+has    "(7) a port below 1024 counts as no port, value 0 is not off: CHECK" "$T/on_low.out" "CHECK  kiosk      the developer tools of the browser are not off and no desk tool port is set"
+lock_case off_port 2 "KIOSK_DRIVE_PORT=9222"; rc=$?
+has    "(7) port set and tools still off: a notice to restart the screen" "$T/off_port.out" "INFO   kiosk      the desk tool port 9222 is set and the developer tools are still off"
+[[ "$rc" == 0 ]] && pass "(7) that notice is not a fault (exit 0)" || fail "(7) that notice is not a fault (got $rc)"
 
 echo
 if [[ "$FAILS" -eq 0 ]]; then echo "ALL CHECK_BOX CASES PASSED"; exit 0; fi
