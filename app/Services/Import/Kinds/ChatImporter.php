@@ -71,14 +71,14 @@ class ChatImporter implements FileImporter
             try {
                 $row = json_decode($line, true, 16, JSON_THROW_ON_ERROR);
             } catch (\JsonException) {
-                $ctx->refuse($label.': the line is not JSON.');
+                $ctx->refuse(__(':label: the line is not JSON.', ['label' => $label]));
 
                 continue;
             }
             $role = is_array($row) ? (self::ROLES[strtolower(trim((string) ($row['role'] ?? '')))] ?? null) : null;
             $body = is_array($row) && is_string($row['text'] ?? null) ? trim($row['text']) : '';
             if ($role === null || $body === '') {
-                $ctx->refuse($label.': a line needs a role ("user" or "assistant") and a text.');
+                $ctx->refuse(__(':label: a line needs a role ("user" or "assistant") and a text.', ['label' => $label]));
 
                 continue;
             }

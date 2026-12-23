@@ -58,19 +58,19 @@ class OperatorApplyService
         $recreate = [];
         foreach ($changes as $key => $val) {
             if (! $this->isApplyable($key)) {
-                throw new InvalidArgumentException("'{$key}' is not an applyable infra knob.");
+                throw new InvalidArgumentException(__('\':key\' is not an applyable infra knob.', ['key' => $key]));
             }
             $spec = self::APPLYABLE[$key];
             $clean[$key] = $this->validateValue($key, (string) $val, $spec['validate']);
             $recreate[$spec['recreate']] = true;
         }
         if ($clean === []) {
-            throw new InvalidArgumentException('No changes to apply.');
+            throw new InvalidArgumentException(__('No changes to apply.'));
         }
 
         $dir = $this->controlDir();
         if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('Could not create the ops control directory.');
+            throw new \RuntimeException(__('Could not create the ops control directory.'));
         }
 
         $payload = [
@@ -147,13 +147,13 @@ class OperatorApplyService
     {
         $value = trim($value);
         if ($value === '') {
-            throw new InvalidArgumentException("'{$key}' may not be blank.");
+            throw new InvalidArgumentException(__('\':key\' may not be blank.', ['key' => $key]));
         }
 
         switch ($kind) {
             case 'ip':
                 if (filter_var($value, FILTER_VALIDATE_IP) === false) {
-                    throw new InvalidArgumentException("'{$key}' must be a valid IP address.");
+                    throw new InvalidArgumentException(__('\':key\' must be a valid IP address.', ['key' => $key]));
                 }
 
                 return $value;
@@ -162,13 +162,13 @@ class OperatorApplyService
                 $scheme = parse_url($value, PHP_URL_SCHEME);
                 $host = parse_url($value, PHP_URL_HOST);
                 if (! in_array($scheme, ['ws', 'wss'], true) || ! $host) {
-                    throw new InvalidArgumentException("'{$key}' must be a ws:// or wss:// URL.");
+                    throw new InvalidArgumentException(__('\':key\' must be a ws:// or wss:// URL.', ['key' => $key]));
                 }
 
                 return $value;
 
             default:
-                throw new InvalidArgumentException("Unknown validator for '{$key}'.");
+                throw new InvalidArgumentException(__('Unknown validator for \':key\'.', ['key' => $key]));
         }
     }
 }

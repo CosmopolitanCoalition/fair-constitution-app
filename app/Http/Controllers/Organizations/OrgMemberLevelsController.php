@@ -26,7 +26,7 @@ class OrgMemberLevelsController extends Controller
     public function index(Request $r, string $organization): JsonResponse
     {
         if (! $this->levels->mayManage($r->user(), $organization)) {
-            return response()->json(['message' => 'You do not manage the members of that organization.'], 403);
+            return response()->json(['message' => __('You do not manage the members of that organization.')], 403);
         }
 
         return response()->json(['levels' => $this->levels->levels($organization)]);
@@ -101,7 +101,7 @@ class OrgMemberLevelsController extends Controller
     {
         $card = $cards->card($r->user(), $organization);
 
-        return $card === null ? response()->json(['message' => 'You have no membership card in that organization.'], 404) : response()->json(['card' => $card]);
+        return $card === null ? response()->json(['message' => __('You have no membership card in that organization.')], 404) : response()->json(['card' => $card]);
     }
 
     /** W-1101: the member leaves, with a reason in their own words when they want. */
@@ -126,7 +126,7 @@ class OrgMemberLevelsController extends Controller
     public function report(Request $r, string $organization, OrgMemberReport $report): JsonResponse
     {
         if (! $this->levels->mayManage($r->user(), $organization)) {
-            return response()->json(['message' => 'You do not manage the members of that organization.'], 403);
+            return response()->json(['message' => __('You do not manage the members of that organization.')], 403);
         }
         $d = $r->validate(['months' => 'nullable|integer|min:1|max:'.OrgMemberReport::MAX_MONTHS]);
 

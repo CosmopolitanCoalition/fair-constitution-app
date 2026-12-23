@@ -158,16 +158,16 @@ final class ShareConfig
     public static function placeProblem(string $bind, string $network): ?string
     {
         if (filter_var($bind, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
-            return 'Set the home network address of this box first.';
+            return __('Set the home network address of this box first.');
         }
         if ($bind === '127.0.0.1') {
-            return 'Set the home network address of this box first. The share is off until then.';
+            return __('Set the home network address of this box first. The share is off until then.');
         }
         if (filter_var($bind, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE) !== false) {
-            return 'That address can be reached from the internet. The share answers on a home network address only.';
+            return __('That address can be reached from the internet. The share answers on a home network address only.');
         }
         if (! self::inNetwork($bind, $network)) {
-            return 'Set the home network, for example 192.168.1.0/24, so that it contains the address of this box.';
+            return __('Set the home network, for example 192.168.1.0/24, so that it contains the address of this box.');
         }
 
         return null;

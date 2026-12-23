@@ -108,7 +108,7 @@ class EvaluateCriticalPopulationJob implements ShouldQueue
         // A reconnect would lose the session lock. Fail this invocation instead
         // of transparently resuming the sweep on an unguarded new session.
         $database->setReconnector(static function () {
-            throw new \RuntimeException('Critical-population sweep lost its guarded database session; a future clock tick will retry.');
+            throw new \RuntimeException(__('Critical-population sweep lost its guarded database session; a future clock tick will retry.'));
         });
 
         try {

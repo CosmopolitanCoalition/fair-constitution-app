@@ -127,7 +127,7 @@ class HandoverWire
         $reason = $this->handovers->holderRefusal($jid);
         if ($reason === null && DB::table(AuthorityHandovers::TABLE)->where('side', 'holder')->where('jurisdiction_id', $jid)
             ->whereIn('status', AuthorityHandovers::OPEN_HOLDER)->exists()) {
-            $reason = 'Another request for this place is being decided. Ask again when it has ended.';
+            $reason = __('Another request for this place is being decided. Ask again when it has ended.');
         }
         $id = (string) Str::uuid();
         try {
@@ -240,7 +240,7 @@ class HandoverWire
                 DB::table(AuthorityHandovers::TABLE)->insert([
                     'id' => (string) Str::uuid(), 'wire_id' => $wire, 'side' => 'seeker', 'jurisdiction_id' => (string) $place->id,
                     'place_name' => mb_substr((string) $place->name, 0, 160), 'peer_server_id' => $server, 'peer_name' => AuthorityHandovers::nameOf($peer),
-                    'link_id' => $gave->link_id, 'reasons' => 'The link with the other node ended. The place returns to this node, which gave it.',
+                    'link_id' => $gave->link_id, 'reasons' => __('The link with the other node ended. The place returns to this node, which gave it.'),
                     'status' => 'deciding', 'decided_by' => 'return', 'created_at' => now(), 'updated_at' => now(),
                 ]);
             } catch (\Throwable) {
@@ -353,7 +353,7 @@ class HandoverWire
                     $last = $restore->applyFrom($server, (string) $row->jurisdiction_id, PHP_INT_MAX);
                     if ($last['key_failures'] > 0) {
                         $stage = 'copy_keys';
-                        throw new \RuntimeException('An election key of the copy did not open the ballots of its election.');
+                        throw new \RuntimeException(__('An election key of the copy did not open the ballots of its election.'));
                     }
                 }
                 $stage = 'keys';

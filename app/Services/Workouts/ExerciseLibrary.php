@@ -138,24 +138,24 @@ class ExerciseLibrary
     public function save(string $userId, array $data, ?string $id = null): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
+            return ['id' => null, 'error' => __('Workouts are not set up on this box yet.')];
         }
         $clean = self::clean($data);
         if ($clean['name'] === '') {
-            return ['id' => null, 'error' => 'Give the exercise a name.'];
+            return ['id' => null, 'error' => __('Give the exercise a name.')];
         }
         $now = now();
         if ($id !== null) {
             $own = DB::table('workout_exercises')->where('id', $id)->where('user_id', $userId)->whereNull('deleted_at')->exists();
             if (! $own) {
-                return ['id' => null, 'error' => 'You can change only the exercises you added.'];
+                return ['id' => null, 'error' => __('You can change only the exercises you added.')];
             }
             DB::table('workout_exercises')->where('id', $id)->update($clean + ['updated_at' => $now]);
 
             return ['id' => $id, 'error' => null];
         }
         if (DB::table('workout_exercises')->where('user_id', $userId)->whereNull('deleted_at')->count() >= self::MAX_OWN) {
-            return ['id' => null, 'error' => 'You have the most exercises one person can keep. Remove one first.'];
+            return ['id' => null, 'error' => __('You have the most exercises one person can keep. Remove one first.')];
         }
         $id = (string) Str::uuid();
         DB::table('workout_exercises')->insert($clean + ['id' => $id, 'user_id' => $userId, 'slug' => null, 'created_at' => $now, 'updated_at' => $now]);
@@ -167,11 +167,11 @@ class ExerciseLibrary
     public function delete(string $userId, string $id): ?string
     {
         if (! $this->ready() || ! Str::isUuid($id)) {
-            return 'That exercise was not found.';
+            return __('That exercise was not found.');
         }
         $n = DB::table('workout_exercises')->where('id', $id)->where('user_id', $userId)->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]);
         if ($n === 0) {
-            return 'You can remove only the exercises you added.';
+            return __('You can remove only the exercises you added.');
         }
         DB::table('workout_exercise_links')->where('user_id', $userId)->where('exercise_id', $id)->delete();
 
@@ -185,7 +185,7 @@ class ExerciseLibrary
     public function setLink(string $userId, string $id, ?string $url): ?string
     {
         if ($this->row($userId, $id) === null) {
-            return 'That exercise was not found.';
+            return __('That exercise was not found.');
         }
         $url = trim((string) $url);
         if ($url === '') {
@@ -194,7 +194,7 @@ class ExerciseLibrary
             return null;
         }
         if (! self::validLink($url)) {
-            return 'Use a web address that starts with http:// or https://.';
+            return __('Use a web address that starts with http:// or https://.');
         }
         $now = now();
         $found = DB::table('workout_exercise_links')->where('user_id', $userId)->where('exercise_id', $id)->value('id');

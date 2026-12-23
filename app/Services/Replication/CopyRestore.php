@@ -82,11 +82,11 @@ class CopyRestore
     public function preview(User $by, string $copyId): array
     {
         if (! $this->ready()) {
-            return ['error' => 'Restores are not ready on this box yet.', 'restore' => null];
+            return ['error' => __('Restores are not ready on this box yet.'), 'restore' => null];
         }
         $copy = $this->owner->copy($copyId);
         if ($copy === null || ! $this->owner->mayManage($by, $copy)) {
-            return ['error' => 'This copy was not found.', 'restore' => null];
+            return ['error' => __('This copy was not found.'), 'restore' => null];
         }
         [$key, $plan, $error] = $this->prepare($copy);
         if ($error !== null) {
@@ -128,31 +128,31 @@ class CopyRestore
     public function confirm(User $by, string $restoreId, string $choice, array $choices = []): array
     {
         if (! $this->ready()) {
-            return ['error' => 'Restores are not ready on this box yet.', 'restore' => null];
+            return ['error' => __('Restores are not ready on this box yet.'), 'restore' => null];
         }
         if (! in_array($choice, self::CHOICES, true)) {
-            return ['error' => 'Choose keep mine, take the copy, or keep both.', 'restore' => null];
+            return ['error' => __('Choose keep mine, take the copy, or keep both.'), 'restore' => null];
         }
         $choices = array_filter($choices, fn ($v, $k) => is_string($k) && in_array($v, self::CHOICES, true), ARRAY_FILTER_USE_BOTH);
         $row = Str::isUuid($restoreId)
             ? DB::table('replication_restores')->where('id', $restoreId)->where('kind', 'restore')->where('user_id', (string) $by->id)->first()
             : null;
         if ($row === null) {
-            return ['error' => 'This restore was not found.', 'restore' => null];
+            return ['error' => __('This restore was not found.'), 'restore' => null];
         }
         $copy = $this->owner->copy((string) $row->copy_id);
         if ($copy === null || ! $this->owner->mayManage($by, $copy)) {
-            return ['error' => 'This copy was not found.', 'restore' => null];
+            return ['error' => __('This copy was not found.'), 'restore' => null];
         }
         // One confirmation runs. A second click finds the restore taken.
         $taken = DB::table('replication_restores')->where('id', $restoreId)->where('status', 'previewed')->update(['status' => 'running', 'choice' => $choice, 'updated_at' => now()]);
         if ($taken !== 1) {
-            return ['error' => 'This restore was already done. Make a new preview.', 'restore' => null];
+            return ['error' => __('This restore was already done. Make a new preview.'), 'restore' => null];
         }
 
         [$key, $plan, $error] = $this->prepare($copy);
         if ($error === null && ! hash_equals((string) $row->manifest_sha, $plan['sha'])) {
-            $error = 'The copy changed since the preview. Look at the new preview first. Nothing was restored.';
+            $error = __('The copy changed since the preview. Look at the new preview first. Nothing was restored.');
         }
         if ($error !== null) {
             return $this->finishRefused($restoreId, $error);
@@ -166,7 +166,7 @@ class CopyRestore
             $this->files->ensure($dir);
             $error = $this->readParts($copy, $key, $plan['parts'], fn (array $p) => $this->fetchPart($copy, $p[0]), function (array $p, array $rows, string $sealed) use ($dir) {
                 if (file_put_contents($dir.'/'.$p[0].'.bin', $sealed) !== strlen($sealed)) {
-                    throw new \RuntimeException('A part could not be kept for the restore.');
+                    throw new \RuntimeException(__('A part could not be kept for the restore.'));
                 }
             });
             if ($error !== null) {
@@ -185,7 +185,7 @@ class CopyRestore
                 });
             });
         } catch (\Throwable) {
-            $error = 'The restore stopped early. Rows written before the stop are kept and listed.';
+            $error = __('The restore stopped early. Rows written before the stop are kept and listed.');
         } finally {
             $this->files->remove($dir);
         }
@@ -239,27 +239,27 @@ class CopyRestore
     {
         $none = ['file' => null, 'name' => null];
         if (! $this->ready()) {
-            return ['error' => 'Restores are not ready on this box yet.'] + $none;
+            return ['error' => __('Restores are not ready on this box yet.')] + $none;
         }
         $copy = $this->owner->copy($copyId);
         if ($copy === null || ! $this->owner->mayManage($by, $copy)) {
-            return ['error' => 'This copy was not found.'] + $none;
+            return ['error' => __('This copy was not found.')] + $none;
         }
         if ($copy->owner_type !== 'person') {
-            return ['error' => 'A key file is made for copies of your own data. A household copy is restored on this box.'] + $none;
+            return ['error' => __('A key file is made for copies of your own data. A household copy is restored on this box.')] + $none;
         }
         if ($copy->status !== 'active') {
-            return ['error' => 'This copy is stopped. Start it again first.'] + $none;
+            return ['error' => __('This copy is stopped. Start it again first.')] + $none;
         }
         if (mb_strlen($phrase) < CopyKeyFile::MIN_PHRASE) {
-            return ['error' => 'Choose a phrase of at least '.CopyKeyFile::MIN_PHRASE.' characters.'] + $none;
+            return ['error' => __('Choose a phrase of at least :min_phrase characters.', ['min_phrase' => CopyKeyFile::MIN_PHRASE])] + $none;
         }
         $key = $this->seal->key((string) $copy->id);
         if ($key === null) {
-            return ['error' => 'This box cannot open the key of this copy.'] + $none;
+            return ['error' => __('This box cannot open the key of this copy.')] + $none;
         }
         $file = $this->keyFile->make(
-            ['what' => 'The key of a sealed copy. Keep this file and its phrase safe. Anyone with both can open the copy.',
+            ['what' => __('The key of a sealed copy. Keep this file and its phrase safe. Anyone with both can open the copy.'),
                 'store' => (string) $copy->store, 'holder' => (string) $copy->holder_server_id, 'holder_name' => $copy->holder_name, 'made_at' => now()->toIso8601String()],
             ['key' => base64_encode($key), 'copy' => (string) $copy->id, 'owner_id' => (string) $copy->owner_id, 'store' => (string) $copy->store],
             $phrase, (string) $copy->id, (int) $copy->key_version,
@@ -269,7 +269,7 @@ class CopyRestore
         $listed = $this->index->send($this->owner->copy((string) $copy->id), true);
         DB::table('replication_restores')->insert($this->base($by, $copy, 'key_export') + [
             'id' => (string) Str::uuid(), 'status' => 'done',
-            'reason' => $listed ? null : 'The other box does not have the list of parts yet. Send the copy again.',
+            'reason' => $listed ? null : __('The other box does not have the list of parts yet. Send the copy again.'),
         ]);
 
         return ['error' => null, 'file' => $file, 'name' => 'copy-key-'.$copy->store.'-'.now()->format('Y-m-d').'.json'];
@@ -282,43 +282,43 @@ class CopyRestore
     public function importKey(User $by, string $text, string $phrase, string $linkId): ?string
     {
         if (! $this->ready()) {
-            return 'Restores are not ready on this box yet.';
+            return __('Restores are not ready on this box yet.');
         }
         $file = strlen($text) <= self::MAX_KEY_FILE ? json_decode($text, true) : null;
         if (! is_array($file) || ($file['format'] ?? null) !== CopyKeyFile::FORMAT) {
-            return 'This is not a key file.';
+            return __('This is not a key file.');
         }
         $secret = $this->keyFile->open($file, $phrase);
         $key = is_array($secret) ? base64_decode((string) ($secret['key'] ?? ''), true) : false;
         $copyId = (string) ($file['copy'] ?? '');
         $store = (string) ($secret['store'] ?? '');
         if (! is_string($key) || strlen($key) !== 32 || ($secret['copy'] ?? null) !== $copyId || ! Str::isUuid($copyId)) {
-            return 'The phrase does not open this key file.';
+            return __('The phrase does not open this key file.');
         }
         if (! in_array($store, $this->stores->available('person'), true)) {
-            return 'This box does not keep that kind of data.';
+            return __('This box does not keep that kind of data.');
         }
         if ($this->owner->copy($copyId) !== null) {
-            return 'This copy is already on this box.';
+            return __('This copy is already on this box.');
         }
         $link = Str::isUuid($linkId)
             ? DB::table('peer_links')->where('id', $linkId)->where('direction', 'outgoing')->where('requester_user_id', (string) $by->id)->first()
             : null;
         if ($link === null || ! $this->links->allows($linkId, 'storage') || (string) $link->peer_server_id !== (string) ($file['holder'] ?? '')) {
-            return 'Choose the box that holds this copy. It must have agreed to hold copies for you.';
+            return __('Choose the box that holds this copy. It must have agreed to hold copies for you.');
         }
         if (DB::table('replication_copies')->where(['owner_type' => 'person', 'owner_id' => (string) $by->id, 'store' => $store, 'link_id' => $linkId])->exists()) {
-            return 'You already have a copy of this kind on that box. Stop it first.';
+            return __('You already have a copy of this kind on that box. Stop it first.');
         }
 
         $answer = $this->index->transport()->send((string) $link->peer_server_id, [
             'type' => 'claim', 'copy' => $copyId, 'link' => (string) $link->wire_id, 'secret' => $this->index->claimSecret($key, $copyId),
         ]);
         if (! is_array($answer)) {
-            return 'The other box did not answer. Try again later.';
+            return __('The other box did not answer. Try again later.');
         }
         if (($answer['state'] ?? null) !== 'claimed') {
-            return 'The other box does not know this key. The key file may be older than the last stop of the copy.';
+            return __('The other box does not know this key. The key file may be older than the last stop of the copy.');
         }
 
         DB::transaction(function () use ($by, $copyId, $store, $link, $linkId, $file, $key) {
@@ -351,21 +351,21 @@ class CopyRestore
     private function prepare(object $copy): array
     {
         if ($copy->status !== 'active') {
-            return [null, null, 'This copy is stopped. A stopped copy cannot be read back.'];
+            return [null, null, __('This copy is stopped. A stopped copy cannot be read back.')];
         }
         $key = $this->seal->key((string) $copy->id);
         if ($key === null) {
-            return [null, null, 'This box does not have the key of this copy. Bring the key file first.'];
+            return [null, null, __('This box does not have the key of this copy. Bring the key file first.')];
         }
         $tables = $this->stores->restoreTables((string) $copy->store);
         $ownerColumn = $this->stores->ownerColumn((string) $copy->owner_type);
         if ($tables === [] || $ownerColumn === null) {
-            return [null, null, 'This box does not keep that kind of data.'];
+            return [null, null, __('This box does not keep that kind of data.')];
         }
         if (DB::table('replication_parts')->where('copy_id', $copy->id)->exists()) {
             $parts = $this->index->localManifest((string) $copy->id);
             if ($parts === null) {
-                return [null, null, 'Some parts of this copy are bad or not sent yet. Repair the copy first.'];
+                return [null, null, __('Some parts of this copy are bad or not sent yet. Repair the copy first.')];
             }
             $source = (string) $copy->owner_id;
         } else {
@@ -374,7 +374,7 @@ class CopyRestore
                 return [null, null, $error];
             }
             if (($list['owner_type'] ?? null) !== $copy->owner_type || ($list['store'] ?? null) !== $copy->store) {
-                return [null, null, 'The list of parts does not match this copy. Nothing was restored.'];
+                return [null, null, __('The list of parts does not match this copy. Nothing was restored.')];
             }
             $parts = $list['parts'];
             $source = (string) $list['owner_id'];
@@ -397,7 +397,7 @@ class CopyRestore
             }
         }
         if ($walk === []) {
-            return [null, null, 'This copy holds no rows to restore yet.'];
+            return [null, null, __('This copy holds no rows to restore yet.')];
         }
         usort($walk, fn ($a, $b) => [$order[$a[1]], $a[2]] <=> [$order[$b[1]], $b[2]]);
         $sha = hash('sha256', implode("\n", array_map(fn ($p) => $p[0].'|'.$p[3], $walk)));
@@ -430,7 +430,7 @@ class CopyRestore
                 }
                 $row = json_decode($line, true);
                 if (! is_array($row)) {
-                    return 'A part of this copy could not be read. Nothing was restored.';
+                    return __('A part of this copy could not be read. Nothing was restored.');
                 }
                 $rows[] = $row;
             }

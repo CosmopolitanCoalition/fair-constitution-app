@@ -29,7 +29,7 @@ class FilesRestoreCheck
         $out = ['problems' => [], 'parts' => 0, 'files' => 0, 'bytes' => 0, 'gone' => 0];
         $m = $this->store->manifest($dir);
         if ($m === null || ($m['kind'] ?? '') !== 'files') {
-            $out['problems'][] = 'No file backup in this folder.';
+            $out['problems'][] = __('No file backup in this folder.');
 
             return $out;
         }
@@ -43,13 +43,13 @@ class FilesRestoreCheck
         if ($keep) {
             $free = @disk_free_space($this->nearest($into));
             if ($free !== false && $free < $total * 1.05) {
-                throw new \RuntimeException(sprintf('Not enough free disk space to keep the restored files: they need %d bytes and %d are free.', (int) ($total * 1.05), (int) $free));
+                throw new \RuntimeException(__('Not enough free disk space to keep the restored files: they need :total bytes and :free are free.', ['total' => (int) ($total * 1.05), 'free' => (int) $free]));
             }
         }
         $this->store->ensure($into);
         $state = $this->store->readProgress($into) + ['backup' => basename($dir), 'parts' => []];
         if ($state['backup'] !== basename($dir)) {
-            throw new \RuntimeException('The scratch folder holds the check of another backup. Empty it or pick another folder.');
+            throw new \RuntimeException(__('The scratch folder holds the check of another backup. Empty it or pick another folder.'));
         }
         $this->store->writeProgress($into, $state);
 
@@ -79,7 +79,7 @@ class FilesRestoreCheck
             array_push($out['problems'], ...(array) $part['problems']);
         }
         if ($out['files'] !== (int) ($m['totals']['files'] ?? -1)) {
-            $out['problems'][] = sprintf('The backup names %d files and %d came back.', (int) ($m['totals']['files'] ?? 0), $out['files']);
+            $out['problems'][] = __('The backup names :files files and :files_2 came back.', ['files' => (int) ($m['totals']['files'] ?? 0), 'files_2' => $out['files']]);
         }
         if ($keep) {
             @unlink("$into/progress.json");
@@ -103,13 +103,13 @@ class FilesRestoreCheck
         $bad = [];
         $index = gzopen("$dir/$base.index.jsonl.gz", 'rb');
         if ($index === false) {
-            return ['files' => 0, 'bytes' => 0, 'gone' => 0, 'problems' => ["$base: the index cannot be read."]];
+            return ['files' => 0, 'bytes' => 0, 'gone' => 0, 'problems' => [__(':base: the index cannot be read.', ['base' => $base])]];
         }
         try {
             while (($line = gzgets($index)) !== false) {
                 $row = json_decode($line, true);
                 if (! is_array($row)) {
-                    $bad[] = "$base: an index line cannot be read.";
+                    $bad[] = __(':base: an index line cannot be read.', ['base' => $base]);
 
                     continue;
                 }
@@ -121,13 +121,13 @@ class FilesRestoreCheck
                 }
                 $name = (string) ($row['s'] ?? '').'/'.(string) ($row['p'] ?? '');
                 if (! $this->pathOk($name)) {
-                    $bad[] = "$base: a file name would be written outside the scratch folder.";
+                    $bad[] = __(':base: a file name would be written outside the scratch folder.', ['base' => $base]);
 
                     continue;
                 }
                 $in = $open ? $zip->getStream($name) : false;
                 if ($in === false) {
-                    $bad[] = "$name: the archive does not hold this file.";
+                    $bad[] = __(':name: the archive does not hold this file.', ['name' => $name]);
 
                     continue;
                 }
@@ -136,7 +136,7 @@ class FilesRestoreCheck
                 $outFile = fopen($target, 'wb');
                 if ($outFile === false) {
                     fclose($in);
-                    throw new \RuntimeException("Cannot write into the scratch folder: $target");
+                    throw new \RuntimeException(__('Cannot write into the scratch folder: :target', ['target' => $target]));
                 }
                 $hash = hash_init('sha256');
                 $size = 0;
@@ -148,7 +148,7 @@ class FilesRestoreCheck
                 fclose($in);
                 fclose($outFile);
                 if ($size !== (int) ($row['b'] ?? -1) || ! hash_equals((string) ($row['sha256'] ?? ''), hash_final($hash))) {
-                    $bad[] = "$name: the restored file does not match its recorded size and hash.";
+                    $bad[] = __(':name: the restored file does not match its recorded size and hash.', ['name' => $name]);
                 }
                 $files++;
                 $bytes += $size;
@@ -160,7 +160,7 @@ class FilesRestoreCheck
         }
 
         // A long list of the same fault helps nobody. The count is kept, the text is cut.
-        return ['files' => $files, 'bytes' => $bytes, 'gone' => $gone, 'problems' => count($bad) > 20 ? [...array_slice($bad, 0, 20), "$base: ".(count($bad) - 20).' more problems.'] : $bad];
+        return ['files' => $files, 'bytes' => $bytes, 'gone' => $gone, 'problems' => count($bad) > 20 ? [...array_slice($bad, 0, 20), __(':base: :count more problems.', ['base' => $base, 'count' => (count($bad) - 20)])] : $bad];
     }
 
     /**
@@ -170,21 +170,21 @@ class FilesRestoreCheck
     private function scratchOk(string $into, string $dir): void
     {
         if ($into === '') {
-            throw new \InvalidArgumentException('Name a scratch folder.');
+            throw new \InvalidArgumentException(__('Name a scratch folder.'));
         }
         $mine = $this->real($into);
         $guarded = [...array_values($this->files->stores()), (string) config('backup.root'), (string) config('backup.people_dir'), $dir];
         foreach (array_filter($guarded, fn ($p) => trim((string) $p) !== '') as $path) {
             $theirs = $this->real(rtrim(str_replace('\\', '/', $path), '/'));
             if ($theirs !== '' && (str_starts_with("$mine/", "$theirs/") || str_starts_with("$theirs/", "$mine/"))) {
-                throw new \RuntimeException('The scratch folder must be apart from the live file folders and from the backups.');
+                throw new \RuntimeException(__('The scratch folder must be apart from the live file folders and from the backups.'));
             }
         }
         if (is_dir($into) && ! is_file("$into/progress.json") && count(scandir($into) ?: []) > 2) {
-            throw new \RuntimeException('The scratch folder is not empty. Pick an empty folder or a new name.');
+            throw new \RuntimeException(__('The scratch folder is not empty. Pick an empty folder or a new name.'));
         }
         if (is_file($into)) {
-            throw new \RuntimeException('The scratch folder name is a file.');
+            throw new \RuntimeException(__('The scratch folder name is a file.'));
         }
     }
 

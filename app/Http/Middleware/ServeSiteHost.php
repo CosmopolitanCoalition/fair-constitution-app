@@ -44,7 +44,7 @@ class ServeSiteHost
         }
         $key = 'site-host:'.$host.':'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, self::PER_MINUTE)) {
-            return response('Too many requests. Try again in a minute.', 429, ['Content-Type' => 'text/plain; charset=UTF-8', 'Retry-After' => '60']);
+            return response(__('Too many requests. Try again in a minute.'), 429, ['Content-Type' => 'text/plain; charset=UTF-8', 'Retry-After' => '60']);
         }
         RateLimiter::hit($key, 60);
 

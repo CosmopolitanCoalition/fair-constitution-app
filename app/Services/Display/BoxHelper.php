@@ -27,7 +27,7 @@ class BoxHelper
     public function call(string $part, array $body, int $seconds): array
     {
         if (! $this->available() || ! in_array($part, ['drives', 'bluetooth'], true)) {
-            return [503, ['error' => 'This box has no device service.']];
+            return [503, ['error' => __('This box has no device service.')]];
         }
         try {
             $res = Http::timeout($seconds)->acceptJson()->withHeaders(['X-Device-Token' => (string) config('services.device.token')])
@@ -36,7 +36,7 @@ class BoxHelper
 
             return [$res->status(), is_array($json) ? $json : []];
         } catch (\Throwable) {
-            return [502, ['error' => 'The device service of this box did not answer.']];
+            return [502, ['error' => __('The device service of this box did not answer.')]];
         }
     }
 }

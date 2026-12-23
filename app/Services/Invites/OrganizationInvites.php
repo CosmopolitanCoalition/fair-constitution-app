@@ -241,6 +241,6 @@ final class OrganizationInvites
             }
         }
 
-        throw new \RuntimeException('Could not allocate an invite code.');
+        throw new \RuntimeException(__('Could not allocate an invite code.'));
     }
 }

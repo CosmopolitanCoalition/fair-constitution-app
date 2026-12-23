@@ -29,7 +29,7 @@ class PostReachController extends Controller
         $max = max($limits['picture_max_mb'], $limits['media_max_mb']);
         $d = $r->validate(
             ['file' => ['required', 'file', 'max:'.($max * 1024)]],
-            ['file.max' => "This file is too large. The limit is $max MB.", 'file.uploaded' => "This file is too large. The limit is $max MB."],
+            ['file.max' => __('This file is too large. The limit is :max MB.', ['max' => $max]), 'file.uploaded' => __('This file is too large. The limit is :max MB.', ['max' => $max])],
         );
         $uid = (string) $r->user()->id;
         // Lane post-kinds: what the author's browser read of a video. The probe program replaces it when the worker is on.

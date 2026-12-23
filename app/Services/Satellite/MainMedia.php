@@ -145,11 +145,11 @@ class MainMedia
     private static function fault(int $status, string $state): array
     {
         $said = [
-            'not_owner' => 'Only the owner of this box can open the main box media.',
-            'no_answer' => 'The main box did not answer. Try again later.',
-            'refused' => 'The main box did not allow this box to read your media library.',
-            'no_library' => 'No media library is connected on the main box.',
-            'not_found' => 'This file or folder is not in your library on the main box.',
+            'not_owner' => __('Only the owner of this box can open the main box media.'),
+            'no_answer' => __('The main box did not answer. Try again later.'),
+            'refused' => __('The main box did not allow this box to read your media library.'),
+            'no_library' => __('No media library is connected on the main box.'),
+            'not_found' => __('This file or folder is not in your library on the main box.'),
         ][$state];
 
         return [$status, ['state' => $state, 'message_key' => 'c_personal.mmb_'.$state, 'message' => $said]];

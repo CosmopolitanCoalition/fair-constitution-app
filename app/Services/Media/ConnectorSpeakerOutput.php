@@ -88,14 +88,14 @@ class ConnectorSpeakerOutput implements SpeakerOutput
     public function act(string $userId, string $speakerId, string $action, ?int $value = null): string
     {
         if (! in_array($action, self::ACTIONS, true)) {
-            return 'That is not something a speaker can do.';
+            return __('That is not something a speaker can do.');
         }
         $speaker = $this->byId($userId, $speakerId);
         if ($speaker === null) {
-            return 'That speaker was not found.';
+            return __('That speaker was not found.');
         }
         if ($action === 'volume' && $value === null) {
-            return 'Say a volume from 0 to 100.';
+            return __('Say a volume from 0 to 100.');
         }
         $value = $value === null ? null : max(0, min(100, $value));
         if (str_starts_with($speakerId, 'device:')) {
@@ -103,7 +103,7 @@ class ConnectorSpeakerOutput implements SpeakerOutput
             $named = trim((string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower((string) $speaker['name'])));
             $said = $this->devices->run($userId, $named, self::DEVICE_ROLES[$action], $action === 'volume' ? $value : null);
 
-            return $said ?? 'That speaker was not found.';
+            return $said ?? __('That speaker was not found.');
         }
         $data = match ($action) {
             'volume' => ['volume_level' => round($value / 100, 2)],
@@ -119,10 +119,10 @@ class ConnectorSpeakerOutput implements SpeakerOutput
     {
         $speaker = $this->byId($userId, $speakerId);
         if ($speaker === null) {
-            return 'That speaker was not found.';
+            return __('That speaker was not found.');
         }
         if (str_starts_with($speakerId, 'device:')) {
-            return 'The '.$speaker['name'].' is connected directly, so it only takes play, pause, skip and volume. Connect it through Home Assistant to send it a chosen file.';
+            return __('The :name is connected directly, so it only takes play, pause, skip and volume. Connect it through Home Assistant to send it a chosen file.', ['name' => $speaker['name']]);
         }
         $data = ['entity_id' => substr($speakerId, 3), 'media_content_id' => $url, 'media_content_type' => 'music'];
         if ($queue) {
@@ -138,18 +138,18 @@ class ConnectorSpeakerOutput implements SpeakerOutput
     {
         $client = $this->integrations->client($userId, 'home_assistant');
         if (! $client) {
-            return 'Home Assistant is not connected.';
+            return __('Home Assistant is not connected.');
         }
         try {
             $ok = $client->post('/api/services/media_player/'.$service, $data)->successful();
         } catch (\Throwable) {
-            return 'Home Assistant did not answer.';
+            return __('Home Assistant did not answer.');
         }
         if (! $keepList) {
             Cache::forget(self::cacheKey($userId));
         }
 
-        return $ok ? '' : 'The '.$name.' refused that.';
+        return $ok ? '' : __('The :name refused that.', ['name' => $name]);
     }
 
     /** @return list<array<string, mixed>> the media_player entities of the person's Home Assistant */

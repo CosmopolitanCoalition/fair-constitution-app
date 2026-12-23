@@ -131,23 +131,23 @@ class CopyIndex
         $copyId = (string) $copy->id;
         $answer = $this->transport()->send((string) $copy->holder_server_id, ['type' => 'index_fetch', 'copy' => $copyId]);
         if (! is_array($answer)) {
-            return [null, 'The other box did not answer. Try again later.'];
+            return [null, __('The other box did not answer. Try again later.')];
         }
         $data = ($answer['state'] ?? null) === 'index' ? base64_decode((string) ($answer['data'] ?? ''), true) : false;
         if (! is_string($data) || $data === '') {
-            return [null, 'The other box has no list of the parts of this copy. Nothing was restored.'];
+            return [null, __('The other box has no list of the parts of this copy. Nothing was restored.')];
         }
         $plain = $this->seal->open($key, $copyId, $this->indexId($key), (int) $copy->key_version, $data);
         $index = $plain !== null ? json_decode($plain, true) : null;
         if (! is_array($index) || ($index['v'] ?? null) !== 1 || ($index['copy'] ?? null) !== $copyId || ! is_array($index['parts'] ?? null)
             || ! Str::isUuid((string) ($index['owner_id'] ?? ''))) {
-            return [null, 'The list of the parts of this copy was changed on the other box. Nothing was restored.'];
+            return [null, __('The list of the parts of this copy was changed on the other box. Nothing was restored.')];
         }
         $parts = [];
         foreach ($index['parts'] as $p) {
             if (! is_array($p) || count($p) !== 5 || ! is_string($p[0]) || ! Str::isUuid($p[0]) || ! is_string($p[1]) || ! is_int($p[2])
                 || ! is_string($p[3]) || ! preg_match('/^[0-9a-f]{64}$/', $p[3]) || ! is_int($p[4])) {
-                return [null, 'The list of the parts of this copy was changed on the other box. Nothing was restored.'];
+                return [null, __('The list of the parts of this copy was changed on the other box. Nothing was restored.')];
             }
             $parts[] = [$p[0], $p[1], $p[2], $p[3], $p[4]];
         }

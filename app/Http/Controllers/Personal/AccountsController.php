@@ -27,7 +27,7 @@ class AccountsController extends Controller
             'copy_from' => 'nullable|string|max:24',
         ]);
         $out = $accounts->add((string) $request->user()->id, $d['service'], $d['name'], $d['copy_from'] ?? null);
-        abort_unless($out['ok'], 422, (string) ($out['message'] ?? 'The account was not added.'));
+        abort_unless($out['ok'], 422, (string) ($out['message'] ?? __('The account was not added.')));
 
         return response()->json(['key' => $out['key']], 201);
     }

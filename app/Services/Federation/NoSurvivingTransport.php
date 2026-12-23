@@ -21,8 +21,8 @@ class NoSurvivingTransport extends RuntimeException
     {
         parent::__construct(
             $undialable
-                ? "No locally-dialable federation transport to reach server [{$serverId}] (check SOCKS proxy / registered transports)."
-                : "No surviving federation transport to reach server [{$serverId}]."
+                ? __('No locally-dialable federation transport to reach server [:server_id] (check SOCKS proxy / registered transports).', ['server_id' => $serverId])
+                : __('No surviving federation transport to reach server [:server_id].', ['server_id' => $serverId])
         );
     }
 }

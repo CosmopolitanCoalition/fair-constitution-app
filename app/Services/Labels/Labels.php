@@ -126,23 +126,23 @@ class Labels
     public function create(string $userId, array $data): object|string
     {
         if (! $this->ready()) {
-            return 'Labels are not set up on this box yet.';
+            return __('Labels are not set up on this box yet.');
         }
         $ownerType = (string) ($data['owner_type'] ?? 'user');
         $ownerId = $ownerType === 'user' ? $userId : (string) ($data['owner_id'] ?? '');
         if ($ownerType === 'organization' && ! in_array($ownerId, $this->orgsOf($userId)['manage'], true)) {
-            return 'Only the agent of an organization makes labels for it.';
+            return __('Only the agent of an organization makes labels for it.');
         }
         if (! in_array($ownerType, ['user', 'organization'], true)) {
-            return 'Choose yourself or one of your organizations.';
+            return __('Choose yourself or one of your organizations.');
         }
         $kind = (string) ($data['kind'] ?? 'label');
         $name = trim((string) ($data['name'] ?? ''));
         if (! in_array($kind, self::KINDS, true) || $name === '') {
-            return 'Give the label a name.';
+            return __('Give the label a name.');
         }
         if ($this->taken($ownerType, $ownerId, $kind, $name, null)) {
-            return 'There is already one with that name.';
+            return __('There is already one with that name.');
         }
         $id = (string) Str::uuid();
         DB::table('labels')->insert([
@@ -170,16 +170,16 @@ class Labels
             return null;
         }
         if (! $this->manages($userId, $label)) {
-            return 'You cannot change this one.';
+            return __('You cannot change this one.');
         }
         $set = [];
         if (array_key_exists('name', $data)) {
             $name = trim((string) $data['name']);
             if ($name === '') {
-                return 'Give the label a name.';
+                return __('Give the label a name.');
             }
             if ($this->taken((string) $label->owner_type, (string) $label->owner_id, (string) $label->kind, $name, (string) $label->id)) {
-                return 'There is already one with that name.';
+                return __('There is already one with that name.');
             }
             $set['name'] = $name;
         }
@@ -199,7 +199,7 @@ class Labels
         $starts = array_key_exists('starts_on', $set) ? $set['starts_on'] : $label->starts_on;
         $ends = array_key_exists('ends_on', $set) ? $set['ends_on'] : $label->ends_on;
         if ($starts && $ends && substr((string) $ends, 0, 10) < substr((string) $starts, 0, 10)) {
-            return 'The end date is before the start date.';
+            return __('The end date is before the start date.');
         }
         // A label always has a status. An empty one is left as it was.
         if (array_key_exists('status', $set) && ! in_array($set['status'], ['active', 'archived'], true)) {
@@ -220,7 +220,7 @@ class Labels
             return null;
         }
         if (! $this->manages($userId, $label)) {
-            return 'You cannot remove this one.';
+            return __('You cannot remove this one.');
         }
         DB::transaction(function () use ($label) {
             DB::table('label_items')->where('label_id', $label->id)->delete();
@@ -243,13 +243,13 @@ class Labels
             return null;
         }
         if ($label->status !== 'active') {
-            return 'This one is put away. Bring it back first.';
+            return __('This one is put away. Bring it back first.');
         }
         $row = ['label_id' => $label->id, 'item_kind' => $kind];
         if ($kind === 'media') {
             $path = $this->cleanPath($key);
             if ($path === null) {
-                return 'That file was not found.';
+                return __('That file was not found.');
             }
             $row += ['item_key' => hash('sha256', $path), 'item_id' => null, 'item_path' => $path];
         } else {

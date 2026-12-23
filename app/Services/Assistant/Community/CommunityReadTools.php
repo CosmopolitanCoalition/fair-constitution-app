@@ -42,7 +42,7 @@ final class CommunityReadTools
             self::MEETING => app(MeetingAgenda::class)->answer($userId, is_string($args['body'] ?? null) ? $args['body'] : ''),
             self::CASES => app(MyCases::class)->answer($userId),
             self::BALANCE => app(MyBalance::class)->answer($userId),
-            default => ['text' => 'That tool is not built yet.', 'data' => []],
+            default => ['text' => __('That tool is not built yet.'), 'data' => []],
         };
     }
 

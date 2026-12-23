@@ -95,7 +95,7 @@ class WorkoutsController extends Controller
     public function program(Request $request, string $id): JsonResponse
     {
         $program = $this->programs->get((string) $request->user()->id, $id);
-        abort_if($program === null, 404, 'That program was not found.');
+        abort_if($program === null, 404, __('That program was not found.'));
 
         return response()->json(['program' => $program]);
     }
@@ -145,7 +145,7 @@ class WorkoutsController extends Controller
     {
         DisplaySession::refuseGuestWrite($request);
         $uid = (string) $request->user()->id;
-        abort_unless($this->programs->owns($uid, $id), 404, 'That program was not found.');
+        abort_unless($this->programs->owns($uid, $id), 404, __('That program was not found.'));
         $this->told($this->programs->screens($uid, $id, true), $id, 'changed');
 
         return response()->json(['ok' => true]);
@@ -166,7 +166,7 @@ class WorkoutsController extends Controller
     public function exportProgram(Request $request, string $id): JsonResponse
     {
         $doc = $this->programs->export((string) $request->user()->id, $id);
-        abort_if($doc === null, 404, 'That program was not found.');
+        abort_if($doc === null, 404, __('That program was not found.'));
         $file = (Str::slug((string) $doc['program']['name']) ?: 'program').'.workout.json';
 
         return response()->json($doc, 200, ['Content-Disposition' => 'attachment; filename="'.$file.'"'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -210,7 +210,7 @@ class WorkoutsController extends Controller
     public function session(Request $request, string $id): JsonResponse
     {
         $session = $this->sessions->get((string) $request->user()->id, $id);
-        abort_if($session === null, 404, 'That workout was not found.');
+        abort_if($session === null, 404, __('That workout was not found.'));
 
         return response()->json(['session' => $session]);
     }

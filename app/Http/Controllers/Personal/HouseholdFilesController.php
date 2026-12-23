@@ -27,12 +27,12 @@ class HouseholdFilesController extends Controller
     {
         $me = $this->member($r, $id);
         if ($me->role === 'guest') {
-            return response()->json(['message' => 'Guests read the files. They do not add files.'], 403);
+            return response()->json(['message' => __('Guests read the files. They do not add files.')], 403);
         }
         $max = (int) config('household.files.max_mb', 25);
         $d = $r->validate(
             ['file' => ['required', 'file', 'max:'.($max * 1024)], 'name' => ['nullable', 'string', 'max:180']],
-            ['file.max' => "This file is too large. The limit is $max MB.", 'file.uploaded' => "This file is too large. The limit is $max MB."],
+            ['file.max' => __('This file is too large. The limit is :max MB.', ['max' => $max]), 'file.uploaded' => __('This file is too large. The limit is :max MB.', ['max' => $max])],
         );
 
         return $this->done($r, $id, $me, $this->files->add((string) $r->user()->id, $id, $d['file'], $d['name'] ?? null));

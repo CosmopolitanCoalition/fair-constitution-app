@@ -91,7 +91,7 @@ class TreasuryOffice
                 'currency_id' => $currencyId,
                 'balance'     => 0,
                 'public'      => true,
-                'label'       => 'Treasury',
+                'label'       => __('Treasury'),
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ]);

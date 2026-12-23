@@ -80,8 +80,7 @@ class CandidacyWithdrawal implements FormHandler
     {
         if ($finalistCutoffAt !== null && $now->greaterThanOrEqualTo($finalistCutoffAt)) {
             throw new ConstitutionalViolation(
-                'The finalist cutoff has passed. The published ballot is locked and withdrawal is no '
-                . 'longer possible. The candidacy remains on the ballot.',
+                __('The finalist cutoff has passed. The published ballot is locked and withdrawal is no longer possible. The candidacy remains on the ballot.'),
                 'CLK-21 · open-ballot spec (ballot lock)'
             );
         }

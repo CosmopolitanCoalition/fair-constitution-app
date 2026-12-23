@@ -53,7 +53,7 @@ class RedditAdapter extends HttpPlatformAdapter
         $out = parent::check($draft);
         $videos = array_filter($draft->attachments, fn (array $f) => ($f['kind'] ?? '') !== 'image');
         if (count($draft->attachments) > 1 || $videos !== []) {
-            $out[] = 'This box sends a text post or a post with one picture to Reddit. Galleries and videos are not built yet.';
+            $out[] = __('This box sends a text post or a post with one picture to Reddit. Galleries and videos are not built yet.');
         }
 
         return $out;
@@ -63,7 +63,7 @@ class RedditAdapter extends HttpPlatformAdapter
     {
         $sr = (string) preg_replace('#^/?r/#i', '', trim((string) ($draft->fields['subreddit'] ?? '')));
         if ($sr === '') {
-            return PostResult::failed('Choose the Reddit community to post in.', false);
+            return PostResult::failed(__('Choose the Reddit community to post in.'), false);
         }
         $token = $this->begin($credential);
         if ($token instanceof PostResult) {
@@ -109,11 +109,11 @@ class RedditAdapter extends HttpPlatformAdapter
             ->post(self::API['base'].self::API['asset'], ['filepath' => $name, 'mimetype' => self::mime($file)]));
         $action = (string) $r->json('args.action', '');
         if (! $r->successful() || $action === '') {
-            return $r->successful() ? PostResult::failed('Reddit did not give a place for the picture. The box tries again later.', true) : $this->failure($r);
+            return $r->successful() ? PostResult::failed(__('Reddit did not give a place for the picture. The box tries again later.'), true) : $this->failure($r);
         }
         $action = str_starts_with($action, '//') ? 'https:'.$action : $action;
         if (! str_starts_with($action, 'https://')) {
-            return PostResult::failed('Reddit gave an upload place the box could not use.', false);
+            return PostResult::failed(__('Reddit gave an upload place the box could not use.'), false);
         }
         $fields = [];
         $key = null;
@@ -126,7 +126,7 @@ class RedditAdapter extends HttpPlatformAdapter
             }
         }
         if ($key === null || $key === '') {
-            return PostResult::failed('Reddit gave an upload place the box could not use.', false);
+            return PostResult::failed(__('Reddit gave an upload place the box could not use.'), false);
         }
         // The upload place is a storage address. It takes the fields and the file, and no token.
         $up = $this->uploader()->attach('file', fopen($path, 'rb'), $name)->post($action, $fields);
@@ -168,7 +168,7 @@ class RedditAdapter extends HttpPlatformAdapter
             $said = $this->message($r);
 
             return $known !== null ? PostResult::failed($known[0], $known[1])
-                : PostResult::failed('Reddit refused the post.'.($said !== null && $said !== '' ? ' Reddit said: "'.$this->scrub($said).'"' : ''), false);
+                : PostResult::failed(__('Reddit refused the post.:value', ['value' => ($said !== null && $said !== '' ? ' Reddit said: "'.$this->scrub($said).'"' : '')]), false);
         }
 
         return parent::failure($r);

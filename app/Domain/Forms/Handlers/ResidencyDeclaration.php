@@ -57,7 +57,7 @@ class ResidencyDeclaration implements FormHandler
 
         if (! is_string($jurisdictionId) || ! Str::isUuid($jurisdictionId)) {
             throw new ConstitutionalViolation(
-                'F-IND-003 requires a declared jurisdiction_id (UUID).',
+                __('F-IND-003 requires a declared jurisdiction_id (UUID).'),
                 'Art. I'
             );
         }
@@ -69,14 +69,14 @@ class ResidencyDeclaration implements FormHandler
 
         if (! $exists) {
             throw new ConstitutionalViolation(
-                "Declared jurisdiction [{$jurisdictionId}] does not exist.",
+                __('Declared jurisdiction [:jurisdiction_id] does not exist.', ['jurisdiction_id' => $jurisdictionId]),
                 'Art. I'
             );
         }
 
         if (($payload['ping_consent'] ?? false) !== true) {
             throw new ConstitutionalViolation(
-                'Residency declaration requires explicit consent to location pings. Verification cannot run without it.',
+                __('Residency declaration requires explicit consent to location pings. Verification cannot run without it.'),
                 'Art. I'
             );
         }

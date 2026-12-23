@@ -20,7 +20,7 @@ class ChamberActor
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by a serving member. System filings name no member.",
+                __(':form_id is filed by a serving member. System filings name no member.', ['form_id' => $formId]),
                 'CGA Roles & Forms Chart'
             );
         }
@@ -33,7 +33,7 @@ class ChamberActor
 
         if ($member === null) {
             throw new ConstitutionalViolation(
-                "{$formId} must be filed by a currently serving member of THIS chamber.",
+                __(':form_id must be filed by a currently serving member of THIS chamber.', ['form_id' => $formId]),
                 'CGA Roles & Forms Chart (R-09)'
             );
         }
@@ -51,7 +51,7 @@ class ChamberActor
 
         if ($legislature->speaker_id === null || (string) $legislature->speaker_id !== (string) $member->id) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by the Speaker of THIS chamber (R-10).",
+                __(':form_id is filed by the Speaker of THIS chamber (R-10).', ['form_id' => $formId]),
                 'Art. II §3'
             );
         }
@@ -68,7 +68,7 @@ class ChamberActor
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
-                "{$formId} requires a valid legislature_id.",
+                __(':form_id requires a valid legislature_id.', ['form_id' => $formId]),
                 'CGA Forms Catalog'
             );
         }

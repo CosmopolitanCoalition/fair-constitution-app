@@ -92,7 +92,7 @@ final class PersonPlaces
     public static function missing(string $need): array
     {
         return [
-            'text' => 'You have no confirmed residency yet, so I cannot tell '.$need.'. Confirm where you live first. Page: '.self::RESIDENCY_PAGE,
+            'text' => __('You have no confirmed residency yet, so I cannot tell :need. Confirm where you live first. Page: :residency_page', ['need' => $need, 'residency_page' => self::RESIDENCY_PAGE]),
             'data' => ['missing' => 'residency', 'href' => self::RESIDENCY_PAGE],
         ];
     }

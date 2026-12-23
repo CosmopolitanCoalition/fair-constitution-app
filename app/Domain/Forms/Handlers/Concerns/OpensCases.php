@@ -37,7 +37,7 @@ trait OpensCases
 
         if ($judiciaryId === '' || $jurisdictionId === '' || $title === '') {
             throw new ConstitutionalViolation(
-                "{$formId} names the court (judiciary_id), the resolved scale (jurisdiction_id), and a title.",
+                __(':form_id names the court (judiciary_id), the resolved scale (jurisdiction_id), and a title.', ['form_id' => $formId]),
                 'CGA Forms Catalog'
             );
         }
@@ -49,7 +49,7 @@ trait OpensCases
         ], true)) {
             // F-IND-016 (constitutional) is the sibling design's filing.
             throw new ConstitutionalViolation(
-                "{$formId} files civil, criminal, or administrative cases.",
+                __(':form_id files civil, criminal, or administrative cases.', ['form_id' => $formId]),
                 'Art. IV §4'
             );
         }

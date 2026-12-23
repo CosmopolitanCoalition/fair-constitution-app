@@ -102,13 +102,13 @@ class Sites
     {
         $this->needReady();
         if (! $this->owners->mayEdit($by, $ownerType, $ownerId)) {
-            throw new SiteRefused('You cannot make a site for that owner.');
+            throw new SiteRefused(__('You cannot make a site for that owner.'));
         }
         if (DB::table('sites')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->exists()) {
-            throw new SiteRefused('This owner has a site already.');
+            throw new SiteRefused(__('This owner has a site already.'));
         }
         $slug = $this->siteSlug($slug);
-        $title = $this->title($title, 'Write a title for the site.');
+        $title = $this->title($title, __('Write a title for the site.'));
         $siteId = (string) Str::uuid();
         $pageId = (string) Str::uuid();
         try {
@@ -119,12 +119,12 @@ class Sites
                     'created_by' => (string) $by->getKey(), 'created_at' => now(), 'updated_at' => now(),
                 ]);
                 DB::table('site_pages')->insert([
-                    'id' => $pageId, 'site_id' => $siteId, 'slug' => 'home', 'title' => 'Home', 'blocks' => json_encode([]),
+                    'id' => $pageId, 'site_id' => $siteId, 'slug' => 'home', 'title' => __('Home'), 'blocks' => json_encode([]),
                     'position' => 0, 'created_at' => now(), 'updated_at' => now(),
                 ]);
             });
         } catch (QueryException) {
-            throw new SiteRefused('That site name is taken. Choose another.');
+            throw new SiteRefused(__('That site name is taken. Choose another.'));
         }
 
         return $siteId;
@@ -136,7 +136,7 @@ class Sites
         $this->needReady();
         $site = Str::isUuid($id) ? DB::table('sites')->where('id', strtolower($id))->first() : null;
         if ($site === null || ! $this->owners->mayEdit($by, (string) $site->owner_type, (string) $site->owner_id)) {
-            throw new SiteRefused('That site was not found.');
+            throw new SiteRefused(__('That site was not found.'));
         }
 
         return $site;
@@ -196,13 +196,13 @@ class Sites
         $theme = (string) ($d['theme'] ?? $site->theme);
         $accent = (string) ($d['accent'] ?? $site->accent);
         if (! in_array($theme, self::THEMES, true)) {
-            throw new SiteRefused('Choose a light or a dark look.');
+            throw new SiteRefused(__('Choose a light or a dark look.'));
         }
         if (! array_key_exists($accent, self::ACCENTS)) {
-            throw new SiteRefused('Choose one of the colours on the list.');
+            throw new SiteRefused(__('Choose one of the colours on the list.'));
         }
         $update = [
-            'title' => $this->title((string) ($d['title'] ?? $site->title), 'Write a title for the site.'),
+            'title' => $this->title((string) ($d['title'] ?? $site->title), __('Write a title for the site.')),
             'description' => $this->text((string) (array_key_exists('description', $d) ? $d['description'] : $site->description), 300) ?: null,
             'theme' => $theme, 'accent' => $accent, 'updated_at' => now(),
         ];
@@ -214,7 +214,7 @@ class Sites
         try {
             DB::table('sites')->where('id', $site->id)->update($update);
         } catch (QueryException) {
-            throw new SiteRefused('That site name is taken. Choose another.');
+            throw new SiteRefused(__('That site name is taken. Choose another.'));
         }
     }
 
@@ -222,16 +222,16 @@ class Sites
     public function addPage(User $by, object $site, string $title, ?string $slug): string
     {
         if (DB::table('site_pages')->where('site_id', $site->id)->count() >= self::MAX_PAGES) {
-            throw new SiteRefused('A site holds up to '.self::MAX_PAGES.' pages.');
+            throw new SiteRefused(__('A site holds up to :max_pages pages.', ['max_pages' => self::MAX_PAGES]));
         }
-        $title = $this->title($title, 'Write a title for the page.');
+        $title = $this->title($title, __('Write a title for the page.'));
         if ($slug === null || trim($slug) === '') {
             // The editor sends only the title. The name in the address is made from it and is always free.
             $slug = $this->freePageSlug($site, $title);
         } else {
             $slug = $this->pageSlug($slug);
             if (DB::table('site_pages')->where('site_id', $site->id)->where('slug', $slug)->exists()) {
-                throw new SiteRefused('This site has a page with that name already.');
+                throw new SiteRefused(__('This site has a page with that name already.'));
             }
         }
         $id = (string) Str::uuid();
@@ -251,10 +251,10 @@ class Sites
     public function savePage(User $by, object $site, string $pageId, array $d): void
     {
         $page = $this->page($site, $pageId);
-        $title = $this->title((string) ($d['title'] ?? $page->title), 'Write a title for the page.');
+        $title = $this->title((string) ($d['title'] ?? $page->title), __('Write a title for the page.'));
         $slug = $this->pageSlug((string) ($d['slug'] ?? $page->slug));
         if ($slug !== $page->slug && DB::table('site_pages')->where('site_id', $site->id)->where('slug', $slug)->exists()) {
-            throw new SiteRefused('This site has a page with that name already.');
+            throw new SiteRefused(__('This site has a page with that name already.'));
         }
         $blocks = array_key_exists('blocks', $d)
             ? $this->blocks->cleanList($d['blocks'], $this->editorContext($site))
@@ -270,7 +270,7 @@ class Sites
     {
         $page = $this->page($site, $pageId);
         if (DB::table('site_pages')->where('site_id', $site->id)->count() <= 1) {
-            throw new SiteRefused('A site keeps at least one page.');
+            throw new SiteRefused(__('A site keeps at least one page.'));
         }
         DB::table('site_pages')->where('id', $page->id)->delete();
         $menu = array_values(array_filter($this->menuIds($site), fn ($id) => $id !== (string) $page->id));
@@ -289,7 +289,7 @@ class Sites
         foreach ($menu as $id) {
             $id = is_string($id) ? strtolower($id) : '';
             if (! in_array($id, $ids, true)) {
-                throw new SiteRefused('The menu names a page this site does not have.');
+                throw new SiteRefused(__('The menu names a page this site does not have.'));
             }
             if (! in_array($id, $clean, true)) {
                 $clean[] = $id;
@@ -297,7 +297,7 @@ class Sites
         }
         $front = strtolower($front);
         if (! in_array($front, $ids, true)) {
-            throw new SiteRefused('Choose a page of this site as the front page.');
+            throw new SiteRefused(__('Choose a page of this site as the front page.'));
         }
         DB::table('sites')->where('id', $site->id)->update(['menu' => json_encode($clean), 'front_page_id' => $front, 'updated_at' => now()]);
     }
@@ -353,32 +353,32 @@ class Sites
     public function upload(User $by, object $site, UploadedFile $file, bool $inMedia): string
     {
         if (DB::table('site_files')->where('site_id', $site->id)->count() >= self::MAX_FILES) {
-            throw new SiteRefused('A site keeps up to '.self::MAX_FILES.' pictures. Remove one first.');
+            throw new SiteRefused(__('A site keeps up to :max_files pictures. Remove one first.', ['max_files' => self::MAX_FILES]));
         }
         $name = HouseholdFiles::safeName((string) $file->getClientOriginalName());
         $type = PostMedia::typeOf($name);
         if ($type === null || $type[0] !== 'picture') {
-            throw new SiteRefused('A site keeps pictures: JPEG, PNG, GIF or WebP.');
+            throw new SiteRefused(__('A site keeps pictures: JPEG, PNG, GIF or WebP.'));
         }
         $maxMb = PostMedia::limits()['picture_max_mb'];
         $bytes = (int) $file->getSize();
         if ($bytes <= 0 || $bytes > $maxMb * 1024 * 1024) {
-            throw new SiteRefused('This picture is too large. The limit is '.$maxMb.' MB.');
+            throw new SiteRefused(__('This picture is too large. The limit is :max_mb MB.', ['max_mb' => $maxMb]));
         }
         $real = $file->getRealPath();
         $head = is_string($real) && $real !== '' ? (string) @file_get_contents($real, false, null, 0, 16) : '';
         $mime = $this->sniff($head);
         if ($mime === null || $mime !== $type[1]) {
-            throw new SiteRefused('This file is not the picture its name says.');
+            throw new SiteRefused(__('This file is not the picture its name says.'));
         }
         $sha = hash_file('sha256', (string) $real);
         if (! is_string($sha)) {
-            throw new SiteRefused('The picture could not be read. Try again.');
+            throw new SiteRefused(__('The picture could not be read. Try again.'));
         }
         $id = (string) Str::uuid();
         $stored = $file->storeAs('sites/'.$site->id, $id, ['disk' => $this->disk()]);
         if (! is_string($stored) || $stored === '') {
-            throw new SiteRefused('The picture could not be saved. Try again.');
+            throw new SiteRefused(__('The picture could not be saved. Try again.'));
         }
         // W-1102: a large picture gets smaller copies now, so a page can serve the one that fits.
         $sizes = SitePictureSizes::ready() ? app(SitePictureSizes::class)->make($this->disk(), $stored) : null;
@@ -419,7 +419,7 @@ class Sites
     {
         $file = Str::isUuid($fileId) ? DB::table('site_files')->where('site_id', $site->id)->where('id', strtolower($fileId))->first() : null;
         if ($file === null) {
-            throw new SiteRefused('That picture was not found.');
+            throw new SiteRefused(__('That picture was not found.'));
         }
 
         return $file;
@@ -519,7 +519,7 @@ class Sites
     {
         $page = Str::isUuid($pageId) ? DB::table('site_pages')->where('site_id', $site->id)->where('id', strtolower($pageId))->first() : null;
         if ($page === null) {
-            throw new SiteRefused('That page was not found.');
+            throw new SiteRefused(__('That page was not found.'));
         }
 
         return $page;
@@ -537,10 +537,10 @@ class Sites
     {
         $slug = strtolower(trim($slug));
         if (preg_match(self::SLUG, $slug) !== 1) {
-            throw new SiteRefused('The site name in the address uses 3 to 40 small letters, digits and dashes.');
+            throw new SiteRefused(__('The site name in the address uses 3 to 40 small letters, digits and dashes.'));
         }
         if (DB::table('sites')->where('slug', $slug)->exists()) {
-            throw new SiteRefused('That site name is taken. Choose another.');
+            throw new SiteRefused(__('That site name is taken. Choose another.'));
         }
 
         return $slug;
@@ -550,7 +550,7 @@ class Sites
     {
         $slug = strtolower(trim($slug));
         if (preg_match(self::PAGE_SLUG, $slug) !== 1 || in_array($slug, self::RESERVED_PAGES, true)) {
-            throw new SiteRefused('The page name in the address uses small letters, digits and dashes. It cannot be "files".');
+            throw new SiteRefused(__('The page name in the address uses small letters, digits and dashes. It cannot be "files".'));
         }
 
         return $slug;
@@ -637,14 +637,14 @@ class Sites
             return ['members_only' => null];
         }
         if ((string) $site->owner_type !== 'organization') {
-            throw new SiteRefused('Only the site of an organization has pages for members.');
+            throw new SiteRefused(__('Only the site of an organization has pages for members.'));
         }
         if ($value === 'members') {
             return ['members_only' => 'members'];
         }
         $value = strtolower($value);
         if (app(\App\Services\Organizations\OrgMemberLevels::class)->levelName((string) $site->owner_id, $value) === null) {
-            throw new SiteRefused('Choose a level of this organization.');
+            throw new SiteRefused(__('Choose a level of this organization.'));
         }
 
         return ['members_only' => $value];
@@ -653,7 +653,7 @@ class Sites
     private function needReady(): void
     {
         if (! $this->ready()) {
-            throw new SiteRefused('This box is not ready for sites yet.');
+            throw new SiteRefused(__('This box is not ready for sites yet.'));
         }
     }
 }

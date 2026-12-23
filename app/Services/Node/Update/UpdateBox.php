@@ -38,7 +38,7 @@ class UpdateBox
     public function startUpdate(string $tag): array
     {
         if (preg_match(ReleaseSource::TAG, $tag) !== 1) {
-            return [400, ['error' => 'A release tag such as v2027.1.0 is needed.']];
+            return [400, ['error' => __('A release tag such as v2027.1.0 is needed.')]];
         }
 
         return $this->call(['verb' => 'start', 'kind' => 'update', 'tag' => $tag]);
@@ -60,7 +60,7 @@ class UpdateBox
     private function call(array $body): array
     {
         if (! $this->available()) {
-            return [503, ['error' => 'This box has no box service. The update runs through the box service on the same machine.']];
+            return [503, ['error' => __('This box has no box service. The update runs through the box service on the same machine.')]];
         }
         try {
             $res = Http::timeout(max(3, (int) config('node_update.box_seconds', 30)))->acceptJson()
@@ -70,13 +70,13 @@ class UpdateBox
 
             return [$res->status(), is_array($json) ? $json : []];
         } catch (\Throwable) {
-            return [502, ['error' => 'The box service of this box did not answer.']];
+            return [502, ['error' => __('The box service of this box did not answer.')]];
         }
     }
 
     /** @param  array<string, mixed>  $json */
     public static function error(array $json): string
     {
-        return is_string($json['error'] ?? null) ? mb_substr($json['error'], 0, 500) : 'The box service refused the call.';
+        return is_string($json['error'] ?? null) ? mb_substr($json['error'], 0, 500) : __('The box service refused the call.');
     }
 }

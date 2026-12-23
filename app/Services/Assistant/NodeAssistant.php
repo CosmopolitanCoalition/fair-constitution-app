@@ -131,13 +131,13 @@ class NodeAssistant implements NodeModelKey
         $model = trim((string) ($d['model'] ?? ''));
         $key = trim((string) ($d['key'] ?? ''));
         if (($endpoint === '') !== ($model === '')) {
-            throw ValidationException::withMessages([$endpoint === '' ? 'endpoint' : 'model' => 'Give both the address of the model and its name, or leave both empty.']);
+            throw ValidationException::withMessages([$endpoint === '' ? 'endpoint' : 'model' => __('Give both the address of the model and its name, or leave both empty.')]);
         }
         if ($endpoint !== '' && ! Integrations::safeUrl($endpoint)) {
-            throw ValidationException::withMessages(['endpoint' => 'Give a web address that starts with http:// or https://.']);
+            throw ValidationException::withMessages(['endpoint' => __('Give a web address that starts with http:// or https://.')]);
         }
         if ($key !== '' && $endpoint === '') {
-            throw ValidationException::withMessages(['endpoint' => 'Give the address of the model that this key belongs to.']);
+            throw ValidationException::withMessages(['endpoint' => __('Give the address of the model that this key belongs to.')]);
         }
         $secretId = $old->secret_id ?? null;
         if ($endpoint === '') {
@@ -145,7 +145,7 @@ class NodeAssistant implements NodeModelKey
             $secretId = null;
         } elseif ($key !== '') {
             if (! Schema::hasTable('user_secrets')) {
-                throw ValidationException::withMessages(['key' => 'This box has no credential vault yet, so the key cannot be stored.']);
+                throw ValidationException::withMessages(['key' => __('This box has no credential vault yet, so the key cannot be stored.')]);
             }
             $newId = PersonalSecrets::keep($operatorId, self::SECRET_NAME, self::SECRET_PROVIDER, $key);
             if ($secretId && $secretId !== $newId) {

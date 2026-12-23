@@ -87,7 +87,7 @@ class MachinesController extends Controller
     {
         [$uid, $row] = $this->kept($r, $source);
         $secret = $this->sources->makePushSecret($uid, $row);
-        abort_unless($secret !== null, 422, 'Only a Zabbix connection takes pushed problems.');
+        abort_unless($secret !== null, 422, __('Only a Zabbix connection takes pushed problems.'));
 
         return response()->json(['secret' => $secret, 'path' => '/api/v1/monitor/'.$row->id.'/push']);
     }
@@ -120,7 +120,7 @@ class MachinesController extends Controller
         $uid = (string) $r->user()->id;
         $row = $this->sources->find($uid, $source);
         abort_unless($row, 404);
-        abort_unless($this->sources->keeps($uid, $row), 403, 'Only the person who made this connection changes it.');
+        abort_unless($this->sources->keeps($uid, $row), 403, __('Only the person who made this connection changes it.'));
 
         return [$uid, $row];
     }

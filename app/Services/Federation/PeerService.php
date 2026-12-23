@@ -52,7 +52,7 @@ class PeerService
         $response = $this->client->get($url, '/api/federation/identity');
 
         if (! $response->successful()) {
-            throw new RuntimeException("Peer at {$url} did not return an identity (HTTP {$response->status()}).");
+            throw new RuntimeException(__('Peer at :url did not return an identity (HTTP :status).', ['url' => $url, 'status' => $response->status()]));
         }
 
         $remote = (array) $response->json();
@@ -60,10 +60,10 @@ class PeerService
         $publicKey = (string) ($remote['public_key'] ?? '');
 
         if ($serverId === '' || $publicKey === '') {
-            throw new RuntimeException("Peer at {$url} returned an incomplete identity.");
+            throw new RuntimeException(__('Peer at :url returned an incomplete identity.', ['url' => $url]));
         }
         if ($serverId === $this->identity->serverId()) {
-            throw new RuntimeException('Refusing to peer with self.');
+            throw new RuntimeException(__('Refusing to peer with self.'));
         }
 
         // Phase O (operator ruling 2026-07-25) — CLASS-SCOPED FEDERATION.
@@ -126,7 +126,7 @@ class PeerService
         // first (discover() pins the remote server_id + learns its transports). Guard with
         // a clear message rather than letting an empty ladder surface as NoSurvivingTransport.
         if ((string) $peer->server_id === '') {
-            throw new RuntimeException('Cannot handshake a peer with no server_id — discover it first.');
+            throw new RuntimeException(__('Cannot handshake a peer with no server_id — discover it first.'));
         }
 
         $payload = $this->identity->handshakePayload();
@@ -143,7 +143,7 @@ class PeerService
         $response = $this->multiplex->reach((string) $peer->server_id, 'POST', '/api/federation/handshake', $payload);
 
         if (! $response->successful()) {
-            throw new RuntimeException("Handshake with {$peer->url} failed (HTTP {$response->status()}).");
+            throw new RuntimeException(__('Handshake with :url failed (HTTP :status).', ['url' => $peer->url, 'status' => $response->status()]));
         }
 
         $remote = (array) $response->json();
@@ -151,10 +151,10 @@ class PeerService
         $remotePublicKey = (string) ($remote['public_key'] ?? '');
 
         if ($remoteServerId === '' || $remotePublicKey === '') {
-            throw new RuntimeException('Handshake response was incomplete.');
+            throw new RuntimeException(__('Handshake response was incomplete.'));
         }
         if ($peer->server_id !== null && $peer->server_id !== $remoteServerId) {
-            throw new RuntimeException('Handshake server_id does not match the discovered peer.');
+            throw new RuntimeException(__('Handshake server_id does not match the discovered peer.'));
         }
 
         $peer->fill([
@@ -198,9 +198,7 @@ class PeerService
             $ourClass,
             $peerClass,
             $where,
-            "Refusing to peer across instance classes: this instance is '{$ourClass}' but "
-            ."{$where} advertises '{$peerClass}'. A demo federates only with demos, and a "
-            .'real instance only with real instances.'
+            __('Refusing to peer across instance classes: this instance is \':our_class\' but :where advertises \':peer_class\'. A demo federates only with demos, and a real instance only with real instances.', ['our_class' => $ourClass, 'where' => $where, 'peer_class' => $peerClass])
         );
     }
 
@@ -217,10 +215,10 @@ class PeerService
         $publicKey = (string) ($payload['public_key'] ?? '');
 
         if ($serverId === '' || $publicKey === '') {
-            throw new RuntimeException('Handshake payload incomplete.');
+            throw new RuntimeException(__('Handshake payload incomplete.'));
         }
         if ($serverId === $this->identity->serverId()) {
-            throw new RuntimeException('Refusing to peer with self.');
+            throw new RuntimeException(__('Refusing to peer with self.'));
         }
 
         // The same class rule, on the receiving side (see discover()).
@@ -393,7 +391,7 @@ class PeerService
         $allowed = self::EDGES[$from] ?? [];
 
         if (! in_array($toStatus, $allowed, true)) {
-            throw new RuntimeException("Illegal peer transition {$from} → {$toStatus}.");
+            throw new RuntimeException(__('Illegal peer transition :from → :to_status.', ['from' => $from, 'to_status' => $toStatus]));
         }
 
         $peer->status = $toStatus;

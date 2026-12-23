@@ -29,28 +29,28 @@ final class VCard
     public static function read(string $text): array
     {
         if (strlen($text) > self::MAX_BYTES) {
-            return ['ok' => false, 'error' => 'The card is too large.'];
+            return ['ok' => false, 'error' => __('The card is too large.')];
         }
         $parsed = DavText::parse($text);
         if (! $parsed['ok']) {
             return ['ok' => false, 'error' => $parsed['error']];
         }
         if (count($parsed['items']) !== 1 || $parsed['items'][0]['name'] !== 'VCARD') {
-            return ['ok' => false, 'error' => 'The text must hold one contact card.'];
+            return ['ok' => false, 'error' => __('The text must hold one contact card.')];
         }
         $card = $parsed['items'][0];
         foreach ($card['items'] as $item) {
             if ($item['type'] === 'comp') {
-                return ['ok' => false, 'error' => 'The card nests parts the box does not read.'];
+                return ['ok' => false, 'error' => __('The card nests parts the box does not read.')];
             }
         }
         $version = trim((string) (DavText::first($card, 'VERSION')['value'] ?? ''));
         if (! in_array($version, ['3.0', '4.0'], true)) {
-            return ['ok' => false, 'error' => 'The box reads vCard 3.0 and 4.0 cards.'];
+            return ['ok' => false, 'error' => __('The box reads vCard 3.0 and 4.0 cards.')];
         }
         $uid = trim((string) (DavText::first($card, 'UID')['value'] ?? ''));
         if ($uid === '' || strlen($uid) > 255) {
-            return ['ok' => false, 'error' => 'The card has no UID.'];
+            return ['ok' => false, 'error' => __('The card has no UID.')];
         }
 
         return ['ok' => true, 'error' => null, 'fields' => self::fieldsOf($card), 'uid' => $uid];

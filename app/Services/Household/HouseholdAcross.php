@@ -76,25 +76,25 @@ class HouseholdAcross
     public function admit(User $by, string $householdId, string $linkId, string $role): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for members on other boxes yet.';
+            return __('This box is not ready for members on other boxes yet.');
         }
         if (! in_array($role, self::ROLES, true)) {
-            return 'Choose adult or child.';
+            return __('Choose adult or child.');
         }
         if (! app(JoinApproval::class)->householdMayDecide((string) $by->id, $householdId)) {
-            return 'Only a person who decides join requests for this household adds a member from another box.';
+            return __('Only a person who decides join requests for this household adds a member from another box.');
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->status !== 'active' || $link->kind !== 'household' || $link->direction !== 'incoming'
             || (string) $link->target_id !== $householdId || $link->peer_server_id === null) {
-            return 'This is not an approved link to this household from another box.';
+            return __('This is not an approved link to this household from another box.');
         }
         if (! $this->links->allows((string) $link->id, 'members')) {
-            return 'This link does not allow membership. Ask the person for a link that includes members.';
+            return __('This link does not allow membership. Ask the person for a link that includes members.');
         }
         $existing = DB::table('household_remote_members')->where('household_id', $householdId)->where('link_wire_id', $link->wire_id)->first();
         if ($existing !== null && $existing->status === 'active') {
-            return 'This person is already a member.';
+            return __('This person is already a member.');
         }
         $row = ['link_id' => (string) $link->id, 'peer_server_id' => (string) $link->peer_server_id, 'peer_name' => $link->peer_name,
             'name' => mb_substr((string) $link->requester_name, 0, 160), 'role' => $role, 'status' => 'active',
@@ -269,7 +269,7 @@ class HouseholdAcross
         }
 
         if ($answer === 'refuse') {
-            $note = mb_substr('Said no on another box: '.$member->name.'.', 0, 255);
+            $note = mb_substr(__('Said no on another box: :name.', ['name' => $member->name]), 0, 255);
             $changed = DB::table('household_proposals')->where('id', $p->id)->where('status', 'open')
                 ->update(['status' => 'refused', 'decided_at' => now(), 'note' => $note, 'updated_at' => now()]);
             if ($changed === 1) {
@@ -439,26 +439,26 @@ class HouseholdAcross
     public function answer(User $by, string $voteId, bool $agree): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for this yet.';
+            return __('This box is not ready for this yet.');
         }
         $row = Str::isUuid($voteId) ? DB::table('household_remote_votes')->where('id', $voteId)->where('user_id', (string) $by->id)->first() : null;
         if ($row === null) {
-            return 'This proposal is not yours to answer.';
+            return __('This proposal is not yours to answer.');
         }
         if ($row->status !== 'open') {
-            return 'That proposal is not open.';
+            return __('That proposal is not open.');
         }
         if ($row->answer !== null) {
-            return 'You already answered this proposal.';
+            return __('You already answered this proposal.');
         }
         $link = DB::table('peer_links')->where('id', $row->link_id)->where('status', 'active')->first();
         if ($link === null) {
-            return 'Your link to this household has ended.';
+            return __('Your link to this household has ended.');
         }
         $changed = DB::table('household_remote_votes')->where('id', $row->id)->whereNull('answer')->where('status', 'open')
             ->update(['answer' => $agree ? 'agree' : 'refuse', 'answered_at' => now(), 'owed' => 'answer', 'updated_at' => now()]);
         if ($changed !== 1) {
-            return 'You already answered this proposal.';
+            return __('You already answered this proposal.');
         }
         // When the other node cannot be reached, the answer stays saved and owed. The page shows that it waits to be sent.
         $this->deliverAnswer((string) $row->id);
@@ -495,13 +495,13 @@ class HouseholdAcross
             // When the other node says this same answer was already counted, the first send arrived and only its reply was lost.
             DB::table('household_remote_votes')->where('id', $id)->update(['owed' => null,
                 'status' => in_array($result, ['done', 'refused', 'failed'], true) ? $result : 'failed',
-                'result_note' => $counted ? null : 'The proposal was already closed when your answer arrived. Your answer was not counted.', 'updated_at' => now()]);
+                'result_note' => $counted ? null : __('The proposal was already closed when your answer arrived. Your answer was not counted.'), 'updated_at' => now()]);
 
             return $counted;
         }
         if (in_array($state, ['not_found', 'no_link', 'not_adult', 'already_answered', 'invalid'], true)) {
             DB::table('household_remote_votes')->where('id', $id)->update(['owed' => null, 'status' => 'failed',
-                'result_note' => 'The other box did not take your answer.', 'updated_at' => now()]);
+                'result_note' => __('The other box did not take your answer.'), 'updated_at' => now()]);
 
             return false;
         }

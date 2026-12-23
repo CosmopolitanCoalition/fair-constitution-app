@@ -84,9 +84,9 @@ final class OrgKeyServices
     {
         return match ($form) {
             'https' => str_starts_with(strtolower($value), 'https://') && filter_var($value, FILTER_VALIDATE_URL) !== false
-                ? null : $label.' must be a web address that starts with https://.',
-            'rtmp' => preg_match('#^rtmps?://[^\s/]+#i', $value) === 1 ? null : $label.' must start with rtmp:// or rtmps://.',
-            'digits' => preg_match('/^\d{1,24}$/', $value) === 1 ? null : $label.' must be a number.',
+                ? null : __(':label must be a web address that starts with https://.', ['label' => $label]),
+            'rtmp' => preg_match('#^rtmps?://[^\s/]+#i', $value) === 1 ? null : __(':label must start with rtmp:// or rtmps://.', ['label' => $label]),
+            'digits' => preg_match('/^\d{1,24}$/', $value) === 1 ? null : __(':label must be a number.', ['label' => $label]),
             default => null,
         };
     }

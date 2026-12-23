@@ -96,7 +96,7 @@ class GeodataRepairController extends Controller
         // setup window (including after acceptance, for pre-reopen awareness)
         // but not on a completed instance.
         $instance = \App\Models\InstanceSettings::current();
-        abort_if($instance?->setup_completed_at !== null, 403, 'Setup is complete — the geodata scan is setup-window tooling.');
+        abort_if($instance?->setup_completed_at !== null, 403, __('Setup is complete — the geodata scan is setup-window tooling.'));
 
         $data = $request->validate([
             'categories'   => ['nullable', 'array'],
@@ -305,7 +305,7 @@ class GeodataRepairController extends Controller
         }
         $flag = GeodataFlag::query()->find($flagId);
         if (! $flag) {
-            return response()->json(['ok' => false, 'error' => "Unknown flag [{$flagId}]."], 422);
+            return response()->json(['ok' => false, 'error' => __('Unknown flag [:flag_id].', ['flag_id' => $flagId])], 422);
         }
 
         return $flag;

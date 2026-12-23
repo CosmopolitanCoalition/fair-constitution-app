@@ -73,7 +73,7 @@ final class CalendarBooking
             ->where('starts_at', '>=', $from->utc()->format('Y-m-d H:i:s'))->where('starts_at', '<', $from->addDays(max(1, $days))->utc()->format('Y-m-d H:i:s'))
             ->orderBy('starts_at')->limit(25)->get(['title', 'starts_at', 'location']);
         if ($rows->isEmpty()) {
-            return $days === 1 ? 'Nothing is on your calendar today.' : 'Nothing is on your calendar today or tomorrow.';
+            return $days === 1 ? __('Nothing is on your calendar today.') : __('Nothing is on your calendar today or tomorrow.');
         }
 
         return "Your calendar:\n".$rows->map(fn ($e) => '- '.CarbonImmutable::parse((string) $e->starts_at, 'UTC')->setTimezone($tz)->format('D j M H:i').'  '.$e->title

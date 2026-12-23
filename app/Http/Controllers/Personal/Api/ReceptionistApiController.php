@@ -65,13 +65,13 @@ class ReceptionistApiController extends Controller
         $uid = (string) $r->user()->id;
         $phone = CrmApiController::phone($d['phone']);
         $p = $this->profile($uid);
-        abort_unless($p->enabled, 409, 'The receptionist is switched off.');
+        abort_unless($p->enabled, 409, __('The receptionist is switched off.'));
         $c = DB::table('crm_contacts')->where('user_id', $uid)->where('phone', $phone)->whereNull('deleted_at')->first();
-        abort_if(($c->contact_class ?? '') === 'blocked', 403, 'This caller may not book.');
-        abort_if(! $c && ! $p->allow_unknown, 403, 'Only known contacts may book.');
+        abort_if(($c->contact_class ?? '') === 'blocked', 403, __('This caller may not book.'));
+        abort_if(! $c && ! $p->allow_unknown, 403, __('Only known contacts may book.'));
         $type = $this->type($r, $d['type']);
         $start = CarbonImmutable::parse($d['starts_at']);
-        abort_if($start->lt(CarbonImmutable::now()->addHours($p->notice_hours)), 422, 'That is too soon. At least '.$p->notice_hours.' hours of notice are needed.');
+        abort_if($start->lt(CarbonImmutable::now()->addHours($p->notice_hours)), 422, __('That is too soon. At least :notice_hours hours of notice are needed.', ['notice_hours' => $p->notice_hours]));
         $this->mustBeOffered($r, $type, $start);
 
         $name = $c->name ?? trim((string) ($d['name'] ?? '')) ?: $phone;
@@ -89,14 +89,14 @@ class ReceptionistApiController extends Controller
         }
         $id = (string) Str::uuid();
         DB::table('personal_events')->insert([
-            'id' => $id, 'user_id' => $uid, 'calendar_id' => $cal->id ?? $calId, 'title' => $type->name.' with '.$name,
+            'id' => $id, 'user_id' => $uid, 'calendar_id' => $cal->id ?? $calId, 'title' => __(':name with :name_2', ['name' => $type->name, 'name_2' => $name]),
             'starts_at' => $start->utc()->format('Y-m-d H:i:s'), 'ends_at' => $start->addMinutes($type->minutes)->utc()->format('Y-m-d H:i:s'),
             'status' => 'confirmed', 'notes' => 'receptionist:'.$type->slug, 'attendees' => json_encode([['name' => $name, 'phone' => $phone]]),
             'created_at' => now(), 'updated_at' => now(),
         ]);
-        DB::table('crm_notes')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'contact_id' => $cid, 'body' => 'Booked '.$type->name.' for '.$this->say($r, $start).'.',
+        DB::table('crm_notes')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'contact_id' => $cid, 'body' => __('Booked :name for :say.', ['name' => $type->name, 'say' => $this->say($r, $start)]),
             'channel' => 'call', 'created_at' => now(), 'updated_at' => now()]);
-        $sent = $p->confirm_by_text && $this->text($uid, $phone, 'Booked: '.$type->name.' on '.$this->say($r, $start).'. Reply to the number you called to change it.');
+        $sent = $p->confirm_by_text && $this->text($uid, $phone, __('Booked: :name on :say. Reply to the number you called to change it.', ['name' => $type->name, 'say' => $this->say($r, $start)]));
 
         return response()->json(['id' => $id, 'when' => $start->toIso8601String(), 'type' => $type->name, 'text_sent' => $sent], 201);
     }
@@ -109,7 +109,7 @@ class ReceptionistApiController extends Controller
         $slug = Str::after((string) $e->notes, 'receptionist:');
         $type = $this->type($r, $slug);
         $start = CarbonImmutable::parse($d['starts_at']);
-        abort_if($start->lt(CarbonImmutable::now()->addHours($this->profile($uid)->notice_hours)), 422, 'That is too soon.');
+        abort_if($start->lt(CarbonImmutable::now()->addHours($this->profile($uid)->notice_hours)), 422, __('That is too soon.'));
         $this->mustBeOffered($r, $type, $start, $e->id);
         DB::table('personal_events')->where('id', $e->id)->update([
             'starts_at' => $start->utc()->format('Y-m-d H:i:s'), 'ends_at' => $start->addMinutes($type->minutes)->utc()->format('Y-m-d H:i:s'), 'updated_at' => now(),
@@ -144,7 +144,7 @@ class ReceptionistApiController extends Controller
             'types' => 'present|array|max:30', 'types.*.slug' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9-]+$/'], 'types.*.name' => 'required|string|max:120',
             'types.*.minutes' => 'required|integer|between:5,480', 'types.*.description' => 'nullable|string|max:300', 'types.*.active' => 'required|boolean',
         ]);
-        abort_if(count(array_unique(array_column($d['types'], 'slug'))) !== count($d['types']), 422, 'Each type needs its own short name.');
+        abort_if(count(array_unique(array_column($d['types'], 'slug'))) !== count($d['types']), 422, __('Each type needs its own short name.'));
         $uid = (string) $r->user()->id;
         DB::transaction(function () use ($uid, $d) {
             DB::table('receptionist_profiles')->updateOrInsert(['user_id' => $uid], $d['profile'] + ['updated_at' => now(), 'created_at' => now()]);
@@ -174,7 +174,7 @@ class ReceptionistApiController extends Controller
     private function type(Request $r, string $slug): object
     {
         $t = DB::table('appointment_types')->where('user_id', $r->user()->id)->where('slug', $slug)->where('active', true)->first();
-        abort_unless($t, 404, 'There is no such appointment type.');
+        abort_unless($t, 404, __('There is no such appointment type.'));
 
         return $t;
     }
@@ -201,7 +201,7 @@ class ReceptionistApiController extends Controller
             }
         }
         $ok = collect($slots)->contains(fn ($s) => CarbonImmutable::parse($s['starts_at'])->equalTo($start));
-        abort_unless($ok, 409, 'That time is not free.');
+        abort_unless($ok, 409, __('That time is not free.'));
     }
 
     private function mine(string $uid, string $phone): array
@@ -214,7 +214,7 @@ class ReceptionistApiController extends Controller
     private function callerEvent(string $uid, string $id, string $phone): object
     {
         $e = collect($this->mine($uid, $phone))->firstWhere('id', $id);
-        abort_unless($e, 404, 'That appointment is not yours.');
+        abort_unless($e, 404, __('That appointment is not yours.'));
 
         return DB::table('personal_events')->find($id);
     }

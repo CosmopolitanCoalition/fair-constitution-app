@@ -127,10 +127,10 @@ class MediaDetails
     public function setSource(string $userId, string $id, bool $on): ?string
     {
         if (! in_array($id, DetailSources::IDS, true)) {
-            return 'That source is not known.';
+            return __('That source is not known.');
         }
 
-        return app(DetailSources::class)->set($userId, $id, $on) ? null : 'Details are not set up on this box yet.';
+        return app(DetailSources::class)->set($userId, $id, $on) ? null : __('Details are not set up on this box yet.');
     }
 
     /** Milliseconds between two catalogue calls. MEDIA_DETAILS_DELAY_MS sets it. */
@@ -173,10 +173,10 @@ class MediaDetails
     public function needKey(?string $kind = null): string
     {
         if ($kind === 'album' && ! app()->bound(DetailsProvider::class)) {
-            return 'Album details are off. Turn on the album source on the details page.';
+            return __('Album details are off. Turn on the album source on the details page.');
         }
 
-        return 'Details need a key. Add your own key for '.$this->provider()->name().' under Connected services.';
+        return __('Details need a key. Add your own key for :name under Connected services.', ['name' => $this->provider()->name()]);
     }
 
     // ── Reading ──────────────────────────────────────────────────────────────────────────────
@@ -344,10 +344,10 @@ class MediaDetails
     public function start(string $userId): ?string
     {
         if (! $this->ready()) {
-            return 'Details are not set up on this box yet.';
+            return __('Details are not set up on this box yet.');
         }
         if ($this->folder->root($userId) === null) {
-            return 'Your media folder is not connected. Connect it under Connected services.';
+            return __('Your media folder is not connected. Connect it under Connected services.');
         }
         if ($this->readyKinds($userId) === []) {
             return $this->needKey();
@@ -400,12 +400,12 @@ class MediaDetails
     public function stop(string $userId): ?string
     {
         if (! $this->ready()) {
-            return 'Details are not set up on this box yet.';
+            return __('Details are not set up on this box yet.');
         }
         $n = DB::table(self::RUNS)->where('user_id', $userId)->whereIn('state', self::ACTIVE)
-            ->update(['state' => 'stopped', 'resume_at' => null, 'message' => 'Stopped. Start goes on from here.', 'updated_at' => now()]);
+            ->update(['state' => 'stopped', 'resume_at' => null, 'message' => __('Stopped. Start goes on from here.'), 'updated_at' => now()]);
 
-        return $n > 0 ? null : 'No lookup is running.';
+        return $n > 0 ? null : __('No lookup is running.');
     }
 
     /**
@@ -478,7 +478,7 @@ class MediaDetails
             $wait = max(1, (int) ($out['retry_after'] ?? 10));
             // A stop pressed during the call stays a stop.
             DB::table(self::RUNS)->where('user_id', $userId)->whereIn('state', self::ACTIVE)->update(['state' => 'waiting', 'resume_at' => now()->addSeconds($wait),
-                'message' => 'The catalogue asked to wait. The lookup goes on by itself after the time shown.', 'updated_at' => now()]);
+                'message' => __('The catalogue asked to wait. The lookup goes on by itself after the time shown.'), 'updated_at' => now()]);
 
             return ['more' => true, 'wait_ms' => $wait * 1000];
         }
@@ -488,7 +488,7 @@ class MediaDetails
             return $none;
         }
         if ($out['status'] === 'refused') {
-            $this->halt($userId, 'stopped', 'The catalogue refused your key. Check it under Connected services, then press Start.');
+            $this->halt($userId, 'stopped', __('The catalogue refused your key. Check it under Connected services, then press Start.'));
 
             return $none;
         }
@@ -513,7 +513,7 @@ class MediaDetails
     {
         $root = $this->folder->root($userId);
         if ($root === null) {
-            $this->halt($userId, 'failed', 'The media folder is not connected.');
+            $this->halt($userId, 'failed', __('The media folder is not connected.'));
 
             return;
         }
@@ -656,7 +656,7 @@ class MediaDetails
             return ['status' => $s['status'], 'retry_after' => $s['retry_after']];
         }
         if ($s['status'] !== 'ok') {
-            return $this->failRow($row, 'The catalogue did not answer.');
+            return $this->failRow($row, __('The catalogue did not answer.'));
         }
         $best = self::best($s['results'], (string) $row->query_title, $row->query_year !== null ? (int) $row->query_year : null);
         if ($best === null) {
@@ -681,7 +681,7 @@ class MediaDetails
             return ['status' => $d['status'], 'retry_after' => $d['retry_after']];
         }
         if ($d['status'] !== 'ok' || ! is_array($d['details'])) {
-            return $picked ? ['status' => 'failed', 'retry_after' => null] : $this->failRow($row, 'The catalogue did not give the details.');
+            return $picked ? ['status' => 'failed', 'retry_after' => null] : $this->failRow($row, __('The catalogue did not give the details.'));
         }
         $details = $d['details'];
         $root = $this->folder->root($userId);
@@ -888,7 +888,7 @@ class MediaDetails
             }
         }
 
-        return 'The catalogue has no details for this kind of item.';
+        return __('The catalogue has no details for this kind of item.');
     }
 
     /** Puts the result the person picked in place of the match. Returns null when done, else why not. */
@@ -899,7 +899,7 @@ class MediaDetails
             return $this->notReady($userId, (string) $row->kind);
         }
         if (! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $ref)) {
-            return 'That result is not known.';
+            return __('That result is not known.');
         }
         $out = $this->apply($userId, $row, $p, $ref, true);
 
@@ -933,10 +933,10 @@ class MediaDetails
     private function said(string $status, ?int $retryAfter): string
     {
         return match ($status) {
-            'limited' => 'The catalogue asks to wait. Try again in '.max(1, (int) $retryAfter).' seconds.',
+            'limited' => __('The catalogue asks to wait. Try again in :value seconds.', ['value' => max(1, (int) $retryAfter)]),
             'no_key' => $this->needKey(),
-            'refused' => 'The catalogue refused your key. Check it under Connected services.',
-            default => 'The catalogue did not answer. Try again later.',
+            'refused' => __('The catalogue refused your key. Check it under Connected services.'),
+            default => __('The catalogue did not answer. Try again later.'),
         };
     }
 }

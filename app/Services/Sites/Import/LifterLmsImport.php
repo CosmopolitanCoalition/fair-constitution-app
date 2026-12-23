@@ -69,10 +69,10 @@ class LifterLmsImport
     public function start(User $by, string $ownerType, string $ownerId, string $jsonPath, string $sourceName): string
     {
         if (! $this->ready()) {
-            throw new SiteRefused('This box is not ready for course imports yet.');
+            throw new SiteRefused(__('This box is not ready for course imports yet.'));
         }
         if (! $this->owners->mayEdit($by, $ownerType, $ownerId)) {
-            throw new SiteRefused('You cannot import a course for that owner.');
+            throw new SiteRefused(__('You cannot import a course for that owner.'));
         }
         $courses = $this->courses($jsonPath);
         $sha = (string) hash_file('sha256', $jsonPath);
@@ -103,7 +103,7 @@ class LifterLmsImport
     {
         $row = DB::table('site_imports')->where('id', $importId)->where('kind', 'lifterlms')->first();
         if ($row === null || (string) $row->created_by !== (string) $by->getKey()) {
-            throw new SiteRefused('That import was not found.');
+            throw new SiteRefused(__('That import was not found.'));
         }
         $report = json_decode((string) ($row->report ?? ''), true) ?: self::emptyReport();
         if ((string) $row->state === 'done') {
@@ -192,7 +192,7 @@ class LifterLmsImport
                 foreach ($lessons as $li => $lesson) {
                     $ordering++;
                     if (++$lessonsSeen > self::MAX_LESSONS) {
-                        $report['other'][] = 'An import makes up to '.self::MAX_LESSONS.' lessons; the rest was left out.';
+                        $report['other'][] = __('An import makes up to :max_lessons lessons; the rest was left out.', ['max_lessons' => self::MAX_LESSONS]);
                         break 3;
                     }
                     $ref = $courseRef.'/lesson-'.(string) ($lesson['id'] ?? $si.'-'.$li);
@@ -219,7 +219,7 @@ class LifterLmsImport
         }
         $report['media_not_mapped'] = array_values(array_unique($report['media_not_mapped'], SORT_REGULAR));
         DB::table('site_imports')->where('id', $row->id)->update([
-            'state' => 'done', 'done_items' => $done, 'report' => json_encode($report), 'message' => sprintf('Done in %d s. Nothing is published.', (int) (microtime(true) - $start)), 'updated_at' => now(),
+            'state' => 'done', 'done_items' => $done, 'report' => json_encode($report), 'message' => __('Done in :value s. Nothing is published.', ['value' => (int) (microtime(true) - $start)]), 'updated_at' => now(),
         ]);
 
         return $report;
@@ -249,7 +249,7 @@ class LifterLmsImport
         }
         foreach (['video_embed' => 'video embed', 'audio_embed' => 'audio embed'] as $field => $words) {
             if (trim((string) ($lesson[$field] ?? '')) !== '') {
-                $notMapped[] = $words.' '.mb_substr(trim((string) $lesson[$field]), 0, 200).' (left out; a lesson body keeps text and pictures)';
+                $notMapped[] = __(':words :lesson (left out; a lesson body keeps text and pictures)', ['words' => $words, 'lesson' => mb_substr(trim((string) $lesson[$field]), 0, 200)]);
             }
         }
         if (! empty($lesson['assignment']) && ($lesson['assignment_enabled'] ?? 'yes') !== 'no') {
@@ -457,16 +457,16 @@ class LifterLmsImport
     {
         $size = (int) @filesize($jsonPath);
         if ($size <= 0 || $size > self::MAX_BYTES) {
-            throw new SiteRefused('The course file is empty or larger than '.(self::MAX_BYTES / 1024 / 1024).' MB.');
+            throw new SiteRefused(__('The course file is empty or larger than :max_bytes MB.', ['max_bytes' => self::MAX_BYTES / 1024 / 1024]));
         }
         $data = json_decode((string) file_get_contents($jsonPath), true, 64);
         if (! is_array($data)) {
-            throw new SiteRefused('This file is not a LifterLMS course export.');
+            throw new SiteRefused(__('This file is not a LifterLMS course export.'));
         }
         $courses = isset($data['courses']) && is_array($data['courses']) ? array_values(array_filter($data['courses'], 'is_array')) : [$data];
         foreach ($courses as $c) {
             if (! is_array($c['sections'] ?? null) || ! isset($c['title'])) {
-                throw new SiteRefused('This file is not a LifterLMS course export.');
+                throw new SiteRefused(__('This file is not a LifterLMS course export.'));
             }
         }
 

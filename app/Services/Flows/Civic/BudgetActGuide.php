@@ -167,7 +167,7 @@ final class BudgetActGuide
         $budget = $leg !== null ? $this->newest($leg) : null;
         $vote = $budget !== null ? $this->vote($budget) : null;
         if ($vote === null || $vote->status !== ChamberVote::STATUS_OPEN) {
-            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => 'No vote on a budget of this chamber is open now.', 'citation' => 'Art. II §9'];
+            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => __('No vote on a budget of this chamber is open now.'), 'citation' => 'Art. II §9'];
         }
 
         return CivicFiling::file('F-LEG-004', $holder->user, ['vote_id' => (string) $vote->id, 'value' => $value]);

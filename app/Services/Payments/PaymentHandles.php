@@ -55,27 +55,27 @@ class PaymentHandles
         $value = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value));
         switch ($kind) {
             case 'payment_link':
-                return self::httpsLink($value) ?? 'A payment link is a full address that starts with https://.';
+                return self::httpsLink($value) ?? __('A payment link is a full address that starts with https://.');
             case 'zelle':
                 if (filter_var($value, FILTER_VALIDATE_EMAIL) && mb_strlen($value) <= 120) {
                     return ['text' => $value, 'url' => null];
                 }
 
-                return preg_match('/^\+?[0-9 ().-]{7,20}$/', $value) ? ['text' => $value, 'url' => null] : 'Enter the email address or the phone number you use with Zelle.';
+                return preg_match('/^\+?[0-9 ().-]{7,20}$/', $value) ? ['text' => $value, 'url' => null] : __('Enter the email address or the phone number you use with Zelle.');
             case 'cash_app':
                 return preg_match('/^\$?([A-Za-z][A-Za-z0-9_-]{0,19})$/', $value, $m)
-                    ? ['text' => '$'.$m[1], 'url' => 'https://cash.app/$'.$m[1]] : 'A Cash App tag is a letter followed by up to 19 letters or digits.';
+                    ? ['text' => '$'.$m[1], 'url' => 'https://cash.app/$'.$m[1]] : __('A Cash App tag is a letter followed by up to 19 letters or digits.');
             case 'paypal_me':
                 return preg_match('#^(?:https://)?(?:www\.)?(?:paypal\.me/)?([A-Za-z0-9]{1,20})/?$#i', $value, $m)
-                    ? ['text' => 'paypal.me/'.$m[1], 'url' => 'https://paypal.me/'.$m[1]] : 'Enter your PayPal.me name or your paypal.me link.';
+                    ? ['text' => 'paypal.me/'.$m[1], 'url' => 'https://paypal.me/'.$m[1]] : __('Enter your PayPal.me name or your paypal.me link.');
             case 'venmo':
                 return preg_match('/^@?([A-Za-z0-9_-]{5,30})$/', $value, $m)
-                    ? ['text' => '@'.$m[1], 'url' => 'https://venmo.com/u/'.$m[1]] : 'A Venmo name is 5 to 30 letters, digits, dashes or underscores.';
+                    ? ['text' => '@'.$m[1], 'url' => 'https://venmo.com/u/'.$m[1]] : __('A Venmo name is 5 to 30 letters, digits, dashes or underscores.');
             case 'bank_note':
-                return $value !== '' && mb_strlen($value) <= 300 ? ['text' => $value, 'url' => null] : 'Write the bank transfer note in 300 characters or fewer.';
+                return $value !== '' && mb_strlen($value) <= 300 ? ['text' => $value, 'url' => null] : __('Write the bank transfer note in 300 characters or fewer.');
         }
 
-        return 'That kind of handle is not known.';
+        return __('That kind of handle is not known.');
     }
 
     /** An https address with a host and no user name or password in it, or null. */
@@ -96,17 +96,17 @@ class PaymentHandles
     public function add(User $by, string $ownerType, string $ownerId, string $kind, string $label, string $value, string $audience): ?string
     {
         if (! $this->ready()) {
-            return 'Payment handles are not set up on this box yet.';
+            return __('Payment handles are not set up on this box yet.');
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
-            return 'You do not manage that holder.';
+            return __('You do not manage that holder.');
         }
         if (! in_array($kind, self::KINDS, true)) {
-            return 'That kind of handle is not known.';
+            return __('That kind of handle is not known.');
         }
         $label = trim($label);
         if ($label === '' || mb_strlen($label) > 60) {
-            return 'Give the handle a name of 60 characters or fewer.';
+            return __('Give the handle a name of 60 characters or fewer.');
         }
         $clean = self::clean($kind, $value);
         if (is_string($clean)) {
@@ -114,11 +114,11 @@ class PaymentHandles
         }
         $person = $ownerType === 'user';
         if (! in_array($audience, $person ? self::PERSON_START : self::HOLDER_AUDIENCES, true)) {
-            return 'Choose who sees the handle.';
+            return __('Choose who sees the handle.');
         }
         $count = DB::table('payment_handles')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->whereNull('deleted_at')->count();
         if ($count >= self::PER_HOLDER) {
-            return 'Remove a handle before you add another one.';
+            return __('Remove a handle before you add another one.');
         }
         $id = (string) Str::uuid();
         DB::table('payment_handles')->insert([
@@ -145,13 +145,13 @@ class PaymentHandles
     {
         $row = $this->managed($by, $id);
         if ($row === null) {
-            return 'That handle was not found.';
+            return __('That handle was not found.');
         }
         if ($row->owner_type === 'user') {
-            return 'Use "Who can see this" to change who sees your own handle.';
+            return __('Use "Who can see this" to change who sees your own handle.');
         }
         if (! in_array($audience, self::HOLDER_AUDIENCES, true)) {
-            return 'Choose who sees the handle.';
+            return __('Choose who sees the handle.');
         }
         DB::table('payment_handles')->where('id', $id)->update(['audience' => $audience, 'updated_at' => now()]);
 
@@ -162,7 +162,7 @@ class PaymentHandles
     {
         $row = $this->managed($by, $id);
         if ($row === null) {
-            return 'That handle was not found.';
+            return __('That handle was not found.');
         }
         DB::table('payment_handles')->where('id', $id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         $this->audience->forget(self::AUDIENCE_KIND, $id);

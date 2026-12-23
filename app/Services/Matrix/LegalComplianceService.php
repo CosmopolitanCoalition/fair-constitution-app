@@ -49,7 +49,7 @@ class LegalComplianceService
     ): array {
         if (! $operator->isActive()) {
             throw new ConstitutionalViolation(
-                'Only an ACTIVE operator account may exercise the physical-law compliance floor.',
+                __('Only an ACTIVE operator account may exercise the physical-law compliance floor.'),
                 'physical-law compliance floor'
             );
         }

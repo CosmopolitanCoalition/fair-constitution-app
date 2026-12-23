@@ -56,7 +56,7 @@ class ShareTrade implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A share trade is an act of a person. The system trades none.',
+                __('A share trade is an act of a person. The system trades none.'),
                 'CGA Forms Catalog (F-IND-021)'
             );
         }
@@ -73,7 +73,7 @@ class ShareTrade implements FormHandler
             'buy_shares'   => $this->trades->buy($actor, (string) ($payload['offer_id'] ?? '')),
             'cancel_offer' => $this->trades->cancel($actor, (string) ($payload['offer_id'] ?? '')),
             default        => throw new ConstitutionalViolation(
-                "Unknown F-IND-021 action [{$action}].",
+                __('Unknown F-IND-021 action [:action].', ['action' => $action]),
                 'CGA Forms Catalog (F-IND-021)'
             ),
         });

@@ -62,7 +62,7 @@ class WarDeclaration implements FormHandler
             'legislature_id' => (string) $legislature->id,
             'jurisdiction_id' => (string) $legislature->jurisdiction_id,
             'title' => $title,
-            'note' => 'A supermajority chamber vote is open. The declaration stands only if every chamber adopts it.',
+            'note' => __('A supermajority chamber vote is open. The declaration stands only if every chamber adopts it.'),
         ] + $opened;
     }
 }

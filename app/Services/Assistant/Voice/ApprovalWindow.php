@@ -90,7 +90,7 @@ class ApprovalWindow
         Cache::forget(self::key($userId));
         $a = DB::table('assistant_approvals')->where('id', $w['approval'])->where('user_id', $userId)->first();
         if (! $a || $a->status !== 'pending' || now()->greaterThan($a->expires_at)) {
-            return ['said' => 'That request is no longer waiting.', 'tool' => null];
+            return ['said' => __('That request is no longer waiting.'), 'tool' => null];
         }
         // Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a high risk request is confirmed by voice
         // only after its read-back through this key, and only by a clear yes of the closed list (SpokenConfirmation).
@@ -107,7 +107,7 @@ class ApprovalWindow
             $confirm->forget($userId);
         }
         if (! app(Approvals::class)->decide($userId, (string) $a->id, $yes, 'voice')) {
-            return ['said' => 'That request is no longer waiting.', 'tool' => null];
+            return ['said' => __('That request is no longer waiting.'), 'tool' => null];
         }
         if (! $yes) {
             return ['said' => 'Rejected.', 'tool' => null];

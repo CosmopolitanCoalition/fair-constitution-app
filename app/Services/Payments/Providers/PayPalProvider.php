@@ -65,19 +65,19 @@ final class PayPalProvider implements PaymentProvider
         $clientId = trim((string) ($in['client_id'] ?? ($old['settings']['client_id'] ?? '')));
         $mode = (string) ($in['mode'] ?? ($old['mode'] ?? 'sandbox'));
         if (! isset(self::API[$mode])) {
-            return 'Choose sandbox or live.';
+            return __('Choose sandbox or live.');
         }
         if (! preg_match(self::ID_PATTERN, $clientId)) {
-            return 'Enter the client id of your PayPal app.';
+            return __('Enter the client id of your PayPal app.');
         }
         if ($key === '' && $first) {
-            return 'Enter the client secret of your PayPal app.';
+            return __('Enter the client secret of your PayPal app.');
         }
         if ($key !== '' && ! preg_match(self::ID_PATTERN, $key)) {
-            return 'That does not look like a PayPal client secret.';
+            return __('That does not look like a PayPal client secret.');
         }
         if ($signing !== '' && ! preg_match(self::WEBHOOK_PATTERN, $signing)) {
-            return 'A PayPal webhook id is capital letters and digits.';
+            return __('A PayPal webhook id is capital letters and digits.');
         }
 
         return ['key' => $key !== '' ? $key : null, 'signing' => $signing !== '' ? $signing : null, 'mode' => $mode, 'settings' => ['client_id' => $clientId]];
@@ -86,11 +86,11 @@ final class PayPalProvider implements PaymentProvider
     public function checkout(array $account, string $key, array $button, int $amountMinor, string $returnUrl): array
     {
         if ($button['interval'] !== 'once') {
-            return ['ok' => false, 'message' => 'A PayPal button takes one-time payments only.'];
+            return ['ok' => false, 'message' => __('A PayPal button takes one-time payments only.')];
         }
         $token = $this->token($account, $key);
         if ($token === null) {
-            return ['ok' => false, 'message' => 'PayPal refused the app details. The owner can check them.'];
+            return ['ok' => false, 'message' => __('PayPal refused the app details. The owner can check them.')];
         }
         $order = [
             'intent' => 'CAPTURE',
@@ -107,7 +107,7 @@ final class PayPalProvider implements PaymentProvider
         try {
             $r = Http::timeout(15)->acceptJson()->withToken($token)->post($this->base($account).self::ORDERS_PATH, $order);
         } catch (\Throwable) {
-            return ['ok' => false, 'message' => 'PayPal did not answer. Try again later.'];
+            return ['ok' => false, 'message' => __('PayPal did not answer. Try again later.')];
         }
         $url = null;
         foreach ((array) $r->json('links', []) as $link) {
@@ -117,7 +117,7 @@ final class PayPalProvider implements PaymentProvider
             }
         }
         if (! $r->successful() || $url === null) {
-            return ['ok' => false, 'message' => 'PayPal refused the request. The owner can check the app details.'];
+            return ['ok' => false, 'message' => __('PayPal refused the request. The owner can check the app details.')];
         }
 
         return ['ok' => true, 'url' => $url, 'ref' => (string) $r->json('id', '')];

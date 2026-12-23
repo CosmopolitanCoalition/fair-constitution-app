@@ -49,7 +49,7 @@ class EndorsementRequest implements FormHandler
 
         if ($organization === null) {
             throw new ConstitutionalViolation(
-                'F-CAN-002 targets an unknown or inactive organization.',
+                __('F-CAN-002 targets an unknown or inactive organization.'),
                 'CGA Forms Catalog (F-CAN-002)'
             );
         }
@@ -61,7 +61,7 @@ class EndorsementRequest implements FormHandler
 
         if ($duplicate) {
             throw new ConstitutionalViolation(
-                'An endorsement request to this organization already exists for this candidacy.',
+                __('An endorsement request to this organization already exists for this candidacy.'),
                 'CGA Forms Catalog (F-CAN-002)'
             );
         }

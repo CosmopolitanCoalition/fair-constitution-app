@@ -58,25 +58,25 @@ class LinkedShareServe
         $type = LinkedItems::typeOf($kind);
         $row = $type !== null ? LinkedItems::row($type, $itemId) : null;
         if ($row === null) {
-            return 'Choose what you want to share.';
+            return __('Choose what you want to share.');
         }
         $owner = LinkedItems::ownerKind($row);
         if ($owner === null) {
-            return 'An organization owns this. Its officers decide how it is shared.';
+            return __('An organization owns this. Its officers decide how it is shared.');
         }
         $found = $this->links->linksOf($by, $linkId);
         if ($found === []) {
-            return 'There is no link here. Sharing needs an approved link first.';
+            return __('There is no link here. Sharing needs an approved link first.');
         }
         $link = $found[0]['link'];
         if ($owner === 'individual' && (string) ($row->user_id ?? '') !== (string) $by->id) {
-            return 'Only the owner of this can share it.';
+            return __('Only the owner of this can share it.');
         }
         if ($owner === 'household' && ((string) $link->kind !== 'household' || (string) $link->target_id !== (string) $row->household_id)) {
-            return 'A household shares its own things under a link to that household.';
+            return __('A household shares its own things under a link to that household.');
         }
         if ($kind === 'note' && LockedArea::isLocked((string) ($row->user_id ?? ''), 'note', (string) $row->id)) {
-            return 'This note is locked. Unlock it first.';
+            return __('This note is locked. Unlock it first.');
         }
 
         // The ledger checks the link, its scope, the side of the owner, and signs the grant.

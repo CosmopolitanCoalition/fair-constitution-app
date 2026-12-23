@@ -16,7 +16,7 @@ class PageAbandoned extends RuntimeException
         public readonly int $elapsedMs,
         public readonly int $budgetMs,
     ) {
-        parent::__construct("The page stopped ({$reason}) after {$elapsedMs} ms.");
+        parent::__construct(__('The page stopped (:reason) after :elapsed_ms ms.', ['reason' => $reason, 'elapsed_ms' => $elapsedMs]));
     }
 
     /** Returning true tells the error handler that this exception is already recorded. */

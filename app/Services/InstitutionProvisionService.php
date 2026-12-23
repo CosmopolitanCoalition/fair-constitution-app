@@ -246,7 +246,7 @@ class InstitutionProvisionService
     public static function assertStep(string $step): void
     {
         if (! in_array($step, self::STEPS, true)) {
-            throw new \InvalidArgumentException("Unknown provisioning step [{$step}].");
+            throw new \InvalidArgumentException(__('Unknown provisioning step [:step].', ['step' => $step]));
         }
     }
 

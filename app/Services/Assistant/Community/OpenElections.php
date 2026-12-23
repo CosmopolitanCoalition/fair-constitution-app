@@ -46,7 +46,7 @@ final class OpenElections
             ->get(['id', 'jurisdiction_id', 'kind', 'status', 'finalist_cutoff_at', 'ranked_opens_at', 'ranked_closes_at'])
             ->sortBy(fn ($e) => $rank[(string) $e->jurisdiction_id]['rank'])->values();
         if ($rows->isEmpty()) {
-            return ['text' => 'No election is open for you now. Page: '.self::PAGE, 'data' => ['elections' => [], 'href' => self::PAGE]];
+            return ['text' => __('No election is open for you now. Page: :page', ['page' => self::PAGE]), 'data' => ['elections' => [], 'href' => self::PAGE]];
         }
 
         $zone = $this->places->zone($userId);
@@ -61,11 +61,11 @@ final class OpenElections
             $href = self::PAGE.'/'.$e->id;
             $time = PersonPlaces::when($at, $zone);
             $lines[] = '- '.$rank[(string) $e->jurisdiction_id]['name'].', '.Election::kindLabel((string) $e->kind).'. '.$stage.'. '
-                .($time !== null ? $verb.' '.$time.'.' : 'No closing time is set.').' Page: '.$href;
+                .($time !== null ? $verb.' '.$time.'.' : __('No closing time is set.')).' Page: '.$href;
             $data[] = ['id' => (string) $e->id, 'jurisdiction_id' => (string) $e->jurisdiction_id, 'status' => (string) $e->status,
                 'phase' => ElectionController::phase((string) $e->status), 'target_at' => PersonPlaces::iso($at), 'href' => $href];
         }
 
-        return ['text' => "Elections open for you now:\n".implode("\n", $lines), 'data' => ['elections' => $data, 'href' => self::PAGE]];
+        return ['text' => __("Elections open for you now:\n:lines", ['lines' => implode("\n", $lines)]), 'data' => ['elections' => $data, 'href' => self::PAGE]];
     }
 }

@@ -46,7 +46,7 @@ class MinutesDraftBuilder
     {
         $session = DB::table('legislature_sessions')->where('id', $sessionId)->first();
         if ($session === null) {
-            throw new InvalidArgumentException('Unknown session.');
+            throw new InvalidArgumentException(__('Unknown session.'));
         }
 
         $attendanceRows = DB::table('session_attendance')->where('session_id', $sessionId)->get(['member_id', 'status']);
@@ -339,18 +339,18 @@ class MinutesDraftBuilder
     {
         $lines = [];
         $lines[] = 'Minutes of session '.$head['session_no'];
-        $lines[] = 'This part is read from the record. Its counts cannot be edited.';
-        $lines[] = 'Opened: '.($head['opened_at'] ?? 'not opened').'. Closed: '.($head['adjourned_at'] ?? 'when these minutes are published').'.';
+        $lines[] = __('This part is read from the record. Its counts cannot be edited.');
+        $lines[] = __('Opened: :opened_at. Closed: :adjourned_at.', ['opened_at' => $head['opened_at'] ?? 'not opened', 'adjourned_at' => $head['adjourned_at'] ?? 'when these minutes are published']);
         $present = $attendance['present'] + $attendance['compelled'];
         $quorum = match ($head['quorum_met']) {
             true => 'met',
             false => 'not met',
             default => 'not counted',
         };
-        $lines[] = 'Quorum: '.$quorum.'. '.$present.' of '.($head['serving_at_open'] ?? count($attendance['members'])).' serving members present. Quorum needs '.($head['quorum_required'] ?? '-').'.';
+        $lines[] = __('Quorum: :quorum. :present of :serving_at_open serving members present. Quorum needs :quorum_required.', ['quorum' => $quorum, 'present' => $present, 'serving_at_open' => ($head['serving_at_open'] ?? count($attendance['members'])), 'quorum_required' => $head['quorum_required'] ?? '-']);
         if (($head['guests_present'] ?? 0) > 0) {
             // Guests have no account and no seat. They hold no act in the minutes, only this count.
-            $lines[] = 'Guests present: '.$head['guests_present'].'.';
+            $lines[] = __('Guests present: :guests_present.', ['guests_present' => $head['guests_present']]);
         }
         $lines[] = '';
         $lines[] = 'Attendance';
@@ -366,7 +366,7 @@ class MinutesDraftBuilder
         $lines[] = '';
         $lines[] = 'Proceedings, in the order they happened';
         if ($events === []) {
-            $lines[] = 'No motion, vote or act was recorded.';
+            $lines[] = __('No motion, vote or act was recorded.');
         }
         $n = 0;
         foreach ($events as $event) {
@@ -386,10 +386,10 @@ class MinutesDraftBuilder
                         'type_b' => 'Equal chamber',
                         default => 'Count',
                     };
-                    $lines[] = '   '.$label.': yes '.$lane['yes'].', no '.$lane['no'].', abstain '.$lane['abstain'].'. Needed '.$lane['required_yes'].' yes of '.$lane['serving'].' serving.';
+                    $lines[] = __('   :label: yes :yes, no :no, abstain :abstain. Needed :required_yes yes of :serving serving.', ['label' => $label, 'yes' => $lane['yes'], 'no' => $lane['no'], 'abstain' => $lane['abstain'], 'required_yes' => $lane['required_yes'], 'serving' => $lane['serving']]);
                 }
                 if ($event['speaker_tiebreak']) {
-                    $lines[] = '   The Speaker broke a tie.';
+                    $lines[] = '   '.__('The Speaker broke a tie.');
                 }
                 if ($event['roll_call'] !== []) {
                     $groups = [];
@@ -400,7 +400,7 @@ class MinutesDraftBuilder
                     foreach ($groups as $value => $who) {
                         $parts[] = $value.': '.implode(', ', $who);
                     }
-                    $lines[] = '   Roll call. '.implode('. ', $parts).'.';
+                    $lines[] = '   '.__('Roll call. :parts.', ['parts' => implode('. ', $parts)]);
                 }
             } else {
                 $lines[] = $n.'. '.$when.'Act adopted: '.$event['title'].' ('.str_replace('_', ' ', $event['vote_type']).').';

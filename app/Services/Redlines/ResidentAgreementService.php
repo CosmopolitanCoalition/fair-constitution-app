@@ -38,7 +38,7 @@ class ResidentAgreementService
 
         if ($others === []) {
             throw new ConstitutionalViolation(
-                'An agreement needs at least one other party. A contract with yourself is not one.',
+                __('An agreement needs at least one other party. A contract with yourself is not one.'),
                 'Art. I'
             );
         }
@@ -99,12 +99,12 @@ class ResidentAgreementService
 
         if ($signer === null) {
             throw new ConstitutionalViolation(
-                'Only a named party to this agreement may sign it.',
+                __('Only a named party to this agreement may sign it.'),
                 'Art. I'
             );
         }
         if ($signer->signed_at !== null) {
-            throw new RuntimeException('You have already signed this agreement.');
+            throw new RuntimeException(__('You have already signed this agreement.'));
         }
 
         $allSigned = false;

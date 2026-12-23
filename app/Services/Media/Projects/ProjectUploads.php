@@ -67,14 +67,14 @@ class ProjectUploads
     {
         $p = $this->managed($user, $projectId);
         if ($p->status !== 'active') {
-            throw new VideoUploadRefused('archived', 'Bring the project back from the archive first.');
+            throw new VideoUploadRefused('archived', __('Bring the project back from the archive first.'));
         }
         $name = MediaOwnerFolder::safeName($filename, 'recording');
         if (PersonalMediaFolder::kind($name) === null) {
-            throw new VideoUploadRefused('bad_kind', 'Choose a sound or video file.');
+            throw new VideoUploadRefused('bad_kind', __('Choose a sound or video file.'));
         }
         if ($total < 1) {
-            throw new VideoUploadRefused('empty', 'This file is empty.');
+            throw new VideoUploadRefused('empty', __('This file is empty.'));
         }
         $root = $this->root($p);
         $me = (string) $user->getKey();
@@ -101,7 +101,7 @@ class ProjectUploads
         $pending = (int) DB::table(self::TABLE)->where('project_id', $p->id)->where('status', 'open')
             ->sum(DB::raw('total_bytes - received_bytes'));
         if ($free !== false && $total > (int) $free - $pending) {
-            throw new VideoUploadRefused('no_room', 'The media folder has no room left for this file.');
+            throw new VideoUploadRefused('no_room', __('The media folder has no room left for this file.'));
         }
 
         $id = (string) Str::uuid();
@@ -135,20 +135,20 @@ class ProjectUploads
         $row = $this->mine($user, $p, $uploadId);
         $size = is_file($chunkPath) ? (int) filesize($chunkPath) : 0;
         if ($size < 1) {
-            throw new VideoUploadRefused('empty', 'This piece of the file is empty.');
+            throw new VideoUploadRefused('empty', __('This piece of the file is empty.'));
         }
         if ($size > $this->chunkBytes()) {
-            throw new VideoUploadRefused('piece_too_big', 'This piece is larger than the box accepts.', 413, ['chunk_bytes' => $this->chunkBytes()]);
+            throw new VideoUploadRefused('piece_too_big', __('This piece is larger than the box accepts.'), 413, ['chunk_bytes' => $this->chunkBytes()]);
         }
         if ($row->status !== 'open') {
-            throw new VideoUploadRefused('closed', 'This upload is closed. Start it again.', 409);
+            throw new VideoUploadRefused('closed', __('This upload is closed. Start it again.'), 409);
         }
         $root = $this->root($p);
         $part = $this->partPath($root, (string) $row->id);
 
         $handle = @fopen($part, 'c+b');
         if ($handle === false) {
-            throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
+            throw new VideoUploadRefused('disk', __('The box could not write the file.'), 500);
         }
         try {
             // One piece at a time for one file. The row is read again under the lock, so two
@@ -156,14 +156,14 @@ class ProjectUploads
             flock($handle, LOCK_EX);
             $fresh = DB::table(self::TABLE)->where('id', $row->id)->first();
             if ($fresh === null || $fresh->status !== 'open') {
-                throw new VideoUploadRefused('closed', 'This upload is closed. Start it again.', 409);
+                throw new VideoUploadRefused('closed', __('This upload is closed. Start it again.'), 409);
             }
             $received = (int) $fresh->received_bytes;
             if ($offset !== $received) {
-                throw new VideoUploadRefused('offset', 'The box waits for another part of the file.', 409, ['received_bytes' => $received]);
+                throw new VideoUploadRefused('offset', __('The box waits for another part of the file.'), 409, ['received_bytes' => $received]);
             }
             if ($received + $size > (int) $fresh->total_bytes) {
-                throw new VideoUploadRefused('too_long', 'The file is longer than its stated size.', 422, ['received_bytes' => $received]);
+                throw new VideoUploadRefused('too_long', __('The file is longer than its stated size.'), 422, ['received_bytes' => $received]);
             }
             // Cut the file back to the counted bytes, then add the piece. A piece that was half
             // written before a crash is dropped here.
@@ -177,7 +177,7 @@ class ProjectUploads
             fflush($handle);
             if ($copied !== $size) {
                 ftruncate($handle, $received);
-                throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
+                throw new VideoUploadRefused('disk', __('The box could not write the file.'), 500);
             }
             $received += $size;
             DB::table(self::TABLE)->where('id', $fresh->id)->update(['received_bytes' => $received, 'updated_at' => now()]);
@@ -220,14 +220,14 @@ class ProjectUploads
     private function managed(User $user, string $projectId): object
     {
         if (! $this->ready()) {
-            throw new VideoUploadRefused('not_ready', 'This box needs a database update before that can be saved.', 503);
+            throw new VideoUploadRefused('not_ready', __('This box needs a database update before that can be saved.'), 503);
         }
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
-            throw new VideoUploadRefused('not_found', 'That project was not found.', 404);
+            throw new VideoUploadRefused('not_found', __('That project was not found.'), 404);
         }
         if (! $this->projects->manages($user, $p)) {
-            throw new VideoUploadRefused('managers_only', 'Only the owner of the project changes it. For an organization that is an officer.', 403);
+            throw new VideoUploadRefused('managers_only', __('Only the owner of the project changes it. For an organization that is an officer.'), 403);
         }
 
         return $p;
@@ -239,7 +239,7 @@ class ProjectUploads
         $row = Str::isUuid($uploadId) ? DB::table(self::TABLE)->where('id', $uploadId)->where('project_id', $p->id)
             ->where('created_by', (string) $user->getKey())->first() : null;
         if ($row === null) {
-            throw new VideoUploadRefused('not_found', 'That upload was not found.', 404);
+            throw new VideoUploadRefused('not_found', __('That upload was not found.'), 404);
         }
 
         return $row;
@@ -252,8 +252,8 @@ class ProjectUploads
         $root = $this->folder->root($ownerKind, $ownerId);
         if ($root === null) {
             throw new VideoUploadRefused('no_folder', $ownerKind === MediaOwnerFolder::PERSON
-                ? 'Connect your media folder first. The files of a project are kept there.'
-                : 'The files folder of the organization cannot be used on this box.');
+                ? __('Connect your media folder first. The files of a project are kept there.')
+                : __('The files folder of the organization cannot be used on this box.'));
         }
 
         return $root;
@@ -264,7 +264,7 @@ class ProjectUploads
     {
         $path = $this->folder->target($root, MediaOwnerFolder::WORK.'/'.self::PARTS.'/'.$uploadId.'.part');
         if ($path === null) {
-            throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
+            throw new VideoUploadRefused('disk', __('The box could not write the file.'), 500);
         }
 
         return $path;
@@ -319,7 +319,7 @@ class ProjectUploads
         if (! is_file($part) || (int) filesize($part) !== (int) $row->total_bytes) {
             $this->drop($row, $root);
 
-            throw new VideoUploadRefused('broken', 'The file did not arrive whole. Send it again.', 409);
+            throw new VideoUploadRefused('broken', __('The file did not arrive whole. Send it again.'), 409);
         }
         $name = (string) $row->name;
         $target = $this->folder->target($root, $p->folder.'/Recordings/'.$name);
@@ -330,14 +330,14 @@ class ProjectUploads
         if ($target === null || file_exists($target) || ! $this->moveInto($part, $target)) {
             $this->drop($row, $root);
 
-            throw new VideoUploadRefused('disk', 'The file cannot be saved in the project folder.', 500);
+            throw new VideoUploadRefused('disk', __('The file cannot be saved in the project folder.'), 500);
         }
         $rel = $this->folder->relative($root, $target);
         if ($rel === null) {
             @unlink($target);
             $this->drop($row, $root);
 
-            throw new VideoUploadRefused('disk', 'The file cannot be saved in the project folder.', 500);
+            throw new VideoUploadRefused('disk', __('The file cannot be saved in the project folder.'), 500);
         }
         $problem = $this->projects->addUploadedRecording($user, $p, basename($target), $rel, (int) $row->total_bytes);
         if ($problem !== null) {

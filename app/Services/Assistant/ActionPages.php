@@ -34,7 +34,7 @@ class ActionPages
     {
         $page = self::forTool($toolId);
 
-        return $page === null ? '' : 'You can do it yourself on the '.$page['title'].' page: '.$page['link'].'.';
+        return $page === null ? '' : __('You can do it yourself on the :title page: :link.', ['title' => $page['title'], 'link' => $page['link']]);
     }
 
     /** The list of pages for the standing instructions of a brain. */

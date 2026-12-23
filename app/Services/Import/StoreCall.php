@@ -30,9 +30,9 @@ final class StoreCall
         try {
             $answer = $method($request);
         } catch (ValidationException $e) {
-            return (string) (collect($e->errors())->flatten()->first() ?? 'The store refused the item.');
+            return (string) (collect($e->errors())->flatten()->first() ?? __('The store refused the item.'));
         } catch (HttpExceptionInterface $e) {
-            return $e->getMessage() !== '' ? $e->getMessage() : 'The store refused the item.';
+            return $e->getMessage() !== '' ? $e->getMessage() : __('The store refused the item.');
         }
         if ($answer instanceof JsonResponse) {
             $answer = $answer->getData(true);

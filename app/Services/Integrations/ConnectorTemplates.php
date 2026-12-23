@@ -151,17 +151,17 @@ final class ConnectorTemplates
     {
         $action = collect($t['actions'] ?? [])->firstWhere('id', $actionId);
         if (! $action) {
-            return 'This service has no such action.';
+            return __('This service has no such action.');
         }
         $values = [];
         $types = [];
         foreach ($action['params'] ?? [] as $p) {
             $v = is_scalar($given[$p['key']] ?? null) ? trim((string) $given[$p['key']]) : '';
             if ($v === '' && ! empty($p['required'])) {
-                return $p['label'].' is required.';
+                return __(':label is required.', ['label' => $p['label']]);
             }
             if ($v !== '' && ($p['type'] ?? '') === 'number' && ! is_numeric($v)) {
-                return $p['label'].' must be a number.';
+                return __(':label must be a number.', ['label' => $p['label']]);
             }
             $values[$p['key']] = mb_substr($v, 0, 4000);
             $types[$p['key']] = $p['type'] ?? 'text';

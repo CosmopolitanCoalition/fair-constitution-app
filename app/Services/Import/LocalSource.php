@@ -24,22 +24,22 @@ final class LocalSource
     {
         $given = trim($given);
         if ($given === '' || str_contains($given, "\0")) {
-            return ['ok' => false, 'error' => 'Give the path of a folder or a file on this box.'];
+            return ['ok' => false, 'error' => __('Give the path of a folder or a file on this box.')];
         }
         // Any address with a scheme: http, https, ftp, file, phar, data and the others.
         if (preg_match('#^[A-Za-z][A-Za-z0-9+.\-]*://#', $given) || preg_match('#^(data|phar|php|glob|expect|zip|compress\.[a-z]+):#i', $given)) {
-            return ['ok' => false, 'error' => 'That is an address, not a path on this box. The import reads only folders and files on this box.'];
+            return ['ok' => false, 'error' => __('That is an address, not a path on this box. The import reads only folders and files on this box.')];
         }
         // A network share.
         if (str_starts_with($given, '\\\\') || str_starts_with($given, '//')) {
-            return ['ok' => false, 'error' => 'That is a network share. Copy the files to this box first, then import them from there.'];
+            return ['ok' => false, 'error' => __('That is a network share. Copy the files to this box first, then import them from there.')];
         }
         $real = realpath($given);
         if ($real === false || (! is_dir($real) && ! is_file($real))) {
-            return ['ok' => false, 'error' => 'No folder or file was found at that path on this box.'];
+            return ['ok' => false, 'error' => __('No folder or file was found at that path on this box.')];
         }
         if (! is_readable($real)) {
-            return ['ok' => false, 'error' => 'The import cannot read that path. Check who may read it.'];
+            return ['ok' => false, 'error' => __('The import cannot read that path. Check who may read it.')];
         }
 
         return ['ok' => true, 'path' => $real, 'is_dir' => is_dir($real)];

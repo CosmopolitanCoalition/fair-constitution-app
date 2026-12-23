@@ -78,7 +78,7 @@ class DeviceActions
         }
         $action = collect($d['template']['actions'])->firstWhere('role', $role);
         if (! $action) {
-            return 'The '.$d['name'].' cannot do that.';
+            return __('The :name cannot do that.', ['name' => $d['name']]);
         }
 
         return $this->perform($userId, $d, $action, $value);
@@ -119,7 +119,7 @@ class DeviceActions
         $id = in_array($which, ['on', 'off', 'level'], true) ? self::controls($d['template'])[$which] : null;
         $action = $id === null ? null : collect($d['template']['actions'])->firstWhere('id', $id);
         if (! $action || ($which === 'level' && $value === null)) {
-            return 'The '.$d['name'].' cannot do that.';
+            return __('The :name cannot do that.', ['name' => $d['name']]);
         }
 
         return $this->perform($userId, $d, $action, $which === 'level' ? $value : null);
@@ -145,14 +145,14 @@ class DeviceActions
             $loaded = $this->integrations->load($userId, $d['key']);
             $out = $loaded ? $this->socketCall($userId, $d['key'], $d['template'], $loaded, $call, 4.0) : ['ok' => false];
 
-            return $out['ok'] ? '' : 'The '.$d['name'].' did not do that.';
+            return $out['ok'] ? '' : __('The :name did not do that.', ['name' => $d['name']]);
         }
         try {
             $client = $this->integrations->client($userId, $d['key']);
 
-            return $client && ConnectorTemplates::send($client->timeout(6), $call)->successful() ? '' : 'The '.$d['name'].' refused that.';
+            return $client && ConnectorTemplates::send($client->timeout(6), $call)->successful() ? '' : __('The :name refused that.', ['name' => $d['name']]);
         } catch (\Throwable) {
-            return 'The '.$d['name'].' did not answer.';
+            return __('The :name did not answer.', ['name' => $d['name']]);
         }
     }
 }

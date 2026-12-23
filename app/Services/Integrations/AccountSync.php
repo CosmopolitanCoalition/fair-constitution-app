@@ -71,11 +71,11 @@ class AccountSync
     {
         $kind = Integrations::base($provider);
         if (! in_array($kind, self::PROVIDERS, true)) {
-            return ['ok' => false, 'message' => 'This service has nothing to copy.'];
+            return ['ok' => false, 'message' => __('This service has nothing to copy.')];
         }
         $client = $this->integrations->client($userId, $provider);
         if (! $client) {
-            return ['ok' => false, 'message' => 'No account is connected, or the provider ended the connection.'];
+            return ['ok' => false, 'message' => __('No account is connected, or the provider ended the connection.')];
         }
         $from = CarbonImmutable::now('UTC')->subDays(self::DAYS_BACK)->startOfDay();
         $to = CarbonImmutable::now('UTC')->addDays(self::DAYS_AHEAD)->endOfDay();
@@ -83,7 +83,7 @@ class AccountSync
             [$events, $eventsWhole] = $kind === 'microsoft' ? $this->microsoftEvents($client, $from, $to) : $this->googleEvents($client, $from, $to);
             [$contacts] = $kind === 'microsoft' ? $this->microsoftContacts($client) : $this->googleContacts($client);
         } catch (\Throwable $e) {
-            return ['ok' => false, 'message' => 'The provider did not answer or refused the request.'];
+            return ['ok' => false, 'message' => __('The provider did not answer or refused the request.')];
         }
         if ($this->stopped($userId, $provider)) {
             return ['ok' => false, 'message' => self::STOPPED];
@@ -113,8 +113,7 @@ class AccountSync
             // $mail stays null
         }
 
-        return ['ok' => true, 'message' => count($events).' events and '.count($contacts).' contacts copied. '
-            .($mail === null ? 'Mail was not copied: connect the account again to allow it.' : count($mail).' inbox messages copied.'),
+        return ['ok' => true, 'message' => __(':count events and :count_2 contacts copied.', ['count' => count($events), 'count_2' => count($contacts)]).' '.($mail === null ? __('Mail was not copied: connect the account again to allow it.') : __(':count inbox messages copied.', ['count' => count($mail)])),
             'events' => count($events), 'contacts' => count($contacts), 'mail' => $mail === null ? null : count($mail)];
     }
 

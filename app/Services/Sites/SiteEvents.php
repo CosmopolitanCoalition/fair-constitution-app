@@ -119,11 +119,11 @@ class SiteEvents
     public function setRule(object $site, string $eventId, string $members): void
     {
         if (! self::rulesReady()) {
-            throw new SiteRefused('This box is not ready for events for members yet.');
+            throw new SiteRefused(__('This box is not ready for events for members yet.'));
         }
         $event = Str::isUuid($eventId) && self::ready() ? DB::table('personal_events')->where('id', strtolower($eventId))->whereNull('deleted_at')->first(['id', 'calendar_id']) : null;
         if ($event === null || ! $this->owns((string) $site->owner_type, (string) $site->owner_id, (string) $event->calendar_id)) {
-            throw new SiteRefused('That event is not in a calendar of the owner of this site.');
+            throw new SiteRefused(__('That event is not in a calendar of the owner of this site.'));
         }
         $members = trim($members);
         if ($members === '') {
@@ -132,12 +132,12 @@ class SiteEvents
             return;
         }
         if ((string) $site->owner_type !== 'organization') {
-            throw new SiteRefused('Only the site of an organization has events for members.');
+            throw new SiteRefused(__('Only the site of an organization has events for members.'));
         }
         if ($members !== 'members') {
             $members = strtolower($members);
             if (app(OrgMemberLevels::class)->levelName((string) $site->owner_id, $members) === null) {
-                throw new SiteRefused('Choose a level of this organization.');
+                throw new SiteRefused(__('Choose a level of this organization.'));
             }
         }
         $now = now();

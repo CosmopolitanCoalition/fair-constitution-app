@@ -39,7 +39,7 @@ final class LifecycleHistoryPager
     public function page(Request $request, string $kind, string $path, Builder $query): array
     {
         if (! array_key_exists($kind, self::CURSORS)) {
-            throw new \InvalidArgumentException("Unknown lifecycle history [{$kind}].");
+            throw new \InvalidArgumentException(__('Unknown lifecycle history [:kind].', ['kind' => $kind]));
         }
 
         $name = self::CURSORS[$kind];

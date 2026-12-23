@@ -235,7 +235,7 @@ class SiteForms
     public function remove(object $site, string $entryId): void
     {
         if (! self::ready() || ! Str::isUuid($entryId) || DB::table('site_form_entries')->where('site_id', $site->id)->where('id', strtolower($entryId))->delete() === 0) {
-            throw new SiteRefused('That entry was not found.');
+            throw new SiteRefused(__('That entry was not found.'));
         }
     }
 
@@ -297,7 +297,7 @@ class SiteForms
             app(Notifier::class)->signal(
                 'sites', $kind, $kind === 'people' ? null : (string) $site->owner_id, 2,
                 'A new entry came in on your site',
-                'A visitor sent the form "'.$formTitle.'". Read it in the site editor, under Form entries.',
+                __('A visitor sent the form ":form_title". Read it in the site editor, under Form entries.', ['form_title' => $formTitle]),
                 'site-form:'.$site->id, $options,
             );
         }, null, false);

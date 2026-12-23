@@ -102,10 +102,10 @@ class NodeKind
     public function set(string $kind, ?string $actorId = null): array
     {
         if (! in_array($kind, self::KINDS, true)) {
-            throw new InvalidArgumentException('Choose full or satellite.');
+            throw new InvalidArgumentException(__('Choose full or satellite.'));
         }
         if (! self::available()) {
-            throw new InvalidArgumentException('This box needs a database update first.');
+            throw new InvalidArgumentException(__('This box needs a database update first.'));
         }
         $before = self::current();
         $row = DB::table('instance_settings')->whereNull('deleted_at')->first();

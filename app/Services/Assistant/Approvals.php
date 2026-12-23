@@ -176,7 +176,7 @@ class Approvals
             if (preg_match('/^(yes )?(i )?(approve|approved|approve it|approve that|allow it|authorize)$/', $t) || ($read && Voice\SpokenConfirmation::clearYes($t))) {
                 // Lane sec-injection (W-0657): words the assistant is still saying are its own voice. They decide nothing.
                 if (Voice\OwnSpeech::echoes($uid, $t)) {
-                    return 'I heard my own voice, so nothing was decided. Answer again when I have finished speaking.';
+                    return __('I heard my own voice, so nothing was decided. Answer again when I have finished speaking.');
                 }
                 if ($a->risk === 'high') {
                     $full = DB::table('assistant_approvals')->where('id', $a->id)->where('user_id', $uid)->first();

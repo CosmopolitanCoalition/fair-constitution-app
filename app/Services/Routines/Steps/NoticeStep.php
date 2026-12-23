@@ -23,7 +23,7 @@ final class NoticeStep extends BaseStep
     {
         $text = self::text($step['text'] ?? '', 300);
         if ($text === '') {
-            return 'A notice step needs words.';
+            return __('A notice step needs words.');
         }
         $from = is_string($step['from'] ?? null) ? trim($step['from']) : '';
         if ($from !== '' && ($problem = FlowExpression::checkPath($from)) !== null) {
@@ -43,7 +43,7 @@ final class NoticeStep extends BaseStep
             }
         }
         if ($run->dry) {
-            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => 'Would send you a notice: '.$words, 'output' => ['text' => $words]];
+            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => __('Would send you a notice: :words', ['words' => $words]), 'output' => ['text' => $words]];
         }
         $sent = 0;
         if (Schema::hasTable('web_push_subscriptions') && Schema::hasTable('web_push_deliveries')) {

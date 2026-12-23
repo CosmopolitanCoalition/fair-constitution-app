@@ -133,11 +133,11 @@ final class DeadlineRegistry
             'directory_entries.expires_at' =>
                 __('Federation directory advertisement. Peer-facing, not a constitutional deadline of this world.'),
             'cluster_join_keys.expires_at' =>
-                'An operator credential with a deliberate short life. Extending it by time-travel would be a security change, not a playtest.',
+                __('An operator credential with a deliberate short life. Extending it by time-travel would be a security change, not a playtest.'),
 
             // ── Not constitutional deadlines. ─────────────────────────────
             'invites.expires_at' =>
-                'A share link\'s convenience lifetime. Nothing in the constitution turns on it.',
+                __('A share link\'s convenience lifetime. Nothing in the constitution turns on it.'),
         ];
     }
 

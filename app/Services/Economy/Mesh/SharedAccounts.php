@@ -135,21 +135,21 @@ class SharedAccounts
             }
         }
 
-        throw new \RuntimeException('No free account address was found.');
+        throw new \RuntimeException(__('No free account address was found.'));
     }
 
     /** A person gets the address of their own wallet. */
     public function openForPerson(User $by): array
     {
         if (! $this->ready()) {
-            return ['This node is not ready to share the economy yet.', null];
+            return [__('This node is not ready to share the economy yet.'), null];
         }
         $wallet = $this->walletOf($by);
         if ($wallet === null) {
-            return ['Open your wallet first.', null];
+            return [__('Open your wallet first.'), null];
         }
         if ((string) $wallet->status !== 'open') {
-            return ['This wallet is not open.', null];
+            return [__('This wallet is not open.'), null];
         }
         $row = $this->ensureAddress('economic_accounts', (string) $wallet->id, (string) $wallet->currency_id);
 
@@ -163,23 +163,23 @@ class SharedAccounts
     public function openForPlace(User $by, string $placeSlug): array
     {
         if (! $this->ready()) {
-            return ['This node is not ready to share the economy yet.', null];
+            return [__('This node is not ready to share the economy yet.'), null];
         }
         if (! ($by->is_operator ?? false)) {
-            return ['Only the owner of this node can give a place treasury an address.', null];
+            return [__('Only the owner of this node can give a place treasury an address.'), null];
         }
         $place = DB::table('jurisdictions')->where('slug', $placeSlug)->whereNull('deleted_at')->first(['id']);
         if ($place === null) {
-            return ['This place was not found.', null];
+            return [__('This place was not found.'), null];
         }
         if (! $this->holdsPlace((string) $place->id)) {
-            return ['Another node holds this place. Its treasury is named on that node.', null];
+            return [__('Another node holds this place. Its treasury is named on that node.'), null];
         }
         $currency = $this->wallets->currency();
         $treasury = $currency === null ? null : DB::table('treasury_accounts')->where('owner_type', 'jurisdictions')->where('owner_id', $place->id)
             ->where('currency_id', $currency->id)->whereNull('deleted_at')->first(['id', 'currency_id']);
         if ($treasury === null) {
-            return ['This place has no treasury yet.', null];
+            return [__('This place has no treasury yet.'), null];
         }
         $row = $this->ensureAddress('treasury_accounts', (string) $treasury->id, (string) $treasury->currency_id);
 
@@ -190,14 +190,14 @@ class SharedAccounts
     public function close(User $by, string $handle): ?string
     {
         if (! $this->ready() || ! preg_match(self::HANDLE_PATTERN, $handle)) {
-            return 'This address was not found.';
+            return __('This address was not found.');
         }
         $row = DB::table(self::TABLE)->where('handle', $handle)->first();
         if ($row === null || ! $this->mayManage($by, $row)) {
-            return 'This address was not found.';
+            return __('This address was not found.');
         }
         if ($row->status === 'closed') {
-            return 'This address is already closed.';
+            return __('This address is already closed.');
         }
         DB::table(self::TABLE)->where('id', $row->id)->update(['status' => 'closed', 'closed_at' => now(), 'updated_at' => now()]);
 

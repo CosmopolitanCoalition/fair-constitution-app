@@ -79,12 +79,12 @@ class RoomModes
     public function setForRoom(string $userId, string $roomId, ?string $modeKey): ?string
     {
         if (! self::ready()) {
-            return 'Rooms are not ready on this box yet.';
+            return __('Rooms are not ready on this box yet.');
         }
         $rooms = app(HomeRooms::class);
         $row = $rooms->room($roomId);
         if ($row === null || ! $rooms->mayEdit($userId, (string) $row->household_id)) {
-            return 'Only the head or an adult of the household changes a room.';
+            return __('Only the head or an adult of the household changes a room.');
         }
         $modeKey = $modeKey !== null && trim($modeKey) !== '' ? trim($modeKey) : null;
         if ($modeKey !== null) {
@@ -93,7 +93,7 @@ class RoomModes
                 return DisplayModes::unknown($modeKey, $this->book->forPerson($userId));
             }
             if ($mode['dictation']) {
-                return 'Dictation cannot be the default mode.';
+                return __('Dictation cannot be the default mode.');
             }
         }
         DB::table('home_rooms')->where('id', $roomId)->update(['default_mode' => $modeKey, 'updated_at' => now()]);

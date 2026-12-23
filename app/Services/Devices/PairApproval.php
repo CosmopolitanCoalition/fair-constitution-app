@@ -67,18 +67,18 @@ class PairApproval
             return [429, $held];
         }
         if (! isset(DevicePairing::ALLOW[$d['allowed'] ?? ''])) {
-            return [422, 'Choose what the device may do.'];
+            return [422, __('Choose what the device may do.')];
         }
         if ($this->pairing->count($userId) >= DevicePairing::MAX_DEVICES) {
-            return [422, 'Remove an old device first.'];
+            return [422, __('Remove an old device first.')];
         }
         // Lane pair-surfaces: an owner the person does not belong to is refused before the code is used.
         if (isset($d['owner_type']) && $this->identity->mayOwn($userId, (string) $d['owner_type'], $d['owner_id'] ?? null) === null) {
-            return [422, 'The device cannot belong to that owner.'];
+            return [422, __('The device cannot belong to that owner.')];
         }
         // A device that only shows pages cannot be speak-only: its key could never open the screen.
         if ($d['allowed'] === 'display' && ($d['level'] ?? null) === 'S1') {
-            return [422, 'A screen needs level S2 or S3.'];
+            return [422, __('A screen needs level S2 or S3.')];
         }
         $approved = DB::transaction(function () use ($userId, $d) {
             if (! $this->pairing->approve($userId, (string) ($d['code'] ?? ''), (string) $d['allowed'], $d['name'] ?? null, $d['layout'] ?? null)) {

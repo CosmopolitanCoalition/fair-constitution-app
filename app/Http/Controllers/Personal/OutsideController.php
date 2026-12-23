@@ -70,7 +70,7 @@ class OutsideController extends Controller
         $uid = (string) $request->user()->id;
         $own = DB::table('outside_messages')->where('id', $id)->where('user_id', $uid)->first(['thread_id']);
         abort_unless($own, 404);
-        abort_unless($this->threads->discard($uid, $id), 409, 'That message is not waiting for your yes.');
+        abort_unless($this->threads->discard($uid, $id), 409, __('That message is not waiting for your yes.'));
 
         return response()->json($this->threadView($uid, (string) $own->thread_id));
     }
@@ -116,7 +116,7 @@ class OutsideController extends Controller
         $channel = $this->threads->channelByToken($token);
         abort_unless($channel, 404);
         $adapter = $this->threads->adapter((string) $channel->kind, $channel);
-        abort_unless($adapter->verify($request, $channel), 403, 'The signature is not valid.');
+        abort_unless($adapter->verify($request, $channel), 403, __('The signature is not valid.'));
 
         return response()->json(['ok' => true, 'stored' => $this->threads->take($channel, $adapter->receive($channel, $request))]);
     }

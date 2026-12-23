@@ -77,7 +77,7 @@ class AssistantModesController extends Controller
     /** The operator sets how long a display stays in a mode with no use. Zero means it stays. */
     public function setIdle(Request $r)
     {
-        abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this box sets the idle time, from a full sign-in.');
+        abort_unless(DisplaySession::operator($r), 403, __('Only the operator of this box sets the idle time, from a full sign-in.'));
         $d = $r->validate(['minutes' => 'required|integer|min:0|max:'.(int) config('display.idle_max_minutes', 720)]);
         $this->modes->setIdleMinutes((int) $d['minutes'], $this->me($r));
 
@@ -140,8 +140,8 @@ class AssistantModesController extends Controller
     private function display(Request $r): string
     {
         $display = DisplayModes::displayKeyFor($r);
-        abort_if($display === null, 403, 'Guest mode does not change or save anything.');
-        abort_unless(DisplaySession::isKiosk($r), 422, 'A mode belongs to a room screen. Choose it on the screen.');
+        abort_if($display === null, 403, __('Guest mode does not change or save anything.'));
+        abort_unless(DisplaySession::isKiosk($r), 422, __('A mode belongs to a room screen. Choose it on the screen.'));
 
         return $display;
     }

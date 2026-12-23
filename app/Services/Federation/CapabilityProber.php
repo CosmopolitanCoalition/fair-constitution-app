@@ -108,12 +108,12 @@ class CapabilityProber
         // operator's credential store (dropped via the broker console) or the static config fallback.
         $stored = $this->credentials->domains();
         if ($stored !== []) {
-            return [true, 'Cloudflare credential configured for: '.implode(', ', $stored).' (the token value never federates)'];
+            return [true, __('Cloudflare credential configured for: :stored (the token value never federates)', ['stored' => implode(', ', $stored)])];
         }
         $token = (string) config('services.cloudflare.dns_token', '');
 
         return $token !== ''
-            ? [true, 'Cloudflare DNS token configured in env (the value never federates)']
+            ? [true, __('Cloudflare DNS token configured in env (the value never federates)')]
             : [false, 'no Cloudflare credential — drop one in the broker console (or set services.cloudflare.dns_token)'];
     }
 

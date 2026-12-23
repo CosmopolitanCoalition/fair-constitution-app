@@ -97,7 +97,7 @@ class WorkoutModeController extends Controller
         $data = $request->validate(['sessions' => ['nullable', 'integer', 'min:1', 'max:'.WorkoutProgress::MAX_WINDOW]]);
         abort_unless(Str::isUuid($id), 404);
         $out = $this->progress->of((string) $request->user()->id, $id, (int) ($data['sessions'] ?? WorkoutProgress::WINDOW));
-        abort_if($out === null, 404, 'That exercise was not found.');
+        abort_if($out === null, 404, __('That exercise was not found.'));
 
         return response()->json($out);
     }

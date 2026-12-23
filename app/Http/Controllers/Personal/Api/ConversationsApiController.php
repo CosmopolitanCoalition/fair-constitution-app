@@ -106,7 +106,7 @@ class ConversationsApiController extends Controller
     private function own(Request $r, string $id): object
     {
         $c = DB::table('assistant_conversations')->where('id', $id)->where('user_id', $r->user()->id)->whereNull('deleted_at')->first();
-        abort_unless($c, 404, 'Conversation not found.');
+        abort_unless($c, 404, __('Conversation not found.'));
 
         return $c;
     }

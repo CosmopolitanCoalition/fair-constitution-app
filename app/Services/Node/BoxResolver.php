@@ -46,7 +46,7 @@ class BoxResolver
     {
         $text = trim($address);
         if ($text === '' || strlen($text) > 320) {
-            throw new InvalidArgumentException('Enter an address.');
+            throw new InvalidArgumentException(__('Enter an address.'));
         }
 
         $at = strrpos($text, '@');
@@ -65,7 +65,7 @@ class BoxResolver
 
         $chain = ReachDocument::normalizeName($right);
         if ($chain === null) {
-            throw new InvalidArgumentException('The part after the @ is not a list of places.');
+            throw new InvalidArgumentException(__('The part after the @ is not a list of places.'));
         }
 
         $parts = $left === '' ? [] : array_values(array_filter(array_map('trim', explode('+', $left)), fn ($p) => $p !== ''));

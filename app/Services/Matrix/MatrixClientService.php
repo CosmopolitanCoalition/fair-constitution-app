@@ -91,7 +91,7 @@ class MatrixClientService
         // After one read got no answer in time, the next reads fail at once for a short while.
         // One request pays the wait. The others do not queue behind the same slow homeserver.
         if ($this->readsPaused()) {
-            throw new MatrixReadPaused('Matrix timeline reads are paused after a slow answer.');
+            throw new MatrixReadPaused(__('Matrix timeline reads are paused after a slow answer.'));
         }
 
         try {
@@ -155,7 +155,7 @@ class MatrixClientService
         [$localpart, $server] = explode(':', substr($mxid, 1), 2) + [1 => ''];
         if (! str_starts_with($mxid, '@') || ! preg_match('/^u-[a-z0-9._=\-]*$/D', $localpart)
             || $server !== (string) config('matrix.server_name')) {
-            throw new \InvalidArgumentException('Message sender must be a local application-service user.');
+            throw new \InvalidArgumentException(__('Message sender must be a local application-service user.'));
         }
 
         // Appservice registration bypasses human login. inhibit_login is also

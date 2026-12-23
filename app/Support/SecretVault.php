@@ -15,7 +15,7 @@ class SecretVault
         $tag = '';
         $cipher = openssl_encrypt($plain, 'aes-256-gcm', self::key($userId), OPENSSL_RAW_DATA, $iv, $tag, $userId, 16);
         if ($cipher === false) {
-            throw new \RuntimeException('Secret could not be sealed.');
+            throw new \RuntimeException(__('Secret could not be sealed.'));
         }
 
         return 'v1.'.base64_encode($iv.$tag.$cipher);

@@ -257,10 +257,10 @@ class Bundles
     {
         $bundle = self::find($bundleId);
         if ($bundle === null) {
-            return 'That bundle does not exist.';
+            return __('That bundle does not exist.');
         }
         if (! $this->tableExists()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         if (! $this->kits->on((string) $bundle['kit'])) {
             return self::kitSentence((string) $bundle['kit']);
@@ -295,10 +295,10 @@ class Bundles
     {
         $bundle = self::find($bundleId);
         if ($bundle === null) {
-            return 'That bundle does not exist.';
+            return __('That bundle does not exist.');
         }
         if (! $this->tableExists()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         foreach ($bundle['toolkits'] as $toolkit) {
             $this->tools->setPerson($userId, 'toolkit', (string) $toolkit, false);
@@ -317,13 +317,13 @@ class Bundles
     {
         $bundle = self::find($bundleId);
         if ($bundle === null) {
-            return 'That bundle does not exist.';
+            return __('That bundle does not exist.');
         }
         if (! in_array($state, ['installed', 'blocked', 'open'], true)) {
-            return 'That choice does not exist.';
+            return __('That choice does not exist.');
         }
         if (! $this->tableExists()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         $before = $this->states(self::NODE)[$bundleId] ?? null;
         // A block switches the toolkits off for the node. An install lifts the node's limit on them.
@@ -486,11 +486,11 @@ class Bundles
             if ($answer['by'] === 'kit') {
                 $missing[] = self::item('kit', self::kitSentence((string) $bundle['kit']), [['name' => 'This box', 'href' => '/node']]);
             } elseif ($answer['by'] === 'node') {
-                $missing[] = self::item('node', 'This box does not allow this bundle. The box operator can change that.');
+                $missing[] = self::item('node', __('This box does not allow this bundle. The box operator can change that.'));
             } elseif (! $answer['installed']) {
-                $missing[] = self::item('not-added', $answer['by'] === 'person' ? 'You removed this bundle. Add it again to use it.' : 'You have not added this bundle yet.');
+                $missing[] = self::item('not-added', $answer['by'] === 'person' ? __('You removed this bundle. Add it again to use it.') : __('You have not added this bundle yet.'));
             } else {
-                $works[] = 'The bundle is added.';
+                $works[] = __('The bundle is added.');
             }
 
             foreach ($tools as $tool) {
@@ -500,21 +500,21 @@ class Bundles
                 if ($tool['on']) {
                     $works[] = $tool['name'].' works.';
                 } elseif ($tool['by'] === 'not-built') {
-                    $notes[] = self::item('not-built', $tool['name'].' is not built yet. Nothing is wrong on your side.');
+                    $notes[] = self::item('not-built', __(':name is not built yet. Nothing is wrong on your side.', ['name' => $tool['name']]));
                 } elseif ($tool['by'] === 'kit') {
                     // The kit sentence above already says it once for the whole bundle.
                     continue;
                 } elseif ($tool['by'] === 'node') {
-                    $missing[] = self::item('tool', 'This box does not allow the tool '.$tool['name'].'.');
+                    $missing[] = self::item('tool', __('This box does not allow the tool :name.', ['name' => $tool['name']]));
                 } else {
-                    $missing[] = self::item('tool', 'You switched the tool '.$tool['name'].' off.', [['name' => 'Assistant tools', 'href' => '/settings/tools']]);
+                    $missing[] = self::item('tool', __('You switched the tool :name off.', ['name' => $tool['name']]), [['name' => 'Assistant tools', 'href' => '/settings/tools']]);
                 }
             }
 
             foreach ($bundle['connections'] as $group) {
                 $made = array_values(array_filter($services, fn ($s) => $s['made'] && in_array($s['base'], $group['providers'], true)));
                 if ($made === []) {
-                    $text = $group['name'].' is not connected. '.$group['why'];
+                    $text = __(':name is not connected.', ['name' => $group['name']]).' '.$group['why'];
                     if ($group['required']) {
                         $missing[] = self::item('connection', $text, $this->links($group));
                     } else {
@@ -531,11 +531,11 @@ class Bundles
                     $asked[$slot] ??= $this->ask($userId, $service, $now);
                     $result = $asked[$slot];
                     if ($result['ok'] === false) {
-                        $missing[] = self::item('service', $service['name'].' does not answer. '.$result['message'], [['name' => 'Connected services', 'href' => '/connections/services']]);
+                        $missing[] = self::item('service', __(':name does not answer.', ['name' => $service['name']]).' '.$result['message'], [['name' => 'Connected services', 'href' => '/connections/services']]);
                     } elseif ($result['ok'] === true) {
                         $works[] = $service['name'].' answers.';
                     } else {
-                        $works[] = $service['name'].' is connected. It was not tested yet.';
+                        $works[] = __(':name is connected. It was not tested yet.', ['name' => $service['name']]);
                     }
                 }
             }
@@ -561,7 +561,7 @@ class Bundles
             try {
                 $result = $this->integrations->ping($userId, (string) $service['key']);
             } catch (\Throwable) {
-                $result = ['ok' => false, 'message' => 'The service did not answer.'];
+                $result = ['ok' => false, 'message' => __('The service did not answer.')];
             }
             DB::table('user_integrations')->where(['user_id' => $userId, 'provider' => $service['key']])->update([
                 'last_status' => $result['ok'] ? 'ok' : 'failed', 'last_message' => mb_substr((string) $result['message'], 0, 200), 'last_checked_at' => now(),
@@ -713,7 +713,7 @@ class Bundles
     /** The sentence for a bundle whose node kit is off. */
     private static function kitSentence(string $kit): string
     {
-        return 'The '.ucfirst($kit).' part of this box is switched off. The box operator switches it on under This box.';
+        return __('The :kit part of this box is switched off. The box operator switches it on under This box.', ['kit' => ucfirst($kit)]);
     }
 
     /**

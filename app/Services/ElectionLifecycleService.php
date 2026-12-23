@@ -1528,7 +1528,7 @@ class ElectionLifecycleService implements ElectionSchedulingDelegate
             $race = ElectionRace::query()->findOrFail($vacancy->seat_id);
             if ((string) $race->election->legislature_id !== (string) $vacancy->legislature_id
                 || $race->election->status !== Election::STATUS_CERTIFIED) {
-                throw new \RuntimeException('Unfilled vacancy must belong to a certified election of this chamber.');
+                throw new \RuntimeException(__('Unfilled vacancy must belong to a certified election of this chamber.'));
             }
         }
 

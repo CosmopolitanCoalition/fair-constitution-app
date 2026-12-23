@@ -138,28 +138,28 @@ class Memories
     public function propose(string $uid, string $text, ?string $kind, int $confidence, string $said, ?string $screenText = null, bool $shared = false): array
     {
         if (! $this->enabled($uid)) {
-            return ['ok' => false, 'text' => 'Memory is switched off. Nothing was kept.'];
+            return ['ok' => false, 'text' => __('Memory is switched off. Nothing was kept.')];
         }
         // W-0602: the assistant never proposes to remember a ballot choice.
         if (TurnRedactor::isBallot($said) || TurnRedactor::isBallot($text)) {
-            return ['ok' => false, 'text' => 'A ballot choice is never kept in memory.'];
+            return ['ok' => false, 'text' => __('A ballot choice is never kept in memory.')];
         }
         $text = $this->clean($text);
         $words = KeywordRecall::words($text);
         if ($text === '' || $words === []) {
-            return ['ok' => false, 'text' => 'There is nothing to remember in that.'];
+            return ['ok' => false, 'text' => __('There is nothing to remember in that.')];
         }
         $flat = fn (string $s) => trim((string) preg_replace('/\s+/u', ' ', mb_strtolower($s)));
         if ($screenText !== null && $flat($screenText) !== '' && str_contains($flat($screenText), $flat($text))) {
-            return ['ok' => false, 'text' => 'That text comes from the page, not from the person. It was not kept.'];
+            return ['ok' => false, 'text' => __('That text comes from the page, not from the person. It was not kept.')];
         }
         if (array_intersect($words, KeywordRecall::words($said)) === []) {
-            return ['ok' => false, 'text' => 'Only something the person said in this message can be proposed. It was not kept.'];
+            return ['ok' => false, 'text' => __('Only something the person said in this message can be proposed. It was not kept.')];
         }
         // Lane context-memory (W-0558): a shared display, a locked turn or a locked name keeps nothing.
         $rules = app(MemoryRules::class);
         if (($no = $rules->refusal($uid, $text.' '.$said, $shared)) !== null) {
-            return ['ok' => false, 'text' => $no.' It was not kept.'];
+            return ['ok' => false, 'text' => $no.' '.__('It was not kept.')];
         }
         $kind = in_array($kind, self::KINDS, true) ? $kind : self::guessKind($text);
         $auto = in_array($kind, $rules->autoKinds($uid), true);
@@ -169,13 +169,13 @@ class Memories
             return ['ok' => false, 'text' => $e->getMessage()];
         }
         if ($auto && ($m['source'] ?? '') === 'assistant' && $m['status'] === 'kept') {
-            return ['ok' => true, 'memory' => $m, 'text' => 'Kept without asking, as the person chose for this kind under Settings, Memory: "'.$m['text'].'". Tell the person what you kept.'];
+            return ['ok' => true, 'memory' => $m, 'text' => __('Kept without asking, as the person chose for this kind under Settings, Memory: ":text". Tell the person what you kept.', ['text' => $m['text']])];
         }
         if ($m['status'] === 'kept') {
-            return ['ok' => true, 'text' => 'You already remember that.', 'memory' => $m];
+            return ['ok' => true, 'text' => __('You already remember that.'), 'memory' => $m];
         }
 
-        return ['ok' => true, 'memory' => $m, 'text' => 'Proposed, not kept yet. Tell the person you would like to remember: "'.$m['text'].'". They can say "yes, remember that", or decide under Settings, Memory.'];
+        return ['ok' => true, 'memory' => $m, 'text' => __('Proposed, not kept yet. Tell the person you would like to remember: ":text". They can say "yes, remember that", or decide under Settings, Memory.', ['text' => $m['text']])];
     }
 
     /** The person confirms a proposal. True when one was confirmed. */
@@ -205,7 +205,7 @@ class Memories
         if (array_key_exists('text', $changes)) {
             $text = $this->clean((string) $changes['text']);
             if ($text === '') {
-                throw new \DomainException('A memory needs some text.');
+                throw new \DomainException(__('A memory needs some text.'));
             }
             if ($closed || $text !== CredentialVault::open($row)) {
                 $set += CredentialVault::seal('user', $uid, (string) $row->id, $text) + ['owner_type' => 'user', 'owner_id' => $uid, 'source' => 'owner', 'confidence' => 100];
@@ -402,7 +402,7 @@ class Memories
         if ($ask === null) {
             return null;
         }
-        $off = 'Memory is switched off. You can switch it on under Settings, Memory.';
+        $off = __('Memory is switched off. You can switch it on under Settings, Memory.');
         switch ($ask['act']) {
             case 'remember':
                 if ($shared) {
@@ -421,7 +421,7 @@ class Memories
                     return $e->getMessage();
                 }
 
-                return 'Kept. I will remember: "'.$kept['text'].'".';
+                return __('Kept. I will remember: ":text".', ['text' => $kept['text']]);
             case 'confirm':
             case 'decline':
                 // Only a proposal made a short time ago is answered by these words. An older one is decided on the page,
@@ -437,7 +437,7 @@ class Memories
                         $newest = $this->mine($uid)->where('status', 'kept')
                             ->where('created_at', '>=', now()->subMinutes(self::ANSWER_MINUTES))->orderByDesc('created_at')->first();
                         if (! $newest) {
-                            return 'I kept nothing in the last half hour. To forget an older memory, say "forget that" and its words, or delete it under Settings, Memory.';
+                            return __('I kept nothing in the last half hour. To forget an older memory, say "forget that" and its words, or delete it under Settings, Memory.');
                         }
                         $this->delete($uid, (string) $newest->id);
 
@@ -453,14 +453,14 @@ class Memories
                 if ($ask['act'] === 'decline') {
                     $this->delete($uid, (string) $last->id);
 
-                    return 'I did not keep it.';
+                    return __('I did not keep it.');
                 }
                 if (! $this->enabled($uid)) {
                     return $off;
                 }
                 $this->confirm($uid, (string) $last->id);
 
-                return 'Kept. I will remember: "'.$this->present($last)['text'].'".';
+                return __('Kept. I will remember: ":text".', ['text' => $this->present($last)['text']]);
             case 'forget':
                 if (KeywordRecall::words($ask['rest']) === []) {
                     // "Forget about it" names no subject. It is not a memory request.
@@ -475,8 +475,8 @@ class Memories
                 }
 
                 return $gone['matched'] > 3
-                    ? 'More than three memories match that. Say more words, or delete them under Settings, Memory.'
-                    : 'I have no memory that matches that.';
+                    ? __('More than three memories match that. Say more words, or delete them under Settings, Memory.')
+                    : __('I have no memory that matches that.');
             default:
                 if (! $this->enabled($uid)) {
                     return $off;
@@ -489,7 +489,7 @@ class Memories
                     return null;
                 }
                 if ($found === []) {
-                    return $everything ? 'I have no memories about you yet. Say "remember that" and then the fact.' : 'I have no memory about that.';
+                    return $everything ? __('I have no memories about you yet. Say "remember that" and then the fact.') : __('I have no memory about that.');
                 }
 
                 return "I remember:\n".implode("\n", array_map(fn ($m) => '- '.$m['text'], $found));
@@ -515,7 +515,7 @@ class Memories
     {
         $text = $this->clean($text);
         if ($text === '') {
-            throw new \DomainException('A memory needs some text.');
+            throw new \DomainException(__('A memory needs some text.'));
         }
         $same = mb_strtolower($text);
         $all = $this->all($uid);
@@ -531,7 +531,7 @@ class Memories
             }
         }
         if (count($all) >= self::MAX) {
-            throw new \DomainException('The memory store is full. Delete some memories under Settings, Memory.');
+            throw new \DomainException(__('The memory store is full. Delete some memories under Settings, Memory.'));
         }
         $id = (string) Str::uuid();
         // W-0517: the shared stores the assistant read in this turn. A memory the person wrote on the page has no turn and no source store.

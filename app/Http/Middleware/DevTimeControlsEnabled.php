@@ -62,11 +62,11 @@ class DevTimeControlsEnabled
     public static function refusalReason(): ?string
     {
         if (! app()->environment('local')) {
-            return 'Playtest controls run only in the local environment.';
+            return __('Playtest controls run only in the local environment.');
         }
 
         if (! config('cga.impersonation', true)) {
-            return 'The dev toolbox is switched off (cga.impersonation).';
+            return __('The dev toolbox is switched off (cga.impersonation).');
         }
 
         if (! GameMode::isSandbox()) {
@@ -74,20 +74,14 @@ class DevTimeControlsEnabled
             // The env key cannot substitute for it — a world founded in
             // production mode never gets time controls, key or no key.
             if (config('cga.dev_time', false)) {
-                return 'This world is not in sandbox mode. Time controls are refused on a real world — '
-                    .'CGA_DEV_TIME cannot override the founding choice.';
+                return __('This world is not in sandbox mode. Time controls are refused on a real world — CGA_DEV_TIME cannot override the founding choice.');
             }
 
-            return 'Playtest time controls are off. They switch on when a world is founded in Demo '
-                .'(sandbox) mode — the setup choice is the switch, no env key needed.';
+            return __('Playtest time controls are off. They switch on when a world is founded in Demo (sandbox) mode — the setup choice is the switch, no env key needed.');
         }
 
         if (self::connectedToAnyNonDemoNode()) {
-            return 'This instance is connected to a node that has not declared itself a demo — a mirror '
-                .'host, a peer, or the authority for records this node holds. Time controls are refused: '
-                .'a node that real nodes trust must never time-travel, because a peer takes its records '
-                .'on trust and cannot tell a played timeline from a lived one. A mesh made only of '
-                .'declared demo instances may.';
+            return __('This instance is connected to a node that has not declared itself a demo — a mirror host, a peer, or the authority for records this node holds. Time controls are refused: a node that real nodes trust must never time-travel, because a peer takes its records on trust and cannot tell a played timeline from a lived one. A mesh made only of declared demo instances may.');
         }
 
         return null;

@@ -36,11 +36,11 @@ class SnmpDevice
         $port = trim((string) ($config['port'] ?? '')) ?: '161';
         $plain = trim($host, '[]');
         if (! preg_match('/^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/', $host) && ! filter_var($plain, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
-            return 'The address is not allowed.';
+            return __('The address is not allowed.');
         }
         $url = 'http://'.(str_contains($plain, ':') ? "[$plain]" : $plain);
         if (! ctype_digit($port) || (int) $port < 1 || (int) $port > 65535 || ! Integrations::safeUrl($url)) {
-            return 'The address is not allowed.';
+            return __('The address is not allowed.');
         }
 
         return new SnmpClient($plain, (int) $port, trim((string) $secret) ?: 'public', max(0.1, (float) config('monitoring.snmp_timeout', 2)), max(1, (int) config('monitoring.snmp_tries', 3)));
@@ -99,12 +99,12 @@ class SnmpDevice
         }
         $name = self::text($said[self::NAME] ?? '', 100);
 
-        return ['ok' => true, 'message' => $name !== '' ? "Connected. The device is named $name." : 'Connected.'];
+        return ['ok' => true, 'message' => $name !== '' ? __('Connected. The device is named :name.', ['name' => $name]) : __('Connected.')];
     }
 
     public static function silent(): string
     {
-        return 'The device did not answer. Check its address, that SNMP is on in it, and the community word.';
+        return __('The device did not answer. Check its address, that SNMP is on in it, and the community word.');
     }
 
     private static function text(int|string $value, int $most): string

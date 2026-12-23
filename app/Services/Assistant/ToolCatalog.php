@@ -467,20 +467,20 @@ class ToolCatalog
     {
         if ($kind === 'toolkit') {
             if (! isset(self::TOOLKITS[$id])) {
-                return 'That toolkit does not exist.';
+                return __('That toolkit does not exist.');
             }
             if ($on && isset($this->offRows(self::NODE)['toolkit'][$id])) {
-                return 'This box does not allow that toolkit.';
+                return __('This box does not allow that toolkit.');
             }
 
             return null;
         }
         $tool = $kind === 'tool' ? self::find($id) : null;
         if ($tool === null) {
-            return 'That tool does not exist.';
+            return __('That tool does not exist.');
         }
         if ($on && $this->ownerOff(self::NODE, $tool)) {
-            return 'This box does not allow that tool.';
+            return __('This box does not allow that tool.');
         }
 
         return null;
@@ -490,7 +490,7 @@ class ToolCatalog
     private function write(string $owner, string $ownerKind, string $kind, string $id, bool $on, string $byUserId): ?string
     {
         if (! $this->tableExists()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         DB::table('assistant_tool_switches')->where(['owner' => $owner, 'kind' => $kind, 'subject' => $id])->delete();
         if (! $on) {

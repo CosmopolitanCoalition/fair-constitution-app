@@ -97,27 +97,27 @@ class CommsTools
         $to = trim((string) ($args['to'] ?? ''));
         if ($to === '') {
             return match ($toolId) {
-                'draft_mail' => 'Who is the mail for? For example: send an email to Sam saying I will be late.',
-                'texts' => 'Who is the text for? For example: text Sam saying I am on my way.',
-                default => 'Who should I call? For example: call Sam.',
+                'draft_mail' => __('Who is the mail for? For example: send an email to Sam saying I will be late.'),
+                'texts' => __('Who is the text for? For example: text Sam saying I am on my way.'),
+                default => __('Who should I call? For example: call Sam.'),
             };
         }
         if (in_array($toolId, ['draft_mail', 'texts'], true) && trim((string) ($args['body'] ?? '')) === '') {
-            return 'What should it say? Say the words after the word saying.';
+            return __('What should it say? Say the words after the word saying.');
         }
         $found = $this->reach($userId, $toolId, $to);
         if (isset($found['no'])) {
             return $found['no'];
         }
         if ($toolId === 'texts' && ! $this->connected($userId, 'texts')) {
-            return 'Texts are not set up. Connect a text service under Connected services.';
+            return __('Texts are not set up. Connect a text service under Connected services.');
         }
         if ($toolId === 'phone') {
             if (! $this->connected($userId, 'phone')) {
-                return 'The phone is not connected.';
+                return __('The phone is not connected.');
             }
             if ($this->sipDomain($userId) === '') {
-                return 'The phone is not fully set up. Set the SIP domain under Connected services.';
+                return __('The phone is not fully set up. Set the SIP domain under Connected services.');
             }
         }
 
@@ -158,7 +158,7 @@ class CommsTools
             'status' => 'approved', 'approved_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        return ['text' => 'Your mail to '.$name.' is approved. It goes out from your outgoing mail.', 'data' => ['draft' => $id]];
+        return ['text' => __('Your mail to :name is approved. It goes out from your outgoing mail.', ['name' => $name]), 'data' => ['draft' => $id]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -167,15 +167,15 @@ class CommsTools
         $cfg = $this->integrations->load($userId, 'texts');
         $client = $this->integrations->client($userId, 'texts');
         if ($cfg === null || $client === null) {
-            return ['text' => 'Texts are not set up. Connect a text service under Connected services.', 'data' => []];
+            return ['text' => __('Texts are not set up. Connect a text service under Connected services.'), 'data' => []];
         }
         try {
             $ok = $client->asForm()->post('/Messages.json', ['To' => $number, 'From' => (string) ($cfg['config']['from_number'] ?? ''), 'Body' => $body])->successful();
         } catch (\Throwable) {
-            return ['text' => 'The text service did not answer. Nothing was sent.', 'data' => []];
+            return ['text' => __('The text service did not answer. Nothing was sent.'), 'data' => []];
         }
 
-        return $ok ? ['text' => 'Text sent to '.$name.'.', 'data' => ['sent' => true]] : ['text' => 'The text service refused the message.', 'data' => []];
+        return $ok ? ['text' => __('Text sent to :name.', ['name' => $name]), 'data' => ['sent' => true]] : ['text' => __('The text service refused the message.'), 'data' => []];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -184,15 +184,15 @@ class CommsTools
         $domain = $this->sipDomain($userId);
         $client = $this->integrations->client($userId, 'phone');
         if ($client === null || $domain === '') {
-            return ['text' => 'The phone is not fully set up.', 'data' => []];
+            return ['text' => __('The phone is not fully set up.'), 'data' => []];
         }
         try {
             $ok = $client->post('/dial', ['uri' => 'sip:'.ltrim($number, '+').'@'.$domain])->successful();
         } catch (\Throwable) {
-            return ['text' => 'The phone service did not answer.', 'data' => []];
+            return ['text' => __('The phone service did not answer.'), 'data' => []];
         }
 
-        return $ok ? ['text' => 'Calling '.$name.'.', 'data' => ['dialled' => true]] : ['text' => 'The phone service refused the call.', 'data' => []];
+        return $ok ? ['text' => __('Calling :name.', ['name' => $name]), 'data' => ['dialled' => true]] : ['text' => __('The phone service refused the call.'), 'data' => []];
     }
 
     // ------------------------------------------------------------------ the person and the line
@@ -213,7 +213,7 @@ class CommsTools
         if (! $mail && preg_match('/^[0-9+\s().-]+$/', $to) && strlen(ltrim($digits, '+')) >= 7) {
             $number = str_starts_with($digits, '+') ? $digits : '+'.$digits;
 
-            return preg_match(self::NUMBER, $number) ? ['name' => $number, 'at' => $number] : ['no' => 'Say the number with its country code.'];
+            return preg_match(self::NUMBER, $number) ? ['name' => $number, 'at' => $number] : ['no' => __('Say the number with its country code.')];
         }
         if (($no = app(AssistantAccess::class)->refusal($userId, 'contacts')) !== null) {
             return ['no' => $no];
@@ -226,20 +226,20 @@ class CommsTools
             ->tap(fn ($q) => app(Locked\LockedAnswers::class)->filter($q, $userId, 'contact'))->orderBy('name')->limit(5)->get(['name', $column]);
         $exact = $found->filter(fn ($c) => mb_strtolower((string) $c->name) === $name)->values();
         if ($found->isEmpty()) {
-            return ['no' => $mail ? 'I do not have an email address for '.$to.'.' : 'I do not have a number for '.$to.'.'];
+            return ['no' => $mail ? __('I do not have an email address for :to.', ['to' => $to]) : __('I do not have a number for :to.', ['to' => $to])];
         }
         if ($found->count() > 1 && $exact->count() !== 1) {
-            return ['no' => 'I found more than one: '.$found->pluck('name')->implode(', ').'. Say the full name.'];
+            return ['no' => __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')])];
         }
         $c = $exact->count() === 1 ? $exact[0] : $found[0];
         $at = trim((string) $c->{$column});
         if ($mail) {
-            return filter_var($at, FILTER_VALIDATE_EMAIL) ? ['name' => (string) $c->name, 'at' => $at] : ['no' => 'The email address of '.$c->name.' is not valid.'];
+            return filter_var($at, FILTER_VALIDATE_EMAIL) ? ['name' => (string) $c->name, 'at' => $at] : ['no' => __('The email address of :name is not valid.', ['name' => $c->name])];
         }
         $number = (string) preg_replace('/[^0-9+]/', '', $at);
 
         return preg_match(self::NUMBER, $number) ? ['name' => (string) $c->name, 'at' => $number]
-            : ['no' => 'The number of '.$c->name.' has no country code. Add it with a plus on the contact first.'];
+            : ['no' => __('The number of :name has no country code. Add it with a plus on the contact first.', ['name' => $c->name])];
     }
 
     private function connected(string $userId, string $provider): bool

@@ -20,7 +20,7 @@ class QueueState extends AdminAction
 
     public function description(): string
     {
-        return 'Shows how many background jobs wait and how many failed.';
+        return __('Shows how many background jobs wait and how many failed.');
     }
 
     public function changes(): bool
@@ -30,7 +30,7 @@ class QueueState extends AdminAction
 
     public function preview(array $args): string
     {
-        return 'Count the waiting jobs on the default queue and the rows in the failed jobs list.';
+        return __('Count the waiting jobs on the default queue and the rows in the failed jobs list.');
     }
 
     public function phrases(): array
@@ -43,13 +43,13 @@ class QueueState extends AdminAction
         $connection = (string) config('queue.default');
         $queue = (string) (config("queue.connections.$connection.queue") ?: 'default');
         try {
-            $waiting = 'Waiting jobs on "'.$queue.'": '.Queue::size($queue).'.';
+            $waiting = __('Waiting jobs on ":queue": :queue_2.', ['queue' => $queue, 'queue_2' => Queue::size($queue)]);
         } catch (\Throwable) {
-            $waiting = 'The queue could not be reached.';
+            $waiting = __('The queue could not be reached.');
         }
         $failed = FailedJobs::table();
 
-        return 'Queue connection: '.$connection.".\n".$waiting."\n"
-            .($failed === null ? 'The failed jobs list cannot be read on this box.' : 'Failed jobs: '.$failed->count().'.');
+        return __('Queue connection: :connection.', ['connection' => $connection])."\n".$waiting."\n"
+            .($failed === null ? __('The failed jobs list cannot be read on this box.') : __('Failed jobs: :count.', ['count' => $failed->count()]));
     }
 }

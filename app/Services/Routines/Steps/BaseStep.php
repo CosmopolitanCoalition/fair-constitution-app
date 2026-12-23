@@ -14,7 +14,7 @@ abstract class BaseStep implements StepKind
 
     public function resume(FlowRun $run, array $step, object $runRow): array
     {
-        return ['outcome' => 'failed', 'reason' => 'not-waiting', 'said' => 'Step '.($run->position + 1).' was not waiting. The routine stopped there.', 'end' => 'stopped'];
+        return ['outcome' => 'failed', 'reason' => 'not-waiting', 'said' => __('Step :position was not waiting. The routine stopped there.', ['position' => $run->position + 1]), 'end' => 'stopped'];
     }
 
     /** Trimmed text of at most $max letters, or '' when the value is not text. */

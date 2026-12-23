@@ -58,7 +58,7 @@ class SpokenTimers
             || preg_match('/^alarm (?:for|at) (.+)$/', $t, $m)) {
             $at = TimerWords::clock($m[1], $tz);
             if ($at === null) {
-                return 'Say the time for the alarm, for example: set an alarm for 7 am.';
+                return __('Say the time for the alarm, for example: set an alarm for 7 am.');
             }
 
             return $this->refused($uid) ?? $this->alarm($uid, $at, (string) ($m[2] ?? ''), $room, $tz);
@@ -89,7 +89,7 @@ class SpokenTimers
         if (preg_match('/^snooze(?: it)?(?: for (.+))?$/', $t, $m)) {
             $seconds = isset($m[1]) ? TimerWords::duration($m[1]) : 300;
             if ($seconds === null) {
-                return 'Say how long to snooze, for example: snooze for five minutes.';
+                return __('Say how long to snooze, for example: snooze for five minutes.');
             }
 
             return $this->refused($uid) ?? $this->act($uid, 'add', '', $seconds, true);
@@ -151,7 +151,7 @@ class SpokenTimers
         // Lane wi-voice-state-card: the screen shows a card of the new timer, with Open and Undo.
         app(\App\Services\Assistant\TurnResult::class)->made('timer', (string) ($r['id'] ?? ''), ($name !== '' ? ucfirst($name).', ' : '').TimerWords::say($seconds), 'Timers');
 
-        return ($name !== '' ? 'Timer '.$name.' set for ' : 'Timer set for ').TimerWords::say($seconds).'.'.($room ? ' It shows on the shared screen.' : '');
+        return ($name !== '' ? 'Timer '.$name.' set for ' : 'Timer set for ').TimerWords::say($seconds).'.'.($room ? ' '.__('It shows on the shared screen.') : '');
     }
 
     private function alarm(string $uid, \Illuminate\Support\Carbon $at, string $name, bool $room, string $tz): string
@@ -165,7 +165,7 @@ class SpokenTimers
         // Lane wi-voice-state-card: the screen shows a card of the new alarm, with Open and Undo.
         app(\App\Services\Assistant\TurnResult::class)->made('alarm', (string) ($r['id'] ?? ''), (trim($name) !== '' ? ucfirst(trim($name)).', ' : '').$local->format('g:i A').' '.$day, 'Alarms');
 
-        return 'Alarm set for '.$local->format('g:i A').' '.$day.'.';
+        return __('Alarm set for :date :day.', ['date' => $local->format('g:i A'), 'day' => $day]);
     }
 
     /** The time left on one named timer, or on every active timer of the person. */
@@ -183,7 +183,7 @@ class SpokenTimers
             return $parts[0];
         }
 
-        return 'You have '.count($pick).' timers. '.implode(' ', $parts);
+        return __('You have :count timers.', ['count' => count($pick)]).' '.implode(' ', $parts);
     }
 
     /** One timer as a sentence: what it is and how long is left. */
@@ -193,11 +193,11 @@ class SpokenTimers
         $left = $this->timers->secondsLeft($r);
 
         return match ((string) $r->status) {
-            'ringing' => ucfirst($what).' is ringing now.',
-            'paused' => ucfirst($what).' is paused with '.TimerWords::say($left).' left.',
+            'ringing' => __(':what is ringing now.', ['what' => ucfirst($what)]),
+            'paused' => __(':what is paused with :left left.', ['what' => ucfirst($what), 'left' => TimerWords::say($left)]),
             default => $r->kind === 'alarm'
-                ? ucfirst($what).' rings in '.TimerWords::say($left).'.'
-                : TimerWords::say($left).' left on '.$what.'.',
+                ? __(':what rings in :left.', ['what' => ucfirst($what), 'left' => TimerWords::say($left)])
+                : __(':left left on :what.', ['left' => TimerWords::say($left), 'what' => $what]),
         };
     }
 
@@ -215,7 +215,7 @@ class SpokenTimers
             return $pick;
         }
         if (count($pick) > 1) {
-            return 'You have '.count($pick).' timers: '.implode(', ', array_map(fn ($r) => self::spokenName($r), $pick)).'. Say which one.';
+            return __('You have :count timers: :value. Say which one.', ['count' => count($pick), 'value' => implode(', ', array_map(fn ($r) => self::spokenName($r), $pick))]);
         }
         $r = $pick[0];
         $done = match ($act) {
@@ -230,9 +230,9 @@ class SpokenTimers
         $what = self::spokenName($r);
 
         return match ($act) {
-            'pause' => 'Paused '.$what.' with '.TimerWords::say((int) $done['remaining_seconds']).' left.',
-            'resume' => 'Resumed '.$what.'. '.TimerWords::say((int) $done['remaining_seconds']).' left.',
-            'add' => ($snooze ? 'Snoozed for '.TimerWords::say($seconds).'. ' : 'Added '.TimerWords::say($seconds).'. ').TimerWords::say((int) $done['remaining_seconds']).' left on '.$what.'.',
+            'pause' => __('Paused :what with :remaining_seconds left.', ['what' => $what, 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds'])]),
+            'resume' => __('Resumed :what. :remaining_seconds left.', ['what' => $what, 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds'])]),
+            'add' => __(':value:remaining_seconds left on :what.', ['value' => ($snooze ? __('Snoozed for :seconds.', ['seconds' => TimerWords::say($seconds)]).' ' : 'Added '.TimerWords::say($seconds).'. '), 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds']), 'what' => $what]),
             default => 'Cancelled '.$what.'.',
         };
     }
@@ -244,7 +244,7 @@ class SpokenTimers
             $this->timers->dismiss($uid, (string) $r->id);
         }
 
-        return count($ringing) === 1 ? 'Stopped '.self::spokenName($ringing[0]).'.' : 'Stopped '.count($ringing).' timers.';
+        return count($ringing) === 1 ? 'Stopped '.self::spokenName($ringing[0]).'.' : __('Stopped :count timers.', ['count' => count($ringing)]);
     }
 
     private function cancelAll(string $uid): string
@@ -254,7 +254,7 @@ class SpokenTimers
             $this->timers->cancel($uid, (string) $r->id);
         }
 
-        return $all === [] ? 'You have no timers.' : 'Cancelled '.count($all).' '.(count($all) === 1 ? 'timer' : 'timers').'.';
+        return $all === [] ? __('You have no timers.') : 'Cancelled '.count($all).' '.(count($all) === 1 ? 'timer' : 'timers').'.';
     }
 
     /**
@@ -271,9 +271,9 @@ class SpokenTimers
         }
         if ($all === []) {
             return match ($status) {
-                'running' => 'No timer is running.',
-                'paused' => 'No timer is paused.',
-                default => 'You have no timers.',
+                'running' => __('No timer is running.'),
+                'paused' => __('No timer is paused.'),
+                default => __('You have no timers.'),
             };
         }
         if ($target === '') {
@@ -285,7 +285,7 @@ class SpokenTimers
         $hits = array_values(array_filter($all, fn ($r) => ($r->name !== '' && str_contains(SpokenTasks::words((string) $r->name), $target))
             || ($seconds !== null && (int) $r->duration_seconds === $seconds)));
 
-        return $hits !== [] ? $hits : 'I found no timer called '.$target.'.';
+        return $hits !== [] ? $hits : __('I found no timer called :target.', ['target' => $target]);
     }
 
     /** The words that name a timer, with "the", "my", "timer" and "alarm" taken off. */
@@ -322,7 +322,7 @@ class SpokenTimers
             $tz = 'UTC';
         }
         $said = $words === '' ? null : $this->handle($uid, $words, $tz);
-        $said ??= 'I did not catch that. Try: set a ten minute timer, how long is left, pause the timer, add two minutes to the timer, or cancel the timer.';
+        $said ??= __('I did not catch that. Try: set a ten minute timer, how long is left, pause the timer, add two minutes to the timer, or cancel the timer.');
 
         return ['text' => $said, 'data' => ['timers' => array_map(fn ($r) => $this->timers->view($r), $this->timers->active($uid))]];
     }
@@ -330,6 +330,6 @@ class SpokenTimers
     private function refused(string $uid): ?string
     {
         // The one permission check decides and records a refusal.
-        return $this->access->call($uid, self::TOOL, 'voice')['allowed'] ? null : 'The assistant may not use your timers. You can change that under This box.';
+        return $this->access->call($uid, self::TOOL, 'voice')['allowed'] ? null : __('The assistant may not use your timers. You can change that under This box.');
     }
 }

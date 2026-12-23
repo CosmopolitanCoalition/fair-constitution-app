@@ -14,7 +14,7 @@ class HeadingBlock extends BaseBlock
 
     public function clean(array $input, SiteContext $ctx): array
     {
-        return ['text' => $this->line($input, 'text', 160, 'Write the heading.'), 'level' => ((int) ($input['level'] ?? 2)) === 3 ? 3 : 2];
+        return ['text' => $this->line($input, 'text', 160, __('Write the heading.')), 'level' => ((int) ($input['level'] ?? 2)) === 3 ? 3 : 2];
     }
 
     public function present(array $data, SiteContext $ctx): ?array

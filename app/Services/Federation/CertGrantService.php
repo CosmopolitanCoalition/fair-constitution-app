@@ -40,8 +40,7 @@ class CertGrantService
 
         if (! in_array($authorityPub, $this->authz->authorityKeysFor($domain), true)) {
             throw new ConstitutionalViolation(
-                "This box is not an authorized authority for [{$domain}] — attest it in broker_authorizations "
-                .'before minting a cert grant (the mint cannot outrun the routing table).',
+                __('This box is not an authorized authority for [:domain] — attest it in broker_authorizations before minting a cert grant (the mint cannot outrun the routing table).', ['domain' => $domain]),
                 'Mesh Roles & Channels of Trust · §4.3',
             );
         }

@@ -131,7 +131,7 @@ class EducationCatalogService
         $trackId = DB::table('education_tracks')->where('key', $trackKey)->whereNull('deleted_at')->value('id');
 
         if ($trackId === null) {
-            throw new \RuntimeException("Education track '{$trackKey}' does not exist. Publish its track before a module.");
+            throw new \RuntimeException(__('Education track \':track_key\' does not exist. Publish its track before a module.', ['track_key' => $trackKey]));
         }
 
         $existing = DB::table('education_modules')
@@ -140,7 +140,7 @@ class EducationCatalogService
 
         if ($action === 'revise') {
             if ($existing === null) {
-                throw new \RuntimeException("Cannot revise '{$moduleKey}': no such published module in track '{$trackKey}'.");
+                throw new \RuntimeException(__('Cannot revise \':module_key\': no such published module in track \':track_key\'.', ['module_key' => $moduleKey, 'track_key' => $trackKey]));
             }
             $revision = (int) ($existing->revision_number ?? 1) + 1;
         } else {

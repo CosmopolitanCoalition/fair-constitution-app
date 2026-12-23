@@ -32,11 +32,11 @@ class SsapDevice
     {
         $url = ConnectorTemplates::fill((string) $template['api'], $config);
         if (! Integrations::safeUrl((string) preg_replace('/^ws/', 'http', $url))) {
-            return [null, null, 'That address is not allowed.'];
+            return [null, null, __('That address is not allowed.')];
         }
         $ws = $this->socket($url);
         if (! $ws) {
-            return [null, null, 'The television did not answer. Check that it is on and on the same network.'];
+            return [null, null, __('The television did not answer. Check that it is on and on the same network.')];
         }
         $payload = ['forcePairing' => false, 'pairingType' => 'PROMPT', 'manifest' => ['manifestVersion' => 1, 'permissions' => self::PERMISSIONS]];
         if ($key) {
@@ -52,12 +52,12 @@ class SsapDevice
             if (($m['type'] ?? '') === 'error') {
                 $ws->close();
 
-                return [null, null, 'The television refused the connection. Accept the prompt on the television, then try again.'];
+                return [null, null, __('The television refused the connection. Accept the prompt on the television, then try again.')];
             }
         }
         $ws->close();
 
-        return [null, null, 'No answer to the prompt on the television. Accept it with the remote, then try again.'];
+        return [null, null, __('No answer to the prompt on the television. Accept it with the remote, then try again.')];
     }
 
     /** Send one request on an open socket and return what the television answered. */
@@ -90,6 +90,6 @@ class SsapDevice
         $ws->close();
         $ok = $answer !== null && ($answer['type'] ?? '') !== 'error' && ($answer['payload']['returnValue'] ?? true) !== false;
 
-        return ['ok' => $ok, 'answer' => $answer['payload'] ?? null, 'key' => $given && $given !== $key ? $given : null, 'message' => $ok ? 'Connected.' : 'The television refused that.'];
+        return ['ok' => $ok, 'answer' => $answer['payload'] ?? null, 'key' => $given && $given !== $key ? $given : null, 'message' => $ok ? __('Connected.') : __('The television refused that.')];
     }
 }

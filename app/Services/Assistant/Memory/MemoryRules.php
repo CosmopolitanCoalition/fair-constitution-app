@@ -59,7 +59,7 @@ class MemoryRules
     public function setAutoKinds(string $uid, array $kinds): array
     {
         if (! Schema::hasColumn('assistant_memory_settings', 'auto_kinds')) {
-            throw new \DomainException('This box needs its database update before this choice can be saved.');
+            throw new \DomainException(__('This box needs its database update before this choice can be saved.'));
         }
         $kinds = array_values(array_intersect(Memories::KINDS, $kinds));
         $value = json_encode($kinds);

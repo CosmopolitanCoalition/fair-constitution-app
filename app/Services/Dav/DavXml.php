@@ -36,13 +36,13 @@ final class DavXml
     public static function load(string $body): array
     {
         if (strlen($body) > self::MAX_BYTES) {
-            return ['doc' => null, 'error' => 'The request is too large.'];
+            return ['doc' => null, 'error' => __('The request is too large.')];
         }
         if (trim($body) === '') {
             return ['doc' => null, 'error' => null];
         }
         if (preg_match('/<!(DOCTYPE|ENTITY)/i', $body)) {
-            return ['doc' => null, 'error' => 'The request declares a document type. The box does not read that.'];
+            return ['doc' => null, 'error' => __('The request declares a document type. The box does not read that.')];
         }
         $previous = libxml_use_internal_errors(true);
         try {
@@ -50,7 +50,7 @@ final class DavXml
             // No LIBXML_NOENT and no LIBXML_DTDLOAD: entities are not replaced and nothing is loaded.
             $ok = $doc->loadXML($body, LIBXML_NONET | LIBXML_NOBLANKS);
             if (! $ok || $doc->documentElement === null || $doc->doctype !== null) {
-                return ['doc' => null, 'error' => 'The request is not XML the box can read.'];
+                return ['doc' => null, 'error' => __('The request is not XML the box can read.')];
             }
 
             return ['doc' => $doc, 'error' => null];

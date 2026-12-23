@@ -180,7 +180,7 @@ class UniFiAdapter
     {
         if (! $r->successful()) {
             throw new MonitorReadFailed($r->status() === 401 || $r->status() === 403
-                ? 'The UniFi controller refused the key.' : 'The UniFi controller answered with '.$r->status().'.');
+                ? __('The UniFi controller refused the key.') : __('The UniFi controller answered with :status.', ['status' => $r->status()]));
         }
         $rows = $r->json(self::PAGE_FIELDS['rows']);
 

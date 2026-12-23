@@ -40,37 +40,37 @@ class NodeCatalog
     public static function datastores(): array
     {
         return [
-            ['id' => 'calendar', 'name' => 'Calendar', 'owner' => 'individual', 'status' => 'built', 'table' => 'personal_events', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Events, availability, booking slots.'],
-            ['id' => 'tasks', 'name' => 'Tasks and projects', 'owner' => 'individual', 'status' => 'built', 'table' => 'personal_tasks', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read', 'write'], 'after' => 'drop', 'note' => 'Tasks, projects, reminders.'],
-            ['id' => 'contacts', 'name' => 'Contacts and CRM', 'owner' => 'individual', 'status' => 'built', 'table' => 'crm_contacts', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'People, notes, follow-ups, relationship labels.'],
-            ['id' => 'inbox', 'name' => 'Mail and drafts', 'owner' => 'individual', 'status' => 'built', 'table' => 'mail_messages', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'The assistant drafts. The owner approves every send.'],
-            ['id' => 'messages', 'name' => 'Private rooms and messages', 'owner' => 'individual', 'status' => 'built', 'table' => null, 'audience' => 'contact', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Matrix rooms. End-to-end content stays closed to the assistant unless the owner opens a room.'],
-            ['id' => 'vault', 'name' => 'Secret vault', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_secrets', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Values never reach the assistant. Tools use a scoped key instead.'],
-            ['id' => 'profile', 'name' => 'Profile and external links', 'owner' => 'individual', 'status' => 'planned', 'table' => null, 'audience' => 'public', 'replication' => 'community_copy', 'assistant' => ['read', 'write'], 'after' => 'read_only', 'note' => 'Profile card, link records with an audience each.'],
-            ['id' => 'assistant_memory', 'name' => 'Assistant memory', 'owner' => 'individual', 'status' => 'built', 'table' => 'personal_notes', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read', 'write'], 'after' => 'sealed', 'note' => 'Notes the assistant writes for recall. Belongs to the user and travels with them.'],
-            ['id' => 'smart_home', 'name' => 'Smart home and TV', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Devices reached through your Home Assistant. The credential stays in your vault.'],
-            ['id' => 'workflows', 'name' => 'Workflows (n8n)', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Read only view of your workflows and their runs.'],
-            ['id' => 'sms', 'name' => 'Text messages and phone', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Texts and calls on your own lines. Sending and dialing are always your own action.'],
-            ['id' => 'media_library', 'name' => 'Media library', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'A folder on this box you choose. Only you can browse and play it.'],
-            ['id' => 'files', 'name' => 'Personal files', 'owner' => 'individual', 'status' => 'planned', 'table' => null, 'audience' => 'me', 'replication' => 'volunteer_copies', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Documents and media. Encrypted copies on volunteer boxes.'],
-            ['id' => 'household_calendar', 'name' => 'Household calendar and chores', 'owner' => 'household', 'status' => 'planned', 'table' => null, 'audience' => 'household', 'replication' => 'volunteer_copies', 'assistant' => ['read', 'write'], 'after' => 'drop', 'note' => 'Shared by the household. Rights follow the household presets.'],
-            ['id' => 'household_files', 'name' => 'Household shared files', 'owner' => 'household', 'status' => 'planned', 'table' => null, 'audience' => 'household', 'replication' => 'volunteer_copies', 'assistant' => ['read'], 'after' => 'sealed', 'note' => 'Shared ownership set when the store is made.'],
-            ['id' => 'household_notes', 'name' => 'Household notes', 'owner' => 'household', 'status' => 'built', 'table' => 'personal_notes', 'audience' => 'household', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Notes a household shares with its members.'],
-            ['id' => 'organization_records', 'name' => 'Organization records', 'owner' => 'organization', 'status' => 'partial', 'table' => null, 'audience' => 'organization', 'replication' => 'community_copy', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Members, boards, ledgers, minutes. Officers set the policy.'],
-            ['id' => 'community_record', 'name' => 'Community record', 'owner' => 'community', 'status' => 'built', 'table' => null, 'audience' => 'public', 'replication' => 'community_copy', 'assistant' => ['read', 'quote'], 'after' => 'sealed', 'note' => 'Public square, halls, laws. Closed-session material follows the representatives\' policy.'],
+            ['id' => 'calendar', 'name' => 'Calendar', 'owner' => 'individual', 'status' => 'built', 'table' => 'personal_events', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => __('Events, availability, booking slots.')],
+            ['id' => 'tasks', 'name' => 'Tasks and projects', 'owner' => 'individual', 'status' => 'built', 'table' => 'personal_tasks', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read', 'write'], 'after' => 'drop', 'note' => __('Tasks, projects, reminders.')],
+            ['id' => 'contacts', 'name' => 'Contacts and CRM', 'owner' => 'individual', 'status' => 'built', 'table' => 'crm_contacts', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => __('People, notes, follow-ups, relationship labels.')],
+            ['id' => 'inbox', 'name' => 'Mail and drafts', 'owner' => 'individual', 'status' => 'built', 'table' => 'mail_messages', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => __('The assistant drafts. The owner approves every send.')],
+            ['id' => 'messages', 'name' => 'Private rooms and messages', 'owner' => 'individual', 'status' => 'built', 'table' => null, 'audience' => 'contact', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Matrix rooms. End-to-end content stays closed to the assistant unless the owner opens a room.')],
+            ['id' => 'vault', 'name' => 'Secret vault', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_secrets', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Values never reach the assistant. Tools use a scoped key instead.')],
+            ['id' => 'profile', 'name' => 'Profile and external links', 'owner' => 'individual', 'status' => 'planned', 'table' => null, 'audience' => 'public', 'replication' => 'community_copy', 'assistant' => ['read', 'write'], 'after' => 'read_only', 'note' => __('Profile card, link records with an audience each.')],
+            ['id' => 'assistant_memory', 'name' => 'Assistant memory', 'owner' => 'individual', 'status' => 'built', 'table' => 'personal_notes', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read', 'write'], 'after' => 'sealed', 'note' => __('Notes the assistant writes for recall. Belongs to the user and travels with them.')],
+            ['id' => 'smart_home', 'name' => 'Smart home and TV', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Devices reached through your Home Assistant. The credential stays in your vault.')],
+            ['id' => 'workflows', 'name' => 'Workflows (n8n)', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Read only view of your workflows and their runs.')],
+            ['id' => 'sms', 'name' => 'Text messages and phone', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Texts and calls on your own lines. Sending and dialing are always your own action.')],
+            ['id' => 'media_library', 'name' => 'Media library', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('A folder on this box you choose. Only you can browse and play it.')],
+            ['id' => 'files', 'name' => 'Personal files', 'owner' => 'individual', 'status' => 'planned', 'table' => null, 'audience' => 'me', 'replication' => 'volunteer_copies', 'assistant' => ['read'], 'after' => 'drop', 'note' => __('Documents and media. Encrypted copies on volunteer boxes.')],
+            ['id' => 'household_calendar', 'name' => 'Household calendar and chores', 'owner' => 'household', 'status' => 'planned', 'table' => null, 'audience' => 'household', 'replication' => 'volunteer_copies', 'assistant' => ['read', 'write'], 'after' => 'drop', 'note' => __('Shared by the household. Rights follow the household presets.')],
+            ['id' => 'household_files', 'name' => 'Household shared files', 'owner' => 'household', 'status' => 'planned', 'table' => null, 'audience' => 'household', 'replication' => 'volunteer_copies', 'assistant' => ['read'], 'after' => 'sealed', 'note' => __('Shared ownership set when the store is made.')],
+            ['id' => 'household_notes', 'name' => 'Household notes', 'owner' => 'household', 'status' => 'built', 'table' => 'personal_notes', 'audience' => 'household', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => __('Notes a household shares with its members.')],
+            ['id' => 'organization_records', 'name' => 'Organization records', 'owner' => 'organization', 'status' => 'partial', 'table' => null, 'audience' => 'organization', 'replication' => 'community_copy', 'assistant' => ['read'], 'after' => 'drop', 'note' => __('Members, boards, ledgers, minutes. Officers set the policy.')],
+            ['id' => 'community_record', 'name' => 'Community record', 'owner' => 'community', 'status' => 'built', 'table' => null, 'audience' => 'public', 'replication' => 'community_copy', 'assistant' => ['read', 'quote'], 'after' => 'sealed', 'note' => __('Public square, halls, laws. Closed-session material follows the representatives\' policy.')],
             // Lane posts-reach (W-0541): the posts a person, a household or an organization can let a linked node read.
-            ['id' => 'posts', 'name' => 'Posts', 'owner' => 'individual', 'status' => 'built', 'table' => null, 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Your posts for everyone, and for the circles that name a person on the linked box.'],
-            ['id' => 'household_posts', 'name' => 'Household posts', 'owner' => 'household', 'status' => 'built', 'table' => null, 'audience' => 'household', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the household, for a member on another box.'],
-            ['id' => 'organization_posts', 'name' => 'Organization posts', 'owner' => 'organization', 'status' => 'built', 'table' => null, 'audience' => 'organization', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the organization, for a member on another box.'],
+            ['id' => 'posts', 'name' => 'Posts', 'owner' => 'individual', 'status' => 'built', 'table' => null, 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Your posts for everyone, and for the circles that name a person on the linked box.')],
+            ['id' => 'household_posts', 'name' => 'Household posts', 'owner' => 'household', 'status' => 'built', 'table' => null, 'audience' => 'household', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Posts written for the household, for a member on another box.')],
+            ['id' => 'organization_posts', 'name' => 'Organization posts', 'owner' => 'organization', 'status' => 'built', 'table' => null, 'audience' => 'organization', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => __('Posts written for the organization, for a member on another box.')],
         ];
     }
 
     public static function replication(): array
     {
         return [
-            ['id' => 'home_box', 'label' => 'This box only', 'note' => 'No copies leave the box.'],
-            ['id' => 'volunteer_copies', 'label' => 'Encrypted copies on volunteer boxes', 'note' => 'Holders see ciphertext only. Proofs show a copy is intact.'],
-            ['id' => 'community_copy', 'label' => 'Community copy', 'note' => 'A community box keeps a copy for the audience that may read it.'],
+            ['id' => 'home_box', 'label' => __('This box only'), 'note' => __('No copies leave the box.')],
+            ['id' => 'volunteer_copies', 'label' => __('Encrypted copies on volunteer boxes'), 'note' => __('Holders see ciphertext only. Proofs show a copy is intact.')],
+            ['id' => 'community_copy', 'label' => __('Community copy'), 'note' => __('A community box keeps a copy for the audience that may read it.')],
         ];
     }
 
@@ -79,16 +79,16 @@ class NodeCatalog
     {
         return [
             'paths' => [
-                ['id' => 'lan', 'label' => 'Same network', 'note' => 'Boxes on one LAN talk directly.'],
-                ['id' => 'direct', 'label' => 'Direct over the internet', 'note' => 'Signed grant, both boxes reachable.'],
-                ['id' => 'relay', 'label' => 'Community relay', 'note' => 'The relay carries ciphertext only.'],
-                ['id' => 'tree', 'label' => 'Community tree', 'note' => 'Last resort, up the name chain.'],
+                ['id' => 'lan', 'label' => __('Same network'), 'note' => __('Boxes on one LAN talk directly.')],
+                ['id' => 'direct', 'label' => __('Direct over the internet'), 'note' => __('Signed grant, both boxes reachable.')],
+                ['id' => 'relay', 'label' => __('Community relay'), 'note' => __('The relay carries ciphertext only.')],
+                ['id' => 'tree', 'label' => __('Community tree'), 'note' => __('Last resort, up the name chain.')],
             ],
             'resources' => [
-                ['id' => 'storage', 'label' => 'Storage', 'unit' => 'GB', 'note' => 'Disk others may use for encrypted copies.'],
-                ['id' => 'compute', 'label' => 'Compute', 'unit' => 'hours per week', 'note' => 'Model or job time lent through a subkey.'],
-                ['id' => 'bandwidth', 'label' => 'Relay bandwidth', 'unit' => 'GB per month', 'note' => 'Traffic this box may carry for peers.'],
-                ['id' => 'hours', 'label' => 'People hours', 'unit' => 'hours per month', 'note' => 'Time offered to the community.'],
+                ['id' => 'storage', 'label' => __('Storage'), 'unit' => 'GB', 'note' => __('Disk others may use for encrypted copies.')],
+                ['id' => 'compute', 'label' => __('Compute'), 'unit' => 'hours per week', 'note' => __('Model or job time lent through a subkey.')],
+                ['id' => 'bandwidth', 'label' => __('Relay bandwidth'), 'unit' => 'GB per month', 'note' => __('Traffic this box may carry for peers.')],
+                ['id' => 'hours', 'label' => __('People hours'), 'unit' => 'hours per month', 'note' => __('Time offered to the community.')],
             ],
             'link_kinds' => ['Household to household', 'Household to organization', 'Organization to organization', 'Person to person'],
             'grant_scopes' => ['Sync members', 'Share a calendar', 'Share a datastore', 'Direct messages and calls', 'Lend storage', 'Lend compute'],
@@ -98,29 +98,29 @@ class NodeCatalog
     public static function bundles(): array
     {
         return [
-            ['id' => 'home', 'name' => 'Home and devices', 'status' => 'running', 'parts' => ['Home Assistant', 'Mosquitto (MQTT)', 'Wyoming voice: openWakeWord, Whisper, Piper'], 'ram_mb' => 1200, 'disk_gb' => 12, 'connects' => 'Tasks and notifications', 'note' => 'Devices, scenes, voice satellites.'],
-            ['id' => 'monitoring', 'name' => 'Monitoring', 'status' => 'planned', 'parts' => ['UniFi network controller (running)', 'Zabbix with an agent on every box (planned)', 'Central syslog (planned)'], 'ram_mb' => 1500, 'disk_gb' => 20, 'connects' => 'Tasks for the IT role', 'note' => 'The old Zabbix server has been stopped since June.'],
-            ['id' => 'automation', 'name' => 'Automation hub', 'status' => 'running', 'parts' => ['n8n'], 'ram_mb' => 600, 'disk_gb' => 3, 'connects' => 'Scoped keys and webhooks', 'note' => 'Holds outside credentials. Runs the tool catalog and pipelines.'],
-            ['id' => 'media', 'name' => 'Media', 'status' => 'running', 'parts' => ['Kodi', 'Jellyfin', 'Deluge'], 'ram_mb' => 1200, 'disk_gb' => 500, 'connects' => 'Files and TV surface', 'note' => 'Shared library for the TV.'],
-            ['id' => 'brains', 'name' => 'AI brains', 'status' => 'running', 'parts' => ['Ollama gateway', 'Coding assistant for long jobs', 'Any OpenAI-compatible endpoint'], 'ram_mb' => 4000, 'disk_gb' => 30, 'connects' => 'Assistant keyset', 'note' => 'Local models need the most memory. Cloud endpoints need none.'],
-            ['id' => 'voice', 'name' => 'Voice and screens', 'status' => 'running', 'parts' => ['Standalone assistant app', 'Softphone', 'Voice satellites'], 'ram_mb' => 300, 'disk_gb' => 2, 'connects' => 'Assistant surfaces', 'note' => 'TV, speakers, phone.'],
-            ['id' => 'office', 'name' => 'Tasks, calendar and mail replacements', 'status' => 'planned', 'parts' => ['Vikunja', 'Radicale', 'Stalwart'], 'ram_mb' => 700, 'disk_gb' => 10, 'connects' => 'Native tasks, calendar, inbox', 'note' => 'Only where the native tools are not enough.'],
-            ['id' => 'files', 'name' => 'Files and office', 'status' => 'planned', 'parts' => ['Nextcloud', 'Collabora or OnlyOffice'], 'ram_mb' => 2000, 'disk_gb' => 100, 'connects' => 'Personal and household files', 'note' => 'Large. Fits a home server, not a Pi.'],
-            ['id' => 'chat', 'name' => 'Notifications and chat', 'status' => 'planned', 'parts' => ['ntfy', 'Mattermost, Element or Zulip'], 'ram_mb' => 800, 'disk_gb' => 10, 'connects' => 'Rooms and push', 'note' => 'For teams that want more than Matrix rooms.'],
+            ['id' => 'home', 'name' => 'Home and devices', 'status' => 'running', 'parts' => ['Home Assistant', 'Mosquitto (MQTT)', 'Wyoming voice: openWakeWord, Whisper, Piper'], 'ram_mb' => 1200, 'disk_gb' => 12, 'connects' => 'Tasks and notifications', 'note' => __('Devices, scenes, voice satellites.')],
+            ['id' => 'monitoring', 'name' => 'Monitoring', 'status' => 'planned', 'parts' => [__('UniFi network controller (running)'), __('Zabbix with an agent on every box (planned)'), 'Central syslog (planned)'], 'ram_mb' => 1500, 'disk_gb' => 20, 'connects' => 'Tasks for the IT role', 'note' => __('The old Zabbix server has been stopped since June.')],
+            ['id' => 'automation', 'name' => 'Automation hub', 'status' => 'running', 'parts' => ['n8n'], 'ram_mb' => 600, 'disk_gb' => 3, 'connects' => 'Scoped keys and webhooks', 'note' => __('Holds outside credentials. Runs the tool catalog and pipelines.')],
+            ['id' => 'media', 'name' => 'Media', 'status' => 'running', 'parts' => ['Kodi', 'Jellyfin', 'Deluge'], 'ram_mb' => 1200, 'disk_gb' => 500, 'connects' => 'Files and TV surface', 'note' => __('Shared library for the TV.')],
+            ['id' => 'brains', 'name' => 'AI brains', 'status' => 'running', 'parts' => ['Ollama gateway', 'Coding assistant for long jobs', 'Any OpenAI-compatible endpoint'], 'ram_mb' => 4000, 'disk_gb' => 30, 'connects' => 'Assistant keyset', 'note' => __('Local models need the most memory. Cloud endpoints need none.')],
+            ['id' => 'voice', 'name' => 'Voice and screens', 'status' => 'running', 'parts' => ['Standalone assistant app', 'Softphone', 'Voice satellites'], 'ram_mb' => 300, 'disk_gb' => 2, 'connects' => 'Assistant surfaces', 'note' => __('TV, speakers, phone.')],
+            ['id' => 'office', 'name' => 'Tasks, calendar and mail replacements', 'status' => 'planned', 'parts' => ['Vikunja', 'Radicale', 'Stalwart'], 'ram_mb' => 700, 'disk_gb' => 10, 'connects' => 'Native tasks, calendar, inbox', 'note' => __('Only where the native tools are not enough.')],
+            ['id' => 'files', 'name' => 'Files and office', 'status' => 'planned', 'parts' => ['Nextcloud', 'Collabora or OnlyOffice'], 'ram_mb' => 2000, 'disk_gb' => 100, 'connects' => 'Personal and household files', 'note' => __('Large. Fits a home server, not a Pi.')],
+            ['id' => 'chat', 'name' => 'Notifications and chat', 'status' => 'planned', 'parts' => ['ntfy', 'Mattermost, Element or Zulip'], 'ram_mb' => 800, 'disk_gb' => 10, 'connects' => 'Rooms and push', 'note' => __('For teams that want more than Matrix rooms.')],
         ];
     }
 
     public static function externalConnections(): array
     {
         return [
-            ['id' => 'google', 'name' => 'Google account', 'kind' => 'Mail, calendar, contacts', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
-            ['id' => 'microsoft', 'name' => 'Microsoft account', 'kind' => 'Mail, calendar, Teams', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
-            ['id' => 'twilio', 'name' => 'Twilio', 'kind' => 'Phone numbers and texts', 'how' => 'API key in the vault. Used through n8n.', 'status' => 'planned'],
-            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => 'A private skill calls this node with a key of its person. Surface level S2.', 'status' => 'partial'],
-            ['id' => 'telegram', 'name' => 'Telegram bot', 'kind' => 'Messages', 'how' => 'Bot token in the vault.', 'status' => 'planned'],
-            ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'kind' => 'Messages', 'how' => 'Business account. Number stays private by default.', 'status' => 'planned'],
-            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => 'Tunnel and DNS', 'how' => 'Tunnel token. Option A in the reach question.', 'status' => 'partial'],
-            ['id' => 'cloud_models', 'name' => 'Cloud model provider', 'kind' => 'Assistant compute', 'how' => 'Own key in the vault, or a subkey from a community.', 'status' => 'planned'],
+            ['id' => 'google', 'name' => 'Google account', 'kind' => 'Mail, calendar, contacts', 'how' => __('Account sign-in. Token in the vault.'), 'status' => 'planned'],
+            ['id' => 'microsoft', 'name' => 'Microsoft account', 'kind' => 'Mail, calendar, Teams', 'how' => __('Account sign-in. Token in the vault.'), 'status' => 'planned'],
+            ['id' => 'twilio', 'name' => 'Twilio', 'kind' => 'Phone numbers and texts', 'how' => __('API key in the vault. Used through n8n.'), 'status' => 'planned'],
+            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => __('A private skill calls this node with a key of its person. Surface level S2.'), 'status' => 'partial'],
+            ['id' => 'telegram', 'name' => 'Telegram bot', 'kind' => 'Messages', 'how' => __('Bot token in the vault.'), 'status' => 'planned'],
+            ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'kind' => 'Messages', 'how' => __('Business account. Number stays private by default.'), 'status' => 'planned'],
+            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => 'Tunnel and DNS', 'how' => __('Tunnel token. Option A in the reach question.'), 'status' => 'partial'],
+            ['id' => 'cloud_models', 'name' => 'Cloud model provider', 'kind' => 'Assistant compute', 'how' => __('Own key in the vault, or a subkey from a community.'), 'status' => 'planned'],
         ];
     }
 
@@ -136,18 +136,18 @@ class NodeCatalog
     public static function safetyClasses(): array
     {
         return [
-            ['id' => 'R', 'label' => 'Read only', 'note' => 'Runs without asking.'],
-            ['id' => 'W', 'label' => 'Reversible write', 'note' => 'Runs, and the owner can undo it.'],
-            ['id' => 'A', 'label' => 'Needs approval', 'note' => 'Money, messages sent as the owner, deletes, bookings for others.'],
+            ['id' => 'R', 'label' => __('Read only'), 'note' => __('Runs without asking.')],
+            ['id' => 'W', 'label' => __('Reversible write'), 'note' => __('Runs, and the owner can undo it.')],
+            ['id' => 'A', 'label' => __('Needs approval'), 'note' => __('Money, messages sent as the owner, deletes, bookings for others.')],
         ];
     }
 
     public static function surfaceLevels(): array
     {
         return [
-            ['id' => 'S1', 'label' => 'Owner verified', 'note' => 'The app signed in, or a satellite at home.'],
-            ['id' => 'S2', 'label' => 'Linked voice assistant', 'note' => 'Alexa or a speaker on the owner\'s devices. Approval-class actions ask first.'],
-            ['id' => 'S3', 'label' => 'Phone caller', 'note' => 'Limits follow the caller\'s CRM class.'],
+            ['id' => 'S1', 'label' => __('Owner verified'), 'note' => __('The app signed in, or a satellite at home.')],
+            ['id' => 'S2', 'label' => __('Linked voice assistant'), 'note' => __('Alexa or a speaker on the owner\'s devices. Approval-class actions ask first.')],
+            ['id' => 'S3', 'label' => __('Phone caller'), 'note' => __('Limits follow the caller\'s CRM class.')],
         ];
     }
 
@@ -155,12 +155,12 @@ class NodeCatalog
     public static function assistantSurfaces(): array
     {
         return [
-            ['id' => 'app_chat', 'name' => 'App chat and drawer', 'level' => 'S1', 'status' => 'partial', 'note' => 'Drawer on every page. Browser speech to text and voice capture.'],
-            ['id' => 'tv', 'name' => 'TV screen', 'level' => 'S1', 'status' => 'planned', 'note' => 'Standalone assistant app. Pages and answers routed to a screen on request.'],
-            ['id' => 'satellite', 'name' => 'Voice satellites', 'level' => 'S1', 'status' => 'planned', 'note' => 'Wake word, speech to text, speech back.'],
-            ['id' => 'alexa', 'name' => 'Alexa', 'level' => 'S2', 'status' => 'partial', 'note' => 'A private skill reaches the same tools as a room microphone.'],
-            ['id' => 'phone', 'name' => 'Phone line', 'level' => 'S3', 'status' => 'planned', 'note' => 'Callers get the tools their CRM class allows.'],
-            ['id' => 'telegram', 'name' => 'Messaging bots', 'level' => 'S2', 'status' => 'planned', 'note' => 'Telegram and WhatsApp through n8n.'],
+            ['id' => 'app_chat', 'name' => 'App chat and drawer', 'level' => 'S1', 'status' => 'partial', 'note' => __('Drawer on every page. Browser speech to text and voice capture.')],
+            ['id' => 'tv', 'name' => 'TV screen', 'level' => 'S1', 'status' => 'planned', 'note' => __('Standalone assistant app. Pages and answers routed to a screen on request.')],
+            ['id' => 'satellite', 'name' => 'Voice satellites', 'level' => 'S1', 'status' => 'planned', 'note' => __('Wake word, speech to text, speech back.')],
+            ['id' => 'alexa', 'name' => 'Alexa', 'level' => 'S2', 'status' => 'partial', 'note' => __('A private skill reaches the same tools as a room microphone.')],
+            ['id' => 'phone', 'name' => 'Phone line', 'level' => 'S3', 'status' => 'planned', 'note' => __('Callers get the tools their CRM class allows.')],
+            ['id' => 'telegram', 'name' => 'Messaging bots', 'level' => 'S2', 'status' => 'planned', 'note' => __('Telegram and WhatsApp through n8n.')],
         ];
     }
 
@@ -172,8 +172,8 @@ class NodeCatalog
             ['id' => 'texts', 'name' => 'Texts', 'jarvis' => 'Text inbox with dictated replies', 'here' => 'Messenger and carrier texts', 'status' => 'planned', 'item' => 'W-0509'],
             ['id' => 'contacts', 'name' => 'Contacts', 'jarvis' => 'Search and call', 'here' => 'Contacts and CRM (built)', 'status' => 'partial', 'item' => 'W-0509'],
             ['id' => 'calendar', 'name' => 'Calendar', 'jarvis' => 'Framed dashboard', 'here' => 'Calendar (built)', 'status' => 'partial', 'item' => 'W-0509'],
-            ['id' => 'projects', 'name' => 'Projects', 'jarvis' => 'Framed dashboard', 'here' => 'Tasks and projects (built)', 'status' => 'partial', 'item' => 'W-0509'],
-            ['id' => 'comms', 'name' => 'Comms', 'jarvis' => 'Unified mail view', 'here' => 'Inbox and approval queue (built)', 'status' => 'partial', 'item' => 'W-0509'],
+            ['id' => 'projects', 'name' => 'Projects', 'jarvis' => 'Framed dashboard', 'here' => __('Tasks and projects (built)'), 'status' => 'partial', 'item' => 'W-0509'],
+            ['id' => 'comms', 'name' => 'Comms', 'jarvis' => 'Unified mail view', 'here' => __('Inbox and approval queue (built)'), 'status' => 'partial', 'item' => 'W-0509'],
             ['id' => 'chat', 'name' => 'Chat', 'jarvis' => 'Assistant chat with swappable brains and per-turn usage', 'here' => 'Assistant drawer and assistant page', 'status' => 'partial', 'item' => 'W-0509'],
             ['id' => 'apps', 'name' => 'Apps', 'jarvis' => 'Add an app to the tab list', 'here' => 'Bundles page', 'status' => 'partial', 'item' => 'W-0510'],
             ['id' => 'display', 'name' => 'Display relay', 'jarvis' => 'One window at a time on the TV', 'here' => 'Screen routing from the assistant', 'status' => 'planned', 'item' => 'W-0520'],

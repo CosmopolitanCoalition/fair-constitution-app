@@ -155,8 +155,8 @@ class ImportLedger
         foreach ($jobs as $job) {
             $runId = (string) ((json_decode((string) $job->input, true) ?: [])['run_id'] ?? '');
             if (isset($open[$runId]) && ! isset($out[$runId])) {
-                $out[$runId] = $job->state === 'cancelled' ? 'The copy was cancelled in the media worker.'
-                    : (trim((string) ($job->error ?? '')) !== '' ? (string) $job->error : 'The copy stopped.');
+                $out[$runId] = $job->state === 'cancelled' ? __('The copy was cancelled in the media worker.')
+                    : (trim((string) ($job->error ?? '')) !== '' ? (string) $job->error : __('The copy stopped.'));
             }
         }
 

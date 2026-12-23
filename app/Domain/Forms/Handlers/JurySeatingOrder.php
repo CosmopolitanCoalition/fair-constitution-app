@@ -59,7 +59,7 @@ class JurySeatingOrder implements FormHandler
         $jury = $case->jury_id === null ? null : Jury::query()->whereKey((string) $case->jury_id)->whereNull('deleted_at')->first();
 
         if ($jury === null) {
-            throw new ConstitutionalViolation('No jury is drawn for this case.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('No jury is drawn for this case.'), 'Art. IV §4');
         }
 
         $action = (string) ($payload['action'] ?? '');
@@ -72,7 +72,7 @@ class JurySeatingOrder implements FormHandler
                 'filing_kind' => CaseFiling::KIND_JURY_ORDER,
                 'filed_by_user_id' => (string) $actor->getKey(),
                 'filed_by_role' => 'R-19',
-                'title' => sprintf('Jury seating order: %d jurors and %d alternates seated', $seated['jurors'], $seated['alternates']),
+                'title' => __('Jury seating order: :jurors jurors and :alternates alternates seated', ['jurors' => $seated['jurors'], 'alternates' => $seated['alternates']]),
                 'enforce_attach_window' => false,
             ]);
 
@@ -80,7 +80,7 @@ class JurySeatingOrder implements FormHandler
         }
 
         if (! in_array($action, ['clear', 'excuse'], true)) {
-            throw new ConstitutionalViolation('F-JDG-016 clears a juror, excuses a juror, or seats the jury.', 'CGA Forms Catalog');
+            throw new ConstitutionalViolation(__('F-JDG-016 clears a juror, excuses a juror, or seats the jury.'), 'CGA Forms Catalog');
         }
 
         $member = JuryMember::query()
@@ -94,7 +94,7 @@ class JurySeatingOrder implements FormHandler
             ->first();
 
         if ($member === null) {
-            throw new ConstitutionalViolation('F-JDG-016 names a juror of the jury of this case.', 'CGA Forms Catalog');
+            throw new ConstitutionalViolation(__('F-JDG-016 names a juror of the jury of this case.'), 'CGA Forms Catalog');
         }
 
         if ($action === 'clear') {

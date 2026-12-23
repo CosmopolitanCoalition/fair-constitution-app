@@ -339,7 +339,7 @@ final class AchievementCatalog
             ];
         }
 
-        throw new InvalidArgumentException("Unknown achievement award key [{$awardKey}].");
+        throw new InvalidArgumentException(__('Unknown achievement award key [:award_key].', ['award_key' => $awardKey]));
     }
 
     /** @return list<string> keys in the given scope. */

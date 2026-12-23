@@ -109,15 +109,15 @@ class SpokenWatches
             return $w;
         }
         Cache::put('wch:last:'.$uid, (string) $w->id, 3600);
-        $said = 'Watch set. '.$this->watches->describe($w, $tz);
+        $said = __('Watch set.').' '.$this->watches->describe($w, $tz);
         // Lane wi-voice-state-card: the screen shows a card of the new watch, with Open and Undo.
         app(\App\Services\Assistant\TurnResult::class)->made('watch', (string) $w->id, $this->watches->describe($w, $tz), 'Watches');
         $value = $found['source']['value'] ?? null;
         if (in_array($w->condition, ['above', 'below'], true) && is_numeric($value)) {
-            $said .= ' It reads '.WatchWords::sayValue((float) $value * (float) $w->scale, $w->unit).' now.';
+            $said .= ' '.__('It reads :value now.', ['value' => WatchWords::sayValue((float) $value * (float) $w->scale, $w->unit)]);
         }
         if (! $w->armed) {
-            $said .= ' That is true already, so I tell you the next time it happens.';
+            $said .= ' '.__('That is true already, so I tell you the next time it happens.');
         }
 
         return $said;
@@ -127,14 +127,14 @@ class SpokenWatches
     {
         $all = $this->watches->active($uid);
         if ($all === []) {
-            return 'You have no watches.';
+            return __('You have no watches.');
         }
         if (count($all) === 1) {
             Cache::put('wch:last:'.$uid, (string) $all[0]->id, 3600);
         }
         $lines = array_map(fn ($w) => $this->watches->describe($w, $tz), $all);
 
-        return (count($all) === 1 ? 'You have one watch. ' : 'You have '.count($all).' watches. ').implode(' ', $lines);
+        return (count($all) === 1 ? __('You have one watch.').' ' : __('You have :count watches.', ['count' => count($all)]).' ').implode(' ', $lines);
     }
 
     /** "cancel that watch": the watch the person made or heard last, else the newest one. */
@@ -142,14 +142,14 @@ class SpokenWatches
     {
         $all = $this->watches->active($uid);
         if ($all === []) {
-            return 'You have no watches.';
+            return __('You have no watches.');
         }
         $last = (string) Cache::get('wch:last:'.$uid, '');
         $w = collect($all)->firstWhere('id', $last) ?? end($all);
         $this->watches->cancel($uid, [(string) $w->id]);
         Cache::forget('wch:last:'.$uid);
 
-        return 'The '.$w->name.' watch is cancelled.';
+        return __('The :name watch is cancelled.', ['name' => $w->name]);
     }
 
     private function cancelNamed(string $uid, string $name): string
@@ -161,26 +161,26 @@ class SpokenWatches
             $hits = array_values(array_filter($all, fn ($w) => $want !== '' && str_contains(SpokenTasks::words((string) $w->name), $want)));
         }
         if ($hits === []) {
-            return 'You have no watch called '.$name.'.';
+            return __('You have no watch called :name.', ['name' => $name]);
         }
         if (count($hits) > 1) {
-            return 'More than one watch has that name: '.implode(', ', array_map(fn ($w) => $w->name, $hits)).'. Say the full name.';
+            return __('More than one watch has that name: :value. Say the full name.', ['value' => implode(', ', array_map(fn ($w) => $w->name, $hits))]);
         }
         $this->watches->cancel($uid, [(string) $hits[0]->id]);
 
-        return 'The '.$hits[0]->name.' watch is cancelled.';
+        return __('The :name watch is cancelled.', ['name' => $hits[0]->name]);
     }
 
     private function cancelAll(string $uid): string
     {
         $n = $this->watches->cancel($uid, array_map(fn ($w) => (string) $w->id, $this->watches->active($uid)));
 
-        return $n === 0 ? 'You have no watches.' : $n.' '.Str::plural('watch', $n).' cancelled.';
+        return $n === 0 ? __('You have no watches.') : $n.' '.Str::plural('watch', $n).' cancelled.';
     }
 
     private function refused(string $uid): ?string
     {
         // The one permission check decides and records a refusal.
-        return $this->access->call($uid, self::TOOL, 'voice')['allowed'] ? null : 'The assistant may not use your watches. You can change that under This box.';
+        return $this->access->call($uid, self::TOOL, 'voice')['allowed'] ? null : __('The assistant may not use your watches. You can change that under This box.');
     }
 }

@@ -33,7 +33,7 @@ final class WavFile
             if ($id === 'fmt ' && strlen($body) >= 16) {
                 $f = unpack('vtag/vchannels/Vrate/Vbyterate/valign/vbits', $body);
                 if ((int) $f['tag'] !== 1) {
-                    throw new RuntimeException('Only plain PCM WAV files are read: '.basename($path));
+                    throw new RuntimeException(__('Only plain PCM WAV files are read: :path', ['path' => basename($path)]));
                 }
                 $format = ['rate' => (int) $f['rate'], 'width' => intdiv((int) $f['bits'], 8), 'channels' => (int) $f['channels']];
             } elseif ($id === 'data' && $format !== null) {
@@ -42,6 +42,6 @@ final class WavFile
             // Chunks are padded to an even length.
             $pos += 8 + $size + ($size % 2);
         }
-        throw new RuntimeException('The WAV file holds no audio: '.basename($path));
+        throw new RuntimeException(__('The WAV file holds no audio: :path', ['path' => basename($path)]));
     }
 }

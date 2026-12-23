@@ -99,7 +99,7 @@ final class ModuleDocs
             throw new \InvalidArgumentException('Unknown assistant module: '.$module);
         }
         $out = ['# Assistant module: '.$m['name'], ''];
-        $out[] = 'Written by `php artisan assistant:module-docs` from the tool list of the assistant (`app/Services/Assistant/ToolCatalog.php`). Do not edit by hand.';
+        $out[] = __('Written by `php artisan assistant:module-docs` from the tool list of the assistant (`app/Services/Assistant/ToolCatalog.php`). Do not edit by hand.');
         $out[] = '';
         if ($m['note'] !== '') {
             $out[] = $m['note'];
@@ -111,21 +111,21 @@ final class ModuleDocs
         $parts = array_map(fn ($k) => self::KIT_WORDS[$k] ?? 'the part named '.$k, $kits);
         $n = 1;
         if ($parts !== []) {
-            $out[] = $n++.'. The tools of this module belong to '.implode(' and to ', $parts).'. A tool is offered only while the box runs its part.';
+            $out[] = __(':value. The tools of this module belong to :parts. A tool is offered only while the box runs its part.', ['value' => $n++, 'parts' => implode(' and to ', $parts)]);
         }
-        $out[] = $n++.'. Set up one way to reach the assistant. Each way has its own guide: '.implode(', ', array_map(
-            fn ($file, $what) => '['.$what.'](../'.$file.')', array_keys(self::SURFACE_GUIDES), self::SURFACE_GUIDES)).'.';
-        $out[] = $n++.'. Open Settings, then Assistant tools (`'.self::SWITCH_PAGE.'`). Each person switches the module, or one tool of it, on or off for their own assistant.';
-        $out[] = $n++.'. The owner of the box can switch the module off for everyone on the box. The head of a household can switch it off for the shared display of the household. A switch only takes away: nobody switches on what an owner above them switched off.';
+        $out[] = __(':value. Set up one way to reach the assistant. Each way has its own guide: :value_2.', ['value' => $n++, 'value_2' => implode(', ', array_map(
+            fn ($file, $what) => '['.$what.'](../'.$file.')', array_keys(self::SURFACE_GUIDES), self::SURFACE_GUIDES))]);
+        $out[] = __(':value. Open Settings, then Assistant tools (`:switch_page`). Each person switches the module, or one tool of it, on or off for their own assistant.', ['value' => $n++, 'switch_page' => self::SWITCH_PAGE]);
+        $out[] = __(':value. The owner of the box can switch the module off for everyone on the box. The head of a household can switch it off for the shared display of the household. A switch only takes away: nobody switches on what an owner above them switched off.', ['value' => $n++]);
         $roles = array_values(array_unique(array_filter(array_map(fn ($t) => $t['role_toolkit'], $m['tools']))));
         if ($roles !== []) {
-            $out[] = $n++.'. Some tools of this module are offered only while you hold an office. The tool list below names them.';
+            $out[] = __(':value. Some tools of this module are offered only while you hold an office. The tool list below names them.', ['value' => $n++]);
         }
         $out[] = '';
         $out[] = '## Tools';
         $out[] = '';
         if ($m['tools'] === []) {
-            $out[] = 'This module has no tool yet.';
+            $out[] = __('This module has no tool yet.');
             $out[] = '';
         }
         foreach ($m['tools'] as $t) {
@@ -153,9 +153,9 @@ final class ModuleDocs
         }
         $out[] = '## Limits';
         $out[] = '';
-        $out[] = '1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.';
-        $out[] = '2. A tool that is switched off is not offered and does not run.';
-        $out[] = '3. A tool that asks first shows a card with what it will do. Nothing happens before you approve the card.';
+        $out[] = __('1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.');
+        $out[] = __('2. A tool that is switched off is not offered and does not run.');
+        $out[] = __('3. A tool that asks first shows a card with what it will do. Nothing happens before you approve the card.');
         $out[] = '';
 
         return implode("\n", $out);
@@ -165,10 +165,10 @@ final class ModuleDocs
     public static function index(): string
     {
         $out = ['# Assistant modules', ''];
-        $out[] = 'Written by `php artisan assistant:module-docs` from the tool list of the assistant (`app/Services/Assistant/ToolCatalog.php`). Do not edit by hand.';
+        $out[] = __('Written by `php artisan assistant:module-docs` from the tool list of the assistant (`app/Services/Assistant/ToolCatalog.php`). Do not edit by hand.');
         $out[] = '';
-        $out[] = 'One document for each module of the assistant. A module is a group of tools that a person switches as one on the page Assistant tools (`'.self::SWITCH_PAGE.'`).';
-        $out[] = 'The set-up guides of the ways to reach the assistant are one folder up: '.implode(', ', array_map(fn ($f) => '['.$f.'](../'.$f.')', array_keys(self::SURFACE_GUIDES))).'.';
+        $out[] = __('One document for each module of the assistant. A module is a group of tools that a person switches as one on the page Assistant tools (`:switch_page`).', ['switch_page' => self::SWITCH_PAGE]);
+        $out[] = __('The set-up guides of the ways to reach the assistant are one folder up: :value.', ['value' => implode(', ', array_map(fn ($f) => '['.$f.'](../'.$f.')', array_keys(self::SURFACE_GUIDES)))]);
         $out[] = '';
         $out[] = '| Module | What it does | Tools |';
         $out[] = '|---|---|---|';

@@ -192,7 +192,7 @@ class HouseholdRules
 
         return match ($d['outcome']) {
             'choose' => (string) $d['message'],
-            'wait' => 'This needs two people. Make it on the household page, where a second adult confirms it.',
+            'wait' => __('This needs two people. Make it on the household page, where a second adult confirms it.'),
             default => null,
         };
     }
@@ -293,17 +293,17 @@ class HouseholdRules
     public function setRules(string $byId, string $householdId, array $changes): ?string
     {
         if (! $this->on()) {
-            return 'This box is not set up for household rules yet.';
+            return __('This box is not set up for household rules yet.');
         }
         $clean = [];
         foreach ($changes as $setting => $rule) {
             if (! in_array($setting, self::SETTINGS, true) || ! in_array($rule, self::CHOICES, true)) {
-                return 'Choose one person or two people for each listed setting.';
+                return __('Choose one person or two people for each listed setting.');
             }
             $clean[$setting] = $rule;
         }
         if ($clean === []) {
-            return 'Choose one person or two people for each listed setting.';
+            return __('Choose one person or two people for each listed setting.');
         }
         if ($problem = $this->kit()->gate($byId, $householdId, 'set_rules', ['rules' => $clean], self::HEAD_RULES)) {
             return $problem;
@@ -323,10 +323,10 @@ class HouseholdRules
     public function setRequestDays(string $byId, string $householdId, int $days): ?string
     {
         if (! $this->on() || ! Schema::hasColumn('households', 'request_days')) {
-            return 'This box is not set up for household rules yet.';
+            return __('This box is not set up for household rules yet.');
         }
         if ($days < 1 || $days > self::MAX_REQUEST_DAYS) {
-            return 'Choose a number of days from 1 to '.self::MAX_REQUEST_DAYS.'.';
+            return __('Choose a number of days from 1 to :max_request_days.', ['max_request_days' => self::MAX_REQUEST_DAYS]);
         }
         if ($problem = $this->kit()->gate($byId, $householdId, 'request_days', ['days' => $days], self::HEAD_RULES)) {
             return $problem;
@@ -343,11 +343,11 @@ class HouseholdRules
     public function askGoAhead(string $byId, string $householdId, string $setting): ?string
     {
         if (! in_array($setting, self::GO_AHEAD_SETTINGS, true)) {
-            return 'Choose one of the listed settings.';
+            return __('Choose one of the listed settings.');
         }
         $d = $this->decideSetting($byId, $householdId, $setting, $this->ruleOf($householdId, $setting));
         if ($d['outcome'] === 'now') {
-            return 'You may already do this. No second person is needed.';
+            return __('You may already do this. No second person is needed.');
         }
         if ($d['outcome'] === 'choose') {
             return $this->askToChoose($householdId, $setting);
@@ -377,7 +377,7 @@ class HouseholdRules
             'register' => $households->register($by, $householdId, (string) ($d['jurisdiction_id'] ?? '')),
             'withdraw' => $households->withdraw($by, $householdId),
             'go_ahead' => $this->startGoAhead($householdId, $proposalId),
-            default => 'This act is not known.',
+            default => __('This act is not known.'),
         };
     }
 
@@ -574,7 +574,7 @@ class HouseholdRules
     private function openRequest(string $byId, string $householdId, string $act, array $payload, string $setting): string
     {
         if (! $this->hasRequestColumns()) {
-            return 'This needs two people, and this box cannot save requests yet.';
+            return __('This needs two people, and this box cannot save requests yet.');
         }
         // The same adult asking for the same act again keeps the one open request. It is not saved twice.
         $same = DB::table('household_proposals')->where('household_id', $householdId)->where('proposed_by', $byId)->where('status', 'open')
@@ -623,7 +623,7 @@ class HouseholdRules
             'site' => 'the household site', 'spending' => 'the household\'s payment handles', 'profile' => 'the household name and tools',
         ][$setting] ?? 'this';
 
-        return 'Your household has not chosen who decides about '.$what.' yet. Choose one person or two people first. Then the act goes ahead.';
+        return __('Your household has not chosen who decides about :what yet. Choose one person or two people first. Then the act goes ahead.', ['what' => $what]);
     }
 
     /** The rule a person sent with the act, when the act asked the household to choose. */

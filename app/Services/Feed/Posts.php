@@ -97,14 +97,14 @@ class Posts
         $userId = (string) $by->getKey();
         $body = trim($body);
         if ($body === '') {
-            return ['problem' => 'Write something first.'];
+            return ['problem' => __('Write something first.')];
         }
         if (! in_array($scope, self::SCOPES, true)) {
-            return ['problem' => 'Choose who reads this post.'];
+            return ['problem' => __('Choose who reads this post.')];
         }
         $ref = in_array($scope, self::NEEDS_REF, true) ? $ref : null;
         if (! $this->mayPostTo($userId, $scope, $ref)) {
-            return ['problem' => 'You cannot post to that audience.'];
+            return ['problem' => __('You cannot post to that audience.')];
         }
 
         $civic = ['thread_id' => null, 'post_id' => null, 'author_display' => null];
@@ -126,14 +126,14 @@ class Posts
     {
         $body = mb_substr(trim($body), 0, self::MAX_BODY);
         if ($body === '') {
-            return ['problem' => 'The post has no text.'];
+            return ['problem' => __('The post has no text.')];
         }
         if (! in_array($scope, ['me', 'public'], true)) {
-            return ['problem' => 'A post from another platform is for only you, or for everyone on this box.'];
+            return ['problem' => __('A post from another platform is for only you, or for everyone on this box.')];
         }
         $at = Carbon::instance($postedAt)->utc();
         if ($at->isFuture()) {
-            return ['problem' => 'The date of the post is in the future.'];
+            return ['problem' => __('The date of the post is in the future.')];
         }
         $id = $this->insert((string) $by->getKey(), null, $scope, null, $body, ['thread_id' => null, 'post_id' => null, 'author_display' => null]);
         // The feed orders by created_at. The post stands at its original date.
@@ -156,16 +156,16 @@ class Posts
         $root = $found[1];
         $body = trim($body);
         if ($body === '') {
-            return ['problem' => 'Write something first.'];
+            return ['problem' => __('Write something first.')];
         }
         if ($scope !== null && $scope !== (string) $root->scope) {
-            return ['problem' => 'A reply has the same audience as its post.'];
+            return ['problem' => __('A reply has the same audience as its post.')];
         }
         $ref = $root->scope_ref !== null ? (string) $root->scope_ref : null;
         // A guest of a household reads and does not write.
         if ((string) $root->author_id !== $userId && (string) $root->scope === 'household'
             && ! array_key_exists((string) $ref, $this->scopes()->households($userId, true))) {
-            return ['problem' => 'You can read this post. You cannot reply to it.'];
+            return ['problem' => __('You can read this post. You cannot reply to it.')];
         }
 
         $civic = ['thread_id' => null, 'post_id' => null, 'author_display' => null];
@@ -188,18 +188,18 @@ class Posts
             return ['problem' => \App\Services\Articles\CommunityArticles::FIXED];
         }
         if (! in_array($scope, self::SCOPES, true)) {
-            return ['problem' => 'Choose who reads this post.'];
+            return ['problem' => __('Choose who reads this post.')];
         }
         $ref = in_array($scope, self::NEEDS_REF, true) ? $ref : null;
         if (self::WIDTH[$scope] >= (self::WIDTH[(string) $row->scope] ?? 0)) {
-            return ['problem' => 'You can only make the audience smaller. To reach more people, write a new post.'];
+            return ['problem' => __('You can only make the audience smaller. To reach more people, write a new post.')];
         }
         // A community post is filed in the public square when it is written. A post is never moved there afterwards.
         if ($scope === 'community') {
-            return ['problem' => 'A post cannot be moved to a community. Write a new post for the community.'];
+            return ['problem' => __('A post cannot be moved to a community. Write a new post for the community.')];
         }
         if (! $this->mayPostTo($userId, $scope, $ref)) {
-            return ['problem' => 'You cannot post to that audience.'];
+            return ['problem' => __('You cannot post to that audience.')];
         }
 
         DB::transaction(function () use ($postId, $scope, $ref) {
@@ -252,7 +252,7 @@ class Posts
             return self::MISSING;
         }
         if ($kind !== null && ! in_array($kind, self::REACTIONS, true)) {
-            return ['problem' => 'Choose one of the listed reactions.'];
+            return ['problem' => __('Choose one of the listed reactions.')];
         }
         DB::transaction(function () use ($userId, $postId, $kind) {
             DB::table('feed_reactions')->where('post_id', $postId)->where('user_id', $userId)->delete();
@@ -290,11 +290,11 @@ class Posts
             return self::MISSING;
         }
         if ((string) $found[0]->author_id === $userId) {
-            return ['problem' => 'This is your own post. You can delete it.'];
+            return ['problem' => __('This is your own post. You can delete it.')];
         }
         $reason = mb_substr(trim($reason), 0, 500);
         if ($reason === '') {
-            return ['problem' => 'Say what is wrong with the post.'];
+            return ['problem' => __('Say what is wrong with the post.')];
         }
         $mine = DB::table('feed_reports')->where('post_id', $postId)->where('reporter_id', $userId);
         if ($mine->exists()) {
@@ -360,10 +360,10 @@ class Posts
             return ['id' => $reportId];
         }
         if ($action !== 'take_down') {
-            return ['problem' => 'Choose what to do with the report.'];
+            return ['problem' => __('Choose what to do with the report.')];
         }
         if ((string) $post->scope === 'community') {
-            return ['problem' => 'A community post is public speech. Nobody removes it here. Removal goes through the courts. Use the report form under Support.'];
+            return ['problem' => __('A community post is public speech. Nobody removes it here. Removal goes through the courts. Use the report form under Support.')];
         }
         DB::transaction(function () use ($post, $userId) {
             DB::table('feed_posts')->where('id', $post->id)->update(['taken_down_at' => now(), 'taken_down_by' => $userId, 'updated_at' => now()]);
@@ -470,10 +470,10 @@ class Posts
     {
         $name = mb_substr(trim($name), 0, 80);
         if ($name === '') {
-            return ['problem' => 'Give the circle a name.'];
+            return ['problem' => __('Give the circle a name.')];
         }
         if (DB::table('feed_circles')->where('owner_id', $userId)->whereNull('deleted_at')->count() >= self::MAX_CIRCLES) {
-            return ['problem' => 'You have the most circles a person can have. Delete one first.'];
+            return ['problem' => __('You have the most circles a person can have. Delete one first.')];
         }
         $id = (string) Str::uuid();
         DB::table('feed_circles')->insert(['id' => $id, 'owner_id' => $userId, 'name' => $name, 'created_at' => now(), 'updated_at' => now()]);
@@ -485,7 +485,7 @@ class Posts
     {
         $name = mb_substr(trim($name), 0, 80);
         if ($name === '') {
-            return ['problem' => 'Give the circle a name.'];
+            return ['problem' => __('Give the circle a name.')];
         }
         $changed = DB::table('feed_circles')->where('id', $circleId)->where('owner_id', $userId)->whereNull('deleted_at')->update(['name' => $name, 'updated_at' => now()]);
 
@@ -512,17 +512,17 @@ class Posts
         }
         $person = RealPeople::byEmail($email);
         if (! $person) {
-            return ['problem' => 'No account on this box has that email address.'];
+            return ['problem' => __('No account on this box has that email address.')];
         }
         if ((string) $person->id === $userId) {
-            return ['problem' => 'You already read every post you write.'];
+            return ['problem' => __('You already read every post you write.')];
         }
         $members = DB::table('feed_circle_members')->where('circle_id', $circleId);
         if ((clone $members)->where('user_id', $person->id)->exists()) {
             return ['id' => $circleId];
         }
         if ((clone $members)->count() >= self::MAX_CIRCLE_MEMBERS) {
-            return ['problem' => 'This circle is full.'];
+            return ['problem' => __('This circle is full.')];
         }
         DB::table('feed_circle_members')->insert(['id' => (string) Str::uuid(), 'circle_id' => $circleId, 'user_id' => (string) $person->id, 'created_at' => now()]);
 

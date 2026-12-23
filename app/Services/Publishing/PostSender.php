@@ -98,11 +98,11 @@ class PostSender
         // The approval must still match the post, and the approver must still be allowed.
         $approver = User::query()->find($approverId);
         if (! hash_equals((string) $row->approved_hash, $draft->hash())) {
-            return $this->removeApproval($row, 'The post changed after it was approved. It needs a new approval.');
+            return $this->removeApproval($row, __('The post changed after it was approved. It needs a new approval.'));
         }
         if ($approver === null || ! $this->posts->mayApprove($approver, (string) $row->owner_type, (string) $row->owner_id)) {
             // Lane post-org-join: the send fails, the approval goes, and nothing is tried again until someone approves again.
-            return $this->failWithoutApproval($row, 'The person who approved this post may no longer approve for its owner, so nothing was sent. It needs a new approval.');
+            return $this->failWithoutApproval($row, __('The person who approved this post may no longer approve for its owner, so nothing was sent. It needs a new approval.'));
         }
 
         // The rules, again, just before it goes.
@@ -110,18 +110,18 @@ class PostSender
         if ($problems !== []) {
             DB::table(OutsidePosts::TABLE)->where('id', $id)->update(['problems' => json_encode($problems)]);
 
-            return $this->fail($row, 'The check found problems, so nothing was sent: '.implode(' ', $problems), false);
+            return $this->fail($row, __('The check found problems, so nothing was sent: :problems', ['problems' => implode(' ', $problems)]), false);
         }
         foreach ($draft->attachments as $file) {
             if ($this->files->fullPath($draft->ownerType, $draft->ownerId, $file) === null) {
-                return $this->fail($row, 'The file '.($file['name'] ?? '').' is no longer in the media folder of the owner, so nothing was sent.', false);
+                return $this->fail($row, __('The file :name is no longer in the media folder of the owner, so nothing was sent.', ['name' => $file['name'] ?? '']), false);
             }
         }
         $adapter = $this->adapters->for($draft->platform);
         if ($adapter === null) {
             $name = app(PlatformRules::class)->name($draft->platform);
 
-            return $this->fail($row, 'This box cannot send to '.$name.' yet. A sender for '.$name.' must be added first.', false);
+            return $this->fail($row, __('This box cannot send to :name yet. A sender for :name must be added first.', ['name' => $name]), false);
         }
         $credential = $this->accounts->open($row, $approverId);
         if (is_string($credential)) {
@@ -135,7 +135,7 @@ class PostSender
         } catch (\Throwable $e) {
             // The message of the error may hold an address or a token, so only its class is written.
             Log::warning('An outside post could not be sent.', ['post' => $id, 'platform' => $draft->platform, 'error' => get_class($e)]);
-            $result = PostResult::failed('The platform did not answer.');
+            $result = PostResult::failed(__('The platform did not answer.'));
         }
         if (! $result->sent) {
             return $this->fail($row, (string) $result->failure, $result->retry);
@@ -162,9 +162,9 @@ class PostSender
         foreach ($rows as $id) {
             $n += DB::table(OutsidePosts::TABLE)->where('id', $id)->where('state', 'sending')->where('lease_until', '<', now())->update([
                 'state' => 'failed', 'lease_until' => null, 'updated_at' => now(),
-                'failure' => 'The send stopped before the platform answered. Look on the platform before you approve it again.',
+                'failure' => __('The send stopped before the platform answered. Look on the platform before you approve it again.'),
             ]);
-            $this->posts->event((string) $id, null, 'failed', 'The send stopped before the platform answered.');
+            $this->posts->event((string) $id, null, 'failed', __('The send stopped before the platform answered.'));
         }
 
         return $n;
@@ -220,7 +220,7 @@ class PostSender
             $wait = max(1, (int) config('outside_posts.retry_minutes', 5)) * $attempts;
             DB::table(OutsidePosts::TABLE)->where('id', $row->id)->where('state', 'sending')->update([
                 'state' => 'approved', 'lease_until' => null, 'next_attempt_at' => now()->addMinutes($wait),
-                'failure' => 'Try '.$attempts.' of '.$most.' did not work: '.$sentence.' The box tries again in '.$wait.' minutes.', 'updated_at' => now(),
+                'failure' => __('Try :attempts of :most did not work: :sentence The box tries again in :wait minutes.', ['attempts' => $attempts, 'most' => $most, 'sentence' => $sentence, 'wait' => $wait]), 'updated_at' => now(),
             ]);
             $this->posts->event((string) $row->id, null, 'retry', $sentence);
 
@@ -228,7 +228,7 @@ class PostSender
         }
         DB::table(OutsidePosts::TABLE)->where('id', $row->id)->where('state', 'sending')->update([
             'state' => 'failed', 'lease_until' => null, 'next_attempt_at' => null,
-            'failure' => $retry ? 'The post did not go after '.$attempts.' tries: '.$sentence : $sentence, 'updated_at' => now(),
+            'failure' => $retry ? __('The post did not go after :attempts tries: :sentence', ['attempts' => $attempts, 'sentence' => $sentence]) : $sentence, 'updated_at' => now(),
         ]);
         $this->posts->event((string) $row->id, null, 'failed', $sentence);
 

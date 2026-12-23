@@ -470,7 +470,7 @@ class MeshCopy
             $json = $this->encode($table, $conf, $data, $peer);
             if ($json === null || strlen($json) > $rowMax) {
                 DB::table('mesh_copy_peers')->where('peer_server_id', (string) $peer->server_id)->update([
-                    'last_error' => mb_substr("A row of $table is too large to copy, or cannot be written as text: $id", 0, 500), 'last_error_at' => now()]);
+                    'last_error' => mb_substr(__('A row of :table is too large to copy, or cannot be written as text: :id', ['table' => $table, 'id' => $id]), 0, 500), 'last_error_at' => now()]);
                 $last = $id;
 
                 continue;
@@ -538,16 +538,16 @@ class MeshCopy
                 'apply' => $apply, 'rows' => $batch['rows'], 'batch_keys' => $batch['keys'] ?? [],
             ]);
         } catch (\Throwable $e) {
-            return 'The other node did not answer.';
+            return __('The other node did not answer.');
         }
         if ($response->successful() && $response->json('state') === 'stored') {
             return null;
         }
 
         return match ((string) $response->json('state')) {
-            'no_link' => 'The other node has no approved community link with this box.',
-            'not_ready' => 'The other node is not ready to keep a copy yet.',
-            default => 'The other node did not take the copy (answer '.$response->status().').',
+            'no_link' => __('The other node has no approved community link with this box.'),
+            'not_ready' => __('The other node is not ready to keep a copy yet.'),
+            default => __('The other node did not take the copy (answer :status).', ['status' => $response->status()]),
         };
     }
 

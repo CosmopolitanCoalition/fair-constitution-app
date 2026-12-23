@@ -45,7 +45,7 @@ abstract class RecordingKind implements MediaJobFollowUp, MediaJobKind
         }
         $item = DB::table('media_project_items')->where('id', $id)->where('project_id', $projectId)->whereNull('deleted_at')->first();
         if ($item === null) {
-            return 'That item is not in this project.';
+            return __('That item is not in this project.');
         }
 
         return in_array((string) $item->kind, $kinds, true) ? $item : $missing;
@@ -81,7 +81,7 @@ abstract class RecordingKind implements MediaJobFollowUp, MediaJobKind
     {
         $file = $ctx->file((string) $item->path);
         if ($file === null) {
-            throw new MediaStepFailed('A file of this job is no longer in the media folder.');
+            throw new MediaStepFailed(__('A file of this job is no longer in the media folder.'));
         }
 
         return $file;
@@ -90,7 +90,7 @@ abstract class RecordingKind implements MediaJobFollowUp, MediaJobKind
     /** The length of a recording in seconds, read by ffprobe. */
     protected function probe(MediaStepContext $ctx, string $source): float
     {
-        $message = 'The length of the recording could not be read. The file may not be a sound or video file.';
+        $message = __('The length of the recording could not be read. The file may not be a sound or video file.');
         $result = $ctx->runOk(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', $source], $message);
         $seconds = (float) trim(strtok($result->output, "\n") ?: '');
         if (! is_finite($seconds) || $seconds <= 0) {
@@ -122,7 +122,7 @@ abstract class RecordingKind implements MediaJobFollowUp, MediaJobKind
         $lines = [];
         foreach ($names as $name) {
             if (! is_file($ctx->workFile($name))) {
-                throw new MediaStepFailed('A piece of this job is missing. Start a new job.');
+                throw new MediaStepFailed(__('A piece of this job is missing. Start a new job.'));
             }
             $lines[] = "file '".$name."'";
         }
@@ -148,7 +148,7 @@ abstract class RecordingKind implements MediaJobFollowUp, MediaJobKind
         $rel = ($folder !== '' ? $folder : MediaOwnerFolder::PROJECTS.'/'.$ctx->job->project_id).'/'.$sub.'/'.MediaOwnerFolder::safeName($name);
         $full = $ctx->target($rel);
         if ($full === null) {
-            throw new MediaStepFailed('The file cannot be saved in the project folder.');
+            throw new MediaStepFailed(__('The file cannot be saved in the project folder.'));
         }
 
         return [$full, $rel];
@@ -158,7 +158,7 @@ abstract class RecordingKind implements MediaJobFollowUp, MediaJobKind
     protected function place(MediaStepContext $ctx, string $temp, string $sub, string $name): string
     {
         [$full, $rel] = $this->projectTarget($ctx, $sub, $name);
-        $this->settle($temp, $full, 'The file could not be moved into the project folder.');
+        $this->settle($temp, $full, __('The file could not be moved into the project folder.'));
 
         return (string) ($ctx->relative($full) ?? $rel);
     }

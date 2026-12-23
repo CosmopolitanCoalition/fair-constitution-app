@@ -136,7 +136,7 @@ class OrgMembershipService
 
         // The database holds a closed list of reasons. A free text here fails on a real box.
         if (! in_array($reason, OrgMembership::END_REASONS, true)) {
-            throw new \InvalidArgumentException('A membership ends for one of: '.implode(', ', OrgMembership::END_REASONS).'.');
+            throw new \InvalidArgumentException(__('A membership ends for one of: :end_reasons.', ['end_reasons' => implode(', ', OrgMembership::END_REASONS)]));
         }
 
         $membership->forceFill([
@@ -186,7 +186,7 @@ class OrgMembershipService
             'counterparty_type'         => OrgContract::COUNTERPARTY_USERS,
             'counterparty_id'           => (string) $actor->getKey(),
             'kind'                      => OrgContract::KIND_LABOR_RECURRING,
-            'terms'                     => $contractTerms ?? 'Recurring labor (F-IND-014 standard signup).',
+            'terms'                     => $contractTerms ?? __('Recurring labor (F-IND-014 standard signup).'),
             'signed_by_counterparty_at' => now(), // the worker signs at filing
             'status'                    => OrgContract::STATUS_OFFERED,
         ]);

@@ -73,7 +73,7 @@ class SetupRehearsal
             // app container exports APP_ENV=local, and phpunit.xml does not force APP_ENV=testing, so
             // there it is false. A real rehearsal request comes through PHP-FPM, never the console.
             if (app()->runningUnitTests() || app()->runningInConsole()) {
-                throw new \RuntimeException('The setup rehearsal wrote to the database: '.$query->sql);
+                throw new \RuntimeException(__('The setup rehearsal wrote to the database: :sql', ['sql' => $query->sql]));
             }
             Log::warning('setup.rehearsal.write', ['sql' => $query->sql]);
         });

@@ -411,7 +411,7 @@ class OneConversation
     private function fresh(string $userId): object
     {
         $id = (string) Str::uuid();
-        DB::table('assistant_conversations')->insert(['id' => $id, 'user_id' => $userId, 'title' => 'New conversation', 'channel' => self::MAIN, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('assistant_conversations')->insert(['id' => $id, 'user_id' => $userId, 'title' => __('New conversation'), 'channel' => self::MAIN, 'created_at' => now(), 'updated_at' => now()]);
 
         return DB::table('assistant_conversations')->where('id', $id)->first();
     }

@@ -136,16 +136,16 @@ class ResourceOffers
             return $terms;
         }
         if (! $this->ready()) {
-            return 'This box is not ready for offers yet.';
+            return __('This box is not ready for offers yet.');
         }
         if (! $this->isOwner($by)) {
             return __(self::NOT_OWNER);
         }
         if (! isset(self::RESOURCES[$resource])) {
-            return 'Choose what you want to offer.';
+            return __('Choose what you want to offer.');
         }
         if ($amount < 1) {
-            return 'Enter how much you want to offer.';
+            return __('Enter how much you want to offer.');
         }
         $audience = $this->audience($audienceKind, $audienceId, $linkIds);
         if (is_string($audience)) {
@@ -177,22 +177,22 @@ class ResourceOffers
     private function terms(string $resource, array $terms): array|string
     {
         if (! Schema::hasColumn(self::OFFERS, 'hours_from')) {
-            return array_filter($terms, fn ($v) => $v !== null) === [] ? [] : 'This box needs its database update before an offer can have hours or a speed limit.';
+            return array_filter($terms, fn ($v) => $v !== null) === [] ? [] : __('This box needs its database update before an offer can have hours or a speed limit.');
         }
         $from = $terms['hours_from'] ?? null;
         $to = $terms['hours_to'] ?? null;
         if (($from === null) !== ($to === null)) {
-            return 'Give the first hour and the last hour, or leave both empty.';
+            return __('Give the first hour and the last hour, or leave both empty.');
         }
         if ($from !== null && ($from < 0 || $from > 23 || $to < 0 || $to > 23 || $from === $to)) {
-            return 'Choose two different hours between 0 and 23.';
+            return __('Choose two different hours between 0 and 23.');
         }
         $rate = $terms['rate_kbps'] ?? null;
         if ($rate !== null && $resource !== 'relay') {
-            return 'Only a relay offer has a speed limit.';
+            return __('Only a relay offer has a speed limit.');
         }
         if ($rate !== null && $rate < 1) {
-            return 'Enter a speed limit of more than zero, or leave it empty.';
+            return __('Enter a speed limit of more than zero, or leave it empty.');
         }
 
         return ['hours_from' => $from, 'hours_to' => $to, 'rate_kbps' => $rate];
@@ -280,7 +280,7 @@ class ResourceOffers
     {
         $row = $this->ready() && Str::isUuid($offerId) ? DB::table(self::OFFERS)->where('id', $offerId)->first() : null;
         if ($row === null) {
-            return 'This offer was not found.';
+            return __('This offer was not found.');
         }
         if (! $this->isOwner($by)) {
             return __(self::NOT_OWNER);
@@ -298,12 +298,12 @@ class ResourceOffers
         $newOn = $on ?? $wasOn;
         $new = $amount ?? $old;
         if ($new < 1) {
-            return 'Enter how much you want to offer.';
+            return __('Enter how much you want to offer.');
         }
         if ($new < $old) {
             $used = $this->used((string) $row->id);
             if ($new < $used) {
-                return 'People already use '.NodeMeasure::size($used).' of this offer. End a use first, or keep the amount.';
+                return __('People already use :used of this offer. End a use first, or keep the amount.', ['used' => NodeMeasure::size($used)]);
             }
         }
         if ($newOn && (! $wasOn || $new > $old) && ($problem = $this->fits((string) $row->resource, $new, (string) $row->id)) !== null) {
@@ -324,13 +324,13 @@ class ResourceOffers
     public function allot(User $by, string $resource, string $linkId, int $amount): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for offers yet.';
+            return __('This box is not ready for offers yet.');
         }
         if (! $this->isOwner($by)) {
             return __(self::NOT_OWNER);
         }
         if (! isset(self::RESOURCES[$resource]) || $amount < 0) {
-            return 'Choose what to share out, and how much.';
+            return __('Choose what to share out, and how much.');
         }
         if ($amount === 0) {
             // Removing a share always works, also for a link that has ended.
@@ -342,22 +342,22 @@ class ResourceOffers
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->status !== 'active' || $link->kind !== 'community' || ! in_array($link->direction, ['local', 'incoming'], true)) {
-            return 'Choose a member with an active link to this community.';
+            return __('Choose a member with an active link to this community.');
         }
         $existing = DB::table(self::ALLOTMENTS)->where('resource', $resource)->where('link_id', $linkId)->first();
         $pool = $this->pool($resource);
         $others = (int) $this->liveShares()->where('a.resource', $resource)->where('a.link_id', '!=', $linkId)->sum('a.amount');
         if ($others + $amount > $pool) {
-            return 'The pool has '.NodeMeasure::size(max(0, $pool - $others)).' left to share out. Set that much or less.';
+            return __('The pool has :value left to share out. Set that much or less.', ['value' => NodeMeasure::size(max(0, $pool - $others))]);
         }
         // resource-offers lane (W-0506): the community quota per member bounds a share of storage.
         $quota = self::RESOURCES[$resource]['base'] === 'disk' ? app(ResourceSettings::class)->memberQuota() : null;
         if ($quota !== null && $amount > $quota) {
-            return 'This community gives each member at most '.NodeMeasure::size($quota).'. Set that much or less.';
+            return __('This community gives each member at most :quota. Set that much or less.', ['quota' => NodeMeasure::size($quota)]);
         }
         $inUse = $this->usedOfPool($linkId, $resource);
         if ($amount < $inUse) {
-            return 'This member already uses '.NodeMeasure::size($inUse).'. Set that much or more.';
+            return __('This member already uses :in_use. Set that much or more.', ['in_use' => NodeMeasure::size($inUse)]);
         }
 
         if ($existing !== null) {
@@ -379,7 +379,7 @@ class ResourceOffers
     {
         $offer = $this->ready() && Str::isUuid($offerId) ? DB::table(self::OFFERS)->where('id', $offerId)->first() : null;
         if ($offer === null) {
-            return 'This offer was not found.';
+            return __('This offer was not found.');
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         // The taker is the person who asked for the link on this node.
@@ -387,13 +387,13 @@ class ResourceOffers
             return self::NOT_LINKED;
         }
         if ($amount < 1) {
-            return 'Enter how much you want to use.';
+            return __('Enter how much you want to use.');
         }
         if (($problem = $this->mayUse($offer, $link, $amount)) !== null) {
             return $problem;
         }
         if (DB::table(self::USES)->where('offer_id', $offer->id)->where('link_id', $link->id)->where('status', 'asked')->exists()) {
-            return 'You already asked for this offer. Wait for the answer.';
+            return __('You already asked for this offer. Wait for the answer.');
         }
 
         DB::table(self::USES)->insert([
@@ -410,13 +410,13 @@ class ResourceOffers
     {
         $use = $this->ready() && Str::isUuid($useId) ? DB::table(self::USES)->where('id', $useId)->first() : null;
         if ($use === null) {
-            return 'This request was not found.';
+            return __('This request was not found.');
         }
         if (! $this->isOwner($by)) {
             return __(self::NOT_OWNER);
         }
         if ($use->status !== 'asked') {
-            return 'This request is already answered.';
+            return __('This request is already answered.');
         }
 
         return DB::transaction(function () use ($by, $use, $accept) {
@@ -441,7 +441,7 @@ class ResourceOffers
                 'decided_at' => now(), 'updated_at' => now(),
             ]);
 
-            return $changed === 1 ? null : 'This request is already answered.';
+            return $changed === 1 ? null : __('This request is already answered.');
         });
     }
 
@@ -451,7 +451,7 @@ class ResourceOffers
         $use = $this->ready() && Str::isUuid($useId) ? DB::table(self::USES)->where('id', $useId)->first() : null;
         $mine = $use !== null && $use->taker_user_id !== null && (string) $use->taker_user_id === (string) $by->id;
         if ($use === null || (! $mine && ! $this->isOwner($by))) {
-            return 'This is not yours to end.';
+            return __('This is not yours to end.');
         }
         $changed = DB::table(self::USES)->where('id', $use->id)->whereIn('status', ['asked', 'accepted'])
             ->update(['status' => 'ended', 'ended_at' => now(), 'updated_at' => now()]);
@@ -462,7 +462,7 @@ class ResourceOffers
             }
         }
 
-        return $changed === 1 ? null : 'This has already ended.';
+        return $changed === 1 ? null : __('This has already ended.');
     }
 
     /**
@@ -498,10 +498,10 @@ class ResourceOffers
     public function takeOverWire(string $offerId, string $linkId, int $amount, string $takerName): array
     {
         if (! $this->ready() || ! Str::isUuid($offerId) || ! Str::isUuid($linkId)) {
-            return ['This offer was not found.', null];
+            return [__('This offer was not found.'), null];
         }
         if ($amount < 1) {
-            return ['Enter how much you want to use.', null];
+            return [__('Enter how much you want to use.'), null];
         }
 
         return DB::transaction(function () use ($offerId, $linkId, $amount, $takerName) {
@@ -799,7 +799,7 @@ class ResourceOffers
     private function mayUse(object $offer, object $link, int $amount): ?string
     {
         if (! (bool) $offer->is_on) {
-            return 'This offer is switched off.';
+            return __('This offer is switched off.');
         }
         $scope = self::RESOURCES[$offer->resource]['scope'] ?? null;
         if ($scope === null || ! $this->linkFits($link, $offer) || ! $this->links->allows((string) $link->id, $scope)) {
@@ -807,14 +807,14 @@ class ResourceOffers
         }
         $left = max(0, (int) $offer->amount - $this->used((string) $offer->id));
         if ($amount > $left) {
-            return 'Only '.NodeMeasure::size($left).' is left in this offer.';
+            return __('Only :left is left in this offer.', ['left' => NodeMeasure::size($left)]);
         }
         if ($offer->audience_kind === 'community') {
             $share = $this->allotment((string) $link->id, (string) $offer->resource);
             if ($share !== null) {
                 $free = max(0, $share - $this->usedOfPool((string) $link->id, (string) $offer->resource));
                 if ($amount > $free) {
-                    return 'This is more than the share set for this member. '.NodeMeasure::size($free).' is left.';
+                    return __('This is more than the share set for this member. :free is left.', ['free' => NodeMeasure::size($free)]);
                 }
             }
         }
@@ -848,7 +848,7 @@ class ResourceOffers
         }
         $others = $this->offered($base, $exceptOfferId);
         if ($others + $amount > $spare) {
-            return 'This box can spare '.NodeMeasure::size(max(0, $spare - $others)).' for this. Offer that much or less.';
+            return __('This box can spare :value for this. Offer that much or less.', ['value' => NodeMeasure::size(max(0, $spare - $others))]);
         }
 
         return null;
@@ -869,7 +869,7 @@ class ResourceOffers
         if ($kind === 'household' || $kind === 'organization') {
             $link = $audienceId !== null && Str::isUuid($audienceId) ? $here()->where('kind', $kind)->where('target_id', $audienceId)->first() : null;
             if ($link === null) {
-                return $kind === 'household' ? 'Choose a household that has a link on this box.' : 'Choose an organization that has a link on this box.';
+                return $kind === 'household' ? __('Choose a household that has a link on this box.') : __('Choose an organization that has a link on this box.');
             }
 
             return ['id' => $audienceId, 'label' => (string) $link->target_label, 'links' => null];
@@ -877,13 +877,13 @@ class ResourceOffers
         if ($kind === 'links') {
             $ids = array_values(array_unique(array_filter($linkIds, fn ($id) => is_string($id) && Str::isUuid($id))));
             if ($ids === [] || count($ids) > self::LIST_LIMIT || $here()->whereIn('id', $ids)->count() !== count($ids)) {
-                return 'Choose at least one active link.';
+                return __('Choose at least one active link.');
             }
 
             return ['id' => null, 'label' => null, 'links' => $ids];
         }
 
-        return 'Choose who may use the offer.';
+        return __('Choose who may use the offer.');
     }
 
     /**

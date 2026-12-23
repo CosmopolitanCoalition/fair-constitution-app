@@ -96,7 +96,7 @@ class ScreenActs
     {
         $said = is_scalar($args['page'] ?? null) ? trim((string) $args['page']) : '';
         if ($said === '') {
-            return self::refuse('Tell me which page to open. For example: show my calendar.', 'no-page');
+            return self::refuse(__('Tell me which page to open. For example: show my calendar.'), 'no-page');
         }
         $page = ScreenPages::find($said);
         // Work row W-0930: the search page opens with the words the person searches for.
@@ -114,27 +114,27 @@ class ScreenActs
         if ($page === null && ($item = NamedItems::find($said, $userId)) !== null) {
             // Work row W-0913: the words name an item of the public record (a bill, a case, an election, an organization, a community).
             if (isset($item['many'])) {
-                return self::refuse('More than one fits: '.Str::limit(implode(', ', $item['many']), 300, '').'. Say the full name of one.', 'many-items');
+                return self::refuse(__('More than one fits: :many. Say the full name of one.', ['many' => Str::limit(implode(', ', $item['many']), 300, '')]), 'many-items');
             }
             if (! isset($item['page'])) {
-                return self::refuse('I found no '.$item['none'].' with that name.', 'unknown-item');
+                return self::refuse(__('I found no :none with that name.', ['none' => $item['none']]), 'unknown-item');
             }
             $page = $item['page'];
         }
         if ($page === null) {
-            return self::refuse('I do not know a page called "'.Str::limit(ScreenPages::normalize($said) ?: $said, 60, '').'". Try '.ScreenPages::examples().'.', 'unknown-page');
+            return self::refuse(__('I do not know a page called ":value". Try :value_2.', ['value' => Str::limit(ScreenPages::normalize($said) ?: $said, 60, ''), 'value_2' => ScreenPages::examples()]), 'unknown-page');
         }
         // The kit state is read the way the menu and the route check read it: by the address of the page.
         if ($this->kits->blocks($page['href']) !== null) {
-            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this box.', 'page-off');
+            return self::refuse(__('I cannot open :name. That part is switched off on this box.', ['name' => $page['name']]), 'page-off');
         }
         $request ??= request();
         // A page for the node operator opens for the node operator. A role is not asked for any other page.
         if ($page['operator'] && ! $this->isOperator($userId, $request)) {
-            return self::refuse('The '.$page['name'].' page is for the operator of this box.', 'operator-only');
+            return self::refuse(__('The :name page is for the operator of this box.', ['name' => $page['name']]), 'operator-only');
         }
         if (! $this->has('screen_acts')) {
-            return self::refuse('This box needs a database update before a page can be sent to a screen.', 'not-ready');
+            return self::refuse(__('This box needs a database update before a page can be sent to a screen.'), 'not-ready');
         }
         $device = is_scalar($args['device'] ?? null) ? self::deviceWord((string) $args['device']) : '';
 
@@ -162,10 +162,10 @@ class ScreenActs
             return null;
         }
         if (! ScopeSharedDisplay::guestReads($page['href'])) {
-            return ['text' => 'Guest mode shows only what the household shares. A guest cannot open the '.$page['name'].' page.', 'mode' => 'router', 'tool' => self::TOOL, 'denied' => 'guest-page'];
+            return ['text' => __('Guest mode shows only what the household shares. A guest cannot open the :name page.', ['name' => $page['name']]), 'mode' => 'router', 'tool' => self::TOOL, 'denied' => 'guest-page'];
         }
 
-        return ['text' => 'Opening '.$page['name'].'.', 'mode' => 'router', 'tool' => self::TOOL, 'denied' => null,
+        return ['text' => __('Opening :name.', ['name' => $page['name']]), 'mode' => 'router', 'tool' => self::TOOL, 'denied' => null,
             'screen_act' => ['n' => (string) Str::uuid(), 'kind' => 'navigate', 'href' => $page['href'], 'page' => $page['id']]];
     }
 
@@ -281,13 +281,13 @@ class ScreenActs
     public function remote(string $userId, string $deviceId, string $kind, string $value): array
     {
         if (! in_array($kind, self::REMOTE_KINDS, true)) {
-            return self::refuse('A remote sends a key or text.', 'unknown-kind');
+            return self::refuse(__('A remote sends a key or text.'), 'unknown-kind');
         }
         if ($kind === 'key' && ! in_array($value, self::REMOTE_KEYS, true)) {
-            return self::refuse('The screen does not know that key.', 'unknown-key');
+            return self::refuse(__('The screen does not know that key.'), 'unknown-key');
         }
         if ($kind === 'text' && ($value === '' || mb_strlen($value) > self::REMOTE_TEXT_MAX || preg_match('/[\x00-\x08\x0B-\x1F\x7F]/', $value) === 1)) {
-            return self::refuse('Type up to '.self::REMOTE_TEXT_MAX.' characters.', 'bad-text');
+            return self::refuse(__('Type up to :remote_text_max characters.', ['remote_text_max' => self::REMOTE_TEXT_MAX]), 'bad-text');
         }
         $screen = null;
         foreach ($this->screens($userId) as $s) {
@@ -296,14 +296,14 @@ class ScreenActs
             }
         }
         if ($screen === null) {
-            return self::refuse('That screen is not one of yours.', 'unknown-device');
+            return self::refuse(__('That screen is not one of yours.'), 'unknown-device');
         }
         $seen = Cache::get('sts:seen:'.$deviceId);
         if (! self::fresh($seen)) {
-            return self::refuse($screen['name'].' is not online. Turn it on and try again.', 'device-offline');
+            return self::refuse(__(':name is not online. Turn it on and try again.', ['name' => $screen['name']]), 'device-offline');
         }
         if ((string) ($seen['who'] ?? '') !== self::who($userId)) {
-            return self::refuse('Sign in on '.$screen['name'].' first. The remote works on a screen where you are signed in.', 'needs-sign-in');
+            return self::refuse(__('Sign in on :name first. The remote works on a screen where you are signed in.', ['name' => $screen['name']]), 'needs-sign-in');
         }
         $act = ['n' => (string) Str::uuid(), 'kind' => $kind, 'who' => self::who($userId), 'at' => now()->getTimestamp()] + ($kind === 'key' ? ['key' => $value] : ['text' => $value]);
         Cache::lock('sts:remote-lock:'.$deviceId, 5)->block(3, function () use ($deviceId, $act) {
@@ -313,7 +313,7 @@ class ScreenActs
             Cache::put('sts:remote:'.$deviceId, array_slice($queue, -self::REMOTE_QUEUE), self::REMOTE_SECONDS);
         });
 
-        return ['text' => 'Sent to '.$screen['name'].'.', 'data' => ['where' => $deviceId, 'device' => $screen['name'], 'kind' => $kind]];
+        return ['text' => __('Sent to :name.', ['name' => $screen['name']]), 'data' => ['where' => $deviceId, 'device' => $screen['name'], 'kind' => $kind]];
     }
 
     /**
@@ -434,11 +434,11 @@ class ScreenActs
             // A voice device or a queued turn has no screen of its own. The person's room display opens the page.
             VoiceCommands::sendToScreen($userId, 'nav', $page['href']);
 
-            return ['text' => 'Opening '.$page['name'].' on your display.', 'data' => ['act' => $act, 'where' => 'display']];
+            return ['text' => __('Opening :name on your display.', ['name' => $page['name']]), 'data' => ['act' => $act, 'where' => 'display']];
         }
         $id = $this->file($userId, null, self::screenKey($request), $page);
 
-        return ['text' => 'Opening '.$page['name'].'.', 'data' => ['act' => ['n' => $id] + $act, 'where' => 'here']];
+        return ['text' => __('Opening :name.', ['name' => $page['name']]), 'data' => ['act' => ['n' => $id] + $act, 'where' => 'here']];
     }
 
     /**
@@ -451,16 +451,16 @@ class ScreenActs
     {
         $screens = $this->screens($userId);
         if ($screens === []) {
-            return self::refuse('You have no paired screen. Pair one under Settings, Interfaces.', 'no-screens');
+            return self::refuse(__('You have no paired screen. Pair one under Settings, Interfaces.'), 'no-screens');
         }
         $found = self::match($screens, $said);
         if ($found === []) {
-            return self::refuse('I do not know a screen called "'.Str::limit($said, 60, '').'". Your screens are: '.self::names($screens).'.', 'unknown-device');
+            return self::refuse(__('I do not know a screen called ":said". Your screens are: :screens.', ['said' => Str::limit($said, 60, ''), 'screens' => self::names($screens)]), 'unknown-device');
         }
         if (count($found) > 1) {
             $online = array_values(array_filter($found, fn ($d) => $this->online($d['id'])));
             if (count($online) !== 1) {
-                return self::refuse('More than one screen fits: '.self::names($found).'. Say the full name of one.', 'many-devices');
+                return self::refuse(__('More than one screen fits: :found. Say the full name of one.', ['found' => self::names($found)]), 'many-devices');
             }
             $found = $online;
         }
@@ -479,16 +479,16 @@ class ScreenActs
     {
         $page = ScreenPages::find(trim($pageSaid));
         if ($page === null) {
-            return self::refuse('I do not know a page called "'.Str::limit(trim($pageSaid), 60, '').'". Try '.ScreenPages::examples().'.', 'unknown-page');
+            return self::refuse(__('I do not know a page called ":page_said". Try :value.', ['page_said' => Str::limit(trim($pageSaid), 60, ''), 'value' => ScreenPages::examples()]), 'unknown-page');
         }
         if ($this->kits->blocks($page['href']) !== null) {
-            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this box.', 'page-off');
+            return self::refuse(__('I cannot open :name. That part is switched off on this box.', ['name' => $page['name']]), 'page-off');
         }
         if ($page['operator'] && ! $this->isOperator($userId, $request ?? request())) {
-            return self::refuse('The '.$page['name'].' page is for the operator of this box.', 'operator-only');
+            return self::refuse(__('The :name page is for the operator of this box.', ['name' => $page['name']]), 'operator-only');
         }
         if (! $this->has('screen_acts')) {
-            return self::refuse('This box needs a database update before a page can be sent to a screen.', 'not-ready');
+            return self::refuse(__('This box needs a database update before a page can be sent to a screen.'), 'not-ready');
         }
         foreach ($this->screens($userId) as $screen) {
             if ($screen['id'] === $deviceId) {
@@ -496,7 +496,7 @@ class ScreenActs
             }
         }
 
-        return self::refuse('That screen is not one of yours.', 'unknown-device');
+        return self::refuse(__('That screen is not one of yours.'), 'unknown-device');
     }
 
     /**
@@ -534,22 +534,22 @@ class ScreenActs
     {
         // Lane pair-surfaces (W-0532): a screen below S3 shows only shared things, so a private page never opens on it.
         if ($page['private'] && app(DeviceIdentity::class)->levelOf($screen['id']) !== 'S3') {
-            return self::refuse('The '.$page['name'].' page shows private things. '.$screen['name'].' shows only shared things.', 'level');
+            return self::refuse(__('The :name page shows private things. :name_2 shows only shared things.', ['name' => $page['name'], 'name_2' => $screen['name']]), 'level');
         }
         $seen = Cache::get('sts:seen:'.$screen['id']);
         if (! self::fresh($seen)) {
-            return self::refuse($screen['name'].' is not online. Turn it on and try again.', 'device-offline');
+            return self::refuse(__(':name is not online. Turn it on and try again.', ['name' => $screen['name']]), 'device-offline');
         }
         $who = (string) ($seen['who'] ?? '');
         if ($who === '') {
-            return self::refuse('Nobody is signed in on '.$screen['name'].'. Pick a person on it first, then ask again.', 'nobody-signed-in');
+            return self::refuse(__('Nobody is signed in on :name. Pick a person on it first, then ask again.', ['name' => $screen['name']]), 'nobody-signed-in');
         }
         if ($page['private'] && $who !== self::who($userId)) {
-            return self::refuse('The '.$page['name'].' page shows private things. Sign in on '.$screen['name'].' first, then ask again.', 'needs-sign-in');
+            return self::refuse(__('The :name page shows private things. Sign in on :name_2 first, then ask again.', ['name' => $page['name'], 'name_2' => $screen['name']]), 'needs-sign-in');
         }
         $this->file($userId, $screen['id'], null, $page);
 
-        return ['text' => 'Opening '.$page['name'].' on '.$screen['name'].'.', 'data' => ['where' => $screen['id'], 'device' => $screen['name'], 'page' => $page['id']]];
+        return ['text' => __('Opening :name on :name_2.', ['name' => $page['name'], 'name_2' => $screen['name']]), 'data' => ['where' => $screen['id'], 'device' => $screen['name'], 'page' => $page['id']]];
     }
 
     /**

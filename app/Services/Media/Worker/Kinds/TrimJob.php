@@ -44,15 +44,15 @@ class TrimJob extends RecordingKind
 
     public function prepare(array $input, ?string $projectId): array|string
     {
-        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['takes'], 'Find the repeated lines of a transcript first.');
+        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['takes'], __('Find the repeated lines of a transcript first.'));
         if (is_string($item)) {
             return $item;
         }
         $facts = self::facts($item);
         if (empty($facts['accepted'])) {
-            return 'Accept the lines to remove first.';
+            return __('Accept the lines to remove first.');
         }
-        $recording = self::itemFor($projectId, $facts['recording_item_id'] ?? '', ['recording', 'cut', 'master'], 'The recording of this transcript is no longer in the project.');
+        $recording = self::itemFor($projectId, $facts['recording_item_id'] ?? '', ['recording', 'cut', 'master'], __('The recording of this transcript is no longer in the project.'));
         if (is_string($recording)) {
             return $recording;
         }
@@ -67,11 +67,11 @@ class TrimJob extends RecordingKind
 
     public function step(MediaStepContext $ctx): MediaStepResult
     {
-        $takes = $this->needItem($ctx, 'item_id', 'The list of repeated lines was removed from the project.');
+        $takes = $this->needItem($ctx, 'item_id', __('The list of repeated lines was removed from the project.'));
         $facts = self::facts($takes);
         $recording = $ctx->item((string) ($facts['recording_item_id'] ?? ''));
         if ($recording === null) {
-            throw new MediaStepFailed('The recording was removed from the project.');
+            throw new MediaStepFailed(__('The recording was removed from the project.'));
         }
         $source = $this->needFile($ctx, $recording);
         if ($ctx->index === 0) {
@@ -79,7 +79,7 @@ class TrimJob extends RecordingKind
         }
         $pieces = $ctx->resume['pieces'] ?? [];
         if (! is_array($pieces) || $pieces === []) {
-            throw new MediaStepFailed('The job lost its plan. Start a new job.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new job.'));
         }
         if ($ctx->index <= count($pieces)) {
             [$start, $length] = $pieces[$ctx->index - 1];
@@ -93,8 +93,8 @@ class TrimJob extends RecordingKind
                 '-c:a', 'aac', '-b:a', '160k',
                 '-threads', (string) max(1, $ctx->threads),
                 '-f', 'mp4', $temp,
-            ], 'A piece of the trimmed master could not be made.');
-            $this->settle($temp, $ctx->workFile($name), 'A piece of the trimmed master could not be saved.');
+            ], __('A piece of the trimmed master could not be made.'));
+            $this->settle($temp, $ctx->workFile($name), __('A piece of the trimmed master could not be saved.'));
 
             return new MediaStepResult($ctx->resume);
         }
@@ -104,7 +104,7 @@ class TrimJob extends RecordingKind
             $names[] = sprintf('piece-%05d.mp4', $i);
         }
         $temp = $ctx->workFile('trimmed.mp4.part');
-        $this->joinPieces($ctx, $names, $temp, 'The pieces of the trimmed master could not be joined.');
+        $this->joinPieces($ctx, $names, $temp, __('The pieces of the trimmed master could not be joined.'));
         $name = self::base($recording).' trimmed master.mp4';
         $rel = $this->place($ctx, $temp, 'Masters', $name);
         $kept = $ctx->resume['kept'] ?? [];
@@ -131,14 +131,14 @@ class TrimJob extends RecordingKind
         $path = $transcript !== null ? $ctx->file((string) $transcript->path) : null;
         $doc = $path !== null ? Transcript::read($path) : null;
         if ($doc === null) {
-            throw new MediaStepFailed('The transcript of this recording cannot be read.');
+            throw new MediaStepFailed(__('The transcript of this recording cannot be read.'));
         }
         $removals = array_values(array_map('intval', (array) ($facts['removals'] ?? [])));
         $seconds = $this->probe($ctx, $source);
         $kept = TrimPlan::keptRanges($doc['segments'], $removals, $seconds);
         $pieces = TrimPlan::pieces($kept, $ctx->segment);
         if ($pieces === []) {
-            throw new MediaStepFailed('Nothing of the recording is left after these cuts.');
+            throw new MediaStepFailed(__('Nothing of the recording is left after these cuts.'));
         }
 
         // Step 0, one step for each piece, then the join.

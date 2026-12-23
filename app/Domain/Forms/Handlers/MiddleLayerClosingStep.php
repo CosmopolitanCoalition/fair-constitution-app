@@ -46,7 +46,7 @@ class MiddleLayerClosingStep implements FormHandler
         $stepKey = $payload['step_key'] ?? null;
 
         if (! is_string($closureId) || ! Str::isUuid($closureId) || ! is_string($stepKey) || $stepKey === '') {
-            throw new ConstitutionalViolation('A closing step names its closing and its step.', 'Art. V §8');
+            throw new ConstitutionalViolation(__('A closing step names its closing and its step.'), 'Art. V §8');
         }
 
         return $this->steps->runBatch($closureId, $stepKey);

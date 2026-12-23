@@ -15,7 +15,7 @@ class NoReachableHolder extends RuntimeException
     public function __construct(public readonly string $capability)
     {
         parent::__construct(
-            "No reachable mesh peer hosts [{$capability}] — degrade safely (this live feature is unavailable here)."
+            __('No reachable mesh peer hosts [:capability] — degrade safely (this live feature is unavailable here).', ['capability' => $capability])
         );
     }
 }

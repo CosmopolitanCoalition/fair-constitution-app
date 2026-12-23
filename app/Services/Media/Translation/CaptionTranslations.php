@@ -107,13 +107,13 @@ class CaptionTranslations
             'can_manage' => $this->projects->manages($user, $p), 'rows' => [], 'flags' => 0, 'problem' => null,
         ];
         if ($root === null) {
-            return ['problem' => $ownerKind === MediaOwnerFolder::PERSON ? 'The media folder of the owner is not connected on this box.' : 'The files folder of the organization cannot be used on this box.'] + $out;
+            return ['problem' => $ownerKind === MediaOwnerFolder::PERSON ? __('The media folder of the owner is not connected on this box.') : __('The files folder of the organization cannot be used on this box.')] + $out;
         }
         $translated = $this->read($root, $item);
         $sourceItem = $item->source_item_id !== null ? DB::table(ContentProjects::ITEMS)->where('id', $item->source_item_id)->where('project_id', $p->id)->whereNull('deleted_at')->first() : null;
         $source = $sourceItem !== null ? $this->read($root, $sourceItem) : null;
         if ($translated === null) {
-            return ['problem' => 'The translated file is no longer in the media folder.'] + $out;
+            return ['problem' => __('The translated file is no longer in the media folder.')] + $out;
         }
         $out['source'] = $sourceItem !== null ? ['id' => (string) $sourceItem->id, 'name' => (string) $sourceItem->name, 'lang' => $sourceItem->lang] : null;
         $texts = $translated->texts();
@@ -130,7 +130,7 @@ class CaptionTranslations
         }
         $out['flags'] = count($flags);
         if ($sourceTexts === null) {
-            $out['problem'] = 'The source file is missing or no longer has the same lines, so the lines are shown alone.';
+            $out['problem'] = __('The source file is missing or no longer has the same lines, so the lines are shown alone.');
         }
 
         return $out;
@@ -148,37 +148,37 @@ class CaptionTranslations
         $name = MediaOwnerFolder::safeName((string) $file->getClientOriginalName(), 'captions.srt');
         $format = CaptionText::formatOf($name);
         if ($format === null) {
-            return 'Choose a caption file (.srt or .vtt) or a transcript (.txt).';
+            return __('Choose a caption file (.srt or .vtt) or a transcript (.txt).');
         }
         $content = (string) @file_get_contents((string) $file->getRealPath());
         if (! mb_check_encoding($content, 'UTF-8')) {
-            return 'The file is not in UTF-8 text. Save it as UTF-8, then try again.';
+            return __('The file is not in UTF-8 text. Save it as UTF-8, then try again.');
         }
         if (CaptionText::parse($content, $format)->count() === 0) {
-            return 'The file has no lines of text.';
+            return __('The file has no lines of text.');
         }
         [$ownerKind, $ownerId] = ContentProjects::owner($p);
         $root = $this->folder->root($ownerKind, $ownerId);
         if ($root === null) {
             return $ownerKind === MediaOwnerFolder::PERSON
-                ? 'Connect your media folder first. The files of a project are kept there.'
-                : 'The files folder of the organization cannot be used on this box.';
+                ? __('Connect your media folder first. The files of a project are kept there.')
+                : __('The files folder of the organization cannot be used on this box.');
         }
         $target = $this->folder->target($root, $p->folder.'/Captions/'.$name);
         if ($target === null) {
-            return 'The file cannot be saved in the project folder.';
+            return __('The file cannot be saved in the project folder.');
         }
         if (file_exists($target)) {
             $target = dirname($target).DIRECTORY_SEPARATOR.pathinfo($name, PATHINFO_FILENAME).' '.Str::lower(Str::random(4)).'.'.$format;
         }
         if (@file_put_contents($target, $content) === false) {
-            return 'The file could not be saved. Try again.';
+            return __('The file could not be saved. Try again.');
         }
         $rel = $this->folder->relative($root, $target);
         if ($rel === null) {
             @unlink($target);
 
-            return 'The file cannot be saved in the project folder.';
+            return __('The file cannot be saved in the project folder.');
         }
         $now = now();
         DB::table(ContentProjects::ITEMS)->insert([
@@ -225,26 +225,26 @@ class CaptionTranslations
         }
         $item = $this->translation($p, $itemId);
         if ($item === null) {
-            return 'That translation was not found.';
+            return __('That translation was not found.');
         }
         [$ownerKind, $ownerId] = ContentProjects::owner($p);
         $root = $this->folder->root($ownerKind, $ownerId);
         $full = $root !== null ? $this->folder->resolve($root, (string) $item->path) : null;
         $text = $full !== null && is_file($full) ? $this->read($root, $item) : null;
         if ($text === null) {
-            return 'The translated file is no longer in the media folder.';
+            return __('The translated file is no longer in the media folder.');
         }
         $texts = $text->texts();
         foreach ($lines as $n => $value) {
             if (! is_numeric($n) || (int) $n < 0 || (int) $n >= count($texts)) {
-                return 'A line number is not in the file.';
+                return __('A line number is not in the file.');
             }
             $one = CaptionText::oneLine((string) $value);
             if ($one === '') {
-                return 'A line cannot be empty. Write its translation.';
+                return __('A line cannot be empty. Write its translation.');
             }
             if ($text->format !== 'txt' && CaptionText::isTiming($one)) {
-                return 'A line of a caption file cannot hold the time mark -->.';
+                return __('A line of a caption file cannot hold the time mark -->.');
             }
             $texts[(int) $n] = $one;
         }
@@ -252,13 +252,13 @@ class CaptionTranslations
         // The check: the times and the number of lines stay as they were.
         $check = CaptionText::parse($content, $text->format);
         if (count($check->lines) !== count($text->lines) || $check->units !== $text->units) {
-            return 'The lines could not be saved without changing the times. Check the lines, then try again.';
+            return __('The lines could not be saved without changing the times. Check the lines, then try again.');
         }
         $temp = $full.'.part';
         if (@file_put_contents($temp, $content) === false || ! @rename($temp, $full)) {
             @unlink($temp);
 
-            return 'The file could not be saved. Try again.';
+            return __('The file could not be saved. Try again.');
         }
         $facts = json_decode((string) ($item->facts ?? ''), true) ?: [];
         $facts['edited_at'] = now()->toIso8601String();
@@ -277,7 +277,7 @@ class CaptionTranslations
         }
         $item = $this->translation($p, $itemId);
         if ($item === null) {
-            return 'That translation was not found.';
+            return __('That translation was not found.');
         }
         $facts = json_decode((string) ($item->facts ?? ''), true) ?: [];
         $facts['review'] = $reviewed ? TranslateTextJob::REVIEW_DONE : TranslateTextJob::REVIEW_MACHINE;

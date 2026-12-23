@@ -43,27 +43,27 @@ class AccountPictures
     public function set(User $u, UploadedFile $file): string
     {
         if (! $this->ready()) {
-            throw new SiteRefused('This box is not ready for account pictures yet.');
+            throw new SiteRefused(__('This box is not ready for account pictures yet.'));
         }
         $maxMb = PostMedia::limits()['picture_max_mb'];
         $bytes = (int) $file->getSize();
         if ($bytes <= 0 || $bytes > $maxMb * 1024 * 1024) {
-            throw new SiteRefused('This picture is too large. The limit is '.$maxMb.' MB.');
+            throw new SiteRefused(__('This picture is too large. The limit is :max_mb MB.', ['max_mb' => $maxMb]));
         }
         $real = (string) $file->getRealPath();
         $facts = $real !== '' ? PictureResizer::facts($real) : null;
         if ($facts === null) {
-            throw new SiteRefused('An account picture is a JPEG or PNG picture.');
+            throw new SiteRefused(__('An account picture is a JPEG or PNG picture.'));
         }
         $square = PictureResizer::square($real, self::SIDE);
         if ($square === null) {
-            throw new SiteRefused('This box could not work on that picture. Try a smaller one.');
+            throw new SiteRefused(__('This box could not work on that picture. Try a smaller one.'));
         }
         $uid = (string) $u->getKey();
         $path = 'account-pictures/'.$uid;
         $disk = Storage::disk($this->disk());
         if (! $disk->put($path, $square)) {
-            throw new SiteRefused('The picture could not be saved. Try again.');
+            throw new SiteRefused(__('The picture could not be saved. Try again.'));
         }
         $version = substr(hash('sha256', $square), 0, 12);
         $row = ['path' => $path, 'mime' => $facts[2], 'version' => $version, 'updated_at' => now()];

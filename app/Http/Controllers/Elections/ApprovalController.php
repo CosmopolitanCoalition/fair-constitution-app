@@ -165,7 +165,7 @@ class ApprovalController extends Controller
     {
         if ($candidacy->race_id === null) {
             throw new ConstitutionalViolation(
-                'This candidacy is not yet bound to a race (awaiting board validation). Approvals open once it is in the pool.',
+                __('This candidacy is not yet bound to a race (awaiting board validation). Approvals open once it is in the pool.'),
                 'Art. II §2 · CGA open-ballot spec'
             );
         }
@@ -194,7 +194,7 @@ class ApprovalController extends Controller
 
         if (! $inFootprint) {
             throw new ConstitutionalViolation(
-                'Approving requires jurisdictional association in this race. You can browse, not approve, here.',
+                __('Approving requires jurisdictional association in this race. You can browse, not approve, here.'),
                 'Art. I'
             );
         }

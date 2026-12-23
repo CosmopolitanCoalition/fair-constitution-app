@@ -92,7 +92,7 @@ class BundleChecks
             'name' => (string) $bundle['name'], 'kind' => 'bundle', 'score' => $score, 'threshold' => $threshold,
             'held' => $score < $threshold, 'hash' => hash('sha256', implode('|', array_column($checks, 'hash'))),
             'programs' => $checks,
-            'note' => $checks === [] ? 'It adds pages and assistant tools inside this app. It starts no program on the box.' : null,
+            'note' => $checks === [] ? __('It adds pages and assistant tools inside this app. It starts no program on the box.') : null,
         ];
     }
 
@@ -141,10 +141,10 @@ class BundleChecks
     public function decide(object $check, string $action, string $userId, bool $operator): ?array
     {
         if (! isset(self::DECISIONS[$action])) {
-            return [422, 'That choice does not exist.'];
+            return [422, __('That choice does not exist.')];
         }
         if ($check->decision !== 'shown') {
-            return [422, 'This check is already decided. Run the check again.'];
+            return [422, __('This check is already decided. Run the check again.')];
         }
         $own = (string) $check->checked_by === $userId;
         $held = (bool) $check->held;
@@ -152,19 +152,19 @@ class BundleChecks
 
         if ($action === 'confirm') {
             if (! $operator) {
-                return [403, 'Only the box operator confirms a held install.'];
+                return [403, __('Only the box operator confirms a held install.')];
             }
             if ($check->kind !== 'install' || ! $held) {
-                return [422, 'Only a held install needs a confirmation. Choose to go on instead.'];
+                return [422, __('Only a held install needs a confirmation. Choose to go on instead.')];
             }
         } elseif (! $own && ! $operator) {
-            return [403, 'Only the person who ran the check, or the box operator, decides on it.'];
+            return [403, __('Only the person who ran the check, or the box operator, decides on it.')];
         } elseif ($action === 'proceed') {
             if ($held && $check->kind === 'install') {
-                return [422, 'This install is held by its check. The box operator confirms it on the card.'];
+                return [422, __('This install is held by its check. The box operator confirms it on the card.')];
             }
             if ($onBox && ! $operator) {
-                return [403, 'Only the box operator adds or removes a program on the box.'];
+                return [403, __('Only the box operator adds or removes a program on the box.')];
             }
         }
 
@@ -173,7 +173,7 @@ class BundleChecks
             'decision' => self::DECISIONS[$action], 'decided_by' => $userId, 'decided_at' => $now, 'updated_at' => $now,
         ]);
         if ($updated !== 1) {
-            return [422, 'This check is already decided. Run the check again.'];
+            return [422, __('This check is already decided. Run the check again.')];
         }
 
         if ($action === 'confirm' && $check->subject_kind === 'bundle') {
@@ -228,20 +228,20 @@ class BundleChecks
     public function removeData(object $removalCheck, string $typedName, string $userId, bool $operator): array
     {
         if (! $operator) {
-            return [403, 'Only the box operator removes data from the box.'];
+            return [403, __('Only the box operator removes data from the box.')];
         }
         if ($removalCheck->kind !== 'remove') {
-            return [422, 'Run the removal check first.'];
+            return [422, __('Run the removal check first.')];
         }
         if (mb_strtolower(trim($typedName)) !== mb_strtolower(trim((string) $removalCheck->subject_name))) {
-            return [422, 'Type the name exactly as shown to confirm.'];
+            return [422, __('Type the name exactly as shown to confirm.')];
         }
         $result = json_decode((string) $removalCheck->result, true) ?: [];
         $places = array_values(array_map('strval', (array) ($result['keeps']['places'] ?? [])));
         if ($places === []) {
-            return [422, 'It keeps no data folder on the box.'];
+            return [422, __('It keeps no data folder on the box.')];
         }
-        $text = 'Removal of the data is recorded. The host step does not delete folders. On the box, in the application folder, delete: '.implode(', ', $places).'.';
+        $text = __('Removal of the data is recorded. The host step does not delete folders. On the box, in the application folder, delete: :places.', ['places' => implode(', ', $places)]);
         $id = $this->record('remove_data', (string) $removalCheck->subject_kind, (string) $removalCheck->subject, (string) $removalCheck->subject_name, null,
             ['places' => $places, 'removal_check' => (string) $removalCheck->id, 'text' => $text], $userId);
         DB::table(self::TABLE)->where('id', $id)->update(['decision' => 'confirmed', 'decided_by' => $userId, 'decided_at' => now()]);

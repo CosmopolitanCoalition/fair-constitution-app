@@ -93,13 +93,13 @@ class NodeCopyPack
                 } else {
                     $fh = @fopen("$dir/$name", 'rb');
                     if ($fh === false) {
-                        throw new \RuntimeException('A file of the backup is gone: '.$name);
+                        throw new \RuntimeException(__('A file of the backup is gone: :name', ['name' => $name]));
                     }
                     fseek($fh, $from);
                     $piece = $take > 0 ? (string) fread($fh, $take) : '';
                     fclose($fh);
                     if (strlen($piece) !== $take) {
-                        throw new \RuntimeException('A file of the backup changed: '.$name);
+                        throw new \RuntimeException(__('A file of the backup changed: :name', ['name' => $name]));
                     }
                     $out .= $piece;
                 }
@@ -161,7 +161,7 @@ class NodeCopyPack
         $tag = '';
         $cipher = openssl_encrypt($plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, self::bound($copyWire, $index, $last), 16);
         if ($cipher === false) {
-            throw new \RuntimeException('The chunk could not be sealed.');
+            throw new \RuntimeException(__('The chunk could not be sealed.'));
         }
 
         return self::MAGIC.$iv.$tag.$cipher;

@@ -96,8 +96,7 @@ class UpgradeFreezeService
         $kinds = implode(', ', array_values(array_unique(array_map(fn ($l) => $l['kind'], $live))));
 
         throw new ConstitutionalViolation(
-            'A constitutional-version upgrade cannot disrupt a process in flight ('
-            .count($live)." live: {$kinds}). Wait for the thaw, or scope the upgrade to a quiet subtree.",
+            __('A constitutional-version upgrade cannot disrupt a process in flight (:count live: :kinds). Wait for the thaw, or scope the upgrade to a quiet subtree.', ['count' => count($live), 'kinds' => $kinds]),
             'Art. II §7',
         );
     }

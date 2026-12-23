@@ -169,7 +169,7 @@ class PaymentsController extends Controller
     {
         $d = $r->validate(['owner_type' => 'required|in:'.implode(',', AssetOwners::TYPES), 'owner_id' => 'required|string|max:64']);
         // household-rules lane (W-0719): the household's rule for its payment handles decides.
-        abort_unless($this->owners->manages($r->user(), $d['owner_type'], $d['owner_id'], 'spending'), 403, 'You do not manage that holder.');
+        abort_unless($this->owners->manages($r->user(), $d['owner_type'], $d['owner_id'], 'spending'), 403, __('You do not manage that holder.'));
 
         return [$d['owner_type'], $d['owner_id']];
     }

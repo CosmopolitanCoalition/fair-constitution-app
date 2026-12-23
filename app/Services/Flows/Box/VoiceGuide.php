@@ -57,13 +57,11 @@ final class VoiceGuide
             $this->style->savePerson($uid, $now['speed'], $now['volume'], $voice);
         }
 
-        return ['status' => 'accepted', 'words' => ($p['how'] ?? 'voice') === 'voice' ? 'Saved. The assistant answers out loud.' : 'Saved. The assistant answers in words on the screen.'];
+        return ['status' => 'accepted', 'words' => ($p['how'] ?? 'voice') === 'voice' ? __('Saved. The assistant answers out loud.') : __('Saved. The assistant answers in words on the screen.')];
     }
 
     private function wake(): array
     {
-        return ['status' => 'read', 'words' => 'On a speaker of this box, say the wake word first. It is "computer" on a box that holds the model for that word. '
-            .'"hey jarvis" also works, unless the owner changed it. Settings, Voice sounds, lists the words of each box. '
-            .'On a screen or a phone, press the Speak button of the assistant instead.'];
+        return ['status' => 'read', 'words' => __('On a speaker of this box, say the wake word first. It is "computer" on a box that holds the model for that word. "hey jarvis" also works, unless the owner changed it. Settings, Voice sounds, lists the words of each box. On a screen or a phone, press the Speak button of the assistant instead.')];
     }
 }

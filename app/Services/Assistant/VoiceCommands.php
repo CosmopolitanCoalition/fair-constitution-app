@@ -233,7 +233,7 @@ class VoiceCommands
         if (preg_match('/^(what can i say|what can you do|voice commands|show the commands)$/', $t)) {
             $this->screen($uid, 'nav', '/workspace/voice');
 
-            return 'You can say things like: show my calendar, next week, volume up, pause, take a note, or what is next. The list is on the screen.';
+            return __('You can say things like: show my calendar, next week, volume up, pause, take a note, or what is next. The list is on the screen.');
         }
 
         return null;
@@ -251,7 +251,7 @@ class VoiceCommands
         if (preg_match('/^(ask me my questions|ask me the questions|what do you need from me|any questions for me)$/', $t)) {
             $q = $open();
             if (! $q) {
-                return 'I have no questions for you.';
+                return __('I have no questions for you.');
             }
             Cache::put('jarvis:ask:'.$uid, 1, 600);
             $options = json_decode($q->options ?? 'null', true) ?: [];
@@ -266,7 +266,7 @@ class VoiceCommands
             }
             DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'deferred', 'updated_at' => now()]);
 
-            return 'Saved for later.';
+            return __('Saved for later.');
         }
         if (preg_match('/^(need more detail|i need more detail|elaborate later|more detail later)$/', $t)) {
             $q = $open();
@@ -275,16 +275,16 @@ class VoiceCommands
             }
             DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'later_detail', 'updated_at' => now()]);
 
-            return 'Saved until there is more detail.';
+            return __('Saved until there is more detail.');
         }
         if (preg_match('/^(ask me the saved questions|bring back (the )?saved questions|ask me the questions i saved( for later)?)$/', $t)) {
             $n = DB::table('assistant_questions')->where('user_id', $uid)->whereIn('status', ['deferred', 'later_detail'])->update(['status' => 'open', 'updated_at' => now()]);
             if (! $n) {
-                return 'There are no saved questions.';
+                return __('There are no saved questions.');
             }
             Cache::put('jarvis:ask:'.$uid, 1, 600);
 
-            return $n.' saved '.Str::plural('question', $n).' brought back. '.(string) $this->questions($uid, 'ask me my questions', '');
+            return __(':count saved :value brought back.', ['count' => $n, 'value' => Str::plural('question', $n)]).' '.(string) $this->questions($uid, 'ask me my questions', '');
         }
         if (preg_match('/^\W*(?:my answer is|the answer is|answer with)\W+(.{2,})$/i', trim($raw), $m)) {
             $q = $open();
@@ -293,7 +293,7 @@ class VoiceCommands
             }
             app(Approvals::class)->answer($uid, $q, trim($m[1]));
 
-            return 'Answer saved.';
+            return __('Answer saved.');
         }
 
         return null;
@@ -310,7 +310,7 @@ class VoiceCommands
             return app(Voice\PageVoice::class)->sealedLine($uid);
         }
         if (! $ui || trim((string) ($ui['text'] ?? '')) === '') {
-            return 'I cannot see a screen right now.';
+            return __('I cannot see a screen right now.');
         }
         $title = trim(Str::before((string) ($ui['title'] ?? ''), ' - '));
 
@@ -324,11 +324,11 @@ class VoiceCommands
         }
         $local = in_array($m[1], ['local model', 'local', 'ollama'], true);
         if ($local && ! $this->integrations->load($uid, 'local_model')) {
-            return 'No local model is connected. Connect it under Connected services.';
+            return __('No local model is connected. Connect it under Connected services.');
         }
         $this->choices->put($uid, 'voice', ['brain' => $local ? 'local' : 'main'] + ($this->choices->get($uid, 'voice') ?? []));
 
-        return $local ? 'Using the local model.' : 'Using the main model.';
+        return $local ? __('Using the local model.') : __('Using the main model.');
     }
 
     /** "Call Ann" reads the name back and waits for a spoken yes before anything is dialled. */
@@ -350,19 +350,19 @@ class VoiceCommands
                 // Lane locked-assistant (W-0608): a locked contact is not found by a spoken command.
                 ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'contact'))->orderBy('name')->limit(4)->get(['name', 'phone']);
             if ($found->isEmpty()) {
-                return 'I do not have a number for '.$who.'.';
+                return __('I do not have a number for :who.', ['who' => $who]);
             }
             if ($found->count() > 1) {
-                return 'I found more than one: '.$found->pluck('name')->implode(', ').'. Say the full name.';
+                return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
             }
             [$name, $number] = [$found[0]->name, $found[0]->phone];
         }
         if (! $this->integrations->load($uid, 'phone')) {
-            return 'The phone is not connected.';
+            return __('The phone is not connected.');
         }
         Cache::put('jarvis:confirm:'.$uid, ['number' => $number, 'name' => $name], 45);
 
-        return 'Call '.$name.'? Say yes or no.';
+        return __('Call :name? Say yes or no.', ['name' => $name]);
     }
 
     private function confirm(string $uid, string $t): ?string
@@ -373,20 +373,20 @@ class VoiceCommands
         }
         Cache::forget('jarvis:confirm:'.$uid);
         if (str_starts_with($t, 'no') || $t === 'dont') {
-            return 'Not calling.';
+            return __('Not calling.');
         }
         $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($this->integrations->load($uid, 'phone')['config']['sip_domain'] ?? ''));
         $client = $this->integrations->client($uid, 'phone');
         if (! $client || $domain === '') {
-            return 'The phone is not fully set up.';
+            return __('The phone is not fully set up.');
         }
         try {
             $ok = $client->post('/dial', ['uri' => 'sip:'.ltrim((string) preg_replace('/[^0-9+]/', '', $c['number']), '+').'@'.$domain])->successful();
         } catch (\Throwable) {
-            return 'The phone service did not answer.';
+            return __('The phone service did not answer.');
         }
 
-        return $ok ? 'Calling '.$c['name'].'.' : 'The phone service refused the call.';
+        return $ok ? 'Calling '.$c['name'].'.' : __('The phone service refused the call.');
     }
 
     /** The television and the lights, through the person's own Home Assistant. Locks are never touched by voice. */
@@ -447,25 +447,25 @@ class VoiceCommands
         }
         $client = $this->integrations->client($uid, 'home_assistant');
         if (! $client) {
-            return 'Home Assistant is not connected.';
+            return __('Home Assistant is not connected.');
         }
         try {
             if ($tv !== null) {
                 $entity = (string) ($this->integrations->load($uid, 'home_assistant')['config']['tv_entity'] ?? '');
                 if ($entity === '') {
-                    return 'Set the TV entity under Connected services.';
+                    return __('Set the TV entity under Connected services.');
                 }
                 [$service, $data] = $tv;
                 if ($service === 'select_source') {
                     $sources = $client->get('/api/states/'.$entity)->json('attributes.source_list') ?? [];
                     $match = collect($sources)->first(fn ($s) => str_replace(' ', '', strtolower($s)) === str_replace(' ', '', $data['source']));
                     if (! $match) {
-                        return 'The TV has no input or app called '.$data['source'].'.';
+                        return __('The TV has no input or app called :source.', ['source' => $data['source']]);
                     }
                     $data['source'] = $match;
                 }
 
-                return $client->post('/api/services/media_player/'.$service, ['entity_id' => $entity] + $data)->successful() ? '' : 'The TV refused that.';
+                return $client->post('/api/services/media_player/'.$service, ['entity_id' => $entity] + $data)->successful() ? '' : __('The TV refused that.');
             }
             $want = preg_replace('/ lights?$/', '', $name);
             $hit = collect($client->get('/api/states')->json() ?? [])
@@ -476,13 +476,13 @@ class VoiceCommands
                     return $n === $name || $n === $want || $n === $want.' light';
                 });
             if (! $hit) {
-                return 'I do not know a device called '.$name.'.';
+                return __('I do not know a device called :name.', ['name' => $name]);
             }
             $domain = explode('.', $hit['entity_id'])[0];
 
-            return $client->post("/api/services/{$domain}/turn_{$on}", ['entity_id' => $hit['entity_id']])->successful() ? 'Done.' : 'Home Assistant refused that.';
+            return $client->post("/api/services/{$domain}/turn_{$on}", ['entity_id' => $hit['entity_id']])->successful() ? 'Done.' : __('Home Assistant refused that.');
         } catch (\Throwable) {
-            return 'Home Assistant did not answer.';
+            return __('Home Assistant did not answer.');
         }
     }
 
@@ -555,7 +555,7 @@ class VoiceCommands
                 ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at', 'location']);
 
-            return $e ? 'Next is '.$e->title.', '.$this->when((string) $e->starts_at).($e->location ? ', at '.$e->location : '').'.' : 'Nothing else is on your calendar.';
+            return $e ? __('Next is :title, :when:value.', ['title' => $e->title, 'when' => $this->when((string) $e->starts_at), 'value' => $e->location ? ', at '.$e->location : '']) : __('Nothing else is on your calendar.');
         }
         if (preg_match('/^(what is|whats|what s) (on|happening) (my calendar |the calendar )?tomorrow$|^what do i have (on )?tomorrow$/', $t)) {
             // Tomorrow runs from midnight to midnight in the person's own time zone. The rows are stored in UTC.
@@ -570,11 +570,11 @@ class VoiceCommands
                 ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', $from->copy()->utc())->where('starts_at', '<', $to->copy()->utc())->orderBy('starts_at')->limit(8)->get(['title', 'starts_at']);
             if ($rows->isEmpty()) {
-                return 'Nothing is on your calendar tomorrow.';
+                return __('Nothing is on your calendar tomorrow.');
             }
             $said = $rows->map(fn ($e) => $e->title.' at '.\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz)->format('g:i A'))->implode(', ');
 
-            return 'Tomorrow you have '.$rows->count().' '.Str::plural('thing', $rows->count()).': '.$said.'.';
+            return __('Tomorrow you have :count :value: :said.', ['count' => $rows->count(), 'value' => Str::plural('thing', $rows->count()), 'said' => $said]);
         }
 
         return null;
@@ -633,7 +633,7 @@ class VoiceCommands
         $id = $m[1] === 'zabbix' ? 'zabbix' : 'home_assistant';
         $url = (string) ($this->integrations->load($uid, $id)['config']['base_url'] ?? '');
         if ($url === '') {
-            return ucfirst($m[1]).' is not connected.';
+            return __(':value is not connected.', ['value' => ucfirst($m[1])]);
         }
         $this->open = $url;
 
@@ -676,21 +676,21 @@ class VoiceCommands
             return null;
         }
         if (! $this->room->allowed($uid)) {
-            return 'I cannot control the room devices for this account.';
+            return __('I cannot control the room devices for this account.');
         }
         if ($step !== 0) {
             $now = $this->room->state();
             [$action, $value] = ['volume', max(0, min(100, (int) ($now['speaker']['volume'] ?? 50) + $step))];
         }
         if ($this->room->act($action, $value) === null) {
-            return 'The room devices did not answer.';
+            return __('The room devices did not answer.');
         }
 
         return match ($action) {
             'volume' => 'Volume '.$value.'.',
-            'mic_mute' => 'Microphone off. Press the Mic button on the screen to turn me back on.',
-            'camera' => $value ? 'Camera on.' : 'Camera off.',
-            default => $value ? '' : 'Sound on.',
+            'mic_mute' => __('Microphone off. Press the Mic button on the screen to turn me back on.'),
+            'camera' => $value ? __('Camera on.') : __('Camera off.'),
+            default => $value ? '' : __('Sound on.'),
         };
     }
 
@@ -717,12 +717,12 @@ class VoiceCommands
         }
         $client = $this->integrations->client($uid, 'phone');
         if (! $client) {
-            return 'The phone is not connected.';
+            return __('The phone is not connected.');
         }
         try {
-            return $client->post('/'.$action)->successful() ? '' : 'The phone service refused that.';
+            return $client->post('/'.$action)->successful() ? '' : __('The phone service refused that.');
         } catch (\Throwable) {
-            return 'The phone service did not answer.';
+            return __('The phone service did not answer.');
         }
     }
 
@@ -756,7 +756,7 @@ class VoiceCommands
             if (preg_match('/^(cancel|cancel it|cancel that|cancel the reply|never mind|nevermind|discard it|drop it|forget it)$/', $t)) {
                 Cache::forget($key);
 
-                return 'Reply dropped. Nothing was sent.';
+                return __('Reply dropped. Nothing was sent.');
             }
             // The reply was asked for with no words yet. Whatever is said next is the reply.
             if ($draft['body'] === null) {
@@ -775,7 +775,7 @@ class VoiceCommands
             if (preg_match('/^(no|no thanks|dont|dont send it|do not send it)$/', $t)) {
                 Cache::forget($key);
 
-                return 'Reply dropped. Nothing was sent.';
+                return __('Reply dropped. Nothing was sent.');
             }
         }
         if (preg_match('/^(read|check)( me)?( my| the)?( unread| new)? (mail|email|emails|inbox)$/', $t)) {
@@ -789,11 +789,11 @@ class VoiceCommands
             if (! $m) {
                 Cache::forget('jarvis:mail:'.$uid);
 
-                return 'You have no unread mail.';
+                return __('You have no unread mail.');
             }
             $this->mailAt($uid, $m);
 
-            return 'You have '.$n.' unread '.Str::plural('message', $n).'. '.$this->mailWords($m);
+            return __('You have :count unread :value.', ['count' => $n, 'value' => Str::plural('message', $n)]).' '.$this->mailWords($m);
         }
         if (preg_match('/^read( me)?( the)? next( one| mail| email| message)?$/', $t)) {
             if (($no = $this->refused($uid, 'inbox')) !== null) {
@@ -801,7 +801,7 @@ class VoiceCommands
             }
             $m = $this->unreadMail($uid, Cache::get('jarvis:mail:'.$uid));
             if (! $m) {
-                return 'That was the last unread message.';
+                return __('That was the last unread message.');
             }
             $this->mailAt($uid, $m);
 
@@ -822,7 +822,7 @@ class VoiceCommands
         // The message is looked up again with its owner, so a place in the list never reaches another person's mail.
         $m = $at ? DB::table('mail_messages')->where('id', $at['id'])->where('user_id', $uid)->whereNull('deleted_at')->first() : null;
         if (! $m) {
-            return 'Say read my mail first.';
+            return __('Say read my mail first.');
         }
         if ($again) {
             return $this->mailWords($m);
@@ -831,16 +831,16 @@ class VoiceCommands
             $set = ($mark[1] ?? '') !== '' ? ['is_read' => $mark[1] === 'read'] : ['is_flagged' => $mark[2] === 'flag'];
             DB::table('mail_messages')->where('id', $m->id)->where('user_id', $uid)->update($set + ['updated_at' => now()]);
 
-            return isset($set['is_read']) ? ($set['is_read'] ? 'Marked as read.' : 'Marked as unread.') : ($set['is_flagged'] ? 'Flagged.' : 'Flag removed.');
+            return isset($set['is_read']) ? ($set['is_read'] ? __('Marked as read.') : __('Marked as unread.')) : ($set['is_flagged'] ? 'Flagged.' : __('Flag removed.'));
         }
         if (! filter_var((string) $m->from_email, FILTER_VALIDATE_EMAIL)) {
-            return 'I have no address for that sender.';
+            return __('I have no address for that sender.');
         }
         $draft = ['mail' => (string) $m->id, 'body' => null];
         if ($reply === '') {
             Cache::put($key, $draft, 600);
 
-            return 'What should the reply say?';
+            return __('What should the reply say?');
         }
 
         return $this->heardReply($uid, $draft, $reply);
@@ -851,12 +851,12 @@ class VoiceCommands
     {
         $words = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $words)), 0, 5000);
         if ($words === '') {
-            return 'I did not hear the reply. Say it again, or say cancel.';
+            return __('I did not hear the reply. Say it again, or say cancel.');
         }
         Cache::put('jarvis:reply:'.$uid, ['mail' => $draft['mail'], 'body' => $words], 600);
         $m = DB::table('mail_messages')->where('id', $draft['mail'])->where('user_id', $uid)->first(['from_name', 'from_email']);
 
-        return 'Your reply to '.($m ? ($m->from_name ?: $m->from_email) : 'the sender').' says: '.$words.(preg_match('/[.!?]$/', $words) ? '' : '.').' Should I put it in your approval list? Say send it, or say cancel.';
+        return __('Your reply to :value says: :words:value_2 Should I put it in your approval list? Say send it, or say cancel.', ['value' => ($m ? ($m->from_name ?: $m->from_email) : 'the sender'), 'words' => $words, 'value_2' => (preg_match('/[.!?]$/', $words) ? '' : '.')]);
     }
 
     /** Files the dictated reply as a draft waiting for the owner's yes on the screen. It is not sent here. */
@@ -865,7 +865,7 @@ class VoiceCommands
         Cache::forget('jarvis:reply:'.$uid);
         $m = DB::table('mail_messages')->where('id', $draft['mail'])->where('user_id', $uid)->whereNull('deleted_at')->first();
         if (! $m || ! filter_var((string) $m->from_email, FILTER_VALIDATE_EMAIL)) {
-            return 'That message is gone. Nothing was sent.';
+            return __('That message is gone. Nothing was sent.');
         }
         $subject = trim((string) $m->subject);
         $subject = $subject === '' ? 'Re: your message' : (preg_match('/^re:/i', $subject) ? $subject : 'Re: '.$subject);
@@ -875,7 +875,7 @@ class VoiceCommands
             'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        return 'Your reply to '.($m->from_name ?: $m->from_email).' is in your approval list. It is sent only after you approve it on the screen.';
+        return __('Your reply to :value is in your approval list. It is sent only after you approve it on the screen.', ['value' => $m->from_name ?: $m->from_email]);
     }
 
     /** The newest unread message of this person, or the next one after the place given. */
@@ -931,22 +931,22 @@ class VoiceCommands
             }
         }
         if ($found->isEmpty()) {
-            return 'I have no contact called '.end($names).'.';
+            return __('I have no contact called :names.', ['names' => end($names)]);
         }
         $exact = $found->filter(fn ($c) => strtolower((string) $c->name) === $name)->values();
         if ($found->count() > 1 && $exact->count() !== 1) {
-            return 'I found more than one: '.$found->pluck('name')->implode(', ').'. Say the full name.';
+            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
         }
         $c = $exact->count() === 1 ? $exact[0] : $found[0];
         if ($mail) {
-            return $c->email ? $c->name.'\'s email is '.$c->email.'.' : $c->name.' has no email address saved.';
+            return $c->email ? __(':name\'s email is :email.', ['name' => $c->name, 'email' => $c->email]) : __(':name has no email address saved.', ['name' => $c->name]);
         }
         if (! $c->phone) {
-            return $c->name.' has no phone number saved.';
+            return __(':name has no phone number saved.', ['name' => $c->name]);
         }
         $digits = implode(' ', str_split((string) preg_replace('/[^0-9]/', '', (string) $c->phone)));
 
-        return $c->name.'\'s number is '.(str_starts_with(trim((string) $c->phone), '+') ? 'plus ' : '').$digits.'.';
+        return __(':name\'s number is :value:digits.', ['name' => $c->name, 'value' => (str_starts_with(trim((string) $c->phone), '+') ? 'plus ' : ''), 'digits' => $digits]);
     }
 
     private function readOut(string $uid, string $t): ?string
@@ -959,7 +959,7 @@ class VoiceCommands
                 // Lane locked-assistant (W-0608): a locked message is not read out in a room.
                 ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'mail'))->orderByDesc('received_at')->first();
             if (! $m) {
-                return 'You have no mail.';
+                return __('You have no mail.');
             }
             // The message just read is the one that "reply", "flag it" and "mark it read" act on.
             $this->mailAt($uid, $m);

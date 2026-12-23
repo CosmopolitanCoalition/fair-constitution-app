@@ -35,8 +35,8 @@ final class BackupGuide
     {
         return match ($id) {
             'backup.state' => $this->state($holder),
-            'backup.make' => $this->made($this->requests->make(BoxOwner::is($holder)), 'A backup has started. It takes a few minutes. The box checks it when it is done.'),
-            'backup.check' => $this->made($this->requests->check(BoxOwner::is($holder)), 'A check of the newest backups has started. The result shows in a few minutes.'),
+            'backup.make' => $this->made($this->requests->make(BoxOwner::is($holder)), __('A backup has started. It takes a few minutes. The box checks it when it is done.')),
+            'backup.check' => $this->made($this->requests->check(BoxOwner::is($holder)), __('A check of the newest backups has started. The result shows in a few minutes.')),
         };
     }
 
@@ -80,15 +80,15 @@ final class BackupGuide
         $s ??= $this->status->summary(true);
         $lines = [];
         if (($s['make']['last']['status'] ?? null) === 'failed') {
-            $lines[] = 'The last backup failed'.(is_string($s['make']['last']['at'] ?? null) ? ' on '.substr($s['make']['last']['at'], 0, 10) : '').'. The Backups page says why.';
+            $lines[] = __('The last backup failed:value. The Backups page says why.', ['value' => (is_string($s['make']['last']['at'] ?? null) ? ' on '.substr($s['make']['last']['at'], 0, 10) : '')]);
         } elseif (in_array($s['make']['last']['status'] ?? null, ['waiting', 'running'], true)) {
-            $lines[] = 'A backup is running now.';
+            $lines[] = __('A backup is running now.');
         }
         $alerts = app(\App\Services\Backup\BackupAlerts::class);
         foreach ($alerts->limits() as $kind => $hours) {
             $made = $alerts->madeAt($kind);
             if ($made !== null && $made->lt(now()->subHours($hours))) {
-                $lines[] = ucfirst(self::KIND_WORDS[$kind] ?? 'a backup').' did not run in the last '.$hours.' hours.';
+                $lines[] = __(':kind_words did not run in the last :hours hours.', ['kind_words' => ucfirst(self::KIND_WORDS[$kind] ?? 'a backup'), 'hours' => $hours]);
             }
         }
         foreach ((array) $s['kinds'] as $k) {
@@ -97,17 +97,17 @@ final class BackupGuide
                 continue;
             }
             if ($k['last_backup'] === null) {
-                $lines[] = 'There is no '.substr($what, 4).' yet.';
+                $lines[] = __('There is no :what yet.', ['what' => substr($what, 4)]);
 
                 continue;
             }
             $made = is_string($k['last_backup']['made_at'] ?? null) ? substr($k['last_backup']['made_at'], 0, 10) : null;
             $check = $k['last_check']['status'] ?? null;
-            $lines[] = ucfirst($what).($made ? ' is from '.$made : ' exists').'.'.($check === 'done' ? ' Its last check passed.' : ($check === 'failed' ? ' Its last check failed.' : ''));
+            $lines[] = ucfirst($what).($made ? ' is from '.$made : ' exists').'.'.($check === 'done' ? ' '.__('Its last check passed.') : ($check === 'failed' ? ' '.__('Its last check failed.') : ''));
         }
-        $lines[] = $s['target_set'] ? 'A copy also goes to a second place.' : 'No second place is set. The backups stay on this box only.';
+        $lines[] = $s['target_set'] ? __('A copy also goes to a second place.') : __('No second place is set. The backups stay on this box only.');
         if (Rehearsal::open()) {
-            $lines[] = 'This is practice. Nothing starts.';
+            $lines[] = __('This is practice. Nothing starts.');
         }
 
         return implode(' ', $lines);

@@ -216,7 +216,7 @@ final class JudgeNominationGuide
             'legislature_id' => $leg !== null ? (string) $leg->id : null,
             'committee_id' => $committee !== null ? (string) $committee->id : null,
             'statement' => $court !== null && $committee !== null
-                ? 'The committee "'.$committee->name.'" nominates the judges of '.$court->court_name.'.' : '',
+                ? __('The committee ":name" nominates the judges of :court_name.', ['name' => $committee->name, 'court_name' => $court->court_name]) : '',
         ]);
     }
 
@@ -330,7 +330,7 @@ final class JudgeNominationGuide
         }
         $vote = $voteId !== null ? ChamberVote::query()->find((string) $voteId) : null;
         if ($vote === null || $vote->status !== ChamberVote::STATUS_OPEN) {
-            return ['form' => $form, 'status' => 'refused', 'reason' => 'No vote on this nomination is open now.', 'citation' => 'Art. IV §2'];
+            return ['form' => $form, 'status' => 'refused', 'reason' => __('No vote on this nomination is open now.'), 'citation' => 'Art. IV §2'];
         }
 
         return CivicFiling::file($form, $holder->user, ['vote_id' => (string) $vote->id, 'value' => $value]);

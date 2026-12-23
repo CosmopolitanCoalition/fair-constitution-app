@@ -50,8 +50,7 @@ class LocalAutonomyService
     {
         if ($promoting->status !== Legislature::STATUS_ACTIVE) {
             throw new ConstitutionalViolation(
-                'Earned autonomy can be sought only by a jurisdiction with a SEATED government (an active legislature): '
-                .'authority is earned by population, never claimed by a forming or vacant body.',
+                __('Earned autonomy can be sought only by a jurisdiction with a SEATED government (an active legislature): authority is earned by population, never claimed by a forming or vacant body.'),
                 'A Fair Constitution: earned autonomy (CLK-06 activation)'
             );
         }
@@ -61,7 +60,7 @@ class LocalAutonomyService
 
         if ($parentId === null) {
             throw new ConstitutionalViolation(
-                'The root jurisdiction has no parent to be granted autonomy from. Its authority is already its own.',
+                __('The root jurisdiction has no parent to be granted autonomy from. Its authority is already its own.'),
                 'Art. V'
             );
         }
@@ -145,11 +144,9 @@ class LocalAutonomyService
             $process->forceFill(['status' => LocalAutonomyProcess::STATUS_FAILED])->save();
 
             throw new ConstitutionalViolation(
-                'Earned autonomy requires BOTH a supermajority of the PROMOTING jurisdiction AND the consent of the '
-                .'current authoritative (PARENT) government: '
-                .(! $process->promoting_supermajority_met
+                __('Earned autonomy requires BOTH a supermajority of the PROMOTING jurisdiction AND the consent of the current authoritative (PARENT) government: :value', ['value' => ! $process->promoting_supermajority_met
                     ? 'the promoting jurisdiction did not reach supermajority.'
-                    : 'the parent government did not grant it.'),
+                    : 'the parent government did not grant it.']),
                 'A Fair Constitution: earned autonomy is governed, never unilateral'
             );
         }

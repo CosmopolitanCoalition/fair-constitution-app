@@ -251,13 +251,13 @@ class ContentTools
                 self::CUT => $this->startCut($plan),
                 self::TRANSLATE => $this->startTranslation($plan),
                 self::PREPARE => $this->startPreparation($plan),
-                default => ['text' => 'That tool is not built yet.', 'data' => []],
+                default => ['text' => __('That tool is not built yet.'), 'data' => []],
             };
         } catch (\Throwable $e) {
             // The approved request is answered with a sentence, so it does not stay open with no result.
             report($e);
 
-            return ['text' => 'That did not work. Open the project page and check what was started.', 'data' => []];
+            return ['text' => __('That did not work. Open the project page and check what was started.'), 'data' => []];
         }
     }
 
@@ -270,8 +270,7 @@ class ContentTools
         }
         $what = ['cut_clip' => 'A clip', 'cut_vertical' => 'A vertical clip', 'cut_square' => 'A square clip', 'cut_short' => 'A short'][$plan['kind']] ?? 'A cut';
 
-        return ['text' => $what.' of '.$plan['project']->name.', from '.CutRange::label((float) $plan['input']['start']).' to '.CutRange::label((float) $plan['input']['end'])
-            .', is in the queue. Ask "where is my video" to follow it.', 'data' => ['job_id' => (string) $out['id']]];
+        return ['text' => __(':what of :name, from :start to :end, is in the queue. Ask "where is my video" to follow it.', ['what' => $what, 'name' => $plan['project']->name, 'start' => CutRange::label((float) $plan['input']['start']), 'end' => CutRange::label((float) $plan['input']['end'])]), 'data' => ['job_id' => (string) $out['id']]];
     }
 
     /** @param array<string, mixed> $plan */
@@ -282,7 +281,7 @@ class ContentTools
             return ['text' => (string) $out['error'], 'data' => []];
         }
 
-        return ['text' => 'The translation of '.$plan['item']->name.' into '.$plan['lang']['name'].' is in the queue. It is marked machine translated until you review it.',
+        return ['text' => __('The translation of :name into :name_2 is in the queue. It is marked machine translated until you review it.', ['name' => $plan['item']->name, 'name_2' => $plan['lang']['name']]),
             'data' => ['job_id' => (string) $out['id']]];
     }
 
@@ -294,7 +293,7 @@ class ContentTools
             return ['text' => $problem, 'data' => []];
         }
 
-        return ['text' => 'Preparing '.$plan['item']->name.'. The transcript comes first. The plan waits for you when the list of repeated lines is ready.', 'data' => []];
+        return ['text' => __('Preparing :name. The transcript comes first. The plan waits for you when the list of repeated lines is ready.', ['name' => $plan['item']->name]), 'data' => []];
     }
 
     // ── The check ────────────────────────────────────────────────────────────────────────────
@@ -313,7 +312,7 @@ class ContentTools
         }
         $user = User::query()->find($userId);
         if ($user === null) {
-            return ['problem' => 'That is not available yet.'];
+            return ['problem' => __('That is not available yet.')];
         }
         [$row, $problem] = $this->exactProject($user, self::str($args, 'project'), self::str($args, 'project_id'));
         if ($problem !== null) {
@@ -321,13 +320,13 @@ class ContentTools
         }
         $project = $this->projects->find((string) $row['id']);
         if ($project === null) {
-            return ['problem' => 'That project was not found.'];
+            return ['problem' => __('That project was not found.')];
         }
         if (! $this->projects->manages($user, $project)) {
             return ['problem' => self::NOT_OWNER];
         }
         if ($project->status !== 'active') {
-            return ['problem' => 'Bring the project back from the archive first.'];
+            return ['problem' => __('Bring the project back from the archive first.')];
         }
         if (! $this->worker->on()) {
             return ['problem' => self::WORKER_OFF];
@@ -335,8 +334,8 @@ class ContentTools
         [$ownerKind, $ownerId] = ContentProjects::owner($project);
         if ($this->folder->root($ownerKind, $ownerId) === null) {
             return ['problem' => $ownerKind === MediaOwnerFolder::PERSON
-                ? 'Connect your media folder first. The files of a project are kept there.'
-                : 'The files folder of the organization cannot be used on this box.'];
+                ? __('Connect your media folder first. The files of a project are kept there.')
+                : __('The files folder of the organization cannot be used on this box.')];
         }
         $base = ['problem' => null, 'user' => $user, 'project' => $project];
 
@@ -344,7 +343,7 @@ class ContentTools
             self::CUT => $this->cutPlan($base, $args),
             self::TRANSLATE => $this->translationPlan($base, $args, $ownerKind, $ownerId, $userId),
             self::PREPARE => $this->preparationPlan($base, $args),
-            default => ['problem' => 'That tool is not built yet.'],
+            default => ['problem' => __('That tool is not built yet.')],
         };
     }
 
@@ -358,20 +357,20 @@ class ContentTools
         $p = $base['project'];
         $masters = $this->items((string) $p->id, ['master']);
         [$master, $problem] = self::exactItem($masters, self::str($args, 'master'),
-            $p->name.' has no master yet. Prepare the recording first, or make a master on the project page.',
-            'Which master? The masters of '.$p->name.': '.self::listed($masters).'.',
-            'That master is not in '.$p->name.'. The masters: '.self::listed($masters).'.');
+            __(':name has no master yet. Prepare the recording first, or make a master on the project page.', ['name' => $p->name]),
+            __('Which master? The masters of :name: :masters.', ['name' => $p->name, 'masters' => self::listed($masters)]),
+            __('That master is not in :name. The masters: :masters.', ['name' => $p->name, 'masters' => self::listed($masters)]));
         if ($problem !== null) {
             return ['problem' => $problem];
         }
         $shape = self::shape(self::str($args, 'shape'), false);
         if ($shape === null) {
-            return ['problem' => 'Say the shape: clip, vertical, square or short.'];
+            return ['problem' => __('Say the shape: clip, vertical, square or short.')];
         }
         $start = self::timeOf(self::str($args, 'start'));
         $end = self::timeOf(self::str($args, 'end'));
         if ($start === null || $end === null) {
-            return ['problem' => 'Say the part to cut. For example: the first minute, or from 1:00 to 1:30.'];
+            return ['problem' => __('Say the part to cut. For example: the first minute, or from 1:00 to 1:30.')];
         }
         $kind = self::SHAPES[$shape];
         $input = ['item_id' => (string) $master->id, 'start' => $start, 'end' => $end];
@@ -398,15 +397,15 @@ class ContentTools
         }
         $sources = array_values(array_filter($this->items((string) $p->id, TranslateTextJob::SOURCE_KINDS), fn ($i) => CaptionText::formatOf((string) $i->path) !== null));
         [$item, $problem] = self::exactItem($sources, self::str($args, 'file'),
-            $p->name.' has no caption file or transcript yet. Prepare the recording, or add a caption file on the project page.',
-            'Which file? The caption files and transcripts of '.$p->name.': '.self::listed($sources).'.',
-            'That file is not in '.$p->name.'. The caption files and transcripts: '.self::listed($sources).'.');
+            __(':name has no caption file or transcript yet. Prepare the recording, or add a caption file on the project page.', ['name' => $p->name]),
+            __('Which file? The caption files and transcripts of :name: :sources.', ['name' => $p->name, 'sources' => self::listed($sources)]),
+            __('That file is not in :name. The caption files and transcripts: :sources.', ['name' => $p->name, 'sources' => self::listed($sources)]));
         if ($problem !== null) {
             return ['problem' => $problem];
         }
         $lang = self::language(self::str($args, 'language'));
         if ($lang === null) {
-            return ['problem' => 'Say the language to translate into. For example: translate the captions to Spanish.'];
+            return ['problem' => __('Say the language to translate into. For example: translate the captions to Spanish.')];
         }
         if (($problem = $this->kindProblem('translate_text', ['item_id' => (string) $item->id, 'to' => $lang['code']], (string) $p->id)) !== null) {
             return ['problem' => $problem];
@@ -425,9 +424,9 @@ class ContentTools
         $p = $base['project'];
         $recordings = $this->items((string) $p->id, ['recording']);
         [$item, $problem] = self::exactItem($recordings, self::str($args, 'recording'),
-            $p->name.' has no recording yet. Add one on the project page.',
-            'Which recording? The recordings of '.$p->name.': '.self::listed($recordings).'.',
-            'That recording is not in '.$p->name.'. The recordings: '.self::listed($recordings).'.');
+            __(':name has no recording yet. Add one on the project page.', ['name' => $p->name]),
+            __('Which recording? The recordings of :name: :recordings.', ['name' => $p->name, 'recordings' => self::listed($recordings)]),
+            __('That recording is not in :name. The recordings: :recordings.', ['name' => $p->name, 'recordings' => self::listed($recordings)]));
         if ($problem !== null) {
             return ['problem' => $problem];
         }
@@ -448,11 +447,11 @@ class ContentTools
     {
         $made = MediaJobKinds::make($kind);
         if ($made === null) {
-            return 'That kind of work is not known on this box.';
+            return __('That kind of work is not known on this box.');
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return 'This box does not have the program '.implode(' or ', $missing).'. The box operator adds it first.';
+            return __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(' or ', $missing)]);
         }
         $clean = $made->prepare($input, $projectId);
 
@@ -477,7 +476,7 @@ class ContentTools
         }
         $user = User::query()->find($userId);
         if ($user === null) {
-            return ['text' => 'That is not available yet.', 'data' => []];
+            return ['text' => __('That is not available yet.'), 'data' => []];
         }
         $given = trim($given);
         if ($given !== '') {
@@ -490,7 +489,7 @@ class ContentTools
             $rows = $this->projects->listing($user)['projects'];
         }
         if ($rows === []) {
-            return ['text' => 'You have no video projects yet. Make one on the Content page.', 'data' => ['projects' => []]];
+            return ['text' => __('You have no video projects yet. Make one on the Content page.'), 'data' => ['projects' => []]];
         }
         $more = max(0, count($rows) - self::STATUS_LINES);
         $rows = array_slice($rows, 0, self::STATUS_LINES);
@@ -538,10 +537,10 @@ class ContentTools
         }
         $text = implode("\n", $lines);
         if ($more > 0) {
-            $text .= "\nAnd ".$more.' more on the Content page.';
+            $text .= "\n".__('And :more more on the Content page.', ['more' => $more]);
         }
         if ($waiting && $this->worker->ready() && ! $this->worker->on()) {
-            $text .= "\nThe media worker is switched off on this box, so no work moves until the box operator switches it on.";
+            $text .= "\n".__('The media worker is switched off on this box, so no work moves until the box operator switches it on.');
         }
 
         return ['text' => $text, 'data' => ['projects' => $data]];
@@ -627,7 +626,7 @@ class ContentTools
                 return [$seen[0], null];
             }
 
-            return [null, $seen === [] ? 'You have no video projects yet. Make one on the Content page.' : 'Which project? Your projects: '.self::listed($seen, 'name').'.'];
+            return [null, $seen === [] ? __('You have no video projects yet. Make one on the Content page.') : __('Which project? Your projects: :seen.', ['seen' => self::listed($seen, 'name')])];
         }
         $hits = array_values(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain($given)));
         if (count($hits) === 1) {
@@ -641,10 +640,10 @@ class ContentTools
             }
         }
         if (count($hits) > 1) {
-            return [null, 'More than one of your projects is called '.$hits[0]['name'].'. Open the one you mean and say this.'];
+            return [null, __('More than one of your projects is called :name. Open the one you mean and say this.', ['name' => $hits[0]['name']])];
         }
 
-        return [null, 'I do not find a project called "'.mb_substr($given, 0, 80).'" among the projects you see.'];
+        return [null, __('I do not find a project called ":given" among the projects you see.', ['given' => mb_substr($given, 0, 80)])];
     }
 
     /**

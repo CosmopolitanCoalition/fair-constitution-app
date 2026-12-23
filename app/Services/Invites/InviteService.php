@@ -72,7 +72,7 @@ class InviteService
         if ($slug !== null) {
             $this->assertUsableSlug($slug);
             if ($expiresAt === null && $maxUses === null) {
-                throw new InvalidArgumentException('A custom link name needs an expiry or a use limit.');
+                throw new InvalidArgumentException(__('A custom link name needs an expiry or a use limit.'));
             }
         }
 
@@ -114,10 +114,10 @@ class InviteService
     private function assertUsableSlug(string $slug): void
     {
         if (! preg_match(self::SLUG_PATTERN, $slug) || str_contains($slug, '--')) {
-            throw new InvalidArgumentException('A link name uses 3 to 40 lowercase letters, numbers and single hyphens, and cannot start or end with a hyphen.');
+            throw new InvalidArgumentException(__('A link name uses 3 to 40 lowercase letters, numbers and single hyphens, and cannot start or end with a hyphen.'));
         }
         if (in_array($slug, self::RESERVED_SLUGS, true)) {
-            throw new InvalidArgumentException('That link name is reserved.');
+            throw new InvalidArgumentException(__('That link name is reserved.'));
         }
     }
 
@@ -136,7 +136,7 @@ class InviteService
             }
         }
 
-        throw new \RuntimeException('Could not allocate an invite code.');
+        throw new \RuntimeException(__('Could not allocate an invite code.'));
     }
 
     private function insertWithCode(array $payload, string $code, bool $generated): Invite
@@ -148,7 +148,7 @@ class InviteService
             if ($generated) {
                 throw $e;
             }
-            throw new InvalidArgumentException('That link name is taken.');
+            throw new InvalidArgumentException(__('That link name is taken.'));
         }
     }
 
@@ -296,7 +296,7 @@ class InviteService
             // Setup flow 17 (W-0782): a guest link. The room rules decide who may make one and fix the admit switch.
             Invite::KIND_GUEST_CALL => app(\App\Services\Rooms\GuestCalls::class)->destination($inviter, $spec),
             Invite::KIND_ORGANIZATION => $this->organizationDestination($inviter, $spec),
-            default => throw new InvalidArgumentException("Unsupported invite kind [{$kind}]."),
+            default => throw new InvalidArgumentException(__('Unsupported invite kind [:kind].', ['kind' => $kind])),
         };
     }
 
@@ -321,12 +321,12 @@ class InviteService
 
         $space = SocialSpace::query()->whereKey($spaceId)->where('is_private', true)->first();
         if ($space === null) {
-            throw new InvalidArgumentException('Unknown private room for a room invite.');
+            throw new InvalidArgumentException(__('Unknown private room for a room invite.'));
         }
 
         // Same resolution idiom as grantAccess() below.
         if (! app(PrivateRoomService::class)->isMember($space, $inviter)) {
-            throw new InvalidArgumentException('Only a member of a private room can invite to it.');
+            throw new InvalidArgumentException(__('Only a member of a private room can invite to it.'));
         }
 
         return ['/civic/rooms/'.rawurlencode($spaceId), $space->title];
@@ -341,7 +341,7 @@ class InviteService
     {
         $householdId = (string) ($spec['household_id'] ?? '');
         // The household preset decides who makes an invite link (HouseholdKit). Under the first preset that is the head.
-        $refusal = 'Only the head of the household invites people.';
+        $refusal = __('Only the head of the household invites people.');
         if ($householdId === '' || app(\App\Services\Household\HouseholdKit::class)->refusal((string) $inviter->getKey(), $householdId, 'link', $refusal) !== null) {
             throw new InvalidArgumentException($refusal);
         }
@@ -372,7 +372,7 @@ class InviteService
 
         $jurisdiction = Jurisdiction::query()->find($jurisdictionId);
         if ($jurisdiction === null) {
-            throw new InvalidArgumentException('Unknown jurisdiction for a commons invite.');
+            throw new InvalidArgumentException(__('Unknown jurisdiction for a commons invite.'));
         }
 
         $path = "/civic/commons/{$space}?jurisdiction=".rawurlencode($jurisdictionId);
@@ -393,7 +393,7 @@ class InviteService
             || ! isset($parsed['path']) || str_contains($raw, '\\')
             || str_contains((string) $parsed['path'], '..')
         ) {
-            throw new InvalidArgumentException('A proceeding invite must be a same-origin app path.');
+            throw new InvalidArgumentException(__('A proceeding invite must be a same-origin app path.'));
         }
 
         $head = ltrim($parsed['path'], '/');
@@ -405,7 +405,7 @@ class InviteService
             }
         }
         if (! $allowed) {
-            throw new InvalidArgumentException('That path is not a public proceeding.');
+            throw new InvalidArgumentException(__('That path is not a public proceeding.'));
         }
 
         return [$raw, $spec['label'] ?? null];

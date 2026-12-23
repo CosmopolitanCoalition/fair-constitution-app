@@ -86,7 +86,7 @@ final class DraftRules
         }
         $shape = '/^[a-z][a-z0-9_]{0,31}(:[A-Za-z0-9_.\-]{1,64}){1,3}$/D';
         if (strlen($key) > self::MAX_KEY_LENGTH || preg_match($shape, $key) !== 1 || ! in_array(explode(':', $key)[0], self::KINDS, true)) {
-            return ['problem' => 'This draft name is not known.', 'denied' => false];
+            return ['problem' => __('This draft name is not known.'), 'denied' => false];
         }
 
         return null;
@@ -106,14 +106,14 @@ final class DraftRules
             }
         }
         if (count($fields) > self::MAX_FIELDS) {
-            return ['problem' => 'This draft has too many parts.', 'denied' => false];
+            return ['problem' => __('This draft has too many parts.'), 'denied' => false];
         }
         foreach ($fields as $name => $value) {
             if (preg_match('/^[a-z][a-z0-9_]{0,39}$/', (string) $name) !== 1 || ! is_string($value)) {
-                return ['problem' => 'This draft has a part that is not known.', 'denied' => false];
+                return ['problem' => __('This draft has a part that is not known.'), 'denied' => false];
             }
             if (mb_strlen($value) > self::MAX_FIELD_CHARS) {
-                return ['problem' => 'One part of this draft is too long.', 'denied' => false];
+                return ['problem' => __('One part of this draft is too long.'), 'denied' => false];
             }
         }
 

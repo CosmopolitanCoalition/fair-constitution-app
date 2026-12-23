@@ -42,16 +42,16 @@ class MediaImport
             return ['ok' => false, 'state' => 'refused', 'message' => $checked['error']] + $base;
         }
         if (! $this->ledger->ready() || ! $this->worker->ready()) {
-            return ['ok' => false, 'state' => 'refused', 'message' => 'This box needs a database update before it can import. Run: php artisan migrate'] + $base;
+            return ['ok' => false, 'state' => 'refused', 'message' => __('This box needs a database update before it can import. Run: php artisan migrate')] + $base;
         }
         $userId = (string) $user->getKey();
         $root = $this->folder->root(MediaOwnerFolder::PERSON, $userId);
         if ($root === null) {
-            return ['ok' => false, 'state' => 'refused', 'message' => 'This person has no media folder yet. Connect one in the media library first. The files are copied there.'] + $base;
+            return ['ok' => false, 'state' => 'refused', 'message' => __('This person has no media folder yet. Connect one in the media library first. The files are copied there.')] + $base;
         }
         $src = $checked['path'];
         if (LocalSource::inside($root, $src) || LocalSource::inside($src, $root)) {
-            return ['ok' => false, 'state' => 'refused', 'message' => 'The source is the media folder itself, or holds it. Choose a folder outside the media folder.'] + $base;
+            return ['ok' => false, 'state' => 'refused', 'message' => __('The source is the media folder itself, or holds it. Choose a folder outside the media folder.')] + $base;
         }
         $dest = 'Imported/'.NotesImporter::safePath(basename($src));
 
@@ -70,9 +70,9 @@ class MediaImport
             $mark = (json_decode((string) ($job->resume ?? ''), true) ?: [])['list'] ?? null;
             if ($mark !== ImportCopyJob::listMark(LocalSource::files($src, [], ImportRunner::maxFiles())['files'])) {
                 $this->worker->cancel((string) $job->id);
-                $this->ledger->finish($saved['run_id'], 'stopped', 'The folder changed. A new copy took the place of this one.');
+                $this->ledger->finish($saved['run_id'], 'stopped', __('The folder changed. A new copy took the place of this one.'));
                 $this->state->clear($userId, 'media', $src);
-                $say('The folder changed since the copy stopped. A new copy reads every file again. A file brought in before is not copied twice.');
+                $say(__('The folder changed since the copy stopped. A new copy reads every file again. A file brought in before is not copied twice.'));
                 $job = null;
             }
         }
@@ -83,7 +83,7 @@ class MediaImport
             if (in_array($job->state, ['paused', 'failed'], true)) {
                 $this->worker->resume($jobId);
             }
-            $say('Going on with the copy that was stopped.');
+            $say(__('Going on with the copy that was stopped.'));
         } else {
             $runId = $this->ledger->start($userId, 'media', $src, false);
             $made = $this->worker->enqueue('import_copy', MediaOwnerFolder::PERSON, $userId, null, ['source' => $src, 'dest' => $dest, 'run_id' => $runId], $userId);
@@ -97,10 +97,10 @@ class MediaImport
         $this->state->save($userId, 'media', $src, $runId, 0, $jobId);
 
         if (! $this->worker->on()) {
-            return $this->result('waiting', $runId, $jobId, 'The media worker is switched off. The copy waits in its queue and starts when the worker is switched on.');
+            return $this->result('waiting', $runId, $jobId, __('The media worker is switched off. The copy waits in its queue and starts when the worker is switched on.'));
         }
         if ($queueOnly) {
-            return $this->result('waiting', $runId, $jobId, 'The copy is in the queue of the media worker. The import page shows its counts.');
+            return $this->result('waiting', $runId, $jobId, __('The copy is in the queue of the media worker. The import page shows its counts.'));
         }
 
         $began = microtime(true);
@@ -113,33 +113,32 @@ class MediaImport
             }
             if ($limit > 0 && $steps >= $limit) {
                 $this->worker->pause($jobId);
-                $this->ledger->finish($runId, 'stopped', 'Stopped after '.$steps.' steps. Run the same line again to go on.');
+                $this->ledger->finish($runId, 'stopped', __('Stopped after :steps steps. Run the same line again to go on.', ['steps' => $steps]));
 
-                return $this->result('stopped', $runId, $jobId, 'Stopped after '.$steps.' steps. Run the same line again to go on.');
+                return $this->result('stopped', $runId, $jobId, __('Stopped after :steps steps. Run the same line again to go on.', ['steps' => $steps]));
             }
             if ($row->state === 'queued') {
-                return $this->result('waiting', $runId, $jobId, 'The copy waits for a free place in the media worker. It runs on its own. The import page shows its counts.');
+                return $this->result('waiting', $runId, $jobId, __('The copy waits for a free place in the media worker. It runs on its own. The import page shows its counts.'));
             }
             $out = $this->worker->step($jobId);
             if ($out === 'busy') {
                 // The media worker runs this step now. The command waits for it, a bounded number of times.
                 if (++$waits > 600) {
-                    return $this->result('waiting', $runId, $jobId, 'The media worker is copying. The import page shows its counts.');
+                    return $this->result('waiting', $runId, $jobId, __('The media worker is copying. The import page shows its counts.'));
                 }
                 usleep(500000);
 
                 continue;
             }
             if ($out === 'off') {
-                return $this->result('waiting', $runId, $jobId, 'The media worker was switched off. The copy goes on when it is switched on.');
+                return $this->result('waiting', $runId, $jobId, __('The media worker was switched off. The copy goes on when it is switched on.'));
             }
             $steps++;
             $run = $this->ledger->run($runId);
             $row = DB::table(MediaWorker::TABLE)->where('id', $jobId)->first();
             if ($run !== null && $row !== null) {
                 $p = MediaWorker::progress($row);
-                $say(sprintf('Step %d of %d. Copied %d, before %d, refused %d. %.1f s%s.', $p['steps_done'], $p['steps_total'], $run->written, $run->skipped, $run->refused,
-                    microtime(true) - $began, $p['left_seconds'] !== null ? ', about '.$p['left_seconds'].' s left' : ''));
+                $say(__('Step :steps_done of :steps_total. Copied :written, before :skipped, refused :refused. :value s:value_2.', ['steps_done' => $p['steps_done'], 'steps_total' => $p['steps_total'], 'written' => $run->written, 'skipped' => $run->skipped, 'refused' => $run->refused, 'value' => sprintf('%.1f', microtime(true) - $began), 'value_2' => $p['left_seconds'] !== null ? ', about '.$p['left_seconds'].' s left' : '']));
             }
         }
 
@@ -147,12 +146,12 @@ class MediaImport
         if ($row !== null && $row->state === 'done') {
             $this->state->clear($userId, 'media', $src);
 
-            return $this->result('done', $runId, $jobId, 'Done. The files are in the media folder under "'.$dest.'".');
+            return $this->result('done', $runId, $jobId, __('Done. The files are in the media folder under ":dest".', ['dest' => $dest]));
         }
         $error = $row !== null ? (string) ($row->error ?? '') : '';
-        $this->ledger->finish($runId, 'stopped', $error !== '' ? $error : 'The copy stopped.');
+        $this->ledger->finish($runId, 'stopped', $error !== '' ? $error : __('The copy stopped.'));
 
-        return $this->result('stopped', $runId, $jobId, ($error !== '' ? $error.' ' : '').'Run the same line again to go on.');
+        return $this->result('stopped', $runId, $jobId, ($error !== '' ? $error.' ' : '').__('Run the same line again to go on.'));
     }
 
     /** The counts of the run, with the state and a sentence. */
@@ -185,12 +184,11 @@ class MediaImport
                 $bytes += (int) @filesize($real);
             }
             if (($i + 1) % ImportRunner::chunk() === 0) {
-                $say(sprintf('Files %d of %d read. %.1f s.', $i + 1, count($files), microtime(true) - $began));
+                $say(__('Files :count of :count_2 read. :value s.', ['count' => $i + 1, 'count_2' => count($files), 'value' => sprintf('%.1f', microtime(true) - $began)]));
             }
         }
         $fits = FileCopy::fits($root, $bytes);
-        $message = 'Dry run: '.$new.' files ('.ImportRunner::size($bytes).') would be copied, '.$before.' were brought in before. '
-            .($fits ? 'They fit on the disk.' : 'They do NOT fit on the disk with the free space the box keeps.').' Nothing was written.';
+        $message = __('Dry run: :new files (:bytes) would be copied, :before were brought in before. :value Nothing was written.', ['new' => $new, 'bytes' => ImportRunner::size($bytes), 'before' => $before, 'value' => ($fits ? __('They fit on the disk.') : __('They do NOT fit on the disk with the free space the box keeps.'))]);
 
         return ['ok' => true, 'state' => 'done', 'files' => count($files), 'written' => $new, 'skipped' => $before, 'refused' => $refused, 'message' => $message];
     }

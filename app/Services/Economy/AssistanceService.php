@@ -51,10 +51,10 @@ class AssistanceService
         $title = trim($title);
         $need = trim($need);
         if ($title === '' || $need === '' || ! in_array($privacy, ['private', 'public'], true)) {
-            throw new InvalidArgumentException('Add a title, describe the help needed, and choose who can see the request.');
+            throw new InvalidArgumentException(__('Add a title, describe the help needed, and choose who can see the request.'));
         }
         $account = $this->participationAccount($actor);
-        if ($account === null) throw new InvalidArgumentException('An open personal wallet is required to keep your identity separate from this request.');
+        if ($account === null) throw new InvalidArgumentException(__('An open personal wallet is required to keep your identity separate from this request.'));
         $id = (string) Str::uuid();
         DB::table('assistance_requests')->insert([
             'id' => $id, 'requester_account_id' => $account, 'title' => $title, 'need' => $need,
@@ -66,7 +66,7 @@ class AssistanceService
     public function publish(User $actor, string $id): void
     {
         $this->changeOwned($actor, $id, function ($row) {
-            if ($row->privacy !== 'private' || $row->status !== 'open') throw new InvalidArgumentException('Only an open private draft can be published.');
+            if ($row->privacy !== 'private' || $row->status !== 'open') throw new InvalidArgumentException(__('Only an open private draft can be published.'));
             DB::table('assistance_requests')->where('id', $row->id)->update(['privacy' => 'public', 'updated_at' => now()]);
         });
     }
@@ -90,15 +90,15 @@ class AssistanceService
     public function respond(User $actor, string $id, string $message): string
     {
         $message = trim($message);
-        if ($message === '') throw new InvalidArgumentException('Describe the help you can offer.');
+        if ($message === '') throw new InvalidArgumentException(__('Describe the help you can offer.'));
         return DB::transaction(function () use ($actor, $id, $message) {
             $row = $this->visible($actor, $id, true);
-            if ($row->privacy !== 'public' || $row->status !== 'open') throw new InvalidArgumentException('This request is not accepting offers of help.');
-            if ($this->owns($actor, $row->requester_account_id)) throw new InvalidArgumentException('You cannot offer help on your own request.');
+            if ($row->privacy !== 'public' || $row->status !== 'open') throw new InvalidArgumentException(__('This request is not accepting offers of help.'));
+            if ($this->owns($actor, $row->requester_account_id)) throw new InvalidArgumentException(__('You cannot offer help on your own request.'));
             $account = $this->participationAccount($actor);
-            if ($account === null) throw new InvalidArgumentException('An open personal wallet is required to offer help.');
+            if ($account === null) throw new InvalidArgumentException(__('An open personal wallet is required to offer help.'));
             if (DB::table('assistance_responses')->where('request_id', $id)->whereIn('responder_account_id', $this->ownedAccounts($actor))->exists()) {
-                throw new InvalidArgumentException('Your offer is already recorded, including after withdrawal.');
+                throw new InvalidArgumentException(__('Your offer is already recorded, including after withdrawal.'));
             }
             $response = (string) Str::uuid();
             DB::table('assistance_responses')->insert([
@@ -112,9 +112,9 @@ class AssistanceService
     public function match(User $actor, string $id, string $response): void
     {
         $this->changeOwned($actor, $id, function ($row) use ($response) {
-            if ($row->status !== 'open') throw new InvalidArgumentException('This request is no longer open for matching.');
+            if ($row->status !== 'open') throw new InvalidArgumentException(__('This request is no longer open for matching.'));
             $offer = $this->response($row->id, $response);
-            if ($offer->status !== 'offered') throw new InvalidArgumentException('That offer is no longer available.');
+            if ($offer->status !== 'offered') throw new InvalidArgumentException(__('That offer is no longer available.'));
             DB::table('assistance_requests')->where('id', $row->id)->update([
                 'status' => 'matched', 'responder_account_id' => $offer->responder_account_id, 'updated_at' => now(),
             ]);
@@ -129,10 +129,10 @@ class AssistanceService
             $offer = $this->response($id, $response);
             abort_unless($this->owns($actor, $offer->responder_account_id), 403);
             $this->assertUnfinished($row);
-            if (! in_array($offer->status, ['offered', 'accepted'], true)) throw new InvalidArgumentException('That offer is already withdrawn.');
+            if (! in_array($offer->status, ['offered', 'accepted'], true)) throw new InvalidArgumentException(__('That offer is already withdrawn.'));
             if ($offer->status === 'accepted') {
                 if ($row->status !== 'matched' || $row->responder_account_id !== $offer->responder_account_id) {
-                    throw new InvalidArgumentException('That offer is not the current match.');
+                    throw new InvalidArgumentException(__('That offer is not the current match.'));
                 }
                 DB::table('assistance_requests')->where('id', $id)->update(['status' => 'open', 'responder_account_id' => null, 'updated_at' => now()]);
             }
@@ -158,6 +158,6 @@ class AssistanceService
 
     private function assertUnfinished(object $row): void
     {
-        if (! in_array($row->status, ['open', 'matched'], true)) throw new InvalidArgumentException('This request is already finished.');
+        if (! in_array($row->status, ['open', 'matched'], true)) throw new InvalidArgumentException(__('This request is already finished.'));
     }
 }

@@ -224,7 +224,7 @@ class ConstitutionalChallengeService
             'judiciary_id' => (string) $fresh->judiciary_id,
             'jurisdiction_id' => (string) $fresh->jurisdiction_id,
             'kind' => CourtCase::KIND_CONSTITUTIONAL,
-            'title' => sprintf('Constitutional challenge — Act %s', $law->act_number),
+            'title' => __('Constitutional challenge — Act :act_number', ['act_number' => $law->act_number]),
             'statement_of_claim' => $fresh->claim_text,
             'filed_via_form' => 'F-IND-016',
             'filed_by_user_id' => (string) $fresh->filed_by_user_id,

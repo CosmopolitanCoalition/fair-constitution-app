@@ -67,21 +67,21 @@ class BroadcastSchedules
     public function create(User $user, array $d): array
     {
         if (! self::ready()) {
-            return ['error' => 'Scheduled broadcasts are not set up on this box yet.', 'status' => 422];
+            return ['error' => __('Scheduled broadcasts are not set up on this box yet.'), 'status' => 422];
         }
         if (! Broadcasts::ready()) {
-            return ['error' => 'Broadcasting is not set up on this box.', 'status' => 422];
+            return ['error' => __('Broadcasting is not set up on this box.'), 'status' => 422];
         }
         $uid = (string) $user->getKey();
         $room = (string) ($d['room'] ?? '');
         $jurisdiction = ($d['jurisdiction_id'] ?? '') !== '' ? (string) $d['jurisdiction_id'] : null;
         if (! $this->broadcasts->mayRead($user, $room, $jurisdiction)) {
-            return ['error' => 'You are not in this room, so you cannot schedule a broadcast of it.', 'status' => 403];
+            return ['error' => __('You are not in this room, so you cannot schedule a broadcast of it.'), 'status' => 403];
         }
         $ownerType = ($d['owner_type'] ?? 'user') === 'organization' ? 'organization' : 'user';
         $ownerId = $ownerType === 'organization' ? (string) ($d['owner_id'] ?? '') : $uid;
         if ($ownerType === 'organization' && ! $this->mayActFor($user, $ownerId)) {
-            return ['error' => 'You may not broadcast for this organization.', 'status' => 403];
+            return ['error' => __('You may not broadcast for this organization.'), 'status' => 403];
         }
 
         // Times are kept in the node's time zone, as every other time column is.
@@ -89,16 +89,16 @@ class BroadcastSchedules
         $starts = Carbon::parse((string) $d['starts_at'])->setTimezone($zone);
         $ends = Carbon::parse((string) $d['ends_at'])->setTimezone($zone);
         if ($starts->lessThan(now()->subMinute())) {
-            return ['error' => 'The start time has passed. Choose a later time.', 'status' => 422];
+            return ['error' => __('The start time has passed. Choose a later time.'), 'status' => 422];
         }
         if ($starts->greaterThan(now()->addDays(self::MAX_DAYS_AHEAD))) {
-            return ['error' => 'A broadcast can be scheduled up to one year ahead.', 'status' => 422];
+            return ['error' => __('A broadcast can be scheduled up to one year ahead.'), 'status' => 422];
         }
         if (! $ends->greaterThan($starts)) {
-            return ['error' => 'The end time must come after the start time.', 'status' => 422];
+            return ['error' => __('The end time must come after the start time.'), 'status' => 422];
         }
         if ($starts->diffInMinutes($ends, true) > self::MAX_HOURS * 60) {
-            return ['error' => 'A scheduled broadcast can be at most '.self::MAX_HOURS.' hours long.', 'status' => 422];
+            return ['error' => __('A scheduled broadcast can be at most :max_hours hours long.', ['max_hours' => self::MAX_HOURS]), 'status' => 422];
         }
         // Lane post-org-join: one room holds one scheduled broadcast at a time. A schedule that ends when the next one starts does not overlap.
         if ($this->overlaps($room, $starts, $ends)) {
@@ -110,7 +110,7 @@ class BroadcastSchedules
         foreach (array_values(array_unique(array_map('strval', (array) ($d['accounts'] ?? [])))) as $key) {
             $account = $accounts->get($key);
             if (! $account) {
-                return ['error' => 'One of the chosen places is not connected. Connect it first.', 'status' => 422];
+                return ['error' => __('One of the chosen places is not connected. Connect it first.'), 'status' => 422];
             }
             $target = StreamTargets::kept($account);
             $problem = $this->targetProblem($uid, $target, $ownerType, $ownerId);
@@ -121,11 +121,11 @@ class BroadcastSchedules
         }
         $onNode = (bool) ($d['on_node'] ?? true);
         if (! $onNode && $chosen === []) {
-            return ['error' => 'Choose at least one place to broadcast to.', 'status' => 422];
+            return ['error' => __('Choose at least one place to broadcast to.'), 'status' => 422];
         }
         $scene = ($d['scene_id'] ?? '') !== '' ? (string) $d['scene_id'] : null;
         if ($scene !== null && ! in_array($scene, array_column($this->scenes->read($uid)['scenes'], 'id'), true)) {
-            return ['error' => 'This scene is not one of your saved scenes.', 'status' => 422];
+            return ['error' => __('This scene is not one of your saved scenes.'), 'status' => 422];
         }
 
         $id = (string) Str::uuid();
@@ -169,10 +169,10 @@ class BroadcastSchedules
     public function cancel(User $user, object $s): ?string
     {
         if (! $this->mayManage($user, $s)) {
-            return 'You may not change this schedule.';
+            return __('You may not change this schedule.');
         }
         if (! in_array($s->status, ['scheduled', 'running'], true)) {
-            return 'This schedule has already ended.';
+            return __('This schedule has already ended.');
         }
         if ($s->status === 'running' && $s->broadcast_id) {
             $this->broadcasts->end((string) $s->broadcast_id, 'owner');
@@ -347,7 +347,7 @@ class BroadcastSchedules
 
                 continue;
             }
-            $why = 'Nobody sent the picture of the room. Be in the room\'s call, in a browser, at the start time.';
+            $why = __('Nobody sent the picture of the room. Be in the room\'s call, in a browser, at the start time.');
             if ($now->lessThan(Carbon::parse($s->ends_at)) && $this->mayRetry($s, (int) $s->attempts, $now)) {
                 DB::table('broadcast_schedules')->where('id', $s->id)->where('status', 'running')
                     ->update(['status' => 'scheduled', 'last_error' => $why, 'next_try_at' => $now, 'broadcast_id' => null, 'updated_at' => $now]);
@@ -390,14 +390,14 @@ class BroadcastSchedules
         $byOther = $liveIds !== [] && DB::table('broadcast_schedules')->whereIn('broadcast_id', $liveIds)->where('status', 'running')->exists();
         $out = $liveIds !== []
             ? ['error' => $byOther
-                ? 'Another scheduled broadcast of this room was still on, so this schedule did not replace it.'
-                : 'You were already live in this room, so the schedule did not replace that broadcast.']
+                ? __('Another scheduled broadcast of this room was still on, so this schedule did not replace it.')
+                : __('You were already live in this room, so the schedule did not replace that broadcast.')]
             : $this->broadcasts->start($user, [
                 'source' => 'browser', 'room' => $s->room, 'jurisdiction_id' => $s->jurisdiction_id,
                 'title' => $s->title, 'framing' => $s->framing, 'on_node' => (bool) $s->on_node,
             ], array_column($targets, 'key'));
         if (isset($out['error'])) {
-            $why = mb_substr('The broadcast did not start. '.$out['error'], 0, 300);
+            $why = mb_substr(__('The broadcast did not start.').' '.$out['error'], 0, 300);
             if ($this->mayRetry($s, $attempts, $now)) {
                 DB::table('broadcast_schedules')->where('id', $s->id)->where('status', 'scheduled')
                     ->update(['attempts' => $attempts, 'last_error' => $why, 'next_try_at' => $now->copy()->addMinute(), 'updated_at' => $now]);
@@ -427,13 +427,13 @@ class BroadcastSchedules
     private function startProblem(object $s, ?User $user, Carbon $now): ?string
     {
         if (! $user) {
-            return 'The person who made this schedule no longer has an account here.';
+            return __('The person who made this schedule no longer has an account here.');
         }
         if (! $now->lessThan(Carbon::parse($s->ends_at))) {
-            return 'The end time passed before the broadcast could start.';
+            return __('The end time passed before the broadcast could start.');
         }
         if ($s->owner_type === 'organization' && ! $this->mayActFor($user, (string) $s->owner_id)) {
-            return 'The person who made this schedule may no longer broadcast for the organization.';
+            return __('The person who made this schedule may no longer broadcast for the organization.');
         }
         foreach (json_decode((string) $s->targets, true) ?: [] as $t) {
             $problem = $this->targetProblem((string) $s->user_id, $t, (string) $s->owner_type, (string) $s->owner_id);
@@ -458,30 +458,30 @@ class BroadcastSchedules
             // An account the organization keeps itself. The person must be let use it now, and a schedule of an organization uses only its own.
             $account = collect($this->targets->accounts($uid))->firstWhere('key', $t['key']);
             if ($account === null) {
-                return 'The account "'.$name.'" is not open to you any more, so the broadcast does not start.';
+                return __('The account ":name" is not open to you any more, so the broadcast does not start.', ['name' => $name]);
             }
 
-            return $ownerType === 'organization' && $account['organization'] !== $ownerId ? 'The place "'.$name.'" does not use an account of the organization.' : null;
+            return $ownerType === 'organization' && $account['organization'] !== $ownerId ? __('The place ":name" does not use an account of the organization.', ['name' => $name]) : null;
         }
         $row = DB::table('user_integrations')->where('user_id', $uid)->where('provider', (string) ($t['key'] ?? ''))->first();
         if (! $row || ! $row->enabled) {
-            return 'The place "'.$name.'" was removed, so the broadcast does not start.';
+            return __('The place ":name" was removed, so the broadcast does not start.', ['name' => $name]);
         }
         if (! $row->secret_id) {
-            return $ownerType === 'organization' ? 'The place "'.$name.'" does not use an account of the organization.' : null;
+            return $ownerType === 'organization' ? __('The place ":name" does not use an account of the organization.', ['name' => $name]) : null;
         }
         $secret = DB::table('user_secrets')->where('id', $row->secret_id)->first();
         if (! $secret) {
-            return 'The key of the place "'.$name.'" was removed, so the broadcast does not start.';
+            return __('The key of the place ":name" was removed, so the broadcast does not start.', ['name' => $name]);
         }
         if ($ownerType === 'organization' && ! ($secret->owner_type === 'organization' && (string) $secret->owner_id === $ownerId)) {
-            return 'The place "'.$name.'" does not use an account of the organization.';
+            return __('The place ":name" does not use an account of the organization.', ['name' => $name]);
         }
         if (! $this->access->mayUse($uid, $secret, ServiceUses::CONNECT)) {
-            return 'The share of the account behind "'.$name.'" ended, so the broadcast does not start.';
+            return __('The share of the account behind ":name" ended, so the broadcast does not start.', ['name' => $name]);
         }
         if ($secret->expires_at !== null && ($secret->kind ?? null) !== 'oauth' && now()->greaterThan($secret->expires_at)) {
-            return 'The key of the place "'.$name.'" has expired, so the broadcast does not start.';
+            return __('The key of the place ":name" has expired, so the broadcast does not start.', ['name' => $name]);
         }
 
         return null;

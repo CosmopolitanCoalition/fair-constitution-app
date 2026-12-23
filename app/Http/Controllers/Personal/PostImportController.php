@@ -48,7 +48,7 @@ class PostImportController extends Controller
         }
         $more = (bool) ($ctx->memo['more'] ?? false);
         $this->ledger->count($runId, ['files_seen' => 1, 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused]);
-        $this->ledger->finish($runId, $more ? 'stopped' : 'done', $more ? 'The file holds more posts. Send the same file again to go on.' : null);
+        $this->ledger->finish($runId, $more ? 'stopped' : 'done', $more ? __('The file holds more posts. Send the same file again to go on.') : null);
 
         return response()->json([
             'state' => 'ok', 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused,

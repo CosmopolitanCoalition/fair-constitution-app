@@ -144,7 +144,7 @@ class ColdSyncService
                 // A 4xx is a real answer (misconfig / auth / not-trusted) — retrying
                 // cannot help; fail immediately, as the pre-G8b code did.
                 if ($response->status() < 500) {
-                    throw new RuntimeException("Cold-sync page fetch refused (HTTP {$response->status()}).");
+                    throw new RuntimeException(__('Cold-sync page fetch refused (HTTP :status).', ['status' => $response->status()]));
                 }
 
                 $last = "HTTP {$response->status()}";
@@ -153,7 +153,7 @@ class ColdSyncService
                 // (e.g. onion-only with no SOCKS proxy), not a transient blip — fail fast
                 // instead of sleeping through the whole backoff budget for nothing.
                 if ($e->undialable) {
-                    throw new RuntimeException("Cold-sync page fetch: {$e->getMessage()}");
+                    throw new RuntimeException(__('Cold-sync page fetch: :error', ['error' => $e->getMessage()]));
                 }
                 $last = 'no surviving transport: '.$e->getMessage();
             }
@@ -163,7 +163,7 @@ class ColdSyncService
             }
         }
 
-        throw new RuntimeException("Cold-sync page fetch failed after {$attempts} attempt(s) (last: {$last}).");
+        throw new RuntimeException(__('Cold-sync page fetch failed after :attempts attempt(s) (last: :last).', ['attempts' => $attempts, 'last' => $last]));
     }
 
     /** Resume the open cold cursor for a peer, or open one at the peer watermark. */

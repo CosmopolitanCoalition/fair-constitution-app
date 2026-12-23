@@ -58,10 +58,10 @@ class TelephoneRoutes
     public function save(string $uid, object $channel, array $rules): array|string
     {
         if ((string) $channel->user_id !== $uid) {
-            return 'That number is not yours.';
+            return __('That number is not yours.');
         }
         if (count($rules) > self::MAX) {
-            return 'A number holds at most ten rules.';
+            return __('A number holds at most ten rules.');
         }
         $own = TwilioChannel::config($channel)['from_number'];
         $rows = [];
@@ -69,16 +69,16 @@ class TelephoneRoutes
             $rule = is_array($rule) ? $rule : [];
             $action = (string) ($rule['action'] ?? '');
             if (! in_array($action, self::ACTIONS, true)) {
-                return 'Choose what a rule does.';
+                return __('Choose what a rule does.');
             }
             $target = null;
             if ($action === 'forward') {
                 $target = TwilioChannel::e164((string) ($rule['target'] ?? ''));
                 if ($target === null) {
-                    return 'Enter the number to forward to in full, with a plus and the country code.';
+                    return __('Enter the number to forward to in full, with a plus and the country code.');
                 }
                 if ($target === $own) {
-                    return 'A number cannot forward to itself.';
+                    return __('A number cannot forward to itself.');
                 }
             } elseif ($action === 'assistant') {
                 $target = TwilioChannel::e164((string) ($rule['target'] ?? ''));
@@ -91,7 +91,7 @@ class TelephoneRoutes
             } elseif ($action === 'pbx') {
                 $target = TwilioChannel::sip((string) ($rule['target'] ?? ''));
                 if ($target === null) {
-                    return 'Enter the phone system address. It starts with sip: and holds a user and a host, for example sip:front@pbx.example.org.';
+                    return __('Enter the phone system address. It starts with sip: and holds a user and a host, for example sip:front@pbx.example.org.');
                 }
             }
             $days = [];
@@ -104,10 +104,10 @@ class TelephoneRoutes
             $starts = self::minutes((string) ($rule['starts'] ?? ''));
             $ends = self::minutes((string) ($rule['ends'] ?? ''));
             if (($starts === null) !== ($ends === null)) {
-                return 'Give a rule both a start and an end time, or neither.';
+                return __('Give a rule both a start and an end time, or neither.');
             }
             if ($starts !== null && $starts === $ends) {
-                return 'The start and the end time of a rule must differ.';
+                return __('The start and the end time of a rule must differ.');
             }
             $ring = is_numeric($rule['ring_seconds'] ?? null) ? (int) $rule['ring_seconds'] : self::RING_DEFAULT;
             $rows[] = [

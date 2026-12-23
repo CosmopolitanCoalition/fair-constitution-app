@@ -105,7 +105,7 @@ class MessageTranslations
         }
         $text = trim($text);
         if ($text === '') {
-            return ['problem' => 'This message has no text to translate.', 'status' => 422];
+            return ['problem' => __('This message has no text to translate.'), 'status' => 422];
         }
         $hash = hash('sha256', $text);
         $audience = $engine['shared'] ? 'shared' : 'user:'.$me->id;
@@ -143,10 +143,10 @@ class MessageTranslations
         }
         $language = self::language($language);
         if ($language === null) {
-            return ['problem' => 'Choose a language.', 'status' => 422];
+            return ['problem' => __('Choose a language.'), 'status' => 422];
         }
         if (! $this->ready()) {
-            return ['problem' => 'This box is not ready for this yet.', 'status' => 503];
+            return ['problem' => __('This box is not ready for this yet.'), 'status' => 503];
         }
         $uid = (string) $me->id;
         $mine = fn () => DB::table('message_translate_choices')->where('user_id', $uid)->where('source_kind', $kind)->where('source_id', $source);
@@ -154,7 +154,7 @@ class MessageTranslations
             $mine()->where('language', $language)->delete();
         } elseif (! $mine()->where('language', $language)->exists()) {
             if ($mine()->count() >= self::MAX_ALWAYS) {
-                return ['problem' => 'You chose the most languages for this conversation. Turn one off first.', 'status' => 422];
+                return ['problem' => __('You chose the most languages for this conversation. Turn one off first.'), 'status' => 422];
             }
             try {
                 DB::table('message_translate_choices')->insert([

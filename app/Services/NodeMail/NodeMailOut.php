@@ -129,14 +129,14 @@ class NodeMailOut
         $user = User::query()->find($uid);
         $from = $user ? $this->domains->addressOf($uid) : null;
         if ($user === null || $from === null) {
-            return $this->fail($draft, 'You have no address on this box to send from.');
+            return $this->fail($draft, __('You have no address on this box to send from.'));
         }
         // Tries are counted since the owner's last yes. After the last try the draft goes back to the
         // approval list, so it does not hold its place at the head of every later batch.
         $tries = DB::table('node_mail_log')->where('draft_id', $draft->id)->where('outcome', 'failed')
             ->when(! empty($draft->approved_at), fn ($q) => $q->where('created_at', '>=', $draft->approved_at))->count();
         if ($tries >= self::MAX_TRIES) {
-            return $this->fail($draft, 'The message could not be sent after several tries.');
+            return $this->fail($draft, __('The message could not be sent after several tries.'));
         }
         if (DB::table('node_mail_log')->where('user_id', $uid)->where('direction', 'out')->where('outcome', 'sent')->where('created_at', '>', now()->subHour())->count()
             >= $this->settings->limit('outbound_per_person_hour')) {
@@ -150,14 +150,14 @@ class NodeMailOut
             $route = $this->routes->route($user, $address);
             $routes[] = $route;
             if ($route['way'] === 'none') {
-                return $this->fail($draft, 'This address cannot be reached: '.mb_substr($address, 0, 120));
+                return $this->fail($draft, __('This address cannot be reached: :address', ['address' => mb_substr($address, 0, 120)]));
             }
             if ($route['way'] === 'mail') {
                 $outside[] = $route['address'];
             }
         }
         if ($outside !== [] && ! $this->ownServer()) {
-            return $this->fail($draft, 'The mail server of this box is off.');
+            return $this->fail($draft, __('The mail server of this box is off.'));
         }
 
         // The mail is built once. The copies for this node and for the mail server are the same text.
@@ -172,7 +172,7 @@ class NodeMailOut
                 if (! empty($route['hosted'])) {
                     $state = $this->inbox->takeHosted($email->toString(), $from, $route['address'], $route);
                     if ($state !== 'kept') {
-                        throw new \RuntimeException('The hosted inbox did not take the message: '.$state.'.');
+                        throw new \RuntimeException(__('The hosted inbox did not take the message: :state.', ['state' => $state]));
                     }
                     $this->log($uid, $from, $route['address'], 'here', 'sent', (string) $draft->id);
                 } elseif ($route['way'] === 'here') {
@@ -196,7 +196,7 @@ class NodeMailOut
         } catch (\Throwable $e) {
             report($e);
 
-            return $this->fail($draft, 'The message could not be sent. It is tried again.', false);
+            return $this->fail($draft, __('The message could not be sent. It is tried again.'), false);
         }
         DB::table('mail_drafts')->where('id', $draft->id)->where('status', 'approved')->update(['status' => 'sent', 'sent_at' => now(), 'updated_at' => now()]);
 
@@ -247,7 +247,7 @@ class NodeMailOut
         $answer = app(Hosted\HostedWire::class)->tell((string) $route['server_id'], ['type' => 'mail', 'from' => $from, 'to' => $route['address'], 'raw' => base64_encode($raw)]);
         $state = $answer[1]['state'] ?? null;
         if (in_array($state, ['slow_down', 'too_big'], true)) {
-            throw new \RuntimeException('The hosted inbox did not take the message: '.$state.'.');
+            throw new \RuntimeException(__('The hosted inbox did not take the message: :state.', ['state' => $state]));
         }
 
         return $state === 'kept';
@@ -259,12 +259,12 @@ class NodeMailOut
         $messages = app(DirectMessages::class);
         $started = $messages->start($user, $address);
         if (($started['state'] ?? '') !== 'ready' || empty($started['id'])) {
-            throw new \RuntimeException((string) ($started['problem'] ?? 'The conversation could not be started.'));
+            throw new \RuntimeException((string) ($started['problem'] ?? __('The conversation could not be started.')));
         }
         $subject = trim((string) $draft->subject);
         $answer = $messages->send($user, (string) $started['id'], ($subject === '' ? '' : $subject."\n\n").(string) $draft->body);
         if (isset($answer['problem']) || isset($answer['missing'])) {
-            throw new \RuntimeException((string) ($answer['problem'] ?? 'The conversation is gone.'));
+            throw new \RuntimeException((string) ($answer['problem'] ?? __('The conversation is gone.')));
         }
     }
 

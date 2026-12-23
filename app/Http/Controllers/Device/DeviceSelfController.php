@@ -31,7 +31,7 @@ class DeviceSelfController extends Controller
     {
         $asked = is_string($r->query('household_id')) ? (string) $r->query('household_id') : null;
         $home = $this->identity->home($r->attributes->get('device'), $asked);
-        abort_if($home === null, 403, 'This device belongs to another owner.');
+        abort_if($home === null, 403, __('This device belongs to another owner.'));
 
         return response()->json($home);
     }

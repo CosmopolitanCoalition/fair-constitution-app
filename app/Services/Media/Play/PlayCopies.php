@@ -73,19 +73,19 @@ class PlayCopies
     {
         $root = $this->personal->root($userId);
         if ($root === null) {
-            return ['mode' => 'none', 'message' => 'Connect your media folder first.'];
+            return ['mode' => 'none', 'message' => __('Connect your media folder first.')];
         }
         $rel = self::clean($rel);
         $file = $rel === '' ? null : $this->personal->resolve($root, $rel);
         $named = $file !== null && (PersonalMediaFolder::kind($file) === 'video' || PlayCheck::needsCopyByName($file));
         if ($file === null || ! is_file($file) || ! $named) {
-            return ['mode' => 'missing', 'message' => 'That file is not in your media folder.'];
+            return ['mode' => 'missing', 'message' => __('That file is not in your media folder.')];
         }
         $direct = ['mode' => 'direct', 'src' => '/workspace/media/stream?path='.rawurlencode($rel)];
         if (! $this->ready()) {
             // Before the database update the old rule holds: a file the browser may play is tried directly.
             return PlayCheck::needsCopyByName($file)
-                ? ['mode' => 'failed', 'message' => 'This box needs a database update before this file can be played.']
+                ? ['mode' => 'failed', 'message' => __('This box needs a database update before this file can be played.')]
                 : $direct;
         }
 
@@ -110,12 +110,12 @@ class PlayCopies
             return $this->waiting($job);
         }
         if ($job !== null && $job->state === 'failed' && ! $again) {
-            return ['mode' => 'failed', 'message' => (string) ($job->error ?: 'The copy of this file could not be made.'), 'job' => $this->worker->view($job)];
+            return ['mode' => 'failed', 'message' => (string) ($job->error ?: __('The copy of this file could not be made.')), 'job' => $this->worker->view($job)];
         }
 
         $made = $this->worker->enqueue(self::KIND, MediaOwnerFolder::PERSON, $userId, null, ['row_id' => (string) $row->id], $userId);
         if (! isset($made['id'])) {
-            return ['mode' => 'failed', 'message' => (string) ($made['error'] ?? 'The copy of this file could not be made.')];
+            return ['mode' => 'failed', 'message' => (string) ($made['error'] ?? __('The copy of this file could not be made.'))];
         }
         // Two opens at the same moment: the first job to be written on the row wins. The other is cancelled.
         $won = DB::table(self::TABLE)->where('id', $row->id)
@@ -126,7 +126,7 @@ class PlayCopies
             $other = DB::table(self::TABLE)->where('id', $row->id)->value('copy_job_id');
             $job = $other !== null ? DB::table(MediaWorker::TABLE)->where('id', $other)->first() : null;
 
-            return $job !== null ? $this->waiting($job) : ['mode' => 'failed', 'message' => 'The copy of this file could not be made.'];
+            return $job !== null ? $this->waiting($job) : ['mode' => 'failed', 'message' => __('The copy of this file could not be made.')];
         }
 
         return $this->waiting(DB::table(MediaWorker::TABLE)->where('id', $made['id'])->first());

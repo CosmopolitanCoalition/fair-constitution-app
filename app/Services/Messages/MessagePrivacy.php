@@ -115,7 +115,7 @@ class MessagePrivacy
             if ($mxid === null) {
                 return false;
             }
-            $this->client->kick($roomId, $mxid, 'Removed from the conversation.');
+            $this->client->kick($roomId, $mxid, __('Removed from the conversation.'));
 
             return true;
         } catch (\Throwable) {

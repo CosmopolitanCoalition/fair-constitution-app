@@ -157,7 +157,7 @@ class SyncProgressService
 
         $drainBar = [
             'key' => self::PHASE_DRAIN,
-            'label' => 'Audit history',
+            'label' => __('Audit history'),
             'unit' => 'records',
             'current' => $records,
             'pages' => $pages,
@@ -177,7 +177,7 @@ class SyncProgressService
             $bars = [
                 [
                     'key' => self::PHASE_DOWNLOAD,
-                    'label' => 'Seed download',
+                    'label' => __('Seed download'),
                     'unit' => 'bytes',
                     'current' => (int) $m->seed_cursor_bytes,
                     'total' => $m->seed_total_bytes !== null ? (int) $m->seed_total_bytes : null,
@@ -188,7 +188,7 @@ class SyncProgressService
                 ],
                 [
                     'key' => self::PHASE_IMPORT,
-                    'label' => 'Import into the database',
+                    'label' => __('Import into the database'),
                     'unit' => null,
                     'current' => null,
                     'total' => null,

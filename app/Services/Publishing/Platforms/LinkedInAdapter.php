@@ -52,7 +52,7 @@ class LinkedInAdapter extends HttpPlatformAdapter
         $r = $this->authed($credential, $token, fn (string $t) => $this->client()->withToken($t)->get(self::API['base'].self::API['me']));
         $sub = $r->json('sub');
         if (! $r->successful() || ! is_string($sub) || $sub === '') {
-            return $r->successful() ? PostResult::failed('LinkedIn did not say who the account is. Sign in again on the connections page.', false) : $this->failure($r);
+            return $r->successful() ? PostResult::failed(__('LinkedIn did not say who the account is. Sign in again on the connections page.'), false) : $this->failure($r);
         }
         $author = 'urn:li:person:'.$sub;
 
@@ -115,7 +115,7 @@ class LinkedInAdapter extends HttpPlatformAdapter
                 $last = (int) ($part['lastByte'] ?? -1);
                 $to = (string) ($part['uploadUrl'] ?? '');
                 if (! str_starts_with($to, 'https://') || $last < $first) {
-                    return PostResult::failed('LinkedIn gave an upload address the box could not use.', false);
+                    return PostResult::failed(__('LinkedIn gave an upload address the box could not use.'), false);
                 }
                 $up = $this->authed($credential, $token, fn (string $t) => $this->uploader()->withToken($t)
                     ->withBody(self::piece($path, $first, $last - $first + 1), 'application/octet-stream')->put($to));
@@ -161,10 +161,10 @@ class LinkedInAdapter extends HttpPlatformAdapter
     {
         $said = strtolower((string) $r->json('message'));
         if (str_contains($said, 'duplicate')) {
-            return ['LinkedIn refuses a post that repeats an earlier post of this account.', false];
+            return [__('LinkedIn refuses a post that repeats an earlier post of this account.'), false];
         }
         if ((int) $r->json('serviceErrorCode') === 65601 || str_contains($said, 'expired')) {
-            return ['LinkedIn no longer accepts the sign-in of this account. Sign in again on the connections page.', false];
+            return [__('LinkedIn no longer accepts the sign-in of this account. Sign in again on the connections page.'), false];
         }
 
         return null;

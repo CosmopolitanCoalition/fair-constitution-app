@@ -76,7 +76,7 @@ class WorkoutLive
     public function begin(string $userId, ?string $programId, ?string $dayId, string $name = ''): array
     {
         if (! $this->ready()) {
-            return ['state' => null, 'error' => 'Workouts are not set up on this box yet.', 'running' => false];
+            return ['state' => null, 'error' => __('Workouts are not set up on this box yet.'), 'running' => false];
         }
         $out = $this->sessions->start($userId, $programId, $dayId, $name);
         if ($out['error'] !== null) {
@@ -130,11 +130,11 @@ class WorkoutLive
     public function act(string $userId, string $act, array $input = [], ?int $rev = null): array
     {
         if (! in_array($act, self::ACTS, true)) {
-            return ['state' => $this->state($userId), 'error' => 'That is not a workout step.', 'said' => ''];
+            return ['state' => $this->state($userId), 'error' => __('That is not a workout step.'), 'said' => ''];
         }
         $row = $this->liveRow($userId);
         if ($row === null) {
-            return ['state' => null, 'error' => 'No workout is running.', 'said' => ''];
+            return ['state' => null, 'error' => __('No workout is running.'), 'said' => ''];
         }
         if ($rev !== null && $rev !== (int) $row->live_rev) {
             return ['state' => $this->state($userId), 'error' => self::CHANGED, 'said' => '', 'conflict' => true];
@@ -169,7 +169,7 @@ class WorkoutLive
     private function done(string $userId, object $row, array $input): array
     {
         if ($row->paused_at !== null) {
-            return ['error' => 'The workout is paused. Resume it first.', 'said' => ''];
+            return ['error' => __('The workout is paused. Resume it first.'), 'said' => ''];
         }
         $plan = $this->plan($row);
         $session = $this->sessions->get($userId, (string) $row->id);
@@ -177,12 +177,12 @@ class WorkoutLive
         $index = (int) $row->live_index;
         $set = max(1, (int) $row->live_set);
         if ($plan !== [] && $index >= count($plan)) {
-            return ['error' => 'Every set of the plan is done. End the workout, or go back.', 'said' => ''];
+            return ['error' => __('Every set of the plan is done. End the workout, or go back.'), 'said' => ''];
         }
         $typed = is_string($input['name'] ?? null) ? trim($input['name']) : '';
         $name = $typed !== '' && $plan === [] ? mb_substr($typed, 0, 120) : (string) ($current['name'] ?? '');
         if ($name === '') {
-            return ['error' => 'Name the exercise first.', 'said' => ''];
+            return ['error' => __('Name the exercise first.'), 'said' => ''];
         }
         // The plan's entry is used while the person still reads it. A removed entry leaves the name.
         $exerciseId = $plan !== [] || $typed === '' ? ($current['exercise_id'] ?? null) : null;
@@ -224,10 +224,10 @@ class WorkoutLive
             $this->startRest($userId, (string) $row->id, $rest);
         }
         if ($last) {
-            return ['error' => null, 'said' => 'That was the last set. Say end workout when you are ready.'];
+            return ['error' => null, 'said' => __('That was the last set. Say end workout when you are ready.')];
         }
 
-        return ['error' => null, 'said' => $rest > 0 ? 'Set done. Rest for '.$rest.' seconds.' : 'Set done.'];
+        return ['error' => null, 'said' => $rest > 0 ? __('Set done. Rest for :rest seconds.', ['rest' => $rest]) : __('Set done.')];
     }
 
     /**
@@ -240,15 +240,15 @@ class WorkoutLive
     {
         $plan = $this->plan($row);
         if ($plan === []) {
-            return ['error' => 'This workout has no plan to move through.', 'said' => ''];
+            return ['error' => __('This workout has no plan to move through.'), 'said' => ''];
         }
         $index = (int) $row->live_index;
         $count = count($plan);
         if ($by > 0 && $index >= $count) {
-            return ['error' => 'This is the end of the plan.', 'said' => ''];
+            return ['error' => __('This is the end of the plan.'), 'said' => ''];
         }
         if ($by < 0 && $index <= 0) {
-            return ['error' => 'This is the first exercise.', 'said' => ''];
+            return ['error' => __('This is the first exercise.'), 'said' => ''];
         }
         $to = $by > 0 ? $index + 1 : min($index, $count) - 1;
         if (! $this->claim($row, ['live_index' => $to, 'live_set' => 1, 'rest_ends_at' => null, 'rest_left_seconds' => null, 'rest_timer_id' => null])) {
@@ -256,7 +256,7 @@ class WorkoutLive
         }
         $this->cancelRest($userId, $row);
         if ($to >= $count) {
-            return ['error' => null, 'said' => 'That was the last exercise. Say end workout when you are ready.'];
+            return ['error' => null, 'said' => __('That was the last exercise. Say end workout when you are ready.')];
         }
 
         return ['error' => null, 'said' => ($by > 0 ? 'Next: ' : 'Back to ').$plan[$to]['name'].'.'];
@@ -266,7 +266,7 @@ class WorkoutLive
     private function pause(string $userId, object $row): array
     {
         if ($row->paused_at !== null) {
-            return ['error' => 'The workout is paused already.', 'said' => ''];
+            return ['error' => __('The workout is paused already.'), 'said' => ''];
         }
         $rest = $this->rest($row);
         $restLive = $rest !== null && ! $rest['paused'] && $rest['seconds_left'] > 0;
@@ -281,14 +281,14 @@ class WorkoutLive
             $restLive ? $this->timers->pause($userId, (string) $row->rest_timer_id) : $this->timers->cancel($userId, (string) $row->rest_timer_id);
         }
 
-        return ['error' => null, 'said' => 'Paused. Say resume to go on.'];
+        return ['error' => null, 'said' => __('Paused. Say resume to go on.')];
     }
 
     /** @return array{error: ?string, said: string} */
     private function resume(string $userId, object $row): array
     {
         if ($row->paused_at === null) {
-            return ['error' => 'The workout is not paused.', 'said' => ''];
+            return ['error' => __('The workout is not paused.'), 'said' => ''];
         }
         $set = ['paused_at' => null];
         $left = $row->rest_left_seconds !== null ? (int) $row->rest_left_seconds : 0;
@@ -305,7 +305,7 @@ class WorkoutLive
             }
         }
 
-        return ['error' => null, 'said' => 'Going on.'];
+        return ['error' => null, 'said' => __('Going on.')];
     }
 
     /** @return array{error: ?string, said: string} */
@@ -321,7 +321,7 @@ class WorkoutLive
         }
         $count = DB::table('workout_sets')->where('session_id', $row->id)->count();
 
-        return ['error' => null, 'said' => 'Workout ended. '.$count.' '.($count === 1 ? 'set' : 'sets').' recorded.'];
+        return ['error' => null, 'said' => __('Workout ended. :count :value recorded.', ['count' => $count, 'value' => $count === 1 ? 'set' : 'sets'])];
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────────────

@@ -77,7 +77,7 @@ final class CivicWorlds
         foreach (\App\Services\Flows\Practice\Scenarios::BUILDERS[$make]['casts'] as $k) {
             $v = $with[$k] ?? [];
             if (! is_array($v) || ! array_is_list($v) || array_diff($v, $people) !== [] || count(array_unique($v)) !== count($v)) {
-                $out[] = $k.' is a list of cast names (or holder), each once.';
+                $out[] = __(':value is a list of cast names (or holder), each once.', ['value' => $k]);
             }
         }
         $orders = $with['orders'] ?? [];

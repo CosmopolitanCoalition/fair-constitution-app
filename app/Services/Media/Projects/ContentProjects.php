@@ -196,14 +196,14 @@ class ContentProjects
     public function create(User $user, string $name, ?string $organizationId = null): array
     {
         if (! $this->ready()) {
-            return ['error' => 'This box needs a database update before that can be saved.'];
+            return ['error' => __('This box needs a database update before that can be saved.')];
         }
         $name = trim($name);
         if ($name === '') {
-            return ['error' => 'Give the project a name first.'];
+            return ['error' => __('Give the project a name first.')];
         }
         if ($organizationId !== null && ! $this->orgs->mayManage($user, $organizationId)) {
-            return ['error' => 'Only an officer of the organization makes a project for it.'];
+            return ['error' => __('Only an officer of the organization makes a project for it.')];
         }
         $id = (string) Str::uuid();
         $now = now();
@@ -225,7 +225,7 @@ class ContentProjects
         }
         $name = trim($name);
         if ($name === '') {
-            return 'Give the project a name first.';
+            return __('Give the project a name first.');
         }
         DB::table(self::TABLE)->where('id', $p->id)->update(['name' => mb_substr($name, 0, 160), 'updated_at' => now()]);
 
@@ -266,23 +266,23 @@ class ContentProjects
             $file = Str::isUuid($choice) ? DB::table('organization_files')->where('id', $choice)->where('organization_id', $ownerId)
                 ->whereNotNull('library_id')->whereNull('deleted_at')->first(['id', 'name', 'path', 'bytes']) : null;
             if ($file === null) {
-                return 'That file is not in a media library of the organization.';
+                return __('That file is not in a media library of the organization.');
             }
             $prefix = 'organizations/'.$ownerId.'/';
             $rel = str_starts_with((string) $file->path, $prefix) ? substr((string) $file->path, strlen($prefix)) : '';
             $full = $rel === '' ? null : $this->folder->resolve($root, $rel);
             if ($full === null || ! is_file($full)) {
-                return 'That file is not in the files folder of the organization.';
+                return __('That file is not in the files folder of the organization.');
             }
 
             return $this->addItem($user, $p, 'recording', (string) $file->name, $rel, (int) $file->bytes);
         }
         $full = $this->folder->resolve($root, $choice);
         if ($full === null) {
-            return 'That file is outside your media folder.';
+            return __('That file is outside your media folder.');
         }
         if (! is_file($full) || PersonalMediaFolder::kind($full) === null) {
-            return 'Choose a sound or video file.';
+            return __('Choose a sound or video file.');
         }
 
         return $this->addItem($user, $p, 'recording', basename($full), (string) $this->folder->relative($root, $full), (int) @filesize($full));
@@ -302,16 +302,16 @@ class ContentProjects
         }
         $name = MediaOwnerFolder::safeName((string) $file->getClientOriginalName(), 'recording');
         if (PersonalMediaFolder::kind($name) === null) {
-            return 'Choose a sound or video file.';
+            return __('Choose a sound or video file.');
         }
         $bytes = (int) $file->getSize();
         $free = @disk_free_space($root);
         if ($free !== false && $bytes * 2 > $free) {
-            return 'The media folder has no room left for this file.';
+            return __('The media folder has no room left for this file.');
         }
         $target = $this->folder->target($root, $p->folder.'/Recordings/'.$name);
         if ($target === null) {
-            return 'The file cannot be saved in the project folder.';
+            return __('The file cannot be saved in the project folder.');
         }
         if (file_exists($target)) {
             $target = dirname($target).DIRECTORY_SEPARATOR.pathinfo($name, PATHINFO_FILENAME).' '.Str::lower(Str::random(4)).'.'.pathinfo($name, PATHINFO_EXTENSION);
@@ -319,13 +319,13 @@ class ContentProjects
         try {
             $file->move(dirname($target), basename($target));
         } catch (\Throwable) {
-            return 'The file could not be saved. Try again.';
+            return __('The file could not be saved. Try again.');
         }
         $rel = $this->folder->relative($root, $target);
         if ($rel === null) {
             @unlink($target);
 
-            return 'The file cannot be saved in the project folder.';
+            return __('The file cannot be saved in the project folder.');
         }
 
         return $this->addItem($user, $p, 'recording', basename($target), $rel, $bytes);
@@ -340,12 +340,12 @@ class ContentProjects
         }
         // Lane post-org-join: a deck goes with its slides through Decks::remove, which asks for a confirmation first.
         if (Str::isUuid($itemId) && DB::table(self::ITEMS)->where('id', $itemId)->where('project_id', $p->id)->where('kind', 'deck')->whereNull('deleted_at')->exists()) {
-            return 'Remove a deck with the remove button of the deck. It asks first and removes its slides too.';
+            return __('Remove a deck with the remove button of the deck. It asks first and removes its slides too.');
         }
         $n = Str::isUuid($itemId) ? DB::table(self::ITEMS)->where('id', $itemId)->where('project_id', $p->id)->whereNull('deleted_at')
             ->update(['deleted_at' => now(), 'updated_at' => now()]) : 0;
 
-        return $n === 1 ? null : 'That item was not found.';
+        return $n === 1 ? null : __('That item was not found.');
     }
 
     /**
@@ -412,7 +412,7 @@ class ContentProjects
             return ['error' => $problem];
         }
         if ($p->status !== 'active') {
-            return ['error' => 'Bring the project back from the archive first.'];
+            return ['error' => __('Bring the project back from the archive first.')];
         }
         [$ownerKind, $ownerId] = self::owner($p);
 
@@ -424,7 +424,7 @@ class ContentProjects
     {
         $job = Str::isUuid($jobId) && $this->worker->ready() ? DB::table(MediaWorker::TABLE)->where('id', $jobId)->first(['id', 'project_id']) : null;
         if ($job === null || $job->project_id === null) {
-            return 'That job was not found.';
+            return __('That job was not found.');
         }
         [, $problem] = $this->managed($user, (string) $job->project_id);
         if ($problem !== null) {
@@ -435,7 +435,7 @@ class ContentProjects
             'pause' => $this->worker->pause($jobId),
             'resume' => $this->worker->resume($jobId),
             'cancel' => $this->worker->cancel($jobId),
-            default => 'That choice does not exist.',
+            default => __('That choice does not exist.'),
         };
     }
 
@@ -458,11 +458,11 @@ class ContentProjects
     private function addItem(User $user, object $p, string $kind, string $name, string $rel, ?int $bytes): ?string
     {
         if ($rel === '') {
-            return 'That file is outside the media folder.';
+            return __('That file is outside the media folder.');
         }
         $exists = DB::table(self::ITEMS)->where('project_id', $p->id)->where('path', $rel)->where('kind', $kind)->whereNull('deleted_at')->exists();
         if ($exists) {
-            return 'That file is already in the project.';
+            return __('That file is already in the project.');
         }
         $now = now();
         DB::table(self::ITEMS)->insert([
@@ -484,7 +484,7 @@ class ContentProjects
     private function noFolder(string $ownerKind): string
     {
         return $ownerKind === MediaOwnerFolder::PERSON
-            ? 'Connect your media folder first. The files of a project are kept there.'
-            : 'The files folder of the organization cannot be used on this box.';
+            ? __('Connect your media folder first. The files of a project are kept there.')
+            : __('The files folder of the organization cannot be used on this box.');
     }
 }

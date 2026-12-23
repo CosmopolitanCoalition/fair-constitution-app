@@ -53,7 +53,7 @@ class OperatorSettingsService
     public function set(string $key, mixed $raw): void
     {
         if (! $this->isEditable($key)) {
-            throw new InvalidArgumentException("'{$key}' is not an editable instant-tier knob.");
+            throw new InvalidArgumentException(__('\':key\' is not an editable instant-tier knob.', ['key' => $key]));
         }
         $value = $this->coerce($key, $raw);
 
@@ -100,13 +100,13 @@ class OperatorSettingsService
 
         if (($spec['type'] ?? null) === 'int') {
             if (! is_numeric($raw)) {
-                throw new InvalidArgumentException("'{$key}' must be a number.");
+                throw new InvalidArgumentException(__('\':key\' must be a number.', ['key' => $key]));
             }
             $v = (int) $raw;
             $min = (int) ($spec['min'] ?? PHP_INT_MIN);
             $max = (int) ($spec['max'] ?? PHP_INT_MAX);
             if ($v < $min || $v > $max) {
-                throw new InvalidArgumentException("'{$key}' must be between {$min} and {$max}.");
+                throw new InvalidArgumentException(__('\':key\' must be between :min and :max.', ['key' => $key, 'min' => $min, 'max' => $max]));
             }
 
             return $v;
@@ -116,17 +116,17 @@ class OperatorSettingsService
         $v = trim((string) $raw);
         if ($v === '') {
             if (! ($spec['nullable'] ?? false)) {
-                throw new InvalidArgumentException("'{$key}' may not be blank.");
+                throw new InvalidArgumentException(__('\':key\' may not be blank.', ['key' => $key]));
             }
 
             return null;
         }
         if (isset($spec['enum']) && ! in_array($v, $spec['enum'], true)) {
-            throw new InvalidArgumentException("'{$key}' must be one of: ".implode(', ', $spec['enum']).'.');
+            throw new InvalidArgumentException(__('\':key\' must be one of: :enum.', ['key' => $key, 'enum' => implode(', ', $spec['enum'])]));
         }
         $max = (int) ($spec['max'] ?? 255);
         if (mb_strlen($v) > $max) {
-            throw new InvalidArgumentException("'{$key}' must be at most {$max} characters.");
+            throw new InvalidArgumentException(__('\':key\' must be at most :max characters.', ['key' => $key, 'max' => $max]));
         }
 
         return $v;

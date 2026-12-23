@@ -38,7 +38,7 @@ class LockedAreaController extends Controller
         $this->ownScreen($r);
         $d = $r->validate(['kind' => 'required|string|in:'.implode(',', LockedArea::KINDS), 'id' => 'required|uuid']);
         $uid = (string) $r->user()->id;
-        abort_unless(in_array(true, LockedArea::methods($uid), true), 422, 'Set up a way to unlock first: a passkey, an authenticator app or a PIN.');
+        abort_unless(in_array(true, LockedArea::methods($uid), true), 422, __('Set up a way to unlock first: a passkey, an authenticator app or a PIN.'));
         $problem = LockedArea::lock($uid, $d['kind'], $d['id']);
         abort_if($problem !== null, 422, (string) $problem);
         $this->changed($uid, $d['kind'], $d['id']);
@@ -51,9 +51,9 @@ class LockedAreaController extends Controller
     {
         $this->ownScreen($r);
         $d = $r->validate(['kind' => 'required|string|in:'.implode(',', LockedArea::KINDS), 'id' => 'required|uuid']);
-        abort_unless(LockedArea::isOpen($r), 423, 'Unlock the locked area first.');
+        abort_unless(LockedArea::isOpen($r), 423, __('Unlock the locked area first.'));
         $uid = (string) $r->user()->id;
-        abort_unless(LockedArea::unlock($uid, $d['kind'], $d['id']), 404, 'That item is not locked.');
+        abort_unless(LockedArea::unlock($uid, $d['kind'], $d['id']), 404, __('That item is not locked.'));
         $this->changed($uid, $d['kind'], $d['id']);
 
         return response()->json($this->view($r));
@@ -63,9 +63,9 @@ class LockedAreaController extends Controller
     public function setPin(Request $r)
     {
         $this->ownScreen($r);
-        abort_unless(LockedArea::ready(), 503, 'The locked area is not ready on this box.');
+        abort_unless(LockedArea::ready(), 503, __('The locked area is not ready on this box.'));
         $d = $r->validate(['pin' => 'required|string|max:12', 'password' => 'required|string|max:200']);
-        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, 'Password is not correct.');
+        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, __('Password is not correct.'));
         $problem = LockedArea::pinProblem($d['pin']);
         abort_if($problem !== null, 422, (string) $problem);
         LockedArea::setPin((string) $r->user()->id, $d['pin']);
@@ -77,7 +77,7 @@ class LockedAreaController extends Controller
     {
         $this->ownScreen($r);
         $d = $r->validate(['password' => 'required|string|max:200']);
-        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, 'Password is not correct.');
+        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, __('Password is not correct.'));
         LockedArea::clearPin((string) $r->user()->id);
 
         return response()->json($this->view($r));
@@ -93,18 +93,18 @@ class LockedAreaController extends Controller
         // Lane sec-signin (W-0655): wrong PINs and codes are recorded for the owner, and wrong codes are counted per person and address.
         $tries = app(\App\Services\Auth\SecretTries::class);
         if ($d['method'] === 'pin') {
-            abort_unless(LockedArea::hasPin($uid), 422, 'You have no PIN for the locked area.');
-            abort_if(LockedArea::pinBlocked($uid), 429, 'Too many wrong tries. Wait a few minutes or use another way to unlock.');
+            abort_unless(LockedArea::hasPin($uid), 422, __('You have no PIN for the locked area.'));
+            abort_if(LockedArea::pinBlocked($uid), 429, __('Too many wrong tries. Wait a few minutes or use another way to unlock.'));
             if (! LockedArea::checkPin($uid, $code)) {
                 $tries->record('locked_area_pin', 'wrong', $uid, $r, $uid);
-                abort(422, 'That PIN is not right.');
+                abort(422, __('That PIN is not right.'));
             }
         } else {
-            abort_if($tries->held('second_factor_step', $uid, $r, $uid), 429, 'Too many wrong codes. Wait, then try again.');
+            abort_if($tries->held('second_factor_step', $uid, $r, $uid), 429, __('Too many wrong codes. Wait, then try again.'));
             // Six digits only: a recovery code is for sign-in and is not spent here.
             if (! (preg_match('/^\d{6}$/', $code) === 1 && $twoFactor->enabled($uid) && $twoFactor->verify($uid, $code))) {
                 $tries->fail('second_factor_step', $uid, $r, $uid);
-                abort(422, 'That code is not right. Enter a current code from your authenticator app.');
+                abort(422, __('That code is not right. Enter a current code from your authenticator app.'));
             }
             $tries->pass('second_factor_step', $uid, $r);
         }
@@ -130,7 +130,7 @@ class LockedAreaController extends Controller
             'authenticatorData' => 'required|string|max:4000', 'signature' => 'required|string|max:4000',
         ]);
         $userId = $passkeys->assert($r, $d['id'], $d['clientDataJSON'], $d['authenticatorData'], $d['signature']);
-        abort_unless($userId !== null && $userId === (string) $r->user()->id, 422, 'That passkey was not accepted.');
+        abort_unless($userId !== null && $userId === (string) $r->user()->id, 422, __('That passkey was not accepted.'));
         abort_unless(LockedArea::open($r, 'passkey'), 403, self::SHARED_SCREEN);
 
         return response()->json($this->view($r));

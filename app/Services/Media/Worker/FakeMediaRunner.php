@@ -49,7 +49,7 @@ class FakeMediaRunner implements MediaRunner
         $this->calls[] = ['argv' => $argv, 'folder' => $folder, 'seconds' => $seconds];
         $program = $argv[0] ?? '';
         if ($program === '' || ! $this->has($program)) {
-            return new MediaRunResult(null, '', 'The program was not found on this box.', started: false);
+            return new MediaRunResult(null, '', __('The program was not found on this box.'), started: false);
         }
         if ($keepGoing !== null && ! $keepGoing()) {
             return new MediaRunResult(null, '', '', stopped: true);

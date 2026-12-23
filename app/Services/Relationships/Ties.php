@@ -93,16 +93,16 @@ class Ties
     {
         $w = self::clean($word);
         if ($w === null) {
-            return 'Use letters, numbers and spaces for the word.';
+            return __('Use letters, numbers and spaces for the word.');
         }
         if (! $this->ready('relationship_vocab')) {
-            return 'Relationship words are not set up on this box yet.';
+            return __('Relationship words are not set up on this box yet.');
         }
         if (in_array($w, $this->words($userId), true)) {
             return null;
         }
         if (DB::table('relationship_vocab')->where('user_id', $userId)->count() >= self::MAX_OWN_WORDS) {
-            return 'Your list is full. Remove a word first.';
+            return __('Your list is full. Remove a word first.');
         }
         DB::table('relationship_vocab')->insert(['id' => (string) Str::uuid(), 'user_id' => $userId, 'word' => $w, 'created_at' => now(), 'updated_at' => now()]);
 
@@ -257,7 +257,7 @@ class Ties
         }
         $refused = DB::table('household_relationship_rules')->where('household_id', $householdId)->where('act', $act)->where('word', $word)->exists();
 
-        return $refused ? 'This household does not let a member named "'.$word.'" do this.' : null;
+        return $refused ? __('This household does not let a member named ":word" do this.', ['word' => $word]) : null;
     }
 
     /**

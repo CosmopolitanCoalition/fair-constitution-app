@@ -99,7 +99,7 @@ class ResourceSettings
     public function save(User $by, array $values): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for these settings yet.';
+            return __('This box is not ready for these settings yet.');
         }
         if (! ($by->is_operator ?? false)) {
             return __('Only the owner of this box can change these settings.');
@@ -111,17 +111,17 @@ class ResourceSettings
             }
             $value = $values[$key];
             if ($value !== null && (! is_int($value) || $value < 0)) {
-                return 'Enter a whole number, or leave the box empty.';
+                return __('Enter a whole number, or leave the box empty.');
             }
             $clean[$key] = $value;
         }
         if (($clean['replication_target'] ?? null) !== null && ($clean['replication_target'] < 1 || $clean['replication_target'] > self::MAX_TARGET)) {
-            return 'Choose between 1 and '.self::MAX_TARGET.' copies.';
+            return __('Choose between 1 and :max_target copies.', ['max_target' => self::MAX_TARGET]);
         }
         $quota = array_key_exists('member_quota', $clean) ? $clean['member_quota'] : $this->values()['member_quota'];
         $minimum = array_key_exists('member_minimum', $clean) ? $clean['member_minimum'] : $this->values()['member_minimum'];
         if ($quota === 0 || $minimum === 0) {
-            return 'Enter more than zero, or leave the box empty.';
+            return __('Enter more than zero, or leave the box empty.');
         }
 
         $row = $this->row();
@@ -143,18 +143,18 @@ class ResourceSettings
     public function setRoles(User $by, string $linkId, array $roles): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for these settings yet.';
+            return __('This box is not ready for these settings yet.');
         }
         if (! ($by->is_operator ?? false)) {
-            return 'Only the owner of this box can give roles.';
+            return __('Only the owner of this box can give roles.');
         }
         $roles = array_values(array_unique(array_filter($roles, fn ($r) => is_string($r) && in_array($r, self::ROLES, true))));
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($roles !== [] && ($link === null || $link->status !== 'active' || $link->kind !== 'community' || $link->direction !== 'incoming')) {
-            return 'Choose a member box with an active link to this community.';
+            return __('Choose a member box with an active link to this community.');
         }
         if (! Str::isUuid($linkId)) {
-            return 'Choose a member box with an active link to this community.';
+            return __('Choose a member box with an active link to this community.');
         }
         DB::transaction(function () use ($by, $linkId, $roles) {
             DB::table(self::ROLES_TABLE)->where('link_id', $linkId)->whereNotIn('role', $roles === [] ? ['-'] : $roles)->delete();

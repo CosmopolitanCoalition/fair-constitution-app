@@ -59,15 +59,15 @@ class MarketplaceService
         string $quantity = '1',
     ): string {
         if (! in_array($kind, ['good', 'service'], true)) {
-            throw new InvalidArgumentException("A listing is a good or a service, got [{$kind}].");
+            throw new InvalidArgumentException(__('A listing is a good or a service, got [:kind].', ['kind' => $kind]));
         }
 
         if ($kind === 'good' && $assetId === null) {
-            throw new InvalidArgumentException('A good must point at a registered asset. The market sells things, not descriptions.');
+            throw new InvalidArgumentException(__('A good must point at a registered asset. The market sells things, not descriptions.'));
         }
 
         if (bccomp($price, '0', 6) === -1) {
-            throw new InvalidArgumentException('A price cannot be negative.');
+            throw new InvalidArgumentException(__('A price cannot be negative.'));
         }
 
         $id = (string) Str::uuid();
@@ -77,7 +77,7 @@ class MarketplaceService
                 $asset = DB::table('assets')->where('id', $assetId)->first();
 
                 if ($asset === null || $asset->owner_account_id !== $sellerAccountId) {
-                    throw new InvalidArgumentException('You can only list a thing you hold.');
+                    throw new InvalidArgumentException(__('You can only list a thing you hold.'));
                 }
 
                 DB::table('assets')->where('id', $assetId)->update(['status' => 'listed', 'updated_at' => now()]);
@@ -108,11 +108,11 @@ class MarketplaceService
         $listing = DB::table('marketplace_listings')->where('id', $listingId)->first();
 
         if ($listing === null || $listing->status !== 'open') {
-            throw new RuntimeException('That listing is not open.');
+            throw new RuntimeException(__('That listing is not open.'));
         }
 
         if ($listing->seller_account_id === $buyerAccountId) {
-            throw new InvalidArgumentException('You cannot buy your own listing.');
+            throw new InvalidArgumentException(__('You cannot buy your own listing.'));
         }
 
         $id = (string) Str::uuid();
@@ -142,13 +142,13 @@ class MarketplaceService
             $order = DB::table('marketplace_orders')->where('id', $orderId)->lockForUpdate()->first();
 
             if ($order === null || $order->status !== 'placed') {
-                throw new RuntimeException('That order is not awaiting settlement.');
+                throw new RuntimeException(__('That order is not awaiting settlement.'));
             }
 
             $listing = DB::table('marketplace_listings')->where('id', $order->listing_id)->lockForUpdate()->first();
 
             if ($listing === null || $listing->status !== 'open') {
-                throw new RuntimeException('That listing is no longer open.');
+                throw new RuntimeException(__('That listing is no longer open.'));
             }
 
             // 1. Money. Throws on insufficient balance BEFORE anything moves —
@@ -191,12 +191,7 @@ class MarketplaceService
                     'counterparty_type'         => 'users',
                     'counterparty_id'           => $order->buyer_account_id,
                     'kind'                      => OrgContract::KIND_COMMERCIAL,
-                    'terms'                     => sprintf(
-                        "Sale of \"%s\": quantity %s at %s per unit.\n\nArt. I floor: no term of this agreement waives a constitutional right.",
-                        $listing->title,
-                        $order->quantity,
-                        $listing->price
-                    ),
+                    'terms'                     => __("Sale of \":title\": quantity :quantity at :price per unit.\n\nArt. I floor: no term of this agreement waives a constitutional right.", ['title' => $listing->title, 'quantity' => $order->quantity, 'price' => $listing->price]),
                     'signed_by_org_user_id'     => null,
                     'signed_by_org_at'          => now(),
                     'signed_by_counterparty_at' => now(),

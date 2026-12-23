@@ -76,7 +76,7 @@ class SiteSearch
         if (array_key_exists('page_kind', $d)) {
             $kind = (string) ($d['page_kind'] ?? 'page');
             if (! in_array($kind, self::KINDS, true)) {
-                throw new SiteRefused('Choose what kind of page this is.');
+                throw new SiteRefused(__('Choose what kind of page this is.'));
             }
             $out['page_kind'] = $kind === 'page' ? null : $kind;
         }
@@ -198,7 +198,7 @@ class SiteSearch
             return "User-agent: *\nDisallow: /\n";
         }
 
-        return "User-agent: *\nAllow: /\n\nSitemap: ".$origin.$base."/sitemap.xml\n";
+        return __("User-agent: *\nAllow: /\n\nSitemap: :origin:base", ['origin' => $origin, 'base' => $base])."/sitemap.xml\n";
     }
 
     private static function line(string $text, int $max): string
@@ -213,7 +213,7 @@ class SiteSearch
         }
         $id = is_string($id) && Str::isUuid($id) ? strtolower($id) : '';
         if (! in_array($id, $fileIds, true)) {
-            throw new SiteRefused('Choose a picture of this site for the share card.');
+            throw new SiteRefused(__('Choose a picture of this site for the share card.'));
         }
 
         return $id;

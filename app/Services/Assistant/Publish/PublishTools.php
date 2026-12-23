@@ -160,14 +160,14 @@ class PublishTools
         try {
             $user = User::query()->find($userId);
             if ($user === null) {
-                return 'That is not available yet.';
+                return __('That is not available yet.');
             }
 
             return match ($toolId) {
                 self::DECK => $this->deckPlan($user, $args)['problem'],
                 self::DRAFTS => $this->draftPlan($user, $args)['problem'],
                 self::SCHEDULE => $this->schedulePlan($user, $args)['problem'],
-                default => 'That tool is not built yet.',
+                default => __('That tool is not built yet.'),
             };
         } catch (\Throwable $e) {
             report($e);
@@ -191,7 +191,7 @@ class PublishTools
         try {
             $user = User::query()->find($userId);
             if ($user === null) {
-                return ['text' => 'That is not available yet.', 'data' => []];
+                return ['text' => __('That is not available yet.'), 'data' => []];
             }
 
             return match ($toolId) {
@@ -199,13 +199,13 @@ class PublishTools
                 self::DECK => $this->makeDeck($user, $args),
                 self::DRAFTS => $this->makeDrafts($user, $args),
                 self::SCHEDULE => $this->setTime($user, $args),
-                default => ['text' => 'That tool is not built yet.', 'data' => []],
+                default => ['text' => __('That tool is not built yet.'), 'data' => []],
             };
         } catch (\Throwable $e) {
             // The approved request is answered with a sentence, so it does not stay open with no result.
             report($e);
 
-            return ['text' => 'That did not work. Open the Outside posts page or the project page and check what was made.', 'data' => []];
+            return ['text' => __('That did not work. Open the Outside posts page or the project page and check what was made.'), 'data' => []];
         }
     }
 
@@ -316,19 +316,19 @@ class PublishTools
         if (str_starts_with(self::str($args, 'source'), 'note')) {
             $note = $this->findNote($me, self::str($args, 'note_id'), '', null, false);
             if ($note === null) {
-                return ['problem' => 'I do not find that note among your notes.'];
+                return ['problem' => __('I do not find that note among your notes.')];
             }
             $concept = mb_substr(trim(DeckShape::clean(self::noteText($note))), 0, Decks::CONCEPT_MAX);
             $title = trim((string) ($note->title ?? '')) !== '' ? (string) $note->title : null;
         }
         if ($concept === '') {
-            return ['problem' => 'Say what the deck is about. For example: build a deck about a tool library for our street.'];
+            return ['problem' => __('Say what the deck is about. For example: build a deck about a tool library for our street.')];
         }
         $base = ['problem' => null, 'user' => $user, 'concept' => $concept, 'title' => $title];
         if (str_starts_with(self::str($args, 'new_project'), 'yes')) {
             $name = trim(self::str($args, 'project'));
             if ($name === '') {
-                return ['problem' => 'Give the project a name first.'];
+                return ['problem' => __('Give the project a name first.')];
             }
 
             return $base + ['project' => null, 'new_name' => mb_substr($name, 0, 160)];
@@ -339,13 +339,13 @@ class PublishTools
         }
         $p = $this->projects->find((string) $row['id']);
         if ($p === null) {
-            return ['problem' => 'That project was not found.'];
+            return ['problem' => __('That project was not found.')];
         }
         if (! $this->projects->manages($user, $p)) {
             return ['problem' => self::NOT_OWNER];
         }
         if ($p->status !== 'active') {
-            return ['problem' => 'Bring the project back from the archive first.'];
+            return ['problem' => __('Bring the project back from the archive first.')];
         }
 
         return $base + ['project' => $p, 'new_name' => null];
@@ -374,7 +374,7 @@ class PublishTools
             $made = true;
             $project = $this->projects->find((string) $new['id']);
             if ($project === null) {
-                return ['text' => 'That project was not found.', 'data' => []];
+                return ['text' => __('That project was not found.'), 'data' => []];
             }
             if ($this->hasDescription()) {
                 // The concept of the deck is the first description of the new project.
@@ -393,10 +393,9 @@ class PublishTools
         $deckId = (string) $built['id'];
         $name = (string) DB::table(ContentProjects::ITEMS)->where('id', $deckId)->value('name');
         $slides = DB::table(Decks::SLIDES)->where('deck_id', $deckId)->count();
-        $by = ($built['made_by'] ?? 'template') === 'model' ? 'Your model wrote the first draft.' : 'It is the template deck with your words. Fill in the other slides.';
+        $by = ($built['made_by'] ?? 'template') === 'model' ? __('Your model wrote the first draft.') : __('It is the template deck with your words. Fill in the other slides.');
 
-        return ['text' => 'The deck "'.$name.'" is in '.($made ? 'the new project ' : '').$project->name.', with '.$slides.' slides. '.$by
-            .' Open it on the project page to change it. Nothing left this box.',
+        return ['text' => __('The deck ":name" is in :value:name_2, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', ['name' => $name, 'value' => $made ? 'the new project ' : '', 'name_2' => $project->name, 'slides' => $slides, 'by' => $by]),
             'data' => ['deck_id' => $deckId, 'project_id' => (string) $project->id]];
     }
 
@@ -481,7 +480,7 @@ class PublishTools
         }
         $p = $this->projects->find((string) $row['id']);
         if ($p === null) {
-            return ['problem' => 'That project was not found.'];
+            return ['problem' => __('That project was not found.')];
         }
         [$ownerKind, $ownerId] = ContentProjects::owner($p);
         // The posts belong to the owner of the project: the person, or the organization.
@@ -492,8 +491,8 @@ class PublishTools
         $accounts = $this->accounts->choices($postOwner, $ownerId);
         if ($accounts === []) {
             return ['problem' => $postOwner === 'user'
-                ? 'You have no outside account to post to. Connect one under Connections first.'
-                : 'The organization has no outside account to post to. An officer adds one first.'];
+                ? __('You have no outside account to post to. Connect one under Connections first.')
+                : __('The organization has no outside account to post to. An officer adds one first.')];
         }
 
         return ['problem' => null, 'project' => $p, 'owner_kind' => $ownerKind, 'owner_id' => $ownerId, 'post_owner' => $postOwner, 'accounts' => $accounts];
@@ -528,11 +527,11 @@ class PublishTools
             }
             $raw = $this->writer->write(['title' => $title, 'description' => $description, 'transcript' => $this->transcript($p), 'platforms' => $ask], $llm);
             if ($raw === null) {
-                return ['text' => 'The model did not answer. Nothing was saved. Try again later.', 'data' => []];
+                return ['text' => __('The model did not answer. Nothing was saved. Try again later.'), 'data' => []];
             }
             $written = PostDraftShape::read($raw, $platforms);
             if ($written === null) {
-                return ['text' => 'The model answer did not have the shape of a set of posts, so it was refused. Nothing was saved.', 'data' => []];
+                return ['text' => __('The model answer did not have the shape of a set of posts, so it was refused. Nothing was saved.'), 'data' => []];
             }
         }
         $plain = $description !== '' ? $title."\n\n".$description : $title;
@@ -562,12 +561,11 @@ class PublishTools
             }
         }
         if ($made === []) {
-            return ['text' => 'No draft could be saved. Open the Outside posts page and try there.', 'data' => []];
+            return ['text' => __('No draft could be saved. Open the Outside posts page and try there.'), 'data' => []];
         }
         $who = $plan['post_owner'] === 'user' ? 'your approval' : 'the approval of an officer of the organization';
 
-        return ['text' => 'I made '.count($made).(count($made) === 1 ? ' draft' : ' drafts').' for '.$p->name.': '.implode(', ', $names).'. '
-            .'Nothing is sent. Each post waits for '.$who.' on the Outside posts page ('.self::PAGE.'). Add a time and the files there, then approve each post.',
+        return ['text' => __('I made :count:value for :name: :names. Nothing is sent. Each post waits for :who on the Outside posts page (:page). Add a time and the files there, then approve each post.', ['count' => count($made), 'value' => (count($made) === 1 ? ' draft' : ' drafts'), 'name' => $p->name, 'names' => implode(', ', $names), 'who' => $who, 'page' => self::PAGE]),
             'data' => ['post_ids' => $made]];
     }
 
@@ -634,29 +632,28 @@ class PublishTools
         }
         $platform = $this->platformKey(self::str($args, 'platform'));
         if ($platform === null) {
-            return ['problem' => 'Say the platform of the post. For example: schedule the Mastodon post for Friday at 10.'];
+            return ['problem' => __('Say the platform of the post. For example: schedule the Mastodon post for Friday at 10.')];
         }
         $name = $this->rules->name($platform);
         $id = self::str($args, 'post_id');
         $found = $this->candidates($user, $platform, $id !== '' ? '' : self::str($args, 'post'), $id);
         if ($found === []) {
-            return ['problem' => $id !== '' ? 'That post was not found, or it can no longer be changed.' : 'You have no '.$name.' draft to schedule. Ask me to draft posts for a project first.'];
+            return ['problem' => $id !== '' ? __('That post was not found, or it can no longer be changed.') : __('You have no :name draft to schedule. Ask me to draft posts for a project first.', ['name' => $name])];
         }
         if (count($found) > 1) {
-            return ['problem' => 'Which '.$name.' post? Say a few of its first words in quotes. Your '.$name.' drafts: '
-                .implode(', ', array_map(fn ($r) => '"'.self::snippet((string) ($r->body ?? ''), 40).'"', array_slice($found, 0, 5))).'.'];
+            return ['problem' => __('Which :name post? Say a few of its first words in quotes. Your :name drafts: :value.', ['name' => $name, 'value' => implode(', ', array_map(fn ($r) => '"'.self::snippet((string) ($r->body ?? ''), 40).'"', array_slice($found, 0, 5)))])];
         }
         $time = trim(self::str($args, 'time'));
         if ($time === '') {
-            return ['problem' => 'Say the time to publish. For example: schedule the '.$name.' post for tomorrow at 9.'];
+            return ['problem' => __('Say the time to publish. For example: schedule the :name post for tomorrow at 9.', ['name' => $name])];
         }
         $tz = self::zone($user);
         $at = self::readTime($time, $tz);
         if ($at === null) {
-            return ['problem' => 'I did not understand that time. Say the day and the hour.'];
+            return ['problem' => __('I did not understand that time. Say the day and the hour.')];
         }
         if ($at->lessThanOrEqualTo(CarbonImmutable::now())) {
-            return ['problem' => 'That time is in the past. Say a time to come.'];
+            return ['problem' => __('That time is in the past. Say a time to come.')];
         }
 
         return ['problem' => null, 'post' => $found[0], 'platform' => $platform, 'at' => $at, 'tz' => $tz];
@@ -677,12 +674,11 @@ class PublishTools
         $row = $plan['post'];
         $res = $this->posts->update($user, (string) $row->id, ['publish_at' => $plan['at']->utc()->format('Y-m-d\TH:i:s\Z')]);
         if (empty($res['ok'])) {
-            return ['text' => (string) ($res['message'] ?? 'That did not work.'), 'data' => []];
+            return ['text' => (string) ($res['message'] ?? __('That did not work.')), 'data' => []];
         }
         $who = (string) $row->owner_type === 'user' ? 'your approval' : 'the approval of an officer of the organization';
 
-        return ['text' => 'The '.$this->rules->name((string) $plan['platform']).' post is set for '.self::spoken($plan['at'], (string) $plan['tz']).'. '
-            .'It is not approved. It waits for '.$who.' on the Outside posts page ('.self::PAGE.').',
+        return ['text' => __('The :name post is set for :at. It is not approved. It waits for :who on the Outside posts page (:page).', ['name' => $this->rules->name((string) $plan['platform']), 'at' => self::spoken($plan['at'], (string) $plan['tz']), 'who' => $who, 'page' => self::PAGE]),
             'data' => ['post_id' => (string) $row->id]];
     }
 
@@ -706,7 +702,7 @@ class PublishTools
             ->orderByRaw('publish_at is null')->orderBy('publish_at')->orderBy('created_at')
             ->limit(self::QUEUE_LINES + 1)->get();
         if ($rows->isEmpty()) {
-            return ['text' => 'Your post queue is empty. Ask me to draft posts for a project, or write one on the Outside posts page.', 'data' => ['posts' => []]];
+            return ['text' => __('Your post queue is empty. Ask me to draft posts for a project, or write one on the Outside posts page.'), 'data' => ['posts' => []]];
         }
         $more = $rows->count() > self::QUEUE_LINES;
         $rows = $rows->take(self::QUEUE_LINES);
@@ -732,7 +728,7 @@ class PublishTools
         }
         $text = implode("\n", $lines);
         if ($more) {
-            $text .= "\nAnd more on the Outside posts page.";
+            $text .= "\n".__('And more on the Outside posts page.');
         }
 
         return ['text' => $text, 'data' => ['posts' => $data]];
@@ -849,7 +845,7 @@ class PublishTools
                 return [$seen[0], null];
             }
 
-            return [null, $seen === [] ? 'You have no content projects yet. Make one on the Content page.' : 'Which project? Your projects: '.self::listed($seen).'.'];
+            return [null, $seen === [] ? __('You have no content projects yet. Make one on the Content page.') : __('Which project? Your projects: :seen.', ['seen' => self::listed($seen)])];
         }
         $hits = array_values(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain($given)));
         if (count($hits) === 1) {
@@ -863,10 +859,10 @@ class PublishTools
             }
         }
         if (count($hits) > 1) {
-            return [null, 'More than one of your projects is called '.$hits[0]['name'].'. Open the one you mean and say this.'];
+            return [null, __('More than one of your projects is called :name. Open the one you mean and say this.', ['name' => $hits[0]['name']])];
         }
 
-        return [null, 'I do not find a project called "'.mb_substr($given, 0, 80).'" among the projects you see.'];
+        return [null, __('I do not find a project called ":given" among the projects you see.', ['given' => mb_substr($given, 0, 80)])];
     }
 
     /**

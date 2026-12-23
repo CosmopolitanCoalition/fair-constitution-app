@@ -75,13 +75,13 @@ class HostedInboxHost
     public function save(User $by, array $d): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for hosted inboxes yet.';
+            return __('This box is not ready for hosted inboxes yet.');
         }
         if (! $by->is_operator) {
-            return 'Only the operator of this box can change this offer.';
+            return __('Only the operator of this box can change this offer.');
         }
         if (! empty($d['offered']) && $this->reach->treeName() === null) {
-            return 'Give this box a place in the tree first.';
+            return __('Give this box a place in the tree first.');
         }
         $values = ['updated_by' => (string) $by->id, 'updated_at' => now()];
         if (array_key_exists('offered', $d)) {
@@ -337,11 +337,11 @@ class HostedInboxHost
     public function close(User $by, string $id): ?string
     {
         if (! $by->is_operator) {
-            return 'Only the operator of this box can end a hosted inbox.';
+            return __('Only the operator of this box can end a hosted inbox.');
         }
         $inbox = Str::isUuid($id) && $this->ready() ? DB::table('hosted_inboxes')->where('id', $id)->where('status', 'active')->first() : null;
         if ($inbox === null) {
-            return 'That inbox is not open.';
+            return __('That inbox is not open.');
         }
         if (DB::table('hosted_inbox_mail')->where('hosted_inbox_id', $inbox->id)->exists()) {
             DB::table('hosted_inboxes')->where('id', $inbox->id)->update(['status' => 'closing', 'updated_at' => now()]);

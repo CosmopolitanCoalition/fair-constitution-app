@@ -56,7 +56,7 @@ class AccountService
     public function open(string $ownerType, string $ownerId, string $currencyId, string $kind = 'user'): EconomicAccount
     {
         if (! in_array($ownerType, ['users', 'organizations', 'joint_ledgers'], true)) {
-            throw new InvalidArgumentException("Unknown economic account owner type [{$ownerType}].");
+            throw new InvalidArgumentException(__('Unknown economic account owner type [:owner_type].', ['owner_type' => $ownerType]));
         }
 
         return DB::transaction(function () use ($ownerType, $ownerId, $currencyId, $kind) {
@@ -121,7 +121,7 @@ class AccountService
         ?string $memo = null,
     ): string {
         if ($fromAccountId === $toAccountId) {
-            throw new InvalidArgumentException('An account cannot pay itself.');
+            throw new InvalidArgumentException(__('An account cannot pay itself.'));
         }
 
         $this->assertSufficient($fromAccountId, $amount);
@@ -317,14 +317,14 @@ class AccountService
     private function assertSufficient(string $accountId, string $amount): void
     {
         if (bccomp($this->balance($accountId), $amount, 6) === -1) {
-            throw new InvalidArgumentException('Insufficient balance: the individual economy has no overdraft.');
+            throw new InvalidArgumentException(__('Insufficient balance: the individual economy has no overdraft.'));
         }
     }
 
     private function applyBalance(string $accountId, string $delta): void
     {
         if (! preg_match('/^-?\d+(\.\d+)?$/', $delta)) {
-            throw new InvalidArgumentException("Illegal numeric [{$delta}].");
+            throw new InvalidArgumentException(__('Illegal numeric [:delta].', ['delta' => $delta]));
         }
 
         DB::table('economic_accounts')
@@ -353,7 +353,7 @@ class AccountService
             $ids = [];
             foreach ($chunk as $id => $delta) {
                 if (! preg_match('/^-?\d+(\.\d+)?$/', (string) $delta)) {
-                    throw new InvalidArgumentException("Illegal numeric [{$delta}].");
+                    throw new InvalidArgumentException(__('Illegal numeric [:delta].', ['delta' => $delta]));
                 }
                 $cases .= ' WHEN ? THEN balance + '.$delta;
                 $ids[] = $id;

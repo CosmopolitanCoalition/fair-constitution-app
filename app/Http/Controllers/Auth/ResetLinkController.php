@@ -21,7 +21,7 @@ class ResetLinkController extends Controller
     {
         // Lane sec-signin (W-0655): wrong links are counted per link and address and per address. A hold reads like a dead link.
         if (! $this->tried($request, $token)) {
-            return redirect('/login')->with('status', 'That link is used or out of date.');
+            return redirect('/login')->with('status', __('That link is used or out of date.'));
         }
 
         return Inertia::render('Auth/ResetPassword', ['token' => $token]);
@@ -32,12 +32,12 @@ class ResetLinkController extends Controller
         $d = $request->validate(['password' => ['required', 'confirmed', Rules\Password::defaults()]]);
         $link = $this->tried($request, $token) ? $this->live($token) : null;
         if (! $link) {
-            return redirect('/login')->with('status', 'That link is used or out of date.');
+            return redirect('/login')->with('status', __('That link is used or out of date.'));
         }
         // The claim and the change happen together, so the link works once.
         $claimed = DB::table('account_reset_links')->where('id', $link->id)->whereNull('used_at')->update(['used_at' => now(), 'updated_at' => now()]);
         if (! $claimed) {
-            return redirect('/login')->with('status', 'That link is used or out of date.');
+            return redirect('/login')->with('status', __('That link is used or out of date.'));
         }
         DB::table('users')->where('id', $link->user_id)->update(['password' => Hash::make($d['password']), 'remember_token' => null, 'updated_at' => now()]);
         // Every place the person was signed in is signed out.
@@ -54,7 +54,7 @@ class ResetLinkController extends Controller
             // The password is changed and the link is marked used. A missing audit sink is not fatal on a fixture connection.
         }
 
-        return redirect('/login')->with('status', 'Your password is changed. Sign in.');
+        return redirect('/login')->with('status', __('Your password is changed. Sign in.'));
     }
 
     /** True when the link is live and no hold is on. A wrong or dead link is counted and recorded. */

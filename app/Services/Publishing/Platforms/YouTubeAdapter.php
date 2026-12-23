@@ -44,7 +44,7 @@ class YouTubeAdapter extends HttpPlatformAdapter
         $out = parent::check($draft);
         $v = strtolower(trim((string) ($draft->fields['visibility'] ?? '')));
         if ($v !== '' && ! in_array($v, self::VISIBILITY, true)) {
-            $out[] = 'Who can see it must be public, unlisted or private.';
+            $out[] = __('Who can see it must be public, unlisted or private.');
         }
 
         return $out;
@@ -54,7 +54,7 @@ class YouTubeAdapter extends HttpPlatformAdapter
     {
         $file = $draft->attachments[0] ?? null;
         if (! is_array($file)) {
-            return PostResult::failed('A YouTube post needs one video.', false);
+            return PostResult::failed(__('A YouTube post needs one video.'), false);
         }
         $path = $this->path($draft, $file);
         if ($path === null) {
@@ -76,7 +76,7 @@ class YouTubeAdapter extends HttpPlatformAdapter
             ->asJson()->post(self::API['start'], $meta));
         $session = $r->header('Location');
         if (! $r->successful() || ! is_string($session) || ! str_starts_with($session, 'https://')) {
-            return $r->successful() ? PostResult::failed('YouTube did not give an upload address. The box tries again later.', true) : $this->failure($r);
+            return $r->successful() ? PostResult::failed(__('YouTube did not give an upload address. The box tries again later.'), true) : $this->failure($r);
         }
 
         $piece = self::chunkBytes(self::API['step'], self::API['piece_max'], self::API['step']);
@@ -103,7 +103,7 @@ class YouTubeAdapter extends HttpPlatformAdapter
             $offset = preg_match('/bytes=0-(\d+)/', $held, $m) ? (int) $m[1] + 1 : $offset + $length;
         }
 
-        return PostResult::failed('YouTube did not take the whole video. The box tries again later.', true);
+        return PostResult::failed(__('YouTube did not take the whole video. The box tries again later.'), true);
     }
 
     protected function message(Response $r): ?string
@@ -116,12 +116,12 @@ class YouTubeAdapter extends HttpPlatformAdapter
     protected function known(Response $r): ?array
     {
         return match ((string) $r->json('error.errors.0.reason')) {
-            'quotaExceeded' => ['YouTube says the daily limit of the app is used up. The box tries again later.', true],
-            'uploadLimitExceeded' => ['YouTube says this channel has uploaded as many videos as it may for now.', false],
-            'youtubeSignupRequired' => ['This Google account has no YouTube channel yet. Make one at YouTube first.', false],
-            'invalidTitle' => ['YouTube refused the title. A title cannot be empty or use the signs < and >.', false],
-            'invalidDescription' => ['YouTube refused the text of the post. It cannot use the signs < and >.', false],
-            'authError', 'invalidCredentials' => ['YouTube no longer accepts the sign-in of this account. Sign in again on the connections page.', false],
+            'quotaExceeded' => [__('YouTube says the daily limit of the app is used up. The box tries again later.'), true],
+            'uploadLimitExceeded' => [__('YouTube says this channel has uploaded as many videos as it may for now.'), false],
+            'youtubeSignupRequired' => [__('This Google account has no YouTube channel yet. Make one at YouTube first.'), false],
+            'invalidTitle' => [__('YouTube refused the title. A title cannot be empty or use the signs < and >.'), false],
+            'invalidDescription' => [__('YouTube refused the text of the post. It cannot use the signs < and >.'), false],
+            'authError', 'invalidCredentials' => [__('YouTube no longer accepts the sign-in of this account. Sign in again on the connections page.'), false],
             default => null,
         };
     }

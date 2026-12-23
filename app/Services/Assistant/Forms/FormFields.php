@@ -435,7 +435,7 @@ class FormFields
         if ($fields === []) {
             return null;
         }
-        $note = $hint['note'] ?? ($left ? 'A ranking, a ballot choice or a key of this form is given on its page.' : null);
+        $note = $hint['note'] ?? ($left ? __('A ranking, a ballot choice or a key of this form is given on its page.') : null);
 
         return ['place' => in_array($form['place'] ?? null, self::PLACES, true) ? (string) $form['place'] : 'community', 'note' => $note, 'fields' => $fields];
     }
@@ -465,15 +465,15 @@ class FormFields
             return self::REFUSED[$formId];
         }
         if (self::gate($formId)['system']) {
-            return 'That form is filed by the system. A person does not file it.';
+            return __('That form is filed by the system. A person does not file it.');
         }
         foreach ((self::FORMS[$formId]['fields'] ?? []) as $f) {
             if (self::secret((string) $f['name'])) {
-                return 'That form carries a secret value. You file it yourself on its page.';
+                return __('That form carries a secret value. You file it yourself on its page.');
             }
         }
         if (self::needsSecret($formId)) {
-            return 'That form carries a secret value. You file it yourself on its page.';
+            return __('That form carries a secret value. You file it yourself on its page.');
         }
 
         return null;

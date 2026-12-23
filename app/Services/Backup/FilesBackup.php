@@ -64,7 +64,7 @@ class FilesBackup
         $total = (int) $state['roster']['bytes'];
         $free = @disk_free_space($dir);
         if ($free !== false && $free < $total * 1.05) {
-            throw new \RuntimeException(sprintf('Not enough free disk space for the file backup: it needs %d bytes and %d are free.', (int) ($total * 1.05), (int) $free));
+            throw new \RuntimeException(__('Not enough free disk space for the file backup: it needs :total bytes and :free are free.', ['total' => (int) ($total * 1.05), 'free' => (int) $free]));
         }
         $partBytes = $this->store->partBytes($dir);
         $skip = array_sum(array_column($state['parts'], 'lines'));
@@ -163,7 +163,7 @@ class FilesBackup
         @unlink("$dir/$base.zip.part");
         $zip = new \ZipArchive;
         if ($zip->open("$dir/$base.zip.part", \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException("Cannot write the archive $base.zip.");
+            throw new \RuntimeException(__('Cannot write the archive :base.zip.', ['base' => $base]));
         }
         $index = gzopen("$dir/$base.index.jsonl.gz.part", 'wb6');
         $lines = $files = $gone = $bytes = 0;
@@ -190,7 +190,7 @@ class FilesBackup
         if ($files > 0 && ! $closed) {
             @unlink("$dir/$base.zip.part");
             @unlink("$dir/$base.index.jsonl.gz.part");
-            throw new \RuntimeException("The archive $base.zip could not be written. A file may have changed while it was read. The next run writes this part again.");
+            throw new \RuntimeException(__('The archive :base.zip could not be written. A file may have changed while it was read. The next run writes this part again.', ['base' => $base]));
         }
         $outputs = [];
         if ($lines > 0) {

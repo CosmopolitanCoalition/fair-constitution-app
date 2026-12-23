@@ -120,7 +120,7 @@ final class AgreementGuide
             ->where('s.signer_user_id', $uid)->whereNull('s.signed_at')->where('a.status', 'offered')
             ->orderByDesc('a.created_at')->value('a.id') : null;
         if ($agreement === null) {
-            return ['status' => 'refused', 'reason' => 'A guide proposes a change only as a sample party in practice.'];
+            return ['status' => 'refused', 'reason' => __('A guide proposes a change only as a sample party in practice.')];
         }
         $clause = DB::table('clauses')->where('subject_type', RedlineService::SUBJECT_RESIDENT)->where('subject_id', $agreement)
             ->whereNull('deleted_at')->orderBy('ordinal')->value('id');

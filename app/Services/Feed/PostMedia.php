@@ -83,32 +83,32 @@ class PostMedia
         $name = HouseholdFiles::safeName((string) $file->getClientOriginalName());
         $type = self::typeOf($name);
         if ($type === null) {
-            return ['problem' => 'A post keeps pictures, one video or one sound file. This kind of file is not kept.'];
+            return ['problem' => __('A post keeps pictures, one video or one sound file. This kind of file is not kept.')];
         }
         [$kind, $mime] = $type;
         $limits = self::limits();
         $bytes = (int) $file->getSize();
         $maxMb = $kind === 'picture' ? $limits['picture_max_mb'] : $limits['media_max_mb'];
         if ($bytes <= 0 || $bytes > $maxMb * 1024 * 1024) {
-            return ['problem' => 'This file is too large. The limit is '.$maxMb.' MB.'];
+            return ['problem' => __('This file is too large. The limit is :max_mb MB.', ['max_mb' => $maxMb])];
         }
         $have = DB::table('feed_post_files')->where('post_id', $postId)->whereNull('deleted_at')->pluck('kind')->map(fn ($k) => (string) $k)->all();
         if ($kind === 'picture' && count(array_filter($have, fn ($k) => $k === 'picture')) >= $limits['max_pictures']) {
-            return ['problem' => 'This post has the most pictures a post can carry.'];
+            return ['problem' => __('This post has the most pictures a post can carry.')];
         }
         if ($kind !== 'picture' && array_intersect($have, ['video', 'sound']) !== []) {
-            return ['problem' => 'A post carries one video or one sound file. Remove the one it has first.'];
+            return ['problem' => __('A post carries one video or one sound file. Remove the one it has first.')];
         }
         $real = $file->getRealPath();
         $sha = is_string($real) && $real !== '' ? hash_file('sha256', $real) : false;
         if (! is_string($sha)) {
-            return ['problem' => 'The file could not be read. Try again.'];
+            return ['problem' => __('The file could not be read. Try again.')];
         }
 
         $id = (string) Str::uuid();
         $stored = $file->storeAs("posts/{$postId}", $id, ['disk' => $this->disk()]);
         if (! is_string($stored) || $stored === '') {
-            return ['problem' => 'The file could not be saved. Try again.'];
+            return ['problem' => __('The file could not be saved. Try again.')];
         }
         try {
             DB::table('feed_post_files')->insert([

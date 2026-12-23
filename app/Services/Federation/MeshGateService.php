@@ -63,7 +63,7 @@ class MeshGateService
 
         $gates[] = $this->gate(
             'federation_enabled',
-            'Federation enabled (mesh endpoints open)',
+            __('Federation enabled (mesh endpoints open)'),
             $settings->federation_enabled ? self::PASS : self::FAIL,
             $settings->federation_enabled ? 'on' : 'closed — run federation:init',
         );
@@ -71,7 +71,7 @@ class MeshGateService
         $hasIdentity = $settings->server_id !== null && $settings->public_key !== null;
         $gates[] = $this->gate(
             'identity',
-            'Federation identity minted (server_id + keypair)',
+            __('Federation identity minted (server_id + keypair)'),
             $hasIdentity ? self::PASS : self::FAIL,
             $hasIdentity ? (string) $settings->server_id : 'not minted — run federation:init',
         );
@@ -96,7 +96,7 @@ class MeshGateService
             $urlStatus,
             match (true) {
                 $selfUrl === '' => 'unset — peers learn no callback URL',
-                $urlStatus === self::WARN => $selfUrl.'  (host.docker.internal is local-only — set the overlay/public address)',
+                $urlStatus === self::WARN => __(':self_url  (host.docker.internal is local-only — set the overlay/public address)', ['self_url' => $selfUrl]),
                 default => $selfUrl,
             },
         );
@@ -310,7 +310,7 @@ class MeshGateService
             }
             $gates[] = $this->gate(
                 'broker.tls.routable',
-                'Mesh-routable as a broker (broker_authorizations)',
+                __('Mesh-routable as a broker (broker_authorizations)'),
                 $routable ? self::PASS : self::WARN,
                 $routable ? 'an authority has attested this box' : 'no broker_authorization yet — an authority must attest this box',
             );

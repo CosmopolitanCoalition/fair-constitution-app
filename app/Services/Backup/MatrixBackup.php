@@ -140,7 +140,7 @@ class MatrixBackup
             if ($progress && microtime(true) - $told >= 5) {
                 $told = microtime(true);
                 $written = count(glob("$out.part/*.dat*") ?: []);
-                $progress(sprintf('%s: pg_dump has written %d of about %d table files, %s', $db, $written, $tables, BackupStore::pace($started, min($written, $tables), max(1, $tables))), min($written, $tables), max(1, $tables));
+                $progress(__(':db: pg_dump has written :written of about :tables table files, :started', ['db' => $db, 'written' => $written, 'tables' => $tables, 'started' => BackupStore::pace($started, min($written, $tables), max(1, $tables))]), min($written, $tables), max(1, $tables));
             }
         }
         if (! $process->isSuccessful()) {

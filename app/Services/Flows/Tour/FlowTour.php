@@ -194,44 +194,44 @@ final class FlowTour
         $cannot = $this->cannot();
         $seen = [];
         if ($this->chapters() === []) {
-            return ['The tour file lists no chapter ('.$this->file().').'];
+            return [__('The tour file lists no chapter (:file).', ['file' => $this->file()])];
         }
         $chapterIds = [];
         foreach ($this->chapters() as $c) {
             if (isset($chapterIds[$c['id']])) {
-                $out[] = 'Chapter '.$c['id'].' is listed twice.';
+                $out[] = __('Chapter :id is listed twice.', ['id' => $c['id']]);
             }
             $chapterIds[$c['id']] = true;
             if ($c['title'] === '') {
-                $out[] = 'Chapter '.$c['id'].' has no title key.';
+                $out[] = __('Chapter :id has no title key.', ['id' => $c['id']]);
             }
             if ($c['flows'] === []) {
-                $out[] = 'Chapter '.$c['id'].' lists no flow.';
+                $out[] = __('Chapter :id lists no flow.', ['id' => $c['id']]);
             }
             foreach ($c['flows'] as $id) {
                 if (! isset($all[$id])) {
-                    $out[] = 'Chapter '.$c['id'].' names '.$id.', which is no flow file.';
+                    $out[] = __('Chapter :id names :id_2, which is no flow file.', ['id' => $c['id'], 'id_2' => $id]);
 
                     continue;
                 }
                 if (isset($seen[$id])) {
-                    $out[] = 'Flow '.$id.' is in two chapters: '.$seen[$id].' and '.$c['id'].'.';
+                    $out[] = __('Flow :id is in two chapters: :seen and :id_2.', ['id' => $id, 'seen' => $seen[$id], 'id_2' => $c['id']]);
                 }
                 $seen[$id] = $c['id'];
             }
         }
         foreach ($all as $id => $def) {
             if (! isset($seen[$id])) {
-                $out[] = 'Flow '.$id.' is in no chapter of the tour.';
+                $out[] = __('Flow :id is in no chapter of the tour.', ['id' => $id]);
 
                 continue;
             }
             $why = $this->unplayable($def);
             if (isset($cannot[$id])) {
                 if ($why === null) {
-                    $out[] = 'Flow '.$id.' is named in `cannot`, and the tour can play it. Take it off that list.';
+                    $out[] = __('Flow :id is named in `cannot`, and the tour can play it. Take it off that list.', ['id' => $id]);
                 } elseif (trim($cannot[$id]) === '') {
-                    $out[] = 'Flow '.$id.' is named in `cannot` with no reason key.';
+                    $out[] = __('Flow :id is named in `cannot` with no reason key.', ['id' => $id]);
                 }
             } elseif ($why !== null) {
                 $out[] = 'Flow '.$id.' '.$why;
@@ -286,7 +286,7 @@ final class FlowTour
         $raw = is_file($this->pagesFile()) ? json_decode((string) file_get_contents($this->pagesFile()), true) : null;
         $listed = is_array($raw['families'] ?? null) ? $raw['families'] : null;
         if ($listed === null) {
-            return ['The page-family file lists no family ('.$this->pagesFile().').'];
+            return [__('The page-family file lists no family (:pages_file).', ['pages_file' => $this->pagesFile()])];
         }
         $out = [];
         $order = $this->order();
@@ -294,27 +294,27 @@ final class FlowTour
         foreach ($built as $family) {
             $entry = $listed[$family] ?? null;
             if (! is_array($entry)) {
-                $out[] = 'Page family '.$family.' has no tour and no listed reason.';
+                $out[] = __('Page family :family has no tour and no listed reason.', ['family' => $family]);
 
                 continue;
             }
             $tours = array_values(array_filter((array) ($entry['tours'] ?? []), 'is_string'));
             $reason = is_string($entry['reason'] ?? null) ? trim($entry['reason']) : '';
             if ($tours === [] && $reason === '') {
-                $out[] = 'Page family '.$family.' has no tour and no listed reason.';
+                $out[] = __('Page family :family has no tour and no listed reason.', ['family' => $family]);
             }
             if ($tours === [] && $reason !== '' && ! in_array($entry['kind'] ?? null, ['tool', 'open'], true)) {
-                $out[] = 'Page family '.$family.' has a reason with no kind (tool or open).';
+                $out[] = __('Page family :family has a reason with no kind (tool or open).', ['family' => $family]);
             }
             foreach ($tours as $id) {
                 if (! in_array($id, $order, true)) {
-                    $out[] = 'Page family '.$family.' names '.$id.', which the tour does not play.';
+                    $out[] = __('Page family :family names :id, which the tour does not play.', ['family' => $family, 'id' => $id]);
                 }
             }
         }
         foreach (array_keys($listed) as $family) {
             if (! in_array($family, $built, true)) {
-                $out[] = 'The page-family file names '.$family.', which is no folder of the pages.';
+                $out[] = __('The page-family file names :family, which is no folder of the pages.', ['family' => $family]);
             }
         }
 

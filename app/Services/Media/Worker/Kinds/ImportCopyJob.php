@@ -68,7 +68,7 @@ class ImportCopyJob implements MediaJobKind
     public function prepare(array $input, ?string $projectId): array|string
     {
         if ($projectId !== null) {
-            return 'An import is started with the command import:media on the box, not from a content project.';
+            return __('An import is started with the command import:media on the box, not from a content project.');
         }
         $checked = LocalSource::check((string) ($input['source'] ?? ''));
         if (! $checked['ok']) {
@@ -76,11 +76,11 @@ class ImportCopyJob implements MediaJobKind
         }
         $dest = NotesImporter::safePath((string) ($input['dest'] ?? ''));
         if ($dest === '' || ! str_starts_with($dest, 'Imported/')) {
-            return 'The import goes into a folder under "Imported" in the media folder.';
+            return __('The import goes into a folder under "Imported" in the media folder.');
         }
         $runId = (string) ($input['run_id'] ?? '');
         if (! Str::isUuid($runId)) {
-            return 'The import run is not known.';
+            return __('The import run is not known.');
         }
 
         return ['source' => $checked['path'], 'dest' => $dest, 'run_id' => $runId];
@@ -104,7 +104,7 @@ class ImportCopyJob implements MediaJobKind
             $source = (string) ($ctx->input['source'] ?? '');
             $checked = LocalSource::check($source);
             if (! $checked['ok'] || $checked['path'] !== $source) {
-                throw new MediaStepFailed('The source folder is no longer on this box. '.($checked['error'] ?? ''));
+                throw new MediaStepFailed(__('The source folder is no longer on this box.').' '.($checked['error'] ?? ''));
             }
             $list = $ctx->workFile(self::LIST);
             if ($ctx->index === 0 || ! is_file($list)) {
@@ -120,7 +120,7 @@ class ImportCopyJob implements MediaJobKind
 
             throw $e;
         } catch (\Throwable $e) {
-            $this->ledger->finish($runId, 'stopped', 'The copy stopped with an error. Run the same line again to go on.');
+            $this->ledger->finish($runId, 'stopped', __('The copy stopped with an error. Run the same line again to go on.'));
 
             throw $e;
         }
@@ -139,11 +139,11 @@ class ImportCopyJob implements MediaJobKind
         $files = LocalSource::files($source, [], $max)['files'];
         $part = $list.'.part';
         if (@file_put_contents($part, $files === [] ? '' : implode("\n", $files)."\n") === false || ! @rename($part, $list)) {
-            throw new MediaStepFailed('The list of files could not be written in the work folder.');
+            throw new MediaStepFailed(__('The list of files could not be written in the work folder.'));
         }
         $count = count($files);
         if ($count === 0) {
-            $this->ledger->finish((string) $ctx->input['run_id'], 'done', 'The folder holds no file.');
+            $this->ledger->finish((string) $ctx->input['run_id'], 'done', __('The folder holds no file.'));
 
             return new MediaStepResult(['count' => 0, 'next' => 0, 'list' => self::listMark([])], null, [], true);
         }
@@ -180,7 +180,7 @@ class ImportCopyJob implements MediaJobKind
                     $dest = $target !== null ? dirname($dest).'/'.basename($target) : $dest;
                     $size = (int) @filesize($real);
                     if ($target !== null && ! FileCopy::fits(dirname($target), $size)) {
-                        throw new MediaStepFailed('There is not enough free space on the disk to copy the next file. Make room, then start the job again. It goes on from that file.');
+                        throw new MediaStepFailed(__('There is not enough free space on the disk to copy the next file. Make room, then start the job again. It goes on from that file.'));
                     }
                     $failed = $target === null ? 'not allowed' : FileCopy::copy($real, $target);
                     if ($failed !== null) {

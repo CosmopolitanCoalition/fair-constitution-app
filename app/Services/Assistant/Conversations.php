@@ -77,11 +77,11 @@ class Conversations
         $rows = $this->pending($conversation)->orderBy('created_at')->orderByDesc('role')->get(['role', 'body', 'created_at']);
         $old = $rows->slice(0, max(0, $rows->count() - self::KEEP))->values();
         if ($old->isEmpty()) {
-            return 'This conversation is short. There is nothing to summarize yet.';
+            return __('This conversation is short. There is nothing to summarize yet.');
         }
         $out = $this->assistant->summarize($userId, $conversation->summary ?? null, $old->map(fn ($m) => ['role' => $m->role, 'text' => $m->body])->all(), $conversation->brain ?? null);
         if (! $out) {
-            return 'No model is connected, or it did not answer. The conversation is unchanged.';
+            return __('No model is connected, or it did not answer. The conversation is unchanged.');
         }
         DB::table('assistant_conversations')->where('id', $conversation->id)->update([
             'summary' => $out['text'], 'summary_through' => $old->last()->created_at, 'compacted_count' => DB::raw('compacted_count + '.$old->count()),

@@ -111,11 +111,11 @@ class ZabbixActs
     {
         $r = $client->post(ZabbixAdapter::ENDPOINT, ['jsonrpc' => '2.0', 'method' => $method, 'params' => $params, 'id' => 1]);
         if (! $r->successful()) {
-            throw new MonitorReadFailed('Zabbix answered with '.$r->status().'.');
+            throw new MonitorReadFailed(__('Zabbix answered with :status.', ['status' => $r->status()]));
         }
         $result = $r->json('result');
         if (! is_array($result)) {
-            throw new MonitorReadFailed('Zabbix refused the request. Check the API token and its rights.');
+            throw new MonitorReadFailed(__('Zabbix refused the request. Check the API token and its rights.'));
         }
 
         return $result;

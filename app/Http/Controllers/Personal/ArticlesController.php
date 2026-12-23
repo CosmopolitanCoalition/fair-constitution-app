@@ -118,7 +118,7 @@ class ArticlesController extends Controller
         $d = $request->validate(['writer_type' => 'required|string|in:'.implode(',', Articles::WRITER_TYPES), 'writer_id' => 'required|uuid']);
         $id = strtolower($d['writer_id']);
         if (! $this->articles->mayWrite($request->user(), $d['writer_type'], $id)) {
-            return response()->json(['message' => 'That writer was not found.'], 404);
+            return response()->json(['message' => __('That writer was not found.')], 404);
         }
 
         return response()->json([

@@ -135,7 +135,7 @@ class ZoneData
             $text = trim((string) ($d[$key] ?? ''));
             $clean = self::ip($text, $family);
             if ($text !== '' && $clean === null) {
-                throw ValidationException::withMessages([$key => 'That is not a valid address.']);
+                throw ValidationException::withMessages([$key => __('That is not a valid address.')]);
             }
             $values[$key] = $clean;
         }
@@ -155,7 +155,7 @@ class ZoneData
                 }
                 $clean = self::ip($text, 4) ?? self::ip($text, 6);
                 if (! Str::isUuid((string) $serverId) || $clean === null) {
-                    throw ValidationException::withMessages(['child_addresses' => 'That is not a valid address.']);
+                    throw ValidationException::withMessages(['child_addresses' => __('That is not a valid address.')]);
                 }
                 $kept[strtolower((string) $serverId)] = $clean;
             }

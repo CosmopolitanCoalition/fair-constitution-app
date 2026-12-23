@@ -62,14 +62,14 @@ class OrgBoardService
     {
         if ($org->board_id !== null) {
             throw new ConstitutionalViolation(
-                'This organization already has a board.',
+                __('This organization already has a board.'),
                 'CGA Forms Catalog (F-ORG-003)'
             );
         }
 
         if ($ownerSeats < 1 || $ownerSeats > 99) {
             throw new ConstitutionalViolation(
-                "Owner-side seats must lie in [1, 99] (got {$ownerSeats}).",
+                __('Owner-side seats must lie in [1, 99] (got :owner_seats).', ['owner_seats' => $ownerSeats]),
                 'Art. III §6 · as implemented'
             );
         }
@@ -251,8 +251,7 @@ class OrgBoardService
     {
         if (! $board->composition_valid && ! in_array($voteType, self::CURE_VOTE_TYPES, true)) {
             throw new ConstitutionalViolation(
-                'This board\'s composition is invalid. Required worker-elected seats are unfilled. '
-                . 'The board cannot act until the curing election seats them (the cure path stays open).',
+                __('This board\'s composition is invalid. Required worker-elected seats are unfilled. The board cannot act until the curing election seats them (the cure path stays open).'),
                 'Art. III §6'
             );
         }
@@ -289,7 +288,7 @@ class OrgBoardService
 
         if ($seated < 2) {
             throw new ConstitutionalViolation(
-                'A joint chair election needs at least two seated board members.',
+                __('A joint chair election needs at least two seated board members.'),
                 'Art. III §6 · as implemented'
             );
         }

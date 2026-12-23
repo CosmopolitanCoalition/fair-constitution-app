@@ -106,7 +106,7 @@ class GroupContactsApiController extends Controller
     private function refuseKitOff(string $type): void
     {
         if (! app(\App\Services\Node\NodeKits::class)->on($type)) {
-            abort(response()->json(['message' => 'This is switched off on this box.', 'kit' => $type], 403));
+            abort(response()->json(['message' => __('This is switched off on this box.'), 'kit' => $type], 403));
         }
     }
 

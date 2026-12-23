@@ -93,6 +93,6 @@ class RestoreBackupJob implements ShouldBeEncrypted, ShouldQueue
 
     public function failed(\Throwable $e): void
     {
-        app(RestoreRuns::class)->update($this->token, ['state' => 'failed', 'problems' => ['The restore stopped. Start it again: it continues where it stopped.'], 'ended_at' => now()->toIso8601String()]);
+        app(RestoreRuns::class)->update($this->token, ['state' => 'failed', 'problems' => [__('The restore stopped. Start it again: it continues where it stopped.')], 'ended_at' => now()->toIso8601String()]);
     }
 }

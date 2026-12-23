@@ -263,12 +263,12 @@ class VideoUploads
     {
         $kind = (string) ($in['kind'] ?? '');
         if (! in_array($kind, self::KINDS, true)) {
-            throw new VideoUploadRefused('bad_kind', 'Choose a film, a sound file or a caption file.');
+            throw new VideoUploadRefused('bad_kind', __('Choose a film, a sound file or a caption file.'));
         }
 
         $total = (int) ($in['total_bytes'] ?? 0);
         if ($total < 1) {
-            throw new VideoUploadRefused('empty', 'This file is empty.');
+            throw new VideoUploadRefused('empty', __('This file is empty.'));
         }
 
         $film = $this->filmFor($in);
@@ -278,10 +278,10 @@ class VideoUploads
         if ($kind !== 'master') {
             $lang = $this->language((string) ($in['filename'] ?? ''), trim((string) ($in['lang'] ?? '')));
             if ($lang === null) {
-                throw new VideoUploadRefused('no_language', 'Choose the language of this file.');
+                throw new VideoUploadRefused('no_language', __('Choose the language of this file.'));
             }
             if (! $film['known']) {
-                throw new VideoUploadRefused('no_film', 'Upload the film first. Then add sound and captions.');
+                throw new VideoUploadRefused('no_film', __('Upload the film first. Then add sound and captions.'));
             }
             $code = $lang['code'];
             $name = $lang['name'];
@@ -317,16 +317,16 @@ class VideoUploads
         }
 
         if ($kind === 'master' && ! (bool) ($in['replace'] ?? false) && $this->masterOnDisk($film)) {
-            throw new VideoUploadRefused('master_exists', 'This film is already on the box. Choose to replace it, or pick another title.');
+            throw new VideoUploadRefused('master_exists', __('This film is already on the box. Choose to replace it, or pick another title.'));
         }
 
         $cap = $this->capFor($kind);
         if ($cap !== null && $total > $cap) {
-            throw new VideoUploadRefused('too_big', 'This file is larger than the limit for its kind.', 422, ['limit_bytes' => $cap]);
+            throw new VideoUploadRefused('too_big', __('This file is larger than the limit for its kind.'), 422, ['limit_bytes' => $cap]);
         }
         $room = $this->roomLeft();
         if ($room !== null && $total > $room) {
-            throw new VideoUploadRefused('no_room', 'The box does not have enough free space for this file.', 422, ['limit_bytes' => $room]);
+            throw new VideoUploadRefused('no_room', __('The box does not have enough free space for this file.'), 422, ['limit_bytes' => $room]);
         }
 
         $id = (string) Str::uuid();
@@ -368,16 +368,16 @@ class VideoUploads
     {
         $size = is_file($chunkPath) ? (int) filesize($chunkPath) : 0;
         if ($size < 1) {
-            throw new VideoUploadRefused('empty', 'This piece of the file is empty.');
+            throw new VideoUploadRefused('empty', __('This piece of the file is empty.'));
         }
         if ($size > $this->chunkBytes()) {
-            throw new VideoUploadRefused('piece_too_big', 'This piece is larger than the box accepts.', 413, ['chunk_bytes' => $this->chunkBytes()]);
+            throw new VideoUploadRefused('piece_too_big', __('This piece is larger than the box accepts.'), 413, ['chunk_bytes' => $this->chunkBytes()]);
         }
 
         // A closed upload gets no waiting file. The check under the lock below
         // is the one that decides between two requests at the same time.
         if (($row->status ?? 'open') !== 'open') {
-            throw new VideoUploadRefused('closed', 'This upload is closed. Start it again.', 409);
+            throw new VideoUploadRefused('closed', __('This upload is closed. Start it again.'), 409);
         }
 
         $part = $this->partPath((string) $row->id);
@@ -385,7 +385,7 @@ class VideoUploads
 
         $handle = @fopen($part, 'c+b');
         if ($handle === false) {
-            throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
+            throw new VideoUploadRefused('disk', __('The box could not write the file.'), 500);
         }
 
         $wrongType = false;
@@ -399,15 +399,15 @@ class VideoUploads
 
             $fresh = DB::table('media_uploads')->where('id', $row->id)->first();
             if ($fresh === null || $fresh->status !== 'open') {
-                throw new VideoUploadRefused('closed', 'This upload is closed. Start it again.', 409);
+                throw new VideoUploadRefused('closed', __('This upload is closed. Start it again.'), 409);
             }
 
             $received = (int) $fresh->received_bytes;
             if ($offset !== $received) {
-                throw new VideoUploadRefused('offset', 'The box waits for another part of the file.', 409, ['received_bytes' => $received]);
+                throw new VideoUploadRefused('offset', __('The box waits for another part of the file.'), 409, ['received_bytes' => $received]);
             }
             if ($received + $size > (int) $fresh->total_bytes) {
-                throw new VideoUploadRefused('too_long', 'The file is longer than its stated size.');
+                throw new VideoUploadRefused('too_long', __('The file is longer than its stated size.'));
             }
 
             if ($received === 0) {
@@ -429,7 +429,7 @@ class VideoUploads
 
                 if ($copied !== $size) {
                     ftruncate($handle, $received);
-                    throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
+                    throw new VideoUploadRefused('disk', __('The box could not write the file.'), 500);
                 }
 
                 $received += $size;
@@ -592,7 +592,7 @@ class VideoUploads
         if ($videoId !== '') {
             $record = $this->catalogRecord($videoId);
             if ($record === null || ! $this->safeFolder((string) ($record['subject'] ?? ''))) {
-                throw new VideoUploadRefused('no_film', 'This film is not in the library.');
+                throw new VideoUploadRefused('no_film', __('This film is not in the library.'));
             }
 
             return [
@@ -609,13 +609,13 @@ class VideoUploads
         $subject = $this->subject((string) ($in['subject'] ?? ''), $title);
         $slug = Str::slug($subject);
         if ($title === '' || $subject === '' || $slug === '') {
-            throw new VideoUploadRefused('bad_name', 'Give the film a title with letters or digits.');
+            throw new VideoUploadRefused('bad_name', __('Give the film a title with letters or digits.'));
         }
 
         $id = 'v-'.$slug;
         // The id and the folder name are database columns with a fixed length.
         if (strlen($id) > self::ID_MAX || mb_strlen($subject) > self::SUBJECT_MAX) {
-            throw new VideoUploadRefused('long_name', 'This title is too long. Use a shorter title.');
+            throw new VideoUploadRefused('long_name', __('This title is too long. Use a shorter title.'));
         }
 
         $record = $this->catalogRecord($id);
@@ -734,9 +734,9 @@ class VideoUploads
     private function wrongTypeMessage(string $kind): string
     {
         return match ($kind) {
-            'captions' => 'This is not a caption file. A caption file is a WebVTT file.',
-            'audio'    => 'This is not a sound file. A sound file is an M4A file.',
-            default    => 'This is not a film file. A film is an MP4 file.',
+            'captions' => __('This is not a caption file. A caption file is a WebVTT file.'),
+            'audio'    => __('This is not a sound file. A sound file is an M4A file.'),
+            default    => __('This is not a film file. A film is an MP4 file.'),
         };
     }
 
@@ -758,7 +758,7 @@ class VideoUploads
         if (! is_file($part) || (int) filesize($part) !== $total) {
             $this->stop($row);
 
-            throw new VideoUploadRefused('broken', 'The file did not arrive whole. Send it again.', 409);
+            throw new VideoUploadRefused('broken', __('The file did not arrive whole. Send it again.'), 409);
         }
 
         // A caption file is text. The limit for captions is small, so the
@@ -773,7 +773,7 @@ class VideoUploads
         if (! $this->safeFolder($subject) || ($kind !== 'master' && ($name === '' || basename($name) !== $name))) {
             $this->stop($row);
 
-            throw new VideoUploadRefused('bad_name', 'Give the film a title with letters or digits.');
+            throw new VideoUploadRefused('bad_name', __('Give the film a title with letters or digits.'));
         }
 
         $record = $this->catalogRecord($videoId);
@@ -785,7 +785,7 @@ class VideoUploads
         if (! $this->moveInto($part, $dest)) {
             $this->stop($row);
 
-            throw new VideoUploadRefused('disk', 'The box could not write the file.', 500);
+            throw new VideoUploadRefused('disk', __('The box could not write the file.'), 500);
         }
 
         DB::transaction(function () use ($row, $record, $videoId, $subject, $masterName, $kind, $name): void {

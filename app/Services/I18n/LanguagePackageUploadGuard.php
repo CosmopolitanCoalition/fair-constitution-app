@@ -93,7 +93,7 @@ class LanguagePackageUploadGuard
             return $this->inspectJson($path, $originalName);
         }
 
-        return $this->refuse('A language package is a .zip file or one .json file from it.');
+        return $this->refuse(__('A language package is a .zip file or one .json file from it.'));
     }
 
     /**
@@ -104,14 +104,14 @@ class LanguagePackageUploadGuard
     public function inspectJson(string $path, string $originalName): array
     {
         if (preg_match(self::SINGLE_JSON_NAME, $originalName) !== 1) {
-            return $this->refuse('The file name may hold only letters, digits, "-" and "_", then .json.');
+            return $this->refuse(__('The file name may hold only letters, digits, "-" and "_", then .json.'));
         }
         $size = is_file($path) ? (int) filesize($path) : -1;
         if ($size < 0) {
-            return $this->refuse('The uploaded file could not be read.');
+            return $this->refuse(__('The uploaded file could not be read.'));
         }
         if ($size > $this->maxUploadBytes || $size > $this->maxEntryBytes) {
-            return $this->refuse('The file is larger than the size bound.');
+            return $this->refuse(__('The file is larger than the size bound.'));
         }
 
         return ['ok' => true, 'reason' => null, 'files' => 1, 'bytes' => $size];
@@ -125,24 +125,24 @@ class LanguagePackageUploadGuard
     public function inspectZip(string $path): array
     {
         if (! class_exists(\ZipArchive::class)) {
-            return $this->refuse('This box cannot read zip files.');
+            return $this->refuse(__('This box cannot read zip files.'));
         }
         $size = is_file($path) ? (int) filesize($path) : -1;
         if ($size < 0) {
-            return $this->refuse('The uploaded file could not be read.');
+            return $this->refuse(__('The uploaded file could not be read.'));
         }
         if ($size > $this->maxUploadBytes) {
-            return $this->refuse('The zip is larger than the size bound.');
+            return $this->refuse(__('The zip is larger than the size bound.'));
         }
 
         $zip = new \ZipArchive();
         if ($zip->open($path) !== true) {
-            return $this->refuse('The file is not a zip that can be read.');
+            return $this->refuse(__('The file is not a zip that can be read.'));
         }
 
         try {
             if ($zip->numFiles > $this->maxFiles) {
-                return $this->refuse('The zip holds more files than the bound allows.');
+                return $this->refuse(__('The zip holds more files than the bound allows.'));
             }
 
             $files = 0;
@@ -150,17 +150,17 @@ class LanguagePackageUploadGuard
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $stat = $zip->statIndex($i);
                 if (! is_array($stat)) {
-                    return $this->refuse('An entry of the zip could not be read.');
+                    return $this->refuse(__('An entry of the zip could not be read.'));
                 }
                 $raw = (string) $stat['name'];
                 $name = str_replace('\\', '/', $raw);
 
                 if ($this->leavesFolder($raw, $name)) {
-                    return $this->refuse('A file in the zip has a path that leaves the package folder.');
+                    return $this->refuse(__('A file in the zip has a path that leaves the package folder.'));
                 }
                 if (str_ends_with($name, '/')) {
                     if (preg_match(self::DIR_NAME, $name) !== 1) {
-                        return $this->refuse('The zip holds a folder that is not part of a language package.');
+                        return $this->refuse(__('The zip holds a folder that is not part of a language package.'));
                     }
 
                     continue;
@@ -171,17 +171,17 @@ class LanguagePackageUploadGuard
 
                 $entryBytes = (int) ($stat['size'] ?? 0);
                 if ($entryBytes > $this->maxEntryBytes) {
-                    return $this->refuse('One file in the zip is larger than the size bound.');
+                    return $this->refuse(__('One file in the zip is larger than the size bound.'));
                 }
                 $total += $entryBytes;
                 if ($total > $this->maxUnpackedBytes) {
-                    return $this->refuse('The zip unpacks to more than the size bound.');
+                    return $this->refuse(__('The zip unpacks to more than the size bound.'));
                 }
                 $files++;
             }
 
             if ($files === 0) {
-                return $this->refuse('The zip holds no package file.');
+                return $this->refuse(__('The zip holds no package file.'));
             }
 
             return ['ok' => true, 'reason' => null, 'files' => $files, 'bytes' => $total];

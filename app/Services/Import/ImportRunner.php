@@ -48,14 +48,14 @@ class ImportRunner
             return ['ok' => false, 'state' => 'refused', 'message' => $checked['error']] + $empty;
         }
         if (! $this->ledger->ready()) {
-            return ['ok' => false, 'state' => 'refused', 'message' => 'This box needs a database update before it can import. Run: php artisan migrate'] + $empty;
+            return ['ok' => false, 'state' => 'refused', 'message' => __('This box needs a database update before it can import. Run: php artisan migrate')] + $empty;
         }
         $root = $checked['path'];
         $userId = (string) $user->getKey();
         $listed = LocalSource::files($root, $kind->endings(), self::maxFiles());
         $files = $listed['files'];
         if ($listed['more']) {
-            $say('The folder holds more than '.self::maxFiles().' files. This run reads the first '.self::maxFiles().' in name order.');
+            $say(__('The folder holds more than :value files. This run reads the first :value in name order.', ['value' => self::maxFiles()]));
         }
 
         $runId = null;
@@ -72,9 +72,9 @@ class ImportRunner
                 $this->ledger->reopen($runId);
                 if ($next > count($files) || $saved['mark'] !== self::mark($files, $next)) {
                     $next = 0;
-                    $say('The folder changed since the run stopped. This run reads every file again. An item brought in before is not written twice.');
+                    $say(__('The folder changed since the run stopped. This run reads every file again. An item brought in before is not written twice.'));
                 } else {
-                    $say('Going on with the run that was stopped, from file '.($next + 1).' of '.count($files).'.');
+                    $say(__('Going on with the run that was stopped, from file :next of :count.', ['next' => $next + 1, 'count' => count($files)]));
                 }
             } else {
                 $runId = $this->ledger->start($userId, $kind->kind(), $root, false);
@@ -110,7 +110,7 @@ class ImportRunner
             $real = LocalSource::resolve($root, $rel);
             $text = $real !== null ? LocalSource::read($real, $kind->maxBytes()) : null;
             if ($text === null) {
-                $ctx->refuse($rel.': the file could not be read, or it is larger than '.self::size($kind->maxBytes()).'.');
+                $ctx->refuse(__(':rel: the file could not be read, or it is larger than :max_bytes.', ['rel' => $rel, 'max_bytes' => self::size($kind->maxBytes())]));
             } else {
                 try {
                     $problem = $kind->read($user, is_file($root) ? dirname($root) : $root, $rel, $text, $ctx);
@@ -119,7 +119,7 @@ class ImportRunner
                     }
                 } catch (\Throwable $e) {
                     report($e);
-                    $ctx->refuse($rel.': the file stopped with an error.');
+                    $ctx->refuse(__(':rel: the file stopped with an error.', ['rel' => $rel]));
                 }
             }
             $seen++;
@@ -131,19 +131,19 @@ class ImportRunner
 
         if ($stopped) {
             $flush($next + $seen);
-            $message = 'Stopped after '.$seen.' files. Run the same line again to go on.';
+            $message = __('Stopped after :seen files. Run the same line again to go on.', ['seen' => $seen]);
             if ($runId !== null) {
                 $this->ledger->finish($runId, 'stopped', $message);
             }
         } else {
             if ($runId !== null) {
                 $flush($total);
-                $this->ledger->finish($runId, 'done', $ctx->refused > 0 ? $ctx->refused.' items could not be brought in.' : null);
+                $this->ledger->finish($runId, 'done', $ctx->refused > 0 ? __(':refused items could not be brought in.', ['refused' => $ctx->refused]) : null);
                 $this->state->clear($userId, $kind->kind(), $root);
             }
             $message = $dry
-                ? 'Dry run: '.$ctx->written.' items would be written, '.$ctx->skipped.' were brought in before. Nothing was written.'
-                : 'Done: '.$ctx->written.' items written, '.$ctx->skipped.' were brought in before, '.$ctx->refused.' could not be brought in.';
+                ? __('Dry run: :written items would be written, :skipped were brought in before. Nothing was written.', ['written' => $ctx->written, 'skipped' => $ctx->skipped])
+                : __('Done: :written items written, :skipped were brought in before, :refused could not be brought in.', ['written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused]);
         }
         $totals = $runId !== null ? $this->ledger->run($runId) : null;
 
@@ -174,8 +174,7 @@ class ImportRunner
         $elapsed = microtime(true) - $began;
         $left = $done > 0 && $of > $done ? $elapsed / $done * ($of - $done) : 0.0;
 
-        return sprintf('Files %d of %d. %s %d, before %d, refused %d. %.1f s, about %.0f s left.',
-            $done, $of, $dry ? 'Would write' : 'Written', $ctx->written, $ctx->skipped, $ctx->refused, $elapsed, $left);
+        return __('Files :done of :of. :value :written, before :skipped, refused :refused. :elapsed s, about :left s left.', ['done' => $done, 'of' => $of, 'value' => $dry ? 'Would write' : 'Written', 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused, 'elapsed' => sprintf('%.1f', $elapsed), 'left' => sprintf('%.0f', $left)]);
     }
 
     public static function size(int $bytes): string

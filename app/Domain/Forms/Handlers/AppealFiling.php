@@ -134,7 +134,7 @@ class AppealFiling implements FormHandler
             'judiciary_id' => $appellateJudiciaryId,
             'jurisdiction_id' => (string) $original->jurisdiction_id,
             'kind' => (string) $original->kind,
-            'title' => 'Appeal of '.$original->docket_no,
+            'title' => __('Appeal of :docket_no', ['docket_no' => $original->docket_no]),
             'statement_of_claim' => $claim,
             'filed_via_form' => 'F-IND-027',
             'filed_by_user_id' => (string) $actor->getKey(),

@@ -117,9 +117,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            'Constitutional challenge filed: any inhabitant may file; no standing gatekeeper beyond '
-            .'jurisdictional association. The court hears it and, on a finding, the Art. IV §5 windows open '
-            .'(F-IND-016 · Art. IV §5).'
+            __('Constitutional challenge filed: any inhabitant may file; no standing gatekeeper beyond jurisdictional association. The court hears it and, on a finding, the Art. IV §5 windows open (F-IND-016 · Art. IV §5).')
         );
     }
 
@@ -789,7 +787,7 @@ class ChallengeController extends Controller
             ->get(['id', 'act_number', 'title', 'jurisdiction_id'])
             ->map(fn (Law $law) => [
                 'id' => (string) $law->id,
-                'label' => $law->title !== null ? "Act {$law->act_number}: {$law->title}" : "Act {$law->act_number}",
+                'label' => $law->title !== null ? __('Act :act_number: :title', ['act_number' => $law->act_number, 'title' => $law->title]) : __('Act :act_number', ['act_number' => $law->act_number]),
                 'jurisdiction_id' => (string) $law->jurisdiction_id,
             ])
             ->values()

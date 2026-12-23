@@ -153,13 +153,7 @@ class OrgConversionService
             $legislature,
             Law::KIND_ORDINARY,
             'Monopoly Acquisition Act: ' . $org->name,
-            sprintf(
-                "Finding: %s. The legislature acquires %s for the public (Art. III §5). Fair-market floor: %s.\n\nValuation basis: %s",
-                (string) $payload['finding'],
-                $org->name,
-                number_format((float) $payload['fair_market_floor'], 2),
-                (string) $payload['fair_market_basis']
-            ),
+            __("Finding: :finding. The legislature acquires :name for the public (Art. III §5). Fair-market floor: :fair_market_floor.\n\nValuation basis: :fair_market_basis", ['finding' => (string) $payload['finding'], 'name' => $org->name, 'fair_market_floor' => number_format((float) $payload['fair_market_floor'], 2), 'fair_market_basis' => (string) $payload['fair_market_basis']]),
             $vote,
         );
 
@@ -299,9 +293,9 @@ class OrgConversionService
         // Bulk dedication of all acquired IP (Art. III §5).
         app(CgcIpRegisterService::class)->dedicate(
             $org,
-            'All intellectual property acquired with ' . $org->name,
+            __('All intellectual property acquired with :name', ['name' => $org->name]),
             'other',
-            'Bulk dedication at monopoly acquisition: every acquired work enters the public domain, irreversibly.',
+            __('Bulk dedication at monopoly acquisition: every acquired work enters the public domain, irreversibly.'),
             'F-LEG-026',
             $actor?->getKey() !== null ? (string) $actor->getKey() : null,
         );
@@ -429,14 +423,14 @@ class OrgConversionService
                     $legislature,
                     Law::KIND_ORDINARY,
                     'CGC Dissolution Act: ' . $org->name,
-                    'Wind-down of ' . $org->name . ' by legislative act (WF-ORG-10, system actor).',
+                    __('Wind-down of :name by legislative act (WF-ORG-10, system actor).', ['name' => $org->name]),
                     $vote,
                 );
 
                 // CGC flag drops FIRST so the voluntary-dissolution
                 // internals accept the system wind-down; dedications stand.
                 $org->forceFill(['is_cgc' => false])->save();
-                $this->registry->dissolve($org, null, 'Dissolved by legislative act (F-LEG-027).');
+                $this->registry->dissolve($org, null, __('Dissolved by legislative act (F-LEG-027).'));
                 $org->forceFill(['is_cgc' => true])->save();
 
                 return ['laws', (string) $law->id];
@@ -447,14 +441,7 @@ class OrgConversionService
                     $legislature,
                     Law::KIND_ORDINARY,
                     'CGC Sale Act: ' . $org->name,
-                    sprintf(
-                        'Sale of %s to %s %s at recorded consideration %s. Existing public-domain dedications are '
-                        . 'IRREVERSIBLE and survive the sale (Art. III §5); works produced after privatization follow private rules.',
-                        $org->name,
-                        rtrim((string) $payload['buyer_type'], 's'),
-                        (string) $payload['buyer_id'],
-                        number_format((float) $payload['consideration'], 2)
-                    ),
+                    __('Sale of :name to :buyer_type :buyer_id at recorded consideration :consideration. Existing public-domain dedications are IRREVERSIBLE and survive the sale (Art. III §5); works produced after privatization follow private rules.', ['name' => $org->name, 'buyer_type' => rtrim((string) $payload['buyer_type'], 's'), 'buyer_id' => (string) $payload['buyer_id'], 'consideration' => number_format((float) $payload['consideration'], 2)]),
                     $vote,
                 );
 

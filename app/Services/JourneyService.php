@@ -184,7 +184,7 @@ class JourneyService
 
         if ($step < 0 || $step >= count($journey['steps'])) {
             throw ValidationException::withMessages([
-                'step' => "Journey [{$journeyId}] has no step {$step}.",
+                'step' => __('Journey [:journey_id] has no step :step.', ['journey_id' => $journeyId, 'step' => $step]),
             ]);
         }
         if (! in_array($step, $this->recordedSteps($user, $journeyId), true)) {
@@ -207,7 +207,7 @@ class JourneyService
 
         throw ValidationException::withMessages([
             'step' => $progress?->completed_at !== null
-                ? 'This journey is complete: its steps are frozen on your record.'
+                ? __('This journey is complete: its steps are frozen on your record.')
                 : self::NOT_ON_RECORD,
         ]);
     }
@@ -345,13 +345,13 @@ class JourneyService
 
         if (! is_array($journey)) {
             throw ValidationException::withMessages([
-                'journey' => "Unknown journey [{$journeyId}].",
+                'journey' => __('Unknown journey [:journey_id].', ['journey_id' => $journeyId]),
             ]);
         }
 
         if (($journey['status'] ?? null) !== 'live') {
             throw ValidationException::withMessages([
-                'journey' => "Journey [{$journeyId}] is not live yet. Planned journeys cannot be marked.",
+                'journey' => __('Journey [:journey_id] is not live yet. Planned journeys cannot be marked.', ['journey_id' => $journeyId]),
             ]);
         }
 

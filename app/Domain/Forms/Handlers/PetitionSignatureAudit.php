@@ -57,7 +57,7 @@ class PetitionSignatureAudit implements FormHandler
 
         if ($petition === null) {
             throw new ConstitutionalViolation(
-                'F-ELB-005 targets an unknown petition.',
+                __('F-ELB-005 targets an unknown petition.'),
                 'CGA Forms Catalog (F-ELB-005)'
             );
         }

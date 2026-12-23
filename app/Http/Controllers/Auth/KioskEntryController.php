@@ -25,15 +25,15 @@ class KioskEntryController extends Controller
         if (! Cache::add('kiosk-ticket:'.hash('sha256', (string) $request->query('signature')), 1, 150)) {
             $owner = \Illuminate\Support\Str::isUuid((string) $request->query('key')) ? DB::table('api_keys')->where('id', (string) $request->query('key'))->value('user_id') : null;
             app(\App\Services\Auth\SecretTries::class)->record('kiosk_ticket', 'wrong', (string) $request->query('key'), $request, $owner !== null ? (string) $owner : null);
-            abort(403, 'This link was already used.');
+            abort(403, __('This link was already used.'));
         }
         $key = DB::table('api_keys')->where('id', (string) $request->query('key'))->whereNull('revoked_at')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->first();
-        abort_unless($key && in_array('kiosk:login', json_decode($key->scopes, true) ?: [], true), 403, 'This key cannot sign in a display.');
+        abort_unless($key && in_array('kiosk:login', json_decode($key->scopes, true) ?: [], true), 403, __('This key cannot sign in a display.'));
         // Lane pair-surfaces (W-0532): the link opens a screen only while its device is still paired at level S2 or more.
-        abort_if(app(\App\Services\Devices\DeviceIdentity::class)->proveScope((string) $key->id, 'kiosk:login') !== null, 403, 'This device may not open a screen.');
+        abort_if(app(\App\Services\Devices\DeviceIdentity::class)->proveScope((string) $key->id, 'kiosk:login') !== null, 403, __('This device may not open a screen.'));
         $user = User::query()->find($key->user_id);
-        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 403, 'Account unavailable.');
+        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 403, __('Account unavailable.'));
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();

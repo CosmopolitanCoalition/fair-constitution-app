@@ -93,10 +93,10 @@ class BroadcastController extends Controller
     {
         $b = DB::table('room_broadcasts')->where('id', $id)->where('user_id', $r->user()->id)->where('source', 'browser')->first();
         abort_unless($b, 404);
-        abort_if($b->status === 'ended', 410, 'The broadcast has ended.');
+        abort_if($b->status === 'ended', 410, __('The broadcast has ended.'));
         $bytes = (string) $r->getContent();
         abort_if($bytes === '' || strlen($bytes) > 16 * 1024 * 1024, 422);
-        abort_unless($this->broadcasts->chunk($b, $bytes), 503, 'The stream server is not taking the broadcast.');
+        abort_unless($this->broadcasts->chunk($b, $bytes), 503, __('The stream server is not taking the broadcast.'));
 
         return response()->noContent();
     }

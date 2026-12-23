@@ -19,6 +19,6 @@ class BallotRewrapFailed extends RuntimeException
         public readonly ?string $raceId,
         public readonly string $reason,
     ) {
-        parent::__construct("Ballot-key re-wrap refused for election {$electionId}: {$reason}");
+        parent::__construct(__('Ballot-key re-wrap refused for election :election_id: :reason', ['election_id' => $electionId, 'reason' => $reason]));
     }
 }

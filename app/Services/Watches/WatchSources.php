@@ -46,7 +46,7 @@ class WatchSources
                 default => ['say' => WatchWords::QUESTION],
             };
         } catch (\Throwable) {
-            return ['say' => 'The service did not answer. Try again in a moment.'];
+            return ['say' => __('The service did not answer. Try again in a moment.')];
         }
     }
 
@@ -65,7 +65,7 @@ class WatchSources
                 'device' => $this->readDevice($w),
                 'timer' => $this->readTimer($w),
                 'calendar' => $this->readEvent($w),
-                default => self::gone('The watch has a source this box does not know.'),
+                default => self::gone(__('The watch has a source this box does not know.')),
             };
         } catch (\Throwable) {
             return ['value' => null, 'gone' => null, 'error' => true, 'down' => true];
@@ -91,7 +91,7 @@ class WatchSources
             ]]);
             $items = $r->successful() ? $r->json('result') : null;
             if (! is_array($items)) {
-                return ['say' => 'The monitoring service did not answer. Try again in a moment.'];
+                return ['say' => __('The monitoring service did not answer. Try again in a moment.')];
             }
             $items = array_values(array_filter($items, fn ($i) => is_array($i) && in_array((string) ($i['value_type'] ?? '0'), ['0', '3'], true)
                 && ($host === null || str_contains(SpokenTasks::words((string) ($i['hosts'][0]['name'] ?? '')), $host))));
@@ -113,7 +113,7 @@ class WatchSources
         if ($ha !== null) {
             $states = $this->states($ha);
             if ($states === null) {
-                return ['say' => 'Home Assistant did not answer. Try again in a moment.'];
+                return ['say' => __('Home Assistant did not answer. Try again in a moment.')];
             }
             $numeric = array_values(array_filter($states, fn ($s) => is_numeric($s['state'] ?? null)));
             $pick = $this->pick($numeric, $subject, fn ($s) => self::entityName($s), fn ($s) => self::entityName($s));
@@ -128,10 +128,10 @@ class WatchSources
             }
         }
         if (! $hasZabbix && ! $hasHa) {
-            return ['say' => 'Nothing connected can measure '.$subject.'. Connect a monitoring service or Home Assistant under Connected services.'];
+            return ['say' => __('Nothing connected can measure :subject. Connect a monitoring service or Home Assistant under Connected services.', ['subject' => $subject])];
         }
 
-        return ['say' => 'I found no measure called '.$subject.'.'];
+        return ['say' => __('I found no measure called :subject.', ['subject' => $subject])];
     }
 
     /** A device or sensor state through Home Assistant. */
@@ -143,18 +143,18 @@ class WatchSources
             return ['say' => $no];
         }
         if (! $hasHa || $ha === null) {
-            return ['say' => 'I can read devices and sensors through Home Assistant. It is not connected. Connect it under Connected services.'];
+            return ['say' => __('I can read devices and sensors through Home Assistant. It is not connected. Connect it under Connected services.')];
         }
         $states = $this->states($ha);
         if ($states === null) {
-            return ['say' => 'Home Assistant did not answer. Try again in a moment.'];
+            return ['say' => __('Home Assistant did not answer. Try again in a moment.')];
         }
         $pick = $this->pick($states, $subject, fn ($s) => self::entityName($s), fn ($s) => self::entityName($s));
         if (isset($pick['say'])) {
             return $pick;
         }
         if ($pick === []) {
-            return ['say' => 'I do not know a device or sensor called '.$subject.'.'];
+            return ['say' => __('I do not know a device or sensor called :subject.', ['subject' => $subject])];
         }
         $s = $pick['item'];
 
@@ -166,20 +166,20 @@ class WatchSources
     private function timer(string $uid, string $subject): array
     {
         if (! Timers::ready()) {
-            return ['say' => 'This box has no timers yet.'];
+            return ['say' => __('This box has no timers yet.')];
         }
         if (! $this->access->decide($uid, 'tmr_timers')['allowed']) {
-            return ['say' => 'The assistant may not use your timers. You can change that under This box.'];
+            return ['say' => __('The assistant may not use your timers. You can change that under This box.')];
         }
         $rows = DB::table('person_timers')->where('user_id', $uid)->whereIn('status', Timers::ACTIVE)->orderBy('ends_at')->limit(Timers::MAX_ACTIVE)->get(['id', 'kind', 'name', 'ends_at']);
         $items = array_map(fn ($r) => (array) $r, $rows->all());
         if ($items === []) {
-            return ['say' => 'You have no timer running.'];
+            return ['say' => __('You have no timer running.')];
         }
         $label = fn ($r) => trim(($r['name'] !== '' ? $r['name'].' ' : '').$r['kind']);
         if ($subject === '') {
             if (count($items) > 1) {
-                return ['say' => 'Which one? You have: '.implode(', ', array_map($label, $items)).'.'];
+                return ['say' => __('Which one? You have: :label.', ['label' => implode(', ', array_map($label, $items))])];
             }
             $r = $items[0];
         } else {
@@ -188,7 +188,7 @@ class WatchSources
                 return $pick;
             }
             if ($pick === []) {
-                return ['say' => 'You have no timer called '.$subject.'.'];
+                return ['say' => __('You have no timer called :subject.', ['subject' => $subject])];
             }
             $r = $pick['item'];
         }
@@ -203,7 +203,7 @@ class WatchSources
             return ['say' => $no];
         }
         if (! Schema::hasTable('personal_events')) {
-            return ['say' => 'This box has no calendar yet.'];
+            return ['say' => __('This box has no calendar yet.')];
         }
         $q = DB::table('personal_events')->where('user_id', $uid)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
             ->where('starts_at', '>', now())->orderBy('starts_at');
@@ -213,7 +213,7 @@ class WatchSources
         }
         $e = $q->first(['id', 'title', 'starts_at']);
         if (! $e) {
-            return ['say' => 'I found no coming event called '.$subject.' on your calendar.'];
+            return ['say' => __('I found no coming event called :subject on your calendar.', ['subject' => $subject])];
         }
 
         return ['source' => ['kind' => 'calendar', 'provider' => null, 'ref' => (string) $e->id, 'name' => (string) $e->title,
@@ -224,10 +224,10 @@ class WatchSources
     {
         [$client, $no, $connected] = $this->open((string) $w->user_id, (string) $w->source_provider);
         if (! $connected) {
-            return self::gone('Its monitoring connection was removed.');
+            return self::gone(__('Its monitoring connection was removed.'));
         }
         if ($no !== null || $client === null) {
-            return self::gone($no ?? 'The monitoring connection cannot be opened.');
+            return self::gone($no ?? __('The monitoring connection cannot be opened.'));
         }
         $r = $client->post('/api_jsonrpc.php', ['jsonrpc' => '2.0', 'method' => 'item.get', 'id' => 1, 'params' => [
             'output' => ['itemid', 'name', 'lastvalue', 'units'], 'itemids' => [(string) $w->source_ref],
@@ -237,7 +237,7 @@ class WatchSources
             return ['value' => null, 'gone' => null, 'error' => true, 'down' => true];
         }
         if ($result === []) {
-            return self::gone('The measure is no longer in the monitoring service.');
+            return self::gone(__('The measure is no longer in the monitoring service.'));
         }
         $value = $result[0]['lastvalue'] ?? null;
 
@@ -248,14 +248,14 @@ class WatchSources
     {
         [$client, $no, $connected] = $this->open((string) $w->user_id, (string) $w->source_provider);
         if (! $connected) {
-            return self::gone('Its Home Assistant connection was removed.');
+            return self::gone(__('Its Home Assistant connection was removed.'));
         }
         if ($no !== null || $client === null) {
-            return self::gone($no ?? 'The Home Assistant connection cannot be opened.');
+            return self::gone($no ?? __('The Home Assistant connection cannot be opened.'));
         }
         $r = $client->get('/api/states/'.rawurlencode((string) $w->source_ref));
         if ($r->status() === 404) {
-            return self::gone('The device is no longer in Home Assistant.');
+            return self::gone(__('The device is no longer in Home Assistant.'));
         }
         if (! $r->successful()) {
             return ['value' => null, 'gone' => null, 'error' => true, 'down' => true];
@@ -271,11 +271,11 @@ class WatchSources
     private function readTimer(object $w): array
     {
         if (! Timers::ready()) {
-            return self::gone('This box has no timers any more.');
+            return self::gone(__('This box has no timers any more.'));
         }
         $t = DB::table('person_timers')->where('id', $w->source_ref)->where('user_id', $w->user_id)->first(['status']);
         if (! $t || $t->status === 'cancelled') {
-            return self::gone('The timer was cancelled.');
+            return self::gone(__('The timer was cancelled.'));
         }
 
         return ['value' => in_array($t->status, ['ringing', 'done', 'dismissed'], true) ? 'ended' : 'running', 'gone' => null, 'error' => false];
@@ -287,11 +287,11 @@ class WatchSources
             return self::gone($no);
         }
         if (! Schema::hasTable('personal_events')) {
-            return self::gone('This box has no calendar any more.');
+            return self::gone(__('This box has no calendar any more.'));
         }
         $e = DB::table('personal_events')->where('id', $w->source_ref)->where('user_id', $w->user_id)->first(['starts_at', 'status', 'deleted_at']);
         if (! $e || $e->deleted_at !== null || $e->status === 'cancelled') {
-            return self::gone('The event was removed from your calendar.');
+            return self::gone(__('The event was removed from your calendar.'));
         }
 
         return ['value' => Carbon::parse((string) $e->starts_at)->utc()->toIso8601String(), 'gone' => null, 'error' => false];
@@ -318,7 +318,7 @@ class WatchSources
         if ($client === null) {
             $name = (string) (Integrations::provider($provider)['name'] ?? $provider);
 
-            return [null, $no ?? 'Your assistant may not use '.$name.'.', true];
+            return [null, $no ?? __('Your assistant may not use :name.', ['name' => $name]), true];
         }
 
         return [$client, null, true];
@@ -370,7 +370,7 @@ class WatchSources
         }
         $names = array_slice(array_unique(array_map(fn ($i) => (string) $labelOf($i), $near)), 0, 4);
 
-        return ['say' => 'I found more than one: '.implode(', ', $names).'. Which one should I watch?'];
+        return ['say' => __('I found more than one: :names. Which one should I watch?', ['names' => implode(', ', $names)])];
     }
 
     /** @return array{value: null, gone: string, error: bool} */

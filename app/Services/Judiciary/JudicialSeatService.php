@@ -404,12 +404,8 @@ class JudicialSeatService
 
             $certSpecs[] = [
                 'kind'  => 'certification',
-                'title' => sprintf('Judge seated - court %s, seat %d', (string) $judiciary->id, (int) $seat->seat_number),
-                'body'  => sprintf(
-                    'Appointee %s consented by majority of all serving (F-LEG-021) and seated '
-                    .'(judicial appointment, %s - Art. IV Sec 1 / Art. II Sec 9; CLK-09 armed at %s).',
-                    $uid, \App\Support\RestOfTerm::length($seatEnds, $ends, $years), $endsOn
-                ),
+                'title' => __('Judge seated - court :judiciary_id, seat :seat_number', ['judiciary_id' => (string) $judiciary->id, 'seat_number' => (int) $seat->seat_number]),
+                'body'  => __('Appointee :uid consented by majority of all serving (F-LEG-021) and seated (judicial appointment, :seat_ends - Art. IV Sec 1 / Art. II Sec 9; CLK-09 armed at :ends_on).', ['uid' => $uid, 'seat_ends' => \App\Support\RestOfTerm::length($seatEnds, $ends, $years), 'ends_on' => $endsOn]),
                 'attrs' => [
                     'actor_user_id'   => $uid,
                     'jurisdiction_id' => (string) $judiciary->jurisdiction_id,

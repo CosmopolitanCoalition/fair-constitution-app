@@ -89,15 +89,15 @@ class ToolDrafts
     public function draft(string $userId, array $d, string $by = 'person'): array|string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before a tool can be drafted.';
+            return __('This box needs a database update before a tool can be drafted.');
         }
         $name = trim((string) preg_replace('/\s+/u', ' ', is_string($d['name'] ?? null) ? $d['name'] : ''));
         $does = trim((string) preg_replace('/\s+/u', ' ', is_string($d['does'] ?? null) ? $d['does'] : ''));
         if ($name === '' || mb_strlen($name) > 60) {
-            return 'Give the tool a name of at most 60 letters.';
+            return __('Give the tool a name of at most 60 letters.');
         }
         if ($does === '' || mb_strlen($does) > 200) {
-            return 'Say in one sentence of at most 200 letters what the tool does.';
+            return __('Say in one sentence of at most 200 letters what the tool does.');
         }
         $phrases = [];
         foreach (is_array($d['phrases'] ?? null) ? $d['phrases'] : [] as $phrase) {
@@ -108,26 +108,26 @@ class ToolDrafts
         }
         $phrases = array_keys($phrases);
         if ($phrases === [] || count($phrases) > self::MAX_PHRASES) {
-            return 'Give one to '.self::MAX_PHRASES.' phrases that start the tool.';
+            return __('Give one to :max_phrases phrases that start the tool.', ['max_phrases' => self::MAX_PHRASES]);
         }
         foreach ($phrases as $words) {
             if (mb_strlen($words) < 4 || mb_strlen($words) > 80 || ! str_contains($words, ' ')) {
-                return 'A phrase has two words or more, and at most 80 letters.';
+                return __('A phrase has two words or more, and at most 80 letters.');
             }
         }
         $routineId = is_string($d['routine_id'] ?? null) ? $d['routine_id'] : '';
         // The tool starts a routine of the same person only. A routine of a household or an organization is not taken.
         $routine = Str::isUuid($routineId) ? DB::table('routines')->where('id', $routineId)->where('user_id', $userId)->whereNull('deleted_at')->first() : null;
         if ($routine === null || (isset($routine->owner_kind) && $routine->owner_kind !== 'person')) {
-            return 'Name one of your own routines. The tool starts that routine.';
+            return __('Name one of your own routines. The tool starts that routine.');
         }
         $mine = DB::table('assistant_tool_drafts')->where('user_id', $userId)->where('status', '!=', self::WITHDRAWN)->limit(self::MAX_PER_PERSON + 1)->get(['phrases']);
         if ($mine->count() >= self::MAX_PER_PERSON) {
-            return 'You keep at most '.self::MAX_PER_PERSON.' drafted tools. Remove one first.';
+            return __('You keep at most :max_per_person drafted tools. Remove one first.', ['max_per_person' => self::MAX_PER_PERSON]);
         }
         foreach ($mine as $other) {
             if (array_intersect($phrases, self::phrasesOf($other->phrases)) !== []) {
-                return 'Another of your drafted tools already starts with one of these phrases.';
+                return __('Another of your drafted tools already starts with one of these phrases.');
             }
         }
         $id = (string) Str::uuid();
@@ -160,9 +160,9 @@ class ToolDrafts
         if ($routine === null) {
             return null;
         }
-        $lines = ['New assistant tool: '.$d->name, (string) $d->does, 'It starts your routine: '.$routine, 'Phrases: '.implode(', ', self::phrasesOf($d->phrases)),
-            $d->drafted_by === 'automation' ? 'Drafted by an automation that holds one of your keys.' : 'Drafted by you.',
-            'The tool is inactive until you approve this request.'];
+        $lines = ['New assistant tool: '.$d->name, (string) $d->does, __('It starts your routine: :routine', ['routine' => $routine]), 'Phrases: '.implode(', ', self::phrasesOf($d->phrases)),
+            $d->drafted_by === 'automation' ? __('Drafted by an automation that holds one of your keys.') : __('Drafted by you.'),
+            __('The tool is inactive until you approve this request.')];
         $card = $this->approvals->create($userId, ['kind' => self::CARD_KIND, 'title' => mb_substr('Publish the tool: '.$d->name, 0, 200),
             'detail' => implode("\n", $lines), 'risk' => 'normal', 'minutes' => self::CARD_MINUTES], $keyId);
         DB::table('assistant_tool_drafts')->where('id', $d->id)->update(['status' => self::DRAFT, 'approval_id' => (string) $card->id, 'updated_at' => now()]);

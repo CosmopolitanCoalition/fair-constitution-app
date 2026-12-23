@@ -244,7 +244,7 @@ class OrgAssets
     public function add(User $user, string $organizationId, string $kind, array $d, ?UploadedFile $file = null): ?string
     {
         if (! in_array($kind, self::KINDS, true)) {
-            return 'Choose a calendar, a task list, a note, a file or a media library.';
+            return __('Choose a calendar, a task list, a note, a file or a media library.');
         }
         if ($problem = $this->refusal($user, $organizationId)) {
             return $problem;
@@ -252,12 +252,12 @@ class OrgAssets
         $now = now();
         $name = trim((string) ($d['name'] ?? ''));
         if ($kind === 'file') {
-            return $file === null ? 'Choose a file first.' : $this->store($user, $organizationId, null, $file, $name);
+            return $file === null ? __('Choose a file first.') : $this->store($user, $organizationId, null, $file, $name);
         }
         if ($kind === 'note') {
             $body = trim((string) ($d['body'] ?? ''));
             if ($body === '') {
-                return 'Write the note first.';
+                return __('Write the note first.');
             }
             $title = trim((string) ($d['title'] ?? ''));
             DB::table('personal_notes')->insert(['id' => (string) Str::uuid(), 'user_id' => null, 'organization_id' => $organizationId, 'section' => 'note',
@@ -266,7 +266,7 @@ class OrgAssets
             return null;
         }
         if ($name === '') {
-            return 'Give it a name first.';
+            return __('Give it a name first.');
         }
         $row = ['id' => (string) Str::uuid(), 'organization_id' => $organizationId, 'created_at' => $now, 'updated_at' => $now];
         match ($kind) {
@@ -287,7 +287,7 @@ class OrgAssets
     public function addItem(User $user, string $organizationId, string $kind, string $parentId, array $d, ?UploadedFile $file = null): ?string
     {
         if (! in_array($kind, ['calendar', 'task_list', 'media_library'], true)) {
-            return 'Nothing is added to this kind of item.';
+            return __('Nothing is added to this kind of item.');
         }
         if ($problem = $this->refusal($user, $organizationId)) {
             return $problem;
@@ -297,18 +297,18 @@ class OrgAssets
         }
         if ($kind === 'media_library') {
             if ($file === null) {
-                return 'Choose a file first.';
+                return __('Choose a file first.');
             }
             $name = HouseholdFiles::safeName(trim((string) ($d['name'] ?? '')) !== '' ? (string) $d['name'] : (string) $file->getClientOriginalName());
             if (PersonalMediaFolder::kind($name) === null) {
-                return 'A media library keeps sound and video files only.';
+                return __('A media library keeps sound and video files only.');
             }
 
             return $this->store($user, $organizationId, $parentId, $file, $name);
         }
         $title = trim((string) ($d['title'] ?? ''));
         if ($title === '') {
-            return 'Give it a title first.';
+            return __('Give it a title first.');
         }
         $now = now();
         if ($kind === 'task_list') {
@@ -321,7 +321,7 @@ class OrgAssets
         $starts = $this->stamp($d['starts_at'] ?? null);
         $ends = $this->stamp($d['ends_at'] ?? null);
         if ($starts === null || $ends === null || $ends <= $starts) {
-            return 'Give a start and an end. The end must be after the start.';
+            return __('Give a start and an end. The end must be after the start.');
         }
         $location = trim((string) ($d['location'] ?? ''));
         DB::table('personal_events')->insert(['id' => (string) Str::uuid(), 'user_id' => null, 'calendar_id' => $parentId, 'title' => mb_substr($title, 0, 200),
@@ -444,7 +444,7 @@ class OrgAssets
     private function refusal(User $user, string $organizationId): ?string
     {
         if (! $this->ready()) {
-            return 'Organization assets are not set up on this box yet.';
+            return __('Organization assets are not set up on this box yet.');
         }
 
         return $this->mayManage($user, $organizationId) ? null : self::OFFICERS_ONLY;
@@ -471,21 +471,21 @@ class OrgAssets
         $name = HouseholdFiles::safeName($name !== '' ? $name : (string) $file->getClientOriginalName());
         $mime = HouseholdFiles::typeOf($name);
         if ($mime === null) {
-            return 'This kind of file is not kept here. Use a document, a picture, a sheet, a sound or video file, or a zip file.';
+            return __('This kind of file is not kept here. Use a document, a picture, a sheet, a sound or video file, or a zip file.');
         }
         $maxMb = (int) config('household.files.max_mb', 25);
         $bytes = (int) $file->getSize();
         if ($bytes > $maxMb * 1024 * 1024) {
-            return 'This file is too large. The limit is '.$maxMb.' MB.';
+            return __('This file is too large. The limit is :max_mb MB.', ['max_mb' => $maxMb]);
         }
         $used = (int) DB::table('organization_files')->where('organization_id', $organizationId)->whereNull('deleted_at')->sum('bytes');
         if ($used + $bytes > ((int) config('household.files.max_total_mb', 2048)) * 1024 * 1024) {
-            return 'The organization has no room left for this file. Delete files it no longer needs first.';
+            return __('The organization has no room left for this file. Delete files it no longer needs first.');
         }
         $id = (string) Str::uuid();
         $stored = $file->storeAs("organizations/{$organizationId}", $id, ['disk' => $this->disk()]);
         if (! is_string($stored) || $stored === '') {
-            return 'The file could not be saved. Try again.';
+            return __('The file could not be saved. Try again.');
         }
         try {
             DB::table('organization_files')->insert(['id' => $id, 'organization_id' => $organizationId, 'library_id' => $libraryId, 'user_id' => (string) $user->getKey(),

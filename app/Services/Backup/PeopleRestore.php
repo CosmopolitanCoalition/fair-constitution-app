@@ -73,18 +73,18 @@ class PeopleRestore
     {
         $m = $this->store->manifest($dir);
         if ($m === null || ! is_array($m['tables'] ?? null) || $m['tables'] === []) {
-            return ['No people backup in this folder.'];
+            return [__('No people backup in this folder.')];
         }
         $problems = $this->store->check($dir, $progress);
         if ($problems) {
             return $problems;
         }
         if (! BackupSeal::isSealed($m)) {
-            return $this->allowUnsealed ? [] : ['This backup has no seal, so a change to it cannot be found. Restore it only when you know where it came from, with --unsealed.'];
+            return $this->allowUnsealed ? [] : [__('This backup has no seal, so a change to it cannot be found. Restore it only when you know where it came from, with --unsealed.')];
         }
         $key = $this->key();
         if ($key === null) {
-            return ['No backup key. Give the key of the box that made the backup.'];
+            return [__('No backup key. Give the key of the box that made the backup.')];
         }
         $problem = BackupSeal::checkManifest($m, $key);
         if ($problem !== null) {
@@ -94,7 +94,7 @@ class PeopleRestore
         foreach ($m['tables'] as $table => $info) {
             $table = (string) $table;
             if (! preg_match('/^[a-z0-9_]+$/', $table)) {
-                $problems[] = "$table: the table name is not allowed.";
+                $problems[] = __(':table: the table name is not allowed.', ['table' => $table]);
 
                 continue;
             }
@@ -109,7 +109,7 @@ class PeopleRestore
                 continue;
             }
             if ($lines !== (int) ($info['rows'] ?? -1)) {
-                $problems[] = "$table: the backup names {$info['rows']} rows, the sealed file holds $lines.";
+                $problems[] = __(':table: the backup names :rows rows, the sealed file holds :lines.', ['table' => $table, 'rows' => $info['rows'], 'lines' => $lines]);
             }
         }
 
@@ -167,7 +167,7 @@ class PeopleRestore
             $loaded = (int) DB::table($name)->count();
             $out['tables'][$table] = ['want' => $want, 'read' => $lines, 'loaded' => $loaded];
             if ($lines !== $want || $loaded !== $want) {
-                $out['problems'][] = "$table: the backup names $want rows, the file has $lines lines, the scratch table has $loaded rows.";
+                $out['problems'][] = __(':table: the backup names :want rows, the file has :lines lines, the scratch table has :loaded rows.', ['table' => $table, 'want' => $want, 'lines' => $lines, 'loaded' => $loaded]);
             }
         }
 
@@ -241,9 +241,9 @@ class PeopleRestore
             $at = $state[$table] ?? ['lines' => 0, 'written' => 0, 'kept' => 0, 'bad' => 0, 'done' => false];
             $out['tables'][$table] = ['want' => $want, 'read' => (int) $at['lines'], 'written' => (int) $at['written'], 'kept' => (int) $at['kept']];
             if (isset($errors[$table])) {
-                $out['problems'][] = "$table: the rows could not be written. {$errors[$table]}";
+                $out['problems'][] = __(':table: the rows could not be written.', ['table' => $table]).' '.$errors[$table];
             } elseif ((int) $at['lines'] !== $want || (int) $at['bad'] > 0) {
-                $out['problems'][] = "$table: the backup names $want rows, the file has {$at['lines']} lines, {$at['bad']} of them cannot be read.";
+                $out['problems'][] = __(':table: the backup names :want rows, the file has :lines lines, :bad of them cannot be read.', ['table' => $table, 'want' => $want, 'lines' => $at['lines'], 'bad' => $at['bad']]);
             }
         }
         if (! $pending) {
@@ -273,7 +273,7 @@ class PeopleRestore
         $tables = $this->scratchTables($scratch);
         if (! in_array(self::PROGRESS, $tables, true)) {
             if ($tables !== []) {
-                throw new \RuntimeException("The name $scratch holds tables that no restore made. It is left alone.");
+                throw new \RuntimeException(__('The name :scratch holds tables that no restore made. It is left alone.', ['scratch' => $scratch]));
             }
 
             return;
@@ -302,7 +302,7 @@ class PeopleRestore
         $tables = $this->scratchTables($scratch);
         $ours = in_array(self::PROGRESS, $tables, true);
         if ($tables !== [] && ! $ours) {
-            throw new \RuntimeException("The name $scratch holds tables that no restore made. Pick another name.");
+            throw new \RuntimeException(__('The name :scratch holds tables that no restore made. Pick another name.', ['scratch' => $scratch]));
         }
         if ($ours && $fresh) {
             $this->dropScratch($scratch);
@@ -319,7 +319,7 @@ class PeopleRestore
             return;
         }
         if (! DB::table($tracker)->where('table_name', '#'.$source)->exists()) {
-            throw new \RuntimeException("The scratch place $scratch holds a restore of another backup. Run again with --fresh to empty it.");
+            throw new \RuntimeException(__('The scratch place :scratch holds a restore of another backup. Run again with --fresh to empty it.', ['scratch' => $scratch]));
         }
     }
 
@@ -481,7 +481,7 @@ class PeopleRestore
     private function nameOk(string $scratch): void
     {
         if (! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $scratch) || in_array($scratch, self::RESERVED, true) || str_starts_with($scratch, 'pg_') || str_contains($scratch, '__')) {
-            throw new \InvalidArgumentException('The scratch name must be small letters, digits and single underscores, must start with a letter, and must not be a name the database uses.');
+            throw new \InvalidArgumentException(__('The scratch name must be small letters, digits and single underscores, must start with a letter, and must not be a name the database uses.'));
         }
     }
 

@@ -26,7 +26,7 @@ trait ResolvesLegislativeActor
 
         if ($member === null) {
             throw new ConstitutionalViolation(
-                'The filer holds no current seat in this legislature.',
+                __('The filer holds no current seat in this legislature.'),
                 'Art. II §2'
             );
         }

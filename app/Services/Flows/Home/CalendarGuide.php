@@ -37,12 +37,12 @@ final class CalendarGuide
         $uid = (string) $holder->userId();
         $title = mb_substr(trim((string) ($p['title'] ?? '')), 0, 200);
         if ($title === '') {
-            return ['status' => 'refused', 'reason' => 'Type what the event is.'];
+            return ['status' => 'refused', 'reason' => __('Type what the event is.')];
         }
         $day = in_array($p['day'] ?? null, self::DAYS, true) ? (string) $p['day'] : 'today';
         $time = RoutineGuide::clock((string) ($p['time'] ?? ''));
         if ($time === null) {
-            return ['status' => 'refused', 'reason' => 'Type the time like 15:30 or 3:30 pm.'];
+            return ['status' => 'refused', 'reason' => __('Type the time like 15:30 or 3:30 pm.')];
         }
         $booking = app(CalendarBooking::class);
         $start = $booking->startOf($uid, $day, $time);
@@ -52,7 +52,7 @@ final class CalendarGuide
             return ['status' => 'refused', 'reason' => $out['reason']];
         }
 
-        return ['status' => 'accepted', 'words' => 'Booked: '.$title.' on '.$start->format('D j M').' at '.$start->format('H:i').'.'];
+        return ['status' => 'accepted', 'words' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => $start->format('D j M'), 'date_2' => $start->format('H:i')])];
     }
 
     private function day(FlowHolder $holder, array $p): array

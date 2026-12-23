@@ -102,7 +102,7 @@ class MonopolyAcquisitionVote implements FormHandler
         }
 
         throw new ConstitutionalViolation(
-            "Unknown F-LEG-026 action [{$action}].",
+            __('Unknown F-LEG-026 action [:action].', ['action' => $action]),
             'CGA Forms Catalog (F-LEG-026)'
         );
     }

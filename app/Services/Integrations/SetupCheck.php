@@ -85,7 +85,7 @@ final class SetupCheck
             'web_push' => $this->webPush($userId),
             'mail_imap' => $this->mailbox($userId, 'imap', (string) ($input['secret_id'] ?? '')),
             'mail_smtp' => $this->mailbox($userId, 'smtp', (string) ($input['secret_id'] ?? '')),
-            default => self::out(false, 'other', 'This setup has no check.'),
+            default => self::out(false, 'other', __('This setup has no check.')),
         };
     }
 
@@ -93,11 +93,11 @@ final class SetupCheck
     private function publicAccess(bool $isOperator): array
     {
         if (! $isOperator) {
-            return self::out(false, 'operator_only', 'Only the operator of this box runs this check.');
+            return self::out(false, 'operator_only', __('Only the operator of this box runs this check.'));
         }
         $access = app(PublicAccess::class);
         if (! $access->ready()) {
-            return self::out(false, 'not_saved', 'This box has no saved public address.');
+            return self::out(false, 'not_saved', __('This box has no saved public address.'));
         }
         $r = $access->check();
         $detail = (string) ($r['detail'] ?? '');
@@ -111,7 +111,7 @@ final class SetupCheck
             default => 'other',
         };
 
-        return self::out($reason === 'ok', $reason, $detail !== '' ? $detail : 'The public address check ended with: '.$r['status'].'.');
+        return self::out($reason === 'ok', $reason, $detail !== '' ? $detail : __('The public address check ended with: :status.', ['status' => $r['status']]));
     }
 
     /** A program on the box: the last report of the host step and whether it answers on its port now. */
@@ -136,49 +136,49 @@ final class SetupCheck
     {
         $base = rtrim((string) config('matrix.synapse_url', ''), '/');
         if ($base === '') {
-            return self::out(false, 'not_saved', 'The address of the chat server is not set on this box.');
+            return self::out(false, 'not_saved', __('The address of the chat server is not set on this box.'));
         }
         try {
             $r = Http::timeout(5)->acceptJson()->get($base.'/_matrix/client/versions');
         } catch (\Throwable) {
-            return self::out(false, 'unreachable', 'The chat server did not answer.');
+            return self::out(false, 'unreachable', __('The chat server did not answer.'));
         }
         if ($r->successful() && is_array($r->json('versions'))) {
-            return self::out(true, 'ok', 'The chat server answered.');
+            return self::out(true, 'ok', __('The chat server answered.'));
         }
 
-        return self::out(false, self::classify(false, 'The chat server answered with '.$r->status().'.'), 'The chat server answered with '.$r->status().'.');
+        return self::out(false, self::classify(false, __('The chat server answered with :status.', ['status' => $r->status()])), __('The chat server answered with :status.', ['status' => $r->status()]));
     }
 
     /** Phone notifications: the person's newest device gets a test notification. */
     private function webPush(string $userId): array
     {
         if (! Schema::hasTable('web_push_subscriptions')) {
-            return self::out(false, 'no_device', 'This box keeps no notification devices yet.');
+            return self::out(false, 'no_device', __('This box keeps no notification devices yet.'));
         }
         $device = DB::table('web_push_subscriptions')->where('user_id', $userId)->orderByDesc('created_at')->first();
         if ($device === null) {
-            return self::out(false, 'no_device', 'No device of yours gets notifications yet.');
+            return self::out(false, 'no_device', __('No device of yours gets notifications yet.'));
         }
         app(AppNotificationService::class)->enqueue($device, 'test', 'test:'.Str::uuid(), []);
 
-        return self::out(true, 'ok', 'A test notification is on its way to your newest device.');
+        return self::out(true, 'ok', __('A test notification is on its way to your newest device.'));
     }
 
     /** A stored mailbox credential: the node signs in to the mail server one time. */
     private function mailbox(string $userId, string $type, string $secretId): array
     {
         if (! Str::isUuid($secretId) || ! Schema::hasColumn('user_secrets', 'credential_type')) {
-            return self::out(false, 'no_credential', 'Pick a stored mailbox credential first.');
+            return self::out(false, 'no_credential', __('Pick a stored mailbox credential first.'));
         }
         $row = DB::table('user_secrets')->where('id', $secretId)->where('credential_type', $type)->first();
         $access = app(CredentialAccess::class);
         if ($row === null || ! $access->mayUse($userId, $row, 'connect')) {
-            return self::out(false, 'no_credential', 'Pick a stored mailbox credential that you own or that is shared with you.');
+            return self::out(false, 'no_credential', __('Pick a stored mailbox credential that you own or that is shared with you.'));
         }
         $password = $access->open($userId, $row, 'connect');
         if ($password === null) {
-            return self::out(false, 'no_credential', 'The credential could not be opened. It may have ended.');
+            return self::out(false, 'no_credential', __('The credential could not be opened. It may have ended.'));
         }
         $details = json_decode((string) ($row->details ?? ''), true) ?: [];
         $host = trim((string) ($details['host'] ?? ''));

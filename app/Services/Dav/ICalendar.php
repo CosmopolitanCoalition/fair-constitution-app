@@ -48,14 +48,14 @@ final class ICalendar
     public static function read(string $text, string $zone): array
     {
         if (strlen($text) > self::MAX_BYTES) {
-            return ['ok' => false, 'error' => 'The event is too large.'];
+            return ['ok' => false, 'error' => __('The event is too large.')];
         }
         $parsed = DavText::parse($text);
         if (! $parsed['ok']) {
             return ['ok' => false, 'error' => $parsed['error']];
         }
         if (count($parsed['items']) !== 1 || $parsed['items'][0]['name'] !== 'VCALENDAR') {
-            return ['ok' => false, 'error' => 'The text must hold one calendar.'];
+            return ['ok' => false, 'error' => __('The text must hold one calendar.')];
         }
         $cal = $parsed['items'][0];
         $events = [];
@@ -66,33 +66,33 @@ final class ICalendar
             if ($item['name'] === 'VEVENT') {
                 $events[] = $item;
             } elseif ($item['name'] !== 'VTIMEZONE') {
-                return ['ok' => false, 'error' => 'This calendar keeps events only.'];
+                return ['ok' => false, 'error' => __('This calendar keeps events only.')];
             }
         }
         $masters = array_values(array_filter($events, fn ($e) => DavText::first($e, 'RECURRENCE-ID') === null));
         if (count($masters) !== 1) {
-            return ['ok' => false, 'error' => 'The text must hold one event.'];
+            return ['ok' => false, 'error' => __('The text must hold one event.')];
         }
         $master = $masters[0];
         $uid = trim((string) (DavText::first($master, 'UID')['value'] ?? ''));
         if ($uid === '' || strlen($uid) > 255) {
-            return ['ok' => false, 'error' => 'The event has no UID.'];
+            return ['ok' => false, 'error' => __('The event has no UID.')];
         }
         foreach ($events as $e) {
             if (trim((string) (DavText::first($e, 'UID')['value'] ?? '')) !== $uid) {
-                return ['ok' => false, 'error' => 'Every part of the event must have the same UID.'];
+                return ['ok' => false, 'error' => __('Every part of the event must have the same UID.')];
             }
         }
         $repeats = false;
         foreach (DavText::props($master, 'RRULE') as $rule) {
             if (! self::validRule((string) $rule['value'])) {
-                return ['ok' => false, 'error' => 'The repeat rule of the event cannot be read.'];
+                return ['ok' => false, 'error' => __('The repeat rule of the event cannot be read.')];
             }
             $repeats = true;
         }
         $fields = self::fieldsOf($master, $zone);
         if ($fields === null) {
-            return ['ok' => false, 'error' => 'The event has no start time the box can read.'];
+            return ['ok' => false, 'error' => __('The event has no start time the box can read.')];
         }
 
         return ['ok' => true, 'error' => null, 'fields' => $fields, 'uid' => $uid, 'repeats' => $repeats];

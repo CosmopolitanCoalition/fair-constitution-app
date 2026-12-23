@@ -41,10 +41,10 @@ final class JudicialNominationService
             $member = ChamberActor::member($actor, $leg->id, $form);
             $payload = ['judiciary_id' => (string) $court->id, 'source_legislature_id' => (string) $source->id,
                 'statement' => trim($data['statement']), 'proposer_user_id' => (string) $actor->id];
-            $this->require($payload['statement'] !== '', 'A public statement is required.');
+            $this->require($payload['statement'] !== '', __('A public statement is required.'));
             if ($designation) {
                 $this->require($court->nomination_mode === Judiciary::NOMINATION_COMMITTEE && $leg->id === $source->id,
-                    'Only this court’s creating legislature may designate its judicial committee.');
+                    __('Only this court’s creating legislature may designate its judicial committee.'));
                 $committee = $this->committee($data['committee_id'], $source->id);
                 $payload += ['committee_id' => $committee->id, 'previous_designation_vote_id' => $court->judicial_committee_vote_id];
                 $bodyType = 'legislature';
@@ -64,9 +64,9 @@ final class JudicialNominationService
                     $type = 'judicial_nominate';
                 } else {
                     $this->require($court->nomination_mode === Judiciary::NOMINATION_COMMITTEE && $seat->seat_class === JudicialSeat::CLASS_COMMITTEE_NOMINATED
-                        && $leg->id === $source->id, 'This is not a committee-nominated seat of this legislature.');
+                        && $leg->id === $source->id, __('This is not a committee-nominated seat of this legislature.'));
                     $committee = $this->designatedCommittee($court);
-                    $this->require($this->committeeMember($committee->id, $member->id), 'Any serving member of the designated committee may propose, including its chair.');
+                    $this->require($this->committeeMember($committee->id, $member->id), __('Any serving member of the designated committee may propose, including its chair.'));
                     $payload += ['committee_id' => $committee->id, 'designation_vote_id' => $court->judicial_committee_vote_id];
                     $bodyType = 'committee';
                     $bodyId = $committee->id;
@@ -93,7 +93,7 @@ final class JudicialNominationService
     {
         $this->assertVoteIdentity($proposal, $vote);
         $this->require($vote->status === 'closed' && $vote->outcome === $outcome && in_array($outcome, ['adopted', 'failed'], true),
-            'The judicial proposal requires a completed authorization vote.');
+            __('The judicial proposal requires a completed authorization vote.'));
     }
 
     public function assertVoteIdentity(ChamberVoteProposal $proposal, ChamberVote $vote): void
@@ -108,7 +108,7 @@ final class JudicialNominationService
             && $vote->body_type === ($committee ? 'committee' : 'legislature') && $vote->body_id === ($committee ? ($p['committee_id'] ?? null) : $leg->id)
             && $vote->stage === ($committee ? 'committee' : 'floor') && $vote->vote_type === $type && $vote->vote_method === 'yes_no'
             && $vote->threshold_basis === ($designation || $committee ? 'supermajority' : 'majority'),
-            'The recorded vote does not authorize this judicial proposal.');
+            __('The recorded vote does not authorize this judicial proposal.'));
     }
 
     public function adopt(ChamberVoteProposal $proposal, ChamberVote $vote): array
@@ -143,28 +143,28 @@ final class JudicialNominationService
         $source = $this->source($court);
         $p = $proposal->payload;
         $this->require(($p['source_legislature_id'] ?? null) === $source->id && ($p['judiciary_id'] ?? null) === $court->id,
-            'The creating legislature has changed since this proposal was filed.');
+            __('The creating legislature has changed since this proposal was filed.'));
         if ($proposal->proposal_kind === self::KINDS[1]) {
             $this->require($court->nomination_mode === 'committee' && $proposal->legislature_id === $source->id
-                && ($p['previous_designation_vote_id'] ?? null) === $court->judicial_committee_vote_id, 'A newer committee designation has superseded this proposal.');
+                && ($p['previous_designation_vote_id'] ?? null) === $court->judicial_committee_vote_id, __('A newer committee designation has superseded this proposal.'));
             $this->committee($p['committee_id'], $source->id);
 
             return;
         }
         $seat = JudicialSeat::query()->where('judiciary_id', $court->id)->find($p['seat_id']);
-        $this->require($seat !== null, 'The proposed court seat is unavailable.');
+        $this->require($seat !== null, __('The proposed court seat is unavailable.'));
         $this->vacant($seat);
         $this->require($p['mode'] === $court->nomination_mode && ($p['prior_nomination_id'] ?? null) === $this->priorNomination($seat),
-            'Another nomination has superseded this proposal. File a new proposal for the current vacancy.');
+            __('Another nomination has superseded this proposal. File a new proposal for the current vacancy.'));
         $this->nominee($p['nominee_user_id'], $court->jurisdiction_id);
         if ($p['mode'] === 'committee') {
             $committee = $this->designatedCommittee($court);
             $this->require($seat->seat_class === JudicialSeat::CLASS_COMMITTEE_NOMINATED && $proposal->legislature_id === $source->id
                 && $p['committee_id'] === $committee->id && $p['designation_vote_id'] === $court->judicial_committee_vote_id,
-                'The designated judicial committee has changed. File a new nomination proposal.');
+                __('The designated judicial committee has changed. File a new nomination proposal.'));
         } else {
             $leg = Legislature::query()->find($proposal->legislature_id);
-            $this->require($leg !== null && $p['nominating_jurisdiction_id'] === $seat->nominating_jurisdiction_id, 'The nominating legislature or seat allocation has changed.');
+            $this->require($leg !== null && $p['nominating_jurisdiction_id'] === $seat->nominating_jurisdiction_id, __('The nominating legislature or seat allocation has changed.'));
             $this->constituent($court, $seat, $leg);
         }
     }
@@ -172,10 +172,10 @@ final class JudicialNominationService
     public function source(Judiciary $court): Legislature
     {
         $this->require($court->type === 'appointed' && in_array($court->status, ['creating', 'appointed', 'conversion_voted', 'reverted'], true),
-            'Nomination requires an active appointed court or a court being created.');
+            __('Nomination requires an active appointed court or a court being created.'));
         $leg = Legislature::query()->find($court->source_legislature_id);
         $this->require($leg !== null && $leg->jurisdiction_id === $court->jurisdiction_id && in_array($leg->status, ['active', 'forming'], true),
-            'The court’s creating legislature is unavailable.');
+            __('The court’s creating legislature is unavailable.'));
 
         return $leg;
     }
@@ -183,7 +183,7 @@ final class JudicialNominationService
     public function designatedCommittee(Judiciary $court): Committee
     {
         $this->require($court->judicial_committee_id !== null && $court->judicial_committee_vote_id !== null,
-            'The creating legislature must first designate a judicial committee by a recorded supermajority act.');
+            __('The creating legislature must first designate a judicial committee by a recorded supermajority act.'));
 
         return $this->committee($court->judicial_committee_id, $court->source_legislature_id);
     }
@@ -196,7 +196,7 @@ final class JudicialNominationService
     private function committee(string $id, string $legislature): Committee
     {
         $c = Committee::query()->where('legislature_id', $legislature)->where('status', '!=', 'dissolved')->find($id);
-        $this->require($c !== null, 'Choose an existing, non-dissolved committee of the creating legislature.');
+        $this->require($c !== null, __('Choose an existing, non-dissolved committee of the creating legislature.'));
 
         return $c;
     }
@@ -206,19 +206,19 @@ final class JudicialNominationService
         $this->require($seat->seat_class === JudicialSeat::CLASS_CONSTITUENT_NOMINATED
             && $leg->jurisdiction_id === $seat->nominating_jurisdiction_id && in_array($leg->status, ['active', 'forming'], true)
             && DB::table('jurisdictions')->where('id', $leg->jurisdiction_id)->where('parent_id', $court->jurisdiction_id)->whereNull('deleted_at')->exists(),
-            'Only the current legislature of the seat’s constituent jurisdiction may authorize this nomination.');
+            __('Only the current legislature of the seat’s constituent jurisdiction may authorize this nomination.'));
     }
 
     private function nominee(string $user, string $jurisdiction): void
     {
         $this->require(User::query()->whereKey($user)->exists() && DB::table('residency_confirmations')->where('user_id', $user)
-            ->where('jurisdiction_id', $jurisdiction)->where('is_active', true)->exists(), 'Choose a person with an active association in the court’s jurisdiction.');
+            ->where('jurisdiction_id', $jurisdiction)->where('is_active', true)->exists(), __('Choose a person with an active association in the court’s jurisdiction.'));
     }
 
     private function vacant(JudicialSeat $seat): void
     {
         $this->require($seat->status === 'vacant' && $seat->appointment_id === null && $seat->user_id === null && $seat->term_id === null,
-            'This court seat is no longer vacant.');
+            __('This court seat is no longer vacant.'));
     }
 
     private function priorNomination(JudicialSeat $seat): ?string

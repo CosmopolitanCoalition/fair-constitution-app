@@ -54,7 +54,7 @@ final class WxrReader
     {
         $wpNs = $this->channel($path)['wp_ns'];
         if ($wpNs === '') {
-            throw new \RuntimeException('This file is not a WordPress export.');
+            throw new \RuntimeException(__('This file is not a WordPress export.'));
         }
         $r = $this->open($path);
         $found = false;
@@ -118,14 +118,14 @@ final class WxrReader
     private function open(string $path): \XMLReader
     {
         if (! is_file($path) || ! is_readable($path)) {
-            throw new \RuntimeException('The export file could not be read.');
+            throw new \RuntimeException(__('The export file could not be read.'));
         }
         if ((int) filesize($path) > self::MAX_BYTES) {
-            throw new \RuntimeException('The export file is larger than 512 MB.');
+            throw new \RuntimeException(__('The export file is larger than 512 MB.'));
         }
         $r = new \XMLReader;
         if (! $r->open($path, 'UTF-8', LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE)) {
-            throw new \RuntimeException('The export file could not be read.');
+            throw new \RuntimeException(__('The export file could not be read.'));
         }
 
         return $r;

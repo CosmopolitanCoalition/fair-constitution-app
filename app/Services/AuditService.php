@@ -341,7 +341,7 @@ class AuditService
                 ->value('hash');
 
             if ($anchor === null) {
-                throw new RuntimeException("No audit entry precedes seq {$fromSeq}: cannot anchor verification.");
+                throw new RuntimeException(__('No audit entry precedes seq :from_seq: cannot anchor verification.', ['from_seq' => $fromSeq]));
             }
 
             $expectedPrev = $anchor;

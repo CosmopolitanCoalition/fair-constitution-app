@@ -66,30 +66,30 @@ class VerifyPeerSignature
         // A body past the limit is refused before it is hashed or read as data.
         $maxBytes = max(1024, (int) config('cga.federation_max_body_bytes', 33554432));
         if ((int) $request->header('Content-Length', '0') > $maxBytes || strlen((string) $request->getContent()) > $maxBytes) {
-            $this->refuse($request, $serverId, 'too_large', 413, 'Federation request body too large.');
+            $this->refuse($request, $serverId, 'too_large', 413, __('Federation request body too large.'));
         }
 
         if ($serverId === '' || $signature === '' || $timestamp === 0) {
-            $this->refuse($request, $serverId, 'missing_headers', 401, 'Missing federation signature headers.');
+            $this->refuse($request, $serverId, 'missing_headers', 401, __('Missing federation signature headers.'));
         }
 
         $window = (int) config('cga.federation_replay_window', 300);
         if (abs(now()->timestamp - $timestamp) > $window) {
-            $this->refuse($request, $serverId, 'stale_time', 401, 'Federation request timestamp outside the replay window.');
+            $this->refuse($request, $serverId, 'stale_time', 401, __('Federation request timestamp outside the replay window.'));
         }
 
         if ($nonce !== '') {
             // The second form: the nonce and the audience are signed too.
             if (! PeerSignatureV2::wellFormedNonce($nonce)) {
-                $this->refuse($request, $serverId, 'bad_signature', 401, 'Federation request nonce malformed.');
+                $this->refuse($request, $serverId, 'bad_signature', 401, __('Federation request nonce malformed.'));
             }
             if ($audience !== '' && strtolower($audience) !== strtolower(app(InstanceIdentityService::class)->serverId())) {
-                $this->refuse($request, $serverId, 'wrong_audience', 401, 'Federation request addressed to another box.');
+                $this->refuse($request, $serverId, 'wrong_audience', 401, __('Federation request addressed to another box.'));
             }
             $signingString = PeerSignatureV2::signingString($request->getMethod(), $request->getRequestUri(), $timestamp, $nonce, $audience, $request->getContent());
         } else {
             if ($mode === 'pinned' && (bool) config('cga.federation_require_v2', false)) {
-                $this->refuse($request, $serverId, 'old_signature', 401, 'Federation request must carry a nonce and an audience.');
+                $this->refuse($request, $serverId, 'old_signature', 401, __('Federation request must carry a nonce and an audience.'));
             }
             $signingString = FederationClient::signingString(
                 $request->getMethod(),
@@ -105,14 +105,14 @@ class VerifyPeerSignature
             $publicKey = (string) $request->input('public_key');
 
             if ($publicKey === '' || ! InstanceIdentityService::verify($publicKey, $signingString, $signature)) {
-                $this->refuse($request, $serverId, 'bad_signature', 401, 'Federation handshake signature invalid.');
+                $this->refuse($request, $serverId, 'bad_signature', 401, __('Federation handshake signature invalid.'));
             }
             // Lane node-block-receipts (W-0691): a blocked node cannot come back under a new key either.
             if (PeerBlocks::blocks($serverId)) {
                 $this->refuse($request, $serverId, 'blocked', 403, PeerBlocks::ANSWER);
             }
             if ($nonce !== '' && ! PeerSignatureV2::claimNonce($serverId, $nonce)) {
-                $this->refuse($request, $serverId, 'replayed', 401, 'Federation request already received.');
+                $this->refuse($request, $serverId, 'replayed', 401, __('Federation request already received.'));
             }
 
             return $this->after($request, $serverId, $next($request));
@@ -122,10 +122,10 @@ class VerifyPeerSignature
         $peer = FederationPeer::query()->where('server_id', $serverId)->first();
 
         if ($peer === null || $peer->public_key === null) {
-            $this->refuse($request, $serverId, 'unknown_node', 401, 'Unknown or untrusted federation peer.');
+            $this->refuse($request, $serverId, 'unknown_node', 401, __('Unknown or untrusted federation peer.'));
         }
         if (! $peer->isTrusted()) {
-            $this->refuse($request, $serverId, 'not_linked', 401, 'Unknown or untrusted federation peer.');
+            $this->refuse($request, $serverId, 'not_linked', 401, __('Unknown or untrusted federation peer.'));
         }
 
         if (! InstanceIdentityService::verify((string) $peer->public_key, $signingString, $signature)) {
@@ -139,7 +139,7 @@ class VerifyPeerSignature
                 ], 'WF-JUR-06', null, null, true, 'Peer signature verification failed.');
             }
 
-            abort(401, 'Federation peer signature invalid.');
+            abort(401, __('Federation peer signature invalid.'));
         }
 
         // Lane node-block-receipts (W-0691): a blocked node gets one answer to every signed request.
@@ -149,7 +149,7 @@ class VerifyPeerSignature
         }
 
         if ($nonce !== '' && ! PeerSignatureV2::claimNonce($serverId, $nonce)) {
-            $this->refuse($request, $serverId, 'replayed', 401, 'Federation request already received.');
+            $this->refuse($request, $serverId, 'replayed', 401, __('Federation request already received.'));
         }
 
         // Each linked node has its own count. The count ends by itself after the minute.
@@ -157,7 +157,7 @@ class VerifyPeerSignature
         if ($perMinute > 0) {
             $key = 'fed-peer-rate:'.strtolower($serverId);
             if (RateLimiter::tooManyAttempts($key, $perMinute)) {
-                $this->refuse($request, $serverId, 'flood', 429, 'Too many federation requests from this box.', ['Retry-After' => (string) max(1, RateLimiter::availableIn($key))]);
+                $this->refuse($request, $serverId, 'flood', 429, __('Too many federation requests from this box.'), ['Retry-After' => (string) max(1, RateLimiter::availableIn($key))]);
             }
             RateLimiter::hit($key, 60);
         }

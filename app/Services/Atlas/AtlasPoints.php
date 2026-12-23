@@ -51,18 +51,18 @@ class AtlasPoints
     public function listOrganization(User $by, string $orgId): ?string
     {
         if (! $this->ready()) {
-            return 'The map is not ready on this node yet.';
+            return __('The map is not ready on this node yet.');
         }
         if (! app(AssetOwners::class)->manages($by, 'organization', $orgId)) {
-            return 'Only the person who acts for the organization can show it on the map.';
+            return __('Only the person who acts for the organization can show it on the map.');
         }
         $org = DB::table('organizations')->where('id', $orgId)->whereNull('deleted_at')->first(['id', 'name', 'jurisdiction_id']);
         if ($org === null) {
-            return 'That organization was not found.';
+            return __('That organization was not found.');
         }
         $point = $this->residence->forPlace((string) $org->jurisdiction_id);
         if ($point === null) {
-            return 'The place of this organization has no point on the map yet.';
+            return __('The place of this organization has no point on the map yet.');
         }
         $this->put('organization', $orgId, (string) $org->name, $point, (string) $by->id);
 
@@ -72,7 +72,7 @@ class AtlasPoints
     public function unlistOrganization(User $by, string $orgId): ?string
     {
         if (! app(AssetOwners::class)->manages($by, 'organization', $orgId)) {
-            return 'Only the person who acts for the organization can change this.';
+            return __('Only the person who acts for the organization can change this.');
         }
         $this->remove('organization', $orgId);
 
@@ -83,15 +83,15 @@ class AtlasPoints
     public function listNode(User $by, ?string $placeId = null): ?string
     {
         if (! $this->ready()) {
-            return 'The map is not ready on this node yet.';
+            return __('The map is not ready on this node yet.');
         }
         if (! ($by->is_operator ?? false)) {
-            return 'Only the operator of this node can list it on the map.';
+            return __('Only the operator of this node can list it on the map.');
         }
         $place = $placeId ?: $this->residence->placeOf((string) $by->id);
         $point = $place === null ? null : $this->residence->forPlace($place);
         if ($point === null) {
-            return 'Choose a place for this node first. That place has no point on the map yet.';
+            return __('Choose a place for this node first. That place has no point on the map yet.');
         }
         $label = app(ReachDocument::class)->treeName();
         if ($label === null) {
@@ -110,7 +110,7 @@ class AtlasPoints
     public function unlistNode(User $by): ?string
     {
         if (! ($by->is_operator ?? false)) {
-            return 'Only the operator of this node can change this.';
+            return __('Only the operator of this node can change this.');
         }
         $this->remove('node', self::SELF);
         app(ReachDocument::class)->forgetEnvelope();

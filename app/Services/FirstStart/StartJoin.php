@@ -41,10 +41,10 @@ class StartJoin
     {
         $base = NodeConnect::baseUrl($address);
         if ($base === null) {
-            return $this->failed('Enter an address such as http://192.168.1.20:8080.');
+            return $this->failed(__('Enter an address such as http://192.168.1.20:8080.'));
         }
         if (! $this->connect->ready()) {
-            return $this->failed('This box is not ready for links yet.');
+            return $this->failed(__('This box is not ready for links yet.'));
         }
         $problem = $this->connect->allow(true);
         if ($problem !== null) {
@@ -59,7 +59,7 @@ class StartJoin
             ?? $mine()->whereIn('status', ['pending', 'approved'])->orderByDesc('created_at')->first()
             ?? $mine()->orderByDesc('created_at')->first();
         if ($row === null) {
-            return $this->failed($problem ?? 'The request was not saved.');
+            return $this->failed($problem ?? __('The request was not saved.'));
         }
         $refused = $row->status === 'refused';
 
@@ -102,7 +102,7 @@ class StartJoin
     public function confirm(?User $by, string $id): ?string
     {
         if ($this->outgoing($id) === null) {
-            return 'There is no such request from this box.';
+            return __('There is no such request from this box.');
         }
 
         return $this->connect->confirm($by, true, $id);
@@ -112,7 +112,7 @@ class StartJoin
     public function cancel(string $id, bool $mismatch): ?string
     {
         if ($this->outgoing($id) === null) {
-            return 'There is no such request from this box.';
+            return __('There is no such request from this box.');
         }
 
         return $this->connect->refuse(true, $id, $mismatch);

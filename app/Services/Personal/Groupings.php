@@ -108,7 +108,7 @@ class Groupings
     {
         $name = $this->name($name);
         $have = $this->every($userId, $kind);
-        abort_if(count($have) >= self::MAX_PER_KIND, 422, 'You have the most that one list can hold. Delete one first.');
+        abort_if(count($have) >= self::MAX_PER_KIND, 422, __('You have the most that one list can hold. Delete one first.'));
         $this->refuseSameName($have, $name, null);
         $id = (string) Str::uuid();
         DB::table(self::TABLE)->insert(['id' => $id, 'user_id' => $userId, 'kind' => $kind, 'name' => $name, 'created_at' => now(), 'updated_at' => now()]);
@@ -135,7 +135,7 @@ class Groupings
     public function delete(string $userId, string $kind, string $id): void
     {
         $g = $this->own($userId, $kind, $id);
-        abort_if($this->holdsItems($userId, $kind, (string) $g->id), 422, 'It is not empty. Move the items out first.');
+        abort_if($this->holdsItems($userId, $kind, (string) $g->id), 422, __('It is not empty. Move the items out first.'));
         $table = self::KINDS[$kind]['table'];
         if ($table !== null) {
             // Removed items can still name this grouping. They go back to the default one.
@@ -157,17 +157,17 @@ class Groupings
         $table = self::KINDS[$kind]['table'];
         if ($table === null) {
             // W-0607: a path in a locked library is not moved out of it while the locked area is closed.
-            abort_if($this->mediaHidden($userId, $item), 404, 'Item not found.');
+            abort_if($this->mediaHidden($userId, $item), 404, __('Item not found.'));
             $this->placeMedia($userId, $item, $groupingId);
 
             return;
         }
-        abort_unless(Str::isUuid($item), 404, 'Item not found.');
+        abort_unless(Str::isUuid($item), 404, __('Item not found.'));
         // W-0607: a locked note, or a note in a locked folder, is not moved while the locked area is closed.
-        abort_if($kind === 'note_folder' && LockedArea::isLocked($userId, 'note', $item) && LockedArea::closedNow($userId, true), 404, 'Item not found.');
+        abort_if($kind === 'note_folder' && LockedArea::isLocked($userId, 'note', $item) && LockedArea::closedNow($userId, true), 404, __('Item not found.'));
         // Only the owner of the item places it. A shared item stays where its owner put it.
         $mine = DB::table($table)->where('id', $item)->where('user_id', $userId)->whereNull('deleted_at');
-        abort_unless((clone $mine)->exists(), 404, 'Item not found.');
+        abort_unless((clone $mine)->exists(), 404, __('Item not found.'));
         $mine->update(['grouping_id' => $groupingId]);
         // Tell the person's other screens that the item changed (ids only, W-0590).
         app(ChangeFeed::class)->record($userId, self::KINDS[$kind]['feed'], $item, 'changed');
@@ -256,11 +256,11 @@ class Groupings
     public function own(string $userId, string $kind, string $id): object
     {
         $this->kind($kind);
-        abort_unless(Str::isUuid($id), 404, 'Not found.');
+        abort_unless(Str::isUuid($id), 404, __('Not found.'));
         $g = DB::table(self::TABLE)->where('id', $id)->where('user_id', $userId)->where('kind', $kind)->first();
-        abort_unless($g, 404, 'Not found.');
+        abort_unless($g, 404, __('Not found.'));
         // W-0607: a locked folder or library is answered as not found while the locked area is closed.
-        abort_if(in_array(strtolower((string) $g->id), $this->hidden($userId, $kind, true), true), 404, 'Not found.');
+        abort_if(in_array(strtolower((string) $g->id), $this->hidden($userId, $kind, true), true), 404, __('Not found.'));
 
         return $g;
     }
@@ -278,14 +278,14 @@ class Groupings
 
     private function kind(string $kind): void
     {
-        abort_unless(isset(self::KINDS[$kind]), 404, 'Not found.');
+        abort_unless(isset(self::KINDS[$kind]), 404, __('Not found.'));
     }
 
     /** The name with outer spaces removed and inner spaces made single. An empty or long name is refused. */
     private function name(string $raw): string
     {
         $name = trim((string) preg_replace('/\s+/u', ' ', $raw));
-        abort_if($name === '' || mb_strlen($name) > self::NAME_MAX, 422, 'Give a name of 1 to '.self::NAME_MAX.' characters.');
+        abort_if($name === '' || mb_strlen($name) > self::NAME_MAX, 422, __('Give a name of 1 to :name_max characters.', ['name_max' => self::NAME_MAX]));
 
         return $name;
     }
@@ -294,7 +294,7 @@ class Groupings
     private function refuseSameName(array $have, string $name, ?string $exceptId): void
     {
         foreach ($have as $g) {
-            abort_if($g['id'] !== $exceptId && mb_strtolower($g['name']) === mb_strtolower($name), 422, 'You already have one with that name.');
+            abort_if($g['id'] !== $exceptId && mb_strtolower($g['name']) === mb_strtolower($name), 422, __('You already have one with that name.'));
         }
     }
 
@@ -312,7 +312,7 @@ class Groupings
     private function placeMedia(string $userId, string $item, ?string $groupingId): void
     {
         $path = self::mediaPath($item);
-        abort_if($path === null, 422, 'That path is not accepted.');
+        abort_if($path === null, 422, __('That path is not accepted.'));
         $key = hash('sha256', $path);
         if ($groupingId === null) {
             DB::table(self::PLACES)->where('user_id', $userId)->where('path_key', $key)->delete();
@@ -326,7 +326,7 @@ class Groupings
         if (DB::table(self::PLACES)->where('user_id', $userId)->where('path_key', $key)->exists()) {
             return;
         }
-        abort_if(DB::table(self::PLACES)->where('user_id', $userId)->count() >= self::MAX_MEDIA_PLACES, 422, 'Your libraries hold the most items they can. Place a whole folder in place of single files.');
+        abort_if(DB::table(self::PLACES)->where('user_id', $userId)->count() >= self::MAX_MEDIA_PLACES, 422, __('Your libraries hold the most items they can. Place a whole folder in place of single files.'));
         DB::table(self::PLACES)->insert(['id' => (string) Str::uuid(), 'user_id' => $userId, 'grouping_id' => $groupingId, 'path_key' => $key, 'path' => $path, 'created_at' => now(), 'updated_at' => now()]);
     }
 

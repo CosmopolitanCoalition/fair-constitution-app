@@ -115,7 +115,7 @@ class FlowLaunchController extends Controller
     {
         $d = $request->validate(['forever' => ['sometimes', 'boolean']]);
         if (! $this->offers->dismiss($request->user(), $flow, (bool) ($d['forever'] ?? false))) {
-            return response()->json(['message' => 'Unknown guide.'], 404);
+            return response()->json(['message' => __('Unknown guide.')], 404);
         }
 
         return response()->json(['ok' => true]);

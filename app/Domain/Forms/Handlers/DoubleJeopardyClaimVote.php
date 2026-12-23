@@ -51,7 +51,7 @@ class DoubleJeopardyClaimVote implements FormHandler
         $decision = (string) ($payload['decision'] ?? '');
 
         if (! in_array($decision, ['sustain', 'refuse'], true)) {
-            throw new ConstitutionalViolation('F-JDG-019 sustains or refuses the claim.', 'CGA Forms Catalog');
+            throw new ConstitutionalViolation(__('F-JDG-019 sustains or refuses the claim.'), 'CGA Forms Catalog');
         }
 
         $claimId = $payload['claim_id'] ?? null;
@@ -60,7 +60,7 @@ class DoubleJeopardyClaimVote implements FormHandler
             : DoubleJeopardyClaims::pending($case);
 
         if ($claim === null) {
-            throw new ConstitutionalViolation('No double jeopardy claim on this case waits for the panel.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('No double jeopardy claim on this case waits for the panel.'), 'Art. II §8');
         }
 
         $out = $this->claims->cast($claim, $case, $seat, $decision === 'sustain', isset($payload['reason']) && is_string($payload['reason']) ? $payload['reason'] : null);

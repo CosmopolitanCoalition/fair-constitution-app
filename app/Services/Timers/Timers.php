@@ -75,10 +75,10 @@ class Timers
     public function start(string $uid, int $seconds, string $name = '', bool $showRoom = false): array|string
     {
         if ($seconds < 1) {
-            return 'Say how long the timer is.';
+            return __('Say how long the timer is.');
         }
         if ($seconds > self::MAX_SECONDS) {
-            return 'A timer can be at most one day long.';
+            return __('A timer can be at most one day long.');
         }
 
         return $this->make($uid, 'timer', $seconds, now()->utc()->addSeconds($seconds), $name, $showRoom);
@@ -94,10 +94,10 @@ class Timers
         $at = $at->copy()->utc();
         $seconds = (int) now()->utc()->diffInSeconds($at, false);
         if ($seconds < 1) {
-            return 'That time has passed. Say a time that is still to come.';
+            return __('That time has passed. Say a time that is still to come.');
         }
         if ($seconds > self::MAX_SECONDS) {
-            return 'An alarm can be set at most one day ahead.';
+            return __('An alarm can be set at most one day ahead.');
         }
 
         return $this->make($uid, 'alarm', $seconds, $at, $name, $showRoom);
@@ -107,7 +107,7 @@ class Timers
     private function make(string $uid, string $kind, int $seconds, Carbon $endsAt, string $name, bool $showRoom): array|string
     {
         if (DB::table(self::TABLE)->where('user_id', $uid)->whereIn('status', self::ACTIVE)->count() >= self::MAX_ACTIVE) {
-            return 'You have '.self::MAX_ACTIVE.' timers and alarms already. Cancel one first.';
+            return __('You have :max_active timers and alarms already. Cancel one first.', ['max_active' => self::MAX_ACTIVE]);
         }
         $id = (string) Str::uuid();
         DB::table(self::TABLE)->insert([
@@ -125,13 +125,13 @@ class Timers
     {
         $t = $this->find($uid, $id);
         if ($t === null) {
-            return 'I found no such timer.';
+            return __('I found no such timer.');
         }
         if ($t->kind === 'alarm') {
-            return 'An alarm cannot be paused. You can cancel it.';
+            return __('An alarm cannot be paused. You can cancel it.');
         }
         if ($t->status !== 'running') {
-            return $t->status === 'paused' ? 'That timer is paused already.' : 'That timer is not running.';
+            return $t->status === 'paused' ? __('That timer is paused already.') : __('That timer is not running.');
         }
         $left = max(1, $this->secondsLeft($t));
         DB::table(self::TABLE)->where('id', $t->id)->where('status', 'running')
@@ -145,10 +145,10 @@ class Timers
     {
         $t = $this->find($uid, $id);
         if ($t === null) {
-            return 'I found no such timer.';
+            return __('I found no such timer.');
         }
         if ($t->status !== 'paused') {
-            return 'That timer is not paused.';
+            return __('That timer is not paused.');
         }
         $ends = now()->utc()->addSeconds(max(1, (int) $t->remaining_seconds));
         DB::table(self::TABLE)->where('id', $t->id)->where('status', 'paused')
@@ -166,14 +166,14 @@ class Timers
     {
         $t = $this->find($uid, $id);
         if ($t === null) {
-            return 'I found no such timer.';
+            return __('I found no such timer.');
         }
         if ($seconds < 1) {
-            return 'Say how much time to add.';
+            return __('Say how much time to add.');
         }
         // A timer the person cancelled or stopped is over. Only a timer that still counts, rings or rang to its limit takes more time.
         if (in_array($t->status, ['cancelled', 'dismissed'], true)) {
-            return 'I found no such timer.';
+            return __('I found no such timer.');
         }
         if ($t->status === 'paused') {
             $left = min(self::MAX_SECONDS, (int) $t->remaining_seconds + $seconds);
@@ -197,7 +197,7 @@ class Timers
     {
         $t = $this->find($uid, $id);
         if ($t === null || ! in_array($t->status, self::ACTIVE, true)) {
-            return 'I found no such timer.';
+            return __('I found no such timer.');
         }
         $status = $t->status === 'ringing' ? 'dismissed' : 'cancelled';
         DB::table(self::TABLE)->where('id', $t->id)->update(['status' => $status, 'next_ring_at' => null, 'finished_at' => now(), 'updated_at' => now()]);
@@ -210,7 +210,7 @@ class Timers
     {
         $t = $this->find($uid, $id);
         if ($t === null || $t->status !== 'ringing') {
-            return 'That timer is not ringing.';
+            return __('That timer is not ringing.');
         }
 
         return $this->cancel($uid, $id);
@@ -221,7 +221,7 @@ class Timers
     {
         $t = $this->find($uid, $id);
         if ($t === null) {
-            return 'I found no such timer.';
+            return __('I found no such timer.');
         }
         DB::table(self::TABLE)->where('id', $t->id)->update(['show_room' => $show, 'updated_at' => now()]);
 
