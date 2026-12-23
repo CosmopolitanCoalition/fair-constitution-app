@@ -120,6 +120,7 @@ The sweep test fails for any route that changes data (POST, PUT, PATCH, DELETE) 
 | /api/setup/personal/owner | first run | retired; answers 410 and writes nothing |
 | /api/setup/step/{step} | first run | the one save address of the setup flow; before any account exists only the first visitor answers, after that the step list filter and the step handler decide who answers each step |
 | /api/setup/wizard/step1/detect | first run | reads counts only; writes nothing |
+| /site/{slug}/forms/{block} | public form | a visitor sends the form of a published site; the site and the block are looked up, the fields come from the block, throttled per sender |
 | /api/setup/people/email-known | public form | the sign-up form asks if an email has an account; answers nothing while this visitor may not sign up; throttled; writes nothing |
 | /api/flows/{flow}/answer | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box (the first start) while the box has no account, and only from the one device that holds the run (BoxClaim); the handler refuses everyone else |
 | /api/flows/{flow}/position | first run | a guided flow (FlowController): the holder comes from the session; a guest only for a flow held by the box (the first start) while the box has no account, and only from the one device that holds the run (BoxClaim); the handler refuses everyone else |
