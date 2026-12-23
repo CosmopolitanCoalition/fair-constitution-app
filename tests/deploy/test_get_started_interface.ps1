@@ -5,8 +5,12 @@
 # docker, the settings file and the screen lines stubbed. No Docker, no network, no real install.
 #
 # Cases:
-#   (1) no built interface: the build runs in the vite container with a memory cap from Docker
-#   (2) a failed build stops the script and names the command
+#   (1) no built interface: the build runs in the vite container. Its memory cap is 75% of the
+#       memory that is free in Docker at that moment, between 1536 MB and 6144 MB, and the heap of
+#       node is 75% of the cap (the rule of get-started.sh; a quarter of Docker's memory ended a
+#       first Windows install with "heap out of memory", 2026-12-23)
+#   (2) a failed build runs once more with the workers stopped; a second failure stops the script
+#       and names the command; the workers start again in both cases
 #   (3) the developer profile builds nothing
 #   (4) CGA_INTERFACE_PREBUILT=1: a built interface is kept; without one the build runs
 #   (5) a first install builds the interface when public/build has none, before the schema load
@@ -36,8 +40,19 @@ $script:calls = @(); $script:rc = 0; $script:profiles = ''; $script:said = @()
 function Get-EnvValue($key) { if ($key -eq 'COMPOSE_PROFILES') { return $script:profiles }; return '' }
 function Say($m) { $script:said += "$m" }
 function Txt([string]$key, [string]$fallback, [hashtable]$fill) { if ($fill) { foreach ($k in @($fill.Keys)) { $fallback = $fallback.Replace('{' + $k + '}', [string]$fill[$k]) } }; return $fallback }
-function docker { return [long]8198909952 }
-function Invoke-Docker { $script:calls += ($args -join ' '); $global:LASTEXITCODE = $script:rc }
+$free = $ast.FindAll($isFn, $false) | Where-Object { $_.Name -eq 'Get-DockerFreeMb' }
+if (-not $free) { Fail 'get-started.ps1 has the function Get-DockerFreeMb'; exit 1 }
+. ([scriptblock]::Create($free.Extent.Text))
+# docker: "docker info" gives the memory of Docker; "docker compose run ... cat /proc/meminfo" gives
+# the lines of the Linux that runs the containers.
+$script:meminfo = @('MemTotal:        8006748 kB', 'MemFree:          812340 kB', 'MemAvailable:    4096000 kB')
+function docker { if ("$args" -like 'info*') { return [long]8198909952 }; $script:asked += ($args -join ' '); return $script:meminfo }
+# Invoke-Docker: each build takes the next exit code of $rcs (the last one stays).
+$script:rcs = @(0); $script:asked = @()
+function Invoke-Docker {
+    $script:calls += ($args -join ' '); $global:LASTEXITCODE = 0
+    if ("$args" -like '*build-swap.sh') { $global:LASTEXITCODE = $script:rcs[0]; if ($script:rcs.Count -gt 1) { $script:rcs = @($script:rcs[1..($script:rcs.Count - 1)]) } }
+}
 
 $T = Join-Path ([System.IO.Path]::GetTempPath()) ('cga-face-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path (Join-Path $T 'public') | Out-Null
@@ -46,15 +61,30 @@ Push-Location $T
 try {
     $env:CGA_INTERFACE_PREBUILT = ''
     Write-Host '(1) no built interface'
+    Eq 'the free memory of Docker is read in MB' (Get-DockerFreeMb) '4000'
+    Eq 'it is read inside the build container' ($asked -join '|') 'compose run --rm --no-deps -T vite cat /proc/meminfo'
     Build-Interface
-    Eq 'the build runs one time in the vite container' ($calls -join '|') 'compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=1368 vite sh docker/vite/build-swap.sh'
-    Eq 'the memory cap comes from Docker (a quarter of it)' $env:MEM_VITE '1954m'
+    Eq 'the build runs one time in the vite container' ($calls -join '|') 'compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=2250 vite sh docker/vite/build-swap.sh'
+    Eq 'the memory cap is 75% of the memory that is free in Docker' $env:MEM_VITE '3000m'
+    $script:meminfo = @('MemAvailable:    1024000 kB'); $script:calls = @(); Build-Interface
+    Eq 'a Docker with little free memory still gets the least cap' $env:MEM_VITE '1536m'
+    $script:meminfo = @('MemAvailable:   20480000 kB'); $script:calls = @(); Build-Interface
+    Eq 'the cap has a ceiling' $env:MEM_VITE '6144m'
+    $script:meminfo = @('no such line'); $script:calls = @(); Build-Interface
+    Eq 'free memory that cannot be read: 75% of half of the memory of Docker' $env:MEM_VITE '2931m'
+    $script:meminfo = @('MemAvailable:    4096000 kB')
 
     Write-Host '(2) a failed build'
-    $script:rc = 1; $msg = ''
+    $script:rcs = @(1, 0); $script:calls = @(); $script:said = @(); $msg = ''
     try { Build-Interface } catch { $msg = $_.Exception.Message }
-    if ($msg -like '*interface build failed*build-swap.sh*') { Pass 'a failed build stops the script and names the command' } else { Fail "a failed build stops the script (got '$msg')" }
-    $script:rc = 0
+    Eq 'a build that fails one time does not stop the script' $msg ''
+    Eq 'the second try runs with the workers stopped, and they start again' ($calls -join '|') 'compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=2250 vite sh docker/vite/build-swap.sh|compose stop horizon scheduler etl|compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=2250 vite sh docker/vite/build-swap.sh|compose start horizon scheduler etl'
+    if (($said -join '|') -like '*The workers stop for one more try with more memory.*') { Pass 'the person reads that a second try runs' } else { Fail 'the second try is not said' }
+    $script:rcs = @(1); $script:calls = @(); $msg = ''
+    try { Build-Interface } catch { $msg = $_.Exception.Message }
+    if ($msg -like '*interface build failed*build-swap.sh*') { Pass 'two failed builds stop the script and name the command' } else { Fail "two failed builds stop the script (got '$msg')" }
+    Eq 'the workers start again after two failed builds' $calls[-1] 'compose start horizon scheduler etl'
+    $script:rcs = @(0)
 
     Write-Host '(3) the developer profile'
     $script:calls = @(); $script:profiles = 'voice,dev'; Build-Interface; $script:profiles = ''
