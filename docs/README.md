@@ -47,7 +47,7 @@ The rubric in `docs/plans/ui/tools/` is the only list of work and the only place
 | [`architecture/NODE_MESH_AND_DATA_SHARING.drawio`](architecture/NODE_MESH_AND_DATA_SHARING.drawio) | The mesh, address, sharing and replication diagrams. Pages 5 and 6 are the naming design. | 2026-12-09 |
 | [`architecture/PACKAGES_AND_CREDENTIALS.md`](architecture/PACKAGES_AND_CREDENTIALS.md) | Packages, the credential model, connector templates. | 2026-12-13 |
 | [`architecture/SECURITY_SWEEP_AND_CREDENTIALS_PLAN.md`](architecture/SECURITY_SWEEP_AND_CREDENTIALS_PLAN.md) | The multi-user security sweep and the owned-credential build, with its status. | 2026-12-13 |
-| [`architecture/VOYAGER_INTERFACE_PLAN.md`](architecture/VOYAGER_INTERFACE_PLAN.md) | The interface between this project and the separate personal-assistant project, with state lines checked against the code. | 2026-12-13 |
+| [`architecture/VOYAGER_INTERFACE_PLAN.md`](architecture/VOYAGER_INTERFACE_PLAN.md) | The interface between this project and the separate personal-assistant project, with state lines checked against the code. | 2026-12-23 |
 | [`architecture/JARVIS_MERGE_PLAN.md`](architecture/JARVIS_MERGE_PLAN.md) | The port of the assistant features into this application. Section 8 is the ported feature inventory. | 2026-12-13 |
 | [`architecture/FANOUT_PLAN.md`](architecture/FANOUT_PLAN.md) | The order of the remaining port work. | 2026-12-13 |
 
@@ -65,6 +65,7 @@ The rubric in `docs/plans/ui/tools/` is the only list of work and the only place
 | [`operator/multibox-ui-run.md`](operator/multibox-ui-run.md) | Joining nodes across machines from the interface. | 2026-12-13 |
 | [`operations/PERSONAL_WORKSPACE_API.md`](operations/PERSONAL_WORKSPACE_API.md) | The personal workspace API for automation tools. | 2026-11-02 |
 | [`operations/SECURITY_RUN.md`](operations/SECURITY_RUN.md) | The security run sheets: sign-in, permission rails, hidden instructions, hostile node, ports and containers, kiosk account, installer and packages, data at rest and restore. | 2026-12-14 |
+| [`operations/BOX_CERTIFICATES_AND_PORTS.md`](operations/BOX_CERTIFICATES_AND_PORTS.md) | Which box holds the DNS token, the keys and the grants; what renews by itself; the exact ports to open. | 2026-12-23 |
 | [`operations/INSTALLABLE_APP.md`](operations/INSTALLABLE_APP.md) | The installable web app, location permission and notifications. | 2026-09-21 |
 | [`guides/assistant/app.md`](guides/assistant/app.md), [`tv.md`](guides/assistant/tv.md), [`speaker.md`](guides/assistant/speaker.md), [`phone.md`](guides/assistant/phone.md) | Set-up guides for each way to reach the assistant (W-0520). Written by `scripts/learn/write_setup_docs.mjs` from the text the app shows at `/learn?guide=assistant-app` and the others. | 2026-12-14 |
 | [`guides/assistant/modules/README.md`](guides/assistant/modules/README.md) | One document for each module of the assistant: what it is for, how to set it up, and what each tool reads, writes and asks (W-0520). Written by `php artisan assistant:module-docs` from the tool list. | 2026-12-20 |

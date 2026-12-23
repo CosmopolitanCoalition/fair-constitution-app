@@ -177,9 +177,9 @@ class SitesController extends Controller
 
     public function addHost(Request $request, string $id): JsonResponse
     {
-        $d = $request->validate(['host' => 'required|string|max:253', 'share' => 'required|string|in:'.implode(',', SiteHosts::SHARES)]);
+        $d = $request->validate(['host' => 'required|string|max:253', 'share' => 'required|string|in:'.implode(',', SiteHosts::SHARES), 'with_subdomains' => 'nullable|boolean']);
 
-        return $this->act($request, $id, fn ($site) => $this->hosts->add($site, $d['host'], $d['share']));
+        return $this->act($request, $id, fn ($site) => $this->hosts->add($site, $d['host'], $d['share'], (bool) ($d['with_subdomains'] ?? false)));
     }
 
     /** One lookup the owner starts. The answer says in plain words what was found. */
@@ -193,6 +193,14 @@ class SitesController extends Controller
         $d = $request->validate(['share' => 'required|string|in:'.implode(',', SiteHosts::SHARES)]);
 
         return $this->act($request, $id, fn ($site) => $this->hosts->setShare($site, $host, $d['share']));
+    }
+
+    /** W-1037: one verified host name becomes the main one. Every other host name of the site then redirects to it. No host clears the choice. */
+    public function mainHost(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['host' => 'nullable|uuid']);
+
+        return $this->act($request, $id, fn ($site) => $this->hosts->setMain($site, $d['host'] ?? null));
     }
 
     public function removeHost(Request $request, string $id, string $host): JsonResponse

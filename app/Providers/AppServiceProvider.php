@@ -21,6 +21,15 @@ class AppServiceProvider extends ServiceProvider
         // Lane wi-voice-state-card: the record an assistant turn made, one holder per request.
         $this->app->scoped(\App\Services\Assistant\TurnResult::class);
 
+        // W-0498: the certificate service for own domains, chosen by cga.own_domains.acme.provider.
+        // "none" saves each request and makes no outside call.
+        $this->app->bind(\App\Services\Credentials\Domains\AcmeProcess::class, \App\Services\Credentials\Domains\SystemAcmeProcess::class);
+        $this->app->bind(\App\Services\Credentials\Domains\CertificateIssuer::class, fn ($app) => match ((string) config('cga.own_domains.acme.provider', 'none')) {
+            'lego' => $app->make(\App\Services\Credentials\Domains\LegoCertificateIssuer::class),
+            'local_test' => $app->make(\App\Services\Credentials\Domains\LocalTestIssuer::class),
+            default => new \App\Services\Credentials\Domains\NoAcmeIssuer,
+        });
+
         // M-S media-scan seam (K3-I.4): the default provider is the fully-offline local hash list (the
         // privacy rail). An operator swaps in a cloud / IWF-NCMEC provider by re-binding this interface.
         $this->app->bind(MediaScanProvider::class, LocalHashListScanProvider::class);

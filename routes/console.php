@@ -118,6 +118,12 @@ Schedule::command('messages:deliver')->everyMinute()->withoutOverlapping(2)->run
 Schedule::command('replication:run')->hourlyAt(45)->withoutOverlapping(240)->runInBackground()->onOneServer();
 // Domains and certificates: once a day, mark what ends soon and look up the record of verified domains again. No domains means one empty read.
 Schedule::command('domains:check')->dailyAt('03:40')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// W-0824: each box renews its own certificate. Once a day the box asks again for each certificate that ends within 30 days. No certificate means one read of an empty folder.
+Schedule::command('mesh:renew-certs')->dailyAt('04:10')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// W-0824: an authority box sends a new grant for each recorded name whose grant ends soon. No recorded grant means one read of a small file.
+Schedule::command('mesh:cert-grant refresh')->dailyAt('03:55')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// W-0824, W-0673, W-0498: the list of names and certificates for port 443 is kept in step with the certificate folder. No certificate means one read of an empty folder.
+Schedule::command('node:tls-sites')->everyTenMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Relays of ended links end, owed "relay ended" messages are sent again, and a tunnel settings file that exists is kept in step. No relay means one small query.
 Schedule::command('node:relay-config --refresh')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane record-translation (W-0705): pending segments of public records are translated in bounded batches. Nothing waiting means two small queries.

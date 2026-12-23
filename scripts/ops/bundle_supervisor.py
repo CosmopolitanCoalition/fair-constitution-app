@@ -76,7 +76,7 @@ POLL_SECONDS = 5
 # The only compose profiles this step starts or stops. The app's own list must stay inside this set.
 # Lane node-mail (W-0501): "mail" is the node mail server.
 # Lane home-shares (W-0729): "folders" is the home file share.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders"}
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
 # only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)

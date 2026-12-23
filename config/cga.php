@@ -485,6 +485,8 @@ return [
         // test isolates them from the operator's real files.
         'credentials_path' => env('CGA_BROKER_CREDENTIALS_PATH', storage_path('app/broker/credentials.json')),
         'failover_path' => env('CGA_BROKER_FAILOVER_PATH', storage_path('app/broker/failover.json')),
+        // W-0824: the grants this box gave as an authority, kept so they are sent again before they end. Names and dates only.
+        'issued_grants_path' => env('CGA_BROKER_ISSUED_GRANTS_PATH', storage_path('app/broker/issued-grants.json')),
         'acme' => [
             'provider' => env('CGA_BROKER_ACME_PROVIDER', 'stub'),
             'email' => env('CGA_BROKER_ACME_EMAIL', ''),
@@ -499,6 +501,41 @@ return [
             // race). Set TRUE only where no resolver is reachable for the check (then LE's own validators
             // are the sole verification, with a small propagation-race risk).
             'dns_disable_cp' => env('CGA_BROKER_DNS_DISABLE_CP', false),
+        ],
+    ],
+
+    /*
+    | W-1037 - sites. max_hosts: the most host name entries of one site. One entry is one host
+    | name, or one whole domain with every name under it.
+    */
+    'sites' => [
+        'max_hosts' => (int) env('CGA_SITES_MAX_HOSTS', 20),
+    ],
+
+    /*
+    | W-0498 - certificates for own domains (a domain of a person, a household, an organization or
+    | the community, listed at /settings/domains).
+    | provider: none (a request is saved and waits), lego (a certificate authority, by challenge
+    | delegation), or local_test (a test authority that exists on this box only).
+    | delegate_zone: the zone the challenges are answered in. The holder of a domain publishes one
+    | CNAME record that points _acme-challenge.<domain> into this zone. This box holds the DNS key
+    | of the zone (the broker credential of the zone or of a domain above it). The holder's own
+    | DNS key is never asked for.
+    | server: the address of the certificate authority. Empty means the staging service of Let's
+    | Encrypt. renew_days: a certificate that ends within this many days is asked for again.
+    */
+    'own_domains' => [
+        'acme' => [
+            'provider' => env('CGA_DOMAINS_ACME_PROVIDER', 'none'),
+            'email' => env('CGA_DOMAINS_ACME_EMAIL', env('CGA_BROKER_ACME_EMAIL', '')),
+            'server' => env('CGA_DOMAINS_ACME_SERVER', ''),
+            'delegate_zone' => env('CGA_DOMAINS_ACME_DELEGATE_ZONE', ''),
+            'dns_provider' => env('CGA_DOMAINS_ACME_DNS_PROVIDER', 'cloudflare'),
+            'dns_resolvers' => env('CGA_DOMAINS_ACME_DNS_RESOLVERS', env('CGA_BROKER_DNS_RESOLVERS', '1.1.1.1:53')),
+            'lego_bin' => env('CGA_BROKER_LEGO_BIN', 'lego'),
+            'test_days' => (int) env('CGA_DOMAINS_ACME_TEST_DAYS', 90),
+            'test_path' => env('CGA_DOMAINS_ACME_TEST_PATH', storage_path('app/acme')),
+            'renew_days' => (int) env('CGA_DOMAINS_ACME_RENEW_DAYS', 30),
         ],
     ],
 
