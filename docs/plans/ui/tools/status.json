@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-23 00:54 Eastern",
+ "updated_at": "2026-12-23 01:03 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
   "name": "Wave preparation",
-  "what": "Seven answers recorded. The desk prepares the next wave for the operator's launch."
+  "what": "19 choices are in the rubric. The next wave is prepared and waits for the operator's launch."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
