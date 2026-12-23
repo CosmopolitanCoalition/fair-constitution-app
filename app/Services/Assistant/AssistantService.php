@@ -878,6 +878,8 @@ class AssistantService
             $a->detail = $detail;
         }
 
+        app(Approvals::class)->asked($userId, (string) $a->id);
+
         return ['text' => __('That needs your approval. It is waiting on your screen. You can also say approve or reject.'),
             'approval' => ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at]];
     }

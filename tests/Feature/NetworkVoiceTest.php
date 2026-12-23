@@ -448,13 +448,42 @@ class NetworkVoiceTest extends TestCase
 
     // ── Refusals ─────────────────────────────────────────────────────────────────────────────
 
+    /**
+     * Seen on Voyager, 2026-12-23: an older request also waited. The spoken "approve" and the card on the screen
+     * must mean the request the assistant has just asked about. After two minutes the oldest request is first again.
+     */
+    public function test_a_spoken_yes_means_the_request_that_was_just_asked_about(): void
+    {
+        $owner = $this->person('owner@example.test');
+        $source = $this->zabbix($owner);
+        $this->zabbixOpen['501'] = ['eventid' => '501', 'name' => 'Disk space is low on /srv', 'severity' => '4', 'clock' => '1800000000'];
+        $this->poll($source);
+        $uid = (string) $owner->id;
+        $approvals = app(\App\Services\Assistant\Approvals::class);
+        $older = $approvals->create($uid, ['kind' => 'tool', 'tool' => 'gde_start', 'title' => 'Run: Guides', 'risk' => 'normal']);
+        $this->travel(5)->seconds();
+        $this->hears($owner, 'Acknowledge the disk problem');
+        $card = DB::table('assistant_approvals')->where('user_id', $uid)->where('tool', NetworkTools::ACK)->value('id');
+        $this->assertSame([$card, $older->id], $approvals->pending($uid)->pluck('id')->all());
+        $this->assertSame('Approved.', $approvals->spoken($uid, 'approve'));
+        $this->assertSame('approved', DB::table('assistant_approvals')->where('id', $card)->value('status'));
+        $this->assertSame('pending', DB::table('assistant_approvals')->where('id', $older->id)->value('status'));
+
+        $this->zabbixOpen['502'] = ['eventid' => '502', 'name' => 'High memory use', 'severity' => '2', 'clock' => '1800000001'];
+        $this->poll($source);
+        $this->hears($owner, 'Acknowledge the memory problem');
+        $this->travel(3)->minutes();
+        $this->assertSame($older->id, $approvals->pending($uid)->first()->id);
+    }
+
     /** The speech program of a box wrote these words for "AP" and "acknowledge" (Vinculum, 2026-12-23). */
     public function test_words_the_speech_program_mishears_reach_the_same_tools(): void
     {
         foreach (['which ap is the phone on', 'which a p is the phone on', 'which hp is the phone on', 'which app is the phone on'] as $said) {
             $this->assertSame([NetworkTools::AP, ['device' => 'phone']], NetworkTools::words($said), $said);
         }
-        foreach (['acknowledge the disk problem', 'acknowledged the disk problem'] as $said) {
+        // Heard on Voyager, 2026-12-23. The words went to the language model, which said that it was done.
+        foreach (['acknowledge the disk problem', 'acknowledged the disk problem', 'i acknowledged the disk problem', 'i acknowledge the disk problem'] as $said) {
             $this->assertSame([NetworkTools::ACK, ['problem' => 'the disk problem']], NetworkTools::words($said), $said);
         }
         $this->assertNull(NetworkTools::words('which app should i use'));

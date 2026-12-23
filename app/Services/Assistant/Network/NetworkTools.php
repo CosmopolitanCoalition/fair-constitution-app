@@ -125,7 +125,8 @@ class NetworkTools
             return [self::PROBLEMS, []];
         }
         // The speech program of a box can write "acknowledged" for "acknowledge", and "HP" for "AP" (heard on Vinculum, 2026-12-23).
-        if (preg_match('/^(?:acknowledged?|ack) (.+)$/', $t, $m)) {
+        // It can also hear "I acknowledged" (heard on Voyager the same day). Then the word problem, alert or issue must be there.
+        if (preg_match('/^(?:acknowledged?|ack) (.+)$/', $t, $m) || preg_match('/^i (?:have )?acknowledged? (.*\b(?:problem|alert|issue)s?\b.*)$/', $t, $m)) {
             return [self::ACK, ['problem' => trim($m[1])]];
         }
         $g = str_replace(['twenty four hours', '24 hours', 'seven days', '7 days', 'sixty minutes', '60 minutes'], ['day', 'day', 'week', 'week', 'hour', 'hour'], $t);
@@ -293,6 +294,7 @@ class NetworkTools
         ]);
         $id = (string) $card->id;
         DB::table('assistant_approvals')->where('id', $id)->update(['tool' => self::ACK, 'tool_args' => json_encode(['card' => $id, 'problem' => (string) $p->id])]);
+        $this->approvals->asked($userId, $id);
 
         return self::say(__('Acknowledge :value? It needs your approval. It is waiting on your screen. You can also say approve or reject.', ['value' => self::problemWords($p)]), [
             'approval' => ['id' => $id, 'title' => (string) $card->title, 'detail' => $card->detail, 'risk' => (string) $card->risk, 'expires_at' => (string) $card->expires_at],

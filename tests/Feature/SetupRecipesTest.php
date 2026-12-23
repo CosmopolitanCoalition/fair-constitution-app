@@ -321,7 +321,9 @@ class SetupRecipesTest extends TestCase
             $basic = str_starts_with($auth, 'Basic ') ? (string) base64_decode(substr($auth, 6)) : '';
             $seen[] = $r->url().' '.json_encode($r->headers()).' '.$r->body().' '.$basic;
 
-            return Http::response(['ok' => true, 'result' => ['id' => 1], 'data' => [], 'message' => 'API running.', 'accessJwt' => 'session-of-the-test-service', 'refreshJwt' => 'r', 'access_token' => 'session-of-the-test-service', 'expires_in' => 3600, 'did' => 'did:example:1', 'handle' => 'a.example.test'], 200);
+            return Http::response(['ok' => true, 'result' => ['id' => 1], 'data' => [], 'message' => 'API running.', 'accessJwt' => 'session-of-the-test-service', 'refreshJwt' => 'r', 'access_token' => 'session-of-the-test-service', 'expires_in' => 3600, 'did' => 'did:example:1', 'handle' => 'a.example.test'], 200,
+                // A service that is signed in to with an account gives its session as a cookie.
+                str_contains($r->url(), '/login') ? ['Set-Cookie' => 'session=session-of-the-test-service; Path=/'] : []);
         });
         $listed = array_merge(Integrations::catalog(), ConnectorTemplates::all());
         $opened = 0;
