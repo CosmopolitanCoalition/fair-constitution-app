@@ -9,8 +9,10 @@ use App\Services\Maps\InstitutionMaps;
 
 /**
  * F-LEG-054 Institution Map Act (work row W-0711). A serving member moves a map of the court, of the
- * legislature or of a municipal area of the place. A chamber vote opens: the ordinary majority of all
- * serving members in each chamber. The map holds when the vote is adopted (InstitutionMaps::adopt).
+ * legislature or of a municipal area of the place. A chamber vote opens. A court map takes two thirds of
+ * all serving members in each chamber (operator ruling 2026-12-23). A map of the legislature or of a
+ * municipal area takes the ordinary majority of all serving members in each chamber. The map holds when
+ * the vote is adopted (InstitutionMaps::adopt).
  */
 class InstitutionMapAct implements FormHandler
 {
