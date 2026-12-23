@@ -52,6 +52,19 @@ Port 443 on the home network is still needed for the direct path at home.
 
 ## 4. The acts that need the operator
 
-1. Paste a Cloudflare token that is limited to DNS for the domain on the broker box: `/connections/services/cloudflare/setup`.
+1. Paste a Cloudflare token that is limited to DNS for the domain on the broker box, with the domain and its zone id: `/operator/dns`. The certificate code reads the token from there only (`app/Services/Federation/BrokerCredentialService.php`). A token saved at `/connections/services/cloudflare/setup` is not used for certificates.
 2. Open the ports of section 3 on the home firewall and the datacenter firewall.
 3. On the home router, add the local name of each box. The reach page of the box shows the exact entry: `/node/reach`.
+
+## 5. The settings of a box for real certificates
+
+The defaults make no real certificate. The desk sets these in the environment file of the box. The names are in `config/cga.php`.
+
+| Setting | Box | Value for real certificates |
+|---|---|---|
+| `CGA_BROKER_ACME_PROVIDER` | The broker box | `lego` (default `stub`, a test certificate) |
+| `CGA_BROKER_ACME_EMAIL` | The broker box | The contact address for the certificate authority |
+| `CGA_BROKER_ACME_STAGING` | The broker box | `false` (default `true`, the test service of the authority) |
+| `CGA_DOMAINS_ACME_PROVIDER` | A box that serves an own domain | `lego` (default `none`, a request is saved and waits) |
+| `CGA_DOMAINS_ACME_DELEGATE_ZONE` | A box that serves an own domain | The zone that answers the challenges. The box holds the token of that zone. |
+| `CGA_DOMAINS_ACME_SERVER` | A box that serves an own domain | The address of the authority. Empty means the test service of Let's Encrypt. |
