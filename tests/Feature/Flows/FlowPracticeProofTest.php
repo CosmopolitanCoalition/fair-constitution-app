@@ -300,7 +300,8 @@ class FlowPracticeProofTest extends TestCase
                 'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries',
                 'resident_agreements', 'resident_agreement_signers', 'clauses', 'redlines',
                 'relationship_invites', 'join_requests', 'node_connections', 'user_integrations', 'node_choices', 'backup_events', 'currencies', 'budgets', 'budget_lines',
-                'body_meetings', 'body_motions', 'body_motion_votes', 'body_cases', 'org_restructures', 'org_restructure_consents', 'published_rankings'], true)) {
+                'body_meetings', 'body_motions', 'body_motion_votes', 'body_cases', 'org_restructures', 'org_restructure_consents', 'published_rankings',
+                'node_bundles', 'node_public_access', 'credential_assets'], true)) {
                 continue; // made by later migrations
             }
             $this->assertStringContainsString('CREATE TABLE public.'.$table.' (', $baseline, $table);
