@@ -197,7 +197,7 @@ const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString
                         <span class="frame-row-t">{{ r.name }}</span>
                         <span class="frame-row-s">{{ whenWords(r) }}</span>
                         <span class="frame-row-s">{{ t('c_personal.vrt_say_name', { name: r.name }) }}<template v-if="r.phrase"> {{ t('c_personal.vrt_say_phrase', { phrase: r.phrase }) }}</template></span>
-                        <span v-if="r.needs" class="frame-row-s">{{ t('c_me_routines.rpk_need_off', { need: t(`c_me_routines.rpk_need_${r.needs}`) }) }} <Link href="/services">{{ t('c_me_routines.rpk_need_link') }}</Link></span>
+                        <span v-if="r.needs" class="frame-row-s">{{ t('c_me_routines.rpk_need_off', { need: t(`c_me_routines.rpk_need_${r.needs}`) }) }} <Link href="/connections/services">{{ t('c_me_routines.rpk_need_link') }}</Link></span>
 
                         <details class="rtn-more">
                             <summary>{{ t('c_me_routines.rtn_steps_n', { n: r.steps.length }) }}</summary>
