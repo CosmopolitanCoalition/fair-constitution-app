@@ -12,6 +12,9 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import LevelDues from '@/Components/Organizations/LevelDues.vue'; // W-1104
+import LevelPrices from '@/Components/Organizations/LevelPrices.vue'; // W-1104
+import MemberInviteLink from '@/Components/Organizations/MemberInviteLink.vue'; // W-1105
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -23,6 +26,9 @@ const BADGES = ['award', 'shield', 'flag', 'key', 'sparkles', 'globe', 'book-ope
 const base = `/organizations/${props.organization.id}`;
 const message = ref('');
 const failed = ref(false);
+// W-1104, W-1105: these parts load when the person opens them the first time.
+const opened = ref({ dues: false, prices: false, link: false });
+const open = (e, part) => { if (e.target.open) opened.value[part] = true; };
 
 async function call(url, method = 'GET', body = undefined) {
     message.value = ''; failed.value = false;
@@ -138,6 +144,16 @@ async function openNotes(e) {
             </div>
         </details>
 
+        <details @toggle="open($event, 'dues')">
+            <summary>{{ t('c_orgspace.mem_dues') }}</summary>
+            <LevelDues v-if="opened.dues" :organization-id="organization.id" />
+        </details>
+
+        <details @toggle="open($event, 'link')">
+            <summary>{{ t('c_orgspace.mem_ref') }}</summary>
+            <MemberInviteLink v-if="opened.link" :organization-id="organization.id" :officer="Boolean(organization.officer)" />
+        </details>
+
         <details @toggle="openSeats">
             <summary>{{ t('c_orgspace.mem_seats') }}</summary>
             <p class="muted">{{ t('c_orgspace.mem_seats_hint') }}</p>
@@ -177,6 +193,11 @@ async function openNotes(e) {
                     </select>
                     <button type="button" class="btn btn--ghost btn--sm" @click="saveLevel(l)">{{ t('c_orgspace.mem_level_save') }}</button>
                 </fieldset>
+            </details>
+
+            <details @toggle="open($event, 'prices')">
+                <summary>{{ t('c_orgspace.mem_prices') }}</summary>
+                <LevelPrices v-if="opened.prices" :organization-id="organization.id" />
             </details>
 
             <details @toggle="openReport">

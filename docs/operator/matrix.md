@@ -28,6 +28,20 @@ The four secrets ship as `cga_dev_*` placeholders; the console flags them **"dev
 secrets **in sync** across all the config files for a real deployment, then recreate the affected
 containers. (Hand-editing one side desynchronises the appservice ↔ Synapse handshake.)
 
+On a running box, `python3 scripts/ops/rotate_node_secrets.py` rolls every shared secret the box has, both
+sides of each pair together, and keeps the old files in a folder that only its owner can open. It prints
+names, never values:
+
+1. `--list` names each secret and how it is rolled. `--dry-run` says what would change.
+2. The plain run rolls the chat, call, stream, mail and device secrets. `--db-only` rolls the database
+   password. `--mas-keys` rolls the MAS keys, and people sign in to chat again.
+3. Build the config cache again and make the named containers new.
+4. `--check --old <backup folder>` asks each running program: the value of now must be taken and the value
+   of before must be refused.
+5. `php artisan security:rotate-app-key` rolls APP_KEY. All sessions end. A backup made before opens only
+   with the key of its day, so keep that key as long as the backup, or set `BACKUP_SEAL_KEY` first.
+6. Delete the backup folder when the check has passed.
+
 ## Hosting Plane B for the mesh
 
 To offer your homeserver to the mesh (so peers can S2S-federate and a light node's traveling player can

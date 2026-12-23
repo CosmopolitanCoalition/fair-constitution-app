@@ -62,6 +62,8 @@ class ElectionRace extends Model
         'finalist_count'      => 'integer',
         'quota'               => 'integer',
         'total_valid_ballots' => 'integer',
+        // The last daily preview shown (W-0759). Written by RankedStandingsRollupJob alone.
+        'ranked_preview'      => 'array',
     ];
 
     public function election(): BelongsTo

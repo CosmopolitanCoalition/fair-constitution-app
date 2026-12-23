@@ -21,6 +21,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -29,6 +30,19 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bundle_supervisor as bs  # noqa: E402
+
+# Work row W-0543: a start of the stream server writes a secret into .env of the application folder. The tests
+# here never write the .env of this checkout: only StreamSecretTest calls the real step, on its own folder.
+ENSURE_STREAM_SECRET = bs.ensure_stream_secret
+
+
+def setUpModule():
+    bs.ensure_stream_secret = lambda *a, **k: None
+
+
+def tearDownModule():
+    bs.ensure_stream_secret = ENSURE_STREAM_SECRET
+
 
 PLAN = {"id": "r1", "action": "start", "program": "stream_server", "profile": "broadcast",
         "services": ["mediamtx"], "folders": []}
@@ -262,7 +276,9 @@ class DryRunTest(unittest.TestCase):
 class AllowedSetTest(unittest.TestCase):
     def test_the_app_list_stays_inside_the_allowed_sets(self):
         php = (Path(__file__).resolve().parents[2] / "app/Services/Node/BundlePrograms.php").read_text(encoding="utf-8")
-        self.assertIn("public const PREPARE = ['matrix_setup'];", php)
+        named = re.search(r"public const PREPARE = \[([^\]]*)\];", php)
+        self.assertIsNotNone(named)
+        self.assertLessEqual(set(re.findall(r"'([a-z_]+)'", named.group(1))), set(bs.PREPARE))
         self.assertIn("'chat_calls' => [", php)
         self.assertIn("voice", bs.ALLOWED_PROFILES)
 
@@ -581,6 +597,62 @@ class FoldersAddressTest(unittest.TestCase):
     def test_compose_reads_the_page_address_after_the_env_value(self):
         compose = (self.old_root / "docker-compose.yml").read_text(encoding="utf-8")
         self.assertIn('"${FOLDERS_BIND_ADDRESS:-${FOLDERS_PAGE_BIND_ADDRESS:-127.0.0.1}}:445:445"', compose)
+
+
+class StreamSecretTest(unittest.TestCase):
+    """W-0543: a person who starts the stream server from the page needs no terminal and no edit of .env."""
+
+    def setUp(self):
+        import tempfile
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = Path(self.folder.name)
+        self.env = self.root / ".env"
+        self.env.write_bytes(b"APP_NAME=x\nSTREAM_SERVER_SECRET=\nLAST=1")
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def ensure(self, action="start", runner=None, dry_run=False, **plan):
+        return quiet(ENSURE_STREAM_SECRET, action, {**PLAN, **plan}, runner or FakeRunner(), dry_run, self.root)
+
+    def held(self):
+        return [ln.split("=", 1)[1] for ln in self.env.read_text().splitlines() if ln.startswith("STREAM_SERVER_SECRET=")]
+
+    def test_a_start_makes_the_secret_once_and_never_prints_it(self):
+        runner = FakeRunner()
+        _, out, err = self.ensure(runner=runner)
+        first = self.held()
+        self.assertEqual(len(first), 1)
+        self.assertRegex(first[0], r"^[0-9a-f]{48}$")
+        self.assertNotIn(first[0], out + err)
+        self.assertEqual(runner.joined(), [])
+        self.assertIn("LAST=1", self.env.read_text())
+        self.ensure()
+        self.assertEqual(self.held(), first)
+
+    def test_a_secret_the_box_has_is_kept(self):
+        self.env.write_text('STREAM_SERVER_SECRET="kept"\n')
+        self.ensure()
+        self.assertEqual(self.held(), ['"kept"'])
+
+    def test_other_requests_change_nothing(self):
+        before = self.env.read_bytes()
+        self.ensure(action="stop")
+        self.ensure(action="check")
+        self.ensure(profile="voice")
+        self.ensure(dry_run=True)
+        self.assertEqual(self.env.read_bytes(), before)
+        self.env.unlink()
+        self.ensure()
+        self.assertFalse(self.env.exists())
+
+    def test_a_cached_app_reads_its_settings_again(self):
+        cache = self.root / "bootstrap" / "cache"
+        cache.mkdir(parents=True)
+        (cache / "config.php").write_text("x")
+        runner = FakeRunner()
+        self.ensure(runner=runner)
+        self.assertEqual(runner.joined(), ["docker compose exec -T app php artisan config:cache"])
 
 
 if __name__ == "__main__":

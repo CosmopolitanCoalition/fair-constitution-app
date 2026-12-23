@@ -55,7 +55,8 @@ interface DetailsProvider
     public function details(string $userId, string $kind, string $ref): array;
 
     /**
-     * The bytes of one picture the details named.
+     * The bytes of one picture the details named. "unreachable" here means: the picture server did
+     * not answer in time or had a fault of its own, so the picture is worth asking for again.
      *
      * @return array{status: string, retry_after: ?int, bytes: ?string}
      */

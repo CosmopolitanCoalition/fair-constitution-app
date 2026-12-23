@@ -3,7 +3,7 @@
 namespace App\Services\Districting;
 
 use App\Services\DistrictingService;
-use App\Support\HostCapacity;
+use App\Support\DistrictMemberReader;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -23,14 +23,19 @@ use Illuminate\Support\Facades\DB;
  */
 class DistrictPageSeats extends DistrictingService
 {
-    /** Most ids in one query. Postgres accepts 65,535 bound values per statement. */
-    private const MAX_BINDINGS = 60000;
-
     /** @var array<string, object> live jurisdiction id => its row (id, parent_id, population) */
     private array $rows = [];
 
     /** @var array<string, array<string, int>> legislature id => member jurisdiction id => lawful seats */
     private array $memberSeats = [];
+
+    private ?DistrictMemberReader $reader = null;
+
+    /** The page's one reader of districts and members. The other parts of the page read through it too. */
+    public function reader(): DistrictMemberReader
+    {
+        return $this->reader ??= new DistrictMemberReader();
+    }
 
     protected function cascadeChildRows(string $scopeId): Collection
     {
@@ -92,18 +97,14 @@ class DistrictPageSeats extends DistrictingService
             $rank[(string) $d->id] = [$n, (int) $d->seats - (int) ($d->bonus_seats ?? 0)];
         }
         $best = [];
-        $chunk = max(1, min(self::MAX_BINDINGS, HostCapacity::sweepChunk()));
-        foreach (array_chunk(array_keys($rank), $chunk) as $ids) {
-            $members = DB::table('legislature_district_jurisdictions')
-                ->whereIn('district_id', $ids)
-                ->whereNotNull('jurisdiction_id')
-                ->get(['district_id', 'jurisdiction_id']);
-            foreach ($members as $m) {
-                $mine = $rank[(string) $m->district_id];
-                $jid = (string) $m->jurisdiction_id;
-                if (! isset($best[$jid]) || $mine[0] < $best[$jid][0]) {
-                    $best[$jid] = $mine;
-                }
+        foreach ($this->reader()->members(array_map('strval', array_keys($rank))) as $m) {
+            if ($m->jurisdiction_id === null) {
+                continue;
+            }
+            $mine = $rank[(string) $m->district_id];
+            $jid = (string) $m->jurisdiction_id;
+            if (! isset($best[$jid]) || $mine[0] < $best[$jid][0]) {
+                $best[$jid] = $mine;
             }
         }
 

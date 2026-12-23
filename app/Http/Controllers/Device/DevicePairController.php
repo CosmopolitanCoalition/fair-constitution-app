@@ -27,16 +27,27 @@ class DevicePairController extends Controller
     /** How many times the page asks for a new code by itself before it waits for a touch. */
     private const RENEWALS = 6;
 
+    /** The session entry that keeps the box code of the box this browser runs on (W-0741). */
+    private const BOX_CODE = 'pair_box_code';
+
     public function __construct(private readonly DevicePairing $pairing, private readonly DeviceDisplay $display) {}
 
     public function page(Request $request)
     {
+        // W-0741: the start program of a display box puts the box code of its box into this address. It is kept for this
+        // browser session only, and handed to the box when a display opens here (claimBox).
+        $box = $request->query('box');
+        if (is_string($box) && preg_match('/^[a-f0-9]{32}$/', $box) === 1) {
+            $request->session()->put(self::BOX_CODE, $box);
+        }
         $held = $request->cookies->all()[DeviceDisplay::COOKIE] ?? '';
         $held = is_string($held) ? $held : '';
         if ($held !== '') {
             $key = $this->display->liveKey($held);
             $to = $key ? $this->display->enter($request, $key) : null;
             if ($to !== null) {
+                $this->claimBox($request, (string) $key->id);
+
                 return redirect($to);
             }
         }
@@ -85,7 +96,22 @@ class DevicePairController extends Controller
             return response()->json(['status' => 'paired', 'display' => false]);
         }
 
+        $this->claimBox($request, (string) $key->id);
+
         return response()->json(['status' => 'paired', 'display' => true, 'to' => $to])->withCookie($this->display->cookie($answer['key']));
+    }
+
+    /**
+     * W-0741: a display opened in this browser, and the browser carried the box code of its box. The box is told the
+     * id of the display's key, so its USB drives and Bluetooth answer this display. The box checks the code. A
+     * failure changes nothing for the person: the display opens as before.
+     */
+    private function claimBox(Request $request, string $keyId): void
+    {
+        $code = $request->session()->pull(self::BOX_CODE);
+        if (is_string($code) && $code !== '') {
+            rescue(fn () => app(\App\Services\Display\BoxHelper::class)->claim($code, $keyId), null, false);
+        }
     }
 
     /** The home page of the car layout: the assistant and the large buttons. Any signed-in person can open it. */

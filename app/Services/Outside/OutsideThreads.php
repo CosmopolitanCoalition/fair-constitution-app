@@ -299,9 +299,10 @@ class OutsideThreads
         }
         $adapter = $this->adapter((string) $thread->channel_kind);
         // A message that left through another queue (the mail approval list) takes its state from there.
-        foreach (DB::table('outside_messages')->where('thread_id', $threadId)->where('user_id', $uid)->whereIn('status', ['pending', 'approved'])->limit(50)->get() as $open) {
+        foreach (DB::table('outside_messages')->where('thread_id', $threadId)->where('user_id', $uid)->whereIn('status', ['pending', 'approved', 'failed'])->limit(50)->get() as $open) {
             $now = $adapter->status($open);
-            if ($now !== null && $now !== $open->status) {
+            // A mail that came back keeps the word "failed" and its reason until the person decides again.
+            if ($now !== null && ! ($open->status === 'failed' && $now === 'pending') && $now !== $open->status) {
                 DB::table('outside_messages')->where('id', $open->id)->update(['status' => $now, 'sent_at' => $now === 'sent' ? now() : $open->sent_at, 'updated_at' => now()]);
             }
         }
@@ -380,6 +381,39 @@ class OutsideThreads
         ]);
 
         return DB::table('outside_messages')->where('id', $messageId)->first();
+    }
+
+    /** W-0547: an approved mail could not leave. The message in its conversation says so, with the reason. The owner can send it again. */
+    public static function mailFailed(string $draftId, string $note): void
+    {
+        if (Schema::hasTable('outside_messages')) {
+            DB::table('outside_messages')->where('mail_draft_id', $draftId)->whereIn('status', ['pending', 'approved'])
+                ->update(['status' => 'failed', 'error' => mb_substr($note, 0, 200), 'updated_at' => now()]);
+        }
+    }
+
+    /**
+     * W-0547: begins a conversation with a person outside the mesh. The first message is held for the
+     * owner's yes, as every reply is. Returns the held message, or a plain sentence when it cannot begin.
+     */
+    public function begin(string $uid, string $kind, string $address, string $body): object|string
+    {
+        $clean = in_array($kind, self::KINDS, true) ? self::normalize($kind, $address) : null;
+        if ($clean === null) {
+            return $kind === 'telephone' ? 'Enter a telephone number with its country code, for example +15555550100.' : 'Enter a mail address like name@example.org.';
+        }
+        if (trim($body) === '') {
+            return 'Write the message first.';
+        }
+        if (! DB::table('outside_channels')->where('user_id', $uid)->where('kind', $kind)->where('enabled', true)->exists()) {
+            return 'Set up this channel first.';
+        }
+        $card = $this->contact($uid, $kind, $clean);
+        if ($card !== null && $card->contact_class === 'blocked') {
+            return 'You blocked this person. Change that on the contact card first.';
+        }
+
+        return $this->reply($uid, (string) $this->open($uid, $kind, $clean, null, $card)->id, $body);
     }
 
     /** The owner's no. A message that waits, or that failed, is dropped. */

@@ -9,6 +9,7 @@ namespace App\Services\Workouts;
  * live workout, and only on the speaker's own workout. With no live workout this class returns
  * null, so the same words go on to the commands that took them before (the player, for example).
  * "resume" acts only while the workout is paused; otherwise it goes on as well.
+ * "go" and "start" act only on a timed step that waits for its start (workout routines).
  *
  * During a live workout "done", "next" and "pause" need no wake word (wakeless()). The room voice
  * loop reads live() to know when to hear them. With no live workout words without the wake word
@@ -37,6 +38,10 @@ class SpokenWorkout
         if ($act === 'resume' && $row->paused_at === null) {
             return null;
         }
+        // "go" and "start" act only on a timed step that waits for its start. Otherwise the words go on.
+        if ($act === 'start' && ! $this->live->waitsForStart($uid)) {
+            return null;
+        }
         $out = $this->live->act($uid, $act);
 
         return $out['error'] ?? $out['said'];
@@ -44,6 +49,16 @@ class SpokenWorkout
 
     /** The steps that need no wake word while the speaker has a live workout (W-0629). "back" and "end" keep the wake word. */
     public const WAKELESS = ['done', 'next', 'pause', 'resume'];
+
+    /**
+     * One short word alone is hard for speech to text. Measured on a box on 2026-12-23: one of two spoken
+     * samples of "Pause" was written down as "Pulse", "Paul's" or "Poles" (8 of 8), the other was right (8 of 8);
+     * "Done" and "Next" were right. Words without the wake word
+     * that are only one of these words count as the step they sound like. The list is read in wakeless() only,
+     * so it acts only during the speaker's own live workout. The room voice loop holds the same list (workout.py).
+     */
+    public const SOUNDS_LIKE = ['pulse' => 'pause', 'pauls' => 'pause', 'poles' => 'pause', 'paws' => 'pause', 'pours' => 'pause',
+        'pores' => 'pause', 'polls' => 'pause', 'pose' => 'pause', 'paused' => 'pause'];
 
     /**
      * Words that came without the wake word. During the speaker's own live workout "done", "next"
@@ -54,6 +69,7 @@ class SpokenWorkout
     public function wakeless(string $uid, string $words): ?string
     {
         $t = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $words)))));
+        $t = self::SOUNDS_LIKE[$t] ?? $t;
         if ($t === '' || ! in_array(self::act($t), self::WAKELESS, true)) {
             return null;
         }
@@ -74,6 +90,7 @@ class SpokenWorkout
 
         return match (true) {
             (bool) preg_match('/^(?:done|set done|im done|i am done|finished|finished (?:the |that |this )?set|done with (?:the |that |this )?set)$/', $t) => 'done',
+            (bool) preg_match('/^(?:go|start|begin|start (?:the |this |that )?(?:set|step|exercise|interval|timer))$/', $t) => 'start',
             (bool) preg_match('/^(?:next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise)$/', $t) => 'next',
             (bool) preg_match('/^(?:pause|pause (?:the |my )?workout)$/', $t) => 'pause',
             (bool) preg_match('/^(?:resume|continue|unpause|go on|(?:resume|continue) (?:the |my )?workout)$/', $t) => 'resume',

@@ -21,14 +21,14 @@ rows; this table does not.
 | Roles | Built. Membership kinds member, shareholder and partner; officer tasks by grant. | `app/Models/OrgMembership.php:19`; `app/Domain/Organizations/StaffTask.php:22` |
 | Lock level | Not built. Nothing stops a member from leaving or from a level change. | |
 | Level cost text | Not built. Dues are one amount per organization, not a text per level. | `app/Http/Controllers/Organizations/OrgEconomyController.php:203` (the one policy) |
-| Local or variable pricing | Not built. No price per place and no member-chosen amount. | |
+| Local or variable pricing | Built (W-1104). A level has a fixed price or an amount the member chooses from a lowest amount up, and a price of its own for a place. The price of the smallest place a member lives in counts. A member pays after the organization accepts them, at the organization's own provider. | `app/Services/Organizations/OrgDues.php` (`prices`, `pay`, `paid`); `app/Services/Payments/PaymentButtons.php` (`saveLevelPrice`) |
 | Email confirmation | Built. A new address is confirmed by a link before it counts. | `app/Services/NodeMail/AddressConfirmation.php:20` |
 | Strong passwords | Built. The register and reset forms use the password rule of the box. | `app/Http/Controllers/Auth/RegisteredUserController.php:75` |
 | Import members from CSV | Built. The members export of Paid Memberships Pro (columns `email` and `membership`) imports as offers; a person becomes a member only by accepting. Command and page. | `app/Services/Organizations/OrgMemberLevels.php:91`; `app/Console/Commands/OrgImportMembersCommand.php:21`; `resources/js/Pages/Organizations/Mine.vue` |
 | Navigation menus by level | Built. The site menu shows a page for members only to those members. | `app/Services/Sites/SitePublic.php:80` |
 | Pages by level | Built. A site page is for everyone, for every member, or for the members of one level. | `app/Services/Sites/SitePublic.php:86`; `app/Services/Sites/Sites.php:265` |
 | Reports | Partly. The members list counts members. No report of joins, leaves or dues over time. | `app/Services/Bodies/BodyHome.php:84`. Not built: membership reports over time. |
-| Affiliates | Not built. No referral link and no reward for a referral. | |
+| Affiliates | Built (W-1105) without a reward. An officer switches on a link for each member; a person who joins by it counts once for that member, and the count shows who paid dues. | `app/Services/Organizations/OrgReferrals.php`; `app/Services/Invites/OrganizationInvites.php` (`createForMember`) |
 | Reason on leaving | Partly. A membership ends with a reason from a closed list (resigned, removed, transferred, dissolved). No free text from the member. | `app/Services/Organizations/OrgMembershipService.php:126`; `app/Models/OrgMembership.php:34` |
 
 ## Not built (each needs a new row in the Work list)
@@ -38,7 +38,5 @@ rows; this table does not.
 3. Badges per level.
 4. Lock level.
 5. Level cost text.
-6. Local or variable pricing.
-7. Membership reports over time.
-8. Affiliates.
-9. Reason on leaving, in the member's own words.
+6. Membership reports over time.
+7. Reason on leaving, in the member's own words.

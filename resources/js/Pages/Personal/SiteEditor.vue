@@ -11,6 +11,8 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import BlockForm from '@/Components/Sites/BlockForm.vue';
+import SearchServicesCard from '@/Components/Sites/SearchServicesCard.vue';
+import ToolkitRequestsCard from '@/Components/Sites/ToolkitRequestsCard.vue';
 import { BLOCK_KINDS, kindLabelKey, newBlock } from '@/Components/Sites/blockKinds.js';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -128,16 +130,18 @@ const setInMedia = (f, on) => call(`/files/${f.id}`, 'PUT', { in_media: on }, t(
 const removePicture = (f) => { if (window.confirm(t('c_personal.sit_picture_remove_confirm', { name: f.name }))) call(`/files/${f.id}`, 'DELETE', null, t('c_personal.sit_picture_removed')); };
 
 /* Own host names */
-const host = ref({ host: '', share: 'private' });
+const host = ref({ host: '', share: 'private', with_subdomains: false });
 async function addHost() {
     const j = await call('/hosts', 'POST', host.value, t('c_personal.sit_host_added'));
-    if (j) host.value.host = '';
+    if (j) { host.value.host = ''; host.value.with_subdomains = false; }
 }
 const checked = ref({});
 async function checkHost(h) {
     const j = await call(`/hosts/${h.id}/check`, 'POST', null, null);
     if (j && j.checked) checked.value = { ...checked.value, [h.id]: j.checked.message };
 }
+// W-1037: one verified host name is the main one; every other host name of the site redirects to it.
+const setMain = (h) => call('/hosts/main', 'POST', { host: h ? h.id : null }, t(h ? 'c_personal.sit_host_main_saved' : 'c_personal.sit_host_main_cleared'));
 const setShare = (h, share) => call(`/hosts/${h.id}`, 'PUT', { share }, t('c_personal.sit_saved'));
 const removeHost = (h) => { if (window.confirm(t('c_personal.sit_host_remove_confirm', { host: h.host }))) call(`/hosts/${h.id}`, 'DELETE', null, t('c_personal.sit_host_removed')); };
 
@@ -252,7 +256,7 @@ async function removeSite() {
                                     <Btn size="sm" variant="secondary" @click="removeBlock(i)">{{ t('c_personal.sit_block_remove') }}</Btn>
                                 </span>
                             </div>
-                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :calendars="state.calendars || []" :subjects="state.video_subjects || []" :uid="`${editing.id}-${i}`" />
+                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :calendars="state.calendars || []" :subjects="state.video_subjects || []" :gifts="state.gift_buttons || []" :uid="`${editing.id}-${i}`" />
                         </li>
                     </ol>
 
@@ -463,6 +467,10 @@ async function removeSite() {
             <p v-if="state.edge.message" class="sit-note" :class="state.edge.ok ? 'frame-chip frame-chip--ok' : 'muted'" role="status">{{ state.edge.message }}</p>
         </section>
 
+        <!-- W-1107: the verification marks of the search services and the search figures. -->
+        <ToolkitRequestsCard v-if="state.toolkit && state.toolkit.ready" :site-id="state.id" :view="state.toolkit" />
+        <SearchServicesCard v-if="state.search_services && state.search_services.ready" :data="state.search_services" :busy="busy" :call="call" />
+
         <section class="frame-card" aria-labelledby="sit-hosts">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="sit-hosts">{{ t('c_personal.sit_hosts_title') }}</h2></div>
             <p class="muted">{{ t('c_personal.sit_hosts_note') }}</p>
@@ -472,6 +480,8 @@ async function removeSite() {
                     <div class="frame-row-main">
                         <h3 class="frame-row-t">{{ h.host }}</h3>
                         <p v-if="h.state === 'verified'">{{ t('c_personal.sit_host_opens') }} <a :href="h.address" target="_blank" rel="noopener">{{ h.address }}</a></p>
+                        <p v-if="h.with_subdomains">{{ t('c_personal.sit_host_whole_domain', { host: h.host }) }}</p>
+                        <p v-if="h.is_main" data-main-host>{{ t('c_personal.sit_host_main_note') }}</p>
                         <p v-if="h.note" class="muted">{{ h.note }}</p>
                         <p v-if="checked[h.id]" role="status">{{ checked[h.id] }}</p>
                         <div v-if="h.pointing" class="sit-records">
@@ -480,6 +490,11 @@ async function removeSite() {
                                 <Field :id="`sit-pt-${h.id}`" :label="t('c_personal.sit_record_type')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing.type"></template></Field>
                                 <Field :id="`sit-ph-${h.id}`" :label="t('c_personal.sit_record_host')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing.host"></template></Field>
                                 <Field :id="`sit-pv-${h.id}`" :label="t('c_personal.sit_record_value')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing.value"></template></Field>
+                            </div>
+                            <div v-if="h.pointing_subdomains" class="me-form-pair">
+                                <Field :id="`sit-wt-${h.id}`" :label="t('c_personal.sit_record_type')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing_subdomains.type"></template></Field>
+                                <Field :id="`sit-wh-${h.id}`" :label="t('c_personal.sit_record_host')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing_subdomains.host"></template></Field>
+                                <Field :id="`sit-wv-${h.id}`" :label="t('c_personal.sit_record_value')"><template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="h.pointing_subdomains.value"></template></Field>
                             </div>
                         </div>
                         <div v-if="h.proof" class="sit-records">
@@ -497,6 +512,9 @@ async function removeSite() {
                     <span class="frame-row-end">
                         <span v-if="h.state === 'verified'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.sit_host_verified') }}</span>
                         <span v-else class="frame-chip frame-chip--warn"><Icon name="clock" size="sm" />{{ t('c_personal.sit_host_pending') }}</span>
+                        <span v-if="h.is_main" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.sit_host_main') }}</span>
+                        <Btn v-if="h.is_main" variant="ghost" size="sm" :disabled="busy" @click="setMain(null)">{{ t('c_personal.sit_host_main_clear') }}</Btn>
+                        <Btn v-else-if="h.state === 'verified'" variant="secondary" size="sm" :disabled="busy" @click="setMain(h)">{{ t('c_personal.sit_host_main_set') }}</Btn>
                         <Btn variant="primary" size="sm" :disabled="busy" @click="checkHost(h)">{{ t('c_personal.sit_host_check') }}</Btn>
                         <Btn variant="ghost" size="sm" :disabled="busy" @click="removeHost(h)">{{ t('c_personal.sit_host_remove') }}</Btn>
                     </span>
@@ -504,6 +522,7 @@ async function removeSite() {
             </ul>
             <form class="me-form sit-gap" @submit.prevent="addHost">
                 <Field id="sit-host" :label="t('c_personal.sit_f_host')"><template #control="{ id }"><input :id="id" v-model="host.host" class="field-input" type="text" maxlength="253" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.sit_host_sample')"></template></Field>
+                <div><CheckboxField v-model="host.with_subdomains">{{ t('c_personal.sit_f_whole_domain') }}</CheckboxField><p class="muted">{{ t('c_personal.sit_f_whole_domain_help') }}</p></div>
                 <fieldset class="sit-group">
                     <legend>{{ t('c_personal.sit_f_share') }}</legend>
                     <RadioGroup v-model="host.share" :options="shareChoices" />

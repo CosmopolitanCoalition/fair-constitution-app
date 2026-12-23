@@ -1533,6 +1533,38 @@
                 }
             ]
         },
+        "search_console": {
+            "page": "provider_app",
+            "console": "https://console.cloud.google.com/apis/credentials",
+            "tiles": [],
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "app",
+                    "kind": "read",
+                    "docs": true,
+                    "show": "redirect"
+                },
+                {
+                    "kind": "fields",
+                    "fields": [
+                        "client_id",
+                        "secret"
+                    ]
+                },
+                {
+                    "kind": "sign_in"
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
+        },
         "unifi": {
             "page": "monitoring",
             "tiles": [],
@@ -1831,6 +1863,35 @@
                         "username",
                         "secret"
                     ]
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
+        },
+        "alexa": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "key",
+                    "kind": "open",
+                    "href": "/settings/interfaces",
+                    "form": "api_key",
+                    "fields": []
+                },
+                {
+                    "key": "skill",
+                    "kind": "read",
+                    "link": "https://developer.amazon.com/en-US/docs/alexa/custom-skills/host-a-custom-skill-as-a-web-service.html"
                 },
                 {
                     "kind": "check"

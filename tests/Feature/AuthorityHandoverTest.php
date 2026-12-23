@@ -348,6 +348,7 @@ class AuthorityHandoverTest extends TestCase
             $t->string('kind')->default('general');
             $t->string('status')->default('scheduled');
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->timestampsTz();
             $t->softDeletesTz();
         });

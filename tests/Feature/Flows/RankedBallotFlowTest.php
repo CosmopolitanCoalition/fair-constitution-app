@@ -205,6 +205,7 @@ class RankedBallotFlowTest extends TestCase
             $t->string('status')->default('scheduled');
             $t->string('trigger')->nullable();
             $t->text('ballot_key_wrapped')->nullable();
+            $t->string('ballot_public_key', 64)->nullable();
             $t->string('constitutional_version')->nullable();
             $t->timestampTz('ranked_opens_at')->nullable();
             $t->timestampTz('ranked_closes_at')->nullable();
@@ -259,6 +260,8 @@ class RankedBallotFlowTest extends TestCase
             $t->timestampTz('cast_bucket')->nullable();
             $t->boolean('counted')->default(false);
         });
+        Schema::dropIfExists('ballot_pool');
+        (require base_path('database/migrations/2027_01_30_132000_ballot_pool.php'))->up();
     }
 
     private function person(string $name): User
@@ -291,6 +294,7 @@ class RankedBallotFlowTest extends TestCase
         $election = (string) Str::uuid();
         $race = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seat_kind' => 'type_a', 'seats' => 5, 'finalist_count' => 3,
             'created_at' => now(), 'updated_at' => now()]);
         $ids = [];
@@ -414,7 +418,7 @@ class RankedBallotFlowTest extends TestCase
         // Nothing stays: every table, the chain head, the ballot store.
         $this->assertSame($before, $this->rows());
         $this->assertSame($head, $this->chainHead());
-        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballots')->count() + DB::table('ballot_pool')->count());
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
         $this->assertSame(1, DB::table('users')->count(), 'no sample person stays');
         $this->assertFalse(Rehearsal::open());
@@ -695,7 +699,7 @@ class RankedBallotFlowTest extends TestCase
         $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$e['ids'][0]]]])->assertStatus(409);
         $this->next('', 'closed', 'check');
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
-        $this->assertSame(1, DB::table('audit_log')->count());
+        $this->assertSame(1, DB::table('audit_log')->where('event', '<>', 'election.ballot_key_generated')->count());
 
         // A person whose answer claims the race all the same meets the gate of the ballot path itself.
         $this->putJson(self::FLOW.'/answer', ['step' => 'race', 'answer' => ['why' => 'open', 'race_id' => $e['race'],
@@ -704,7 +708,7 @@ class RankedBallotFlowTest extends TestCase
         $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$e['ids'][0]]]])->assertOk()
             ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.who', ['R-04', 'R-24', 'R-25']);
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
-        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballots')->count() + DB::table('ballot_pool')->count());
     }
 
     public function test_several_open_races_add_a_which_race_step_and_the_cast_goes_to_the_chosen_race(): void

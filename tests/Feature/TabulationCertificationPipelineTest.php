@@ -110,6 +110,7 @@ class TabulationCertificationPipelineTest extends TestCase
                 'voting_method'     => 'stv_droop',
                 'election_board_id' => $board->id,
             ]);
+            app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey($election); // the opening step makes the key pair (W-0762)
 
             $race = ElectionRace::create([
                 'election_id'     => $election->id,

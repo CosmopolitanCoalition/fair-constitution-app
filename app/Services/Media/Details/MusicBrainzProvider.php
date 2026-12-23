@@ -176,9 +176,12 @@ class MusicBrainzProvider implements ArtistAwareProvider, DetailsProvider
             // The archive answers with the address of the picture file. The client follows it.
             $r = Http::timeout(30)->withUserAgent(self::userAgent())->get($url);
         } catch (\Throwable) {
-            return $none;
+            return ['status' => 'unreachable', 'retry_after' => null, 'bytes' => null];
         }
         $status = $this->status($r);
+        if ($status === 'failed' && $r->serverError()) {
+            $status = 'unreachable';
+        }
 
         return ['status' => $status, 'retry_after' => $this->retryAfter($r), 'bytes' => $status === 'ok' ? $r->body() : null];
     }

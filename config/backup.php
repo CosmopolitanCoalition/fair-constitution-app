@@ -10,16 +10,19 @@ return [
     'people_dir' => env('BACKUP_PEOPLE_DIR') ?: storage_path('app/backups/people'),
 
     // Work row W-0920: the hours the newest backup of a kind may be old before the owner is told it
-    // did not run. The people backup runs each hour; the messages and files backups each night.
+    // did not run. The people and messages backups run each hour; the files backup each night. The
+    // whole-database backup counts only when its weekly run was chosen (database.plan).
     'missed_hours' => [
         'people' => (int) env('BACKUP_PEOPLE_MISSED_HOURS', 3),
-        'matrix' => (int) env('BACKUP_MATRIX_MISSED_HOURS', 26),
+        'matrix' => (int) env('BACKUP_MATRIX_MISSED_HOURS', 3),
         'files' => (int) env('BACKUP_FILES_MISSED_HOURS', 26),
+        'database' => (int) env('BACKUP_DATABASE_MISSED_HOURS', 192),
     ],
 
-    // Backups kept per kind. Older ones are removed after a good new one.
+    // Backups kept per kind. Older ones are removed after a good new one. The messages backup runs
+    // each hour. Empty: 48 of them, or fewer when they would take more than a twentieth of the free disk.
     'keep' => [
-        'matrix' => (int) env('BACKUP_MATRIX_KEEP', 7),
+        'matrix' => env('BACKUP_MATRIX_KEEP'),
         'files' => (int) env('BACKUP_FILES_KEEP', 7),
         'database' => (int) env('BACKUP_DATABASE_KEEP', 2),
     ],
@@ -44,8 +47,15 @@ return [
         'part_bytes' => env('BACKUP_FILES_PART_BYTES'),
     ],
 
-    // Tier 2, the whole database (backup:database). The operator starts it. It is not scheduled.
+    // Tier 2, the whole database (backup:database). The operator starts it.
     'database' => [
+        // W-0513: how the whole database is copied on a schedule. Empty: not at all. "weekly-dump": a
+        // dump each week, sent to the backup target, a full restore test each month, and an alert when
+        // one of them is late. The other methods of the trial (scripts/ops/backup_trial.sh) need a
+        // change of the database server, so no value here starts them.
+        'plan' => env('BACKUP_DATABASE_PLAN'),
+        // Days after which a restore test counts as late.
+        'test_days' => (int) env('BACKUP_DATABASE_TEST_DAYS', 35),
         // A table is simulation scale when the catalog estimates this many rows or more, or when it
         // is larger than `mass_bytes`. Such a table is written with the rows of real people only when
         // it links to a person, and is left out when it does not. Empty `mass_bytes`: one eighth of
@@ -58,7 +68,7 @@ return [
         'method' => env('BACKUP_DATABASE_METHOD', 'auto'),
     ],
 
-    // Lane sec-rest (W-0660): the key that seals each people backup. Empty: the APP_KEY of this box.
+    // Lane sec-rest (W-0660): the key that seals each backup of every kind. Empty: the APP_KEY of this box.
     // Keep a copy of this key (or of APP_KEY) apart from the backups: a restore needs it.
     'seal_key' => env('BACKUP_SEAL_KEY'),
 

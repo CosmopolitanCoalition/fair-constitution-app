@@ -209,6 +209,7 @@ class PaymentAccounts
             'id' => (string) $r->id, 'provider' => (string) $r->provider, 'button' => $r->button_id !== null ? ($names[(string) $r->button_id] ?? null) : null,
             'amount' => Money::show((int) $r->amount_minor, (string) $r->currency), 'provider_ref' => $r->provider_ref,
             'payer_name' => $r->payer_name, 'paid_at' => (string) $r->paid_at,
+            'kind' => $r->kind ?? null, // null: a plain payment; gift: a donation (W-1046); dues: membership dues (W-1104)
         ])->values()->all();
     }
 

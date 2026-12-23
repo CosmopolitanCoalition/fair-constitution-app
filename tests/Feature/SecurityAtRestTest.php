@@ -308,8 +308,15 @@ class SecurityAtRestTest extends TestCase
         $env = $this->tmp.'/rotate.env';
         file_put_contents($env, "APP_NAME=test\nAPP_KEY=".config('app.key')."\n");
         $appKey = (string) config('app.key');
+        // W-0489: the command runs as root in the container and the new file keeps the owner and the mode.
+        chmod($env, 0640);
+        @chown($env, 33);
+        clearstatcache();
+        $was = [fileowner($env), filegroup($env), fileperms($env)];
 
         $this->artisan('security:rotate-app-key', ['--env-path' => $env])->assertSuccessful();
+        clearstatcache();
+        $this->assertSame($was, [fileowner($env), filegroup($env), fileperms($env)]);
         preg_match('/^APP_KEY=(.*)$/m', (string) file_get_contents($env), $hit);
         $this->assertNotSame($appKey, $hit[1] ?? $appKey);
         try {

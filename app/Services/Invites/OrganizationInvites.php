@@ -12,6 +12,8 @@ use App\Services\AuditService;
 use App\Services\Node\BoxAddress;
 use App\Services\Organizations\OrgDelegationService;
 use App\Services\Organizations\OrgMembershipService;
+use App\Services\Organizations\OrgReferrals;
+use App\Services\Sites\SiteRefused;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +79,27 @@ final class OrganizationInvites
         ], null, (string) $manager->getKey());
 
         return ['url' => BoxAddress::link('/i/'.$invite->handle, $request), 'code' => (string) $invite->handle, 'invite' => $invite];
+    }
+
+    /**
+     * W-1105: the link of a member. OrgReferrals decides who may have one. The link has no end day
+     * and no number of uses: it works while the switch of the organization is on and the member is
+     * an active member (organizationOf). It files a request, as the link of an officer does.
+     */
+    public function createForMember(User $member, string $organizationId): Invite
+    {
+        $org = Organization::query()->find($organizationId);
+        if ($org === null || $org->status !== Organization::STATUS_ACTIVE || $org->membershipKind() === null) {
+            throw new SiteRefused(__('This organization does not take new members now.'));
+        }
+        $invite = $this->insert([
+            'inviter_user_id' => (string) $member->getKey(), 'kind' => self::KIND,
+            'destination' => ['path' => '/organizations/'.$org->id, 'organization_id' => (string) $org->id, 'referral' => true],
+            'label' => (string) $org->name, 'max_uses' => null, 'uses' => 0, 'expires_at' => null, 'is_custom' => false,
+        ]);
+        app(AuditService::class)->append('invite', 'invite.minted', ['invite_id' => (string) $invite->getKey(), 'kind' => self::KIND, 'custom' => false], null, (string) $member->getKey());
+
+        return $invite;
     }
 
     /**
@@ -188,7 +211,11 @@ final class OrganizationInvites
             return null;
         }
         try {
-            $this->memberships->apply($user, $org, null);
+            $membership = $this->memberships->apply($user, $org, null);
+            // W-1105: the link of a member counts the person for that member when they join.
+            if (! empty($invite->destination['referral'])) {
+                app(OrgReferrals::class)->asked((string) $org->id, (string) $invite->inviter_user_id, (string) $user->getKey(), (string) $membership->id);
+            }
         } catch (ConstitutionalViolation $e) {
             return $e->getMessage();
         }
@@ -222,6 +249,10 @@ final class OrganizationInvites
     private function organizationOf(Invite $invite): ?Organization
     {
         $id = (string) ($invite->destination['organization_id'] ?? '');
+        // W-1105: the link of a member works only while the organization allows it and the member is one.
+        if (! empty($invite->destination['referral']) && ! app(OrgReferrals::class)->mayInvite((string) $invite->inviter_user_id, $id)) {
+            return null;
+        }
 
         return $id === '' ? null : Organization::query()->find($id);
     }

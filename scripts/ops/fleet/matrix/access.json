@@ -1,0 +1,15 @@
+{
+  "about": "The access table of the test matrix. A page is open to every signed-in person: a role gates an act, never a page (operator ruling 2026-09-10). A guest meets the sign-in page where the route asks for a session. Each act below carries a body that can never be completed (an id of zeros), so it changes nothing: with the role it stops at a later rule (role_ok), without the role the box refuses it (refused).",
+  "pages": {
+    "switched_off": "Node/KitOff",
+    "not_pages": ["^/kiosk/enter$"],
+    "signed_in": [{ "match": "^/(login|register)$", "want": "moved" }, { "match": "^/setup/operator$", "want": "open or refused" }, { "match": "^/simworld$", "want": "open or missing" }],
+    "guest": [{ "match": "^/(people|first-start|setup/operator)$", "want": "sign_in" }, { "match": "^/simworld$", "want": "open or missing" }]
+  },
+  "acts": [
+    { "name": "committee-preferences", "form": "F-LEG-010", "role": "R-09", "post": "/legislatures/{legislature}/committee-preferences", "body": { "rankings": ["00000000-0000-0000-0000-000000000000"] } },
+    { "name": "committee-assignment", "form": "F-SPK-005", "role": "R-10", "post": "/legislatures/{legislature}/committees/assign", "body": { "committee_ids": ["00000000-0000-0000-0000-000000000000"] } },
+    { "name": "staff-delegation", "form": "F-ORG-011", "role": "R-23", "post": "/organizations/{organization}/delegations", "body": { "grantee_user_id": "00000000-0000-0000-0000-000000000000", "bucket": "profile" } },
+    { "name": "department-rule", "form": "F-BOG-001", "role": "R-18", "post": "/departments/{department}/rules", "body": { "name": "Desk test", "text": "Desk test", "enabling_type": "law", "enabling_id": "00000000-0000-0000-0000-000000000000" } }
+  ]
+}

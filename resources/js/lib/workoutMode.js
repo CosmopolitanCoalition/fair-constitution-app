@@ -5,13 +5,15 @@
      - the remote keys of a display and the workout step each one means;
      - the move of the focus along the row of the other buttons (left, right);
      - the seconds of rest left, counted from the node's end time;
+     - workout routines: the phase of a timed step (ready, work, rest), the
+       line a screen says aloud at each change, and the last-seconds tick;
      - the points of a small line chart of progress.
    The live workout itself is kept on the node. A screen never keeps its own
    state of it: it reads the node and sends steps.
    ============================================================================ */
 
 /** The steps a screen sends. The node checks the same list. */
-export const STEPS = ['done', 'next', 'back', 'pause', 'resume', 'toggle', 'end'];
+export const STEPS = ['done', 'start', 'next', 'back', 'pause', 'resume', 'toggle', 'end'];
 
 /** The key of a remote (or a keyboard) and the step it means. */
 export const KEY_STEPS = {
@@ -92,6 +94,82 @@ export function restLeft(rest, nowMs, offset = 0) {
     const end = Date.parse(rest.ends_at || '');
     if (!Number.isFinite(end)) return 0;
     return Math.max(0, Math.ceil((end - (nowMs + offset)) / 1000));
+}
+
+/**
+ * Workout routines. The phase of the live workout on this screen at this moment:
+ *   none    no workout;            done   every step of the plan is done;
+ *   paused  the workout is paused; work   the work timer of a timed step counts;
+ *   rest    the rest counts;       ready  a timed step waits for its start;
+ *   set     a step with no time: the person says when the set is done.
+ * A work timer or a rest before a timed step that reached zero keeps its phase until the node
+ * gives the next state, so the main button does not change for the moment between the two.
+ */
+export function phaseOf(live, nowMs, offset = 0) {
+    if (!live) return 'none';
+    if (live.plan_done) return 'done';
+    if (live.paused) return 'paused';
+    if (live.work) return 'work';
+    if (live.rest && (restLeft(live.rest, nowMs, offset) > 0 || live.timed)) return 'rest';
+    return live.timed ? 'ready' : 'set';
+}
+
+/** What a screen keeps of one view of the workout, to tell a change from the view before. */
+export function viewOf(live, nowMs, offset = 0) {
+    const phase = phaseOf(live, nowMs, offset);
+    if (!live) return { phase };
+    const left = phase === 'work' ? restLeft(live.work, nowMs, offset) : phase === 'rest' ? restLeft(live.rest, nowMs, offset) : 0;
+    return { phase, index: live.index, set: live.set, round: live.round || 1, rounds: live.rounds || 1, name: live.current?.name || '', left };
+}
+
+/**
+ * The line a screen says aloud when the workout changed from one view to the next, as a key of
+ * the catalogue c_me_workouts with its values, or null when nothing is said. The first view of a
+ * page says nothing: a person who opens the page in the middle of a step hears the next change.
+ *
+ * @returns {?{ key: string, values: object }}
+ */
+export function cueFor(before, after) {
+    if (!before || !after || before.phase === 'none' || after.phase === 'none') return null;
+    const moved = before.index !== after.index || before.set !== after.set;
+    if (before.phase === after.phase && !moved) return null;
+    const n = Math.max(1, Math.round(after.left || 0));
+    switch (after.phase) {
+        case 'work':
+            return after.rounds > 1 && after.round !== before.round
+                ? { key: 'cue_round_work', values: { round: after.round, rounds: after.rounds, name: after.name, n } }
+                : { key: 'cue_work', values: { name: after.name, n } };
+        case 'rest':
+            return after.name ? { key: 'cue_rest_then', values: { n, name: after.name } } : { key: 'cue_rest', values: { n } };
+        case 'ready':
+            return moved ? { key: 'cue_ready', values: { name: after.name } } : null;
+        case 'done':
+            return { key: 'cue_done', values: {} };
+        default:
+            return null;
+    }
+}
+
+/** True when the count down just reached 3, 2 or 1: the screen makes one short sound. */
+export function lastSeconds(left, leftBefore) {
+    return left !== leftBefore && left >= 1 && left <= 3;
+}
+
+/** The key of the choice "say each change aloud on this screen", kept on the device. */
+export const CUES_KEY = 'cga.workoutCues';
+
+/**
+ * Does this screen say the changes aloud? The person's choice on this device wins. With no
+ * choice a phone stays quiet and every other screen speaks, so a TV and a phone that show the
+ * same workout do not speak over each other.
+ *
+ * @param {?string} stored  the stored choice: 'on', 'off' or nothing
+ * @param {string} deviceMode  phone, tablet, desktop, tv or car
+ */
+export function speaksCues(stored, deviceMode) {
+    if (stored === 'on') return true;
+    if (stored === 'off') return false;
+    return deviceMode !== 'phone';
 }
 
 /** The sets of one exercise already done in this workout. */

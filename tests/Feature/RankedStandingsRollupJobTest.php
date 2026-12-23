@@ -55,14 +55,17 @@ class RankedStandingsRollupJobTest extends TestCase
             ]);
 
             // Mock the OUT-OF-BAND decrypt — the job's only path to rankings.
-            // Three valid ballots; first preferences a,a,b → {a:2, b:1}.
+            // Three groups of ten ballots; first preferences a,a,b → {a:20, b:10}. The count is above the
+            // hold of W-0759 (BallotBox::SMALLEST_CROWD), which BallotPreviewHoldTest covers.
             $this->mock(BallotBox::class, function ($m) {
                 // decryptForCount is typed Generator — return one (a closure with
                 // yield IS a generator function).
                 $m->shouldReceive('decryptForCount')->andReturnUsing(function () {
-                    yield ['a', 'b'];
-                    yield ['a'];
-                    yield ['b', 'a'];
+                    for ($i = 0; $i < 10; $i++) {
+                        yield ['a', 'b'];
+                        yield ['a'];
+                        yield ['b', 'a'];
+                    }
                 });
             });
 
@@ -72,9 +75,9 @@ class RankedStandingsRollupJobTest extends TestCase
             // The projection is cached for the race, first preferences + Droop.
             $agg = Cache::get(RankedStandingsRollupJob::CACHE_PREFIX.$race->id);
             $this->assertIsArray($agg, 'the rollup caches an aggregate for the race');
-            $this->assertSame(3, $agg['valid']);
-            $this->assertSame(2, $agg['quota']);                  // floor(3/(2+1)) + 1
-            $this->assertSame(['a' => 2, 'b' => 1], $agg['first_prefs']);
+            $this->assertSame(30, $agg['valid']);
+            $this->assertSame(11, $agg['quota']);                 // floor(30/(2+1)) + 1
+            $this->assertSame(['a' => 20, 'b' => 10], $agg['first_prefs']);
 
             // THE INVARIANT: the projection finalizes NOTHING — no tabulations
             // row, so TabulateRaceJob's terminal-initial gate is never tripped.

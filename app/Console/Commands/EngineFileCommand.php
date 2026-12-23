@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\ConstitutionalViolation;
+use App\Domain\Engine\MadeBy;
 use App\Models\User;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
@@ -21,6 +22,10 @@ use RuntimeException;
  *
  *   php artisan engine:file F-LEG-036 --actor=<uuid> --payload='{"member_id":"..."}'
  *   php artisan engine:file F-ELB-004 --payload='{"election_id":"..."}'   # system filing
+ *
+ * A BALLOT (F-IND-007, F-IND-008) may be cast here in a person's name (ruling console-casts-ballot,
+ * 2026-12-23). The participation record of that person then says that the command line made it
+ * (MadeBy). The ballot itself takes no mark.
  *
  * A null actor is a SYSTEM filing (bypasses role gates but is refused by
  * systemOnly-forbidden handlers); a real actor runs the full role gate. A
@@ -58,7 +63,7 @@ class EngineFileCommand extends Command
         }
 
         try {
-            $result = $engine->file((string) $this->argument('form'), $actor, $payload);
+            $result = MadeBy::commandLine(fn () => $engine->file((string) $this->argument('form'), $actor, $payload));
         } catch (ConstitutionalViolation $e) {
             // The engine has ALREADY sealed a rejected=true chain entry with this
             // citation — do not re-file. Surface it, fail the command.

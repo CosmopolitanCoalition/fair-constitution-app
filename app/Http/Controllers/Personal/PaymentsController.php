@@ -140,8 +140,11 @@ class PaymentsController extends Controller
         $d = $r->validate([
             'provider' => 'required|string|max:16', 'name' => 'required|string|max:80', 'amount' => 'nullable|string|max:12',
             'currency' => 'required|string|size:3', 'interval' => 'required|string|max:8', 'listed' => 'nullable|boolean',
+            // W-1046: a donation, and the lowest and the offered amounts when the payer chooses the amount.
+            'kind' => 'nullable|string|in:gift', 'minimum' => 'nullable|string|max:12', 'suggested' => 'nullable|array|max:'.PaymentButtons::MAX_SUGGESTED, 'suggested.*' => 'nullable|string|max:12',
         ]);
-        $out = $this->buttons->add($r->user(), $type, $id, $d['provider'], $d['name'], $d['amount'] ?? null, $d['currency'], $d['interval'], (bool) ($d['listed'] ?? true));
+        $out = $this->buttons->add($r->user(), $type, $id, $d['provider'], $d['name'], $d['amount'] ?? null, $d['currency'], $d['interval'], (bool) ($d['listed'] ?? true),
+            ['kind' => $d['kind'] ?? null, 'minimum' => $d['minimum'] ?? null, 'suggested' => $d['suggested'] ?? []]);
         $this->refuse(is_string($out) ? $out : null);
 
         return $this->view($r, $type, $id);

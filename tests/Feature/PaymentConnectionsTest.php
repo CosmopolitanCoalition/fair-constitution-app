@@ -101,7 +101,8 @@ class PaymentConnectionsTest extends TestCase
     private function paidBody(string $buttonId, string $eventId = 'evt_test_1'): string
     {
         return (string) json_encode(['id' => $eventId, 'type' => StripeProvider::EVENT_CHECKOUT, 'created' => time(), 'data' => ['object' => [
-            'id' => 'cs_test_1', 'payment_status' => 'paid', 'amount_total' => 500, 'currency' => 'usd', 'payment_intent' => 'pi_test_1',
+            // Each payment has its own session. The same session named by two notices is one payment.
+            'id' => 'cs_'.$eventId, 'payment_status' => 'paid', 'amount_total' => 500, 'currency' => 'usd', 'payment_intent' => 'pi_test_1',
             'client_reference_id' => $buttonId, 'metadata' => [StripeProvider::META_BUTTON => $buttonId],
             'customer_details' => ['name' => 'Pat Payer', 'email' => 'pat@example.test'],
         ]]]);
@@ -236,7 +237,7 @@ class PaymentConnectionsTest extends TestCase
         $this->actingAs($ann)->putJson('/connections/payments/accounts/stripe', $this->mine($ann) + ['payer_names' => true])->assertOk();
         $this->guest();
         $this->notice($token, $other, self::SIGNING)->assertOk();
-        $this->assertSame('Pat Payer', DB::table('payment_reports')->where('event_id', 'evt_test_2')->value('payer_name'));
+        $this->assertSame('Pat Payer', DB::table('payment_reports')->where('event_id', 'cs_evt_test_2')->value('payer_name'));
     }
 
     public function test_a_stranger_cannot_read_reports_or_change_payments(): void

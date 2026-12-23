@@ -61,6 +61,27 @@ class WorkoutWords(unittest.TestCase):
             self.assertIn(step, php)
             self.assertIn(step, workout.WORDS.pattern)
 
+    def test_pause_as_speech_to_text_writes_it_down_is_the_step_pause(self):
+        """Measured on a box on 2026-12-23: the one word "Pause" came back as "Pulse", "Paul's" or "Poles"."""
+        for said in ("Pulse", "Pulse.", "Paul's", "Poles", " paws "):
+            self.assertEqual(workout.step_words(said), "pause", said)
+        for said in ("my pulse is high", "pulse rate", "the poles", "Paul's done"):
+            self.assertEqual(workout.step_words(said), "", said)
+        # A full box sends the step word itself, so the node needs no list for it.
+        with mock.patch.object(workout.satellite, "on", return_value=False), mock.patch.object(workout, "settings", return_value=CFG), \
+                mock.patch.object(workout.wyoming, "transcribe", return_value="Pulse."):
+            self.assertEqual(workout.write_down(b"\x00\x00" * 16000, 5.0), {"text": "pause", "t": 5.0})
+        # The node holds the same list for a satellite, where the node writes the sound down.
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        with open(os.path.join(root, "app", "Services", "Workouts", "SpokenWorkout.php"), encoding="utf-8") as f:
+            php = f.read()
+        block = php[php.index("public const SOUNDS_LIKE = ["):]
+        block = block[:block.index("];")]
+        import re
+        self.assertEqual(dict(re.findall(r"'([a-z]+)' => '([a-z]+)'", block)), workout.SOUNDS_LIKE)
+        for step in set(workout.SOUNDS_LIKE.values()):
+            self.assertTrue(workout.WORDS.match(step), step)
+
     def test_the_url_sits_beside_the_voice_call(self):
         with mock.patch.object(workout, "settings", return_value=CFG):
             self.assertEqual(workout._url(), "http://node:8080/api/v1/assistant/workout")

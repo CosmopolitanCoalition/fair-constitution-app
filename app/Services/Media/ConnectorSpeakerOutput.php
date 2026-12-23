@@ -4,6 +4,7 @@ namespace App\Services\Media;
 
 use App\Services\Integrations\DeviceActions;
 use App\Services\Integrations\Integrations;
+use App\Services\Node\SelfAddress;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +15,8 @@ use Illuminate\Support\Facades\DB;
  *   Home Assistant   every media_player entity is a speaker. An entity that plays together with
  *                    others (group_members) is a speaker group. Calls go to the media_player services.
  *   A device the person connected directly (a connector template in the group "devices") that
- *                    has a play or a pause action. Calls go through DeviceActions by role.
+ *                    has a play or a pause action. Calls go through DeviceActions by role. A device whose
+ *                    template has the role play_media also plays a chosen file, with no Home Assistant.
  *
  * The list of Home Assistant speakers is kept for a few seconds, so a page and its strip do not
  * ask the home hub twice in a row. A call to a speaker drops the kept list.
@@ -122,7 +124,15 @@ class ConnectorSpeakerOutput implements SpeakerOutput
             return 'That speaker was not found.';
         }
         if (str_starts_with($speakerId, 'device:')) {
-            return 'The '.$speaker['name'].' is connected directly, so it only takes play, pause, skip and volume. Connect it through Home Assistant to send it a chosen file.';
+            // A direct speaker opens one address at a time. It keeps no queue of this box.
+            if ($queue) {
+                return 'The '.$speaker['name'].' takes one file at a time.';
+            }
+            if (SelfAddress::isThisMachine($url)) {
+                return 'The '.$speaker['name'].' cannot open a file at this address of the box. Open Statecraft at the home-network address of the box and try again.';
+            }
+
+            return $this->devices->playFile($userId, substr($speakerId, 7), $url, $title, self::mime($title));
         }
         $data = ['entity_id' => substr($speakerId, 3), 'media_content_id' => $url, 'media_content_type' => 'music'];
         if ($queue) {
@@ -131,6 +141,15 @@ class ConnectorSpeakerOutput implements SpeakerOutput
 
         // A file added to the queue changes no speaker in the list, so the kept list stays.
         return $this->service($userId, 'play_media', $data, (string) $speaker['name'], $queue);
+    }
+
+    /** The sound type a speaker is told, from the ending of the file name. */
+    private static function mime(string $title): string
+    {
+        return match (strtolower(pathinfo($title, PATHINFO_EXTENSION))) {
+            'flac' => 'audio/flac', 'm4a', 'mp4', 'aac' => 'audio/mp4', 'ogg', 'oga', 'opus' => 'audio/ogg', 'wav' => 'audio/wav',
+            default => 'audio/mpeg',
+        };
     }
 
     /** One call to a Home Assistant media_player service. */
