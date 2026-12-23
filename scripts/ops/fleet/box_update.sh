@@ -475,7 +475,8 @@ build_interface() { # build_interface <name>. When the build fails, the workers 
 # fleet-build-commit with the commit it was built for.
 # The files get the owner of the box's public folder.
 as_owner_of_public() { # runs a command; with "sudo -n" when this account cannot write public/
-  if [ -w public ] && { [ ! -e public/build ] || [ -w public/build ]; }; then "$@"; else sudo -n "$@"; fi
+  # Each folder can have its own owner: a build in the container leaves folders of root.
+  if [ -w public ] && { [ ! -e public/build ] || [ -w public/build ]; } && { [ ! -e public/i18n ] || [ -w public/i18n ]; }; then "$@"; else sudo -n "$@"; fi
 }
 put_desk_build() { # put_desk_build <name>
   local name="$1" log="$WORK/$1.log" x="$WORK/desk_build" stamp owner

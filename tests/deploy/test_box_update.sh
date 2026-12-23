@@ -19,6 +19,7 @@
 #   (11) migrate runs out of time and still runs in the container: needs_person, nothing reset
 #   (12) migrate runs out of time and the container is quiet: rolled_back
 #   (14) the code is at the target but the built interface is older than it: built again, not "unchanged"
+#   (15) the sent interface when only public/i18n belongs to another account
 #   (2) also checks that public/i18n comes back with the saved build
 #
 # Run from the repository:  bash tests/deploy/test_box_update.sh
@@ -360,6 +361,23 @@ run_case "$D" BOX_UPDATE_FAIL_STEP=interface -- --to main --box fourteen
 eq "a failed build: rolled back" "$(field "$D" state)" rolled_back
 has "the former build is back" "$D/app/public/build/manifest.json" "old build"
 eq "healthy" "$(field "$D" healthy)" true
+
+echo "(15) the sent interface on a box where only the locale folder belongs to another account: sudo is used, not a rollback"
+D="$ROOT/i18nowner"; make_case "$D"; mkdir -p "$D/sent/build" "$D/sent/i18n"
+echo "sent build" > "$D/sent/build/manifest.json"; echo "sent i18n" > "$D/sent/i18n/en.json"; echo "$NEW" > "$D/sent/fleet-build-commit"
+tar -czf "$D/sent.tgz" -C "$D/sent" build i18n fleet-build-commit
+printf '#!/usr/bin/env bash\necho "sudo $*" >> "$STUB_STATE/calls"; shift; chmod -R u+w public/i18n 2>/dev/null; "$@"\n' > "$D/bin/sudo"; chmod +x "$D/bin/sudo"
+chmod 555 "$D/app/public/i18n"
+if [ ! -w "$D/app/public/i18n" ]; then
+  run_case "$D" -- --to main --box fifteen --build-archive "$D/sent.tgz"
+  eq "state updated" "$(field "$D" state)" updated
+  has "the sent build is in place" "$D/app/public/build/manifest.json" "sent build"
+  has "the sent locale file is in place" "$D/app/public/i18n/en.json" "sent i18n"
+  has "sudo for the folder of the other account" "$D/s/calls" "sudo -n rm -rf public/build"
+else
+  echo "  SKIP: this account writes every folder, so the case cannot be made here"
+fi
+chmod -R u+w "$D" 2>/dev/null
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi
