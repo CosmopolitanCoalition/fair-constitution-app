@@ -109,6 +109,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 \App\Http\Middleware\RedirectIfSetupIncomplete::class,
                 // W-0533 - the pages of a kit the node operator switched off answer "switched off".
                 \App\Http\Middleware\EnforceNodeKits::class,
+                // W-0568 - a data address that a browser opens as a page shows the page of that data.
+                \App\Http\Middleware\BrowserToPage::class,
             ],
         );
 

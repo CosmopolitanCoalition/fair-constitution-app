@@ -28,6 +28,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 // Lane bundle-check (W-0747): the check before an install or a removal.
 import BundleCheck from '@/Components/Node/BundleCheck.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
@@ -222,8 +223,10 @@ async function checkProgram(p) {
             <p>{{ b.note }}</p>
             <p class="frame-row-s">{{ stateLine(b) }} {{ nodeLine(b) }}</p>
 
+            <!-- W-0527: the set as a guide, one screen at a time. -->
+            <FlowStart v-if="scope === 'me' && b.by !== 'kit' && b.by !== 'node'" surface="node.bundles" flow="set-up-bundle" :subject="'bundle:' + b.id" :practice="false" variant="primary" :label="t('c_boxpages.bnd_guide')" />
             <div v-if="scope === 'me'" class="wz-actions">
-                <Btn variant="primary" v-if="!b.installed" :disabled="busy || b.by === 'kit' || b.by === 'node'" @click="act(b, 'install')">{{ t('c_personal.bnd_add') }}</Btn>
+                <Btn variant="secondary" v-if="!b.installed" :disabled="busy || b.by === 'kit' || b.by === 'node'" @click="act(b, 'install')">{{ t('c_personal.bnd_add') }}</Btn>
                 <Btn variant="secondary" v-else :disabled="busy" @click="act(b, 'remove')">{{ t('c_personal.bnd_remove') }}</Btn>
                 <Btn variant="ghost" :disabled="busy" @click="check(b)">{{ t('c_personal.bnd_check') }}</Btn>
             </div>

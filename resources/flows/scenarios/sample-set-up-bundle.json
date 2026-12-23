@@ -1,0 +1,38 @@
+{
+    "id": "sample-set-up-bundle",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "tasks-and-notes",
+            "answers": {
+                "pick": {
+                    "id": "tasks_notes",
+                    "name": "Tasks and notes"
+                }
+            }
+        },
+        {
+            "name": "media-not-connected",
+            "answers": {
+                "pick": {
+                    "id": "home_media",
+                    "name": "Home media",
+                    "first": "library",
+                    "second": "player"
+                },
+                "first": {
+                    "id": "media"
+                },
+                "second": {
+                    "id": "kodi"
+                }
+            },
+            "expect": {
+                "test": "refused"
+            }
+        }
+    ]
+}

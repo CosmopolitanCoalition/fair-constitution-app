@@ -206,7 +206,7 @@ class FlowPracticeProofTest extends TestCase
         // makes no answer real in practice; the caption table comes from a migration this fixture does not run).
         $noPractice = [];
         $all = array_keys(app(FlowRegistry::class)->all());
-        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS, $noPractice)), 'A flow file no test walks.');
+        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, FlowSetupTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS, $noPractice)), 'A flow file no test walks.');
         $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));
         $this->assertSame(array_values(array_diff($all, $noPractice)), array_keys($prover->practiceFlows()));
         $flows = array_intersect_key($prover->practiceFlows(), array_flip($walked));
@@ -300,7 +300,8 @@ class FlowPracticeProofTest extends TestCase
                 'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries',
                 'resident_agreements', 'resident_agreement_signers', 'clauses', 'redlines',
                 'relationship_invites', 'join_requests', 'node_connections', 'user_integrations', 'node_choices', 'backup_events', 'currencies', 'budgets', 'budget_lines',
-                'body_meetings', 'body_motions', 'body_motion_votes', 'body_cases', 'org_restructures', 'org_restructure_consents', 'published_rankings'], true)) {
+                'body_meetings', 'body_motions', 'body_motion_votes', 'body_cases', 'org_restructures', 'org_restructure_consents', 'published_rankings',
+                'node_bundles', 'node_public_access', 'credential_assets'], true)) {
                 continue; // made by later migrations
             }
             $this->assertStringContainsString('CREATE TABLE public.'.$table.' (', $baseline, $table);

@@ -146,6 +146,26 @@ class FlowActs
         'backup.state' => ['writes' => false, 'fields' => [], 'class' => Box\BackupGuide::class],
         'backup.make' => ['writes' => true, 'fields' => [], 'class' => Box\BackupGuide::class],
         'backup.check' => ['writes' => true, 'fields' => [], 'class' => Box\BackupGuide::class],
+        // Operator order 2026-12-23 (rows W-0498, W-0673, W-0527): own-domain, reach-box, set-up-bundle.
+        'domain.owners' => ['writes' => false, 'fields' => [], 'class' => Box\DomainGuide::class],
+        'domain.add' => ['writes' => true, 'fields' => ['owner_type', 'owner_id', 'name'], 'class' => Box\DomainGuide::class],
+        'domain.records' => ['writes' => false, 'fields' => [], 'class' => Box\DomainGuide::class],
+        'domain.check' => ['writes' => true, 'fields' => ['owner_type', 'name'], 'class' => Box\DomainGuide::class],
+        'domain.certificate' => ['writes' => true, 'fields' => ['owner_type', 'name'], 'class' => Box\DomainGuide::class],
+        'domain.next' => ['writes' => false, 'fields' => [], 'class' => Box\DomainGuide::class],
+        'reach.state' => ['writes' => false, 'fields' => [], 'class' => Box\ReachGuide::class],
+        'reach.console' => ['writes' => false, 'fields' => [], 'class' => Box\ReachGuide::class],
+        'reach.tunnel' => ['writes' => true, 'fields' => ['host', 'token'], 'class' => Box\ReachGuide::class],
+        'reach.address' => ['writes' => true, 'fields' => ['host'], 'class' => Box\ReachGuide::class],
+        'reach.check' => ['writes' => true, 'fields' => [], 'class' => Box\ReachGuide::class],
+        'reach.router' => ['writes' => false, 'fields' => [], 'class' => Box\ReachGuide::class],
+        'reach.direct' => ['writes' => true, 'fields' => [], 'class' => Box\ReachGuide::class],
+        'reach.home' => ['writes' => true, 'fields' => [], 'class' => Box\ReachGuide::class],
+        'bundle.list' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
+        'bundle.add' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],
+        'bundle.first' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
+        'bundle.second' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
+        'bundle.check' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],
         'mesh.state' => ['writes' => false, 'fields' => [], 'class' => Box\MeshGuide::class],
         'mesh.allow' => ['writes' => true, 'fields' => [], 'class' => Box\MeshGuide::class],
         'mesh.ask' => ['writes' => true, 'fields' => ['address'], 'class' => Box\MeshGuide::class],
@@ -362,6 +382,9 @@ class FlowActs
 
     /** A run's subject: "<kind>:<uuid>", the one thing the run is about (a vote, a case). */
     public const SUBJECT = '/^([a-z][a-z0-9_-]{0,39}):([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/';
+
+    /** W-0527: a subject that is a thing of the app with a word for its id (a set of tools), not a row. */
+    public const NAMED = '/^(bundle):([a-z][a-z0-9_]{0,39})$/';
 
     /** The largest sealed value set of one act request, in bytes of JSON. */
     public const MAX_SEALED_BYTES = 8192;
@@ -681,7 +704,9 @@ class FlowActs
     public static function subject(array $def, object $row, ?array $world): array
     {
         if ($row->mode !== 'practice') {
-            return preg_match(self::SUBJECT, (string) ($row->subject_ref ?? ''), $m) ? ['kind' => $m[1], 'id' => strtolower($m[2])] : [];
+            $ref = (string) ($row->subject_ref ?? '');
+
+            return preg_match(self::SUBJECT, $ref, $m) || preg_match(self::NAMED, $ref, $m) ? ['kind' => $m[1], 'id' => strtolower($m[2])] : [];
         }
         $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
         $out = [];

@@ -20,6 +20,8 @@ import WizardSteps from '@/Components/Wizard/WizardSteps.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
+import QrCode from '@/Components/Sharing/QrCode.vue';
+import HELP from '@/lib/setupHelp.json';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { RECIPES, NODE_RECIPES, COMMON_KINDS } from '@/lib/setupRecipes';
@@ -100,6 +102,10 @@ const where = f => w(`${id}_f_${f}`);
 /* The provider's help page for this step, and its console (setupRecipes.json "console"). */
 const helpLink = s => s.link || (s.docs ? props.provider?.docs : null) || (s.kind === 'need' ? props.provider?.docs : null);
 const consoleLink = s => (['read', 'fields', 'need'].includes(s.kind) ? recipeOf.console || null : null);
+/* W-0527: the help document of the service on this box, and its video when one is set. */
+const helpId = isNode && id === 'public_access' ? 'tunnel' : id;
+const helpDoc = HELP.services[helpId] || null;
+const video = helpDoc?.video?.startsWith('https://') ? helpDoc.video : '';
 const bar = computed(() => steps.map((s, i) => ({ label: title(s), done: done(s, i) })));
 /* The values the provider's console asks for: the return address and the permissions. */
 const scopes = computed(() => String(props.provider?.oauth?.scopes || '').split(/\s+/).filter(Boolean));
@@ -176,7 +182,21 @@ function go(i) {
     if (step.value?.kind === 'pick' && connected.value) loadEntities();
 }
 /* "Done" leaves to Accounts and keys. The first start keeps its own way back (BackToFirstStart). */
-const doneHref = '/keys';
+/* W-0527: a guide that opened this page (?back=/flows/...) gets the person back. The sign-in at the provider
+   leaves this page, so the way back is kept for this tab. */
+const BACK = `srp_back_${key}`;
+const wayBack = () => {
+    const asked = typeof window === 'undefined' ? null : new URLSearchParams(window.location?.search || '').get('back');
+    const ok = v => typeof v === 'string' && v.startsWith('/flows/');
+    try {
+        if (ok(asked)) sessionStorage.setItem(BACK, asked);
+        const kept = sessionStorage.getItem(BACK);
+        return ok(kept) ? kept : '';
+    } catch { return ok(asked) ? asked : ''; }
+};
+const guideHref = wayBack();
+const doneHref = guideHref || '/keys';
+const leave = () => { try { sessionStorage.removeItem(BACK); } catch { /* nothing was kept */ } };
 const ownerPickedHere = computed(() => owner.value !== '' && !props.owners.find(o => `${o.type}:${o.id || ''}` === owner.value)?.href);
 const canGoOn = computed(() => step.value?.kind !== 'owner' || ownerPickedHere.value || saved.value);
 onMounted(() => go(at.value));
@@ -264,6 +284,15 @@ onMounted(() => go(at.value));
                                 <Icon name="book-open" size="sm" />{{ w('guide') }}
                             </a>
                         </div>
+                        <!-- W-0527: the help document on this box, the video when one is set, and the sign-in page as a QR code for a phone. -->
+                        <div v-if="helpDoc && ['need', 'read', 'fields'].includes(step.kind)" class="wz-links">
+                            <a class="btn btn--ghost" :href="`/help/setup/${helpId}`" target="_blank" rel="noopener"><Icon name="book-open" size="sm" />{{ t('c_setuphelp.ui_help', { name: helpDoc.name }) }}</a>
+                            <a v-if="video" class="btn btn--ghost" :href="video" target="_blank" rel="noopener noreferrer" data-setup-video><Icon name="play" size="sm" />{{ t('c_setuphelp.ui_video') }}</a>
+                        </div>
+                        <details v-if="consoleLink(step)" class="bx-more" data-setup-qr>
+                            <summary>{{ t('c_setuphelp.ui_scan', { name }) }}</summary>
+                            <QrCode :value="consoleLink(step)" :label="t('c_setuphelp.ui_scan', { name })" />
+                        </details>
 
                         <!-- The exact values the provider's console asks for. -->
                         <template v-if="showValues(step)">
@@ -357,7 +386,7 @@ onMounted(() => go(at.value));
                             <Btn variant="secondary" :disabled="at === 0" @click="go(at - 1)">{{ w('back') }}</Btn>
                             <span class="wz-grow"></span>
                             <Btn v-if="at < steps.length - 1" variant="primary" :disabled="!canGoOn" @click="next">{{ ['fields', 'sign_in', 'check', 'pick'].includes(step.kind) && !done(step, at) ? w('skip') : w('next') }}</Btn>
-                            <a v-else class="btn btn--primary" :href="doneHref">{{ t('c_boxspace.wz_done') }}</a>
+                            <a v-else class="btn btn--primary" :href="doneHref" @click="leave">{{ guideHref ? t('c_boxspace.wz_back_guide') : t('c_boxspace.wz_done') }}</a>
                         </div>
                     </section>
                 </div>

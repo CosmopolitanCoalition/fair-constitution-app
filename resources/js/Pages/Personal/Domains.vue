@@ -19,6 +19,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 
 const props = defineProps({ view: Object });
 const { t } = useI18n();
@@ -99,6 +100,8 @@ async function keepCertificate(d) {
     if (j) pasted.value[d.id] = { certificate: '', private_key: '' };
 }
 const removeCertificate = c => { if (window.confirm(t('c_personal.adr_cert_remove_confirm'))) call(`/certificates/${c.id}`, 'DELETE', null, t('c_personal.adr_cert_removed')); };
+/* Where a domain stands, in one line of the first card. */
+const domainNow = d => (d.state !== 'verified' ? 'c_boxpages.dom_wait' : d.certificates.some(c => c.state !== 'needs_acme' && c.state !== 'revoked' && c.flag !== 'expired') ? 'c_boxpages.dom_ready' : 'c_boxpages.dom_proved');
 /* A certificate's state as a mark and a tone. */
 const certLook = c => (c.state === 'needs_acme' ? ['clock', 'info'] : c.state === 'revoked' ? ['alert-triangle', 'warn'] : c.flag === 'expired' ? ['alert-triangle', 'warn'] : c.flag === 'soon' ? ['clock', 'warn'] : ['check', 'ok']);
 const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => g.server_id === b.server_id));
@@ -106,70 +109,19 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
 
 <template>
     <SettingsShell current="domains" :title="t('c_personal.adr_title')">
-        <template #intro>{{ t('c_personal.adr_intro') }}</template>
+        <template #intro>{{ t('c_boxpages.dom_intro') }}</template>
         <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
         <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
         <div v-if="!state.ready" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.adr_not_ready') }}</p></div>
 
-        <FrameCard :title="t('c_personal.adr_addresses_title')" mark="mail" space="box">
-            <p class="frame-row-s">{{ t('c_personal.adr_addresses_note') }}</p>
-            <EmptyState v-if="state.addresses.length === 0" icon="mail" :title="t('c_personal.adr_addresses_empty')" />
-            <ul v-else class="frame-list">
-                <li v-for="a in state.addresses" :key="a.id" class="frame-row">
-                    <span class="frame-row-main">
-                        <span class="frame-row-t">{{ a.short }}<template v-if="a.owner.type !== 'user'"> · {{ a.owner.label }}</template></span>
-                        <span v-if="a.full" class="frame-row-s">{{ t('c_personal.adr_form_full', { text: a.full }) }}</span>
-                        <span class="frame-row-s">{{ t('c_personal.adr_form_web', { text: a.web }) }}</span>
-                    </span>
-                    <Btn size="sm" variant="ghost" :disabled="busy" @click="removeAddress(a)">{{ t('c_personal.adr_remove') }}</Btn>
-                </li>
+        <!-- Operator order 2026-12-23: what this is for (the intro), what is here now, and the first act as one button. -->
+        <FrameCard :title="t('c_boxpages.dom_first_t')" mark="globe" space="box" data-first-screen>
+            <ul class="bx-marks" data-domain-state>
+                <li v-if="!state.domains.length"><Icon name="minus" size="sm" />{{ t('c_boxpages.dom_none') }}</li>
+                <li v-for="d in state.domains" :key="'now-' + d.id"><Icon :name="d.state === 'verified' ? 'check' : 'clock'" size="sm" /><span><strong data-no-i18n>{{ d.name }}</strong> {{ t(domainNow(d)) }}</span></li>
             </ul>
-
-            <p v-if="zones.length === 0" class="frame-row-s">{{ t('c_personal.adr_no_place') }}</p>
-            <form v-else class="wz-form bx-sub" @submit.prevent="addAddress">
-                <Field id="adr-zone" :label="t('c_personal.adr_zone_label')"><template #control="{ id }"><select :id="id" v-model="address.zone" required class="select">
-                    <option v-for="z in zones" :key="z.zone" :value="z.zone">{{ z.zone }}</option>
-                </select></template></Field>
-                <template v-if="zoneOwners.length > 1">
-                    <Field id="adr-owner" :label="t('c_personal.adr_owner_label')"><template #control="{ id }"><select :id="id" v-model="address.owner" class="select">
-                        <option v-for="o in zoneOwners" :key="ownerKey(o)" :value="ownerKey(o)">{{ o.label }}</option>
-                    </select></template></Field>
-                </template>
-                <Field id="adr-name" :label="t('c_personal.adr_name_label')" :hint="t('c_personal.adr_name_note')"><template #control="{ id, describedBy }"><input :id="id" v-model="address.name" :aria-describedby="describedBy" type="text" maxlength="63" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_name_sample')" class="field-input"></template></Field>
-                <Field id="adr-sub" :label="t('c_personal.adr_sub_label')"><template #control="{ id }"><input :id="id" v-model="address.sub" type="text" maxlength="63" autocomplete="off" spellcheck="false" class="field-input"></template></Field>
-                <div class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.adr_address_add') }}</Btn></div>
-            </form>
+            <FlowStart surface="settings.domains" flow="own-domain" :may="state.ready && owners.length > 0" :label="state.domains.length ? t('c_boxpages.dom_start_more') : t('c_boxpages.dom_start')" />
         </FrameCard>
-
-        <div class="frame-grid">
-            <FrameCard v-if="state.identities.length" :title="t('c_personal.adr_id_title')" mark="user" space="me">
-                <p class="frame-row-s">{{ t('c_personal.adr_id_note') }}</p>
-                <ul class="frame-list">
-                    <li v-for="i in state.identities" :key="ownerKey(i.owner)" class="bx-stack-row">
-                        <p class="frame-row-t">{{ i.text }} <span class="frame-row-s">· {{ i.owner.label }}</span></p>
-                        <form class="wz-form" @submit.prevent="saveAlias(i)">
-                            <Field :id="`adr-alias-${i.unique}`" :label="t('c_personal.adr_alias_label')"><template #control="{ id }"><input :id="id" :value="aliasOf(i)" type="text" maxlength="63" autocomplete="off" spellcheck="false" @input="aliases[ownerKey(i.owner)] = $event.target.value" class="field-input"></template></Field>
-                            <div class="wz-actions"><span class="wz-grow"></span><Btn size="sm" variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.adr_alias_save') }}</Btn></div>
-                        </form>
-                    </li>
-                </ul>
-            </FrameCard>
-
-            <FrameCard :title="t('c_personal.adr_find_title')" mark="search" space="box">
-                <form class="wz-form" @submit.prevent="find">
-                    <Field id="adr-lookup" :label="t('c_personal.adr_find_label')"><template #control="{ id }"><input :id="id" v-model="lookup" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_find_sample')" class="field-input"></template></Field>
-                    <div class="wz-actions"><span class="wz-grow"></span><Btn variant="secondary" type="submit" :disabled="finding || !lookupValid"><Icon name="search" size="sm" />{{ t('c_personal.adr_find_go') }}</Btn></div>
-                </form>
-                <div v-if="found" role="status">
-                    <p v-if="found.owner" class="frame-row-t">{{ t(`c_personal.adr_found_${found.owner.type}`, { name: found.owner.label }) }}</p>
-                    <p v-else class="frame-row-s">{{ t('c_personal.adr_found_unknown') }}</p>
-                    <p v-if="found.boxes.length === 0" class="frame-row-s">{{ t('c_personal.adr_found_no_boxes') }}</p>
-                    <ul v-else class="frame-list">
-                        <li v-for="b in found.boxes" :key="b.server_id" class="frame-row"><span class="frame-row-t">{{ b.name || t('c_personal.adr_box_unnamed') }}</span></li>
-                    </ul>
-                </div>
-            </FrameCard>
-        </div>
 
         <FrameCard :title="t('c_personal.adr_domains_title')" mark="globe" space="box">
             <p class="frame-row-s">{{ t('c_personal.adr_domains_note') }}</p>
@@ -264,5 +216,65 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                 <div class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.adr_domain_add') }}</Btn></div>
             </form>
         </FrameCard>
+
+        <FrameCard :title="t('c_personal.adr_addresses_title')" mark="mail" space="box">
+            <p class="frame-row-s">{{ t('c_personal.adr_addresses_note') }}</p>
+            <EmptyState v-if="state.addresses.length === 0" icon="mail" :title="t('c_personal.adr_addresses_empty')" />
+            <ul v-else class="frame-list">
+                <li v-for="a in state.addresses" :key="a.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ a.short }}<template v-if="a.owner.type !== 'user'"> · {{ a.owner.label }}</template></span>
+                        <span v-if="a.full" class="frame-row-s">{{ t('c_personal.adr_form_full', { text: a.full }) }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.adr_form_web', { text: a.web }) }}</span>
+                    </span>
+                    <Btn size="sm" variant="ghost" :disabled="busy" @click="removeAddress(a)">{{ t('c_personal.adr_remove') }}</Btn>
+                </li>
+            </ul>
+
+            <p v-if="zones.length === 0" class="frame-row-s">{{ t('c_personal.adr_no_place') }}</p>
+            <form v-else class="wz-form bx-sub" @submit.prevent="addAddress">
+                <Field id="adr-zone" :label="t('c_personal.adr_zone_label')"><template #control="{ id }"><select :id="id" v-model="address.zone" required class="select">
+                    <option v-for="z in zones" :key="z.zone" :value="z.zone">{{ z.zone }}</option>
+                </select></template></Field>
+                <template v-if="zoneOwners.length > 1">
+                    <Field id="adr-owner" :label="t('c_personal.adr_owner_label')"><template #control="{ id }"><select :id="id" v-model="address.owner" class="select">
+                        <option v-for="o in zoneOwners" :key="ownerKey(o)" :value="ownerKey(o)">{{ o.label }}</option>
+                    </select></template></Field>
+                </template>
+                <Field id="adr-name" :label="t('c_personal.adr_name_label')" :hint="t('c_personal.adr_name_note')"><template #control="{ id, describedBy }"><input :id="id" v-model="address.name" :aria-describedby="describedBy" type="text" maxlength="63" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_name_sample')" class="field-input"></template></Field>
+                <Field id="adr-sub" :label="t('c_personal.adr_sub_label')"><template #control="{ id }"><input :id="id" v-model="address.sub" type="text" maxlength="63" autocomplete="off" spellcheck="false" class="field-input"></template></Field>
+                <div class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.adr_address_add') }}</Btn></div>
+            </form>
+        </FrameCard>
+
+        <div class="frame-grid">
+            <FrameCard v-if="state.identities.length" :title="t('c_personal.adr_id_title')" mark="user" space="me">
+                <p class="frame-row-s">{{ t('c_personal.adr_id_note') }}</p>
+                <ul class="frame-list">
+                    <li v-for="i in state.identities" :key="ownerKey(i.owner)" class="bx-stack-row">
+                        <p class="frame-row-t">{{ i.text }} <span class="frame-row-s">· {{ i.owner.label }}</span></p>
+                        <form class="wz-form" @submit.prevent="saveAlias(i)">
+                            <Field :id="`adr-alias-${i.unique}`" :label="t('c_personal.adr_alias_label')"><template #control="{ id }"><input :id="id" :value="aliasOf(i)" type="text" maxlength="63" autocomplete="off" spellcheck="false" @input="aliases[ownerKey(i.owner)] = $event.target.value" class="field-input"></template></Field>
+                            <div class="wz-actions"><span class="wz-grow"></span><Btn size="sm" variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.adr_alias_save') }}</Btn></div>
+                        </form>
+                    </li>
+                </ul>
+            </FrameCard>
+
+            <FrameCard :title="t('c_personal.adr_find_title')" mark="search" space="box">
+                <form class="wz-form" @submit.prevent="find">
+                    <Field id="adr-lookup" :label="t('c_personal.adr_find_label')"><template #control="{ id }"><input :id="id" v-model="lookup" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_find_sample')" class="field-input"></template></Field>
+                    <div class="wz-actions"><span class="wz-grow"></span><Btn variant="secondary" type="submit" :disabled="finding || !lookupValid"><Icon name="search" size="sm" />{{ t('c_personal.adr_find_go') }}</Btn></div>
+                </form>
+                <div v-if="found" role="status">
+                    <p v-if="found.owner" class="frame-row-t">{{ t(`c_personal.adr_found_${found.owner.type}`, { name: found.owner.label }) }}</p>
+                    <p v-else class="frame-row-s">{{ t('c_personal.adr_found_unknown') }}</p>
+                    <p v-if="found.boxes.length === 0" class="frame-row-s">{{ t('c_personal.adr_found_no_boxes') }}</p>
+                    <ul v-else class="frame-list">
+                        <li v-for="b in found.boxes" :key="b.server_id" class="frame-row"><span class="frame-row-t">{{ b.name || t('c_personal.adr_box_unnamed') }}</span></li>
+                    </ul>
+                </div>
+            </FrameCard>
+        </div>
     </SettingsShell>
 </template>

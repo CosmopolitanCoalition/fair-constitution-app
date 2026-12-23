@@ -1,0 +1,38 @@
+{
+    "id": "sample-own-domain",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "proves-the-sample-name",
+            "answers": {
+                "owner": {
+                    "id": "read.owner.items.0.id",
+                    "type": "user",
+                    "name": "read.owner.items.0.name"
+                },
+                "name": {
+                    "name": "sample-domain.example"
+                }
+            }
+        },
+        {
+            "name": "a-name-that-is-no-domain",
+            "answers": {
+                "owner": {
+                    "id": "read.owner.items.0.id",
+                    "type": "user",
+                    "name": "read.owner.items.0.name"
+                },
+                "name": {
+                    "name": "sample"
+                }
+            },
+            "expect": {
+                "add": "refused"
+            }
+        }
+    ]
+}

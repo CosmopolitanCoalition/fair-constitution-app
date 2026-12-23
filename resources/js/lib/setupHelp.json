@@ -1,0 +1,68 @@
+{
+  "about": "W-0527: the help documents of the outside services people connect most. steps, need, wrong: how many lines each part has in the catalogue c_setuphelp (<service>_step1 ...). video: an https address; empty shows no video. Pictures: public/setup-help/<service>/<step>.png. After a change run node scripts/learn/write_setup_help.mjs.",
+  "services": {
+    "google": {
+      "name": "Google",
+      "steps": 7,
+      "console": "https://console.cloud.google.com/apis/credentials",
+      "setup": "/connections/services/google/setup",
+      "video": "",
+      "need": 2,
+      "wrong": 3
+    },
+    "microsoft": {
+      "name": "Microsoft",
+      "steps": 7,
+      "console": "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+      "setup": "/connections/services/microsoft/setup",
+      "video": "",
+      "need": 2,
+      "wrong": 3
+    },
+    "tunnel": {
+      "name": "Cloudflare Tunnel",
+      "steps": 7,
+      "console": "https://one.dash.cloudflare.com/",
+      "setup": "/flows/reach-box",
+      "video": "",
+      "need": 2,
+      "wrong": 3
+    },
+    "cloudflare": {
+      "name": "Cloudflare",
+      "steps": 5,
+      "console": "https://dash.cloudflare.com/profile/api-tokens",
+      "setup": "/connections/services/cloudflare/setup",
+      "video": "",
+      "need": 1,
+      "wrong": 2
+    },
+    "texts": {
+      "name": "Twilio",
+      "steps": 5,
+      "console": "https://console.twilio.com/",
+      "setup": "/connections/services/texts/setup",
+      "video": "",
+      "need": 2,
+      "wrong": 2
+    },
+    "model": {
+      "name": "your model provider",
+      "steps": 5,
+      "console": "",
+      "setup": "/connections/services/model/setup",
+      "video": "",
+      "need": 2,
+      "wrong": 2
+    },
+    "youtube_key": {
+      "name": "YouTube",
+      "steps": 5,
+      "console": "https://studio.youtube.com/",
+      "setup": "/connections/services/youtube_key/setup",
+      "video": "",
+      "need": 1,
+      "wrong": 2
+    }
+  }
+}

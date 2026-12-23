@@ -1,0 +1,363 @@
+{
+    "id": "reach-box",
+    "version": 1,
+    "title": "rb_title",
+    "spoken_names": [
+        "reach this box from outside",
+        "reach my box from away",
+        "open my box from outside"
+    ],
+    "keywords": [
+        "tunnel",
+        "outside",
+        "away from home",
+        "router",
+        "reach"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-reach-box",
+    "learn": "rb_learn",
+    "minutes": 10,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.reach",
+            "label": "rb_launch"
+        }
+    ],
+    "done": "/node/reach",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "rb_what_h",
+            "lede": "rb_what_lede",
+            "say": "rb_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "rb_state_h",
+            "lede": "rb_state_lede",
+            "say": "rb_state_say",
+            "read": {
+                "service": "reach.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "way",
+            "kind": "choice",
+            "chapter": "way",
+            "title": "rb_way_h",
+            "say": "rb_way_say",
+            "options": [
+                {
+                    "value": "tunnel",
+                    "label": "rb_pick_tunnel",
+                    "desc": "rb_pick_tunnel_d"
+                },
+                {
+                    "value": "direct",
+                    "label": "rb_pick_direct",
+                    "desc": "rb_pick_direct_d"
+                },
+                {
+                    "value": "name",
+                    "label": "rb_pick_name",
+                    "desc": "rb_pick_name_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.way.value"
+            }
+        },
+        {
+            "id": "host",
+            "kind": "input",
+            "chapter": "way",
+            "title": "rb_host_h",
+            "lede": "rb_host_lede",
+            "say": "rb_host_say",
+            "when": {
+                "in": [
+                    "answers.way.value",
+                    [
+                        "tunnel",
+                        "name"
+                    ]
+                ]
+            },
+            "fields": [
+                {
+                    "name": "host",
+                    "type": "text",
+                    "label": "rb_host_label",
+                    "required": true,
+                    "max": 253
+                }
+            ],
+            "valid": {
+                "set": "answers.host.host"
+            }
+        },
+        {
+            "id": "make",
+            "kind": "own",
+            "screen": "SetupConnect",
+            "chapter": "make",
+            "title": "rb_make_h",
+            "lede": "rb_make_lede",
+            "say": "rb_make_say",
+            "spoken": "screen",
+            "read": {
+                "service": "reach.console"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "tunnel"
+                ]
+            }
+        },
+        {
+            "id": "token",
+            "kind": "act",
+            "chapter": "make",
+            "title": "rb_token_h",
+            "lede": "rb_token_lede",
+            "say": "rb_token_say",
+            "act": {
+                "service": "reach.tunnel",
+                "label": "rb_token_button",
+                "payload": {
+                    "host": "answers.host.host"
+                },
+                "sealed": [
+                    "token"
+                ]
+            },
+            "screen": "SetupToken",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "tunnel"
+                ]
+            }
+        },
+        {
+            "id": "port",
+            "kind": "info",
+            "chapter": "make",
+            "title": "rb_port_h",
+            "lede": "rb_port_lede",
+            "say": "rb_port_say",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "name"
+                ]
+            }
+        },
+        {
+            "id": "point",
+            "kind": "act",
+            "chapter": "make",
+            "title": "rb_point_h",
+            "lede": "rb_point_lede",
+            "say": "rb_point_say",
+            "act": {
+                "service": "reach.address",
+                "label": "rb_point_button",
+                "payload": {
+                    "host": "answers.host.host"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "name"
+                ]
+            }
+        },
+        {
+            "id": "router",
+            "kind": "own",
+            "screen": "SetupRecords",
+            "chapter": "make",
+            "title": "rb_router_h",
+            "lede": "rb_router_lede",
+            "say": "rb_router_say",
+            "spoken": "screen",
+            "read": {
+                "service": "reach.router"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "direct"
+                ]
+            }
+        },
+        {
+            "id": "start",
+            "kind": "act",
+            "chapter": "make",
+            "title": "rb_start_h",
+            "lede": "rb_start_lede",
+            "say": "rb_start_say",
+            "act": {
+                "service": "reach.direct",
+                "label": "rb_start_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "direct"
+                ]
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "rb_test_h",
+            "lede": "rb_test_lede",
+            "say": "rb_test_say",
+            "act": {
+                "service": "reach.check",
+                "label": "rb_test_button"
+            },
+            "when": {
+                "in": [
+                    "answers.way.value",
+                    [
+                        "tunnel",
+                        "name"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "home",
+            "kind": "act",
+            "chapter": "test",
+            "title": "rb_home_h",
+            "lede": "rb_home_lede",
+            "say": "rb_home_say",
+            "act": {
+                "service": "reach.home",
+                "label": "rb_home_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "direct"
+                ]
+            }
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "rb_not_yet_h",
+            "lede": "rb_not_yet_lede",
+            "say": "rb_not_yet_say",
+            "when": {
+                "all": [
+                    {
+                        "ne": [
+                            "answers.test.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "ne": [
+                            "answers.home.status",
+                            "accepted"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "test",
+            "title": "rb_after_h",
+            "lede": "rb_after_lede",
+            "say": "rb_after_say",
+            "read": {
+                "service": "reach.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "rb_check_h",
+            "lede": "rb_check_lede",
+            "say": "rb_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "signin",
+                    "q": "rb_check_signin_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "rb_check_signin_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "rb_check_signin_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "port",
+                    "q": "rb_check_port_q",
+                    "answer": "tunnel",
+                    "options": [
+                        {
+                            "value": "tunnel",
+                            "label": "rb_check_port_tunnel"
+                        },
+                        {
+                            "value": "own",
+                            "label": "rb_check_port_own"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
