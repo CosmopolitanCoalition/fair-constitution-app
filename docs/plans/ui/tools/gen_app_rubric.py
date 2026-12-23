@@ -1049,6 +1049,13 @@ _ANS = {
  'zero-panel-seats-serving-members':('next-election','The seats of the serving panel members end at the next general election of the chamber. Until then they serve.','"I would imagine they would serve out until their next election ... I would say their seats end at the next general election" (2026-12-20, spoken)'),
  'go-live-by-voice-confirm':('confirm','After "go live" the assistant asks the person to confirm which accounts go live, then starts.','"That is a confirm which accounts you would like to go live on" (2026-12-20, spoken)'),
  'merge-start-pages':('merge-all','Merge the pairs. Where two pages do the same things, compare their features and make one page. Make it more simple.','"Yes, please merge ... If things are doing the same things, cross-reference their features, merge them together. Please make it more simple." (2026-12-20, spoken)'),
+ 'court-map-votes':('two-thirds',"Two thirds of all serving members in each chamber adopt the map of a court's areas, the same as to create the court. The built ordinary majority changes to this.",'Option picked, no note. (2026-12-23, answers block)'),
+ 'court-map-effect':('later','The map is a public record now. What else it does is decided when real courts use it.','Option picked, no note. (2026-12-23, answers block)'),
+ 'coalition-civic-data':('A','The zip code lookup and the real officeholders stay out of Statecraft. Link to the place pages. No map data changes. His note says what the Coalition lookup is: a list of offices to reach out to, designed to work with the supplier of the USB drives.','"that is a list of potential offices to reach out to it was designed to interface with who we order USB drives from" (2026-12-23, answers block)'),
+ 'wake-word-model-file':('repo','The trained file for the wake word goes into the public code, so every box has the word at once.','"I would imagine this is a common thing people on the internet have done considering Amazon has it and it\'s in star grek" (2026-12-23, answers block)'),
+ 'call-starts-with-microphone':('on','The microphone is on at once for a call, as built.','Option picked, no note. (2026-12-23, answers block)'),
+ 'desk-tool-on-locked-screen':('a',"The install turns the one lock rule off only while the desk tool's port is set on the box, and on again when the port is removed.",'Option picked, no note. (2026-12-23, answers block)'),
+ 'owner-with-no-password-confirms':('as-built','An owner with no password confirms Update, Roll back and Security with the command on the box, as built.','Option picked, no note. (2026-12-23, answers block)'),
 }
 for _q in QUESTIONS:
     a = _ANS.get(_q['id'])
