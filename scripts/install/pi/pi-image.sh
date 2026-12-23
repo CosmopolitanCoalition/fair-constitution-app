@@ -114,7 +114,7 @@ customize() {
   # The first start: the same service as the USB stick.
   cp "$PAYLOAD/statecraft-firstboot.service" "$ROOT/etc/systemd/system/statecraft-firstboot.service" || die "the service file could not be written"
   chmod 644 "$ROOT/etc/systemd/system/statecraft-firstboot.service"
-  ln -sfn /etc/systemd/system/statecraft-firstboot.service "$ROOT/etc/systemd/system/multi-user.target.wants/statecraft-firstboot.service"
+  ( cd "$ROOT/etc/systemd/system/multi-user.target.wants" && ln -sfn ../statecraft-firstboot.service statecraft-firstboot.service ) || die "the first start could not be armed"
 
   # The account. Raspberry Pi OS ships one account (number 1000) and asks its name and a password
   # at the first start, with a keyboard. Here it gets its name now and a locked password, and the
@@ -194,7 +194,7 @@ ok()  { say "  ok: $1"; }
 bad() { say "  FAILED: $1"; BAD=$((BAD + 1)); }
 is()  { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 do_check() {
-  local img="$WORK/card.img" p shadow
+  local img="$WORK/card.img" p shadow codelist
   if [ -n "${PI_ROOT:-}" ]; then ROOT="$PI_ROOT"; BOOT="${PI_BOOT:?}"; else
     [ -f "$img" ] || die "no image at $img"
     tools fdisk
@@ -202,11 +202,13 @@ do_check() {
     ROOT="$MNT/root"; BOOT="$MNT/boot"
   fi
   p="$ROOT/opt/statecraft-usb"
+  # The names of the code file are read one time (a search that ends early would stop tar).
+  codelist="$(mktemp)"; tar -tzf "$p/code/statecraft-code.tar.gz" > "$codelist" 2>/dev/null || true
   is "the checksum list of the files is on the card" '[ -s "$p/PAYLOAD.sha256" ]'
   is "every file of the card equals the checksum list ($(grep -c . "$p/PAYLOAD.sha256" 2>/dev/null || echo 0) files)" '( cd "$p" && sha256sum -c --quiet PAYLOAD.sha256 )'
   is "the checksum list names every file" '[ "$(grep -c . "$p/PAYLOAD.sha256")" = "$(find "$p" -type f ! -name PAYLOAD.sha256 | wc -l | tr -d " ")" ]'
   is "the first start script is on the card" '[ -f "$p/firstboot.sh" ]'
-  is "the first start is armed" '[ -L "$ROOT/etc/systemd/system/multi-user.target.wants/statecraft-firstboot.service" ] && grep -q "ExecStart=/bin/bash /opt/statecraft-usb/firstboot.sh" "$ROOT/etc/systemd/system/statecraft-firstboot.service"'
+  is "the first start is armed" '[ -e "$ROOT/etc/systemd/system/multi-user.target.wants/statecraft-firstboot.service" ] && grep -q "ExecStart=/bin/bash /opt/statecraft-usb/firstboot.sh" "$ROOT/etc/systemd/system/statecraft-firstboot.service"'
   is "the first start has not run on this image" '[ ! -e "$ROOT/var/lib/statecraft-firstboot/done" ]'
   is "the account $ACCOUNT is on the card" 'grep -q "^$ACCOUNT:x:1000:" "$ROOT/etc/passwd"'
   shadow="$(grep "^$ACCOUNT:" "$ROOT/etc/shadow" 2>/dev/null | cut -d: -f2)"
@@ -224,7 +226,7 @@ do_check() {
     is "the kernel line is one line" '[ "$(grep -c . "$BOOT/cmdline.txt")" = 1 ]'
     is "the card is marked as a Raspberry Pi card" 'grep -qx "BOARD=pi" "$p/usb.conf"'
     is "the container images are on the card" '[ -s "$p/images/images.list" ] && ls "$p"/images/*.tar* >/dev/null'
-    is "the code with the built interface is on the card" 'tar -tzf "$p/code/statecraft-code.tar.gz" | grep -q "public/build/manifest.json"'
+    is "the code with the built interface is on the card" 'grep -q "public/build/manifest.json" "$codelist"'
     is "the map baseline with its manifest is on the card" '[ -s "$p/baseline/out/MANIFEST.tsv" ]'
     is "Docker is among the packages of the card" 'grep -q "^Package: docker.io$" "$p/debs/Packages"'
   else
@@ -233,9 +235,9 @@ do_check() {
     is "the screen programs are among the packages of the card" 'grep -q "^Package: cage$" "$p/debs/Packages" && grep -q "^Package: chromium$" "$p/debs/Packages"'
     is "Docker is not among the packages of the card" '! grep -q "^Package: docker.io$" "$p/debs/Packages"'
     is "the wake word packages are on the card" 'ls "$p"/wheels/pymicro_wakeword-*.whl >/dev/null'
-    is "the code of the screen and the voice is on the card" 'tar -tzf "$p/code/statecraft-code.tar.gz" | grep -q "^voice-assistant/install-satellite.sh$" && tar -tzf "$p/code/statecraft-code.tar.gz" | grep -q "^scripts/install-kiosk-display.sh$"'
+    is "the code of the screen and the voice is on the card" 'grep -q "^voice-assistant/install-satellite.sh$" "$codelist" && grep -q "^scripts/install-kiosk-display.sh$" "$codelist" && grep -q "^scripts/install/room-headless.sh$" "$codelist"'
   fi
-  cleanup
+  rm -f "$codelist"; cleanup
   if [ "$BAD" -gt 0 ]; then say "$BAD points failed"; exit 9; fi
   say "Every point holds."
 }

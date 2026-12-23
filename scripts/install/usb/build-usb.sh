@@ -276,7 +276,7 @@ fi
 step 6 "Collecting the Debian packages the box installs with no network"
 PKGS="$(grep -Ev '^[[:space:]]*(#|$)' "$HERE/packages.list" | tr -d '\r' | tr '\n' ' ')"
 if [ -n "${CGA_USB_DEBS_DIR:-}" ]; then
-  [ -f "$CGA_USB_DEBS_DIR/Packages" ] || [ -f "$CGA_USB_DEBS_DIR/Packages.gz" ] || die 2 "CGA_USB_DEBS_DIR holds no package list (Packages)"
+  [ "$DRY" = 1 ] || [ -f "$CGA_USB_DEBS_DIR/Packages" ] || [ -f "$CGA_USB_DEBS_DIR/Packages.gz" ] || die 2 "CGA_USB_DEBS_DIR holds no package list (Packages)"
   run cp -R "$CGA_USB_DEBS_DIR/." "$P/debs/"
 elif [ "$DRY" = 1 ] || [ ! -f "$P/debs/Packages" ]; then
   # A Debian 13 container downloads the packages and what they need, and writes the package list.
