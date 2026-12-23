@@ -12,6 +12,12 @@
  * On the row of the other buttons, left and right move the focus between the buttons (W-0628).
  * The words "done", "next" and "pause" act on the node while a workout runs.
  *
+ * Workout routines: an exercise with a time is a timed step. The main button starts it, the work
+ * counts down from the node's end time, and at its end the node records the set, starts the rest
+ * and then the next timed step with no press. A day with rounds repeats its list. This screen
+ * says each change aloud (the box voice first, lib/workoutMode.js cueFor), unless the person
+ * switched that off on this device. A phone stays quiet until the person switches it on.
+ *
  * Lane R1c: the page is read at arm's length on a phone and across a room on a TV. Very large
  * type, ONE main action on the screen (the step that comes next), the other steps as large
  * buttons below it, and the reps and weight behind one "Change" button so the screen stays calm.
@@ -25,10 +31,15 @@ import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { clockOffset, formatLeft } from '@/lib/timerClock.js';
-import { keyStep, restLeft, rowTarget, setsOf } from '@/lib/workoutMode.js';
+import { CUES_KEY, cueFor, keyStep, lastSeconds, phaseOf, restLeft, rowTarget, setsOf, speaksCues, viewOf } from '@/lib/workoutMode.js';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { useDeviceMode } from '@/lib/deviceMode';
+import { SPEAK_URL } from '@/lib/readAloud.js';
+import { blip, speak } from '@/firstStart/sound.js';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const { mode: deviceMode } = useDeviceMode();
 const st = ref({ ready: true, live: null, programs: [], can_change: true });
 const offset = ref(0), now = ref(Date.now());
 const error = ref(''), notice = ref(''), busy = ref(false), loaded = ref(false);
@@ -39,7 +50,26 @@ const editing = ref(false); // the reps and weight fields are open
 const live = computed(() => st.value.live);
 const canChange = computed(() => st.value.can_change !== false);
 const rest = computed(() => (live.value ? restLeft(live.value.rest, now.value, offset.value) : 0));
-const resting = computed(() => !!live.value?.rest && (live.value.rest.paused || rest.value > 0));
+const resting = computed(() => !!live.value?.rest && !live.value.work && (live.value.rest.paused || rest.value > 0));
+/* Workout routines: the phase of the step, the work count down, and the spoken change. */
+const phase = computed(() => phaseOf(live.value, now.value, offset.value));
+const work = computed(() => (live.value?.work ? restLeft(live.value.work, now.value, offset.value) : 0));
+const cuesChoice = ref(null);
+const cuesOn = computed({
+    get: () => speaksCues(cuesChoice.value, deviceMode.value),
+    set: (on) => {
+        cuesChoice.value = on ? 'on' : 'off';
+        try { window.localStorage.setItem(CUES_KEY, cuesChoice.value); } catch { /* the choice then lasts for this page only */ }
+    },
+});
+let seen = null, leftBefore = -1;
+/* Says the change from the view before to the view now. The first view says nothing. */
+function sayChange() {
+    const view = viewOf(live.value, now.value, offset.value);
+    const cue = cueFor(seen, view);
+    seen = view;
+    if (cue && cuesOn.value) speak(t(`c_me_workouts.${cue.key}`, cue.values), { url: SPEAK_URL, lang: locale.value });
+}
 const doneSets = computed(() => setsOf(live.value));
 const freeWorkout = computed(() => !!live.value && !live.value.plan.length);
 let tick = null, lastRev = -1;
@@ -58,6 +88,7 @@ async function load() {
 /* A new place in the workout fills the fields with the plan of the exercise now. */
 function take(next) {
     st.value = { ...st.value, live: next };
+    if (loaded.value) sayChange(); else seen = viewOf(next, now.value, offset.value);
     if (!next) { lastRev = -1; return; }
     if (next.rev !== lastRev) {
         lastRev = next.rev;
@@ -121,6 +152,8 @@ const mainAct = computed(() => {
     if (!live.value) return null;
     if (live.value.paused) return { step: 'resume', icon: 'play', label: t('c_personal.wkt_resume') };
     if (live.value.plan_done) return { step: 'end', icon: 'flag', label: t('c_personal.wkt_end') };
+    if (phase.value === 'ready' || (phase.value === 'rest' && live.value.timed)) return { step: 'start', icon: 'play', label: t('c_me_workouts.start_step', { n: live.value.current?.seconds ?? 0 }) };
+    if (phase.value === 'work') return { step: 'done', icon: 'check', label: t('c_me_workouts.done_early') };
     return { step: 'done', icon: 'check', label: t('c_personal.wkt_set_done') };
 });
 const mainBtn = () => doneBtn.value?.$el ?? doneBtn.value;
@@ -154,16 +187,25 @@ function onKey(e) {
 
 /* The other screens of the person write to the change feed. This page loads again on a change. */
 useChangeFeed(['workout'], () => { load().catch(() => {}); });
-let endedRest = false;
+let endedRest = false, askedAt = 0;
 function everySecond() {
     now.value = Date.now();
     // When the rest runs out on this screen, one read shows the node's state.
-    const out = !!live.value?.rest && !live.value.rest.paused && rest.value === 0;
+    const out = !!live.value?.rest && !live.value.work && !live.value.rest.paused && rest.value === 0;
     if (out && !endedRest) { endedRest = true; load().catch(() => {}); }
     if (!out) endedRest = false;
+    // A work timer, or a rest before a timed step, that ran out: the node makes the change. This
+    // screen reads it at once, and again every two seconds until the node gives the next state.
+    const due = !live.value?.paused && ((!!live.value?.work && work.value === 0) || (out && !!live.value?.timed));
+    if (due && now.value - askedAt >= 2000) { askedAt = now.value; load().catch(() => {}); }
+    // The last three seconds of a work timer or a rest make one short sound each.
+    const left = phase.value === 'work' ? work.value : phase.value === 'rest' ? rest.value : -1;
+    if (cuesOn.value && leftBefore !== -1 && lastSeconds(left, leftBefore)) blip();
+    leftBefore = left;
 }
 const onSeen = () => { if (document.visibilityState === 'visible') load().catch(() => {}); };
 onMounted(() => {
+    try { cuesChoice.value = window.localStorage.getItem(CUES_KEY); } catch { /* no stored choice */ }
     quiet(load).then(() => nextTick(() => mainBtn()?.focus()));
     tick = setInterval(everySecond, 250);
     window.addEventListener('keydown', onKey, true);
@@ -219,6 +261,13 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                 <p class="wm-line">{{ live.session.day_name }}<template v-if="live.session.program_name"> · {{ live.session.program_name }}</template></p>
                 <p v-if="live.paused" class="frame-chip frame-chip--warn wm-state" role="status"><Icon name="clock" />{{ t('c_personal.wkt_paused') }}</p>
 
+                <p v-if="live.rounds > 1 && !live.plan_done" class="wm-line wm-round">{{ t('c_me_workouts.round_of', { n: live.round, of: live.rounds }) }}</p>
+
+                <div v-if="live.work" class="wm-rest wm-work" role="timer" :aria-label="t('c_me_workouts.work_label')">
+                    <p class="frame-chip frame-chip--ok wm-state"><Icon name="play" />{{ t('c_me_workouts.work') }}</p>
+                    <p class="wm-rest-left">{{ formatLeft(work) }}</p>
+                </div>
+
                 <div v-if="resting" class="wm-rest" role="timer" :aria-label="t('c_personal.wkt_rest_label')">
                     <p class="frame-chip frame-chip--info wm-state"><Icon name="clock" />{{ t('c_personal.wkt_rest') }}</p>
                     <p class="wm-rest-left">{{ formatLeft(rest) }}</p>
@@ -251,11 +300,12 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                     <Btn ref="doneBtn" variant="primary" class="wm-main" :disabled="busy" @click="step(mainAct.step)">
                         <Icon :name="mainAct.icon" />{{ mainAct.label }}
                     </Btn>
-                    <p v-if="mainAct.step === 'done' && willRecord" class="wm-note">{{ t('c_me_workouts.will_record', { what: willRecord }) }}</p>
+                    <p v-if="mainAct.step === 'done' && phase !== 'work' && willRecord" class="wm-note">{{ t('c_me_workouts.will_record', { what: willRecord }) }}</p>
+                    <p v-if="mainAct.step === 'start'" class="wm-note">{{ t('c_me_workouts.timed_hint') }}</p>
                 </template>
 
                 <!-- The reps and weight of this set, behind one button so the screen keeps one action. -->
-                <div v-if="canChange && !live.plan_done && !live.paused" class="wm-change">
+                <div v-if="canChange && !live.plan_done && !live.paused && !live.timed" class="wm-change">
                     <Btn v-if="!editing" variant="ghost" class="wm-btn" @click="editing = true"><Icon name="sliders" />{{ t('c_me_workouts.change_set') }}</Btn>
                     <div v-else class="wm-fields">
                         <Field :label="t('c_personal.wkt_reps_done')">
@@ -275,6 +325,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                     <Btn v-if="!live.plan_done" variant="secondary" class="wm-btn" :disabled="busy" @click="step('end')"><Icon name="flag" />{{ t('c_personal.wkt_end') }}</Btn>
                 </div>
                 <p v-if="live.next_name && !live.plan_done" class="wm-line">{{ t('c_personal.wkt_next_up', { name: live.next_name }) }}</p>
+                <CheckboxField v-model="cuesOn">{{ t('c_me_workouts.speak_cues') }}</CheckboxField>
                 <p v-if="canChange" class="wm-note tv-keys">{{ t('c_personal.wkt_keys_hint') }} {{ t('c_me_workouts.keys_row_hint') }}</p>
             </section>
 
@@ -334,6 +385,8 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 .wm-set { margin: 0; font-size: var(--text-4xl); font-weight: 700; }
 .wm-state { font-size: var(--text-xl); padding: var(--space-1) var(--space-4); }
 .wm-rest { display: grid; gap: var(--space-2); justify-items: center; padding: var(--space-4) var(--space-6); border: var(--space-1) solid var(--status-info); border-radius: var(--radius-xl); }
+.wm-work { border-color: var(--status-success); }
+.wm-round { font-weight: 700; }
 .wm-rest-left { margin: 0; font-size: var(--text-6xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 /* The one main action: wide, tall, the first thing a thumb or a remote reaches. */
 .btn.wm-main { inline-size: min(100%, 36rem); min-block-size: calc(var(--frame-target, 2.75rem) * 2); font-size: var(--text-3xl); justify-content: center; gap: var(--space-3); }
