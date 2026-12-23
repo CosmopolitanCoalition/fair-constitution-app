@@ -24999,10 +24999,10 @@
   {
    "id": "W-0527",
    "title": "Outside connections wizard",
-   "phase": "F5",
-   "order": 209,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "Each outside service on the Tools to add page opens a short wizard. The wizard prepares the steps. The operator enters credentials into the vault. A check confirms the connection. No wizard handles a credential value.",
    "depends_on": [
@@ -25013,7 +25013,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave P, 2026-12-23: All 9 setup links of Tools to add opened their guides on the Vinculum screen; the Alexa guide ran to its end. Wave P joined on main; interface build, JS 2279 tests 0 fail, PHP 567 tests with 2 join faults repaired and rerun"
    ],
    "sources": [
     {
@@ -25103,14 +25104,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave P. All 9 setup links of Tools to add opened their guides on the Vinculum screen; the Alexa guide ran to its end."
     }
    ],
    "build": "built_outside",
    "built_text": "The services page shows each outside service as numbered steps. The key goes straight into the vault. A check confirms the connection. There are 33 service templates.",
    "remains": "No outside service has been connected with a real account yet.",
-   "operator_step": "Open /connections/services on Defiant, pick one service, follow its steps with a real account, and confirm the check shows it connected.",
-   "wave": "Y",
-   "lane": "Your account or key"
+   "operator_step": "Open /connections/services on Defiant, pick one service, follow its steps with a real account, and confirm the check shows it connected."
   },
   {
    "id": "W-0528",
@@ -36659,10 +36662,10 @@
   {
    "id": "W-0724",
    "title": "Machine monitoring: Zabbix problems and UniFi device state become alerts and tasks on the node",
-   "phase": "F12",
-   "order": 295,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Planned: The node watches the home's machines and network. A Zabbix problem, for example a disk at 90 percent, becomes a task or alert in the household or organization. UniFi and syslog feed the same view. State today: Zabbix connection and voice open are built. Alert intake, UniFi and syslog are not built and not tracked. Size: medium.",
    "done_when": "With the operator's Zabbix connected, fill a test disk past its trigger level. Within five minutes an alert appears on the node and a task is opened for the household or organization that owns the machine. A UniFi controller connected by the operator shows its devices with online or offline state on the same page.",
@@ -36675,7 +36678,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave P, 2026-12-23: Stand-in Zabbix and UniFi with made-up keys, by the operator's word: a full test disk became an alert and a task in 2 min 25 s. Wave P joined on main; interface build, JS 2279 tests 0 fail, PHP 567 tests with 2 join faults repaired and rerun"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36700,14 +36705,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave P. Stand-in Zabbix and UniFi with made-up keys, by the operator's word: a full test disk became an alert and a task in 2 min 25 s."
     }
    ],
    "build": "built_outside",
    "built_text": "Open Zabbix problems become an alert and one task for the owner; a resolved problem closes the task. UniFi devices show online or offline at /machines with a tree. MonitoringTest passes (10 tests).",
    "remains": "No real Zabbix or UniFi service has been read; every field name is unverified. Syslog is not built. A signal for an organization goes to its keeper only.",
    "operator_step": "Connect your Zabbix in the connections area, then open /machines.",
-   "wave": "Z",
-   "lane": "Your account or key",
    "op_step": "Sign in to your UniFi network controller, make a read-only API key and paste it with the controller address at /connections/services/unifi/setup.",
    "op_link": "/connections/services/unifi/setup",
    "op_rank": 11,
@@ -37348,10 +37355,10 @@
   {
    "id": "W-0738",
    "title": "Network voice: acknowledge problems, graph a metric, find a device's access point",
-   "phase": "F12",
-   "order": 296,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Voice acknowledges Zabbix problems (also in Zabbix), graphs a metric for a time range and names the access point of a client. Where: interaction-design.md sections 4 and 7.",
    "done_when": "With Zabbix connected, 'acknowledge the disk problem' shows as acknowledged in Zabbix. 'Graph WAN for the last day' shows a graph. 'Which AP is the phone on' names the access point.",
@@ -37364,7 +37371,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave P, 2026-12-23: Stand-ins, real voice loop on Vinculum: a problem acknowledged after a spoken approval, a graph by voice, the access point of a phone by voice. Wave P joined on main; interface build, JS 2279 tests 0 fail, PHP 567 tests with 2 join faults repaired and rerun"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37389,22 +37398,24 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-4 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave P. Stand-ins, real voice loop on Vinculum: a problem acknowledged after a spoken approval, a graph by voice, the access point of a phone by voice."
     }
    ],
    "build": "built_outside",
    "built_text": "Assistant tools: read open problems, acknowledge a problem in Zabbix after an approval card, graph a measure for an hour, a day or a week, and name the access point of a device. NetworkVoiceTest passes (9 tests).",
    "remains": "No real service has been used; the Zabbix and UniFi field names are unverified.",
-   "operator_step": "With Zabbix connected say: what problems are open.",
-   "wave": "Z",
-   "lane": "Your account or key"
+   "operator_step": "With Zabbix connected say: what problems are open."
   },
   {
    "id": "W-0739",
    "title": "UniFi: guided setup, network events into the notifier, topology on screen",
-   "phase": "F12",
-   "order": 297,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): The UniFi Network Application with Mongo runs on this box. Planned use: AP down, rogue client and WAN events into the notifier, plus topology on screen. Where: containers unifi-network and unifi-db, /srv/unifi/compose.yaml.",
    "done_when": "Connect a UniFi controller in guided setup. An access point taken down produces an alert. The topology shows on the display.",
@@ -37417,7 +37428,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave P, 2026-12-23: Stand-in UniFi controller: guided setup on the box screen, an access point down and up became alerts, the network picture shows on screen and by voice. Wave P joined on main; interface build, JS 2279 tests 0 fail, PHP 567 tests with 2 join faults repaired and rerun"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37438,14 +37451,16 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Closed in wave P. Stand-in UniFi controller: guided setup on the box screen, an access point down and up became alerts, the network picture shows on screen and by voice."
     }
    ],
    "build": "built_outside",
    "built_text": "A guided setup for a UniFi controller with a read-only key. An access point that goes offline, a WAN that goes down and an unknown client each raise a signal. A topology tree on /machines. MonitoringTest passes.",
    "remains": "No real controller has been read. The uplink field of the controller list is unverified, so the tree may be flat.",
    "operator_step": "Connect your UniFi controller with a read-only key, then open /machines.",
-   "wave": "Z",
-   "lane": "Your account or key",
    "op_step": "After the UniFi key of W-0724 (/connections/services/unifi/setup), unplug one UniFi access point for one minute when the desk asks.",
    "op_link": "/connections/services/unifi/setup",
    "op_rank": 30,

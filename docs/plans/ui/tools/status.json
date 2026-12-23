@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-23 13:20 Eastern",
+ "updated_at": "2026-12-23 14:28 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave O closed; wave P join",
-  "what": "Wave O: 22 rows closed. The five lanes of wave P are back and are being joined and tested."
+  "name": "Wave P joined; real connections on Voyager",
+  "what": "Wave P: 4 rows closed, 1 not needed, 1 deferred. Next: real keys on Voyager and the real tests of the connection rows."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -20,10 +20,9 @@
    ]
   },
   {
-   "name": "Wave Y: the desk does these as the user on a box: 11 rows open",
-   "what": "First start, installers and websites 4. Your device 3. Your step or your ruling 2. Your account or key 1. Home, monitoring and single box 1.",
+   "name": "Wave Y: the desk does these as the user on a box: 10 rows open",
+   "what": "First start, installers and websites 4. Your device 3. Your step or your ruling 2. Home, monitoring and single box 1.",
    "rows": [
-    "W-0527",
     "W-0548",
     "W-0554",
     "W-0670",
@@ -37,7 +36,7 @@
    ]
   },
   {
-   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 58 rows open",
+   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 55 rows open",
    "what": "",
    "rows": [
     "W-0489",
@@ -63,9 +62,6 @@
     "W-0673",
     "W-0677",
     "W-0713",
-    "W-0724",
-    "W-0738",
-    "W-0739",
     "W-0741",
     "W-0750",
     "W-0757",
