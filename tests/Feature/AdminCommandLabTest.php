@@ -30,6 +30,7 @@ class AdminCommandLabTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
