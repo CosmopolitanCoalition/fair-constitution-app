@@ -62,7 +62,7 @@ class BallotSecrecyPinsTest extends TestCase
         ['kind' => 'route', 'name' => 'elections.approvals.store', 'method' => 'POST', 'auth' => true, 'holds' => 'an approval on the open ballot (voter-linked row, owner-scoped)'],
         ['kind' => 'route', 'name' => 'elections.approvals.destroy', 'method' => 'DELETE', 'auth' => true, 'holds' => 'revoking an approval on the open ballot'],
         ['kind' => 'route', 'name' => 'assistant-ballot-cards.open', 'method' => 'POST', 'auth' => true, 'holds' => 'the ballot cards of the person, with the sealed ranking opened for the owner'],
-        ['kind' => 'route', 'name' => 'assistant-ballot-cards.approve', 'method' => 'POST', 'auth' => true, 'holds' => 'a ballot cast by the assistant for the person, receipt hash and salt in the answer'],
+        ['kind' => 'route', 'name' => 'assistant-ballot-cards.approve', 'method' => 'POST', 'auth' => true, 'holds' => 'a ballot cast by the assistant for the person, receipt hash alone in the answer'],
         ['kind' => 'route', 'name' => 'assistant-ballot-cards.refuse', 'method' => 'POST', 'auth' => true, 'holds' => 'a refused ballot card, the seal destroyed'],
         ['kind' => 'route', 'name' => 'workspace.overlay.decide', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card, which destroys a ballot seal and casts nothing'],
         ['kind' => 'route', 'name' => 'workspace.overlay.decide.passkey', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card approved with a passkey (work row W-1080), which destroys a ballot seal and casts nothing'],

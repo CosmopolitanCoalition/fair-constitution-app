@@ -3206,7 +3206,6 @@
   "blt_gone": "That card is no longer waiting. Say your choices again.",
   "blt_receipt_intro": "This is your receipt. It shows once. Keep it if you want to check later that your ballot was counted.",
   "blt_receipt_hash": "Receipt:",
-  "blt_receipt_salt": "Check value:",
   "oas_title": "What this organization owns",
   "oas_loading": "Loading.",
   "oas_members_only": "Members of this organization see its calendars, task lists, notes, files and media here.",

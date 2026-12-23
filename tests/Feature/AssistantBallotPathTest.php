@@ -380,6 +380,7 @@ class AssistantBallotPathTest extends TestCase
         // Ann approves. The ballot is cast once, and the answer says only that.
         $done = $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertOk()->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::CAST_DONE)->json();
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $done['receipt']['hash']);
+        $this->assertFingerprintAlone($done);
         $after = $this->card($ann);
         $this->assertSame(['approved', null, BallotTools::CAST_DONE], [$after->status, BallotSeal::held((string) $card->id), $after->result], 'The seal is destroyed when the card is approved.');
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
@@ -750,6 +751,7 @@ class AssistantBallotPathTest extends TestCase
         $done = $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['choice' => 'no'])->assertOk()
             ->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::REFERENDUM_DONE)->json();
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $done['receipt']['hash']);
+        $this->assertFingerprintAlone($done);
         $after = $this->card($ann);
         $this->assertSame(['approved', null, BallotTools::REFERENDUM_DONE], [$after->status, BallotSeal::held((string) $card->id), $after->result]);
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
@@ -980,5 +982,13 @@ class AssistantBallotPathTest extends TestCase
         $this->artisan('assistant:tool-coverage', ['--write' => true])->assertFailed();
         $this->artisan('assistant:tool-coverage')->assertSuccessful();
         $this->assertSame($pin, FormCoverage::pinned(), 'A run without a note leaves the pinned file as it was.');
+    }
+
+    /** Ruling ballot-receipt-on-card (W-0758): the answer holds the fingerprint and no other number of the ballot. */
+    private function assertFingerprintAlone(array $done): void
+    {
+        $this->assertSame(['hash'], array_keys($done['receipt']));
+        $this->assertSame(1, preg_match_all('/[0-9a-f]{64}/', (string) json_encode($done)), 'The answer holds one long number, the fingerprint.');
+        $this->assertStringNotContainsString('receipt.salt', (string) file_get_contents(resource_path('js/Components/Assistant/BallotCards.vue')));
     }
 }
