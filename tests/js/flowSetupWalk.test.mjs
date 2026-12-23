@@ -169,6 +169,17 @@ test('the sign-in step: a QR code, the setup page, the help document, and the vi
     }
 });
 
+const words = (n) => (n.text || '') + (n.children || []).map(words).join('');
+test('the review of an act names a picked thing once, and two answers that are equal both show', async () => {
+    const lines = (m) => m.find((n) => n.tag === 'span' && n.props.class === 'fs-opt-t').map(words);
+    const d = await show('own-domain', 'add', 'real');
+    assert.deepEqual(lines(d.m), ['Ann', 'example.com']);
+    d.m.unmount();
+    const s = await show('issue-trade-shares', 'offer', 'real', { company: { id: 'c-1', name: 'Sample shop' }, price: { units: 5, price: 5 } });
+    assert.deepEqual(lines(s.m), ['Sample shop', '5', '5']);
+    s.m.unmount();
+});
+
 test('the token field is plain text, and the token goes with the act only; practice sends the sample', async () => {
     const TOKEN = 'typed-text-of-the-test';
     for (const mode of ['real', 'practice']) {

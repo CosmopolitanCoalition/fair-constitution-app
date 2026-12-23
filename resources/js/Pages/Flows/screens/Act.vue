@@ -37,9 +37,24 @@ function shown(ref) {
     if (from?.kind === 'own' && parts.length === 3 && parts[2] !== 'name' && typeof v === 'string' && typeof picked === 'string' && picked) return picked
     return typeof v === 'object' ? undefined : v
 }
-const review = computed(() => [...new Set(Object.values(s().act?.payload || {})
-    .map((ref) => (Array.isArray(ref) ? ref.map(shown).find((v) => v !== undefined && v !== null && v !== '') : shown(ref)))
-    .filter((v) => v !== undefined && v !== null && v !== ''))])
+/* The id and the kind of one picked thing read as the same name, so that name shows once. Two answers that
+ * happen to be equal (5 shares at a price of 5) both show. */
+const review = computed(() => {
+    const seen = new Set()
+    const out = []
+    for (const ref of Object.values(s().act?.payload || {})) {
+        for (const one of Array.isArray(ref) ? ref : [ref]) {
+            const v = shown(one)
+            if (v === undefined || v === null || v === '') continue
+            const step = String(one).split('.')[1]
+            const key = props.flow.stepOf?.(step)?.kind === 'own' ? step + '\n' + v : null
+            if (!key || !seen.has(key)) out.push(v)
+            if (key) seen.add(key)
+            break
+        }
+    }
+    return out
+})
 const roles = computed(() => (rec.value?.who || []).map((r) => tt('c_references.role.' + r)).join(', '))
 const heldCount = computed(() => Object.values(rec.value?.held || {}).reduce((a, b) => a + (Number(b) || 0), 0))
 const others = computed(() => rec.value?.others || [])
