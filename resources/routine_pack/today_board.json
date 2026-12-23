@@ -1,0 +1,47 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Today at a glance",
+  "phrase": "today at a glance",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "day",
+      "kind": "tool",
+      "tool": "agenda",
+      "args": {
+        "days": 1
+      },
+      "label": "What is on today"
+    },
+    {
+      "id": "due",
+      "kind": "tasks_due",
+      "label": "Tasks due today"
+    },
+    {
+      "id": "mail",
+      "kind": "tool",
+      "tool": "inbox_summary",
+      "args": {},
+      "label": "The new mail"
+    },
+    {
+      "id": "box",
+      "kind": "tool",
+      "tool": "server_status",
+      "args": {},
+      "label": "How this box is doing"
+    },
+    {
+      "id": "machines",
+      "kind": "tool",
+      "tool": "nvc_problems",
+      "args": {},
+      "label": "Open machine problems"
+    }
+  ]
+}

@@ -317,13 +317,13 @@ class AssistantTools
     /** @return array{text: string, data: array<string, mixed>} */
     private function agenda(string $userId, int $days, array $households): array
     {
-        $days = max(1, min(31, $days));
+        $days = max(1, min(42, $days));
         $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $this->sharedRows($userId, 'calendar', $households))->orWhereIn('id', $this->sharedRows($userId, 'event', $households)))->whereNull('deleted_at')
             ->where('status', '!=', 'cancelled')
             ->where('starts_at', '>=', now()->startOfDay())->where('starts_at', '<', now()->startOfDay()->addDays($days))
             // Lane locked-assistant (W-0608): a locked event, and every event of a locked calendar, is left out while the locked area is closed.
             ->tap(fn ($q) => $this->unlocked($q, 'event'))->tap(fn ($q) => $this->unlocked($q, 'calendar', 'calendar_id'))
-            ->orderBy('starts_at')->limit(25)->get(['id', 'calendar_id', 'title', 'starts_at', 'location']);
+            ->orderBy('starts_at')->limit($days > 14 ? 60 : 25)->get(['id', 'calendar_id', 'title', 'starts_at', 'location']);
         $lockKinds = ['id' => 'event', 'calendar_id' => 'calendar'];
         if ($rows->isEmpty()) {
             return ['text' => $this->lockLine($days === 1 ? 'Nothing is on your calendar today.' : "Nothing is on your calendar for the next {$days} days.", $lockKinds), 'data' => ['events' => []]];

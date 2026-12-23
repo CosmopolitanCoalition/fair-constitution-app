@@ -59,10 +59,13 @@ class Routines
     /** @return list<array<string, mixed>> the person's own routines, as the routines page shows them */
     public function list(string $userId): array
     {
+        // W-0677: what a switched off routine from a template waits for, for example a mail account.
+        $waits = app(Pack\RoutinePack::class)->waiting($userId);
+
         return DB::table('routines')->where('user_id', $userId)->whereNull('deleted_at')
             ->when(RoutineFlow::ready(), fn ($q) => $q->where('owner_kind', 'person'))
             ->orderBy('name')->limit(self::MAX_PER_PERSON)->get()
-            ->map(function ($r) use ($userId) {
+            ->map(function ($r) use ($userId, $waits) {
                 // The newest run of this routine: what it said, and the outcome of each step.
                 $last = DB::table('routine_runs')->where('routine_id', $r->id)->orderByDesc('created_at')->first();
                 $steps = $this->steps($r);
@@ -77,6 +80,7 @@ class Routines
                     'last_run' => $last ? $this->tools->runView($userId, $last) : null,
                     // W-0755: a routine with branches or the newer step kinds is changed in the workflow editor.
                     'is_flow' => self::isFlow($steps),
+                    'needs' => $waits[(string) $r->id] ?? null,
                 ];
             })->values()->all();
     }
@@ -139,7 +143,7 @@ class Routines
                 return $kind === 'household' ? 'You cannot make routines for that household.' : 'You cannot make routines for that organization.';
             }
         }
-        $steps = app(RoutineFlow::class)->clean($userId, $d['steps'] ?? null);
+        $steps = app(RoutineFlow::class)->clean($userId, $d['steps'] ?? null, ! ($d['enabled'] ?? true));
         if (is_string($steps)) {
             return $steps;
         }

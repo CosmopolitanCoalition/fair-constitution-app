@@ -39,7 +39,7 @@ class RoutineTools
      * "needed_when" names another value that makes this one required.
      */
     public const ARGS = [
-        'agenda' => [['name' => 'days', 'type' => 'integer', 'min' => 1, 'max' => 31, 'label' => 'How many days ahead to read']],
+        'agenda' => [['name' => 'days', 'type' => 'integer', 'min' => 1, 'max' => 42, 'label' => 'How many days ahead to read']],
         'inbox_summary' => [],
         'tasks' => [
             ['name' => 'action', 'type' => 'choice', 'options' => ['list', 'add'], 'required' => true, 'label' => 'What to do'],
@@ -208,7 +208,8 @@ class RoutineTools
         if (is_string($args)) {
             return 'The step '.$tool['name'].' is not complete. '.$args;
         }
-        if (($need = $this->tools->missing($userId, $id, $args)) !== null) {
+        // W-0677: a routine that is switched off may name a device that is not connected yet. Every run asks this again (step()).
+        if (empty($step['off']) && ($need = $this->tools->missing($userId, $id, $args)) !== null) {
             return 'The step '.$tool['name'].' is not complete. '.$need;
         }
         // Lane routine-pack (W-0677): a routine never starts a routine. An approved card of such a step

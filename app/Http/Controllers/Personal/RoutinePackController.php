@@ -19,9 +19,9 @@ class RoutinePackController extends Controller
     public function __construct(private readonly RoutinePack $pack, private readonly Routines $routines) {}
 
     /** The built-in templates, with their steps and their placeholders. */
-    public function templates()
+    public function templates(Request $r)
     {
-        return ['templates' => $this->pack->list()];
+        return ['templates' => $this->pack->list((string) $r->user()->id)];
     }
 
     /** The second step of adding a template: the filled placeholders and the name. */
@@ -32,7 +32,7 @@ class RoutinePackController extends Controller
         $saved = $this->pack->add($uid, $id, $d['values'] ?? [], $d['name'] ?? null);
         abort_if(is_string($saved), 422, is_string($saved) ? $saved : '');
 
-        return ['id' => $saved['id'], 'routines' => $this->routines->list($uid)];
+        return ['id' => $saved['id'], 'needs' => $saved['needs'], 'routines' => $this->routines->list($uid)];
     }
 
     /** The placeholders still open in one of the person's routines. */

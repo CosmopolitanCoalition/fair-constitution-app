@@ -114,7 +114,7 @@ final class RoutineFlow
      *
      * @return list<array<string, mixed>>|string
      */
-    public function clean(string $userId, mixed $steps): array|string
+    public function clean(string $userId, mixed $steps, bool $off = false): array|string
     {
         if (! is_array($steps) || ! array_is_list($steps)) {
             return 'The steps must be a list.';
@@ -164,7 +164,8 @@ final class RoutineFlow
             if ($unknown !== []) {
                 return 'Step '.($i + 1).' has a field this box does not know: '.mb_substr((string) reset($unknown), 0, 40).'.';
             }
-            $own = $handler->clean($userId, $s);
+            // "off" is set here only, after the check of the fields: a step never brings it along (W-0677).
+            $own = $handler->clean($userId, $off ? $s + ['off' => true] : $s);
             if (is_string($own)) {
                 return $own;
             }

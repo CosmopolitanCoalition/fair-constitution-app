@@ -118,7 +118,7 @@ class RoutinePackTest extends TestCase
     {
         $fake = $this->fakeTools();
         $a = $this->person('a@example.test');
-        $this->assertCount(8, RoutinePack::TEMPLATES);
+        $this->assertCount(18, RoutinePack::TEMPLATES);
         foreach (array_keys(RoutinePack::TEMPLATES) as $id) {
             $path = RoutinePack::folder().'/'.$id.'.json';
             $this->assertFileExists($path);
@@ -146,7 +146,9 @@ class RoutinePackTest extends TestCase
                 'created_at' => now(), 'updated_at' => now()]);
             $test = app(Routines::class)->dryRun((string) $a->id, $rid);
             $this->assertSame('done', $test['status'], $id);
-            $this->assertCount(count($filled['steps']), $test['steps'], $id);
+            // A template with a question goes one way at each test step, so it walks fewer steps than it has.
+            $asks = in_array('ask', array_column($filled['steps'], 'kind'), true);
+            $asks ? $this->assertGreaterThan(2, count($test['steps']), $id) : $this->assertCount(count($filled['steps']), $test['steps'], $id);
             foreach ($test['steps'] as $s) {
                 $this->assertContains($s['outcome'], ['ran', 'dry', 'skipped'], $id.' '.$s['step_id'].' '.($s['reason'] ?? ''));
             }
@@ -364,5 +366,111 @@ class RoutinePackTest extends TestCase
         $this->assertSame(1, app(Routines::class)->runDue());
         $this->assertSame(1, DB::table('routine_runs')->where('routine_id', $id)->where('via', 'schedule')->count());
         $this->assertTrue(RoutineFlow::ready());
+    }
+
+    /**
+     * W-0677: the flows of the earlier assistant (its pods, its device flows, its tool flows) exist as
+     * routines. Each one runs by button and by time, with no outside workflow program and no call out.
+     */
+    public function test_each_flow_of_the_earlier_assistant_runs_by_button_and_by_time_with_no_outside_program(): void
+    {
+        \Illuminate\Support\Facades\Http::preventStrayRequests();
+        Carbon::setTestNow('2027-03-01 06:00:00');
+        $fake = $this->fakeTools();
+        $a = $this->person('a@example.test');
+        $this->connect($a, 'media');
+        $flows = ['calendar_weeks' => ['agenda'], 'mail_overview' => ['inbox_summary'], 'projects_overview' => ['tasks'], 'today_board' => ['agenda', 'inbox_summary', 'server_status', 'nvc_problems'],
+            'machine_check' => ['server_status', 'nvc_problems'], 'device_switch' => ['pac_device'], 'television' => ['play', 'pause', 'volume', 'pac_device'], 'film_time' => ['play'],
+            'play_in_room' => ['mus_play'], 'sound_remote' => ['play', 'pause', 'next', 'volume']];
+        $this->assertSame(0, DB::table('user_integrations')->where('provider', 'n8n')->count());
+        foreach ($flows as $id => $tools) {
+            $steps = RoutinePack::file($id)['steps'];
+            $this->assertSame($tools, array_values(array_unique(array_filter(array_column($steps, 'tool')))), $id);
+            $values = array_map(fn ($v) => $v === '' ? 'Kitchen' : $v, RoutinePack::TEMPLATES[$id]);
+            $rid = (string) $this->actingAs($a)->postJson('/workspace/routines/pack/templates/'.$id, ['values' => $values])->assertOk()->json('id');
+            // By button. A flow that only reads runs to its end. One that changes something, or asks, waits for the person.
+            $this->actingAs($a)->postJson("/workspace/routines/{$rid}/run")->assertOk();
+            $this->assertContains(DB::table('routine_runs')->where('routine_id', $rid)->where('via', 'button')->value('status'), ['done', 'waiting'], $id);
+            // By time, once it is switched on and has a time of day.
+            Carbon::setTestNow('2027-03-01 06:00:00');
+            DB::table('routines')->where('id', $rid)->update(['enabled' => true, 'run_at' => '07:15', 'last_run_at' => null]);
+            Carbon::setTestNow('2027-03-01 07:16:00');
+            $this->assertSame(1, app(Routines::class)->runDue(), $id);
+            $this->assertContains(DB::table('routine_runs')->where('routine_id', $rid)->where('via', 'schedule')->value('status'), ['done', 'waiting'], $id);
+            DB::table('routines')->where('id', $rid)->update(['enabled' => false]);
+            Carbon::setTestNow('2027-03-01 06:00:00');
+        }
+        $this->assertContains(['agenda', ['days' => 42]], $fake->calls);
+        foreach ($fake->calls as [$tool, $args]) {
+            $this->assertFalse(RoutineTools::changes(ToolCatalog::find($tool), $args), $tool);
+        }
+        // The pipelines page lists them all from the node itself.
+        $page = app(\App\Services\Routines\RoutinePipelines::class);
+        $this->assertCount(count($flows), $page->routines((string) $a->id));
+        $this->assertFalse($page->outsideConnected((string) $a->id));
+    }
+
+    /** Every choice of a question leads to its own act, and an answer to a waiting run goes on with that act. */
+    public function test_each_answer_of_a_remote_leads_to_its_own_step(): void
+    {
+        $fake = $this->fakeTools();
+        $a = $this->person('a@example.test');
+        foreach (['device_switch', 'television', 'sound_remote'] as $id) {
+            $file = RoutinePack::filled($id, ['device' => 'lamp', 'room' => 'Kitchen']);
+            $rid = (string) Str::uuid();
+            DB::table('routines')->insert(['id' => $rid, 'user_id' => $a->id, 'name' => $id, 'enabled' => true, 'steps' => json_encode($file['steps']), 'created_at' => now(), 'updated_at' => now()]);
+            foreach ($file['steps'][0]['choices'] as $i => $choice) {
+                $test = app(Routines::class)->dryRun((string) $a->id, $rid, ['ask' => $choice]);
+                $last = end($test['steps']);
+                $this->assertSame(['tool', 'do_'.($i + 1)], [$last['kind'], $last['step_id']], $id.' '.$choice);
+            }
+        }
+        $this->assertSame([], $fake->calls);
+
+        // A real run waits for the answer. The page shows the question and its choices.
+        $this->actingAs($a)->postJson("/workspace/routines/{$rid}/run")->assertOk();
+        $run = collect(app(Routines::class)->list((string) $a->id))->firstWhere('id', $rid)['last_run'];
+        $this->assertSame(['waiting', 'open', 6], [$run['status'], $run['question']['state'], count($run['question']['choices'])]);
+        $this->actingAs($a)->postJson("/workspace/routines/runs/{$run['id']}/answer", ['choice' => 'Louder'])->assertOk();
+        // "Louder" changes something, so the run now waits for the yes of the person on that step.
+        $card = DB::table('assistant_approvals')->where('user_id', $a->id)->where('status', 'pending')->first();
+        $this->assertSame(['volume', ['where' => 'Kitchen', 'direction' => 'up']], [$card->tool, json_decode($card->tool_args, true)]);
+        $this->assertSame([], $fake->calls);
+    }
+
+    /** A template that needs a service the person has not connected is kept switched off, and the page says what to connect. */
+    public function test_a_template_with_an_open_need_is_added_switched_off_with_a_note(): void
+    {
+        $a = $this->person('a@example.test');
+        $b = $this->person('b@example.test');
+        $this->connect($b, 'google');
+        $needs = array_column($this->actingAs($a)->getJson('/workspace/routines/pack/templates')->assertOk()->json('templates'), 'needs', 'id');
+        $this->assertSame(['mail', 'monitoring', 'device', null], [$needs['mail_overview'], $needs['machine_check'], $needs['television'], $needs['today_board']]);
+
+        // The device is not connected, so its name is not known yet. The routine is kept all the same, switched off.
+        $j = $this->actingAs($a)->postJson('/workspace/routines/pack/templates/television', ['values' => ['device' => 'television']])->assertOk()->json();
+        $this->assertSame('device', $j['needs']);
+        $row = collect($j['routines'])->firstWhere('id', $j['id']);
+        $this->assertSame([false, 'device'], [$row['enabled'], $row['needs']]);
+        // It cannot be switched on while the device is missing.
+        $r = DB::table('routines')->where('id', $j['id'])->first();
+        $on = app(Routines::class)->store((string) $a->id, $j['id'], ['name' => $r->name, 'steps' => json_decode($r->steps, true), 'enabled' => true]);
+        $this->assertIsString($on);
+        $this->assertStringContainsString('Switch a home device is not complete', $on);
+        // A step never brings the "off" mark along by itself.
+        $this->assertIsString(app(\App\Services\Routines\RoutineFlow::class)->clean((string) $a->id, [['kind' => 'tool', 'tool' => 'agenda', 'args' => [], 'off' => true]]));
+
+        // The account of another person opens nothing. The person's own account does.
+        $mail = $this->actingAs($a)->postJson('/workspace/routines/pack/templates/mail_overview', ['values' => []])->assertOk()->json('id');
+        $this->assertSame('mail', app(RoutinePack::class)->waiting((string) $a->id)[$mail]);
+        $this->connect($a, 'google');
+        $this->assertArrayNotHasKey($mail, app(RoutinePack::class)->waiting((string) $a->id));
+        $this->assertNull($this->actingAs($a)->postJson('/workspace/routines/pack/templates/mail_overview', ['name' => 'Mail two', 'values' => []])->json('needs'));
+    }
+
+    /** A connection row of a person. It holds no key. */
+    private function connect(User $u, string $provider): void
+    {
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'provider' => $provider, 'config' => '{}', 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
     }
 }

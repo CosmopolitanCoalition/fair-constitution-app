@@ -1053,7 +1053,7 @@ When the person tells you a lasting fact about themselves that will help later, 
     private function toolSchemas(string $userId): array
     {
         $params = [
-            'agenda' => ['days' => ['type' => 'integer', 'description' => 'Days ahead, 1 to 31']],
+            'agenda' => ['days' => ['type' => 'integer', 'description' => 'Days ahead, 1 to 42']],
             'tasks' => ['action' => ['type' => 'string', 'enum' => ['list', 'add']], 'title' => ['type' => 'string']],
             'contacts' => ['query' => ['type' => 'string']],
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],

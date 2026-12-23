@@ -3,6 +3,9 @@
 namespace App\Services\Routines\Pack;
 
 use App\Services\Assistant\ToolCatalog;
+use App\Services\Integrations\DeviceActions;
+use App\Services\Integrations\Integrations;
+use App\Services\Mailboxes\Mailboxes;
 use App\Services\Routines\RoutineFlow;
 use App\Services\Routines\RoutineOwners;
 use App\Services\Routines\Routines;
@@ -41,6 +44,27 @@ class RoutinePack
         'daily_digest' => ['time' => '18:00'],
         'media_evening' => ['room' => '', 'level' => '30', 'screen' => ''],
         'door_watch' => ['device' => 'front door'],
+        // The flows of the earlier assistant of the owner (W-0677): its pods, its device flows and its tool flows.
+        'calendar_weeks' => [],
+        'mail_overview' => [],
+        'projects_overview' => [],
+        'today_board' => [],
+        'machine_check' => ['time' => '07:00'],
+        'device_switch' => ['device' => 'lamp'],
+        'television' => ['device' => 'television'],
+        'film_time' => ['title' => ''],
+        'play_in_room' => ['title' => '', 'room' => ''],
+        'sound_remote' => ['room' => ''],
+    ];
+
+    /**
+     * What a template needs the person to connect before it is of use. A template with an open need
+     * is added switched off, and the routines page says what to connect. A template that is not
+     * listed works on this box with nothing connected.
+     */
+    public const NEEDS = [
+        'mail_overview' => 'mail', 'machine_check' => 'monitoring', 'device_switch' => 'device', 'television' => 'device',
+        'film_time' => 'media', 'play_in_room' => 'media',
     ];
 
     /** The folder of the template files. */
@@ -71,21 +95,79 @@ class RoutinePack
      *
      * @return list<array<string, mixed>>
      */
-    public function list(): array
+    public function list(?string $userId = null): array
     {
         $out = [];
+        $open = $userId === null ? [] : array_fill_keys($this->openNeeds($userId, array_values(array_unique(self::NEEDS))), true);
         foreach (self::TEMPLATES as $id => $defaults) {
             $file = self::file($id);
             if ($file === null) {
                 continue;
             }
             $out[] = [
-                'id' => $id, 'name' => (string) ($file['name'] ?? $id), 'phrase' => $file['phrase'] ?? null,
+                'id' => $id, 'needs' => isset(self::NEEDS[$id], $open[self::NEEDS[$id]]) ? self::NEEDS[$id] : null,
+                'name' => (string) ($file['name'] ?? $id), 'phrase' => $file['phrase'] ?? null,
                 'run_at' => $file['run_at'] ?? null, 'days' => $file['days'] ?? [],
                 'steps' => array_map(fn ($s) => ['kind' => (string) ($s['kind'] ?? ''), 'label' => (string) ($s['label'] ?? ''),
                     'tool' => $s['tool'] ?? null, 'tool_name' => isset($s['tool']) ? RoutineTools::name((string) $s['tool']) : null], (array) ($file['steps'] ?? [])),
                 'fills' => array_map(fn ($key) => ['key' => $key, 'kind' => Placeholders::kindOf($key), 'default' => (string) ($defaults[$key] ?? '')], Placeholders::keys($file)),
             ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Of these needs, the ones the person has not connected. Only the person's own rows are looked
+     * at. No service is called and no stored key is opened.
+     *
+     * @param  list<string>  $needs
+     * @return list<string>
+     */
+    public function openNeeds(string $userId, array $needs): array
+    {
+        if ($needs === []) {
+            return [];
+        }
+        $kinds = [];
+        if (Schema::hasTable('user_integrations')) {
+            foreach (DB::table('user_integrations')->where('user_id', $userId)->where('enabled', true)->limit(200)->pluck('provider') as $provider) {
+                $kinds[Integrations::base((string) $provider)] = true;
+            }
+        }
+
+        return array_values(array_filter($needs, fn ($need) => ! match ($need) {
+            'mail' => isset($kinds['microsoft']) || isset($kinds['google'])
+                || (Mailboxes::ready() && DB::table('connected_mailboxes')->where('user_id', $userId)->where('enabled', true)->exists()),
+            'monitoring' => isset($kinds['zabbix']) || isset($kinds['snmp']),
+            'device' => app(DeviceActions::class)->devices($userId) !== [],
+            'media' => isset($kinds['media']),
+            default => true,
+        }));
+    }
+
+    /**
+     * What each switched off routine of the person still waits for, by routine id: the need of the
+     * template it was made from, while that need is open.
+     *
+     * @return array<string, string>
+     */
+    public function waiting(string $userId): array
+    {
+        if (! self::ready()) {
+            return [];
+        }
+        $rows = DB::table('routine_sources as s')->join('routines as r', 'r.id', '=', 's.routine_id')->where('s.user_id', $userId)->where('s.source', 'template')
+            ->whereIn('s.ref', array_keys(self::NEEDS))->whereNull('r.deleted_at')->where('r.enabled', false)->limit(Routines::MAX_PER_PERSON)->get(['s.routine_id', 's.ref']);
+        if ($rows->isEmpty()) {
+            return [];
+        }
+        $open = $this->openNeeds($userId, array_values(array_unique($rows->map(fn ($r) => self::NEEDS[$r->ref])->all())));
+        $out = [];
+        foreach ($rows as $r) {
+            if (in_array(self::NEEDS[$r->ref], $open, true)) {
+                $out[(string) $r->routine_id] = self::NEEDS[$r->ref];
+            }
         }
 
         return $out;
@@ -207,7 +289,7 @@ class RoutinePack
      * template's name. Returns the id of the new routine, or a sentence.
      *
      * @param  array<string, mixed>  $values
-     * @return array{id: string}|string
+     * @return array{id: string, needs: ?string}|string
      */
     public function add(string $userId, string $id, array $values, ?string $name = null): array|string
     {
@@ -225,14 +307,16 @@ class RoutinePack
         if (is_string($parsed)) {
             return $parsed;
         }
-        // The person picked and filled the template, so it starts switched on.
-        $saved = app(Routines::class)->store($userId, null, ['enabled' => true] + $parsed);
+        // The person picked and filled the template, so it starts switched on. A template that needs
+        // a service the person has not connected starts switched off (W-0677).
+        $need = isset(self::NEEDS[$id]) ? ($this->openNeeds($userId, [self::NEEDS[$id]])[0] ?? null) : null;
+        $saved = app(Routines::class)->store($userId, null, ['enabled' => $need === null] + $parsed);
         if (is_string($saved)) {
             return $saved;
         }
         self::remember($userId, $saved['id'], 'template', $id, (string) $file['name'], null, null);
 
-        return $saved;
+        return $saved + ['needs' => $need];
     }
 
     /**

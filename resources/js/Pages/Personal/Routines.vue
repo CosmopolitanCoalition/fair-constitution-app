@@ -67,7 +67,8 @@ async function call(path, method, data) {
         const r = await csrfFetch(`/workspace/routines${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
-        list.value = j.routines;
+        // The answer to a question brings no list. checkAgain() reads the list after it.
+        if (j.routines) list.value = j.routines;
         return j;
     } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
 }
@@ -89,10 +90,13 @@ const remove = async r => { if (await call(`/${r.id}`, 'DELETE')) { notice.value
 const runNow = async r => { const j = await call(`/${r.id}/run`, 'POST'); if (j) said.value = { ...said.value, [r.id]: j.said }; };
 const addStep = () => { if (form.value.steps.length < props.max_steps) form.value.steps.push(blankStep()); };
 const decide = async (r, approve) => { const j = await call(`/runs/${r.last_run.id}/decide`, 'POST', { approve }); if (j) notice.value = t(approve ? 'c_personal.rtn_approved' : 'c_personal.rtn_refused'); };
+// A run that asks a question with choices goes on when the person picks one here (W-0677).
+const answerRun = async (r, choice) => { if (await call(`/runs/${r.last_run.id}/answer`, 'POST', { choice })) await checkAgain(); };
 const checkAgain = () => call('/check', 'POST');
 // A value in words: the label the tool gives it when the tool is known, never the bare value name alone.
 const argLabel = (s, k) => toolsById.value[s.tool]?.args?.find(d => d.name === k)?.label || k;
 const valueWords = s => Object.entries(s.args || {}).map(([k, v]) => `${argLabel(s, k)}: ${v === true ? t('c_personal.rtn_yes') : v}`).join(', ');
+const asks = r => (r.last_run?.status === 'waiting' && r.last_run.question?.state === 'open' ? r.last_run.question : null);
 const isWaiting = r => r.last_run?.status === 'waiting' && r.last_run.approval;
 // A run may have been approved on another screen. The page looks once when it opens.
 onMounted(() => { if (list.value.some(r => r.last_run?.status === 'waiting')) checkAgain(); });
@@ -135,7 +139,7 @@ const pickTemplate = tpl => {
 };
 async function addTemplate() {
     const j = await packCall(`/templates/${picked.value.id}`, 'POST', { name: pickForm.value.name, values: pickForm.value.values });
-    if (j) { notice.value = t('c_personal.rpk_added', { name: pickForm.value.name }); picked.value = null; }
+    if (j) { notice.value = j.needs ? t('c_me_routines.rpk_added_off', { name: pickForm.value.name, need: t(`c_me_routines.rpk_need_${j.needs}`) }) : t('c_personal.rpk_added', { name: pickForm.value.name }); picked.value = null; }
 }
 async function importPackage(e) {
     const file = e?.target?.files?.[0];
@@ -193,6 +197,7 @@ const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString
                         <span class="frame-row-t">{{ r.name }}</span>
                         <span class="frame-row-s">{{ whenWords(r) }}</span>
                         <span class="frame-row-s">{{ t('c_personal.vrt_say_name', { name: r.name }) }}<template v-if="r.phrase"> {{ t('c_personal.vrt_say_phrase', { phrase: r.phrase }) }}</template></span>
+                        <span v-if="r.needs" class="frame-row-s">{{ t('c_me_routines.rpk_need_off', { need: t(`c_me_routines.rpk_need_${r.needs}`) }) }} <Link href="/services">{{ t('c_me_routines.rpk_need_link') }}</Link></span>
 
                         <details class="rtn-more">
                             <summary>{{ t('c_me_routines.rtn_steps_n', { n: r.steps.length }) }}</summary>
@@ -214,6 +219,12 @@ const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString
                                 <Btn variant="primary" :disabled="busy" @click="decide(r, true)"><Icon name="check" size="sm" />{{ t('c_personal.rtn_approve') }}</Btn>
                                 <Btn variant="secondary" :disabled="busy" @click="decide(r, false)"><Icon name="x" size="sm" />{{ t('c_personal.rtn_refuse') }}</Btn>
                             </div>
+                        </div>
+
+                        <div v-if="asks(r)" class="rtn-wait" role="group" :aria-label="t('c_personal.rtn_wait_title')">
+                            <h3>{{ t('c_personal.rtn_wait_title') }}</h3>
+                            <p>{{ asks(r).text }}</p>
+                            <div class="frame-card-foot"><Btn v-for="c in asks(r).choices" :key="c" variant="secondary" :disabled="busy" @click="answerRun(r, c)">{{ c }}</Btn></div>
                         </div>
 
                         <details v-if="r.last_run && r.last_run.steps.length" class="rtn-more">
@@ -359,6 +370,7 @@ const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ t(`c_personal.rpk_tpl_${tpl.id}`) }}</span>
                             <span class="frame-row-s">{{ t(`c_personal.rpk_tpl_${tpl.id}_about`) }}</span>
+                            <span v-if="tpl.needs" class="frame-row-s">{{ t('c_me_routines.rpk_need_first', { need: t(`c_me_routines.rpk_need_${tpl.needs}`) }) }}</span>
                             <span class="frame-row-s">{{ t('c_me_routines.rpk_steps', { steps: tpl.steps.map(s => s.tool_name || s.label || t(`c_personal.vrt_kind_${s.kind}`)).join(' · ') }) }}</span>
                         </span>
                         <span class="frame-row-end">

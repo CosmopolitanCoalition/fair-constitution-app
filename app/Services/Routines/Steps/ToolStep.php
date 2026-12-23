@@ -68,7 +68,7 @@ final class ToolStep extends BaseStep
         if ($pre && $keptMap !== [] && $tool !== null && RoutineTools::changes($tool, $probe)) {
             return 'A step that uses values of earlier steps cannot be approved in advance. It asks you each time.';
         }
-        $clean = app(RoutineTools::class)->clean($userId, ['tool' => $id, 'args' => $probe, 'pre_approved' => $pre]);
+        $clean = app(RoutineTools::class)->clean($userId, ['tool' => $id, 'args' => $probe, 'pre_approved' => $pre, 'off' => ! empty($step['off'])]);
         if (is_string($clean)) {
             return $clean;
         }
