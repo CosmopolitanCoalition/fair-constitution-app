@@ -2,7 +2,7 @@
   "about": "The access table of the test matrix. A page is open to every signed-in person: a role gates an act, never a page (operator ruling 2026-09-10). A guest meets the sign-in page where the route asks for a session. Each act below carries a body that can never be completed (an id of zeros), so it changes nothing: with the role it stops at a later rule (role_ok), without the role the box refuses it (refused).",
   "pages": {
     "signed_in": [{ "match": "^/(login|register)$", "want": "moved" }],
-    "guest": [{ "match": "^/people$", "want": "sign_in" }]
+    "guest": [{ "match": "^/(people|first-start)$", "want": "sign_in" }]
   },
   "acts": [
     { "name": "committee-preferences", "form": "F-LEG-010", "role": "R-09", "post": "/legislatures/{legislature}/committee-preferences", "body": { "rankings": ["00000000-0000-0000-0000-000000000000"] } },

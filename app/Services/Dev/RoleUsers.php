@@ -359,7 +359,7 @@ class RoleUsers
     /** The test organization endorses a made-up candidate who stands already. */
     private function endorsement(string $placeId): void
     {
-        $candidate = $this->find('candidate', $placeId) ?? throw new RuntimeException('no made-up person stands as a candidate, so there is nobody to endorse');
+        $candidate = $this->find('candidate', $placeId) ?? throw new RuntimeException('there is no candidate to endorse: '.$this->why['candidate']);
         $candidacy = DB::table('candidacies as c')->join('elections as e', 'e.id', '=', 'c.election_id')->where('c.user_id', $candidate->getKey())
             ->whereIn('c.status', RoleService::STANDING_CANDIDACY_STATUSES)->whereNotIn('e.status', RoleService::CLOSED_ELECTION_STATUSES)->whereNull('c.deleted_at')->value('c.id');
         [$org, $agent] = $this->org($placeId, self::ORGANIZATION);
@@ -462,16 +462,20 @@ class RoleUsers
         return $this->residents($placeId, 1)[0] ?? throw new RuntimeException('the place has no free made-up resident');
     }
 
-    /** @return list<User> made-up residents of the place who hold no office: only the roles of a resident */
+    /** @return list<User> made-up residents of the place for a new office: first those with the roles of a resident only, then (in a small place everybody holds something) those with none of the offices fill() gives */
     private function residents(string $placeId, int $n): array
     {
         $this->roles->flush();
-        $ids = $this->bounded(self::LOOKUP_MS, fn () => DB::table('residency_confirmations')->where('jurisdiction_id', $placeId)->where('is_active', true)->limit(self::ROSTER * 5)->pluck('user_id')) ?? collect();
+        $ids = $this->bounded(self::LOOKUP_MS, fn () => DB::table('residency_confirmations')->where('jurisdiction_id', $placeId)->where('is_active', true)->limit(self::ROSTER * 5)->pluck('user_id'))
+            ?? throw new RuntimeException('the lookup of the residents took too long on this box');
+        $people = User::query()->whereIn('id', $ids)->orderBy('id')->get()->filter(fn (User $u) => self::madeUp($u));
+        $plain = ['R-01', 'R-02', 'R-03', 'R-04', 'R-05'];
+        $given = ['R-08', 'R-09', 'R-21', 'R-23', 'R-24', 'R-29', 'R-31'];
+        $take = fn (callable $fits, array $not, int $many) => $people->lazy()->filter(fn (User $u) => ! in_array($u, $not, true) && $fits($this->roles->rolesFor($u))
+            && ! DB::table('household_members')->where('user_id', $u->getKey())->exists())->take($many)->values()->all();
+        $out = $take(fn (array $held) => array_diff($held, $plain) === [], [], $n);
 
-        return User::query()->whereIn('id', $ids)->orderBy('id')->get()
-            ->lazy()->filter(fn (User $u) => self::madeUp($u) && array_diff($this->roles->rolesFor($u), ['R-01', 'R-02', 'R-03', 'R-04', 'R-05']) === []
-                && ! DB::table('household_members')->where('user_id', $u->getKey())->exists())
-            ->take($n)->values()->all();
+        return count($out) >= $n ? $out : [...$out, ...$take(fn (array $held) => array_intersect($held, $given) === [], $out, $n - count($out))];
     }
 
     // ------------------------------------------------------------------ where each role is recorded

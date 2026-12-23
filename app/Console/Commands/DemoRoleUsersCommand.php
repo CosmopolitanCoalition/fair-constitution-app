@@ -64,7 +64,7 @@ final class DemoRoleUsersCommand extends Command
         }
         $place = $people->place($this->option('place'));
         if ($place === null) {
-            $this->error('No place was found. Name one with --place.');
+            $this->error('No place was found in the time of one lookup. Name one with --place=<slug>.');
 
             return self::FAILURE;
         }
