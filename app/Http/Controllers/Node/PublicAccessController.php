@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\Node\TellPeersNewAddressJob;
+use App\Services\Flows\Box\ReachGuide;
 use App\Services\Node\DirectPath;
 use App\Services\Node\PublicAccess;
 use App\Services\Node\SelfAddress;
@@ -42,7 +43,7 @@ class PublicAccessController extends Controller
         ]);
         $before = SelfAddress::url();
         $this->access->save((string) $r->user()->id, $d);
-        $this->tellPeersIfMoved($before);
+        TellPeersNewAddressJob::ifMoved($before);
 
         return response()->json($this->state($r));
     }
@@ -53,7 +54,7 @@ class PublicAccessController extends Controller
         abort_unless($this->access->ready(), 422, 'This box has no saved address.');
         $before = SelfAddress::url();
         $this->access->clear((string) $r->user()->id);
-        $this->tellPeersIfMoved($before);
+        TellPeersNewAddressJob::ifMoved($before);
 
         return response()->json($this->state($r));
     }
@@ -106,21 +107,6 @@ class PublicAccessController extends Controller
         return response()->json(['reach' => $this->access->answer()])->header('Cache-Control', 'no-store');
     }
 
-    /**
-     * first-run-links (W-0613). When the address this node states changed, the linked nodes are
-     * told on the queue. A failure here never undoes the saved address.
-     */
-    private function tellPeersIfMoved(?string $before): void
-    {
-        try {
-            if (SelfAddress::url() !== $before) {
-                TellPeersNewAddressJob::dispatch();
-            }
-        } catch (\Throwable) {
-            // The peers read the new address the next time they read this node's document.
-        }
-    }
-
     private function state(Request $r): array
     {
         // first-run-links (W-0613): the address this node gives other nodes, the saved one first.
@@ -130,6 +116,8 @@ class PublicAccessController extends Controller
             'network_check' => app(NetworkCheck::class)->latest(),
             // W-0673: the direct path at home: the router line, the certificate of the name and the TLS service.
             'direct' => app(DirectPath::class)->state((bool) $r->user()->is_operator),
+            // The three ways from outside and where each one stands, as the reach-box guide says them.
+            'ways' => app(ReachGuide::class)->ways(),
         ];
     }
 }

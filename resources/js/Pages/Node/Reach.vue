@@ -18,6 +18,7 @@ import ReachCheckStep from '@/Components/Reach/ReachCheckStep.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
@@ -30,6 +31,8 @@ const props = defineProps({
     stated_address: String,
     // W-0673: the direct path at home (DirectPath::state).
     direct: { type: Object, default: null },
+    // Operator order 2026-12-23: the three ways from outside and where each stands (ReachGuide::ways).
+    ways: { type: Array, default: () => [] },
     // Lane S2 (wn-reach-check): the newest network check run.
     network_check: { type: Object, default: null },
     // Setup flow S5.1 (W-0781): the step part, its choices, what needs a secure address, and the step prop.
@@ -70,6 +73,9 @@ const directKey = sv => (!sv ? 'unknown' : sv.waiting ? (sv.silent ? 'silent' : 
 const directStatuses = ['ok', 'no_name', 'no_certificate', 'no_service', 'wrong_certificate', 'wrong_answer'];
 const directStatus = s => (directStatuses.includes(s) ? s : 'no_service');
 const routerKey = r => (['home', 'other', 'none'].includes(r) ? r : 'unknown');
+
+const WAY_LOOK = { on: ['check', 'ok'], set: ['clock', 'warn'], off: ['minus', 'muted'] };
+const anyWay = () => (state.value.ways || []).some(x => x.state !== 'off');
 
 const when = v => (v ? lf.dateTime(v) : '');
 const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
@@ -116,6 +122,19 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
 
         <!-- The management page body. A step part shows the step form only, so a rehearsal cannot save through /node/reach. -->
         <template v-if="!part">
+        <!-- Operator order 2026-12-23: what this is for (the intro), where the three ways stand, and the first act as one button. -->
+        <section class="app-setting-card" aria-labelledby="tun-first" data-first-screen>
+            <h2 id="tun-first">{{ t('c_boxpages.rch_first_t') }}</h2>
+            <ul class="tun-ways">
+                <li v-for="x in state.ways || []" :key="x.id" :data-way="x.id">
+                    <span class="frame-chip" :class="'frame-chip--' + WAY_LOOK[x.state][1]"><Icon :name="WAY_LOOK[x.state][0]" size="sm" />{{ t(`c_boxpages.rch_state_${x.state}`) }}</span>
+                    <span><strong>{{ t(`c_boxpages.rch_way_${x.id}`) }}</strong><template v-if="x.name && x.state !== 'off'"> · <span data-no-i18n>{{ x.name }}</span></template><br><span class="muted">{{ t(`c_boxpages.rch_way_${x.id}_d`) }}</span></span>
+                </li>
+            </ul>
+            <FlowStart surface="node.reach" flow="reach-box" :may="!!state.can_manage" :label="anyWay() ? t('c_boxpages.rch_start_more') : t('c_boxpages.rch_start')" />
+            <p v-if="!state.can_manage" class="muted">{{ t('c_personal.tun_operator_only') }}</p>
+        </section>
+
         <section class="app-setting-card" aria-labelledby="tun-now">
             <h2 id="tun-now">{{ t('c_personal.tun_now_title') }}</h2>
             <p v-if="!state.host">{{ t('c_personal.tun_now_none') }}</p>
@@ -139,7 +158,6 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             <!-- first-run-links (W-0613): the saved address is the one other nodes are told. -->
             <p v-if="state.stated_address" class="muted">{{ t('c_personal.frl_stated_address', { address: state.stated_address }) }}</p>
             <p v-else class="muted">{{ t('c_personal.frl_stated_none') }}</p>
-            <p v-if="!state.can_manage" class="muted">{{ t('c_personal.tun_operator_only') }}</p>
         </section>
 
         <!-- Lane S2 (wn-reach-check): the network check. The operator runs it; everyone reads the newest run. -->
@@ -293,8 +311,12 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
 .tun { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.25rem 1rem; margin: 0; }
 .tun dt { font-weight: 600; } .tun dd { margin: 0; overflow-wrap: anywhere; }
 .tun-list { display: grid; gap: 0.5rem; padding-inline-start: 1.25rem; margin: 0.5rem 0; }
+.tun-ways { display: grid; gap: var(--space-3); list-style: none; padding: 0; margin-block: var(--space-3); }
+.tun-ways li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+.tun-ways .frame-chip { justify-self: start; }
 .tun-form { display: grid; gap: 0.75rem; margin-block-start: 0.75rem; }
 .tun-form label { display: grid; gap: 0.25rem; }
 .tun-result { margin-block-start: 0.75rem; }
 @media (max-width: 30rem) { .tun { grid-template-columns: 1fr; } }
+@media (max-width: 30rem) { .tun-ways li { grid-template-columns: 1fr; } }
 </style>
