@@ -280,8 +280,10 @@ def faults_of(version, folder, release_json):
     if os.path.isfile(ipath):
         with open(ipath, encoding="utf-8") as f:
             app = [line.strip() for line in f if line.startswith("app=")]
-        ids = [line for line in open(ipath, encoding="utf-8").read().splitlines() if line.startswith("app_id=sha256:")]
-        if not app or ("@sha256:" not in app[0] and not ids):
+        with open(ipath, encoding="utf-8") as f:
+            ids = [line.strip() for line in f if line.startswith("app_id=")]
+        # A whole checksum, 64 hex digits: a placeholder text after sha256: names no image.
+        if not app or not (re.search(r"@sha256:[0-9a-f]{64}$", app[0]) or (ids and re.match(r"^app_id=sha256:[0-9a-f]{64}$", ids[0]))):
             faults.append("images-%s.txt does not name the app image by its checksum: the light install starts nothing." % version)
     if want:
         name, digest = want
