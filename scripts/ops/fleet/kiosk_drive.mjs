@@ -384,6 +384,14 @@ export class Session {
         });
     }
 
+    /** Calls `fn` with every message of that name. Answers a function that ends the listening. */
+    on(method, fn) {
+        const list = this.listeners.get(method) ?? [];
+        this.listeners.set(method, list);
+        list.push(fn);
+        return () => { const at = list.indexOf(fn); if (at !== -1) list.splice(at, 1); };
+    }
+
     /** Resolves with the next message of that name, or with null after `ms`. */
     once(method, ms) {
         return new Promise(resolve => {

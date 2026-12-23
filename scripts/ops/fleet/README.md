@@ -388,6 +388,25 @@ Every value has an env override, listed at the top of `box_update.sh`.
 - `tour_screen.mjs` plays the grand tour on the screen of a box with voice and text, through the desk driver
   port, and writes one result line for each guide and branch.
 
+### Guide videos: the record mode of the tour runner
+
+`tour_screen.mjs --record <folder>` makes one video for each branch of each guide while the tour plays:
+`<guide>.mp4` or `<guide>--<branch>.mp4`, with the text of the screen as captions beside it (`.vtt`).
+The result line of each guide in `--out` names its video, its length, its pictures and its captions.
+
+- The pictures come from the display browser over the driver port, only when the screen changed, and at
+  most `--fps` a second (4). The next picture is asked for after that wait, so a slow box makes fewer pictures.
+- ffmpeg on the desk makes each video at the end of its guide. With no ffmpeg the pictures stay in
+  `<name>.frames` beside their list `<name>.ffconcat`.
+- The voice: start the display with its sound on a silent sink, then on the desk
+  `node scripts/ops/fleet/tour_sound.mjs --out run.s16le --sink <sink> -- ssh -o BatchMode=yes <box>`.
+  It reads what the box plays into that sink (never a microphone) and prints the start moment. Give the
+  runner `--sound run.s16le --sound-start <start_ms> --sound-rate 16000`: each video takes its part.
+- Record a long tour in parts with `--minutes`, the way a tour without record mode is played.
+- Measured on 2026-12-23 with one short guide (`add-task:tomorrow`, 6 steps) in a desk browser on the
+  Vinculum node: 87 seconds of video, 223 pictures, 1.3 MB, 8 captions, sound track present. The guide
+  stayed `ok`. The run took 101 seconds with record mode and 95 seconds without.
+
 ## Tests
 
     python -m unittest scripts/ops/fleet/test_fleet.py

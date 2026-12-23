@@ -9,6 +9,7 @@ namespace App\Services\Workouts;
  * live workout, and only on the speaker's own workout. With no live workout this class returns
  * null, so the same words go on to the commands that took them before (the player, for example).
  * "resume" acts only while the workout is paused; otherwise it goes on as well.
+ * "go" and "start" act only on a timed step that waits for its start (workout routines).
  *
  * During a live workout "done", "next" and "pause" need no wake word (wakeless()). The room voice
  * loop reads live() to know when to hear them. With no live workout words without the wake word
@@ -35,6 +36,10 @@ class SpokenWorkout
             return null;
         }
         if ($act === 'resume' && $row->paused_at === null) {
+            return null;
+        }
+        // "go" and "start" act only on a timed step that waits for its start. Otherwise the words go on.
+        if ($act === 'start' && ! $this->live->waitsForStart($uid)) {
             return null;
         }
         $out = $this->live->act($uid, $act);
@@ -74,6 +79,7 @@ class SpokenWorkout
 
         return match (true) {
             (bool) preg_match('/^(?:done|set done|im done|i am done|finished|finished (?:the |that |this )?set|done with (?:the |that |this )?set)$/', $t) => 'done',
+            (bool) preg_match('/^(?:go|start|begin|start (?:the |this |that )?(?:set|step|exercise|interval|timer))$/', $t) => 'start',
             (bool) preg_match('/^(?:next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise)$/', $t) => 'next',
             (bool) preg_match('/^(?:pause|pause (?:the |my )?workout)$/', $t) => 'pause',
             (bool) preg_match('/^(?:resume|continue|unpause|go on|(?:resume|continue) (?:the |my )?workout)$/', $t) => 'resume',
