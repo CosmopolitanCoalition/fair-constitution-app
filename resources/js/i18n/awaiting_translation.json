@@ -613,7 +613,7 @@
       "zu"
     ],
     "page_texts": 22212,
-    "server_texts": 7731,
+    "server_texts": 7733,
     "groups": [
       {
         "languages": "all",
@@ -5787,6 +5787,7 @@
           "The UniFi connection is off, or its key cannot be opened.",
           "The UniFi controller answered with :status.",
           "The UniFi controller did not answer.",
+          "The UniFi controller did not list its clients.",
           "The UniFi controller has no site named :site_name.",
           "The UniFi controller refused the key.",
           "The UniFi controller says it stopped answering.",
@@ -6138,6 +6139,7 @@
           "The device service of this box refused the box's token.",
           "The device was moved on :moved_on. The day it was seen working cannot be after that day.",
           "The device was seen working on :seen. The move day cannot be before that day.",
+          "The devices were read. This controller does not say which network a client is on, so unknown devices cannot be found.",
           "The disk took only a part of the backup file: :to",
           "The disk took only a part of the file: :to",
           "The disks could not be read on this box.",
