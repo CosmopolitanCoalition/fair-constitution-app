@@ -432,9 +432,10 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
 }
 .frame-card-head h2, .frame-row-s, .frame-empty p, .frame-empty h3 { overflow-wrap: anywhere; }
 /* The page ends above every fixed part: on a monitor the floating parts stand on the page's bottom
-   padding, never on the last card. */
-.app-shell--frame > .main-content { padding-block-end: calc(var(--frame-foot-h) + var(--space-8, 2.5rem)); }
-:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content { padding-block-end: var(--space-8, 2.5rem); }
+   padding, never on the last card. The microphone line and the count downs of the corner name
+   their own height (composables/useCornerStack.js), so the last control scrolls clear of them. */
+.app-shell--frame > .main-content { padding-block-end: calc(var(--frame-foot-h) + var(--space-8, 2.5rem) + var(--voice-chip-h, 0rem) + var(--timer-strip-h, 0rem)); }
+:is([data-screen="touch"], [data-screen="tv"]) .app-shell--frame > .main-content { padding-block-end: calc(var(--space-8, 2.5rem) + var(--voice-chip-h, 0rem) + var(--timer-strip-h, 0rem)); }
 
 @media print {
   .frame-spaces, .frame-tools, .frame-back { display: none !important; }
