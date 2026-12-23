@@ -68,6 +68,21 @@ The sample is text output, not the stored pages. It leaves out indexes, which a 
 
 | D. Logical dump | Weekly `pg_dump` in directory format with zstd and parallel jobs, pulled by Voyager. | Small: the sample puts the eight largest tables near 43 GB. No Postgres restart, no image change. | No point-in-time restore. A restore rebuilds every index, which takes many hours on this disk. A long dump holds back vacuum while it runs. |
 
+**Trial of 2026-12-23** (`scripts/ops/backup_trial.sh`, on Vinculum, a Raspberry Pi 5, in a throwaway
+container with a made-up chat database of 46 MB). "Next" is the copy after 2 percent more messages.
+Every way gave back the same row counts.
+
+| Way | First copy | First size | Next copy | Next size | Bring back |
+|---|---|---|---|---|---|
+| A. pgBackRest | 34.3 s | 35.4 MB | 11.7 s | 16.1 MB (with the write log) | 23.3 s |
+| B. Postgres incremental | 20.3 s | 84.8 MB | 17.8 s | 31.0 MB | 20.4 s |
+| C. Live standby | 25.2 s | 85.6 MB | follows, 4.5 s behind a burst | none | 2.3 s |
+| D. Dump | 1.9 s | 8.5 MB | 2.0 s | 8.6 MB (whole each time) | 6.8 s |
+
+The app has way D built and off (`backup:database`, `backup:restore-database`, `BACKUP_DATABASE_PLAN=weekly-dump`):
+a dump each week, a full restore test each month, and an alert when one is late. A, B and C need a change of
+the database server first.
+
 Suggested order: build Tier 1 first, measure Tier 2 with a trial, then choose. A is the likely fit for a rolling copy. D is the cheapest to start and fits comfortably on Voyager.
 
 ## 5. Steps for the Voyager session

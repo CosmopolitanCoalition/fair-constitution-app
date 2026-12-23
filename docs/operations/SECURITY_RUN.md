@@ -633,8 +633,10 @@ Private text is kept as its SHA-256 digest and its length (`App\Domain\Engine\Re
   credential opens.
 - The key is `BACKUP_SEAL_KEY` when it is set, else the `APP_KEY` of the box that made the backup.
   The backup holds only a short key id. The key is never in the backup folder.
-- `backup:database`, `backup:files` and `backup:matrix` are not sealed yet. Keep them on an
-  encrypted disk or an encrypted bucket. `backup:database` includes `user_secrets` and
+- `backup:database`, `backup:files` and `backup:matrix` are sealed with the same key, file by file,
+  and their list of files is signed. Archive names are plain numbers; the names of people's files are
+  inside the seal. `backup:deliver` sends sealed backups only, so the second place cannot read them.
+  A backup of these kinds made before 2026-12-23 has no seal and stays on the box. `backup:database` includes `user_secrets` and
   `credential_owner_keys`, which stay sealed under `APP_KEY` inside it.
 - After `security:rotate-app-key`, a people backup made before the rotation opens only with the
   old key, unless `BACKUP_SEAL_KEY` was set. Keep the old key with those backups until they age out.
@@ -665,8 +667,11 @@ The operator runs these steps. Nothing here runs by itself.
    It ends with "Restore done".
 8. Prove every row is there: run `php artisan backup:restore-people --from=<folder> --live --missing-only`.
    Every table must show 0 written.
-9. Files: `php artisan backup:restore-files --from=<files folder> --into=<empty scratch folder> --keep`,
-   then copy the scratch folder into the storage folder of the new box.
+9. Files: `php artisan backup:restore-files --from=<files folder> --into=<empty scratch folder> --live`.
+   Each file is compared with its hash and put into the file folder it came from. A file that is there
+   already stays as it is. Add `--key-file=<file>` when the new box has another key than the old one.
+   Chat: `php artisan backup:restore-matrix --from=<chat folder>` makes scratch databases and compares
+   every row count. To use them, stop the chat server and give them the names `matrix` and `matrix_auth`.
 10. Sign in as a real person. Check: the household page lists the same members, a stored
     credential reveals with the password, the second factor asks for a code, notes and tasks are there.
 11. Record the date, the backup folder name, the counts of step 1 and step 8, and any refusal, in
