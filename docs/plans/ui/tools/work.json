@@ -41401,6 +41401,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Local release 0.9.0-rc1 made on Enterprise on the operator's word (a local version, nothing published). The update page reader found the tag, read RELEASE.json, downloaded the interface file with a matching sha256, updated a test node with 13 database changes and rolled back; one changed byte was refused. The light install reader installed to the first start page in 75 seconds; one changed byte was refused. Two faults repaired. The row stays open: its done-when needs the public release."
     }
    ],
    "wave": "Z",

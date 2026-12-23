@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-23 09:10 Eastern",
+ "updated_at": "2026-12-23 10:10 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
   "name": "Wave O",
-  "what": "15 of 20 lanes joined on main; 17 rows closed; install-pc, tours, cloud, words and the release lane still work"
+  "what": "16 of 20 lanes joined; 17 rows closed; Defiant, Voyager and Vinculum run the joined code; local release 0.9.0-rc1 proven; install-pc, tours, cloud and words still work"
  },
  "last_closed": {
   "name": "Wave S (reduced)",

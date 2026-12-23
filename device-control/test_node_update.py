@@ -396,6 +396,8 @@ class UpdateCase(unittest.TestCase):
         self.assertEqual("done", self.go({"verb": "start", "kind": "update", "tag": "v2027.2.0"})["status"])
         self.assertEqual(("new build", "new texts"), (read("build/manifest.json"), read("i18n/en.json")))
         self.assertFalse(os.path.exists(os.path.join(self.repo, "public", "build", "i18n")))
+        # The download and its unpacked copy are gone after the run. The start record of the run stays.
+        self.assertEqual([], [d for d in os.listdir(os.path.join(self.sdir, "runs")) if os.path.isdir(os.path.join(self.sdir, "runs", d))])
         self.assertEqual("done", self.go({"verb": "start", "kind": "rollback", "restore_data": False})["status"])
         self.assertEqual("old texts", read("i18n/en.json"))
         self.assertIn("old", read("build/manifest.json"))
