@@ -155,6 +155,8 @@ export const SPACE_RULES = [
     ['/launchpad', 'community'],
     ['/tour', 'community'],
     ['/learn', 'community'],
+    // W-0527: the help documents of the services a box connects to.
+    ['/help/setup', 'box'],
     ['/support', 'community'],
     ['/people', 'community'],
     ['/jurisdictions', 'community'],

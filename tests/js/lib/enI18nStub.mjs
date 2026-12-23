@@ -48,6 +48,8 @@ export function stubFor(name) {
     if (name.endsWith('/lib/tradeStates.js')) return { ...tradeStates };
     for (const [file, mod] of Object.entries(PURE)) if (name.replace(/\.js$/, '').endsWith('/' + file)) return { ...mod };
     if (name === 'vue-i18n') return { useI18n: useI18nStub };
+    // The icon set is a package of drawings: an icon is an empty mark here.
+    if (name.endsWith('/Ui/Icon.vue')) return { default: { props: ['name', 'size'], setup: () => () => h('i') } };
     // The sort parts of a table a page writes by hand (W-1018): the rows in their first order and a plain head cell.
     // tests/js/tableSort.test.mjs mounts the real parts.
     if (name.endsWith('/Ui/SortedRows.vue')) {

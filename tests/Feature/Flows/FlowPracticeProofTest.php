@@ -206,7 +206,7 @@ class FlowPracticeProofTest extends TestCase
         // makes no answer real in practice; the caption table comes from a migration this fixture does not run).
         $noPractice = [];
         $all = array_keys(app(FlowRegistry::class)->all());
-        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS, $noPractice)), 'A flow file no test walks.');
+        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, FlowSetupTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS, $noPractice)), 'A flow file no test walks.');
         $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));
         $this->assertSame(array_values(array_diff($all, $noPractice)), array_keys($prover->practiceFlows()));
         $flows = array_intersect_key($prover->practiceFlows(), array_flip($walked));

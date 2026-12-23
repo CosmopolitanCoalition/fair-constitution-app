@@ -45,7 +45,7 @@ export function createLoader({ stubs = {}, globals = {} } = {}) {
 
     async function moduleFor(spec, from) {
         if (spec === 'vue') return synthetic(Vue, 'vue');
-        const stub = stubs[spec] || stubFor(spec);
+        const stub = stubs[spec] || stubFor(spec) || (spec.endsWith('.css') ? {} : null); // a style file has no words to test
         if (stub) return synthetic(stub, spec);
         const url = spec.startsWith('@/') ? new URL('resources/js/' + spec.slice(2), ROOT) : new URL(spec, from);
         if (modules.has(url.href)) return modules.get(url.href);

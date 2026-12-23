@@ -32,11 +32,14 @@ function shown(ref) {
         const opt = (from.options || []).find((o) => o.value === v)
         if (opt?.label) return props.flow.t(opt.label)
     }
+    // A thing the person picked shows by its name, never by its id or its kind (W-0527).
+    const picked = props.flow.answers?.[parts[1]]?.name
+    if (from?.kind === 'own' && parts.length === 3 && parts[2] !== 'name' && typeof v === 'string' && typeof picked === 'string' && picked) return picked
     return typeof v === 'object' ? undefined : v
 }
-const review = computed(() => Object.values(s().act?.payload || {})
+const review = computed(() => [...new Set(Object.values(s().act?.payload || {})
     .map((ref) => (Array.isArray(ref) ? ref.map(shown).find((v) => v !== undefined && v !== null && v !== '') : shown(ref)))
-    .filter((v) => v !== undefined && v !== null && v !== ''))
+    .filter((v) => v !== undefined && v !== null && v !== ''))])
 const roles = computed(() => (rec.value?.who || []).map((r) => tt('c_references.role.' + r)).join(', '))
 const heldCount = computed(() => Object.values(rec.value?.held || {}).reduce((a, b) => a + (Number(b) || 0), 0))
 const others = computed(() => rec.value?.others || [])

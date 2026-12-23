@@ -1,0 +1,245 @@
+{
+    "id": "own-domain",
+    "version": 1,
+    "title": "dm_title",
+    "spoken_names": [
+        "use my own domain",
+        "add a domain",
+        "add my own domain"
+    ],
+    "keywords": [
+        "domain",
+        "certificate",
+        "web address",
+        "own name"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-own-domain",
+    "learn": "dm_learn",
+    "minutes": 7,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "settings.domains",
+            "label": "dm_launch"
+        }
+    ],
+    "done": "/settings/domains",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "dm_what_h",
+            "lede": "dm_what_lede",
+            "say": "dm_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "owner",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "name",
+            "title": "dm_owner_h",
+            "lede": "dm_owner_lede",
+            "say": "dm_owner_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "domain.owners"
+            },
+            "valid": {
+                "set": "answers.owner.id"
+            }
+        },
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "name",
+            "title": "dm_name_h",
+            "lede": "dm_name_lede",
+            "say": "dm_name_say",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "dm_name_label",
+                    "required": true,
+                    "max": 253
+                }
+            ],
+            "valid": {
+                "set": "answers.name.name"
+            }
+        },
+        {
+            "id": "add",
+            "kind": "act",
+            "chapter": "name",
+            "title": "dm_add_h",
+            "lede": "dm_add_lede",
+            "say": "dm_add_say",
+            "act": {
+                "service": "domain.add",
+                "label": "dm_add_button",
+                "payload": {
+                    "owner_type": "answers.owner.type",
+                    "owner_id": "answers.owner.id",
+                    "name": "answers.name.name"
+                }
+            }
+        },
+        {
+            "id": "records",
+            "kind": "own",
+            "screen": "SetupRecords",
+            "chapter": "records",
+            "title": "dm_records_h",
+            "lede": "dm_records_lede",
+            "say": "dm_records_say",
+            "spoken": "screen",
+            "read": {
+                "service": "domain.records"
+            },
+            "when": {
+                "eq": [
+                    "answers.add.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "look",
+            "kind": "act",
+            "chapter": "records",
+            "title": "dm_look_h",
+            "lede": "dm_look_lede",
+            "say": "dm_look_say",
+            "act": {
+                "service": "domain.check",
+                "label": "dm_look_button",
+                "payload": {
+                    "owner_type": "answers.owner.type",
+                    "name": "answers.name.name"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.add.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "records",
+            "title": "dm_not_yet_h",
+            "lede": "dm_not_yet_lede",
+            "say": "dm_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.look.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "certificate",
+            "kind": "act",
+            "chapter": "after",
+            "title": "dm_cert_h",
+            "lede": "dm_cert_lede",
+            "say": "dm_cert_say",
+            "act": {
+                "service": "domain.certificate",
+                "label": "dm_cert_button",
+                "payload": {
+                    "owner_type": "answers.owner.type",
+                    "name": "answers.name.name"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.look.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "next",
+            "kind": "info",
+            "chapter": "after",
+            "title": "dm_next_h",
+            "lede": "dm_next_lede",
+            "say": "dm_next_say",
+            "read": {
+                "service": "domain.next"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "dm_check_h",
+            "lede": "dm_check_lede",
+            "say": "dm_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "proof",
+                    "q": "dm_check_proof_q",
+                    "answer": "record",
+                    "options": [
+                        {
+                            "value": "password",
+                            "label": "dm_check_proof_password"
+                        },
+                        {
+                            "value": "record",
+                            "label": "dm_check_proof_record"
+                        }
+                    ]
+                },
+                {
+                    "id": "where",
+                    "q": "dm_check_where_q",
+                    "answer": "registrar",
+                    "options": [
+                        {
+                            "value": "registrar",
+                            "label": "dm_check_where_registrar"
+                        },
+                        {
+                            "value": "box",
+                            "label": "dm_check_where_box"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -564,6 +564,7 @@
         },
         "facebook_key": {
             "page": "token",
+            "console": "https://www.facebook.com/live/producer",
             "tiles": [
                 "posts_streams"
             ],
@@ -1269,6 +1270,7 @@
         },
         "twitch_key": {
             "page": "token",
+            "console": "https://dashboard.twitch.tv/settings/stream",
             "tiles": [
                 "posts_streams"
             ],
@@ -1451,6 +1453,7 @@
         },
         "youtube_key": {
             "page": "token",
+            "console": "https://studio.youtube.com/",
             "tiles": [
                 "posts_streams"
             ],

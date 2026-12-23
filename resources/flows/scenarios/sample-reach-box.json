@@ -1,0 +1,47 @@
+{
+    "id": "sample-reach-box",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "a-tunnel",
+            "answers": {
+                "way": {
+                    "value": "tunnel"
+                },
+                "host": {
+                    "host": "box.sample-domain.example"
+                },
+                "make": {
+                    "id": "tunnel"
+                }
+            },
+            "sealed": {
+                "token": {
+                    "token": "sample-tunnel-text-for-practice-only-nothing-real"
+                }
+            }
+        },
+        {
+            "name": "direct-at-home",
+            "answers": {
+                "way": {
+                    "value": "direct"
+                }
+            }
+        },
+        {
+            "name": "an-own-address",
+            "answers": {
+                "way": {
+                    "value": "name"
+                },
+                "host": {
+                    "host": "box.sample-domain.example"
+                }
+            }
+        }
+    ]
+}

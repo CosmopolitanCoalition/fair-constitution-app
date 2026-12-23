@@ -120,7 +120,9 @@
                 "back-up-box",
                 "join-mesh",
                 "leave-mesh",
-                "connect-account"
+                "connect-account",
+                "reach-box",
+                "set-up-bundle"
             ]
         },
         "Operator": {
@@ -149,7 +151,14 @@
                 "voice-setup",
                 "invite-household",
                 "pair-screen",
-                "connect-account"
+                "connect-account",
+                "own-domain"
+            ]
+        },
+        "Help": {
+            "tours": [
+                "set-up-bundle",
+                "reach-box"
             ]
         },
         "Proceedings": {

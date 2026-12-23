@@ -976,6 +976,8 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::get('/setup/{recipe}', [$srp, 'nodePage'])->where('recipe', '[a-z_]+')->name('connections.setup.node');
     Route::post('/setup/{recipe}/check', [$srp, 'nodeCheck'])->where('recipe', '[a-z_]+')->middleware('throttle:6,1,jv-srp-node-check')->name('connections.setup.node.check');
 });
+// W-0527: the help document of an outside service people connect (docs/guides/setup).
+Route::middleware('auth')->get('/help/setup/{service}', [\App\Http\Controllers\Personal\SetupHelpController::class, 'show'])->where('service', '[a-z_]+')->name('help.setup');
 // Lane connections-scopes (W-0509): every outside service with its owner, scopes, uses and last use; stop has no throttle (escape hatch).
 Route::middleware('auth')->prefix('connections')->group(function () {
     $cns = \App\Http\Controllers\Personal\ServiceScopesController::class;

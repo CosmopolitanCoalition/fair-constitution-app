@@ -19,6 +19,18 @@ class TellPeersNewAddressJob implements ShouldQueue
 
     public int $tries = 1;
 
+    /** Asks for the notice when the address of this box is no longer the one it had. A failure here never undoes a saved address. */
+    public static function ifMoved(?string $before): void
+    {
+        try {
+            if (\App\Services\Node\SelfAddress::url() !== $before) {
+                self::dispatch();
+            }
+        } catch (\Throwable) {
+            // The peers read the new address the next time they read this node's document.
+        }
+    }
+
     public function handle(AddressNotice $notice): void
     {
         $notice->tellPeers();

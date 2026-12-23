@@ -89,5 +89,6 @@
   "reach_service_url": "Service address for the tunnel",
   "reach_guided": "Open the guided setup",
   "reach_stop": "Stop the tunnel",
-  "reach_remove": "Remove the tunnel program"
+  "reach_remove": "Remove the tunnel program",
+  "wz_back_guide": "Back to the guide"
 }
