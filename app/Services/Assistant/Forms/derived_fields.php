@@ -778,6 +778,7 @@ return [
         'fields' => [
             ['name' => 'organization_id', 'type' => 'id', 'required' => true, 'label' => 'Organization', 'source' => 'in_front'],
             ['name' => 'kind', 'type' => 'text', 'required' => false, 'label' => 'Kind', 'source' => 'typed'],
+            ['name' => 'level_id', 'type' => 'id', 'required' => false, 'label' => 'Level', 'source' => 'in_front'],
         ],
     ],
     'F-IND-014' => [

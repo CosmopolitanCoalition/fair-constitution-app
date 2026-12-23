@@ -18,7 +18,7 @@ trait MoneyFixture
 {
     protected function moneyTables(): void
     {
-        foreach (['org_referrals', 'org_membership_dues', 'payment_prices', 'payment_reports', 'payment_buttons', 'payment_accounts', 'payment_handles', 'residency_confirmations', 'jurisdictions'] as $t) {
+        foreach (['org_referrals', 'org_membership_dues', 'payment_prices', 'payment_reports', 'payment_buttons', 'payment_accounts', 'payment_handles', 'residency_confirmations', 'jurisdictions', 'invites'] as $t) {
             Schema::dropIfExists($t);
         }
         $this->sitesTables();
@@ -30,7 +30,52 @@ trait MoneyFixture
             '2027_01_30_100000_gifts_level_prices_and_member_links'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        // What the membership rows read beside the tables of the sites.
+        Schema::table('organizations', fn ($t) => $t->string('structure', 24)->nullable());
+        Schema::table('users', fn ($t) => $t->uuid('invited_by_user_id')->nullable());
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->uuid('parent_id')->nullable();
+            $t->softDeletesTz();
+        });
+        Schema::create('residency_confirmations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->uuid('jurisdiction_id');
+            $t->boolean('is_active')->default(true);
+            $t->integer('depth')->nullable();
+        });
+        Schema::create('invites', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('handle', 40)->unique();
+            $t->boolean('is_custom')->default(false);
+            $t->uuid('inviter_user_id')->nullable();
+            $t->string('kind', 32);
+            $t->text('destination');
+            $t->string('label', 160)->nullable();
+            $t->integer('max_uses')->nullable();
+            $t->integer('uses')->default(0);
+            $t->timestampTz('expires_at')->nullable();
+            $t->timestampTz('revoked_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
         $this->withoutVite();
+    }
+
+    /** An organization that takes members, with a connected provider and levels. Returns its id and the level ids by name. */
+    protected function memberOrg(User $agent, array $levels): array
+    {
+        $org = $this->madeOrg($agent, 'Garden Club');
+        DB::table('organizations')->where('id', $org)->update(['structure' => \App\Models\Organization::STRUCTURE_MEMBER_OWNED]);
+        $this->connectStripe($agent, 'organization', $org);
+        $ids = [];
+        foreach ($levels as $name) {
+            $ids[$name] = (string) $this->actingAs($agent)->postJson("/organizations/$org/levels", ['name' => $name])->assertOk()->json('id');
+        }
+
+        return [$org, $ids];
     }
 
     protected function testKey(): string
