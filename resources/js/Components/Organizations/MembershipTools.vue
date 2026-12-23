@@ -87,12 +87,15 @@ async function leave() {
 // W-1097 to W-1099: the levels, for an officer.
 const levels = ref(null);
 async function openLevels(e) {
-    if (!e.target.open || levels.value) return;
+    if (e.target.open && !levels.value) await readLevels();
+}
+async function readLevels() {
     const j = await call(`${base}/join-levels`);
     if (j) levels.value = j.levels.map((l) => ({ ...l, cost_text: l.cost_text || '', badge: l.badge || '' }));
 }
-// A level was made: the lists that show the levels are read again when the person opens them.
-function levelsChanged() { levels.value = null; opened.value.prices = false; }
+// A level was made: each part that shows the levels and was opened before is read again.
+const round = ref(0);
+function levelsChanged() { round.value += 1; if (levels.value) readLevels(); }
 async function saveLevel(l) {
     const j = await call(`${base}/levels/${l.id}`, 'PUT', { locked: Boolean(l.locked), cost_text: l.cost_text || null, badge: l.badge || null });
     if (j) message.value = t('c_orgspace.mem_level_saved', { name: l.name });
@@ -205,7 +208,7 @@ async function openNotes(e) {
 
             <details @toggle="open($event, 'prices')">
                 <summary>{{ t('c_orgspace.mem_prices') }}</summary>
-                <LevelPrices v-if="opened.prices" :organization-id="organization.id" />
+                <LevelPrices v-if="opened.prices" :key="round" :organization-id="organization.id" />
             </details>
 
             <details @toggle="openReport">
