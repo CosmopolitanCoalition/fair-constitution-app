@@ -489,6 +489,7 @@ const player = props.tour ? createTourPlayer({
         caption: () => caption.value,
         voice: () => voiceOn.value && heard.value,
         speaking: () => orbState.value === 'speaking',
+        coming: () => sound.speechComing(),
         // The time to read the step: by the length of the text of the step area.
         readMs: () => readingMs(stageEl.value?.querySelector?.('.fs-screen:not(.ft-bar)')?.textContent?.length || 0, 18, 1200, 7000),
         redraw: () => { tourRedrawn = step.value?.id || null; tourDraw.value++ },
