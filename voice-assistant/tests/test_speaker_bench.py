@@ -1,6 +1,8 @@
 """The numbers of the speaker bench and the changing phrase (work row W-0976). No model and no audio is needed.
 Run from voice-assistant/: python -m unittest tests.test_speaker_bench"""
 import os
+import shutil
+import subprocess
 import sys
 import unittest
 
@@ -139,6 +141,22 @@ class SampleRecorder(unittest.TestCase):
         record_samples.record(self.out, "anna", ask=lambda q: "yes", show=lambda t: None)
         self.assertTrue(record_samples.delete(self.out, show=lambda t: None))
         self.assertFalse(os.path.exists(self.out))
+
+    @unittest.skipUnless(shutil.which("sh"), "needs a shell")
+    def test_the_household_command_leaves_no_voice_print_and_keeps_the_recordings_only_when_the_bench_failed(self):
+        with open(os.path.join(HERE, "tools", "speaker_bench", "household.sh"), encoding="utf-8") as f:
+            script = f.read()
+        for code in (0, 1):
+            work = os.path.join(self.dir, "work%d" % code).replace("\\", "/")
+            # docker and python3 are played by shell functions: the bench writes a voice print and a result, then ends with `code`.
+            fake = ("docker() { echo x > \"$WORK/emb-household-campplus.json\"; echo n > \"$WORK/results-household.json\"; echo 'EER 1' >> \"$WORK/bench.log\"; return %d; }\n"
+                    "python3() { case \"$2\" in record) mkdir -p \"$WORK/samples/$6\";; delete) rm -r \"$WORK/samples\";; esac; }\n") % code
+            r = subprocess.run(["sh", "-s", "anna", "ben"], input=(fake + script).encode(), env=dict(os.environ, SPEAKER_BENCH_DIR=work), capture_output=True)
+            self.assertEqual(r.returncode, code, r.stderr)
+            self.assertFalse(os.path.exists(work + "/emb-household-campplus.json"))
+            self.assertTrue(os.path.exists(work + "/results-household.json"))
+            self.assertEqual(os.path.isdir(work + "/samples/anna"), code == 1)
+            self.assertEqual(b"did not finish" in r.stdout, code == 1)
 
     def test_the_phrases_are_long_enough_for_the_bench(self):
         self.assertGreaterEqual(len(record_samples.PHRASES), 13)   # 3 to enrol and 10 checks

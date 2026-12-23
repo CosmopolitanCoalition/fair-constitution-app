@@ -47,7 +47,8 @@ sh voice-assistant/tools/speaker_bench/household.sh anna ben cara dan
 ```
 Each person agrees on the screen, then reads 13 phrases (about two minutes). The recordings stay in
 `~/speaker-bench/samples` on this box, in a folder only this account reads. The bench runs, prints the
-numbers, and deletes every recording. The numbers stay in `~/speaker-bench/results-household.json`.
+numbers, and deletes every recording and every voice print of the run. When the bench stops before its end
+the recordings stay and the command says how to go on or how to delete them. The numbers stay in `~/speaker-bench/results-household.json`.
 
 ## The changing phrase
 `challenge.py` makes a phrase of three words that changes each time, and checks the answer that speech to
