@@ -43,6 +43,13 @@ class DevicePairController extends Controller
 
         // A value given as a list (?kind[]=x) is not text. It counts as absent.
         $text = fn (string $name, string $default = ''): string => is_string($v = $request->query($name)) ? $v : $default;
+
+        // W-0813: the screen of a box opens this address, with its name, at every start. The owner who
+        // chose "Keep this device signed in" at the first start is signed in here already, and may have no
+        // other device that can approve a code. A signed-in screen goes to its pages and shows no code.
+        if (trim($text('name')) !== '' && $request->user() !== null) {
+            return redirect(DevicePairing::layout($text('layout')) === 'car' ? '/car' : '/workspace');
+        }
         $kind = $text('kind', 'tv');
         $response = Inertia::render('Device/Pair', [
             // The install script passes the name and the layout of the box in the address.

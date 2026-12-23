@@ -2689,6 +2689,7 @@
   "dvs_pair_offline": "The box does not answer. This screen tries again by itself.",
   "dvs_pair_paused": "Nobody typed the code. Touch the button for a new code.",
   "dvs_pair_again": "Get a new code",
+  "dvs_pair_sign_in": "Or sign in on this screen",
   "dvs_pair_voice_only": "This screen was allowed voice only, so it cannot show pages. Get a new code and select Screen.",
   "dvs_layout_legend": "How this screen looks",
   "dvs_layout_standard": "Standard",

@@ -94,6 +94,18 @@ class DeviceSideTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_the_screen_of_a_box_whose_owner_stayed_signed_in_opens_its_pages_after_a_restart(): void
+    {
+        $ann = $this->person('ann@example.test');
+        // The install script gives the name of the box in the address. A guest gets the code page.
+        $this->get('/pair?name=stickbox&layout=standard&kind=tv')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Device/Pair'));
+        // Signed in on this screen (the first start keeps the device signed in): the pages open, with no code.
+        $this->actingAs($ann)->get('/pair?name=stickbox&layout=standard&kind=tv')->assertRedirect('/workspace');
+        $this->actingAs($ann)->get('/pair?name=car&layout=car')->assertRedirect('/car');
+        // A signed-in person who opens the page by hand still gets a code.
+        $this->actingAs($ann)->get('/pair')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Device/Pair'));
+    }
+
     public function test_an_unapproved_device_gets_nothing(): void
     {
         $this->person('ann@example.test');
