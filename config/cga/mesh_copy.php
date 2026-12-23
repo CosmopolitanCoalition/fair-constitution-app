@@ -103,6 +103,7 @@ return [
         'tabulations' => ['public' => true],
         'tabulation_rounds' => ['public' => true],
         'race_results' => ['public' => true],
+        'published_rankings' => ['public' => true],
         'election_certifications' => ['public' => true],
         'election_audits' => ['public' => true],
     ],

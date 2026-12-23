@@ -68,6 +68,7 @@ class MeshCopyPlace
         'tabulations' => ['race_id' => 'election_races'],
         'tabulation_rounds' => ['tabulation_id' => 'tabulations'],
         'race_results' => ['tabulation_id' => 'tabulations'],
+        'published_rankings' => ['tabulation_id' => 'tabulations'],
         'election_certifications' => ['election_id' => 'elections'],
         'election_audits' => ['election_id' => 'elections', 'race_id' => 'election_races'],
     ];

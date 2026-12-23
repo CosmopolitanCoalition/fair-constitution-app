@@ -8,6 +8,7 @@ use App\Domain\Counting\CountInput;
 use App\Domain\Counting\CountResult;
 use App\Domain\Counting\Micro;
 use App\Jobs\PublishBallotHashesJob;
+use App\Services\Elections\PublishedCount;
 use App\Models\Ballot;
 use App\Models\Candidacy;
 use App\Models\ElectionRace;
@@ -139,7 +140,8 @@ class TabulationRecorder
     /**
      * Persist a finished count (see class docblock). `$updateRace` is true
      * only for the initial count — re-runs and countbacks never overwrite
-     * the race's published quota/total snapshot.
+     * the race's published quota/total snapshot. `$input` is what was counted: with it the
+     * grouped rankings are published with the result (W-0760, PublishedCount).
      */
     public function complete(
         Tabulation $tabulation,
@@ -147,8 +149,9 @@ class TabulationRecorder
         CountResult $result,
         bool $updateRace = true,
         array $auditExtra = [],
+        ?CountInput $input = null,
     ): Tabulation {
-        return DB::transaction(function () use ($tabulation, $race, $result, $updateRace, $auditExtra): Tabulation {
+        return DB::transaction(function () use ($tabulation, $race, $result, $updateRace, $auditExtra, $input): Tabulation {
             $now = now();
 
             // Round record — full tallies every round (storage semantics;
@@ -184,6 +187,11 @@ class TabulationRecorder
                     ->where('race_id', $race->id)
                     ->where('kind', Ballot::KIND_RANKED)
                     ->update(['counted' => true]);
+            }
+
+            // W-0760: the grouped rankings go out with the result, so anybody can recount the race.
+            if ($input !== null) {
+                $auditExtra += ['rankings_hash' => app(PublishedCount::class)->publish($tabulation, $input, $result)];
             }
 
             // Sealed into the chain in the SAME transaction (design §D.4).

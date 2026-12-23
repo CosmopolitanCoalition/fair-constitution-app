@@ -161,7 +161,9 @@
       "wallet.opening"
     ],
     "c_elections.json": [
-      "ranked.live_hold"
+      "ranked.live_hold",
+      "results.download_record",
+      "results.recount_how"
     ],
     "c_front.json": [
       "landing.household_intro",
