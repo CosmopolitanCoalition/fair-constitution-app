@@ -1419,6 +1419,9 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
     Route::post('/address-check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.address-check');
     // W-0616 - the node operator asks the box to start or stop the tunnel. The host step of the box carries it out.
     Route::post('/tunnel', [$p, 'tunnel'])->middleware('throttle:12,1,jv-node-reach-tunnel')->name('node.reach.tunnel');
+    // W-0673 - the direct path at home: the node operator asks the box to start or stop port 443, and runs one check from inside the box.
+    Route::post('/direct', [$p, 'direct'])->middleware('throttle:12,1,zo-node-reach-direct')->name('node.reach.direct');
+    Route::post('/direct/check', [$p, 'directCheck'])->middleware('throttle:6,1,zo-node-reach-direct-check')->name('node.reach.direct.check');
     // Lane S2 (wn-reach-check) - the network check: the node operator starts a run on the queue, anyone signed in reads it.
     $nc = \App\Http\Controllers\Node\NetworkCheckController::class;
     Route::post('/check', [$nc, 'start'])->middleware('throttle:6,1,wn-reach-net-check')->name('node.reach.check');
