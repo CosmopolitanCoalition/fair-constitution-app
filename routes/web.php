@@ -3719,7 +3719,8 @@ Route::middleware('auth:operator')->group(function () {
 // ── mockups-v3-wiring Phase 4 — the operator/* console suite (PHASE_4_DESIGN_peerage.md
 // §3.1) + the traveling-write receipt (§4). READS gate like /operator/operations: the
 // page shell is reachable by any authenticated user, the operator data block is built
-// only for an auth:operator session (a citizen sees a sign-in prompt). The role-lifecycle
+// only when the operator guard answers (W-0666: the signed-in person holds the node operator
+// permission; anyone else reads who gives it). The role-lifecycle
 // ACTIONS ride auth:operator, wrapping the mesh:role CLI verbs one-for-one. The G3c
 // read-write petition ladder is NOT presented here (design flag 1 — /federation keeps it).
 Route::middleware('auth')->group(function () {
