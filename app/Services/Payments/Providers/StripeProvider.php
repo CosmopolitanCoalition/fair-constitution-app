@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Http;
  * UNVERIFIED: every address, field name and event name below is written from Stripe's public
  * reference and has not been tried with a Stripe test account yet. They are all in this one class.
  *
- * The narrowest key is a restricted key that may only write Checkout Sessions (Stripe lets such a key
- * read them too, which finish() uses). The signing secret
+ * The narrowest key is a restricted key that may write Checkout Sessions (Stripe lets such a key
+ * read them too, which finish() uses). Repeat payments need two more rights: write Subscriptions, to
+ * end one, and read Invoices, to find the payment a refund belongs to. The signing secret
  * is the one Stripe shows for the notice address the owner adds in the Stripe dashboard.
  */
 final class StripeProvider implements PaymentProvider
@@ -34,6 +35,13 @@ final class StripeProvider implements PaymentProvider
 
     /** The notice of a payment that reached the owner some days after the checkout (a bank debit). */
     public const EVENT_LATER = 'checkout.session.async_payment_succeeded';
+
+    /** The notice of money given back, in part or whole. It carries the sum given back so far. */
+    public const EVENT_REFUND = 'charge.refunded';
+
+    public const SUBSCRIPTIONS_PATH = '/subscriptions';
+
+    public const INVOICE_PAYMENTS_PATH = '/invoice_payments';
 
     /** The name the node gives its button id in the provider's metadata. */
     public const META_BUTTON = 'cga_button';
@@ -154,6 +162,7 @@ final class StripeProvider implements PaymentProvider
             'subject' => self::text($o['metadata'][self::META_SUBJECT] ?? null),
             'payer' => self::text($o['customer_details']['name'] ?? null),
             'paid_at' => $when,
+            'repeat' => self::text($o['subscription'] ?? null), 'invoice' => self::text($o['invoice'] ?? null),
         ];
     }
 
@@ -200,11 +209,53 @@ final class StripeProvider implements PaymentProvider
                 'subject' => self::text($meta[self::META_SUBJECT] ?? null),
                 'payer' => self::text($o['customer_name'] ?? null),
                 'paid_at' => $when,
+                'repeat' => self::text($o['subscription'] ?? null) ?? self::text($o['parent']['subscription_details']['subscription'] ?? null),
             ];
+        }
+        $refund = null;
+        if (($event['type'] ?? '') === self::EVENT_REFUND) {
+            // A one-time payment is kept with its payment intent, a repeat payment with its invoice.
+            $refund = ['refs' => array_values(array_filter([self::text($o['payment_intent'] ?? null), self::text($o['invoice'] ?? null)])),
+                'amount_minor' => (int) ($o['amount_refunded'] ?? 0), 'currency' => strtoupper((string) ($o['currency'] ?? ''))];
         }
 
         // The session or the invoice names the payment: its id is the same in every notice about it.
-        return ['event_id' => mb_substr($event['id'], 0, 120), 'payment' => self::text($o['id'] ?? null), 'report' => $report];
+        return ['event_id' => mb_substr($event['id'], 0, 120), 'payment' => self::text($o['id'] ?? null), 'report' => $report, 'refund' => $refund];
+    }
+
+    public function endRepeat(array $account, string $key, string $ref, bool $now): array
+    {
+        $say = fn (bool $gone, bool $retry, string $message) => ['ok' => false, 'gone' => $gone, 'retry' => $retry, 'message' => $message];
+        if (! preg_match('/^sub_[A-Za-z0-9]{3,100}$/', $ref)) {
+            return $say(true, false, __('Stripe holds no such repeat payment.'));
+        }
+        $http = Http::timeout(15)->asForm()->acceptJson()->withToken($key);
+        try {
+            $r = $now ? $http->delete(self::API.self::SUBSCRIPTIONS_PATH.'/'.$ref) : $http->post(self::API.self::SUBSCRIPTIONS_PATH.'/'.$ref, ['cancel_at_period_end' => 'true']);
+        } catch (\Throwable) {
+            return $say(false, true, __('Stripe did not answer. Try again later.'));
+        }
+
+        return match (true) {
+            $r->successful() => ['ok' => true, 'gone' => false, 'retry' => false, 'message' => ''],
+            $r->status() === 404 => $say(true, false, __('Stripe holds no such repeat payment.')),
+            $r->status() === 429 || $r->serverError() => $say(false, true, __('Stripe did not answer. Try again later.')),
+            default => $say(false, false, __('Stripe did not end the repeat payment. The key needs the right to write Subscriptions.')),
+        };
+    }
+
+    public function invoiceOf(array $account, string $key, string $payment): array
+    {
+        if (! preg_match('/^pi_[A-Za-z0-9_]{3,100}$/', $payment)) {
+            return ['answered' => true, 'invoice' => null];
+        }
+        try {
+            $r = Http::timeout(15)->acceptJson()->withToken($key)->get(self::API.self::INVOICE_PAYMENTS_PATH, ['limit' => 1, 'payment' => ['type' => 'payment_intent', 'payment_intent' => $payment]]);
+        } catch (\Throwable) {
+            return ['answered' => false, 'invoice' => null];
+        }
+
+        return ['answered' => $r->status() !== 429 && ! $r->serverError(), 'invoice' => $r->successful() ? self::text($r->json('data.0.invoice')) : null];
     }
 
     private static function text(mixed $value): ?string

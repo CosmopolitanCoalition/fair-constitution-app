@@ -32,10 +32,10 @@ final class PaymentProviders
         return [
             ['id' => 'stripe', 'name' => 'Stripe', 'recurring' => true, 'client_id' => false, 'modes' => [],
                 'console' => 'https://dashboard.stripe.com/apikeys', 'help' => 'https://docs.stripe.com/webhooks',
-                'events' => [StripeProvider::EVENT_CHECKOUT, StripeProvider::EVENT_LATER, StripeProvider::EVENT_RENEWAL]],
+                'events' => [StripeProvider::EVENT_CHECKOUT, StripeProvider::EVENT_LATER, StripeProvider::EVENT_RENEWAL, StripeProvider::EVENT_REFUND]],
             ['id' => 'paypal', 'name' => 'PayPal', 'recurring' => false, 'client_id' => true, 'modes' => ['sandbox', 'live'],
                 'console' => 'https://developer.paypal.com/dashboard/applications', 'help' => 'https://developer.paypal.com/api/rest/webhooks/',
-                'events' => [PayPalProvider::EVENT_CAPTURED]],
+                'events' => [PayPalProvider::EVENT_CAPTURED, PayPalProvider::EVENT_REFUND]],
         ];
     }
 }

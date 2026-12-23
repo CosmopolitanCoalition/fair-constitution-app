@@ -1,0 +1,215 @@
+{
+    "id": "first-broadcast",
+    "version": 1,
+    "title": "fb_title",
+    "spoken_names": [
+        "send my room to youtube",
+        "broadcast my room",
+        "set up a broadcast",
+        "stream to a live service",
+        "start a live stream"
+    ],
+    "keywords": [
+        "youtube",
+        "twitch",
+        "facebook",
+        "stream",
+        "live",
+        "broadcast"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "household",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-first-broadcast",
+    "learn": "fb_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "broadcasts.send",
+            "label": "fb_launch"
+        },
+        {
+            "surface": "connections.services",
+            "label": "fb_launch"
+        }
+    ],
+    "done": "/broadcasts/send",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "fb_what_h",
+            "lede": "fb_what_lede",
+            "say": "fb_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "which",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "fb_which_h",
+            "lede": "fb_which_lede",
+            "say": "fb_which_say",
+            "options": [
+                {
+                    "value": "youtube",
+                    "label": "fb_which_youtube",
+                    "desc": "fb_which_youtube_d"
+                },
+                {
+                    "value": "twitch",
+                    "label": "fb_which_twitch",
+                    "desc": "fb_which_twitch_d"
+                },
+                {
+                    "value": "facebook",
+                    "label": "fb_which_facebook",
+                    "desc": "fb_which_facebook_d"
+                },
+                {
+                    "value": "rtmp",
+                    "label": "fb_which_rtmp",
+                    "desc": "fb_which_rtmp_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.which.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "key",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "fb_key_h",
+            "lede": "fb_key_lede",
+            "say": "fb_key_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.stream"
+            }
+        },
+        {
+            "id": "room",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "fb_room_h",
+            "lede": "fb_room_lede",
+            "say": "fb_room_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.room"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "fb_test_h",
+            "lede": "fb_test_lede",
+            "say": "fb_test_say",
+            "act": {
+                "service": "keys.streamtest",
+                "label": "fb_test_button",
+                "payload": {
+                    "provider": "answers.which.value"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "fb_works_h",
+            "lede": "fb_works_lede",
+            "say": "fb_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "fb_not_yet_h",
+            "lede": "fb_not_yet_lede",
+            "say": "fb_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "fb_check_h",
+            "lede": "fb_check_lede",
+            "say": "fb_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "notice",
+                    "q": "fb_check_notice_q",
+                    "answer": "notice",
+                    "options": [
+                        {
+                            "value": "notice",
+                            "label": "fb_check_notice_notice"
+                        },
+                        {
+                            "value": "nothing",
+                            "label": "fb_check_notice_nothing"
+                        }
+                    ]
+                },
+                {
+                    "id": "test",
+                    "q": "fb_check_test_q",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "save",
+                            "label": "fb_check_test_save"
+                        },
+                        {
+                            "value": "first",
+                            "label": "fb_check_test_first"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

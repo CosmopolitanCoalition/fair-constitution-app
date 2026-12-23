@@ -152,6 +152,23 @@ class StreamTargets
         return self::valid($url) ? $url : ['error' => __('The stream address of this account is not usable.')];
     }
 
+    /**
+     * Work row W-0543: what is wrong with the form of a server address or a stream key, or null. Nothing is
+     * sent. A service that gives the address after a sign-in is asked at the start of the broadcast.
+     */
+    public function formProblem(array $template, array $config, ?string $secret): ?string
+    {
+        $spec = (array) ($template['stream']['resolve'] ?? []);
+        if (($spec['key'] ?? '') !== 'secret' || ! empty($spec['steps'])) {
+            return null;
+        }
+        $vars = array_filter($config, is_scalar(...)) + ['ingest' => (string) ($template['stream']['ingest'] ?? '')];
+        $vars['key'] = (string) $secret;
+        $url = (string) preg_replace_callback('/\{(\w+)\}/', fn ($m) => (string) ($vars[$m[1]] ?? ''), (string) ($spec['url'] ?? '{ingest}/{key}'));
+
+        return trim((string) $secret) !== '' && self::valid($url) ? null : __('The server address or the stream key is not written right. Copy both again from the service.');
+    }
+
     /** Only plain RTMP addresses pass. The address goes into a command line of the stream server. */
     public static function valid(string $url): bool
     {

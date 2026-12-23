@@ -104,10 +104,80 @@ class OAuthAccounts
         }
         // Lane platform-posts (W-0643): a provider with a short first token (Meta) swaps it for a long one here.
         $answer = \App\Services\Publishing\Platforms\LongLivedTokens::exchange($spec, $c['config'], $c['secret'], (array) $r->json());
+        // Work row W-0606: the provider says which account signed in. The same account is not stored a second time.
+        $who = self::whoIs($spec, (string) ($answer['access_token'] ?? ''));
+        $twin = $who === null ? null : $this->twinOf($userId, $provider, $who['id']);
+        if ($twin !== null) {
+            return __(':account is stored on this box already, under the name :name. Sign in again and pick a different account at the provider.', ['account' => $who['name'], 'name' => $twin]);
+        }
         $tokenId = $this->store($userId, $provider, $this->payload($answer, null));
         $config = $c['config'];
+        unset($config['_account_id'], $config['_account']);
+        if ($who !== null) {
+            $config['_account_id'] = $who['id'];
+            $config['_account'] = $who['name'];
+        }
         $config['_token_id'] = $tokenId;
         DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->update(['config' => json_encode($config), 'last_status' => null, 'last_message' => null, 'updated_at' => now()]);
+
+        return null;
+    }
+
+    /** The most accounts of one service that are compared at a sign-in. */
+    private const COMPARED = 20;
+
+    /**
+     * The account behind an access token: its number at the provider, and its address for the person to read.
+     * Null when the service names no such call or gave no answer. A sign-in never fails because of that.
+     *
+     * @return array{id: string, name: string}|null
+     */
+    private static function whoIs(array $spec, string $token): ?array
+    {
+        if (empty($spec['who']) || $token === '') {
+            return null;
+        }
+        try {
+            $r = Http::timeout(10)->acceptJson()->withToken($token)->get($spec['api'].$spec['who']['path']);
+        } catch (\Throwable) {
+            return null;
+        }
+        $id = $r->successful() ? $r->json($spec['who']['id']) : null;
+        if (! is_scalar($id) || (string) $id === '') {
+            return null;
+        }
+        $name = collect((array) $spec['who']['name'])->map(fn ($k) => $r->json($k))->first(fn ($v) => is_string($v) && $v !== '');
+
+        return ['id' => mb_substr((string) $id, 0, 200), 'name' => mb_substr((string) ($name ?? __('This account')), 0, 200)];
+    }
+
+    /** The name of the person's other connection of this service that holds the same account, or null. */
+    private function twinOf(string $userId, string $provider, string $accountId): ?string
+    {
+        $base = Integrations::base($provider);
+        $rows = DB::table('user_integrations')->where('user_id', $userId)->where('provider', '!=', $provider)
+            ->where(fn ($q) => $q->where('provider', $base)->orWhere('provider', 'like', $base.'.%'))->orderBy('created_at')->limit(self::COMPARED)->get();
+        foreach ($rows as $row) {
+            $config = json_decode((string) $row->config, true) ?: [];
+            if (! $this->connected($config)) {
+                continue; // a card with no signed-in account holds no account
+            }
+            $known = $config['_account_id'] ?? null;
+            if ($known === null) {
+                // Stored before the box kept the number of the account: it is asked for one time.
+                $c = app(Integrations::class)->load($userId, (string) $row->provider);
+                $spec = $c ? self::spec((string) $row->provider, $c['config']) : null;
+                $who = $spec ? self::whoIs($spec, (string) $this->accessToken($userId, (string) $row->provider, $c['config'], $c['secret'])) : null;
+                if ($who === null) {
+                    continue;
+                }
+                $known = $who['id'];
+                DB::table('user_integrations')->where('id', $row->id)->update(['config' => json_encode($config + ['_account_id' => $who['id'], '_account' => $who['name']])]);
+            }
+            if (hash_equals((string) $known, $accountId)) {
+                return (string) ($config['_label'] ?? Integrations::provider((string) $row->provider)['name'] ?? $row->provider);
+            }
+        }
 
         return null;
     }

@@ -1,0 +1,73 @@
+{
+    "id": "sample-take-payments",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "a-pay-button",
+            "answers": {
+                "owner": {
+                    "id": "sample",
+                    "name": "Sample garden club",
+                    "type": "organization"
+                },
+                "use": {
+                    "value": "button"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        },
+        {
+            "name": "gifts-on-a-site",
+            "answers": {
+                "owner": {
+                    "id": "sample",
+                    "name": "Sample garden club",
+                    "type": "organization"
+                },
+                "use": {
+                    "value": "gift"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        },
+        {
+            "name": "dues-of-members",
+            "answers": {
+                "owner": {
+                    "id": "sample",
+                    "name": "Sample garden club",
+                    "type": "organization"
+                },
+                "use": {
+                    "value": "dues"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        },
+        {
+            "name": "links-of-members",
+            "answers": {
+                "owner": {
+                    "id": "sample",
+                    "name": "Sample garden club",
+                    "type": "organization"
+                },
+                "use": {
+                    "value": "invites"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

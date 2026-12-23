@@ -61,7 +61,7 @@ test('a refused late piece after the own Stop is no notice', async () => {
     assert.equal(refusalIsNews({ id: 'b2' }, 'b1'), false, 'the page sends another broadcast now');
     assert.equal(refusalIsNews({ id: 'b1' }, 'b1'), true, 'another person or the box ended it');
     const lib = await readFile(new URL('lib/roomBroadcast.js', root), 'utf8');
-    assert.match(lib, /if \(refusalIsNews\(run, info\.id\)\) \{ broadcast\.error = 'The broadcast was ended\.'/);
+    assert.match(lib, /if \(refusalIsNews\(run, info\.id\)\) \{ broadcast\.errorKey = 'br_ended'/);
 });
 
 // W-0545: a refusal by the host holds. The panel says so to the person, and gives the host the way back.

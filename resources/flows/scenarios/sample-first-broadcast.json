@@ -1,0 +1,31 @@
+{
+    "id": "sample-first-broadcast",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "youtube",
+            "answers": {
+                "which": {
+                    "value": "youtube"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        },
+        {
+            "name": "another-service",
+            "answers": {
+                "which": {
+                    "value": "rtmp"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

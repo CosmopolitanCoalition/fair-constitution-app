@@ -136,7 +136,8 @@
                 "board-election",
                 "board-chair-vote",
                 "worker-representation",
-                "issue-trade-shares"
+                "issue-trade-shares",
+                "discord-roles"
             ]
         },
         "Pay": {
@@ -152,7 +153,11 @@
                 "invite-household",
                 "pair-screen",
                 "connect-account",
-                "own-domain"
+                "own-domain",
+                "second-account",
+                "take-payments",
+                "site-search",
+                "first-broadcast"
             ]
         },
         "Help": {

@@ -181,6 +181,12 @@ class ServerFixedTextTest extends TestCase
         foreach (ServerText::viewTexts(base_path()) as $text) {
             $this->assertTrue(CatalogueValue::fits($text, $catalogue[$text] ?? null), $text);
         }
+        // W-1107: the connector files hold text for a person too.
+        $connectors = ServerText::connectorTexts(base_path());
+        $this->assertGreaterThan(150, count($connectors));
+        foreach ($connectors as $text) {
+            $this->assertTrue(CatalogueValue::fits($text, $catalogue[$text] ?? null), $text);
+        }
 
         // The check finds what it must find.
         $this->assertSame(['Not found', 'Site menu', 'No page is here.'], $this->fixedInView($tool, "{{-- A note --}}<h1>Not found</h1><nav aria-label=\"Site menu\"><p class=\"a b\">{{ __('Fine') }} {{ \$x ? 'No page is here.' : '' }}</p>"));

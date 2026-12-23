@@ -19,16 +19,25 @@ carry() { # id source width height kbit outputs
     fi
     if [ "$kb" = "0" ]; then # a stream repeated for another box: it is encoded already, so it is copied to every place
         # shellcheck disable=SC2086
-        exec ffmpeg -hide_banner -loglevel warning $in -map 0:v:0 -map 0:a:0? -c copy -f tee "$out"
+        exec ffmpeg -hide_banner -loglevel warning -nostats -stats_period 5 -progress "$RUN/$id.progress" $in -map 0:v:0 -map 0:a:0? -c copy -f tee "$out"
     fi
     # shellcheck disable=SC2086
-    exec ffmpeg -hide_banner -loglevel warning $in \
+    exec ffmpeg -hide_banner -loglevel warning -nostats -stats_period 5 -progress "$RUN/$id.progress" $in \
         -map 0:v:0 -map 0:a:0? \
         -vf "scale=$w:$h:force_original_aspect_ratio=decrease,pad=$w:$h:(ow-iw)/2:(oh-ih)/2,format=yuv420p" \
         -c:v libx264 -preset veryfast -tune zerolatency -r 30 -g 60 -keyint_min 60 -sc_threshold 0 \
         -b:v "${kb}k" -maxrate "${kb}k" -bufsize "$((kb * 2))k" \
         -c:a aac -b:a 160k -ar 48000 -ac 2 -flags +global_header \
         -f tee "$out"
+}
+
+# Work row W-0543: what became of each place, for the page of the person who broadcasts. The encoder writes one line
+# when it cannot reach a place or a place refuses the stream. Only the number of the place leaves this container,
+# never a line of the log: a line can hold an address with its key. "a" means that every place failed.
+failed_places() { # id
+    [ -f "$RUN/$1.log" ] || return 0
+    if grep -q 'All tee outputs failed' "$RUN/$1.log"; then echo a; return 0; fi
+    sed -n 's/.*Slave muxer #\([0-9][0-9]*\) failed.*/\1/p' "$RUN/$1.log" | sort -un | tr '\n' '.' | sed 's/\.$//'
 }
 
 # A sender whose broadcast ended is disconnected, so a permission that was withdrawn stops the stream that comes in too.
@@ -48,18 +57,26 @@ while true; do
     # A broadcast is carried while a process with its id in the command line lives. ffmpeg starts a
     # second process of its own, so a saved process number would point at the wrong one. The id is
     # matched in the input only: another broadcast may name this one as a place it sends to.
-    running=""
+    running="" sending="" failed=""
     while read -r id; do
-        [ -n "$id" ] && pgrep -f -- "-i [^ ]*$id" >/dev/null && running="$running,$id"
+        [ -n "$id" ] || continue
+        if pgrep -f -- "-i [^ ]*$id" >/dev/null; then
+            running="$running,$id"
+            # Pictures left the encoder, so each place without a fault has taken the stream.
+            grep -q '^frame=[1-9]' "$RUN/$id.progress" 2>/dev/null && sending="$sending,$id"
+        fi
+        bad=$(failed_places "$id")
+        [ -n "$bad" ] && failed="$failed,$id:$bad"
     done < "$RUN/started"
-    jobs=$(wget -q -T 5 -O - --header "X-Broadcast-Secret: ${STREAM_SERVER_SECRET}" "$APP/internal/broadcast/jobs?running=${running#,}") || { sleep 2; continue; }
+    jobs=$(wget -q -T 5 -O - --header "X-Broadcast-Secret: ${STREAM_SERVER_SECRET}" "$APP/internal/broadcast/jobs?running=${running#,}&sending=${sending#,}&failed=${failed#,}") || { sleep 2; continue; }
     : > "$RUN/wanted"
     echo "$jobs" | while IFS="$tab" read -r id src w h kb out; do
         [ -n "$id" ] || continue
         echo "$id" >> "$RUN/wanted"
         if ! pgrep -f -- "-i [^ ]*$id" >/dev/null; then
             grep -qx "$id" "$RUN/started" || echo "$id" >> "$RUN/started"
-            ( carry "$id" "$src" "$w" "$h" "$kb" "$out" ) >> "$RUN/$id.log" 2>&1 &
+            rm -f "$RUN/$id.progress"
+            ( carry "$id" "$src" "$w" "$h" "$kb" "$out" ) > "$RUN/$id.log" 2>&1 &
         fi
     done
     while read -r id; do
@@ -69,7 +86,7 @@ while true; do
             ( cut_off "$id" ) >/dev/null 2>&1 &
             # An encoder that waits on an empty pipe does not act on the first signal.
             ( sleep 2; pkill -9 -f -- "-i [^ ]*$id" 2>/dev/null ) &
-            rm -f "$RUN/$id.log" "$PIPES/$id.fifo"
+            rm -f "$RUN/$id.log" "$RUN/$id.progress" "$PIPES/$id.fifo"
         fi
     done < "$RUN/started" > "$RUN/started.next"
     mv "$RUN/started.next" "$RUN/started"

@@ -54,7 +54,25 @@ interface PaymentProvider
      * payment it reports, or null when the notice is of a kind that reports no payment.
      *
      * @param  array<string, string>  $headers  lower-case header names
-     * @return array{event_id: string, payment: ?string, report: ?array{amount_minor: int, currency: string, ref: ?string, button: ?string, subject: ?string, payer: ?string, paid_at: int}}|null
+     * A report of a repeat payment also names it ("repeat") and its first invoice ("invoice").
+     * "refund" is money the owner gave back: the ids the payment may be kept under, and the whole sum
+     * given back of that payment so far.
+     *
+     * @return array{event_id: string, payment: ?string, report: ?array{amount_minor: int, currency: string, ref: ?string, button: ?string, subject: ?string, payer: ?string, paid_at: int, repeat?: ?string, invoice?: ?string}, refund?: ?array{refs: list<string>, amount_minor: int, currency: string}}|null
      */
     public function verify(string $body, array $headers, array $account, string $signing, ?string $key): ?array;
+
+    /**
+     * W-1104: end a repeat payment now, or after the time that is paid.
+     *
+     * @return array{ok: bool, gone: bool, retry: bool, message: string} "gone": the provider holds no such running payment
+     */
+    public function endRepeat(array $account, string $key, string $ref, bool $now): array;
+
+    /**
+     * The invoice a refunded charge belongs to, when the notice does not name it.
+     *
+     * @return array{answered: bool, invoice: ?string} answered is false when a later try is useful
+     */
+    public function invoiceOf(array $account, string $key, string $payment): array;
 }

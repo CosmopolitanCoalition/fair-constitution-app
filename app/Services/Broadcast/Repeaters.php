@@ -201,6 +201,9 @@ class Repeaters
             foreach ($rows as $b) {
                 if (! in_array($b->id, $answer['running'], true)) {
                     app(Broadcasts::class)->end((string) $b->id, 'repeater');
+                } elseif (is_array($states = $answer['places'][$b->id] ?? null) && array_is_list($states) && ($row = DB::table('room_broadcasts')->find($b->id)) && property_exists($row, 'place_states')) {
+                    // Work row W-0543: the repeater names the state of each place, in the order this box sent them.
+                    app(Broadcasts::class)->keepStates((string) $b->id, Broadcasts::statesOf($row), array_map(fn ($s) => in_array($s, [Broadcasts::ACCEPTED, Broadcasts::REFUSED_STREAM], true) ? $s : Broadcasts::WAITING, $states));
                 }
             }
         }
@@ -292,13 +295,13 @@ class Repeaters
         $places = [];
         foreach (array_slice(array_values($services), 0, count($addresses)) as $s) {
             $tpl = is_string($s) ? Integrations::provider($s) : null;
-            $places[] = ['key' => $tpl['id'] ?? 'rtmp', 'name' => (string) ($tpl['name'] ?? 'Streaming service')];
+            $places[] = ['key' => $tpl['id'] ?? 'rtmp', 'name' => (string) ($tpl['name'] ?? __('Streaming service'))];
         }
         $token = Str::random(40);
         $id = (string) Str::uuid();
         DB::table('room_broadcasts')->insert([
             'id' => $id, 'user_id' => $grant->granted_by_user_id, 'room' => null,
-            'title' => mb_substr(is_string($d['title'] ?? null) && trim($d['title']) !== '' ? trim($d['title']) : 'Live stream', 0, 160),
+            'title' => mb_substr(is_string($d['title'] ?? null) && trim($d['title']) !== '' ? trim($d['title']) : __('Live stream'), 0, 160),
             'source' => 'repeat', 'framing' => ($d['framing'] ?? '') === 'portrait' ? 'portrait' : 'landscape', 'status' => 'starting', 'on_node' => false,
             'targets' => json_encode($places), 'sealed_addresses' => Crypt::encryptString((string) json_encode(array_values($addresses))),
             'push_token_hash' => hash('sha256', $token), 'origin_server_id' => $peer->server_id, 'origin_name' => $grant->peer_name,
@@ -318,7 +321,8 @@ class Repeaters
             DB::table('room_broadcasts')->whereIn('id', $running->pluck('id'))->where('status', '!=', 'ended')->update(['lease_until' => now()->addSeconds(self::LEASE_SECONDS)]);
         }
 
-        return [200, ['state' => 'ok', 'running' => $running->pluck('origin_broadcast_id')->values()->all()]];
+        return [200, ['state' => 'ok', 'running' => $running->pluck('origin_broadcast_id')->values()->all(),
+            'places' => (object) $running->mapWithKeys(fn ($b) => [$b->origin_broadcast_id => Broadcasts::statesOf($b)])->all()]];
     }
 
     private function stop(FederationPeer $peer, array $d): array
@@ -358,7 +362,7 @@ class Repeaters
     /** The running streams this box repeats for one other box. */
     private function repeated(string $serverId): \Illuminate\Support\Collection
     {
-        return DB::table('room_broadcasts')->where('source', 'repeat')->where('origin_server_id', $serverId)->where('status', '!=', 'ended')->limit(100)->get(['id', 'origin_broadcast_id']);
+        return DB::table('room_broadcasts')->where('source', 'repeat')->where('origin_server_id', $serverId)->where('status', '!=', 'ended')->limit(100)->get();
     }
 
     /** An address another box names must lead outside this box: never to itself, its link-local range or a container beside it. */

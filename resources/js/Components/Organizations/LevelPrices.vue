@@ -75,10 +75,17 @@ function add(row, p) {
     <div class="level-prices" data-section="level-prices">
         <p v-if="message" :role="failed ? 'alert' : 'status'" :class="failed ? 'field-error' : 'muted'">{{ message }}</p>
         <template v-if="setup">
+            <template v-if="setup.problems?.length">
+                <p class="field-error" role="status">{{ t('c_zq_connect.pr_problems') }}</p>
+                <ul class="frame-list">
+                    <li v-for="(p, i) in setup.problems" :key="i" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ p.name }}</span><span class="frame-row-s">{{ p.message }}</span></span></li>
+                </ul>
+            </template>
             <p v-if="!setup.providers.length" class="muted">{{ t('c_orgspace.mem_price_no_provider') }} <a href="/connections/payments">{{ t('c_orgspace.mem_price_connect') }}</a></p>
             <p v-else-if="!rows.length" class="muted">{{ t('c_orgspace.mem_levels_none') }}</p>
             <template v-else>
                 <p class="muted">{{ t('c_orgspace.mem_price_hint') }}</p>
+                <p class="muted">{{ t('c_zq_connect.pr_running') }}</p>
                 <fieldset v-for="row in rows" :key="row.id" class="level-price">
                     <legend>{{ row.name }}</legend>
                     <Field v-if="setup.providers.length > 1" :label="t('c_orgspace.mem_price_provider')"><template #control="{ id }"><select :id="id" v-model="row.provider" class="select">

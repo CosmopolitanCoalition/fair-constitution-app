@@ -2,6 +2,7 @@
 
 namespace App\Services\Integrations;
 
+use App\Support\Words;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -18,12 +19,51 @@ use Illuminate\Support\Facades\Http;
  */
 final class ConnectorTemplates
 {
-    public const GROUPS = ['accounts' => 'Accounts', 'social' => 'Streaming and social', 'messaging' => 'Messaging', 'devices' => 'Devices on your network', 'infra' => 'Infrastructure and web services', 'home' => 'Home and box'];
-
     private static ?array $all = null;
+
+    /** @return array<string, string> the names of the groups, in the language of the person */
+    public static function groups(): array
+    {
+        return ['accounts' => __('Accounts'), 'social' => __('Streaming and social'), 'messaging' => __('Messaging'), 'devices' => __('Devices on your network'), 'infra' => __('Infrastructure and web services'), 'home' => __('Home and box')];
+    }
 
     /** @return list<array<string, mixed>> */
     public static function all(): array
+    {
+        return array_map(self::worded(...), self::read());
+    }
+
+    /** One template by its id, or null. */
+    public static function find(string $id): ?array
+    {
+        foreach (self::read() as $t) {
+            if ($t['id'] === $id) {
+                return self::worded($t);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The template with its text for a person in the language of that person: its name, what it does, the
+     * name of its secret, and the names of its settings, calls and call values. Everything else is for the
+     * service (a header name, a path) and stays as it is.
+     */
+    private static function worded(array $t): array
+    {
+        foreach (['name', 'does', 'secret'] as $k) {
+            $t[$k] = Words::of($t[$k] ?? null);
+        }
+        $t['fields'] = array_map(fn ($f) => ['label' => Words::of($f['label'] ?? $f['key'])] + $f, $t['fields']);
+        $t['actions'] = array_map(fn ($a) => ['name' => Words::of($a['name'] ?? $a['id'])] + (isset($a['params'])
+            ? ['params' => array_map(fn ($p) => ['label' => Words::of($p['label'] ?? $p['key'])] + $p, $a['params'])] : []) + $a, $t['actions']);
+
+        return $t;
+    }
+
+    /** @return list<array<string, mixed>> the files as they are written, read once */
+    private static function read(): array
     {
         if (self::$all !== null) {
             return self::$all;

@@ -1,0 +1,241 @@
+{
+    "id": "take-payments",
+    "version": 1,
+    "title": "tp_title",
+    "spoken_names": [
+        "take payments",
+        "taking payments",
+        "set up payments",
+        "set up donations",
+        "set up member dues",
+        "accept money"
+    ],
+    "keywords": [
+        "pay",
+        "money",
+        "gift",
+        "donation",
+        "dues",
+        "stripe",
+        "paypal",
+        "price"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-take-payments",
+    "learn": "tp_learn",
+    "minutes": 6,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "connections.payments",
+            "label": "tp_launch"
+        }
+    ],
+    "done": "/connections/payments",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "tp_what_h",
+            "lede": "tp_what_lede",
+            "say": "tp_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "owner",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "tp_owner_h",
+            "lede": "tp_owner_lede",
+            "say": "tp_owner_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "keys.owners"
+            },
+            "valid": {
+                "set": "answers.owner.id"
+            }
+        },
+        {
+            "id": "use",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "tp_use_h",
+            "lede": "tp_use_lede",
+            "say": "tp_use_say",
+            "options": [
+                {
+                    "value": "button",
+                    "label": "tp_use_button",
+                    "desc": "tp_use_button_d"
+                },
+                {
+                    "value": "gift",
+                    "label": "tp_use_gift",
+                    "desc": "tp_use_gift_d"
+                },
+                {
+                    "value": "dues",
+                    "label": "tp_use_dues",
+                    "desc": "tp_use_dues_d"
+                },
+                {
+                    "value": "invites",
+                    "label": "tp_use_invites",
+                    "desc": "tp_use_invites_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.use.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "provider",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "tp_provider_h",
+            "lede": "tp_provider_lede",
+            "say": "tp_provider_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.provider"
+            }
+        },
+        {
+            "id": "offer",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "tp_offer_h",
+            "lede": "tp_offer_lede",
+            "say": "tp_offer_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.offer"
+            }
+        },
+        {
+            "id": "try",
+            "kind": "info",
+            "chapter": "test",
+            "title": "tp_try_h",
+            "lede": "tp_try_lede",
+            "say": "tp_try_say",
+            "handsFree": true
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "tp_test_h",
+            "lede": "tp_test_lede",
+            "say": "tp_test_say",
+            "act": {
+                "service": "keys.paytest",
+                "label": "tp_test_button",
+                "payload": {
+                    "owner_type": "answers.owner.type",
+                    "owner_id": "answers.owner.id",
+                    "use": "answers.use.value"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "tp_works_h",
+            "lede": "tp_works_lede",
+            "say": "tp_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "tp_not_yet_h",
+            "lede": "tp_not_yet_lede",
+            "say": "tp_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "tp_check_h",
+            "lede": "tp_check_lede",
+            "say": "tp_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "holds",
+                    "q": "tp_check_holds_q",
+                    "answer": "provider",
+                    "options": [
+                        {
+                            "value": "box",
+                            "label": "tp_check_holds_box"
+                        },
+                        {
+                            "value": "provider",
+                            "label": "tp_check_holds_provider"
+                        }
+                    ]
+                },
+                {
+                    "id": "leaves",
+                    "q": "tp_check_leaves_q",
+                    "answer": "ends",
+                    "options": [
+                        {
+                            "value": "ends",
+                            "label": "tp_check_leaves_ends"
+                        },
+                        {
+                            "value": "goes",
+                            "label": "tp_check_leaves_goes"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

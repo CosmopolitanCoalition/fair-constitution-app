@@ -56,7 +56,7 @@ abstract class ConnectStepPage extends BaseStepPage
         return [
             'part' => $page,
             'providers' => $uid === '' ? [] : Integrations::cards($uid, $name, array_merge($arranged['shown'], $arranged['more'])),
-            'groups' => ConnectorTemplates::GROUPS,
+            'groups' => ConnectorTemplates::groups(),
             'secrets' => $uid === '' ? [] : rescue(fn () => app(CredentialAccess::class)->usableBy($uid)->values()->all(), [], false),
             'arranged' => $arranged,
             'node_cards' => $node['shown'],
@@ -78,7 +78,7 @@ abstract class ConnectStepPage extends BaseStepPage
         return [
             'part' => $page,
             'providers' => Integrations::cards('sample', 'Sam', array_merge($arranged['shown'], $arranged['more']), collect()),
-            'groups' => ConnectorTemplates::GROUPS,
+            'groups' => ConnectorTemplates::groups(),
             'secrets' => [],
             'arranged' => $arranged,
             'node_cards' => $node['shown'],

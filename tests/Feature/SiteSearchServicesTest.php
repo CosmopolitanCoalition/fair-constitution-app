@@ -259,4 +259,31 @@ class SiteSearchServicesTest extends TestCase
 
         return is_string($id) ? $id : $this->connection($u);
     }
+
+    /** The guide site-search: from the mark to the figures. */
+    public function test_the_guide_goes_from_the_mark_to_the_figures(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $site = $this->madeSite($ann, 'ann-site', 'Ann');
+        $page = '/settings/sites/'.$site['id'];
+        $run = fn ($who, string $id) => app(\App\Services\Flows\Box\KeysGuide::class)->run($id, \App\Services\Flows\FlowHolder::person($who), ['answers' => ['site' => ['id' => $site['id']]], 'site_id' => $site['id']]);
+        $this->assertSame([$site['id']], array_column($run($ann, 'keys.sites')['items'], 'id'));
+        $this->assertSame([false, $page], [$run($ann, 'keys.mark')['done'], $run($ann, 'keys.mark')['page']]);
+        $this->actingAs($ann)->putJson("$page/search-marks", ['google' => self::GOOGLE])->assertOk();
+        $this->assertSame('The mark is saved. Publish the site, so the search service can see it.', $run($ann, 'keys.mark')['words']);
+        $this->publishMade($ann, $site);
+        $this->assertTrue($run($ann, 'keys.mark')['done']);
+        $this->assertSame([false, '/connections/services/search_console/setup'], [$run($ann, 'keys.figures')['done'], $run($ann, 'keys.figures')['page']]);
+        $mine = $this->connection($ann);
+        $this->assertFalse($run($ann, 'keys.pick')['done']);
+        $this->actingAs($ann)->putJson("$page/search-connection", ['integration_id' => $mine])->assertOk();
+        $this->assertTrue($run($ann, 'keys.pick')['done']);
+        $this->assertSame('refused', $run($ann, 'keys.figuretest')['status']); // no host name of its own yet
+        $this->verifiedHost($site, 'www.example.org');
+        $this->service(['ok' => true, 'message' => 'read', 'property' => 'sc-domain:example.org', 'clicks' => 41, 'views' => 1200, 'queries' => []]);
+        $this->assertSame(['status' => 'accepted', 'words' => '41 clicks and 1200 views in the last 28 days.'], $run($ann, 'keys.figuretest'));
+        $bo = $this->person('bo@example.test');
+        $this->assertSame([], $run($bo, 'keys.sites')['items']);
+        $this->assertSame(['refused', null], [$run($bo, 'keys.figuretest')['status'], $run($bo, 'keys.mark')['page']]);
+    }
 }

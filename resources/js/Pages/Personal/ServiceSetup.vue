@@ -225,7 +225,7 @@ onMounted(() => go(at.value));
                         <dd>{{ ownerName ? t('c_boxspace.wz_owned_you', { name: ownerName }) : t('c_setupconnect.owner_you') }}<template v-if="provider.saved.label"> · {{ provider.saved.label }}</template></dd>
                         <template v-if="oauth">
                             <dt>{{ t('c_boxspace.wz_signed_in') }}</dt>
-                            <dd>{{ signedIn ? (account?.since ? t('c_boxspace.wz_signed_in_since', { when: when(account.since) }) : t('c_boxspace.wz_yes')) : t('c_boxspace.wz_signed_in_not') }}</dd>
+                            <dd><template v-if="signedIn && account?.name">{{ account.name }}. </template>{{ signedIn ? (account?.since ? t('c_boxspace.wz_signed_in_since', { when: when(account.since) }) : t('c_boxspace.wz_yes')) : t('c_boxspace.wz_signed_in_not') }}</dd>
                         </template>
                         <dt>{{ t('c_boxspace.wz_may') }}</dt>
                         <dd>{{ provider.does }}</dd>
@@ -353,9 +353,9 @@ onMounted(() => go(at.value));
                             <p v-if="!isNode && !saved" class="frame-row-s">{{ w('save_first') }}</p>
                             <div class="wz-actions"><Btn variant="primary" :disabled="busy" @click="check">{{ result ? w('check_again') : w('check') }}</Btn></div>
                             <div v-if="result" role="status" class="wz-msg" :class="result.ok ? 'wz-msg--ok' : 'wz-msg--bad'">
-                                <Icon :name="result.ok ? 'check' : 'alert-triangle'" size="sm" />
+                                <Icon :name="result.reason === 'no_test' ? 'info' : result.ok ? 'check' : 'alert-triangle'" size="sm" />
                                 <div class="wz-msg-body">
-                                    <p><strong>{{ result.ok ? w('result_ok') : w('result_failed') }}</strong> {{ w(`reason_${result.reason}`) }}</p>
+                                    <p><strong v-if="result.reason !== 'no_test'">{{ result.ok ? w('result_ok') : w('result_failed') }}</strong> {{ w(`reason_${result.reason}`) }}</p>
                                     <p v-if="result.message" class="frame-row-s">{{ w('result_detail') }}: {{ result.message }}</p>
                                 </div>
                             </div>

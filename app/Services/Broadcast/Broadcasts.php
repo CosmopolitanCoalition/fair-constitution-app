@@ -64,7 +64,7 @@ class Broadcasts
             }
             // Work row W-0545: the host ended this person's broadcast of this room and has not allowed a new one.
             if ($this->refused($uid, $room)) {
-                return ['error' => self::REFUSED];
+                return ['error' => __(self::REFUSED)];
             }
         }
         $shown = [];
@@ -88,7 +88,7 @@ class Broadcasts
         }
         $token = $source === 'push' ? Str::random(40) : null;
         $id = (string) Str::uuid();
-        $title = mb_substr(trim((string) ($d['title'] ?? '')) ?: 'Live room', 0, 160);
+        $title = mb_substr(trim((string) ($d['title'] ?? '')) ?: __('Live room'), 0, 160);
         $framing = ($d['framing'] ?? '') === 'portrait' ? 'portrait' : 'landscape';
         // Work row W-0544: the person's repeater takes one stream and sends it to the places. This box then sends to the repeater only.
         $repeater = $addresses !== [] ? app(Repeaters::class)->chosen($uid) : null;
@@ -247,7 +247,7 @@ class Broadcasts
         $out = [];
         foreach (json_decode((string) $b->targets, true) ?: [] as $target) {
             $tpl = Integrations::provider(StreamTargets::serviceOf((array) $target));
-            $out[] = (string) ($tpl['name'] ?? 'Streaming service');
+            $out[] = (string) ($tpl['name'] ?? __('Streaming service'));
         }
 
         return array_values(array_unique($out));
@@ -264,6 +264,8 @@ class Broadcasts
             'mine' => $mine,
             'by' => (string) (DB::table('users')->where('id', $b->user_id)->value('display_name') ?: DB::table('users')->where('id', $b->user_id)->value('name')),
             'targets' => $mine ? (json_decode((string) $b->targets, true) ?: []) : [], 'places' => $this->places($b), 'on_node' => (bool) $b->on_node,
+            // Work row W-0543: for the broadcaster only, the state of each place, in the order of the targets.
+            'place_states' => $mine ? self::statesOf($b) : [],
             'repeater' => $mine ? ($b->repeater_name ?? null) : null, 'origin' => $mine ? ($b->origin_name ?? null) : null,
             'relay_ready' => $b->relay_seen_at !== null && now()->diffInSeconds($b->relay_seen_at, true) < 20,
             'width' => $w, 'height' => $h, 'started_at' => $b->started_at, 'ended_at' => $b->ended_at,
@@ -272,6 +274,63 @@ class Broadcasts
             'hls_url' => $b->on_node ? '/broadcast/hls/out/'.$b->id.'/index.m3u8' : null,
             'pull_url' => $b->on_node && config('room_broadcast.rtmp_public') ? rtrim((string) config('room_broadcast.rtmp_public'), '/').'/out/'.$b->id : null,
         ];
+    }
+
+    // ── Work row W-0543: did the service take the stream? ────────────────────────────────────
+
+    public const WAITING = 'waiting';
+
+    public const ACCEPTED = 'accepted';
+
+    public const REFUSED_STREAM = 'refused';
+
+    /** @return list<string> one state for each target of the broadcast */
+    public static function statesOf(object $b): array
+    {
+        $states = json_decode((string) ($b->place_states ?? ''), true) ?: [];
+
+        return array_map(fn ($i) => in_array($states[$i] ?? null, [self::ACCEPTED, self::REFUSED_STREAM], true) ? $states[$i] : self::WAITING,
+            array_keys(json_decode((string) $b->targets, true) ?: []));
+    }
+
+    /**
+     * What the stream server saw. An output with a fault did not take the stream. When pictures leave the
+     * encoder, every output without a fault took it. A refusal stays until the same output takes the stream.
+     *
+     * @param  list<string>  $sending  broadcasts whose pictures leave the encoder
+     * @param  array<string, list<int>|null>  $failed  broadcast id => numbers of the failed outputs, null for all of them
+     */
+    public function reported(array $sending, array $failed): void
+    {
+        $ids = array_slice(array_values(array_unique(array_merge($sending, array_keys($failed)))), 0, 50);
+        // Asked at each call: the answer "not there yet" is never kept.
+        if ($ids === [] || ! Schema::hasColumn('room_broadcasts', 'place_states')) {
+            return;
+        }
+        foreach (DB::table('room_broadcasts')->whereIn('id', $ids)->where('status', '!=', 'ended')->get() as $b) {
+            $before = self::statesOf($b);
+            if ($before === []) {
+                continue;
+            }
+            $bad = array_key_exists($b->id, $failed) ? $failed[$b->id] : [];
+            $first = $b->on_node ? 1 : 0; // the own stream server of this box is output 0
+            $byRepeater = ($b->repeater_id ?? null) !== null;
+            $after = [];
+            foreach ($before as $i => $was) {
+                // With a repeater there is one output for all places. The repeater reports each place (Repeaters::tick).
+                $isBad = $bad === null || in_array($first + ($byRepeater ? 0 : $i), $bad, true);
+                $after[] = $isBad ? self::REFUSED_STREAM : (! $byRepeater && in_array($b->id, $sending, true) ? self::ACCEPTED : $was);
+            }
+            $this->keepStates((string) $b->id, $before, $after);
+        }
+    }
+
+    /** @param  list<string>  $before @param  list<string>  $after */
+    public function keepStates(string $id, array $before, array $after): void
+    {
+        if ($after !== $before && count($after) === count($before)) {
+            DB::table('room_broadcasts')->where('id', $id)->where('status', '!=', 'ended')->update(['place_states' => json_encode($after)]);
+        }
     }
 
     /** One line a job for the stream server: id, source, width, height, kbit/s, outputs. A repeated stream has 0 kbit/s: it is copied, not encoded again. */

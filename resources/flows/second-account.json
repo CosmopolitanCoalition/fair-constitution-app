@@ -1,0 +1,186 @@
+{
+    "id": "second-account",
+    "version": 1,
+    "title": "sa_title",
+    "spoken_names": [
+        "add a second account",
+        "connect my work account",
+        "add another google account",
+        "add another microsoft account"
+    ],
+    "keywords": [
+        "google",
+        "microsoft",
+        "work",
+        "second",
+        "account"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-second-account",
+    "learn": "sa_learn",
+    "minutes": 4,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "connections.services",
+            "label": "sa_launch"
+        }
+    ],
+    "done": "/connections/services",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "sa_what_h",
+            "lede": "sa_what_lede",
+            "say": "sa_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "which",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "sa_which_h",
+            "lede": "sa_which_lede",
+            "say": "sa_which_say",
+            "options": [
+                {
+                    "value": "microsoft",
+                    "label": "sa_which_microsoft",
+                    "desc": "sa_which_microsoft_d"
+                },
+                {
+                    "value": "google",
+                    "label": "sa_which_google",
+                    "desc": "sa_which_google_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.which.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "second",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "sa_second_h",
+            "lede": "sa_second_lede",
+            "say": "sa_second_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.second"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "sa_test_h",
+            "lede": "sa_test_lede",
+            "say": "sa_test_say",
+            "act": {
+                "service": "keys.secondtest",
+                "label": "sa_test_button",
+                "payload": {
+                    "provider": "answers.which.value"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "sa_works_h",
+            "lede": "sa_works_lede",
+            "say": "sa_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "sa_not_yet_h",
+            "lede": "sa_not_yet_lede",
+            "say": "sa_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "sa_check_h",
+            "lede": "sa_check_lede",
+            "say": "sa_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "same",
+                    "q": "sa_check_same_q",
+                    "answer": "refused",
+                    "options": [
+                        {
+                            "value": "refused",
+                            "label": "sa_check_same_refused"
+                        },
+                        {
+                            "value": "double",
+                            "label": "sa_check_same_double"
+                        }
+                    ]
+                },
+                {
+                    "id": "name",
+                    "q": "sa_check_name_q",
+                    "answer": "apart",
+                    "options": [
+                        {
+                            "value": "apart",
+                            "label": "sa_check_name_apart"
+                        },
+                        {
+                            "value": "rule",
+                            "label": "sa_check_name_rule"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

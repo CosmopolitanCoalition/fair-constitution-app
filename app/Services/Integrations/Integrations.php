@@ -18,43 +18,47 @@ class Integrations
     public static function catalog(): array
     {
         return [
-            ['id' => 'home_assistant', 'name' => 'Home Assistant', 'does' => __('Lights, climate, locks and the living room TV through your Home Assistant.'), 'secret' => 'Long-lived access token',
+            ['id' => 'home_assistant', 'name' => __('Home Assistant'), 'does' => __('Lights, climate, locks and the living room TV through your Home Assistant.'), 'secret' => __('Long-lived access token'),
                 'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.50:8123)'), 'required' => true], ['key' => 'tv_entity', 'label' => __('TV entity (for example media_player.living_room_tv)'), 'required' => false]]],
-            ['id' => 'zabbix', 'name' => 'Zabbix monitoring', 'does' => __('Watches your machines. Say "open Zabbix" to see it.'), 'secret' => 'Zabbix API token',
+            ['id' => 'zabbix', 'name' => __('Zabbix monitoring'), 'does' => __('Watches your machines. Say "open Zabbix" to see it.'), 'secret' => __('Zabbix API token'),
                 'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.70/zabbix)'), 'required' => true]]],
-            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => __('Your domain and the tunnel that makes this box reachable from outside.'), 'secret' => 'Cloudflare API token',
+            ['id' => 'cloudflare', 'name' => __('Cloudflare'), 'does' => __('Your domain and the tunnel that makes this box reachable from outside.'), 'secret' => __('Cloudflare API token'),
                 'fields' => [['key' => 'zone', 'label' => __('Domain (for example example.org)'), 'required' => true]]],
-            ['id' => 'microsoft', 'name' => 'Microsoft account', 'does' => __('Your Microsoft 365 or Outlook account: calendar, contacts and the inbox, read only. You register an app at Microsoft, then sign in here.'), 'secret' => __('Client secret of your app registration (leave empty for a public client)'), 'secret_optional' => true,
+            ['id' => 'microsoft', 'name' => __('Microsoft account'), 'does' => __('Your Microsoft 365 or Outlook account: calendar, contacts and the inbox, read only. You register an app at Microsoft, then sign in here.'), 'secret' => __('Client secret of your app registration (leave empty for a public client)'), 'secret_optional' => true,
                 'fields' => [['key' => 'client_id', 'label' => __('Application (client) ID'), 'required' => true], ['key' => 'tenant', 'label' => __('Tenant (leave empty for any Microsoft account)'), 'required' => false]],
                 'oauth' => ['authorize' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize', 'token' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token',
                     'scopes' => 'offline_access User.Read Calendars.Read Contacts.Read Mail.Read', 'api' => 'https://graph.microsoft.com/v1.0', 'ping' => '/me',
+                    // Work row W-0606: the call that says which account signed in, and where its number and its address stand in the answer.
+                    'who' => ['path' => '/me', 'id' => 'id', 'name' => ['mail', 'userPrincipalName']],
                     // Lane many-accounts: the provider asks which account to use, so a second account can be signed in.
                     'extra' => ['prompt' => 'select_account']]],
-            ['id' => 'google', 'name' => 'Google account', 'does' => __('Your Google account: calendar, contacts and the Gmail inbox, read only. You make an OAuth client at Google, then sign in here.'), 'secret' => 'Client secret of your OAuth client',
+            ['id' => 'google', 'name' => __('Google account'), 'does' => __('Your Google account: calendar, contacts and the Gmail inbox, read only. You make an OAuth client at Google, then sign in here.'), 'secret' => __('Client secret of your OAuth client'),
                 'fields' => [['key' => 'client_id', 'label' => __('Client ID'), 'required' => true]],
                 'oauth' => ['authorize' => 'https://accounts.google.com/o/oauth2/v2/auth', 'token' => 'https://oauth2.googleapis.com/token',
                     'scopes' => 'openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.readonly',
-                    'api' => 'https://www.googleapis.com', 'ping' => '/oauth2/v3/userinfo', 'extra' => ['access_type' => 'offline', 'prompt' => 'consent']]],
-            ['id' => 'geocoder', 'name' => 'Address lookup', 'does' => __('Finds the point for a typed address when a person sets their home. Set by the box operator. Works with Nominatim and services that copy it.'), 'secret' => __('Service key (leave empty when the service needs none)'), 'secret_optional' => true,
+                    'api' => 'https://www.googleapis.com', 'ping' => '/oauth2/v3/userinfo', 'who' => ['path' => '/oauth2/v3/userinfo', 'id' => 'sub', 'name' => ['email']],
+                    // Work row W-0606: Google asks which account to use, so a second account can be signed in. "consent" gives the key that renews the access.
+                    'extra' => ['access_type' => 'offline', 'prompt' => 'consent select_account']]],
+            ['id' => 'geocoder', 'name' => __('Address lookup'), 'does' => __('Finds the point for a typed address when a person sets their home. Set by the box operator. Works with Nominatim and services that copy it.'), 'secret' => __('Service key (leave empty when the service needs none)'), 'secret_optional' => true,
                 'fields' => [['key' => 'base_url', 'label' => __('Address of the service (for example https://nominatim.openstreetmap.org)'), 'required' => true]]],
-            ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => __('Shows your workflows and recent runs. Read only.'), 'secret' => 'n8n API key',
+            ['id' => 'n8n', 'name' => __('n8n workflows'), 'does' => __('Shows your workflows and recent runs. Read only.'), 'secret' => __('n8n API key'),
                 'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.60:5678)'), 'required' => true]]],
-            ['id' => 'texts', 'name' => 'Text messages (Twilio)', 'does' => __('Reads and sends texts on your Twilio numbers.'), 'secret' => 'Twilio auth token',
+            ['id' => 'texts', 'name' => __('Text messages (Twilio)'), 'does' => __('Reads and sends texts on your Twilio numbers.'), 'secret' => __('Twilio auth token'),
                 'fields' => [['key' => 'account_sid', 'label' => __('Account SID'), 'required' => true], ['key' => 'from_number', 'label' => __('Your number (+15555550100)'), 'required' => true]]],
-            ['id' => 'phone', 'name' => 'Phone (softphone service)', 'does' => __('Dials and hangs up through a softphone service you run.'), 'secret' => 'Service token',
+            ['id' => 'phone', 'name' => __('Phone (softphone service)'), 'does' => __('Dials and hangs up through a softphone service you run.'), 'secret' => __('Service token'),
                 'fields' => [['key' => 'base_url', 'label' => __('Address of the softphone service'), 'required' => true], ['key' => 'sip_domain', 'label' => __('SIP domain calls go out through (for example yourname.sip.twilio.com)'), 'required' => true]]],
-            ['id' => 'local_model', 'name' => 'Local model (Ollama)', 'does' => __('A model on your own network. Say "use the local model" to switch to it.'), 'secret' => null,
+            ['id' => 'local_model', 'name' => __('Local model (Ollama)'), 'does' => __('A model on your own network. Say "use the local model" to switch to it.'), 'secret' => null,
                 'fields' => [['key' => 'endpoint', 'label' => __('Endpoint (for example http://192.168.1.50:11434/v1)'), 'required' => true], ['key' => 'model', 'label' => __('Model name'), 'required' => true], ['key' => 'vision', 'label' => __('Can this model see pictures? Type yes or no'), 'required' => false],
                     // Work row W-0631: the size of this model's context. A long conversation is folded against the size of the model that answers it.
                     ['key' => 'context', 'label' => __('Context size of this model in tokens (for example 8192). Leave empty to use the size set for this box'), 'required' => false]]],
-            ['id' => 'media', 'name' => 'Media library', 'does' => __('Browses and plays files from a folder on this box.'), 'secret' => null,
+            ['id' => 'media', 'name' => __('Media library'), 'does' => __('Browses and plays files from a folder on this box.'), 'secret' => null,
                 'fields' => [['key' => 'root_path', 'label' => __('Folder on this box (for example /srv/media)'), 'required' => true]]],
             // Work row W-0967: the outside accounts a meeting transcript may use (App\Services\Transcripts\TranscriptAccounts). Never called for a private room.
-            ['id' => 'speech_to_text', 'name' => 'Speech to text account', 'does' => __('Turns the audio of a public meeting into text when you turn its transcript on and pick this account. With no account the box uses its built-in speech to text.'), 'secret' => 'Speech service API key',
+            ['id' => 'speech_to_text', 'name' => __('Speech to text account'), 'does' => __('Turns the audio of a public meeting into text when you turn its transcript on and pick this account. With no account the box uses its built-in speech to text.'), 'secret' => __('Speech service API key'),
                 'fields' => [['key' => 'endpoint', 'label' => __('Endpoint (for example https://api.openai.com/v1)'), 'required' => true], ['key' => 'model', 'label' => __('Model name (for example whisper-1)'), 'required' => true]]],
-            ['id' => 'translation', 'name' => 'Translation account (DeepL)', 'does' => __('Translates the captions and the transcript of a public meeting into the language a person picks.'), 'secret' => 'DeepL API key',
+            ['id' => 'translation', 'name' => __('Translation account (DeepL)'), 'does' => __('Translates the captions and the transcript of a public meeting into the language a person picks.'), 'secret' => __('DeepL API key'),
                 'fields' => [['key' => 'base_url', 'label' => __('Address (https://api-free.deepl.com or https://api.deepl.com)'), 'required' => true]]],
-            ['id' => 'model', 'name' => 'Assistant model', 'does' => __('The language model that answers free-form questions for you.'), 'secret' => 'Model API key',
+            ['id' => 'model', 'name' => __('Assistant model'), 'does' => __('The language model that answers free-form questions for you.'), 'secret' => __('Model API key'),
                 'fields' => [['key' => 'endpoint', 'label' => __('Endpoint (for example https://api.anthropic.com/v1)'), 'required' => true], ['key' => 'model', 'label' => __('Model name'), 'required' => true], ['key' => 'vision', 'label' => __('Can this model see pictures? Type yes or no'), 'required' => false],
                     // Work row W-0631: the size of this model's context. A long conversation is folded against the size of the model that answers it.
                     ['key' => 'context', 'label' => __('Context size of this model in tokens (for example 8192). Leave empty to use the size set for this box'), 'required' => false]]],
@@ -118,13 +122,13 @@ class Integrations
     public static function provider(string $id): ?array
     {
         $id = self::base($id);
-        foreach (array_merge(self::catalog(), ConnectorTemplates::all()) as $p) {
+        foreach (self::catalog() as $p) {
             if ($p['id'] === $id) {
                 return $p;
             }
         }
 
-        return null;
+        return ConnectorTemplates::find($id);
     }
 
     /**
@@ -272,7 +276,16 @@ class Integrations
                     return \App\Services\Monitoring\SnmpDevice::check($cfg, $c['secret']);
                 }
                 if (isset($template['reach'])) {
-                    return ['ok' => true, 'message' => $template['reach'] === 'browser' ? __('Saved. This service is reached from your own browser, not from the box.') : __('Saved. A stream target is used when a room is sent out. It has no test call.')];
+                    if ($template['reach'] === 'stream') {
+                        // Work row W-0543: a stream key has no test without a stream. The box checks the form of the
+                        // address and the key, and says that the first broadcast is the test.
+                        $form = app(\App\Services\Broadcast\StreamTargets::class)->formProblem($template, $cfg, $c['secret']);
+
+                        return $form !== null ? ['ok' => false, 'message' => $form]
+                            : ['ok' => true, 'message' => __('Saved. A stream key has no test without a stream. The first broadcast tests it.')];
+                    }
+
+                    return ['ok' => true, 'message' => __('Saved. This service is reached from your own browser, not from the box.')];
                 }
                 if (($template['protocol'] ?? '') === 'ssap') {
                     // The first test waits while the person accepts the prompt on the television.

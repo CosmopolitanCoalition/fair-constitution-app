@@ -157,6 +157,31 @@ class OrgMemberLevels
         }
     }
 
+    /** The most members one read of the officer's list returns. */
+    public const MEMBER_ROWS = 50;
+
+    /**
+     * W-1104: the active members with their level, for an officer who moves one to another level. A
+     * name narrows the list. One read inside the members of the organization.
+     *
+     * @return array{members: list<array{user_id: string, name: string, level_id: ?string}>, more: bool}
+     */
+    public function levelMembers(User $by, string $orgId, string $q = ''): array
+    {
+        $this->needManage($by, $orgId);
+        $q = mb_strtolower(trim($q));
+        $rows = DB::table('org_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.organization_id', $orgId)->where('m.kind', 'member')
+            ->where('m.status', 'active')->whereNull('m.deleted_at')
+            ->when($q !== '', function ($w) use ($q) {
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
+                $w->where(fn ($x) => $x->whereRaw("lower(u.name) like ? escape '!'", [$like])->orWhereRaw("lower(u.display_name) like ? escape '!'", [$like]));
+            })
+            ->orderBy('u.name')->limit(self::MEMBER_ROWS + 1)->get(['m.user_id', 'm.level_id', 'u.name', 'u.display_name']);
+
+        return ['more' => $rows->count() > self::MEMBER_ROWS, 'members' => $rows->take(self::MEMBER_ROWS)->map(fn ($r) => ['user_id' => (string) $r->user_id,
+            'name' => (string) ($r->display_name ?: $r->name), 'level_id' => $r->level_id !== null ? (string) $r->level_id : null])->values()->all()];
+    }
+
     /** W-1098: an officer moves a member to a level, or to no level. A locked level takes no new member. */
     public function setMemberLevel(User $by, string $orgId, string $userId, ?string $levelId): void
     {
@@ -177,6 +202,7 @@ class OrgMemberLevels
         DB::table('org_memberships')->where('id', $m->id)->update(['level_id' => $levelId, 'updated_at' => now()]);
         app(OrgMemberReport::class)->moved($orgId, $m->level_id !== null ? (string) $m->level_id : null, $levelId);
         \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, strtolower($userId)); // W-1106: the Discord role follows the level
+        \App\Services\Payments\DuesSignal::changed((string) $m->id); // W-1104: the dues of the old level end
     }
 
     /**
@@ -213,6 +239,7 @@ class OrgMemberLevels
         });
         app(\App\Services\RoleService::class)->flushUser((string) $u->getKey());
         \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, (string) $u->getKey()); // W-1106
+        \App\Services\Payments\DuesSignal::changed((string) $m->id); // W-1104
     }
 
     /**
@@ -349,6 +376,7 @@ class OrgMemberLevels
                         ->whereNull('deleted_at')->limit(3)->get(['id', 'level_id', 'user_id']) as $m) {
                         DB::table('org_memberships')->where('id', $m->id)->update(['level_id' => $levelId, 'updated_at' => now()]);
                         \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, (string) $m->user_id); // W-1106
+                        \App\Services\Payments\DuesSignal::changed((string) $m->id); // W-1104
                         app(OrgMemberReport::class)->moved($orgId, $m->level_id !== null ? (string) $m->level_id : null, $levelId);
                     }
                 }
@@ -417,6 +445,7 @@ class OrgMemberLevels
             }
             app(OrgReferrals::class)->joined($id); // W-1105
             \App\Services\Organizations\Discord\DiscordRoleSignal::changed($orgId, $uid); // W-1106
+            \App\Services\Payments\DuesSignal::changed($id); // W-1104
 
             return $id;
         });

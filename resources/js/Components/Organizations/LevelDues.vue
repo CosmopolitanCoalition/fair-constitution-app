@@ -23,6 +23,7 @@ const amount = ref('');
 const busy = ref(false);
 const error = ref('');
 const loaded = ref(false);
+const stopped = ref(false);
 
 onMounted(async () => {
     try {
@@ -38,6 +39,16 @@ const price = computed(() => prices.value[level.value] || null);
 const levelName = computed(() => levels.value.find((l) => l.id === level.value)?.name || '');
 const canPay = computed(() => mine.value && !mine.value.on_seat && !mine.value.paid && (mine.value.level_id ? Boolean(price.value) : payable.value.length > 0));
 
+// The provider charges the next month or year by itself. The member ends that here.
+async function stop() {
+    busy.value = true; error.value = '';
+    try {
+        const r = await csrfFetch(`${base}/level-dues/stop`, { method: 'POST', headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { mine.value = j.mine; stopped.value = true; } else error.value = j.message || t('c_orgspace.mem_failed');
+    } catch { error.value = t('c_orgspace.mem_failed'); }
+    busy.value = false;
+}
 async function pay() {
     busy.value = true; error.value = '';
     try {
@@ -79,6 +90,11 @@ async function pay() {
             </template>
         </form>
         <p v-else-if="mine" class="muted">{{ t('c_orgspace.mem_dues_none') }}</p>
+        <template v-if="mine?.repeats">
+            <p class="muted">{{ t('c_zq_connect.du_repeats') }}</p>
+            <Btn type="button" variant="ghost" size="sm" :disabled="busy" @click="stop">{{ t('c_zq_connect.du_stop') }}</Btn>
+        </template>
+        <p v-if="stopped" role="status">{{ t('c_zq_connect.du_stopped') }}</p>
         <p v-if="error" class="field-error" role="alert">{{ error }}</p>
     </div>
 </template>

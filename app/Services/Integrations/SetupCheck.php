@@ -26,7 +26,7 @@ final class SetupCheck
     public const REASONS = [
         'ok', 'not_saved', 'address', 'unreachable', 'refused', 'not_found', 'server', 'sign_in', 'folder',
         'operator_only', 'not_running', 'not_reported', 'waiting', 'no_device', 'no_credential', 'no_tls',
-        'certificate', 'wrong_host', 'no_key', 'not_called', 'other',
+        'certificate', 'wrong_host', 'no_key', 'not_called', 'no_test', 'other',
     ];
 
     /** The node recipes this class checks. Each node recipe in setupRecipes.json is one of them. */
@@ -41,36 +41,57 @@ final class SetupCheck
     public function service(string $userId, string $key): array
     {
         $r = $this->integrations->ping($userId, $key);
+        if ($r['ok'] && (Integrations::provider($key)['reach'] ?? '') === 'stream') {
+            // Work row W-0543: the key is saved and nothing more is known. The page must not say that it works.
+            return ['ok' => true, 'reason' => 'no_test', 'message' => $r['message']];
+        }
 
         return ['ok' => $r['ok'], 'reason' => self::classify($r['ok'], $r['message']), 'message' => $r['message']];
     }
 
-    /** The reason for a ping result, read from the plain sentence the ping gives. */
+    /** The answers that name the code of the service, and the other answers of a ping with their reason. */
+    private const WITH_STATUS = ['The provider answered with :status.', 'The service answered with :status.', 'The endpoint answered with :status.', 'The chat server answered with :status.'];
+
+    private const SENTENCES = [
+        'Not connected.' => 'not_saved',
+        'The endpoint address is not allowed.' => 'address',
+        'The address is not allowed.' => 'address',
+        'The service refused the credential, or the address is not allowed.' => 'address',
+        'The server address or the stream key is not written right. Copy both again from the service.' => 'address',
+        'The service did not answer.' => 'unreachable',
+        'No account is connected, or the provider ended the connection. Use Connect account.' => 'sign_in',
+        'That folder is not readable by the app.' => 'folder',
+        'Zabbix refused the token or the address.' => 'refused',
+        'Cloudflare refused the token.' => 'refused',
+    ];
+
+    /** The reason for a ping result, read from its sentence, in the language the sentence was written in. */
     public static function classify(bool $ok, string $message): string
     {
         if ($ok) {
             return 'ok';
         }
-        if (preg_match('/answered with (\d{3})/', $message, $m)) {
-            $status = (int) $m[1];
+        foreach (\App\Support\Words::of(self::WITH_STATUS) as $line) {
+            // The language file may put the number at any place of the sentence.
+            [$before, $after] = explode(':status', (string) $line, 2) + [1 => ''];
+            if (preg_match('/^'.preg_quote($before, '/').'(\d{3})'.preg_quote($after, '/').'$/u', $message, $m)) {
+                $status = (int) $m[1];
 
-            return match (true) {
-                in_array($status, [401, 403], true) => 'refused',
-                $status === 404 => 'not_found',
-                $status >= 500 => 'server',
-                default => 'other',
-            };
+                return match (true) {
+                    in_array($status, [401, 403], true) => 'refused',
+                    $status === 404 => 'not_found',
+                    $status >= 500 => 'server',
+                    default => 'other',
+                };
+            }
+        }
+        foreach (self::SENTENCES as $line => $reason) {
+            if ($message === (string) __($line)) {
+                return $reason;
+            }
         }
 
-        return match (true) {
-            str_starts_with($message, 'Not connected') => 'not_saved',
-            str_contains($message, 'not allowed') => 'address',
-            str_contains($message, 'did not answer') => 'unreachable',
-            str_contains($message, 'No account is connected') => 'sign_in',
-            str_contains($message, 'not readable') => 'folder',
-            str_contains($message, 'refused') => 'refused',
-            default => 'other',
-        };
+        return 'other';
     }
 
     /**

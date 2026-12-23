@@ -11,12 +11,16 @@ import { arrangement, fitText, insetBoxes, normalizeScene, pictureBox, stripBoxe
 export const broadcast = reactive({
     phase: 'idle', // idle | starting | live | stopping
     info: null, // what the server says about the broadcast
-    error: null,
+    error: null, // a sentence of the server
+    errorKey: null, // or a line of c_zq_connect, for a fault this module found
     layout: 'grid', // grid | speaker | screen (the shared screen with one person in a corner)
     scene: null, // the scene on air: its title strip, name strip and picture choices (lib/broadcastScenes.js)
     muted: false, // sound off in the broadcast only; the call still hears the person
     seconds: 0,
 });
+
+/** A fault of this module: the page says it in the language of the person. */
+const fault = (key) => Object.assign(new Error(key), { key });
 
 let run = null; // everything that must be released at stop
 
@@ -124,18 +128,19 @@ export const allowBroadcast = (refusalId) => post(`/broadcasts/refusals/${refusa
  * @param {() => Array} o.participants  the call's people (useVoiceRoom view models, LiveKit tracks)
  * @param {(identity: string, p: object) => string} o.nameOf
  */
-export async function startBroadcast({ room, jurisdictionId = null, title, accounts, onNode, framing, participants, nameOf, existingId = null, sceneId = null }) {
+export async function startBroadcast({ room, jurisdictionId = null, title, accounts, onNode, framing, participants, nameOf, existingId = null, sceneId = null, screenWord = '' }) {
     if (broadcast.phase !== 'idle') return;
     broadcast.phase = 'starting';
     broadcast.error = null;
+    broadcast.errorKey = null;
     broadcast.seconds = 0;
     const release = [];
     try {
         const mime = MIME.find((m) => window.MediaRecorder?.isTypeSupported(m));
-        if (!mime) throw new Error('This browser cannot record a broadcast.');
+        if (!mime) throw fault('br_no_recorder');
         // Lane scheduled-stream (W-0645): a broadcast a schedule started already exists. This browser sends its picture.
         const { broadcast: info } = existingId
-            ? await fetch(`/broadcasts/${existingId}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('The scheduled broadcast was not found.'); return r.json(); })
+            ? await fetch(`/broadcasts/${existingId}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw fault('br_no_schedule'); return r.json(); })
             : await post('/broadcasts', { room, jurisdiction_id: jurisdictionId, title, accounts, on_node: onNode, framing });
         broadcast.info = info;
         if (sceneId) {
@@ -149,7 +154,7 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
         for (let i = 0; i < 20; i++) {
             const s = await fetch(`/broadcasts/${info.id}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => r.json());
             if (s.broadcast?.relay_ready) break;
-            if (i === 19) throw new Error('The stream server on this box did not answer.');
+            if (i === 19) throw fault('br_no_server');
             await new Promise((ok) => setTimeout(ok, 1000));
         }
 
@@ -191,7 +196,7 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
             mix.gain.value = broadcast.muted ? 0 : 1;
             const screen = people.find((p) => p.screenTrack);
             const items = [];
-            if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: `${nameOf(screen.identity, screen)} · screen` });
+            if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: [nameOf(screen.identity, screen), screenWord].filter(Boolean).join(' · ') });
             const speaking = people.find((p) => p.isSpeaking);
             // The scene decides the arrangement. With a shared screen, the screen layout shows the screen and one person in a corner.
             const sc = broadcast.scene;
@@ -281,13 +286,13 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
                     catch (err) {
                         if (err.status === 410 || err.status === 404) {
                             // After the person's own Stop a piece that was on its way is refused too. That is no fault and no notice.
-                            if (refusalIsNews(run, info.id)) { broadcast.error = 'The broadcast was ended.'; stopBroadcast(true); }
+                            if (refusalIsNews(run, info.id)) { broadcast.errorKey = 'br_ended'; stopBroadcast(true); }
                             return;
                         }
                         await new Promise((ok) => setTimeout(ok, 500));
                     }
                 }
-                if (++failures >= 5) { broadcast.error = 'The box stopped taking the broadcast.'; stopBroadcast(); }
+                if (++failures >= 5) { broadcast.errorKey = 'br_box_stopped'; stopBroadcast(); }
             });
         };
         rec.start(1000);
@@ -300,7 +305,9 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
         release.forEach((f) => f());
         // A scheduled broadcast is not ended here: the schedule notes the missing picture and tries again.
         if (broadcast.info?.id && !existingId) endBroadcast(broadcast.info.id).catch(() => {});
-        broadcast.error = e.message || 'The broadcast could not start.';
+        // A sentence of the server is shown as it is. Every other fault has a line of its own.
+        broadcast.error = e.status && !/^HTTP /.test(e.message) ? e.message : null;
+        broadcast.errorKey = broadcast.error ? null : (e.key ?? 'br_no_start');
         broadcast.info = null;
         broadcast.phase = 'idle';
     }

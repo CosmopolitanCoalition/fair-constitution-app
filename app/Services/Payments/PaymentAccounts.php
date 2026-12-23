@@ -65,14 +65,14 @@ class PaymentAccounts
         }
         $uid = (string) $by->id;
         $id = $old !== null ? (string) $old->id : (string) Str::uuid();
-        DB::transaction(function () use ($old, $id, $uid, $ownerType, $ownerId, $providerId, $clean, $in) {
+        DB::transaction(function () use ($old, $id, $uid, $ownerType, $ownerId, $providerId, $provider, $clean, $in) {
             $keyId = $old?->key_credential_id;
             $signingId = $old?->signing_credential_id;
             if ($clean['key'] !== null) {
-                $keyId = $this->seal($keyId, $uid, $ownerType, $ownerId, $providerId, 'Payment key '.$providerId.' '.substr($id, 0, 8), $clean['key']);
+                $keyId = $this->seal($keyId, $uid, $ownerType, $ownerId, $providerId, __('Payment key :provider :number', ['provider' => $provider->name(), 'number' => substr($id, 0, 8)]), $clean['key']);
             }
             if ($clean['signing'] !== null) {
-                $signingId = $this->seal($signingId, $uid, $ownerType, $ownerId, $providerId, 'Payment signing '.$providerId.' '.substr($id, 0, 8), $clean['signing']);
+                $signingId = $this->seal($signingId, $uid, $ownerType, $ownerId, $providerId, __('Payment signing :provider :number', ['provider' => $provider->name(), 'number' => substr($id, 0, 8)]), $clean['signing']);
             }
             $row = [
                 'mode' => $clean['mode'], 'key_credential_id' => $keyId, 'signing_credential_id' => $signingId,
@@ -183,6 +183,7 @@ class PaymentAccounts
                 'key_hint' => (string) ($hints[(string) $r->key_credential_id] ?? ''), 'signing_set' => $r->signing_credential_id !== null,
                 'client_id' => isset($settings['client_id']) ? (string) $settings['client_id'] : null,
                 'payer_names' => (bool) $r->payer_names, 'notice_url' => url('/pay/notice/'.$r->notice_token),
+                'running' => app(PaymentSubscriptions::class)->running((string) $r->id), // repeat payments that still run at the provider
             ];
         })->values()->all();
     }
@@ -209,6 +210,7 @@ class PaymentAccounts
             'id' => (string) $r->id, 'provider' => (string) $r->provider, 'button' => $r->button_id !== null ? ($names[(string) $r->button_id] ?? null) : null,
             'amount' => Money::show((int) $r->amount_minor, (string) $r->currency), 'provider_ref' => $r->provider_ref,
             'payer_name' => $r->payer_name, 'paid_at' => (string) $r->paid_at,
+            'refunded' => (int) ($r->refunded_minor ?? 0) > 0 ? Money::show((int) $r->refunded_minor, (string) $r->currency) : null,
             'kind' => $r->kind ?? null, // null: a plain payment; gift: a donation (W-1046); dues: membership dues (W-1104)
         ])->values()->all();
     }
