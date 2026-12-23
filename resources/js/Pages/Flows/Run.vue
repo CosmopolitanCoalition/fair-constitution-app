@@ -412,7 +412,7 @@ const flow = computed(() => {
     const id = step.value?.id
     return flowView({
         step: step.value, nav, state, t, cite, chapterText: chapterText.value,
-        next: () => goNext(true), back: goBack, say: (text) => { if (!id || tourRedrawn !== id) say(text) }, blip, contract: props.definition.screens,
+        next: () => goNext(true), back: goBack, say: (text) => { screenLine = { id, text }; if (!id || tourRedrawn !== id) say(text) }, blip, contract: props.definition.screens,
         more: {
             get sound() { return soundState.value },
             get signedIn() { return signedIn.value },
@@ -435,6 +435,8 @@ const tourState = reactive({ status: 'paused', doing: '', summary: '', held: fal
 const tourDraw = ref(0)
 // W-1024: the step the tour drew again with its answer. Its screen said its line at the first look and does not say it twice.
 let tourRedrawn = null
+// W-1024: the line the screen of a step said from its facts. Play and Repeat of the tour say this line, not the short line of the step.
+let screenLine = null
 const tourWatch = ref(readTourWatch())
 const tourListening = ref(false)
 function readTourWatch() {
@@ -484,7 +486,7 @@ function sayAgain() {
 const player = props.tour ? createTourPlayer({
     nav, script: props.tour.script || {}, tour: tourState,
     hooks: {
-        say: () => sayStep(currentCaption()),
+        say: () => sayStep(screenLine && screenLine.id === step.value?.id ? screenLine.text : currentCaption()),
         hush: () => sound.hush(),
         caption: () => caption.value,
         voice: () => voiceOn.value && heard.value,

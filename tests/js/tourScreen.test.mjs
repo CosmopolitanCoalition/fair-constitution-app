@@ -3,7 +3,7 @@
 // W-1024: scripts/ops/fleet/tour_screen.mjs plays the tour on a box screen and keeps one result for each guide.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createLog, parseTourArgs, playTour, stopPath } from '../../scripts/ops/fleet/tour_screen.mjs';
+import { createLog, parseTourArgs, playTour, recordInPage, stopPath } from '../../scripts/ops/fleet/tour_screen.mjs';
 
 /* A tour of guides, each { stop, steps, silent, stuck }. A step shows for three looks; time moves 400 ms a look. */
 function box(guides, { reload = false } = {}) {
@@ -77,7 +77,7 @@ test('a part of the tour ends after its number of guides, also when the last one
 
 test('an answer that moves the progress bar stays the same step, and a page that never answers does not end the run', async () => {
     const log = createLog('one');
-    for (const [title, progress, speaking] of [['How', 40, true], ['How', 38, false], ['How', 40, false], ['Next', 47, true]]) log.look({ title, progress, caption: 'x', caption_shown: true, speaking }, 400);
+    for (const [title, progress, speaking] of [['How', 40, true], ['How', 38, false], ['How', 40, false], ['Next', 47, true]]) log.look({ title, progress, caption: title, caption_shown: true, speaking }, 400);
     log.look({ title: '', progress: 60, caption: 'x', caption_shown: true, speaking: true }, 400);
     log.look({ title: 'Sample workshop', progress: 60, caption: 'x', caption_shown: true, speaking: false }, 400);
     log.look({ summary: 'Done.', speaking: true }, 400);
@@ -98,6 +98,26 @@ test('a screen that changes its title when its facts come is one step; a new lin
     at('The ballot', 'Open the ballot.', false);
     log.look({ summary: 'Done.', speaking: true }, 400);
     assert.deepEqual([log.result().steps, log.result().faults], [2, ['not said: The ballot']]);
+});
+
+test('the page keeps what it showed, so a line of one second between two questions of the desk counts', async () => {
+    let time = 0, tick = null, starts = 0;
+    const win = { performance: { now: () => time }, setInterval: f => { tick = f; starts++; } };
+    let now = { title: 'A', speaking: false };
+    const ask = () => recordInPage({}, win, () => ({ ...now }));
+    ask();
+    for (const speaking of [false, true, true, false, false]) { now = { title: 'A', speaking }; time += 150; tick(); }
+    assert.deepEqual(ask(), [{ title: 'A', speaking: false, ms: 150 }, { title: 'A', speaking: true, ms: 300 }, { title: 'A', speaking: false, ms: 300 }]);
+    assert.equal(starts, 1);
+
+    // The desk takes the kept looks one after another; it presses nothing on a look that is over.
+    const v = { flow: 'one', walk: null, ready: true, watch: true, title: 'A', progress: 0, caption: 'x', caption_shown: true, summary: '', error: '' };
+    const kept = [{ ...v, paused: true, ms: 100 }, { ...v, paused: false, speaking: true, ms: 1000 }, { ...v, paused: false, title: '', caption: '', summary: 'Done.', speaking: true, ms: 1000 }, { door: true, ms: 0 }];
+    const presses = [];
+    let t = 0;
+    const run = await playTour(args('--from', 'one'), { now: () => t, sleep: async ms => { t += ms; },
+        page: { open: async () => {}, press: async s => presses.push(s), look: async () => kept.shift(), more: () => kept.length > 0 } });
+    assert.deepEqual([run.results[0].ok, run.results[0].voice_s, presses], [true, 2, []]);
 });
 
 test('a guide with no summary, and wrong options', () => {

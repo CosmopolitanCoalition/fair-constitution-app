@@ -82,6 +82,24 @@ export function tourInPage(doc, win) {
     };
 }
 
+/* The page keeps what it showed, so a line of one second between two questions of the desk is not lost. Runs in the page:
+ * starts the record once, and answers what was seen since the last question, each look with its time in ms. */
+export function recordInPage(doc, win, look) {
+    if (!win.__tourRecord) {
+        const r = win.__tourRecord = { seen: [], at: win.performance.now() };
+        r.take = () => {
+            const v = look(doc, win), t = win.performance.now(), ms = Math.min(1000, t - r.at), last = r.seen[r.seen.length - 1];
+            r.at = t;
+            if (last && JSON.stringify({ ...last, ms: 0 }) === JSON.stringify({ ...v, ms: 0 })) last.ms += ms;
+            else r.seen.push({ ...v, ms });
+            if (r.seen.length > 500) r.seen.shift();
+        };
+        win.setInterval(r.take, 150);
+    }
+    win.__tourRecord.take();
+    return win.__tourRecord.seen.splice(0);
+}
+
 /** Collects the looks at one stop of the tour into its result. */
 export function createLog(stop) {
     const steps = [];
@@ -149,14 +167,15 @@ export async function playTour(o, env) {
         await line(r);
     };
     for (;;) {
-        await sleep(400);
-        let v = null;
-        v = await soon(page.look());
+        // The looks the page kept come one after another; the desk waits only when none is left.
+        const behind = page.more?.() ?? false;
+        if (!behind) await sleep(400);
+        const v = await soon(page.look());
         if (!v) {
             if (now() - changedAt > o.stall * 1000) { await end('the page did not answer'); return { results, next: stop, ended: false }; }
             continue;
         }
-        const t = now(), ms = t - lookAt;
+        const t = now(), ms = v.ms ?? t - lookAt;
         lookAt = t;
         const here = stopOf(v);
         if (v.door || (here && here !== stop)) {
@@ -165,8 +184,9 @@ export async function playTour(o, env) {
             if (o.only || (o.guides && results.length >= o.guides) || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
             stop = here; log = createLog(stop); changedAt = t; pressed = 0; pictured = false;
         }
+        const old = page.more?.() ?? false;
         if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end('the guide did not open'); return { results, next: stop, ended: false }; } continue; }
-        if (v.watch === false) { await press('[data-tour="watch"]'); continue; }
+        if (v.watch === false && !old) { await press('[data-tour="watch"]'); continue; }
         if (log.look(v, ms)) changedAt = t;
         if (v.caption !== said) { said = v.caption; changedAt = t; }
         if (v.speaking) {
@@ -175,7 +195,7 @@ export async function playTour(o, env) {
             if (!pictured) { pictured = true; soon(shot(stop), 15000); }
         }
         // The tour waits for its first Play, and again after a full load of the page. After that it plays on by itself.
-        if (v.paused && !v.summary) {
+        if (v.paused && !v.summary && !old) {
             if (++pressed > 5) { await end('Play did not start the guide'); return { results, next: stop, ended: false }; }
             await press('#ft-play');
             await sleep(1000);
@@ -209,9 +229,14 @@ function displayPage(session, sleep) {
         await sleep(400);
         return true;
     };
+    const kept = [];
     return {
         press,
-        look: () => session.call(tourInPage),
+        async look() {
+            if (!kept.length) kept.push(...await session.eval(`(${recordInPage})(document, window, ${tourInPage})`));
+            return kept.shift();
+        },
+        more: () => kept.length > 0,
         async open(path) {
             await session.send('Page.enable');
             const loaded = session.once('Page.loadEventFired', 60000);
