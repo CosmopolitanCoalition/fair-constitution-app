@@ -12,14 +12,15 @@ use App\Services\Sites\SiteRefused;
  */
 class FormBlock extends BaseBlock
 {
-    public const TYPES = ['text', 'email', 'phone', 'long', 'choice'];
+    /** 'place' (W-1050): the person chooses one of the existing places of this box (SiteToolkits::places). */
+    public const TYPES = ['text', 'email', 'phone', 'long', 'choice', 'place'];
 
     public const MAX_FIELDS = 12;
 
     public const MAX_OPTIONS = 12;
 
     /** The most characters a visitor writes in one field of each type. */
-    public const LIMITS = ['text' => 200, 'email' => 200, 'phone' => 40, 'long' => 4000, 'choice' => 80];
+    public const LIMITS = ['text' => 200, 'email' => 200, 'phone' => 40, 'long' => 4000, 'choice' => 80, 'place' => 36];
 
     public function kind(): string
     {
@@ -61,7 +62,20 @@ class FormBlock extends BaseBlock
             $fields[] = ['id' => $id, 'label' => $label, 'type' => $type, 'required' => ! empty($f['required']), 'options' => $options];
         }
 
-        return [
+        // W-1050: the owner marks one form as the toolkit request. It needs one place field, and this box needs a place list.
+        $toolkit = ! empty($input['toolkit']);
+        $placeFields = count(array_filter($fields, fn ($f) => $f['type'] === 'place'));
+        if ($placeFields > 1) {
+            throw new SiteRefused('A form holds one place field.');
+        }
+        if ($toolkit && $placeFields !== 1) {
+            throw new SiteRefused('A toolkit request needs one field of the type "Place".');
+        }
+        if ($placeFields === 1 && app(\App\Services\Sites\SiteToolkits::class)->places() === []) {
+            throw new SiteRefused('This box has no list of places yet. A place field needs the map of this box.');
+        }
+
+        return ($toolkit ? ['toolkit' => true] : []) + [
             'title' => $this->line($input, 'title', 120, 'Give the form a title.'),
             'intro' => $this->line($input, 'intro', 300),
             'button' => $this->line($input, 'button', 40) ?: 'Send',
@@ -76,8 +90,11 @@ class FormBlock extends BaseBlock
         if ($fields === []) {
             return null;
         }
+        $hasPlace = in_array('place', array_column($fields, 'type'), true);
 
         return [
+            // W-1050: the places of a place field: id and name of existing place rows.
+            'places' => $hasPlace ? array_map(fn ($p) => ['id' => $p['id'], 'name' => $p['name']], app(\App\Services\Sites\SiteToolkits::class)->places()) : [],
             'title' => (string) ($data['title'] ?? ''), 'intro' => (string) ($data['intro'] ?? ''),
             'button' => (string) ($data['button'] ?? 'Send'), 'thanks' => (string) ($data['thanks'] ?? ''),
             'fields' => array_map(fn ($f) => [

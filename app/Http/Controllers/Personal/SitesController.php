@@ -328,6 +328,58 @@ class SitesController extends Controller
         });
     }
 
+    /** W-1050: one page of the toolkit requests of the site, for its officers. */
+    public function toolkitRequests(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['state' => 'nullable|string|max:10', 'before' => 'nullable|uuid']);
+
+        return $this->attempt(function () use ($request, $id, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+
+            return $kits->list($site, $d['state'] ?? null, $d['before'] ?? null) + ['view' => $kits->view($site)];
+        });
+    }
+
+    /** W-1050: an officer changes the state of one request, with the tracking code of the parcel. */
+    public function toolkitState(Request $request, string $id, string $toolkit): JsonResponse
+    {
+        $d = $request->validate(['state' => 'required|string|max:10', 'tracking' => 'nullable|string|max:240']);
+
+        return $this->attempt(function () use ($request, $id, $toolkit, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+            $kits->setState($site, (string) $request->user()->id, $toolkit, $d['state'], array_key_exists('tracking', $d) ? (string) $d['tracking'] : null);
+
+            return ['view' => $kits->view($site)];
+        });
+    }
+
+    /** W-1050: an officer orders the toolkit of one approved request from the connected print service. */
+    public function toolkitSend(Request $request, string $id, string $toolkit): JsonResponse
+    {
+        return $this->attempt(function () use ($request, $id, $toolkit) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+
+            return ['said' => $kits->send($site, (string) $request->user()->id, $toolkit), 'view' => $kits->view($site)];
+        });
+    }
+
+    /** W-1050: one chunk of a list of old requests. */
+    public function toolkitImport(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['columns' => 'required|array|max:8', 'columns.*' => 'nullable|string|max:120',
+            'rows' => 'required|array|min:1|max:'.\App\Services\Sites\SiteToolkits::IMPORT_CHUNK, 'rows.*' => 'array|max:60']);
+
+        return $this->attempt(function () use ($request, $id, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+
+            return ['result' => $kits->import($site, $d['columns'], $d['rows']), 'view' => $kits->view($site)];
+        });
+    }
+
     private function attempt(callable $fn): JsonResponse
     {
         try {
@@ -357,6 +409,7 @@ class SitesController extends Controller
             'form_entries_new' => \App\Services\Sites\SiteForms::ready() ? \Illuminate\Support\Facades\DB::table('site_form_entries')->where('site_id', $site->id)->whereNull('read_at')->limit(\App\Services\Sites\SiteForms::MAX_KEPT)->count() : 0,
             'video_subjects' => app(\App\Services\Sites\SiteVideos::class)->subjects((string) $site->owner_type, (string) $site->owner_id),
             'edge' => app(\App\Services\Sites\SiteEdgeCache::class)->view($user, $site),
+            'toolkit' => app(\App\Services\Sites\SiteToolkits::class)->view($site), // W-1050
             'search_services' => app(\App\Services\Sites\SiteSearchServices::class)->view($user, $site), // W-1107
         ];
     }

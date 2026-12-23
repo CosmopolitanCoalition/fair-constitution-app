@@ -334,6 +334,7 @@ class Sites
             DB::table('site_pages')->where('site_id', $site->id)->delete();
             // Wave V: the form entries and the rules of events leave with the site.
             app(SiteForms::class)->removeAll((string) $site->id);
+            app(SiteToolkits::class)->removeAll((string) $site->id); // W-1050
             if (SiteEvents::rulesReady()) {
                 DB::table('site_event_rules')->where('site_id', $site->id)->delete();
             }

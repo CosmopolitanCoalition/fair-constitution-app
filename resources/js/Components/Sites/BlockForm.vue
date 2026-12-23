@@ -36,7 +36,7 @@ function toggleSet(fileId, on) {
 const fileName = (fileId) => props.files.find((f) => f.id === fileId)?.name || '';
 
 /* W-1049: the fields of a form. A choice keeps its answers as lines of text while the owner writes. */
-const FIELD_TYPES = ['text', 'email', 'phone', 'long', 'choice'];
+const FIELD_TYPES = ['text', 'email', 'phone', 'long', 'choice', 'place']; // 'place' (W-1050): one of the places of this box
 const addField = () => { (d.value.fields ||= []).push({ label: '', type: 'text', required: false, options: [] }); };
 const removeField = (i) => { d.value.fields.splice(i, 1); };
 const optionLines = (f) => (f.options || []).join('\n');
@@ -168,8 +168,16 @@ function toggleSubject(sid, on) {
                 <div><button type="button" class="btn btn--ghost btn--sm" @click="removeField(i)">{{ t('c_personal.sit5_field_remove') }}</button></div>
             </fieldset>
             <div><button type="button" class="btn btn--ghost btn--sm" :disabled="(d.fields || []).length >= 12" @click="addField">{{ t('c_personal.sit5_field_add') }}</button></div>
+            <CheckboxField v-model="d.toolkit">{{ t('c_zo_sites.tk_form_is_request') }}</CheckboxField>
+            <p class="muted">{{ t('c_zo_sites.tk_form_hint') }}</p>
             <Field :id="id('form-button')" :label="t('c_personal.sit5_f_form_button')"><template #control="{ id: fid }"><input :id="fid" v-model="d.button" type="text" maxlength="40" class="field-input"></template></Field>
             <Field :id="id('form-thanks')" :label="t('c_personal.sit5_f_form_thanks')"><template #control="{ id: fid }"><input :id="fid" v-model="d.thanks" type="text" maxlength="200" class="field-input"></template></Field>
+        </template>
+
+        <template v-else-if="block.kind === 'toolkitmap'">
+            <p class="muted">{{ t('c_zo_sites.tk_map_note') }}</p>
+            <Field :id="id('toolkitmap-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('toolkitmap-intro')" :label="t('c_personal.sit5_f_form_intro')"><template #control="{ id: fid }"><input :id="fid" v-model="d.intro" type="text" maxlength="300" class="field-input"></template></Field>
         </template>
 
         <template v-else-if="block.kind === 'videos'">

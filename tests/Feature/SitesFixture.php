@@ -20,7 +20,7 @@ trait SitesFixture
 {
     protected function sitesTables(): void
     {
-        foreach (['org_discord_grants', 'org_discord_members', 'site_search_figures', 'account_pictures', 'org_member_months', 'org_seats', 'org_seat_groups', 'site_form_entries', 'site_event_rules', 'organization_files', 'organization_media_libraries', 'personal_events', 'personal_calendars', 'site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
+        foreach (['site_toolkit_requests', 'org_discord_grants', 'org_discord_members', 'site_search_figures', 'account_pictures', 'org_member_months', 'org_seats', 'org_seat_groups', 'site_form_entries', 'site_event_rules', 'organization_files', 'organization_media_libraries', 'personal_events', 'personal_calendars', 'site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
             'feed_reports', 'feed_hides', 'feed_reactions', 'feed_posts', 'feed_circle_members', 'feed_circles',
             'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
             Schema::dropIfExists($table);
@@ -153,7 +153,9 @@ trait SitesFixture
             // Wave O: the marks of the search services and the search figures (W-1107).
             '2027_01_29_120000_site_search_services',
             // Wave O: the Discord role of a membership level (W-1106).
-            '2027_01_29_120100_org_discord_roles'];
+            '2027_01_29_120100_org_discord_roles',
+            // Wave O: the toolkit requests of a site (W-1050).
+            '2027_01_29_120300_site_toolkit_requests'];
     }
 
     protected function person(string $email, ?string $display = null): User

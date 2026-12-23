@@ -50,6 +50,8 @@ class SiteBlocks
         'events' => \App\Services\Sites\Blocks\EventsBlock::class,
         'form' => \App\Services\Sites\Blocks\FormBlock::class,
         'videos' => \App\Services\Sites\Blocks\VideosBlock::class,
+        // Wave O, lane sites (W-1050): the public counts of the toolkit requests by place.
+        'toolkitmap' => \App\Services\Sites\Blocks\ToolkitMapBlock::class,
     ];
 
     /** The most blocks one page holds. */

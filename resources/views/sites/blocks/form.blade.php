@@ -29,6 +29,13 @@
                                 <option value="{{ $option }}">{{ $option }}</option>
                             @endforeach
                         </select>
+                    @elseif ($f['type'] === 'place')
+                        <select name="f[{{ $f['id'] }}]" @if ($f['required']) required @endif>
+                            <option value="">Choose</option>
+                            @foreach ($b['places'] as $place)
+                                <option value="{{ $place['id'] }}">{{ $place['name'] }}</option>
+                            @endforeach
+                        </select>
                     @else
                         <input type="{{ $f['type'] === 'email' ? 'email' : ($f['type'] === 'phone' ? 'tel' : 'text') }}" name="f[{{ $f['id'] }}]" maxlength="{{ $f['max'] }}" @if ($f['required']) required @endif>
                     @endif

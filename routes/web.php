@@ -409,6 +409,11 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     // W-1107: the verification marks of the search services, the search data connection and the figures.
     Route::put('/{id}/search-marks', [$st, 'searchMarks'])->whereUuid('id')->middleware('throttle:30,1,sit-search-marks')->name('sites.search.marks');
     Route::put('/{id}/search-connection', [$st, 'searchConnection'])->whereUuid('id')->middleware('throttle:30,1,sit-search-conn')->name('sites.search.connection');
+    // W-1050: the toolkit requests of a site, for its officers.
+    Route::get('/{id}/toolkit-requests', [$st, 'toolkitRequests'])->whereUuid('id')->middleware('throttle:60,1,sit-toolkit')->name('sites.toolkit.list');
+    Route::post('/{id}/toolkit-requests/import', [$st, 'toolkitImport'])->whereUuid('id')->middleware('throttle:120,1,sit-toolkit-import')->name('sites.toolkit.import');
+    Route::put('/{id}/toolkit-requests/{toolkit}', [$st, 'toolkitState'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:120,1,sit-toolkit-save')->name('sites.toolkit.state');
+    Route::post('/{id}/toolkit-requests/{toolkit}/send', [$st, 'toolkitSend'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:30,1,sit-toolkit-send')->name('sites.toolkit.send');
     Route::post('/{id}/search-figures', [$st, 'searchFigures'])->whereUuid('id')->middleware('throttle:6,1,sit-search-figures')->name('sites.search.figures');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
