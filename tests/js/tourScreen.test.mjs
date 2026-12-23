@@ -198,6 +198,30 @@ test('record mode: a tour gives one video for each branch of each guide, named i
     assert.equal('video' in plain.results[0], false);
 });
 
+test('record mode: the next guide is kept while the video of the last one is still made, and a full disk does not end the tour', async () => {
+    const d = fakeIo(), events = [];
+    const b = box([{ stop: 'one', steps: 2 }, { stop: 'two', steps: 2 }, { stop: 'three', steps: 1 }]);
+    // ffmpeg needs real time. The tour of the box does not wait for it.
+    d.io.encode = async () => { await new Promise(r => setImmediate(r)); events.push('made'); return true; };
+    const rec = createRecorder({ dir: 'out', fps: 4 }, d.io), begin = rec.begin, look = b.env.page.look;
+    rec.begin = (stop, t) => { events.push(stop); begin(stop, t); };
+    b.env.page.look = async () => { rec.frame(Buffer.from('p'), b.env.now()); return look(); };
+    b.env.record = rec;
+    const run = await playTour(args('--from', 'one', '--record', 'out'), b.env);
+    assert.deepEqual(events, ['one', 'two', 'three', 'made', 'made', 'made']);
+    assert.deepEqual(run.results.map(r => [r.stop, r.ok, r.video.file]), [['one', true, 'one.mp4'], ['two', true, 'two.mp4'], ['three', true, 'three.mp4']]);
+    assert.deepEqual(b.lines.map(l => l.stop), ['one', 'two', 'three']);
+
+    const full = fakeIo(), c = box([{ stop: 'one', steps: 1 }, { stop: 'two', steps: 1 }]);
+    full.io.write = async () => { throw new Error('no space left'); };
+    const bad = createRecorder({ dir: 'out', fps: 4 }, full.io), see = c.env.page.look;
+    c.env.page.look = async () => { bad.frame(Buffer.from('p'), c.env.now()); return see(); };
+    c.env.record = bad;
+    const played = await playTour(args('--from', 'one', '--record', 'out'), c.env);
+    assert.equal(played.ended, true);
+    for (const r of played.results) assert.deepEqual([r.ok, r.video.file, r.video.fault], [true, null, 'the pictures could not be kept: no space left']);
+});
+
 test('record mode: the options, and the driver session gives every picture to a listener', async () => {
     const o = args('--from', 'one', '--record', 'out', '--fps', '2', '--width', '960', '--quality', '60');
     assert.deepEqual([o.record, o.fps, o.width, o.quality], ['out', 2, 960, 60]);

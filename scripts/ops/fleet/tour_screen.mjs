@@ -120,20 +120,23 @@ export function ffmpegArgs(list, out, seconds, sound = null) {
  * The recorder of record mode. It keeps the pictures and the screen text of one stop at a time and
  * makes one video file at the end of the stop. `io` does the work on the disk and stands in for it
  * in a test: { mkdir(dir), write(file, data), remove(dir), size(file), encode(args) -> true when the
- * video was made }. Pictures that come while no stop is open are dropped.
+ * video was made }. Pictures that come while no stop is open are dropped. The next stop may begin while
+ * the video of the one before is still made. A disk that refuses a file is a fault in the answer of end():
+ * it never ends the tour.
  *
  * @param {{ dir: string, fps: number, sound?: string, soundStart?: number, soundRate?: number }} o
  */
 export function createRecorder(o, io) {
     let take = null, work = Promise.resolve();
+    const disk = (it, step) => { work = work.then(step).catch(e => { it.broken ??= e.message; }); };
     const gap = 1000 / o.fps;
     const rel = name => `${o.dir}/${name}`;
     return {
         /** A new stop starts at the moment `t`. */
         begin(stop, t) {
             const name = takeName(stop);
-            take = { stop, name, t0: t, frames: [], cues: [], said: '', saidAt: t, dropped: 0 };
-            work = work.then(() => io.mkdir(rel(`${name}.frames`)));
+            take = { stop, name, t0: t, frames: [], cues: [], said: '', saidAt: t, dropped: 0, broken: null };
+            disk(take, () => io.mkdir(rel(`${name}.frames`)));
         },
         /** One picture of the screen. A picture that comes sooner than the gap after the one before is dropped. */
         frame(data, t) {
@@ -142,7 +145,7 @@ export function createRecorder(o, io) {
             if (last && t - last.t < gap * 0.9) { take.dropped++; return false; }
             const file = `${take.name}.frames/${String(take.frames.length + 1).padStart(6, '0')}.jpg`;
             take.frames.push({ file, t });
-            work = work.then(() => io.write(rel(file), data));
+            disk(take, () => io.write(rel(file), data));
             return true;
         },
         /** The text the screen shows now. A new text ends the caption before it. */
@@ -159,18 +162,21 @@ export function createRecorder(o, io) {
             if (it.said) it.cues.push({ text: it.said, from: it.saidAt - it.t0, to: t - it.t0 });
             const seconds = Math.max(0.04, (t - it.t0) / 1000);
             const out = { file: null, captions: `${it.name}.vtt`, seconds: Math.round(seconds * 10) / 10, frames: it.frames.length, dropped: it.dropped, cues: it.cues.length, bytes: 0, sound: false };
-            await work;
-            await io.write(rel(out.captions), vttOf(it.cues));
-            if (!it.frames.length) return { ...out, fault: 'no picture came from the screen' };
-            // The first picture shows from the start of the stop, so the video and the captions keep one clock.
-            const frames = it.frames.map((f, i) => ({ file: f.file, t: i === 0 ? it.t0 : f.t }));
-            await io.write(rel(`${it.name}.ffconcat`), concatList(frames, t));
-            const sound = o.sound && o.soundStart && it.t0 >= o.soundStart ? { file: o.sound, offset: (it.t0 - o.soundStart) / 1000, rate: o.soundRate || 0 } : null;
-            const made = await io.encode(ffmpegArgs(rel(`${it.name}.ffconcat`), rel(`${it.name}.mp4`), seconds, sound));
-            if (!made) return { ...out, fault: 'ffmpeg made no video; the pictures stay beside their list' };
-            await io.remove(rel(`${it.name}.frames`));
-            await io.remove(rel(`${it.name}.ffconcat`));
-            return { ...out, file: `${it.name}.mp4`, bytes: await io.size(rel(`${it.name}.mp4`)), sound: !!sound };
+            try {
+                await work;
+                if (it.broken) return { ...out, fault: `the pictures could not be kept: ${it.broken}` };
+                await io.write(rel(out.captions), vttOf(it.cues));
+                if (!it.frames.length) return { ...out, fault: 'no picture came from the screen' };
+                // The first picture shows from the start of the stop, so the video and the captions keep one clock.
+                const frames = it.frames.map((f, i) => ({ file: f.file, t: i === 0 ? it.t0 : f.t }));
+                await io.write(rel(`${it.name}.ffconcat`), concatList(frames, t));
+                const sound = o.sound && o.soundStart && it.t0 >= o.soundStart ? { file: o.sound, offset: (it.t0 - o.soundStart) / 1000, rate: o.soundRate || 0 } : null;
+                const made = await io.encode(ffmpegArgs(rel(`${it.name}.ffconcat`), rel(`${it.name}.mp4`), seconds, sound));
+                if (!made) return { ...out, fault: 'ffmpeg made no video; the pictures stay beside their list' };
+                await io.remove(rel(`${it.name}.frames`));
+                await io.remove(rel(`${it.name}.ffconcat`));
+                return { ...out, file: `${it.name}.mp4`, bytes: await io.size(rel(`${it.name}.mp4`)), sound: !!sound };
+            } catch (e) { return { ...out, fault: `the video could not be made: ${e.message}` }; }
         },
     };
 }
@@ -259,13 +265,18 @@ export async function playTour(o, env) {
     await page.open(stopPath(o.from));
     let stop = o.from, log = createLog(stop), pressed = 0, changedAt = now(), lookAt = now(), pictured = false, said = '';
     record?.begin(stop, now());
-    const end = async (fault = null) => {
+    let written = Promise.resolve();
+    const end = (fault = null) => {
         const r = { at: new Date(now()).toISOString(), ...log.result(fault) };
         // Record mode: the video of this stop is made now. A stop with no video is a fault of the recording, not of the guide.
-        const video = record ? await record.end(now()) : null;
-        if (video) r.video = video;
-        results.push(r);
-        await line(r);
+        const making = record ? record.end(now()) : null;
+        written = written.then(async () => {
+            const video = await making;
+            if (video) r.video = video;
+            results.push(r);
+            await line(r);
+        });
+        return written;
     };
     for (;;) {
         await sleep(400);
@@ -279,7 +290,9 @@ export async function playTour(o, env) {
         lookAt = t;
         const here = stopOf(v);
         if (v.door || (here && here !== stop)) {
-            await end();
+            // The tour plays on by itself. In record mode the next guide is kept from this moment, while the video of the last one is made.
+            const closing = o.only || v.door || !record || t - began > o.minutes * 60000;
+            if (closing) await end(); else end().catch(() => {});
             if (v.door) return { results, next: null, ended: true };
             if (o.only || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
             stop = here; log = createLog(stop); changedAt = t; pressed = 0; pictured = false;
