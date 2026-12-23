@@ -51,11 +51,15 @@ class BackupStatus
                 'region' => $o['region'] ?? null, 'prefix' => $o['prefix'] ?? null, 'has_secret' => (bool) $target->secret_id];
         }
 
-        // The whole-database backup is started by the operator and stays on this box, so it has no check or delivery line.
+        // The whole-database backup is started by the operator, or weekly when that was chosen (DatabasePlan).
         $dir = $this->store->newest('database');
         $manifest = $dir ? $this->store->manifest($dir) : null;
         $database = $dir ? ['name' => basename($dir), 'made_at' => $manifest['made_at'] ?? null, 'bytes' => $this->store->bytes($dir),
             'tables' => count((array) ($manifest['written'] ?? [])), 'left_out' => count((array) ($manifest['left_out'] ?? []))] : null;
+        if ($database !== null) {
+            $test = $ready ? $this->last('restore', 'database') : null;
+            $database['last_test'] = $test ? ['status' => $test->status, 'backup' => $test->backup, 'at' => $this->iso($test->finished_at), 'detail' => $manage ? $test->detail : null] : null;
+        }
 
         return ['ready' => $ready, 'can_manage' => $manage, 'target_set' => (bool) $target, 'target' => $shown, 'kinds' => $kinds, 'database' => $database,
             'make' => $this->make($ready, $manage, $kinds[0] ?? null)];

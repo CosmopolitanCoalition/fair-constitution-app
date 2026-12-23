@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Elections;
 
+use App\Domain\Ballots\BallotBox;
 use App\Domain\Ballots\BallotReceiptHolder;
 use App\Domain\Ballots\ReceiptFlash;
 use App\Domain\Engine\ConstitutionalEngine;
@@ -10,7 +11,6 @@ use App\Domain\Forms\Support\RaceFootprint;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\StvRoundPresenter;
 use App\Jobs\Elections\RankedStandingsRollupJob;
-use App\Models\Ballot;
 use App\Models\BallotEnvelope;
 use App\Models\Candidacy;
 use App\Models\Election;
@@ -130,7 +130,7 @@ class BallotController extends Controller
      * time; the cache holds
      * only candidacy ids + counts. Returns null when no aggregate exists yet.
      *
-     * @return array{ballotsSoFar: int, quotaIfClosedNow: int, top: list<array{0: string, 1: int}>, remainderNote: ?string}|null
+     * @return array{ballotsSoFar: int, asOf: ?string, step: int, quotaIfClosedNow: int, top: list<array{0: string, 1: int}>, remainderNote: ?string}|null
      */
     private function liveAggregate(ElectionRace $race): ?array
     {
@@ -155,6 +155,9 @@ class BallotController extends Controller
 
         return [
             'ballotsSoFar'     => (int) $agg['valid'],
+            'asOf'             => $agg['as_of'] ?? null,
+            // W-0759: the preview changes only after this many new ballots.
+            'step'             => BallotBox::SMALLEST_CROWD,
             'quotaIfClosedNow' => (int) $agg['quota'],
             'top'              => $top,
             'remainderNote'    => $tail > 0
@@ -255,7 +258,7 @@ class BallotController extends Controller
             ]);
         }
 
-        $ballot = Ballot::query()->where('ballot_hash', $hash)->first(['cast_bucket', 'counted']);
+        $ballot = app(BallotBox::class)->receipt($hash);
 
         if ($ballot === null) {
             return response()->json([
@@ -267,8 +270,8 @@ class BallotController extends Controller
 
         return response()->json([
             'found'       => true,
-            'cast_bucket' => $ballot->cast_bucket?->toIso8601String(),
-            'counted'     => (bool) $ballot->counted,
+            'cast_bucket' => $ballot['cast_bucket']?->toIso8601String(),
+            'counted'     => $ballot['counted'],
         ]);
     }
 

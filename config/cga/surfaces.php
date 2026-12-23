@@ -862,7 +862,7 @@ return [
             ['id' => 'F-LEG-018', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §3: conversion to elected, dual supermajority (legislature + constituent jurisdictions)'],
             // Lane court-paths: dissolution by the legislature that created the court, same vote as creation.
             ['id' => 'F-LEG-044', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §1: the creating legislature dissolves its court by the same vote that created it'],
-            ['id' => 'F-LEG-054', 'availableTo' => ['R-09'], 'citation' => 'Art. II §2: the legislature adopts a map of its court, of itself or of a municipal area, ordinary majority of all serving members in each chamber'],
+            ['id' => 'F-LEG-054', 'availableTo' => ['R-09'], 'citation' => 'Art. II §2: the legislature adopts a map of its court by two thirds of all serving members in each chamber, and a map of itself or of a municipal area by the ordinary majority'],
         ],
         'clocks'    => ['CLK-09', 'CLK-10', 'CLK-15', 'CLK-16'],
         'citation'  => 'Appointed judiciary · panels ≥3 odd, full court for major questions · Art. IV §2; Art. IV §4 · CLK-16',

@@ -114,6 +114,7 @@ class BallotKeyRewrapService
         // not exactly key-length — a malformed bundle never reaches the row.
         $candidate = BallotCrypto::wrapDataKey($rawDataKey, $localKek);
         $prior = $election->ballot_key_wrapped;
+        $priorPublic = $election->ballot_public_key;
 
         $races = $election->races()->get();
 
@@ -121,7 +122,8 @@ class BallotKeyRewrapService
             return DB::transaction(function () use ($election, $candidate, $prior, $rawDataKey, $localKek, $races, $toClusterId, $fromClusterId): ElectionBallotKeyRewrap {
                 // Tentatively adopt the re-wrapped key. The count path re-reads
                 // ballot_key_wrapped FROM THE ROW, so it must be persisted to verify.
-                $election->forceFill(['ballot_key_wrapped' => $candidate])->save();
+                // The public half always comes from the key itself (W-0762), so a cast here closes with the half this node can open.
+                $election->forceFill(['ballot_key_wrapped' => $candidate, 'ballot_public_key' => BallotCrypto::publicKeyOf($rawDataKey)])->save();
 
                 $verified = [];
                 $opened = 0; // ballots of uncounted races that opened under the re-wrapped key
@@ -197,6 +199,7 @@ class BallotKeyRewrapService
             // The transaction rolled back → the row's ballot_key_wrapped is the prior
             // value again. Realign the in-memory model and re-throw.
             $election->ballot_key_wrapped = $prior;
+            $election->ballot_public_key = $priorPublic;
 
             throw $e;
         }

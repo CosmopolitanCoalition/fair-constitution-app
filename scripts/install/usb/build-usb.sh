@@ -43,6 +43,11 @@
 #                           stick starts only a PC of that type
 #   CGA_USB_ARCH_DIR        the installer folder of the Debian image (default install.amd, and
 #                           install.a64 for arm64)
+#   CGA_USB_PAYLOAD_ONLY    1: write only the files of the stick (<stage>/statecraft, with their
+#                           checksum list) and no image. No Debian image is asked. The Raspberry
+#                           Pi card (scripts/install/pi/build-pi.sh, W-0815) carries the same files
+#   CGA_USB_BOARD           pi: the files are for a Raspberry Pi card. The first start then leaves
+#                           the network and the package sources of Raspberry Pi OS as they are
 #   CGA_USB_LIVE            1: make the live system first (build-live.sh). The live system is added
 #                           to the image whenever its files are in <stage>/live, with a second
 #                           line in the boot menu: "Try Statecraft (no change to this PC)" (W-0814)
@@ -74,6 +79,8 @@ case "$ARCH" in arm64) ARCH_DIR=install.a64 ;; *) ARCH_DIR=install.amd ;; esac
 ARCH_DIR="${CGA_USB_ARCH_DIR:-$ARCH_DIR}"
 APP_CONTAINER="${CGA_USB_APP_CONTAINER:-fc_app}"
 LIGHT="${CGA_USB_LIGHT:-1}"
+PAYLOAD_ONLY="${CGA_USB_PAYLOAD_ONLY:-0}"
+BOARD="${CGA_USB_BOARD:-}"
 DEB_IMAGE="${CGA_USB_DEBIAN_IMAGE:-debian:13}"
 P="$STAGE/statecraft"
 STEPS=7
@@ -90,11 +97,14 @@ sha() { sha256sum "$1" | cut -d' ' -f1; }
 [[ $ARCH == amd64 || $ARCH == arm64 ]] || die 2 "CGA_USB_ARCH is amd64 or arm64"
 [[ $SUDO_MODE == firstboot || $SUDO_MODE == keep ]] || die 2 "CGA_USB_SUDO is firstboot or keep"
 [[ $ARCH_DIR =~ ^install\.[a-z0-9]{1,8}$ ]] || die 2 "CGA_USB_ARCH_DIR is not an installer folder name"
+[[ -z $BOARD || $BOARD == pi ]] || die 2 "CGA_USB_BOARD is pi or empty"
 
 # -- 1. the programs and the Debian image -------------------------------------------------------
 step 1 "Checking the programs and the Debian image"
-[ -n "$ISO" ] || die 2 "set CGA_DEBIAN_ISO to the Debian 13 installer image"
-[[ $ISO_SHA =~ ^[0-9a-f]{64}$ ]] || die 2 "set CGA_DEBIAN_ISO_SHA256 to the sha256 of the Debian image (64 hex digits, from the SHA256SUMS of debian.org)"
+if [ "$PAYLOAD_ONLY" != 1 ]; then
+  [ -n "$ISO" ] || die 2 "set CGA_DEBIAN_ISO to the Debian 13 installer image"
+  [[ $ISO_SHA =~ ^[0-9a-f]{64}$ ]] || die 2 "set CGA_DEBIAN_ISO_SHA256 to the sha256 of the Debian image (64 hex digits, from the SHA256SUMS of debian.org)"
+fi
 for tool in docker git tar sha256sum; do
   command -v "$tool" >/dev/null 2>&1 || die 2 "the program $tool is missing"
 done
@@ -113,8 +123,10 @@ if [ -z "$APP_DIR_BOX" ]; then
   APP_DIR_BOX="/srv/statecraft/${project:-app}"
 fi
 [[ $APP_DIR_BOX =~ ^/[A-Za-z0-9._/-]{1,200}$ && $APP_DIR_BOX != *..* ]] || die 2 "CGA_USB_APP_DIR is not a plain folder"
-[ -f "$ISO" ] || die 2 "no Debian image at $ISO"
-[ "$(sha "$ISO")" = "$ISO_SHA" ] || die 3 "the Debian image differs from CGA_DEBIAN_ISO_SHA256: refused"
+if [ "$PAYLOAD_ONLY" != 1 ]; then
+  [ -f "$ISO" ] || die 2 "no Debian image at $ISO"
+  [ "$(sha "$ISO")" = "$ISO_SHA" ] || die 3 "the Debian image differs from CGA_DEBIAN_ISO_SHA256: refused"
+fi
 
 # -- 2. the code must be ready ------------------------------------------------------------------
 step 2 "Checking that the code is ready: the libraries and the built interface"
@@ -161,6 +173,7 @@ if [ "$DRY" != 1 ]; then
   tr -d '\r' < "$HERE/../light_lib.sh" > "$P/light_lib.sh" || die 4 "the file light_lib.sh is missing"
   printf 'ACCOUNT=%s\nAPP_DIR=%s\nSUDO_MODE=%s\nHOSTNAME=%s\n' "$ACCOUNT" "$APP_DIR_BOX" "$SUDO_MODE" "$HOSTNAME_BOX" > "$P/usb.conf"
   [ "$LIGHT" != 1 ] || printf 'LIGHT_VERSION=%s\n' "$VERSION" >> "$P/usb.conf"
+  [ -z "$BOARD" ] || printf 'BOARD=%s\n' "$BOARD" >> "$P/usb.conf"
   # The code: the tracked files of this commit, the installed libraries and the built interface.
   # .env, storage/app and every other untracked file stay on this box.
   if [ ! -f "$STAGE/marks/code-$COMMIT.done" ] || { [ "$LIGHT" = 1 ] && [ ! -f "$STAGE/marks/light-$COMMIT.done" ]; }; then
@@ -263,7 +276,7 @@ fi
 step 6 "Collecting the Debian packages the box installs with no network"
 PKGS="$(grep -Ev '^[[:space:]]*(#|$)' "$HERE/packages.list" | tr -d '\r' | tr '\n' ' ')"
 if [ -n "${CGA_USB_DEBS_DIR:-}" ]; then
-  [ -f "$CGA_USB_DEBS_DIR/Packages" ] || [ -f "$CGA_USB_DEBS_DIR/Packages.gz" ] || die 2 "CGA_USB_DEBS_DIR holds no package list (Packages)"
+  [ "$DRY" = 1 ] || [ -f "$CGA_USB_DEBS_DIR/Packages" ] || [ -f "$CGA_USB_DEBS_DIR/Packages.gz" ] || die 2 "CGA_USB_DEBS_DIR holds no package list (Packages)"
   run cp -R "$CGA_USB_DEBS_DIR/." "$P/debs/"
 elif [ "$DRY" = 1 ] || [ ! -f "$P/debs/Packages" ]; then
   # A Debian 13 container downloads the packages and what they need, and writes the package list.
@@ -298,6 +311,13 @@ if [ "$DRY" != 1 ]; then
   ( cd "$P" && find . -type f ! -name PAYLOAD.sha256 | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do
       printf '%s  %s\n' "$(sha "$f")" "$f"
     done ) > "$STAGE/PAYLOAD.sha256.new" && mv -f "$STAGE/PAYLOAD.sha256.new" "$P/PAYLOAD.sha256"
+fi
+if [ "$PAYLOAD_ONLY" = 1 ]; then
+  [ "$DRY" = 1 ] && say "[dry run] the files would be written under $P; no image is made (CGA_USB_PAYLOAD_ONLY=1)" \
+    || say "The files are at $P, with the checksum list PAYLOAD.sha256. No image is made (CGA_USB_PAYLOAD_ONLY=1)."
+  exit 0
+fi
+if [ "$DRY" != 1 ]; then
   mkdir -p "$STAGE/boot" "$(dirname "$OUT")"
   LINE="auto=true priority=critical locale=en_US.UTF-8 keymap=us preseed/file=/cdrom/statecraft/preseed.cfg"
   TITLE="Install Statecraft (erases the first disk of this PC)"

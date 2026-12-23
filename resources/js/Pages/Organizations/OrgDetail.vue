@@ -324,9 +324,9 @@ function revokeGrant(grantId) {
 }
 
 /* ---------------------------------------------- join (F-IND-013 / F-IND-014) */
-const membershipForm = useForm({ kind: null });
+const membershipForm = useForm({ kind: null, level_id: '' }); // W-1104: the level the person asks for
 function submitMembership() {
-    membershipForm.post(`/organizations/${props.organization.id}/memberships`, { preserveScroll: true });
+    membershipForm.transform((d) => ({ ...d, level_id: d.level_id || null })).post(`/organizations/${props.organization.id}/memberships`, { preserveScroll: true });
 }
 
 const workerForm = useForm({ contract_terms: '' });
@@ -467,7 +467,7 @@ function contractStatusBadge(contract) {
                 <!-- Join: membership. -->
                 <section class="frame-card" aria-labelledby="org-join-h">
                     <div class="frame-card-head"><h2 id="org-join-h">{{ t('c_institutions.org_detail.become_member_title', 'Become a member') }}</h2></div>
-                    <JoinLevels :organization-id="organization.id" />
+                    <JoinLevels v-model="membershipForm.level_id" :organization-id="organization.id" :choose="!myMembership && can.join" :member="myMembership?.status === 'active'" />
                     <p v-if="myMembership" class="org-state" role="status">
                         <span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_institutions.org_detail.member_banner_title', 'You are a member.') }}</span>
                         <span>{{ t('c_orgspace.membership_line', { kind: stateWord('kind', myMembership.kind), state: stateWord('join', myMembership.status) }) }}</span>

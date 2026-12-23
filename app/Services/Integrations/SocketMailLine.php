@@ -6,7 +6,7 @@ namespace App\Services\Integrations;
  * Lane setup-recipes (W-0561). A mail server line over a network socket. The certificate of the
  * server is verified against its host name. Every wait is bounded by the timeout.
  */
-final class SocketMailLine implements MailLine
+final class SocketMailLine implements MailDataLine
 {
     /** @param  resource  $stream */
     private function __construct(private $stream) {}
@@ -36,6 +36,27 @@ final class SocketMailLine implements MailLine
         $line = @fgets($this->stream, 4096);
 
         return $line === false ? null : rtrim($line, "\r\n");
+    }
+
+    public function readBytes(int $count): ?string
+    {
+        $out = '';
+        $empty = 0;
+        while (strlen($out) < $count) {
+            $piece = @fread($this->stream, min(65536, $count - strlen($out)));
+            $state = stream_get_meta_data($this->stream);
+            if ($piece === false || ($piece === '' && ($state['timed_out'] || $state['eof'] || ++$empty > 50))) {
+                return null; // Closed, or no byte came within the timeout.
+            }
+            $out .= $piece;
+        }
+
+        return $out;
+    }
+
+    public function patience(int $seconds): void
+    {
+        stream_set_timeout($this->stream, max(1, $seconds));
     }
 
     public function startTls(): bool

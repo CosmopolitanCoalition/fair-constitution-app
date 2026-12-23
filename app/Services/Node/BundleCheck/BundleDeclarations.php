@@ -71,6 +71,17 @@ class BundleDeclarations
             'needs' => [],
             'data' => ['./storage/app/relay'],
         ],
+        // The TLS service of the home network (W-0673). It reads the certificate folder and nothing else of the app.
+        'direct_path' => [
+            'kind' => 'container',
+            'image' => 'nginx:1.27-alpine',
+            'ports' => ['${TLS_HOST_PORT:-443}:443', '${LIVEKIT_WSS_PORT:-7443}:7443'],
+            'volumes' => ['./docker/nginx/tls-proxy.conf:/etc/nginx/conf.d/default.conf:ro', './docker/nginx/tls-app.inc:/etc/nginx/tls-app.inc:ro',
+                './docker/nginx/tls-calls.inc:/etc/nginx/tls-calls.inc:ro', './docker/nginx/tls-proxy-run.sh:/tls-proxy-run.sh:ro', './storage/app/mesh-tls:/certs:ro'],
+            'environment' => [],
+            'needs' => ['nginx'],
+            'data' => [],
+        ],
         // The home file share (lane home-shares, W-0729). The image is built on the box from docker/folders.
         'file_share' => [
             'kind' => 'container',

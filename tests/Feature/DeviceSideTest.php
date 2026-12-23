@@ -154,6 +154,50 @@ class DeviceSideTest extends TestCase
         $this->assertSame(1, DB::table('api_keys')->count());
     }
 
+    public function test_the_box_of_a_display_is_told_which_display_is_its_own(): void
+    {
+        // W-0741. The start program of a display box puts the box code of its box into the pair address. When a display
+        // opens in that browser the node hands the code and the id of the display's key to the device service of the box.
+        config(['services.device.url' => 'http://box.test:8765', 'services.device.token' => 'test-device-token']);
+        \Illuminate\Support\Facades\Http::fake(['box.test:8765/display' => \Illuminate\Support\Facades\Http::response(['display_key' => 'set'], 200)]);
+        $code = str_repeat('ab', 16);
+        $ann = $this->person('ann@example.test');
+
+        // A new screen: the code comes with the pair page, the claim goes out when the person approved.
+        $this->get('/pair?kind=tv&box='.$code)->assertOk();
+        \Illuminate\Support\Facades\Http::assertNothingSent();
+        $d = $this->screen();
+        $this->approveFor($ann, $d['code']);
+        $key = (string) $this->ask($d['poll_token'])->assertOk()->assertJsonMissingPath('box')->getCookie(DeviceDisplay::COOKIE)->getValue();
+        $keyId = (string) DB::table('api_keys')->value('id');
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->url() === 'http://box.test:8765/display' && $r->hasHeader('X-Device-Token', 'test-device-token')
+            && $r['code'] === $code && $r['display'] === $keyId && ! str_contains($r->body(), $key));
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        // The code is used once in a browser session.
+        $this->assertNull(session('pair_box_code'));
+
+        // After a restart the screen opens the pair address again, with the code. The cookie opens the display and the box is told again.
+        $this->freshBrowser();
+        $this->withCookie(DeviceDisplay::COOKIE, $key)->get('/pair?kind=tv&box='.$code)->assertRedirect('/workspace');
+        \Illuminate\Support\Facades\Http::assertSentCount(2);
+
+        // No code, or a value that is not a box code: the box is not called. The display opens as before.
+        foreach (['', '&box=short', '&box='.str_repeat('Z', 32), '&box[]=x'] as $more) {
+            $this->freshBrowser();
+            $this->withCookie(DeviceDisplay::COOKIE, $key)->get('/pair?kind=tv'.$more)->assertRedirect('/workspace');
+        }
+        \Illuminate\Support\Facades\Http::assertSentCount(2);
+
+        // A box that does not answer changes nothing for the person.
+        \Illuminate\Support\Facades\Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('no answer'));
+        $this->freshBrowser();
+        $this->withCookie(DeviceDisplay::COOKIE, $key)->get('/pair?kind=tv&box='.$code)->assertRedirect('/workspace')->assertSessionHas('kiosk', true);
+
+        // A node with no device service calls nothing.
+        config(['services.device.url' => null]);
+        $this->assertFalse(app(\App\Services\Display\BoxHelper::class)->claim($code, $keyId));
+    }
+
     public function test_a_paired_screen_signs_in_again_by_its_cookie_until_the_device_is_removed(): void
     {
         $ann = $this->person('ann@example.test');

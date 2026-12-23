@@ -106,6 +106,17 @@ class BundlePrograms
             'bundles' => [],
             'estimate_mb' => 40,
         ],
+        // W-0673: port 443 on the home network. The TLS service serves each name that has a certificate on this box.
+        'direct_path' => [
+            'name' => 'Secure address at home',
+            'note' => 'Answers on port 443 with the certificates of this box, so phones and computers at home reach it directly.',
+            'profile' => 'tls',
+            'services' => ['tlsproxy'],
+            'folders' => [],
+            'probe' => ['host' => 'tlsproxy', 'port' => 443],
+            'bundles' => [],
+            'estimate_mb' => 20,
+        ],
         // Lane node-mail (W-0501): Postfix in its own container. It takes mail for the node's domains only and hands it to the app.
         'mail_server' => [
             'name' => 'Mail server',

@@ -123,6 +123,8 @@ final class ExoWorlds
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
             'status' => Election::STATUS_RANKED_OPEN, 'trigger' => 'scheduled', 'election_board_id' => $board, 'legislature_id' => $legislature,
             'ranked_opens_at' => $now->copy()->subDays(7), 'ranked_closes_at' => $now->copy()->subMinute(), 'created_at' => $now, 'updated_at' => $now]);
+        // The step that opens a vote makes its ballot key (W-0762).
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(Election::query()->findOrFail($election));
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seat_kind' => 'type_b',
             'seats' => $seats, 'finalist_count' => count($candidates), 'electorate_type' => 'residents', 'status' => Election::STATUS_RANKED_OPEN,
             'created_at' => $now, 'updated_at' => $now]);

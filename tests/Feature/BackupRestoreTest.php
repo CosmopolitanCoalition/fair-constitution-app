@@ -11,6 +11,13 @@ use App\Services\Backup\FilesBackup;
 use App\Services\Backup\FilesRestoreCheck;
 use App\Services\Backup\PeopleBackup;
 use App\Services\Backup\PeopleRestore;
+use App\Services\Backup\DatabasePlan;
+use App\Services\Backup\DatabaseRestore;
+use App\Services\Backup\MatrixRestore;
+use App\Services\Backup\BackupAlerts;
+use App\Services\Backup\ScratchDatabase;
+use App\Services\Backup\SealedFile;
+use App\Services\Backup\SealedFolder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -253,7 +260,7 @@ class BackupRestoreTest extends TestCase
         $this->assertFileExists($this->tmp.'/store/uploads/a.txt');
 
         // A changed archive fails the hash check and nothing is taken out.
-        file_put_contents("$dir/files-0001.zip", file_get_contents("$dir/files-0001.zip").'x');
+        file_put_contents("$dir/files-0001.zip.sealed", file_get_contents("$dir/files-0001.zip.sealed").'x');
         $out = $check->run($dir, $this->tmp.'/scratch');
         $this->assertNotSame([], $out['problems']);
         $this->assertSame(0, $out['files']);
@@ -310,13 +317,13 @@ class BackupRestoreTest extends TestCase
 
         $this->assertSame('database', $m['kind']);
         $this->assertSame('not included', $m['schema']);
-        $this->assertSame(['people', 2, 'people/users.jsonl.gz'], [$m['written']['users']['mode'], $m['written']['users']['rows'], $m['written']['users']['file']]);
+        $this->assertSame(['people', 2, 'people/users.jsonl.gz.sealed'], [$m['written']['users']['mode'], $m['written']['users']['rows'], $m['written']['users']['file']]);
         $this->assertSame(5, $m['written']['personal_tasks']['rows']);
-        $this->assertSame(['full', 1, 'tables/task_projects.jsonl.gz'], [$m['written']['task_projects']['mode'], $m['written']['task_projects']['rows'], $m['written']['task_projects']['file']]);
+        $this->assertSame(['full', 1, 'tables/task_projects.jsonl.gz.sealed'], [$m['written']['task_projects']['mode'], $m['written']['task_projects']['rows'], $m['written']['task_projects']['file']]);
         $this->assertArrayHasKey('sim_events', $m['left_out']);
         $this->assertArrayNotHasKey('sim_events', $m['written']);
         $this->assertSame(count($m['written']), count($m['files']));
-        $this->assertStringNotContainsString('world.invalid', (string) gzdecode((string) file_get_contents("$dir/people/users.jsonl.gz")));
+        $this->assertStringNotContainsString('world.invalid', (string) gzdecode((string) file_get_contents(SealedFolder::of($m)->clear($dir, 'people/users.jsonl.gz', $this->tmp.'/open'))));
         $this->assertFileDoesNotExist("$dir/progress.json");
         $this->assertSame([], $store->check($dir));
         $this->assertSame($dir, $store->newest('database'));
@@ -327,7 +334,221 @@ class BackupRestoreTest extends TestCase
         $this->assertSame($store->bytes($dir), $shown['bytes']);
         $this->artisan('backup:database', ['--verify' => $dir])->assertSuccessful();
         $this->artisan('backup:database', ['--plan' => true])->assertSuccessful();
-        file_put_contents("$dir/people/users.jsonl.gz", gzencode("{}\n"));
+        file_put_contents("$dir/people/users.jsonl.gz.sealed", gzencode("{}\n"));
         $this->artisan('backup:database', ['--verify' => $dir])->assertFailed();
+    }
+
+    /** W-1039: the seal of one file: every size comes back, any part is read alone, and a change is refused. */
+    public function test_a_sealed_file_comes_back_whole_and_a_changed_one_does_not_open(): void
+    {
+        $key = str_repeat('k', 32);
+        $f = SealedFile::FRAME;
+        foreach ([0, 1, $f - 1, $f, $f + 1, 2 * $f, 2 * $f + 77] as $size) {
+            $plain = $size ? random_bytes($size) : '';
+            file_put_contents($this->tmp.'/plain', $plain);
+            $facts = SealedFile::seal($this->tmp.'/plain', $this->tmp.'/s', $key, 'id/one');
+            $this->assertSame([filesize($this->tmp.'/s'), hash_file('sha256', $this->tmp.'/s')], [$facts['bytes'], $facts['sha256']]);
+            SealedFile::open($this->tmp.'/s', $this->tmp.'/back', $key, 'id/one');
+            $this->assertSame(hash('sha256', $plain), hash_file('sha256', $this->tmp.'/back'), "size $size");
+        }
+        $stored = (string) file_get_contents($this->tmp.'/s');
+        $part = new SealedFile(fn (int $at, int $n) => substr($stored, $at, $n), strlen($stored), $key, 'id/one');
+        $this->assertSame(substr($plain, $f - 10, 30), $part->read($f - 10, 30));
+        $this->assertSame(substr($plain, -5), $part->read(2 * $f + 72, 500));
+
+        $frame = $f + 32;
+        $m = strlen(SealedFile::MAGIC);
+        $changed = $stored;
+        $changed[$m + 100] = $changed[$m + 100] ^ "\x01";
+        $bad = ['changed' => [$changed, $key, 'id/one'], 'cut' => [substr($stored, 0, $m + 2 * $frame), $key, 'id/one'], 'cut inside' => [substr($stored, 0, -3), $key, 'id/one'],
+            'swapped' => [substr($stored, 0, $m).substr($stored, $m + $frame, $frame).substr($stored, $m, $frame).substr($stored, $m + 2 * $frame), $key, 'id/one'],
+            'another file' => [$stored, $key, 'id/two'], 'another key' => [$stored, str_repeat('x', 32), 'id/one'], 'no seal' => ['clear text', $key, 'id/one'], 'empty' => ['', $key, 'id/one']];
+        foreach ($bad as $name => [$text, $with, $label]) {
+            file_put_contents($this->tmp.'/s', $text);
+            @unlink($this->tmp.'/back');
+            try {
+                SealedFile::open($this->tmp.'/s', $this->tmp.'/back', $with, $label);
+                $this->fail("$name opened");
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString('does not open', $e->getMessage());
+            }
+            $this->assertFileDoesNotExist($this->tmp.'/back');
+        }
+    }
+
+    /** W-1039: a fresh box with another key of its own brings the files back from the delivered copy with the kept key. */
+    public function test_a_fresh_box_restores_the_files_from_the_copy_with_the_kept_key(): void
+    {
+        config(['backup.seal_key' => 'a-made-up-key-of-the-household-box-01']);
+        $dir = app(BackupStore::class)->root('files').'/20270101T000000Z';
+        app(FilesBackup::class)->dump($dir, null, ['private' => $this->tmp.'/store']);
+        $copy = $this->tmp.'/copy/20270101T000000Z';
+        mkdir($copy, 0700, true);
+        array_map(fn ($f) => copy($f, $copy.'/'.basename($f)), glob("$dir/*") ?: []);
+
+        mkdir($this->tmp.'/fresh/uploads', 0700, true);
+        file_put_contents($this->tmp.'/fresh/uploads/a.txt', 'another file of the new box');
+        config(['backup.seal_key' => 'the-other-key-of-the-fresh-box-0002', 'backup.root' => $this->tmp.'/fresh-backups', 'backup.files.stores' => 'private='.$this->tmp.'/fresh']);
+        $args = ['--from' => $copy, '--into' => $this->tmp.'/scratch', '--live' => true, '--no-interaction' => true];
+        $this->artisan('backup:restore-files', $args)->expectsOutputToContain('key does not belong')->assertFailed();
+        $this->assertFileDoesNotExist($this->tmp.'/fresh/uploads/b/c.bin');
+
+        file_put_contents($this->tmp.'/kept-key', 'a-made-up-key-of-the-household-box-01');
+        $this->artisan('backup:restore-files', $args + ['--key-file' => $this->tmp.'/kept-key'])->expectsOutputToContain('1 files written, 0 were there already, 1 left')->assertSuccessful();
+        $this->assertFileEquals($this->tmp.'/store/uploads/b/c.bin', $this->tmp.'/fresh/uploads/b/c.bin');
+        $this->assertSame('another file of the new box', file_get_contents($this->tmp.'/fresh/uploads/a.txt'));
+        $this->assertDirectoryDoesNotExist($this->tmp.'/scratch');
+        $this->artisan('backup:restore-files', $args + ['--key-file' => $this->tmp.'/kept-key'])->expectsOutputToContain('0 files written, 1 were there already, 1 left')->assertSuccessful();
+    }
+
+    /** The Postgres server of a restore, in memory. It records what was loaded and answers with row counts. */
+    private function server(array $counts): ScratchDatabase
+    {
+        $server = new class($counts) extends ScratchDatabase
+        {
+            public array $made = [];
+
+            public array $dropped = [];
+
+            public array $loaded = [];
+
+            public function __construct(public array $counts) {}
+
+            public function make(string $name, string $source, bool $fresh = false): void
+            {
+                $this->guard($name);
+                $this->made[] = $name;
+            }
+
+            public function drop(string $name): void
+            {
+                $this->dropped[] = $name;
+            }
+
+            public function load(string $name, string $archive, array $options = [], ?callable $tick = null): void
+            {
+                $this->loaded[$name][basename($archive)] = is_dir($archive) ? (string) file_get_contents("$archive/toc.dat") : (string) file_get_contents($archive);
+            }
+
+            public function rows(string $name, string $table, string $file, int $batch): int
+            {
+                return $this->counts[$table] = count(gzfile($file));
+            }
+
+            public function sql(string $name, string $file, bool $strict = true): array
+            {
+                $this->loaded[$name][basename($file)] = (string) file_get_contents($file);
+
+                return str_contains($file, 'post') ? ['a rule names a person that is not in the backup'] : [];
+            }
+
+            public function raiseSequences(string $name, array $tables): void {}
+
+            public function counts(string $name, ?array $only = null): array
+            {
+                return $only === null ? $this->counts : array_intersect_key($this->counts, array_flip($only)) + array_fill_keys($only, 0);
+            }
+        };
+        $this->app->instance(ScratchDatabase::class, $server);
+
+        return $server;
+    }
+
+    /** A sealed backup folder with the given clear files. */
+    private function sealed(string $kind, array $files, array $manifest): string
+    {
+        $store = app(BackupStore::class);
+        $dir = $store->root($kind).'/20270101T000000Z';
+        $state = [];
+        $seal = SealedFolder::begin($state);
+        $named = [];
+        foreach ($files as $path => $text) {
+            $store->ensure(dirname("$dir/$path"));
+            file_put_contents("$dir/$path", $text);
+            $named += $seal->put($dir, $path);
+        }
+        $store->writeManifest($dir, $seal->sign($manifest + ['kind' => $kind, 'made_at' => now()->toIso8601String(), 'files' => $named]));
+
+        return $dir;
+    }
+
+    /** W-0511: the chat backup goes into a scratch database and every row count is compared. */
+    public function test_a_chat_backup_is_restored_into_a_scratch_database_and_the_row_counts_are_compared(): void
+    {
+        $dir = $this->sealed('matrix', ['matrix/toc.dat' => 'the list', 'matrix/3001.dat.gz' => 'the rows'],
+            ['databases' => ['matrix' => ['method' => 'pg_dump', 'table_rows' => ['events' => 7, 'rooms' => 2]]]]);
+        $server = $this->server(['events' => 7, 'rooms' => 2]);
+        $this->artisan('backup:restore-matrix', ['--from' => $dir, '--drop' => true])->expectsOutputToContain('Restore check passed')->assertSuccessful();
+        $this->assertSame(['chat_restore_matrix'], $server->made);
+        $this->assertSame(['chat_restore_matrix'], $server->dropped);
+        $this->assertSame('the list', $server->loaded['chat_restore_matrix']['matrix']);
+        $this->assertSame([], glob($this->tmp.'/backups/restore-work/*') ?: []);
+
+        // One row less in the scratch database is a problem with the name of the table.
+        $server->counts['events'] = 6;
+        $out = app(MatrixRestore::class)->run($dir, 'chat_restore');
+        $this->assertSame(['matrix.events: the backup names 7 rows and 6 came back.'], $out['problems']);
+        // A name of a database of this box is refused, and a changed file is refused before anything is made.
+        config(['backup.matrix.databases' => ['chat_restore_matrix']]);
+        $this->artisan('backup:restore-matrix', ['--from' => $dir])->assertFailed();
+        $made = count($server->made);
+        file_put_contents("$dir/matrix/toc.dat.sealed", 'x', FILE_APPEND);
+        $this->artisan('backup:restore-matrix', ['--from' => $dir, '--into' => 'other'])->assertFailed();
+        $this->assertCount($made, $server->made);
+    }
+
+    /** W-0513: a whole-database backup goes back into a scratch database. The monthly test is recorded, and a late one is reported. */
+    public function test_a_database_backup_is_restored_and_the_monthly_test_is_recorded_and_a_late_one_is_reported(): void
+    {
+        $line = (string) gzencode("{\"id\":1}\n{\"id\":2}\n");
+        $dir = $this->sealed('database', ['schema-pre.sql' => 'CREATE', 'schema-post.sql' => 'ALTER', 'tables/things.dump' => 'dumped', 'people/users.jsonl.gz' => $line],
+            ['schema' => ['schema-pre.sql', 'schema-post.sql'], 'written' => [
+                'things' => ['method' => 'pg_dump', 'rows' => 4, 'file' => 'tables/things.dump.sealed'],
+                'users' => ['method' => 'php', 'rows' => 2, 'file' => 'people/users.jsonl.gz.sealed']]]);
+        $server = $this->server(['things' => 4]);
+        $this->artisan('backup:restore-database', ['--from' => $dir])->expectsOutputToContain('2 tables, 6 rows')->assertSuccessful();
+        $this->assertSame([], $server->dropped);
+        $this->assertSame(['schema-pre.sql', 'things.dump', 'schema-post.sql'], array_keys($server->loaded['database_restore']));
+        $this->assertSame('dumped', $server->loaded['database_restore']['things.dump']);
+
+        $this->artisan('backup:restore-database', ['--test' => true])->assertSuccessful();
+        $this->assertSame(['database_restore'], $server->dropped);
+        $plan = app(DatabasePlan::class);
+        $this->assertNotNull($plan->lastTest());
+        $this->assertSame('done', app(BackupStatus::class)->summary(true)['database']['last_test']['status']);
+
+        // Nothing is on the schedule and nothing is late until the owner chose the weekly dump.
+        $this->assertFalse($plan->weekly());
+        $this->assertArrayNotHasKey('database', app(BackupAlerts::class)->limits());
+        config(['backup.database.plan' => 'weekly-dump']);
+        $this->assertTrue($plan->weekly());
+        $this->assertSame(192, app(BackupAlerts::class)->limits()['database']);
+        $this->assertFalse($plan->testLate());
+        $this->travel(36)->days();
+        $this->assertTrue($plan->testLate());
+
+        // A test that loses a row is recorded as failed with the table.
+        $server->counts['things'] = 3;
+        $this->artisan('backup:restore-database', ['--test' => true])->assertFailed();
+        $last = app(BackupStatus::class)->summary(true)['database']['last_test'];
+        $this->assertSame('failed', $last['status']);
+        $this->assertStringContainsString('things: the backup names 4 rows and 3 came back', $last['detail']);
+        $this->assertTrue($plan->testLate());
+    }
+
+    /** W-0511, W-0513: the hours of the schedule, and how many hourly backups a box keeps. */
+    public function test_the_chat_backup_runs_each_hour_and_the_database_entries_wait_for_the_choice(): void
+    {
+        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events());
+        $of = fn (string $command) => $events->first(fn ($e) => str_contains((string) $e->command, $command));
+        $this->assertSame('10 * * * *', $of('backup:matrix')->expression);
+        foreach (['backup:database', 'backup:restore-database'] as $command) {
+            config(['backup.database.plan' => null]);
+            $this->assertFalse($of($command)->filtersPass($this->app), $command);
+            config(['backup.database.plan' => 'weekly-dump']);
+            $this->assertTrue($of($command)->filtersPass($this->app), $command);
+        }
+        $dir = $this->sealed('matrix', ['matrix/toc.dat' => 'the list'], []);
+        $this->assertSame(48, app(BackupStore::class)->keepHourly($dir));
     }
 }

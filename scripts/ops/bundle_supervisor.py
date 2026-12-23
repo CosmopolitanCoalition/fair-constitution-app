@@ -52,6 +52,10 @@ into .env as FOLDERS_PAGE_BIND_ADDRESS. docker-compose.yml publishes port 445 on
 FOLDERS_BIND_ADDRESS when .env sets it, else on FOLDERS_PAGE_BIND_ADDRESS, else on 127.0.0.1: the
 same order as config/folders.php. The app never reads FOLDERS_PAGE_BIND_ADDRESS. Only a plain IPv4
 address is copied. .env is written in place, so it keeps its owner and its mode.
+
+Work row W-0543: before a start of the stream server (profile "broadcast"), a box that has no
+STREAM_SERVER_SECRET gets one, made here from random bytes and written to .env the same way. The app
+and the stream server both read it there. A secret the box has is kept. It is never printed.
 """
 from __future__ import annotations
 
@@ -60,6 +64,7 @@ import ipaddress
 import json
 import os
 import re
+import secrets
 import signal
 import subprocess
 import sys
@@ -71,7 +76,7 @@ POLL_SECONDS = 5
 # The only compose profiles this step starts or stops. The app's own list must stay inside this set.
 # Lane node-mail (W-0501): "mail" is the node mail server.
 # Lane home-shares (W-0729): "folders" is the home file share.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders"}
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
 # only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)
@@ -100,6 +105,8 @@ BASELINE_DEFAULT_FOLDER = "storage/app/baseline"
 # Setup flow S7.4 (W-0781): the file the server tools page writes, and the .env name the host copies it to.
 FOLDERS_NETWORK_FILE = "storage/app/folders-network.json"
 FOLDERS_PAGE_KEY = "FOLDERS_PAGE_BIND_ADDRESS"
+# Work row W-0543: the secret the app and the stream server share.
+STREAM_SECRET_KEY = "STREAM_SERVER_SECRET"
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 BASELINE_POLL_SECONDS = 10
 
@@ -458,6 +465,31 @@ def sync_folders_address(action: str, plan: dict, dry_run: bool = False, root: P
         print(f"[WARN] .env could not be written, the file share keeps its old address: {e}", file=sys.stderr)
 
 
+def ensure_stream_secret(action: str, plan: dict, runner=run, dry_run: bool = False, root: Path | None = None) -> None:
+    """Before a start of the stream server, gives the box the secret the app and the stream server
+    share, when it has none. Any other request changes nothing. The value is never printed."""
+    if action != "start" or plan.get("profile") != "broadcast":
+        return
+    base = root or REPO_ROOT
+    env = base / ".env"
+    if not env.is_file():
+        return
+    held = [ln.split("=", 1)[1].strip().strip('"').strip("'") for ln in env.read_text(errors="replace").splitlines()
+            if ln.startswith(STREAM_SECRET_KEY + "=")]
+    if held and held[-1]:
+        return
+    if dry_run:
+        print(f"[dry-run] would make {STREAM_SECRET_KEY} in .env")
+        return
+    set_env_value(env, STREAM_SECRET_KEY, secrets.token_hex(24))
+    print(f"[..] {STREAM_SECRET_KEY} made in .env")
+    if (base / "bootstrap" / "cache" / "config.php").is_file():
+        # The app reads its settings from a cache on this box: the cache is written again.
+        r = runner(["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"])
+        if r.returncode != 0:
+            raise RuntimeError("the settings of the app could not be read again")
+
+
 def checked_plan(plan: dict) -> dict:
     """Refuses a plan with a profile outside ALLOWED_PROFILES or a name of an unexpected shape."""
     profile = str(plan.get("profile", ""))
@@ -558,6 +590,7 @@ def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
         plan = checked_plan(plan)
         cmd = compose_command(action, plan)
         sync_folders_address(action, plan, dry_run)
+        ensure_stream_secret(action, plan, runner, dry_run)
         for step in prepare_commands(action, plan):
             if dry_run:
                 print("[dry-run] would run:", " ".join(step))

@@ -73,6 +73,9 @@ Route::middleware(['api.key:assistant:chat', 'throttle:60,1,tcs-api-catalog'])->
 Route::middleware(['api.key:approvals:request', 'throttle:20,1,tcs-api-draft'])->post('/assistant/tool-catalog/drafts', [\App\Http\Controllers\Personal\Api\ToolCatalogApiController::class, 'draft']);
 
 Route::middleware('api.key:services:use')->prefix('svc')->group(function () {
+    // W-0677: the node's own routines for the pipelines page. No outside service is called.
+    Route::get('/pipelines', [\App\Http\Controllers\Personal\Api\PipelinesApiController::class, 'index']);
+    Route::get('/pipelines/routines/{id}', [\App\Http\Controllers\Personal\Api\PipelinesApiController::class, 'chart'])->whereUuid('id');
     Route::get('/workflows', [ServicesApiController::class, 'workflows']);
     Route::get('/executions', [ServicesApiController::class, 'executions']);
     Route::get('/workflows/{id}', [ServicesApiController::class, 'workflow']);

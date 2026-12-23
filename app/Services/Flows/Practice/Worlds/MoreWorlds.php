@@ -94,6 +94,8 @@ final class MoreWorlds
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
             'status' => Election::STATUS_RANKED_OPEN, 'trigger' => 'scheduled', 'ranked_opens_at' => $now->copy()->subDay(),
             'ranked_closes_at' => $now->copy()->addDay(), 'created_at' => $now, 'updated_at' => $now]);
+        // The step that opens a vote makes its ballot key (W-0762).
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(Election::query()->findOrFail($election));
         $question = $key('question');
         DB::table('referendum_questions')->insert(['id' => $question, 'jurisdiction_id' => $place, 'origin' => ReferendumQuestion::ORIGIN_PETITION,
             'petition_id' => $petition, 'question' => 'Sample question: shall the sample town open a library on Sundays?',

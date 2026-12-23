@@ -1,0 +1,20 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "eventid": "25",
+   "name": "Linux: Zabbix agent is not available (for 3m)",
+   "severity": "3",
+   "clock": "1798019126",
+   "acknowledged": "0"
+  },
+  {
+   "eventid": "26",
+   "name": "Disk space is low on /testdisk",
+   "severity": "4",
+   "clock": "1798019188",
+   "acknowledged": "1"
+  }
+ ],
+ "id": 1
+}

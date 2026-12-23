@@ -58,6 +58,7 @@ class OrganizationMembershipApplication implements FormHandler
             $actor,
             $org,
             isset($payload['kind']) ? (string) $payload['kind'] : null,
+            isset($payload['level_id']) ? (string) $payload['level_id'] : null,
         );
 
         return [

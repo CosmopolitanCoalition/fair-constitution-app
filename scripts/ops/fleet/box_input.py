@@ -2,8 +2,9 @@
 """box_input.py - a finger, a remote and a keyboard made of software, for the own screen of a box.
 
 kiosk_drive.mjs steers the page through the debugging port of the browser. A display with the browser
-rules on (LOCK_BROWSER=yes, the default) refuses that port: "Target is not inspectable". The rules
-stay on. This file does not touch the browser at all: it makes a touch panel and a keyboard in the
+rules on (LOCK_BROWSER=yes, the default) and no desk tool port set refuses it: "Target is not
+inspectable". The rule is off only while KIOSK_DRIVE_PORT is set (operator ruling 2026-12-23). This
+file needs no port and does not touch the browser at all: it makes a touch panel and a keyboard in the
 kernel (/dev/uinput), so the press goes the way a real finger or a real remote goes: kernel, screen
 session, browser, page. Rows W-0740, W-0628, W-0730.
 

@@ -11,6 +11,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import MembershipTools from '@/Components/Organizations/MembershipTools.vue'; // Wave W (W-1095 to W-1101)
+import DiscordRoles from '@/Components/Organizations/DiscordRoles.vue'; // W-1106
 import { bodyHref, pageHref } from '@/registry/surfaces.js';
 import { csrfHeaders } from '@/lib/csrf';
 
@@ -83,6 +84,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
                         <button type="button" class="btn btn--ghost btn--sm" @click="importList(o)">{{ t('c_orgspace.mem_import_go') }}</button>
                     </details>
                     <MembershipTools v-if="!gone.includes(o.id)" :organization="o" @left="gone = [...gone, o.id]" />
+                    <DiscordRoles v-if="!gone.includes(o.id)" :organization="o" />
                 </li>
             </ul>
         </FrameCard>

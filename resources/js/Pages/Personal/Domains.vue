@@ -100,7 +100,7 @@ async function keepCertificate(d) {
 }
 const removeCertificate = c => { if (window.confirm(t('c_personal.adr_cert_remove_confirm'))) call(`/certificates/${c.id}`, 'DELETE', null, t('c_personal.adr_cert_removed')); };
 /* A certificate's state as a mark and a tone. */
-const certLook = c => (c.state === 'needs_acme' ? ['clock', 'info'] : c.flag === 'expired' ? ['alert-triangle', 'warn'] : c.flag === 'soon' ? ['clock', 'warn'] : ['check', 'ok']);
+const certLook = c => (c.state === 'needs_acme' ? ['clock', 'info'] : c.state === 'revoked' ? ['alert-triangle', 'warn'] : c.flag === 'expired' ? ['alert-triangle', 'warn'] : c.flag === 'soon' ? ['clock', 'warn'] : ['check', 'ok']);
 const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => g.server_id === b.server_id));
 </script>
 
@@ -222,7 +222,8 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                     <li v-for="c in d.certificates" :key="c.id" class="frame-row">
                         <span class="frame-row-main">
                             <span class="frame-chip" :class="'frame-chip--' + certLook(c)[1]"><Icon :name="certLook(c)[0]" size="sm" />
-                                <template v-if="c.state === 'needs_acme'">{{ t('c_personal.adr_cert_waiting') }}</template>
+                                <template v-if="c.state === 'needs_acme'">{{ t(d.delegation ? 'c_personal.adr_cert_waiting_record' : 'c_personal.adr_cert_waiting') }}</template>
+                                <template v-else-if="c.state === 'revoked'">{{ t('c_personal.adr_cert_revoked') }}</template>
                                 <template v-else-if="c.flag === 'expired'">{{ t('c_personal.adr_cert_expired', { date: day(c.expires_at) }) }}</template>
                                 <template v-else-if="c.flag === 'soon'">{{ t('c_personal.adr_cert_soon', { date: day(c.expires_at) }) }}</template>
                                 <template v-else>{{ t('c_personal.adr_cert_good', { date: day(c.expires_at) }) }}</template>
@@ -233,6 +234,12 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                     </li>
                 </ul>
                 <template v-if="d.can_manage">
+                    <!-- W-0498: the one CNAME record that lets this box get and renew the certificate. The DNS key of the domain stays with its holder. -->
+                    <div v-if="d.state === 'verified' && d.delegation" class="wz-form">
+                        <p>{{ t('c_personal.adr_delegation_note') }}</p>
+                        <CopyValue :label="t('c_personal.adr_record_host')" :value="d.delegation.host" />
+                        <CopyValue :label="t('c_personal.adr_delegation_target')" :value="d.delegation.value" />
+                    </div>
                     <div v-if="d.state === 'verified'" class="wz-actions"><Btn variant="secondary" :disabled="busy" @click="askCertificate(d)">{{ t('c_personal.adr_cert_ask') }}</Btn></div>
                     <details class="bx-more">
                         <summary>{{ t('c_personal.adr_cert_have') }}</summary>

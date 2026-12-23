@@ -26,11 +26,14 @@ final class SetupCheck
     public const REASONS = [
         'ok', 'not_saved', 'address', 'unreachable', 'refused', 'not_found', 'server', 'sign_in', 'folder',
         'operator_only', 'not_running', 'not_reported', 'waiting', 'no_device', 'no_credential', 'no_tls',
-        'certificate', 'wrong_host', 'other',
+        'certificate', 'wrong_host', 'no_key', 'not_called', 'other',
     ];
 
     /** The node recipes this class checks. Each node recipe in setupRecipes.json is one of them. */
-    public const NODE = ['public_access', 'call_server', 'stream_server', 'chat_server', 'web_push', 'mail_imap', 'mail_smtp'];
+    public const NODE = ['public_access', 'call_server', 'stream_server', 'chat_server', 'web_push', 'mail_imap', 'mail_smtp', 'alexa'];
+
+    /** The most key rows of one person the Alexa check reads. */
+    private const KEY_LIMIT = 200;
 
     public function __construct(private readonly Integrations $integrations) {}
 
@@ -85,6 +88,7 @@ final class SetupCheck
             'web_push' => $this->webPush($userId),
             'mail_imap' => $this->mailbox($userId, 'imap', (string) ($input['secret_id'] ?? '')),
             'mail_smtp' => $this->mailbox($userId, 'smtp', (string) ($input['secret_id'] ?? '')),
+            'alexa' => $this->alexa($userId),
             default => self::out(false, 'other', 'This setup has no check.'),
         };
     }
@@ -163,6 +167,32 @@ final class SetupCheck
         app(AppNotificationService::class)->enqueue($device, 'test', 'test:'.Str::uuid(), []);
 
         return self::out(true, 'ok', 'A test notification is on its way to your newest device.');
+    }
+
+    /**
+     * Alexa (work rows W-0532, W-0527). The skill of the person calls this box with a key of the person
+     * (scope assistant:alexa). The connection is confirmed when a live key with that scope was used: the
+     * key door writes last_used_at at each call. The check reads the key rows of this person only and
+     * never a key value (only the hash of a key is stored).
+     */
+    private function alexa(string $userId): array
+    {
+        if (! Schema::hasTable('api_keys')) {
+            return self::out(false, 'no_key', 'This box keeps no keys yet.');
+        }
+        $keys = DB::table('api_keys')->where('user_id', $userId)->whereNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->orderByDesc('created_at')->limit(self::KEY_LIMIT)->get(['scopes', 'last_used_at'])
+            ->filter(fn ($k) => in_array('assistant:alexa', json_decode((string) $k->scopes, true) ?: [], true));
+        if ($keys->isEmpty()) {
+            return self::out(false, 'no_key', 'You have no key with the permission assistant:alexa.');
+        }
+        $last = $keys->pluck('last_used_at')->filter()->sort()->last();
+        if ($last === null) {
+            return self::out(false, 'not_called', 'Your Alexa key was never used.');
+        }
+
+        return self::out(true, 'ok', 'The Alexa skill called this box with your key. Last call: '.\Illuminate\Support\Carbon::parse($last)->toDateTimeString().' UTC.');
     }
 
     /** A stored mailbox credential: the node signs in to the mail server one time. */

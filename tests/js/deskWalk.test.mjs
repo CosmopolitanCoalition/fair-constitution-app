@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    SCREENS, MODE_KEY, checkPlan, expectFails, parseWalkArgs, pickTestUser, planFromRoutes, probeVerdict, routeList, run, screenOf,
+    SCREENS, MODE_KEY, checkPlan, expectFails, parseWalkArgs, pickTestUser, planFromRoutes, probeVerdict, routeList, run, screenOf, typeWithOsk,
 } from '../../scripts/ops/fleet/desk_walk.mjs';
 import { UsageError } from '../../scripts/ops/fleet/kiosk_drive.mjs';
 
@@ -47,6 +47,7 @@ function fakeBrowser({ device = 'tv', kept = null, onKey = null, controls = 6, e
                 else if (ex.includes('localStorage.getItem')) { state.storage.push('read'); value = page.kept; }
                 else if (ex.includes('localStorage.setItem')) { page.kept = /setItem\("cga\.deviceMode", "(\w+)"\)/.exec(ex)[1]; state.storage.push(`set ${page.kept}`); value = true; }
                 else if (ex.includes('localStorage.removeItem')) { page.kept = null; state.storage.push('remove'); value = true; }
+                else if (ex.includes('requestSubmit')) { page.path = '/workspace'; value = null; }
                 else if (ex.includes('document.activeElement ===')) value = true;
                 else if (ex.includes('getBoundingClientRect')) value = true;
                 result = { result: { value } };
@@ -59,7 +60,6 @@ function fakeBrowser({ device = 'tv', kept = null, onKey = null, controls = 6, e
                 this.emit('Page.loadEventFired', { timestamp: 1 });
                 result = { frameId: 'F' };
             } else if (msg.method === 'Input.dispatchKeyEvent' && msg.params.type !== 'keyUp') {
-                if (msg.params.key === 'Enter' && page.path === '/login') page.path = '/workspace';
                 onKey?.(msg.params.key, page);
             } else if (msg.method === 'Input.insertText') {
                 state.inserted.push(msg.params.text);
@@ -266,4 +266,23 @@ test('no browser on the port: one line that says what to do', async () => {
     b.env.fetch = async () => { throw new Error('refused'); };
     assert.equal(await run(['routes', '/a'], b.env), 1);
     assert.match(b.last().error, /KIOSK_DRIVE_PORT/);
+});
+
+test('a sign on the other page of the on-screen keyboard is reached through the key that turns the page', async () => {
+    const PAGES = { letters: ['a', 'b'], signs: ['1', '@'] };
+    let shown = 'letters', at = 0;
+    const typed = [];
+    const row = () => [...PAGES[shown], 'symbols'];
+    const session = {
+        call: async () => ({ open: true, keys: row().map((sign, i) => ({ sign, x: i * 100, y: 0, current: i === at })) }),
+        send: async (method, p) => {
+            if (method !== 'Input.dispatchKeyEvent' || p.type === 'keyUp') return;
+            if (p.key === 'ArrowRight') at = Math.min(at + 1, 2);
+            if (p.key === 'ArrowLeft') at = Math.max(at - 1, 0);
+            if (p.key === 'Enter') { if (row()[at] === 'symbols') shown = shown === 'letters' ? 'signs' : 'letters'; else typed.push(row()[at]); }
+        },
+    };
+    const out = await typeWithOsk(session, 'a@b?', 0, async () => {});
+    assert.deepEqual(typed, ['a', '@', 'b']);
+    assert.deepEqual([out.typed_signs, out.not_typed], [3, 1]);
 });

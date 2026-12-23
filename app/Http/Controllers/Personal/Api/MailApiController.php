@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Personal\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -82,7 +83,14 @@ class MailApiController extends Controller
 
     public function drafts(Request $r)
     {
-        return ['data' => DB::table('mail_drafts')->where('user_id', $r->user()->id)->orderByDesc('created_at')->limit(100)->get()];
+        $drafts = DB::table('mail_drafts')->where('user_id', $r->user()->id)->orderByDesc('created_at')->limit(100)->get();
+        // W-0547: a mail that could not leave waits here again. The person reads why.
+        $back = $drafts->where('status', 'pending')->whereNotNull('approved_at')->pluck('id')->all();
+        $why = $back !== [] && Schema::hasTable('node_mail_log')
+            ? DB::table('node_mail_log')->whereIn('draft_id', $back)->where('outcome', 'failed')->orderBy('created_at')->limit(1000)->pluck('note', 'draft_id')
+            : collect();
+
+        return ['data' => $drafts->map(fn ($d) => (array) $d + ['failed_note' => $why[$d->id] ?? null])];
     }
 
     public function createDraft(Request $r)

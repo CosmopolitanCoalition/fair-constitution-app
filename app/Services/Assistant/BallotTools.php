@@ -302,7 +302,7 @@ class BallotTools
      * $choice is the yes or no the person set on a referendum card, when they changed it.
      *
      * @param  list<string>|null  $picked
-     * @return array{ok: bool, waiting: bool, text: string, receipt: ?array{hash: string, salt: string}}
+     * @return array{ok: bool, waiting: bool, text: string, receipt: ?array{hash: string}}
      */
     public function approve(User $user, string $cardId, ?array $picked = null, ?string $choice = null): array
     {
@@ -637,7 +637,7 @@ class BallotTools
      * Casts the ranked ballot as the person, through the call the ballot page makes.
      *
      * @param  list<string>  $ids
-     * @return array{0: bool, 1: string, 2: ?array{hash: string, salt: string}}
+     * @return array{0: bool, 1: string, 2: ?array{hash: string}}
      */
     private function castRanked(User $user, string $raceId, array $ids): array
     {
@@ -651,10 +651,11 @@ class BallotTools
             'rankings' => $ids,
             'jurisdiction_id' => (string) $race->jurisdiction_id,
         ]);
-        // The receipt goes to the person's screen once, as the ballot page shows it. It is stored nowhere.
+        // Ruling ballot-receipt-on-card (2026-12-23, W-0758): the screen gets the fingerprint alone, once, as
+        // the ballot page does. The secret number would prove the vote to a buyer. It ends with this request.
         $receipt = $this->receipts->take();
 
-        return [true, self::CAST_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
+        return [true, self::CAST_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash]];
     }
 
     /**
@@ -756,7 +757,7 @@ class BallotTools
     /**
      * Casts the referendum ballot as the person, through the call the ballot page makes.
      *
-     * @return array{0: bool, 1: string, 2: ?array{hash: string, salt: string}}
+     * @return array{0: bool, 1: string, 2: ?array{hash: string}}
      */
     private function castReferendum(User $user, string $questionId, string $choice): array
     {
@@ -770,10 +771,11 @@ class BallotTools
             'choice' => $choice,
             'jurisdiction_id' => (string) $question->jurisdiction_id,
         ]);
-        // The receipt goes to the person's screen once, as the ballot page shows it. It is stored nowhere.
+        // Ruling ballot-receipt-on-card (2026-12-23, W-0758): the screen gets the fingerprint alone, once, as
+        // the ballot page does. The secret number would prove the vote to a buyer. It ends with this request.
         $receipt = $this->receipts->take();
 
-        return [true, self::REFERENDUM_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
+        return [true, self::REFERENDUM_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash]];
     }
 
     /**

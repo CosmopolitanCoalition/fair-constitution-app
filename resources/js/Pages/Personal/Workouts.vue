@@ -45,10 +45,10 @@ const reload = async () => { st.value = await api('/workspace/workouts/state'); 
 const open = ref(null); // the program read from the server
 const edit = ref(null); // the program being written
 const blankExercise = () => ({ exercise_id: '', name: '', sets: 3, reps: 10, weight_kg: null, seconds: null, rest_seconds: 60, note: '' });
-const newProgram = () => { open.value = null; edit.value = { id: null, name: '', description: '', days: [{ name: t('c_personal.wkm_day_n', { n: 1 }), exercises: [blankExercise()] }] }; };
+const newProgram = () => { open.value = null; edit.value = { id: null, name: '', description: '', days: [{ name: t('c_personal.wkm_day_n', { n: 1 }), rounds: 1, exercises: [blankExercise()] }] }; };
 const openProgram = id => act(async () => { open.value = (await api(`/workspace/workouts/programs/${id}`)).program; edit.value = null; goTo('wkm-open'); });
 const editProgram = () => { edit.value = JSON.parse(JSON.stringify(open.value)); goTo('wkm-edit'); };
-const addDay = () => edit.value.days.push({ name: t('c_personal.wkm_day_n', { n: edit.value.days.length + 1 }), exercises: [] });
+const addDay = () => edit.value.days.push({ name: t('c_personal.wkm_day_n', { n: edit.value.days.length + 1 }), rounds: 1, exercises: [] });
 const dropDay = i => edit.value.days.splice(i, 1);
 const addExercise = day => day.exercises.push(blankExercise());
 const dropExercise = (day, i) => day.exercises.splice(i, 1);
@@ -66,7 +66,7 @@ const num = v => (v === '' || v === null || v === undefined ? null : Number(v));
 function payload(p) {
     return {
         name: p.name, description: p.description || '',
-        days: p.days.map(d => ({ name: d.name, exercises: d.exercises.map(e => ({
+        days: p.days.map(d => ({ name: d.name, rounds: num(d.rounds) ?? 1, exercises: d.exercises.map(e => ({
             exercise_id: e.exercise_id || null, name: e.name, sets: num(e.sets) ?? 1, reps: num(e.reps), weight_kg: num(e.weight_kg),
             seconds: num(e.seconds), rest_seconds: num(e.rest_seconds), note: e.note || '',
         })) })),
@@ -285,7 +285,7 @@ onMounted(load);
             <p v-if="open.description" class="me-prose">{{ open.description }}</p>
             <div class="frame-grid">
                 <section v-for="d in open.days" :key="d.id" class="wkm-day" :aria-label="d.name">
-                    <h3>{{ d.name }}</h3>
+                    <h3>{{ d.name }}<template v-if="d.rounds > 1"> · {{ t('c_me_workouts.rounds_n', { n: d.rounds }) }}</template></h3>
                     <ol class="frame-list">
                         <li v-for="e in d.exercises" :key="e.id" class="frame-row">
                             <span class="frame-row-main"><span class="frame-row-t">{{ e.name }}</span><span class="frame-row-s">{{ plan(e) }}<template v-if="e.note"> · {{ e.note }}</template></span></span>
@@ -311,13 +311,16 @@ onMounted(load);
                         <Field :label="t('c_personal.wkm_day_name')">
                             <template #control="{ id }"><input :id="id" v-model="d.name" class="field-input" maxlength="80"></template>
                         </Field>
+                        <Field :label="t('c_me_workouts.day_rounds')" :hint="t('c_me_workouts.day_rounds_hint')">
+                            <template #control="{ id }"><input :id="id" v-model="d.rounds" type="number" min="1" max="20" inputmode="numeric" class="field-input" required></template>
+                        </Field>
                         <ol class="wkm-ex-list">
                             <li v-for="(e, ei) in d.exercises" :key="ei" class="wkm-ex">
                                 <p class="wkm-ex-head">{{ t('c_me_workouts.exercise_n', { n: ei + 1 }) }}<template v-if="e.name">: {{ e.name }}</template></p>
                                 <Field :label="t('c_personal.wkm_exercise')">
                                     <template #control="{ id }"><input :id="id" v-model="e.name" class="field-input" list="wkm-exercise-names" maxlength="120" required @change="pickName(e)"></template>
                                 </Field>
-                                <div class="wkm-ex-nums">
+                                <div class="wkm-ex-nums" role="group" :aria-label="t('c_me_workouts.exercise_numbers', { n: ei + 1 })">
                                     <Field :label="t('c_personal.wkm_sets')">
                                         <template #control="{ id }"><input :id="id" v-model="e.sets" type="number" min="1" max="20" inputmode="numeric" class="field-input" required></template>
                                     </Field>

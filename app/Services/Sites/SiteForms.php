@@ -53,6 +53,7 @@ class SiteForms
         'email' => 'Write a whole email address, then send the form again.',
         'phone' => 'Write the phone number with digits, spaces and the plus sign only, then send the form again.',
         'choice' => 'Choose one of the answers, then send the form again.',
+        'place' => 'Choose a place of the list, then send the form again.',
         'again' => 'The form was open for too long or was sent too fast. Send it again.',
         'limit' => 'Too many entries came in. Try again later.',
         'full' => 'This form takes no more entries now.',
@@ -98,6 +99,11 @@ class SiteForms
                     $data['state'] = (string) $request->query('problem');
                     $data['problem'] = self::PROBLEMS[$data['state']];
                 }
+                // W-1050: the person who asked for a toolkit reads the state of the request at its private address.
+                if (! empty($data['toolkit']) && is_string($code = $request->query('request')) && $code !== '') {
+                    $data['asked'] = true;
+                    $data['request'] = app(SiteToolkits::class)->publicState($ctx->siteId, $code);
+                }
             }
             $blocks[$i]['data'] = $data;
         }
@@ -142,6 +148,7 @@ class SiteForms
         }
 
         $answers = [];
+        $placeId = null; // W-1050: the place of a toolkit request
         $given = is_array($request->input('f')) ? $request->input('f') : [];
         foreach ($found['fields'] as $f) {
             $value = $given[$f['id']] ?? '';
@@ -166,6 +173,14 @@ class SiteForms
             if ($f['type'] === 'choice' && ! in_array($value, $f['options'], true)) {
                 return $no('choice');
             }
+            if ($f['type'] === 'place') {
+                $name = app(SiteToolkits::class)->placeName($value);
+                if ($name === null) {
+                    return $no('place');
+                }
+                $placeId = strtolower($value);
+                $value = $name;
+            }
             $answers[] = ['label' => $f['label'], 'value' => $value];
         }
         if ($answers === []) {
@@ -178,8 +193,21 @@ class SiteForms
         RateLimiter::hit($visitor, self::WINDOW_MINUTES * 60);
         RateLimiter::hit($all, 3600);
 
+        $entryId = (string) Str::uuid();
+        // W-1050: the toolkit request form makes a request, with its state, for the officers of the site.
+        if ($found['toolkit'] && SiteToolkits::ready()) {
+            if ($placeId === null) {
+                return $no('place');
+            }
+            $requestId = app(SiteToolkits::class)->fromEntry($site, $entryId, $placeId, $answers);
+            if ($requestId === null) {
+                return $no('full');
+            }
+            // The person comes back to the private address of the request, where the state is shown.
+            $sent = $back(['sent' => $blockId, 'request' => $requestId]);
+        }
         DB::table('site_form_entries')->insert([
-            'id' => (string) Str::uuid(), 'site_id' => $site->id, 'block_id' => $blockId, 'page_slug' => $found['slug'],
+            'id' => $entryId, 'site_id' => $site->id, 'block_id' => $blockId, 'page_slug' => $found['slug'],
             'form_title' => mb_substr($found['title'], 0, 120), 'answers' => Crypt::encryptString(json_encode($answers, JSON_UNESCAPED_UNICODE)),
             'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -250,7 +278,7 @@ class SiteForms
     /**
      * The form block with this id in the published copy.
      *
-     * @return array{slug: string, title: string, members: string, fields: list<array<string, mixed>>}|null
+     * @return array{toolkit: bool, slug: string, title: string, members: string, fields: list<array<string, mixed>>}|null
      */
     private function find(array $copy, string $blockId): ?array
     {
@@ -268,7 +296,7 @@ class SiteForms
                         }
                     }
 
-                    return ['slug' => (string) $slug, 'title' => (string) ($b['data']['title'] ?? ''), 'members' => (string) ($page['members'] ?? ''), 'fields' => $fields];
+                    return ['toolkit' => ! empty($b['data']['toolkit']), 'slug' => (string) $slug, 'title' => (string) ($b['data']['title'] ?? ''), 'members' => (string) ($page['members'] ?? ''), 'fields' => $fields];
                 }
             }
         }

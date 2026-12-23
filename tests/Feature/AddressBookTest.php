@@ -105,6 +105,8 @@ class AddressBookTest extends TestCase
             'setup_completed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
         config(['cga.federation_self_url' => 'https://meck.example.test', 'cga.reach.mesh_roots' => [self::ROOT]]);
+        // The certificate files for port 443 go to a folder of this test run.
+        config(['cga.broker.tls_path' => sys_get_temp_dir().'/address-book-test-tls']);
         Cache::flush();
         // No box of the test answers a reach lookup.
         Http::fake(['*' => Http::response([], 404)]);
@@ -438,6 +440,8 @@ class AddressBookTest extends TestCase
         $this->assertNull($access->open((string) $ann->id, $row, 'connect'));
         $this->assertSame([], $access->usableBy((string) $ann->id)->all());
 
+        // From here on the box has no certificate service, so the scheduled check renews nothing and marks the dates.
+        $this->app->instance(CertificateIssuer::class, new \App\Services\Credentials\Domains\NoAcmeIssuer);
         // Twenty days on the certificate ends soon. Fifty days on it has ended. The scheduled check marks both.
         $this->dnsAnswers(null);
         $this->travel(20)->days();

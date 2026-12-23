@@ -64,6 +64,15 @@ final class SiteContext
         return $this->base.'/files/'.$id;
     }
 
+    /**
+     * W-0750: a page of the node itself (a pay page), seen from the site. On the owner's own host
+     * name the link names the node's address; on the node's address it stays as it is.
+     */
+    public function nodeUrl(string $path): string
+    {
+        return $this->base === '' ? rtrim((string) config('app.url'), '/').$path : $path;
+    }
+
     /** The address of a page of the site. The front page is the site's own address. */
     public function pageUrl(string $slug): string
     {
