@@ -13,7 +13,7 @@ import { holdForPage, sayToPage } from './spokenAct.js';
 export const PERSONAL_ROOM_ACT = 'personal_room';
 export const LIVE_ACT = 'live_room';
 export const LIVE_PART = 'live_room_part';
-export const LIVE_ACTS = ['start', 'leave', 'mute', 'unmute', 'camera_on', 'camera_off', 'go_live', 'stop_live', 'invite', 'admit', 'captions_on', 'captions_off'];
+export const LIVE_ACTS = ['start', 'leave', 'mute', 'unmute', 'camera_on', 'camera_off', 'go_live', 'stop_live', 'refuse_live', 'allow_live', 'invite', 'admit', 'captions_on', 'captions_off'];
 
 /** This box in the list of places of a broadcast. Every other place is the key of a stream account. */
 export const LIVE_BOX = 'box';
@@ -89,6 +89,16 @@ export function liveBroadcastStep(act, { inCall = false, phase = 'idle', ready =
     }
     if (act === 'stop_live') return mine && (phase === 'live' || phase === 'starting') ? 'stop' : null;
     return null;
+}
+
+/**
+ * What the panel does for the two acts of the host: the ids of the other people's broadcasts to end, or the ids of the
+ * refusals to take away. Both lists hold only what the server lets this person do.
+ */
+export function liveHostStep(act, { others = [], refusals = [] } = {}) {
+    if (act === 'refuse_live') return { end: others.filter((b) => b.can_end).map((b) => b.id), allow: [] };
+    if (act === 'allow_live') return { end: [], allow: refusals.map((r) => r.id) };
+    return { end: [], allow: [] };
 }
 
 /**

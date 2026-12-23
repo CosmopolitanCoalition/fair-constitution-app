@@ -63,3 +63,15 @@ test('a refused late piece after the own Stop is no notice', async () => {
     const lib = await readFile(new URL('lib/roomBroadcast.js', root), 'utf8');
     assert.match(lib, /if \(refusalIsNews\(run, info\.id\)\) \{ broadcast\.error = 'The broadcast was ended\.'/);
 });
+
+// W-0545: a refusal by the host holds. The panel says so to the person, and gives the host the way back.
+test('the panel shows a refusal, closes the start and lets the host allow the person again', async () => {
+    const panel = await readFile(new URL('Components/Civic/Room/BroadcastPanel.vue', root), 'utf8');
+    assert.match(panel, /const canStart = computed\(\(\) => [^\n]*!refused\.value/);
+    assert.match(panel, /<p v-if="refused"[^>]*role="status">\{\{ t\('c_personal\.coh_refused'\) \}\}/);
+    assert.match(panel, /v-if="open && ready && !refused"/);
+    assert.match(panel, /<Btn v-if="b\.can_end"[^>]*@click="endOther\(b\)"/);
+    assert.match(panel, /<li v-for="r in refusals"[\s\S]*@click="allow\(r\)"/);
+    const lib = await readFile(new URL('lib/roomBroadcast.js', root), 'utf8');
+    assert.match(lib, /allowBroadcast = \(refusalId\) => post\(`\/broadcasts\/refusals\/\$\{refusalId\}`, null, true, 'DELETE'\)/);
+});

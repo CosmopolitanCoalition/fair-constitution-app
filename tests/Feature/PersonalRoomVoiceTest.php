@@ -279,6 +279,8 @@ class PersonalRoomVoiceTest extends TestCase
             'Go live.' => 'go_live', 'go live now' => 'go_live', 'start the broadcast' => 'go_live', 'start streaming' => 'go_live', 'broadcast my room' => 'go_live',
             'stop the broadcast' => 'stop_live', 'end the stream' => 'stop_live', 'stop streaming' => 'stop_live', 'go off the air' => 'stop_live',
             'invite a guest' => 'invite', 'invite someone' => 'invite', 'make a guest link' => 'invite', 'show the invite link' => 'invite',
+            'stop the other broadcasts' => 'refuse_live', "end other people's streams" => 'refuse_live', 'end the other broadcast' => 'refuse_live',
+            'let them broadcast again' => 'allow_live', 'allow everyone to broadcast this room again' => 'allow_live', 'let her stream' => 'allow_live',
             'let them in' => 'admit', 'admit the guest' => 'admit', 'let everyone in' => 'admit',
         ];
         foreach ($pins as $words => $act) {
@@ -312,6 +314,8 @@ class PersonalRoomVoiceTest extends TestCase
             'join the call' => ['start', 'Joining the call of the room.'],
             'stop the broadcast' => ['stop_live', 'The broadcast is stopping.'],
             'invite a guest' => ['invite', 'A guest link is on the screen. A guest opens it and needs no account.'],
+            'stop the other broadcasts' => ['refuse_live', 'Ending the other broadcasts of this room. Only the host of the room can do this.'],
+            'let them broadcast again' => ['allow_live', 'Letting people broadcast this room again. Only the host of the room can do this.'],
             'let them in' => ['admit', 'Letting the guests in.'],
             'end the call' => ['leave', 'Leaving the call.'],
         ];

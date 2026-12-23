@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\DB;
  *                              "all but Facebook" the others, "no" none (operator ruling
  *                              2026-12-20, rubric go-live-by-voice-confirm). "Go live on YouTube"
  *                              asks for the named ones. "Stop the broadcast" ends it
+ *     stop the other broadcasts   the host ends the broadcasts of other people in the room
+ *     let them broadcast again    the host lets those people start again
  *     invite a guest           a guest link with its QR code shows on the display
  *     let them in              the guests that wait are admitted
  *     end the call
@@ -63,6 +65,8 @@ class PersonalRoomVoice
         'leave' => ['/^(leave|hang up|end) (the|this) (call|room)$|^hang up$/', 'spoken_room_leave'],
         'go_live' => ['/^(go live|go live now|start (the )?(broadcast|stream|live stream)|start (broadcasting|streaming)|broadcast (this|the|my) room|take (us|me|the room) live)$/', 'spoken_live_go'],
         'stop_live' => ['/^((stop|end) (the )?(broadcast|stream|live stream)|stop (broadcasting|streaming)|go off( the)? air|go offline)$/', 'spoken_live_stop'],
+        'refuse_live' => ['/^(stop|end) (all )?(the )?(other|others|other persons|other peoples) (broadcast|broadcasts|stream|streams)$/', 'spoken_live_refuse'],
+        'allow_live' => ['/^(allow|let) (them|everyone|everybody|people|him|her) (to )?(broadcast|stream)( (the|this|my) room)?( again)?$/', 'spoken_live_allow'],
         'invite' => ['/^(invite (a |some )?(guest|guests|someone|somebody|people)|(make|show|create) (a |an |the |me a |me an )?(guest|invite|invitation) link)$/', 'spoken_live_invite'],
         'captions_on' => ['/^((turn on|show|start|enable|switch on) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) on|(captions|subtitles) on)$/', 'spoken_room_captions_on'],
         'captions_off' => ['/^((turn off|hide|stop|disable|switch off) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) off|(captions|subtitles) off)$/', 'spoken_room_captions_off'],

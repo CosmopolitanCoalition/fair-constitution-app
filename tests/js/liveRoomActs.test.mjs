@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
-    LIVE_ACT, LIVE_ACTS, LIVE_BOX, LIVE_PART, PERSONAL_ROOM_ACT, followLiveAct, liveBroadcastChoice, liveBroadcastStep, liveCallStep, liveGuestStep, pullLine, readLiveAct, roomPath,
+    LIVE_ACT, LIVE_ACTS, LIVE_BOX, LIVE_PART, PERSONAL_ROOM_ACT, followLiveAct, liveBroadcastChoice, liveBroadcastStep, liveCallStep, liveGuestStep, liveHostStep, pullLine, readLiveAct, roomPath,
 } from '../../resources/js/lib/liveRoomActs.js';
 
 const src = async (path) => readFile(new URL('../../' + path, import.meta.url), 'utf8');
@@ -171,5 +171,20 @@ test('the page that takes a stream key uses the plain key field, never a passwor
         const tpl = JSON.parse(await src(`resources/connectors/${key}.json`));
         assert.ok(tpl.stream?.resolve, key);
         assert.ok(typeof tpl.secret === 'string' && tpl.secret !== '', key);
+    }
+});
+
+test('the host ends the other broadcasts and allows them again, with only what the server lets this person do', () => {
+    const others = [{ id: 'b1', can_end: true }, { id: 'b2', can_end: false }];
+    const refusals = [{ id: 'r1', name: 'Ann' }];
+    assert.deepEqual(liveHostStep('refuse_live', { others, refusals }), { end: ['b1'], allow: [] });
+    assert.deepEqual(liveHostStep('allow_live', { others, refusals }), { end: [], allow: ['r1'] });
+    for (const act of LIVE_ACTS.filter((a) => !['refuse_live', 'allow_live'].includes(a))) assert.deepEqual(liveHostStep(act, { others, refusals }), { end: [], allow: [] }, act);
+    // A person who is not the host gets neither list from the server.
+    assert.deepEqual(liveHostStep('refuse_live', { others: [others[1]] }), { end: [], allow: [] });
+    // The call and the own broadcast are left alone by both acts.
+    for (const act of ['refuse_live', 'allow_live']) {
+        assert.deepEqual(liveCallStep(act, { inCall: true, micOn: true }), { join: false, leave: false, mic: null, camera: null });
+        assert.equal(liveBroadcastStep(act, { inCall: true, ready: true, mine: true, phase: 'live' }), null);
     }
 });
