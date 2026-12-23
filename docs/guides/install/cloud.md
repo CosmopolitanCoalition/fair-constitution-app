@@ -16,7 +16,8 @@ The first-boot file is `scripts/install/cloud/first-boot.sh`. The machine runs D
 
 ## State
 
-- The first-boot file ran on a Debian 13 cloud image in a virtual machine on 2026-12-23. The times are below.
+- The first-boot file ran on a Debian 13 cloud image in a virtual machine on 2026-12-23,
+  in parts and with two memory settings by hand. The times are below.
 - The three provider scripts passed their tests against stand-ins for the provider programs.
 - No script ran in a real account yet. That run waits for a sign-in by the account owner.
 
@@ -117,7 +118,27 @@ A stopped machine still costs money for its disks and its address. Only `remove`
 
 ## The time of each step
 
-@@TIMES@@
+Measured on 2026-12-23 on the Debian 13 cloud image (arm64) in a virtual machine with 3 GB memory
+and 3 cores on a Raspberry Pi 5. The machines of the scripts are larger. Their times are not
+measured yet.
+
+| Step on the machine | Time |
+|---|---|
+| 1 Check | under 1 second |
+| 2 Data disk | 1 second |
+| 3 Docker and the small programs | 3 minutes |
+| 4 The code | 18 seconds |
+| 5 Build and start every part, first try from nothing | 23 minutes, then it stopped at the interface build for too little memory |
+| 5 again, with the images already built | 3 minutes 33 seconds |
+| 6 Memory sizes | 6 seconds |
+| 7 The first start screen answers | 1 second |
+| After a restart of the machine | the page answered in 55 seconds |
+
+The stop came from the small memory of the test machine. `deploy.sh` now stops the background
+workers for the interface build when memory is short. On the 3 GB machine the build also needed
+`DEPLOY_BUILD_MB=2700` and swap for the containers (`CGA_MEMSWAP=20g`). The machines of the scripts
+have 16 GB. The run went on after a power-off and ended at the first start screen over https, with
+a certificate of the box itself. The system disk held 1.5 GB and the data disk 6.1 GB at the end.
 
 A run writes its own times in two files:
 
