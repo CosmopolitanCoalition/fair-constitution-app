@@ -76,7 +76,7 @@ const PAGE_ROWS = [
     { id: 'workspace-pipelines', label: 'Workflows', icon: 'list-checks', href: '/workspace/pipelines', area: 'workspace' },
     { id: 'workspace-devices', label: 'Home and TV', icon: 'sliders', href: '/workspace/devices', area: 'workspace' },
     // W-0667: the home cut-over list: each device is moved only after it was seen working on this box.
-    { id: 'household-cutover', label: 'Home cut-over list', icon: 'list-checks', href: '/household/cutover', area: 'workspace', labelKey: 'c_zo_sites.hc_title' },
+    { id: 'household-cutover', label: 'Home cut-over list', icon: 'list-checks', href: '/household/cutover', area: 'workspace', labelKey: 'c_zo_sites.hc_title', kit: 'household' },
     { id: 'workspace-texts', label: 'Texts', icon: 'message-square', href: '/workspace/texts', area: 'workspace' },
     { id: 'workspace-messages', label: 'Messages', icon: 'message-square', href: '/messages', area: 'workspace' },
     { id: 'workspace-phone', label: 'Phone', icon: 'phone', href: '/workspace/phone', area: 'workspace' },

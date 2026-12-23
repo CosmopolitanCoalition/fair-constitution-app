@@ -119,7 +119,7 @@ async function bringIn() {
 
         <template v-if="requests !== null">
             <p v-if="!requests.length" class="muted">{{ t('c_zo_sites.tk_none') }}</p>
-            <DataTable v-else :columns="columns" :rows="requests" row-key="id" :caption="t('c_zo_sites.tk_title')" :sortable="false">
+            <DataTable v-else :columns="columns" :rows="requests" row-key="id" :caption="t('c_zo_sites.tk_title')">
                 <template #cell-asked_at="{ row }">{{ day(row.asked_at) }}</template>
                 <template #cell-place="{ row }">{{ row.place || t('c_zo_sites.tk_place_none') }} <span v-if="row.place && !row.place_known" class="muted">{{ t('c_zo_sites.tk_place_unknown') }}</span></template>
                 <template #cell-state="{ row }">{{ t(`c_zo_sites.tk_state_${row.state}`) }}</template>
@@ -167,8 +167,8 @@ async function bringIn() {
 <style scoped>
 .tk-counts, .tk-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tk-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
-.tk-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }
+.tk-details { margin: 0; }
 .tk-details dt { font-weight: 600; }
-.tk-details dd { margin: 0; overflow-wrap: anywhere; }
+.tk-details dd { margin: 0 0 var(--space-1); overflow-wrap: anywhere; }
 .tk-next { display: grid; gap: var(--space-2); }
 </style>
