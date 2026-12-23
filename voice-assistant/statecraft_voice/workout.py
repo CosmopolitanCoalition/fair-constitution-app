@@ -55,8 +55,9 @@ WORDS = re.compile(
     r"|resume|continue|unpause|go on|(?:resume|continue) (?:the |my )?workout)$")
 
 # One short word alone is hard for speech to text. Measured on a box on 2026-12-23 with the speech
-# service of the box: "Pause" was written down as "Pulse" (4 of 4, the main model) and as "Paul's" or
-# "Poles" (4 of 4, the quick model); "Done" and "Next" were right. A segment that is only one of these
+# service of the box and two spoken samples of "Pause": one sample was right 8 of 8 times, the other was
+# written down as "Pulse" (4 of 4, the main model) and as "Paul's" or "Poles" (4 of 4, the quick model).
+# "Done" and "Next" were right. A segment that is only one of these
 # words, heard during a live workout, is the step it sounds like. The node holds the same list
 # (SpokenWorkout::SOUNDS_LIKE) for a satellite, where the node writes the sound down.
 SOUNDS_LIKE = {"pulse": "pause", "pauls": "pause", "poles": "pause", "paws": "pause", "pours": "pause",

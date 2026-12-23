@@ -46,8 +46,9 @@ class SpokenWorkout
     public const WAKELESS = ['done', 'next', 'pause', 'resume'];
 
     /**
-     * One short word alone is hard for speech to text. Measured on a box on 2026-12-23: "Pause" was written
-     * down as "Pulse", "Paul's" or "Poles" (8 of 8); "Done" and "Next" were right. Words without the wake word
+     * One short word alone is hard for speech to text. Measured on a box on 2026-12-23: one of two spoken
+     * samples of "Pause" was written down as "Pulse", "Paul's" or "Poles" (8 of 8), the other was right (8 of 8);
+     * "Done" and "Next" were right. Words without the wake word
      * that are only one of these words count as the step they sound like. The list is read in wakeless() only,
      * so it acts only during the speaker's own live workout. The room voice loop holds the same list (workout.py).
      */
