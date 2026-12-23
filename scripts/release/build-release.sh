@@ -7,10 +7,18 @@
 #                                arm64 and amd64
 #   images-<version>.txt         app=<registry>/<name>@sha256:<digest>, the multi-arch app image
 #   VERSION                      the version name, for the "latest" lookup
+#   interface-build-<version>.tar.gz   the interface file the update page of a node downloads,
+#                                when RELEASE.json names one: the file make_release.py wrote
+#                                (storage/app/releases), taken only with the sha256 of RELEASE.json
 #   SHA256SUMS                   the checksum of every file above
+#   INSTALLERS.sha256            with CGA_RELEASE_INSTALLERS: the installer images (the USB stick,
+#                                the Raspberry Pi cards) and their checksums; an image of 2 GiB or
+#                                more goes in parts
 #
 # and, with --push, pushes the app image for linux/arm64 and linux/amd64 and
-# attaches the files to the GitHub release v<version>.
+# attaches the files to the GitHub release v<version>. The set is checked first
+# (scripts/release/release_set.py check): a release that would stop the light install or the
+# update page at a download is not published.
 #
 # Usage, from the code folder, on a computer with Docker buildx and Node 22:
 #   bash scripts/release/build-release.sh <version>            build into dist/, push nothing
@@ -18,7 +26,10 @@
 #   bash scripts/release/build-release.sh <version> --dry-run  print every step; build and change nothing
 #
 # Settings: CGA_IMAGE_REPO (default ghcr.io/cosmopolitancoalition/fair-constitution-app),
-# CGA_PLATFORMS (default linux/arm64,linux/amd64). Pushing needs a registry login
+# CGA_PLATFORMS (default linux/arm64,linux/amd64), CGA_RELEASE_INSTALLERS (installer image
+# files, separated by spaces), CGA_RELEASE_PART_MB (the largest part of an installer image,
+# default 1900), CGA_RELEASE_LIGHT_ONLY=1 (publish with no RELEASE.json for this version: the
+# light install reads the release, the update page does not). Pushing needs a registry login
 # (docker login ghcr.io) and the gh command signed in; this script never asks for a key.
 #
 # .github/workflows/release.yml runs the same steps when a tag v* is pushed.
@@ -87,18 +98,47 @@ else
   printf '%s\n' "$VERSION" > "$OUT/VERSION"
 fi
 
-# 3. The checksum list.
+# 3. The interface file of the update page, the checksum lists, and the check of the whole set.
+PY="$(command -v python3 || command -v python || true)"
+[ -n "$PY" ] || { echo "python3 is missing: the release set cannot be checked." >&2; exit 2; }
+SET="scripts/release/release_set.py"
+HAS_MANIFEST=0
+if [ -f RELEASE.json ] && grep -q "\"version\": \"$VERSION\"" RELEASE.json; then HAS_MANIFEST=1; fi
+if [ "$HAS_MANIFEST" = "0" ]; then
+  echo "RELEASE.json is not for version $VERSION: the update page of a node cannot read this release."
+  echo "Run first: python3 scripts/release/make_release.py $VERSION --notes <file> --assets public/build"
+  if [ "$PUSH" = "1" ] && [ "${CGA_RELEASE_LIGHT_ONLY:-0}" != "1" ]; then
+    echo "Nothing was published. (CGA_RELEASE_LIGHT_ONLY=1 publishes for the light install only.)" >&2; exit 1
+  fi
+fi
 if [ "$DRY" = "1" ]; then
-  echo "[dry run] would write $OUT/SHA256SUMS for $ASSETS, $IMAGES and VERSION"
+  echo "[dry run] would put the interface file RELEASE.json names into $OUT, write $OUT/SHA256SUMS, and check the set"
 else
-  ( cd "$OUT" && sha256sum "$ASSETS" "$IMAGES" VERSION > SHA256SUMS )
-  cat "$OUT/SHA256SUMS"
+  if [ "$HAS_MANIFEST" = "1" ]; then
+    "$PY" "$SET" interface "$VERSION" --out "$OUT" --have "storage/app/releases/interface-build-$VERSION.tar.gz" --build public/build
+  fi
+  # A release.json of another version is not read: the set is then the light files only.
+  MANIFEST_ARG=(); [ "$HAS_MANIFEST" = "1" ] || MANIFEST_ARG=(--release-json "$OUT/.no-release-json")
+  "$PY" "$SET" sums "$VERSION" "$OUT" ${MANIFEST_ARG[@]+"${MANIFEST_ARG[@]}"}
+  if [ -n "${CGA_RELEASE_INSTALLERS:-}" ]; then
+    # shellcheck disable=SC2086
+    "$PY" "$SET" installers "$OUT" $CGA_RELEASE_INSTALLERS --part-mb "${CGA_RELEASE_PART_MB:-1900}"
+  fi
+  if [ "$HAS_MANIFEST" = "1" ]; then
+    "$PY" "$SET" check "$VERSION" "$OUT"
+  fi
 fi
 
 # 4. Publish.
 if [ "$PUSH" = "1" ]; then
-  run gh release create "v$VERSION" --title "v$VERSION" --notes "Prebuilt app image and interface files for the light install." \
-    "$OUT/$ASSETS" "$OUT/$IMAGES" "$OUT/VERSION" "$OUT/SHA256SUMS"
+  # Every file of the set: the light files, the interface file of the update page, the installers.
+  FILES=()
+  if [ "$DRY" != "1" ]; then for f in "$OUT"/*; do [ -f "$f" ] && FILES+=("$f"); done; fi
+  NOTES="Prebuilt app image and interface files for the light install."
+  if [ "$HAS_MANIFEST" = "1" ]; then
+    NOTES="$("$PY" -c 'import json,sys; print(json.load(open("RELEASE.json", encoding="utf-8")).get("notes") or sys.argv[1])' "$NOTES")"
+  fi
+  run gh release create "v$VERSION" --title "v$VERSION" --notes "$NOTES" ${FILES[@]+"${FILES[@]}"}
 else
   echo "Built in $OUT. Nothing was pushed or published (add --push)."
 fi

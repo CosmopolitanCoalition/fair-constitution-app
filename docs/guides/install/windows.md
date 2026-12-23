@@ -1,6 +1,6 @@
 # Install Statecraft on a Windows PC
 
-Last changed: 2026-12-22.
+Last changed: 2026-12-23.
 
 This is the one path from a Windows PC with nothing on it to the first start screen of Statecraft.
 One script does the steps and writes the time of each step: `scripts/install/windows/install-windows.ps1`
@@ -69,7 +69,9 @@ run the desk does on the laptop to record the step times.
 
 ## A PC with little memory
 
-Step 9 builds the interface, and that build needs 1.5 GB of memory or more. A PC with less can take
+Step 9 builds the interface. The build takes 75% of the memory that is free in Docker at that
+moment, between 1.5 GB and 6 GB, and it was measured at 2.3 GB. When the build does not finish, the
+workers stop and the build runs one more time. A PC with less memory can take
 the interface from another copy of the same code. Copy the folder `public/build` of that copy to
 the PC and name it:
 
@@ -93,6 +95,19 @@ already there, `-Prefix fct -Port 8190 -InterfaceFrom <a built interface>`. Exit
 
 This run took the interface from another copy. It did not build it.
 
+### The run that builds the interface on the PC
+
+2026-12-23, the same laptop, a clean folder beside a Statecraft that was already there,
+`-Prefix fco -Port 8191`, no `-InterfaceFrom`. Windows had 1 GB of memory free at the start.
+
+| Run | Result | Step 9, seconds | All, seconds |
+|---|---|---|---|
+| 1 | Exit code 5. The interface build ended with "JavaScript heap out of memory". Its cap was a quarter of the memory of Docker (1954 MB, heap 1368 MB). | 482 | 526 |
+| 2, after the repair of the cap | Exit code 0. The cap was 4868 MB, the heap 3651 MB. The first start screen answered with the interface that was built on the PC. | 739 | 759 |
+
+The container images of run 2 came from the build cache of run 1. A PC with no cache takes longer
+(point 4 below).
+
 ## Exit codes
 
 | Code | Meaning |
@@ -107,8 +122,8 @@ This run took the interface from another copy. It did not build it.
 ## What a blank Windows machine still has to prove
 
 The contract test (`tests/deploy/test_install_windows.ps1`) runs the script with every outside
-program replaced by a stub. The run on the laptop in a clean folder proves steps 6 to 10 with the
-real programs. These points need a Windows machine with nothing installed:
+program replaced by a stub. The runs on the laptop in a clean folder prove steps 6 to 10 with the
+real programs, the interface build included. These points need a Windows machine with nothing installed:
 
 1. Step 3 on a PC where WSL was never switched on: `wsl --install`, the restart, and the second run.
 2. Step 4 with `-InstallMissing`: the install of Docker Desktop with `winget`, the sign-out, the
