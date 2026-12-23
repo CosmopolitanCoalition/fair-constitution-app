@@ -486,7 +486,7 @@ final class ServerText
     {
         $t = trim($text);
         // SQL, patterns, markup, paths and addresses.
-        if (preg_match('/\b(SELECT|INSERT INTO|UPDATE|DELETE FROM|CREATE (TEMP|TABLE|INDEX)|ALTER TABLE|COALESCE|EXISTS|WHERE|JOIN)\b|::(jsonb|uuid|int|text)|\(\?[:<!=]|<\?|<\/?[a-z]+[^>]*>|\\\\[bdsw]/', $t)) {
+        if (preg_match('/^(AND|OR) .*(= \?|IS NULL|IN \()|\{\"|\"\s*::|\b(SELECT|INSERT INTO|UPDATE|DELETE FROM|CREATE (TEMP|TABLE|INDEX)|ALTER TABLE|COALESCE|EXISTS|WHERE|JOIN)\b|::(jsonb|uuid|int|text)|\(\?[:<!=]|<\?|<\/?[a-z]+[^>]*>|\\\\[bdsw]/', $t)) {
             return false;
         }
         $bare = preg_replace('/(?<![A-Za-z0-9])(:[a-z][a-z0-9_]*)+/', '', $t);

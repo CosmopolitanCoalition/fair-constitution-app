@@ -45,7 +45,7 @@ class RaceFootprint
         $raceFilter = '';
 
         if ($onlyRaceId !== null) {
-            $raceFilter = __('AND er.id = ?');
+            $raceFilter = 'AND er.id = ?';
             $bindings[] = $onlyRaceId;
         }
 

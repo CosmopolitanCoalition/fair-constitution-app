@@ -1376,7 +1376,8 @@ class JurisdictionController extends Controller
                     'centroid_lat' => (float) $row->centroid_lat,
                     'centroid_lng' => (float) $row->centroid_lng,
                 ]);
-                $lines[] = __(":row_id\t{\"type\":\"Feature\",\"id\"::row_id_2,\"geometry\"::geojson,\"properties\"::properties", ['row_id' => $row->id, 'row_id_2' => json_encode($row->id), 'geojson' => $row->geojson, 'properties' => $properties]).'}';
+                $lines[] = $row->id."\t".'{"type":"Feature","id":'.json_encode($row->id)
+                    .',"geometry":'.$row->geojson.',"properties":'.$properties.'}';
             }
 
             return implode("\n", $lines);

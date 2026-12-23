@@ -94,6 +94,7 @@ class ServerFixedTextTest extends TestCase
         $this->assertSame(['No page here.'], $fixed("abort(404, 'No page here.');"));
         // Not text for a person: in the call already, a log, a query, a comparison, a code, a citation, a fault.
         foreach (["return __('The box did not answer.');", "Log::info('The job ran to the end.');", "DB::select('SELECT id FROM users WHERE id = 1.');",
+            "\$sql = \$n ? 'AND ld.map_id = ?' : '';", "return \$name.'\t{\"type\":\"Feature\",\"id\":'.\$n.',\"geometry\":null}';",
             "return \$name === 'The box did not answer.';", "return ['error' => 'not_found'];", "return ['label' => 'Art. II §2'];",
             "throw new \\LogicException('This path is never taken here.');", "\$this->records->publish('The act is law now.');"] as $body) {
             $this->assertSame([], $fixed($body), $body);

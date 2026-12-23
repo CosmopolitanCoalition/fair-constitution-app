@@ -606,7 +606,7 @@
       "zu"
     ],
     "page_texts": 21776,
-    "server_texts": 7585,
+    "server_texts": 7581,
     "groups": [
       {
         "languages": "all",
@@ -1359,7 +1359,6 @@
           ":rel: the file stopped with an error.",
           ":rel: the link \":target\" does not lead to a file inside the folder. It was not followed.",
           ":req|string|max:200",
-          ":row_id\t{\"type\":\"Feature\",\"id\"::row_id_2,\"geometry\"::geojson,\"properties\"::properties",
           ":seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.",
           ":self_url  (host.docker.internal is local-only — set the overlay/public address)",
           ":stored containers stored from the file.",
@@ -1926,9 +1925,6 @@
           "A year is written like 2027.",
           "ACME issuance config plus the certs installed on this box and any delivered grants.",
           "AI draft",
-          "AND er.id = ?",
-          "AND ld.map_id = ?",
-          "AND nbr.map_id = ?",
           "API key in the vault. Used through n8n.",
           "AWS4-HMAC-SHA256 Credential=:key/:scope, SignedHeaders=:signed, Signature=:value",
           "Accept and faithfully record the writes of the jurisdictions you are authoritative for.",

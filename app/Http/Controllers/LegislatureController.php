@@ -4849,7 +4849,7 @@ class LegislatureController extends Controller
         //   Earth scope   → sees Earth + countries + states + counties THAT HAVE districts
         //   USA scope     → sees USA + US states + US county-level scopes (that have districts)
         //   California    → sees California + California county-level scopes (that have districts)
-        $deepMapClause  = $mapId !== null ? __('AND ld.map_id = ?') : '';
+        $deepMapClause  = $mapId !== null ? 'AND ld.map_id = ?' : '';
         $deepMapBinding = $mapId !== null ? [$mapId] : [];
 
         $deepScopeRows = DB::select("
@@ -4975,7 +4975,7 @@ class LegislatureController extends Controller
         // O(all jurisdictions). Avoids the parallel-hash buffer overflow that the
         // table-wide LEFT-JOIN variant produced when run against a populated
         // legislature on the 951 k-row jurisdictions table.
-        $incompMapClause = $mapId !== null ? __('AND ld.map_id = ?') : '';
+        $incompMapClause = $mapId !== null ? 'AND ld.map_id = ?' : '';
         $incompMapBinding = $mapId !== null ? [$mapId] : [];
         $rootScopeId     = (string) $leg->jurisdiction_id;
 
@@ -5176,7 +5176,7 @@ class LegislatureController extends Controller
             ->value('jurisdiction_id');
         $giantThreshold = ConstitutionalDefaults::giantThreshold($legJid);
 
-        $mapClauseLeaf  = $mapId !== null ? __('AND ld.map_id = ?') : '';
+        $mapClauseLeaf  = $mapId !== null ? 'AND ld.map_id = ?' : '';
         $mapBindingLeaf = $mapId !== null ? [$mapId] : [];
 
         // ── Leaf districts in scope subtree ───────────────────────────────────
@@ -5771,7 +5771,7 @@ class LegislatureController extends Controller
      */
     private function colorForDistrict(string $districtId, string $legislatureId, ?string $mapId, array $existingColors): int
     {
-        $mapClause = $mapId !== null ? __('AND nbr.map_id = ?') : 'AND nbr.map_id IS NULL';
+        $mapClause = $mapId !== null ? 'AND nbr.map_id = ?' : 'AND nbr.map_id IS NULL';
         $bindings  = $mapId !== null
             ? [$districtId, $legislatureId, $mapId, $districtId]
             : [$districtId, $legislatureId, $districtId];
@@ -5797,7 +5797,7 @@ class LegislatureController extends Controller
         // as the full colorIndicesForDistricts() (the 1e-8° commit shave
         // defeats exact predicates; ST_DWithin at 1e-6° absorbs it), bounded
         // by the bbox prefilter against this district's own members.
-        $mapClauseD = $mapId !== null ? __('AND nbr.map_id = ?') : 'AND nbr.map_id IS NULL';
+        $mapClauseD = $mapId !== null ? 'AND nbr.map_id = ?' : 'AND nbr.map_id IS NULL';
         $bindingsD  = $mapId !== null
             ? [$districtId, $legislatureId, $mapId, $districtId]
             : [$districtId, $legislatureId, $districtId];
