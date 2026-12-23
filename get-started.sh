@@ -1534,7 +1534,9 @@ PORT="${PORT##*:}"
 [ -n "${PORT:-}" ] || PORT=8080
 URL="http://localhost:$PORT/setup"
 LAN_IP="$( (ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p') || true)"
-[ -n "$LAN_IP" ] || LAN_IP="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"
+# With no network only the bridges of Docker have an address. That is no address for another device (W-0813).
+[ -n "$LAN_IP" ] || LAN_IP="$( (ip -4 -o addr show scope global 2>/dev/null | awk '$2 !~ /^(docker|br-|veth)/ { sub("/.*", "", $4); print $4; exit }') || true)"
+if [ -z "$LAN_IP" ] && ! command -v ip >/dev/null 2>&1; then LAN_IP="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"; fi
 [ -n "$LAN_IP" ] || LAN_IP="$( (ipconfig getifaddr en0 2>/dev/null) || true)"
 case "$LAN_IP" in *[!0-9.]*) LAN_IP="" ;; esac
 LAN_URL=""

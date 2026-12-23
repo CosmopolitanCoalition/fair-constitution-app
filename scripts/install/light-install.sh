@@ -308,6 +308,8 @@ fi
 act "start the six light services (no build)" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
 act "load or update the database" docker compose exec -T app php artisan migrate --force
 act "store the settings for fast start" docker compose exec -T app php artisan config:cache
+# On the disk now (W-0794): a power cut some seconds later left this file empty.
+[ "$DRY" = "1" ] || docker compose exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
 act "restart the worker and the scheduler with the new settings" docker compose restart worker scheduler
 
 # ---------------------------------------------------------------------------

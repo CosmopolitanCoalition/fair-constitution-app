@@ -102,6 +102,7 @@ FOLDERS_NETWORK_FILE = "storage/app/folders-network.json"
 FOLDERS_PAGE_KEY = "FOLDERS_PAGE_BIND_ADDRESS"
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 BASELINE_POLL_SECONDS = 10
+ADDRESS_SECONDS = 600  # how often a light box looks at its home network address (W-0813)
 
 
 # The longest time one command of this step may run. Every command runs under it.
@@ -621,6 +622,18 @@ def report_all(runner=run, dry_run: bool = False) -> None:
         report(state, True, "Report from the host timer.", program=str(plan["program"]), runner=runner, dry_run=dry_run)
 
 
+def refresh_address(runner=run) -> str:
+    """W-0813: a light box takes the address it has now on the home network. A fixed script of this
+    folder; it does nothing on a full install. Returns what the script said."""
+    script = REPO_ROOT / "scripts/install/light_address.sh"
+    if os.name != "posix" or not script.is_file():
+        return ""
+    said = (runner(["bash", "scripts/install/light_address.sh"]).stdout or "").strip()[:200]
+    if said:
+        print(f"[bundle-supervisor] {said}")
+    return said
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Host step for bundle programs (start, stop, check).")
     ap.add_argument("--once", action="store_true", help="carry out one waiting request, then exit")
@@ -643,6 +656,7 @@ def main() -> int:
         return 0
 
     last_report = 0.0
+    last_address = 0.0
     print("[bundle-supervisor] watching for requests (Ctrl-C to stop)")
     try:
         while True:
@@ -652,6 +666,10 @@ def main() -> int:
                 # The map baseline load runs beside the loop; a running load is only checked.
                 if not baseline.tick() and not args.dry_run:
                     baseline.start()
+                if not args.dry_run and time.time() - last_address >= ADDRESS_SECONDS:
+                    said = refresh_address()
+                    # An app that still starts is asked again after a minute.
+                    last_address = time.time() - (ADDRESS_SECONDS - 60 if "waits" in said else 0)
                 if args.report_every > 0 and time.time() - last_report >= args.report_every * 60:
                     report_all(dry_run=args.dry_run)
                     last_report = time.time()
