@@ -16,6 +16,8 @@ class InfraOverridesServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        app(OperatorSettingsService::class)->overlay();
+        $stored = app(OperatorSettingsService::class)->overlay();
+        // W-0498, W-0824: the certificate service the owner chose on a page, read from the same stored row.
+        app(\App\Services\Credentials\Domains\CertificateServiceSettings::class)->overlay($stored);
     }
 }

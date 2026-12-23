@@ -1,0 +1,88 @@
+{
+    "id": "sample-manage-domain",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "another-box-hosts-it",
+            "answers": {
+                "job": {
+                    "value": "host"
+                },
+                "domain": {
+                    "id": "read.domain.items.0.id",
+                    "name": "read.domain.items.0.name"
+                },
+                "box": {
+                    "id": "read.box.items.0.id",
+                    "name": "read.box.items.0.name"
+                }
+            }
+        },
+        {
+            "name": "a-box-stops-hosting",
+            "answers": {
+                "job": {
+                    "value": "stop"
+                },
+                "domain": {
+                    "id": "read.domain.items.0.id",
+                    "name": "read.domain.items.0.name"
+                },
+                "box": {
+                    "id": "read.box.items.0.id",
+                    "name": "read.box.items.0.name"
+                }
+            }
+        },
+        {
+            "name": "a-short-name",
+            "answers": {
+                "job": {
+                    "value": "alias"
+                },
+                "owner": {
+                    "id": "read.owner.items.0.id",
+                    "type": "user",
+                    "name": "read.owner.items.0.name"
+                },
+                "alias": {
+                    "alias": "sample-name"
+                }
+            }
+        },
+        {
+            "name": "a-short-name-with-a-space",
+            "answers": {
+                "job": {
+                    "value": "alias"
+                },
+                "owner": {
+                    "id": "read.owner.items.0.id",
+                    "type": "user",
+                    "name": "read.owner.items.0.name"
+                },
+                "alias": {
+                    "alias": "two words"
+                }
+            },
+            "expect": {
+                "set-alias": "refused"
+            }
+        },
+        {
+            "name": "the-domain-is-removed",
+            "answers": {
+                "job": {
+                    "value": "remove"
+                },
+                "domain": {
+                    "id": "read.domain.items.0.id",
+                    "name": "read.domain.items.0.name"
+                }
+            }
+        }
+    ]
+}

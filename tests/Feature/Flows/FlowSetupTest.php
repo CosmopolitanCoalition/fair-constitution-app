@@ -38,7 +38,7 @@ class FlowSetupTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['own-domain', 'reach-box', 'set-up-bundle'];
+    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -101,6 +101,7 @@ class FlowSetupTest extends TestCase
             $t->text('hosted_node_types')->nullable();
             $t->text('node_scopes')->nullable();
             $t->string('tree_name', 255)->nullable();
+            $t->text('infra_overrides')->nullable();
             $t->timestampTz('setup_completed_at')->nullable();
             $t->timestampsTz();
             $t->softDeletesTz();
@@ -236,6 +237,9 @@ class FlowSetupTest extends TestCase
         }
         $this->assertSame([
             'own-domain' => ['stops at records', 'finishes'],
+            // Wave Q: every act of the two guides is done by voice. Only the DNS key needs a screen, because it is a secret.
+            'manage-domain' => ['finishes', 'finishes', 'finishes', 'finishes', 'finishes'],
+            'box-certificates' => ['finishes', 'finishes', 'finishes', 'stops at key-make', 'finishes', 'finishes', 'finishes'],
             'reach-box' => ['stops at make', 'stops at router', 'finishes'],
             // The spoken walk takes the first set of the list, Mail and calendar, both times. Its account needs a screen.
             'set-up-bundle' => ['stops at first', 'stops at first'],
@@ -286,6 +290,195 @@ class FlowSetupTest extends TestCase
         DB::table('node_public_access')->insert(['id' => (string) Str::uuid(), 'method' => 'address', 'public_host' => '192.0.2.4', 'created_at' => now(), 'updated_at' => now()]);
         $site = collect($this->getJson('/api/flows/'.$f.'/steps/records')->json('records'))->firstWhere('about', 'site');
         $this->assertSame(['A', 'example.com', '192.0.2.4', '@'], [$site['type'], $site['host'], $site['value'], $site['short']]);
+    }
+
+    /** A proved domain of the person, made through DomainAssets with a lookup that finds the record. */
+    private function provedDomain(User $by, string $name): string
+    {
+        $assets = app(\App\Services\Credentials\DomainAssets::class);
+        $this->assertNull($assets->add($by, 'user', (string) $by->id, $name));
+        $row = collect($assets->list($by))->firstWhere('name', $name);
+        $this->app->instance(\App\Services\Credentials\Domains\DnsTxtLookup::class, new class($row['record']['value']) implements \App\Services\Credentials\Domains\DnsTxtLookup
+        {
+            public function __construct(public string $value) {}
+
+            public function txt(string $host): ?array
+            {
+                return [$this->value];
+            }
+        });
+        $this->assertTrue($assets->verify($by, (string) $row['id'])['ok']);
+
+        return (string) $row['id'];
+    }
+
+    private function trustedBox(string $name): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('federation_peers')->insert(['id' => (string) Str::uuid(), 'server_id' => $id, 'name' => $name, 'url' => 'https://'.strtolower($name).'.example.test',
+            'public_key' => base64_encode(random_bytes(32)), 'status' => 'trust_established', 'metadata' => json_encode(['reach' => ['name' => $name]]),
+            'created_at' => now(), 'updated_at' => now()]);
+
+        return $id;
+    }
+
+    /** Walks manage-domain to the act of one job and returns the act answer. */
+    private function manage(string $job, ?string $domainId, ?string $box)
+    {
+        $f = 'manage-domain';
+        $this->postJson('/api/flows/'.$f.'/restart')->assertOk();
+        $this->next($f, '', 'what', 'job');
+        $this->answer($f, '', 'job', ['value' => $job]);
+        $this->next($f, '', 'job', 'domain');
+        $items = collect($this->getJson('/api/flows/'.$f.'/steps/domain')->assertOk()->json('items'));
+        if ($domainId === null || $items->firstWhere('id', $domainId) === null) {
+            return $items;
+        }
+        $this->answer($f, '', 'domain', ['id' => $domainId, 'name' => $items->firstWhere('id', $domainId)['name']]);
+        if ($job === 'remove') {
+            $this->next($f, '', 'domain', 'warn');
+            $this->next($f, '', 'warn', 'remove');
+
+            return $this->act($f, 'remove');
+        }
+        $this->next($f, '', 'domain', 'box');
+        $boxes = collect($this->getJson('/api/flows/'.$f.'/steps/box')->assertOk()->json('items'));
+        if ($box === null || $boxes->firstWhere('id', $box) === null) {
+            return $boxes;
+        }
+        $this->answer($f, '', 'box', ['id' => $box, 'name' => $boxes->firstWhere('id', $box)['name']]);
+        $this->next($f, '', 'box', $job);
+
+        return $this->act($f, $job);
+    }
+
+    public function test_a_holder_lets_a_trusted_box_host_a_domain_stops_it_sets_a_short_name_and_removes_the_domain_and_another_person_cannot(): void
+    {
+        $ann = $this->person('Ann');
+        $bo = $this->person('Bo');
+        $domain = $this->provedDomain($ann, 'example.com');
+        $box = $this->trustedBox('Birch');
+        $f = 'manage-domain';
+
+        // Another person sees no domain to change, and each act with the id of the domain is refused in the words of the page.
+        $this->actingAs($bo);
+        $this->assertCount(0, $this->manage('host', $domain, $box));
+        $guide = app(\App\Services\Flows\Box\DomainGuide::class);
+        $holder = \App\Services\Flows\FlowHolder::person($bo);
+        foreach (['domain.host' => ['domain_id' => $domain, 'box' => $box], 'domain.unhost' => ['domain_id' => $domain, 'box' => $box], 'domain.remove' => ['domain_id' => $domain]] as $service => $payload) {
+            $this->assertSame(['refused', 'This domain is not yours.'], array_values(array_intersect_key($guide->run($service, $holder, $payload), ['status' => 1, 'reason' => 1])));
+        }
+        $this->assertSame('refused', $guide->run('domain.alias', $holder, ['owner_type' => 'user', 'owner_id' => (string) $ann->id, 'alias' => 'bo'])['status']);
+        $this->assertSame(0, DB::table('credential_grants')->count());
+
+        // The holder: the trusted box is offered, it gets the one use "host", and it is then offered for the stop.
+        $this->actingAs($ann);
+        $this->manage('host', $domain, $box)->assertJsonPath('act.status', 'accepted');
+        $grant = DB::table('credential_grants')->where('credential_id', $domain)->first();
+        $this->assertSame(['node', $box, '["host"]', null], [$grant->grantee_type, $grant->grantee_id, $grant->uses, $grant->revoked_at]);
+        $this->getJson('/api/flows/'.$f.'/steps/after')->assertJsonPath('lines.0.key', 'md_after_boxes')->assertJsonPath('lines.0.args.n', 1);
+        $this->assertCount(0, $this->manage('host', $domain, $box), 'a box that hosts the domain is not offered again');
+        $this->manage('stop', $domain, $box)->assertJsonPath('act.status', 'accepted');
+        $this->assertNotNull(DB::table('credential_grants')->where('id', $grant->id)->value('revoked_at'));
+        $this->getJson('/api/flows/'.$f.'/steps/after')->assertJsonPath('lines.0.key', 'md_after_here');
+
+        // The short name of the holder.
+        $this->postJson('/api/flows/'.$f.'/restart')->assertOk();
+        $this->next($f, '', 'what', 'job');
+        $this->answer($f, '', 'job', ['value' => 'alias']);
+        $this->next($f, '', 'job', 'owner');
+        $owner = $this->getJson('/api/flows/'.$f.'/steps/owner')->assertOk()->json('items.0');
+        $this->answer($f, '', 'owner', ['id' => $owner['id'], 'name' => $owner['name'], 'type' => 'user']);
+        $this->next($f, '', 'owner', 'alias');
+        $this->answer($f, '', 'alias', ['alias' => 'ann-home']);
+        $this->next($f, '', 'alias', 'set-alias');
+        $this->act($f, 'set-alias')->assertJsonPath('act.status', 'accepted');
+        $this->assertSame('ann-home', DB::table('address_ids')->where('owner_type', 'user')->where('owner_id', (string) $ann->id)->value('alias'));
+
+        // The domain goes off the box with its rows.
+        $this->manage('remove', $domain, null)->assertJsonPath('act.status', 'accepted');
+        $this->assertSame([0, 0], [DB::table('credential_assets')->count(), DB::table('credential_grants')->count()]);
+        $this->getJson('/api/flows/'.$f.'/steps/after')->assertJsonPath('lines.0.key', 'md_after_gone');
+    }
+
+    public function test_the_owner_sets_the_certificate_service_in_the_guide_and_on_the_page_and_the_dns_key_stays_sealed(): void
+    {
+        $key = 'k'.Str::random(39);
+        $f = 'box-certificates';
+        $ann = $this->person('Ann', true);
+        $bo = $this->person('Bo');
+        $service = app(\App\Services\Credentials\Domains\CertificateServiceSettings::class);
+        $this->assertSame(['off', 'none', false], [$service->state()['authority'], $service->state()['from'], $service->state()['key']]);
+
+        foreach ([[$bo, 'refused'], [$ann, 'accepted']] as [$who, $status]) {
+            $this->actingAs($who);
+            $this->postJson('/api/flows/'.$f.'/restart')->assertOk();
+            $this->next($f, '', 'what', 'state');
+            $this->getJson('/api/flows/'.$f.'/steps/state')->assertOk()->assertJsonPath('may_act', $status === 'accepted');
+            $this->next($f, '', 'state', 'job');
+            $this->answer($f, '', 'job', ['value' => 'service']);
+            $this->next($f, '', 'job', 'authority');
+            $this->answer($f, '', 'authority', ['value' => 'test']);
+            $this->next($f, '', 'authority', 'contact');
+            $this->answer($f, '', 'contact', ['email' => 'owner@example.org', 'zone' => 'Example.org']);
+            $this->next($f, '', 'contact', 'save');
+            $this->act($f, 'save')->assertJsonPath('act.status', $status);
+        }
+        // The saved choice is what every reader of the settings sees: the issuer of own domains and the broker of the box's own name.
+        $this->assertSame(['test', 'owner@example.org', 'example.org', 'page'], array_values(array_intersect_key($service->state(), ['authority' => 1, 'email' => 1, 'zone' => 1, 'from' => 1])));
+        $this->assertSame(['lego', 'owner@example.org', 'example.org', '', 'lego', true], [config('cga.own_domains.acme.provider'), config('cga.own_domains.acme.email'),
+            config('cga.own_domains.acme.delegate_zone'), config('cga.own_domains.acme.server'), config('cga.broker.acme.provider'), config('cga.broker.acme.staging')]);
+        $this->assertInstanceOf(\App\Services\Credentials\Domains\LegoCertificateIssuer::class, app(\App\Services\Credentials\Domains\CertificateIssuer::class));
+        $this->assertSame('_acme-challenge.example.com', app(\App\Services\Credentials\Domains\AcmeDelegation::class)->record('example.com')['host']);
+
+        // The same choice on the page Names and certificates: the real authority, then none. A person who is no operator is sent away.
+        $this->actingAs($bo)->post('/operator/dns/certificate-service', ['authority' => 'real', 'email' => 'owner@example.org', 'zone' => 'example.org'])->assertForbidden();
+        $this->assertSame('test', $service->state()['authority']);
+        $this->actingAs($ann)->actingAs($ann, 'operator');
+        $this->post('/operator/dns/certificate-service', ['authority' => 'real', 'email' => 'no address', 'zone' => 'example.org'])->assertSessionHasErrors('service');
+        $this->post('/operator/dns/certificate-service', ['authority' => 'real', 'email' => 'owner@example.org', 'zone' => 'example.org'])->assertSessionHasNoErrors();
+        $this->assertSame(['real', \App\Services\Credentials\Domains\CertificateServiceSettings::REAL, false],
+            [$service->state()['authority'], config('cga.own_domains.acme.server'), config('cga.broker.acme.staging')]);
+        // A new request starts from the stored row (the boot overlay), with no machine setting.
+        config(['cga.own_domains.acme' => null]);
+        (new \App\Providers\InfraOverridesServiceProvider($this->app))->boot();
+        $this->assertSame(['lego', \App\Services\Credentials\Domains\CertificateServiceSettings::REAL], [config('cga.own_domains.acme.provider'), config('cga.own_domains.acme.server')]);
+
+        // The DNS key: the provider is asked for the zone of that name with the key; the key goes sealed to the store of the box.
+        Http::fake(['api.cloudflare.com/client/v4/zones*' => function ($request) use ($key) {
+            return Http::response($request->hasHeader('Authorization', 'Bearer '.$key) && $request['name'] === 'example.org'
+                ? ['success' => true, 'result' => [['id' => 'zone0123', 'name' => 'example.org', 'permissions' => ['#dns_records:edit', '#dns_records:read', '#zone:read']]]]
+                : ['success' => true, 'result' => []]);
+        }]);
+        foreach ([['other.example', 'refused'], ['example.org', 'accepted']] as [$domain, $status]) {
+            $this->postJson('/api/flows/'.$f.'/restart')->assertOk();
+            $this->next($f, '', 'what', 'state');
+            $this->next($f, '', 'state', 'job');
+            $this->answer($f, '', 'job', ['value' => 'key']);
+            $this->next($f, '', 'job', 'key-domain');
+            $this->answer($f, '', 'key-domain', ['domain' => $domain]);
+            $this->next($f, '', 'key-domain', 'key-make');
+            $this->getJson('/api/flows/'.$f.'/steps/key-make')->assertOk()->assertJsonPath('help', '/help/setup/cloudflare')->assertJsonPath('lines.0.key', 'bc_key_rights');
+            $this->next($f, '', 'key-make', 'key');
+            $said = $this->act($f, 'key', '', ['token' => $key])->assertJsonPath('act.status', $status);
+            $this->assertStringNotContainsString($key, $said->getContent());
+        }
+        $this->assertStringNotContainsString($key, (string) json_encode(DB::table('flow_runs')->get()));
+        $this->assertStringNotContainsString($key, (string) file_get_contents($this->dir.'/credentials.json'), 'the store holds it encrypted');
+        $store = app(\App\Services\Federation\BrokerCredentialService::class);
+        $this->assertSame([['example.org'], 'zone0123', $key], [$store->domains(), $store->zoneFor('example.org'), $store->tokenFor('example.org')]);
+        $this->assertSame([true, 'example.org'], [$service->state()['key'], $service->state()['key_domain']]);
+        $this->getJson('/api/flows/'.$f.'/steps/after')->assertJsonPath('lines.1.key', 'bc_key_kept');
+
+        // A key with no right to change records is not stored.
+        Http::fake(['api.cloudflare.com/client/v4/zones*' => Http::response(['success' => true, 'result' => [['id' => 'zone9', 'name' => 'example.net', 'permissions' => ['#zone:read']]]])]);
+        $this->assertNotNull(app(\App\Services\Federation\DnsKeyIntake::class)->store('example.net', $key));
+        $this->assertFalse($store->has('example.net'));
+
+        // No service: the box asks nobody and a request waits.
+        $this->assertNull($service->save('off', null, null));
+        $service->overlay();
+        $this->assertInstanceOf(\App\Services\Credentials\Domains\NoAcmeIssuer::class, app(\App\Services\Credentials\Domains\CertificateIssuer::class));
     }
 
     public function test_the_owner_makes_a_tunnel_the_token_stays_in_the_vault_and_another_person_is_refused(): void

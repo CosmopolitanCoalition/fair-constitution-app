@@ -3711,6 +3711,9 @@ Route::middleware('auth:operator')->group(function () {
         ->name('federation.broker.credentials.set');
     Route::post('/federation/broker/credentials/forget', [\App\Http\Controllers\Federation\FederationConsoleController::class, 'forgetBrokerCredential'])
         ->name('federation.broker.credentials.forget');
+    // W-0498, W-0824: the owner sets the certificate service of the box (none, test or real; contact address; challenge zone).
+    Route::post('/operator/dns/certificate-service', [\App\Http\Controllers\Operator\DnsConsoleController::class, 'saveService'])
+        ->middleware('throttle:20,1,jv-dns-service')->name('operator.dns.service');
 
     // G-OP / G3c — Flow B: link THIS operator account to an existing mesh identity
     // by device-possession proof (the proof string targets POST /operator/link).

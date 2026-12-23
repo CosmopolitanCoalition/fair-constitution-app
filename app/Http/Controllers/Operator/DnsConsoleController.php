@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Operator;
 
 use App\Http\Controllers\Controller;
 use App\Models\BrokerAuthorization;
+use App\Services\Credentials\Domains\CertificateServiceSettings;
 use App\Services\Federation\BrokerCredentialService;
 use App\Services\Federation\BrokerFailoverService;
 use App\Services\Federation\CertGrantStore;
 use App\Services\Operator\OperatorInfraService;
 use App\Support\SurfaceMeta;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -92,6 +95,8 @@ class DnsConsoleController extends Controller
         }
 
         return [
+            // W-0498, W-0824: the certificate service the owner chose. It holds no key.
+            'service' => app(CertificateServiceSettings::class)->state(),
             // Token-free by construction — status() never returns the secret.
             'credentials' => $credentials->status(),
             'accept_from' => (array) ($failoverStatus['accept_from'] ?? []),
@@ -101,5 +106,26 @@ class DnsConsoleController extends Controller
             'installed_certs' => $infra->installedCerts(),
             'issuances' => $issuances,
         ];
+    }
+
+    /**
+     * W-0498, W-0824: the owner of the box sets its certificate service: none, the test service or the
+     * real one, with the contact address and the zone for certificate challenges. The route is in the
+     * operator group. No key is in this request: the DNS key of the zone has its own form.
+     */
+    public function saveService(Request $request, CertificateServiceSettings $service): RedirectResponse
+    {
+        $d = $request->validate([
+            'authority' => ['required', 'string', 'in:'.implode(',', CertificateServiceSettings::CHOICES)],
+            'email' => ['nullable', 'string', 'max:190'],
+            'zone' => ['nullable', 'string', 'max:253'],
+        ]);
+        $error = $service->save($d['authority'], $d['email'] ?? null, $d['zone'] ?? null);
+        if ($error !== null) {
+            return back()->withErrors(['service' => $error]);
+        }
+        $service->overlay();
+
+        return back()->with('status', __('The certificate service of this box is saved.'));
     }
 }
