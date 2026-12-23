@@ -289,6 +289,35 @@ class SitesController extends Controller
         });
     }
 
+    /** W-1107: the owner enters or removes the verification mark of a search service. It goes live at the next publish. */
+    public function searchMarks(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['google' => 'sometimes|nullable|string|max:600', 'bing' => 'sometimes|nullable|string|max:600']);
+
+        return $this->act($request, $id, fn ($site) => app(\App\Services\Sites\SiteSearchServices::class)->saveMarks($site, $d));
+    }
+
+    /** W-1107: an editor picks one of their own search data connections for the figures of the site, or none. */
+    public function searchConnection(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['integration_id' => 'nullable|uuid']);
+
+        return $this->act($request, $id, function ($site) use ($request, $d) {
+            $refused = app(\App\Services\Sites\SiteSearchServices::class)->setConnection($request->user(), $site, $d['integration_id'] ?? null);
+            if ($refused !== null) {
+                throw new SiteRefused($refused);
+            }
+
+            return null;
+        });
+    }
+
+    /** W-1107: the editor asks for the search figures now. The answer says what the search service answered. */
+    public function searchFigures(Request $request, string $id): JsonResponse
+    {
+        return $this->act($request, $id, fn ($site) => ['search_refresh' => app(\App\Services\Sites\SiteSearchServices::class)->refresh($site)]);
+    }
+
     private function act(Request $request, string $id, callable $change): JsonResponse
     {
         return $this->attempt(function () use ($request, $id, $change) {
@@ -328,6 +357,7 @@ class SitesController extends Controller
             'form_entries_new' => \App\Services\Sites\SiteForms::ready() ? \Illuminate\Support\Facades\DB::table('site_form_entries')->where('site_id', $site->id)->whereNull('read_at')->limit(\App\Services\Sites\SiteForms::MAX_KEPT)->count() : 0,
             'video_subjects' => app(\App\Services\Sites\SiteVideos::class)->subjects((string) $site->owner_type, (string) $site->owner_id),
             'edge' => app(\App\Services\Sites\SiteEdgeCache::class)->view($user, $site),
+            'search_services' => app(\App\Services\Sites\SiteSearchServices::class)->view($user, $site), // W-1107
         ];
     }
 }

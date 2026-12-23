@@ -53,7 +53,8 @@
     "c_setupjoin.json",
     "c_setuppeople.json",
     "c_setuppersonal.json",
-    "c_transcript.json"
+    "c_transcript.json",
+    "c_zo_sites.json"
   ],
   "keys": {
     "c_achievements.json": [

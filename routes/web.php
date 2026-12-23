@@ -406,6 +406,10 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::post('/{id}/entries', [$st, 'formEntries'])->whereUuid('id')->middleware('throttle:60,1,sit-entries')->name('sites.entries');
     Route::delete('/{id}/entries/{entry}', [$st, 'removeFormEntry'])->whereUuid('id')->whereUuid('entry')->name('sites.entries.remove');
     Route::put('/{id}/edge', [$st, 'edge'])->whereUuid('id')->middleware('throttle:30,1,sit-edge')->name('sites.edge');
+    // W-1107: the verification marks of the search services, the search data connection and the figures.
+    Route::put('/{id}/search-marks', [$st, 'searchMarks'])->whereUuid('id')->middleware('throttle:30,1,sit-search-marks')->name('sites.search.marks');
+    Route::put('/{id}/search-connection', [$st, 'searchConnection'])->whereUuid('id')->middleware('throttle:30,1,sit-search-conn')->name('sites.search.connection');
+    Route::post('/{id}/search-figures', [$st, 'searchFigures'])->whereUuid('id')->middleware('throttle:6,1,sit-search-figures')->name('sites.search.figures');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
 Route::middleware('throttle:120,1,lpo-public')->group(function () {

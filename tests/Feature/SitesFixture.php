@@ -20,7 +20,7 @@ trait SitesFixture
 {
     protected function sitesTables(): void
     {
-        foreach (['account_pictures', 'org_member_months', 'org_seats', 'org_seat_groups', 'site_form_entries', 'site_event_rules', 'organization_files', 'organization_media_libraries', 'personal_events', 'personal_calendars', 'site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
+        foreach (['site_search_figures', 'account_pictures', 'org_member_months', 'org_seats', 'org_seat_groups', 'site_form_entries', 'site_event_rules', 'organization_files', 'organization_media_libraries', 'personal_events', 'personal_calendars', 'site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
             'feed_reports', 'feed_hides', 'feed_reactions', 'feed_posts', 'feed_circle_members', 'feed_circles',
             'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
             Schema::dropIfExists($table);
@@ -149,7 +149,9 @@ trait SitesFixture
             '2026_12_31_110000_create_long_posts', '2027_01_24_200000_site_imports_and_redirects', '2027_01_24_200100_site_search_fields',
             '2027_01_24_200300_org_member_levels_and_offers', '2027_01_25_210000_site_events_forms_edge',
             // Wave W: seats, the card, the lock, the cost text and the badge of a level, the report, picture copies, account pictures.
-            '2027_01_28_100000_membership_seats_card_reports_pictures'];
+            '2027_01_28_100000_membership_seats_card_reports_pictures',
+            // Wave O: the marks of the search services and the search figures (W-1107).
+            '2027_01_29_120000_site_search_services'];
     }
 
     protected function person(string $email, ?string $display = null): User
