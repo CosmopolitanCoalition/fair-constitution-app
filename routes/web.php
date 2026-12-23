@@ -591,6 +591,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/organizations/{organization}/seats', [$ml, 'openSeats'])->whereUuid('organization')->middleware('throttle:20,1,org-seats-save')->name('organizations.seats.open');
     Route::post('/organizations/{organization}/seats/give', [$ml, 'giveSeat'])->whereUuid('organization')->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.give');
     Route::delete('/organizations/{organization}/seats/{seat}', [$ml, 'takeSeat'])->whereUuid(['organization', 'seat'])->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.take');
+    // W-1106: a Discord role given and taken with a membership level.
+    $dr = \App\Http\Controllers\Organizations\OrgDiscordRolesController::class;
+    Route::get('/organizations/{organization}/discord-roles', [$dr, 'show'])->whereUuid('organization')->middleware('throttle:120,1,org-discord')->name('organizations.discord-roles');
+    Route::put('/organizations/{organization}/discord-roles/me', [$dr, 'mine'])->whereUuid('organization')->middleware('throttle:20,1,org-discord-save')->name('organizations.discord-roles.mine');
+    Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
+    Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])

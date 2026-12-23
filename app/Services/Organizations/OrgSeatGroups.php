@@ -134,6 +134,7 @@ class OrgSeatGroups
                     DB::table('org_memberships')->where('id', $m->id)->update(['status' => 'ended', 'ended_at' => now(), 'end_reason' => 'removed', 'updated_at' => now()]);
                     app(OrgMemberReport::class)->left($orgId, $m->level_id !== null ? (string) $m->level_id : null);
                     app(\App\Services\RoleService::class)->flushUser((string) $m->user_id);
+                    \App\Services\Organizations\Discord\OrgDiscordRoles::changed($orgId, (string) $m->user_id); // W-1106
                 }
             }
             // The offer leaves with the seat, so the same person can be given a seat again later.

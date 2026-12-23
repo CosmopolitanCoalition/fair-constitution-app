@@ -383,6 +383,9 @@ Schedule::command('folders:generate')->everyMinute()->withoutOverlapping(5)->run
 // W-1107: the search figures of the sites that have a search data connection. No connection means one small indexed read.
 Schedule::command('sites:search-figures')->dailyAt('04:20')->withoutOverlapping(60)->runInBackground()->onOneServer();
 
+// W-1106: the Discord roles of membership levels that a change missed. No member with a Discord ID means one small read.
+Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
+
 // The translations board reads every language catalogue for its matrix. On a slow disk the first read takes
 // minutes, so the scheduler keeps the kept rows warm: a row is read again only when its files changed.
 Schedule::call(function (): void {
