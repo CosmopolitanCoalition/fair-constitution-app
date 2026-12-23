@@ -159,6 +159,9 @@
       "wallet.open_copy",
       "wallet.opening"
     ],
+    "c_elections.json": [
+      "ranked.live_hold"
+    ],
     "c_front.json": [
       "landing.household_intro",
       "landing.kind_household",

@@ -310,6 +310,7 @@
   "ranked.keep_editing": "Keep editing",
   "ranked.live_agg_note": "{ballots} ballots so far · Droop quota if closed now: {quota}",
   "ranked.live_body": "Standings stay visible through the ranked window: first preferences counted so far, as if the window closed this minute.",
+  "ranked.live_hold": "Counted on {date}. This preview changes once a day, and only when at least {step} new ballots are in. A smaller step could show how one person voted.",
   "ranked.live_title": "Live aggregate, if the window closed now",
   "ranked.machine_note": "Ballot machine: {machine}. The receipt hash is your handle on the counted state.",
   "ranked.no_match": "No validated candidates match your search.",

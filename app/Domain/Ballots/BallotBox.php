@@ -61,6 +61,13 @@ use RuntimeException;
  */
 class BallotBox
 {
+    /**
+     * W-0759: the smallest number of ballots that hides one voter. The daily preview of a race is
+     * shown from this many ballots on, and changes only after this many new ballots. Desk default
+     * of 2026-12-23: the number of the batch rule of 2026-12-20.
+     */
+    public const SMALLEST_CROWD = 20;
+
     public function __construct(
         private readonly AuditService $audit,
     ) {
