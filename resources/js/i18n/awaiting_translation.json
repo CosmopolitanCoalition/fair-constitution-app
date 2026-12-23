@@ -98,6 +98,7 @@
       "journey.open_flow",
       "journey.practice_flow",
       "journey.retired",
+      "my_record.made_by_command_line",
       "my_record.reps_chamber_count",
       "my_record.reps_chamber_link",
       "residency.address_check",

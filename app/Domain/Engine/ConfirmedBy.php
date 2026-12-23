@@ -23,7 +23,8 @@ namespace App\Domain\Engine;
  *
  * A BALLOT TAKES NO MARK. The engine writes nothing for the forms of BALLOT_FORMS. The read
  * gives null for them, also when a record holds a mark. How a ballot was confirmed is never kept
- * with the ballot and never shown beside a voter.
+ * with the ballot and never shown beside a voter. (That the command line cast a ballot is another
+ * fact with its own ruling and its own key: MadeBy.)
  *
  * THE READ. of() gives the level of one record. A record made before this change has no mark.
  * It reads as `unknown`. No record is rewritten.

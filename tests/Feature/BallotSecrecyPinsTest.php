@@ -68,7 +68,7 @@ class BallotSecrecyPinsTest extends TestCase
         ['kind' => 'route', 'name' => 'workspace.overlay.decide.passkey', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card approved with a passkey (work row W-1080), which destroys a ballot seal and casts nothing'],
         ['kind' => 'route', 'name' => 'node.assistant.chat', 'method' => 'POST', 'auth' => true, 'holds' => 'a ranking stated in words, kept only under the card seal'],
         ['kind' => 'route', 'name' => 'system.audit-chain', 'method' => 'GET', 'auth' => true, 'holds' => 'the chain viewer: time, event and refusal text of every entry, how an act was confirmed (never for a ballot), no actor, no other payload'],
-        ['kind' => 'command', 'name' => 'engine:file', 'holds' => 'any form, ballots included, filed as any person named by a shell holder'],
+        ['kind' => 'command', 'name' => 'engine:file', 'holds' => 'any form, ballots included, filed as any person named by a shell holder; the participation record of a ballot says the command line made it'],
         ['kind' => 'command', 'name' => 'ballot:receipt', 'holds' => 'a local commitment or a receipt check, no database'],
         ['kind' => 'command', 'name' => 'elections:receipt-check', 'holds' => 'the console twin of the hash lookup'],
         ['kind' => 'command', 'name' => 'assistant:ballot-cards-sweep', 'holds' => 'destroys the seals of late ballot cards'],
@@ -740,5 +740,52 @@ class BallotSecrecyPinsTest extends TestCase
         DB::table('referendum_questions')->update(['status' => 'scheduled']);
         app(\App\Services\ReferendumService::class)->tallyForElection(Election::query()->findOrFail($e['election']));
         $this->assertSame(2, DB::table('audit_log')->where('event', PublishBallotHashesJob::EVENT)->count());
+    }
+
+    /**
+     * W-0764, ruling console-casts-ballot (2026-12-23): the command line may cast a ballot in a person's
+     * name, and the participation record of that person says so. A page cast keeps the plain record, and
+     * no ballot row takes the mark.
+     */
+    public function test_a_ballot_cast_by_the_command_line_says_so_on_the_participation_record(): void
+    {
+        Queue::fake();
+        $e = $this->election();
+        $ann = $this->voter('Ann', $e['place']);
+        $bo = $this->voter('Bo', $e['place']);
+        $question = (string) Str::uuid();
+        DB::table('referendum_questions')->insert(['id' => $question, 'election_id' => $e['election'], 'jurisdiction_id' => $e['place'], 'status' => 'scheduled',
+            'question' => 'Shall the park open later?', 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->artisan('engine:file', ['form' => 'F-IND-007', '--actor' => $ann->id,
+            '--payload' => json_encode(['race_id' => $e['race'], 'rankings' => [$e['ids'][1]], 'jurisdiction_id' => $e['place']])])->assertSuccessful();
+        $this->artisan('engine:file', ['form' => 'F-IND-008', '--actor' => $ann->id,
+            '--payload' => json_encode(['question_id' => $question, 'choice' => 'yes', 'jurisdiction_id' => $e['place']])])->assertSuccessful();
+        $this->castOnPage($bo, $e, [$e['ids'][1]]);
+
+        $payload = fn (User $who, string $event) => json_decode((string) DB::table('audit_log')->where('actor_user_id', $who->id)->where('event', $event)->value('payload'), true);
+        $ranked = $payload($ann, 'ballot.committed');
+        $this->assertSame(['race_id', 'envelope_id', '_made_by'], array_keys($ranked));
+        $this->assertSame('command_line', $ranked['_made_by']);
+        $this->assertSame(['referendum_question_id', 'envelope_id', '_made_by'], array_keys($payload($ann, 'referendum.ballot_committed')));
+        $this->assertSame(['race_id', 'envelope_id'], array_keys($payload($bo, 'ballot.committed')), 'The mark ends with the command.');
+
+        // A refused second ballot of the command line says it too, and holds nothing of the ranking.
+        $this->artisan('engine:file', ['form' => 'F-IND-007', '--actor' => $ann->id,
+            '--payload' => json_encode(['race_id' => $e['race'], 'rankings' => [$e['ids'][0]], 'jurisdiction_id' => $e['place']])])->assertFailed();
+        $refused = $payload($ann, 'ballot.committed.rejected');
+        $this->assertSame('command_line', $refused['_made_by']);
+        $this->assertStringNotContainsString($e['ids'][0], (string) json_encode($refused));
+
+        // The mark is on the voter side alone. No ballot row and no envelope row holds it.
+        foreach ($this->allRows() as $table => $rows) {
+            if ($table !== 'audit_log') {
+                $this->assertStringNotContainsString('command_line', implode('', $rows), $table);
+            }
+        }
+        // The person sees it on their own record page.
+        $entry = AuditEntry::query()->where('actor_user_id', $ann->id)->where('event', 'ballot.committed')->firstOrFail();
+        $row = \App\Http\Controllers\Civic\MyRecordController::entryRow($entry);
+        $this->assertSame(['command_line', null], [$row['made_by'], $row['confirmed_by']]);
     }
 }
