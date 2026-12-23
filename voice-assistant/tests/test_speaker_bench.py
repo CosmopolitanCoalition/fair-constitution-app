@@ -145,5 +145,40 @@ class SampleRecorder(unittest.TestCase):
         self.assertGreaterEqual(record_samples.SECONDS, 5)
 
 
+class TheReport(unittest.TestCase):
+    """The written comparison of the row (W-0976) keeps what the row asks for."""
+
+    def setUp(self):
+        self.docs = os.path.join(HERE, "..", "docs")
+        with open(os.path.join(self.docs, "architecture", "VOICE_SPEAKER_METHODS.md"), encoding="utf-8") as f:
+            self.doc = f.read()
+
+    def test_it_compares_at_least_three_methods_by_memory_time_and_both_error_rates(self):
+        with open(os.path.join(HERE, "tools", "speaker_bench", "bench.py"), encoding="utf-8") as f:
+            bench = f.read()
+        for key, name in (("resemblyzer", "Resemblyzer"), ("wespeaker-resnet34", "WeSpeaker ResNet34"), ("campplus", "CAM++"), ("titanet-small", "TitaNet small")):
+            self.assertIn('"%s"' % key, bench)
+            self.assertIn("| %s" % name, self.doc)
+        for word in ("Memory in use", "One check of 3 s", "Enrolment", "False accept", "False reject", "Raspberry Pi 5"):
+            self.assertIn(word, self.doc)
+
+    def test_it_names_one_method_with_a_threshold_and_keeps_the_screen_as_the_fallback(self):
+        self.assertIn("## The method named: CAM++", self.doc)
+        self.assertIn("Strong limit 0.55", self.doc)
+        self.assertIn("A recording of an older phrase passed 0 of", self.doc)
+        self.assertIn("the screen stays the fallback", self.doc)
+        self.assertIn("No voice of the household was measured", self.doc)   # the part that is still open
+
+    def test_the_document_list_names_it(self):
+        with open(os.path.join(self.docs, "README.md"), encoding="utf-8") as f:
+            self.assertIn("(architecture/VOICE_SPEAKER_METHODS.md)", f.read())
+
+    def test_the_phrase_check_goes_on_when_a_loaded_box_gives_no_answer(self):
+        with open(os.path.join(HERE, "tools", "speaker_bench", "phrase_check.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn("for attempt in range(3)", src)
+        self.assertIn("calls with no answer", src)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -14,7 +14,6 @@ import argparse
 import glob
 import json
 import os
-import resource
 import sys
 import time
 import urllib.request
@@ -170,6 +169,7 @@ def embed(work, method, threads, samples=None):
     if os.path.exists(out_path):
         say("embeddings of", method, "are there already")
         return
+    import resource   # a box only: the score step also runs where this is absent
     corpus = folder(samples) if samples else libri(work)
     todo = plan(corpus)
     base = rss_mb()
@@ -250,6 +250,14 @@ def score_one(data, margin):
                 for k, v in S.household_rule(h["members"], prints, checks, t0, margin, outsiders).items():
                     tot[k] = tot.get(k, 0) + v
             row["display_rule"] = dict(tot, threshold=t0, margin=margin)
+            # The same rule at the limit the display uses today (config/display.php: speaker_strong 0.80).
+            today = {}
+            for n, h in enumerate(hs):
+                rest = [s for s in sorted(prints) if s not in h["members"]]
+                outsiders = rest[n % max(1, len(rest)):][:3] if rest else []
+                for k, v in S.household_rule(h["members"], prints, checks, 0.80, margin, outsiders).items():
+                    today[k] = today.get(k, 0) + v
+            row["display_rule_today"] = dict(today, threshold=0.80, margin=margin)
             rows[kind] = row
         out[length] = rows
     return out
