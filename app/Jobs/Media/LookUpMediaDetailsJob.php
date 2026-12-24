@@ -39,7 +39,8 @@ class LookUpMediaDetailsJob implements ShouldQueue
         if (! $details->currentChain($this->userId, $this->chain)) {
             return;
         }
-        $out = $details->step($this->userId);
+        // Lane reader-language: a message the step keeps on the run is in the language of its person.
+        $out = ReaderLanguage::as($this->userId, fn () => $details->step($this->userId));
         if (! $out['more']) {
             return;
         }

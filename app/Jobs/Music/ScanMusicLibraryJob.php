@@ -30,7 +30,7 @@ class ScanMusicLibraryJob implements ShouldQueue
 
     public function handle(MusicLibrary $library): void
     {
-        if ($library->scanChunk($this->userId, MusicLibrary::chunkSize())) {
+        if (ReaderLanguage::as($this->userId, fn () => $library->scanChunk($this->userId, MusicLibrary::chunkSize()))) {
             self::dispatch($this->userId);
         }
     }
