@@ -27,7 +27,8 @@ param(
 # One path, in steps. Each step prints one line with its number, what it does and its time, and
 # writes one line to the steps file: step, name, result, seconds, note, run, started. The steps file
 # keeps the lines of every earlier run; "run" is the number of the run, and the last line of a run
-# that ended well (step "all") is its whole time. -CheckOnly writes no steps file.
+# that ended well (step "all") is its whole time. The result of a step is ok, stopped, running, or
+# cut off (the PC or the window was closed in that step). -CheckOnly writes no steps file.
 #
 # A run that stopped (a restart of the PC, no network, a full disk) goes on when the same command
 # runs again, with or without -Prefix and -Port: the script reads them from the settings file of the
@@ -125,7 +126,7 @@ if (Test-Path -LiteralPath $StepsFile -PathType Leaf) {
         if ($l.Trim() -eq '') { continue }
         $f = @($l -split "`t")
         if ($f.Count -eq 5) { $l += "`t1`t"; $f += '1' }
-        $script:Earlier += $l
+        $script:Earlier += ($l -replace "^(\d+`t\w+`t)running`t", ('${1}cut off' + "`t"))
         $n = 0; if ($f.Count -gt 5 -and [int]::TryParse($f[5], [ref]$n) -and $n -ge $script:RunNo) { $script:RunNo = $n + 1 }
     }
 }
@@ -142,19 +143,23 @@ function Step([int]$n, [string]$name, [string]$text, [scriptblock]$work) {
     Say ("[{0}/{1}] {2}" -f $n, $Total, $text)
     $t = Get-Date
     $note = ''
+    # The line stands while the step works. A run that is cut off leaves it, and the next run calls it "cut off".
+    $before = $script:Rows
+    $script:Rows = $before + [pscustomobject]@{ Step = $n; Name = $name; Result = 'running'; Seconds = 0; Started = $t.ToString('s'); Note = '' }
+    Write-Steps
     try { $note = [string](& $work) }
     catch {
         $sec = [int]((Get-Date) - $t).TotalSeconds
         $code = 5; $msg = $_.Exception.Message
         if ($msg -match '^STOP (\d+) (.*)$') { $code = [int]$Matches[1]; $msg = $Matches[2] }
-        $script:Rows += [pscustomobject]@{ Step = $n; Name = $name; Result = 'stopped'; Seconds = $sec; Started = $t.ToString('s'); Note = ($msg -replace '\s+', ' ') }
+        $script:Rows = $before + [pscustomobject]@{ Step = $n; Name = $name; Result = 'stopped'; Seconds = $sec; Started = $t.ToString('s'); Note = ($msg -replace '\s+', ' ') }
         Write-Steps
         Say ('      ' + (Txt 'S0_1_stopped' 'STOPPED: {REASON}' @{ REASON = $msg }))
         if (-not $CheckOnly) { Say ('      ' + (Txt 'S0_1_windows_step_times_are' 'The step times are in {FILE}' @{ FILE = $StepsFile })) }
         exit $code
     }
     $sec = [int]((Get-Date) - $t).TotalSeconds
-    $script:Rows += [pscustomobject]@{ Step = $n; Name = $name; Result = 'ok'; Seconds = $sec; Started = $t.ToString('s'); Note = ($note -replace '\s+', ' ').Trim() }
+    $script:Rows = $before + [pscustomobject]@{ Step = $n; Name = $name; Result = 'ok'; Seconds = $sec; Started = $t.ToString('s'); Note = ($note -replace '\s+', ' ').Trim() }
     Write-Steps
     Say ('      ' + (Txt 'S0_1_windows_done_s' 'done in {SECONDS} s.' @{ SECONDS = $sec }) + ' ' + $note)
 }
@@ -168,6 +173,7 @@ function Read-Path {
         }
     }
 }
+# The engine is asked with "docker version": "docker info" counts every image and took minutes on a busy PC.
 function Have([string]$program) { return [bool](Get-Command $program -ErrorAction SilentlyContinue) }
 # Run-Quiet PROGRAM ARGS...: runs it, returns the exit code, never throws on error text.
 function Run-Quiet {
@@ -251,15 +257,15 @@ Step 4 'docker' (Txt 'S0_1_windows_checking_docker_desktop' 'Checking Docker Des
         if ((Run-Quiet winget install -e --id Docker.DockerDesktop --accept-package-agreements --accept-source-agreements) -ne 0) { Stop-Run 2 (Txt 'S0_1_windows_docker_desktop_could_not' 'Docker Desktop could not be installed with winget.') }
         Stop-Run 2 (Txt 'S0_1_windows_docker_desktop_installed_sign' 'Docker Desktop is installed. Sign out of Windows and sign in again (or restart the PC), then run this script again.')
     }
-    if ($CheckOnly) { if ((Run-Quiet docker info) -eq 0) { return (Txt 'S0_1_windows_engine_answers' 'the engine answers') } else { return (Txt 'S0_1_windows_installed_engine_off' 'installed; the engine is off') } }
-    if ((Run-Quiet docker info) -ne 0) {
+    if ($CheckOnly) { if ((Run-Quiet docker version) -eq 0) { return (Txt 'S0_1_windows_engine_answers' 'the engine answers') } else { return (Txt 'S0_1_windows_installed_engine_off' 'installed; the engine is off') } }
+    if ((Run-Quiet docker version) -ne 0) {
         # Docker Desktop is installed for all users or for one user.
         foreach ($exe in @("$env:ProgramFiles\Docker\Docker\Docker Desktop.exe", "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe")) {
             if ($env:CGA_WIN_TEST -ne '1' -and (Test-Path -LiteralPath $exe)) { Start-Process -FilePath $exe | Out-Null; break }
         }
         $wait = 300; if ($env:CGA_WIN_DOCKER_SECONDS -match '^\d+$') { $wait = [int]$env:CGA_WIN_DOCKER_SECONDS }
         $waited = 0
-        while ((Run-Quiet docker info) -ne 0) {
+        while ((Run-Quiet docker version) -ne 0) {
             if ($waited -ge $wait) { Stop-Run 2 (Txt 'S0_1_windows_docker_desktop_installed_but' 'Docker Desktop is installed but its engine does not answer. Open Docker Desktop, wait until it says "Engine running", then run this script again.') }
             Start-Sleep -Seconds ([Math]::Min(5, [Math]::Max(1, $wait))); $waited += 5
         }

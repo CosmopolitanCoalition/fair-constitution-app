@@ -76,7 +76,8 @@ function Get-EnvPort { if ((Get-Setting 'NGINX_HOST_PORT') -match '(\d+)$') { re
 # Get-Sizes: the memory limits were measured with the memory and the cores Docker has now, or not.
 function Get-Sizes {
     $r = Run docker info --format '{{.MemTotal}} {{.NCPU}}'
-    if ($r.rc -ne 0 -or -not (("" + ($r.out | Select-Object -Last 1)) -match '^(\d+) (\d+)$')) { return 'unknown' }
+    # Docker can write a warning beside its answer.
+    if ($r.rc -ne 0 -or -not (("" + ($r.out | Where-Object { $_ -match '^\d+ \d+$' } | Select-Object -Last 1)) -match '^(\d+) (\d+)$')) { return 'unknown' }
     $mb = [string][math]::Floor([long]$Matches[1] / 1MB); $cores = $Matches[2]
     $was = Get-Setting 'DERIVED_HOST_MB'
     if ($was -eq '' -or (Get-Setting 'DERIVED_KEYS') -eq '') { return 'missing' }
@@ -99,7 +100,8 @@ function Get-Parts {
 $HotFile = Join-Path $Folder 'public\hot'
 function Test-StaleLink { return ((Test-Path -LiteralPath $HotFile) -and (",$(Get-Setting 'COMPOSE_PROFILES')," -notlike '*,dev,*')) }
 function Get-Commit { $r = Run git rev-parse HEAD; if ($r.rc -eq 0 -and $r.out.Count -gt 0) { return ("" + $r.out[0]).Trim() }; return '' }
-function Test-Docker { return ((Run docker info).rc -eq 0) }
+# "docker info" counts every image and took minutes on a busy laptop (2026-12-24). "docker version" asks the engine only.
+function Test-Docker { return ((Run docker version).rc -eq 0) }
 # Get-Pending: the number of database changes that are not applied, or -1 when it cannot be read.
 # A list that cannot be read is never "none".
 function Get-Pending {

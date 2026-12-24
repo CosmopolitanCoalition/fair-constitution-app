@@ -249,6 +249,11 @@ try {
     Eq 'a download folder of something else is refused (exit 3)' $rc 3
     if (Test-Path (Join-Path $T 'foreign\app.download\note.txt')) { Pass 'its files stay' } else { Fail 'its files stay' }
 
+    [System.IO.File]::WriteAllLines((Join-Path $T 'cut\steps.tsv'), @("step`tname`tresult`tseconds`tnote`trun`tstarted", "9`tstart`trunning`t0`t`t4`t2026-12-24T10:00:00"))
+    Run-Case 'cut' $binAll @{} @('-Folder', $app15)
+    Has 'a step that was running when the PC went off is named cut off' $steps "9`tstart`tcut off`t0`t`t4"
+    HasNot 'no line says running after the end' $steps "`trunning`t"
+
     Write-Host '(16) the names of the first run'
     Run-Case 'second' $binAll @{} @('-Folder', $app9)
     Eq 'a second run with no names ends well' $rc 0

@@ -530,7 +530,7 @@ function Configure-HostMemory {
     # the VM and resurrect the mutual postgres/etl OOM.
     $totalMb = 0
     try {
-        $memBytes = [long](& docker info --format '{{.MemTotal}}' 2>$null)
+        $memBytes = [long](& { $ErrorActionPreference = 'Continue'; & docker info --format '{{.MemTotal}}' 2>$null })
         if ($memBytes -gt 0) { $totalMb = [int]([math]::Floor($memBytes / 1MB)) }
     } catch { }
     if ($totalMb -le 0) {
@@ -592,6 +592,10 @@ function Configure-HostMemory {
         $u = Get-EnvValue 'DB_USERNAME'; if ($u -eq '') { $u = 'fc_user' }
         $d = Get-EnvValue 'DB_DATABASE'; if ($d -eq '') { $d = 'fair_constitution' }
         $facts = @{}
+        # Windows PowerShell 5.1 under 'Stop' ends a call at the first line a program writes to its error
+        # output, also with 2>$null: a missing table or a warning of docker then read as "no answer".
+        # Only this function and the calls it makes go on (2026-12-24, W-1025).
+        $ErrorActionPreference = 'Continue'
         try {
             $out = & docker compose exec -T postgres psql -X -q -t -A -U $u -d $d `
                 -c "SET statement_timeout = '15s'" `
@@ -754,7 +758,7 @@ function Configure-HostMemory {
     # Cores (Docker's own count is the truthful host, same as memory). The web app need and the
     # parallel posture of the database read it.
     $cores = 0
-    try { $cores = [int](& docker info --format '{{.NCPU}}' 2>$null) } catch { }
+    try { $cores = [int](& { $ErrorActionPreference = 'Continue'; & docker info --format '{{.NCPU}}' 2>$null }) } catch { }
     if ($cores -le 0) { try { $cores = [int]$env:NUMBER_OF_PROCESSORS } catch { } }
     if ($cores -le 0) { $cores = 4 }
     # The web app need, from the real php-fpm pool (THE WEB APP NEED, above). The need is the
@@ -1173,7 +1177,7 @@ function Get-InstallKind {
     if (-not $firstRun) { return 'full' }
     if ($env:CGA_INSTALL_MODE -in @('light', 'full')) { return $env:CGA_INSTALL_MODE }
     $hostMb = 0
-    try { $hostMb = [int]([math]::Floor([long](& docker info --format '{{.MemTotal}}' 2>$null) / 1MB)) } catch { }
+    try { $hostMb = [int]([math]::Floor([long](& { $ErrorActionPreference = 'Continue'; & docker info --format '{{.MemTotal}}' 2>$null }) / 1MB)) } catch { }
     if ($hostMb -le 0) { return 'full' }
     $pct = 80
     $p = Get-EnvValue 'HOST_BUDGET_PCT'
@@ -1280,7 +1284,7 @@ function Build-Interface {
         return
     }
     $hostMb = 0
-    try { $hostMb = [int][math]::Floor([long](& docker info --format '{{.MemTotal}}' 2>$null) / 1MB) } catch { }
+    try { $hostMb = [int][math]::Floor([long](& { $ErrorActionPreference = 'Continue'; & docker info --format '{{.MemTotal}}' 2>$null }) / 1MB) } catch { }
     if ($hostMb -le 0) { $hostMb = 4096 }
     # The cap is 75% of the memory that is free in Docker at this moment, between 1536 MB and 6144 MB,
     # and the V8 heap limit is 75% of the cap: the rule of get-started.sh (the build peaked at 2.3 GB

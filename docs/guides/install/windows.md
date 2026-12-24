@@ -1,6 +1,6 @@
 # Install Statecraft on a Windows PC
 
-Last changed: 2026-12-23.
+Last changed: 2026-12-24.
 
 This is the one path from a Windows PC with nothing on it to the first start screen of Statecraft.
 One script does the steps and writes the time of each step: `scripts/install/windows/install-windows.ps1`
@@ -12,12 +12,15 @@ One script does the steps and writes the time of each step: `scripts/install/win
 |---|---|---|
 | Windows | Windows 10 build 19041 or later, or Windows 11, 64 bit | Step 1 |
 | Disk | 20 GB free or more on the disk of the install folder | Step 2 |
+| Virtualization | Switched on in the firmware settings of the PC (BIOS or UEFI): Intel VT-x, AMD-V or SVM. | Step 3 |
 | WSL 2 | The Windows part that runs Linux programs. Docker Desktop uses it. | Step 3 |
 | Docker Desktop | Installed, with its engine running | Step 4 |
 | Git for Windows | Installed. The app gets its updates with it. | Step 5 |
 
 A missing part stops the script with one line that names the part and the command that installs it.
-With the switch `-InstallMissing` the script installs Docker Desktop and Git with `winget`.
+With the switch `-InstallMissing` the script switches on WSL (Windows asks for the administrator) and
+installs Docker Desktop and Git with `winget`. A restart or a new sign-in is a step of the person: the
+script says so and stops, and the same command goes on after it.
 
 ## The steps
 
@@ -36,7 +39,7 @@ With the switch `-InstallMissing` the script installs Docker Desktop and Git wit
    ```
 
 4. If a line says that WSL is missing: open PowerShell as administrator, run `wsl --install`, and
-   restart the PC.
+   restart the PC. Or run the script with `-InstallMissing` and allow the question of Windows.
 5. If a line says that Docker Desktop or Git is missing: run the command of that line, or run the
    script with `-InstallMissing`. After the install of Docker Desktop, sign out of Windows and sign
    in again. Open Docker Desktop one time and accept its terms.
@@ -52,8 +55,20 @@ With the switch `-InstallMissing` the script installs Docker Desktop and Git wit
    Open it in the browser. The first start asks for your language, your account and your choices.
 
 The time of each step is in the file `<folder name>-install-steps.tsv` beside the install folder
-(for the default folder: `statecraft-install-steps.tsv`; the script prints the path). A run that
-stopped goes on in the same folder: run the same command again.
+(for the default folder: `statecraft-install-steps.tsv`; the script prints the path).
+
+## Run it again
+
+Run the same command again after a stop, a restart of the PC or a lost network. It is safe at every step:
+
+- A download that was cut off starts again. The code comes in the folder `<folder name>.download`
+  first and is moved when it is complete.
+- The prefix and the ports of the first run stay, also when the command does not name them. Another
+  prefix is refused: it would start a second, empty database.
+- The settings file, the passwords and the database stay. Only what is missing is done.
+- The steps file keeps the lines of every run. The columns are `step`, `name`, `result`, `seconds`,
+  `note`, `run` and `started`. The result is `ok`, `stopped`, `running` or `cut off` (the PC or
+  the window was closed in that step). The last line of a run that ended well is `all`, its whole time.
 
 ## A second Statecraft on the same PC
 
@@ -65,7 +80,22 @@ powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statec
 ```
 
 The database port and the interface port move by the same distance as the web port. This is the
-run the desk does on the laptop to record the step times.
+run the desk does on the laptop to record the step times. The prefix holds small letters, digits and
+hyphens. The script stops when the web port or the database port is in use.
+
+To take a second install away, with its database, run these two lines. The first line works on the
+folder you are in, so check the folder first:
+
+```powershell
+cd D:\statecraft-test; docker compose down -v --rmi local
+cd D:\; Remove-Item -Recurse -Force D:\statecraft-test
+```
+
+## Keep it up to date
+
+`get-started.ps1` in the app folder gets the newest code and applies it: run it again at any time. It
+measures the memory and the cores of Docker on each run and sizes every part from them. A desk that
+keeps several boxes updates this PC with the others: see the fifth box in `scripts/ops/fleet/README.md`.
 
 ## A PC with little memory
 
@@ -114,7 +144,7 @@ The container images of run 2 came from the build cache of run 1. A PC with no c
 |---|---|
 | 0 | Done. The first start screen answers. |
 | 2 | The PC lacks a part. The line names it and the command that installs it. Also: the folder of `-InterfaceFrom` holds no built interface. |
-| 3 | The folder holds other files, or the port is in use. |
+| 3 | The folder holds other files, a port is in use, or the install in the folder has another prefix. |
 | 4 | The code could not be put in the folder. |
 | 5 | The app did not start. The lines of `get-started.ps1` are above the stop line. |
 | 6 | The first start screen did not answer in time. |
@@ -125,10 +155,10 @@ The contract test (`tests/deploy/test_install_windows.ps1`) runs the script with
 program replaced by a stub. The runs on the laptop in a clean folder prove steps 6 to 10 with the
 real programs, the interface build included. These points need a Windows machine with nothing installed:
 
-1. Step 3 on a PC where WSL was never switched on: `wsl --install`, the restart, and the second run.
+1. Step 3 on a PC where WSL was never switched on: `-InstallMissing`, the question of Windows, the
+   restart, and the second run.
 2. Step 4 with `-InstallMissing`: the install of Docker Desktop with `winget`, the sign-out, the
    first start of Docker Desktop and its terms page.
-3. Step 5 with `-InstallMissing`: the install of Git with `winget` and the new PowerShell window.
+3. Step 5 with `-InstallMissing`: the install of Git with `winget`. The run goes on with no new window.
 4. The time of step 9 with no container image and no build cache on the PC.
-5. A PC with virtualization switched off in its firmware: the line Docker Desktop shows, and what
-   the script says.
+5. A PC with virtualization switched off in its firmware: step 3 must name it.

@@ -19,6 +19,8 @@
 #   (7) a database change that is applied and has the word "pending" in its name is not counted
 #   (8) a database with no migrations table gets the schema load, also when the settings file was
 #       there before the first run (install-windows.ps1 with another prefix) or an earlier run stopped
+#   (9) a program that writes a line to its error output (a missing table, a warning of docker) still
+#       gives its answer: the memory and the facts of the database are read
 #
 # Run from the repository:  powershell -NoProfile -ExecutionPolicy Bypass -File tests/deploy/test_get_started_interface.ps1
 #
@@ -144,6 +146,21 @@ if (-not $mis) { Fail 'get-started.ps1 has the function Test-SchemaMissing' } el
 }
 $ask = $text.IndexOf('$firstRun = Test-SchemaMissing')
 if ($ask -gt $up -and $ask -lt $schema) { Pass 'the database is asked after the parts start and before the schema load' } else { Fail 'the database is asked before the schema load' }
+
+Write-Host '(9) an answer beside a warning'
+Remove-Item function:docker
+$T9 = Join-Path ([System.IO.Path]::GetTempPath()) ('cga-warn-' + [Guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force -Path $T9 | Out-Null
+Set-Content -LiteralPath (Join-Path $T9 'docker.bat') -Value "@echo off`r`necho WARNING: a line on the error output 1>&2`r`nif `"%1`"==`"info`" (echo 8198914048) else (echo db=ok)`r`nexit /b 0"
+$keepPath = $env:Path; $env:Path = "$T9;$env:Path"
+try {
+    $facts = $ast.FindAll($isFn, $true) | Where-Object { $_.Name -eq 'Get-MemFacts' }
+    . ([scriptblock]::Create($facts.Extent.Text))
+    Eq 'the facts of the database are read' (Get-MemFacts)['db'] 'ok'
+    $reads = @([regex]::Matches($text, "\(& \{ [^\n]*?docker info --format '\{\{\.(?:MemTotal|NCPU)\}\}' 2>\`$null \}\)") | ForEach-Object { $_.Value })
+    Eq 'every read of the memory and the cores is one that goes on after a warning' $reads.Count ([regex]::Matches($text, "docker info --format '\{\{\.(?:MemTotal|NCPU)\}\}'").Count)
+    $got = try { "$(Invoke-Expression $reads[0])".Trim() } catch { "stopped: $($_.Exception.Message)" }
+    Eq 'the memory of Docker is read' $got '8198914048'
+} finally { $env:Path = $keepPath; Remove-Item -Recurse -Force $T9 -ErrorAction SilentlyContinue }
 
 if ($script:fails -eq 0) { Write-Host 'ALL PASS'; exit 0 }
 Write-Host "$($script:fails) FAILED"; exit 1
