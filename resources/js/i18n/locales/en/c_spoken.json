@@ -92,6 +92,8 @@
   "spoken_words_live_stop_live": "(stop|end) [the] (broadcast|stream|live stream); stop (broadcasting|streaming); go off [the] air; go offline",
   "spoken_words_live_refuse_live": "(stop|end) [all] [the] (other|others|other persons|other peoples) (broadcast|broadcasts|stream|streams)",
   "spoken_words_live_allow_live": "(allow|let) (them|everyone|everybody|people|him|her) [to] (broadcast|stream) (the|this|my) room [again]; (allow|let) (them|everyone|everybody|people|him|her) [to] (broadcast|stream) [again]",
+  "spoken_words_live_ask_live": "ask [the] host to let me (broadcast|stream|go live); ask [the] host if i (can|may) (broadcast|stream|go live); ask [the] host (for|about) [a|the|my] (broadcast|stream); ask to (broadcast|stream) (this|the) room; (can|may) i (broadcast|stream) (this|the) room",
+  "spoken_words_live_refuse_ask": "(refuse|decline|deny|reject) [the|their|his|her|all] [broadcast|stream] (request|requests); do not let (them|him|her) (broadcast|stream); do not let (them|him|her) (broadcast|stream) (the|this|my) room; say no to the (broadcast|stream) (request|requests)",
   "spoken_words_live_invite": "invite [a|some] (guest|guests|someone|somebody|people); (make|show|create) [a|an|the|me a|me an] (guest|invite|invitation) link",
   "spoken_words_live_admit": "(admit|let in) [the|my] (guest|guests|them|everyone); let (them|him|her|the guest|the guests|everyone) in",
   "spoken_words_live_open": "(start|start up|open|open up|launch|bring up|show|show me|go to|take me to) my [own|personal|private] room [call]",

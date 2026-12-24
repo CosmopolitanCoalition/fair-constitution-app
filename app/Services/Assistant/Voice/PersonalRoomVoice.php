@@ -29,7 +29,9 @@ use Illuminate\Support\Facades\DB;
  *                              2026-12-20, rubric go-live-by-voice-confirm). "Go live on YouTube"
  *                              asks for the named ones. "Stop the broadcast" ends it
  *     stop the other broadcasts   the host ends the broadcasts of other people in the room
- *     let them broadcast again    the host lets those people start again
+ *     let them broadcast again    the host lets those people start again, and allows the people of other boxes who ask
+ *     refuse the requests         the host refuses the people of other boxes who ask to broadcast the room
+ *     ask the host to let me broadcast   in a room that another box holds: the question goes to its host
  *     invite a guest           a guest link with its QR code shows on the display
  *     let them in              the guests that wait are admitted
  *     end the call
@@ -72,6 +74,8 @@ class PersonalRoomVoice
         'stop_live' => ['live_stop_live', 'spoken_live_stop'],
         'refuse_live' => ['live_refuse_live', 'spoken_live_refuse'],
         'allow_live' => ['live_allow_live', 'spoken_live_allow'],
+        'ask_live' => ['live_ask_live', 'spoken_live_ask_host'],
+        'refuse_ask' => ['live_refuse_ask', 'spoken_live_refuse_ask'],
         'invite' => ['live_invite', 'spoken_live_invite'],
         'captions_on' => ['room_captions_on', 'spoken_room_captions_on'],
         'captions_off' => ['room_captions_off', 'spoken_room_captions_off'],

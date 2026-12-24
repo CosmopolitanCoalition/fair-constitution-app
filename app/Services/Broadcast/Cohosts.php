@@ -428,7 +428,7 @@ class Cohosts
         }
         $services = array_values(array_filter(array_slice($d['services'], 0, 8), fn ($s) => is_string($s) && preg_match('/^[a-z0-9_.-]{1,60}$/', $s) === 1));
         // The watch page must be on the box that speaks. Any other address is not shown.
-        $watch = is_string($d['watch'] ?? null) && strlen($d['watch']) <= 500 && preg_match('#^https?://#', $d['watch']) === 1
+        $watch = is_string($d['watch'] ?? null) && strlen($d['watch']) <= 500 && in_array(strtolower((string) parse_url($d['watch'], PHP_URL_SCHEME)), ['http', 'https'], true)
             && strtolower((string) parse_url($d['watch'], PHP_URL_HOST)) === strtolower((string) parse_url((string) $peer->url, PHP_URL_HOST)) ? $d['watch'] : null;
         DB::table('room_cohosts')->where('id', $row->id)->update([
             'broadcast_id' => $d['broadcast'], 'places' => json_encode(['services' => $services, 'on_box' => (bool) ($d['on_box'] ?? false)]), 'watch_url' => $watch,

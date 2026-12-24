@@ -2,32 +2,192 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 0,
+      "texts": 30,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_flow.json": [
+          "spoken_live_ask_host",
+          "spoken_live_refuse_ask"
+        ],
+        "c_flow_keys.json": [
+          "fb_other_box_h",
+          "fb_other_box_lede",
+          "fb_other_box_say"
+        ],
+        "c_personal.json": [
+          "coh_ask",
+          "coh_ask_allow",
+          "coh_ask_allow_label",
+          "coh_ask_allowed",
+          "coh_ask_back",
+          "coh_ask_from",
+          "coh_ask_refuse",
+          "coh_ask_refuse_label",
+          "coh_ask_refused",
+          "coh_asked",
+          "coh_asks_note",
+          "coh_asks_title",
+          "coh_away",
+          "coh_other_box",
+          "coh_other_box_to"
+        ],
+        "c_spoken.json": [
+          "spoken_words_live_ask_live",
+          "spoken_words_live_refuse_ask"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        ":name cannot take this question yet.",
+        ":name did not answer. Try again in a moment.",
+        ":name did not answer. Your broadcast did not start.",
+        ":name does not hold this room.",
+        "Ask the host of this room first. The room is on another box.",
+        "The host of this room has not allowed your broadcast yet.",
+        "This room is on this box. You do not need to ask here.",
+        "Too many people have asked for this room. Try again later."
+      ]
     },
     "fr": {
-      "texts": 0,
+      "texts": 30,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_flow.json": [
+          "spoken_live_ask_host",
+          "spoken_live_refuse_ask"
+        ],
+        "c_flow_keys.json": [
+          "fb_other_box_h",
+          "fb_other_box_lede",
+          "fb_other_box_say"
+        ],
+        "c_personal.json": [
+          "coh_ask",
+          "coh_ask_allow",
+          "coh_ask_allow_label",
+          "coh_ask_allowed",
+          "coh_ask_back",
+          "coh_ask_from",
+          "coh_ask_refuse",
+          "coh_ask_refuse_label",
+          "coh_ask_refused",
+          "coh_asked",
+          "coh_asks_note",
+          "coh_asks_title",
+          "coh_away",
+          "coh_other_box",
+          "coh_other_box_to"
+        ],
+        "c_spoken.json": [
+          "spoken_words_live_ask_live",
+          "spoken_words_live_refuse_ask"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        ":name cannot take this question yet.",
+        ":name did not answer. Try again in a moment.",
+        ":name did not answer. Your broadcast did not start.",
+        ":name does not hold this room.",
+        "Ask the host of this room first. The room is on another box.",
+        "The host of this room has not allowed your broadcast yet.",
+        "This room is on this box. You do not need to ask here.",
+        "Too many people have asked for this room. Try again later."
+      ]
     },
     "it": {
-      "texts": 0,
+      "texts": 30,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_flow.json": [
+          "spoken_live_ask_host",
+          "spoken_live_refuse_ask"
+        ],
+        "c_flow_keys.json": [
+          "fb_other_box_h",
+          "fb_other_box_lede",
+          "fb_other_box_say"
+        ],
+        "c_personal.json": [
+          "coh_ask",
+          "coh_ask_allow",
+          "coh_ask_allow_label",
+          "coh_ask_allowed",
+          "coh_ask_back",
+          "coh_ask_from",
+          "coh_ask_refuse",
+          "coh_ask_refuse_label",
+          "coh_ask_refused",
+          "coh_asked",
+          "coh_asks_note",
+          "coh_asks_title",
+          "coh_away",
+          "coh_other_box",
+          "coh_other_box_to"
+        ],
+        "c_spoken.json": [
+          "spoken_words_live_ask_live",
+          "spoken_words_live_refuse_ask"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        ":name cannot take this question yet.",
+        ":name did not answer. Try again in a moment.",
+        ":name did not answer. Your broadcast did not start.",
+        ":name does not hold this room.",
+        "Ask the host of this room first. The room is on another box.",
+        "The host of this room has not allowed your broadcast yet.",
+        "This room is on this box. You do not need to ask here.",
+        "Too many people have asked for this room. Try again later."
+      ]
     },
     "pt": {
-      "texts": 0,
+      "texts": 30,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_flow.json": [
+          "spoken_live_ask_host",
+          "spoken_live_refuse_ask"
+        ],
+        "c_flow_keys.json": [
+          "fb_other_box_h",
+          "fb_other_box_lede",
+          "fb_other_box_say"
+        ],
+        "c_personal.json": [
+          "coh_ask",
+          "coh_ask_allow",
+          "coh_ask_allow_label",
+          "coh_ask_allowed",
+          "coh_ask_back",
+          "coh_ask_from",
+          "coh_ask_refuse",
+          "coh_ask_refuse_label",
+          "coh_ask_refused",
+          "coh_asked",
+          "coh_asks_note",
+          "coh_asks_title",
+          "coh_away",
+          "coh_other_box",
+          "coh_other_box_to"
+        ],
+        "c_spoken.json": [
+          "spoken_words_live_ask_live",
+          "spoken_words_live_refuse_ask"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        ":name cannot take this question yet.",
+        ":name did not answer. Try again in a moment.",
+        ":name did not answer. Your broadcast did not start.",
+        ":name does not hold this room.",
+        "Ask the host of this room first. The room is on another box.",
+        "The host of this room has not allowed your broadcast yet.",
+        "This room is on this box. You do not need to ask here.",
+        "Too many people have asked for this room. Try again later."
+      ]
     }
   },
   "waiting": {
@@ -104,9 +264,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25150,
+    "page_texts": 25172,
     "root_texts": 3,
-    "server_texts": 13195,
+    "server_texts": 13203,
     "groups": [
       {
         "languages": "all",
@@ -1069,13 +1229,17 @@
           ":name answers.",
           ":name asked the box to wait. The box tries again later.",
           ":name blocked this post for now under its rules on misuse.",
+          ":name cannot take this question yet.",
           ":name changed",
           ":name could not read the picture file.",
           ":name did not answer correctly. The box tries again later.",
+          ":name did not answer. Try again in a moment.",
+          ":name did not answer. Your broadcast did not start.",
           ":name did not find the page, channel or account this post goes to.:said",
           ":name did not take the stream. :why You can also choose to send straight from this box.",
           ":name did not take the stream. Copy the stream key again at the service, save it here, and start the broadcast again.",
           ":name does not answer.",
+          ":name does not hold this room.",
           ":name does not take the file format :value (:file_name). It takes: :formats.",
           ":name does not take this kind of file: :kind_word (:file_name).",
           ":name does not take this video format.",
@@ -2408,6 +2572,7 @@
           "Ask for at most 31 days.",
           "Ask for mail",
           "Ask the assistant to send a WhatsApp message. It sends the message after you approve it.",
+          "Ask the host of this room first. The room is on another box.",
           "Ask the queue workers to measure their container",
           "Ask what to do",
           "Asked the main box to take this box",
@@ -9009,6 +9174,7 @@
           "The host name is not written right or is not allowed.",
           "The host name is verified. The site opens at it now.",
           "The host of this room ended your broadcast. You can broadcast this room again when the host allows it.",
+          "The host of this room has not allowed your broadcast yet.",
           "The host refused the read-write petition (HTTP :status).",
           "The host reports it running, but its own health check fails.",
           "The host reports it running.",
@@ -10796,6 +10962,7 @@
           "This room has the most things it can hold.",
           "This room is in use. A room can be retired only when it is empty.",
           "This room is not an active room of this institution.",
+          "This room is on this box. You do not need to ask here.",
           "This room keeps a transcript. The captions are the lines of that transcript.",
           "This run does not start again.",
           "This satellite was paired for another room. Pair it again for this room.",
@@ -10968,6 +11135,7 @@
           "Too many federation requests from this box.",
           "Too many grants on this credential.",
           "Too many participants.",
+          "Too many people have asked for this room. Try again later.",
           "Too many requests. Try again in a minute.",
           "Too many requests. Wait a minute and try again.",
           "Too many stored secrets.",

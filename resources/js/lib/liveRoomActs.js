@@ -13,7 +13,7 @@ import { holdForPage, sayToPage } from './spokenAct.js';
 export const PERSONAL_ROOM_ACT = 'personal_room';
 export const LIVE_ACT = 'live_room';
 export const LIVE_PART = 'live_room_part';
-export const LIVE_ACTS = ['start', 'leave', 'mute', 'unmute', 'camera_on', 'camera_off', 'go_live', 'stop_live', 'refuse_live', 'allow_live', 'invite', 'admit', 'captions_on', 'captions_off'];
+export const LIVE_ACTS = ['start', 'leave', 'mute', 'unmute', 'camera_on', 'camera_off', 'go_live', 'stop_live', 'refuse_live', 'allow_live', 'ask_live', 'refuse_ask', 'invite', 'admit', 'captions_on', 'captions_off'];
 
 /** This box in the list of places of a broadcast. Every other place is the key of a stream account. */
 export const LIVE_BOX = 'box';
@@ -96,9 +96,32 @@ export function liveBroadcastStep(act, { inCall = false, phase = 'idle', ready =
  * refusals to take away. Both lists hold only what the server lets this person do.
  */
 export function liveHostStep(act, { others = [], refusals = [] } = {}) {
-    if (act === 'refuse_live') return { end: others.filter((b) => b.can_end).map((b) => b.id), allow: [] };
+    if (act === 'refuse_live') return { end: others.filter((b) => b.can_end && !b.away).map((b) => b.id), allow: [] };
     if (act === 'allow_live') return { end: [], allow: refusals.map((r) => r.id) };
     return { end: [], allow: [] };
+}
+
+/**
+ * Work row W-0545, between two boxes. What the panel does for the acts of the host about people of other boxes:
+ *   end     the ids of their broadcasts to end ("stop the other broadcasts");
+ *   allow   the ids of their requests to allow ("let them broadcast"): the ones that wait and the ones the host refused;
+ *   refuse  the ids of the requests that wait, to refuse ("refuse the requests").
+ * The lists hold only what the server gave this person, so they are empty for everyone but the host.
+ */
+export function liveCohostStep(act, { others = [], asks = [] } = {}) {
+    const none = { end: [], allow: [], refuse: [] };
+    if (act === 'refuse_live') return { ...none, end: others.filter((b) => b.can_end && b.away).map((b) => b.id) };
+    if (act === 'allow_live') return { ...none, allow: asks.map((a) => a.id) };
+    if (act === 'refuse_ask') return { ...none, refuse: asks.filter((a) => a.state === 'asked').map((a) => a.id) };
+    return none;
+}
+
+/**
+ * "Ask the host": true when the room is on another box and no question of this person stands there.
+ * A question that waits, an answer and a refusal are not asked again by a repeated word.
+ */
+export function liveAskStep(act, away = null) {
+    return act === 'ask_live' && Boolean(away) && away.state === 'none';
 }
 
 /**

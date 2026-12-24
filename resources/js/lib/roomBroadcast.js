@@ -123,6 +123,13 @@ export const endBroadcast = (id) => post(`/broadcasts/${id}/stop`);
 /** Work row W-0545: the host lets a person broadcast the room again. */
 export const allowBroadcast = (refusalId) => post(`/broadcasts/refusals/${refusalId}`, null, true, 'DELETE');
 
+// Work row W-0545, between two boxes. A person asks the host of a room that another box holds, or takes the question back.
+export const askCohost = (room) => post('/broadcasts/cohosts', { room });
+export const withdrawCohost = (id) => post(`/broadcasts/cohosts/${id}`, null, true, 'DELETE');
+// The host of a room of this box allows or refuses a person of another box, and ends that person's broadcast.
+export const decideCohost = (id, allow) => post(`/broadcasts/cohosts/${id}/${allow ? 'allow' : 'refuse'}`);
+export const endCohost = (id) => post(`/broadcasts/cohosts/${id}/end`);
+
 /**
  * @param {object} o
  * @param {() => Array} o.participants  the call's people (useVoiceRoom view models, LiveKit tracks)
