@@ -1590,7 +1590,11 @@ TEMPLATE = r"""<meta charset="utf-8"><title>App Progress Rubric — CGA</title>
 :root[data-theme="dark"]{--bg:#14161D;--surface:#1C1F29;--ink:#ECEDF2;--muted:#9BA0B0;--faint:#6E7385;--line:rgba(236,237,242,.12);--line-strong:rgba(236,237,242,.25);--accent:#8C9AD9;--accent-soft:rgba(140,154,217,.12);--good:#3FBF74;--warn:#E8A23D;--bad:#E07856;--block:#B189E0;--good-s:rgba(63,191,116,.14);--warn-s:rgba(232,162,61,.15);--bad-s:rgba(224,120,86,.15);--block-s:rgba(177,137,224,.16);}
 :root[data-theme="light"]{--bg:#F6F6F3;--surface:#FFFFFF;--ink:#1B1E28;--muted:#5C6070;--faint:#8B8F9E;--line:rgba(27,30,40,.12);--line-strong:rgba(27,30,40,.22);--accent:#3B4A8C;--accent-soft:rgba(59,74,140,.08);--good:#1D8A47;--warn:#C98500;--bad:#C4553B;--block:#7A46B8;--good-s:rgba(29,138,71,.12);--warn-s:rgba(201,133,0,.14);--bad-s:rgba(196,85,59,.13);--block-s:rgba(122,70,184,.14);}
 *{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0;line-height:1.5}
-.wrap{max-width:70rem;margin:0 auto;padding:2rem 1.1rem 4rem}
+/* Operator order 2026-12-24: the page fills the window, with text that reads with no zoom. */
+@media (min-width:60rem){html{font-size:clamp(18px,.55vw + 9.5px,24px)}}
+.wrap{max-width:none;margin:0;padding:1rem clamp(.8rem,1.6vw,2.4rem) 3rem}
+body:not([data-view=status]) :is(.tiles,.only-status,.eyebrow){display:none}
+a{color:var(--accent)}a:visited{color:var(--accent)}
 .eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 .4rem}
 h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 .stamp{font-size:.82rem;color:var(--muted);margin:0 0 1.3rem}
@@ -1681,7 +1685,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 .wtable td{padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
 .wtable tr.wrow{cursor:pointer}.wtable tr.wrow:hover td{background:var(--accent-soft)}
 .wtable .c-order{font-family:var(--mono);color:var(--faint);text-align:end;width:2.6rem}
-.wtable .c-id{font-family:var(--mono);font-size:.74rem;color:var(--accent);white-space:nowrap}
+.wtable .c-id{font-family:var(--mono);font-size:.82rem;color:var(--accent);white-space:nowrap}
 .wtable .c-title{min-width:13rem}
 .srcbadge{font-family:var(--mono);font-size:.64rem;background:var(--accent-soft);color:var(--accent);padding:.1em .4em;border-radius:4px;margin-inline-end:.25rem;white-space:nowrap}
 .kindb{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
@@ -1704,7 +1708,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 <p style="margin:.2rem 0 .8rem">Pages kept with this list: <a href="rubric/setup_flow">Fresh node setup flow</a> · <a href="rubric/walk_list">Defiant walk list</a> · <a href="rubric/grand_plan">Grand plan</a></p>
 <p class="stamp">%%STAMP%% · click a column to sort · click a row for the detail · done and moot are hidden until you toggle them</p>
 <div class="tiles" id="tiles"></div>
-<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. The open rows stand in nine sections, in the order of the work from now to go-live. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
+<div class="note only-status" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. The open rows stand in nine sections, in the order of the work from now to go-live. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
 <div class="views" role="tablist">
   <button class="view-btn" role="tab" data-v="status" aria-selected="true">Status</button>
   <button class="view-btn" role="tab" data-v="foryou" aria-selected="false">For you</button>
@@ -1903,7 +1907,7 @@ function workView(){
 // the address of his box plus the path in op_link. The address is kept in this page.
 let BOX=D.defaultBox;try{BOX=localStorage.getItem('cga4box2')||D.defaultBox;}catch(e){}
 const boxBase=()=>String(BOX||'').trim().replace(/\/+$/,'');
-const opLink=it=>{const p=String(it.op_link||'').trim();if(!p)return '<span class="stamp">no page yet</span>';const u=boxBase()+(p[0]==='/'?p:'/'+p);return `<a class="oplink" data-p="${esc(p[0]==='/'?p:'/'+p)}" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`;};
+const opLink=it=>{const p=String(it.op_link||'').trim();if(!p)return '<span class="stamp">no page yet</span>';const u=boxBase()+(p[0]==='/'?p:'/'+p);return `<a class="oplink" data-p="${esc(p[0]==='/'?p:'/'+p)}" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">${esc(p[0]==='/'?p:'/'+p)}</a>`;};
 const hit=it=>!q||(it.id+' '+it.title+' '+(it.op_step||'')+' '+(it.done_when||'')).toLowerCase().indexOf(q)>=0;
 function forYouView(){
   const rk=it=>typeof it.op_rank==='number'?it.op_rank:1e9;
@@ -2026,7 +2030,7 @@ function needsView(group){
   h+=part('Fleets still ahead','These fleets have not started. The thing is needed when the fleet starts.',rows.filter(isFut));
   return h;
 }
-function render(){
+function render(){document.body.dataset.view=view;
   const b=document.getElementById('body');
   if(view.indexOf('need_')===0){b.innerHTML=needsView(view.slice(5));
     b.querySelectorAll('.havebox').forEach(c=>c.addEventListener('change',e=>{const t=e.target.dataset.t;try{if(e.target.checked){HAVE[t]=1;localStorage.setItem('cga4have_'+t,'1');}else{delete HAVE[t];localStorage.removeItem('cga4have_'+t);}}catch(x){}}));
@@ -2034,7 +2038,7 @@ function render(){
     return;}
   if(view==='status'){b.innerHTML=statusView();return;}
   if(view==='foryou'){b.innerHTML=forYouView();
-    const bx=document.getElementById('boxaddr');if(bx)bx.addEventListener('input',e=>{BOX=e.target.value;try{localStorage.setItem('cga4box2',BOX);}catch(x){}b.querySelectorAll('a.oplink').forEach(a=>{const u=boxBase()+a.dataset.p;a.href=u;a.textContent=u;});});
+    const bx=document.getElementById('boxaddr');if(bx)bx.addEventListener('input',e=>{BOX=e.target.value;try{localStorage.setItem('cga4box2',BOX);}catch(x){}b.querySelectorAll('a.oplink').forEach(a=>{const u=boxBase()+a.dataset.p;a.href=u;a.title=u;});});
     return;}
   if(view==='qa'){b.innerHTML=qaView();return;}
   if(view==='work'){b.innerHTML=workView();
