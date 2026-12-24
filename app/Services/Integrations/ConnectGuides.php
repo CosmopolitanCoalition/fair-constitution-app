@@ -2,6 +2,7 @@
 
 namespace App\Services\Integrations;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Organizations\OrgKeyServices;
 use App\Services\Payments\Providers\PaymentProviders;
 use App\Support\Words;
@@ -35,71 +36,18 @@ final class ConnectGuides
     /**
      * What a person says to open the guide of a service: "connect my <words>". The name of the service
      * always works too. ConnectGuidesTest holds that every service has words of its own.
+     * The words are the list spoken_words_connect_name_<service> of the catalogue c_spoken, in the
+     * language of the person. mastodon_token is a service only an organization has (OrgKeyServices).
      */
     private const SPOKEN = [
-        'facebook' => ['facebook page', 'facebook pages', 'facebook'],
-        'facebook_key' => ['facebook live', 'facebook live key', 'facebook stream key'],
-        'instagram' => ['instagram', 'instagram account'],
-        'threads' => ['threads', 'threads account'],
-        'whatsapp' => ['whatsapp', 'whatsapp business', 'whatsapp number'],
-        'youtube' => ['youtube', 'youtube account', 'youtube channel'],
-        'youtube_key' => ['youtube live', 'youtube live key', 'youtube stream key'],
-        'twitch' => ['twitch', 'twitch account', 'twitch channel'],
-        'twitch_key' => ['twitch stream key', 'twitch key'],
-        'tiktok' => ['tiktok', 'tik tok', 'tiktok account'],
-        'rtmp' => ['stream target', 'stream server', 'tiktok live'],
-        'restream' => ['restream', 'restream account'],
-        'x' => ['x account', 'twitter', 'twitter account'],
-        'linkedin' => ['linkedin', 'linked in', 'linkedin account', 'linkedin page'],
-        'reddit' => ['reddit', 'reddit account'],
-        'mastodon' => ['mastodon', 'mastodon account'],
-        'bluesky' => ['bluesky', 'blue sky', 'bluesky account'],
-        'pinterest' => ['pinterest', 'pinterest account'],
-        'telegram' => ['telegram', 'telegram bot'],
-        'discord' => ['discord', 'discord account'],
-        'discord_bot' => ['discord bot', 'discord server'],
-        'discord_hook' => ['discord webhook', 'discord channel'],
-        'google' => ['google', 'google account', 'google calendar', 'gmail'],
-        'microsoft' => ['microsoft', 'microsoft account', 'outlook', 'outlook account'],
-        'microsoft_app' => ['microsoft app'],
-        'search_console' => ['search console', 'google search console'],
-        'site_analytics' => ['site analytics', 'google analytics'],
-        'texts' => ['twilio', 'twilio number', 'twilio account', 'text messages'],
-        'phone' => ['softphone', 'phone service'],
-        'model' => ['assistant model', 'cloud model'],
-        'local_model' => ['ollama', 'local model'],
-        'speech_to_text' => ['speech to text', 'speech to text account'],
-        'translation' => ['deepl', 'translation account'],
-        'home_assistant' => ['home assistant'],
-        'zabbix' => ['zabbix'],
-        'unifi' => ['unifi', 'unifi network'],
-        'snmp' => ['snmp', 'network device'],
-        'cloudflare' => ['cloudflare'],
-        'n8n' => ['n8n', 'n 8 n'],
-        'geocoder' => ['address lookup'],
-        'media' => ['media library', 'media folder'],
-        'tmdb' => ['tmdb', 'film details'],
-        'hue' => ['hue', 'philips hue', 'hue bridge'],
-        'sonos' => ['sonos', 'sonos speaker'],
-        'roku' => ['roku'],
-        'kodi' => ['kodi'],
-        'obs' => ['obs', 'obs studio'],
-        'denon' => ['denon'],
-        'lg_webos' => ['lg tv', 'lg television'],
-        'musiccast' => ['musiccast', 'music cast'],
-        'shelly' => ['shelly'],
-        'tasmota' => ['tasmota'],
-        'wled' => ['wled'],
-        'upnp_renderer' => ['network speaker', 'upnp speaker'],
-        'http_basic' => ['web service with a password'],
-        'http_header' => ['web service with a key'],
-        // The guides of a page of their own: payments and the mailboxes.
-        'stripe' => ['stripe', 'stripe account'],
-        'paypal' => ['paypal', 'pay pal', 'paypal account'],
-        'mail_imap' => ['mailbox', 'email account', 'mail account', 'mailbox for reading'],
-        'mail_smtp' => ['mailbox for sending', 'outgoing mail'],
-        // Only an organization has this one (OrgKeyServices). ConnectGuideDesk::spoken finds the organization.
-        'mastodon_token' => ['mastodon token', 'mastodon access token', 'mastodon key'],
+        'facebook', 'facebook_key', 'instagram', 'threads', 'whatsapp', 'youtube', 'youtube_key', 'twitch',
+        'twitch_key', 'tiktok', 'rtmp', 'restream', 'x', 'linkedin', 'reddit', 'mastodon',
+        'bluesky', 'pinterest', 'telegram', 'discord', 'discord_bot', 'discord_hook', 'google', 'microsoft',
+        'microsoft_app', 'search_console', 'site_analytics', 'texts', 'phone', 'model', 'local_model', 'speech_to_text',
+        'translation', 'home_assistant', 'zabbix', 'unifi', 'snmp', 'cloudflare', 'n8n', 'geocoder',
+        'media', 'tmdb', 'hue', 'sonos', 'roku', 'kodi', 'obs', 'denon',
+        'lg_webos', 'musiccast', 'shelly', 'tasmota', 'wled', 'upnp_renderer', 'http_basic', 'http_header',
+        'stripe', 'paypal', 'mail_imap', 'mail_smtp', 'mastodon_token',
     ];
 
     /** @var array<string, ?array<string, mixed>> the files as they are written, read once */
@@ -352,24 +300,30 @@ final class ConnectGuides
     /** @return array<string, list<string>> the words of each service, without "connect my" */
     public static function spoken(): array
     {
-        return self::SPOKEN;
+        $lex = CommandWords::current();
+
+        return array_combine(self::SPOKEN, array_map(fn ($id) => $lex->words('connect_name_'.$id), self::SPOKEN));
     }
 
     /** The service a person asks to connect ("connect my facebook page"), or null when the words ask for something else. */
     public static function asked(string $words): ?string
     {
-        $t = self::plain($words);
-        if (! preg_match('/^(?:(?:please|can you|could you|would you|help me|help me to|i want to|i would like to) )*(?:connect|link|set up|hook up|sign in to|add) (?:me )?(?:to )?(?:(?:my|our|the|a|an) )?(.+?)(?: (?:please|for me|to statecraft|to this box))?$/', $t, $m)) {
+        $lex = CommandWords::current();
+        $said = $lex->name('connect_ask', $lex->withoutTail('connect_tail', $lex->withoutLead('connect_lead', self::plain($words), true)));
+        if ($said === null) {
             return null;
         }
-        foreach (self::SPOKEN as $id => $names) {
-            if (in_array($m[1], $names, true)) {
-                return $id;
+        // The words of the person's language first. The English names stay: many are the name of the service.
+        foreach (['is', 'isEither'] as $fits) {
+            foreach (self::SPOKEN as $id) {
+                if ($lex->{$fits}('connect_name_'.$id, $said)) {
+                    return $id;
+                }
             }
         }
-        foreach (array_keys(self::SPOKEN) as $id) {
+        foreach (self::SPOKEN as $id) {
             // The name as the page shows it, in the language of the person.
-            if (self::plain(self::nameOf($id)) === $m[1]) {
+            if (self::plain(self::nameOf($id)) === $said) {
                 return $id;
             }
         }
@@ -389,7 +343,7 @@ final class ConnectGuides
             return [$service, ''];
         }
         // The words and the word between them take turns in this list: words, " for ", words.
-        $all = preg_split('/( (?:for|of) )/', (string) preg_replace('/ please$/', '', self::plain($words)), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        $all = preg_split('/( '.CommandWords::current()->part('connect_for').' )/u', CommandWords::current()->withoutTail('connect_please', self::plain($words)), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
         for ($i = intdiv(count($all), 2); $i > 0; $i--) {
             if (($service = self::asked(implode('', array_slice($all, 0, 2 * $i - 1)))) !== null) {
                 return [$service, implode('', array_slice($all, 2 * $i))];
@@ -417,7 +371,7 @@ final class ConnectGuides
 
     public static function plain(string $words): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{N} ]+/u', ' ', mb_strtolower(str_replace("'", '', $words)))));
+        return CommandWords::norm($words);
     }
 
     /** What the assistant says when it opens a guide. */

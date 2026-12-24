@@ -3,6 +3,7 @@
 namespace App\Services\Followers;
 
 use App\Models\User;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Integrations\Integrations;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\Organizations\OrgAssets;
@@ -32,9 +33,9 @@ class SpokenFollowers
     /** @return array{text: string, data: array<string, mixed>} */
     public function tool(string $userId, array $args): array
     {
-        $words = ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', (string) ($args['text'] ?? '')))).' ';
+        $words = ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', (string) ($args['text'] ?? '')))).' ';
         $service = $this->service($words);
-        $mine = preg_match('/ (i|me|my) /u', $words) === 1 && preg_match('/ (we|us|our) /u', $words) !== 1;
+        $mine = CommandWords::current()->holds('followers_mine', $words) && ! CommandWords::current()->holds('followers_ours', $words);
 
         $people = $mine ? [] : $this->organizations($userId, $words);
         $owners = $people;
@@ -114,7 +115,7 @@ class SpokenFollowers
         $ids = array_slice($this->orgs->orgsOf($userId), 0, self::MOST_ORGANIZATIONS);
         $all = $ids === [] ? [] : DB::table('organizations')->whereIn('id', $ids)->orderBy('name')->get(['id', 'name'])
             ->map(fn ($o) => ['type' => 'organization', 'id' => (string) $o->id, 'name' => (string) $o->name])->all();
-        $named = array_values(array_filter($all, fn ($o) => str_contains($words, ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $o['name']))).' ')));
+        $named = array_values(array_filter($all, fn ($o) => str_contains($words, ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $o['name']))).' ')));
 
         return $named === [] ? $all : $named;
     }
@@ -127,7 +128,7 @@ class SpokenFollowers
             }
         }
 
-        return preg_match('/ (on x|twitter) /u', $words) === 1 ? 'x' : (str_contains($words, ' you tube ') ? 'youtube' : (str_contains($words, ' tik tok ') ? 'tiktok' : null));
+        return CommandWords::current()->heldValue('followers_services', $words);
     }
 
     private function nameOf(string $service): string

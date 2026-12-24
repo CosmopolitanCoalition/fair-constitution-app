@@ -71,7 +71,7 @@ class NetworkTools
     ];
 
     /** Words that name no part of a problem or a device. */
-    private const STOP = ['the', 'a', 'an', 'my', 'our', 'on', 'of', 'in', 'for', 'problem', 'problems', 'alert', 'alerts', 'issue', 'issues', 'please', 'that', 'this', 'one', 'device'];
+    private const STOP = 'network_small_words';
 
     private const COUNT_WORDS = [2 => 'Two', 3 => 'Three', 4 => 'Four', 5 => 'Five', 6 => 'Six', 7 => 'Seven', 8 => 'Eight', 9 => 'Nine'];
 
@@ -514,9 +514,9 @@ class NetworkTools
      */
     private static function nameWords(string $said): array
     {
-        $all = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($said), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $all = preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($said), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        return array_values(array_unique(array_filter($all, fn ($w) => $w !== 'percent' && ! in_array($w, self::STOP, true)))) ?: array_slice($all, 0, 1);
+        return array_values(array_unique(array_filter($all, fn ($w) => ! self::small('network_percent', $w) && ! self::small(self::STOP, $w)))) ?: array_slice($all, 0, 1);
     }
 
     /** "Bits received on Gateway" */
@@ -780,12 +780,18 @@ class NetworkTools
     {
         $out = [];
         foreach (explode(' ', self::normal($said)) as $w) {
-            if ($w !== '' && ! in_array($w, self::STOP, true)) {
+            if ($w !== '' && ! self::small(self::STOP, $w)) {
                 $out[] = $w;
             }
         }
 
         return array_values(array_unique($out));
+    }
+
+    /** A word of a list in the language of the person or in English: the names in the network tools are often English. */
+    private static function small(string $list, string $word): bool
+    {
+        return CommandWords::current()->isEither($list, $word);
     }
 
     /** Does every word start a word of the text? */

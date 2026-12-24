@@ -584,6 +584,9 @@ WORD_LIST_RULES = (
     "give only words that confirm just as clearly. A placeholder that touches a word "
     "(\"{name}timer\") may be empty: keep it so, or write the word alone as one more "
     "entry.\n"
+    "7. In a script that writes no space between words (Chinese, Japanese, Thai, Lao, "
+    "Khmer, Burmese) write no space around a group or a {placeholder} either: "
+    "\"{name}を(つけて|オンにして)\". A space in the list means a pause that must be there.\n"
 )
 
 
@@ -1768,6 +1771,9 @@ def self_test() -> int:
     check("one long entry is a chunk alone", [len(c) for c in chunks([("a", "x" * 500), ("b", "y")], 40, 100)] == [1, 1])
     check("the root dictionary is a catalogue of the run", "_root" in extra_catalogues())
     # ── word lists (spoken_words_*): the words a person says ──
+    check("word list: a script with no space between words reads",
+          qa("turn on {name}; {name} on", "{name}を(つけて|オンにして)", "Jpan", "spoken_words_thing_on") is None,
+          str(qa("turn on {name}; {name} on", "{name}を(つけて|オンにして)", "Jpan", "spoken_words_thing_on")))
     en_list = "(turn|switch) on [the] {name}; {name} on"
     check("a word list key is known by its name",
           is_word_list("spoken_words_thing_on") and is_word_list("deep.spoken_words_x") and not is_word_list("thing_on"))

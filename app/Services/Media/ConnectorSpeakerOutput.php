@@ -106,7 +106,7 @@ class ConnectorSpeakerOutput implements SpeakerOutput
         $value = $value === null ? null : max(0, min(100, $value));
         if (str_starts_with($speakerId, 'device:')) {
             // The device is found again by its name, in the form the device lookup compares.
-            $named = trim((string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower((string) $speaker['name'])));
+            $named = DeviceActions::plainName((string) $speaker['name']);
             $said = $this->devices->run($userId, $named, self::DEVICE_ROLES[$action], $action === 'volume' ? $value : null);
 
             return $said ?? __('That speaker was not found.');

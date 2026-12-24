@@ -2,6 +2,8 @@
 
 namespace App\Services\Assistant\Memory;
 
+use App\Services\Assistant\Voice\CommandWords;
+
 /**
  * Recall by shared words and recency. No outside service is used.
  *
@@ -12,11 +14,7 @@ namespace App\Services\Assistant\Memory;
 class KeywordRecall implements MemoryRecall
 {
     /** Small words that say nothing about the subject. */
-    private const STOP = [
-        'the', 'and', 'for', 'that', 'this', 'with', 'you', 'your', 'are', 'was', 'were', 'has', 'have', 'had', 'what', 'when', 'where', 'who', 'how',
-        'why', 'can', 'could', 'would', 'should', 'does', 'did', 'not', 'but', 'about', 'from', 'into', 'our', 'his', 'her', 'its', 'they', 'them',
-        'their', 'there', 'here', 'please', 'will', 'know', 'remember', 'forget', 'tell', 'any', 'all', 'some', 'person', 'mine', 'myself',
-    ];
+    private const STOP = 'memory_small_words';
 
     public function rank(string $query, array $memories, int $limit): array
     {
@@ -49,10 +47,11 @@ class KeywordRecall implements MemoryRecall
      */
     public static function words(string $text): array
     {
-        preg_match_all('/[\p{L}\p{N}]+/u', mb_strtolower(str_replace(["'", '’'], '', $text)), $found);
+        preg_match_all('/[\p{L}\p{M}\p{N}]+/u', mb_strtolower(str_replace(["'", '’'], '', $text)), $found);
         $out = [];
+        $lex = CommandWords::current();
         foreach ($found[0] as $w) {
-            if (mb_strlen($w) < 3 || in_array($w, self::STOP, true)) {
+            if (mb_strlen($w) < 3 || $lex->isEither(self::STOP, $w)) {
                 continue;
             }
             $out[] = mb_strlen($w) > 3 && str_ends_with($w, 's') ? mb_substr($w, 0, -1) : $w;

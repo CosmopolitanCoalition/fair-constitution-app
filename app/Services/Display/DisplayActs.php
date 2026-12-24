@@ -305,7 +305,7 @@ class DisplayActs
         if ($text === '') {
             return $args;
         }
-        $parsed = self::words(trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', mb_strtolower(str_replace("'", '', $text))))));
+        $parsed = self::words(CommandWords::norm($text));
         if ($parsed !== null && $parsed[0] === $toolId) {
             foreach ($parsed[1] as $key => $value) {
                 if (trim((string) (is_scalar($args[$key] ?? null) ? $args[$key] : '')) === '') {

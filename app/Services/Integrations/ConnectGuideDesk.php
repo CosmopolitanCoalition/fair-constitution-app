@@ -4,6 +4,7 @@ namespace App\Services\Integrations;
 
 use App\Http\Controllers\Personal\PaymentsController;
 use App\Models\User;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Organizations\OrgAccounts;
@@ -289,7 +290,7 @@ final class ConnectGuideDesk
             return null;
         }
         [$service, $owner] = $asked ?? [$waits, ConnectGuides::plain($words)];
-        $owner = in_array($owner, ['me', 'myself'], true) ? '' : $owner;
+        $owner = CommandWords::current()->is('connect_me', $owner) ? '' : $owner;
         $only = ConnectGuides::ofOrganization($service);
         if ($owner === '' && ! $only) {
             return ['text' => ConnectGuides::openLine($service), 'href' => ConnectGuides::href($service)];
@@ -339,7 +340,7 @@ final class ConnectGuideDesk
     /** The owners with this name. A part of a name counts when no owner has the whole name. */
     private static function named(array $owners, string $words): array
     {
-        $words = (string) preg_replace(['/^(?:for |the |our |my )+/', '/ please$/'], '', $words);
+        $words = CommandWords::current()->withoutTail('connect_please', CommandWords::current()->withoutLead('connect_owner_lead', $words, true));
         $same = array_values(array_filter($owners, fn ($o) => ConnectGuides::plain($o['label']) === $words));
 
         return $same !== [] || mb_strlen($words) < 3 ? $same

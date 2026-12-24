@@ -26,7 +26,7 @@ class DeviceActions
                 continue;
             }
             $config = json_decode((string) $row->config, true) ?: [];
-            $out[] = ['key' => (string) $row->provider, 'name' => strtolower(trim((string) ($config['_label'] ?? $t['name']))), 'template' => $t, 'config' => $config];
+            $out[] = ['key' => (string) $row->provider, 'name' => mb_strtolower(trim((string) ($config['_label'] ?? $t['name']))), 'template' => $t, 'config' => $config];
         }
 
         return $out;
@@ -35,11 +35,11 @@ class DeviceActions
     /** The device a spoken name means, or null. An exact name wins over a name that only contains the words. */
     public function find(string $userId, string $spoken): ?array
     {
-        $spoken = strtolower(trim($spoken));
+        $spoken = self::plainName($spoken);
         $all = $this->devices($userId);
-        $clean = fn (string $s) => trim((string) preg_replace('/[^a-z0-9 ]+/', ' ', $s));
+        $clean = self::plainName(...);
         foreach ($all as $d) {
-            if ($clean($d['name']) === $spoken || $clean(strtolower((string) $d['template']['name'])) === $spoken) {
+            if ($clean($d['name']) === $spoken || $clean((string) $d['template']['name']) === $spoken) {
                 return $d;
             }
         }
@@ -50,6 +50,12 @@ class DeviceActions
         }
 
         return null;
+    }
+
+    /** A name the way a spoken command gives it: lower case, letters and digits of any language, single spaces. */
+    public static function plainName(string $name): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower($name))));
     }
 
     /**

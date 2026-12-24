@@ -210,7 +210,7 @@ class SpokenUndo
             if (! in_array($domain, ['light', 'switch', 'fan', 'scene'], true)) {
                 continue;
             }
-            $n = strtolower((string) ($s['attributes']['friendly_name'] ?? ''));
+            $n = mb_strtolower((string) ($s['attributes']['friendly_name'] ?? ''));
             if ($n !== $name && $n !== $want && $n !== $light) {
                 continue;
             }

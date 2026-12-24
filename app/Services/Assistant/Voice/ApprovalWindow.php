@@ -21,16 +21,24 @@ use Illuminate\Support\Facades\DB;
  */
 class ApprovalWindow
 {
-    private const YES = '/^(yes|yes please|yeah|yep|sure|ok|okay|do it|yes do it|go ahead|approve|approved|approve it|allow it|yes approve it)$/';
+    /** The plain words that approve, and the plain words that reject, in the language of the person (CommandWords). */
+    private const YES = 'approve_window_yes';
 
-    private const NO = '/^(no|no thanks|nope|dont|do not|dont do it|do not do it|cancel|cancel it|stop|reject|rejected|reject it|deny|deny it|decline|no reject it)$/';
+    private const NO = 'approve_window_no';
 
     /** Work row W-0917: true for a plain spoken yes, false for a plain no, null for any other words. */
     public static function yesNo(string $text): ?bool
     {
-        $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]+/', '', strtolower(str_replace("'", '', $text)))));
+        $t = self::heard($text);
+        $lex = CommandWords::current();
 
-        return preg_match(self::YES, $t) === 1 ? true : (preg_match(self::NO, $t) === 1 ? false : null);
+        return $lex->is(self::YES, $t) ? true : ($lex->is(self::NO, $t) ? false : null);
+    }
+
+    /** The words in lower case, letters of any language and single spaces only. */
+    private static function heard(string $text): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{M} ]+/u', '', mb_strtolower(str_replace(["'", '’', 'ʼ'], '', $text)))));
     }
 
     /** The seconds a person has to answer after the question ends. From the settings, kept between 3 and 30. */
@@ -50,7 +58,7 @@ class ApprovalWindow
         }
         $answer = $this->seconds();
         // Two words a second, plus four seconds to make the speech and for the room to fall quiet after it.
-        $saying = (int) ceil(str_word_count($speech) / 2) + 4;
+        $saying = (int) ceil(OwnSpeech::count($speech) / 2) + 4;
         Cache::put(self::key($userId), [
             'session' => $session, 'key' => $keyId, 'approval' => $approvalId,
             'until' => now()->getTimestamp() + $saying + $answer,
@@ -77,9 +85,9 @@ class ApprovalWindow
         if ($w === null) {
             return null;
         }
-        $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]+/', '', strtolower(str_replace("'", '', $text)))));
-        $yes = (bool) preg_match(self::YES, $t);
-        if (! $yes && ! preg_match(self::NO, $t)) {
+        $t = self::heard($text);
+        $yes = self::yesNo($text);
+        if ($yes === null) {
             return null;
         }
         // Lane sec-injection (W-0657): a yes that repeats words the assistant is still saying is its own voice. It is not an answer.

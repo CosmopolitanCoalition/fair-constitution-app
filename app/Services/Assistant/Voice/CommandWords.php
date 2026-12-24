@@ -19,7 +19,9 @@ use App\Services\Flows\Spoken\SpokenWords;
  *   {name}             the free words of the command (a name, a title), in lists that take them
  *   {value}            a second place for free words, in lists that take two ("{name} volume to {value}")
  *   {day}, {list}      any other place. The code says which words fit it (match(), $slots)
- *   {name}timer        a place that touches a word: the words before it may be empty or grown
+ *   a(b|c), {name}a    two parts with no space between them are said with or without one, for a
+ *                      language that writes no space between words ("{name}をつけて")
+ *   {name}timer        in match(): a place that touches a word: the words before it may be empty or grown
  *                      together with it ("timer", "egg timer", "eggtimer")
  *   words=value        in a table list: the words on the left mean the value on the right. The
  *                      value is a code or a number of the program and is the same in every language.
@@ -36,6 +38,17 @@ final class CommandWords
 
     /** The start of every list key. The translation run reads its list rule from this start. */
     public const PREFIX = 'spoken_words_';
+
+    /** Before a whole word: no letter, or the word is of a script that writes no space between words. */
+    public const BEFORE = '(?:(?<![\p{L}\p{M}\p{N}])|(?=['.SpokenLexicon::NO_SPACE.']))';
+
+    /** After a whole word, the same. */
+    public const AFTER = '(?:(?![\p{L}\p{M}\p{N}])|(?<=['.SpokenLexicon::NO_SPACE.']))';
+
+    /** The space after an entry at the start of the words, and before an entry at their end. */
+    private const SPACE_AFTER = '(?: |(?<=['.SpokenLexicon::NO_SPACE.']))';
+
+    private const SPACE_BEFORE = '(?: |(?=['.SpokenLexicon::NO_SPACE.']))';
 
     /** The most ways one entry is written out (said()). An entry with more groups than this holds is cut. */
     private const MAX_FORMS = 256;
@@ -69,6 +82,9 @@ final class CommandWords
 
     /** @var array<string, list<string>> */
     private array $matchers = [];
+
+    /** @var array<string, string> */
+    private array $parts = [];
 
     private function __construct(public readonly string $locale, private readonly SpokenWords $words) {}
 
@@ -163,7 +179,7 @@ final class CommandWords
     {
         if (! isset($this->part[$list])) {
             $made = [];
-            foreach ($this->entries($list) as $entry) {
+            foreach ($this->longFirst($list) as $entry) {
                 if (! str_contains($entry, '=') && ($p = SpokenLexicon::compile($entry, false)) !== null) {
                     $made[] = $p;
                 }
@@ -189,7 +205,7 @@ final class CommandWords
     /** True when the plain words begin with an entry of the list, as whole words. */
     public function starts(string $list, string $norm): bool
     {
-        return preg_match('/^'.$this->part($list).'(?: |$)/u', $norm) === 1;
+        return preg_match('/^'.$this->part($list).'(?:$|'.self::SPACE_AFTER.')/u', $norm) === 1;
     }
 
     /** True when the plain words begin with an entry of the list. The entry may end inside a word ("skip this question" in "skip this questions"). */
@@ -201,13 +217,19 @@ final class CommandWords
     /** True when the plain words end with an entry of the list, as whole words. */
     public function ends(string $list, string $norm): bool
     {
-        return preg_match('/(?:^| )'.$this->part($list).'$/u', $norm) === 1;
+        return preg_match('/(?:^|'.self::SPACE_BEFORE.')'.$this->part($list).'$/u', $norm) === 1;
+    }
+
+    /** Where the words of an entry stand in the heard words as whole words, in bytes, or null. */
+    public static function foundAt(string $words, string $norm): ?int
+    {
+        return preg_match('/'.self::BEFORE.preg_quote($words, '/').self::AFTER.'/u', $norm, $m, PREG_OFFSET_CAPTURE) === 1 ? (int) $m[0][1] : null;
     }
 
     /** True when the plain words hold an entry of the list, as whole words. */
     public function holds(string $list, string $norm): bool
     {
-        return preg_match('/(?<![\p{L}\p{M}\p{N}])'.$this->part($list).'(?![\p{L}\p{M}\p{N}])/u', $norm) === 1;
+        return preg_match('/'.self::BEFORE.$this->part($list).self::AFTER.'/u', $norm) === 1;
     }
 
     /**
@@ -223,13 +245,13 @@ final class CommandWords
     /** The plain words with an entry of the list taken off the start ("please open it" with "please"). $all takes off every one that follows. */
     public function withoutLead(string $list, string $norm, bool $all = false): string
     {
-        return trim((string) preg_replace('/^(?:'.$this->part($list).' )'.($all ? '+' : '').'(?=\S)/u', '', $norm));
+        return trim((string) preg_replace('/^(?:'.$this->part($list).self::SPACE_AFTER.')'.($all ? '+' : '').'(?=\S)/u', '', $norm));
     }
 
     /** The plain words with an entry of the list taken off the end ("open it please"). $all takes off every one before it. */
     public function withoutTail(string $list, string $norm, bool $all = false): string
     {
-        return trim((string) preg_replace('/(?<=\S)(?: '.$this->part($list).')'.($all ? '+' : '').'$/u', '', $norm));
+        return trim((string) preg_replace('/(?<=\S)(?:'.self::SPACE_BEFORE.$this->part($list).')'.($all ? '+' : '').'$/u', '', $norm));
     }
 
     /**
@@ -348,9 +370,21 @@ final class CommandWords
     /** The plain words with every entry of the list replaced ("7 in the morning" with "#am"). An empty string takes them out. */
     public function swap(string $list, string $norm, string $with = ''): string
     {
-        $t = (string) preg_replace('/(?<![^ ])'.$this->part($list).'(?![^ ])/u', $with, $norm);
+        $t = (string) preg_replace('/(?:(?<![^ ])|(?=['.SpokenLexicon::NO_SPACE.']))'.$this->part($list).'(?:(?![^ ])|(?<=['.SpokenLexicon::NO_SPACE.']))/u', $with, $norm);
 
         return trim((string) preg_replace('/ +/', ' ', $t));
+    }
+
+    /**
+     * The entries of a list for words that are taken off a sentence. The English lists stand in the
+     * order they are tried. A translated list comes in any order, so its longest entry is tried
+     * first: "por favor puedes" is taken off whole, not "por favor" alone.
+     *
+     * @return list<string>
+     */
+    private function longFirst(string $list): array
+    {
+        return $this->locale === 'en' || ! $this->owns($list) ? $this->entries($list) : self::longest($this->entries($list));
     }
 
     /** @return list<string> the patterns of the entries of a list, read once */
@@ -359,9 +393,9 @@ final class CommandWords
         $id = $list.'|'.json_encode([$slots, $raw, $greedy, $anywhere, $open]);
         if (! isset($this->matchers[$id])) {
             $this->matchers[$id] = [];
-            foreach ($this->entries($list) as $entry) {
+            foreach ($open ? $this->longFirst($list) : $this->entries($list) as $entry) {
                 if (! str_contains($entry, '=') && ($p = $this->places($entry, $slots, $raw, $greedy)) !== null) {
-                    $this->matchers[$id][] = '/'.($anywhere ? '(?<![\p{L}\p{M}\p{N}])' : ($raw ? '^[¿¡]*' : '^')).$p.($open ? '(?: (?<rest>.*))?' : '').'$/u'.($raw ? 'is' : '');
+                    $this->matchers[$id][] = '/'.($anywhere ? self::BEFORE : ($raw ? '^[¿¡]*' : '^')).$p.($open ? '(?:'.self::SPACE_AFTER.'(?<rest>.*))?' : '').'$/u'.($raw ? 'is' : '');
                 }
             }
         }
@@ -379,8 +413,9 @@ final class CommandWords
     private function places(string $entry, array $slots, bool $raw, bool $greedy): ?string
     {
         preg_match_all('/(\s*)(\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[a-z]+\}|[^\s()\[\]{}]+)/u', trim($entry), $tokens, PREG_SET_ORDER);
-        $word = fn (string $w): string => ! $raw ? $w : implode('(?:\s+|-)', array_map(
-            fn ($one) => implode("['’]?", mb_str_split($one)), explode(' ', $w)));
+        // Plain words are a pattern already. Raw words keep their marks, so each letter may be followed by an apostrophe.
+        $form = $raw ? [SpokenLexicon::class, 'plain'] : [SpokenLexicon::class, 'pattern'];
+        $word = fn (string $w): string => $raw ? self::typed($w) : $w;
         $out = '';
         $started = false;
         $before = '';
@@ -415,28 +450,30 @@ final class CommandWords
                 $part = '(?<'.$key.'>'.$any.')';
                 $seen[$key] = true;
             } elseif ($tok[0] === '(' || $tok[0] === '[') {
-                $alts = array_values(array_unique(array_filter(array_map([SpokenLexicon::class, 'plain'], explode('|', substr($tok, 1, -1))), fn ($a) => $a !== '')));
+                $alts = array_values(array_unique(array_filter(array_map($form, explode('|', substr($tok, 1, -1))), fn ($a) => $a !== '')));
                 if ($alts === []) {
                     continue;
                 }
                 $part = '(?:'.implode('|', array_map($word, $alts)).')';
                 $optional = $tok[0] === '[';
             } else {
-                $part = SpokenLexicon::plain($tok);
+                $part = $form($tok);
                 if ($part === '') {
                     continue;
                 }
                 $part = $word($part);
             }
             // Between two words stands a space. In raw words a comma or a colon may stand beside a place.
-            $sep = ! $raw ? ' ' : ($place || $before === '{' ? '\s*[,:]?\s+' : '\s+');
+            $sep = ! $raw ? ($space === '' ? ' ?' : ' ') : ($space === '' ? '\s*' : ($place || $before === '{' ? '\s*[,:]?\s+' : '\s+'));
             if ($glued) {
                 // The place before the word may be empty, or end with its space.
                 $out = $place ? $out : (string) preg_replace('/\.\+\??\)$/', '.*?)', $out);
                 $out .= $place && ! isset($slots[trim($tok, '{}')]) ? str_replace(['.+?', '.+'], '.*?', $part) : $part;
                 $started = true;
             } elseif ($optional) {
-                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.$sep.')?';
+                // At the start the space stands after the words, before the part that follows them.
+                $end = SpokenLexicon::noSpace($tok) ? ($raw ? '\s*' : ' ?') : ($raw ? '\s+' : ' ');
+                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.$end.')?';
             } else {
                 $out .= ($started ? $sep : '').$part;
                 $started = true;
@@ -480,8 +517,11 @@ final class CommandWords
                     continue;
                 }
                 foreach (self::expand(substr($entry, 0, $at)) as $form) {
-                    if (($w = SpokenLexicon::plain($form)) !== '') {
-                        $out[$w] ??= $value;
+                    // A word with an apostrophe is heard with and without a space at the mark.
+                    foreach (array_unique([SpokenLexicon::plain($form), SpokenLexicon::plain((string) preg_replace("/['’ʼ]/u", ' ', $form))]) as $w) {
+                        if ($w !== '') {
+                            $out[$w] ??= $value;
+                        }
                     }
                 }
             }
@@ -510,7 +550,7 @@ final class CommandWords
     {
         $words = self::longest(array_map('strval', array_keys($this->table($list))));
 
-        return $words !== [] && preg_match('/(?<![\p{L}\p{M}\p{N}])(?:'.implode('|', $words).')(?![\p{L}\p{M}\p{N}])/u', $norm, $m) ? $this->value($list, $m[0]) : null;
+        return $words !== [] && preg_match('/'.self::BEFORE.'(?:'.implode('|', $words).')'.self::AFTER.'/u', $norm, $m) ? $this->value($list, $m[0]) : null;
     }
 
     /**
@@ -540,6 +580,70 @@ final class CommandWords
         return $out;
     }
 
+    /**
+     * The list as one group for a pattern over words as they were typed: marks and capital letters
+     * are kept in them, so the pattern is read with the marks i and u. For the few commands that
+     * read a name in quotation marks beside the words.
+     */
+    public function rawPart(string $list): string
+    {
+        return $this->parts['raw|'.$list] ??= self::group(array_map(
+            fn ($e) => str_contains($e, '=') ? null : $this->places($e, [], true, false), $this->entries($list)));
+    }
+
+    /** True when words as they were typed hold an entry of the list, as whole words. */
+    public function holdsRaw(string $list, string $said): bool
+    {
+        return preg_match('/'.self::BEFORE.$this->rawPart($list).self::AFTER.'/iu', $said) === 1;
+    }
+
+    /** The value of the words in a table list, in this language or in English: a model gives its words in English. */
+    public function valueEither(string $list, string $norm): ?string
+    {
+        return $this->value($list, $norm) ?? self::for('en', $this->words)->value($list, $norm);
+    }
+
+    /** canonical() in this language and then in English, for words a person said or a model gave. */
+    public function canonicalEither(string $list, string $said): string
+    {
+        $said = $this->canonical($list, $said);
+
+        return $this->locale === 'en' || ! $this->owns($list) ? $said : self::for('en', $this->words)->canonical($list, $said);
+    }
+
+    /**
+     * The words of a table list written as their values, everything else kept as it stands:
+     * "mañana a las 9" is "tomorrow a las 9" with the row "mañana=tomorrow". The reader after it
+     * knows the values only, which are the same in every language. A value "-" takes the words out.
+     */
+    public function canonical(string $list, string $said): string
+    {
+        $words = self::longest(array_map('strval', array_keys($this->table($list))));
+        if ($words === []) {
+            return $said;
+        }
+
+        return (string) preg_replace_callback('/'.self::BEFORE.'(?:'.implode('|', array_map(self::typed(...), $words)).')'.self::AFTER.'/iu', function (array $m) use ($list): string {
+            $value = $this->value($list, SpokenLexicon::plain($m[0]));
+
+            return $value === null ? $m[0] : ($value === '-' ? ' ' : (SpokenLexicon::noSpace($m[0]) ? ' '.$value.' ' : $value));
+        }, $said);
+    }
+
+    /** Plain words as a pattern over words as they were typed: an apostrophe may stand in a word, a hyphen between two. */
+    private static function typed(string $words): string
+    {
+        return implode('(?:\s+|-)', array_map(fn ($one) => implode("['’ʼ]?", mb_str_split($one)), explode(' ', $words)));
+    }
+
+    /** @param list<?string> $patterns */
+    private static function group(array $patterns): string
+    {
+        $patterns = array_filter($patterns, fn ($p) => $p !== null && $p !== '');
+
+        return $patterns === [] ? '(?!)' : '(?:'.implode('|', $patterns).')';
+    }
+
     // ------------------------------------------------------------------ the form of a list
 
     /**
@@ -549,9 +653,9 @@ final class CommandWords
      */
     public static function expand(string $entry): array
     {
-        preg_match_all('/\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[a-z]+\}|[^\s()\[\]{}]+/u', $entry, $m);
+        preg_match_all('/(\s*)(\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[a-z]+\}|[^\s()\[\]{}]+)/u', $entry, $m, PREG_SET_ORDER);
         $out = [''];
-        foreach ($m[0] as $tok) {
+        foreach ($m as [, $space, $tok]) {
             if ($tok[0] === '(' || $tok[0] === '[') {
                 $alts = array_values(array_filter(array_map(fn ($a) => trim((string) preg_replace('/\s+/u', ' ', $a)), explode('|', substr($tok, 1, -1))), fn ($a) => $a !== ''));
                 if ($alts === []) {
@@ -566,7 +670,7 @@ final class CommandWords
             $next = [];
             foreach ($out as $head) {
                 foreach ($alts as $a) {
-                    $next[] = $a === '' ? $head : ($head === '' ? $a : $head.' '.$a);
+                    $next[] = $a === '' ? $head : ($head === '' ? $a : $head.($space === '' ? '' : ' ').$a);
                     if (count($next) >= self::MAX_FORMS) {
                         break 2;
                     }
@@ -581,12 +685,13 @@ final class CommandWords
     /** One entry with {name} and {value}, each once, as a pattern with no anchors. Null for any other entry. */
     private static function compilePair(string $entry): ?string
     {
-        preg_match_all('/\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{name\}|\{value\}|[^\s()\[\]{}]+/u', $entry, $m);
+        preg_match_all('/(\s*)(\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{name\}|\{value\}|[^\s()\[\]{}]+)/u', $entry, $m, PREG_SET_ORDER);
         $out = '';
         $started = false;
         $seen = [];
-        foreach ($m[0] as $tok) {
+        foreach ($m as [, $space, $tok]) {
             $optional = false;
+            $sep = $space === '' ? ' ?' : ' ';
             if ($tok === '{name}' || $tok === '{value}') {
                 $key = trim($tok, '{}');
                 if (isset($seen[$key])) {
@@ -595,22 +700,22 @@ final class CommandWords
                 $seen[$key] = true;
                 $part = '(?<'.$key.'>.+?)';
             } elseif ($tok[0] === '(' || $tok[0] === '[') {
-                $alts = array_values(array_unique(array_filter(array_map([SpokenLexicon::class, 'plain'], explode('|', substr($tok, 1, -1))), fn ($a) => $a !== '')));
+                $alts = SpokenLexicon::patterns($tok);
                 if ($alts === []) {
                     continue;
                 }
                 $part = '(?:'.implode('|', $alts).')';
                 $optional = $tok[0] === '[';
             } else {
-                $part = SpokenLexicon::plain($tok);
+                $part = SpokenLexicon::pattern($tok);
                 if ($part === '') {
                     continue;
                 }
             }
             if ($optional) {
-                $out .= $started ? '(?: '.$part.')?' : '(?:'.$part.' )?';
+                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.(SpokenLexicon::noSpace($tok) ? ' ?' : ' ').')?';
             } else {
-                $out .= ($started ? ' ' : '').$part;
+                $out .= ($started ? $sep : '').$part;
                 $started = true;
             }
         }
@@ -632,7 +737,7 @@ final class CommandWords
      */
     public static function norm(string $said): string
     {
-        $t = (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower(str_replace("'", '', $said)));
+        $t = (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower(str_replace(["'", '’', 'ʼ'], '', $said)));
 
         return trim((string) preg_replace('/\s+/u', ' ', $t));
     }

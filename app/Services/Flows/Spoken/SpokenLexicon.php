@@ -17,6 +17,8 @@ use Illuminate\Support\Carbon;
  *   (a|b c)            one of these is said
  *   [a|b c]            one of these may be said, or none
  *   {name}             the name of a guide (only in start_practice, start_real and loose)
+ *   a(b|c), {name}a    two parts with no space between them are said with or without one, for a
+ *                      language that writes no space between words
  * Words are read in lower case with no marks, as SpokenAnswers::norm reads what was said.
  * numbers and ordinals: entry n is the number n. number_sounds: "word=n" for words speech to
  * text writes for a number said alone.
@@ -28,6 +30,12 @@ use Illuminate\Support\Carbon;
  */
 final class SpokenLexicon
 {
+    /**
+     * The letters of the scripts that write no space between two words. A list entry in such a
+     * script is written without spaces ("{name}をつけて"), and no space is asked for around it.
+     */
+    public const NO_SPACE = '\p{Han}\p{Hiragana}\p{Katakana}\x{30FC}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}';
+
     /** The control words of a spoken run, in the order they are tried. */
     public const CONTROLS = ['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart', 'why'];
 
@@ -425,32 +433,35 @@ final class SpokenLexicon
      */
     public static function compile(string $entry, bool $capture): ?string
     {
-        preg_match_all('/\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{name\}|[^\s()\[\]{}]+/u', $entry, $m);
+        preg_match_all('/(\s*)(\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[a-z]+\}|[^\s()\[\]{}]+)/u', $entry, $m, PREG_SET_ORDER);
         $out = '';
         $started = false;
         $named = false;
-        foreach ($m[0] as $tok) {
+        foreach ($m as [, $space, $tok]) {
             $optional = false;
+            // Two parts with no space between them in the list are said with or without one.
+            $sep = $space === '' ? ' ?' : ' ';
             if ($tok === '{name}') {
                 $part = '(.+?)';
                 $named = true;
             } elseif ($tok[0] === '(' || $tok[0] === '[') {
-                $alts = self::alternatives($tok);
+                $alts = self::patterns($tok);
                 if ($alts === []) {
                     continue;
                 }
                 $part = '(?:'.implode('|', $alts).')';
                 $optional = $tok[0] === '[';
             } else {
-                $part = self::plain($tok);
+                $part = self::pattern($tok);
                 if ($part === '') {
                     continue;
                 }
             }
             if ($optional) {
-                $out .= $started ? '(?: '.$part.')?' : '(?:'.$part.' )?';
+                // At the start nothing is before it. The part after it says whether a space stands between.
+                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.(self::noSpace($tok) ? ' ?' : ' ').')?';
             } else {
-                $out .= ($started ? ' ' : '').$part;
+                $out .= ($started ? $sep : '').$part;
                 $started = true;
             }
         }
@@ -473,10 +484,36 @@ final class SpokenLexicon
         return array_values(array_unique(array_filter(array_map([self::class, 'plain'], explode('|', $tok)), fn ($a) => $a !== '')));
     }
 
+    /**
+     * The choices of a group ("(a|b c)", "[a|b]"), each as a pattern.
+     *
+     * @return list<string>
+     */
+    public static function patterns(string $group): array
+    {
+        return array_values(array_unique(array_filter(array_map([self::class, 'pattern'], explode('|', substr(trim($group), 1, -1))), fn ($a) => $a !== '')));
+    }
+
+    /**
+     * Words of a list as a pattern: the plain form. At an apostrophe a space may stand, because
+     * one reader of what was heard drops the mark and another writes a space for it: "l'écran" is
+     * heard as "lécran" and as "l écran".
+     */
+    public static function pattern(string $words): string
+    {
+        return implode(' ?', array_filter(array_map([self::class, 'plain'], preg_split("/['’ʼ]/u", $words) ?: []), fn ($w) => $w !== ''));
+    }
+
+    /** True when the words end in a letter of a script that writes no space between two words. */
+    public static function noSpace(string $words): bool
+    {
+        return preg_match('/['.self::NO_SPACE.'][^\p{L}\p{M}\p{N}]*$/u', $words) === 1;
+    }
+
     /** Lower case, no apostrophe, every other mark a space: the words only. */
     public static function plain(string $text): string
     {
-        $t = mb_strtolower(str_replace(['’', "'"], '', $text));
+        $t = mb_strtolower(str_replace(['’', "'", 'ʼ'], '', $text));
         $t = (string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $t);
 
         return trim((string) preg_replace('/\s+/u', ' ', $t));

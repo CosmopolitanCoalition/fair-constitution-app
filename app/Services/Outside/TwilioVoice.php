@@ -266,8 +266,8 @@ class TwilioVoice
             return self::twiml('<Hangup/>');
         }
         $words = is_scalar($f['SpeechResult'] ?? null) ? trim(mb_substr((string) $f['SpeechResult'], 0, \App\Services\Assistant\Voice\SpokenDoor::WORDS_MAX)) : '';
-        $plain = trim((string) preg_replace('/[^a-z ]+/', '', mb_strtolower($words)));
-        if ($words === '' || in_array($plain, ['goodbye', 'bye', 'good bye', 'hang up', 'that is all', 'thats all'], true) || (int) $turns >= self::ASSISTANT_TURNS) {
+        $plain = trim((string) preg_replace('/[^\p{L}\p{M} ]+/u', '', mb_strtolower($words)));
+        if ($words === '' || \App\Services\Assistant\Voice\CommandWords::current()->is('phone_goodbye', $plain) || (int) $turns >= self::ASSISTANT_TURNS) {
             Cache::forget($openKey);
 
             return self::twiml('<Say'.self::lang().'>'.self::x(__('Goodbye.')).'</Say><Hangup/>');
