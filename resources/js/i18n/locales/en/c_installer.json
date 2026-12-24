@@ -739,7 +739,7 @@
   "S0_1_cloud_usage_data_gb": "the size of the data disk (default 128)",
   "S0_1_cloud_usage_ssh_key": "your public SSH key (default: the one in ~/.ssh)",
   "S0_1_cloud_usage_owner_ip": "the address you work from (default: looked up)",
-  "S0_1_cloud_usage_email": "where the certificate service writes to (default admin@ the domain)",
+  "S0_1_cloud_usage_email": "where the certificate service writes to (default admin{'@'} the domain)",
   "S0_1_cloud_usage_ref": "the branch or tag of the code (default main)",
   "S0_1_cloud_usage_map_builder": "also start the part that builds map data from the public sources",
   "S0_1_cloud_usage_dns_minutes": "how long to wait for the three address records (default 30)",
