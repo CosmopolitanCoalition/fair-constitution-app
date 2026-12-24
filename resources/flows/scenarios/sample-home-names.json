@@ -1,0 +1,13 @@
+{
+    "id": "sample-home-names",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "the-entries-and-the-test",
+            "answers": {}
+        }
+    ]
+}

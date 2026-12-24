@@ -81,6 +81,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'mus_find', 'ctl_status', 'ptl_queue', 'nvc_problems', 'nvc_graph', 'nvc_ap',
         // Work row W-0920: the backup status, read from the backup folders and the backup record.
         'bkp_status',
+        // Rows W-0501, W-0673: the last test of the mail line and of the names at home, from this box's own rows.
+        'nbx_status',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers'];
 

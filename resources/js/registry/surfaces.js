@@ -192,6 +192,7 @@ const PAGE_ROWS = [
     { id: 'node-change-lab', label: 'Change lab', icon: 'sliders', href: '/node/lab/changes', area: 'mynode', labelKey: 'c_personal.lab_nav' },
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
+    { id: 'node-local-names', label: 'Names at home', icon: 'globe', href: '/node/local-names', area: 'mynode', labelKey: 'c_personal.lcn_title' },
     /* ---- Screens and broadcasts */
     { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
     { id: 'display-home', label: 'Display home', icon: 'home', href: '/workspace?part=display', area: 'screens', labelKey: 'c_personal.prg_display_home' },
@@ -486,6 +487,7 @@ const SETTINGS_MENU = [
     ['backups', 'node-backups', 'set_nav_backups', 'operator'],
     ['reach', 'node-reach', 'tun_nav', 'operator'],
     ['zone', 'node-zone', 'znr_nav', 'operator'],
+    ['local_names', 'node-local-names', 'lcn_title', 'operator'],
     ['assistant_shared', 'node-assistant-shared', 'afl_nav', 'operator'],
     ['agent', 'node-assistant-agent', 'cab_nav', 'operator'],
     ['commands', 'node-commands', 'acl_nav_commands', 'operator'],

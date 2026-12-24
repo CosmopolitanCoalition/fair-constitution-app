@@ -1,0 +1,417 @@
+{
+    "id": "own-mail",
+    "version": 1,
+    "title": "om_title",
+    "spoken_names": [
+        "set up mail on this box",
+        "set up my own mail server",
+        "mail on my own domain",
+        "test the mail port",
+        "send mail through another box"
+    ],
+    "keywords": [
+        "mail",
+        "mail server",
+        "port 25",
+        "relay",
+        "own domain",
+        "mail line"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-own-mail",
+    "learn": "om_learn",
+    "minutes": 12,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "settings.mail",
+            "label": "om_launch"
+        }
+    ],
+    "done": "/settings/mail",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "om_what_h",
+            "lede": "om_what_lede",
+            "say": "om_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "om_state_h",
+            "lede": "om_state_lede",
+            "say": "om_state_say",
+            "read": {
+                "service": "mail.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "on",
+            "kind": "act",
+            "chapter": "make",
+            "title": "om_on_h",
+            "lede": "om_on_lede",
+            "say": "om_on_say",
+            "act": {
+                "service": "mail.on",
+                "label": "om_on_button"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "om_test_h",
+            "lede": "om_test_lede",
+            "say": "om_test_say",
+            "act": {
+                "service": "mail.test",
+                "label": "om_test_button"
+            }
+        },
+        {
+            "id": "way",
+            "kind": "choice",
+            "chapter": "way",
+            "title": "om_way_h",
+            "say": "om_way_say",
+            "options": [
+                {
+                    "value": "own",
+                    "label": "om_pick_way_own",
+                    "desc": "om_pick_way_own_d"
+                },
+                {
+                    "value": "box",
+                    "label": "om_pick_way_box",
+                    "desc": "om_pick_way_box_d"
+                },
+                {
+                    "value": "service",
+                    "label": "om_pick_way_service",
+                    "desc": "om_pick_way_service_d"
+                },
+                {
+                    "value": "carry",
+                    "label": "om_pick_way_carry",
+                    "desc": "om_pick_way_carry_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.way.value"
+            }
+        },
+        {
+            "id": "box",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "way",
+            "title": "om_box_h",
+            "lede": "om_box_lede",
+            "say": "om_box_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "mail.boxes"
+            },
+            "valid": {
+                "set": "answers.box.id"
+            },
+            "when": {
+                "in": [
+                    "answers.way.value",
+                    [
+                        "box",
+                        "carry"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "permit",
+            "kind": "act",
+            "chapter": "make",
+            "title": "om_permit_h",
+            "lede": "om_permit_lede",
+            "say": "om_permit_say",
+            "act": {
+                "service": "mail.offer",
+                "label": "om_permit_button",
+                "payload": {
+                    "box": "answers.box.id"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "carry"
+                ]
+            }
+        },
+        {
+            "id": "line",
+            "kind": "choice",
+            "chapter": "way",
+            "title": "om_line_h",
+            "say": "om_line_say",
+            "options": [
+                {
+                    "value": "tunnel",
+                    "label": "om_pick_line_tunnel",
+                    "desc": "om_pick_line_tunnel_d"
+                },
+                {
+                    "value": "tls",
+                    "label": "om_pick_line_tls",
+                    "desc": "om_pick_line_tls_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.line.value"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "box"
+                ]
+            }
+        },
+        {
+            "id": "address",
+            "kind": "input",
+            "chapter": "way",
+            "title": "om_address_h",
+            "lede": "om_address_lede",
+            "say": "om_address_say",
+            "fields": [
+                {
+                    "name": "host",
+                    "type": "text",
+                    "label": "om_address_host_label",
+                    "required": false,
+                    "max": 253
+                }
+            ],
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.way.value",
+                            "box"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.line.value",
+                            "tls"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "ask",
+            "kind": "act",
+            "chapter": "make",
+            "title": "om_ask_h",
+            "lede": "om_ask_lede",
+            "say": "om_ask_say",
+            "act": {
+                "service": "mail.ask",
+                "label": "om_ask_button",
+                "payload": {
+                    "box": "answers.box.id",
+                    "way": "answers.line.value",
+                    "host": "answers.address.host"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "box"
+                ]
+            }
+        },
+        {
+            "id": "service",
+            "kind": "input",
+            "chapter": "service",
+            "title": "om_service_h",
+            "lede": "om_service_lede",
+            "say": "om_service_say",
+            "fields": [
+                {
+                    "name": "mx",
+                    "type": "text",
+                    "label": "om_service_mx_label",
+                    "required": true,
+                    "max": 1200
+                },
+                {
+                    "name": "spf",
+                    "type": "text",
+                    "label": "om_service_spf_label",
+                    "required": false,
+                    "max": 253
+                }
+            ],
+            "valid": {
+                "set": "answers.service.mx"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "service"
+                ]
+            }
+        },
+        {
+            "id": "save-service",
+            "kind": "act",
+            "chapter": "service",
+            "title": "om_save_service_h",
+            "lede": "om_save_service_lede",
+            "say": "om_save_service_say",
+            "act": {
+                "service": "mail.service",
+                "label": "om_save_service_button",
+                "payload": {
+                    "mx": "answers.service.mx",
+                    "spf": "answers.service.spf"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "service"
+                ]
+            }
+        },
+        {
+            "id": "records",
+            "kind": "own",
+            "screen": "SetupRecords",
+            "chapter": "records",
+            "title": "om_records_h",
+            "lede": "om_records_lede",
+            "say": "om_records_say",
+            "spoken": "screen",
+            "read": {
+                "service": "mail.records"
+            },
+            "when": {
+                "in": [
+                    "answers.way.value",
+                    [
+                        "own",
+                        "box",
+                        "service"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "publish",
+            "kind": "act",
+            "chapter": "records",
+            "title": "om_publish_h",
+            "lede": "om_publish_lede",
+            "say": "om_publish_say",
+            "act": {
+                "service": "mail.publish",
+                "label": "om_publish_button"
+            },
+            "when": {
+                "in": [
+                    "answers.way.value",
+                    [
+                        "own",
+                        "box",
+                        "service"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "om_after_h",
+            "lede": "om_after_lede",
+            "say": "om_after_say",
+            "read": {
+                "service": "mail.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "om_check_h",
+            "lede": "om_check_lede",
+            "say": "om_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "port",
+                    "q": "om_check_port_q",
+                    "answer": "other",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "om_check_port_none"
+                        },
+                        {
+                            "value": "other",
+                            "label": "om_check_port_other"
+                        }
+                    ]
+                },
+                {
+                    "id": "key",
+                    "q": "om_check_key_q",
+                    "answer": "proof",
+                    "options": [
+                        {
+                            "value": "proof",
+                            "label": "om_check_key_proof"
+                        },
+                        {
+                            "value": "speed",
+                            "label": "om_check_key_speed"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

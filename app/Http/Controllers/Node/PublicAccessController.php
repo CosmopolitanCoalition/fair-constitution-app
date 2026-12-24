@@ -8,6 +8,7 @@ use App\Services\Flows\Box\ReachGuide;
 use App\Services\Node\DirectPath;
 use App\Services\Node\PublicAccess;
 use App\Services\Node\SelfAddress;
+use App\Services\Node\TunnelMaker;
 use App\Services\Reach\NetworkCheck;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,19 @@ class PublicAccessController extends Controller
         TellPeersNewAddressJob::ifMoved($before);
 
         return response()->json($this->state($r));
+    }
+
+    /** W-0539: makes the tunnel at the provider and starts it. A pasted key is used one time and not stored. */
+    public function make(Request $r, TunnelMaker $maker): JsonResponse
+    {
+        abort_unless((bool) $r->user()->is_operator, 403);
+        $d = $r->validate(['host' => 'required|string|max:300', 'key' => 'nullable|string|max:600']);
+        $before = SelfAddress::url();
+        $made = $maker->make((string) $r->user()->id, $d['host'], (string) ($d['key'] ?? ''));
+        abort_unless($made['ok'], 422, $made['words']);
+        TellPeersNewAddressJob::ifMoved($before);
+
+        return response()->json($this->state($r) + ['said' => $made['words']]);
     }
 
     public function forget(Request $r): JsonResponse
@@ -116,6 +130,8 @@ class PublicAccessController extends Controller
             'network_check' => app(NetworkCheck::class)->latest(),
             // W-0673: the direct path at home: the router line, the certificate of the name and the TLS service.
             'direct' => app(DirectPath::class)->state((bool) $r->user()->is_operator),
+            // W-0539: the domains this box keeps a DNS key for. The key itself is never sent.
+            'key_domains' => $r->user()->is_operator ? app(TunnelMaker::class)->domains() : [],
             // The three ways from outside and where each one stands, as the reach-box guide says them.
             'ways' => app(ReachGuide::class)->ways(),
         ];

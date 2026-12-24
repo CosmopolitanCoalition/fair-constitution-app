@@ -56,6 +56,8 @@ class AssistantTools
         'flw_guide',
         // Work row W-0920.
         'bkp_status',
+        // Rows W-0501, W-0539, W-0673: the mail line, the mail records, the names at home and the tunnel of this box.
+        'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
         // Lane follower-counts.
         'flc_followers',
     ];
@@ -122,6 +124,9 @@ class AssistantTools
         // Work row W-0677: the channel, the receiver, the words and the connection are checked before the card.
         if ($toolId === \App\Services\Outside\ChannelSend::TOOL) {
             return app(\App\Services\Outside\ChannelSend::class)->missing($userId, $args);
+        }
+        if ($toolId !== 'nbx_status' && in_array($toolId, Network\BoxNameTools::TOOLS, true)) {
+            return app(Network\BoxNameTools::class)->missing($userId, $toolId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -247,6 +252,7 @@ class AssistantTools
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
+            'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel' => app(Network\BoxNameTools::class)->run($userId, $permit->toolId, $args),
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

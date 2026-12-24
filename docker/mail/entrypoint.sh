@@ -168,7 +168,7 @@ configure() {
 }
 
 fingerprint() {
-    cat "$SRC/domains" "$SRC/own_senders" "$SRC/settings.env" "$SRC/inbound.secret" "$SRC/relay.env" "$SRC/relay.sasl" "$SRC/tls.crt" "$SRC/tls.key" "$SRC"/path* 2>/dev/null | md5sum | cut -d' ' -f1
+    cat "$SRC/domains" "$SRC/own_senders" "$SRC/settings.env" "$SRC/inbound.secret" "$SRC/relay.env" "$SRC/relay.sasl" "$SRC"/path* "$SRC/tls.crt" "$SRC/tls.key" 2>/dev/null | md5sum | cut -d' ' -f1
 }
 
 until configure; do

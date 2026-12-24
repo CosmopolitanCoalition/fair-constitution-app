@@ -1,0 +1,74 @@
+{
+    "id": "sample-own-mail",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "this-box-itself",
+            "answers": {
+                "way": {
+                    "value": "own"
+                }
+            }
+        },
+        {
+            "name": "a-linked-box-by-tunnel",
+            "answers": {
+                "way": {
+                    "value": "box"
+                },
+                "box": {
+                    "id": "sample-box",
+                    "name": "Sample box"
+                },
+                "line": {
+                    "value": "tunnel"
+                }
+            }
+        },
+        {
+            "name": "a-linked-box-over-the-internet",
+            "answers": {
+                "way": {
+                    "value": "box"
+                },
+                "box": {
+                    "id": "sample-box",
+                    "name": "Sample box"
+                },
+                "line": {
+                    "value": "tls"
+                },
+                "address": {
+                    "host": "home.sample-domain.example"
+                }
+            }
+        },
+        {
+            "name": "a-relay-service",
+            "answers": {
+                "way": {
+                    "value": "service"
+                },
+                "service": {
+                    "mx": "mx1.sample-relay.example",
+                    "spf": "spf.sample-relay.example"
+                }
+            }
+        },
+        {
+            "name": "carry-another-box",
+            "answers": {
+                "way": {
+                    "value": "carry"
+                },
+                "box": {
+                    "id": "sample-box",
+                    "name": "Sample box"
+                }
+            }
+        }
+    ]
+}

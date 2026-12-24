@@ -1,0 +1,177 @@
+{
+    "id": "home-names",
+    "version": 1,
+    "title": "hn_title",
+    "spoken_names": [
+        "set up the names at home",
+        "local names on the firewall",
+        "host overrides on pfsense",
+        "make the boxes find each other at home"
+    ],
+    "keywords": [
+        "pfsense",
+        "firewall",
+        "host override",
+        "dns resolver",
+        "home network",
+        "local name"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-home-names",
+    "learn": "hn_learn",
+    "minutes": 8,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.local-names",
+            "label": "hn_launch"
+        }
+    ],
+    "done": "/node/local-names",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "hn_what_h",
+            "lede": "hn_what_lede",
+            "say": "hn_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "hn_state_h",
+            "lede": "hn_state_lede",
+            "say": "hn_state_say",
+            "read": {
+                "service": "names.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "open",
+            "kind": "info",
+            "chapter": "make",
+            "title": "hn_open_h",
+            "lede": "hn_open_lede",
+            "say": "hn_open_say"
+        },
+        {
+            "id": "entries",
+            "kind": "own",
+            "screen": "SetupRecords",
+            "chapter": "make",
+            "title": "hn_entries_h",
+            "lede": "hn_entries_lede",
+            "say": "hn_entries_say",
+            "spoken": "screen",
+            "read": {
+                "service": "names.entries"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "hn_test_h",
+            "lede": "hn_test_lede",
+            "say": "hn_test_say",
+            "act": {
+                "service": "names.check",
+                "label": "hn_test_button"
+            }
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "hn_not_yet_h",
+            "lede": "hn_not_yet_lede",
+            "say": "hn_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "hn_after_h",
+            "lede": "hn_after_lede",
+            "say": "hn_after_say",
+            "read": {
+                "service": "names.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "hn_check_h",
+            "lede": "hn_check_lede",
+            "say": "hn_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "down",
+                    "q": "hn_check_down_q",
+                    "answer": "works",
+                    "options": [
+                        {
+                            "value": "works",
+                            "label": "hn_check_down_works"
+                        },
+                        {
+                            "value": "stops",
+                            "label": "hn_check_down_stops"
+                        }
+                    ]
+                },
+                {
+                    "id": "last",
+                    "q": "hn_check_last_q",
+                    "answer": "apply",
+                    "options": [
+                        {
+                            "value": "close",
+                            "label": "hn_check_last_close"
+                        },
+                        {
+                            "value": "apply",
+                            "label": "hn_check_last_apply"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -98,7 +98,7 @@ class LocalNames
         return $out;
     }
 
-    /** The lines for the field Custom options of the resolver: each box name with every name under it. Null when there is none. */
+    /** The lines for the field Custom Options of the resolver: each box name with every name under it. Null when there is none. */
     public function lines(): ?string
     {
         $out = [];
@@ -115,14 +115,20 @@ class LocalNames
     /** @return array<string, mixed> what the page shows */
     public function state(): array
     {
-        $last = Cache::get(self::CACHE_KEY);
-
         return [
             'name' => $this->direct->name(), 'home_address' => $this->direct->homeAddress(),
             'entries' => $this->entries(), 'lines' => $this->lines(),
             'unknown' => array_values(array_map(fn ($b) => ['label' => $b['label'], 'name' => $b['name']], array_filter($this->boxes(), fn ($b) => $b['ip'] === null))),
-            'last_check' => is_array($last) ? $last : null,
+            'last_check' => $this->last(),
         ];
+    }
+
+    /** The last check, kept for one day, or null. */
+    public function last(): ?array
+    {
+        $last = Cache::get(self::CACHE_KEY);
+
+        return is_array($last) ? $last : null;
     }
 
     /**

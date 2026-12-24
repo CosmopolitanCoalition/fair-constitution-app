@@ -18,7 +18,8 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
 // Wave Q (rows W-0498, W-0824): manage-domain and box-certificates walk on the same harness.
-const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle'];
+// Rows W-0501, W-0673: own-mail and home-names.
+const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_setup.')).map(([k, v]) => [k.slice(13), v]));
 
@@ -43,6 +44,11 @@ function reply(service) {
         case 'reach.state': return { ...r, may_act: true, lines: [['tunnel', 'on'], ['direct', 'set'], ['name', 'off']].map(([w, s]) => ({ key: `rb_way_${w}_${s}`, args: { name: 'box.example.com' } })) };
         case 'reach.console': return { ...r, service: 'tunnel', console: 'https://one.dash.cloudflare.com/', help: '/help/setup/tunnel', video: null, lines: [], records: [{ about: 'service', value: 'http://nginx:80' }] };
         case 'reach.router': return { ...r, lines: [], records: [{ about: 'router', host: 'box.example.com', value: '192.0.2.9' }, { about: 'router_line', value: '192.0.2.9 box.example.com' }], links: [{ key: 'rb_open_names', href: '/node/zone' }, { key: 'rb_open_domains', href: '//evil.example' }] };
+        case 'mail.state': return { ...r, may_act: true, lines: [{ key: 'om_server_on' }, { key: 'om_name', args: { name: 'example.org' } }, { key: 'om_line_path' }, { key: 'om_by_box', args: { name: 'Birch' } }] };
+        case 'mail.boxes': return { ...r, lines: [], items: [{ id: 'b-1', name: 'Birch', line: { key: 'om_box_tunnel', args: { name: 'Birch' } } }, { id: 'b-2', name: 'Cedar', line: { key: 'om_box_item', args: { name: 'Cedar' } } }] };
+        case 'mail.records': return { ...r, lines: [{ key: 'om_records_self' }], links: [{ key: 'om_open_mail', href: '/settings/mail' }], records: ['mx', 'a', 'spf', 'dkim', 'dmarc'].map((a) => ({ about: 'mail_' + a, type: 'TXT', host: a + '.example.org', value: 'value of ' + a })) };
+        case 'names.state': return { ...r, may_act: true, lines: [{ key: 'hn_count', args: { n: 2 } }, { key: 'hn_no_home' }, { key: 'hn_unknown', args: { name: 'Cedar' } }, { key: 'hn_untested' }] };
+        case 'names.entries': return { ...r, lines: [], links: [{ key: 'hn_open_page', href: '/node/local-names' }], records: [{ about: 'override', name: 'box.example.org', value: '192.0.2.9', fields: [['host', 'box'], ['parent', 'example.org'], ['ip', '192.0.2.9'], ['note', 'This box']].map(([name, value]) => ({ name, value })) }] };
         case 'bundle.list': return { ...r, lines: [], items: [{ id: 'mail_calendar', name: 'Mail and calendar', line: { key: 'sb_item', args: { name: 'Mail and calendar' } }, lines: [{ key: 'sb_does', args: { note: 'Your mail.' } }, { key: 'sb_needs', args: { name: 'Google or Microsoft' } }], keep: { first: 'account' } }] };
         case 'bundle.first': return { ...r, name: 'An account', made: false, required: true, services: [G, MS], lines: [{ key: 'sb_conn_need', args: { name: 'An account', why: 'It holds your mail.' } }] };
         case 'bundle.second': return { ...r, name: 'Mail', made: true, required: false, services: [{ ...G, made: true }], lines: [{ key: 'sb_conn_made', args: { name: 'Mail' } }] };
@@ -120,10 +126,12 @@ const JOB = {
     'manage-domain': { domain: 'host', box: 'host', host: 'host', stop: 'stop', owner: 'alias', alias: 'alias', 'set-alias': 'alias', warn: 'remove', remove: 'remove' },
     'box-certificates': { authority: 'service', contact: 'service', save: 'service', 'key-domain': 'key', 'key-make': 'key', key: 'key', name: 'grant', box: 'grant', give: 'grant', address: 'request', ask: 'request', renew: 'renew' },
 };
-const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
-const WAY = { host: 'tunnel', make: 'tunnel', token: 'tunnel', port: 'name', point: 'name', test: 'tunnel', router: 'direct', start: 'direct', home: 'direct' };
+const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
+const WAY = { host: 'tunnel', make: 'tunnel', token: 'tunnel', port: 'name', point: 'name', test: 'tunnel', router: 'direct', start: 'direct', home: 'direct', auto: 'auto' };
+/* The way of the mail that puts a step of own-mail on the path. */
+const MAIL_WAY = { box: 'box', line: 'box', address: 'box', ask: 'box', permit: 'carry', service: 'service', 'save-service': 'service' };
 const NOT = new Set(['not-yet']);
-const answersFor = (id, step) => ({ ...ALL[id], ...(NOT.has(step) ? { look: { status: 'refused' }, test: { status: 'refused' }, home: { status: 'refused' } } : {}), ...(id === 'reach-box' ? { way: { value: WAY[step] || 'tunnel' } } : {}), ...(JOB[id] ? { job: { value: JOB[id][step] || Object.values(JOB[id])[0] } } : {}) });
+const answersFor = (id, step) => ({ ...ALL[id], ...(NOT.has(step) ? { look: { status: 'refused' }, test: { status: 'refused' }, home: { status: 'refused' } } : {}), ...(id === 'reach-box' ? { way: { value: WAY[step] || 'tunnel' } } : {}), ...(id === 'own-mail' ? { way: { value: MAIL_WAY[step] || 'own' } } : {}), ...(JOB[id] ? { job: { value: JOB[id][step] || Object.values(JOB[id])[0] } } : {}) });
 
 async function show(id, at, mode, answers = answersFor(id, at)) {
     const def = json('resources/flows/' + id + '.json');
@@ -244,8 +252,8 @@ test('the step that makes the DNS key shows the provider page, the help document
 
 test('each page opens its guide with one button, and the setup page shows the document, the code and the video slot', () => {
     for (const [page, surface, flow] of [['Node/Reach', 'node.reach', 'reach-box'], ['Personal/Domains', 'settings.domains', 'own-domain'], ['Personal/Domains', 'settings.domains.manage', 'manage-domain'],
-        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle']]) {
-        const src = read('resources/js/Pages/' + page + '.vue');
+        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle'], ['Components:Mail/MailLine', 'settings.mail', 'own-mail'], ['Node/LocalNames', 'node.local-names', 'home-names']]) {
+        const src = read(page.startsWith('Components:') ? 'resources/js/Components/' + page.slice(11) + '.vue' : 'resources/js/Pages/' + page + '.vue');
         assert.equal(src.split(`surface="${surface}"`).length, 2, page);
         assert.ok(src.includes(`flow="${flow}"`), page);
         assert.deepEqual(json('resources/flows/' + flow + '.json').launch.map((l) => l.surface), [surface]);

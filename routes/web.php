@@ -329,6 +329,8 @@ Route::middleware('auth')->prefix('settings/mail')->group(function () {
     Route::post('/address', [$nm, 'confirmAddress'])->middleware('throttle:10,1,nml-address')->name('settings.mail.address');
     Route::post('/hosted', [$nm, 'hosted'])->middleware('throttle:20,1,nml-hosted')->name('settings.mail.hosted');
     Route::post('/host', [$nm, 'host'])->middleware('throttle:20,1,nml-host')->name('settings.mail.host');
+    // W-0501: the port 25 test, the path through a linked box or a relay service, and the DNS records.
+    Route::post('/line', [$nm, 'line'])->middleware('throttle:12,1,nml-line')->name('settings.mail.line');
     Route::get('/files/{id}', [$nm, 'file'])->whereUuid('id')->middleware('throttle:60,1,nml-file')->name('settings.mail.file');
 });
 // Lane dav-sync (W-0680): calendar and contact sync with phone apps. The setup card and the person's app passwords.
@@ -1502,6 +1504,8 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
     Route::post('/address-check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.address-check');
     // W-0616 - the node operator asks the box to start or stop the tunnel. The host step of the box carries it out.
     Route::post('/tunnel', [$p, 'tunnel'])->middleware('throttle:12,1,jv-node-reach-tunnel')->name('node.reach.tunnel');
+    // W-0539 - the box makes the tunnel at the provider by itself, with the DNS key it keeps or a key pasted one time.
+    Route::post('/make', [$p, 'make'])->middleware('throttle:6,1,jv-node-reach-make')->name('node.reach.make');
     // W-0673 - the direct path at home: the node operator asks the box to start or stop port 443, and runs one check from inside the box.
     Route::post('/direct', [$p, 'direct'])->middleware('throttle:12,1,zo-node-reach-direct')->name('node.reach.direct');
     Route::post('/direct/check', [$p, 'directCheck'])->middleware('throttle:6,1,zo-node-reach-direct-check')->name('node.reach.direct.check');
@@ -1743,6 +1747,13 @@ Route::middleware('auth')->prefix('node/zone')->group(function () {
     Route::post('/relay/offer', [$zr, 'offer'])->middleware('throttle:20,1,jv-node-zone-relay')->name('node.zone.relay.offer');
     Route::post('/relay/ask', [$zr, 'ask'])->middleware('throttle:10,1,jv-node-zone-relay')->name('node.zone.relay.ask');
     Route::post('/relay/{id}/end', [$zr, 'end'])->whereUuid('id')->middleware('throttle:20,1,jv-node-zone-relay')->name('node.zone.relay.end');
+});
+
+// W-0673, W-0824 - names at home: the entries for the DNS server of the home network (pfSense host overrides). Anyone signed in reads the page; the addresses and the check are for the node operator.
+Route::middleware('auth')->prefix('node/local-names')->group(function () {
+    $ln = \App\Http\Controllers\Node\LocalNamesController::class;
+    Route::get('/', [$ln, 'page'])->name('node.local-names');
+    Route::post('/check', [$ln, 'check'])->middleware('throttle:6,1,jv-node-local-names')->name('node.local-names.check');
 });
 
 // Lane parity-page (W-0632, W-0536): the home assistant parity page. Anyone signed in reads it; only the node operator sets a mark.

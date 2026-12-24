@@ -12,7 +12,11 @@ use App\Services\Node\BundlePrograms;
 use App\Services\NodeMail\AddressConfirmation;
 use App\Services\NodeMail\Hosted\HostedInboxes;
 use App\Services\NodeMail\Hosted\HostedInboxHost;
+use App\Services\NodeMail\MailPath;
+use App\Services\NodeMail\MailPortTest;
+use App\Services\NodeMail\MailPublish;
 use App\Services\NodeMail\MailRecords;
+use App\Services\NodeMail\MailWay;
 use App\Services\NodeMail\NodeMailDomains;
 use App\Services\NodeMail\NodeMailInbox;
 use App\Services\NodeMail\NodeMailKeys;
@@ -34,6 +38,8 @@ use Inertia\Response;
  * also sees the DNS records of the domain, with a copy control and a check that reads public DNS
  * only when they press Check, and makes its signing key. The node operator switches the mail
  * server on or off, sets the limits and asks the host to start or stop the mail container.
+ * The operator also tests port 25, chooses the way of the mail (this box, a linked box that carries
+ * it, or a relay service) and lets the box write the DNS records it has a right for.
  */
 class NodeMailSettingsController extends Controller
 {
@@ -111,6 +117,64 @@ class NodeMailSettingsController extends Controller
         abort_unless(in_array($domain, array_column($this->domainsFor($request->user()), 'domain'), true), 403);
 
         return response()->json(['domain' => $domain, 'records' => $this->records->check($domain)]);
+    }
+
+    /**
+     * W-0501: the mail line of this box. One act for each press: test port 25, permit a linked box, ask a
+     * linked box to carry the mail, ask it again, end a path, save the relay service, write the DNS records.
+     */
+    public function line(Request $request, MailPortTest $test, MailPath $path, MailWay $way, MailPublish $publish): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless((bool) $user->is_operator, 403);
+        abort_unless($way->ready(), 422, __('This box needs its database update first.'));
+        $d = $request->validate([
+            'action' => 'required|in:test,offer,ask,again,end,service,publish',
+            'box' => 'required_if:action,offer,ask|nullable|uuid', 'id' => 'required_if:action,end|nullable|uuid',
+            'way' => 'required_if:action,ask|nullable|in:'.implode(',', MailPath::WAYS), 'host' => 'nullable|string|max:300',
+            'mx' => 'nullable|string|max:1300', 'spf' => 'nullable|string|max:300',
+            'domain' => 'required_if:action,publish|nullable|string|max:253',
+        ]);
+        $by = (string) $user->id;
+        $said = null;
+        if ($d['action'] === 'test') {
+            $test->run($by);
+
+            return response()->json($this->view($user));
+        }
+        $problem = match ($d['action']) {
+            'offer' => $path->offer($by, $d['box']),
+            'ask' => $path->ask($by, $d['box'], $d['way'], (string) ($d['host'] ?? '')),
+            'again' => $path->refresh(),
+            'end' => $path->end($d['id']),
+            'service' => $way->saveService($by, preg_split('/[\s,;]+/', (string) ($d['mx'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [], (string) ($d['spf'] ?? '')),
+            'publish' => (function () use ($publish, $d, $user, &$said): ?string {
+                $domain = strtolower(trim($d['domain'], '. '));
+                abort_unless(in_array($domain, array_column($this->domainsFor($user), 'domain'), true), 403);
+                $r = $publish->one($domain);
+                $said = $r['message'];
+
+                return $r['ok'] ? null : $r['message'];
+            })(),
+        };
+        abort_if($problem !== null, 422, (string) $problem);
+
+        return response()->json($this->view($user) + ['said' => $said]);
+    }
+
+    /** What the operator sees of the mail line: the last test in words, the way in use, the paths and the linked boxes. */
+    private function lineView(): array
+    {
+        $way = app(MailWay::class);
+        $last = app(MailPortTest::class)->last();
+
+        return [
+            'ready' => $way->ready(),
+            'test' => $last === null ? null : ['at' => $last['at'], 'out' => $last['out'] === 'open', 'in' => $last['in'] === 'open', 'words' => MailPortTest::words($last)],
+            'advice' => MailPortTest::advice($last), 'kind' => $way->kind(),
+            'service' => ['mx' => implode(', ', $way->serviceHosts()), 'spf' => $way->serviceSpf() ?? ''],
+            'ports' => ['path' => MailPath::port(), 'service' => (int) config('nodemail.service_port', 2525)],
+        ] + app(MailPath::class)->state();
     }
 
     /** Opens a file of a received message. Only the person who received it may open it. */
@@ -206,6 +270,7 @@ class NodeMailSettingsController extends Controller
         $domains = array_map(fn ($d) => $d + [
             'has_key' => $this->keys->row($d['domain']) !== null,
             'records' => $this->records->records($d['domain']),
+            'can_publish' => $operator && app(MailPublish::class)->can($d['domain']),
         ], $this->domainsFor($user));
         $failed = Schema::hasTable('node_mail_log')
             ? DB::table('node_mail_log')->where('user_id', $user->id)->where('direction', 'out')->where('outcome', 'failed')
@@ -227,6 +292,7 @@ class NodeMailSettingsController extends Controller
             'settings' => $operator ? $this->settings->all() : null,
             'relays' => $operator && $this->settings->relayReady() ? $this->relays((string) $user->id) : null,
             'server' => $operator ? rescue(fn () => app(BundlePrograms::class)->health('mail_server'), null, false) : null,
+            'line' => $operator ? $this->lineView() : null,
             'commands' => $operator ? [
                 'config' => 'docker compose exec app php artisan node:mail-config',
                 'start' => 'docker compose --profile mail up -d mail',
