@@ -10,6 +10,9 @@
             "answers": {
                 "second": {
                     "value": "later"
+                },
+                "often": {
+                    "value": "weekly"
                 }
             }
         },
@@ -18,6 +21,9 @@
             "answers": {
                 "second": {
                     "value": "now"
+                },
+                "often": {
+                    "value": "keep"
                 }
             }
         }

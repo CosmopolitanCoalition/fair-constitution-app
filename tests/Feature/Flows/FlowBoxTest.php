@@ -54,7 +54,7 @@ class FlowBoxTest extends TestCase
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
         '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table',
         '2026_12_13_120000_create_households', '2026_12_14_100000_household_decision_rule_and_successor',
-        '2026_12_14_170000_create_backup_delivery_tables', '2026_12_15_110000_household_relationship_roles_and_link_invites',
+        '2026_12_14_170000_create_backup_delivery_tables', '2027_02_02_130000_create_backup_plans', '2026_12_15_110000_household_relationship_roles_and_link_invites',
         '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_100000_create_item_audiences',
         '2026_12_25_150000_create_node_connections', '2026_12_27_100000_create_relationship_roles',
     ];
@@ -261,8 +261,12 @@ class FlowBoxTest extends TestCase
         $this->assertStringContainsString('This is practice. Nothing starts.', $where['words']);
         $this->next($f, $q, 'where', 'second');
         $this->answer($f, $q, 'second', ['value' => 'later']);
-        $this->next($f, $q, 'second', 'make');
+        $this->next($f, $q, 'second', 'often');
         $before = $this->rows();
+        $this->answer($f, $q, 'often', ['value' => 'weekly']);
+        $this->next($f, $q, 'often', 'plan');
+        $this->postJson('/api/flows/'.$f.'/acts/plan'.$q)->assertOk()->assertJsonPath('act.status', 'accepted');
+        $this->next($f, $q, 'plan', 'make');
         $this->postJson('/api/flows/'.$f.'/acts/make'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true);
         $this->next($f, $q, 'make', 'made');
         $this->next($f, $q, 'made', 'verify');
@@ -278,7 +282,12 @@ class FlowBoxTest extends TestCase
         $this->next($f, '', 'left-out', 'where');
         $this->next($f, '', 'where', 'second');
         $this->answer($f, '', 'second', ['value' => 'later']);
-        $this->next($f, '', 'second', 'make');
+        $this->next($f, '', 'second', 'often');
+        $this->answer($f, '', 'often', ['value' => 'daily']);
+        $this->next($f, '', 'often', 'plan');
+        $this->postJson('/api/flows/'.$f.'/acts/plan')->assertOk()->assertJsonPath('act.status', 'accepted');
+        $this->assertSame(['daily', true], [app(\App\Services\Backup\BackupPlans::class)->get('database')['every'], app(\App\Services\Backup\BackupPlans::class)->get('database')['enabled']]);
+        $this->next($f, '', 'plan', 'make');
         $this->postJson('/api/flows/'.$f.'/acts/make')->assertOk()->assertJsonPath('act.status', 'accepted');
         Queue::assertPushed(QueuedCommand::class);
         $this->next($f, '', 'make', 'made');
@@ -296,7 +305,11 @@ class FlowBoxTest extends TestCase
         $this->next($f, '', 'left-out', 'where');
         $this->next($f, '', 'where', 'second');
         $this->answer($f, '', 'second', ['value' => 'later']);
-        $this->next($f, '', 'second', 'make');
+        $this->next($f, '', 'second', 'often');
+        $this->answer($f, '', 'often', ['value' => 'monthly']);
+        $this->next($f, '', 'often', 'plan');
+        $this->postJson('/api/flows/'.$f.'/acts/plan')->assertOk()->assertJsonPath('act.status', 'refused')->assertJsonPath('act.reason', BackupRequests::NOT_OWNER_PLAN);
+        $this->next($f, '', 'plan', 'make');
         $this->postJson('/api/flows/'.$f.'/acts/make')->assertOk()->assertJsonPath('act.status', 'refused')->assertJsonPath('act.reason', BackupRequests::NOT_OWNER_MAKE);
         $this->next($f, '', 'make', 'not-made');
         $this->postJson('/node/backups/check')->assertStatus(403);
@@ -627,7 +640,9 @@ class FlowBoxTest extends TestCase
         $this->next($f, '', 'left-out', 'where');
         $this->next($f, '', 'where', 'second');
         $this->answer($f, '', 'second', ['value' => 'later']);
-        $this->next($f, '', 'second', 'make');
+        $this->next($f, '', 'second', 'often');
+        $this->answer($f, '', 'often', ['value' => 'keep']);
+        $this->next($f, '', 'often', 'make');
         $this->postJson('/api/flows/'.$f.'/acts/make')->assertOk()->assertJsonPath('act.status', 'accepted');
         $this->assertSame(2, DB::table('backup_events')->where('action', 'make')->count());
 

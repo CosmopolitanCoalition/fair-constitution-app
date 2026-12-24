@@ -541,13 +541,16 @@ class BackupRestoreTest extends TestCase
     {
         $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events());
         $of = fn (string $command) => $events->first(fn ($e) => str_contains((string) $e->command, $command));
-        $this->assertSame('10 * * * *', $of('backup:matrix')->expression);
-        foreach (['backup:database', 'backup:restore-database'] as $command) {
-            config(['backup.database.plan' => null]);
-            $this->assertFalse($of($command)->filtersPass($this->app), $command);
-            config(['backup.database.plan' => 'weekly-dump']);
-            $this->assertTrue($of($command)->filtersPass($this->app), $command);
-        }
+        // The plan decides (BackupPlans): messages each hour at ten past, the database when the owner chose it.
+        $plans = app(\App\Services\Backup\BackupPlans::class);
+        $this->assertSame(['hourly', 10], [$plans->get('matrix')['every'], (int) $plans->lastTime($plans->get('matrix'))->format('i')]);
+        $this->assertTrue($of('backup:matrix')->filtersPass($this->app));
+        config(['backup.database.plan' => null]);
+        $this->assertFalse($of('backup:database')->filtersPass($this->app));
+        config(['backup.database.plan' => 'weekly-dump']);
+        $this->assertTrue($of('backup:database')->filtersPass($this->app));
+        // The restore test waits for a backup that can be tested.
+        $this->assertFalse($of('backup:restore-test')->filtersPass($this->app));
         $dir = $this->sealed('matrix', ['matrix/toc.dat' => 'the list'], []);
         $this->assertSame(48, app(BackupStore::class)->keepHourly($dir));
     }

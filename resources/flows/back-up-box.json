@@ -30,7 +30,7 @@
     ],
     "practice": "sample-back-up-box",
     "learn": "bk_learn",
-    "minutes": 7,
+    "minutes": 8,
     "group": "box",
     "launch": [
         {
@@ -114,6 +114,60 @@
                 "eq": [
                     "answers.second.value",
                     "now"
+                ]
+            }
+        },
+        {
+            "id": "often",
+            "kind": "choice",
+            "chapter": "make",
+            "title": "bk_often_h",
+            "say": "bk_often_say",
+            "options": [
+                {
+                    "value": "weekly",
+                    "label": "bk_often_weekly",
+                    "desc": "bk_often_weekly_d"
+                },
+                {
+                    "value": "daily",
+                    "label": "bk_often_daily",
+                    "desc": "bk_often_daily_d"
+                },
+                {
+                    "value": "monthly",
+                    "label": "bk_often_monthly",
+                    "desc": "bk_often_monthly_d"
+                },
+                {
+                    "value": "keep",
+                    "label": "bk_often_keep",
+                    "desc": "bk_often_keep_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.often.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "plan",
+            "kind": "act",
+            "chapter": "make",
+            "title": "bk_plan_h",
+            "lede": "bk_plan_lede",
+            "say": "bk_plan_say",
+            "act": {
+                "service": "backup.plan",
+                "label": "bk_plan_button",
+                "payload": {
+                    "every": "answers.often.value"
+                }
+            },
+            "when": {
+                "ne": [
+                    "answers.often.value",
+                    "keep"
                 ]
             }
         },

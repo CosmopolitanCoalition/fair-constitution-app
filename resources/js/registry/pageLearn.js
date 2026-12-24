@@ -92,7 +92,7 @@ export const PAGE_LEARN = {
     'node-home': { controls: ['c_node.home.kits', 'c_personal.cmo_title', 'c_node.home.go'], go: ['node-health', 'node-sharing'] },
     'node-people': { controls: ['c_personal.people_invite_make', 'c_personal.people_search', 'c_personal.people_reset'], go: ['settings-join-approval', 'household'] },
     'node-health': { controls: ['c_personal.health_load', 'c_personal.nms_title', 'c_personal.bkd_health_open'], go: ['node-backups', 'node-commands'] },
-    'node-backups': { controls: ['c_personal.bkd_last_backup', 'c_personal.bkd_save', 'c_personal.bkd_make_now'], go: ['settings-copies', 'node-health'] },
+    'node-backups': { controls: ['c_personal.bkd_make_now', 'c_boxpages.bq_change', 'c_boxpages.bk_set'], go: ['settings-copies', 'node-health'] },
     'node-data': { controls: ['c_node.data.filter', 'c_node.data.audience', 'c_node.data.assistant'], go: ['settings-sharing', 'settings-tools'] },
     'node-sharing': { controls: ['c_personal.jrq_send', 'c_personal.jrq_approve', 'c_personal.cnn_connect'], go: ['settings-sharing', 'settings-join-approval'] },
     'node-bundles': { controls: ['c_personal.bnd_who_label', 'c_personal.bnd_add', 'c_personal.bnd_check'], go: ['settings-tools', 'workspace-services'] },
