@@ -53,6 +53,9 @@ class OrgAssets
     /** The source a calendar of an organization carries. It is never picked as a person's own default calendar. */
     public const CALENDAR_SOURCE = 'organization';
 
+    /** The folder an import on the box fills, inside the folder of the organization. */
+    private const IMPORTED = 'Imported/';
+
     /** The most rows one list read takes, and the most organizations read for one person. */
     private const LIMIT = 500;
 
@@ -484,7 +487,9 @@ class OrgAssets
         if ($bytes > $maxMb * 1024 * 1024) {
             return __('This file is too large. The limit is :max_mb MB.', ['max_mb' => $maxMb]);
         }
-        $used = (int) DB::table('organization_files')->where('organization_id', $organizationId)->whereNull('deleted_at')->sum('bytes');
+        $used = (int) DB::table('organization_files')->where('organization_id', $organizationId)->whereNull('deleted_at')
+            // Files brought in on the box itself have the disk as their limit, not this one.
+            ->where('path', 'not like', "organizations/{$organizationId}/".self::IMPORTED.'%')->sum('bytes');
         if ($used + $bytes > ((int) config('household.files.max_total_mb', 2048)) * 1024 * 1024) {
             return __('The organization has no room left for this file. Delete files it no longer needs first.');
         }
@@ -503,6 +508,34 @@ class OrgAssets
         }
 
         return null;
+    }
+
+    /** W-1037: the media library an import fills: the one with this name, or a new one. */
+    public function importLibrary(string $organizationId, string $name, ?string $byId): string
+    {
+        $name = mb_substr($name, 0, 120);
+        $id = DB::table('organization_media_libraries')->where('organization_id', $organizationId)->where('name', $name)->whereNull('deleted_at')->value('id');
+        if ($id === null) {
+            $id = (string) Str::uuid();
+            DB::table('organization_media_libraries')->insert(['id' => $id, 'organization_id' => $organizationId, 'name' => $name, 'created_by' => $byId, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        return (string) $id;
+    }
+
+    /** W-1037: lists one file an import copied into the folder of the organization. Answers the id of its row. */
+    public function keepImported(string $organizationId, string $libraryId, ?string $byId, string $name, int $bytes, string $rel): string
+    {
+        $path = "organizations/{$organizationId}/".$rel;
+        $id = DB::table('organization_files')->where('organization_id', $organizationId)->where('path', $path)->whereNull('deleted_at')->value('id');
+        if ($id === null) {
+            $id = (string) Str::uuid();
+            $name = HouseholdFiles::safeName($name);
+            DB::table('organization_files')->insert(['id' => $id, 'organization_id' => $organizationId, 'library_id' => $libraryId, 'user_id' => $byId,
+                'name' => $name, 'mime' => HouseholdFiles::typeOf($name) ?? 'application/octet-stream', 'bytes' => $bytes, 'path' => $path, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        return (string) $id;
     }
 
     /**

@@ -700,4 +700,94 @@ class ImportToolsTest extends TestCase
         // The page has no route that starts an import.
         $this->actingAs($ann)->postJson('/settings/import', [])->assertStatus(405);
     }
+
+    // ── Media with an organization as the owner (W-1037) ─────────────────────────────────────
+
+    /** A made-up organization with this person as its agent. */
+    private function organization(?User $agent): string
+    {
+        if (! Schema::hasTable('organization_files')) {
+            Schema::dropIfExists('organizations');
+            Schema::create('organizations', function ($t) {
+                $t->uuid('id')->primary();
+                $t->string('name');
+                $t->uuid('agent_user_id')->nullable();
+                $t->uuid('parent_organization_id')->nullable();
+                $t->string('status')->default('active');
+                $t->timestampsTz();
+                $t->softDeletesTz();
+            });
+            Schema::dropIfExists('org_memberships');
+            Schema::create('org_memberships', function ($t) {
+                $t->uuid('id')->primary();
+                $t->uuid('organization_id');
+                $t->uuid('user_id');
+                $t->string('status')->default('active');
+                $t->timestampsTz();
+                $t->softDeletesTz();
+            });
+            foreach (['2026_12_24_100000_organizations_own_assets', '2027_02_01_110000_site_moves_and_large_sites'] as $m) {
+                (require base_path("database/migrations/$m.php"))->up();
+            }
+        }
+        DB::table('organizations')->insert(['id' => $id = (string) Str::uuid(), 'name' => 'Garden Club', 'agent_user_id' => $agent?->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $id;
+    }
+
+    public function test_media_for_an_organization_goes_to_its_folder_and_is_listed_on_its_page(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $org = $this->organization($ann);
+        \Illuminate\Support\Facades\Storage::fake('local');
+        app(MediaWorkerSwitch::class)->set(true, null);
+        $src = $this->folder('clubphotos');
+        $this->putFile($src, 'beds/rose.jpg', 'ROSE');
+        $this->putFile($src, 'letter.pdf', 'PDFDATA');
+        $this->putFile($src, 'tool.exe', 'NOT KEPT');
+
+        // A person who does not manage the organization, and an id that is none, are refused.
+        foreach ([['bo@example.test', $org], ['ann@example.test', (string) Str::uuid()], ['ann@example.test', 'x']] as [$who, $id]) {
+            [$code, $out] = $this->importLine('import:media', ['email' => $who, 'source' => $src, '--organization' => $id]);
+            $this->assertSame(1, $code);
+            $this->assertStringContainsString('does not manage the files', $out);
+        }
+        $this->assertSame(0, DB::table('media_jobs')->count());
+
+        [, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $src, '--organization' => $org, '--dry-run' => true]);
+        $this->assertStringContainsString('Dry run: 2 files', $out);
+        $this->assertSame(0, DB::table('organization_files')->count());
+
+        // Stopped after two steps, then the same line goes on. Ann needs no media folder of her own.
+        config(['import_tools.media_files_per_step' => 1]);
+        $line = ['email' => 'ann@example.test', 'source' => $src, '--organization' => $org];
+        [$code, $out] = $this->importLine('import:media', $line + ['--limit' => 2]);
+        $this->assertSame(0, $code, $out);
+        $this->assertSame('stopped', DB::table('import_runs')->value('state'));
+        [$code, $out] = $this->importLine('import:media', $line);
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('on the page of the organization', $out);
+        $run = DB::table('import_runs')->first();
+        $this->assertSame(['done', 2, 1, 'organization', $org, $ann->id], [$run->state, (int) $run->written, (int) $run->refused, $run->owner_kind, $run->owner_id, $run->user_id]);
+
+        $files = DB::table('organization_files')->where('organization_id', $org)->orderBy('name')->get();
+        $this->assertSame(['letter.pdf', 'rose.jpg'], $files->pluck('name')->all());
+        $this->assertSame(basename($src), DB::table('organization_media_libraries')->where('id', $files[0]->library_id)->value('name'));
+        $assets = app(\App\Services\Organizations\OrgAssets::class);
+        $this->assertSame('ROSE', \Illuminate\Support\Facades\Storage::disk($assets->disk())->get($files[1]->path));
+        $this->assertStringContainsString('rose.jpg', (string) json_encode($assets->view($ann, $org)));
+
+        // A second run adds nothing, and nothing belongs to the person.
+        $this->importLine('import:media', $line);
+        $this->assertSame(2, DB::table('organization_files')->count());
+        $this->assertSame(0, DB::table('import_items')->where('user_id', $ann->id)->count());
+
+        // The import page gives the lines for the organization, only to a person who manages it.
+        $view = $this->actingAs($ann)->getJson('/settings/import/data')->assertOk()->json();
+        $this->assertSame('php artisan import:media ann@example.test /path/to/photos-folder --organization='.$org, $view['media_owners'][0]['line']);
+        $this->assertSame('Garden Club', $view['runs'][0]['organization']);
+        $this->assertSame([], $this->actingAs($bo)->getJson('/settings/import/data')->assertOk()->json('media_owners'));
+        $this->noNetwork();
+    }
 }

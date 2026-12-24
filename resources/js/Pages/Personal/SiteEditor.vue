@@ -6,12 +6,13 @@
  * visitors read the version made at the last publish. The owner can also serve the site at a host
  * name of their own and connect their own analytics.
  */
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import BlockForm from '@/Components/Sites/BlockForm.vue';
 import SearchServicesCard from '@/Components/Sites/SearchServicesCard.vue';
+import SiteMoveOut from '@/Components/Sites/SiteMoveOut.vue';
 import { BLOCK_KINDS, kindLabelKey, newBlock } from '@/Components/Sites/blockKinds.js';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -50,7 +51,7 @@ async function addRedirect() {
     const j = await call('/redirects', 'POST', redirect.value, t('c_personal.sit_saved'));
     if (j) redirect.value = { from: '', to: '' };
 }
-const removeRedirect = (r) => call(`/redirects/${r.id}`, 'DELETE', null, t('c_personal.sit_saved'));
+const removeRedirect = async (r) => { if (await call(`/redirects/${r.id}`, 'DELETE', null, t('c_personal.sit_saved'))) forget('redirects', r.id); };
 const saveSettings = () => call('', 'PUT', settings.value, t('c_personal.sit_saved'));
 
 /* Publishing */
@@ -84,13 +85,49 @@ async function addPage() {
     }
 }
 
-/* The page being edited: a copy, saved with "Save page". */
+/* The page being edited: a copy, saved with "Save page". W-1037: a large site sends its pages
+   without their blocks, so the page is read when it is opened, with the pictures it names. */
 const editing = ref(null);
-function pick(id) {
+let picked = '';
+async function pick(id) {
+    picked = id;
     const p = state.value.pages.find((x) => x.id === id);
-    editing.value = p ? copy(p) : null;
+    if (!p || p.blocks) { editing.value = p ? copy(p) : null; return; }
+    editing.value = null;
+    const j = await entryCall(`/pages/${id}`, 'GET');
+    if (!j || picked !== id) return;
+    known.value = [...known.value, ...j.files];
+    editing.value = j.page;
 }
-pick(state.value.front_page_id);
+
+/* W-1037: the pictures and old addresses of a large site come one part at a time, by a search. */
+const known = ref([]); // pictures read after the page opened
+const files = computed(() => {
+    const have = new Set();
+    return [...state.value.files, ...known.value].filter((f) => !have.has(f.id) && have.add(f.id));
+});
+const found = ref({ files: null, redirects: null }); // what -> { q, rows, more }
+const search = ref({ files: '', redirects: '' });
+async function find(what, onward = false) {
+    const q = onward && found.value[what] ? found.value[what].q : search.value[what].trim();
+    const have = onward ? (found.value[what]?.rows || state.value[what]) : [];
+    if (!onward && q === '') { found.value = { ...found.value, [what]: null }; return; }
+    const j = await entryCall(`/find?${new URLSearchParams({ what, q, from: have.length })}`, 'GET');
+    if (!j) return;
+    if (what === 'files') known.value = [...known.value, ...j.rows];
+    found.value = { ...found.value, [what]: { q, rows: [...have, ...j.rows], more: j.more } };
+}
+const shownFiles = computed(() => found.value.files?.rows || state.value.files);
+const shownRedirects = computed(() => found.value.redirects?.rows || state.value.redirects || []);
+const moreOf = (what) => (found.value[what] ? found.value[what].more : (state.value[`${what}_total`] || 0) > (state.value[what] || []).length);
+const largeList = (what) => found.value[what] !== null || (state.value[`${what}_total`] || 0) > (state.value[what] || []).length;
+/* A changed row of a found list is taken from the new answer, and a removed one leaves it. */
+function forget(what, id) {
+    known.value = known.value.filter((f) => f.id !== id);
+    if (found.value[what]) found.value = { ...found.value, [what]: { ...found.value[what], rows: found.value[what].rows.filter((r) => r.id !== id) } };
+}
+const offShown = ref(50);
+onMounted(() => pick(state.value.front_page_id));
 const addKind = ref('text');
 const addBlock = () => { editing.value.blocks.push(newBlock(addKind.value)); };
 function moveBlock(i, by) {
@@ -125,8 +162,11 @@ async function addPicture() {
     const j = await call('/files', 'POST', body, t('c_personal.sit_picture_added'), true);
     if (j && upload.value) upload.value.value = '';
 }
-const setInMedia = (f, on) => call(`/files/${f.id}`, 'PUT', { in_media: on }, t('c_personal.sit_saved'));
-const removePicture = (f) => { if (window.confirm(t('c_personal.sit_picture_remove_confirm', { name: f.name }))) call(`/files/${f.id}`, 'DELETE', null, t('c_personal.sit_picture_removed')); };
+const setInMedia = async (f, on) => { if (await call(`/files/${f.id}`, 'PUT', { in_media: on }, t('c_personal.sit_saved'))) f.in_media = on; };
+const removePicture = async (f) => {
+    if (!window.confirm(t('c_personal.sit_picture_remove_confirm', { name: f.name }))) return;
+    if (await call(`/files/${f.id}`, 'DELETE', null, t('c_personal.sit_picture_removed'))) forget('files', f.id);
+};
 
 /* Own host names */
 const host = ref({ host: '', share: 'private', with_subdomains: false });
@@ -218,6 +258,7 @@ async function removeSite() {
                 <Field id="sit-pick" :label="t('c_personal.sit_f_pick_page')"><template #control="{ id }"><select :id="id" :value="editing?.id" class="select" @change="pick($event.target.value)">
                     <option v-for="p in state.pages" :key="p.id" :value="p.id">{{ p.title }}</option>
                 </select></template></Field>
+                <p v-if="!editing && busy" role="status">{{ t('c_zo_sites.big_loading') }}</p>
                 <template v-if="editing">
                     <div class="me-form-pair">
                         <Field id="sit-p-title" :label="t('c_personal.sit_f_page_title')"><template #control="{ id }"><input :id="id" v-model="editing.title" class="field-input" type="text" maxlength="120" required></template></Field>
@@ -231,7 +272,7 @@ async function removeSite() {
                         <div class="me-form-pair">
                             <Field id="sit-p-seo-share" :label="t('c_personal.seo_f_share')"><template #control="{ id }"><select :id="id" v-model="editing.seo.share" class="select">
                                 <option value="">{{ t('c_personal.seo_share_none') }}</option>
-                                <option v-for="f in state.files" :key="f.id" :value="f.id">{{ f.name }}</option>
+                                <option v-for="f in files" :key="f.id" :value="f.id">{{ f.name }}</option>
                             </select></template></Field>
                             <Field id="sit-p-seo-kind" :label="t('c_personal.seo_f_kind')"><template #control="{ id }"><select :id="id" v-model="editing.seo.kind" class="select">
                                 <option v-for="k in state.page_kinds" :key="k" :value="k">{{ t(`c_personal.seo_kind_${k}`) }}</option>
@@ -255,7 +296,7 @@ async function removeSite() {
                                     <Btn size="sm" variant="secondary" @click="removeBlock(i)">{{ t('c_personal.sit_block_remove') }}</Btn>
                                 </span>
                             </div>
-                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :calendars="state.calendars || []" :subjects="state.video_subjects || []" :gifts="state.gift_buttons || []" :followers="state.follower_accounts || []" :uid="`${editing.id}-${i}`" />
+                            <BlockForm v-model:block="editing.blocks[i]" :files="files" :pages="state.pages" :calendars="state.calendars || []" :subjects="state.video_subjects || []" :gifts="state.gift_buttons || []" :followers="state.follower_accounts || []" :uid="`${editing.id}-${i}`" />
                         </li>
                     </ol>
 
@@ -304,11 +345,12 @@ async function removeSite() {
                         </li>
                     </ol>
                     <ul v-if="offMenu.length" class="frame-list">
-                        <li v-for="p in offMenu" :key="p.id" class="frame-row sit-row">
+                        <li v-for="p in offMenu.slice(0, offShown)" :key="p.id" class="frame-row sit-row">
                             <span class="frame-row-main"><span class="frame-row-s">{{ t('c_personal.sit_not_in_menu', { title: p.title }) }}</span></span>
                             <span class="frame-row-end"><Btn size="sm" variant="secondary" @click="addToMenu(p.id)">{{ t('c_personal.sit_menu_show') }}</Btn></span>
                         </li>
                     </ul>
+                    <div v-if="offMenu.length > offShown"><Btn variant="ghost" @click="offShown += 50">{{ t('c_zo_sites.big_more') }}</Btn></div>
                     <form class="me-form sit-gap" @submit.prevent="saveMenu">
                         <Field id="sit-front" :label="t('c_personal.sit_f_front')"><template #control="{ id }"><select :id="id" v-model="front" class="select">
                             <option v-for="p in state.pages" :key="p.id" :value="p.id">{{ p.title }}</option>
@@ -317,7 +359,7 @@ async function removeSite() {
                     </form>
                     <form class="me-form sit-gap" @submit.prevent="addPage">
                         <Field id="sit-new-page" :label="t('c_personal.sit_f_new_page')"><template #control="{ id }"><input :id="id" v-model="newPage.title" class="field-input" type="text" maxlength="120" required></template></Field>
-                        <div><Btn variant="secondary" type="submit" :disabled="busy || state.pages.length >= state.limits.pages"><Icon name="plus" size="sm" />{{ t('c_personal.sit_page_add') }}</Btn></div>
+                        <div><Btn variant="secondary" type="submit" :disabled="busy"><Icon name="plus" size="sm" />{{ t('c_personal.sit_page_add') }}</Btn></div>
                     </form>
                 </section>
 
@@ -325,8 +367,13 @@ async function removeSite() {
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="image" size="sm" /></span><h2 id="sit-pictures">{{ t('c_personal.sit_pictures_title') }}</h2></div>
                     <p class="muted">{{ t('c_personal.sit_pictures_note', { mb: state.limits.picture_max_mb }) }}</p>
                     <EmptyState v-if="state.files.length === 0" icon="image" :title="t('c_me_posts.sit_no_pictures_t')" :body="t('c_me_posts.sit_no_pictures_b')" />
-                    <ul v-else class="frame-list">
-                        <li v-for="f in state.files" :key="f.id" class="frame-row sit-row">
+                    <form v-if="largeList('files')" class="sit-find" role="search" @submit.prevent="find('files')">
+                        <Field id="sit-find-files" :label="t('c_zo_sites.big_f_find_pictures')" :hint="t('c_zo_sites.big_pictures_total', { n: state.files_total })"><template #control="{ id, describedBy }"><input :id="id" v-model="search.files" class="field-input" type="search" maxlength="120" :aria-describedby="describedBy"></template></Field>
+                        <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_zo_sites.big_find') }}</Btn>
+                    </form>
+                    <p v-if="found.files && found.files.rows.length === 0" role="status">{{ t('c_zo_sites.big_none') }}</p>
+                    <ul v-if="shownFiles.length" class="frame-list">
+                        <li v-for="f in shownFiles" :key="f.id" class="frame-row sit-row">
                             <img :src="f.url" alt="" width="48" height="48" class="me-thumb">
                             <span class="frame-row-main"><span class="frame-row-t">{{ f.name }}</span></span>
                             <span class="frame-row-end">
@@ -335,6 +382,7 @@ async function removeSite() {
                             </span>
                         </li>
                     </ul>
+                    <div v-if="moreOf('files')"><Btn variant="ghost" :disabled="busy" @click="find('files', true)">{{ t('c_zo_sites.big_more') }}</Btn></div>
                     <form class="me-form sit-gap" @submit.prevent="addPicture">
                         <Field id="sit-upload" :label="t('c_personal.sit_f_upload')"><template #control="{ id }"><input :id="id" ref="upload" class="field-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp"></template></Field>
                         <CheckboxField v-model="uploadInMedia">{{ t('c_personal.sit_in_media') }}</CheckboxField>
@@ -362,7 +410,7 @@ async function removeSite() {
                     <template v-if="state.search_ready">
                         <Field id="sit-s-share" :label="t('c_personal.seo_f_site_share')" :hint="t('c_personal.seo_site_share_hint')"><template #control="{ id, describedBy }"><select :id="id" v-model="settings.share_file_id" class="select" :aria-describedby="describedBy">
                             <option :value="null">{{ t('c_personal.seo_share_none') }}</option>
-                            <option v-for="f in state.files" :key="f.id" :value="f.id">{{ f.name }}</option>
+                            <option v-for="f in files" :key="f.id" :value="f.id">{{ f.name }}</option>
                         </select></template></Field>
                         <CheckboxField v-model="settings.search_hidden">{{ t('c_personal.seo_hidden') }}</CheckboxField>
                     </template>
@@ -374,8 +422,13 @@ async function removeSite() {
             <section v-if="state.search_ready" class="frame-card" aria-labelledby="sit-redirects">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="link" size="sm" /></span><h2 id="sit-redirects">{{ t('c_personal.seo_redirects_title') }}</h2></div>
                 <p class="muted">{{ t('c_personal.seo_redirects_note') }}</p>
-                <ul v-if="(state.redirects || []).length" class="frame-list">
-                    <li v-for="r in state.redirects" :key="r.id" class="frame-row sit-row">
+                <form v-if="largeList('redirects')" class="sit-find" role="search" @submit.prevent="find('redirects')">
+                    <Field id="sit-find-redirects" :label="t('c_zo_sites.big_f_find_redirects')" :hint="t('c_zo_sites.big_redirects_total', { n: state.redirects_total })"><template #control="{ id, describedBy }"><input :id="id" v-model="search.redirects" class="field-input" type="search" maxlength="120" :aria-describedby="describedBy"></template></Field>
+                    <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_zo_sites.big_find') }}</Btn>
+                </form>
+                <p v-if="found.redirects && found.redirects.rows.length === 0" role="status">{{ t('c_zo_sites.big_none') }}</p>
+                <ul v-if="shownRedirects.length" class="frame-list">
+                    <li v-for="r in shownRedirects" :key="r.id" class="frame-row sit-row">
                         <span class="frame-row-main"><span class="frame-row-t">{{ r.from }}</span><span class="frame-row-s">{{ r.to }}</span></span>
                         <span class="frame-row-end">
                             <span v-if="!r.live" class="frame-chip frame-chip--muted">{{ t('c_personal.sit_state_draft') }}</span>
@@ -383,6 +436,7 @@ async function removeSite() {
                         </span>
                     </li>
                 </ul>
+                <div v-if="moreOf('redirects')"><Btn variant="ghost" :disabled="busy" @click="find('redirects', true)">{{ t('c_zo_sites.big_more') }}</Btn></div>
                 <form class="me-form sit-gap" @submit.prevent="addRedirect">
                     <div class="me-form-pair">
                         <Field id="sit-r-from" :label="t('c_personal.seo_f_from')"><template #control="{ id }"><input :id="id" v-model="redirect.from" class="field-input" type="text" maxlength="255" autocomplete="off" spellcheck="false" required></template></Field>
@@ -535,6 +589,9 @@ async function removeSite() {
             </form>
         </section>
 
+        <!-- W-1037: the site moves to another box in one file. -->
+        <SiteMoveOut v-if="state.move_ready" :site-id="state.id" />
+
         <section class="frame-card" aria-labelledby="sit-remove">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="alert-triangle" size="sm" /></span><h2 id="sit-remove">{{ t('c_personal.sit_remove_title') }}</h2></div>
             <p class="muted">{{ t('c_personal.sit_remove_note') }}</p>
@@ -563,6 +620,7 @@ section.sit-zone { gap: var(--space-3); }
 .sit-host .frame-row-main { flex: 1 1 20rem; gap: var(--space-2); }
 .sit-host h3 { margin: 0; font-size: var(--text-base); }
 .sit-records { display: grid; gap: var(--space-2); }
+.sit-find { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }
 .sit-gap { margin-block-start: var(--space-4); }
 .sit-group { border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3); margin: 0; min-inline-size: 0; }
 .sit-group legend { font-weight: 600; padding-inline: var(--space-1); }

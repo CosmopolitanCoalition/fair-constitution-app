@@ -1,0 +1,33 @@
+{
+    "id": "sample-move-site",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "to-another-box",
+            "answers": {
+                "way": {
+                    "value": "out"
+                },
+                "site": {
+                    "id": "sample",
+                    "name": "Sample garden club"
+                }
+            },
+            "expect": {
+                "pack": "accepted"
+            }
+        },
+        {
+            "name": "to-this-box",
+            "answers": {
+                "way": {
+                    "value": "in"
+                }
+            },
+            "expect": {}
+        }
+    ]
+}

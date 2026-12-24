@@ -380,13 +380,28 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     $si = \App\Http\Controllers\Personal\SiteImportsController::class;
     Route::post('/imports', [$si, 'start'])->middleware('throttle:10,1,sit-import')->name('sites.imports.start');
     Route::get('/imports/{id}', [$si, 'show'])->whereUuid('id')->middleware('throttle:120,1,sit-import-show')->name('sites.imports.show');
+    Route::get('/imports/{id}/lines', [$si, 'lines'])->whereUuid('id')->middleware('throttle:120,1,sit-import-lines')->name('sites.imports.lines');
     Route::post('/imports/{id}/media', [$si, 'media'])->whereUuid('id')->middleware('throttle:600,1,sit-import-media')->name('sites.imports.media');
     Route::post('/imports/{id}/run', [$si, 'run'])->whereUuid('id')->middleware('throttle:10,1,sit-import-run')->name('sites.imports.run');
+    // W-1037: the move of a site from one box to another, in one file.
+    $sm = \App\Http\Controllers\Personal\SiteMovesController::class;
+    Route::get('/moves', [$sm, 'index'])->middleware('throttle:60,1,sit-move-list')->name('sites.moves.index');
+    Route::post('/moves', [$sm, 'start'])->middleware('throttle:20,1,sit-move-start')->name('sites.moves.start');
+    Route::get('/moves/{id}', [$sm, 'show'])->whereUuid('id')->middleware('throttle:120,1,sit-move-show')->name('sites.moves.show');
+    Route::post('/moves/{id}/piece', [$sm, 'piece'])->whereUuid('id')->middleware('throttle:1200,1,sit-move-piece')->name('sites.moves.piece');
+    Route::post('/moves/{id}/run', [$sm, 'run'])->whereUuid('id')->middleware('throttle:10,1,sit-move-run')->name('sites.moves.run');
+    Route::post('/moves/{id}/products', [$sm, 'products'])->whereUuid('id')->middleware('throttle:10,1,sit-move-products')->name('sites.moves.products');
+    Route::get('/moves/{id}/file', [$sm, 'file'])->whereUuid('id')->middleware('throttle:30,1,sit-move-file')->name('sites.moves.file');
+    Route::delete('/moves/{id}', [$sm, 'destroy'])->whereUuid('id')->name('sites.moves.remove');
+    Route::post('/{id}/move', [$sm, 'out'])->whereUuid('id')->middleware('throttle:10,1,sit-move-out')->name('sites.move');
     Route::get('/{id}', [$st, 'edit'])->whereUuid('id')->name('sites.edit');
     Route::get('/{id}/data', [$st, 'data'])->whereUuid('id')->middleware('throttle:60,1,sit-data')->name('sites.data');
     Route::put('/{id}', [$st, 'settings'])->whereUuid('id')->middleware('throttle:60,1,sit-save')->name('sites.settings');
     Route::delete('/{id}', [$st, 'destroy'])->whereUuid('id')->name('sites.destroy');
     Route::post('/{id}/pages', [$st, 'addPage'])->whereUuid('id')->middleware('throttle:30,1,sit-page-add')->name('sites.pages.add');
+    // W-1037: one page of a large site, and more of its pictures or old addresses.
+    Route::get('/{id}/pages/{page}', [$st, 'page'])->whereUuid('id')->whereUuid('page')->middleware('throttle:240,1,sit-page-read')->name('sites.pages.read');
+    Route::get('/{id}/find', [$st, 'find'])->whereUuid('id')->middleware('throttle:120,1,sit-find')->name('sites.find');
     Route::put('/{id}/pages/{page}', [$st, 'savePage'])->whereUuid('id')->whereUuid('page')->middleware('throttle:60,1,sit-page-save')->name('sites.pages.save');
     Route::delete('/{id}/pages/{page}', [$st, 'removePage'])->whereUuid('id')->whereUuid('page')->name('sites.pages.remove');
     Route::put('/{id}/menu', [$st, 'menu'])->whereUuid('id')->middleware('throttle:60,1,sit-menu')->name('sites.menu');

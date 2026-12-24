@@ -35,4 +35,5 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Watches](watches.md) | Tells you when something happens: a measure crosses a value, a device changes, a timer ends or an event starts. | 1 |
 | [Machines and network](network.md) | Reads the open Zabbix problems, acknowledges one after you approve it, graphs a measure and finds the access point of a device. | 4 |
 | [Routines](routines.md) | Lists your routines with how each one starts, and starts one by its name. | 1 |
+| [Websites](sites.md) | Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it. | 2 |
 | [Guides](guides.md) | Starts a guide, for practice or for real, and reads its steps. A real act shows a card, and nothing is filed before you approve that card. | 1 |

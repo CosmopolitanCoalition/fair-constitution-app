@@ -86,7 +86,7 @@ class SecurityHiddenInstructionsTest extends TestCase
         // Rows W-0501, W-0673: the last test of the mail line and of the names at home, from this box's own rows.
         'nbx_status',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
-        'flc_followers', 'tkr_queue',
+        'flc_followers', 'tkr_queue', 'sit_status',
         // W-1109: the tasks of the person's lists, from this box's own tables.
         'tsk_list',
         // The phone assistant (W-0622): the kept summaries of the calls it answered, from this box's own tables.

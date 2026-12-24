@@ -413,6 +413,8 @@ Schedule::command('economy:linked-resend')->everyFiveMinutes()->withoutOverlappi
 // Lane home-shares (W-0729): writes the home file share settings from the people and households of the node and scans the shared folders. No share sign-in means two small reads.
 Schedule::command('folders:generate')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 
+// W-1037: the files of moved sites leave the box after sites.move_keep_days. Nothing due means one small query.
+Schedule::command('sites:move clean')->dailyAt('04:35')->withoutOverlapping(30)->runInBackground()->onOneServer();
 // W-1107: the search figures of the sites that have a search data connection. No connection means one small indexed read.
 Schedule::command('sites:search-figures')->dailyAt('04:20')->withoutOverlapping(60)->runInBackground()->onOneServer();
 

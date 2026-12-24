@@ -30,7 +30,7 @@ class SiteEdgeCache
     public const CHUNK = 30;
 
     /** The most addresses one publish purges. */
-    public const MAX_URLS = 600;
+    public const MAX_URLS = 6000;
 
     private const MAX_CHOICES = 20;
 

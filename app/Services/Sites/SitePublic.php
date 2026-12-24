@@ -65,8 +65,9 @@ class SitePublic
         $pages = is_array($copy['pages'] ?? null) ? $copy['pages'] : [];
         $front = (string) ($copy['front'] ?? '');
         $slug = $pageSlug ?? $front;
-        $page = $pages[$slug] ?? null;
-        if (! is_array($page)) {
+        // W-1037: a page of a large site is one row of its own.
+        $page = app(PublishedPages::class)->page($site, $copy, $slug);
+        if ($page === null) {
             return $this->missing();
         }
         $ctx = new SiteContext(
@@ -324,8 +325,16 @@ class SitePublic
     {
         $copy = json_decode((string) ($site->published ?? ''), true);
         $named = is_array($copy) ? (array) ($copy['files'] ?? []) : [];
-        if (! Str::isUuid($fileId) || ! in_array(strtolower($fileId), $named, true)) {
+        if (! Str::isUuid($fileId)) {
             return $this->missing();
+        }
+        if (! in_array(strtolower($fileId), $named, true)) {
+            // W-1037: a picture that got another id when the site moved to this box.
+            $to = app(SiteRedirects::class)->pictureOf((string) $site->id, strtolower($fileId));
+            if ($to === null || ! in_array($to, $named, true)) {
+                return $this->missing();
+            }
+            $fileId = $to;
         }
 
         return $this->send($site, strtolower($fileId), 'public, max-age=300');

@@ -791,5 +791,9 @@
   "spoken_words_keywords_home_names": "pfsense; firewall; host override; dns resolver; home network; local name",
   "spoken_words_keywords_own_mail": "mail; mail server; port 25; relay; own domain; mail line",
   "spoken_words_names_home_names": "set up the names at home; local names on the firewall; host overrides on pfsense; let the boxes find each other",
-  "spoken_words_names_own_mail": "set up mail on this box; set up my own mail server; mail on my own domain; test the mail port; send mail through another box"
+  "spoken_words_names_own_mail": "set up mail on this box; set up my own mail server; mail on my own domain; test the mail port; send mail through another box",
+  "spoken_words_tool_sit_status": "How is my site; How are my sites; How is my website; How are my websites; My websites; How is the site import; How far is the site import; How is the move of my site; How far is the move of my site; Is my site public; Is my website public",
+  "spoken_words_tool_sit_move": "Make the file to move my site; Make the file to move my website; Pack my site for another box; Pack my website for another box; Pack the site; Pack the website",
+  "spoken_words_keywords_move_site": "site; website; move; box; transfer",
+  "spoken_words_names_move_site": "move my site; move a site to another box; bring my site to this box; bring in a moved site"
 }

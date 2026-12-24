@@ -89,6 +89,8 @@ class AssistantPermissionsTest extends TestCase
         'tsk_list', 'tsk_change',
         // The phone assistant (W-0622).
         'pha_calls', 'pha_switch',
+        // W-1037.
+        'sit_status', 'sit_move',
     ];
 
     protected function setUp(): void

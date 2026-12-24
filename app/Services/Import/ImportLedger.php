@@ -54,15 +54,19 @@ class ImportLedger
         return $id !== null ? (string) $id : null;
     }
 
-    /** Starts a run row and returns its id. */
-    public function start(string $userId, string $kind, string $source, bool $dry): string
+    /**
+     * Starts a run row and returns its id. $owner is the holder of the files when it is not the person.
+     *
+     * @param  array{0: string, 1: string}|null  $owner  the kind and the id
+     */
+    public function start(string $userId, string $kind, string $source, bool $dry, ?array $owner = null): string
     {
         $id = (string) Str::uuid();
         $now = now();
         DB::table(self::RUNS)->insert([
             'id' => $id, 'user_id' => $userId, 'kind' => $kind, 'source' => mb_substr($source, 0, 1000), 'dry_run' => $dry,
             'state' => 'running', 'started_at' => $now, 'created_at' => $now, 'updated_at' => $now,
-        ]);
+        ] + ($owner !== null && Schema::hasColumn(self::RUNS, 'owner_kind') ? ['owner_kind' => $owner[0], 'owner_id' => $owner[1]] : []));
 
         return $id;
     }
@@ -126,6 +130,7 @@ class ImportLedger
             'dry_run' => (bool) $r->dry_run, 'state' => isset($ended[(string) $r->id]) ? 'stopped' : (string) $r->state, 'files_seen' => (int) $r->files_seen,
             'written' => (int) $r->written, 'skipped' => (int) $r->skipped, 'refused' => (int) $r->refused,
             'message' => $ended[(string) $r->id] ?? $r->message, 'started_at' => $r->started_at, 'finished_at' => $r->finished_at,
+            'organization_id' => ($r->owner_kind ?? null) === 'organization' ? (string) $r->owner_id : null,
         ])->all();
     }
 
@@ -143,14 +148,14 @@ class ImportLedger
         $open = [];
         foreach ($rows as $r) {
             if ((string) $r->kind === 'media' && (string) $r->state === 'running') {
-                $open[(string) $r->id] = (string) $r->user_id;
+                $open[(string) $r->id] = (string) ($r->owner_id ?? $r->user_id);
             }
         }
         if ($open === [] || ! Schema::hasTable('media_jobs')) {
             return [];
         }
         $out = [];
-        $jobs = DB::table('media_jobs')->where('kind', 'import_copy')->where('owner_kind', 'person')->whereIn('owner_id', array_values(array_unique($open)))
+        $jobs = DB::table('media_jobs')->where('kind', 'import_copy')->whereIn('owner_kind', ['person', 'organization'])->whereIn('owner_id', array_values(array_unique($open)))
             ->whereIn('state', ['failed', 'cancelled'])->orderByDesc('updated_at')->limit(200)->get(['input', 'state', 'error']);
         foreach ($jobs as $job) {
             $runId = (string) ((json_decode((string) $job->input, true) ?: [])['run_id'] ?? '');

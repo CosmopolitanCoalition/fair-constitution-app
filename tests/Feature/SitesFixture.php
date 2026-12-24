@@ -20,7 +20,7 @@ trait SitesFixture
 {
     protected function sitesTables(): void
     {
-        foreach (['site_toolkit_orders', 'site_toolkit_parcels', 'site_toolkit_services', 'site_toolkit_requests', 'org_discord_grants', 'org_discord_members', 'site_search_figures', 'account_pictures', 'org_member_months', 'org_seats', 'org_seat_groups', 'site_form_entries', 'site_event_rules', 'organization_files', 'organization_media_libraries', 'personal_events', 'personal_calendars', 'site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
+        foreach (['site_import_items', 'site_published_pages', 'site_moves', 'site_toolkit_orders', 'site_toolkit_parcels', 'site_toolkit_services', 'site_toolkit_requests', 'org_discord_grants', 'org_discord_members', 'site_search_figures', 'account_pictures', 'org_member_months', 'org_seats', 'org_seat_groups', 'site_form_entries', 'site_event_rules', 'organization_files', 'organization_media_libraries', 'personal_events', 'personal_calendars', 'site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
             'feed_reports', 'feed_hides', 'feed_reactions', 'feed_posts', 'feed_circle_members', 'feed_circles',
             'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
             Schema::dropIfExists($table);
@@ -157,7 +157,9 @@ trait SitesFixture
             // Wave O: the toolkit requests of a site (W-1050).
             '2027_01_29_120300_site_toolkit_requests',
             // W-1050: the orders, the parcel addresses and the print settings of the toolkits.
-            '2027_02_02_100000_toolkit_print_orders'];
+            '2027_02_02_100000_toolkit_print_orders',
+            // W-1037: sites of any size and the move of a site to another box.
+            '2027_02_01_110000_site_moves_and_large_sites'];
     }
 
     protected function person(string $email, ?string $display = null): User

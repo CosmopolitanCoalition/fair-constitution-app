@@ -15,7 +15,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['discord-roles', 'site-search', 'take-payments', 'first-broadcast', 'second-account', 'toolkit-printing'];
+const FLOWS = ['discord-roles', 'site-search', 'move-site', 'take-payments', 'first-broadcast', 'second-account', 'toolkit-printing'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_keys.')).map(([k, v]) => [k.slice(12), v]));
 
@@ -24,7 +24,7 @@ const PICKS = { 'keys.orgs': {}, 'keys.sites': {}, 'keys.owners': { type: 'organ
 function reply(service) {
     const r = { service, status: 'read' };
     if (PICKS[service]) return { ...r, lines: [], items: [{ id: 'x-1', name: 'Garden club', keep: PICKS[service], line: { key: 'ke_item', args: { name: 'Garden club' } } }] };
-    if (/^keys\.[a-z]+$/.test(service)) return { ...r, done: false, words: 'Not connected yet.', page: '/connections/payments' };
+    if (/^(keys|move)\.[a-z]+$/.test(service)) return { ...r, done: false, words: 'Not connected yet.', page: '/connections/payments' };
     throw new Error('no shape for ' + service);
 }
 
@@ -89,7 +89,7 @@ function rawKeys(text) {
     return out;
 }
 const answersFor = (id, step) => ({ org: { id: 'x-1', name: 'Garden club' }, site: { id: 'x-1', name: 'Garden club' }, owner: { id: 'x-1', type: 'organization', name: 'Garden club' },
-    use: { value: 'gift' }, which: { value: json('resources/flows/' + id + '.json').steps.find((s) => s.id === 'which')?.options[0].value }, test: { status: step === 'not-yet' ? 'refused' : 'accepted' } });
+    use: { value: 'gift' }, way: { value: ['arrive', 'keys', 'names', 'live'].includes(step) ? 'in' : 'out' }, which: { value: json('resources/flows/' + id + '.json').steps.find((s) => s.id === 'which')?.options[0].value }, test: { status: step === 'not-yet' ? 'refused' : 'accepted' } });
 
 async function show(id, at, mode, answers = answersFor(id, at)) {
     const def = json('resources/flows/' + id + '.json');
@@ -125,7 +125,7 @@ for (const id of FLOWS) {
 }
 
 test('a job with a key opens its own page, and no guide has a field', async () => {
-    for (const [id, step] of [['discord-roles', 'bot'], ['site-search', 'account'], ['take-payments', 'provider'], ['first-broadcast', 'key'], ['second-account', 'second'], ['toolkit-printing', 'account']]) {
+    for (const [id, step] of [['discord-roles', 'bot'], ['site-search', 'account'], ['move-site', 'keys'], ['take-payments', 'provider'], ['first-broadcast', 'key'], ['second-account', 'second'], ['toolkit-printing', 'account']]) {
         const { m } = await show(id, step, 'real');
         assert.ok(m.find((n) => n.tag === 'a' && n.props.href === '/connections/payments').length, id);
         assert.equal(m.find((n) => n.tag === 'input').length, 0, id);
@@ -137,6 +137,7 @@ test('a job with a key opens its own page, and no guide has a field', async () =
 
 test('each guide has its button on its page', () => {
     for (const [file, surface, flow] of [['Components/Organizations/DiscordRoles', 'organizations.discord-roles', 'discord-roles'], ['Components/Sites/SearchServicesCard', 'sites.search', 'site-search'], ['Components/Sites/ToolkitPrintCard', 'sites.toolkits', 'toolkit-printing'],
+        ['Components/Sites/SiteMoveOut', 'sites.move', 'move-site'], ['Pages/Personal/Sites', 'settings.sites', 'move-site'],
         ['Pages/Personal/Payments', 'connections.payments', 'take-payments'], ['Pages/Personal/StreamIn', 'broadcasts.send', 'first-broadcast']]) {
         assert.ok(read('resources/js/' + file + '.vue').includes(`surface="${surface}" flow="${flow}"`), file);
         assert.ok(json('resources/flows/' + flow + '.json').launch.some((l) => l.surface === surface), flow);

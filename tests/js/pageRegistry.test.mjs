@@ -178,6 +178,8 @@ const NOT_PAGES = new Set([
     // Lane node-block-receipts (W-0695): the person's filings carried to another node, a data read of the Record tab of /civic/record.
     '/civic/carried-filings',
     // Lane home-shares (W-0729, W-0723): data reads of the home folders page and of the own-sync page, and one file of the own folder.
+    // W-1037: the moves of the sites of the person as JSON. The page itself is /settings/sites.
+    '/settings/sites/moves',
     '/settings/folders/data', '/settings/folders/file', '/settings/own-sync/data',
     // Lane F1 (the one frame): the notice and the notification list of the frame, as data.
     '/frame/notices',

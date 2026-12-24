@@ -12,6 +12,9 @@ use App\Services\Media\Worker\MediaStepContext;
 use App\Services\Media\Worker\MediaStepFailed;
 use App\Services\Media\Worker\MediaStepStopped;
 use App\Services\Media\Worker\MediaStepResult;
+use App\Services\Household\HouseholdFiles;
+use App\Services\Organizations\OrgAssets;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -34,7 +37,9 @@ use Illuminate\Support\Str;
  * does not show a failed copy as running. The next step that runs takes the run up again.
  *
  * Input: ['source' => real path of a folder or file on this box, 'dest' => a folder inside the
- * media folder, 'run_id' => the import_runs row]. The owner of the job is the person.
+ * media folder, 'run_id' => the import_runs row]. The owner of the job is the
+ * person, or an organization (W-1037): then each copied file also gets its row in the file list of the
+ * organization, in the same write as the record of the copy.
  */
 class ImportCopyJob implements MediaJobKind
 {
@@ -157,7 +162,10 @@ class ImportCopyJob implements MediaJobKind
         $count = (int) ($ctx->resume['count'] ?? 0);
         $next = (int) ($ctx->resume['next'] ?? 0);
         $runId = (string) $ctx->input['run_id'];
-        $userId = (string) $ctx->job->owner_id;
+        $run = $this->ledger->run($runId);
+        $holder = (string) $ctx->job->owner_id;
+        $org = (string) $ctx->job->owner_kind === MediaOwnerFolder::ORGANIZATION;
+        $library = null;
         $file = new \SplFileObject($list, 'r');
         $file->seek($next);
         $done = ['files_seen' => 0, 'written' => 0, 'skipped' => 0, 'refused' => 0];
@@ -170,8 +178,11 @@ class ImportCopyJob implements MediaJobKind
                 $key = $real !== null ? LocalSource::fileKey($rel, $real) : null;
                 if ($real === null || $key === null) {
                     $done['refused']++;
-                } elseif ($this->ledger->has($userId, 'media', $key)) {
+                } elseif ($this->ledger->has($holder, 'media', $key)) {
                     $done['skipped']++;
+                } elseif ($org && HouseholdFiles::typeOf(basename($rel)) === null) {
+                    // An organization keeps the kinds of file its page can show.
+                    $done['refused']++;
                 } else {
                     $dest = $ctx->input['dest'].'/'.NotesImporter::safePath($rel);
                     $target = $ctx->target($dest);
@@ -186,7 +197,15 @@ class ImportCopyJob implements MediaJobKind
                     if ($failed !== null) {
                         $done['refused']++;
                     } else {
-                        $this->ledger->remember($userId, 'media', $key, null, $dest, $runId);
+                        if ($org) {
+                            $library ??= app(OrgAssets::class)->importLibrary($holder, basename((string) $ctx->input['dest']), $run?->user_id);
+                            DB::transaction(function () use ($holder, $library, $run, $rel, $size, $dest, $key, $runId) {
+                                $id = app(OrgAssets::class)->keepImported($holder, $library, $run?->user_id, basename($rel), $size, $dest);
+                                $this->ledger->remember($holder, 'media', $key, $id, $dest, $runId);
+                            });
+                        } else {
+                            $this->ledger->remember($holder, 'media', $key, null, $dest, $runId);
+                        }
                         $done['written']++;
                         $bytes += $size;
                     }

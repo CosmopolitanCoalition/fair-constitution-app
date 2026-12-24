@@ -15,15 +15,21 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SiteImport from '@/Components/Sites/SiteImport.vue';
+import SiteMoveIn from '@/Components/Sites/SiteMoveIn.vue';
 
 const props = defineProps({ view: Object });
 const { t } = useI18n();
 const state = ref(props.view);
 const busy = ref(false), error = ref('');
 const forms = ref({}); // owner key -> { slug, title }
+// W-1037: the newest move that brought a site to this owner. Its report stays until the owner closes it.
+const moveOf = (o) => (state.value.moves || []).find((m) => key(m.owner) === key(o) && m.state !== 'removed') || null;
 const key = (o) => `${o.type}:${o.id}`;
+// The import of this owner that works, stopped or ended a short time ago: the card shows it again.
+const importOf = (o, kind) => (state.value.imports || []).find((i) => i.kind === kind && key(i.owner) === key(o)) || null;
 const form = (o) => (forms.value[key(o)] ??= { slug: '', title: o.label || '' });
 // The mark of each kind of owner.
 const OWNER_ICON = { user: 'user', household: 'home', organization: 'building', community: 'users' };
@@ -48,6 +54,7 @@ async function make(o) {
             <Link href="/settings" class="btn btn--ghost btn--sm"><Icon name="sliders" size="sm" />{{ t('c_me.all_settings') }}</Link>
         </template>
 
+        <FlowStart v-if="state.move_ready" surface="settings.sites" flow="move-site" variant="secondary" :label="t('c_flow_keys.ms_launch')" />
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <EmptyState v-if="!state.ready" icon="globe" :title="t('c_me_posts.sites_not_ready_t')" :body="t('c_personal.sit_not_ready')" />
         <EmptyState v-else-if="!(state.owners || []).length" icon="globe" :title="t('c_me_posts.sites_no_owner_t')" :body="t('c_me_posts.sites_no_owner_b')" />
@@ -78,15 +85,20 @@ async function make(o) {
                     <Field :id="`sit-slug-${key(row.owner)}`" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="form(row.owner).slug" class="field-input" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
                     <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_make') }}</Btn></div>
                 </form>
+                <!-- W-1037: a site from another box. Only an owner with no site can take one. -->
+                <details v-if="state.move_ready && (!row.site || moveOf(row.owner))" class="sit-import" :open="!!moveOf(row.owner)">
+                    <summary>{{ t('c_zo_sites.mv_in_open') }}</summary>
+                    <SiteMoveIn :owner="row.owner" :last="moveOf(row.owner)" />
+                </details>
                 <!-- W-1034: bring a WordPress site in as a draft of this owner's site. -->
-                <details v-if="state.ready" class="sit-import">
+                <details v-if="state.ready" class="sit-import" :open="!!importOf(row.owner, 'wordpress')">
                     <summary>{{ t('c_personal.imp_open_wp') }}</summary>
-                    <SiteImport :owner="row.owner" kind="wordpress" :with-slug="!row.site" />
+                    <SiteImport :owner="row.owner" kind="wordpress" :with-slug="!row.site" :last="importOf(row.owner, 'wordpress')" />
                 </details>
                 <!-- W-1047: bring a LifterLMS course in as a draft learning track of this owner. -->
-                <details v-if="state.ready" class="sit-import">
+                <details v-if="state.ready" class="sit-import" :open="!!importOf(row.owner, 'lifterlms')">
                     <summary>{{ t('c_personal.imp_open_course') }}</summary>
-                    <SiteImport :owner="row.owner" kind="lifterlms" />
+                    <SiteImport :owner="row.owner" kind="lifterlms" :last="importOf(row.owner, 'lifterlms')" />
                 </details>
             </section>
         </div>

@@ -1,0 +1,286 @@
+{
+    "id": "move-site",
+    "version": 1,
+    "title": "ms_title",
+    "spoken_names": [
+        "move my site",
+        "move a site to another box",
+        "bring my site to this box",
+        "bring in a moved site"
+    ],
+    "keywords": [
+        "site",
+        "website",
+        "move",
+        "box",
+        "transfer"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-move-site",
+    "learn": "ms_learn",
+    "minutes": 6,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "sites.move",
+            "label": "ms_launch"
+        },
+        {
+            "surface": "settings.sites",
+            "label": "ms_launch"
+        }
+    ],
+    "done": "/settings/sites",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "ms_what_h",
+            "lede": "ms_what_lede",
+            "say": "ms_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "way",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "ms_way_h",
+            "lede": "ms_way_lede",
+            "say": "ms_way_say",
+            "options": [
+                {
+                    "value": "out",
+                    "label": "ms_way_out",
+                    "desc": "ms_way_out_d"
+                },
+                {
+                    "value": "in",
+                    "label": "ms_way_in",
+                    "desc": "ms_way_in_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.way.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "site",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "ms_site_h",
+            "lede": "ms_site_lede",
+            "say": "ms_site_say",
+            "spoken": "org-pick",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "out"
+                ]
+            },
+            "read": {
+                "service": "keys.sites"
+            },
+            "valid": {
+                "set": "answers.site.id"
+            }
+        },
+        {
+            "id": "pack",
+            "kind": "act",
+            "chapter": "act",
+            "title": "ms_pack_h",
+            "lede": "ms_pack_lede",
+            "say": "ms_pack_say",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "out"
+                ]
+            },
+            "act": {
+                "service": "move.pack",
+                "label": "ms_pack_button",
+                "payload": {
+                    "site_id": "answers.site.id"
+                }
+            }
+        },
+        {
+            "id": "file",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "act",
+            "title": "ms_file_h",
+            "lede": "ms_file_lede",
+            "say": "ms_file_say",
+            "spoken": "screen",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "out"
+                ]
+            },
+            "read": {
+                "service": "move.file"
+            }
+        },
+        {
+            "id": "other",
+            "kind": "info",
+            "chapter": "act",
+            "title": "ms_other_h",
+            "lede": "ms_other_lede",
+            "say": "ms_other_say",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "out"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "arrive",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "act",
+            "title": "ms_arrive_h",
+            "lede": "ms_arrive_lede",
+            "say": "ms_arrive_say",
+            "spoken": "screen",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "in"
+                ]
+            },
+            "read": {
+                "service": "move.arrive"
+            }
+        },
+        {
+            "id": "keys",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "ms_keys_h",
+            "lede": "ms_keys_lede",
+            "say": "ms_keys_say",
+            "spoken": "screen",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "in"
+                ]
+            },
+            "read": {
+                "service": "move.keys"
+            }
+        },
+        {
+            "id": "names",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "ms_names_h",
+            "lede": "ms_names_lede",
+            "say": "ms_names_say",
+            "spoken": "screen",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "in"
+                ]
+            },
+            "read": {
+                "service": "move.names"
+            }
+        },
+        {
+            "id": "live",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "test",
+            "title": "ms_live_h",
+            "lede": "ms_live_lede",
+            "say": "ms_live_say",
+            "spoken": "screen",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "in"
+                ]
+            },
+            "read": {
+                "service": "move.live"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ms_check_h",
+            "lede": "ms_check_lede",
+            "say": "ms_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "keys",
+                    "q": "ms_check_keys_q",
+                    "answer": "again",
+                    "options": [
+                        {
+                            "value": "file",
+                            "label": "ms_check_keys_file"
+                        },
+                        {
+                            "value": "again",
+                            "label": "ms_check_keys_again"
+                        }
+                    ]
+                },
+                {
+                    "id": "old",
+                    "q": "ms_check_old_q",
+                    "answer": "stays",
+                    "options": [
+                        {
+                            "value": "gone",
+                            "label": "ms_check_old_gone"
+                        },
+                        {
+                            "value": "stays",
+                            "label": "ms_check_old_stays"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

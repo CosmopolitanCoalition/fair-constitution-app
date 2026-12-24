@@ -230,6 +230,13 @@ class FlowActs
         'keys.paytest' => ['writes' => true, 'fields' => ['owner_type', 'owner_id', 'use'], 'class' => Box\KeysGuide::class],
         'keys.streamtest' => ['writes' => true, 'fields' => ['provider'], 'class' => Box\KeysGuide::class],
         'keys.secondtest' => ['writes' => true, 'fields' => ['provider'], 'class' => Box\KeysGuide::class],
+        // W-1037: a site moves to another box.
+        'move.pack' => ['writes' => true, 'fields' => ['site_id'], 'class' => Box\MoveGuide::class],
+        'move.file' => ['writes' => false, 'fields' => [], 'class' => Box\MoveGuide::class],
+        'move.arrive' => ['writes' => false, 'fields' => [], 'class' => Box\MoveGuide::class],
+        'move.keys' => ['writes' => false, 'fields' => [], 'class' => Box\MoveGuide::class],
+        'move.names' => ['writes' => false, 'fields' => [], 'class' => Box\MoveGuide::class],
+        'move.live' => ['writes' => false, 'fields' => [], 'class' => Box\MoveGuide::class],
         'mesh.state' => ['writes' => false, 'fields' => [], 'class' => Box\MeshGuide::class],
         'mesh.allow' => ['writes' => true, 'fields' => [], 'class' => Box\MeshGuide::class],
         'mesh.ask' => ['writes' => true, 'fields' => ['address'], 'class' => Box\MeshGuide::class],

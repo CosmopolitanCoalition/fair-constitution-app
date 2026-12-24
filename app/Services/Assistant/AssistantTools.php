@@ -76,6 +76,8 @@ class AssistantTools
         'tsk_list', 'tsk_change',
         // The phone assistant (W-0622): what callers wanted, and its switch.
         'pha_calls', 'pha_switch',
+        // W-1037.
+        'sit_status', 'sit_move',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -136,6 +138,10 @@ class AssistantTools
         // Work row W-0915: mail, a text and a call check the person, the address or number, the words and the line before the card.
         if (in_array($toolId, CommsTools::TOOLS, true)) {
             return app(CommsTools::class)->missing($userId, $toolId, $args);
+        }
+        // W-1037: the site to move is one the person edits.
+        if (in_array($toolId, SiteTools::TOOLS, true)) {
+            return app(SiteTools::class)->missing($userId, $toolId, $args);
         }
         // Work row W-0677: the channel, the receiver, the words and the connection are checked before the card.
         if ($toolId === \App\Services\Outside\ChannelSend::TOOL) {
@@ -339,6 +345,8 @@ class AssistantTools
             'tsk_list', 'tsk_change' => app(\App\Services\Tasks\SpokenWorkList::class)->tool($userId, $permit->toolId, $args),
             // The phone assistant (W-0622): the calls it answered, and its switch for the person's own numbers.
             'pha_calls', 'pha_switch' => app(\App\Services\Outside\SpokenPhoneAssistant::class)->tool($userId, $permit->toolId, $args),
+            // W-1037: the state of the person's sites, or the file that moves one to another box (after approval).
+            'sit_status', 'sit_move' => app(SiteTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

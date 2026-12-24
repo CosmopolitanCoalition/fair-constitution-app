@@ -9,6 +9,7 @@ use App\Services\Sites\SiteHosts;
 use App\Services\Sites\SiteOwners;
 use App\Services\Sites\SitePublic;
 use App\Services\Sites\SiteRefused;
+use App\Services\Sites\Move\SiteMoves;
 use App\Services\Sites\Sites;
 use App\Services\Sites\Toolkit\ToolkitPrint;
 use Illuminate\Http\JsonResponse;
@@ -71,6 +72,20 @@ class SitesController extends Controller
         return $this->act($request, $id, fn () => null);
     }
 
+    /** W-1037: one page with its blocks, for the editor of a large site. */
+    public function page(Request $request, string $id, string $page): JsonResponse
+    {
+        return $this->attempt(fn () => $this->sites->onePage($this->sites->site($request->user(), $id), $page));
+    }
+
+    /** W-1037: more pictures or old addresses of a site, by a search or the next part of the list. */
+    public function find(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['what' => 'required|string|in:files,redirects', 'q' => 'nullable|string|max:120', 'from' => 'nullable|integer|min:0|max:10000000']);
+
+        return $this->attempt(fn () => $this->sites->findRows($this->sites->site($request->user(), $id), $d['what'], (string) ($d['q'] ?? ''), (int) ($d['from'] ?? 0)));
+    }
+
     public function settings(Request $request, string $id): JsonResponse
     {
         $d = $request->validate([
@@ -116,7 +131,7 @@ class SitesController extends Controller
 
     public function menu(Request $request, string $id): JsonResponse
     {
-        $d = $request->validate(['menu' => 'present|array|max:40', 'menu.*' => 'string|max:40', 'front_page_id' => 'required|uuid']);
+        $d = $request->validate(['menu' => 'present|array|max:500', 'menu.*' => 'string|max:40', 'front_page_id' => 'required|uuid']);
 
         return $this->act($request, $id, fn ($site) => $this->sites->saveMenu($request->user(), $site, $d['menu'], $d['front_page_id']));
     }
@@ -140,7 +155,7 @@ class SitesController extends Controller
         } catch (SiteRefused) {
             return $this->public->missing();
         }
-        $copy = $this->sites->build($site, $this->sites->pages($site), $this->sites->files($site));
+        $copy = $this->sites->previewCopy($site, $page);
 
         return $this->public->show($site, $copy, $page, '/settings/sites/'.$site->id.'/preview', null, true);
     }
@@ -480,12 +495,14 @@ class SitesController extends Controller
 
     private function listView(User $user): array
     {
-        return ['ready' => $this->sites->ready(), 'owners' => $this->sites->mine($user)];
+        return ['ready' => $this->sites->ready(), 'owners' => $this->sites->mine($user), 'move_ready' => SiteMoves::ready(), 'moves' => app(SiteMoves::class)->mine($user),
+            'imports' => app(\App\Services\Sites\Import\WordPressImport::class)->recent($user)];
     }
 
     private function editorView(User $user, object $site): array
     {
         return $this->sites->view($user, $site) + [
+            'move_ready' => SiteMoves::ready(),
             'hosts' => $this->hosts->list($site),
             'host_target' => $this->hosts->target(),
             'analytics' => $this->analytics->view($user, $site),
