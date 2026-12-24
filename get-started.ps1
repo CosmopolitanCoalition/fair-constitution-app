@@ -1339,6 +1339,20 @@ if (-not $updated -and -not (Test-Path 'public/build/manifest.json')) { Build-In
 # update branch below migrates, but a first install never did). The app
 # container composer-installs on first boot (minutes); wait for its DONE
 # stamp (vendor/.installed-hash — the deploy.ps1 pattern) before migrating.
+#
+# A first run that stopped before this point, and a settings file that was written before the first
+# run (install-windows.ps1 with another prefix or port), leave a database with no schema and a run
+# that is not the first. So the schema is loaded whenever the database has no migrations table, as
+# in get-started.sh. Measured 2026-12-24: without this the run read a list of changes that does not
+# exist six times, more than one minute each on a busy laptop.
+function Test-SchemaMissing {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        $out = @(& docker compose exec -T postgres psql -U (Get-EnvValue 'DB_USERNAME') -d (Get-EnvValue 'DB_DATABASE') -tAc "select to_regclass('public.migrations') is null" 2>$null)
+        return ($LASTEXITCODE -eq 0 -and "$($out | Select-Object -Last 1)".Trim() -eq 't')
+    } catch { return $false } finally { $ErrorActionPreference = $prev }
+}
+if (-not $justDownloaded -and -not $firstRun) { $firstRun = Test-SchemaMissing }
 if ($justDownloaded -or $firstRun) {
     Say (Txt 'S0_1_schema' 'Loading the database schema (waits for the first-boot dependency install)...')
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'

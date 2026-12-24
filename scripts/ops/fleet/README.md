@@ -10,6 +10,7 @@ the version or commit, the health and the elapsed time.
 |---|---|---|
 | `fleet.py` | the desk | Reads the box list, runs each box over ssh in parallel, prints one line per box. |
 | `box_update.sh` | a box | Updates the node in its app folder with no question. Rolls back by itself on a failed step. |
+| `box_five.ps1` | the desk | Reads or updates the app on this Windows machine. `fleet.py` runs it for the line with the alias `local`. |
 | `boxes.example.tsv` | | The shape of the box list. The names are made up. |
 | `kiosk_drive.mjs` | the desk | One act on the display browser of a box: a key, a click, typed text, where the focus is, sizes, a picture. |
 | `desk_walk.mjs` | the desk | The test harness: a whole walk as a person, with a kind of screen, a test user, and one JSON result. See "The test harness" below. |
@@ -84,7 +85,7 @@ keeps its own page and its own sign-in.
 file for each page as soon as the page is done. A run that stops goes on where it stopped. The
 head of the file holds the form of the config and the options.
 
-    node scripts/ops/fleet/desk_matrix.mjs scripts/ops/control/matrix-defiant.json
+    node scripts/ops/fleet/desk_matrix.mjs scripts/ops/control/matrix-example-one.json
     node scripts/ops/fleet/desk_matrix.mjs <config> --only /settings --again
     node scripts/ops/fleet/desk_matrix.mjs <config> --compare        (against the kept pictures)
 
@@ -233,19 +234,44 @@ is always the newest. The script makes the app that runs there match the code th
 
 - The first command reads the state and changes nothing: Docker, the pending database changes, the
   built interface (current, old or missing), the web page `/up`, and the commit of the folder.
+- `sizes` in the last line is `current`, `old`, `missing` or `unknown`. Old: the memory or the cores that
+  Docker has now are not the ones the memory limits in `.env` were measured with. Old and missing are not healthy.
+- `parts` is the number of parts that run and the number there are, as `8/8`. `off` names the parts that
+  are off. A part that is off is not healthy. A part the memory plan switched off (`CGA_SCALE_<PART>=0`) does not count.
+- `interface` is also `old` when the file `public/hot` stands and the profile `dev` is off: the pages
+  then point at a developer server that does not run. The update removes the file.
 - `image` in the last line is `current`, `old` or `unknown`. Old: the image of the app was made before
   the last change of `docker/php/Dockerfile` or `docker/etl/Dockerfile`, so a program can be missing
   in it. An old image is not healthy.
-- `-Action update` starts Docker Desktop, builds an old image, starts the parts that are off, runs `migrate --force`
+- `-Action update` starts Docker Desktop, starts the database, measures the memory limits again with
+  `get-started.ps1 -Rederive` (a value set by hand stays), builds an old image, starts the parts that are off, runs `migrate --force`
   when a change is pending, builds the interface on the machine when it is older than its source
   files, restarts the app parts, and checks the health. `-Proof` then runs the practice proof
   (`flows:prove-practice`). It needs one account on the box, and took 25 minutes on the laptop.
-- The last line is one line of JSON with the names of `box_update.sh` and four more: `pending`,
-  `interface`, `image` and `proof`. `commit` is the code version for the Status tab.
+- The last line is one line of JSON with the names of `box_update.sh` and seven more: `pending`,
+  `interface`, `image`, `proof`, `sizes`, `parts` and `off`. `commit` is the code version for the Status tab.
 - It never fetches, switches or resets the code.
+- One update runs at a time in one app folder. A second one stops at the step `lock` and changes nothing.
+- A folder with no `.env` stops at the step `settings`: run `get-started.ps1` one time first.
 
-At a wave close the desk runs `fleet.py update` for the four other boxes and
-`box_five.ps1 -Action update -Proof` on this machine. Test: `tests/deploy/test_box_five.ps1`.
+At a wave close one command updates this machine with the other boxes. Put one line in
+`scripts/ops/control/boxes.tsv`, with the word `local` as the ssh alias and a dot (this repository) or
+a Windows path as the app folder. The four columns are separated by tabs:
+
+    this-pc	local	.	main
+
+Then:
+
+    python scripts/ops/fleet/fleet.py state
+    python scripts/ops/fleet/fleet.py update --proof
+
+The line of this machine runs `box_five.ps1` beside the ssh boxes. The code of this machine is not
+moved, so bring the folder to the commit of the wave first. The branch column is not used.
+`--proof` runs the practice proof on this machine only. `--fail-box` and `--mode release` work with ssh
+boxes only. When this machine also builds the interface for the others (`--interface-from-desk`),
+build it first: the update of this machine then finds it current.
+
+Tests: `tests/deploy/test_box_five.ps1` and `scripts/ops/fleet/test_fleet.py`.
 
 ## The box list
 
@@ -254,7 +280,8 @@ list never reaches the repository. One box per line, four columns separated by t
 
     name    ssh alias    app folder    branch
 
-The ssh alias is a `Host` entry of the desk's own ssh config. The address, the user and the key stay
+The alias `local` is this Windows machine itself (see the fifth box above). Any other ssh alias is a
+`Host` entry of the desk's own ssh config. The address, the user and the key stay
 there. `fleet.py` holds no address, no key path and no password. ssh runs with `BatchMode=yes`, so a
 box that would ask for a password fails at once instead of waiting.
 
@@ -406,7 +433,7 @@ The result line of each guide in `--out` names its video, its length, its pictur
   runner `--sound run.s16le --sound-start <start_ms> --sound-rate 16000`: each video takes its part.
 - Record a long tour in parts with `--minutes`, the way a tour without record mode is played.
 - Measured on 2026-12-23 with one short guide (`add-task:tomorrow`, 6 steps) in a desk browser on the
-  Vinculum node: 87 seconds of video, 223 pictures, 1.3 MB, 8 captions, sound track present. The guide
+  node of a real box: 87 seconds of video, 223 pictures, 1.3 MB, 8 captions, sound track present. The guide
   stayed `ok`. The run took 101 seconds with record mode and 95 seconds without.
 
 ## Tests

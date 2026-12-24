@@ -17,6 +17,8 @@
 #   (6) no line outside a function calls a function that exists only inside another function (the
 #       update build stopped at such a call)
 #   (7) a database change that is applied and has the word "pending" in its name is not counted
+#   (8) a database with no migrations table gets the schema load, also when the settings file was
+#       there before the first run (install-windows.ps1 with another prefix) or an earlier run stopped
 #
 # Run from the repository:  powershell -NoProfile -ExecutionPolicy Bypass -File tests/deploy/test_get_started_interface.ps1
 #
@@ -129,6 +131,19 @@ function docker { $global:LASTEXITCODE = 0; return $script:list }
 Eq 'an applied change with that word in its name counts as applied' (Get-PendingDbChanges) '0'
 $script:list += '  2027_01_28_120000_new .... Pending  '
 Eq 'a change that is not applied is counted' (Get-PendingDbChanges) '1'
+
+Write-Host '(8) a database with no schema'
+$mis = $ast.FindAll($isFn, $false) | Where-Object { $_.Name -eq 'Test-SchemaMissing' }
+if (-not $mis) { Fail 'get-started.ps1 has the function Test-SchemaMissing' } else {
+    . ([scriptblock]::Create($mis.Extent.Text))
+    $script:answer = 't'; $script:code = 0
+    function docker { $global:LASTEXITCODE = $script:code; return $script:answer }
+    Eq 'no migrations table: the schema is missing' (Test-SchemaMissing) 'True'
+    $script:answer = 'f'; Eq 'a migrations table: it is not missing' (Test-SchemaMissing) 'False'
+    $script:answer = 't'; $script:code = 1; Eq 'a database that does not answer is not called empty' (Test-SchemaMissing) 'False'
+}
+$ask = $text.IndexOf('$firstRun = Test-SchemaMissing')
+if ($ask -gt $up -and $ask -lt $schema) { Pass 'the database is asked after the parts start and before the schema load' } else { Fail 'the database is asked before the schema load' }
 
 if ($script:fails -eq 0) { Write-Host 'ALL PASS'; exit 0 }
 Write-Host "$($script:fails) FAILED"; exit 1
