@@ -14,8 +14,10 @@ use Illuminate\Console\Command;
  * lang/<locale>.json is what a resident reads. The English JSON line equals
  * the English PHP value, so nothing changes for the English reader.
  *
- * validation.custom and validation.attributes are per-app placeholders, not
- * user text; they stay in the PHP file only.
+ * validation.custom is a per-app placeholder, not user text; it stays in the PHP
+ * file only. validation.attributes holds the names of the fields (wave R): a
+ * validation sentence shows them, so they go into lang/en.json too, and
+ * App\Support\ReaderValidator reads the line of the reader's language.
  */
 class I18nLangFlattenCommand extends Command
 {
@@ -24,7 +26,7 @@ class I18nLangFlattenCommand extends Command
     protected $description = 'Merge the string leaves of lang/en/*.php into lang/en.json as dotted keys';
 
     /** @var list<string> */
-    public const SKIP = ['validation.custom', 'validation.attributes'];
+    public const SKIP = ['validation.custom'];
 
     public function handle(): int
     {
