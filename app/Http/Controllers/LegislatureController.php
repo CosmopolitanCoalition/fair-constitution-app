@@ -4866,12 +4866,18 @@ class LegislatureController extends Controller
             -- they're inside \$scopeId's subtree. The intermediate state is bounded
             -- by O(scopes_with_districts × 4), independent of how big the
             -- jurisdictions table is.
-            WITH RECURSIVE scopes_with_districts AS (
-                SELECT DISTINCT ld.jurisdiction_id AS scope_id
+            -- W-0670: `own` reads the districts of this legislature and map once, from the
+            -- covering index (legislature_districts_live_print_idx). Joining the district table
+            -- by place read the districts of every other legislature that covers the same place.
+            WITH RECURSIVE own AS MATERIALIZED (
+                SELECT ld.jurisdiction_id, ld.seats, ld.bonus_seats, ld.floor_override
                   FROM legislature_districts ld
                  WHERE ld.legislature_id = ?
                    AND ld.deleted_at     IS NULL
                    {$deepMapClause}
+            ),
+            scopes_with_districts AS (
+                SELECT DISTINCT jurisdiction_id AS scope_id FROM own
             ),
             ancestor_walk(orig_scope_id, current_id, depth) AS (
                 SELECT swd.scope_id, swd.scope_id, 0
@@ -4902,7 +4908,7 @@ class LegislatureController extends Controller
             SELECT
                 j.id                AS scope_id,
                 j.name              AS scope_name,
-                COUNT(ld.id)        AS num_districts,
+                COUNT(*)            AS num_districts,
                 SUM(ld.seats - COALESCE(ld.bonus_seats, 0))::int AS seat_sum,
                 SUM(COALESCE(ld.bonus_seats, 0))::int            AS bonus_sum,
                 MAX(ld.seats)::int  AS max_seats,
@@ -4910,16 +4916,12 @@ class LegislatureController extends Controller
                 BOOL_OR(ld.floor_override) AS has_floor
             FROM interesting_scopes is_
             JOIN jurisdictions j ON j.id = is_.scope_id AND j.deleted_at IS NULL
-            JOIN legislature_districts ld
-                  ON ld.jurisdiction_id = j.id
-                 AND ld.legislature_id  = ?
-                 AND ld.deleted_at      IS NULL
-                 {$deepMapClause}
+            JOIN own ld ON ld.jurisdiction_id = j.id
             GROUP BY j.id, j.name
+            ORDER BY j.id
         ", array_merge(
-            [$legId], $deepMapBinding,   // scopes_with_districts
-            [$scopeId],                  // interesting_scopes WHERE current_id = ?
-            [$legId], $deepMapBinding    // outer JOIN to legislature_districts
+            [$legId], $deepMapBinding,   // own
+            [$scopeId]                   // interesting_scopes WHERE current_id = ?
         ));
 
         foreach ($deepScopeRows as $row) {
@@ -4993,12 +4995,16 @@ class LegislatureController extends Controller
         // interesting iff its ancestor chain within 4 levels contains \$scopeId.
         // Joins to children are bounded by O(|interesting_scopes| × avg children).
         $incompleteRows = DB::select("
-            WITH RECURSIVE candidate_scopes AS (
-                SELECT DISTINCT ld.jurisdiction_id AS scope_id
+            -- W-0670: the districts of this legislature and map, read once from the covering index.
+            WITH RECURSIVE own AS MATERIALIZED (
+                SELECT ld.id, ld.jurisdiction_id
                   FROM legislature_districts ld
                  WHERE ld.legislature_id = ?
                    AND ld.deleted_at     IS NULL
                    {$incompMapClause}
+            ),
+            candidate_scopes AS (
+                SELECT DISTINCT jurisdiction_id AS scope_id FROM own
                 UNION
                 SELECT ? AS scope_id   -- always consider the legislature's root scope
             ),
@@ -5017,14 +5023,21 @@ class LegislatureController extends Controller
                   FROM ancestor_walk
                  WHERE current_id = ?
             ),
+            -- Two branches, one per partial member index, so the member rows are not visited.
+            -- The second branch keeps the one NULL that a drawn piece always put in this set:
+            -- the NOT IN tests below answer the same as before.
             district_members AS (
                 SELECT DISTINCT ldj.jurisdiction_id
-                  FROM legislature_district_jurisdictions ldj
-                  JOIN legislature_districts ld
-                    ON ld.id              = ldj.district_id
-                   AND ld.legislature_id  = ?
-                   AND ld.deleted_at      IS NULL
-                   {$incompMapClause}
+                  FROM own
+                  JOIN legislature_district_jurisdictions ldj
+                    ON ldj.district_id = own.id AND ldj.jurisdiction_id IS NOT NULL
+                UNION ALL
+                SELECT one_piece.jurisdiction_id
+                  FROM (SELECT CAST(NULL AS uuid) AS jurisdiction_id
+                          FROM own
+                          JOIN legislature_district_jurisdictions ldj
+                            ON ldj.district_id = own.id AND ldj.subdivision_id IS NOT NULL
+                         LIMIT 1) one_piece
             ),
             -- The few places with no shape, from their own small index. Asking each child for
             -- its shape reads one wide place row per child.
@@ -5036,11 +5049,7 @@ class LegislatureController extends Controller
                    AND ng.deleted_at IS NULL
             ),
             scopes_with_districts_only AS (
-                SELECT DISTINCT ld.jurisdiction_id
-                  FROM legislature_districts ld
-                 WHERE ld.legislature_id = ?
-                   AND ld.deleted_at     IS NULL
-                   {$incompMapClause}
+                SELECT DISTINCT jurisdiction_id FROM own
             )
             SELECT
                 j.id                  AS scope_id,
@@ -5066,12 +5075,11 @@ class LegislatureController extends Controller
                 AND child.id NOT IN (SELECT id FROM shapeless)
             GROUP BY j.id, j.name
             HAVING COUNT(child.id) > 0
+            ORDER BY j.id
         ", array_merge(
-            [$legId], $incompMapBinding,   // candidate_scopes
+            [$legId], $incompMapBinding,   // own
             [$rootScopeId],                // candidate_scopes UNION root
             [$scopeId],                    // interesting_scopes WHERE current_id = ?
-            [$legId], $incompMapBinding,   // district_members
-            [$legId], $incompMapBinding,   // scopes_with_districts_only
             [$rootScopeId]                 // outer (a) root-or-self check
         ));
 
@@ -5207,8 +5215,11 @@ class LegislatureController extends Controller
                 (SELECT COUNT(*) FROM jurisdictions child_j
                  WHERE child_j.parent_id = scope_j.id
                    AND child_j.deleted_at IS NULL) AS scope_child_count,
+                -- Two counts, one per partial member index (W-0670). A member is one or the other.
                 (SELECT COUNT(*) FROM legislature_district_jurisdictions ldj_mc
-                 WHERE ldj_mc.district_id = ld.id) AS member_count,
+                 WHERE ldj_mc.district_id = ld.id AND ldj_mc.jurisdiction_id IS NOT NULL)
+                + (SELECT COUNT(*) FROM legislature_district_jurisdictions ldj_ms
+                 WHERE ldj_ms.district_id = ld.id AND ldj_ms.subdivision_id IS NOT NULL) AS member_count,
                 COALESCE(ld.actual_population, (
                     SELECT SUM(jm.population)
                     FROM legislature_district_jurisdictions ldj_inner

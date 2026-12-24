@@ -40,7 +40,8 @@
  * A COLD CACHE
  *   The script cannot empty the memory of Postgres or of the operating system. For a cold
  *   measurement the person at the box restarts the database and drops the file cache first,
- *   then runs the script once. The "blocks read" figure shows how cold the run was: a warm
+ *   then runs the script for one page (--page=... --no-shapes). A page warms the memory for the
+ *   next one, so each page needs its own cold start. The "blocks read" figure shows how cold the run was: a warm
  *   run reads almost no blocks.
  */
 
@@ -405,8 +406,11 @@ if (! function_exists('measure_parse_args')) {
         $failure = null;
         $shapes = ['requests' => 0, 'features' => 0, 'bytes' => 0];
 
-        $run = measure_in_rollback(function () use ($kernel, $uri, $options, &$props, &$status, &$location, &$failure, &$shapes) {
+        $pageMs = null;
+        $run = measure_in_rollback(function () use ($kernel, $uri, $options, &$pageMs, &$props, &$status, &$location, &$failure, &$shapes) {
+            $asked = hrtime(true);
             $response = $kernel->handle(Illuminate\Http\Request::create($uri, 'GET'));
+            $pageMs = round((hrtime(true) - $asked) / 1e6, 1);
             $status = $response->getStatusCode();
             $location = $response->headers->get('Location');
             $failure = isset($response->exception) && $response->exception instanceof Throwable
@@ -437,6 +441,7 @@ if (! function_exists('measure_parse_args')) {
         $after = measure_block_counters();
         $out += [
             'status'     => $status,
+            'page_ms'    => $pageMs,
             'wall_ms'    => $run['wall_ms'],
             'db_ms'      => $run['db_ms'],
             'statements' => $run['statements'],
@@ -520,7 +525,10 @@ if (! function_exists('measure_parse_args')) {
                 continue;
             }
             $line('  answer           '.$p['status'].(isset($p['note']) ? ' ('.$p['note'].')' : ''));
-            $line('  time             '.number_format($p['wall_ms'] / 1000, 2).' s  (database '.number_format($p['db_ms'] / 1000, 2).' s, '.$p['statements'].' statements)');
+            if (isset($p['page_ms'])) {
+                $line('  page answer      '.number_format($p['page_ms'] / 1000, 2).' s  (the figure to compare with the target)');
+            }
+            $line('  time             '.number_format($p['wall_ms'] / 1000, 2).' s  (page and shapes together; database '.number_format($p['db_ms'] / 1000, 2).' s, '.$p['statements'].' statements)');
             if (isset($p['blocks_read'])) {
                 $line('  blocks read      '.$p['blocks_read'].' from outside Postgres memory, '.$p['blocks_from_memory'].' from memory (whole database)');
                 if ($p['read_ms'] > 0) {

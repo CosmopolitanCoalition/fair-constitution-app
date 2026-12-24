@@ -24,6 +24,9 @@ use Tests\TestCase;
  *    left alone. The index migration does nothing on another database.
  * 4. The measuring script changes nothing and its prints follow the page data.
  *
+ * 5. The two flag statements of the page read the districts of the one legislature once and the
+ *    members from the partial indexes, with the rows of the statements they replaced.
+ *
  * Runs on the sqlite fixture connection only. It drops and rebuilds its tables.
  */
 class DistrictsPageColdReadTest extends TestCase
@@ -325,7 +328,7 @@ class DistrictsPageColdReadTest extends TestCase
         // The index holds every column the page print and the per-map count read.
         $stamp = (string) file_get_contents(app_path('Support/DistrictsPageStore.php'));
         $this->assertStringContainsString("COUNT(*) AS n, COALESCE(SUM(seats), 0) AS s, COALESCE(SUM(actual_population), 0) AS p, MAX(updated_at) AS u, MAX(created_at) AS c", $stamp);
-        foreach (['seats', 'actual_population', 'created_at', 'updated_at', 'bonus_seats'] as $column) {
+        foreach (['id', 'jurisdiction_id', 'district_number', 'seats', 'bonus_seats', 'fractional_seats', 'floor_override', 'status', 'actual_population', 'convex_hull_ratio', 'is_contiguous', 'created_at', 'updated_at'] as $column) {
             $this->assertMatchesRegularExpression('/INCLUDE \([^)]*\b'.$column.'\b[^)]*\)/', $source);
         }
     }
@@ -519,13 +522,14 @@ class DistrictsPageColdReadTest extends TestCase
         $missing = measure_one($kernel, 'Nowhere', '/legislatures/nowhere/districts', $options);
         $this->assertSame(404, $missing['status']);
         $this->assertGreaterThanOrEqual(1, $missing['statements']);
+        $this->assertLessThanOrEqual($missing['wall_ms'], $missing['page_ms'], 'the page answer is part of the whole time');
         $this->assertArrayNotHasKey('hash', $missing);
         $this->assertArrayNotHasKey('blocks_read', $missing, 'only Postgres counts blocks');
         $this->assertSame(1, DB::table('district_page_store')->count(), 'the stored page data is back');
         $this->assertSame(0, DB::transactionLevel());
 
         // The report names what could not be measured and what the application answered.
-        $measured = ['label' => 'Earth', 'uri' => '/legislatures/earth/districts', 'status' => 200, 'wall_ms' => 2500.0,
+        $measured = ['label' => 'Earth', 'uri' => '/legislatures/earth/districts', 'status' => 200, 'page_ms' => 1900.0, 'wall_ms' => 2500.0,
             'db_ms' => 1500.0, 'statements' => 40, 'top' => [['sql' => 'select ?', 'count' => 2, 'ms' => 3.5]],
             'blocks_read' => 300, 'blocks_from_memory' => 9000, 'read_ms' => 0.0, 'cold_disk_estimate_ms' => 2700.0,
             'children' => 250, 'districts' => 60, 'hash' => ['all' => 'abc123', 'parts' => []],
@@ -536,7 +540,8 @@ class DistrictsPageColdReadTest extends TestCase
         $this->assertStringContainsString('Mode: compute. Nothing was changed.', $text);
         $this->assertStringContainsString('not measured', $text);
         $this->assertStringContainsString('answer           404', $text);
-        $this->assertStringContainsString('time             2.50 s  (database 1.50 s, 40 statements)', $text);
+        $this->assertStringContainsString('time             2.50 s  (page and shapes together; database 1.50 s, 40 statements)', $text);
+        $this->assertStringContainsString('page answer      1.90 s', $text);
         $this->assertStringContainsString('blocks read      300 from outside Postgres memory', $text);
         $this->assertStringContainsString('about 2.7 s', $text);
         $this->assertStringContainsString('print            abc123', $text);
@@ -544,5 +549,162 @@ class DistrictsPageColdReadTest extends TestCase
         $this->assertStringContainsString('visible 99.5 %', $text);
         $this->assertStringContainsString('NOT USABLE', $text);
         $this->assertStringContainsString('Total time: 12.0 s.', $text);
+    }
+
+    // ── 5. The flag statements ────────────────────────────────────────────────
+
+    /** One statement of the page, as the controller sends it, in words sqlite also knows. */
+    private function pageStatement(string $variable, bool $oneMap): string
+    {
+        $source = str_replace("\r\n", "\n", (string) file_get_contents(app_path('Http/Controllers/LegislatureController.php')));
+        $this->assertSame(1, preg_match('/\$'.$variable.' = DB::select\("(.*?)\n        ", array_merge\(/s', $source, $m));
+
+        return $this->sqliteWords($m[1], $oneMap);
+    }
+
+    private function sqliteWords(string $sql, bool $oneMap): string
+    {
+        $sql = (string) preg_replace('/\{\$\w+MapClause\}/', $oneMap ? 'AND ld.map_id = ?' : '', $sql);
+
+        return str_replace(['::int', '\$', 'BOOL_OR('], ['', '$', 'MAX('], (string) preg_replace('/^\s*--.*$/m', '', $sql));
+    }
+
+    /** The statement for incomplete scopes before W-0670 changed its reads. */
+    private const OLD_INCOMPLETE = "
+        WITH RECURSIVE candidate_scopes AS (
+            SELECT DISTINCT ld.jurisdiction_id AS scope_id FROM legislature_districts ld
+             WHERE ld.legislature_id = ? AND ld.deleted_at IS NULL {\$incompMapClause}
+            UNION SELECT ? AS scope_id
+        ), ancestor_walk(orig_scope_id, current_id, depth) AS (
+            SELECT cs.scope_id, cs.scope_id, 0 FROM candidate_scopes cs
+            UNION ALL
+            SELECT aw.orig_scope_id, j.parent_id, aw.depth + 1 FROM ancestor_walk aw
+              JOIN jurisdictions j ON j.id = aw.current_id AND j.deleted_at IS NULL
+             WHERE aw.depth < 3 AND j.parent_id IS NOT NULL
+        ), interesting_scopes AS (
+            SELECT DISTINCT orig_scope_id AS scope_id FROM ancestor_walk WHERE current_id = ?
+        ), district_members AS (
+            SELECT DISTINCT ldj.jurisdiction_id FROM legislature_district_jurisdictions ldj
+              JOIN legislature_districts ld ON ld.id = ldj.district_id
+               AND ld.legislature_id = ? AND ld.deleted_at IS NULL {\$incompMapClause}
+        ), shapeless AS (
+            SELECT ng.id FROM interesting_scopes s JOIN jurisdictions ng ON ng.parent_id = s.scope_id
+             WHERE ng.geom IS NULL AND ng.deleted_at IS NULL
+        ), scopes_with_districts_only AS (
+            SELECT DISTINCT ld.jurisdiction_id FROM legislature_districts ld
+             WHERE ld.legislature_id = ? AND ld.deleted_at IS NULL {\$incompMapClause}
+        )
+        SELECT j.id AS scope_id, j.name AS scope_name, COUNT(child.id) AS unassigned_count
+          FROM interesting_scopes is_
+          JOIN jurisdictions j ON j.id = is_.scope_id AND j.deleted_at IS NULL
+          JOIN jurisdictions child ON child.parent_id = j.id AND child.deleted_at IS NULL
+         WHERE (j.id = ? OR j.id IN (SELECT jurisdiction_id FROM scopes_with_districts_only))
+           AND j.id NOT IN (SELECT jurisdiction_id FROM district_members)
+           AND child.id NOT IN (SELECT jurisdiction_id FROM district_members)
+           AND child.id NOT IN (SELECT jurisdiction_id FROM scopes_with_districts_only)
+           AND child.id NOT IN (SELECT id FROM shapeless)
+         GROUP BY j.id, j.name HAVING COUNT(child.id) > 0 ORDER BY j.id";
+
+    /** The statement for deep overages before W-0670 changed its reads. */
+    private const OLD_DEEP = "
+        WITH RECURSIVE scopes_with_districts AS (
+            SELECT DISTINCT ld.jurisdiction_id AS scope_id FROM legislature_districts ld
+             WHERE ld.legislature_id = ? AND ld.deleted_at IS NULL {\$deepMapClause}
+        ), ancestor_walk(orig_scope_id, current_id, depth) AS (
+            SELECT swd.scope_id, swd.scope_id, 0 FROM scopes_with_districts swd
+            UNION ALL
+            SELECT aw.orig_scope_id, j.parent_id, aw.depth + 1 FROM ancestor_walk aw
+              JOIN jurisdictions j ON j.id = aw.current_id AND j.deleted_at IS NULL
+             WHERE aw.depth < 3 AND j.parent_id IS NOT NULL
+        ), interesting_scopes AS (
+            SELECT DISTINCT orig_scope_id AS scope_id FROM ancestor_walk WHERE current_id = ?
+        )
+        SELECT j.id AS scope_id, j.name AS scope_name, COUNT(ld.id) AS num_districts,
+               SUM(ld.seats - COALESCE(ld.bonus_seats, 0)) AS seat_sum, SUM(COALESCE(ld.bonus_seats, 0)) AS bonus_sum,
+               MAX(ld.seats) AS max_seats, MIN(ld.seats) AS min_seats, MAX(ld.floor_override) AS has_floor
+          FROM interesting_scopes is_
+          JOIN jurisdictions j ON j.id = is_.scope_id AND j.deleted_at IS NULL
+          JOIN legislature_districts ld ON ld.jurisdiction_id = j.id
+           AND ld.legislature_id = ? AND ld.deleted_at IS NULL {\$deepMapClause}
+         GROUP BY j.id, j.name ORDER BY j.id";
+
+    public function test_the_flag_statements_give_the_rows_of_the_statements_they_replaced(): void
+    {
+        Schema::table('jurisdictions', fn ($t) => $t->string('geom')->nullable());
+        Schema::dropIfExists('legislature_districts');
+        Schema::create('legislature_districts', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('legislature_id');
+            $t->uuid('map_id')->nullable();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->integer('seats');
+            $t->integer('bonus_seats')->nullable();
+            $t->boolean('floor_override')->default(false);
+            $t->timestamp('deleted_at')->nullable();
+        });
+        [$leg, $otherLeg, $map, $oldMap] = [(string) Str::uuid(), (string) Str::uuid(), (string) Str::uuid(), (string) Str::uuid()];
+        $district = function (string $scope, int $seats, array $members, array $with = []) use ($leg, $map): string {
+            $id = (string) Str::uuid();
+            DB::table('legislature_districts')->insert($with + ['id' => $id, 'legislature_id' => $leg, 'map_id' => $map,
+                'jurisdiction_id' => $scope, 'seats' => $seats, 'bonus_seats' => 0]);
+            foreach ($members as $m) {
+                DB::table('legislature_district_jurisdictions')->insert(['id' => (string) Str::uuid(), 'district_id' => $id, 'jurisdiction_id' => $m]);
+            }
+
+            return $id;
+        };
+        // Root > Big (a giant with its own districts) > B0..B3; Root > R0..R3 and Bare (no shape).
+        $root = $this->place('Root', null);
+        $big = $this->place('Big', $root);
+        $r = array_map(fn ($n) => $this->place("R{$n}", $root), range(0, 3));
+        $b = array_map(fn ($n) => $this->place("B{$n}", $big), range(0, 3));
+        DB::table('jurisdictions')->update(['geom' => 'shape']);
+        $this->place('Bare', $root);
+        DB::table('jurisdictions')->where('id', $this->place('Gone', $big))->update(['deleted_at' => now(), 'geom' => 'shape']);
+        $district($root, 7, [$r[0], $r[1]]);
+        $district($root, 2, [$r[2]], ['bonus_seats' => 1, 'floor_override' => true]);
+        $district($big, 6, [$b[0]]);
+        $district($big, 5, [$b[1]], ['map_id' => $oldMap]);
+        $district($big, 9, [$b[2]], ['deleted_at' => now()]);
+        $district($big, 8, [$b[2], $r[3]], ['legislature_id' => $otherLeg]);
+
+        $compare = function () use ($leg, $map, $root, $big): array {
+            $all = [];
+            foreach ([true, false] as $oneMap) {
+                $own = $oneMap ? [$leg, $map] : [$leg];
+                foreach ([$root, $big] as $scope) {
+                    $old = DB::select($this->sqliteWords(self::OLD_INCOMPLETE, $oneMap), [...$own, $root, $scope, ...$own, ...$own, $root]);
+                    $new = DB::select($this->pageStatement('incompleteRows', $oneMap), [...$own, $root, $scope, $root]);
+                    $this->assertEquals($old, $new);
+                    $deepOld = DB::select($this->sqliteWords(self::OLD_DEEP, $oneMap), [...$own, $scope, ...$own]);
+                    $deepNew = DB::select($this->pageStatement('deepScopeRows', $oneMap), [...$own, $scope]);
+                    $this->assertEquals($deepOld, $deepNew);
+                    $this->assertNotSame([], $deepNew);
+                    $all[] = array_column($new, 'unassigned_count', 'scope_name');
+                }
+            }
+
+            return $all;
+        };
+
+        // One map: R3 is left over at the root, B1 to B3 in Big. Every map: B1 has a district.
+        $this->assertEquals([['Root' => 1, 'Big' => 3], ['Big' => 3], ['Root' => 1, 'Big' => 2], ['Big' => 2]], array_map(function ($rows) {
+            krsort($rows);
+
+            return $rows;
+        }, $compare()));
+
+        // A drawn piece in the map: both statements then answer with no row, as before.
+        $piece = $district($big, 5, []);
+        DB::table('legislature_district_jurisdictions')->insert(['id' => (string) Str::uuid(), 'district_id' => $piece, 'subdivision_id' => (string) Str::uuid()]);
+        $this->assertSame([[], [], [], []], $compare());
+
+        // The reads: the districts once, and each member branch with the condition of its index.
+        foreach (['incompleteRows', 'deepScopeRows'] as $variable) {
+            $this->assertSame(1, substr_count($this->pageStatement($variable, true), 'FROM legislature_districts ld'));
+        }
+        $sql = $this->pageStatement('incompleteRows', true);
+        $this->assertStringContainsString('ldj.jurisdiction_id IS NOT NULL', $sql);
+        $this->assertStringContainsString('ldj.subdivision_id IS NOT NULL', $sql);
     }
 }
