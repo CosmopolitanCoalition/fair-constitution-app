@@ -1,9 +1,17 @@
 # The mass translation run
 
-Last changed 2026-12-23 (wave R, lane run-tooling).
+Last changed 2026-12-24 (lane plan-run).
 
 This page describes the tooling of the mass translation run and the research behind the model of each language.
 The run itself is the operator's order. No command on this page was run against a paid model.
+
+There are two roads. Both use the same masks, the same checks and the same writer.
+
+| Road | Who translates | What it needs | Section |
+|---|---|---|---|
+| By files | Agents of the operator's Claude plan. They only read files and write files. | No key | 2 |
+| By the paid API | The Claude API, called by the tool | A key and `--yes-spend` | 3 |
+
 The page that describes how the app is translated and checked is [`docs/i18n/METHODS.md`](../i18n/METHODS.md).
 
 ## 1. What the run reads
@@ -20,9 +28,62 @@ The root dictionary was outside the run before wave R. It is now a row of `scrip
 A new English JSON catalogue joins the run with one more row in that file. The row gives the name, the English file, the file of a language, and the shape (`flat` or `nested`).
 A text that is in no catalogue file is not in the run. The run reads catalogue files, not code.
 
-Measured on 2026-12-23 at commit `0261478ec` with the dry-run report: 131 catalogues, 50,216 English entries, 75 target languages, 2,341,318 entries to translate.
+Measured on 2026-12-24 with the dry-run report: 137 catalogues, 57,159 English entries, 75 target languages, 2,862,268 entries to translate.
 
-## 2. The commands
+A text is open when the language does not hold it, or when its English changed after its translation (section 7, source marks).
+
+## 2. The road by files
+
+`scripts/i18n/plan_run.py` writes work files and reads answer files. It calls no model.
+
+### The steps for one language
+
+Example: Spanish, every text new. Run from the repository root.
+
+1. Write the work files.
+   `python3 scripts/i18n/plan_run.py export --locale es --force --out storage/app/i18n-plan/es`
+   `--force` takes every text a person has not reviewed, also the texts the language holds now. Without it only the open texts are taken.
+2. Start the translators. Each one reads `instructions.md` once. Then it takes work files. It reads `work/0002.txt` and writes `answers/0002.txt`, and so on. Give each translator its own range of numbers. The model for Spanish is Claude Sonnet 5.6 (section 4).
+3. Take the answers. This can be done at any time and as often as wanted, also while translators write.
+   `python3 scripts/i18n/plan_run.py take --locale es --out storage/app/i18n-plan/es`
+4. Read the state.
+   `python3 scripts/i18n/plan_run.py status --locale es --out storage/app/i18n-plan/es`
+5. `take` writes the refused texts into new work files with the name `NNNN-retry.txt`. Each text has the reason in front of it. Give them to a translator and take again. Repeat until `status` shows open 0 and refused 0.
+6. Read the lists in `reports/`: `english.txt` (text that looks English), `glossary.txt` (a settled term was not found), `button.txt` (a button that grew: look at it on a phone), `refused.txt` (refused three times). They are lists for a person. Nothing in the first three was refused. The glossary list holds many correct texts, because a term can have another meaning in a sentence.
+7. Second reading. It is a new folder.
+   `python3 scripts/i18n/plan_run.py export --locale es --pass second --out storage/app/i18n-plan/es-second`
+   The translators answer with the changes only. A file without a change holds only `END`.
+   `python3 scripts/i18n/plan_run.py take --locale es --out storage/app/i18n-plan/es-second`
+   The proposals go to `storage/app/i18n-review/es/`. No catalogue is written.
+8. Apply the proposals: `python3 scripts/i18n/second_pass.py --locale es --apply --accept-all`, or set `accept` on each one first (section 8).
+9. Do the steps after a run (section 9).
+
+### The files
+
+A full Spanish export was measured on 2026-12-24: 57,060 texts, 288 work files (0002 to 0289), about 5 KB of instructions. 99 texts hold only codes and signs. `take` copies them and no translator sees them.
+
+- A work file holds at most 200 texts and at most a number of characters. The number comes from the script of the language and the token estimates in `model_table.json`, for an answer of about 8,000 tokens. `--chunk` and `--chars` change both.
+- A work line is `17kf Text ## place`. An answer line is `17kf Translated text`. The last line is `END`. The two letters of an id come from the text, so an answer on the wrong line is refused.
+- Word lists (`spoken_words_*`) are in their own files and have their own rules.
+- The folder is under `storage/app`. It is not in git.
+
+### What a fault costs
+
+| Event | Result |
+|---|---|
+| An answer file is missing | The file stays open. `status` names it. |
+| A translator stops in the middle of a file | The texts before the last line count. The last line and the rest go to a retry file. In a second reading the whole file is read again. |
+| An id is missing, doubled, changed or not of the file | Only that text is refused. |
+| In a second reading a line cannot be placed (the answer of another file, or no id) | The whole file is read again. A text that a second-reading answer does not name counts as read, so such a file cannot be trusted. |
+| A file is empty or not text | All its texts go to a retry file. No catalogue changes. |
+| `take` is killed | Each file is written whole. The next `take` reads the file in work again. |
+| `take` runs twice | The second one finds nothing new and changes nothing. |
+| `export` runs twice into one folder | Only texts the folder does not hold are written. A changed English text comes in as new. |
+| A second `take`, or a run of the paid road, on the same language | The second one starts nothing and says so. |
+| A person changed or reviewed a text after the export | The person's text stays. `status` counts it as left alone. |
+| The English changed after the export | The answer is left alone. Run `export` again. |
+
+## 3. The commands of the paid road
 
 All commands run from the repository root.
 
@@ -33,7 +94,8 @@ All commands run from the repository root.
 | The dry-run report | `python3 scripts/i18n/translate_plan.py` | nothing |
 | The lanes of a run | `python3 scripts/i18n/translate_run.py --plan --provider claude` | nothing |
 | A bounded test of one language | `python3 scripts/i18n/translate_catalog.py --locale es --provider claude --limit 200 --yes-spend` | a little |
-| The first pass, all languages | `python3 scripts/i18n/translate_run.py --provider claude --yes-spend` | yes |
+| The first pass, every text new | `python3 scripts/i18n/translate_run.py --provider claude --force --yes-spend` | yes |
+| The first pass, open texts only | `python3 scripts/i18n/translate_run.py --provider claude --yes-spend` | yes |
 | Continue a run | `python3 scripts/i18n/translate_run.py --resume --yes-spend` | yes |
 | The second pass, all languages | `python3 scripts/i18n/translate_run.py --pass second --provider claude --yes-spend` | yes |
 | Apply accepted second-pass proposals | `python3 scripts/i18n/second_pass.py --locale es --apply` | nothing |
@@ -45,7 +107,9 @@ Without the flag the orchestrator starts nothing and says so. The flag is never 
 
 The credentials are the operator's. The Anthropic SDK reads them from the environment. No script holds or prints a key.
 
-## 3. The model of each language
+Without `--force` a run leaves the translations a language holds as they are. A reviewed or locked text is never changed.
+
+## 4. The model of each language
 
 ### The rule
 
@@ -58,8 +122,11 @@ The tooling reads the rule this way:
 3. When no model qualifies, the best model is chosen.
 4. When no number is published for the language, no model is known to qualify. The best model is chosen.
 
-The best model is Claude Fable 5.2. The data file is `scripts/i18n/model_table.json`. The one owner of the rule is `choose()` in `scripts/i18n/model_table.py`.
-The threshold, the price order and the best model are fields of the data file. A change of one field changes every choice.
+**Models in use.** By the operator's order of 2026-12-24 no Mythos or Fable model is used for now. The best model is Claude Opus 5.6.
+Two fields of the `rule` block hold this: `best_model` and `not_used`. To change it back, set `best_model` to `claude-fable-5-2`, empty `not_used`, and run `python3 scripts/i18n/model_table.py --write`. The command sets the choice of every row again.
+
+The data file is `scripts/i18n/model_table.json`. The one owner of the rule is `choose()` in `scripts/i18n/model_table.py`.
+The threshold, the price order and the best model are fields of the data file. After a change of a field run `--write`. The check refuses a table with choices that do not fit the rule.
 
 ### The published numbers
 
@@ -82,14 +149,14 @@ All scores use adaptive thinking at the `max` effort level.
 | Korean | ko | 99.6 | 99.0 | 98.5 | 97.0 | Opus 5.6 |
 | Japanese | ja | 99.5 | 99.0 | 98.7 | 97.4 | Opus 5.6 |
 | Hindi | hi | 99.4 | 99.2 | 98.8 | 96.6 | Opus 5.6 |
-| Bengali | bn | 99.2 | 98.8 | 98.0 | 95.4 | Fable 5.2 |
-| Swahili | sw | 99.2 | 98.4 | 97.7 | 94.0 | Fable 5.2 |
+| Bengali | bn | 99.2 | 98.8 | 98.0 | 95.4 | Opus 5.6 |
+| Swahili | sw | 99.2 | 98.4 | 97.7 | 94.0 | Opus 5.6 |
 
 Haiku 5.5 reaches 99.0 percent in no published row. The rule chooses it for no language.
 
 ### The languages with no published number
 
-62 of the 75 target languages have no published number for these four models. The rule gives Claude Fable 5.2 for each of them.
+62 of the 75 target languages have no published number for these four models. The rule gives Claude Opus 5.6 for each of them.
 
 21 of the 62 are in the Global-MMLU dataset, and the published table does not show their rows:
 Amharic, Czech, Greek, Persian, Filipino, Hebrew, Lithuanian, Malay, Nepali, Dutch, Polish, Romanian, Russian, Sinhala, Somali, Serbian, Swedish, Telugu, Turkish, Ukrainian, Vietnamese.
@@ -127,12 +194,12 @@ These are facts of the source. They are not a recommendation.
 |---|---|---|
 | Claude Haiku 5.5 | 0 | `claude-haiku-5-5` |
 | Claude Sonnet 5.6 | 4 | `claude-sonnet-5-6` |
-| Claude Opus 5.6 | 7 | `claude-opus-5-6` |
-| Claude Fable 5.2 | 64 | `claude-fable-5-2` |
+| Claude Opus 5.6 | 71 | `claude-opus-5-6` |
+| Claude Fable 5.2 | 0 (not in use) | `claude-fable-5-2` |
 
 `--model <id>` on `translate_run.py` or `translate_plan.py` sets one model for every language instead of the table.
 
-## 4. Prices and the dry-run estimate
+## 5. Prices and the dry-run estimate
 
 Source of the prices: [Pricing, Claude Platform documentation](https://platform.claude.com/docs/en/about-claude/pricing), read on 2026-12-23. US dollars per million tokens.
 
@@ -143,18 +210,17 @@ Source of the prices: [Pricing, Claude Platform documentation](https://platform.
 | Claude Opus 5.6 | 4 | 20 | 2 | 10 |
 | Claude Fable 5.2 | 8 | 40 | 4 | 20 |
 
-The dry-run report (`translate_plan.py`) gave these totals on 2026-12-23. It read files only.
+The dry-run report (`translate_plan.py`) gave these totals on 2026-12-24. They hold for the paid road. It read files only.
 
 | Pass | Entries | Requests | Tokens in | Tokens out | Standard price | Batch price |
 |---|---|---|---|---|---|---|
-| First pass | 2,341,318 | 58,573 | 58,788,875 | 99,235,282 | 4,066.48 | 2,033.29 |
-| Second pass, on what the languages hold today | 1,409,090 | 35,267 | 83,560,296 | 10,221,149 | 984.96 | 492.40 |
+| First pass, open texts | 2,862,268 | 71,620 | 72,676,012 | 123,764,186 | 2,706.75 | 1,353.45 |
+| Second pass, on what the languages hold today | 1,408,865 | 35,256 | 83,547,990 | 10,220,038 | 526.27 | 263.19 |
 
 | Model | Languages | First pass, standard price |
 |---|---|---|
-| Claude Fable 5.2 | 64 | 3,788.10 |
-| Claude Opus 5.6 | 7 | 231.00 |
-| Claude Sonnet 5.6 | 4 | 47.38 |
+| Claude Opus 5.6 | 71 | 2,647.64 |
+| Claude Sonnet 5.6 | 4 | 59.11 |
 
 The entry counts are exact. The token counts and the costs are estimates.
 The factors of the estimate are in the `estimate` block of `model_table.json`. They are assumptions, and the block says so:
@@ -165,7 +231,7 @@ After a first pass the second pass reads every entry of every language. Its cost
 
 The run tooling sends standard requests. The batch column shows the price of the same tokens through the Message Batches API. A batch mode is not built.
 
-## 5. How a run is sized
+## 6. How a run of the paid road is sized
 
 No fixed worker count. A lane is one worker process. A worker takes one language through every catalogue.
 
@@ -191,7 +257,11 @@ The same page says a new organization can start in an Evaluation tier with lower
 
 `translate_run.py --plan --provider claude` prints the ceilings of this host and this tier before any run.
 
-## 6. Chunked, resumable, visible
+## 7. Chunked, resumable, visible
+
+**Source marks.** `resources/js/i18n/source/<code>/<catalogue>.txt` keeps one line of 12 characters for each text a tool wrote: a short hash of the key, of the English and of the translation. The lines are sorted, so a change in git shows only the changed texts. When the English of a text changes later, the text is open again without `--force`. A reviewed or locked one is reported and not opened. A text a person wrote since then is left alone. The server text needs no mark, because its key is the English. Translations made before the marks existed have no mark, so a change of their English is not seen until they are translated once more. An import on the translation board of the app writes no mark.
+
+The points below describe the paid road.
 
 - **Chunk.** A request carries at most 40 strings and at most a character budget of English text. The budget is derived from the reply limit of a request. `CGA_TRANSLATE_CHUNK_CHARS` overrides it. Each chunk is written to the catalogue before the next chunk starts. A write replaces the file whole, so a stopped worker never leaves a half-written catalogue. A write that cannot be done ends the worker with an error.
 - **Resume, worker.** A worker skips every key the language holds. A stopped worker loses one chunk at most.
@@ -204,7 +274,7 @@ The same page says a new organization can start in an Evaluation tier with lower
 - **Failure.** Worker output goes to `storage/app/i18n-run/logs/<code>.log`. A worker that ends with a code other than zero marks its language failed. The run then ends with status failed and exit code 1. A worker stops after three provider errors in a row.
 - **Halt.** `--halt` writes a file. Workers stop at the next chunk boundary. No new lane starts. Queued languages stay queued for `--resume`. A parked worker ends with code 75, and its language is recorded as halted.
 
-## 7. The second pass
+## 8. The second pass
 
 `second_pass.py` reads each held translation again with its English.
 It reads a string when the language holds it, a person has not reviewed or locked it, and it differs from the English.
@@ -213,26 +283,60 @@ The model returns only the entries it would change, each with a reason.
 The pass writes no catalogue. It writes proposals to `storage/app/i18n-review/<code>/<catalogue>.json`. Each proposal holds the English, the current text, the proposed text, the reason, the result of the quality gate, and an `accept` field.
 A reviewer sets `accept` to `true` or `false`. A proposal that fails the quality gate is written with `accept: false`.
 
+The road by files uses the same reading marks and the same place for proposals.
+
 `second_pass.py --locale <code> --apply` writes the accepted proposals. `--accept-all` takes every proposal that passes the gate. The apply step calls no model.
 The apply step skips a proposal when the string changed after the proposal was made.
 
 The pass is resumable. It records what it read in `<catalogue>.read.json`. A second run skips those pairs.
 A reply that cannot be used splits the chunk. A pair that gets no usable reply alone goes to the `no_answer` list of the proposals file, for a person.
 
-## 8. Facts for the operator before a paid run
+## 9. After a run
+
+1. `node scripts/i18n/check.mjs --locale es`: the gate for one language, pages and server text. Without `--locale` it reads every language and writes `coverage.json`.
+2. `node scripts/i18n/awaiting.mjs`: writes the list of waiting texts again. The new translations leave the list.
+3. `node scripts/i18n/installer_text.mjs`: writes the texts of the installers (`scripts/install/setup_text.<code>.env`) from the translated `c_installer` catalogue. An installer runs before the app, so it cannot read a catalogue.
+4. `node --experimental-vm-modules --test tests/js/i18n*.test.mjs`.
+5. `npm run build`. The interface shows the new text after a build and an update of the box.
+6. Look at the buttons of `reports/button.txt` on a phone.
+7. Commit the catalogues, `meta/`, `source/`, `awaiting_translation.json`, `coverage.json` and `scripts/install/` together.
+
+## 10. The checks of a text
+
+`qa()` of `translate_catalog.py` with `text_checks.py` holds the checks. Every provider, the road by files, the import and the second pass use them.
+
+| Refused | Reported only |
+|---|---|
+| A lost or changed `{name}`, `:name`, code or citation | The text is the same as the English, or English words are left |
+| Lost plural forms, or a wrong number of forms for the language | A settled term was not found |
+| Text vue-i18n cannot read: a raw `@`, an open brace, a bar that makes a plural | A button that grew |
+| Lost or changed HTML tags, or a `<` that opens broken markup | |
+| A `{brace}` or an `@:link` the English does not have | |
+| A control character, a direction override, a direction sign that does not close | |
+| A marker such as `[0]` that was not put back | |
+| Far too short or far too long | |
+| A button of more than 40 characters and more than four times the English | |
+
+The place of a text (button, link, column) is read from the `.vue` templates. A text the reading does not find has no place, and then the two button checks do not see it.
+
+## 11. Facts for the operator before a paid run
 
 - A model can refuse a request. The worker treats a refusal as a failed batch. The batch is split, and a string that still fails is marked for review. The worker sets no fallback model, because a fallback would use a model the rule did not choose.
-- The quality gate of each string is the same as before: placeholders, tokens, citations and length. A string that fails is not written.
+- A string that fails a check of section 10 is not written.
 - A reviewed or locked string is never changed by either pass.
 - When the account reaches its monthly spend cap, requests fail until the next month or a higher limit (source: the rate limits page above). Each language then stops after three errors and is recorded as failed. `--resume` continues when the account has access again.
 
-## 9. What is not built
+## 12. What is not built
 
 - A Message Batches mode. It would halve the price and would not use the per-minute limits.
 - A second pass through the local Ollama provider. The second pass has the stub provider and the Claude provider.
+- The language package import of the app (`LanguagePackageCatalog.php`) has its own copy of the older checks. It does not have the checks added on 2026-12-24.
+- `awaiting.mjs` lists missing texts. It does not list texts whose English changed. `plan_run.py status` and the dry-run report count them.
 - The language package export (`export_master.py`) does not include the root dictionary. The export keeps its own layout.
 
-## 10. Tests
+## 13. Tests
+
+`tests/js/i18nPlanRun.test.mjs` pins the road by files: the whole road with a double, broken answers, a kill, a second take, the second reading, the source marks, the vue-i18n reading against the real compiler, `check.mjs` on the server text, and the way back to another best model.
 
 `tests/js/i18nRunTooling.test.mjs` pins the table loader, the rule, the dry run, the catalogue join, the resume, the `--yes-spend` path, the second pass, the lock, the halt, and the whole-file writes. Every test uses the stub provider, a recording worker, a client double, or no provider.
-`python3 scripts/i18n/translate_run.py --self-test` pins the lane logic.
+`python3 scripts/i18n/translate_run.py --self-test` pins the lane logic. `translate_catalog.py`, `import_translated.py` and `plan_run.py` have a `--self-test` too.

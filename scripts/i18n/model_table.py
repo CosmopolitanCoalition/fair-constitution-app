@@ -13,6 +13,11 @@ source, and the model the rule gives. A language with no published number says
 so, and the rule gives the best model. This file never invents a number: a
 score is read from the data file and nowhere else.
 
+WHICH MODELS ARE IN USE. rule.not_used of the data file names models that may
+not be chosen, and rule.best_model names the one that stands in when none
+reaches the threshold. Those two fields are the one place. After a change of
+them, --write sets the stored choice of every row again.
+
 ONE OWNER. choose() is the only place the rule is computed. The data file
 stores the chosen model per language so a person can read it; check() refuses a
 stored choice that differs from what choose() gives.
@@ -20,6 +25,7 @@ stored choice that differs from what choose() gives.
 Usage:
   python3 scripts/i18n/model_table.py                 # print the table
   python3 scripts/i18n/model_table.py --check         # exit 1 on any defect
+  python3 scripts/i18n/model_table.py --write         # after a change of the rule block
   python3 scripts/i18n/model_table.py --json          # the resolved choices
   python3 scripts/i18n/model_table.py --locale sw     # one language
 """
@@ -76,6 +82,12 @@ def cheapest_first(table: dict) -> list[str]:
         key=lambda m: (m["output_per_mtok"], m["input_per_mtok"]))]
 
 
+def in_use(table: dict) -> list[str]:
+    """The models the rule may choose, cheapest first: all but rule.not_used."""
+    out = set(table["rule"].get("not_used") or [])
+    return [mid for mid in cheapest_first(table) if mid not in out]
+
+
 def choose(scores: dict, table: dict) -> tuple[str, str]:
     """
     THE RULE. Returns (model id, which branch):
@@ -88,7 +100,7 @@ def choose(scores: dict, table: dict) -> tuple[str, str]:
     best = rule["best_model"]
     if not scores:
         return best, "no_number"
-    for mid in cheapest_first(table):
+    for mid in in_use(table):
         score = scores.get(mid)
         if isinstance(score, (int, float)) and score >= rule["threshold"]:
             return mid, "threshold"
@@ -141,6 +153,11 @@ def check(table: dict, registry_root: Path | None = None) -> list[str]:
         return out
     if rule.get("best_model") not in ids:
         out.append(f"rule.best_model {rule.get('best_model')!r} is not a model of the table")
+    if rule.get("best_model") in (rule.get("not_used") or []):
+        out.append("rule.best_model is also in rule.not_used")
+    for mid in rule.get("not_used") or []:
+        if mid not in ids:
+            out.append(f"rule.not_used names {mid!r}, which is not a model of the table")
     if rule.get("cheapest_first") != cheapest_first(table):
         out.append("rule.cheapest_first does not match the order of the prices")
     for key, src in sources.items():
@@ -188,6 +205,21 @@ def check(table: dict, registry_root: Path | None = None) -> list[str]:
         for code in sorted(have - set(targets)):
             out.append(f"{code}: a row for a language that is not a target of the registry")
     return out
+
+
+def rewrite(table: dict) -> int:
+    """Set the stored choice, and its reason, of every row from the rule. Gives
+    the number of rows that changed."""
+    changed = 0
+    limit = f"{table['rule']['threshold']:g} percent"
+    for row in (table.get("languages") or {}).values():
+        mid, branch = choose(row.get("scores") or {}, table)
+        reason = {"threshold": f"Cheapest model in use at {limit} or above in the published table.",
+                  "best": f"No model in use reaches {limit} in the published table. The rule gives the best model.",
+                  }.get(branch, row.get("reason"))
+        changed += (row.get("chosen"), row.get("reason")) != (mid, reason)
+        row.update({"chosen": mid, "reason": reason})
+    return changed
 
 
 # ─── Estimates (the dry run and the lane sizing; never a bill) ───────────────
@@ -329,6 +361,7 @@ def print_table(table: dict, only: str | None = None) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="The per-language model table of the translation run.")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--write", action="store_true", help="set the stored choices from the rule block")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--locale")
     ap.add_argument("--table", help="another table file (for tests)")
@@ -339,6 +372,15 @@ def main() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"cannot read the model table: {exc}")
         return 1
+    if args.write:
+        changed = rewrite(raw)
+        problems = check(raw, registry_root=HERE.parents[1])
+        if not problems:
+            path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        for line in problems:
+            print(f"  defect: {line}")
+        print("nothing written" if problems else f"{changed} rows changed")
+        return 1 if problems else 0
     problems = check(raw, registry_root=HERE.parents[1])
     if args.check:
         for line in problems:
