@@ -89,7 +89,8 @@
   },
   "ap_jeopardy_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lo hace\" had no clear verb to refer to after a passive sentence."
   },
   "ap_launch": {
     "status": "machine",
@@ -413,7 +414,8 @@
   },
   "cr_panel": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conoce el caso\" is legal jargon and reads as \"knows the case\"."
   },
   "cr_panel_none": {
     "status": "machine",
@@ -841,7 +843,8 @@
   },
   "jy_launch": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sirva con una guía\" reads as serving food or being useful."
   },
   "jy_learn": {
     "status": "machine",
@@ -913,7 +916,8 @@
   },
   "jy_other_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Integró el jurado\" means that the judge was a member of the jury."
   },
   "jy_other_vote": {
     "status": "machine",
@@ -945,11 +949,13 @@
   },
   "jy_q4_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cobertura\" alone does not say news coverage."
   },
   "jy_q4_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cobertura\" alone does not say news coverage."
   },
   "jy_q5_h": {
     "status": "machine",
@@ -997,7 +1003,8 @@
   },
   "jy_q_record_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Jurado integrado\" is not understood as a seated juror."
   },
   "jy_q_room": {
     "status": "machine",
@@ -1025,7 +1032,8 @@
   },
   "jy_screen_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Integra el jurado\" means that the judge is a member of the jury."
   },
   "jy_seated_h": {
     "status": "machine",
@@ -1033,7 +1041,8 @@
   },
   "jy_seated_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Integró el jurado\" means that the judge was a member of the jury."
   },
   "jy_seated_say": {
     "status": "machine",
@@ -1065,7 +1074,8 @@
   },
   "jy_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sirva en un jurado\" is a literal copy of \"serve\"."
   },
   "jy_verdict_h": {
     "status": "machine",
@@ -1077,7 +1087,8 @@
   },
   "jy_verdict_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De acuerdo como uno solo\" is a literal phrase; the meaning is unanimity."
   },
   "jy_vote_h": {
     "status": "machine",
@@ -1085,7 +1096,8 @@
   },
   "jy_vote_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Jurado integrado\" is not understood as a seated juror."
   },
   "jy_vote_opt_guilty": {
     "status": "machine",
@@ -1113,7 +1125,8 @@
   },
   "jy_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le cuesta ninguna tarifa\" is not natural Spanish."
   },
   "jy_what_say": {
     "status": "machine",
@@ -1133,7 +1146,8 @@
   },
   "lr_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tres preguntas terminan esta guía\" is a literal, unnatural phrase."
   },
   "lr_check_say": {
     "status": "machine",
@@ -1273,7 +1287,8 @@
   },
   "wt_after_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Retoma la palabra\" says that the judge takes the floor, not that he gives it back."
   },
   "wt_check_h": {
     "status": "machine",
@@ -1417,6 +1432,7 @@
   },
   "wt_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word order \"sala en vivo del tribunal de un caso\" was garbled."
   }
 }

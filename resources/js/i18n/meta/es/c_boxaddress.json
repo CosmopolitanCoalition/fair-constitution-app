@@ -5,7 +5,8 @@
   },
   "note_localhost_only": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is equipo."
   },
   "qr_label": {
     "status": "machine",

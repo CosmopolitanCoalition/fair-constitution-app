@@ -97,11 +97,13 @@
   },
   "add_task_day_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"¿Tiene un día?\" is a literal phrase."
   },
   "add_task_day_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Matches the question about the date."
   },
   "add_task_day_no_d": {
     "status": "machine",
@@ -109,11 +111,13 @@
   },
   "add_task_day_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"¿Tiene un día la tarea?\" is a literal phrase."
   },
   "add_task_day_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sí, un día\" does not answer the question naturally."
   },
   "add_task_day_yes_d": {
     "status": "machine",
@@ -649,7 +653,8 @@
   },
   "spoken_loop_date": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Spanish says the day before the month."
   },
   "spoken_loop_dictate_empty": {
     "status": "machine",
@@ -797,7 +802,8 @@
   },
   "spoken_page_help_more": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The second and third commands had changed into orders to the person instead of words to say."
   },
   "spoken_page_none_seen": {
     "status": "machine",

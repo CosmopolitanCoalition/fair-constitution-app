@@ -41,7 +41,8 @@
   },
   "choice_home": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The choice is about the box, not about the person staying at home."
   },
   "choice_open_ports": {
     "status": "machine",
@@ -273,7 +274,8 @@
   },
   "state_pass": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state describes a check (la comprobación), which is feminine."
   },
   "state_running": {
     "status": "machine",
@@ -325,7 +327,8 @@
   },
   "way_reachable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ya se puede llegar\" is an incomplete literal phrase."
   },
   "way_tunnel": {
     "status": "machine",

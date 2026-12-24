@@ -41,7 +41,8 @@
   },
   "bl_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Introducido por\" is a literal copy; a bill is \"presentado\"."
   },
   "bl_challenged_closed": {
     "status": "machine",
@@ -57,15 +58,18 @@
   },
   "bl_cultural_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"El honor\" is personal honour; an award is \"la distinción\"."
   },
   "bl_empty_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Introducir un proyecto de ley\" is a literal copy; Spanish says \"presentar\"."
   },
   "bl_empty_reader": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Introducir un proyecto de ley\" is a literal copy; Spanish says \"presentar\"."
   },
   "bl_empty_title": {
     "status": "machine",
@@ -113,7 +117,8 @@
   },
   "bl_hint_setting_locked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Locked\" means it cannot be switched here; \"fijado\" reads as \"set by law\" on these pages."
   },
   "bl_hint_text": {
     "status": "machine",
@@ -133,11 +138,13 @@
   },
   "bl_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"presentado\", and the old order tied \"when it is introduced\" to the disputes."
   },
   "bl_intro_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"presentado\", not \"introducido\"."
   },
   "bl_law": {
     "status": "machine",
@@ -193,7 +200,8 @@
   },
   "bl_refused_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A value or bill is refused: \"rechazo\"; \"negativa\" is a person's refusal to do something."
   },
   "bl_scope_default": {
     "status": "machine",
@@ -209,11 +217,13 @@
   },
   "bl_who_may": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"presentado\", not \"introducido\"."
   },
   "cd_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"El proyecto de ley se informa\" and \"proyecto informado\" are not natural Spanish."
   },
   "cd_agenda": {
     "status": "machine",
@@ -1205,7 +1215,8 @@
   },
   "ov_designate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The person presides over one case; \"presidente\" is the title of the Speaker or a chair."
   },
   "ov_designate_aria": {
     "status": "machine",
@@ -1433,7 +1444,8 @@
   },
   "pd_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Comprueba la ley con la constitución\" is wrong Spanish, and \"ambas\" had no noun."
   },
   "pd_all": {
     "status": "machine",
@@ -1761,7 +1773,8 @@
   },
   "rf_results_empty_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ballot\" is the whole vote here; \"contar la papeleta\" means counting one paper."
   },
   "rf_results_title": {
     "status": "machine",
@@ -1921,7 +1934,8 @@
   },
   "sp_own_case": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Usted es el sujeto de este caso\" is an unnatural literal phrase."
   },
   "sp_preside": {
     "status": "machine",
@@ -1961,7 +1975,8 @@
   },
   "sp_rule_ties": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un empate roto\" is a literal phrase, and the same page already says \"resolver\" a tie."
   },
   "sp_speaker": {
     "status": "machine",
@@ -1981,7 +1996,8 @@
   },
   "st_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The refusal of a value is \"rechazo\", matching \"se rechaza\"."
   },
   "st_after": {
     "status": "machine",
@@ -2089,7 +2105,8 @@
   },
   "st_propose_one": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is a button, so it needs the verb."
   },
   "st_propose_title": {
     "status": "machine",

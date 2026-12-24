@@ -61,7 +61,8 @@
   },
   "actions.col_enacting_act": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The enacting act approved the line; \"Ley habilitante\" is the enabling act, another thing on this page."
   },
   "actions.col_investigation": {
     "status": "machine",
@@ -145,7 +146,8 @@
   },
   "actions.enabling_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A charter act founds the department; \"estatutaria\" is another kind of law."
   },
   "actions.enabling_label": {
     "status": "machine",
@@ -193,7 +195,8 @@
   },
   "actions.investigations_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The findings of an investigation are \"conclusiones\" in the same text, not a court finding."
   },
   "actions.investigations_title": {
     "status": "machine",
@@ -213,7 +216,8 @@
   },
   "actions.no_appropriations": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La asignación es una ley\" is an unnatural literal phrase."
   },
   "actions.no_investigations": {
     "status": "machine",
@@ -241,7 +245,8 @@
   },
   "actions.not_issued_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"del registro abajo\" is bad grammar."
   },
   "actions.not_issued_title": {
     "status": "machine",
@@ -625,7 +630,8 @@
   },
   "advocate_console.register_to_file": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "advocate_console.registered_advocate": {
     "status": "machine",
@@ -657,7 +663,8 @@
   },
   "advocate_console.select_case": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page uses \"Seleccionar\" and \"Caso seleccionado\" for this."
   },
   "advocate_console.select_case_aria": {
     "status": "machine",
@@ -741,7 +748,8 @@
   },
   "case_detail.appeal_filing_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Una parte de este fallo\" reads as a portion of the judgement."
   },
   "case_detail.appeal_of_before": {
     "status": "machine",
@@ -757,7 +765,8 @@
   },
   "case_detail.appeal_reason": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Solo una parte de este caso\" reads as a portion of the case."
   },
   "case_detail.appeal_submit": {
     "status": "machine",
@@ -817,7 +826,8 @@
   },
   "case_detail.col_exhibit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An exhibit is not always a document, and the same page says \"Pruebas\"."
   },
   "case_detail.col_filed_by": {
     "status": "machine",
@@ -837,7 +847,8 @@
   },
   "case_detail.court_actions_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentando\" had no object and \"avanza el registro\" is unnatural."
   },
   "case_detail.court_actions_title": {
     "status": "machine",
@@ -877,11 +888,13 @@
   },
   "case_detail.dj_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"al presentar\" had no object."
   },
   "case_detail.dj_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The flag forbids double jeopardy; the old text said the opposite of the rest of the page."
   },
   "case_detail.evidence_caption": {
     "status": "machine",
@@ -909,11 +922,13 @@
   },
   "case_detail.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"avanza el registro\" is unnatural."
   },
   "case_detail.issue_sentence": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sentencia\" is the judgement in Spanish; a sentencing order sets the penalty."
   },
   "case_detail.issue_warrant": {
     "status": "machine",
@@ -933,7 +948,8 @@
   },
   "case_detail.jury_pending_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The bench is constituted, not the judges."
   },
   "case_detail.jury_pending_title": {
     "status": "machine",
@@ -1013,7 +1029,8 @@
   },
   "case_detail.opinion_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing before \"Art.\"."
   },
   "case_detail.opinion_before": {
     "status": "machine",
@@ -1029,7 +1046,8 @@
   },
   "case_detail.opinion_commentary_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing before \"Art.\"."
   },
   "case_detail.opinion_concurrence": {
     "status": "machine",
@@ -1057,7 +1075,8 @@
   },
   "case_detail.opinion_tracker_link": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing before \"Art.\"."
   },
   "case_detail.opt_admit": {
     "status": "machine",
@@ -1105,7 +1124,8 @@
   },
   "case_detail.panel_pending_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The bench is constituted, not the judges."
   },
   "case_detail.panel_pending_title": {
     "status": "machine",
@@ -1121,7 +1141,8 @@
   },
   "case_detail.proceedings_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"avanza el caso\" is unnatural."
   },
   "case_detail.proceedings_title": {
     "status": "machine",
@@ -1205,15 +1226,18 @@
   },
   "case_detail.sentence_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sentencia\" is the judgement in Spanish; a sentencing order sets the penalty."
   },
   "case_detail.sentence_terms_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sentencia\" is the judgement in Spanish; these are the terms of the penalty."
   },
   "case_detail.sev_major": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rest of the page says \"grandes cuestiones constitucionales\", and \"grave\" is another option in this list."
   },
   "case_detail.sev_minor": {
     "status": "machine",
@@ -1221,7 +1245,8 @@
   },
   "case_detail.sev_moderate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes the severity (gravedad), which is feminine."
   },
   "case_detail.sev_serious": {
     "status": "machine",
@@ -1229,7 +1254,8 @@
   },
   "case_detail.severity_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presenta\" needs an object in Spanish."
   },
   "case_detail.severity_label": {
     "status": "machine",
@@ -1325,7 +1351,8 @@
   },
   "case_docket.about_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing before \"Art.\"."
   },
   "case_docket.available_to": {
     "status": "machine",
@@ -1401,7 +1428,8 @@
   },
   "case_docket.confirm_residency_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "case_docket.confirm_residency_link": {
     "status": "machine",
@@ -1409,7 +1437,8 @@
   },
   "case_docket.confirm_residency_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "case_docket.conflict_body": {
     "status": "machine",
@@ -1429,7 +1458,8 @@
   },
   "case_docket.courts_span": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "case_docket.docket_caption": {
     "status": "machine",
@@ -1457,7 +1487,8 @@
   },
   "case_docket.filing_intro_3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without an object the text read as \"introduce yourself\"."
   },
   "case_docket.filing_intro_scale": {
     "status": "machine",
@@ -1473,11 +1504,13 @@
   },
   "case_docket.intro_aggregate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "case_docket.intro_single": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cuestiones constitucionales en pleno\" has no meaning, and \"presentar\" needs an object."
   },
   "case_docket.judiciary_home": {
     "status": "machine",
@@ -1493,7 +1526,8 @@
   },
   "case_docket.no_cases": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" had no object, so \"cualquier persona\" read as its object."
   },
   "case_docket.no_courts": {
     "status": "machine",
@@ -1657,7 +1691,8 @@
   },
   "cgc_detail.grounds_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text read as \"ethics of good faith\", and this is not a court finding."
   },
   "cgc_detail.grounds_label": {
     "status": "machine",
@@ -1889,7 +1924,8 @@
   },
   "co_determination.choose_org": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It follows \"Puede explorar la escala de arriba o\", so it needs the infinitive."
   },
   "co_determination.col_entity": {
     "status": "machine",
@@ -1929,7 +1965,8 @@
   },
   "co_determination.enacted_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a setting value (valor), which is masculine."
   },
   "co_determination.explore_gloss": {
     "status": "machine",
@@ -2089,11 +2126,13 @@
   },
   "constitutional_challenge.file_cite_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sin motivo de admisibilidad\" reads as \"with no reason to admit it\"."
   },
   "constitutional_challenge.file_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "constitutional_challenge.file_submit": {
     "status": "machine",
@@ -2105,7 +2144,8 @@
   },
   "constitutional_challenge.impede_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "constitutional_challenge.impede_label": {
     "status": "machine",
@@ -2121,7 +2161,8 @@
   },
   "constitutional_challenge.jurisdiction_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presenta\" needs an object in Spanish."
   },
   "constitutional_challenge.jurisdiction_option": {
     "status": "machine",
@@ -2153,7 +2194,8 @@
   },
   "department_reporting.about_chip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"exceder\" needs an object; the reflexive form is correct here."
   },
   "department_reporting.appointment_note": {
     "status": "machine",
@@ -2205,7 +2247,8 @@
   },
   "department_reporting.enabling_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Charter is \"carta constitutiva\" on this page; \"estatutaria\" is another kind of law."
   },
   "department_reporting.enabling_label": {
     "status": "machine",
@@ -2237,7 +2280,8 @@
   },
   "department_reporting.kind_periodic": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vencida\" means overdue; the obligation is only due."
   },
   "department_reporting.kind_special": {
     "status": "machine",
@@ -2405,7 +2449,8 @@
   },
   "department_reporting.stat_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file uses \"rol\" for role everywhere else."
   },
   "department_reporting.stat_seat": {
     "status": "machine",
@@ -2489,7 +2534,8 @@
   },
   "departments.create_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"carta\" alone reads as a letter; the file says \"carta constitutiva\" elsewhere."
   },
   "departments.create_cite": {
     "status": "machine",
@@ -2517,7 +2563,8 @@
   },
   "departments.introduce_bill": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"proyecto de ley\"; \"proyecto\" alone is any project."
   },
   "departments.lifecycle_cite_after": {
     "status": "machine",
@@ -2533,7 +2580,8 @@
   },
   "departments.no_civil": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cartas\" alone reads as letters."
   },
   "departments.no_departments_body": {
     "status": "machine",
@@ -2569,7 +2617,8 @@
   },
   "departments.removal_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence continues with \"mayoría ordinaria\"; a removal is decided by a majority, it is not one."
   },
   "departments.removal_cite": {
     "status": "machine",
@@ -2773,7 +2822,8 @@
   },
   "election_detail.intro_place_adm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un {adm}\" is wrong for feminine place types such as \"provincia\" or \"ciudad\"."
   },
   "election_detail.lifecycle_title": {
     "status": "machine",
@@ -2853,7 +2903,8 @@
   },
   "election_detail.races_gloss_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It follows \"antes de que\", which requires the subjunctive."
   },
   "election_detail.races_gloss_before": {
     "status": "machine",
@@ -2957,7 +3008,8 @@
   },
   "executive_home.all_departments_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The singular form had a plural phrase."
   },
   "executive_home.chamber_record": {
     "status": "machine",
@@ -3181,7 +3233,8 @@
   },
   "executive_home.workspace_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are places, not represented persons."
   },
   "judiciary_home.about_body": {
     "status": "machine",
@@ -3257,7 +3310,8 @@
   },
   "judiciary_home.effective_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vigente el\" means in force on that one day; the text gives the start date."
   },
   "judiciary_home.enacted_at": {
     "status": "machine",
@@ -3269,11 +3323,13 @@
   },
   "judiciary_home.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents are places, and \"consent vote\" had lost its name."
   },
   "judiciary_home.judges_on_bench": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"juez{s}\" shows the misspelled word \"juezs\"."
   },
   "judiciary_home.judges_on_bench_n": {
     "status": "machine",
@@ -3321,7 +3377,8 @@
   },
   "judiciary_home.nomination_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb was wrong for one seat and \"por {mode}\" does not fit the inserted phrases."
   },
   "judiciary_home.nomination_intro_after": {
     "status": "machine",
@@ -3329,7 +3386,8 @@
   },
   "judiciary_home.nomination_intro_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"por {mode}\" does not fit the inserted phrases such as \"igual número de cada jurisdicción constituyente\"."
   },
   "judiciary_home.other_courts": {
     "status": "machine",
@@ -3341,7 +3399,8 @@
   },
   "judiciary_home.panels_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cuestiones mayores\" is a literal phrase that is not natural."
   },
   "judiciary_home.propose_creation": {
     "status": "machine",
@@ -3365,7 +3424,8 @@
   },
   "judiciary_home.subject": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject a court deals with is its \"materia\"; \"asunto\" is a single matter."
   },
   "judiciary_home.supermajority_gloss": {
     "status": "machine",
@@ -3625,7 +3685,8 @@
   },
   "maps.new_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote is not \"adopted\" in Spanish; the vote approves the map."
   },
   "maps.new_org": {
     "status": "machine",
@@ -3973,7 +4034,8 @@
   },
   "org_detail.f_nomination_window": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is a field label for a duration, not a command to open; \"ordenación\" is not the name of the ranked vote."
   },
   "org_detail.f_purpose": {
     "status": "machine",
@@ -4105,7 +4167,8 @@
   },
   "org_detail.nomination_gloss_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ordenación\" does not tell the reader that this is the ranked vote."
   },
   "org_detail.nomination_gloss_2": {
     "status": "machine",
@@ -4277,7 +4340,8 @@
   },
   "org_detail.struct_sole": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A sole ownership structure is \"individual\"; \"único\" means unique."
   },
   "org_detail.struct_stock": {
     "status": "machine",
@@ -4441,7 +4505,8 @@
   },
   "registry.confirm_residency_link": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is a link that acts, and the other links use the infinitive."
   },
   "registry.confirm_residency_title": {
     "status": "machine",
@@ -4849,11 +4914,13 @@
   },
   "transfers_conversions.intro_cgc_bill": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"proyecto de ley\"."
   },
   "transfers_conversions.intro_monopoly_bill": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"proyecto de ley\"."
   },
   "transfers_conversions.judicial_path_badge": {
     "status": "machine",

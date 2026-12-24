@@ -41,7 +41,8 @@
   },
   "invite_share": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{space} is \"salón\" or \"plaza\", so \"este {space}\" had the wrong gender"
   },
   "invite_title": {
     "status": "machine",

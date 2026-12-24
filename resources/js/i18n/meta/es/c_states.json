@@ -45,7 +45,8 @@
   },
   "case.appealed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Stray \"a\" before the word."
   },
   "case.closed": {
     "status": "machine",
@@ -69,7 +70,8 @@
   },
   "case.heard": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A case is not \"oído\" in Spanish; it is seen in a hearing."
   },
   "case.jury_empaneled": {
     "status": "machine",
@@ -105,19 +107,23 @@
   },
   "constitutional_challenge.amended_by_legislature": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong gender: the law and the challenge (impugnación) are feminine."
   },
   "constitutional_challenge.closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong gender: a challenge is \"una impugnación\"."
   },
   "constitutional_challenge.dismissed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong gender: a challenge is \"una impugnación\"."
   },
   "constitutional_challenge.filed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong gender: a challenge is \"una impugnación\"."
   },
   "constitutional_challenge.finding_issued": {
     "status": "machine",
@@ -257,7 +263,8 @@
   },
   "motion.submitted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A motion is \"presentada\"; \"enviada\" means sent."
   },
   "motion.voted": {
     "status": "machine",

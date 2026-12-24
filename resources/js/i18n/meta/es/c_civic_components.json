@@ -113,7 +113,8 @@
   },
   "invite_button.custom_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text means \"night team\"; the English is a night for the team."
   },
   "invite_button.custom_label": {
     "status": "machine",
@@ -245,7 +246,8 @@
   },
   "stage_bars.empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A future event with \"cuando\" and the subjunctive needs the future tense."
   },
   "stage_bars.to_review": {
     "status": "machine",
@@ -261,7 +263,8 @@
   },
   "sync_progress.importing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Importando la base a la base de datos\" repeats \"base\" and is not clear."
   },
   "sync_progress.leave_note": {
     "status": "machine",

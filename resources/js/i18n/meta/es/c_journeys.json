@@ -25,7 +25,8 @@
   },
   "become-a-resident.step.1.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de origen\" means where the person comes from, not where the person lives."
   },
   "become-a-resident.step.2.label": {
     "status": "machine",
@@ -921,11 +922,13 @@
   },
   "public-service.step.0.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An act that is a law is \"ley\"."
   },
   "public-service.step.0.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill becomes a law, \"ley\", not an \"acto\"."
   },
   "public-service.step.1.label": {
     "status": "machine",
@@ -1009,7 +1012,8 @@
   },
   "start-org.step.1.label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "start-org.step.1.what": {
     "status": "machine",
@@ -1017,7 +1021,8 @@
   },
   "start-org.step.1.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"carta\" alone reads as a letter."
   },
   "start-org.step.2.label": {
     "status": "machine",
@@ -1061,7 +1066,8 @@
   },
   "start-org.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"redacte la carta\" reads as write the letter."
   },
   "stipend-and-tax.earn": {
     "status": "machine",

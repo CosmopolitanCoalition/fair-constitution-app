@@ -41,7 +41,8 @@
   },
   "broadcast.go": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Salir\" on a button reads as \"leave\"; the button starts the live stream."
   },
   "broadcast.landscape": {
     "status": "machine",
@@ -157,7 +158,8 @@
   },
   "call_not_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The floor of a hearing is the right to speak, not the full chamber (\"pleno\")."
   },
   "call_witness": {
     "status": "machine",
@@ -337,7 +339,8 @@
   },
   "institution.read_only_public_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The floor is the right to speak here, not the full chamber."
   },
   "institution_intro": {
     "status": "machine",
@@ -513,7 +516,8 @@
   },
   "show_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button shows the layout of the room, also for boards and courts; \"pleno\" is the full chamber."
   },
   "show_list": {
     "status": "machine",
@@ -529,7 +533,8 @@
   },
   "sign_in_hand": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive, as the other sign-in button does."
   },
   "sign_in_to_join": {
     "status": "machine",

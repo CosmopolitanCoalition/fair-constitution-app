@@ -69,7 +69,8 @@
   },
   "cert_candidate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"motivo\" reads as a reason to act, not as the ground for the check."
   },
   "cert_candidate_say": {
     "status": "machine",
@@ -153,7 +154,8 @@
   },
   "cert_count_round_elect": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"elegido\" after a name marker is wrong when the person is a woman."
   },
   "cert_count_round_out": {
     "status": "machine",
@@ -209,7 +211,8 @@
   },
   "cert_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same guide calls this body \"junta directiva electoral\"."
   },
   "cert_place": {
     "status": "machine",
@@ -437,7 +440,8 @@
   },
   "eo_answer_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Strike and revoke are two different acts and had one word."
   },
   "eo_answer_say": {
     "status": "machine",
@@ -601,7 +605,8 @@
   },
   "eo_office_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Seat is \"escaño\" in the rest of the guide, and \"su\" was unclear."
   },
   "eo_place": {
     "status": "machine",
@@ -617,7 +622,8 @@
   },
   "eo_pub_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Seat is \"escaño\" in the rest of the guide."
   },
   "eo_pub_record": {
     "status": "machine",
@@ -633,7 +639,8 @@
   },
   "eo_pub_strike": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Strike is \"anular\"; \"revocar\" is what the executive does with its own order."
   },
   "eo_published_h": {
     "status": "machine",
@@ -661,7 +668,8 @@
   },
   "eo_q_elections": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"alcanzar\" for \"reach\" reads as \"achieve\"."
   },
   "eo_q_elections_emergency": {
     "status": "machine",
@@ -681,7 +689,8 @@
   },
   "eo_q_reach_law": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"una carta\" alone reads as a letter."
   },
   "eo_q_who": {
     "status": "machine",
@@ -697,11 +706,13 @@
   },
   "eo_reach_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"alcanzar\" for \"reach\" reads as \"achieve\"."
   },
   "eo_reach_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"alcanza las elecciones\" is a literal phrase with the wrong sense."
   },
   "eo_reach_say": {
     "status": "machine",
@@ -721,7 +732,8 @@
   },
   "eo_state_delegated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"delegó este Ejecutivo\" says that the executive itself was handed over."
   },
   "eo_state_elected": {
     "status": "machine",
@@ -729,7 +741,8 @@
   },
   "eo_state_other": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An executive is not \"delegado\"; same wording as the delegated state."
   },
   "eo_title": {
     "status": "machine",
@@ -837,7 +850,8 @@
   },
   "org_delegate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"terminarla\" reads as completing the task."
   },
   "org_delegate_say": {
     "status": "machine",
@@ -897,7 +911,8 @@
   },
   "org_helper_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"terminar la tarea\" reads as completing the task, not as ending the person's permission."
   },
   "org_helper_say": {
     "status": "machine",
@@ -917,7 +932,8 @@
   },
   "org_helper_who_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The personal \"a\" was missing."
   },
   "org_helper_who_lede": {
     "status": "machine",
@@ -1065,7 +1081,8 @@
   },
   "org_q_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One does not \"ocupa\" a board in Spanish."
   },
   "org_q_board_founder": {
     "status": "machine",
@@ -1149,7 +1166,8 @@
   },
   "org_staff_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"terminar una tarea\" reads as completing it; \"junta directiva\" is the settled term."
   },
   "org_staff_say": {
     "status": "machine",
@@ -1489,7 +1507,8 @@
   },
   "pb_move_carry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two subjects need plural verbs."
   },
   "pb_none": {
     "status": "machine",

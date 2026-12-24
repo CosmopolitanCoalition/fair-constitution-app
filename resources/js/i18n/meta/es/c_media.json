@@ -61,7 +61,8 @@
   },
   "line.off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "it describes the captions (plural), as \"enlazados\" beside it does"
   },
   "line.unlinked": {
     "status": "machine",
@@ -93,7 +94,8 @@
   },
   "port_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Coalition\" was left in English; the file says \"Coalición\" elsewhere"
   },
   "poster_label": {
     "status": "machine",
@@ -349,7 +351,8 @@
   },
   "video.remove-role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"función\" reads as a feature; the app says \"rol\""
   },
   "video.resources": {
     "status": "machine",
@@ -357,7 +360,8 @@
   },
   "video.role-history": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"funciones\" reads as features; the app says \"roles\""
   },
   "video.scaling-co-determination": {
     "status": "machine",

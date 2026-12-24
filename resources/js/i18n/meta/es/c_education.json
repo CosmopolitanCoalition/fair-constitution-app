@@ -29,7 +29,8 @@
   },
   "education_auth_login.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Key\" is a thing that opens here, so \"llave\", not the secret \"clave\"."
   },
   "education_auth_operator_login.learn": {
     "status": "machine",
@@ -137,7 +138,8 @@
   },
   "education_civic_commons_halls.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hall\" is \"sala\" on this page; \"audiencia\" is a hearing."
   },
   "education_civic_commons_halls.s2_detail": {
     "status": "machine",
@@ -261,7 +263,8 @@
   },
   "education_civic_identity_verification.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un formulario que lleve derechos\" is a literal phrase without meaning in Spanish."
   },
   "education_civic_journey.learn": {
     "status": "machine",
@@ -457,7 +460,8 @@
   },
   "education_civic_petitions.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The citation is the subject and needs its article."
   },
   "education_civic_public_square.learn": {
     "status": "machine",
@@ -506,7 +510,8 @@
   },
   "education_civic_relocation.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La residencia continuada la confirma allí\" is circular and unclear."
   },
   "education_civic_relocation.s2_do": {
     "status": "machine",
@@ -526,7 +531,8 @@
   },
   "education_civic_residency.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"separa a usted\" lacks the obligatory pronoun."
   },
   "education_civic_residency.s1_detail": {
     "status": "machine",
@@ -538,7 +544,8 @@
   },
   "education_civic_residency.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se registra\" says that the device signs up; it sends pings."
   },
   "education_civic_residency.s2_do": {
     "status": "machine",
@@ -562,7 +569,8 @@
   },
   "education_civic_residency.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The citation is the subject and needs its article."
   },
   "education_civic_rooms.learn": {
     "status": "machine",
@@ -570,7 +578,8 @@
   },
   "education_civic_rooms.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"solo decide quién es miembro\" says that the conversation decides the members."
   },
   "education_civic_rooms.s1_do": {
     "status": "machine",
@@ -578,7 +587,8 @@
   },
   "education_civic_rooms.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Una persona forma un mensaje directo\" is a literal phrase without sense."
   },
   "education_civic_rooms.s2_do": {
     "status": "machine",
@@ -630,7 +640,8 @@
   },
   "education_economy_agreement_detail.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se registra contra su identidad\" is a literal phrase that reads as hostile."
   },
   "education_economy_agreement_detail.s2_do": {
     "status": "machine",
@@ -638,7 +649,8 @@
   },
   "education_economy_agreement_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A clause cannot itself \"renunciar\" to a right; a person does."
   },
   "education_economy_agreement_detail.s3_do": {
     "status": "machine",
@@ -654,7 +666,8 @@
   },
   "education_economy_agreements.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"renunciar un derecho\" lacks its preposition, and a clause does not renounce."
   },
   "education_economy_agreements.s1_detail": {
     "status": "machine",
@@ -666,7 +679,8 @@
   },
   "education_economy_agreements.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"contrato de un solo lado\" is an unnatural literal phrase."
   },
   "education_economy_agreements.s2_do": {
     "status": "machine",
@@ -690,7 +704,8 @@
   },
   "education_economy_agreements.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"contrato de un solo lado\" is an unnatural literal phrase."
   },
   "education_economy_exchange.learn": {
     "status": "machine",
@@ -742,7 +757,8 @@
   },
   "education_economy_help.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"invitar ofertas\" is not Spanish."
   },
   "education_economy_help.s2_do": {
     "status": "machine",
@@ -750,7 +766,8 @@
   },
   "education_economy_help.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"elige a quien ayudará\" says that the requester gives the help."
   },
   "education_economy_help.s3_do": {
     "status": "machine",
@@ -766,7 +783,8 @@
   },
   "education_economy_help_detail.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"elige a quien ayudará\" says that the requester gives the help."
   },
   "education_economy_help_detail.s1_detail": {
     "status": "machine",
@@ -830,7 +848,8 @@
   },
   "education_economy_home.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"No hay pago para ejercer\" is unclear and can read as \"nobody is paid\"."
   },
   "education_economy_joint_ledgers.learn": {
     "status": "machine",
@@ -846,7 +865,8 @@
   },
   "education_economy_joint_ledgers.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A clause cannot itself \"renunciar\" to a right."
   },
   "education_economy_joint_ledgers.s2_do": {
     "status": "machine",
@@ -882,7 +902,8 @@
   },
   "education_economy_listing_detail.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se registra contra el anuncio\" is a literal phrase."
   },
   "education_economy_listing_detail.s2_do": {
     "status": "machine",
@@ -890,7 +911,8 @@
   },
   "education_economy_listing_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A clause cannot itself \"renunciar\" to a right."
   },
   "education_economy_listing_detail.s3_do": {
     "status": "machine",
@@ -906,7 +928,8 @@
   },
   "education_economy_marketplace.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ninguno\" does not agree with the list of feminine and masculine nouns."
   },
   "education_economy_marketplace.s1_detail": {
     "status": "machine",
@@ -926,7 +949,8 @@
   },
   "education_economy_marketplace.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"contra el anuncio\" and \"contrato de un solo lado\" are unnatural literal phrases."
   },
   "education_economy_marketplace.s3_do": {
     "status": "machine",
@@ -978,19 +1002,23 @@
   },
   "education_economy_request_detail.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The work pages call an application \"postulación\"; \"solicitud\" is a request for help there."
   },
   "education_economy_request_detail.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The work pages call an application \"postulación\"; \"solicitud\" is a request for help there."
   },
   "education_economy_request_detail.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the button on the page that this step explains."
   },
   "education_economy_request_detail.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"contrato de un solo lado\" is an unnatural literal phrase."
   },
   "education_economy_request_detail.s2_do": {
     "status": "machine",
@@ -1038,7 +1066,8 @@
   },
   "education_economy_resident_agreements.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A clause cannot itself \"renunciar\" to a right, and the conditional is wrong here."
   },
   "education_economy_resident_agreements.s3_do": {
     "status": "machine",
@@ -1046,7 +1075,8 @@
   },
   "education_economy_resident_agreements.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no son suyos para comerciar\" is a literal phrase."
   },
   "education_economy_stipend.learn": {
     "status": "machine",
@@ -1142,7 +1172,8 @@
   },
   "education_economy_units.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lleva la ley que lo fijó\" is a literal phrase."
   },
   "education_economy_units.s2_do": {
     "status": "machine",
@@ -1150,7 +1181,8 @@
   },
   "education_economy_units.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Constituents\" are places here, not \"representados\", and \"de quienes\" does not fit places."
   },
   "education_economy_units.s3_do": {
     "status": "machine",
@@ -1182,7 +1214,8 @@
   },
   "education_economy_wallet.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abonarle, nunca retenerle\" lacks its object and reads as holding the person."
   },
   "education_economy_wallet.s2_do": {
     "status": "machine",
@@ -1202,11 +1235,13 @@
   },
   "education_economy_work.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The work pages say \"postulación\" and \"postulante\"."
   },
   "education_economy_work.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The section is called \"Mis postulaciones\"; \"Mis solicitudes\" is a different page."
   },
   "education_economy_work.s1_do": {
     "status": "machine",
@@ -1214,15 +1249,18 @@
   },
   "education_economy_work.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A posting had two names in this lesson, and an application is \"postulación\" on the page."
   },
   "education_economy_work.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"revise trabajo\" without a plural or an article is not natural."
   },
   "education_economy_work.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aceptar no firma\" is not correct Spanish, and the page says \"postulación\"."
   },
   "education_economy_work.s3_do": {
     "status": "machine",
@@ -1230,7 +1268,8 @@
   },
   "education_economy_work.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The work pages say \"postulante\"."
   },
   "education_economy_work.s4_do": {
     "status": "machine",
@@ -1238,11 +1277,13 @@
   },
   "education_economy_work.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"consienten las mismas condiciones\" is wrong use of the verb, and the page says \"postularse\"."
   },
   "education_education_material_edit.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Live\" is the published state here, not a live broadcast."
   },
   "education_education_material_edit.s1_detail": {
     "status": "machine",
@@ -1262,11 +1303,13 @@
   },
   "education_education_material_edit.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Live\" is the published state here, not a live broadcast."
   },
   "education_education_material_edit.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Live\" is the published state here, not a live broadcast."
   },
   "education_education_material_edit.why": {
     "status": "machine",
@@ -1278,7 +1321,8 @@
   },
   "education_education_material_manager.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Live\" is the published state here, not a live broadcast."
   },
   "education_education_material_manager.s1_do": {
     "status": "machine",
@@ -1286,7 +1330,8 @@
   },
   "education_education_material_manager.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"una revisión aumenta la revisión\" is unclear; the number goes up."
   },
   "education_education_material_manager.s2_do": {
     "status": "machine",
@@ -1358,7 +1403,8 @@
   },
   "education_elections_candidacy_registration.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"apretón de manos\" is a literal handshake, and \"plazo límite\" is redundant."
   },
   "education_elections_candidacy_registration.s3_do": {
     "status": "machine",
@@ -1366,7 +1412,8 @@
   },
   "education_elections_candidacy_registration.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The citation is the subject and needs its article."
   },
   "education_elections_candidate_profile.learn": {
     "status": "machine",
@@ -1522,7 +1569,8 @@
   },
   "education_elections_vacancy_countback.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de forma registrada\" is not natural Spanish for \"on the record\"."
   },
   "education_elections_vacancy_countback.s1_do": {
     "status": "machine",
@@ -1570,7 +1618,8 @@
   },
   "education_executive_department_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentados, registrados\" is a literal phrase that loses \"on the record\"."
   },
   "education_executive_department_detail.s3_do": {
     "status": "machine",
@@ -1630,7 +1679,8 @@
   },
   "education_executive_executive_actions.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence made the engine the one that litigates."
   },
   "education_executive_executive_actions.s2_do": {
     "status": "machine",
@@ -1678,7 +1728,8 @@
   },
   "education_executive_executive_home.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are the constituent jurisdictions, not represented persons."
   },
   "education_groups_create.learn": {
     "status": "machine",
@@ -1690,7 +1741,8 @@
   },
   "education_groups_create.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"con las que es\" does not make sense in Spanish."
   },
   "education_groups_create.s2_detail": {
     "status": "machine",
@@ -1766,7 +1818,8 @@
   },
   "education_invite_landing.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"hablar de forma registrada\" is not natural Spanish for \"speak on the record\"."
   },
   "education_invite_landing.s2_do": {
     "status": "machine",
@@ -1782,7 +1835,8 @@
   },
   "education_invite_landing.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lleva atribución\" is a literal phrase that a reader does not understand."
   },
   "education_judiciary_advocate_console.learn": {
     "status": "machine",
@@ -1906,7 +1960,8 @@
   },
   "education_judiciary_case_docket.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"son registro público\" is not correct Spanish."
   },
   "education_judiciary_case_docket.s1_do": {
     "status": "machine",
@@ -1934,7 +1989,8 @@
   },
   "education_judiciary_constitutional_challenge.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentarla\" had no noun and \"guardián de la legitimación\" is a literal phrase."
   },
   "education_judiciary_constitutional_challenge.s1_do": {
     "status": "machine",
@@ -1966,7 +2022,8 @@
   },
   "education_judiciary_constitutional_challenge.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The vote overrides the court's finding, not a veto."
   },
   "education_judiciary_constitutional_challenge.s5_do": {
     "status": "machine",
@@ -1998,7 +2055,8 @@
   },
   "education_judiciary_judiciary_home.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word refers to the judges, so it must be plural."
   },
   "education_judiciary_judiciary_home.s2_do": {
     "status": "machine",
@@ -2006,7 +2064,8 @@
   },
   "education_judiciary_judiciary_home.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are the constituent jurisdictions, not represented persons."
   },
   "education_judiciary_judiciary_home.s3_do": {
     "status": "machine",
@@ -2078,7 +2137,8 @@
   },
   "education_jurisdictions_disintermediation.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aprueba el voto\" is a literal phrase; the chamber approves the measure by a vote."
   },
   "education_jurisdictions_disintermediation.s1_do": {
     "status": "machine",
@@ -2110,11 +2170,13 @@
   },
   "education_jurisdictions_disintermediation.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se rechaza con su cita\" reads as an appointment, not a legal citation."
   },
   "education_jurisdictions_disintermediation.s5_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trabaje las puertas\" is an unnatural literal phrase."
   },
   "education_jurisdictions_disintermediation.why": {
     "status": "machine",
@@ -2162,7 +2224,8 @@
   },
   "education_jurisdictions_federation.s5_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trabaje las puertas\" is an unnatural literal phrase."
   },
   "education_jurisdictions_place.learn": {
     "status": "machine",
@@ -2234,19 +2297,23 @@
   },
   "education_jurisdictions_restoration.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The incumbent here is the one who holds the government, not a seat holder."
   },
   "education_jurisdictions_restoration.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si rivales reclaman\" is not natural Spanish without a determiner."
   },
   "education_jurisdictions_restoration.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Declare la condición contra el caso\" is a literal phrase with a wrong meaning."
   },
   "education_jurisdictions_restoration.s5_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trabaje las puertas\" is an unnatural literal phrase."
   },
   "education_jurisdictions_restoration.why": {
     "status": "machine",
@@ -2290,11 +2357,13 @@
   },
   "education_jurisdictions_union_formation.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se rechaza con su cita\" reads as an appointment, not a legal citation."
   },
   "education_jurisdictions_union_formation.s5_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trabaje las puertas\" is an unnatural literal phrase."
   },
   "education_jurisdictions_union_formation.why": {
     "status": "machine",
@@ -2382,7 +2451,8 @@
   },
   "education_learn_home.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Terminar se presenta\" is not grammatical Spanish."
   },
   "education_learn_home.s3_do": {
     "status": "machine",
@@ -2422,7 +2492,8 @@
   },
   "education_learn_lesson.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Terminar presenta la finalización\" is an unnatural literal phrase."
   },
   "education_learn_lesson.s3_do": {
     "status": "machine",
@@ -2499,7 +2570,8 @@
   },
   "education_legislature_bill_conversation.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"heard\" in a hearing; \"se escucha el proyecto\" is a wrong literal meaning."
   },
   "education_legislature_bill_conversation.s3_do": {
     "status": "machine",
@@ -2547,7 +2619,8 @@
   },
   "education_legislature_bills.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"introducción\" is a false friend, and the file uses \"presentar\" for a bill."
   },
   "education_legislature_bills.s1_do": {
     "status": "machine",
@@ -2591,7 +2664,8 @@
   },
   "education_legislature_committee_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pasa a ser registro público\" is not natural Spanish."
   },
   "education_legislature_committee_detail.s3_do": {
     "status": "machine",
@@ -2603,7 +2677,8 @@
   },
   "education_legislature_committees.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text describes the committees, so it must be plural."
   },
   "education_legislature_committees.s1_do": {
     "status": "machine",
@@ -2659,11 +2734,13 @@
   },
   "education_legislature_districts.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"redistribución\" alone does not say that districts are redrawn."
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encierran\" is a literal rendering of \"box in\" and can read as \"contain\"."
   },
   "education_legislature_emergency_powers.s1_detail": {
     "status": "machine",
@@ -2723,7 +2800,8 @@
   },
   "education_legislature_institution_acts.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"carta\" alone reads as a letter."
   },
   "education_legislature_institution_acts.s1_detail": {
     "status": "machine",
@@ -2735,7 +2813,8 @@
   },
   "education_legislature_institution_acts.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"empate elegible\" is a false literal phrase."
   },
   "education_legislature_institution_acts.s2_do": {
     "status": "machine",
@@ -2759,7 +2838,8 @@
   },
   "education_legislature_legislature_home.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"es de primera categoría\" gives a wrong meaning for \"first-class\"."
   },
   "education_legislature_legislature_home.s1_do": {
     "status": "machine",
@@ -2807,11 +2887,13 @@
   },
   "education_legislature_oversight.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"listón\" in this sense is used mainly in Spain."
   },
   "education_legislature_oversight.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"listón\" in this sense is used mainly in Spain."
   },
   "education_legislature_oversight.s3_detail": {
     "status": "machine",
@@ -2903,7 +2985,8 @@
   },
   "education_legislature_session_console.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"contar contra\" is a literal phrase and \"listón\" is used mainly in Spain."
   },
   "education_legislature_settings.learn": {
     "status": "machine",
@@ -2963,7 +3046,8 @@
   },
   "education_legislature_speaker_tools.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Desempate, y solo un empate\" is not a correct sentence."
   },
   "education_legislature_speaker_tools.s4_detail": {
     "status": "machine",
@@ -3063,7 +3147,8 @@
   },
   "education_operator_identity.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"es cómo funciona\" is not natural Spanish."
   },
   "education_operator_identity.s1_do": {
     "status": "machine",
@@ -3103,7 +3188,8 @@
   },
   "education_operator_moderation.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"correo no deseado\" means e-mail, but this is spam in posts."
   },
   "education_operator_moderation.s1_do": {
     "status": "machine",
@@ -3135,7 +3221,8 @@
   },
   "education_operator_moderation.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"correo no deseado\" means e-mail, and \"desenchufar\" needs an object."
   },
   "education_operator_roles.learn": {
     "status": "machine",
@@ -3191,7 +3278,8 @@
   },
   "education_operator_setup.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"qué le compra esto\" is an unnatural literal phrase."
   },
   "education_operator_setup.why": {
     "status": "machine",
@@ -3239,11 +3327,13 @@
   },
   "education_organizations_board_elections.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no tiene clase\" says that the chair has no style."
   },
   "education_organizations_board_elections.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Observe el presidente\" lacks the personal \"a\", and the text speaks of the office."
   },
   "education_organizations_cgc_detail.learn": {
     "status": "machine",
@@ -3251,11 +3341,13 @@
   },
   "education_organizations_cgc_detail.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This act is a law."
   },
   "education_organizations_cgc_detail.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"carta\" alone reads as a letter."
   },
   "education_organizations_cgc_detail.s2_detail": {
     "status": "machine",
@@ -3287,7 +3379,8 @@
   },
   "education_organizations_co_determination.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"plantilla\" means a template in Latin America."
   },
   "education_organizations_co_determination.s1_detail": {
     "status": "machine",
@@ -3295,7 +3388,8 @@
   },
   "education_organizations_co_determination.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"plantilla actual\" means the current template in Latin America."
   },
   "education_organizations_co_determination.s2_detail": {
     "status": "machine",
@@ -3307,7 +3401,8 @@
   },
   "education_organizations_co_determination.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"según un reloj\" is literal and \"plantilla\" means a template in Latin America."
   },
   "education_organizations_co_determination.s3_do": {
     "status": "machine",
@@ -3335,7 +3430,8 @@
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"apretón de manos\" is a literal rendering of a technical \"handshake\"."
   },
   "education_organizations_org_detail.s3_detail": {
     "status": "machine",
@@ -3363,7 +3459,8 @@
   },
   "education_organizations_org_detail.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"plantilla\" means a template in Latin America."
   },
   "education_organizations_org_registry.learn": {
     "status": "machine",
@@ -3399,7 +3496,8 @@
   },
   "education_organizations_transfers_conversions.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentado, registrado\" is a literal phrase that loses \"on the record\"."
   },
   "education_organizations_transfers_conversions.s1_do": {
     "status": "machine",
@@ -3411,7 +3509,8 @@
   },
   "education_organizations_transfers_conversions.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Both adjectives must agree with \"conversión\"."
   },
   "education_organizations_transfers_conversions.s3_detail": {
     "status": "machine",
@@ -3419,7 +3518,8 @@
   },
   "education_organizations_transfers_conversions.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb needs its object, the organization."
   },
   "education_rooms_directory.learn": {
     "status": "machine",
@@ -3435,7 +3535,8 @@
   },
   "education_rooms_directory.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"su pleno\" is wrong here: a committee or court room has no plenary."
   },
   "education_rooms_directory.s2_do": {
     "status": "machine",
@@ -3479,7 +3580,8 @@
   },
   "education_shared_accessibility.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"llega solo a\" reads as \"only to\", and the file uses \"aviso\" and \"rol\"."
   },
   "education_shared_accessibility.s3_do": {
     "status": "machine",
@@ -3499,7 +3601,8 @@
   },
   "education_shared_atlas.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step titles use the usted imperative."
   },
   "education_shared_atlas.s2_detail": {
     "status": "machine",
@@ -3519,7 +3622,8 @@
   },
   "education_shared_atlas.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lo que necesita personas\" is an unnatural literal phrase."
   },
   "education_shared_atlas.s4_do": {
     "status": "machine",
@@ -3639,7 +3743,8 @@
   },
   "education_shared_launchpad.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un ejecutivo\" reads as a business manager, not the branch of government."
   },
   "education_shared_launchpad.s2_do": {
     "status": "machine",
@@ -3791,7 +3896,8 @@
   },
   "education_social_profile.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cada quien que respaldó\" is not correct Spanish."
   },
   "education_social_profile.s4_do": {
     "status": "machine",
@@ -3803,11 +3909,13 @@
   },
   "education_support_report.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encuentra solo a\" reads as \"finds only\"."
   },
   "education_support_report.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su elección es el enrutamiento\" is an unnatural literal phrase."
   },
   "education_support_report.s1_do": {
     "status": "machine",
@@ -3823,7 +3931,8 @@
   },
   "education_support_report.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pasar de nuevo a resuelto\" reads as \"again to resolved\"."
   },
   "education_support_report.s3_do": {
     "status": "machine",
@@ -3855,7 +3964,8 @@
   },
   "education_support_ticket.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lleva quién actuó\" is not correct, and \"on the record\" means that it is recorded."
   },
   "education_support_ticket.s2_do": {
     "status": "machine",
@@ -3955,7 +4065,8 @@
   },
   "education_system_atlas.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Estos\" had no noun."
   },
   "education_system_atlas.s3_do": {
     "status": "machine",
@@ -3995,7 +4106,8 @@
   },
   "education_system_audit_chain.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"evidencia de manipulación\" reads as proof that somebody tampered."
   },
   "education_system_clocks.learn": {
     "status": "machine",
@@ -4035,7 +4147,8 @@
   },
   "education_system_public_records.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step titles use the usted imperative."
   },
   "education_system_public_records.s2_detail": {
     "status": "machine",

@@ -20,7 +20,7 @@
   "data_table.sort_cleared": "La tabla está en su orden original.",
   "data_table.sort_label": "Ordenar",
   "data_table.sort_none": "Orden original",
-  "data_table.sort_place": "Ordenar nivel {n}",
+  "data_table.sort_place": "Nivel de ordenación {n}",
   "data_table.sort_then": "Luego por",
   "data_table.sort_then_none": "Sin segunda columna",
   "data_table.sorted_and": "{first} Luego: {next}",

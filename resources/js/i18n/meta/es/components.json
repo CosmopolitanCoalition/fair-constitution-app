@@ -21,7 +21,8 @@
   },
   "setupstepper.confirm_seat_institutions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ocupar instituciones\" means to occupy them by force; here their members take office."
   },
   "setupstepper.constitutional_defaults": {
     "status": "machine",

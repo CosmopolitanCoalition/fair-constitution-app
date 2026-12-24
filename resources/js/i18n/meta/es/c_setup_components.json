@@ -289,7 +289,8 @@
   },
   "live_progress.halt_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button and the other texts use \"detener\", not \"parar\"."
   },
   "live_progress.halting": {
     "status": "machine",
@@ -437,7 +438,8 @@
   },
   "review_issues_section.acknowledged": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word follows the title of one card, so the plural is wrong."
   },
   "review_issues_section.across": {
     "status": "machine",
@@ -481,7 +483,8 @@
   },
   "review_issues_section.aggregation_discrepancies_why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, not \"hijos\", and \"deriva de precisión\" is literal."
   },
   "review_issues_section.all": {
     "status": "machine",
@@ -689,11 +692,13 @@
   },
   "row_detail_panel.ad_trust_children": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, not \"hijos\"."
   },
   "row_detail_panel.ad_trust_national": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, not \"hijos\"."
   },
   "row_detail_panel.adm_0": {
     "status": "machine",
@@ -737,11 +742,13 @@
   },
   "row_detail_panel.children": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions; the parent is \"jurisdicción superior\" here."
   },
   "row_detail_panel.children_at_row": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, not \"hijos\"."
   },
   "row_detail_panel.children_have_pop": {
     "status": "machine",
@@ -749,11 +756,13 @@
   },
   "row_detail_panel.children_largest_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, not \"hijos\"."
   },
   "row_detail_panel.children_sum": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, not \"hijos\"."
   },
   "row_detail_panel.delta": {
     "status": "machine",

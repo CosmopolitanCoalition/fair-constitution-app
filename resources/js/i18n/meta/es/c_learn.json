@@ -21,7 +21,8 @@
   },
   "module.judiciary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Defensores abiertos a cualquiera\" described the persons as open, not the role."
   },
   "module.jurisdictions": {
     "status": "machine",
@@ -73,7 +74,8 @@
   },
   "modules.bench_basics.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Bench\" means the judges here, not the platform \"estrado\"."
   },
   "modules.chamber_basics.summary": {
     "status": "machine",
@@ -105,7 +107,8 @@
   },
   "modules.running_elections.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Contar con justicia\" reads as \"to have justice\"."
   },
   "q.advocacy_basics.q1.a": {
     "status": "machine",
@@ -241,7 +244,8 @@
   },
   "q.chamber_basics.q2.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject needs its article in Spanish."
   },
   "q.chamber_basics.q2.prompt": {
     "status": "machine",
@@ -361,7 +365,8 @@
   },
   "q.executive_basics.q3.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject needs its article in Spanish."
   },
   "q.executive_basics.q3.prompt": {
     "status": "machine",
@@ -381,7 +386,8 @@
   },
   "q.running_elections.q1.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject needs its article in Spanish."
   },
   "q.running_elections.q1.prompt": {
     "status": "machine",
@@ -401,7 +407,8 @@
   },
   "q.running_elections.q2.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The comma reads as a decimal sign in Spanish; four digits take no separator."
   },
   "q.running_elections.q2.prompt": {
     "status": "machine",
@@ -445,7 +452,8 @@
   },
   "tracks.judiciary.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Bench\" means the court here, not the platform \"estrado\"."
   },
   "tracks.legislature.title": {
     "status": "machine",

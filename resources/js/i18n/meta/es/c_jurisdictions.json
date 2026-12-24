@@ -121,7 +121,8 @@
   },
   "between_governments.open_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Opening a settlement is an action, not a law."
   },
   "between_governments.open_settlement": {
     "status": "machine",
@@ -149,7 +150,8 @@
   },
   "between_governments.servers_link": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file calls the mesh \"red\" elsewhere."
   },
   "between_governments.servers_title": {
     "status": "machine",
@@ -157,7 +159,8 @@
   },
   "between_governments.settlement_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sus puertas están cerradas\" is a literal phrase with no clear meaning here."
   },
   "between_governments.signin_hint": {
     "status": "machine",
@@ -193,7 +196,8 @@
   },
   "bootstrap.about_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An election board is \"junta electoral\", not a board of directors."
   },
   "bootstrap.about_link": {
     "status": "machine",
@@ -253,7 +257,8 @@
   },
   "bootstrap.no_focus_mid": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The link leads here, not there, and \"pase\" is a literal rendering of passing a parameter."
   },
   "bootstrap.no_focus_title": {
     "status": "machine",
@@ -309,7 +314,8 @@
   },
   "disintermediation.about_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents are places, not represented persons."
   },
   "disintermediation.about_before": {
     "status": "machine",
@@ -345,7 +351,8 @@
   },
   "disintermediation.col_inherited": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The column describes a law (\"Ley\"), which is feminine."
   },
   "disintermediation.col_resolution": {
     "status": "machine",
@@ -445,7 +452,8 @@
   },
   "disintermediation.process_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sus puertas están cerradas\" is a literal phrase with no clear meaning here."
   },
   "disintermediation.process_title": {
     "status": "machine",
@@ -525,7 +533,8 @@
   },
   "federation.admission_onestep": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"clave de unión\" reads as a key of a Union, which is another thing in the app."
   },
   "federation.admission_vouch": {
     "status": "machine",
@@ -989,7 +998,8 @@
   },
   "federation.mirror_adopted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Agrees with \"instancia\" and \"réplica\", both feminine."
   },
   "federation.mirror_ro": {
     "status": "machine",
@@ -1157,7 +1167,8 @@
   },
   "federation.review_pursue": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It follows \"Usted sí / Usted no\", so it needs a future verb, not an infinitive."
   },
   "federation.review_scoped": {
     "status": "machine",
@@ -1177,7 +1188,8 @@
   },
   "federation.rw_body_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next piece is \"no se concede al unirse\"; \"es\" before it broke the sentence."
   },
   "federation.rw_body_2": {
     "status": "machine",
@@ -1409,7 +1421,8 @@
   },
   "index.board_not_constitute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The masculine plural did not fit one activated jurisdiction."
   },
   "index.booting": {
     "status": "machine",
@@ -1553,7 +1566,8 @@
   },
   "index.queued_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The singular verb did not agree, and \"seleccionadas\" had no noun."
   },
   "index.row_children_title": {
     "status": "machine",
@@ -1609,7 +1623,8 @@
   },
   "index.subtree_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It counts jurisdictions, which are feminine."
   },
   "index.subtree_title": {
     "status": "machine",
@@ -1709,7 +1724,8 @@
   },
   "restoration.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se entregan a\" was a literal rendering of \"hand off to\"."
   },
   "restoration.act_done": {
     "status": "machine",
@@ -2421,7 +2437,8 @@
   },
   "union_formation.constituent_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text said that {yes} are needed; {yes} is the number reached."
   },
   "union_formation.constituent_label": {
     "status": "machine",
@@ -2445,7 +2462,8 @@
   },
   "union_formation.founding_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The section is about the action of proposing a union, not about a law."
   },
   "union_formation.history_label": {
     "status": "machine",

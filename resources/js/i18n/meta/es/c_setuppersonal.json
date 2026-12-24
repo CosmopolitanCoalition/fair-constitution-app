@@ -81,7 +81,8 @@
   },
   "gtk_not_set_up": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence needs the future tense before \"cuando esté\"."
   },
   "gtk_remember": {
     "status": "machine",
@@ -169,7 +170,8 @@
   },
   "money_wallet_days_left": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registros\" alone reads as records or sign-ups, not check-ins."
   },
   "money_wallet_find_home": {
     "status": "machine",
@@ -213,7 +215,8 @@
   },
   "org_no_money_taken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"No toma dinero\" is an unnatural literal phrase."
   },
   "org_tile_dues": {
     "status": "machine",
@@ -225,7 +228,8 @@
   },
   "org_tile_outside": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Del exterior\" means from abroad."
   },
   "org_tile_sell": {
     "status": "machine",

@@ -21,7 +21,8 @@
   },
   "app_shell.guest_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"actos son registro público\" is unnatural, and \"actos\" is the word for something else in the app"
   },
   "app_shell.guest_signup": {
     "status": "machine",
@@ -81,7 +82,8 @@
   },
   "app_shell_v2.guest_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same text as above, same correction"
   },
   "app_shell_v2.guest_signup": {
     "status": "machine",

@@ -241,7 +241,8 @@
   },
   "dev_executiveorgkit.constituentconsentpanel_constituent_leg_fa": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are places, not persons."
   },
   "dev_executiveorgkit.constituentconsentpanel_dual_supermajority": {
     "status": "machine",
@@ -285,7 +286,8 @@
   },
   "dev_executiveorgkit.executive_orderscopecard_rejected_rows_car": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Que sostiene el peso\" is a literal rendering of \"load-bearing\"."
   },
   "dev_executiveorgkit.fe_d1_harness_the_phase_d_executive_organi": {
     "status": "machine",
@@ -341,7 +343,8 @@
   },
   "dev_executiveorgkit.phase_c_billcontroller_feed_consents_carry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are places, not persons."
   },
   "dev_executiveorgkit.same_740_workers_now_yield_7_seats_the_mar": {
     "status": "machine",
@@ -505,7 +508,8 @@
   },
   "dev_judiciarykit.on_both_passed_i_jud_i_jde_judges_thereaft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En ambas aprobadas\" is not correct Spanish."
   },
   "dev_judiciarykit.panel_pin_broken_the_component_recomputed_": {
     "status": "machine",

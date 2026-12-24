@@ -105,7 +105,8 @@
   },
   "home.intro_child": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un {kind}\" has the wrong gender for provincia, ciudad or región."
   },
   "home.intro_root": {
     "status": "machine",
@@ -113,7 +114,8 @@
   },
   "home.its_parent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"su superior\" alone reads as a boss."
   },
   "home.largest_inside": {
     "status": "machine",
@@ -125,7 +127,8 @@
   },
   "home.leaf_repr": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lugar hoja\" is a literal calque nobody understands, and \"ninguno\" fixes a gender the label may not have."
   },
   "home.legislature": {
     "status": "machine",

@@ -69,15 +69,18 @@
   },
   "S0_1_ask_boot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the settled word for computer is \"equipo\""
   },
   "S0_1_ask_earlyoom": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the settled word for computer is \"equipo\""
   },
   "S0_1_ask_host_units": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same service is \"control de dispositivos\" in the rest of the file"
   },
   "S0_1_ask_memctl": {
     "status": "machine",
@@ -469,7 +472,8 @@
   },
   "S0_1_card_node_what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"le envía el habla\" is an unnatural literal phrase."
   },
   "S0_1_card_note_put": {
     "status": "machine",
@@ -749,11 +753,13 @@
   },
   "S0_1_cloud_dry_run_nothing_changed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"DRY RUN\" was left in the text."
   },
   "S0_1_cloud_dry_run_steps_shown": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"DRY RUN\" was left in the text."
   },
   "S0_1_cloud_email_not_email_address": {
     "status": "machine",
@@ -917,7 +923,8 @@
   },
   "S0_1_cloud_not_yet_install_goes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"llega solo cuando\" reads as \"arrives only when\", not \"by itself after\"."
   },
   "S0_1_cloud_not_yet_minutes": {
     "status": "machine",
@@ -933,7 +940,8 @@
   },
   "S0_1_cloud_point_three_names_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dirija tres nombres\" is a literal phrase; the file says \"apuntan al equipo\" elsewhere."
   },
   "S0_1_cloud_program_provider_not_installed": {
     "status": "machine",
@@ -945,7 +953,8 @@
   },
   "S0_1_cloud_provider_did_not_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text said \"whether there is a part\", which has no clear meaning."
   },
   "S0_1_cloud_public_address_could_not": {
     "status": "machine",
@@ -1193,7 +1202,8 @@
   },
   "S0_1_kiosk_box_has_desktop_login": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la visualización\" is a wrong meaning; the display is the display session named in this file"
   },
   "S0_1_kiosk_browser_rules_could_not": {
     "status": "machine",
@@ -1445,7 +1455,8 @@
   },
   "S0_1_light_act_download_the_images_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sin creación\" does not say what \"no build\" means."
   },
   "S0_1_light_act_install_compressed_memory_swap": {
     "status": "machine",
@@ -1465,7 +1476,8 @@
   },
   "S0_1_light_act_start_the_six_light": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sin creación\" does not say what \"no build\" means."
   },
   "S0_1_light_act_store_the_settings_for": {
     "status": "machine",
@@ -1545,7 +1557,8 @@
   },
   "S0_1_light_dry_run_step": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"dry run\" was left in the text."
   },
   "S0_1_light_dry_run_would_check": {
     "status": "machine",
@@ -1693,7 +1706,8 @@
   },
   "S0_1_light_your_own_tools_and": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an infinitive cannot be \"inactivo\"; the noun is needed"
   },
   "S0_1_limits_loose": {
     "status": "machine",
@@ -1977,7 +1991,8 @@
   },
   "S0_1_mem_svc_etl": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same part is \"creador de mapas\" in the rest of the file"
   },
   "S0_1_mem_svc_horizon": {
     "status": "machine",
@@ -2013,7 +2028,8 @@
   },
   "S0_1_mem_svc_redis_queue": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same part is \"cola de tareas\" later in the file, and jobs are \"tareas\""
   },
   "S0_1_mem_svc_scheduler": {
     "status": "machine",
@@ -2377,7 +2393,8 @@
   },
   "S0_1_room_microphone_there": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"está\" alone is an unfinished sentence in Spanish"
   },
   "S0_1_room_microphone_there_2": {
     "status": "machine",

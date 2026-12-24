@@ -29,15 +29,18 @@
   },
   "index.intro_backnext": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for back is \"volver\", also on the bar of the tour."
   },
   "index.intro_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for back is \"volver\", also on the bar of the tour."
   },
   "index.lr_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for back is \"volver\", also on the bar of the tour."
   },
   "index.pick_step": {
     "status": "machine",
@@ -109,7 +112,8 @@
   },
   "landing.honest_watch_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La galería siempre es libre\" does not say that anyone may sit there."
   },
   "landing.honest_watch_strong": {
     "status": "machine",
@@ -177,7 +181,8 @@
   },
   "landing.open_intro_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abierto\" is wrong after the feminine subjects that come before it (llamada, plaza, conversación, sala)."
   },
   "landing.open_intro_before": {
     "status": "machine",
@@ -225,7 +230,8 @@
   },
   "login.continue_to": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Continuará a\" is not idiomatic and does not join with the text that follows."
   },
   "login.create_account": {
     "status": "machine",
@@ -249,7 +255,8 @@
   },
   "login.headed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It follows \"irá a\" or \"invitado a\"; \"a adonde se dirigía\" is bad grammar."
   },
   "login.intro": {
     "status": "machine",
@@ -565,7 +572,8 @@
   },
   "register.continue_to": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Continuará a\" is not idiomatic and does not join with the text that follows."
   },
   "register.create_btn": {
     "status": "machine",
@@ -609,7 +617,8 @@
   },
   "register.headed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It follows \"irá a\"; \"a adonde se dirigía\" is bad grammar."
   },
   "register.intro": {
     "status": "machine",
@@ -705,11 +714,13 @@
   },
   "report.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Support in the help-desk sense is \"soporte\", as \"soporte técnico\" in this same file."
   },
   "report.abuse_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Support in the help-desk sense is \"soporte\", as \"soporte técnico\" in this same file."
   },
   "report.body_hint": {
     "status": "machine",
@@ -805,7 +816,8 @@
   },
   "ticket.default_subject": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Support in the help-desk sense is \"soporte\", as \"soporte técnico\" in this same file."
   },
   "ticket.filed": {
     "status": "machine",
@@ -845,7 +857,8 @@
   },
   "ticket.route_translation_text": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Support in the help-desk sense is \"soporte\", as \"soporte técnico\" in this same file."
   },
   "ticket.routed_to": {
     "status": "machine",
@@ -913,7 +926,8 @@
   },
   "tickets.intro_self": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"where each one stands\" is the state, not the location."
   },
   "tickets.kind_all": {
     "status": "machine",
@@ -961,11 +975,13 @@
   },
   "tickets.table_caption": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Support in the help-desk sense is \"soporte\", as \"soporte técnico\" in this same file."
   },
   "tickets.title_operator": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Support in the help-desk sense is \"soporte\", as \"soporte técnico\" in this same file."
   },
   "tickets.title_self": {
     "status": "machine",

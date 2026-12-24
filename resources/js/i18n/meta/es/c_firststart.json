@@ -157,7 +157,8 @@
   },
   "ch_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ready and Done are two chapters and both had the same word."
   },
   "ch_extras": {
     "status": "machine",
@@ -229,7 +230,8 @@
   },
   "community_part_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Desactivado la oculta\" is not a natural sentence."
   },
   "community_places": {
     "status": "machine",
@@ -273,7 +275,8 @@
   },
   "done_captions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the other two sound lines."
   },
   "done_colours": {
     "status": "machine",
@@ -365,11 +368,13 @@
   },
   "done_sound_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the music line, where the state cannot agree in gender."
   },
   "done_sound_music": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"música activado\" has the wrong gender; the colon avoids it."
   },
   "done_start": {
     "status": "machine",
@@ -473,7 +478,8 @@
   },
   "find_type_instead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"su dirección\" reads as the address of the person."
   },
   "first_start_back": {
     "status": "machine",
@@ -721,7 +727,8 @@
   },
   "org_need": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"First\" covers both actions, not only the choice of the shape."
   },
   "org_open": {
     "status": "machine",
@@ -765,7 +772,8 @@
   },
   "org_shape_trad_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"usted crece\" says that the person grows."
   },
   "org_start": {
     "status": "machine",
@@ -797,7 +805,8 @@
   },
   "people_email": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su correo\" reads as the user's own email; this is the invited person."
   },
   "people_household": {
     "status": "machine",
@@ -821,7 +830,8 @@
   },
   "people_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su nombre\" reads as the user's own name; this is the invited person."
   },
   "people_need": {
     "status": "machine",
@@ -833,11 +843,13 @@
   },
   "people_orgs_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"invite a sus personas\" is a literal phrase."
   },
   "people_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su papel\" reads as the user's own part; this is the invited person."
   },
   "people_role_adult": {
     "status": "machine",
@@ -865,7 +877,8 @@
   },
   "people_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Traer personas\" is a literal phrase; the page sends invitations."
   },
   "places_add": {
     "status": "machine",
@@ -925,7 +938,8 @@
   },
   "places_rule_first_owner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The section is called \"primer inicio\" on its own pages."
   },
   "places_rule_verified": {
     "status": "machine",
@@ -1325,7 +1339,8 @@
   },
   "scheme_shades_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"llevan el significado\" is a literal phrase."
   },
   "scheme_standard": {
     "status": "machine",
@@ -1417,7 +1432,8 @@
   },
   "start_new_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Empezar de nuevo\" means start again; this is a new setup."
   },
   "start_restore_desc": {
     "status": "machine",
@@ -1441,7 +1457,8 @@
   },
   "step_people": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Traer personas\" is a literal phrase; the step sends invitations."
   },
   "step_reach": {
     "status": "machine",
@@ -1493,7 +1510,8 @@
   },
   "tv_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Las flechas mueven\" is a literal phrase with no object."
   },
   "use_assistant": {
     "status": "machine",
@@ -1517,7 +1535,8 @@
   },
   "use_community_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The events are \"votaciones\"; \"votos\" are the single votes."
   },
   "use_host": {
     "status": "machine",
@@ -1801,7 +1820,8 @@
   },
   "who_first_no_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"keep\" here means to look after; \"tiene los ajustes\" is unnatural."
   },
   "who_first_title": {
     "status": "machine",

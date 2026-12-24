@@ -41,7 +41,8 @@
   },
   "copied_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle had a fixed gender after the marker."
   },
   "copy": {
     "status": "machine",
@@ -293,7 +294,8 @@
   },
   "wz_permissions_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{n} is a count, as in the other texts; the provider is always {name}."
   },
   "wz_result_t": {
     "status": "machine",

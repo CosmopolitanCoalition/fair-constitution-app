@@ -1,7 +1,8 @@
 {
   "board.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "board.after_cert": {
     "status": "machine",
@@ -13,11 +14,13 @@
   },
   "board.board_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "board.bootstrap_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, and \"llevar la elección\" is not natural."
   },
   "board.bootstrap_suffix": {
     "status": "machine",
@@ -121,11 +124,13 @@
   },
   "board.dec_rejected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word refers to the registration (inscripción), which is feminine."
   },
   "board.dec_validated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word refers to the registration (inscripción), which is feminine."
   },
   "board.district_caption": {
     "status": "machine",
@@ -137,7 +142,8 @@
   },
   "board.district_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"en bloque\" is block voting, a different voting method."
   },
   "board.district_form_cite": {
     "status": "machine",
@@ -157,11 +163,13 @@
   },
   "board.emergency_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "board.emergency_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "board.finalist_cutoff": {
     "status": "machine",
@@ -169,7 +177,8 @@
   },
   "board.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A board is an \"órgano\", not a \"cargo\", and it is the election board."
   },
   "board.issue_order": {
     "status": "machine",
@@ -181,7 +190,8 @@
   },
   "board.members_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "board.needs_cert": {
     "status": "machine",
@@ -369,11 +379,13 @@
   },
   "board.viewing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "candidacy.about_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "candidacy.about_before": {
     "status": "machine",
@@ -457,7 +469,8 @@
   },
   "candidacy.no_offices": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no sea la suya para presentarse\" is an unnatural literal phrase."
   },
   "candidacy.office_hint": {
     "status": "machine",
@@ -489,7 +502,8 @@
   },
   "candidacy.pool_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word refers to the candidacy, as \"Presentada\" does in the same block."
   },
   "candidacy.recorded_ground": {
     "status": "machine",
@@ -497,7 +511,8 @@
   },
   "candidacy.registered_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "candidacy.registered_cite": {
     "status": "machine",
@@ -505,7 +520,8 @@
   },
   "candidacy.registered_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the election board, not a board of directors."
   },
   "candidacy.rejected_appendonly": {
     "status": "machine",
@@ -517,7 +533,8 @@
   },
   "candidacy.rejected_pool_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article \"el\" was missing before the citation."
   },
   "candidacy.rejected_pool_link": {
     "status": "machine",
@@ -689,7 +706,8 @@
   },
   "countback.not_taken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word refers to a branch (rama), which is feminine."
   },
   "countback.opens_forms": {
     "status": "machine",
@@ -813,7 +831,8 @@
   },
   "countback.was_reason": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"era\" does not fit before a reason such as \"renunció\"."
   },
   "countback.winner_found": {
     "status": "machine",
@@ -1205,11 +1224,13 @@
   },
   "ranked.guidance_full": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"registre\" needs its object."
   },
   "ranked.guidance_more": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"registre\" needs its object."
   },
   "ranked.hardened_chip": {
     "status": "machine",
@@ -1329,7 +1350,8 @@
   },
   "ranked.voted_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"al registrar\" had no object and read as unfinished."
   },
   "ranked.voted_title": {
     "status": "machine",
@@ -1425,7 +1447,8 @@
   },
   "results.cert_observe_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"as implemented\" describes how the software works, not a past application."
   },
   "results.cert_pending": {
     "status": "machine",
@@ -1565,7 +1588,8 @@
   },
   "results.recount_cause_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The count is run again as an audit; the audit itself is not repeated."
   },
   "results.recount_confirm_btn": {
     "status": "machine",

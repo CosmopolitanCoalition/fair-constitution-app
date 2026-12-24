@@ -153,7 +153,8 @@
   },
   "money_later": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence was broken, \"terminar\" had no object."
   },
   "money_none": {
     "status": "machine",
@@ -161,7 +162,8 @@
   },
   "money_outside": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Del exterior\" means from abroad."
   },
   "money_question": {
     "status": "machine",
@@ -213,7 +215,8 @@
   },
   "org_plan_waits": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Terminar\" had no object and the card was not clear."
   },
   "org_start": {
     "status": "machine",
@@ -425,7 +428,8 @@
   },
   "tree_not_linked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence needs the future tense before \"cuando tenga\"."
   },
   "tree_note": {
     "status": "machine",

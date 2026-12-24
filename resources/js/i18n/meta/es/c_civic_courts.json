@@ -45,7 +45,8 @@
   },
   "ac_decided_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a grant application (solicitud), like the feminine states Concedida, Denegada, Retirada."
   },
   "ac_domain_label": {
     "status": "machine",
@@ -201,7 +202,8 @@
   },
   "ac_proposals_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Evita a la junta\" means it avoids the board; the English means it never bypasses it."
   },
   "ac_register_note": {
     "status": "machine",
@@ -261,7 +263,8 @@
   },
   "av_court_forming": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court that is not seated has no judges yet; it does not lack \"a seat\"."
   },
   "av_court_sits": {
     "status": "machine",
@@ -341,7 +344,8 @@
   },
   "av_not_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court is constituted; \"sin escaño\" is a wrong literal rendering."
   },
   "av_practice_hint": {
     "status": "machine",
@@ -405,7 +409,8 @@
   },
   "cc_no_court_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tribunal con escaños\" is a wrong literal rendering of a seated court."
   },
   "cc_place_default": {
     "status": "machine",
@@ -429,7 +434,8 @@
   },
   "cd_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The opinion is a separate stage from the judgment, which is \"sentencia\" in this file."
   },
   "cd_actions_note": {
     "status": "machine",
@@ -613,7 +619,8 @@
   },
   "cd_jsilent_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"No está de acuerdo\" has the wrong meaning; the file says \"no llegó a un acuerdo\" elsewhere."
   },
   "cd_jsplit_end": {
     "status": "machine",
@@ -629,7 +636,8 @@
   },
   "cd_jsplit_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"No está de acuerdo\" says the jury disagrees with something, not that the jurors differ."
   },
   "cd_jsplit_reason_label": {
     "status": "machine",
@@ -641,7 +649,8 @@
   },
   "cd_jtime_days_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"No está de acuerdo\" has the wrong meaning, and the sentence was hard to follow."
   },
   "cd_jtime_days_label": {
     "status": "machine",
@@ -693,11 +702,13 @@
   },
   "cd_juror_status_discharged": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Liberado\" reads as released from detention; the juror is discharged from service."
   },
   "cd_juror_status_empaneled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One juror is seated, not constituted; only the jury is \"constituido\"."
   },
   "cd_juror_status_excused": {
     "status": "machine",
@@ -765,11 +776,13 @@
   },
   "cd_opinion_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The opinion is not the judgment, which is \"sentencia\" in this file."
   },
   "cd_opinion_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The opinion is not the judgment, which is \"sentencia\" in this file."
   },
   "cd_outcome_hint": {
     "status": "machine",
@@ -833,7 +846,8 @@
   },
   "cd_stage7": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A side in a case is \"parte\", as in the rest of the file, not \"lado\"."
   },
   "cd_stage_fallback": {
     "status": "machine",
@@ -1029,7 +1043,8 @@
   },
   "dd_dossier_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The file says \"proponer\" and \"persona propuesta\"; \"candidatura\" suggests an election."
   },
   "dd_dossier_label": {
     "status": "machine",
@@ -1041,7 +1056,8 @@
   },
   "dd_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter; a charter is a \"carta fundacional\"."
   },
   "dd_last_filed": {
     "status": "machine",
@@ -1057,7 +1073,8 @@
   },
   "dd_no_interval": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dd_no_nominations_body": {
     "status": "machine",
@@ -1077,7 +1094,8 @@
   },
   "dd_no_vacancy": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nomination is \"propuesta\" here, not an election candidacy."
   },
   "dd_nominate_note": {
     "status": "machine",
@@ -1273,7 +1291,8 @@
   },
   "dp_create_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dp_empty_body": {
     "status": "machine",
@@ -1293,7 +1312,8 @@
   },
   "dp_no_civil_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dp_no_nominations": {
     "status": "machine",
@@ -1321,7 +1341,8 @@
   },
   "dp_renominate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nomination is \"propuesta\" here, not an election candidacy."
   },
   "dp_step_consent": {
     "status": "machine",
@@ -1365,7 +1386,8 @@
   },
   "dr_basis_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dr_basis_label": {
     "status": "machine",
@@ -1417,7 +1439,8 @@
   },
   "dr_no_instrument": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dr_no_reports": {
     "status": "machine",
@@ -1425,7 +1448,8 @@
   },
   "dr_no_reports_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dr_no_rules": {
     "status": "machine",
@@ -1461,11 +1485,13 @@
   },
   "dr_rule_text_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dr_rules_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter."
   },
   "dr_rules_title": {
     "status": "machine",
@@ -1605,7 +1631,8 @@
   },
   "jv_report": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "On a jury summons \"Report on\" gives the day to appear, not a report about something."
   },
   "jv_room_body": {
     "status": "machine",
@@ -1753,7 +1780,8 @@
   },
   "os_strike_vote_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote is not \"adopted\" in Spanish; the motion is approved."
   },
   "os_strike_votes": {
     "status": "machine",

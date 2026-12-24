@@ -113,15 +113,18 @@
   },
   "dev_assume.err_status": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Asunción\" is a wrong literal noun for assuming a persona."
   },
   "dev_assume.label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In Spanish one assumes an identity, not a resident."
   },
   "dev_assume.place_placeholder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Identificador o id\" says the same thing twice and loses the slug."
   },
   "dev_assume.role_R-04": {
     "status": "machine",
@@ -177,7 +180,8 @@
   },
   "dev_chamber_cast.ballots_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Como los miembros\" reads as if ballots were filed in the same way as members."
   },
   "dev_chamber_cast.bicameral": {
     "status": "machine",
@@ -353,7 +357,8 @@
   },
   "dev_clock_controls.err_fire_status": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Disparo\" reads as a gunshot; the control fires a timer."
   },
   "dev_clock_controls.err_no_route": {
     "status": "machine",
@@ -517,19 +522,23 @@
   },
   "dev_playtest_panels.door_electoral": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Equipo\" is the settled word for box and reads as a team; a kit here is a set of tools."
   },
   "dev_playtest_panels.door_executive": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same: \"equipo\" means box in this app, not kit."
   },
   "dev_playtest_panels.door_judiciary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same: \"equipo\" means box in this app, not kit."
   },
   "dev_playtest_panels.door_legislature": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same: \"equipo\" means box in this app, not kit."
   },
   "dev_playtest_panels.door_simworld": {
     "status": "machine",
@@ -537,7 +546,8 @@
   },
   "dev_playtest_panels.summary_assume": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Asumir un residente\" is a literal phrase that Spanish does not use for a persona."
   },
   "dev_playtest_panels.summary_chamber": {
     "status": "machine",
@@ -549,7 +559,8 @@
   },
   "dev_playtest_panels.summary_time": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Avanzar el mundo\" and \"disparar\" are literal and unnatural."
   },
   "dev_scenario_presets.badge_done": {
     "status": "machine",
@@ -929,7 +940,8 @@
   },
   "geodata_pull_panel.hold_paused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Esperando por usted\" is a calque of \"waiting on you\"."
   },
   "geodata_pull_panel.hold_retries_after_one": {
     "status": "machine",
@@ -941,7 +953,8 @@
   },
   "geodata_pull_panel.hold_retries_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: \"left\" is the verb before \"N items unresolved\", not \"remaining\"."
   },
   "geodata_pull_panel.idle": {
     "status": "machine",

@@ -5,11 +5,13 @@
   },
   "call_default": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app says \"en vivo\" for live rooms and calls."
   },
   "call_region": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app says \"en vivo\" for live rooms and calls, also in this file."
   },
   "camera_off": {
     "status": "machine",

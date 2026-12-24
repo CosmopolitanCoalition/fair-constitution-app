@@ -257,7 +257,8 @@
   },
   "executive_departmentdetail.governor_removal_is_an_ordinary_majority_o": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A removal is not a majority; it is decided by one."
   },
   "executive_departmentdetail.governors_10_year_civil_appointments_clk_0": {
     "status": "machine",
@@ -533,7 +534,8 @@
   },
   "executive_departments.consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consentido\" reads as \"spoiled\"; the sibling states say \"consentimiento abierto\" and \"consentimiento fracasado\"."
   },
   "executive_departments.create_a_department": {
     "status": "machine",
@@ -565,7 +567,8 @@
   },
   "executive_departments.governor_removal_is_an_ordinary_majority_o": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A removal is not a majority; it is decided by one."
   },
   "executive_departments.introduce_a_creation_bill": {
     "status": "machine",
@@ -585,7 +588,8 @@
   },
   "executive_departments.nomination_dossier_f_exe_001_consent_vote_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ocupado\" reads as \"busy\"; here the governor has taken office."
   },
   "executive_departments.owner_ruling_14_art_iii_4_file_from_the_de": {
     "status": "machine",
@@ -597,7 +601,8 @@
   },
   "executive_departments.term_ends": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A label for a date needs a noun."
   },
   "executive_home.a_delegated_committee_carries_no_term_of_i": {
     "status": "machine",
@@ -654,7 +659,8 @@
   },
   "executive_home.dual_supermajority_acts_ride_the_bill_flow": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are places, not persons."
   },
   "executive_home.elected_committee_pr_stv_winners_with_equa": {
     "status": "machine",
@@ -730,7 +736,8 @@
   },
   "executive_home.selected_proportionally_the_same_method_as": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The reference code #q2 must stay as it is, and \"libro\" reads as a book."
   },
   "executive_home.steps_in_in_rank_order_if_the_office_vacat": {
     "status": "machine",
@@ -754,7 +761,8 @@
   },
   "executive_home.the_executive_is_the_government_s_doing_ar": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cumple las leyes\" means obeys the laws, not carries them out, and \"el brazo que actúa del gobierno\" is unnatural."
   },
   "executive_home.the_office_is_in_a_transitional_state_see_": {
     "status": "machine",

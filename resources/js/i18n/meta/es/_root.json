@@ -49,7 +49,8 @@
   },
   "demo.electionRanked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal phrase is unnatural; this is the period for ranked voting, and it now matches \"Papeleta por preferencias\"."
   },
   "demo.emergency": {
     "status": "machine",
@@ -81,7 +82,8 @@
   },
   "demo.quorumFails": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falla el cuórum\" is a literal phrase that Spanish does not use."
   },
   "demo.reset": {
     "status": "machine",
@@ -97,7 +99,8 @@
   },
   "demo.rtl": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Invertir a derecha-izquierda\" is not grammatical and does not say that the text direction changes."
   },
   "demo.scenario": {
     "status": "machine",
@@ -109,7 +112,8 @@
   },
   "demo.session_notice_dismiss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button closes a notice about changes; \"Descartar\" reads as discarding those changes."
   },
   "demo.session_notice_title": {
     "status": "machine",
@@ -313,7 +317,8 @@
   },
   "nav.launchpad": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal phrase means a rocket launch pad, not a start page of an app."
   },
   "nav.learn": {
     "status": "machine",
@@ -433,7 +438,8 @@
   },
   "nav.speakerTools": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for Speaker; \"presidente\" alone reads as the chair of a committee or a head of state."
   },
   "nav.stage": {
     "status": "machine",

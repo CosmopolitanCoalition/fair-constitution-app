@@ -33,7 +33,8 @@
   },
   "handoff_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for computer is \"equipo\"."
   },
   "handoff_open": {
     "status": "machine",
@@ -49,7 +50,8 @@
   },
   "house_guest_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Invitado de la casa del hogar\" repeats itself and the subject of \"comparte\" was not clear."
   },
   "hp_add": {
     "status": "machine",

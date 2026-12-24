@@ -9,7 +9,8 @@
   },
   "organizations_boardelections.board_elections_reuse_the_public_election_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text said the chair person is a vote."
   },
   "organizations_boardelections.chair_elected_jointly_by_the_entire_board_": {
     "status": "machine",
@@ -17,11 +18,13 @@
   },
   "organizations_boardelections.chair_seated_as_joint_chair_public_record_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tipo de registro público certificación\" is ungrammatical."
   },
   "organizations_boardelections.co_determination_provisions_a_board_on_the": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"provee una junta\" is a wrong literal use of provision."
   },
   "organizations_boardelections.composition_changed_a_fresh_joint_chair_el": {
     "status": "machine",
@@ -93,7 +96,8 @@
   },
   "organizations_boardelections.no_seats_filled_yet_winners_of_the_owner_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se sientan aquí\" is a literal rendering of taking a seat on the board."
   },
   "organizations_boardelections.no_worker_track_election_has_run_yet_the_v": {
     "status": "machine",
@@ -185,15 +189,18 @@
   },
   "organizations_cgcdetail.a_cgc_is_subject_to_the_same_regulation_as": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"par privado\" is an unnatural calque and \"par\" is a node word in this app."
   },
   "organizations_cgcdetail.a_common_good_corporation_is_a_public_ente": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pares privados\" is an unnatural calque with the wrong gender for \"empresa\"."
   },
   "organizations_cgcdetail.a_common_good_corporation_is_public_proper": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"que se tiene por el bien común\" reads as \"is considered the common good\"."
   },
   "organizations_cgcdetail.art_iii_5_6_as_implemented_ledger_12": {
     "status": "machine",
@@ -205,7 +212,8 @@
   },
   "organizations_cgcdetail.charter_the_legislature_creates": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Constitución\" reads as the Constitution; here it is the charter of a corporation."
   },
   "organizations_cgcdetail.chartered_by": {
     "status": "machine",
@@ -285,7 +293,8 @@
   },
   "organizations_cgcdetail.regulated_identically_to_private_peers_har": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pares privados\" is an unnatural calque with the wrong gender."
   },
   "organizations_cgcdetail.reorganization_sale_and_dissolution": {
     "status": "machine",
@@ -313,7 +322,8 @@
   },
   "organizations_cgcdetail.through": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"through\" names the body that oversees; \"hasta\" means until."
   },
   "organizations_cgcdetail.workers_r_25": {
     "status": "machine",
@@ -661,7 +671,8 @@
   },
   "organizations_registry.endorsing_and_the_co_determination_tiers_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English word \"Endorsing\" was left in."
   },
   "organizations_registry.every_registered_organization_where_you_li": {
     "status": "machine",
@@ -705,7 +716,8 @@
   },
   "organizations_registry.registration_is_an_absolute_right_of_any_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registrarse\" means to register oneself; the text is about registering an organization."
   },
   "organizations_registry.search_by_name": {
     "status": "machine",
@@ -813,7 +825,8 @@
   },
   "organizations_transfersconversions.open_this_page_with_to_file_a_transfer_con": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"contra\" reads as a complaint against the organization."
   },
   "organizations_transfersconversions.ownership_transfers": {
     "status": "machine",

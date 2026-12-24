@@ -49,7 +49,8 @@
   },
   "agreement_detail.history_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Es historia\" is a literal phrase that sounds like a joke in Spanish."
   },
   "agreement_detail.in_force_since": {
     "status": "machine",
@@ -125,7 +126,8 @@
   },
   "agreement_detail.propose_strike": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Proponer tachar\" lacks an object and is not natural; to strike a clause is to remove it."
   },
   "agreement_detail.proposed_changes_heading": {
     "status": "machine",
@@ -145,7 +147,8 @@
   },
   "agreement_detail.rights_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hacer renunciar, vender ni ceder un derecho\" is broken grammar."
   },
   "agreement_detail.rights_summary": {
     "status": "machine",
@@ -201,7 +204,8 @@
   },
   "agreements.group_org_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English says \"work with\", not \"work in\"."
   },
   "agreements.group_org_title": {
     "status": "machine",
@@ -209,7 +213,8 @@
   },
   "agreements.group_pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"{title} páginas\" keeps the English word order."
   },
   "agreements.group_resident_hint": {
     "status": "machine",
@@ -673,7 +678,8 @@
   },
   "help_detail.status_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Abierta a ayuda\" is an unnatural literal phrase."
   },
   "help_detail.status_recorded": {
     "status": "machine",
@@ -977,7 +983,8 @@
   },
   "joint_ledgers.rail_2_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"puede hacer renunciar a un derecho\" lacks its object and is not correct Spanish."
   },
   "joint_ledgers.rail_2_strong": {
     "status": "machine",
@@ -1225,7 +1232,8 @@
   },
   "market.applied_meta": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"applied\" counts the people who applied for the work; \"aplicado\" is a wrong meaning and does not agree in number."
   },
   "market.assistance_section": {
     "status": "machine",
@@ -1513,7 +1521,8 @@
   },
   "org_settings.conversion_pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conversion\" is \"conversiones\" in the heading of the same page; \"cambios de propiedad\" reads as a change of owner."
   },
   "org_settings.conversions_desc": {
     "status": "machine",
@@ -1521,7 +1530,8 @@
   },
   "org_settings.conversions_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term as \"valor justo de mercado\" in the text below it; \"justo\" was missing."
   },
   "org_settings.days_suffix": {
     "status": "machine",
@@ -1633,7 +1643,8 @@
   },
   "org_settings.no_conversions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conversion\" must be the same word as in the heading of the page."
   },
   "org_settings.no_dues": {
     "status": "machine",
@@ -1713,7 +1724,8 @@
   },
   "org_settings.rate_on_base": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A rate applies \"sobre\" a base; \"el\" is wrong."
   },
   "org_settings.recipient_pages": {
     "status": "machine",
@@ -1805,7 +1817,8 @@
   },
   "org_settings.th_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The column says how the fair-market value was calculated; \"Base\" alone reads as the tax base."
   },
   "org_settings.th_declared": {
     "status": "machine",
@@ -1817,7 +1830,8 @@
   },
   "org_settings.th_fair_market_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mínimo de mercado justo\" says \"minimum of a fair market\"; the page already uses this term."
   },
   "org_settings.th_holder": {
     "status": "machine",
@@ -2057,7 +2071,8 @@
   },
   "resident_agreements.privacy_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"puede hacer renunciar a un derecho\" lacks its object and is not correct Spanish."
   },
   "resident_agreements.propose": {
     "status": "machine",
@@ -2249,7 +2264,8 @@
   },
   "stipend.none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to \"funciones\" (duties), which is feminine."
   },
   "stipend.not_yet_run": {
     "status": "machine",
@@ -2273,7 +2289,8 @@
   },
   "stipend.office_holder_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A person is not a \"junta directiva\", and \"ocupa un cargo en funciones\" is not natural."
   },
   "stipend.office_holder_label": {
     "status": "machine",
@@ -2321,7 +2338,8 @@
   },
   "stipend.social_moderator_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Commons\" is the shared discussion space here, not \"bienes comunes\" (common goods)."
   },
   "stipend.social_moderator_label": {
     "status": "machine",
@@ -2565,7 +2583,8 @@
   },
   "treasury.levy_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A rate applies \"sobre\" a base; \"el\" is wrong."
   },
   "treasury.money_comes_from": {
     "status": "machine",
@@ -2777,7 +2796,8 @@
   },
   "units.no_subdivisions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The gender of the name in {unit} is not known, so \"El {unit} entero\" can be wrong."
   },
   "units.not_reported_yet": {
     "status": "machine",
@@ -2865,11 +2885,13 @@
   },
   "units.stat_inflation": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Inflación buscada\" is unnatural; this is the usual term for an inflation target."
   },
   "units.stat_issued_supply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Emisión\" is the act of issuing; the figure is the amount issued."
   },
   "units.stat_name": {
     "status": "machine",
@@ -3245,7 +3267,8 @@
   },
   "wallet.worth_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The gender of the name in {name} is not known, so \"un {name}\" can be wrong."
   },
   "wallet.you_hold": {
     "status": "machine",

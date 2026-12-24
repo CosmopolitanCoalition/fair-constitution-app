@@ -1,7 +1,8 @@
 {
   "about_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one command name stands before this text, so the plural \"órdenes imprimen\" is wrong grammar"
   },
   "about_before": {
     "status": "machine",
@@ -9,11 +10,13 @@
   },
   "active_operator_many": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the board is the body of operators, not a display board"
   },
   "active_operator_one": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the board is the body of operators, not a display board"
   },
   "advanced": {
     "status": "machine",
@@ -41,7 +44,8 @@
   },
   "cli_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"verbos que la consola envuelve\" is a literal phrase that says nothing in Spanish"
   },
   "cli_heading": {
     "status": "machine",
@@ -49,7 +53,8 @@
   },
   "coaffected_peer_many": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a number stands before this text, so the article is wrong"
   },
   "coaffected_peer_none": {
     "status": "machine",
@@ -57,7 +62,8 @@
   },
   "coaffected_peer_one": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a number stands before this text, so the article is wrong"
   },
   "col.channel": {
     "status": "machine",
@@ -77,11 +83,13 @@
   },
   "consent_leg.operator": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the operator board is a body that gives consent, not a display board"
   },
   "consent_leg.seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the operator board is a body, and \"tiene el consentimiento\" says that consent was already given"
   },
   "gate.blocked": {
     "status": "machine",
@@ -289,7 +297,8 @@
   },
   "not_in_play": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sin intervenir\" does not work as a state of a meter"
   },
   "open_proposals": {
     "status": "machine",

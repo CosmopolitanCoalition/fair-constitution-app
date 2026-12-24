@@ -177,7 +177,8 @@
   },
   "halls.posting_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the title of a form, not an action in progress."
   },
   "halls.sealed_as_testimony": {
     "status": "machine",
@@ -265,7 +266,8 @@
   },
   "home.open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This opens a live item from the list; it is an action, not a state."
   },
   "home.open_my_record": {
     "status": "machine",
@@ -537,7 +539,8 @@
   },
   "identity_verification.to_direct": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to \"la solicitud\", which is feminine."
   },
   "identity_verification.via": {
     "status": "machine",
@@ -637,7 +640,8 @@
   },
   "journey.medal_joins": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence goes on with \"sus logros\", so the preposition is needed."
   },
   "journey.medal_label": {
     "status": "machine",
@@ -773,7 +777,8 @@
   },
   "my_record.cand_finalist": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Papeleta ordenada\" means a tidy ballot, not a ranked one."
   },
   "my_record.cand_in_pool": {
     "status": "machine",
@@ -1049,7 +1054,8 @@
   },
   "my_record.seat_type_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label names a kind of seat; \"representado\" names a represented person."
   },
   "my_record.seat_type_b": {
     "status": "machine",
@@ -1213,11 +1219,13 @@
   },
   "petition_detail.ballot_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote is held \"con\" a threshold, not \"al umbral\"."
   },
   "petition_detail.ballot_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rides the\" means that it goes on that ballot, not that it is based on something."
   },
   "petition_detail.frozen_title": {
     "status": "machine",
@@ -1441,7 +1449,8 @@
   },
   "private_room.add_leave_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Añadir\" needs an object in Spanish."
   },
   "private_room.all_messages": {
     "status": "machine",
@@ -1573,7 +1582,8 @@
   },
   "public_square.posting_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the title of a form, not an action in progress."
   },
   "public_square.recent_threads": {
     "status": "machine",
@@ -1961,7 +1971,8 @@
   },
   "relocation.travel_or_move_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Las dos\" has the wrong gender for \"viaje\" and \"mudanza\"."
   },
   "relocation.travelling_detection": {
     "status": "machine",
@@ -1969,7 +1980,8 @@
   },
   "relocation.travelling_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un viaje futuro es un viaje\" says nothing."
   },
   "relocation.vacancy_cite": {
     "status": "machine",
@@ -2165,7 +2177,8 @@
   },
   "residency.finding_you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Buscándolo\" reads as looking for a thing and has a fixed gender."
   },
   "residency.geo_failed_coords": {
     "status": "machine",
@@ -2369,7 +2382,8 @@
   },
   "residency.simulate_30": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registros\" alone means records; the file calls a check-in \"registro de presencia\"."
   },
   "residency.simulate_cite": {
     "status": "machine",

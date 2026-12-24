@@ -85,7 +85,8 @@
   },
   "data_table.sort_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It names a sort level; \"Ordenar nivel\" says to sort the level."
   },
   "data_table.sort_then": {
     "status": "machine",

@@ -249,7 +249,8 @@
   },
   "messages.created_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject is the conversation, which is feminine."
   },
   "messages.empty_after": {
     "status": "machine",
@@ -261,7 +262,8 @@
   },
   "messages.empty_start": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It finishes the sentence \"Todavía no hay mensajes,\", so it needs the usted form."
   },
   "messages.eyebrow": {
     "status": "machine",
@@ -325,7 +327,8 @@
   },
   "messages.you_own": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"el dueño\" assumes a man; this form fits every person."
   },
   "my_place": {
     "status": "machine",
@@ -381,7 +384,8 @@
   },
   "parent_map_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Siga a su superior\" reads as follow your boss."
   },
   "petitions_in": {
     "status": "machine",

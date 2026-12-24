@@ -9,7 +9,8 @@
   },
   "bicameral_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents here are places"
   },
   "bills": {
     "status": "machine",
@@ -21,7 +22,8 @@
   },
   "chamber_page.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "share is not \"cuota\", which is the electoral quota"
   },
   "chamber_page.browse_lead": {
     "status": "machine",
@@ -45,7 +47,8 @@
   },
   "chamber_page.col_share": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "share is not \"cuota\", which is the electoral quota"
   },
   "chamber_page.col_status": {
     "status": "machine",
@@ -93,7 +96,8 @@
   },
   "chamber_page.next_session_due": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"by\" includes the date itself"
   },
   "chamber_page.no_active": {
     "status": "machine",
@@ -109,11 +113,13 @@
   },
   "chamber_page.no_vacancies": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a seat cannot be \"en funciones\""
   },
   "chamber_page.norm_share_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cuota\" stood for both share and quota"
   },
   "chamber_page.not_certified": {
     "status": "machine",
@@ -121,7 +127,8 @@
   },
   "chamber_page.open_session_console": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "wrong preposition"
   },
   "chamber_page.open_successor": {
     "status": "machine",
@@ -129,7 +136,8 @@
   },
   "chamber_page.seat_map_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "share is not \"cuota\", which is the electoral quota"
   },
   "chamber_page.seats": {
     "status": "machine",
@@ -222,7 +230,8 @@
   },
   "index.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arrancan desde ... hasta\" was a literal phrase"
   },
   "index.act_bootstrapping": {
     "status": "machine",
@@ -314,7 +323,8 @@
   },
   "index.election_approval_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "it is the approval voting phase, as in \"Voto preferencial abierto\""
   },
   "index.election_audit_rerun": {
     "status": "machine",
@@ -398,7 +408,8 @@
   },
   "member_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En el escaño\" is unnatural; the file uses \"en funciones\" for seated"
   },
   "member_term_ends": {
     "status": "machine",
@@ -458,7 +469,8 @@
   },
   "record_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "open is the action of the link, not a description of the vote"
   },
   "referendums": {
     "status": "machine",
@@ -634,11 +646,13 @@
   },
   "session_console.due_banner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"by\" includes the date itself"
   },
   "session_console.due_banner_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"by\" includes the date itself"
   },
   "session_console.file_ranking": {
     "status": "machine",
@@ -754,7 +768,8 @@
   },
   "session_console.public_rankings": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word for ranking as in the rest of the page"
   },
   "session_console.publish_quorum": {
     "status": "machine",
@@ -782,7 +797,8 @@
   },
   "session_console.quorum_failed_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"el fallo repetido\" reads as a repeated ruling"
   },
   "session_console.quorum_failed_note": {
     "status": "machine",
@@ -854,7 +870,8 @@
   },
   "session_console.submitting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "matches the button \"Presentar moción\""
   },
   "session_console.tiebreak_label": {
     "status": "machine",
@@ -1094,7 +1111,8 @@
   },
   "show.serving_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the text said the opposite: nobody serving"
   },
   "show.speaker": {
     "status": "machine",
@@ -1222,7 +1240,8 @@
   },
   "speaker_tools.link_oversight": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the other lines of this list use the usted command form"
   },
   "speaker_tools.link_records": {
     "status": "machine",
@@ -1294,7 +1313,8 @@
   },
   "speaker_tools.subject_blocked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the masculine form does not fit every reader"
   },
   "speaker_tools.target_session": {
     "status": "machine",

@@ -49,7 +49,8 @@
   },
   "adv_case_court_only": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file uses \"inscrito\" for this registration."
   },
   "adv_case_h": {
     "status": "machine",
@@ -65,7 +66,8 @@
   },
   "adv_case_not_registered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file uses \"inscrito\" for this registration."
   },
   "adv_case_open": {
     "status": "machine",
@@ -93,7 +95,8 @@
   },
   "adv_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" is wrong here and \"presenta\" lacks an object."
   },
   "adv_check_say": {
     "status": "machine",
@@ -189,7 +192,8 @@
   },
   "adv_gate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text stated as fact that the reader already meets both requirements."
   },
   "adv_gate_lesson_done": {
     "status": "machine",
@@ -209,7 +213,8 @@
   },
   "adv_gate_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En la práctica\" reads as \"in reality\" and \"De verdad\" as \"really\"."
   },
   "adv_gate_register_how": {
     "status": "machine",
@@ -317,7 +322,8 @@
   },
   "adv_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the registration, and \"at a place\" is \"en\"."
   },
   "adv_other_accept": {
     "status": "machine",
@@ -353,11 +359,13 @@
   },
   "adv_q_lesson_registration": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file uses \"inscribirse\" for this registration."
   },
   "adv_q_register": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file uses \"inscribirse\" for this registration."
   },
   "adv_q_register_exam": {
     "status": "machine",
@@ -381,7 +389,8 @@
   },
   "adv_register_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file uses \"inscribirse\" for this registration."
   },
   "adv_register_h": {
     "status": "machine",
@@ -393,7 +402,8 @@
   },
   "adv_register_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file uses \"inscribirse\" for this registration."
   },
   "adv_ruling_admitted": {
     "status": "machine",
@@ -457,7 +467,8 @@
   },
   "cand_board_validated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The election board is \"junta electoral\" everywhere else in this file."
   },
   "cand_check_h": {
     "status": "machine",
@@ -465,7 +476,8 @@
   },
   "cand_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" at the start reads as \"really\", not as the opposite of practice."
   },
   "cand_check_say": {
     "status": "machine",
@@ -577,7 +589,8 @@
   },
   "cand_mine_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En práctica\" and \"De verdad\" are not natural for practice against real use."
   },
   "cand_mine_registered": {
     "status": "machine",
@@ -613,7 +626,8 @@
   },
   "cand_office_closes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Declararse\" alone is incomplete; one declares a candidacy."
   },
   "cand_office_declared": {
     "status": "machine",
@@ -657,7 +671,8 @@
   },
   "cand_page_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal text says where the candidacy is located, not its status."
   },
   "cand_page_say": {
     "status": "machine",
@@ -837,11 +852,13 @@
   },
   "gate_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hacer en práctica\" is not natural Spanish."
   },
   "loading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"The words\" is the lesson text that loads; the literal \"obteniendo las palabras\" is unnatural."
   },
   "practice_open": {
     "status": "machine",
@@ -849,7 +866,8 @@
   },
   "read_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same thing as the loading line: the text, not \"las palabras\"."
   },
   "res_check_h": {
     "status": "machine",
@@ -857,7 +875,8 @@
   },
   "res_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" at the start reads as \"really\", not as the opposite of practice."
   },
   "res_check_say": {
     "status": "machine",
@@ -869,7 +888,8 @@
   },
   "res_consent_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su dispositivo comprueba\" lacks an object and does not match the noun used for check-ins."
   },
   "res_consent_no": {
     "status": "machine",
@@ -933,7 +953,8 @@
   },
   "res_home_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal text says where the residency is located, not its status."
   },
   "res_home_none": {
     "status": "machine",
@@ -1101,7 +1122,8 @@
   },
   "res_rule_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En práctica\" is not natural and reads like \"in reality\"."
   },
   "res_rule_say": {
     "status": "machine",

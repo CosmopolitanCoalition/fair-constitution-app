@@ -44,7 +44,7 @@
   "dl_from": "De {box}",
   "dl_go_on": "Puede continuar. La etapa 8 espera a que esto termine.",
   "dl_halt": "Detener",
-  "dl_left": "Quedan unos {time}",
+  "dl_left": "Tiempo restante aproximado: {time}",
   "dl_left_unknown": "Todavía no se sabe el tiempo restante",
   "dl_none": "No se está descargando nada.",
   "dl_page_intro": "Las descargas se realizan en segundo plano. Puede seguir con la configuración mientras tanto.",

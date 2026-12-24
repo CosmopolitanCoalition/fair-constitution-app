@@ -25,7 +25,8 @@
   },
   "br_no_recorder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un Chrome actual\" is an unnatural literal phrase."
   },
   "br_no_schedule": {
     "status": "machine",

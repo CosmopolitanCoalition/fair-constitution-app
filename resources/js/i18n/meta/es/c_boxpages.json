@@ -181,7 +181,8 @@
   },
   "dns_cert_expired": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An ended certificate is \"vencido\"; \"terminado\" reads as completed."
   },
   "dns_cert_good": {
     "status": "machine",
@@ -189,7 +190,8 @@
   },
   "dns_cert_soon": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A certificate \"vence\" in Spanish; \"termina\" is a literal rendering."
   },
   "dns_cert_until": {
     "status": "machine",
@@ -345,7 +347,8 @@
   },
   "dns_svc_email_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A certificate \"vence\" in Spanish; \"terminar\" is a literal rendering."
   },
   "dns_svc_email_label": {
     "status": "machine",
@@ -381,15 +384,18 @@
   },
   "dns_svc_now_real": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pedir\" needs an object in Spanish."
   },
   "dns_svc_now_test": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pedir\" needs an object in Spanish."
   },
   "dns_svc_pick_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pedir\" needs an object in Spanish."
   },
   "dns_svc_pick_off": {
     "status": "machine",
@@ -545,7 +551,8 @@
   },
   "pp_add_email": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su dirección\" reads as the address of the user."
   },
   "pp_add_email_hint": {
     "status": "machine",
@@ -561,11 +568,13 @@
   },
   "pp_add_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su nombre\" reads as the name of the user."
   },
   "pp_add_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lo suyo\" could mean the things of the other person."
   },
   "pp_add_title": {
     "status": "machine",
@@ -705,7 +714,8 @@
   },
   "pp_verify_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle had a fixed gender after a person's name."
   },
   "pp_verify_how": {
     "status": "machine",

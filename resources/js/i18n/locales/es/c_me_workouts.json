@@ -2,7 +2,7 @@
   "change_done": "Conservar estos números",
   "change_set": "Cambiar repeticiones o peso",
   "cue_done": "Todas las series están hechas. Termine el entrenamiento cuando quiera.",
-  "cue_ready": "Siguiente: {name}. Iníciela cuando esté listo.",
+  "cue_ready": "Siguiente: {name}. Empiece cuando quiera.",
   "cue_rest": "Descanse {n} segundos.",
   "cue_rest_then": "Descanse {n} segundos. Después: {name}.",
   "cue_round_work": "Ronda {round} de {rounds}. Adelante. {name} durante {n} segundos.",

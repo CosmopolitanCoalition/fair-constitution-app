@@ -53,7 +53,8 @@
   },
   "board_elections.cgc_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The representatives are elected, not the workers."
   },
   "board_elections.cgc_no_board": {
     "status": "machine",
@@ -457,7 +458,8 @@
   },
   "board_strip.status_expiring": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Renovación de la postulación\" suggests renewing an old nomination; the text means a new nomination is open."
   },
   "board_strip.status_nominated": {
     "status": "machine",
@@ -561,7 +563,8 @@
   },
   "clock.CLK-15": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Contienda electiva\" is not idiomatic; a race is a \"contienda electoral\"."
   },
   "clock.CLK-16": {
     "status": "machine",
@@ -573,7 +576,8 @@
   },
   "clock.CLK-18": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Candidates register by \"inscripción\"; \"registro\" reads as a record."
   },
   "clock.CLK-19": {
     "status": "machine",
@@ -757,7 +761,8 @@
   },
   "department.no_seated_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A person files a removal request, not a removal."
   },
   "department.no_seated_title": {
     "status": "machine",
@@ -765,7 +770,8 @@
   },
   "department.nom_consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consentido\" alone reads as \"spoiled\" in Spanish."
   },
   "department.nom_ended": {
     "status": "machine",
@@ -781,7 +787,8 @@
   },
   "department.nom_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En el escaño\" is an unnatural literal status; the file uses \"en funciones\" for seated."
   },
   "department.nominate_cite": {
     "status": "machine",
@@ -821,7 +828,8 @@
   },
   "department.published_positions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "On a department page these are job positions, not opinions or places."
   },
   "department.removal_cite": {
     "status": "machine",
@@ -885,7 +893,8 @@
   },
   "department.status_consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consentido\" alone reads as \"spoiled\" in Spanish."
   },
   "department.status_dissolved": {
     "status": "machine",
@@ -1045,7 +1054,8 @@
   },
   "form.F-ELB-006": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Recuento\" is the first count in this app; a recount is a new one."
   },
   "form.F-ELB-008": {
     "status": "machine",
@@ -1229,11 +1239,13 @@
   },
   "form.F-JDG-008": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The court reviews a petition; the Spanish said a petition for a review."
   },
   "form.F-JDG-009": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sentencia\" is the judgment in this file; sentencing sets the penalty."
   },
   "form.F-JDG-010": {
     "status": "machine",
@@ -1321,7 +1333,8 @@
   },
   "form.F-LEG-011": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voto de presidente\" reads as a vote cast by the chair."
   },
   "form.F-LEG-012": {
     "status": "machine",
@@ -1357,7 +1370,8 @@
   },
   "form.F-LEG-020": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The legislature consents to the governors; the Spanish read as the board's own consent."
   },
   "form.F-LEG-021": {
     "status": "machine",
@@ -1413,11 +1427,13 @@
   },
   "form.F-LEG-034": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The act is a law passed by referendum."
   },
   "form.F-LEG-035": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Anulación judicial\" reads as an annulment made by the court; the legislature overrides the court."
   },
   "form.F-LEG-036": {
     "status": "machine",
@@ -1425,7 +1441,8 @@
   },
   "form.F-LEG-037": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Nomination is \"postulación\" everywhere else in the file."
   },
   "form.F-LEG-038": {
     "status": "machine",
@@ -1557,7 +1574,8 @@
   },
   "form.F-SOC-004": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ley física\" reads as a law of physics."
   },
   "form.F-SPK-001": {
     "status": "machine",
@@ -1585,7 +1603,8 @@
   },
   "form.F-SPK-007": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Impeachment is \"juicio político\" in this file; \"destitución\" is removal."
   },
   "form.F-SPK-008": {
     "status": "machine",
@@ -1917,15 +1936,18 @@
   },
   "setting.pay_node_operator": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the name of a setting, not a command to pay."
   },
   "setting.pay_office_holder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the name of a setting, not a command, and \"titular de cargo\" lacks its article."
   },
   "setting.pay_social_moderator": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the name of a setting, not a command to pay."
   },
   "setting.residency_confirmation_days": {
     "status": "machine",
@@ -2053,7 +2075,8 @@
   },
   "workflow.WF-ELE-02": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Primera elección inicial\" repeats itself and loses \"bootstrap\", which is \"arranque\" in this file."
   },
   "workflow.WF-ELE-03": {
     "status": "machine",
@@ -2089,7 +2112,8 @@
   },
   "workflow.WF-EXE-01": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Power is delegated to the committee; the Spanish said the committee delegates."
   },
   "workflow.WF-EXE-02": {
     "status": "machine",
@@ -2213,7 +2237,8 @@
   },
   "workflow.WF-LEG-05": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Orden diario de asuntos\" is a literal phrase; Spanish says \"orden del día\"."
   },
   "workflow.WF-LEG-06": {
     "status": "machine",
@@ -2233,7 +2258,8 @@
   },
   "workflow.WF-LEG-10": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question is delegated to a referendum; the referendum is not what is delegated."
   },
   "workflow.WF-LEG-11": {
     "status": "machine",
@@ -2257,11 +2283,13 @@
   },
   "workflow.WF-LEG-16": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The office is named \"oficina administrativa\" in the form that creates it."
   },
   "workflow.WF-LEG-17": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Destitución\" is removal; impeachment is \"juicio político\"."
   },
   "workflow.WF-LEG-18": {
     "status": "machine",
@@ -2269,7 +2297,8 @@
   },
   "workflow.WF-LEG-19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The act is a law passed by referendum."
   },
   "workflow.WF-LEG-20": {
     "status": "machine",
@@ -2301,7 +2330,8 @@
   },
   "workflow.WF-ORG-07": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The monopoly is what is acquired; \"por monopolio\" reverses the meaning."
   },
   "workflow.WF-ORG-08": {
     "status": "machine",
@@ -2309,7 +2339,8 @@
   },
   "workflow.WF-ORG-09": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The abbreviation \"CBC\" is not explained and is not used elsewhere."
   },
   "workflow.WF-ORG-10": {
     "status": "machine",

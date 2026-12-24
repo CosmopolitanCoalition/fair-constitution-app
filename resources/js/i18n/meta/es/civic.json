@@ -33,7 +33,8 @@
   },
   "civic_halls.posting_f_soc_001": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A label for the form needs a noun, not a gerund."
   },
   "civic_halls.sealed_as_testimony": {
     "status": "machine",
@@ -109,7 +110,8 @@
   },
   "civic_home.open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Open\" is the action on the calendar entry, not its state."
   },
   "civic_home.open_my_record": {
     "status": "machine",
@@ -141,7 +143,8 @@
   },
   "civic_home.residency_verified_you_are_associated_at_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The last token is the plural ending \"s\", which gave \"nivels\"; \"capa\" takes it correctly."
   },
   "civic_home.say_where_you_live": {
     "status": "machine",
@@ -289,7 +292,8 @@
   },
   "civic_journey.live_in_this_world": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status of a journey; the same page says \"no está activo en este mundo\", and \"en vivo\" suggests a broadcast."
   },
   "civic_journey.mark_off_each_step_as_you_do_it_your_progr": {
     "status": "machine",
@@ -313,7 +317,8 @@
   },
   "civic_journey.the_arc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"El arco\" is a literal rendering that says nothing in Spanish; the journeys page says \"camino guiado\"."
   },
   "civic_journey.the_live_rooms_this_journey_touches_arrive": {
     "status": "machine",
@@ -321,7 +326,8 @@
   },
   "civic_journey.this_journey_is_not_live_in_this_world_yet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Arco\" is a literal rendering; same word as the heading."
   },
   "civic_journey.this_journey_is_on_your_profile_see_your_a": {
     "status": "machine",
@@ -345,7 +351,8 @@
   },
   "civic_journeys.a_journey_is_a_guided_arc_over_the_real_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for \"arc\" in the same text; \"arco\" is literal."
   },
   "civic_journeys.learn_by_doing_each_journey_walks_you_thro": {
     "status": "machine",
@@ -477,7 +484,8 @@
   },
   "civic_myrecord.no_platform_statement_published_yet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Platform\" is the program of a candidate, not a software platform."
   },
   "civic_myrecord.no_representatives_seated_yet_they_appear_": {
     "status": "machine",
@@ -521,7 +529,8 @@
   },
   "civic_myrecord.qualifying_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term as on the residency and relocation pages."
   },
   "civic_myrecord.record_entries": {
     "status": "machine",
@@ -637,7 +646,8 @@
   },
   "civic_petitiondetail.scale_scope_travel_with_the_law_art_ii_6_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Scope\" is \"alcance\" on the petitions page, beside \"escala\"."
   },
   "civic_petitiondetail.sealed_record": {
     "status": "machine",
@@ -813,7 +823,8 @@
   },
   "civic_privaterooms.bring_people_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Traiga personas\" is an unnatural literal phrase."
   },
   "civic_privaterooms.create_the_invite_link": {
     "status": "machine",
@@ -929,7 +940,8 @@
   },
   "civic_relocation.away_detection_arrives_with_mobile_pinging": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Planned\" is \"Planeado\" in the rest of the file, and \"móvil\" is not the word in Latin America."
   },
   "civic_relocation.away_pattern_detection": {
     "status": "machine",
@@ -1161,7 +1173,8 @@
   },
   "civic_residency.qualifying_ping_day_recorded_inside_this_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"días con señal registrado\" had a wrong number, and \"qualifying\" was missing."
   },
   "civic_residency.record_ping": {
     "status": "machine",

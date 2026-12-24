@@ -65,7 +65,8 @@
   },
   "legislature_billdetail.move_the_bill_by_motion_f_leg_007": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mover el proyecto de ley\" is a literal copy of \"move the bill\"."
   },
   "legislature_billdetail.no_committee_vote_direct_to_floor_bills_sk": {
     "status": "machine",
@@ -125,7 +126,8 @@
   },
   "legislature_billdetail.the_floor_vote_opens_when_an_adopted_motio": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mueve el proyecto de ley\" is a literal copy of \"moves the bill\"."
   },
   "legislature_billdetail.versioned_published_wf_sys_03_open_to_art_": {
     "status": "machine",
@@ -185,7 +187,8 @@
   },
   "legislature_bills.no_ui_admin_panel_or_legislative_act_can_c": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ley legislativa\" is redundant; the settled term is \"acto legislativo\"."
   },
   "legislature_bills.on_floor": {
     "status": "machine",
@@ -369,7 +372,8 @@
   },
   "legislature_chamber.type_a_across_the_districts_type_b_one_per": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituent here is a jurisdiction, not a represented person."
   },
   "legislature_chamber.type_a_serving_seats": {
     "status": "machine",
@@ -405,7 +409,8 @@
   },
   "legislature_committeedetail.committees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Spanish kept the English word order."
   },
   "legislature_committeedetail.enabled_only_after_the_committee_vote_pass": {
     "status": "machine",
@@ -613,7 +618,8 @@
   },
   "legislature_committees.placements_distribute_evenly_across_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De primera categoría\" says better quality; the meaning is equal standing."
   },
   "legislature_committees.rank_every_committee_the_assignment_algori": {
     "status": "machine",
@@ -825,7 +831,8 @@
   },
   "legislature_districts.districting_edits_a_draft_plan_pick_or_cre": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The selector label is translated on the page (Mapa), so MAP was English left in."
   },
   "legislature_districts.districting_method_for_this_undivided_area": {
     "status": "machine",
@@ -845,7 +852,8 @@
   },
   "legislature_districts.districts_total_seats_budget": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presupuesto\" means money; here the budget is the number of seats allotted."
   },
   "legislature_districts.draw_a_polygon_with_the_tool_top_left_unde": {
     "status": "machine",
@@ -857,11 +865,13 @@
   },
   "legislature_districts.drawing_edits_a_draft_plan_pick_or_create_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The selector label is translated on the page (Mapa), so MAP was English left in."
   },
   "legislature_districts.drawing_files_f_elb_008_requires_a_seated_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"junta directiva electoral\" is wrong for an election board, and \"en funciones\" can mean acting."
   },
   "legislature_districts.drawn_along_admin_boundaries": {
     "status": "machine",
@@ -981,7 +991,8 @@
   },
   "legislature_districts.measures_how_evenly_each_district_s_popula": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"con qué igualdad ... se acerca\" and \"un peso más igual\" are unnatural literal phrases."
   },
   "legislature_districts.measures_whether_the_district_s_outer_boun": {
     "status": "machine",
@@ -1221,7 +1232,8 @@
   },
   "legislature_emergencypowers.all_validation_runs_pre_vote_the_closed_ca": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"rechazan\" had no object, which is ungrammatical in Spanish."
   },
   "legislature_emergencypowers.auto_expiry_at_the_declared_duration_no_ac": {
     "status": "machine",
@@ -1237,7 +1249,8 @@
   },
   "legislature_emergencypowers.cannot_disrupt_elections_sessions_courts_o": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aplicado en el código\" agreed with nothing in the sentence."
   },
   "legislature_emergencypowers.cause_the_only_two_the_engine_accepts": {
     "status": "machine",
@@ -1245,7 +1258,8 @@
   },
   "legislature_emergencypowers.civic_process_protection_elections_session": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aplicado en el código\" agreed with nothing in the sentence."
   },
   "legislature_emergencypowers.clk_03_countdown": {
     "status": "machine",
@@ -1301,11 +1315,13 @@
   },
   "legislature_emergencypowers.hard_ceiling_90_days_clk_03_art_ii_7": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"reforzado\" is a wrong sense of hard; the same page says \"límites estrictos\"."
   },
   "legislature_emergencypowers.invocation_is_filed_by_a_serving_member_f_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"en funciones\" can mean acting, and the rest of the file says \"en ejercicio\"."
   },
   "legislature_emergencypowers.invocation_vote_record_f_leg_024": {
     "status": "machine",
@@ -1349,7 +1365,8 @@
   },
   "legislature_emergencypowers.requires_supermajority_of_all_serving_of_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"en funciones\" can mean acting, and the rest of the file says \"en ejercicio\"."
   },
   "legislature_emergencypowers.sealed_audit_record": {
     "status": "machine",
@@ -1637,7 +1654,8 @@
   },
   "legislature_referendums.open_delegation_modification_votes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Open\" is an adjective here: a heading over the votes that are open, not a command."
   },
   "legislature_referendums.petition": {
     "status": "machine",
@@ -1905,7 +1923,8 @@
   },
   "legislature_sessionconsole.winner_seated_as_speaker_public_record_kin": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tipo de registro público certificación\" is ungrammatical."
   },
   "legislature_sessionconsole.your_attendance_is_registered": {
     "status": "machine",
@@ -1933,7 +1952,8 @@
   },
   "legislature_settings.dependent_clocks_re_derived_re_armed_timer": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Term sync is the page the link opens, not the moment of the restart."
   },
   "legislature_settings.hardened_bounds": {
     "status": "machine",
@@ -2053,7 +2073,8 @@
   },
   "legislature_show.type_a_constituent_reps": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"representantes de los representados\" is meaningless; the contrast is with the at-large seats."
   },
   "legislature_show.type_b_at_large": {
     "status": "machine",
@@ -2121,7 +2142,8 @@
   },
   "legislature_speakertools.speaker_cast": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A label for the vote cast, beside \"Empate en\"; the sentence form did not fit."
   },
   "legislature_speakertools.speaker_tie_breaking_votes": {
     "status": "machine",

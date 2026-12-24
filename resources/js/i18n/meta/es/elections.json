@@ -93,7 +93,8 @@
   },
   "elections_boardconsole.no_district_maps_under_oversight_chambers_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Por defecto constitucional\" reads as \"because of a constitutional defect\"."
   },
   "elections_boardconsole.no_petitions_at_threshold": {
     "status": "machine",
@@ -145,11 +146,13 @@
   },
   "elections_boardconsole.ranked_window_closes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A label for a date; \"Cierra\" reads as a command in the tú form."
   },
   "elections_boardconsole.ranked_window_opens": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A label for a date; \"Abre\" reads as a command in the tú form."
   },
   "elections_boardconsole.recount_proceedings_open_wf_ele_05": {
     "status": "machine",
@@ -477,7 +480,8 @@
   },
   "elections_candidateprofile.public_campaign_profile_the_statement_and_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Investigar\" does not fit a text; \"vetted\" here means checked before it is shown."
   },
   "elections_candidateprofile.public_endorsement_web_public_individual_e": {
     "status": "machine",
@@ -517,7 +521,8 @@
   },
   "elections_candidateprofile.votes_in_office": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Votos en el cargo\" does not say that these are votes the officeholder cast."
   },
   "elections_candidateprofile.voting_records_arrive_with_the_legislature": {
     "status": "machine",
@@ -729,7 +734,8 @@
   },
   "elections_openballot.choose_a_race_to_view": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Una contienda para ver\" is an unnatural literal phrase."
   },
   "elections_openballot.clear_filters": {
     "status": "machine",
@@ -1001,7 +1007,8 @@
   },
   "elections_rankedballot.window_closes_shown_in_your_timezone_store": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence had two verbs with no link between them."
   },
   "elections_rankedballot.write_in": {
     "status": "machine",
@@ -1241,7 +1248,8 @@
   },
   "elections_vacancycountback.f_elb_004_committed_proportionality_re_che": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Confirmadas\" has the wrong gender and number for one form."
   },
   "elections_vacancycountback.gold_tick_the_droop_quota_a_continuing_can": {
     "status": "machine",
@@ -1265,7 +1273,8 @@
   },
   "elections_vacancycountback.not_taken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the state of a branch (\"rama\", feminine); \"no tomado\" is literal and has the wrong gender."
   },
   "elections_vacancycountback.opens_wf_ele_04_forms_f_elb_001_f_ind_011_": {
     "status": "machine",
@@ -1281,7 +1290,8 @@
   },
   "elections_vacancycountback.re_run_source_the_prior_valid_ballots_droo": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The marker names an election, so \"el ... anterior\" had the wrong gender."
   },
   "elections_vacancycountback.scheduling_opens_only_if_the_countback_exh": {
     "status": "machine",

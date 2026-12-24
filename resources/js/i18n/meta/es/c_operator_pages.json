@@ -269,7 +269,8 @@
   },
   "dns.wildcard_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Respaldo\" is the app word for an endorsement, and \"respaldo comodín\" is not understandable"
   },
   "electoral_kit.active_approvals_label": {
     "status": "machine",
@@ -437,7 +438,8 @@
   },
   "electoral_kit.guidance_incomplete": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ordene para los escaños\" has no object"
   },
   "electoral_kit.intro_after": {
     "status": "machine",
@@ -833,7 +835,8 @@
   },
   "identity.copied_announce": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the label can be feminine (\"Clave pública\"), so \"{label} copiado\" gives a wrong gender"
   },
   "identity.copy_public_key": {
     "status": "machine",
@@ -1065,7 +1068,8 @@
   },
   "identity.travel_intro_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the word \"atestación\" follows as a separate text, so the sentence said it twice"
   },
   "identity.travel_title": {
     "status": "machine",
@@ -1601,7 +1605,8 @@
   },
   "mesh.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"paridad\" means equality, not being a peer node"
   },
   "mesh.any": {
     "status": "machine",
@@ -1621,7 +1626,8 @@
   },
   "mesh.authority_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"dato contable\" means an accounting figure"
   },
   "mesh.authority_title": {
     "status": "machine",
@@ -1633,7 +1639,8 @@
   },
   "mesh.becoming_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"paridad\" means equality, not being a peer node"
   },
   "mesh.becoming_title": {
     "status": "machine",
@@ -1725,7 +1732,8 @@
   },
   "mesh.gates_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"paridad\" means equality, not being a peer node"
   },
   "mesh.glance_known": {
     "status": "machine",
@@ -1841,7 +1849,8 @@
   },
   "mesh.peerage_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"paridad\" means equality, not being a peer node"
   },
   "mesh.peers_body": {
     "status": "machine",
@@ -1969,7 +1978,8 @@
   },
   "mesh.transports_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the sentence goes on with \"este equipo anuncia\", so Spanish needs \"que\""
   },
   "mesh.transports_title": {
     "status": "machine",
@@ -2717,11 +2727,13 @@
   },
   "roles.mesh_role.record_keeper.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"columna de datos\" reads as a table column, not a backbone"
   },
   "roles.mesh_role.social_moderator.duty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the Spanish said censorship is allowed in the exceptions, the opposite of the English"
   },
   "roles.mesh_role.social_moderator.label": {
     "status": "machine",
@@ -2761,7 +2773,8 @@
   },
   "roles.meter_b_who": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as a process is \"votación\", not \"voto\""
   },
   "roles.meter_c_applies": {
     "status": "machine",
@@ -2917,7 +2930,8 @@
   },
   "roles.seated_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as a process is \"votación\"; \"se apruebe ese voto\" is not natural"
   },
   "roles.self_asserted": {
     "status": "machine",
@@ -3109,7 +3123,8 @@
   },
   "sim_console.gap_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sortean\" means a lottery; here districts are drawn on a map"
   },
   "sim_console.h1": {
     "status": "machine",
@@ -3165,7 +3180,8 @@
   },
   "sim_console.over_bound_body_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the constituent here is a place, not a represented person"
   },
   "sim_console.over_bound_n": {
     "status": "machine",
@@ -3301,7 +3317,8 @@
   },
   "versioning.answerable_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"gobierno en funciones\" means a caretaker government"
   },
   "versioning.answerable_strong": {
     "status": "machine",
@@ -3349,7 +3366,8 @@
   },
   "versioning.failclosed_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the literal phrase was not clear Spanish"
   },
   "versioning.for_place": {
     "status": "machine",
@@ -3393,11 +3411,13 @@
   },
   "versioning.leg_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"gobierno en funciones\" means a caretaker government; board is \"junta\""
   },
   "versioning.leg_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"gobierno en funciones\" means a caretaker government"
   },
   "versioning.match": {
     "status": "machine",
@@ -3409,11 +3429,13 @@
   },
   "versioning.meter_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "board is \"junta\""
   },
   "versioning.meter_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"gobierno en funciones\" means a caretaker government"
   },
   "versioning.meter_c": {
     "status": "machine",
@@ -3433,7 +3455,8 @@
   },
   "versioning.meters_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "caretaker government was the wrong meaning; board is \"junta\"; \"se aprueba solo cuando\" read as \"only when\""
   },
   "versioning.no_meters": {
     "status": "machine",
@@ -3465,7 +3488,8 @@
   },
   "versioning.peer_versions_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the Spanish said the mesh itself closes"
   },
   "versioning.peer_versions_title": {
     "status": "machine",
@@ -3497,7 +3521,8 @@
   },
   "versioning.screened_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a settled term inside a sentence takes a small first letter"
   },
   "versioning.screened_title": {
     "status": "machine",

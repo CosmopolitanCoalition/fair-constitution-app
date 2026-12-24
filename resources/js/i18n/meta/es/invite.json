@@ -21,7 +21,8 @@
   },
   "invite_landing.is_a_private_room_they_saved_you_a_seat_cr": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The seat here is a place in a room, not a legislative seat."
   },
   "invite_landing.join_anyway": {
     "status": "machine",

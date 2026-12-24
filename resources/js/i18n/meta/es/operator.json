@@ -13,7 +13,8 @@
   },
   "operator_console.answerable_to_the_government_below_a_seate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"registrada\" gave a wrong meaning of logged, and \"una pura función de los hechos\" is a literal calque."
   },
   "operator_console.applies_now": {
     "status": "machine",
@@ -285,7 +286,8 @@
   },
   "operator_home.the_operator_plane_s_front_door_is_this_bo": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for peer is \"nodo par\", not \"par\"."
   },
   "operator_home.the_readiness_rollup_and_the_mesh_controls": {
     "status": "machine",
@@ -337,7 +339,8 @@
   },
   "operator_identity.enrolment_publishes_a_device_s_public_key_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old order said the key was enrolled on the new box."
   },
   "operator_identity.expiredalready_fail_closedsoft_deleted_for": {
     "status": "machine",
@@ -389,7 +392,8 @@
   },
   "operator_identity.subject_the_attested_user_resolves_locally": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Subject is the person the attestation is about, not an affected person."
   },
   "operator_identity.the_ed25519_public_key_is_published_the_se": {
     "status": "machine",
@@ -493,7 +497,8 @@
   },
   "operator_mesh.for_every_jurisdiction_one_box_s_record_is": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"autorizado\" means authorized, not authoritative, and \"dato contable\" means accounting data."
   },
   "operator_mesh.full_faith_credit_the_sync_ledger": {
     "status": "machine",
@@ -597,7 +602,8 @@
   },
   "operator_mesh.there_is_one_path_to_peerage_and_every_nod": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for peer is \"nodo par\", not \"par\"."
   },
   "operator_mesh.this_console_reads_the_mesh_as_it_is_peers": {
     "status": "machine",
@@ -998,7 +1004,8 @@
   },
   "operator_versioning.fail_closed_not_best_effort": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no es un mejor esfuerzo\" is a literal calque with no meaning in Spanish."
   },
   "operator_versioning.how_a_version_changes_hands_across_the_mes": {
     "status": "machine",
@@ -1038,7 +1045,8 @@
   },
   "operator_versioning.pinning_is_a_pure_function_of_the_contest_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"una pura función de\" is a literal calque."
   },
   "operator_versioning.proposed_by_node_for_the_place_consent_fal": {
     "status": "machine",
@@ -1074,7 +1082,8 @@
   },
   "operator_versioning.versions_and_upgrade_proposals_are_shown_o": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text said the change never gets past a console."
   },
   "operator_versioning.when_play_begins_the_contest_captures_the_": {
     "status": "machine",

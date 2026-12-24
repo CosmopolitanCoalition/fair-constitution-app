@@ -153,11 +153,13 @@
   },
   "bc_viewing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Leyendo esta junta\" is an unnatural literal phrase."
   },
   "bill_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The failed state is \"Rechazado\" in this file; a bill does not \"fracasa\"."
   },
   "bill_both_kinds": {
     "status": "machine",
@@ -185,7 +187,8 @@
   },
   "bill_failed_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The failed state is \"Rechazado\" in this file; a bill does not \"fracasa\"."
   },
   "bill_fixed": {
     "status": "machine",
@@ -305,7 +308,8 @@
   },
   "bill_reported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Informado\" means that somebody was told; the committee has reported on the bill."
   },
   "bill_sealed": {
     "status": "machine",
@@ -393,7 +397,8 @@
   },
   "cand_next_3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De clasificación\" suggests a qualifying round; the file says \"por orden de preferencia\" for ranked voting."
   },
   "cand_non_finalist": {
     "status": "machine",
@@ -437,7 +442,8 @@
   },
   "cand_withdrawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other candidate states are masculine (Inscrito, Elegido)."
   },
   "ch_browse": {
     "status": "machine",
@@ -465,7 +471,8 @@
   },
   "ch_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Leer la cámara\" is an unnatural literal phrase."
   },
   "ch_lockstep": {
     "status": "machine",
@@ -477,7 +484,8 @@
   },
   "ch_next_session": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Antes del\" leaves out the day itself; \"by\" includes it."
   },
   "ch_none_body": {
     "status": "machine",
@@ -633,11 +641,13 @@
   },
   "est_ranked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ronda de clasificación\" means a qualifying round; here voters rank by preference."
   },
   "est_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a stage of the election, not a person; \"Con escaño\" does not fit."
   },
   "ex_advisors_note": {
     "status": "machine",
@@ -701,7 +711,8 @@
   },
   "ex_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cumple\" means obeys; the executive carries the laws out."
   },
   "ex_no_conversion": {
     "status": "machine",
@@ -725,7 +736,8 @@
   },
   "ex_no_departments_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nombra el Ejecutivo\" reads as appointing it; the act only says which one."
   },
   "ex_orders": {
     "status": "machine",
@@ -897,7 +909,8 @@
   },
   "ju_serves": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court serves a place; the app says \"atiende\", and \"Sirve\" alone reads as \"is useful\"."
   },
   "ju_steps_label": {
     "status": "machine",
@@ -1029,7 +1042,8 @@
   },
   "phase_ranked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ronda de clasificación\" means a qualifying round."
   },
   "place_election_open": {
     "status": "machine",
@@ -1077,7 +1091,8 @@
   },
   "ra_home_no_claim_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Siguen\" alone is a literal rendering and is not clear."
   },
   "ra_home_no_claim_title": {
     "status": "machine",
@@ -1261,7 +1276,8 @@
   },
   "ra_pd_frozen": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La firma está cerrada\" reads as one signature; the file says \"recogida de firmas\"."
   },
   "ra_pd_law_note": {
     "status": "machine",
@@ -1421,7 +1437,8 @@
   },
   "ra_vc_exhausted_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The first number had no \"días\" and the sentence was badly joined."
   },
   "ra_vc_intro": {
     "status": "machine",
@@ -1469,7 +1486,8 @@
   },
   "ra_vc_reason_removed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for removal from office is \"destituir\"; \"apartado\" is a weaker meaning."
   },
   "ra_vc_reason_resigned": {
     "status": "machine",
@@ -1561,7 +1579,8 @@
   },
   "rb_halls_sealed_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a post (publicación), which is feminine."
   },
   "rb_halls_who_body": {
     "status": "machine",
@@ -1741,7 +1760,8 @@
   },
   "rb_pp_following_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "After a number the Spanish count label is \"seguidos\", not a gerund."
   },
   "rb_pp_glance_candidacy": {
     "status": "machine",
@@ -1869,7 +1889,8 @@
   },
   "rb_ref_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ronda de clasificación\" means a qualifying round."
   },
   "rb_ref_commit": {
     "status": "machine",
@@ -1877,7 +1898,8 @@
   },
   "rb_ref_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su elección\" reads as the election; the file uses \"opción\" for a voter's choice."
   },
   "rb_ref_law": {
     "status": "machine",
@@ -1893,7 +1915,8 @@
   },
   "rb_ref_voted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su elección\" reads as the election; the file uses \"opción\" for a voter's choice."
   },
   "rb_ref_yes": {
     "status": "machine",
@@ -1901,7 +1924,8 @@
   },
   "rb_rooms_commons": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Open\" is an adjective in this section title, not a command."
   },
   "rb_rooms_no_place_body": {
     "status": "machine",
@@ -2097,7 +2121,8 @@
   },
   "rc_pr_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Edited in place\" does not mean at the location, and the pronoun must be plural."
   },
   "rc_pr_never_suspended": {
     "status": "machine",
@@ -2193,7 +2218,8 @@
   },
   "rc_tk_triage_who": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ordenan\" can be read as \"give orders\"; sorting reports is \"clasificar\"."
   },
   "rc_tk_where": {
     "status": "machine",
@@ -2269,7 +2295,8 @@
   },
   "rd_di_step_fold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fold down\" means to the level below; \"otro nivel\" lost the direction."
   },
   "rd_di_step_proposed": {
     "status": "machine",
@@ -2361,7 +2388,8 @@
   },
   "rd_fed_mem_live": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Live\" is the state of a cluster member that works, not a live broadcast."
   },
   "rd_fed_mem_requested": {
     "status": "machine",
@@ -2585,7 +2613,8 @@
   },
   "rd_state_assessed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Liquidado\" reads as paid off for most readers, and that is the next state (Settled)."
   },
   "rd_state_authorised": {
     "status": "machine",
@@ -2605,7 +2634,8 @@
   },
   "rd_state_drawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Drawn is the state of a loan whose money was taken; \"girado\" is for drafts and transfers."
   },
   "rd_state_enacted": {
     "status": "machine",
@@ -2749,7 +2779,8 @@
   },
   "rel_steps_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cómo va\" asks about progress; the heading explains how a move works."
   },
   "rel_travel_reset": {
     "status": "machine",
@@ -2917,7 +2948,8 @@
   },
   "ses_expires": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A date needs the article after \"hasta\", as in the other lines."
   },
   "ses_failed_body": {
     "status": "machine",

@@ -169,11 +169,13 @@
   },
   "ifc_room_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a room of a home, not a \"sala\""
   },
   "ifc_set_room": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a room of a home, and \"establecer la sala\" is a literal phrase"
   },
   "level_S1": {
     "status": "machine",
@@ -197,11 +199,13 @@
   },
   "rm_add_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a room of a home, not a \"sala\""
   },
   "rm_add_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a room of a home, not a \"sala\""
   },
   "rm_no_camera_short": {
     "status": "machine",
@@ -209,27 +213,33 @@
   },
   "rm_no_household": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "rooms of a home, not \"salas\""
   },
   "rm_no_listening_short": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"No se escucha\" means that it cannot be heard; the text says the device does not listen"
   },
   "rm_none_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a room of a home, not a \"sala\""
   },
   "rm_rooms_of": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "rooms of a home, not \"salas\""
   },
   "rm_take_out_of": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a room of a home, not a \"sala\""
   },
   "rm_things": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a room of a home, not a \"sala\""
   },
   "snd_controls_of": {
     "status": "machine",
@@ -281,7 +291,8 @@
   },
   "tab_rooms": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are the rooms of a home; \"sala\" means the living room or a call room"
   },
   "tab_rules": {
     "status": "machine",

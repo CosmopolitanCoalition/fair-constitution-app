@@ -293,7 +293,8 @@
   },
   "ch_apply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The chapter follows Finding, Remedy and The windows: the court applies the remedy, nobody makes a request."
   },
   "ch_authorize": {
     "status": "machine",
@@ -449,7 +450,8 @@
   },
   "chg_finding_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing before \"Art. IV\"."
   },
   "chg_finding_say": {
     "status": "machine",
@@ -817,7 +819,8 @@
   },
   "dr_you_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs its object in Spanish."
   },
   "es_check_h": {
     "status": "machine",
@@ -937,11 +940,13 @@
   },
   "es_order_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sus elecciones\" reads as \"your elections\" on a page about an election."
   },
   "es_order_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Comprueba\" without a subject reads as a command with tú."
   },
   "es_place": {
     "status": "machine",
@@ -1257,7 +1262,8 @@
   },
   "fc_q_first_heard": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ya oído\" is a literal rendering; a case is not \"oído\" in plain Spanish."
   },
   "fc_q_public": {
     "status": "machine",
@@ -1357,7 +1363,8 @@
   },
   "jc_apply_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"medida correctiva\", as on the other buttons."
   },
   "jc_apply_h": {
     "status": "machine",
@@ -1365,7 +1372,8 @@
   },
   "jc_apply_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ejecución de práctica\" is a literal rendering of \"practice run\" and misleads on a court page."
   },
   "jc_apply_say": {
     "status": "machine",
@@ -1425,7 +1433,8 @@
   },
   "jc_docket_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same claim is \"alegación\" further down in this file."
   },
   "jc_docket_say": {
     "status": "machine",
@@ -1489,7 +1498,8 @@
   },
   "jc_move_override_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sample chamber is \"cámara de ejemplo\" in the rest of this flow."
   },
   "jc_none": {
     "status": "machine",
@@ -1705,11 +1715,13 @@
   },
   "jc_w_override_adopted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
   },
   "jc_w_override_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
   },
   "jc_w_override_none": {
     "status": "machine",
@@ -1717,7 +1729,8 @@
   },
   "jc_w_override_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
   },
   "jc_w_remedy_due": {
     "status": "machine",
@@ -2281,7 +2294,8 @@
   },
   "un_need": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
   },
   "un_no_seat": {
     "status": "machine",
@@ -2325,7 +2339,8 @@
   },
   "un_p_refused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"rechazó\" needs an object in Spanish."
   },
   "un_p_vote_adopted": {
     "status": "machine",

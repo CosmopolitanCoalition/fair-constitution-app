@@ -45,7 +45,8 @@
   },
   "admission_on_supermajority_of_applicant__6e3595a3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents of a union are places, and \"la salida es igual\" is unclear."
   },
   "adopt_ethics_code_applying_to_all_electe_709898a2": {
     "status": "machine",
@@ -113,7 +114,8 @@
   },
   "any_inhabitant_files_challenge_law_unjus_c5d4551d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Spanish read as if the law impeded rights in accordance with the Constitution."
   },
   "any_statement_bill_vote_or_explanation_r_84997a9b": {
     "status": "machine",
@@ -161,7 +163,8 @@
   },
   "appointment_votes_for_members_96e26625": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step is the votes held, and \"votos de nombramiento de miembros\" is a literal phrase."
   },
   "apportionment_shows_representatives_woul_7db008e7": {
     "status": "machine",
@@ -189,7 +192,8 @@
   },
   "at_cutoff_top_x_per_race_x_f_seats_clk_2_70049e61": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Papeleta ordenada\" means a tidy ballot, not a ranked one."
   },
   "at_ranked_voting_open_freeze_standings_l_772c4f93": {
     "status": "machine",
@@ -245,7 +249,8 @@
   },
   "board_of_governors_appointment_9d79815b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same body is \"junta de gobernadores\" elsewhere in this file."
   },
   "board_seated_per_current_co_determinatio_65ed3484": {
     "status": "machine",
@@ -313,7 +318,8 @@
   },
   "candidate_in_approval_pool_with_live_sta_2900d6a2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Papeleta ordenada\" and \"candidato escrito\" do not say ranked ballot and write-in."
   },
   "candidate_requests_org_offers_endorsemen_16fb8d9e": {
     "status": "machine",
@@ -381,7 +387,8 @@
   },
   "chair_alternate_s_per_committee_via_whol_a962a43f": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English abbreviation RCV was left in."
   },
   "chair_calls_meeting_bill_referred_8085efb3": {
     "status": "machine",
@@ -457,11 +464,13 @@
   },
   "committee_model_5_seats_via_pr_stv_indiv_aaa8d3e2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English abbreviations PR-STV and RCV were left in."
   },
   "committee_model_pr_stv_fills_5_equal_pow_f9a8b994": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English abbreviation PR-STV was left in."
   },
   "committee_path_or_direct_floor_bff828ea": {
     "status": "machine",
@@ -765,7 +774,8 @@
   },
   "dissolve_intermediary_incorporate_its_ac_0ee39c41": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituent here is a place, not a represented person."
   },
   "dissolve_wind_down_3e8ffdb8": {
     "status": "machine",
@@ -781,7 +791,8 @@
   },
   "each_nominates_an_equal_number_of_judges_a2de4aa6": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents that nominate judges are jurisdictions."
   },
   "each_session_resolve_as_first_order_of_b_e3db1c36": {
     "status": "machine",
@@ -1021,23 +1032,28 @@
   },
   "fails_archived_e4f2ebf2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falla\" said of a vote is unnatural and can mean \"gives a ruling\"."
   },
   "fails_office_not_created_b2e3f3f3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falla\" said of a vote is unnatural and can mean \"gives a ruling\"."
   },
   "fails_remains_appointed_70bf1812": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falla\" said of a vote is unnatural and can mean \"gives a ruling\"."
   },
   "fails_unchanged_a81c8d60": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falla\" said of a vote is unnatural and can mean \"gives a ruling\"."
   },
   "fails_withdrawn_4eb55fc0": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falla\" said of a vote is unnatural and can mean \"gives a ruling\"."
   },
   "file_case_with_claimed_scale_severity_3d24929a": {
     "status": "machine",
@@ -1189,7 +1205,8 @@
   },
   "if_jurisdiction_has_constituents_superma_6490c080": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are jurisdictions, not represented persons."
   },
   "impeachment_censure_expulsion_1e1e483f": {
     "status": "machine",
@@ -1257,7 +1274,8 @@
   },
   "intermediary_dissolves_its_acts_incorpor_c548ccdb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are places."
   },
   "introduce_bill_with_text_scale_scope_def_65db2faf": {
     "status": "machine",
@@ -1269,7 +1287,8 @@
   },
   "invalid_transitions_rejected_pre_commit__9c72dc9c": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Tamper-evident means that tampering shows, not that it is impossible."
   },
   "investigate_gather_records_audit_chain_a_8cb5621d": {
     "status": "machine",
@@ -1369,7 +1388,8 @@
   },
   "legislative_act_08cbde86": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ley legislativa\" is redundant; the settled term is \"acto legislativo\"."
   },
   "legislative_consent_vote_peg_quorum_majo_1838cfb0": {
     "status": "machine",
@@ -1421,7 +1441,8 @@
   },
   "meet_art_vii_ratification_thresholds_inc_76e6dfdf": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are jurisdictions, and the article was missing before the citation."
   },
   "membership_shareholding_or_worker_contra_839ea8ff": {
     "status": "machine",
@@ -1437,11 +1458,13 @@
   },
   "misconduct_competence_proceeding_796fcb70": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falta de conducta\" is not the Spanish for misconduct."
   },
   "misconduct_investigation_admin_office_95958e9e": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Falta de conducta\" is not the Spanish for misconduct."
   },
   "modify_repeal_referendum_act_7369928b": {
     "status": "machine",
@@ -1489,7 +1512,8 @@
   },
   "negotiate_and_settle_boundaries_57f0cdb1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the border settlement step, whose settled term is \"acuerdo de fronteras\"."
   },
   "new_encompassing_jurisdiction_with_codif_83e6548d": {
     "status": "machine",
@@ -1525,7 +1549,8 @@
   },
   "nominations_at_first_meeting_or_replacem_0a5358d3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Nominations are proposals, not appointments."
   },
   "non_finalist_remains_fully_write_in_elig_71f6e236": {
     "status": "machine",
@@ -1577,7 +1602,8 @@
   },
   "operate_nominations_policy_proposals_ord_674fd8f4": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Nominations are proposals, not appointments."
   },
   "optional_withdrawal_before_ballot_lock_6d16c771": {
     "status": "machine",
@@ -1613,11 +1639,13 @@
   },
   "outgoing_records_sealed_referendum_act_p_83c816f4": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registros salientes\" reads as outbound records; it is the outgoing term."
   },
   "owner_member_decision_or_judicial_order_0ff33449": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O por orden judicial\" does not fit the noun phrase."
   },
   "owner_member_elected_seats_via_stv_ecda44ef": {
     "status": "machine",
@@ -1661,7 +1689,8 @@
   },
   "path_a_legislature_modifies_removes_with_16678165": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Spanish verbs need their object."
   },
   "path_a_modify_remove_offending_law_withi_7201664a": {
     "status": "machine",
@@ -1897,7 +1926,8 @@
   },
   "ratification_votes_per_art_vii_requireme_c87b4516": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article was missing before the citation."
   },
   "ratified_new_encompassing_jurisdiction_i_b7106977": {
     "status": "machine",
@@ -2009,7 +2039,8 @@
   },
   "rejected_constituent_renominates_edf84dff": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituent that nominates judges is a jurisdiction."
   },
   "rejected_renominate_7b91f6d3": {
     "status": "machine",
@@ -2145,11 +2176,13 @@
   },
   "seat_r_12_chairs_and_r_13_alternates_b4cb6513": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Asignar R-12 presidentes\" reads as a quantity and is not a Spanish phrase."
   },
   "seat_r_18_governors_politically_neutral__eb4b200d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nombrar R-18 gobernadores\" reads as a quantity."
   },
   "seat_refilled_by_countback_else_special__a8a9b733": {
     "status": "machine",

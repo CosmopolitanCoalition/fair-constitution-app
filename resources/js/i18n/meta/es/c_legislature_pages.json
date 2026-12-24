@@ -49,7 +49,8 @@
   },
   "bills.empty_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb \"presentar\" had no object."
   },
   "bills.field_act_type": {
     "status": "machine",
@@ -145,7 +146,8 @@
   },
   "bills.lifecycle_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Adoptan cada una por clase\" was literal and unclear."
   },
   "bills.lifecycle_title": {
     "status": "machine",
@@ -529,7 +531,8 @@
   },
   "committee_detail.roster_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee seat is \"puesto\" everywhere else in this file."
   },
   "committee_detail.roster_seats": {
     "status": "machine",
@@ -641,7 +644,8 @@
   },
   "committees.chair_ballot_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Emitidos\" had no noun to agree with."
   },
   "committees.chair_candidates": {
     "status": "machine",
@@ -737,7 +741,8 @@
   },
   "committees.prefs_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page calls it \"acto de creación\"."
   },
   "committees.prefs_revise": {
     "status": "machine",
@@ -777,7 +782,8 @@
   },
   "committees.reg_seats": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee seat is \"puesto\" on the rest of this page."
   },
   "committees.register_empty": {
     "status": "machine",
@@ -793,15 +799,18 @@
   },
   "committees.seat_lifecycle_aria": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee seat is \"puesto\" on the rest of this page."
   },
   "committees.seat_lifecycle_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "RCV was left in English, and seat and placement now match the rest of the page."
   },
   "committees.seat_lifecycle_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee seat is \"puesto\" on the rest of this page."
   },
   "committees.submit_create": {
     "status": "machine",
@@ -813,11 +822,13 @@
   },
   "committees.tb_col_lost": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Share\" is the share of votes; \"cuota\" is the word for quota."
   },
   "committees.tb_col_won": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Share\" is the share of votes, not the quota, and a committee seat is \"puesto\"."
   },
   "committees.title": {
     "status": "machine",
@@ -1173,7 +1184,8 @@
   },
   "districts.draw_locked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"El dibujo presenta\" made the drawing the one who files."
   },
   "districts.drawing_edits_draft": {
     "status": "machine",
@@ -1225,7 +1237,8 @@
   },
   "districts.equality_tip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Qué tan bien\" is not used in Spain."
   },
   "districts.equality_tip_sub": {
     "status": "machine",
@@ -1381,7 +1394,8 @@
   },
   "districts.giant_incomplete_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Combinar sin asignar\" read as combining without assigning."
   },
   "districts.giant_none_title": {
     "status": "machine",
@@ -1433,7 +1447,8 @@
   },
   "districts.hint_incl_assigned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to jurisdictions, which are feminine."
   },
   "districts.hint_shift_drag": {
     "status": "machine",
@@ -1965,7 +1980,8 @@
   },
   "districts.toast_clear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The message reports a finished action; the infinitive read as a command."
   },
   "districts.toast_disbanded": {
     "status": "machine",
@@ -1981,7 +1997,8 @@
   },
   "districts.toast_draw_locked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"El dibujo presenta\" made the drawing the one who files."
   },
   "districts.toast_drawn_deleted": {
     "status": "machine",
@@ -2281,7 +2298,8 @@
   },
   "emergency_powers.name_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nombre la emergencia\" reads as the noun \"name\"."
   },
   "emergency_powers.name_placeholder": {
     "status": "machine",
@@ -2325,7 +2343,8 @@
   },
   "emergency_powers.rail_civic": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence lacked its negation and read as if elections can be interrupted."
   },
   "emergency_powers.rail_civic_label": {
     "status": "machine",

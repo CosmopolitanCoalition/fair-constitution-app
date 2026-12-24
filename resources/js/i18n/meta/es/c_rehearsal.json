@@ -177,7 +177,8 @@
   },
   "dev_desktop": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In this list of devices \"Escritorio\" alone reads as a desk."
   },
   "dev_phone": {
     "status": "machine",
@@ -197,7 +198,8 @@
   },
   "dl_jump_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ir a listo\" is not Spanish; the button jumps to the finished state."
   },
   "dl_sample": {
     "status": "machine",

@@ -26,7 +26,7 @@
   "nature.structural.hint": "El árbol mismo está mal. Actúe en consecuencia.",
   "nature.structural.text": "Estructural",
   "orphaned_rows.label": "Filas huérfanas",
-  "orphaned_rows.measures": "Jurisdicciones activas sin elemento superior vivo: o no tienen ninguno, o tienen uno que se ha eliminado.",
+  "orphaned_rows.measures": "Jurisdicciones activas sin elemento superior activo: o no tienen ninguno, o tienen uno que se ha eliminado.",
   "orphaned_rows.reading": "Se espera cero. Cualquier recuento distinto de cero merece una actuación, y el recuento se queda corto: un elemento superior desprendido se lleva consigo todo su subárbol.",
   "orphaned_rows.remedy": "Cambie el elemento superior, aunque a veces la respuesta correcta es que la fila es realmente de nivel superior y debe pasar a ser un L1 propio.",
   "orphaned_rows.why": "Todo lo que recorre el árbol hacia abajo desde la Tierra (distritación, reparto de escaños, sumas de población) sencillamente no puede ver una fila desprendida. Es la única comprobación aquí que describe un defecto y no el mundo.",

@@ -9,7 +9,8 @@
   },
   "agenda_strip.kind_emergency_powers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Outstanding powers are in force; \"pendientes\" says they are still to come."
   },
   "agenda_strip.kind_motion": {
     "status": "machine",
@@ -153,7 +154,8 @@
   },
   "art4_section5_tracker.empty_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing before \"Art.\"."
   },
   "art4_section5_tracker.empty_title": {
     "status": "machine",
@@ -177,7 +179,8 @@
   },
   "art4_section5_tracker.filed_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"presentar\" needs an object in Spanish."
   },
   "art4_section5_tracker.finding_gate": {
     "status": "machine",
@@ -189,7 +192,8 @@
   },
   "art4_section5_tracker.full_court": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text said the judges write CLK-16; the named judge writes the opinion."
   },
   "art4_section5_tracker.heard_by": {
     "status": "machine",
@@ -249,7 +253,8 @@
   },
   "art4_section5_tracker.override_meter_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text read as votes in favor of all the members."
   },
   "art4_section5_tracker.overruled_body": {
     "status": "machine",
@@ -261,7 +266,8 @@
   },
   "art4_section5_tracker.panel_court": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"por escrito\" means \"in writing\"; the judge is the one who writes the opinion."
   },
   "art4_section5_tracker.path_a_aria": {
     "status": "machine",
@@ -305,7 +311,8 @@
   },
   "art4_section5_tracker.paths_group_aria": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing before \"Art.\"."
   },
   "art4_section5_tracker.propose_amendment_bill": {
     "status": "machine",
@@ -317,7 +324,8 @@
   },
   "art4_section5_tracker.recommend_btn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for remedy was cut short."
   },
   "art4_section5_tracker.recommend_gate": {
     "status": "machine",
@@ -381,7 +389,8 @@
   },
   "art4_section5_tracker.step_resolved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step belongs to the challenge (impugnación), feminine as in the badge."
   },
   "art4_section5_tracker.version_link": {
     "status": "machine",
@@ -757,7 +766,8 @@
   },
   "constituent_consent_panel.constituent_reached": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents here are jurisdictions, not represented people."
   },
   "constituent_consent_panel.constituent_supermajority": {
     "status": "machine",
@@ -837,7 +847,8 @@
   },
   "department_card.codet_scaling": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plural marker stood after the wrong word and gave \"trabajadoress\"."
   },
   "department_card.codet_scaling_cite": {
     "status": "machine",
@@ -1165,7 +1176,8 @@
   },
   "judicial_nominations.selected_person_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page uses \"Elegir persona\" and \"Persona elegida\" for this."
   },
   "judicial_nominations.selected_seat": {
     "status": "machine",
@@ -1173,7 +1185,8 @@
   },
   "judicial_nominations.selected_seat_num": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page uses \"Elegir escaño\" and \"Escaño elegido\" for this."
   },
   "judicial_nominations.vacant_seats": {
     "status": "machine",
@@ -1345,7 +1358,8 @@
   },
   "ownership_panel.rule_equal_partnership": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cambios de sociedad\" reads as changing to another company."
   },
   "ownership_panel.rule_member_owned": {
     "status": "machine",
@@ -1413,7 +1427,8 @@
   },
   "panel_table.res_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The judge was seated on the panel; \"En funciones\" means acting or in office."
   },
   "phase_banner.frozen_cutoff": {
     "status": "machine",
@@ -1445,7 +1460,8 @@
   },
   "phase_banner.rank_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One ranks the candidates, not the ballot; the old text read as \"tidy your ballot\"."
   },
   "phase_banner.reg_closed_title": {
     "status": "machine",
@@ -1501,7 +1517,8 @@
   },
   "rank_list.removed_announce": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"quitado\" gave a fixed gender to the person and is unnatural."
   },
   "seat_map.chamber_aria": {
     "status": "machine",
@@ -1697,7 +1714,8 @@
   },
   "vote_tally.favor_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "After \"votos a favor\" the old text read as votes in favor of all members."
   },
   "vote_tally.kind_agrees": {
     "status": "machine",

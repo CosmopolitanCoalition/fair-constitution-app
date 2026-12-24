@@ -169,7 +169,8 @@
   },
   "join_host.resume_nudge": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive, as the other resume button does."
   },
   "join_host.scan_lan": {
     "status": "machine",
@@ -225,7 +226,8 @@
   },
   "mode_fork.solo_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Asiente las instituciones\" is wrong Spanish, and a person does not become a game."
   },
   "mode_fork.solo_eyebrow": {
     "status": "machine",
@@ -365,7 +367,8 @@
   },
   "operator_setup.localhost_warning": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"."
   },
   "operator_setup.name_heading": {
     "status": "machine",
@@ -409,7 +412,8 @@
   },
   "operator_setup.reach_open_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"."
   },
   "operator_setup.reach_question": {
     "status": "machine",
@@ -417,7 +421,8 @@
   },
   "operator_setup.reach_solo_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"."
   },
   "operator_setup.reach_solo_title": {
     "status": "machine",
@@ -429,7 +434,8 @@
   },
   "operator_setup.role_archivist_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se autoafirma\" means psychological self-assertion; here the operator takes the role."
   },
   "operator_setup.role_archivist_duty": {
     "status": "machine",
@@ -469,7 +475,8 @@
   },
   "operator_setup.role_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se autoafirma\" and \"se asienta un gobierno\" are literal phrases with another meaning."
   },
   "operator_setup.role_recommended": {
     "status": "machine",
@@ -477,7 +484,8 @@
   },
   "operator_setup.role_record_keeper_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Autoafirmado\" means psychological self-assertion; here the operator takes the role."
   },
   "operator_setup.role_record_keeper_duty": {
     "status": "machine",
@@ -493,11 +501,13 @@
   },
   "operator_setup.role_social_moderator_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se autoafirma\" means psychological self-assertion; here the operator takes the role."
   },
   "operator_setup.role_social_moderator_duty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A Matrix homeserver is not a household server (\"doméstico\")."
   },
   "operator_setup.role_social_moderator_label": {
     "status": "machine",
@@ -665,7 +675,8 @@
   },
   "setup_liveprogress.abort_the_entire_run_equivalent_to_clickin": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The tooltip of a button needs the infinitive like the other tooltips here."
   },
   "setup_liveprogress.full_traceback": {
     "status": "machine",
@@ -753,7 +764,8 @@
   },
   "setup_reviewissuessection.acknowledged": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Reconocido\" means recognized; the issue card was acknowledged by the person."
   },
   "setup_reviewissuessection.aggregation_discrepancies": {
     "status": "machine",
@@ -781,7 +793,8 @@
   },
   "setup_reviewissuessection.collapse_this_card_and_mark_it_as_reviewed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The tooltip describes what the button does, so the infinitive is needed."
   },
   "setup_reviewissuessection.data_quality_review": {
     "status": "machine",
@@ -841,15 +854,18 @@
   },
   "setup_rowdetailpanel.children_at_this_row": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, called \"jurisdicciones inferiores\" elsewhere in this file."
   },
   "setup_rowdetailpanel.children_largest_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions; one term for one thing."
   },
   "setup_rowdetailpanel.children_sum": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions; one term for one thing."
   },
   "setup_rowdetailpanel.found_at": {
     "status": "machine",
@@ -1021,7 +1037,8 @@
   },
   "step0_cosmic_address.instance_name_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Etiqueta amistosa\" is a literal phrase no native speaker uses."
   },
   "step0_cosmic_address.instance_name_placeholder": {
     "status": "machine",
@@ -1241,7 +1258,8 @@
   },
   "step1_constants.game_mode_sandbox_blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Generar requisitos\" says it creates requirements; the English says it manufactures qualifications."
   },
   "step1_constants.heading": {
     "status": "machine",
@@ -1273,7 +1291,8 @@
   },
   "step1_constants.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English has plain quotation marks, not the code &quot;."
   },
   "step1_constants.judicial_term_hint": {
     "status": "machine",
@@ -1349,7 +1368,8 @@
   },
   "step1_constants.pay_node_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ejecutan nodos\" is literal, and the label says \"Operadores de nodo\"."
   },
   "step1_constants.pay_node_label": {
     "status": "machine",
@@ -1505,7 +1525,8 @@
   },
   "step2_map_data.accept_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Datos abiertos\" reads as open data; the flags are open, and a flag is \"alerta\" elsewhere in this file."
   },
   "step2_map_data.accept_incomplete_confirm": {
     "status": "machine",
@@ -1545,7 +1566,8 @@
   },
   "step2_map_data.btn_download_ingest": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ingerir\" means to swallow, and the file uses \"incorporar\" for the same action elsewhere."
   },
   "step2_map_data.btn_halt": {
     "status": "machine",
@@ -1573,7 +1595,8 @@
   },
   "step2_map_data.btn_rewind_rerun": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rebobinar\" is for tape, and the run mode text calls it \"retroceso\"."
   },
   "step2_map_data.btn_run_in_progress": {
     "status": "machine",
@@ -1673,7 +1696,8 @@
   },
   "step2_map_data.err_container_path": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One verb for ingest in this file: \"incorporar\"."
   },
   "step2_map_data.err_continue": {
     "status": "machine",
@@ -1705,7 +1729,8 @@
   },
   "step2_map_data.err_rewind": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word for rewind as in the rest of the page."
   },
   "step2_map_data.err_run_submit": {
     "status": "machine",
@@ -1717,23 +1742,28 @@
   },
   "step2_map_data.etl_reads_from": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: computer is \"equipo\"."
   },
   "step2_map_data.flag_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A link needs the infinitive, and \"revise\" lacks its object."
   },
   "step2_map_data.flag_count_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A link needs the infinitive, and \"revise\" lacks its object."
   },
   "step2_map_data.flags_critical": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Agrees with \"alertas\"."
   },
   "step2_map_data.flags_info": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Agrees with \"alertas\"."
   },
   "step2_map_data.flags_warning": {
     "status": "machine",
@@ -1785,7 +1815,8 @@
   },
   "step2_map_data.live_blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se ingiere\" means it is swallowed; lane is \"carril\" in the wizard."
   },
   "step2_map_data.live_heading": {
     "status": "machine",
@@ -1797,11 +1828,13 @@
   },
   "step2_map_data.local_folder_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: computer is \"equipo\"."
   },
   "step2_map_data.map_health_clear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for flag in this file: \"alerta\"."
   },
   "step2_map_data.mode_desc_eager": {
     "status": "machine",
@@ -1869,7 +1902,8 @@
   },
   "step2_map_data.pull_engine_blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hunden la ejecución\" is a literal phrase."
   },
   "step2_map_data.reading_mount": {
     "status": "machine",
@@ -1881,11 +1915,13 @@
   },
   "step2_map_data.release_product": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The field picks one of the published data products, not a product version."
   },
   "step2_map_data.review_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Map health is \"estado del mapa\" elsewhere in this file."
   },
   "step2_map_data.review_first": {
     "status": "machine",
@@ -1973,7 +2009,8 @@
   },
   "step2_map_data.source_folder_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The quoted heading must match the real heading of the page."
   },
   "step2_map_data.source_folder_title": {
     "status": "machine",
@@ -1997,7 +2034,8 @@
   },
   "step2_map_data.tooltip_p1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Map health is \"estado del mapa\" elsewhere in this file."
   },
   "step2_map_data.tooltip_p2": {
     "status": "machine",
@@ -2053,7 +2091,8 @@
   },
   "step2_map_data.wb_maps": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Stamped\" is \"sellado\" in the status texts of the same panel."
   },
   "step2_map_data.wb_missing_headers": {
     "status": "machine",
@@ -2069,15 +2108,18 @@
   },
   "step2_map_data.wp_latest": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The option belongs to a field such as the year, so the feminine article is wrong."
   },
   "step2_map_data.wp_res_100m": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Agrees with \"resolución\"."
   },
   "step2_map_data.wp_res_1km": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Agrees with \"resolución\"."
   },
   "step2_map_data.wp_resolution": {
     "status": "machine",
@@ -2089,7 +2131,8 @@
   },
   "step2_map_data.wp_var_constrained": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Agrees with \"variante\", and \"enmascarado a\" is not Spanish usage."
   },
   "step2_map_data.wp_var_unconstrained": {
     "status": "machine",
@@ -2185,11 +2228,13 @@
   },
   "step2_media.help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the video library: \"videoteca\"."
   },
   "step2_media.media_dir_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the video library: \"videoteca\"."
   },
   "step2_media.media_dir_ph": {
     "status": "machine",
@@ -2209,7 +2254,8 @@
   },
   "step2_media.progress_eta": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Unos\" does not agree with hours or with one minute."
   },
   "step2_media.progress_failed": {
     "status": "machine",
@@ -2285,7 +2331,8 @@
   },
   "step2_media.subject_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Deje todas las películas\" reads as leaving the films behind; the library is \"videoteca\"."
   },
   "step2_media.subject_label": {
     "status": "machine",
@@ -2409,7 +2456,8 @@
   },
   "step3_districts.drift_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The children are child jurisdictions, not \"hijos\"."
   },
   "step3_districts.elapsed": {
     "status": "machine",
@@ -2485,7 +2533,8 @@
   },
   "step3_districts.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Autosiembra\" is a farming word; the wizard calls the autoseeder \"generador automático\"."
   },
   "step3_districts.kill": {
     "status": "machine",
@@ -2689,11 +2738,13 @@
   },
   "step3_districts.phase_mapping_precompute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Las fronteras se pagan\" is literal and reads as money."
   },
   "step3_districts.phase_queued": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La bomba\" reads as a bomb; it is a control process."
   },
   "step3_districts.phase_sizing": {
     "status": "machine",
@@ -2713,11 +2764,13 @@
   },
   "step3_districts.recheck": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button checks again; \"again\" was missing."
   },
   "step3_districts.recheck_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button checks again; \"again\" was missing."
   },
   "step3_districts.rechecking": {
     "status": "machine",
@@ -3005,7 +3058,8 @@
   },
   "step3_districts.tip_a_constituentless": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hasta que uno se presenta\" says a rung shows up; it files the map."
   },
   "step3_districts.tip_a_contiguity": {
     "status": "machine",
@@ -3017,7 +3071,8 @@
   },
   "step3_districts.tip_a_equality": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un peso más igual\" is a literal phrase."
   },
   "step3_districts.tip_a_integrity": {
     "status": "machine",
@@ -3077,7 +3132,8 @@
   },
   "step3_districts.wb_gate_refusals": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Compuerta\" is a floodgate; the wizard calls a gate \"control\"."
   },
   "step3_districts.wb_legislatures": {
     "status": "machine",
@@ -3349,7 +3405,8 @@
   },
   "step4_scale_up.notice_halt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La bomba\" reads as a bomb; it is a control process."
   },
   "step4_scale_up.notice_resumed": {
     "status": "machine",
@@ -3381,11 +3438,13 @@
   },
   "step4_scale_up.rollback_confirm_acts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text describes what the button does, so the infinitive is needed."
   },
   "step4_scale_up.rollback_confirm_shells": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text describes what the button does, so the infinitive is needed."
   },
   "step4_scale_up.rollback_confirm_suffix": {
     "status": "machine",
@@ -3413,7 +3472,8 @@
   },
   "step4_scale_up.sim_dial_high": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un control alto\" reads as a tall control; the value of the dial is high."
   },
   "step4_scale_up.sim_dial_label": {
     "status": "machine",
@@ -3733,7 +3793,8 @@
   },
   "step5_simulate.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Presenta y cuenta las elecciones\" is not natural Spanish and gives a wrong sense."
   },
   "step5_simulate.kind_civics": {
     "status": "machine",
@@ -3777,7 +3838,8 @@
   },
   "step5_simulate.kind_training": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Flota\" is for ships or vehicles; the fleet here is the simulated people."
   },
   "step5_simulate.kind_verify": {
     "status": "machine",
@@ -3869,7 +3931,8 @@
   },
   "step5_simulate.notice_resumed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La bomba\" reads as a bomb; it is a control process that starts workers again."
   },
   "step5_simulate.notice_resuming": {
     "status": "machine",
@@ -3933,7 +3996,8 @@
   },
   "step5_simulate.rollback_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A confirmation describes the action, so the infinitive is needed."
   },
   "step5_simulate.run_label": {
     "status": "machine",
@@ -4025,7 +4089,8 @@
   },
   "step5_simulate.timing_training": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Flota\" is for ships or vehicles; the fleet here is the simulated people."
   },
   "step5_simulate.timing_verify": {
     "status": "machine",
@@ -4065,7 +4130,8 @@
   },
   "step5_simulate.world_electorate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A number cannot stand before the singular \"electorado\"."
   },
   "step5_simulate.world_people": {
     "status": "machine",

@@ -29,7 +29,8 @@
   },
   "checkin_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registrarse\" means to sign up, not to check in."
   },
   "data_chambers": {
     "status": "machine",
@@ -45,7 +46,8 @@
   },
   "data_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"usted\" the sentence reads as if the community opens by itself."
   },
   "data_maps": {
     "status": "machine",
@@ -137,7 +139,8 @@
   },
   "home_rule_window": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registrarse\" means to sign up, and \"terminar\" had no object."
   },
   "home_search": {
     "status": "machine",
@@ -153,7 +156,8 @@
   },
   "home_waiting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Regístrese\" means to sign up, not to check in."
   },
   "home_wake": {
     "status": "machine",
@@ -297,7 +301,8 @@
   },
   "rule_residency_confirmation_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registros\" alone reads as records or sign-ups, not check-ins."
   },
   "rule_supermajority": {
     "status": "machine",
@@ -341,7 +346,8 @@
   },
   "rules_field_residency_confirmation_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registros\" alone reads as records or sign-ups, not check-ins."
   },
   "rules_field_type_b_seats_per_child": {
     "status": "machine",

@@ -369,7 +369,8 @@
   },
   "hi_shares_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"conserva\" does not say that these things stay private."
   },
   "hi_shares_lede": {
     "status": "machine",
@@ -397,7 +398,8 @@
   },
   "hi_who_email": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su dirección\" reads as the address of the user."
   },
   "hi_who_h": {
     "status": "machine",
@@ -409,7 +411,8 @@
   },
   "hi_who_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su nombre\" reads as the name of the user, not of the invited person."
   },
   "hi_who_say": {
     "status": "machine",
@@ -653,7 +656,8 @@
   },
   "rt_check_start_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"una hora\" alone also means \"one hour\"."
   },
   "rt_check_start_q": {
     "status": "machine",
@@ -661,7 +665,8 @@
   },
   "rt_check_start_time": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Solo una hora\" reads as \"only one hour\"."
   },
   "rt_check_whose_all": {
     "status": "machine",
@@ -717,7 +722,8 @@
   },
   "rt_name_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ejecuta mi rutina mañana\" means \"run my routine tomorrow\"."
   },
   "rt_name_say": {
     "status": "machine",

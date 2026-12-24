@@ -49,7 +49,8 @@
   },
   "bc_authority_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tome\" is a literal rendering of \"take\"; here it means choose."
   },
   "bc_box_h": {
     "status": "machine",
@@ -193,7 +194,8 @@
   },
   "bc_key_make_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"."
   },
   "bc_key_missing": {
     "status": "machine",
@@ -321,7 +323,8 @@
   },
   "bc_renew_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"en 30 días\" can mean exactly 30 days from now, not within 30 days."
   },
   "bc_renew_say": {
     "status": "machine",
@@ -553,7 +556,8 @@
   },
   "dm_next_cert_wait": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"muestra cuándo está\" is incomplete in Spanish."
   },
   "dm_next_h": {
     "status": "machine",
@@ -629,7 +633,8 @@
   },
   "dm_records_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"; \"computadora\" is not used in Spain."
   },
   "dm_title": {
     "status": "machine",
@@ -905,11 +910,13 @@
   },
   "md_stop_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Detener este equipo\" reads as shutting the machine down; the step ends its hosting right."
   },
   "md_stop_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Detener el equipo\" reads as shutting the machine down; the button ends its hosting right."
   },
   "md_stop_lede": {
     "status": "machine",
@@ -945,7 +952,8 @@
   },
   "md_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"detenerlo\" read as stopping the box or the domain, not the hosting."
   },
   "rb_after_h": {
     "status": "machine",
@@ -1045,7 +1053,8 @@
   },
   "rb_make_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"; \"computadora\" is not used in Spain."
   },
   "rb_not_yet_h": {
     "status": "machine",
@@ -1273,7 +1282,8 @@
   },
   "sb_add_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The set turns on for this person; \"por usted\" means in your place."
   },
   "sb_add_lede": {
     "status": "machine",
@@ -1445,7 +1455,8 @@
   },
   "sb_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The set turns on for this person; \"por usted\" means in your place."
   },
   "sb_works_h": {
     "status": "machine",

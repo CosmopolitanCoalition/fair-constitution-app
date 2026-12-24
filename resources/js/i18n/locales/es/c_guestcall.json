@@ -41,7 +41,7 @@
   "host_error": "No funcionó. Inténtelo de nuevo.",
   "host_guests": "Invitados de la llamada",
   "host_life": "Cuánto dura el enlace",
-  "host_localhost_only": "Este enlace solo funciona en esta computadora. Configure la dirección del equipo para compartirlo.",
+  "host_localhost_only": "Este enlace solo funciona en este equipo. Configure la dirección del equipo para compartirlo.",
   "host_make_link": "Crear enlace de invitado",
   "host_mute": "Silenciar",
   "host_no_account": "Quienes abren este enlace entran sin cuenta.",

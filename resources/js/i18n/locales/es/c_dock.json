@@ -1,7 +1,7 @@
 {
   "back": "Volver",
-  "call_default": "Llamada en directo",
-  "call_region": "Llamada en directo",
+  "call_default": "Llamada en vivo",
+  "call_region": "Llamada en vivo",
   "camera_off": "Apagar cámara",
   "camera_on": "Encender cámara",
   "close": "Cerrar mensajes",

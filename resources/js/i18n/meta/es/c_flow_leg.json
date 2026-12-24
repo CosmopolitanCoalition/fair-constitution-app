@@ -85,7 +85,8 @@
   },
   "cm_b_need": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a favor de {n} miembros\" reads as votes in favour of those members."
   },
   "cm_b_none": {
     "status": "machine",
@@ -105,7 +106,8 @@
   },
   "cm_b_tabled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aparcado\" for a shelved bill is used only in Spain; in Latin America it means nothing here."
   },
   "cm_b_tally": {
     "status": "machine",
@@ -333,7 +335,8 @@
   },
   "cm_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{place} is the committee itself; the old sentence made it something other than the committee."
   },
   "cm_open_button": {
     "status": "machine",
@@ -813,7 +816,8 @@
   },
   "sc_after_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su borrador le ayuda\" can be read as the Speaker's draft helping the user."
   },
   "sc_check_counts_a": {
     "status": "machine",
@@ -1101,7 +1105,8 @@
   },
   "sm_check_order_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le gusta\" about a person suggests attraction; the meaning is preference."
   },
   "sm_check_order_q": {
     "status": "machine",
@@ -1233,7 +1238,8 @@
   },
   "sm_speak_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Esta es la palabra\" is a literal phrase with no sense in Spanish."
   },
   "sm_title": {
     "status": "machine",
@@ -1313,7 +1319,8 @@
   },
   "sp_c_clock": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"antes del\" leaves out the date itself."
   },
   "sp_c_minutes": {
     "status": "machine",
@@ -1465,7 +1472,8 @@
   },
   "sp_due": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"antes del\" leaves out the date itself."
   },
   "sp_floor_h": {
     "status": "machine",
@@ -1553,7 +1561,8 @@
   },
   "sp_other_present": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"marcado\" after a name marker is wrong for a woman and has no verb."
   },
   "sp_other_yes": {
     "status": "machine",
@@ -1629,7 +1638,8 @@
   },
   "sp_q_short": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Faltan ... más\" says the same thing twice."
   },
   "sp_question_h": {
     "status": "machine",

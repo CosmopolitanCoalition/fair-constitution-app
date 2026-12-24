@@ -117,7 +117,8 @@
   },
   "cp_file_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mi orden\" alone can mean \"my command\"; the rest of the file says \"orden de preferencia\"."
   },
   "cp_file_h": {
     "status": "machine",
@@ -137,7 +138,8 @@
   },
   "cp_how_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The comparison between members and seats was broken grammar."
   },
   "cp_how_say": {
     "status": "machine",
@@ -265,11 +267,13 @@
   },
   "cp_seat_free": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Con su nivel de opción\" is a literal phrase that is not understood."
   },
   "cp_seat_tie": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence compared members with members and made no sense."
   },
   "cp_share": {
     "status": "machine",
@@ -289,11 +293,13 @@
   },
   "cp_training_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plain present \"usted supera\" does not state the requirement in Spanish."
   },
   "cp_training_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sus actos están abiertos\" is literal; the meaning is that the user may act."
   },
   "cp_training_open": {
     "status": "machine",
@@ -393,7 +399,8 @@
   },
   "em_ceiling": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"El poder más largo\" is a literal phrase; the meaning is the longest duration."
   },
   "em_chamber_h": {
     "status": "machine",
@@ -545,7 +552,8 @@
   },
   "em_live": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Spanish needs the article \"el\" before a date."
   },
   "em_move_voted": {
     "status": "machine",
@@ -833,11 +841,13 @@
   },
   "gv_board_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su parte para ocuparlos\" said that the user takes the seats."
   },
   "gv_board_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The second \"su\" pointed to the department, not to the user, and \"parte\" was unclear."
   },
   "gv_check_h": {
     "status": "machine",
@@ -901,7 +911,8 @@
   },
   "gv_nom_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Propuesto\" gives the wrong gender for a woman's name."
   },
   "gv_nom_operating": {
     "status": "machine",
@@ -1069,7 +1080,8 @@
   },
   "gv_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The personal \"a\" is missing before definite persons."
   },
   "gv_two": {
     "status": "machine",
@@ -1521,7 +1533,8 @@
   },
   "ps_q_self_sign": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The object \"it\" was missing, and \"firma como\" could be read as the noun \"signature\"."
   },
   "ps_q_then": {
     "status": "machine",
@@ -1765,7 +1778,8 @@
   },
   "rf_open_until": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Spanish needs the article \"el\" before a date."
   },
   "rf_out_count": {
     "status": "machine",

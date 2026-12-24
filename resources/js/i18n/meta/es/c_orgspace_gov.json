@@ -1,11 +1,13 @@
 {
   "acquisition_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a settled term inside a sentence takes a small first letter"
   },
   "acquisition_vote_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a settled term inside a sentence takes a small first letter"
   },
   "cannot_act": {
     "status": "machine",
@@ -17,7 +19,8 @@
   },
   "cgc_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "work in the public domain is \"obras\", the word this file uses for it, not \"trabajo\""
   },
   "cgc_intro": {
     "status": "machine",
@@ -33,11 +36,13 @@
   },
   "chair_needs": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without \"el voto de\" the sentence is not clear Spanish"
   },
   "chair_needs_majority": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "small first letter inside a sentence, and \"el voto de\" as in the line before"
   },
   "chartered_by_act": {
     "status": "machine",
@@ -61,7 +66,8 @@
   },
   "conversion_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "work in the public domain is \"obra\", not \"trabajo\""
   },
   "conversion_history": {
     "status": "machine",
@@ -169,7 +175,8 @@
   },
   "ledger_private_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Privado de\" reads as \"deprived of\""
   },
   "me_intro": {
     "status": "machine",

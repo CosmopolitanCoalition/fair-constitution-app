@@ -161,7 +161,8 @@
   },
   "hc_col_moved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pasado\" alone reads as \"past\", not \"moved\"."
   },
   "hc_col_next": {
     "status": "machine",
@@ -185,7 +186,8 @@
   },
   "hc_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name."
   },
   "hc_f_connection": {
     "status": "machine",
@@ -217,15 +219,18 @@
   },
   "hc_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name \"traspaso\"; \"pasado\" reads as \"past\"."
   },
   "hc_moved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pasado hoy\" does not read as \"moved today\"."
   },
   "hc_moved_saved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name; \"se pasó\" is ambiguous."
   },
   "hc_not_moved": {
     "status": "machine",
@@ -277,15 +282,18 @@
   },
   "hc_seen_saved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name."
   },
   "hc_state_moved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pasado\" alone reads as \"past\", not \"moved\"."
   },
   "hc_state_seen": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name."
   },
   "hc_state_waiting": {
     "status": "machine",
@@ -293,7 +301,8 @@
   },
   "hc_sum_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name; \"pasado\" is ambiguous."
   },
   "hc_sum_none": {
     "status": "machine",
@@ -301,7 +310,8 @@
   },
   "hc_sum_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name; \"pasado\" is ambiguous."
   },
   "hc_title": {
     "status": "machine",
@@ -309,7 +319,8 @@
   },
   "hc_unmoved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the list name; \"no se pasó\" is ambiguous."
   },
   "hc_unseen": {
     "status": "machine",
@@ -457,7 +468,8 @@
   },
   "tk_col_asked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the state \"Solicitado\" on this page."
   },
   "tk_col_details": {
     "status": "machine",
@@ -489,7 +501,8 @@
   },
   "tk_file_cut": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the heading; \"traer\" is literal."
   },
   "tk_file_empty": {
     "status": "machine",
@@ -513,11 +526,13 @@
   },
   "tk_import": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Traer las filas\" is an unnatural literal phrase."
   },
   "tk_import_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"El archivo ya entró\" is an unnatural literal phrase."
   },
   "tk_import_note": {
     "status": "machine",
@@ -533,7 +548,8 @@
   },
   "tk_import_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Traer\" is a literal rendering; data from a file is imported."
   },
   "tk_map_note": {
     "status": "machine",

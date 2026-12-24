@@ -89,7 +89,8 @@
   },
   "stop.13.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"solo sobre aquí\" is not correct Spanish."
   },
   "stop.13.title": {
     "status": "machine",
@@ -117,7 +118,8 @@
   },
   "stop.16.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is \"papeleta de voto\"; \"candidaturas abiertas\" is another thing."
   },
   "stop.17.blurb": {
     "status": "machine",
@@ -125,7 +127,8 @@
   },
   "stop.17.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"papeleta de voto\"."
   },
   "stop.18.blurb": {
     "status": "machine",
@@ -185,7 +188,8 @@
   },
   "stop.24.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The amendments page calls them \"puertas\"."
   },
   "stop.24.title": {
     "status": "machine",
@@ -217,11 +221,13 @@
   },
   "stop.28.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"en espejo\" is an unnatural literal phrase."
   },
   "stop.28.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A settled term takes a small letter inside a phrase."
   },
   "stop.29.blurb": {
     "status": "machine",
@@ -273,7 +279,8 @@
   },
   "stop.34.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Primicias\" means news scoops."
   },
   "stop.34.title": {
     "status": "machine",
@@ -353,7 +360,8 @@
   },
   "stop.43.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"clave\" is a secret key or code; here it is a key that opens."
   },
   "stop.43.title": {
     "status": "machine",

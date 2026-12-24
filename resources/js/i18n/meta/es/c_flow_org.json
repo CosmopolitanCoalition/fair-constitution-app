@@ -37,7 +37,8 @@
   },
   "ag_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" at the start means \"truly\", not \"for real use\"."
   },
   "ag_check_say": {
     "status": "machine",
@@ -365,7 +366,8 @@
   },
   "be_q_certify_self": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The answer did not fit the question about who certifies the result."
   },
   "be_q_secret": {
     "status": "machine",
@@ -653,7 +655,8 @@
   },
   "bm_votes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votos a favor de {serving}\" reads as votes in favor of that number."
   },
   "bm_you_chair": {
     "status": "machine",
@@ -689,7 +692,8 @@
   },
   "bmc_cast_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Espera por usted\" is a literal copy of \"waits for you\"."
   },
   "bmc_cast_say": {
     "status": "machine",
@@ -701,7 +705,8 @@
   },
   "bmc_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" is a literal rendering of \"For real\" and reads as \"honestly\"."
   },
   "bmc_check_say": {
     "status": "machine",
@@ -753,7 +758,8 @@
   },
   "bmc_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tome el voto\" is a literal rendering of \"take the vote\"."
   },
   "bmc_minutes_h": {
     "status": "machine",
@@ -937,7 +943,8 @@
   },
   "bmm_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" is a literal rendering of \"For real\" and reads as \"honestly\"."
   },
   "bmm_check_say": {
     "status": "machine",
@@ -977,7 +984,8 @@
   },
   "bmm_hand_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Spanish uses the article, not the possessive, for parts of the body."
   },
   "bmm_hand_h": {
     "status": "machine",
@@ -1093,7 +1101,8 @@
   },
   "bmm_speak_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está quién\" is not natural Spanish."
   },
   "bmm_text_h": {
     "status": "machine",
@@ -1245,7 +1254,8 @@
   },
   "ch_offer": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The chapter is the step of offering an agreement, a verb like the chapters beside it."
   },
   "ch_org": {
     "status": "machine",
@@ -1289,15 +1299,18 @@
   },
   "count_elect": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Elegido\" gives the wrong gender for a woman's name."
   },
   "count_elect_fill": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Elegido\" gives the wrong gender for a woman's name, and the end was unnatural."
   },
   "count_elect_majority": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Miembros en sus cargos\" is not the term the app uses for seated members."
   },
   "count_elected": {
     "status": "machine",
@@ -1305,7 +1318,8 @@
   },
   "count_eliminate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tiene menos votos\" means fewer, not the fewest."
   },
   "count_exhausted": {
     "status": "machine",
@@ -1361,7 +1375,8 @@
   },
   "en_as_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En su nombre\" was ambiguous, and \"le hizo\" read as a request to the user."
   },
   "en_as_me": {
     "status": "machine",
@@ -1381,7 +1396,8 @@
   },
   "en_as_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En su nombre\" could mean in the candidate's name."
   },
   "en_candidacy_h": {
     "status": "machine",
@@ -1401,7 +1417,8 @@
   },
   "en_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" at the start means \"truly\", not \"for real use\"."
   },
   "en_check_say": {
     "status": "machine",
@@ -1485,7 +1502,8 @@
   },
   "en_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En su nombre\" could mean in the candidate's name."
   },
   "en_no_place2": {
     "status": "machine",
@@ -1665,7 +1683,8 @@
   },
   "en_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está lo que es\" is an unnatural literal phrase."
   },
   "en_withdraw_button": {
     "status": "machine",
@@ -1729,7 +1748,8 @@
   },
   "jo_door_member_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The owner side is \"lado de los propietarios\" in the rest of the file."
   },
   "jo_door_say": {
     "status": "machine",
@@ -1741,7 +1761,8 @@
   },
   "jo_door_worker_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The worker side is \"lado de los trabajadores\" in the rest of the file."
   },
   "jo_gives_h": {
     "status": "machine",
@@ -1749,7 +1770,8 @@
   },
   "jo_gives_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two words for one thing, and the old order read as \"owners of the election\"."
   },
   "jo_gives_say": {
     "status": "machine",
@@ -1781,7 +1803,8 @@
   },
   "jo_no_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugar de origen\" is where a person comes from, not where the person lives."
   },
   "jo_none": {
     "status": "machine",
@@ -1857,7 +1880,8 @@
   },
   "jo_q_worker_workers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The worker side is \"lado de los trabajadores\" in the rest of the file."
   },
   "jo_status_decides": {
     "status": "machine",
@@ -1933,7 +1957,8 @@
   },
   "jo_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Miembro de sus propietarios\" is a literal phrase with no sense."
   },
   "jo_what_say": {
     "status": "machine",
@@ -2041,11 +2066,13 @@
   },
   "om_f_case_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"oyente\" means a listener or audience member, not a person who hears a dispute."
   },
   "om_f_case_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está cómo va\" is not natural Spanish."
   },
   "om_f_cast_button": {
     "status": "machine",
@@ -2073,7 +2100,8 @@
   },
   "om_f_changed_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está cómo va\" is not natural Spanish."
   },
   "om_f_check_h": {
     "status": "machine",
@@ -2081,7 +2109,8 @@
   },
   "om_f_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" is a literal rendering of \"For real\" and reads as \"honestly\"."
   },
   "om_f_check_say": {
     "status": "machine",
@@ -2249,7 +2278,8 @@
   },
   "om_f_person_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A person as direct object needs the personal \"a\"."
   },
   "om_f_person_say": {
     "status": "machine",
@@ -2565,7 +2595,8 @@
   },
   "om_votes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votos a favor de {serving}\" reads as votes in favor of that number."
   },
   "practice_open": {
     "status": "machine",
@@ -2717,7 +2748,8 @@
   },
   "sh_after_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está quién\" is not natural Spanish."
   },
   "sh_amount_h": {
     "status": "machine",
@@ -2753,7 +2785,8 @@
   },
   "sh_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" is a literal rendering of \"For real\" and reads as \"honestly\"."
   },
   "sh_check_say": {
     "status": "machine",
@@ -2805,7 +2838,8 @@
   },
   "sh_issued_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está quién\" is not natural Spanish."
   },
   "sh_launch": {
     "status": "machine",
@@ -2853,7 +2887,8 @@
   },
   "sh_offer_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"oferta por estas acciones\" reads as a bid to buy; the person is the seller."
   },
   "sh_offer_open": {
     "status": "machine",
@@ -2877,7 +2912,8 @@
   },
   "sh_owners_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The first noun needs its article beside the second one."
   },
   "sh_owners_lede": {
     "status": "machine",
@@ -2905,7 +2941,8 @@
   },
   "sh_price_units": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Acciones a ofrecer\" is a construction that good Spanish avoids."
   },
   "sh_q_money": {
     "status": "machine",
@@ -2917,7 +2954,8 @@
   },
   "sh_q_money_together": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o nada\" does not answer the question and loses \"not at all\"."
   },
   "sh_q_sold": {
     "status": "machine",
@@ -2977,7 +3015,8 @@
   },
   "sh_table_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está quién\" is not natural Spanish."
   },
   "sh_title": {
     "status": "machine",
@@ -3001,7 +3040,8 @@
   },
   "sh_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aquí está cómo\" is not natural Spanish."
   },
   "sh_you_hold": {
     "status": "machine",

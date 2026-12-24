@@ -117,7 +117,8 @@
   },
   "setup_modefork.this_choice_is_one_way_for_the_life_of_the": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"derribarlo\" is a literal calque and has the wrong gender for \"instancia\"."
   },
   "setup_modefork.your_operator_account_is_set_up_every_node": {
     "status": "machine",
@@ -161,15 +162,18 @@
   },
   "setup_operatorsetup.just_me_for_now_runs_on_this_computer_no_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"."
   },
   "setup_operatorsetup.let_other_computers_people_connect": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"."
   },
   "setup_operatorsetup.localhost_only_works_on_this_computer_use_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for computer is \"equipo\"."
   },
   "setup_operatorsetup.macos_linux": {
     "status": "machine",
@@ -629,7 +633,8 @@
   },
   "setup_step1_constants.you_are_founding_the_constitution_and_its_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The template name was left in English and differs from the Spanish name used later in this file."
   },
   "setup_step2_mapdata.100m_fine_larger": {
     "status": "machine",
@@ -765,7 +770,8 @@
   },
   "setup_step2_mapdata.no_open_data_flags": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Datos abiertas\" reads as open data with wrong agreement; the next text uses \"sin resolver\"."
   },
   "setup_step2_mapdata.not_detected": {
     "status": "machine",
@@ -865,7 +871,8 @@
   },
   "setup_step3_districts.accepting_the_map_data_kicked_off_the_full": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents here are places, not represented people."
   },
   "setup_step3_districts.adm_cascade_depth": {
     "status": "machine",
@@ -893,11 +900,13 @@
   },
   "setup_step3_districts.cube_root_sizing_applied_per_taagepera_s_l": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hasta el final\" does not say down through the levels."
   },
   "setup_step3_districts.district_map_sweeps_jurisdictions_with_con": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents here are places, not represented people."
   },
   "setup_step3_districts.eta_sweeps": {
     "status": "machine",
@@ -949,7 +958,8 @@
   },
   "setup_step3_districts.parents_sized": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Padres\" reads as human parents; these are parent jurisdictions."
   },
   "setup_step3_districts.retry_all_review_items": {
     "status": "machine",
@@ -957,7 +967,8 @@
   },
   "setup_step3_districts.review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A number followed by \"revisión\" is ungrammatical; it counts items to review."
   },
   "setup_step3_districts.review_items_above_link_straight_into_the_": {
     "status": "machine",
@@ -1053,7 +1064,8 @@
   },
   "setup_step4_confirm.review_the_shape_of_your_instance_then_sea": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The future tense is needed before \"cuando se publique\"."
   },
   "setup_step4_confirm.we_ll_record_setup_completed_at_on_the_ins": {
     "status": "machine",

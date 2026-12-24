@@ -1,7 +1,8 @@
 {
   "demo_activity_bill_introduced": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Introducir un proyecto de ley\" is a literal copy; Spanish says \"presentar\"."
   },
   "demo_activity_meeting_held": {
     "status": "machine",

@@ -9,7 +9,8 @@
   },
   "judiciary_art4section5tracker.amendment_bill_in_committee": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bill is \"proyecto de ley\"."
   },
   "judiciary_art4section5tracker.as_edited_by_the_judiciary": {
     "status": "machine",
@@ -33,7 +34,8 @@
   },
   "judiciary_art4section5tracker.executives_enforce_the_outcome_whichever_p": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "With a small letter \"ejecutivos\" reads as business executives."
   },
   "judiciary_art4section5tracker.filed_by_any_inhabitant_may_file_no_standi": {
     "status": "machine",
@@ -49,7 +51,8 @@
   },
   "judiciary_art4section5tracker.heard_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conocido por\" reads as \"known by\" or \"also known as\"."
   },
   "judiciary_art4section5tracker.if_the_window_closes_with_neither_amendmen": {
     "status": "machine",

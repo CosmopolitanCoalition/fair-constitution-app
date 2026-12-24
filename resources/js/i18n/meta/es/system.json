@@ -61,7 +61,8 @@
   },
   "system_amendments.this_screen_shows_the_two_ways_the_constit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents here are places, not represented people."
   },
   "system_auditchain.chain_head": {
     "status": "machine",
@@ -89,7 +90,8 @@
   },
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Con evidencia de manipulación\" says that the history was tampered with."
   },
   "system_auditchain.latest_entries": {
     "status": "machine",
@@ -105,7 +107,8 @@
   },
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Against the head\" means compared with it, not up to it."
   },
   "system_auditchain.rejections_are_appended_too": {
     "status": "machine",
@@ -217,7 +220,8 @@
   },
   "system_publicrecords.every_statement_bill_vote_and_explanation_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En su lugar\" means \"instead\", a wrong meaning."
   },
   "system_publicrecords.filter_the_public_record": {
     "status": "machine",
@@ -317,7 +321,8 @@
   },
   "system_termsync.chamber_a_setting_change_applies_from_the_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English word order was kept in the chamber name."
   },
   "system_termsync.common_expiry": {
     "status": "machine",
@@ -397,7 +402,8 @@
   },
   "system_termsync.serving_terms": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This labels the terms now being served; the gerund does not fit a label."
   },
   "system_termsync.serving_year_appointment_clocks": {
     "status": "machine",

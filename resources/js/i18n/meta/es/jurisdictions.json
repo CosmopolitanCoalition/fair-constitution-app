@@ -61,7 +61,8 @@
   },
   "jurisdictions_federation.co_affected_peers_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is \"nodo par\"."
   },
   "jurisdictions_federation.copy_this_invite_key_now_it_is_shown_only_": {
     "status": "machine",
@@ -69,7 +70,8 @@
   },
   "jurisdictions_federation.discover_a_peer_url": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is \"nodo par\"."
   },
   "jurisdictions_federation.domain_e_g_worldofstatecraft_org": {
     "status": "machine",
@@ -81,7 +83,8 @@
   },
   "jurisdictions_federation.each_request_s_live_consent_state_approve_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is \"nodo par\"."
   },
   "jurisdictions_federation.expires_in_days": {
     "status": "machine",
@@ -177,7 +180,8 @@
   },
   "jurisdictions_federation.no_peers_yet_discover_one_with_federation_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is \"nodo par\"."
   },
   "jurisdictions_federation.no_pending_requests": {
     "status": "machine",
@@ -201,7 +205,8 @@
   },
   "jurisdictions_federation.peers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is \"nodo par\"."
   },
   "jurisdictions_federation.pending_adoption_requests": {
     "status": "machine",
@@ -217,7 +222,8 @@
   },
   "jurisdictions_federation.probe_a_peer_over_every_transport_mesh_doc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is \"nodo par\"."
   },
   "jurisdictions_federation.re_check": {
     "status": "machine",
@@ -257,7 +263,8 @@
   },
   "jurisdictions_federation.sign_in_as_operator_to_discover_handshake_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is \"nodo par\"."
   },
   "jurisdictions_federation.store_credential": {
     "status": "machine",
@@ -273,7 +280,8 @@
   },
   "jurisdictions_federation.the_operator_s_readiness_checklist_green_i": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Verde es listo\" is wrong Spanish, peer is \"nodo par\", and gates are \"condiciones\" elsewhere in this file."
   },
   "jurisdictions_federation.the_peer_mesh_and_the_full_faith_credit_re": {
     "status": "machine",
@@ -285,7 +293,8 @@
   },
   "jurisdictions_federation.this_instance_is_a_read_only_mirror_of_hos": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Adoption is \"incorporación\" everywhere else in this file."
   },
   "jurisdictions_federation.to_run_the_dns_tls_broker_role_drop_a_clou": {
     "status": "machine",
@@ -313,7 +322,8 @@
   },
   "jurisdictions_federation.you_pursue_read_write_afterward": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The marker holds the verb after \"You\"; the Spanish used it as the subject and added a second verb."
   },
   "jurisdictions_federation.you_will_become_a_read_only_mirror_of_pull": {
     "status": "machine",
@@ -393,7 +403,8 @@
   },
   "jurisdictions_show.data_flags": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two words for one thing: a data flag is \"alerta\" in the other lines of this page."
   },
   "jurisdictions_show.direct_child_with_zero_population": {
     "status": "machine",
@@ -445,7 +456,8 @@
   },
   "jurisdictions_show.open_data_flags_remain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two words for one thing: a data flag is \"alerta\" in the other lines of this page."
   },
   "jurisdictions_show.orphan_no_population_pop_discrepancy_terri": {
     "status": "machine",
@@ -493,7 +505,8 @@
   },
   "jurisdictions_show.the_data_review_scan_still_has_unresolved_": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two words for one thing: a data flag is \"alerta\" in the other lines of this page."
   },
   "jurisdictions_show.this_is_the_most_local_jurisdiction_level_": {
     "status": "machine",
@@ -501,7 +514,8 @@
   },
   "jurisdictions_show.toggle_direct_child_count_members_under_ea": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Elementos secundarios directos\" is computer jargon; the children are jurisdictions."
   },
   "jurisdictions_show.toggle_jurisdiction_name_labels": {
     "status": "machine",

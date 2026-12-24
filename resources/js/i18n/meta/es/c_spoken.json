@@ -477,7 +477,8 @@
   },
   "spoken_words_keywords_board_election": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Gobierno\" means the government; the governance of an organization is \"gobernanza\"."
   },
   "spoken_words_keywords_board_meeting_chair": {
     "status": "machine",
@@ -1677,7 +1678,8 @@
   },
   "spoken_words_question_words": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cuándo\" was added; the English leaves out \"when\", which starts a watch (\"avísame cuando\")."
   },
   "spoken_words_questions_answer_lead": {
     "status": "machine",
@@ -1741,7 +1743,8 @@
   },
   "spoken_words_room_mute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two misspelled forms removed (\"siléncíame\", \"silencieme\")."
   },
   "spoken_words_room_raise": {
     "status": "machine",

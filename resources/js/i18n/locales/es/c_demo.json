@@ -1,5 +1,5 @@
 {
-  "demo_activity_bill_introduced": "{person} introdujo el proyecto de ley {number}.",
+  "demo_activity_bill_introduced": "{person} presentó el proyecto de ley {number}.",
   "demo_activity_meeting_held": "Los miembros del distrito {district} celebraron una reunión pública.",
   "demo_activity_member_seated": "{person} ocupó un escaño por el distrito {district}.",
   "demo_activity_order_issued": "{person} emitió una orden ejecutiva.",

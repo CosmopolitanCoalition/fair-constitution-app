@@ -45,7 +45,8 @@
   },
   "find_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encajan\" is a literal rendering of \"fit\"; the line for no result says \"coincide\"."
   },
   "find_hint": {
     "status": "machine",
@@ -65,7 +66,8 @@
   },
   "find_results": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encajan\" is a literal rendering of \"fit\"."
   },
   "group_advocate": {
     "status": "machine",
@@ -73,7 +75,8 @@
   },
   "group_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for board."
   },
   "group_box": {
     "status": "machine",
@@ -89,7 +92,8 @@
   },
   "group_elections": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The election guide calls this body \"junta directiva electoral\"."
   },
   "group_everyone": {
     "status": "machine",
@@ -297,15 +301,18 @@
   },
   "why_board_chair_vote_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for board."
   },
   "why_board_election_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for board."
   },
   "why_board_election_voted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for board."
   },
   "why_budget_act_no_seat": {
     "status": "machine",
@@ -313,7 +320,8 @@
   },
   "why_certify_election_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The election guide calls this body \"junta directiva electoral\"."
   },
   "why_chair": {
     "status": "machine",
@@ -357,7 +365,8 @@
   },
   "why_executive_order_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The guide itself calls the actions page \"página de acciones\"."
   },
   "why_file_case_none": {
     "status": "machine",
@@ -409,11 +418,13 @@
   },
   "why_ranked_ballot_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The guides call a ranked vote \"votación por preferencias\"."
   },
   "why_schedule_election_no_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for board."
   },
   "why_sign_in": {
     "status": "machine",

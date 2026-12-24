@@ -5,7 +5,8 @@
   },
   "executive_orderscopecard.emergency_methods_widen_the_delegated_scop": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject had no article after the marker."
   },
   "executive_orderscopecard.judicially_reviewable_art_iv_5": {
     "status": "machine",

@@ -85,7 +85,8 @@
   },
   "G5_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The list mixed a verb with nouns."
   },
   "G5_title": {
     "status": "machine",
@@ -149,7 +150,8 @@
   },
   "R0_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English means one list of steps, not a list with one step."
   },
   "R10_c1": {
     "status": "machine",
@@ -181,7 +183,8 @@
   },
   "R3_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button Back is \"Volver\" in the app."
   },
   "R3_title": {
     "status": "machine",
@@ -301,7 +304,8 @@
   },
   "S1_1_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Control de televisor\" is not the natural name of a TV remote."
   },
   "S1_1_title": {
     "status": "machine",
@@ -609,7 +613,8 @@
   },
   "S4_2_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Suelo\" is a literal error, the page calls it \"fondo\"."
   },
   "S4_2_title": {
     "status": "machine",
@@ -633,7 +638,8 @@
   },
   "S4_4_c1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The person watches the films, \"transmitir\" says that the person broadcasts them."
   },
   "S4_4_c2": {
     "status": "machine",
@@ -657,7 +663,8 @@
   },
   "S5_1_c2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a product name and stays as it is."
   },
   "S5_1_c3": {
     "status": "machine",
@@ -669,11 +676,13 @@
   },
   "S5_1_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Desde\" was missing, and the setup page calls passkeys \"claves de acceso\"."
   },
   "S5_1_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the physical home, \"hogar\" is the household in this app."
   },
   "S5_2_c1": {
     "status": "machine",
@@ -685,7 +694,8 @@
   },
   "S5_2_c3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Auto\" is not used in Spain and the articles were missing."
   },
   "S5_2_c4": {
     "status": "machine",
@@ -745,7 +755,8 @@
   },
   "S6_2_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word \"defaults\" was missing."
   },
   "S7_1_sees": {
     "status": "machine",
@@ -849,7 +860,8 @@
   },
   "S8_2_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Hard rules are rules that cannot change, not strict rules."
   },
   "S8_2_title": {
     "status": "machine",
@@ -897,7 +909,8 @@
   },
   "S8_4a_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"No toma dinero\" is an unnatural literal phrase."
   },
   "S8_4a_title": {
     "status": "machine",
@@ -921,7 +934,8 @@
   },
   "S8_6_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button Back is \"Volver\" in the app."
   },
   "S8_6_title": {
     "status": "machine",
@@ -1085,7 +1099,8 @@
   },
   "stage_S8": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other stage titles use the infinitive."
   },
   "stage_S9": {
     "status": "machine",

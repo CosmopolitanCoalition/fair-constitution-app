@@ -13,7 +13,8 @@
   },
   "bill_detail.about_rest": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ledger here is a list of decisions, not an accounting book."
   },
   "bill_detail.clocks_rederived": {
     "status": "machine",

@@ -4,7 +4,7 @@
   "schemaupdatebanner.apply_updates": "Aplicar actualizaciones",
   "schemaupdatebanner.required_apply_before_starting_an_etl_run": "Obligatorio: {pendingLabel}. Aplíquelo antes de iniciar un proceso ETL.",
   "setupstepper.build_districts": "Crear distritos",
-  "setupstepper.confirm_seat_institutions": "Confirmar y ocupar instituciones",
+  "setupstepper.confirm_seat_institutions": "Confirmar y constituir las instituciones",
   "setupstepper.constitutional_defaults": "Valores constitucionales predeterminados",
   "setupstepper.cosmic_address": "Dirección cósmica",
   "setupstepper.map_data": "Datos del mapa",

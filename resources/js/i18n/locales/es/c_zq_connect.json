@@ -5,7 +5,7 @@
   "bp_waiting": "{name}: el equipo aún no ha enviado imagen.",
   "br_box_stopped": "El equipo dejó de recibir la emisión.",
   "br_ended": "La emisión terminó.",
-  "br_no_recorder": "Este navegador no puede grabar una emisión. Use un Chrome, Edge o Firefox actual.",
+  "br_no_recorder": "Este navegador no puede grabar una emisión. Use una versión actual de Chrome, Edge o Firefox.",
   "br_no_schedule": "No se encontró la emisión programada.",
   "br_no_server": "El servidor de transmisión de este equipo no respondió.",
   "br_no_start": "No se pudo iniciar la emisión.",

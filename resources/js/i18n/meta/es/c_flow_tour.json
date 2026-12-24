@@ -121,7 +121,8 @@
   },
   "moves": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"el tacto\" is the sense of touch, not touch input."
   },
   "moves_h": {
     "status": "machine",
@@ -341,7 +342,8 @@
   },
   "walk_chamber_vote__pass": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote is not itself \"approved\" in Spanish; the literal phrase is unnatural."
   },
   "walk_chamber_vote__quorum": {
     "status": "machine",
@@ -381,7 +383,8 @@
   },
   "walk_endorse_candidate__person": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a un candidato como persona\" says the candidate, not you, acts as a person."
   },
   "walk_endorse_candidate__unchecked": {
     "status": "machine",
@@ -433,7 +436,8 @@
   },
   "walk_issue_trade_shares__sell_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"todas las acciones\" reads as every share of the organization, not all of yours."
   },
   "walk_join_mesh__ask_in_practice": {
     "status": "machine",

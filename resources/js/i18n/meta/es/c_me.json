@@ -49,11 +49,13 @@
   },
   "ach_system_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"todo el mundo de este equipo\" reads as \"everybody on this box\""
   },
   "ach_system_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"todo el mundo\" also reads as \"everybody\""
   },
   "ach_verified_body": {
     "status": "machine",
@@ -161,7 +163,8 @@
   },
   "aud_shared_none_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"le abre un tipo de cosas\" was a literal phrase"
   },
   "bv_how_back": {
     "status": "machine",
@@ -273,7 +276,8 @@
   },
   "cns_no_links_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"bajo el que compartir\" is a literal rendering of \"share under\""
   },
   "cns_received_none_body": {
     "status": "machine",
@@ -301,7 +305,8 @@
   },
   "con_keys_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one does not \"detener\" a key; the literal command read as an instruction"
   },
   "con_keys_none_body": {
     "status": "machine",
@@ -477,7 +482,8 @@
   },
   "jv_spoken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hablado\" is unnatural and has the wrong gender for conversations"
   },
   "jv_usage": {
     "status": "machine",
@@ -1181,7 +1187,8 @@
   },
   "wal_receipts_none_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Los pagos del estipendio cívico a usted\" is unnatural"
   },
   "wal_send_note": {
     "status": "machine",

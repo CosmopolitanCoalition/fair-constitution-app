@@ -21,7 +21,8 @@
   },
   "arrival_hub.economyHint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app calls the wallet \"billetera\" on the profile and wallet page; one thing needs one word."
   },
   "arrival_hub.everyday": {
     "status": "machine",

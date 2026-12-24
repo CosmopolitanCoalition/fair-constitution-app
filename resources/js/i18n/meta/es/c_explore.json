@@ -165,7 +165,8 @@
   },
   "link.speaker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term takes a small letter inside a sentence."
   },
   "link.wallet": {
     "status": "machine",
@@ -201,7 +202,8 @@
   },
   "room_guide_examples": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are seats in a room; the same page says \"guía de asientos\"."
   },
   "room_heading": {
     "status": "machine",

@@ -97,11 +97,13 @@
   },
   "corrected_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It marks a line, \"la línea\", feminine."
   },
   "corrected_plain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It marks a line, \"la línea\", feminine."
   },
   "delete_button": {
     "status": "machine",
@@ -277,7 +279,8 @@
   },
   "mt_after_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la función que preside\" is unnatural; a person presides."
   },
   "mt_after_say": {
     "status": "machine",
@@ -341,7 +344,8 @@
   },
   "mt_on_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la función que preside\" is unnatural; a person presides."
   },
   "mt_on_say": {
     "status": "machine",

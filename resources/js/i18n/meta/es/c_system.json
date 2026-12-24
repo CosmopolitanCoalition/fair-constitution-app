@@ -81,7 +81,8 @@
   },
   "accessibility.limit_map": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sustitutos de posición\" is an unnatural literal phrase."
   },
   "accessibility.limit_testing": {
     "status": "machine",
@@ -313,7 +314,8 @@
   },
   "amendments.ratify_article_threshold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents are places here, not represented persons."
   },
   "amendments.ratify_caption": {
     "status": "machine",
@@ -373,7 +375,8 @@
   },
   "amendments.rule_voting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ganador único por pluralidad\" is not Spanish and blurred the two systems."
   },
   "amendments.settings_register_link": {
     "status": "machine",
@@ -457,7 +460,8 @@
   },
   "atlas.col_uptime": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Uptime is the time a node is running, not its activity."
   },
   "atlas.col_where": {
     "status": "machine",
@@ -573,7 +577,8 @@
   },
   "atlas.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"residente dispuesto\" is incomplete; the same idea is \"que acepte figurar\" in this file."
   },
   "atlas.jud_cases_open": {
     "status": "machine",
@@ -749,7 +754,8 @@
   },
   "atlas.optin_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive like the other buttons."
   },
   "atlas.optin_on": {
     "status": "machine",
@@ -817,7 +823,8 @@
   },
   "atlas.people_role_holders": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"funciones con nombre\" said that the roles are named, not the people."
   },
   "atlas.people_title": {
     "status": "machine",
@@ -1121,7 +1128,8 @@
   },
   "audit_chain.reconcile_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The chain is never rewritten, not the tampering."
   },
   "audit_chain.reconcile_placeholder": {
     "status": "machine",
@@ -1129,7 +1137,8 @@
   },
   "audit_chain.rejected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It marks an entry or a filing, both feminine."
   },
   "audit_chain.signing": {
     "status": "machine",
@@ -1177,7 +1186,8 @@
   },
   "clocks.CLK-06": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Critical describes the population, as in the rest of the app."
   },
   "clocks.CLK-07": {
     "status": "machine",
@@ -1217,7 +1227,8 @@
   },
   "clocks.CLK-16": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sala del caso\" reads as a room; the panel of judges is \"panel\" in the app."
   },
   "clocks.CLK-17": {
     "status": "machine",
@@ -1229,7 +1240,8 @@
   },
   "clocks.CLK-19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An act that is a law is \"ley\"."
   },
   "clocks.CLK-20": {
     "status": "machine",
@@ -1341,7 +1353,8 @@
   },
   "clocks.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"son lo que activa; los cargos nunca\" is an unnatural literal phrase."
   },
   "clocks.overdue_count": {
     "status": "machine",
@@ -1453,7 +1466,8 @@
   },
   "constitutional_questions.about_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Surface is \"pantalla\" elsewhere in this file."
   },
   "constitutional_questions.about_b": {
     "status": "machine",
@@ -1461,7 +1475,8 @@
   },
   "constitutional_questions.amendment_surface_link": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Surface is \"pantalla\" elsewhere in this file."
   },
   "constitutional_questions.amendments_page_link": {
     "status": "machine",
@@ -1525,11 +1540,13 @@
   },
   "constitutional_questions.nearest": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It completes \"se redondean al ...\"; \"al más cercano entero\" is wrong word order (goes with 36899mt)."
   },
   "constitutional_questions.or_individual": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It completes \"cualquier organización ... puede respaldar\"; \"o una persona\" breaks the sentence."
   },
   "constitutional_questions.q1_answer_a": {
     "status": "machine",
@@ -1609,7 +1626,8 @@
   },
   "constitutional_questions.q4_answer_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"entero\" now stands in the piece before (36878ad), so the sentence reads \"al entero más cercano, cada uno por separado\"."
   },
   "constitutional_questions.q4_h": {
     "status": "machine",
@@ -1777,7 +1795,8 @@
   },
   "coverage.known_drift_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"equipo\" means a box in this app."
   },
   "coverage.matrix_link": {
     "status": "machine",
@@ -1893,7 +1912,8 @@
   },
   "coverage_ops.dead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A dead link or stop is \"roto\" on this page."
   },
   "coverage_ops.drift_body": {
     "status": "machine",
@@ -1997,11 +2017,13 @@
   },
   "public_records.hardened_chip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"opcional de publicar\" is not correct Spanish."
   },
   "public_records.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"editada en el mismo lugar\" reads as a physical place, and surface is \"pantalla\"."
   },
   "public_records.kind_act": {
     "status": "machine",
@@ -2061,7 +2083,8 @@
   },
   "public_records.kind_vote": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The record is of a vote held, \"votación\" as in the page description."
   },
   "public_records.languages_count": {
     "status": "machine",
@@ -2145,7 +2168,8 @@
   },
   "public_records.subject_general": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The attachment is a bill, session or vote, not an attached file."
   },
   "public_records.submit_label": {
     "status": "machine",
@@ -2429,7 +2453,8 @@
   },
   "translations.code_c3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The token is the kind of marker, not a count of different elements."
   },
   "translations.code_c4": {
     "status": "machine",
@@ -2593,7 +2618,8 @@
   },
   "translations.operator_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"anular a los lectores\" is wrong: one overrules people, one does not annul them."
   },
   "translations.overall_note": {
     "status": "machine",
@@ -2809,7 +2835,8 @@
   },
   "translations.sop1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other steps of this list are in the infinitive."
   },
   "translations.sop2_detail": {
     "status": "machine",
@@ -2933,7 +2960,8 @@
   },
   "translations.where_eyebrow": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"titular\" also means an office holder in this app; here it is the headline figures."
   },
   "translations.where_title": {
     "status": "machine",

@@ -41,7 +41,8 @@
   },
   "achievement.ach_can_005": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The board that validates candidacies is the election board, not a board of directors."
   },
   "achievement.ach_can_006": {
     "status": "machine",
@@ -157,7 +158,8 @@
   },
   "achievement.ach_fed_001": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word for peer is nodo par, and \"conocer a\" is for people."
   },
   "achievement.ach_fed_002": {
     "status": "machine",
@@ -401,7 +403,8 @@
   },
   "achievement.ach_org_007": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Spanish phrase was ungrammatical and unclear."
   },
   "achievement.ach_org_008": {
     "status": "machine",
@@ -421,7 +424,8 @@
   },
   "achievement.ach_org_012": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The reflexive verb said that the person became public or private."
   },
   "achievement.ach_org_013": {
     "status": "machine",
@@ -465,7 +469,8 @@
   },
   "achievement.ach_vot_001": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Una primera papeleta\" is a literal, unnatural phrase."
   },
   "achievement.ach_vot_002": {
     "status": "machine",

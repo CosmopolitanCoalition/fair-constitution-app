@@ -17,11 +17,13 @@
   },
   "achievements.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Journey is \"viaje\" in the headings of this page; \"recorrido\" is the walkthrough."
   },
   "achievements.journeys_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Journey is \"viaje\" in the headings of this page; \"recorridos rotulados como recorridos\" says nothing."
   },
   "achievements.journeys_title": {
     "status": "machine",
@@ -61,7 +63,8 @@
   },
   "achievements.revisit_journey": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Journey is \"viaje\" in the headings of this page; \"recorrido\" is the walkthrough."
   },
   "achievements.sign_in": {
     "status": "machine",
@@ -73,7 +76,8 @@
   },
   "achievements.start_journey": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Journey is \"viaje\" in the headings of this page; \"recorrido\" is the walkthrough."
   },
   "achievements.system_title": {
     "status": "machine",
@@ -105,7 +109,8 @@
   },
   "achievements.your_earned_list": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lista obtenida\" says the list itself was earned."
   },
   "person_profile.a_guided_journey": {
     "status": "machine",
@@ -421,7 +426,8 @@
   },
   "person_profile.natural_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"es el primero natural\" is not idiomatic Spanish."
   },
   "person_profile.no_civic_activity": {
     "status": "machine",
@@ -489,7 +495,8 @@
   },
   "person_profile.participation_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"las opciones de la papeleta\" are the options printed on it, which are not secret; the choice of the voter is."
   },
   "person_profile.platform_statement": {
     "status": "machine",
@@ -641,7 +648,8 @@
   },
   "person_profile.signin_to_message": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"para escribir\" does not say that it is about a message; the other button says \"Enviar mensaje\"."
   },
   "person_profile.standing_in_election": {
     "status": "machine",

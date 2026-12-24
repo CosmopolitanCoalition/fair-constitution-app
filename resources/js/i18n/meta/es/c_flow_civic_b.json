@@ -109,7 +109,8 @@
   },
   "bc_board_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Y por qué\" alone leaves the sentence incomplete."
   },
   "bc_board_side_governor": {
     "status": "machine",
@@ -129,7 +130,8 @@
   },
   "bc_board_voted_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page speaks of the chair vote, called \"votación\" everywhere else here; one does not vote \"en\" a ballot paper."
   },
   "bc_board_why": {
     "status": "machine",
@@ -173,7 +175,8 @@
   },
   "bc_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" at the start reads as \"really\", not as the opposite of practice."
   },
   "bc_check_say": {
     "status": "machine",
@@ -217,7 +220,8 @@
   },
   "bc_open_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Opening a vote cannot \"deposit\" a vote; votes are \"emitidos\"."
   },
   "bc_open_say": {
     "status": "machine",
@@ -525,7 +529,8 @@
   },
   "loading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"The words\" is the lesson text that loads; the literal phrase is unnatural."
   },
   "need_pick": {
     "status": "machine",
@@ -561,11 +566,13 @@
   },
   "practice_error": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En la práctica\" reads as \"in reality\"."
   },
   "practice_held": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En la práctica\" reads as \"in reality\", the opposite of the meaning."
   },
   "practice_other": {
     "status": "machine",
@@ -713,7 +720,8 @@
   },
   "rb_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De verdad\" at the start reads as \"really\", not as the opposite of practice."
   },
   "rb_check_say": {
     "status": "machine",
@@ -945,7 +953,8 @@
   },
   "read_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same thing as the loading line: the text, not \"las palabras\"."
   },
   "required": {
     "status": "machine",
