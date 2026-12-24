@@ -15,6 +15,8 @@ const PAGES = [
     'resources/js/Components/Sites/SearchServicesCard.vue',
     'resources/js/Components/Organizations/DiscordRoles.vue',
     'resources/js/Components/Sites/ToolkitRequestsCard.vue',
+    'resources/js/Components/Sites/ToolkitPrintCard.vue',
+    'resources/js/Pages/Personal/Toolkits.vue',
     'resources/js/Pages/Personal/HomeCutover.vue',
 ];
 

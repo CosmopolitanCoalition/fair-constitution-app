@@ -120,6 +120,8 @@ const PAGE_ROWS = [
     { id: 'settings-two-node-check', label: 'Two-node check', icon: 'list-checks', href: '/settings/two-node-check', area: 'settings', labelKey: 'c_personal.tnc_title' },
     // Lanes sites (W-0748) and long-posts (W-0749): the site of an owner and the articles of a writer.
     { id: 'settings-sites', label: 'My site', icon: 'globe', href: '/settings/sites', area: 'settings', labelKey: 'c_personal.sit_nav' },
+    // W-1050: the toolkit requests of a site, and how the toolkits are made and sent.
+    { id: 'settings-toolkits', label: 'Toolkits', icon: 'list-checks', href: '/settings/toolkits', area: 'settings', labelKey: 'c_personal.tkp_nav' },
     { id: 'settings-articles', label: 'Articles', icon: 'file-text', href: '/settings/articles', area: 'settings', labelKey: 'c_personal.lpo_title' },
     { id: 'settings-relationships', label: 'Relationships', icon: 'users', href: '/settings/relationships', area: 'settings', labelKey: 'c_personal.rrl_tie_nav' },
     { id: 'settings-voice-print', label: 'Your voice', icon: 'users', href: '/settings/voice-print', area: 'settings', labelKey: 'c_personal.pas_print_title' },
@@ -448,6 +450,7 @@ const SETTINGS_MENU = [
     ['voice-print', 'settings-voice-print', 'pas_print_title'],
     ['posts', 'posts', 'cpo_nav'],
     ['sites', 'settings-sites', 'sit_nav'],
+    ['toolkits', 'settings-toolkits', 'tkp_nav'],
     ['articles', 'settings-articles', 'lpo_title'],
     ['tools', 'settings-tools', 'set_nav_tools'],
     ['memory', 'settings-memory', 'set_nav_memory'],
@@ -616,7 +619,7 @@ const SETTINGS_GROUP_OF = {
     'assistant-voices': 'assist', 'voice-print': 'assist', 'assistant-modes': 'assist', 'memory': 'assist', 'watches': 'assist', 'tools': 'assist', 'assistant-keys': 'assist',
     'interfaces': 'screens', 'calendar-sync': 'screens', 'notifications': 'screens', 'notifier': 'screens',
     'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
-    'posts': 'posts', 'sites': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
+    'posts': 'posts', 'sites': 'posts', 'toolkits': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
     'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
     'people': 'box', 'backups': 'box', 'reach': 'box', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
 };

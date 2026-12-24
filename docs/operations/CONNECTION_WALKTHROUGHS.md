@@ -67,6 +67,7 @@ How to read it:
 | Donation block of a site | Nothing from a provider | [Donation block](#svc-donation) | https://demo.worldofstatecraft.org/connections/payments |
 | Google Search Console | Tag of the site, Client ID, Client secret (secret) | [Search Console](#svc-search_console) | https://demo.worldofstatecraft.org/connections/services/search_console/setup |
 | Site analytics (Google Analytics) | Measurement ID `G-...` | [Site analytics](#svc-site_analytics) | https://demo.worldofstatecraft.org/connections/services/site_analytics/setup |
+| TrepStar (discs and USB sticks) | API key (secret) | [TrepStar](#svc-trepstar) | https://demo.worldofstatecraft.org/connections/services/trepstar/setup |
 
 ### Group E: Accounts, phone, mail and models
 
@@ -2801,6 +2802,78 @@ Do this: a person who edits the site of the organization does 6.5 with their own
 | The name in the field **Analytics account** ends with **(the measurement id is not valid)** and you cannot choose it | You saved a different number, for example a stream ID. Open the setup page (6.5) again and paste the Measurement ID. It starts with `G-`. |
 | **You have not connected an analytics account.** | Press **Connect one**, or do 6.5 with the same Statecraft account that edits the site. |
 | No visit in Realtime | Use a private window. Turn off an ad blocker. Wait some minutes. |
+
+---
+
+<a id="svc-trepstar"></a>
+
+### 7. TrepStar (toolkits of a site)
+
+#### 7.1 What it gives you
+
+TrepStar makes discs and USB sticks and sends each parcel to one address. A site of your box orders a toolkit for a person who asked for one. The state of the order and the tracking code come back. Work row: W-1050.
+
+The public document of TrepStar names discs and USB sticks. It names no book. For a printed book, use the list for a print shop (7.7).
+
+#### 7.2 What you need
+
+- An account at TrepStar.
+- One product in that account: your toolkit.
+- A site in Statecraft with a form for toolkit requests and a place field.
+- Money in the TrepStar account before the first real order. An order in an account with no money waits there. Test orders need no money.
+
+#### 7.3 At TrepStar
+
+TrepStar help: https://www.trepstar.com/http-gateway-api.asp and https://www.trepstar.com/automate-integrate-ordering.asp
+
+1. Open https://www.trepstar.com and sign in.
+2. Make your toolkit as a product. Write down the number beside its title.
+3. Open the account settings. Go to the end of the page.
+4. Make the API key, or show the one you have. Copy it.
+
+The names of the buttons are not confirmed. Nobody opened an account for this page.
+
+#### 7.4 The values
+
+| Value | Secret? | Where at TrepStar | Where in Statecraft |
+|---|---|---|---|
+| API key | Yes | Account settings, at the end | Setup page, step **Enter the values** |
+| Product number | No | Beside the title of the product | Page **Toolkits**, **Product number** |
+
+#### 7.5 In Statecraft
+
+1. Open https://demo.worldofstatecraft.org/connections/services/trepstar/setup and follow the steps. Paste the key. Press **Check**. The check asks for an order that does not exist. It orders nothing.
+2. Open https://demo.worldofstatecraft.org/settings/toolkits . Go to the card that says how the toolkits are made.
+3. Choose TrepStar. Choose your connection. Write the number of the product. Leave the orders on test. Save.
+
+The guide https://demo.worldofstatecraft.org/flows/toolkit-printing takes you through the same steps by voice or on the screen.
+
+#### 7.6 Check that it works
+
+1. Approve one request on the page **Toolkits**. Correct its parcel address when a part is missing.
+2. Order it as a test. TrepStar shows the test order in your account. Nothing is made and nothing is billed.
+3. Switch real orders on when the test order is right. Each real order asks you one more time.
+
+The box asks TrepStar for the state of open orders one time each hour. When the parcel leaves, the request goes to **Sent**.
+
+#### 7.7 With no print service
+
+Choose the list as a file, or the list by email to one print shop. Each approved request with a whole address is on the list one time.
+
+#### 7.8 For an organization
+
+A person who edits the site of the organization connects with their own name. When that person no longer edits the site, the orders stop. Another editor then chooses a connection.
+
+#### 7.9 Common errors
+
+| Message | Fix |
+|---|---|
+| **TrepStar refused the key.** | Copy the API key again. It is not your password. |
+| **That product number is not in the TrepStar account of this key.** | Copy the number beside the title of the product. |
+| **The parcel address is not complete.** | Correct the address in the request. The United States and Canada need a state or province. |
+| **This part of the address is too long** | Write a shorter address of up to 100 letters. The box never cuts an address by itself. |
+| An order was cancelled at TrepStar | Press **Free this request again** and confirm it. Do this only when the order is cancelled there. If not, two parcels are paid. |
+| The order waits for money | Put money in the TrepStar account. The order then goes on. Do not order again. |
 
 ---
 

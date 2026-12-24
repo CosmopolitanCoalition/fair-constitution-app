@@ -15,7 +15,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['discord-roles', 'site-search', 'take-payments', 'first-broadcast', 'second-account'];
+const FLOWS = ['discord-roles', 'site-search', 'take-payments', 'first-broadcast', 'second-account', 'toolkit-printing'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_keys.')).map(([k, v]) => [k.slice(12), v]));
 
@@ -125,7 +125,7 @@ for (const id of FLOWS) {
 }
 
 test('a job with a key opens its own page, and no guide has a field', async () => {
-    for (const [id, step] of [['discord-roles', 'bot'], ['site-search', 'account'], ['take-payments', 'provider'], ['first-broadcast', 'key'], ['second-account', 'second']]) {
+    for (const [id, step] of [['discord-roles', 'bot'], ['site-search', 'account'], ['take-payments', 'provider'], ['first-broadcast', 'key'], ['second-account', 'second'], ['toolkit-printing', 'account']]) {
         const { m } = await show(id, step, 'real');
         assert.ok(m.find((n) => n.tag === 'a' && n.props.href === '/connections/payments').length, id);
         assert.equal(m.find((n) => n.tag === 'input').length, 0, id);
@@ -136,7 +136,7 @@ test('a job with a key opens its own page, and no guide has a field', async () =
 });
 
 test('each guide has its button on its page', () => {
-    for (const [file, surface, flow] of [['Components/Organizations/DiscordRoles', 'organizations.discord-roles', 'discord-roles'], ['Components/Sites/SearchServicesCard', 'sites.search', 'site-search'],
+    for (const [file, surface, flow] of [['Components/Organizations/DiscordRoles', 'organizations.discord-roles', 'discord-roles'], ['Components/Sites/SearchServicesCard', 'sites.search', 'site-search'], ['Components/Sites/ToolkitPrintCard', 'sites.toolkits', 'toolkit-printing'],
         ['Pages/Personal/Payments', 'connections.payments', 'take-payments'], ['Pages/Personal/StreamIn', 'broadcasts.send', 'first-broadcast']]) {
         assert.ok(read('resources/js/' + file + '.vue').includes(`surface="${surface}" flow="${flow}"`), file);
         assert.ok(json('resources/flows/' + flow + '.json').launch.some((l) => l.surface === surface), flow);

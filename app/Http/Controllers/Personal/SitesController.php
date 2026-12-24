@@ -10,6 +10,7 @@ use App\Services\Sites\SiteOwners;
 use App\Services\Sites\SitePublic;
 use App\Services\Sites\SiteRefused;
 use App\Services\Sites\Sites;
+use App\Services\Sites\Toolkit\ToolkitPrint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -336,6 +337,27 @@ class SitesController extends Controller
         });
     }
 
+    /** W-1050: the toolkit page: the requests of one site the person edits, the printing and the old list. */
+    public function toolkits(Request $request): Response
+    {
+        $sites = [];
+        foreach ($this->sites->mine($request->user()) as $row) {
+            if ($row['site'] !== null) {
+                $sites[] = ['id' => $row['site']['id'], 'title' => $row['site']['title'], 'owner' => (string) ($row['owner']['label'] ?? '')];
+            }
+        }
+        $want = strtolower((string) $request->query('site', ''));
+        $ids = array_column($sites, 'id');
+        $id = in_array($want, $ids, true) ? $want : ($ids[0] ?? null);
+        $site = $id !== null ? $this->sites->site($request->user(), $id) : null;
+
+        return Inertia::render('Personal/Toolkits', [
+            'sites' => $sites, 'site' => $id,
+            'view' => $site !== null ? app(\App\Services\Sites\SiteToolkits::class)->view($site) : ['ready' => \App\Services\Sites\SiteToolkits::ready()],
+            'print' => $site !== null ? app(ToolkitPrint::class)->view($request->user(), $site) : ['ready' => false],
+        ]);
+    }
+
     /** W-1050: one page of the toolkit requests of the site, for its officers. */
     public function toolkitRequests(Request $request, string $id): JsonResponse
     {
@@ -366,18 +388,77 @@ class SitesController extends Controller
     /** W-1050: an officer orders the toolkit of one approved request from the connected print service. */
     public function toolkitSend(Request $request, string $id, string $toolkit): JsonResponse
     {
-        return $this->attempt(function () use ($request, $id, $toolkit) {
+        $d = $request->validate(['mode' => 'nullable|string|in:test,prod']);
+
+        return $this->attempt(function () use ($request, $id, $toolkit, $d) {
             $site = $this->sites->site($request->user(), $id);
             $kits = app(\App\Services\Sites\SiteToolkits::class);
 
-            return ['said' => $kits->send($site, (string) $request->user()->id, $toolkit), 'view' => $kits->view($site)];
+            return ['said' => $kits->send($site, (string) $request->user()->id, $toolkit, $d['mode'] ?? 'test'), 'view' => $kits->view($site),
+                'print' => app(ToolkitPrint::class)->view($request->user(), $site)];
         });
+    }
+
+    /** W-1050: an officer corrects the parcel address of one request. */
+    public function toolkitParcel(Request $request, string $id, string $toolkit): JsonResponse
+    {
+        $d = $request->validate(['parcel' => 'required|array|max:10', 'parcel.*' => 'nullable|string|max:400']);
+
+        return $this->attempt(function () use ($request, $id, $toolkit, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $kits = app(\App\Services\Sites\SiteToolkits::class);
+            $kits->saveParcel($site, $toolkit, $d['parcel']);
+
+            return ['request' => $kits->one($site, $toolkit), 'view' => $kits->view($site)];
+        });
+    }
+
+    /** W-1050: the open order of one request was cancelled at the print service or the print shop. */
+    public function toolkitRelease(Request $request, string $id, string $toolkit): JsonResponse
+    {
+        return $this->toolkitWork($request, $id, fn ($print, $site) => $print->release($site, $toolkit));
+    }
+
+    /** W-1050: how the site has its toolkits made and sent. */
+    public function toolkitPrint(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['way' => 'required|string|max:10', 'integration_id' => 'nullable|uuid', 'products' => 'nullable|array|max:'.ToolkitPrint::MAX_PRODUCTS,
+            'products.*.id' => 'nullable|string|max:20', 'products.*.quantity' => 'nullable|integer|min:1|max:250', 'mail' => 'nullable|string|max:20',
+            'mode' => 'nullable|string|in:test,prod', 'notify' => 'nullable|boolean', 'email' => 'nullable|string|max:200']);
+
+        return $this->toolkitWork($request, $id, fn ($print, $site) => $print->save($request->user(), $site, $d));
+    }
+
+    /** W-1050: asks the print service for the state of the open orders of the site now. */
+    public function toolkitCheck(Request $request, string $id): JsonResponse
+    {
+        return $this->toolkitWork($request, $id, fn ($print, $site) => ['checked' => $print->follow($site, 200)]);
+    }
+
+    /** W-1050: the list for a print shop, as a file or by email. */
+    public function toolkitList(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['by_mail' => 'required|boolean']);
+
+        return $this->toolkitWork($request, $id, fn ($print, $site) => ['list' => $print->orderList($site, (string) $request->user()->id, (bool) $d['by_mail'])]);
+    }
+
+    /** One write about the printing. The answer holds the whole state of the page again. */
+    private function toolkitWork(Request $request, string $id, callable $fn): JsonResponse
+    {
+        return $this->attempt(function () use ($request, $id, $fn) {
+            $site = $this->sites->site($request->user(), $id);
+            $print = app(ToolkitPrint::class);
+            $out = $fn($print, $site);
+
+            return (is_array($out) ? $out : []) + ['view' => app(\App\Services\Sites\SiteToolkits::class)->view($site), 'print' => $print->view($request->user(), $site)];
+        })->header('Cache-Control', 'no-store, private');
     }
 
     /** W-1050: one chunk of a list of old requests. */
     public function toolkitImport(Request $request, string $id): JsonResponse
     {
-        $d = $request->validate(['columns' => 'required|array|max:8', 'columns.*' => 'nullable|string|max:120',
+        $d = $request->validate(['columns' => 'required|array|max:'.count(\App\Services\Sites\SiteToolkits::COLUMNS), 'columns.*' => 'nullable|string|max:120',
             'rows' => 'required|array|min:1|max:'.\App\Services\Sites\SiteToolkits::IMPORT_CHUNK, 'rows.*' => 'array|max:60']);
 
         return $this->attempt(function () use ($request, $id, $d) {

@@ -59,7 +59,9 @@ class FormBlock extends BaseBlock
                     throw new SiteRefused(__('The choice ":label" needs two answers or more.', ['label' => $label]));
                 }
             }
-            $fields[] = ['id' => $id, 'label' => $label, 'type' => $type, 'required' => ! empty($f['required']), 'options' => $options];
+            // W-1050: which part of the parcel address the field is. Only a toolkit request uses it.
+            $part = ! empty($input['toolkit']) && in_array($f['part'] ?? null, \App\Services\Sites\Toolkit\ToolkitParcel::FIELD_PARTS, true) && $type !== 'place' ? ['part' => (string) $f['part']] : [];
+            $fields[] = ['id' => $id, 'label' => $label, 'type' => $type, 'required' => ! empty($f['required']), 'options' => $options] + $part;
         }
 
         // W-1050: the owner marks one form as the toolkit request. It needs one place field, and this box needs a place list.

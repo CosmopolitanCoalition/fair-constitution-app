@@ -33,7 +33,7 @@ class SetupRecipesTest extends TestCase
 
     /** Work row W-0527: the key services whose check calls the service over HTTP, and those whose check makes no HTTP call. */
     private const W0527_CHECKED = ['bluesky', 'cloudflare', 'discord_bot', 'discord_hook', 'geocoder', 'home_assistant', 'http_basic', 'http_header', 'hue', 'kodi',
-        'microsoft_app', 'model', 'n8n', 'phone', 'speech_to_text', 'telegram', 'texts', 'tmdb', 'translation', 'unifi', 'whatsapp', 'zabbix'];
+        'microsoft_app', 'model', 'n8n', 'phone', 'speech_to_text', 'telegram', 'texts', 'tmdb', 'translation', 'trepstar', 'unifi', 'whatsapp', 'zabbix'];
 
     private const W0527_NOT_CALLED = ['facebook_key', 'lg_webos', 'obs', 'rtmp', 'snmp', 'twitch_key', 'youtube_key'];
 
@@ -320,6 +320,11 @@ class SetupRecipesTest extends TestCase
             $auth = (string) ($r->header('Authorization')[0] ?? '');
             $basic = str_starts_with($auth, 'Basic ') ? (string) base64_decode(substr($auth, 6)) : '';
             $seen[] = $r->url().' '.json_encode($r->headers()).' '.$r->body().' '.$basic;
+
+            if (str_contains($r->url(), 'trepstar.com')) {
+                // W-1050: TrepStar answers in XML. 300 says that it knows the key and not the order.
+                return Http::response('<Response><Status1><ErrorNum>300</ErrorNum><Invoice>'.($r['Invoice'] ?? '').'</Invoice></Status1></Response>');
+            }
 
             return Http::response(['ok' => true, 'result' => ['id' => 1], 'data' => [], 'message' => 'API running.', 'accessJwt' => 'session-of-the-test-service', 'refreshJwt' => 'r', 'access_token' => 'session-of-the-test-service', 'expires_in' => 3600, 'did' => 'did:example:1', 'handle' => 'a.example.test'], 200,
                 // A service that is signed in to with an account gives its session as a cookie.

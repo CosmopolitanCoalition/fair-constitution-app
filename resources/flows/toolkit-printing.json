@@ -1,0 +1,191 @@
+{
+    "id": "toolkit-printing",
+    "version": 1,
+    "title": "tk_title",
+    "spoken_names": [
+        "set up toolkit printing",
+        "set up the printing of toolkits",
+        "connect the print service",
+        "send toolkits"
+    ],
+    "keywords": [
+        "toolkit",
+        "print",
+        "parcel",
+        "disc",
+        "order"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-toolkit-printing",
+    "learn": "tk_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "sites.toolkits",
+            "label": "tk_launch"
+        }
+    ],
+    "done": "/settings/toolkits",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "tk_what_h",
+            "lede": "tk_what_lede",
+            "say": "tk_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "site",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "tk_site_h",
+            "lede": "tk_site_lede",
+            "say": "tk_site_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "keys.sites"
+            },
+            "valid": {
+                "set": "answers.site.id"
+            }
+        },
+        {
+            "id": "account",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "tk_account_h",
+            "lede": "tk_account_lede",
+            "say": "tk_account_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.printer"
+            }
+        },
+        {
+            "id": "settings",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "tk_settings_h",
+            "lede": "tk_settings_lede",
+            "say": "tk_settings_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.printing"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "tk_test_h",
+            "lede": "tk_test_lede",
+            "say": "tk_test_say",
+            "act": {
+                "service": "keys.printtest",
+                "label": "tk_test_button",
+                "payload": {
+                    "site_id": "answers.site.id"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "tk_works_h",
+            "lede": "tk_works_lede",
+            "say": "tk_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "tk_not_yet_h",
+            "lede": "tk_not_yet_lede",
+            "say": "tk_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "tk_check_h",
+            "lede": "tk_check_lede",
+            "say": "tk_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "cost",
+                    "q": "tk_check_cost_q",
+                    "answer": "real",
+                    "options": [
+                        {
+                            "value": "test",
+                            "label": "tk_check_cost_test"
+                        },
+                        {
+                            "value": "real",
+                            "label": "tk_check_cost_real"
+                        }
+                    ]
+                },
+                {
+                    "id": "sees",
+                    "q": "tk_check_sees_q",
+                    "answer": "count",
+                    "options": [
+                        {
+                            "value": "count",
+                            "label": "tk_check_sees_count"
+                        },
+                        {
+                            "value": "names",
+                            "label": "tk_check_sees_names"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

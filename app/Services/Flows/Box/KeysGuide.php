@@ -18,6 +18,8 @@ use App\Services\Payments\Money;
 use App\Services\Payments\PaymentAccounts;
 use App\Services\Sites\Sites;
 use App\Services\Sites\SiteSearchServices;
+use App\Services\Sites\Toolkit\ToolkitPrint;
+use App\Services\Sites\Toolkit\TrepStar;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Rows W-1106, W-1107, W-0750, W-1046, W-1104, W-1105, W-0543, W-0606: the services of the guides whose one
- * missing part is a key or a sign-in of the person (discord-roles, site-search, take-payments,
+ * missing part is a key or a sign-in of the person (discord-roles, site-search, toolkit-printing, take-payments,
  * first-broadcast, second-account).
  *
  * A guide never asks for a key. A read says where the page of the job is and whether the job is done.
@@ -57,6 +59,9 @@ final class KeysGuide
             'keys.figures' => $this->account($holder, SiteSearchServices::PROVIDER),
             'keys.pick' => $this->pick($holder, (string) ($a['site']['id'] ?? '')),
             'keys.figuretest' => $this->figuresCheck($holder, (string) ($p['site_id'] ?? '')),
+            'keys.printer' => $this->account($holder, TrepStar::PROVIDER),
+            'keys.printing' => $this->printing($holder, (string) ($a['site']['id'] ?? '')),
+            'keys.printtest' => $this->printCheck($holder, (string) ($p['site_id'] ?? '')),
             'keys.owners' => $this->owners($holder),
             'keys.provider' => $this->provider($holder, (array) ($a['owner'] ?? [])),
             'keys.offer' => $this->offer($holder, (array) ($a['owner'] ?? []), (string) ($a['use']['value'] ?? '')),
@@ -241,6 +246,47 @@ final class KeysGuide
         $f = DB::table('site_search_figures')->where('site_id', $site->id)->first();
 
         return ['status' => 'accepted', 'words' => __(':clicks clicks and :views views in the last 28 days.', ['clicks' => (int) $f->clicks, 'views' => (int) $f->views])];
+    }
+
+    // ── Toolkits (W-1050) ────────────────────────────────────────────────────────────────────
+
+    private function printing(FlowHolder $holder, string $id): array
+    {
+        if (Rehearsal::open()) {
+            return self::state(true, __('Practice: the sample site has a print service and one product. It sends test orders.'), null);
+        }
+        $site = $this->toolkitSite($holder, $id);
+        if ($site === null) {
+            return self::state(false, __('You do not edit this site.'), null);
+        }
+        $print = app(ToolkitPrint::class);
+        $page = '/settings/toolkits?site='.$site->id;
+        if ($print->serviceName((string) $site->id) === null) {
+            return self::state(false, __('Choose your account and write the number of your product under "Making and sending" on the page Toolkits, and save.'), $page);
+        }
+
+        return self::state(true, $print->settings((string) $site->id)['mode'] === 'prod' ? __('The site has a print service. It makes real orders.') : __('The site has a print service. It sends test orders.'), $page);
+    }
+
+    /** Asks the print service for the state of an order that does not exist. This guide orders nothing. */
+    private function printCheck(FlowHolder $holder, string $id): array
+    {
+        if (Rehearsal::open()) {
+            return ['status' => 'accepted', 'words' => __('Practice: the print service takes the key. Nothing was ordered.')];
+        }
+        $site = $this->toolkitSite($holder, $id);
+        if ($site === null) {
+            return self::no(__('You do not edit this site.'));
+        }
+        $r = app(ToolkitPrint::class)->check($site);
+
+        return $r['ok'] ? ['status' => 'accepted', 'words' => $r['message']] : self::no($r['message']);
+    }
+
+    /** The site when this person edits it, or null. */
+    private function toolkitSite(FlowHolder $holder, string $id): ?object
+    {
+        return ToolkitPrint::ready() ? rescue(fn () => app(Sites::class)->site($holder->user, $id), null, false) : null;
     }
 
     // ── Payments (W-0750, W-1046, W-1104, W-1105) ────────────────────────────────────────────

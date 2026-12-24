@@ -181,7 +181,7 @@ class SiteForms
                 $placeId = strtolower($value);
                 $value = $name;
             }
-            $answers[] = ['label' => $f['label'], 'value' => $value];
+            $answers[] = ['label' => $f['label'], 'value' => $value] + (isset($f['part']) ? ['part' => $f['part']] : []);
         }
         if ($answers === []) {
             return $no('required');
@@ -292,7 +292,8 @@ class SiteForms
                     foreach ((array) ($b['data']['fields'] ?? []) as $f) {
                         if (is_array($f) && is_string($f['id'] ?? null) && in_array($f['type'] ?? '', FormBlock::TYPES, true)) {
                             $fields[] = ['id' => $f['id'], 'label' => (string) ($f['label'] ?? ''), 'type' => $f['type'],
-                                'required' => ! empty($f['required']), 'options' => array_values(array_filter((array) ($f['options'] ?? []), 'is_string'))];
+                                'required' => ! empty($f['required']), 'options' => array_values(array_filter((array) ($f['options'] ?? []), 'is_string'))]
+                                + (is_string($f['part'] ?? null) ? ['part' => $f['part']] : []);
                         }
                     }
 

@@ -41,6 +41,14 @@ const fileName = (fileId) => props.files.find((f) => f.id === fileId)?.name || '
 
 /* W-1049: the fields of a form. A choice keeps its answers as lines of text while the owner writes. */
 const FIELD_TYPES = ['text', 'email', 'phone', 'long', 'choice', 'place']; // 'place' (W-1050): one of the places of this box
+/* W-1050: the parts of a parcel address a field can be, and the fields a toolkit request usually has. */
+const PARTS = ['name', 'company', 'address', 'city', 'region', 'postcode', 'email'];
+function starterFields() {
+    const field = (label, type, part, required) => ({ label: t(`c_zo_sites.${label}`), type, required, options: [], ...(part ? { part } : {}) });
+    d.value.toolkit = true;
+    d.value.fields = [field('tk_c_name', 'text', 'name', true), field('tk_c_email', 'email', 'email', false), field('tk_c_address', 'text', 'address', true), field('tk_c_city', 'text', 'city', true),
+        field('tk_c_region', 'text', 'region', false), field('tk_c_postcode', 'text', 'postcode', false), field('tk_c_country', 'place', '', true)];
+}
 const addField = () => { (d.value.fields ||= []).push({ label: '', type: 'text', required: false, options: [] }); };
 const removeField = (i) => { d.value.fields.splice(i, 1); };
 const optionLines = (f) => (f.options || []).join('\n');
@@ -176,12 +184,17 @@ function toggleAccount(aid, on) {
                     <option v-for="k in FIELD_TYPES" :key="k" :value="k">{{ t(`c_personal.sit5_type_${k}`) }}</option>
                 </select></template></Field>
                 <Field v-if="f.type === 'choice'" :id="id(`form-options-${i}`)" :label="t('c_personal.sit5_f_field_options')" :hint="t('c_personal.sit5_options_hint')"><template #control="{ id: fid }"><textarea :id="fid" :value="optionLines(f)" rows="3" class="field-input" @change="setOptions(f, $event.target.value)"></textarea></template></Field>
+                <Field v-if="d.toolkit && f.type !== 'place'" :id="id(`form-part-${i}`)" :label="t('c_zo_sites.tk_f_part')" :hint="t('c_zo_sites.tk_part_hint')"><template #control="{ id: fid, describedBy }"><select :id="fid" v-model="f.part" class="select" :aria-describedby="describedBy">
+                    <option :value="undefined">{{ t('c_zo_sites.tk_part_none') }}</option>
+                    <option v-for="k in PARTS" :key="k" :value="k">{{ t(`c_zo_sites.tk_c_${k}`) }}</option>
+                </select></template></Field>
                 <CheckboxField v-model="f.required">{{ t('c_personal.sit5_field_required') }}</CheckboxField>
                 <div><button type="button" class="btn btn--ghost btn--sm" @click="removeField(i)">{{ t('c_personal.sit5_field_remove') }}</button></div>
             </fieldset>
             <div><button type="button" class="btn btn--ghost btn--sm" :disabled="(d.fields || []).length >= 12" @click="addField">{{ t('c_personal.sit5_field_add') }}</button></div>
             <CheckboxField v-model="d.toolkit">{{ t('c_zo_sites.tk_form_is_request') }}</CheckboxField>
             <p class="muted">{{ t('c_zo_sites.tk_form_hint') }}</p>
+            <div v-if="d.toolkit"><button type="button" class="btn btn--ghost btn--sm" @click="starterFields">{{ t('c_zo_sites.tk_form_starter') }}</button></div>
             <Field :id="id('form-button')" :label="t('c_personal.sit5_f_form_button')"><template #control="{ id: fid }"><input :id="fid" v-model="d.button" type="text" maxlength="40" class="field-input"></template></Field>
             <Field :id="id('form-thanks')" :label="t('c_personal.sit5_f_form_thanks')"><template #control="{ id: fid }"><input :id="fid" v-model="d.thanks" type="text" maxlength="200" class="field-input"></template></Field>
         </template>

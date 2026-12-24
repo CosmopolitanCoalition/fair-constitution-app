@@ -62,6 +62,8 @@ class AssistantTools
         'bkp_act',
         // Lane follower-counts.
         'flc_followers',
+        // W-1050: the toolkit requests. An act runs only after its approval card.
+        'tkr_queue', 'tkr_act',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -130,6 +132,10 @@ class AssistantTools
         // Rows W-0511, W-0513: the owner right, the kind and how often are checked before the card.
         if ($toolId === \App\Services\Backup\SpokenBackups::TOOL) {
             return app(\App\Services\Backup\SpokenBackups::class)->missing($userId, $args);
+        }
+        // W-1050: the act and the request are checked before the card.
+        if ($toolId === \App\Services\Sites\Toolkit\ToolkitTools::ACT) {
+            return app(\App\Services\Sites\Toolkit\ToolkitTools::class)->missing($userId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -305,6 +311,8 @@ class AssistantTools
             'flw_guide' => $this->guide($userId, $args),
             // Lane follower-counts: the kept numbers of followers of the person's organizations or own connections.
             'flc_followers' => app(\App\Services\Followers\SpokenFollowers::class)->tool($userId, $args),
+            // W-1050: the toolkit requests of the sites the person edits, and one act from an approved card.
+            'tkr_queue', 'tkr_act' => app(\App\Services\Sites\Toolkit\ToolkitTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

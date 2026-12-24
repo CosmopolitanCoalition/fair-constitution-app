@@ -2,6 +2,8 @@
 
 namespace App\Services\Sites;
 
+use App\Services\Sites\Toolkit\ToolkitParcel;
+use App\Services\Sites\Toolkit\ToolkitPrint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +20,9 @@ use Illuminate\Support\Str;
  * The officers of the site see each request, its state and its private tracking code, and change
  * the state. The public sees counts by place only (the toolkit map block): no name, no address, no
  * point of a person, and a place with fewer than MIN_SHOWN requests is not shown.
+ *
+ * How a toolkit is made and sent is the work of Toolkit\ToolkitPrint: the print service of the site, the
+ * list for a print shop, the parcel address and the orders.
  *
  * Old requests come in from a list of the owner, IMPORT_CHUNK rows a call. Each call is complete in
  * itself, and a row that came in before is skipped, so a stopped import goes on where it stopped.
@@ -47,7 +52,7 @@ class SiteToolkits
     public const MAX_PLACES = 400;
 
     /** What the owner matches the columns of an old list to. */
-    public const COLUMNS = ['name', 'email', 'address', 'place', 'state', 'asked_on', 'tracking', 'note'];
+    public const COLUMNS = ['name', 'email', 'company', 'address', 'city', 'region', 'postcode', 'place', 'state', 'asked_on', 'tracking', 'note'];
 
     /** The words of an old list for each state. A word this list does not hold counts as "asked". */
     private const STATE_WORDS = [
@@ -135,7 +140,7 @@ class SiteToolkits
      * and the two days. The random id of the request is the proof. No name, no address and no
      * tracking code leaves this method.
      *
-     * @return array{state: string, place: string, asked: string, changed: ?string}|null
+     * @return array{state: string, place: string, asked: string, changed: ?string, making: bool}|null
      */
     public function publicState(string $siteId, string $id): ?array
     {
@@ -143,7 +148,8 @@ class SiteToolkits
             ->first(['state', 'place_name', 'asked_at', 'state_at']) : null;
 
         return $r === null ? null : ['state' => (string) $r->state, 'place' => (string) ($r->place_name ?? ''), 'asked' => substr((string) $r->asked_at, 0, 10),
-            'changed' => $r->state_at !== null ? substr((string) $r->state_at, 0, 10) : null];
+            'changed' => $r->state_at !== null ? substr((string) $r->state_at, 0, 10) : null,
+            'making' => (string) $r->state === 'approved' && app(ToolkitPrint::class)->isOpen(strtolower($id))];
     }
 
     /**
@@ -164,7 +170,9 @@ class SiteToolkits
         $service = app()->bound(ToolkitFulfilment::class) ? app(ToolkitFulfilment::class) : null;
 
         return ['ready' => true, 'counts' => $counts, 'total' => array_sum($counts), 'states' => self::STATES, 'next' => self::NEXT, 'columns' => self::COLUMNS,
-            'chunk' => self::IMPORT_CHUNK, 'min_shown' => self::MIN_SHOWN, 'places' => count($this->places()), 'service' => $service?->name()];
+            'chunk' => self::IMPORT_CHUNK, 'min_shown' => self::MIN_SHOWN, 'places' => count($this->places()),
+            'service' => $service?->name() ?? app(ToolkitPrint::class)->serviceName((string) $site->id),
+            'mode' => $service !== null ? 'prod' : app(ToolkitPrint::class)->settings((string) $site->id)['mode'], 'parts' => ToolkitParcel::PARTS];
     }
 
     /**
@@ -191,15 +199,25 @@ class SiteToolkits
         }
         $rows = $q->orderByDesc('asked_at')->orderByDesc('id')->limit(self::PAGE + 1)->get()->all();
 
-        return ['more' => count($rows) > self::PAGE, 'requests' => array_map(fn ($r) => $this->row($r), array_slice($rows, 0, self::PAGE))];
+        return ['more' => count($rows) > self::PAGE, 'requests' => $this->rows(array_slice($rows, 0, self::PAGE))];
     }
 
     /** An officer changes the state of one request. The tracking code goes with "sent" and "received". */
     public function setState(object $site, string $userId, string $id, string $state, ?string $tracking = null): void
     {
-        $r = $this->find($site, $id);
+        // The row is held from the read to the write, so an order and a refusal of one request cannot pass each other.
+        DB::transaction(fn () => $this->changeState($site, $userId, $id, $state, $tracking));
+    }
+
+    private function changeState(object $site, string $userId, string $id, string $state, ?string $tracking): void
+    {
+        $r = $this->find($site, $id, true);
         if (! in_array($state, self::STATES, true) || ($state !== (string) $r->state && ! in_array($state, self::NEXT[(string) $r->state] ?? [], true))) {
             throw new SiteRefused(__('A request that is ":state" cannot go to that state.', ['state' => $r->state]));
+        }
+        $print = app(ToolkitPrint::class);
+        if (in_array($state, ['asked', 'refused'], true) && $print->isOpen((string) $r->id)) {
+            throw new SiteRefused(__('This toolkit is ordered. Cancel the order first, then change the request.'));
         }
         $set = ['state' => $state, 'state_at' => now(), 'state_by' => $userId, 'updated_at' => now()];
         if ($tracking !== null) {
@@ -213,12 +231,28 @@ class SiteToolkits
             $set['tracking'] = null; // the parcel is not on its way
         }
         DB::table('site_toolkit_requests')->where('id', $r->id)->update($set);
+        if (in_array($state, ['sent', 'received'], true)) {
+            $print->close((string) $r->id);
+        }
     }
 
-    /** An officer orders the toolkit of an approved request from the connected print service. */
-    public function send(object $site, string $userId, string $id): string
+    /**
+     * An officer orders the toolkit of an approved request from the connected print service.
+     * $mode is what the officer confirmed: "test", or "prod" for a real order that costs money.
+     */
+    public function send(object $site, string $userId, string $id, string $mode = 'test'): string
     {
         $r = $this->find($site, $id);
+        $print = app(ToolkitPrint::class);
+        if (! app()->bound(ToolkitFulfilment::class) && $print->serviceName((string) $site->id) !== null) {
+            if ((string) $r->state !== 'approved') {
+                throw new SiteRefused(__('Approve the request first.'));
+            }
+            $details = $this->details($r);
+
+            // The request stays approved. It is "sent" when the service says that the parcel left.
+            return $print->order($site, $userId, $r, $details, $print->parcel($r, $details, $this->placeCode($r)), $mode);
+        }
         if (! app()->bound(ToolkitFulfilment::class)) {
             throw new SiteRefused(__('No print service is connected on this box yet. Send the toolkit yourself, then mark the request as sent.'));
         }
@@ -237,6 +271,30 @@ class SiteToolkits
         $this->setState($site, $userId, (string) $r->id, 'sent', (string) ($out['tracking'] ?? ''));
 
         return (string) ($out['message'] ?? '');
+    }
+
+    /** The first guess of the parcel address of a request, from its answers. */
+    public function parcelGuess(object $request): array
+    {
+        return ToolkitParcel::guess($this->details($request), $this->placeCode($request), (string) ($request->place_name ?? ''));
+    }
+
+    /** An officer corrects the parcel address of one request. */
+    public function saveParcel(object $site, string $id, array $parts): array
+    {
+        $r = $this->find($site, $id);
+
+        return app(ToolkitPrint::class)->saveParcel($site, (string) $r->id, $parts);
+    }
+
+    /**
+     * One request of the site, as the list shows it.
+     *
+     * @return array<string, mixed>
+     */
+    public function one(object $site, string $id): array
+    {
+        return $this->rows([$this->find($site, $id)])[0];
     }
 
     /**
@@ -282,9 +340,11 @@ class SiteToolkits
                 return is_scalar($v) ? mb_substr(trim((string) preg_replace('/\s+/u', ' ', TextMarks::plain((string) $v, 1000))), 0, 400) : '';
             };
             $details = [];
-            foreach (['name', 'email', 'address', 'note'] as $key) {
+            $parts = [];
+            foreach (['name', 'email', 'company', 'address', 'city', 'region', 'postcode', 'note'] as $key) {
                 if (($v = $get($key)) !== '') {
                     $details[] = ['label' => $map[$key], 'value' => $v];
+                    $parts[] = $key;
                 }
             }
             $placeText = $get('place');
@@ -299,6 +359,8 @@ class SiteToolkits
 
                 continue;
             }
+            // The part of the address each answer is. It is not in the key above, so an old row stays known.
+            $details = array_map(fn ($d, $part) => $part === 'note' ? $d : $d + ['part' => $part], $details, $parts);
             $place = $byName[mb_strtolower($placeText)] ?? null;
             $word = mb_strtolower($get('state'));
             $state = self::STATE_WORDS[$word] ?? 'asked';
@@ -371,6 +433,7 @@ class SiteToolkits
     public function removeAll(string $siteId): void
     {
         if (self::ready()) {
+            app(ToolkitPrint::class)->removeAll($siteId);
             DB::table('site_toolkit_requests')->where('site_id', $siteId)->delete();
         }
     }
@@ -404,9 +467,9 @@ class SiteToolkits
         }, [], false);
     }
 
-    private function find(object $site, string $id): object
+    private function find(object $site, string $id, bool $hold = false): object
     {
-        $r = self::ready() && Str::isUuid($id) ? DB::table('site_toolkit_requests')->where('site_id', $site->id)->where('id', strtolower($id))->first() : null;
+        $r = self::ready() && Str::isUuid($id) ? DB::table('site_toolkit_requests')->where('site_id', $site->id)->where('id', strtolower($id))->when($hold, fn ($q) => $q->lockForUpdate())->first() : null;
         if ($r === null) {
             throw new SiteRefused(__('That request was not found.'));
         }
@@ -414,7 +477,19 @@ class SiteToolkits
         return $r;
     }
 
-    /** @return list<array{label: string, value: string}> */
+    /** The code of the place of a request, or null. */
+    private function placeCode(object $r): ?string
+    {
+        foreach ($r->place_id !== null ? $this->places() : [] as $p) {
+            if ($p['id'] === (string) $r->place_id) {
+                return $p['code'];
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<array{label: string, value: string, part?: string}> */
     private function details(object $r): array
     {
         try {
@@ -422,6 +497,21 @@ class SiteToolkits
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /**
+     * @param  list<object>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function rows(array $rows): array
+    {
+        $about = app(ToolkitPrint::class)->about(array_map(fn ($r) => (string) $r->id, $rows));
+
+        return array_map(function ($r) use ($about) {
+            $parcel = $about['parcels'][(string) $r->id] ?? $this->parcelGuess($r);
+
+            return $this->row($r) + ['parcel' => $parcel, 'parcel_missing' => ToolkitParcel::missing($parcel), 'order' => $about['orders'][(string) $r->id] ?? null];
+        }, $rows);
     }
 
     private function row(object $r): array
