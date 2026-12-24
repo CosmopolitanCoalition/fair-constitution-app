@@ -106,7 +106,7 @@ class Articles
             $name = Str::isUuid($id) && Schema::hasTable('organizations')
                 ? DB::table('organizations')->where('id', $id)->whereNull('deleted_at')->value('name') : null;
 
-            return trim((string) $name) !== '' ? (string) $name : 'Organization';
+            return trim((string) $name) !== '' ? (string) $name : __('Organization');
         }
         $chosen = Str::isUuid($id) ? trim((string) DB::table('users')->where('id', $id)->value('display_name')) : '';
 

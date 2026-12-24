@@ -60,7 +60,7 @@ class NotesImporter implements FileImporter
     public function read(User $user, string $root, string $rel, string $text, ImportContext $ctx): ?string
     {
         if (! mb_check_encoding($text, 'UTF-8')) {
-            return 'the file is not UTF-8 text.';
+            return __('the file is not UTF-8 text.');
         }
         if (str_starts_with($text, "\xEF\xBB\xBF")) {
             $text = substr($text, 3);
@@ -89,7 +89,7 @@ class NotesImporter implements FileImporter
 
         $attachments = $this->attachments($user, $root, $rel, $body, $ctx);
         if ($attachments !== []) {
-            $body .= "\n\nAttachments:\n".implode("\n", array_map(fn ($a) => '- '.$a, $attachments));
+            $body .= "\n\n".__('Attachments:')."\n".implode("\n", array_map(fn ($a) => '- '.$a, $attachments));
         }
 
         $parts = self::split($body);
@@ -100,7 +100,7 @@ class NotesImporter implements FileImporter
 
         foreach ($parts as $n => $part) {
             $key = count($parts) === 1 ? $baseKey : hash('sha256', $baseKey.':part'.($n + 1));
-            $partTitle = count($parts) === 1 ? $title : $title.' (part '.($n + 1).')';
+            $partTitle = count($parts) === 1 ? $title : __(':title (part :number)', ['title' => $title, 'number' => $n + 1]);
             $ctx->item($key, $rel, function () use ($user, $partTitle, $part, $pinned, $section, $folderLabel, $tags, $ctx) {
                 $data = ['title' => $partTitle, 'body' => $part, 'pinned' => $pinned];
                 if (in_array($section, self::SECTIONS, true)) {

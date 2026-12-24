@@ -69,7 +69,7 @@ class LinkedInAdapter extends HttpPlatformAdapter
             }
             $urns[] = $urn;
             if (($file['kind'] ?? '') === 'document') {
-                $document = mb_substr((string) ($file['name'] ?? 'Document'), 0, 200);
+                $document = mb_substr((string) ($file['name'] ?? __('Document')), 0, 200);
             }
         }
         $body = [

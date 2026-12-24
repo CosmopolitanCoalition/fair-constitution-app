@@ -62,7 +62,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-from . import failures
+from . import failures, lines
 from .config import api_key, settings
 
 # The place in the flow: the token of the node, when it came, and what the node said about the next words.
@@ -120,9 +120,41 @@ def compile_words(served):
     }
 
 
+# Lane reader-language: the languages the speech to text of the box (Whisper) hears, by the first part
+# of the language code. The same list as WyomingSpeech::HEARS on the node.
+HEARS = frozenset("""af am ar az be bg bn bs ca cs cy da de el en es et eu fa fi fr gl gu ha he hi hr hu hy id is it ja jv
+ka kk km kn ko lo lt lv mk ml mn mr ms my ne nl no pa pl ps pt ro ru sd si sk sl so sq sr sv sw ta te tg th tk tl tr uk ur uz vi
+yo zh""".split())
+
+
+def speech_language(cfg=None, w=None):
+    """The language sent to speech to text: the language of the person, as the node served it with
+    the spoken words, when the engine hears it. The "language" setting of this box is the fallback
+    only: before the node answered, and for a language the engine does not hear."""
+    cfg = cfg if cfg is not None else settings()
+    fallback = str(cfg.get("language") or "en")
+    w = w if w is not None else WORDS["w"]
+    served = str((w or {}).get("language") or "")
+    if not served:
+        return fallback
+    code = re.split(r"[-_]", served)[0].lower()
+    code = {"nb": "no", "nn": "no", "fil": "tl"}.get(code, code)
+    return code if code in HEARS else fallback
+
+
+def live_port(cfg=None, w=None):
+    """The port of the streaming engine, or 0. The streaming engine hears one language: "live_language",
+    or the "language" setting of the box when that is empty. A person with another language gets the
+    larger engine, which hears their language."""
+    cfg = cfg if cfg is not None else settings()
+    port = int(cfg.get("live_port") or 0)
+    return port if speech_language(cfg, w) == str(cfg.get("live_language") or cfg.get("language") or "en") else 0
+
+
 def use_words(served, now=None):
     """Keeps the words the node served (also for tests)."""
     WORDS.update(w=compile_words(served), t=now if now is not None else time.time())
+    lines.take((WORDS["w"] or {}).get("say"), served.get("clock") if isinstance(served, dict) else None)
     return WORDS["w"]
 
 

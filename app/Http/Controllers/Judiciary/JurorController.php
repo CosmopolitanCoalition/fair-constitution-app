@@ -242,7 +242,7 @@ class JurorController extends Controller
             'drawn_at' => $this->localCitation($jury->created_at, $tz),
             'pool_size' => (int) $jury->pool_size,
             'pool_label' => __(':count eligible jurisdictionally associated residents of :jurisdiction', [
-                'count' => number_format((int) $jury->pool_size),
+                'count' => \App\Support\ReaderLanguage::number((int) $jury->pool_size),
                 'jurisdiction' => $jury->eligibleJurisdiction?->name ?? __('the jurisdiction'),
             ]),
             'report_at' => $this->localCitation($jury->report_on, $tz),

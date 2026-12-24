@@ -15,7 +15,7 @@ class LastBackupCheck extends AdminAction
 
     public function name(): string
     {
-        return 'Show the last backup check';
+        return __('Show the last backup check');
     }
 
     public function description(): string
@@ -47,8 +47,8 @@ class LastBackupCheck extends AdminAction
         }
         $lines = [];
         foreach ($summary['kinds'] as $k) {
-            $made = $k['last_backup'] ? 'made '.($k['last_backup']['made_at'] ?? 'at an unknown time') : 'no backup yet';
-            $check = $k['last_check'] ? 'last check '.$k['last_check']['status'].' at '.($k['last_check']['at'] ?? 'an unknown time') : 'never checked';
+            $made = $k['last_backup'] ? (isset($k['last_backup']['made_at']) ? __('made :at', ['at' => $k['last_backup']['made_at']]) : __('made at an unknown time')) : __('no backup yet');
+            $check = $k['last_check'] ? __('last check :status at :at', ['status' => $k['last_check']['status'], 'at' => $k['last_check']['at'] ?? __('an unknown time')]) : __('never checked');
             $lines[] = ucfirst((string) $k['kind']).': '.$made.', '.$check.'.'
                 .(($k['last_check']['detail'] ?? null) ? "\n  ".mb_substr((string) $k['last_check']['detail'], 0, 300) : '');
         }

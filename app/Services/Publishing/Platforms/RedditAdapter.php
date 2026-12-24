@@ -168,7 +168,7 @@ class RedditAdapter extends HttpPlatformAdapter
             $said = $this->message($r);
 
             return $known !== null ? PostResult::failed($known[0], $known[1])
-                : PostResult::failed(__('Reddit refused the post.:value', ['value' => ($said !== null && $said !== '' ? ' Reddit said: "'.$this->scrub($said).'"' : '')]), false);
+                : PostResult::failed(__('Reddit refused the post.:value', ['value' => ($said !== null && $said !== '' ? ' '.__('Reddit said: ":scrub"', ['scrub' => $this->scrub($said)]) : '')]), false);
         }
 
         return parent::failure($r);

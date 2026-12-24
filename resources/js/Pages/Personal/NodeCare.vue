@@ -1,4 +1,5 @@
 <script setup>
+import { sizeIn } from '@/lib/fileSize.js';
 import SortedRows from '@/Components/Ui/SortedRows.vue';
 import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
@@ -46,7 +47,7 @@ const drill = ref({ copy_id: '', key: '', kind: 'person', table: 'personal_notes
 const drillResult = ref(null);
 
 const when = iso => (iso ? localeFmt.dateTime(new Date(iso)) : t('c_personal.nwc_never'));
-const size = b => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const size = b => (b >= 1048576 ? sizeIn((b / 1048576).toFixed(1), 'MB') : sizeIn(Math.max(1, Math.round(b / 1024)), 'KB'));
 const stateTone = s => ({ up: 'success', down: 'danger' }[s] || 'neutral');
 const allCopies = computed(() => copies.value.homes.flatMap(h => h.copies.filter(c => c.confirmed).map(c => ({ ...c, node: h.node }))));
 const drillCopy = computed(() => allCopies.value.find(c => c.id === drill.value.copy_id));

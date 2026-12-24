@@ -589,7 +589,7 @@ class ContactExchange
             'updated_at' => now(),
         ];
         if (Schema::hasColumn('crm_contacts', 'copied_from_label')) {
-            $values['copied_from_label'] = mb_substr('from '.$row->other_name, 0, 200);
+            $values['copied_from_label'] = mb_substr(__('from :name', ['name' => $row->other_name]), 0, 200);
         }
         // Every disclosed handle stays on the card: chat and outside links too, not only one mail and one phone.
         if (Schema::hasColumn('crm_contacts', 'handles')) {

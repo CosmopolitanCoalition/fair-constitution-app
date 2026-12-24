@@ -66,7 +66,7 @@ final class ElementorToBlocks
         $this->link = \Closure::fromCallable($link);
         $tree = json_decode($json, true);
         if (! is_array($tree)) {
-            return ['blocks' => [], 'not_mapped' => ['the Elementor layout could not be read'], 'widgets' => []];
+            return ['blocks' => [], 'not_mapped' => [__('the Elementor layout could not be read')], 'widgets' => []];
         }
         foreach ($tree as $el) {
             if (is_array($el)) {
@@ -80,7 +80,7 @@ final class ElementorToBlocks
     private function element(array $el, int $depth): void
     {
         if ($depth > self::MAX_DEPTH) {
-            $this->notMapped[] = 'a layout nested deeper than '.self::MAX_DEPTH.' levels';
+            $this->notMapped[] = __('a layout nested deeper than :max levels', ['max' => self::MAX_DEPTH]);
 
             return;
         }
@@ -89,7 +89,7 @@ final class ElementorToBlocks
         if ($type !== 'widget') {
             $columns = array_filter($children, fn ($c) => is_array($c) && ($c['elType'] ?? '') === 'column');
             if (count($columns) > 1) {
-                $this->notMapped[] = 'a row of '.count($columns).' columns, shown one after another';
+                $this->notMapped[] = __('a row of :count columns, shown one after another', ['count' => count($columns)]);
             }
             foreach ($children as $child) {
                 if (is_array($child)) {
@@ -170,7 +170,7 @@ final class ElementorToBlocks
                     $this->fromHtml((string) ($tab['tab_content'] ?? ''));
                 }
                 if ($s['tabs'] ?? null) {
-                    $this->notMapped[] = $w.': shown open, as headings and text';
+                    $this->notMapped[] = __(':widget: shown open, as headings and text', ['widget' => $w]);
                 }
                 break;
             default:
@@ -179,14 +179,14 @@ final class ElementorToBlocks
 
                     return;
                 }
-                $this->notMapped[] = 'Elementor widget "'.($w !== '' ? $w : 'unknown').'"';
+                $this->notMapped[] = __('Elementor widget ":value"', ['value' => $w !== '' ? $w : __('unknown')]);
 
                 return;
         }
         if (count($this->blocks) > $before) {
             $this->mapped[$w] = ($this->mapped[$w] ?? 0) + 1;
         } else {
-            $this->notMapped[] = 'Elementor widget "'.$w.'" with no content';
+            $this->notMapped[] = __('Elementor widget ":value" with no content', ['value' => $w]);
         }
     }
 
@@ -228,7 +228,7 @@ final class ElementorToBlocks
         }
         $id = ($this->picture)($url);
         if ($id === null) {
-            $this->notMapped[] = 'a picture not in the media folder: '.mb_substr($url, 0, 160);
+            $this->notMapped[] = __('a picture not in the media folder: :address', ['address' => mb_substr($url, 0, 160)]);
 
             return;
         }
@@ -243,7 +243,7 @@ final class ElementorToBlocks
             $id = $url === '' ? null : ($this->picture)($url);
             if ($id === null) {
                 if ($url !== '') {
-                    $this->notMapped[] = 'a picture not in the media folder: '.mb_substr($url, 0, 160);
+                    $this->notMapped[] = __('a picture not in the media folder: :address', ['address' => mb_substr($url, 0, 160)]);
                 }
 
                 continue;
@@ -264,7 +264,7 @@ final class ElementorToBlocks
             return;
         }
         if ($href === '') {
-            $this->notMapped[] = 'a button with no link: '.mb_substr($label, 0, 60);
+            $this->notMapped[] = __('a button with no link: :label', ['label' => mb_substr($label, 0, 60)]);
 
             return;
         }

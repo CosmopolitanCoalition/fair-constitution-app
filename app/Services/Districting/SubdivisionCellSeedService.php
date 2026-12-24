@@ -50,7 +50,7 @@ class SubdivisionCellSeedService
     {
         $pixels = $this->raster->gridWithFallback($scopeId, $year);
         if (count($pixels) < 2) {
-            throw new RuntimeException('No population raster pixels for this scope — load the WorldPop raster first.');
+            throw new RuntimeException(__('No population raster pixels for this scope — load the WorldPop raster first.'));
         }
 
         // Total-order the grid before ANYTHING reads it (see class docblock).
@@ -62,7 +62,7 @@ class SubdivisionCellSeedService
 
         [$total, $lon0, $lat0, $cosLat] = SubdivisionAutoseedService::gridFrame($pixels);
         if ($total <= 0.0) {
-            throw new RuntimeException('The population raster holds no people inside this scope.');
+            throw new RuntimeException(__('The population raster holds no people inside this scope.'));
         }
         $quota = $total / max($S, 1);
 
@@ -138,7 +138,7 @@ class SubdivisionCellSeedService
             }
             if (count($poly) < 3) {
                 throw new RuntimeException(
-                    "Community cell {$i} collapsed to nothing — the seeds sit too close. Use the 'shortest' template."
+                    __('Community cell :count collapsed to nothing — the seeds sit too close. Use the \'shortest\' template.', ['count' => $i])
                 );
             }
 
@@ -168,13 +168,12 @@ class SubdivisionCellSeedService
             $geometry = $row?->gj !== null ? json_decode($row->gj, true) : null;
             if ($geometry === null) {
                 throw new RuntimeException(
-                    "Community cell {$i} clips to an empty geometry against this region — use the 'shortest' template."
+                    __('Community cell :count clips to an empty geometry against this region — use the \'shortest\' template.', ['count' => $i])
                 );
             }
             if ((int) $row->parts !== 1) {
                 throw new RuntimeException(
-                    "Community cell {$i} clips to {$row->parts} disjoint parts against this region's boundary "
-                    ."(non-convex giant) — use the 'shortest' template or cut it by hand."
+                    __('Community cell :count clips to :parts disjoint parts against this region\'s boundary (non-convex giant) — use the \'shortest\' template or cut it by hand.', ['count' => $i, 'parts' => $row->parts])
                 );
             }
 
@@ -183,19 +182,14 @@ class SubdivisionCellSeedService
             $deviation = abs($pop / $seats - $quota) / $quota;
             if ($deviation > self::MAX_PER_SEAT_DEVIATION) {
                 throw new RuntimeException(
-                    sprintf(
-                        'Community cell %d lands at %.1f%% per-seat deviation (guard 5%%) — '
-                        ."use the 'shortest' template.",
-                        $i, $deviation * 100
-                    )
+                    __('Community cell :count lands at :deviation% per-seat deviation (guard 5%) — use the \'shortest\' template.', ['count' => $i, 'deviation' => sprintf('%.1f', $deviation * 100)])
                 );
             }
             // The F-ELB-008 handler recomputes seats = round(pop/quota) at
             // commit — a rounding mismatch must fail HERE, never at filing.
             if ((int) round($pop / $quota) !== $seats) {
                 throw new RuntimeException(
-                    "Community cell {$i} rounds to a different seat count than its planned {$seats} — "
-                    ."use the 'shortest' template."
+                    __('Community cell :count rounds to a different seat count than its planned :seats — use the \'shortest\' template.', ['count' => $i, 'seats' => $seats])
                 );
             }
 
@@ -261,7 +255,7 @@ class SubdivisionCellSeedService
 
         $districts = $result['districts'];
         if ($districts === []) {
-            throw new RuntimeException('The graph partitioner produced no districts for this region.');
+            throw new RuntimeException(__('The graph partitioner produced no districts for this region.'));
         }
 
         // Signature over the PARTS (there are no seeds or weights on this
@@ -305,7 +299,7 @@ class SubdivisionCellSeedService
     public static function pickSeeds(array $px, int $k, float $minSep): array
     {
         if (count($px) < $k) {
-            throw new RuntimeException('Fewer populated pixels than districts — cut this region by hand.');
+            throw new RuntimeException(__('Fewer populated pixels than districts — cut this region by hand.'));
         }
 
         $order = array_keys($px);
@@ -386,8 +380,7 @@ class SubdivisionCellSeedService
         }
 
         throw new RuntimeException(
-            'The community-cells balance did not converge for this region — '
-            ."use the 'shortest' template."
+            __('The community-cells balance did not converge for this region — use the \'shortest\' template.')
         );
     }
 

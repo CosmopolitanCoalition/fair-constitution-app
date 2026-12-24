@@ -51,78 +51,74 @@ class ScenarioPresetService
     {
         return [
             'election' => [
-                'label' => 'Run a live election (San Marino)',
+                'label' => __('Run a live election (San Marino)'),
                 'command' => 'elections:demo',
                 'args' => ['slug' => self::SM],
                 'lights' => ['election:approval', 'election:ranked', 'election:certifying', 'bicameral'],
-                'detail' => 'Approval → finalists → ranked → certified, real ballots, real count. San Marino seats both chambers.',
+                'detail' => __('Approval → finalists → ranked → certified, real ballots, real count. San Marino seats both chambers.'),
             ],
             'election-instant' => [
-                'label' => 'Land a finished election (certified + successor open)',
+                'label' => __('Land a finished election (certified + successor open)'),
                 'command' => 'elections:demo',
                 'args' => ['slug' => self::SM, '--instant' => true],
                 'lights' => ['election:certifying', 'bicameral'],
-                'detail' => 'Fires the armed phase timers through the real ClockService — ends certified with the next cycle open.',
+                'detail' => __('Fires the armed phase timers through the real ClockService — ends certified with the next cycle open.'),
             ],
             'lawmaking' => [
-                'label' => 'Fill the chamber\'s desk (bills, petitions, statements)',
+                'label' => __('Fill the chamber\'s desk (bills, petitions, statements)'),
                 'command' => 'institutions:demo-lawmaking',
                 'args' => [],
                 'lights' => [],
-                'detail' => 'Four bills, a petition gathering signatures, public statements — engine refusals reported verbatim.',
+                'detail' => __('Four bills, a petition gathering signatures, public statements — engine refusals reported verbatim.'),
             ],
             'executive-orgs' => [
-                'label' => 'Stand up the executive + organizations (Phase D)',
+                'label' => __('Stand up the executive + organizations (Phase D)'),
                 'command' => 'institutions:demo-d',
                 'args' => [],
                 'lights' => [],
-                'detail' => 'Delegated executive, a department with a governor, executive orders, a 100-worker co-determination org, a CGC.',
+                'detail' => __('Delegated executive, a department with a governor, executive orders, a 100-worker co-determination org, a CGC.'),
             ],
             'judiciary' => [
-                'label' => 'Seat a court with live cases + challenges (Phase E)',
+                'label' => __('Seat a court with live cases + challenges (Phase E)'),
                 'command' => 'institutions:demo-e',
                 'args' => [],
                 'lights' => ['challenge'],
-                'detail' => 'An appointed court, two criminal cases, an advocate, and two Art. IV §5 constitutional challenges.',
+                'detail' => __('An appointed court, two criminal cases, an advocate, and two Art. IV §5 constitutional challenges.'),
             ],
             'economy' => [
-                'label' => 'Open the economy (currency, stipend run, marketplace)',
+                'label' => __('Open the economy (currency, stipend run, marketplace)'),
                 'command' => 'institutions:demo-treasury',
                 'args' => [],
                 'lights' => ['marketplace', 'ubiRun'],
-                'detail' => 'A currency, wallets, a real stipend run, a marketplace with a settled sale, a labor posting, mutual aid.',
+                'detail' => __('A currency, wallets, a real stipend run, a marketplace with a settled sale, a labor posting, mutual aid.'),
             ],
             'social' => [
-                'label' => 'Open the civic commons (square + halls + testimony)',
+                'label' => __('Open the civic commons (square + halls + testimony)'),
                 'command' => 'social:demo',
                 'args' => [],
                 'lights' => [],
-                'detail' => 'The public square, halls, posts and one sealed testimony on San Marino.',
+                'detail' => __('The public square, halls, posts and one sealed testimony on San Marino.'),
             ],
             'federation' => [
-                'label' => 'Stand up a demo federation peer (sync history + a flipped partition)',
+                'label' => __('Stand up a demo federation peer (sync history + a flipped partition)'),
                 'command' => 'federation:demo',
                 'args' => [],
                 'lights' => [],
-                'detail' => 'A browsable demo peer with Full-Faith-&-Credit sync history and one authority-flipped '
-                    .'partition — the /federation console comes alive. Class-scoped: a demo peers only with demos.',
+                'detail' => __('A browsable demo peer with Full-Faith-&-Credit sync history and one authority-flipped partition — the /federation console comes alive. Class-scoped: a demo peers only with demos.'),
             ],
             'matrix-commons' => [
-                'label' => 'Seed the Matrix commons (topology + testimony + the legitimacy flip)',
+                'label' => __('Seed the Matrix commons (topology + testimony + the legitimacy flip)'),
                 'command' => 'matrix:demo',
                 'args' => ['--offline' => true],
                 'lights' => [],
-                'detail' => 'San Marino\'s civic commons on Matrix — #square + #halls topology, a sealed testimony, '
-                    .'and the legitimacy flip. Runs --offline (Plane-A artifacts only) so it never blocks on a homeserver.',
+                'detail' => __('San Marino\'s civic commons on Matrix — #square + #halls topology, a sealed testimony, and the legitimacy flip. Runs --offline (Plane-A artifacts only) so it never blocks on a homeserver.'),
             ],
             'committee-hearing' => [
-                'label' => 'Open a live committee hearing (the tour room)',
+                'label' => __('Open a live committee hearing (the tour room)'),
                 'command' => 'institutions:demo-room',
                 'args' => [],
                 'lights' => [],
-                'detail' => 'San Marino\'s Committee on Public Works, seated with a chair and a scheduled hearing at '
-                    .'the tour meeting UUID. Opens /rooms/committee without a prior sim run; mints its own members '
-                    .'when the chamber is unseated.',
+                'detail' => __('San Marino\'s Committee on Public Works, seated with a chair and a scheduled hearing at the tour meeting UUID. Opens /rooms/committee without a prior sim run; mints its own members when the chamber is unseated.'),
             ],
         ];
     }
@@ -136,14 +132,14 @@ class ScenarioPresetService
     public static function unbacked(): array
     {
         return [
-            'emergency' => 'the emergency-powers engine exists; no seeder puts a live emergency on a world',
-            'quorumFails' => 'peg-quorum voting exists; nothing seeds a quorum-failing vote',
-            'countbackFailed' => 'vacancy:declare reaches the branch, but exhaustion is not guaranteed',
-            'restoration' => 'RestorationService exists; no seeder',
-            'unionDrill' => 'UnionService exists; no seeder',
-            'liveSession' => 'no mid-session room state exists anywhere',
-            'groupForming' => 'informal orgs exist only as a type; no formation seeder',
-            'tradeTalk' => 'no trade-talk artifacts exist',
+            'emergency' => __('the emergency-powers engine exists; no seeder puts a live emergency on a world'),
+            'quorumFails' => __('peg-quorum voting exists; nothing seeds a quorum-failing vote'),
+            'countbackFailed' => __('vacancy:declare reaches the branch, but exhaustion is not guaranteed'),
+            'restoration' => __('RestorationService exists; no seeder'),
+            'unionDrill' => __('UnionService exists; no seeder'),
+            'liveSession' => __('no mid-session room state exists anywhere'),
+            'groupForming' => __('informal orgs exist only as a type; no formation seeder'),
+            'tradeTalk' => __('no trade-talk artifacts exist'),
         ];
     }
 
@@ -160,29 +156,29 @@ class ScenarioPresetService
         return match ($preset) {
             'election', 'election-instant' => ($sm)() !== null
                 ? [true, null]
-                : [false, 'San Marino is not on this world — found a world with real geodata first.'],
+                : [false, __('San Marino is not on this world — found a world with real geodata first.')],
 
             'lawmaking' => $this->smServingMembers() >= 3
                 ? [true, null]
-                : [false, 'Needs at least 3 seated members in San Marino — run the election preset first.'],
+                : [false, __('Needs at least 3 seated members in San Marino — run the election preset first.')],
 
             'executive-orgs' => $this->smServingMembers() > 5
                 ? [true, null]
-                : [false, 'Needs more than 5 seated members in San Marino — run the election preset first.'],
+                : [false, __('Needs more than 5 seated members in San Marino — run the election preset first.')],
 
             'judiciary' => $this->smServingMembers() < 5
-                ? [false, 'Needs at least 5 seated members in San Marino — run the election preset first.']
+                ? [false, __('Needs at least 5 seated members in San Marino — run the election preset first.')]
                 : ($this->activeConfirmations() < 20
-                    ? [false, 'Needs at least 20 confirmed residents — the election preset mints its voters.']
+                    ? [false, __('Needs at least 20 confirmed residents — the election preset mints its voters.')]
                     : [true, null]),
 
             'economy' => $this->activeConfirmations() >= 2
                 ? [true, null]
-                : [false, 'Needs at least 2 confirmed residents — run the election preset first.'],
+                : [false, __('Needs at least 2 confirmed residents — run the election preset first.')],
 
             'social' => ($sm)() !== null
                 ? [true, null]
-                : [false, 'San Marino is not on this world — found a world with real geodata first.'],
+                : [false, __('San Marino is not on this world — found a world with real geodata first.')],
 
             // federation:demo mints its own demo peer + flip; it needs nothing seeded
             // first. The command self-checks and its --fresh retires prior demo peers.
@@ -192,15 +188,15 @@ class ScenarioPresetService
             // nothing to seed it onto.
             'matrix-commons' => ($sm)() !== null
                 ? [true, null]
-                : [false, 'San Marino is not on this world — found a world with real geodata first.'],
+                : [false, __('San Marino is not on this world — found a world with real geodata first.')],
 
             // institutions:demo-room is self-sufficient: it seats its own chamber
             // when the sim has not. It needs only a founded world to seed onto.
             'committee-hearing' => DB::table('jurisdictions')->whereNull('deleted_at')->exists()
                 ? [true, null]
-                : [false, 'No jurisdiction on this world yet — found a world first.'],
+                : [false, __('No jurisdiction on this world yet — found a world first.')],
 
-            default => [false, 'Unknown preset.'],
+            default => [false, __('Unknown preset.')],
         };
     }
 

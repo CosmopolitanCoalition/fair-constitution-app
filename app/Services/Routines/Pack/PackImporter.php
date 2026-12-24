@@ -58,7 +58,7 @@ class PackImporter
             $reports[] = $report;
         }
         if (count($data['flows']) > self::MAX_FLOWS) {
-            $reports[] = ['key' => 'more', 'name' => 'More flows', 'group' => 'tools', 'routine_id' => null, 'trigger' => '', 'lines' => [], 'fills' => [],
+            $reports[] = ['key' => 'more', 'name' => __('More flows'), 'group' => 'tools', 'routine_id' => null, 'trigger' => '', 'lines' => [], 'fills' => [],
                 'left_out' => [__(':count more flows were not brought in. One package brings in at most :max_flows flows. Bring the others in with a second file.', ['count' => (count($data['flows']) - self::MAX_FLOWS), 'max_flows' => self::MAX_FLOWS])],
                 'problem' => __('Not brought in.')];
         }
@@ -112,7 +112,7 @@ class PackImporter
         $mapper = new FlowMapper;
         $m = is_array($flow) && ! array_is_list($flow) ? $mapper->map($flow, $index) : __('The flow is not in the right shape.');
         if (is_string($m)) {
-            return ['key' => 'flow-'.($index + 1), 'name' => 'Flow '.($index + 1), 'group' => 'tools', 'routine_id' => null, 'trigger' => '',
+            return ['key' => 'flow-'.($index + 1), 'name' => __('Flow :number', ['number' => $index + 1]), 'group' => 'tools', 'routine_id' => null, 'trigger' => '',
                 'lines' => [], 'fills' => [], 'left_out' => [], 'problem' => __('Not brought in.').' '.$m];
         }
         $steps = $this->checked($userId, $m);
@@ -220,7 +220,7 @@ class PackImporter
                 return ['id' => $saved['id'], 'name' => $name];
             }
             $last = $saved;
-            if ($saved !== 'You already have a routine with that name.') {
+            if ($saved !== __('You already have a routine with that name.')) {
                 break;
             }
         }

@@ -359,10 +359,10 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                         <div class="flex justify-between text-xs mb-0.5"
                              :class="l.status === 'done' ? 'text-gov-fg-muted' : 'text-gov-fg-muted'">
                             <span>
-                                <span v-if="l.status === 'done'" class="text-emerald-500 mr-1">✓</span>
-                                <span v-else-if="l.status === 'running'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse mr-1"></span>
+                                <span v-if="l.status === 'done'" class="text-emerald-500 me-1">✓</span>
+                                <span v-else-if="l.status === 'running'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse me-1"></span>
                                 {{ l.label }}
-                                <span v-if="l.review" class="text-status-warning ml-1">· {{ t('c_setup.step4_scale_up.n_review', { n: n(l.review) }) }}</span>
+                                <span v-if="l.review" class="text-status-warning ms-1">· {{ t('c_setup.step4_scale_up.n_review', { n: n(l.review) }) }}</span>
                             </span>
                             <span class="tabular-nums">{{ layerHeadline(l) }}</span>
                         </div>
@@ -398,7 +398,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                                     <!-- Unit lane: the legislature it is founding, linked, with its layer -->
                                     <span v-if="w.claim_type === 'unit' && w.leg_name" class="truncate min-w-0" :class="laneTone[laneLevel(w)].label">
                                         <a :href="`/legislatures/${w.leg_slug || ''}`" target="_blank" class="font-medium underline-offset-2 hover:underline">{{ w.leg_name }}</a>
-                                        <span v-if="w.adm_level != null" class="text-gov-fg-muted ml-1">{{ admLabel(w.adm_level) }}</span>
+                                        <span v-if="w.adm_level != null" class="text-gov-fg-muted ms-1">{{ admLabel(w.adm_level) }}</span>
                                         <span class="text-gov-fg-muted"> · {{ t('c_setup.step4_scale_up.founding', 'founding') }}</span>
                                     </span>
                                     <!-- Shell lane: the batch -->
@@ -432,13 +432,13 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
             <div class="space-y-1 text-xs">
                 <div v-for="tm in timings" :key="tm.part" class="flex items-center gap-3">
                     <span class="w-52 shrink-0 truncate" :class="timingTone(tm.part)">{{ timingLabel(tm.part) }}</span>
-                    <span class="w-20 text-right tabular-nums text-gov-fg-strong">{{ t('c_setup.step4_scale_up.ms_value', '{n} ms', { named: { n: tm.avg_ms } }) }}</span>
-                    <span class="w-24 text-right tabular-nums text-gov-fg-muted hidden md:inline">{{ t('c_setup.step4_scale_up.max_ms', 'max {n} ms', { named: { n: tm.max_ms } }) }}</span>
-                    <span class="w-20 text-right tabular-nums text-gov-fg-muted hidden md:inline">{{ n(tm.count) }}×</span>
+                    <span class="w-20 text-end tabular-nums text-gov-fg-strong">{{ t('c_setup.step4_scale_up.ms_value', '{n} ms', { named: { n: tm.avg_ms } }) }}</span>
+                    <span class="w-24 text-end tabular-nums text-gov-fg-muted hidden md:inline">{{ t('c_setup.step4_scale_up.max_ms', 'max {n} ms', { named: { n: tm.max_ms } }) }}</span>
+                    <span class="w-20 text-end tabular-nums text-gov-fg-muted hidden md:inline">{{ n(tm.count) }}×</span>
                     <div class="flex-1 h-2 bg-gov-border rounded overflow-hidden">
                         <div class="h-full transition-all duration-700" :class="timingBar(tm.part)" :style="{ width: pct(tm.total_s, timingMax) + '%' }"></div>
                     </div>
-                    <span class="w-16 text-right tabular-nums text-gov-fg-muted">{{ n(tm.total_s) }}s</span>
+                    <span class="w-16 text-end tabular-nums text-gov-fg-muted">{{ n(tm.total_s) }}s</span>
                 </div>
             </div>
         </section>

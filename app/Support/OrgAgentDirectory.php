@@ -114,7 +114,7 @@ final class OrgAgentDirectory
         $ids = array_map(fn ($row) => (string) $row->id, $rows);
         $names = \App\Http\Presenters\CandidacyPanel::displayNames($ids);
         $context = PublicPersonSelectionContext::forIds($ids);
-        $result['candidates'] = array_map(fn ($id) => ['id' => $id, 'name' => $names[$id] ?? 'Resident'] + $context[$id], $ids);
+        $result['candidates'] = array_map(fn ($id) => ['id' => $id, 'name' => $names[$id] ?? __('Resident')] + $context[$id], $ids);
 
         return $result;
     }

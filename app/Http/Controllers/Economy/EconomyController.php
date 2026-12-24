@@ -250,7 +250,7 @@ class EconomyController extends Controller
         foreach (ConstitutionalValidator::MONETARY_KEYS as $key) {
             $levers[] = [
                 'key'       => $key,
-                'label'     => ucfirst(str_replace('_', ' ', $key)),
+                'label'     => \App\Support\SettingLabels::name($key),
                 'value'     => $rootId === null ? null : $this->settings->resolve($rootId, $key),
                 // Every monetary key is dual-door: the recipients of a stipend
                 // overlap the legislators who set it, so the constituents whose

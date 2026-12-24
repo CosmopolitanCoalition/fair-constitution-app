@@ -1,4 +1,5 @@
 <script setup>
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onMounted, ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
@@ -49,10 +50,10 @@ function csrf() {
 
 function formatBytes(n) {
     if (!n || n < 0) return ''
-    if (n < 1024)             return `${n} B`
-    if (n < 1024 * 1024)      return `${(n / 1024).toFixed(1)} KB`
-    if (n < 1024 ** 3)        return `${(n / 1024 / 1024).toFixed(1)} MB`
-    return `${(n / 1024 ** 3).toFixed(2)} GB`
+    if (n < 1024)             return sizeIn(n, 'B')
+    if (n < 1024 * 1024)      return sizeIn((n / 1024).toFixed(1), 'KB')
+    if (n < 1024 ** 3)        return sizeIn((n / 1024 / 1024).toFixed(1), 'MB')
+    return sizeIn((n / 1024 ** 3).toFixed(2), 'GB')
 }
 
 function formatFile(f) {
@@ -170,7 +171,7 @@ function startImport() {
                             class="text-xs px-2 py-0.5 rounded border bg-gov-border border-gov-border-strong text-gov-fg-strong hover:text-gov-fg disabled:opacity-50">
                         {{ t('c_setup_components.import_backup_panel.none', 'None') }}
                     </button>
-                    <span class="text-xs text-gov-fg-muted italic ml-2">
+                    <span class="text-xs text-gov-fg-muted italic ms-2">
                         {{ t('c_setup_components.import_backup_panel.picker_note', 'Only tables actually present in the uploaded bundle get restored. Un-selected tables on this instance are left alone.') }}
                     </span>
                 </div>
@@ -194,7 +195,7 @@ function startImport() {
                    :aria-label="t('c_setup_components.import_backup_panel.file_aria', 'Choose a backup archive to import')"
                    @change="onImportFile"
                    :disabled="disabled || importing"
-                   class="text-xs text-gov-fg-strong file:mr-3 file:px-3 file:py-1.5 file:rounded
+                   class="text-xs text-gov-fg-strong file:me-3 file:px-3 file:py-1.5 file:rounded
                           file:border file:border-gov-border-strong file:bg-gov-border file:text-gov-fg-strong
                           file:hover:bg-gov-border-strong file:cursor-pointer
                           disabled:opacity-50 disabled:cursor-not-allowed" />

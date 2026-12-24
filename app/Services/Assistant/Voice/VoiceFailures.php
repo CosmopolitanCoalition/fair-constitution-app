@@ -33,9 +33,9 @@ final class VoiceFailures
     /** Refusal reasons of AssistantAccess that mean the tool itself is switched off or not allowed. */
     private const TOOL = ['switched-off', 'kit-off', 'node-forbids', 'household-off', 'community-read-only', 'vault-is-never-read'];
 
-    public static function sentence(string $code): string
+    public static function sentence(string $code, ?string $locale = null): string
     {
-        return __(self::SENTENCES[$code] ?? self::SENTENCES['server_error']);
+        return __(self::SENTENCES[$code] ?? self::SENTENCES['server_error'], [], $locale);
     }
 
     /**

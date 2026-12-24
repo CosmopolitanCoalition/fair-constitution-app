@@ -70,7 +70,7 @@ final class PeopleGuide
 
         return ['status' => 'accepted', 'known' => $known, 'words' => $known
             ? __('That person already has an account on this box. They got a request to link with you.')
-            : __('The invite link is ready on :value.', ['value' => (BoxOwner::is($holder) ? 'the People page' : 'the Relationships page')])];
+            : (BoxOwner::is($holder) ? __('The invite link is ready on the People page.') : __('The invite link is ready on the Relationships page.'))];
     }
 
     private function page(FlowHolder $holder, array $p): array
@@ -78,7 +78,7 @@ final class PeopleGuide
         $email = mb_strtolower(trim((string) ($p['answers']['who']['email'] ?? '')));
         $owner = BoxOwner::is($holder);
         $out = ['status' => 'read', 'page' => $owner ? self::OWNER_PAGE : self::PAGE];
-        $pageName = $owner ? 'the People page' : 'the Relationships page';
+        $pageName = $owner ? __('the People page') : __('the Relationships page');
         $link = $email !== '' && Schema::hasTable('relationship_invites')
             ? DB::table('relationship_invites')->where('inviter_user_id', (string) $holder->userId())->where('email', $email)
                 ->where('status', 'pending')->where('expires_at', '>', now())->orderByDesc('created_at')->first(['name', 'expires_at'])

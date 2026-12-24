@@ -55,7 +55,7 @@ class GraphPartitionPlanner
     public function partition(string $scopeId, array $pixels, array $sizes, float $quota, int $floor, int $ceiling): array
     {
         if (count($pixels) < 2) {
-            throw new RuntimeException('No population raster pixels for this scope.');
+            throw new RuntimeException(__('No population raster pixels for this scope.'));
         }
 
         // Deterministic order before anything reads the grid.
@@ -91,7 +91,7 @@ class GraphPartitionPlanner
             $seats = max($floor, min($ceiling, (int) round($pop / max($quota, 1e-9))));
             $geom = $this->emitGeometry($scopeId, $members, $nodes, $step);
             if ($geom === null) {
-                throw new RuntimeException("Graph part {$i} clips to an empty geometry against this region.");
+                throw new RuntimeException(__('Graph part :count clips to an empty geometry against this region.', ['count' => $i]));
             }
             $districts[] = [
                 'path'                   => sprintf('graph.%02d', $i),
@@ -139,7 +139,7 @@ class GraphPartitionPlanner
             }
         }
         if ($nn === []) {
-            throw new RuntimeException('Could not infer a raster grid step for this scope.');
+            throw new RuntimeException(__('Could not infer a raster grid step for this scope.'));
         }
         sort($nn);
 

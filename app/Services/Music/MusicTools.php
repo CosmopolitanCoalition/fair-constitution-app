@@ -89,9 +89,9 @@ class MusicTools
             return ['text' => __('I found no music for ":query".', ['query' => $query]), 'data' => ['tracks' => []]];
         }
         $this->remember($userId, array_column($found, 'id'));
-        $names = array_map(fn ($t) => $t['title'].($t['artist'] ? ' by '.$t['artist'] : ''), array_slice($found, 0, 5));
+        $names = array_map(fn ($t) => $t['artist'] ? __(':title by :artist', ['title' => $t['title'], 'artist' => $t['artist']]) : $t['title'], array_slice($found, 0, 5));
 
-        return ['text' => __('I found :count :value: :names.', ['count' => count($found), 'value' => (count($found) === 1 ? 'track' : 'tracks'), 'names' => implode('; ', $names)]), 'data' => ['tracks' => $found]];
+        return ['text' => trans_choice('{1} I found :count track: :names.|[2,*] I found :count tracks: :names.', count($found), ['count' => count($found), 'names' => implode('; ', $names)]), 'data' => ['tracks' => $found]];
     }
 
     /**

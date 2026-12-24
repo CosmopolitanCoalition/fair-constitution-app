@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Http\Controllers\LegislatureController;
+use App\Support\MarkedText;
+use App\Support\StoredText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -124,7 +126,7 @@ class MassReseedJob implements ShouldQueue
 
         Cache::put("legislature.{$this->legislatureId}.mass_progress", [
             'phase'       => 'failed',
-            'phase_label' => 'Mass reseed failed: ' . $exception->getMessage(),
+            'phase_label' => StoredText::of('Mass reseed failed: :error', ['error' => MarkedText::stored($exception->getMessage())]),
             'last_update_at' => time(),
         ], 7200);
         Cache::forget("legislature.{$this->legislatureId}.mass_running");

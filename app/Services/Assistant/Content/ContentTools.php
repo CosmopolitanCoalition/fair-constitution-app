@@ -268,7 +268,7 @@ class ContentTools
         if (isset($out['error'])) {
             return ['text' => (string) $out['error'], 'data' => []];
         }
-        $what = ['cut_clip' => 'A clip', 'cut_vertical' => 'A vertical clip', 'cut_square' => 'A square clip', 'cut_short' => 'A short'][$plan['kind']] ?? 'A cut';
+        $what = ['cut_clip' => __('A clip'), 'cut_vertical' => __('A vertical clip'), 'cut_square' => __('A square clip'), 'cut_short' => __('A short')][$plan['kind']] ?? __('A cut');
 
         return ['text' => __(':what of :name, from :start to :end, is in the queue. Ask "where is my video" to follow it.', ['what' => $what, 'name' => $plan['project']->name, 'start' => CutRange::label((float) $plan['input']['start']), 'end' => CutRange::label((float) $plan['input']['end'])]), 'data' => ['job_id' => (string) $out['id']]];
     }
@@ -451,7 +451,7 @@ class ContentTools
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(' or ', $missing)]);
+            return __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(', ', $missing)]);
         }
         $clean = $made->prepare($input, $projectId);
 
@@ -531,7 +531,7 @@ class ContentTools
                 $job = null;
             }
             $view = $job !== null ? $this->worker->view($job) : null;
-            $lines[] = '- '.self::stageWords((string) $r['name'], $stage).', '.self::jobWords($view).'.';
+            $lines[] = '- '.self::jobWords(self::stageWords((string) $r['name'], $stage), $view);
             $data[] = ['id' => $pid, 'name' => (string) $r['name'], 'stage' => $stage, 'job' => $view === null ? null
                 : ['kind' => $view['kind'], 'label' => $view['label'], 'state' => $view['state'], 'progress' => $view['progress']]];
         }
@@ -556,32 +556,36 @@ class ContentTools
 
     private static function stageWords(string $name, string $stage): string
     {
-        return $name.match ($stage) {
-            'published' => ' is published',
-            'translated' => ' is at the translated captions stage',
-            'captions' => ' is at the captions stage',
-            'cut' => ' is at the cut stage',
-            default => ' is at the recording stage',
+        return match ($stage) {
+            'published' => __(':name is published', ['name' => $name]),
+            'translated' => __(':name is at the translated captions stage', ['name' => $name]),
+            'captions' => __(':name is at the captions stage', ['name' => $name]),
+            'cut' => __(':name is at the cut stage', ['name' => $name]),
+            default => __(':name is at the recording stage', ['name' => $name]),
         };
     }
 
-    /** @param array<string, mixed>|null $view one job as MediaWorker::view gives it */
-    private static function jobWords(?array $view): string
+    /**
+     * The whole line: where the project stands ($stage), and what its work does.
+     *
+     * @param array<string, mixed>|null $view one job as MediaWorker::view gives it
+     */
+    private static function jobWords(string $stage, ?array $view): string
     {
+        $idle = __(':stage, and no work is running.', ['stage' => $stage]);
         if ($view === null) {
-            return 'and no work is running';
+            return $idle;
         }
         $p = $view['progress'];
-        $label = mb_strtolower((string) $view['label']);
-        $steps = 'step '.$p['steps_done'].' of '.$p['steps_total'];
+        $facts = ['stage' => $stage, 'label' => mb_strtolower((string) $view['label']), 'done' => $p['steps_done'], 'total' => $p['steps_total']];
 
         return match ((string) $view['state']) {
-            'running' => 'and the work "'.$label.'" is running: '.$steps.', '.$p['percent'].' percent done, '
-                .($p['left_seconds'] !== null ? self::timeLeft((int) $p['left_seconds']) : 'the time left is not known yet'),
-            'paused' => 'and the work "'.$label.'" is stopped at '.$steps,
-            'queued' => 'and the work "'.$label.'" waits for a free place',
-            'failed' => 'and the work "'.$label.'" failed: '.rtrim((string) ($view['error'] ?? 'no reason was kept'), '.'),
-            default => 'and no work is running',
+            'running' => __(':stage, and the work ":label" is running: step :done of :total, :percent percent done, :left.', $facts + ['percent' => $p['percent'],
+                'left' => $p['left_seconds'] !== null ? self::timeLeft((int) $p['left_seconds']) : __('the time left is not known yet')]),
+            'paused' => __(':stage, and the work ":label" is stopped at step :done of :total.', $facts),
+            'queued' => __(':stage, and the work ":label" waits for a free place.', $facts),
+            'failed' => __(':stage, and the work ":label" failed: :error.', $facts + ['error' => rtrim((string) ($view['error'] ?? __('no reason was kept')), '.')]),
+            default => $idle,
         };
     }
 
@@ -589,15 +593,15 @@ class ContentTools
     private static function timeLeft(int $seconds): string
     {
         if ($seconds < 60) {
-            return 'less than a minute left';
+            return __('less than a minute left');
         }
         if ($seconds < 5400) {
             $minutes = max(1, (int) round($seconds / 60));
 
-            return 'about '.$minutes.($minutes === 1 ? ' minute' : ' minutes').' left';
+            return trans_choice('{1} about :count minute left|[2,*] about :count minutes left', $minutes, ['count' => $minutes]);
         }
 
-        return 'about '.round($seconds / 3600, 1).' hours left';
+        return __('about :count hours left', ['count' => round($seconds / 3600, 1)]);
     }
 
     private function hasPublished(): bool
@@ -984,7 +988,9 @@ class ContentTools
     {
         $names = array_map(fn ($r) => (string) (is_array($r) ? $r[$key] : $r->{$key}), array_slice($rows, 0, 8));
 
-        return implode(', ', $names).(count($rows) > 8 ? ' and more' : '');
+        $list = implode(', ', $names);
+
+        return count($rows) > 8 ? __(':list and more', ['list' => $list]) : $list;
     }
 
     /** Lower case, one space between words. */

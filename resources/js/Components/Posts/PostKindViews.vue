@@ -253,14 +253,13 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
 .pkd-preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .pkd-caption {
     position: absolute;
-    left: 1rem;
-    right: 1rem;
+    inset-inline: 1rem;
     bottom: 5rem;
     text-shadow: 0 1px 3px #000;
     max-height: 30vh;
     overflow: auto;
 }
-.pkd-controls { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; justify-content: center; }
+.pkd-controls { position: absolute; inset-inline: 1rem; bottom: 1rem; justify-content: center; }
 .pkd-grid {
     list-style: none;
     padding: 0;
@@ -284,7 +283,7 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
 .pkd-tile img { width: 100%; height: 100%; object-fit: cover; }
 .pkd-count {
     position: absolute;
-    right: 0.4rem;
+    inset-inline-end: 0.4rem;
     top: 0.4rem;
     background: rgba(0, 0, 0, 0.7);
     color: #fff;

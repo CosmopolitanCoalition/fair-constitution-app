@@ -137,12 +137,12 @@ const tone = (s) =>
                 <SortedRows :rows="tourMatrix" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table">
                     <thead><tr><SortTh :sort="tableSort" col="i">{{ t('c_system.coverage_ops.col_hash', '#') }}</SortTh><SortTh :sort="tableSort" col="act">{{ t('c_system.coverage_ops.col_act', 'Act') }}</SortTh><SortTh :sort="tableSort" col="title">{{ t('c_system.coverage_ops.col_stop', 'Stop') }}</SortTh><SortTh :sort="tableSort" col="href">{{ t('c_system.coverage_ops.col_href', 'Href') }}</SortTh><SortTh :sort="tableSort" col="served">{{ t('c_system.coverage_ops.col_status', 'Status') }}</SortTh></tr></thead>
                     <tbody>
-                        <tr v-for="t in sortedRows" :key="t.i">
-                            <td class="mono">{{ t.i }}</td>
-                            <td>{{ t.act }}</td>
-                            <td>{{ t.title }}</td>
-                            <td class="mono">{{ t.href }}</td>
-                            <td><StatusBadge :tone="t.served ? 'success' : 'danger'">{{ t.served ? 'served' : 'dead' }}</StatusBadge></td>
+                        <tr v-for="row in sortedRows" :key="row.i">
+                            <td class="mono">{{ row.i }}</td>
+                            <td>{{ row.act }}</td>
+                            <td>{{ row.title }}</td>
+                            <td class="mono">{{ row.href }}</td>
+                            <td><StatusBadge :tone="row.served ? 'success' : 'danger'">{{ row.served ? t('c_system.coverage_ops.served') : t('c_system.coverage_ops.dead') }}</StatusBadge></td>
                         </tr>
                     </tbody>
                 </table></SortedRows>

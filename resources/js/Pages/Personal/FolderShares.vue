@@ -6,6 +6,7 @@
  * whether a guest may read. The password field is plain text, never a password field.
  * Lane R2: the page sits in the one frame (Household space), with token styles only.
  */
+import { sizeIn } from '@/lib/fileSize.js';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
@@ -48,7 +49,7 @@ async function revoke() {
 function saveRules(h) {
     call(`/households/${h.id}`, 'POST', { child_write: !!h.child_write, guest_access: h.guest_access });
 }
-const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const size = (n) => (n >= 1048576 ? sizeIn((n / 1048576).toFixed(1), 'MB') : sizeIn(Math.max(1, Math.round(n / 1024)), 'KB'));
 </script>
 
 <template>

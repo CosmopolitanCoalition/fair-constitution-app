@@ -22,7 +22,7 @@ final class WavFile
     {
         $raw = @file_get_contents($path);
         if ($raw === false || strlen($raw) < 12 || substr($raw, 0, 4) !== 'RIFF' || substr($raw, 8, 4) !== 'WAVE') {
-            throw new RuntimeException('Not a WAV file: '.basename($path));
+            throw new RuntimeException(__('Not a WAV file: :path', ['path' => basename($path)]));
         }
         $format = null;
         $pos = 12;

@@ -97,18 +97,18 @@ class AssistantLab
     /** The notes as one plain text file. Dropped notes are left out. */
     public function export(string $userId): string
     {
-        $out = ['Assistant lab notes', __('Written by the box owner for a developer. Exported :date UTC.', ['date' => now()->utc()->format('Y-m-d H:i')]), ''];
+        $out = [__('Assistant lab notes'), __('Written by the box owner for a developer. Exported :date UTC.', ['date' => now()->utc()->format('Y-m-d H:i')]), ''];
         $n = 0;
         foreach ($this->notes($userId) as $note) {
             if ($note['status'] === 'dropped') {
                 continue;
             }
             $n++;
-            $out[] = '--- '.$n.'. '.($note['kind'] === 'fault' ? 'Fault' : 'Idea').' | status: '.$note['status'].' | '.$note['at'].' ---';
+            $out[] = '--- '.$n.'. '.($note['kind'] === 'fault' ? __('Fault') : __('Idea')).' | '.__('status: :status', ['status' => $note['status']]).' | '.$note['at'].' ---';
             $out[] = (string) $note['body'];
             if ($note['turn_id']) {
-                $out[] = 'Turn id: '.$note['turn_id'];
-                $out[] = 'The assistant said: '.(string) $note['turn_text'];
+                $out[] = __('Turn id: :turn_id', ['turn_id' => $note['turn_id']]);
+                $out[] = __('The assistant said: :turn_text', ['turn_text' => (string) $note['turn_text']]);
             }
             $out[] = '';
         }

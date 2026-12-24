@@ -63,10 +63,10 @@ final class AskStep extends BaseStep
             return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => __('Would ask you: :question This test uses the answer: :answer.', ['question' => $question, 'answer' => $answer]),
                 'output' => ['answer' => (string) $answer]];
         }
-        $title = mb_substr('Routine '.$run->routine->name.': '.$question, 0, 200);
+        $title = mb_substr(__('Routine :name: :text', ['name' => $run->routine->name, 'text' => $question]), 0, 200);
         if ($choices === []) {
             $a = app(Approvals::class)->create($run->userId, ['kind' => 'routine', 'title' => $title,
-                'detail' => implode("\n", ['Routine: '.$run->routine->name, 'Step '.($run->position + 1).': '.$question, __('Approve for yes. Refuse for no.')]),
+                'detail' => implode("\n", [__('Routine: :name', ['name' => $run->routine->name]), __('Step :number: :text', ['number' => $run->position + 1, 'text' => $question]), __('Approve for yes. Refuse for no.')]),
                 'risk' => 'normal', 'minutes' => RoutineTools::approvalMinutes()]);
 
             return ['outcome' => 'waiting', 'reason' => 'answer-pending', 'said' => __('The routine asks you: :question It goes on when you answer.', ['question' => $question]),

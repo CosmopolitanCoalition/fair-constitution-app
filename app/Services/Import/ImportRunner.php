@@ -174,7 +174,7 @@ class ImportRunner
         $elapsed = microtime(true) - $began;
         $left = $done > 0 && $of > $done ? $elapsed / $done * ($of - $done) : 0.0;
 
-        return __('Files :done of :of. :value :written, before :skipped, refused :refused. :elapsed s, about :left s left.', ['done' => $done, 'of' => $of, 'value' => $dry ? 'Would write' : 'Written', 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused, 'elapsed' => sprintf('%.1f', $elapsed), 'left' => sprintf('%.0f', $left)]);
+        return __('Files :done of :of. :value :written, before :skipped, refused :refused. :elapsed s, about :left s left.', ['done' => $done, 'of' => $of, 'value' => $dry ? __('Would write') : __('Written'), 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused, 'elapsed' => sprintf('%.1f', $elapsed), 'left' => sprintf('%.0f', $left)]);
     }
 
     public static function size(int $bytes): string

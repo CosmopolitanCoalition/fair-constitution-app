@@ -178,7 +178,7 @@ class FormTools
             if (! $ok) {
                 $wrong[] = '- '.$f['label'].self::hint($f);
             } elseif ($f['must_be'] !== null && $value !== $f['must_be']) {
-                $wrong[] = '- '.$f['label'].'. This form is filed only when you say yes to this.';
+                $wrong[] = '- '.$f['label'].'. '.__('This form is filed only when you say yes to this.');
             }
         }
         if ($wrong !== []) {
@@ -203,13 +203,13 @@ class FormTools
     {
         $raw = (string) (is_scalar($args['form_id'] ?? null) ? $args['form_id'] : '');
         if (! FormRegistry::exists($raw) || ($entry = FormFields::for(FormRegistry::canonical($raw))) === null) {
-            return ['Form: '.mb_substr($raw, 0, 40)];
+            return [__('Form: :form', ['form' => mb_substr($raw, 0, 40)])];
         }
-        $lines = ['Form: '.$entry['name'].' ('.$entry['id'].')', __('Filed by: you, in your own name.')];
+        $lines = [__('Form: :form', ['form' => $entry['name'].' ('.$entry['id'].')']), __('Filed by: you, in your own name.')];
         foreach ($this->payload($entry, $this->given($args)) as $key => $value) {
             $label = (string) (collect($entry['fields'])->firstWhere('name', $key)['label'] ?? $key);
             $shown = match (true) {
-                is_bool($value) => $value ? 'yes' : 'no',
+                is_bool($value) => $value ? __('yes') : __('no'),
                 is_array($value) && array_is_list($value) && $value === array_filter($value, 'is_scalar') => implode(', ', $value),
                 is_array($value) => (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
                 default => (string) $value,
@@ -255,7 +255,7 @@ class FormTools
         }
         $seq = $result->entry->seq ?? null;
 
-        return ['text' => __('Filed: :name. It is in the record in your name:value.', ['name' => $entry['name'], 'value' => $seq !== null ? ', entry '.$seq : '']),
+        return ['text' => $seq !== null ? __('Filed: :name. It is in the record in your name, entry :entry.', ['name' => $entry['name'], 'entry' => $seq]) : __('Filed: :name. It is in the record in your name.', ['name' => $entry['name']]),
             'data' => ['filed' => true, 'form_id' => $id, 'seq' => $seq]];
     }
 
@@ -651,9 +651,19 @@ class FormTools
                 return [$out !== [], $out];
             case 'choice':
                 // A choice said in words ("public square") is read as its value ("public_square").
-                $word = is_scalar($value) ? str_replace(' ', '_', strtolower(trim((string) $value))) : '';
+                $word = is_scalar($value) ? str_replace(' ', '_', mb_strtolower(trim((string) $value))) : '';
 
-                return in_array($word, (array) $f['choices'], true) ? [true, $word] : [false, null];
+                if (in_array($word, (array) $f['choices'], true)) {
+                    return [true, $word];
+                }
+                // The question named the choices in the language of the person, so an answer in those words counts too.
+                foreach ((array) $f['choices'] as $choice) {
+                    if ($word !== '' && $word === str_replace(' ', '_', mb_strtolower(\App\Support\CodeWords::of((string) $choice)))) {
+                        return [true, $choice];
+                    }
+                }
+
+                return [false, null];
             case 'number':
                 $text = is_scalar($value) && ! is_bool($value) ? trim((string) $value) : '';
                 if (! is_numeric($text)) {
@@ -692,10 +702,10 @@ class FormTools
     private static function hint(array $f): string
     {
         return match (true) {
-            $f['type'] === 'choice' => '. Choose one: '.implode(', ', array_map(fn ($c) => str_replace('_', ' ', (string) $c), (array) $f['choices'])).'.',
-            $f['type'] === 'boolean' => '. Say yes or no.',
-            $f['type'] === 'number' => '. Say a number.',
-            $f['source'] === 'in_front' => '. Open its page and ask again, so I can see which one you mean.',
+            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], fn ($c) => (string) $c !== ''))))]),
+            $f['type'] === 'boolean' => '. '.__('Say yes or no.'),
+            $f['type'] === 'number' => '. '.__('Say a number.'),
+            $f['source'] === 'in_front' => '. '.__('Open its page and ask again, so I can see which one you mean.'),
             default => '.',
         };
     }

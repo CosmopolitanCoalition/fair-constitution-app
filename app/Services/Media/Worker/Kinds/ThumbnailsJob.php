@@ -31,7 +31,7 @@ class ThumbnailsJob extends RecordingKind
 
     public function label(): string
     {
-        return 'Make thumbnails';
+        return __('Make thumbnails');
     }
 
     public function programs(): array

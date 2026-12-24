@@ -82,7 +82,7 @@ class DevBoardSeatService
             ->value('jurisdiction_id');
 
         if ($jurisdictionId === null) {
-            return 'Unknown legislature.';
+            return __('Unknown legislature.');
         }
 
         $board = ElectionBoard::query()
@@ -91,7 +91,7 @@ class DevBoardSeatService
             ->first();
 
         if ($board === null) {
-            return "No active election board for this legislature's jurisdiction.";
+            return __('No active election board for this legislature\'s jurisdiction.');
         }
 
         return $board;

@@ -138,7 +138,7 @@ class WorkoutPrograms
                 'exercises' => ($items[(string) $d->id] ?? collect())->map(fn ($e) => [
                     'id' => (string) $e->id,
                     'exercise_id' => $e->exercise_id !== null ? (string) $e->exercise_id : null,
-                    'name' => (string) $e->exercise_name,
+                    'name' => ExerciseCatalogue::shown((string) $e->exercise_name),
                     'sets' => (int) $e->sets,
                     'reps' => $e->reps !== null ? (int) $e->reps : null,
                     'weight_kg' => $e->weight_kg !== null ? (float) $e->weight_kg : null,
@@ -189,7 +189,7 @@ class WorkoutPrograms
         if ($program === null) {
             return ['id' => null, 'error' => __('That program was not found.')];
         }
-        $program['name'] = mb_substr($program['name'].' (copy)', 0, 120);
+        $program['name'] = mb_substr(__(':name (copy)', ['name' => $program['name']]), 0, 120);
         // An entry the copier cannot read (the owner's own entry) is kept by its name only.
         foreach ($program['days'] as $d => $day) {
             foreach ($day['exercises'] as $i => $e) {
@@ -292,7 +292,8 @@ class WorkoutPrograms
                         $fact = $e['exercise_id'] !== null ? ($facts[$e['exercise_id']] ?? null) : null;
 
                         return [
-                            'name' => $e['name'],
+                            // The file holds the library's own name, so any box in any language finds the entry.
+                            'name' => ExerciseCatalogue::stored($e['name']),
                             'muscles' => $fact !== null ? (string) $fact->muscles : '',
                             'equipment' => $fact !== null ? (string) $fact->equipment : '',
                             'measure' => $fact !== null ? (string) $fact->measure : 'reps',
@@ -384,8 +385,8 @@ class WorkoutPrograms
                 return [[], __('A day of the program is not readable.')];
             }
             $dayName = $text($day['name'] ?? '', 80);
-            $dayName = $dayName === '' ? 'Day '.($i + 1) : $dayName;
-            [$rounds, $badRounds] = self::number($day['rounds'] ?? 1, 1, self::MAX_ROUNDS, false, 'rounds');
+            $dayName = $dayName === '' ? __('Day :number', ['number' => $i + 1]) : $dayName;
+            [$rounds, $badRounds] = self::number($day['rounds'] ?? 1, 1, self::MAX_ROUNDS, false, __('Rounds'));
             if ($badRounds !== null) {
                 return [[], $dayName.': '.$badRounds];
             }
@@ -407,18 +408,18 @@ class WorkoutPrograms
                 if (! $fromFile && isset($e['exercise_id']) && is_string($e['exercise_id']) && $e['exercise_id'] !== '') {
                     $entry = $this->library->row($userId, $e['exercise_id']);
                 }
-                $exName = $entry !== null ? (string) $entry->name : $text($e['name'] ?? '', 120);
+                $exName = $entry !== null ? (string) $entry->name : ExerciseCatalogue::stored($text($e['name'] ?? '', 120));
                 if ($exName === '') {
                     return [[], __('Each exercise of ":day_name" needs a name.', ['day_name' => $dayName])];
                 }
-                [$sets, $e1] = self::number($e['sets'] ?? 1, 1, 20, false, 'sets');
-                [$reps, $e2] = self::number($e['reps'] ?? null, 0, 1000, true, 'repetitions');
-                [$weight, $e3] = self::number($e['weight_kg'] ?? null, 0, 1000, true, 'weight', true);
-                [$seconds, $e4] = self::number($e['seconds'] ?? null, 0, 86400, true, 'time');
-                [$rest, $e5] = self::number($e['rest_seconds'] ?? null, 0, 3600, true, 'rest time');
+                [$sets, $e1] = self::number($e['sets'] ?? 1, 1, 20, false, __('Sets'));
+                [$reps, $e2] = self::number($e['reps'] ?? null, 0, 1000, true, __('Repetitions'));
+                [$weight, $e3] = self::number($e['weight_kg'] ?? null, 0, 1000, true, __('Weight'), true);
+                [$seconds, $e4] = self::number($e['seconds'] ?? null, 0, 86400, true, __('Time'));
+                [$rest, $e5] = self::number($e['rest_seconds'] ?? null, 0, 3600, true, __('Rest time'));
                 $bad = $e1 ?? $e2 ?? $e3 ?? $e4 ?? $e5;
                 if ($bad !== null) {
-                    return [[], $exName.': '.$bad];
+                    return [[], ExerciseCatalogue::shown($exName).': '.$bad];
                 }
                 if ($entry === null) {
                     $entry = $this->library->findByName($userId, $exName);
@@ -449,17 +450,17 @@ class WorkoutPrograms
     private static function number(mixed $v, int $min, int $max, bool $nullable, string $what, bool $decimal = false): array
     {
         if ($v === null || $v === '') {
-            return $nullable ? [null, null] : [null, __('Give the number of :what.', ['what' => $what])];
+            return $nullable ? [null, null] : [null, __(':field: give a number.', ['field' => $what])];
         }
         if (is_bool($v) || ! is_numeric($v)) {
-            return [null, __('The :what must be a number.', ['what' => $what])];
+            return [null, __(':field: this must be a number.', ['field' => $what])];
         }
         $n = $decimal ? round((float) $v, 2) : (float) $v;
         if (! $decimal && floor($n) !== $n) {
-            return [null, __('The :what must be a whole number.', ['what' => $what])];
+            return [null, __(':field: this must be a whole number.', ['field' => $what])];
         }
         if ($n < $min || $n > $max) {
-            return [null, __('The :what must be from :min to :max.', ['what' => $what, 'min' => $min, 'max' => $max])];
+            return [null, __(':field: this must be from :min to :max.', ['field' => $what, 'min' => $min, 'max' => $max])];
         }
 
         return [$decimal ? $n : (int) $n, null];

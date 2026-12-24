@@ -109,7 +109,7 @@ class JuryDisagreementOrder implements FormHandler
         }
 
         $note = isset($payload['reason']) && is_string($payload['reason']) && trim($payload['reason']) !== '' ? trim($payload['reason']) : null;
-        $voted = sprintf('%d of %d jurors had voted', $count['votes_cast'], $count['seated']);
+        $voted = __(':votes of :seated jurors had voted', ['votes' => $count['votes_cast'], 'seated' => $count['seated']]);
         $out = ['case_id' => (string) $case->id, 'action' => $action, 'votes_cast' => $count['votes_cast'], 'seated' => $count['seated']];
 
         // Work row W-1059: more time with no number of days, for a jury that has no time yet, takes the default of the place.
@@ -121,9 +121,9 @@ class JuryDisagreementOrder implements FormHandler
         $until = $due !== null ? ' '.__('The jurors vote by :date.', ['date' => $due->toDateString()]) : '';
         // The cause on the record: votes that differ, or a juror with no vote after the time. Never how a juror voted.
         $cause = match (true) {
-            $count['split'] => 'the jury does not agree',
-            $silentOnly => 'a juror has not voted by the time the court set',
-            default => 'the court sets a time for the jury',
+            $count['split'] => __('the jury does not agree'),
+            $silentOnly => __('a juror has not voted by the time the court set'),
+            default => __('the court sets a time for the jury'),
         };
 
         $title = match ($action) {

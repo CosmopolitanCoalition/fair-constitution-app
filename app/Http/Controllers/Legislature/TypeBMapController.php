@@ -518,7 +518,7 @@ class TypeBMapController extends Controller
             return response()->json(['error' => __('Grouping not found.')], 404);
         }
 
-        $copyName = 'Copy of ' . $this->mapName($src);
+        $copyName = __('Copy of :map_name', ['map_name' => $this->mapName($src)]);
         $newId = DB::transaction(function () use ($src, $legId, $copyName) {
             $newGroupingId = (string) Str::uuid();
             DB::table('legislature_type_b_groupings')->insert([

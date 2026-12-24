@@ -97,7 +97,7 @@
                 <span class="flex-1 leading-snug">
                     {{ t('c_shell_components.geodata_flag_queue.health_before', 'These are') }} <span class="text-gray-300">{{ t('c_shell_components.geodata_flag_queue.health_term', 'map health statistics') }}</span>{{ t('c_shell_components.geodata_flag_queue.health_after', ', not blocking errors. Most describe real-world geography the import recorded faithfully — disputed borders, island groups administered from a mainland, a source that lists the same village twice. Accepting is often the right call.') }}
                 </span>
-                <HelpBox mark-class="text-gray-600 text-[9px] mt-0.5" box-class="pointer-events-none absolute right-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
+                <HelpBox mark-class="text-gray-600 text-[9px] mt-0.5" box-class="pointer-events-none absolute end-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
                     <div>
                         <span class="text-red-300 font-semibold">{{ t('c_shell_components.geodata_flag_queue.nature_structural', 'Structural') }}</span>{{ t('c_shell_components.geodata_flag_queue.nature_structural_body', ' — the tree itself is wrong. Worth acting on; a detached parent hides its whole subtree from districting.') }}
                     </div>
@@ -159,7 +159,7 @@
                         {{ natureText(group.category) }}
                     </span>
 
-                    <HelpBox mark-class="text-gray-600 text-[9px] ml-0.5" box-class="pointer-events-none absolute left-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
+                    <HelpBox mark-class="text-gray-600 text-[9px] ms-0.5" box-class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
                         <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.geodata_flag_queue.measures_label', 'Measures.') }}</span> {{ checkText(group.category, 'measures') }}</div>
                         <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.geodata_flag_queue.why_label', 'Why it matters.') }}</span> {{ checkText(group.category, 'why') }}</div>
                         <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.geodata_flag_queue.reading_label', 'How to read it.') }}</span> {{ checkText(group.category, 'reading') }}</div>
@@ -203,7 +203,7 @@
                                      class="text-[11px]">
                                     <span class="text-gray-400">{{ String(key).replace(/_/g, ' ') }}:</span>
                                     <template v-if="Array.isArray(value)">
-                                        <span class="inline-flex flex-wrap gap-1 ml-1 align-top">
+                                        <span class="inline-flex flex-wrap gap-1 ms-1 align-top">
                                             <template v-for="(item, i) in value" :key="i">
                                                 <a v-if="isSlugLike(item)" :href="`/jurisdictions/${item}`"
                                                    class="font-mono text-sky-300 hover:text-sky-200 underline decoration-sky-800">{{ item }}</a>
@@ -215,15 +215,15 @@
                                         </span>
                                     </template>
                                     <a v-else-if="isSlugLike(value)" :href="`/jurisdictions/${value}`"
-                                       class="font-mono text-sky-300 hover:text-sky-200 underline decoration-sky-800 ml-1">{{ value }}</a>
-                                    <span v-else class="font-mono text-gray-300 ml-1 break-all">{{ formatScalar(value) }}</span>
+                                       class="font-mono text-sky-300 hover:text-sky-200 underline decoration-sky-800 ms-1">{{ value }}</a>
+                                    <span v-else class="font-mono text-gray-300 ms-1 break-all">{{ formatScalar(value) }}</span>
                                 </div>
                             </div>
 
                             <!-- Resolution note (accepted / resolved flags) -->
                             <div v-if="flag.resolution" class="mb-2 text-[11px] text-gray-400">
                                 <span class="text-gray-400">{{ t('c_shell_components.geodata_flag_queue.resolution_label', 'resolution:') }}</span>
-                                <span class="font-mono break-all ml-1">{{ formatScalar(flag.resolution) }}</span>
+                                <span class="font-mono break-all ms-1">{{ formatScalar(flag.resolution) }}</span>
                             </div>
 
                             <!-- Actions — only while the repair window is open
@@ -516,7 +516,7 @@ async function fetchFlags() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            flagsError.value = data.error || `Could not load flags (HTTP ${res.status}).`
+            flagsError.value = data.error || t('c_shell_components.geodata_flag_queue.err_flags', { status: res.status })
             return
         }
         flags.value = Array.isArray(data.flags) ? data.flags : []
@@ -588,7 +588,7 @@ async function runScan() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            scanError.value = data.error || `Scan failed to start (HTTP ${res.status}).`
+            scanError.value = data.error || t('c_shell_components.geodata_flag_queue.err_scan', { status: res.status })
             return
         }
         // Mark running optimistically so the button disables before the
@@ -614,7 +614,7 @@ async function fetchRepairs() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            repairsError.value = data.error || `Could not load repairs (HTTP ${res.status}).`
+            repairsError.value = data.error || t('c_shell_components.geodata_flag_queue.err_repairs', { status: res.status })
             return
         }
         repairs.value = Array.isArray(data.repairs) ? data.repairs : []
@@ -643,7 +643,7 @@ async function revertRepair(repair) {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            revertError.value = data.error || `Revert failed (HTTP ${res.status}).`
+            revertError.value = data.error || t('c_shell_components.geodata_flag_queue.err_revert', { status: res.status })
             revertErrorId.value = repair.id
             return
         }

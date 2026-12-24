@@ -57,7 +57,7 @@ class ImportCopyJob implements MediaJobKind
 
     public function label(): string
     {
-        return 'Copy files in from a folder on this box';
+        return __('Copy files in from a folder on this box');
     }
 
     public function programs(): array

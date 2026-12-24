@@ -287,7 +287,7 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
         </FrameCard>
 
         <!-- ===================================== departments ========== -->
-        <FrameCard :title="t('c_institutions.executive_home.departments_title', 'Departments')" :more="departmentsSummary.cards.length ? departmentsSummary.href : null" :more-label="t('c_institutions.executive_home.all_departments', { count: departmentsSummary.total, s: departmentsSummary.total === 1 ? '' : 's' })">
+        <FrameCard :title="t('c_institutions.executive_home.departments_title', 'Departments')" :more="departmentsSummary.cards.length ? departmentsSummary.href : null" :more-label="t('c_institutions.executive_home.all_departments_n', { count: departmentsSummary.total }, departmentsSummary.total)">
             <div v-if="departmentsSummary.cards.length" class="frame-grid">
                 <DepartmentCard v-for="dept in departmentsSummary.cards" :key="dept.id" :department="dept" />
             </div>

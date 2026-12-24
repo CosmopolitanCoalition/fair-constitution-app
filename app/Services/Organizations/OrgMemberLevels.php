@@ -308,7 +308,7 @@ class OrgMemberLevels
             while (($row = fgetcsv($fh, 0, ',', '"', '')) !== false) {
                 $line++;
                 if ($line - 1 > self::MAX_LINES) {
-                    $out['bad_lines'][] = ['line' => $line, 'why' => 'a list holds up to '.self::MAX_LINES.' lines; the rest was not read'];
+                    $out['bad_lines'][] = ['line' => $line, 'why' => __('a list holds up to :max lines; the rest was not read', ['max' => self::MAX_LINES])];
                     break;
                 }
                 if ($row === [null] || $row === []) {
@@ -319,14 +319,14 @@ class OrgMemberLevels
                     $this->chunk($by, $orgId, $chunk, $emailAt, $levelAt, $out);
                     $chunk = [];
                     if ($progress !== null) {
-                        $progress($out['lines'], 'lines read');
+                        $progress($out['lines'], __('lines read'));
                     }
                 }
             }
             if ($chunk !== []) {
                 $this->chunk($by, $orgId, $chunk, $emailAt, $levelAt, $out);
                 if ($progress !== null) {
-                    $progress($out['lines'], 'lines read');
+                    $progress($out['lines'], __('lines read'));
                 }
             }
             $out['levels_made'] = array_values(array_diff(array_column($this->levels($orgId), 'name'), $before));
@@ -345,7 +345,7 @@ class OrgMemberLevels
                 $out['lines']++;
                 $email = strtolower(trim((string) ($row[$emailAt] ?? '')));
                 if ($email === '' || strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-                    $out['bad_lines'][] = ['line' => $line, 'why' => 'no valid email address'];
+                    $out['bad_lines'][] = ['line' => $line, 'why' => __('no valid email address')];
 
                     continue;
                 }
@@ -355,7 +355,7 @@ class OrgMemberLevels
                 $offer = DB::table('org_member_offers')->where('organization_id', $orgId)->where('email_hash', $hash)->first();
                 // W-1098: a locked level takes no new member. A line that keeps a person at the level they have changes nothing.
                 if ($levelId !== null && ($offer === null || (string) $offer->level_id !== $levelId) && $this->isLocked($levelId)) {
-                    $out['bad_lines'][] = ['line' => $line, 'why' => 'the level '.$levelName.' is locked and takes no new member'];
+                    $out['bad_lines'][] = ['line' => $line, 'why' => __('the level :level is locked and takes no new member', ['level' => $levelName])];
 
                     continue;
                 }

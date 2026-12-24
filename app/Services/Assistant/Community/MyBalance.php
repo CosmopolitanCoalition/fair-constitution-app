@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Community;
 
 use App\Services\Economy\AccountService;
 use App\Services\Economy\ResidentWalletService;
+use App\Support\SpokenCodes;
 use App\Support\TransactionHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,7 @@ final class MyBalance
         $code = (string) $currency->code;
         $digits = (int) $currency->precision;
         $text = __('Your balance is :balance :code.', ['balance' => self::amount((string) $account->balance, $digits), 'code' => $code])
-            .((string) $account->status !== 'open' ? ' '.__('The wallet is :status.', ['status' => $account->status]) : '');
+            .((string) $account->status !== 'open' ? ' '.__('The wallet is :status.', ['status' => SpokenCodes::word('account_status', (string) $account->status)]) : '');
 
         // The newest entries of this one account, read the way the wallet page reads them.
         $entries = array_slice((new TransactionHistory)->page(Request::create(self::PAGE), [(string) $account->id], self::PAGE)['transactions'], 0, self::CAP);
@@ -60,9 +61,14 @@ final class MyBalance
             $text .= ' '.__('There are no entries yet.');
         } else {
             $zone = $this->places->zone($userId);
-            $text .= "\nLast entries:\n".implode("\n", array_map(fn (array $e) => '- '.(PersonPlaces::when($e['at'], $zone) ?? 'No date').': '
-                .($e['direction'] === 'out' ? 'paid ' : 'received ').self::amount((string) $e['amount'], $digits).' '.$code.', '.str_replace('_', ' ', (string) $e['kind'])
-                .(trim((string) ($e['memo'] ?? '')) !== '' ? ' ('.Str::limit(trim((string) $e['memo']), 60).')' : '').'.', $entries));
+            $text .= "\n".__("Last entries:\n:list", ['list' => implode("\n", array_map(function (array $e) use ($zone, $digits, $code): string {
+                $facts = ['when' => PersonPlaces::when($e['at'], $zone) ?? __('No date'), 'amount' => self::amount((string) $e['amount'], $digits), 'code' => $code,
+                    'kind' => SpokenCodes::word('entry_kind', (string) $e['kind'])];
+                $memo = trim((string) ($e['memo'] ?? ''));
+
+                return '- '.($e['direction'] === 'out' ? __(':when: paid :amount :code, :kind', $facts) : __(':when: received :amount :code, :kind', $facts))
+                    .($memo !== '' ? ' ('.Str::limit($memo, 60).')' : '').'.';
+            }, $entries))]);
         }
 
         return ['text' => $text."\n".__('Page: :page', ['page' => self::PAGE]), 'data' => [

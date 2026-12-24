@@ -8,6 +8,7 @@ use App\Services\Credentials\CredentialAccess;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\Integrations;
 use App\Services\Organizations\OrgDelegationService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -347,7 +348,8 @@ class BroadcastSchedules
 
                 continue;
             }
-            $why = __('Nobody sent the picture of the room. Be in the room\'s call, in a browser, at the start time.');
+            // Lane reader-language: the clock works through the schedules. Each reason is in the language of the person who made the schedule.
+            $why = ReaderLanguage::as((string) $s->user_id, fn () => __('Nobody sent the picture of the room. Be in the room\'s call, in a browser, at the start time.'));
             if ($now->lessThan(Carbon::parse($s->ends_at)) && $this->mayRetry($s, (int) $s->attempts, $now)) {
                 DB::table('broadcast_schedules')->where('id', $s->id)->where('status', 'running')
                     ->update(['status' => 'scheduled', 'last_error' => $why, 'next_try_at' => $now, 'broadcast_id' => null, 'updated_at' => $now]);
@@ -362,7 +364,7 @@ class BroadcastSchedules
             ->where(fn ($q) => $q->whereNull('next_try_at')->orWhere('next_try_at', '<=', $now))
             ->orderBy('starts_at')->limit(50)->get();
         foreach ($due as $s) {
-            $result = $this->attemptStart($s, $now);
+            $result = ReaderLanguage::as((string) $s->user_id, fn () => $this->attemptStart($s, $now));
             if ($result !== 'retry') {
                 $count[$result]++;
             }

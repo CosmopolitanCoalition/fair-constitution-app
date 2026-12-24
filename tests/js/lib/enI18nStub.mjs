@@ -31,7 +31,11 @@ export function useI18nStub() {
     const t = (key, a, b) => {
         const named = (a && typeof a === 'object' ? (a.named ?? a) : null) || (b && typeof b === 'object' ? (b.named ?? b) : null);
         const fallback = typeof a === 'string' ? a : typeof b === 'string' ? b : key;
-        return fill(key in cat ? cat[key] : fallback, named);
+        const text = key in cat ? cat[key] : fallback;
+        // t(key, values, count) picks one form of 'one | many', as vue-i18n does for English.
+        const count = typeof a === 'number' ? a : typeof b === 'number' ? b : null;
+        const forms = count === null ? [text] : String(text).split(' | ');
+        return fill(forms[count === 1 ? 0 : forms.length - 1], named ?? (count === null ? null : { n: count, count }));
     };
     return { t, te: (key) => key in cat, n: (v) => String(v), d: (v) => String(v), locale: { value: 'en' } };
 }
@@ -39,7 +43,7 @@ export function useI18nStub() {
 /* Pure page helpers (no imports of their own) load as themselves. */
 const tradeStates = await import(new URL('../../../resources/js/lib/tradeStates.js', import.meta.url));
 const PURE = {};
-for (const file of ['Components/Community/civicWords.js', 'Components/Community/legWords.js', 'lib/referenceLabels.js', 'lib/tableSort.js']) {
+for (const file of ['Components/Community/civicWords.js', 'Components/Community/legWords.js', 'lib/referenceLabels.js', 'lib/tableSort.js', 'lib/say.js', 'lib/fileSize.js', 'lib/messageLanguage.js']) {
     PURE[file.replace(/\.js$/, '')] = await import(new URL('../../../resources/js/' + file, import.meta.url));
 }
 

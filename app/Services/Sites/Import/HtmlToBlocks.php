@@ -121,7 +121,7 @@ final class HtmlToBlocks
             return;
         }
         if (isset(self::UNMAPPED[$tag])) {
-            $this->notMapped[] = self::UNMAPPED[$tag];
+            $this->notMapped[] = \App\Support\Words::word(self::UNMAPPED[$tag]);
 
             return;
         }
@@ -210,7 +210,7 @@ final class HtmlToBlocks
             $src = trim((string) ($img->getAttribute('data-orig-file') ?: $img->getAttribute('src')));
             $id = $src === '' ? null : ($this->picture)($src);
             if ($id === null) {
-                $this->notMapped[] = 'a picture not in the media folder: '.mb_substr($src, 0, 160);
+                $this->notMapped[] = __('a picture not in the media folder: :address', ['address' => mb_substr($src, 0, 160)]);
 
                 continue;
             }
@@ -247,7 +247,7 @@ final class HtmlToBlocks
             return '';
         }
         if (isset(self::UNMAPPED[$tag])) {
-            $this->notMapped[] = self::UNMAPPED[$tag];
+            $this->notMapped[] = \App\Support\Words::word(self::UNMAPPED[$tag]);
 
             return '';
         }

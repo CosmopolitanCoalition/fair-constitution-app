@@ -26,7 +26,7 @@ class AudioJob extends RecordingKind
 
     public function label(): string
     {
-        return 'Make an audio file';
+        return __('Make an audio file');
     }
 
     public function programs(): array

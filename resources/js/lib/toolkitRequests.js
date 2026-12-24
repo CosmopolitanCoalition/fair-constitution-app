@@ -3,6 +3,7 @@
    Data and plain functions only, so a test runs them with no browser. The
    server holds the same lists (App\Services\Sites\SiteToolkits).
    ============================================================================ */
+import { say } from './say.js';
 
 export const TOOLKIT_STATES = ['asked', 'approved', 'sent', 'received', 'refused'];
 
@@ -53,7 +54,7 @@ export function parseCsv(text, maxRows = TOOLKIT_MAX_ROWS) {
     if (!lines.length) return { headings: [], rows: [], cut: false };
     const seen = new Set();
     const headings = lines[0].map((h, i) => {
-        let name = h.trim().slice(0, 120) || `Column ${i + 1}`;
+        let name = h.trim().slice(0, 120) || say('c_pagewords.csv_column', 'Column {n}', { n: i + 1 });
         while (seen.has(name)) name += ' (2)';
         seen.add(name);
         return name;

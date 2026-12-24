@@ -37,7 +37,7 @@ class RoutinesImporter implements FileImporter
     public function read(User $user, string $root, string $rel, string $text, ImportContext $ctx): ?string
     {
         if (! Schema::hasTable('routines')) {
-            return 'this box has no routines yet. Run: php artisan migrate';
+            return __('this box has no routines yet. Run: php artisan migrate');
         }
         // The outer shape is checked first, so a dry run says when a file is not a routine file.
         $shape = PackImporter::parse($text);

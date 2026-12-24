@@ -560,7 +560,7 @@ class Households
         }
         // household-rules lane (W-0719): with per-setting rules the shared spaces rule decides who adds one.
         if (app(HouseholdRules::class)->on() && trim($name) === '') {
-            return 'Enter a name.';
+            return __('Enter a name.');
         }
         if (app(HouseholdRules::class)->on() && ($problem = $this->kit()->gate($userId, $householdId, 'add_space', ['kind' => $kind === 'calendar' ? 'calendar' : 'tasks', 'name' => mb_substr(trim($name), 0, 80)], __('Guests read what is shared. They do not add to it.')))) {
             return $problem;

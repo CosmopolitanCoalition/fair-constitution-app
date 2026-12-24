@@ -52,7 +52,7 @@ final class CalendarGuide
             return ['status' => 'refused', 'reason' => $out['reason']];
         }
 
-        return ['status' => 'accepted', 'words' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => $start->format('D j M'), 'date_2' => $start->format('H:i')])];
+        return ['status' => 'accepted', 'words' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => \App\Support\ReaderLanguage::date($start, 'D j M'), 'date_2' => $start->format('H:i')])];
     }
 
     private function day(FlowHolder $holder, array $p): array

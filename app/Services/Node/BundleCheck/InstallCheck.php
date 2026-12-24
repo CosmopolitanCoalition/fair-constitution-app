@@ -56,7 +56,7 @@ class InstallCheck
         } elseif ($d['address'] !== '' && in_array(strtolower($d['address']), $registries, true)) {
             $add('source.registry', ['address' => $d['address']]);
         } else {
-            $add('source.unknown', ['address' => $d['address'] !== '' ? $d['address'] : 'an address it does not name']);
+            $add('source.unknown', ['address' => $d['address'] !== '' ? $d['address'] : __('an address it does not name')]);
         }
         if ($d['insecure']) {
             $add('source.insecure');
@@ -69,7 +69,7 @@ class InstallCheck
         if ($d['digest'] !== null) {
             $add('pin.digest');
         } elseif ($movingStart || in_array(strtolower($d['tag']), $moving, true)) {
-            $add('pin.moving', ['tag' => $d['tag'] !== '' ? $d['tag'] : 'no version']);
+            $add('pin.moving', ['tag' => $d['tag'] !== '' ? $d['tag'] : __('no version')]);
         } else {
             $add('pin.version', ['tag' => $d['tag']]);
         }
@@ -200,7 +200,7 @@ class InstallCheck
         $kind = ($raw['kind'] ?? '') === 'package' ? 'package' : 'container';
         $d = [
             'id' => self::text($raw['id'] ?? '', 80),
-            'name' => self::text($raw['name'] ?? ($raw['id'] ?? 'Unnamed'), 120),
+            'name' => self::text($raw['name'] ?? ($raw['id'] ?? __('Unnamed')), 120),
             'kind' => $kind,
             'origin' => ($raw['origin'] ?? '') === 'catalogue' ? 'catalogue' : 'declared',
             'image' => null, 'source' => null, 'address' => '', 'insecure' => false, 'tag' => '', 'digest' => null,
@@ -352,7 +352,7 @@ class InstallCheck
         $hostPort = ctype_digit($published) ? (int) $published : null;
         $label = $published !== '' ? $published : ($target !== '' ? __(':target (a free port the box picks)', ['target' => $target]) : '?');
 
-        return ['label' => $label, 'host_port' => $hostPort, 'ip' => $public ? 'every address' : $ip, 'proto' => in_array($proto, ['tcp', 'udp', 'sctp'], true) ? $proto : 'tcp', 'public' => $public];
+        return ['label' => $label, 'host_port' => $hostPort, 'ip' => $public ? __('every address') : $ip, 'proto' => in_array($proto, ['tcp', 'udp', 'sctp'], true) ? $proto : 'tcp', 'public' => $public];
     }
 
     /**
@@ -384,7 +384,7 @@ class InstallCheck
             }
         }
         if ($source === '') {
-            return ['source' => 'an unnamed storage area', 'target' => $target, 'host' => false, 'writable' => $writable];
+            return ['source' => __('an unnamed storage area'), 'target' => $target, 'host' => false, 'writable' => $writable];
         }
 
         return ['source' => $source, 'target' => $target, 'host' => self::isHostPath($source), 'writable' => $writable];

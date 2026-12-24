@@ -109,7 +109,7 @@ class ExerciseLibrary
 
     /**
      * The entry this person reads with this name, ignoring case: their own first, then the shared
-     * library. Null when no entry has the name.
+     * library, whose names a person may give in their own language. Null when no entry has the name.
      */
     public function findByName(string $userId, string $name): ?object
     {
@@ -117,9 +117,10 @@ class ExerciseLibrary
             return null;
         }
         $lower = mb_strtolower(trim($name));
-        foreach ([fn ($q) => $q->where('user_id', $userId), fn ($q) => $q->whereNull('user_id')] as $scope) {
+        $library = mb_strtolower(trim(ExerciseCatalogue::stored($name)));
+        foreach ([[fn ($q) => $q->where('user_id', $userId), $lower], [fn ($q) => $q->whereNull('user_id'), $library]] as [$scope, $wanted]) {
             $row = DB::table('workout_exercises')->whereNull('deleted_at')->where($scope)
-                ->whereRaw('LOWER(name) = ?', [$lower])->first();
+                ->whereRaw('LOWER(name) = ?', [$wanted])->first();
             if ($row !== null) {
                 return $row;
             }
@@ -239,13 +240,17 @@ class ExerciseLibrary
 
     private function shape(object $r, ?string $url, string $userId): array
     {
+        // The shared library reads in the language of the person. The muscles and the equipment are lower-case
+        // words, so they go through __() itself: Words::of() takes a single lower-case word for a code.
+        $say = fn (?string $text) => $r->user_id !== null || (string) $text === '' ? (string) $text : (string) __($text);
+
         return [
             'id' => (string) $r->id,
-            'name' => $r->user_id === null ? \App\Support\Words::of((string) $r->name) : (string) $r->name,
-            'muscles' => (string) $r->muscles,
-            'equipment' => (string) $r->equipment,
+            'name' => $say($r->name),
+            'muscles' => $say($r->muscles),
+            'equipment' => $say($r->equipment),
             'measure' => (string) $r->measure,
-            'description' => $r->user_id === null ? \App\Support\Words::of((string) $r->description) : (string) $r->description,
+            'description' => $say($r->description),
             'own' => $r->user_id !== null && (string) $r->user_id === $userId,
             'link' => $url,
         ];

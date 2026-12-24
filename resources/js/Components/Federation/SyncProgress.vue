@@ -7,6 +7,7 @@ const localeFmt = useLocaleFormat();
 //   • Import — opaque (tar + pg_restore), an honest indeterminate "working" bar;
 //   • Audit history — a live record count (the cold cursor has no a-priori target).
 // ETA/elapsed math + the 2 s poll cadence mirror the setup component exactly.
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
@@ -71,7 +72,7 @@ defineExpose({ start });
 // ── formatting — mirrors the setup wizard's StackedProgressBars ──────────────
 function fmtBytes(n) {
     if (n == null || !Number.isFinite(n)) return noneWord();
-    if (n < 1024) return `${n} B`;
+    if (n < 1024) return sizeIn(n, 'B');
     const u = ['KB', 'MB', 'GB', 'TB'];
     let v = n / 1024;
     let i = 0;
@@ -79,7 +80,7 @@ function fmtBytes(n) {
         v /= 1024;
         i++;
     }
-    return `${v.toFixed(v < 10 ? 1 : 0)} ${u[i]}`;
+    return sizeIn(v.toFixed(v < 10 ? 1 : 0), u[i]);
 }
 function fmtNum(n) {
     return n == null ? noneWord() : localeFmt.number(Number(n));

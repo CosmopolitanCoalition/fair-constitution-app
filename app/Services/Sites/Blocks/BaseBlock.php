@@ -39,7 +39,7 @@ abstract class BaseBlock implements SiteBlock
             throw new SiteRefused(__('That picture is not on this site. Add it to the site first.'));
         }
         if ($id === null && $required) {
-            throw new SiteRefused('Choose a picture.');
+            throw new SiteRefused(__('Choose a picture.'));
         }
 
         return $id;

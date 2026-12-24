@@ -143,7 +143,7 @@ class StvRoundPresenter
         if ($exhaustedMicro > 0) {
             $rows[] = [
                 'candidacy_id' => null,
-                'name'         => 'Exhausted ballots',
+                'name'         => __('Exhausted ballots'),
                 'votes'        => self::votes($exhaustedMicro),
                 'removed'      => false,
                 'elected'      => false,
@@ -226,7 +226,7 @@ class StvRoundPresenter
         if (! is_array($transfer)) {
             return $round->action === TabulationRound::ACTION_ELECT
                 ? __(':from elected: fills a remaining seat (no quota transfer)', ['from' => $from])
-                : "{$from} eliminated";
+                : __(':from eliminated', ['from' => $from]);
         }
 
         $toMicro = array_sum(array_map(fn (array $pair) => (int) $pair[1], $transfer['to'] ?? []));
@@ -234,15 +234,15 @@ class StvRoundPresenter
 
         if (($transfer['kind'] ?? null) === 'surplus') {
             $surplusMicro = $toMicro + $exhaustedMicro + (int) ($transfer['truncation_residue_micro'] ?? 0);
-            $surplus = number_format(round($surplusMicro / self::MICRO));
-            $value = number_format(((int) ($transfer['value_micro'] ?? 0)) / self::MICRO, 3);
+            $surplus = \App\Support\ReaderLanguage::number(round($surplusMicro / self::MICRO));
+            $value = \App\Support\ReaderLanguage::number(((int) ($transfer['value_micro'] ?? 0)) / self::MICRO, 3);
 
             return __(':from elected: surplus :surplus transfers at value :value (Gregory)', ['from' => $from, 'surplus' => $surplus, 'value' => $value]);
         }
 
-        $moved = number_format(round(($toMicro + $exhaustedMicro) / self::MICRO));
+        $moved = \App\Support\ReaderLanguage::number(round(($toMicro + $exhaustedMicro) / self::MICRO));
 
-        return "{$from} eliminated: {$moved} votes transfer at current value";
+        return __(':from eliminated: :moved votes transfer at current value', ['from' => $from, 'moved' => $moved]);
     }
 
     /** @param array<string, array{name: string, write_in: bool}> $names */
@@ -308,7 +308,7 @@ class StvRoundPresenter
                 : $candidacy->status === Candidacy::STATUS_FINALIST;
 
             $refs[$id] = [
-                'name'     => $candidacy->user?->display_name ?: ($candidacy->user?->name ?? 'Unknown candidate'),
+                'name'     => $candidacy->user?->display_name ?: ($candidacy->user?->name ?? __('Unknown candidate')),
                 'write_in' => ! $isFinalist,
             ];
         }

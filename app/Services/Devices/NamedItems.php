@@ -274,7 +274,7 @@ class NamedItems
         foreach (self::communityRows($name, $places) as $place) {
             $id = DB::table('elections')->where('jurisdiction_id', $place->id)->whereNull('deleted_at')->orderByDesc('created_at')->value('id');
             if ($id !== null) {
-                $out[] = ['name' => $place->name.' election', 'href' => '/elections/'.$id];
+                $out[] = ['name' => __(':name election', ['name' => $place->name]), 'href' => '/elections/'.$id];
             }
         }
 

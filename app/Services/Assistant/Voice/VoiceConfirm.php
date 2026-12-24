@@ -71,10 +71,10 @@ class VoiceConfirm
         if ($say && $text === '') {
             // A sentence is owed but the reply has no words (reading aloud off, or a command that said nothing).
             $text = match ($class) {
-                'acknowledge' => 'Okay.',
+                'acknowledge' => __('Okay.'),
                 'error' => __('That did not work.'),
                 'notice' => __('This needs your approval.'),
-                default => 'Done.',
+                default => __('Done.'),
             };
         }
 
@@ -88,7 +88,7 @@ class VoiceConfirm
             return 'error';
         }
         if ($kind === 'command') {
-            if ($text === '' || preg_match(self::DONE_TEXT, $text) === 1) {
+            if ($text === '' || preg_match(self::DONE_TEXT, $text) === 1 || self::saysDone($text)) {
                 return 'done';
             }
 
@@ -96,8 +96,9 @@ class VoiceConfirm
         }
         if ($kind === 'decision') {
             return match ($text) {
-                'Approved.' => 'done',
-                'Rejected.', 'Not calling.' => 'acknowledge',
+                // The words of Approvals and VoiceCommands, in the language they were just said in.
+                __('Approved.') => 'done',
+                __('Rejected.'), __('Not calling.') => 'acknowledge',
                 default => 'info',
             };
         }
@@ -113,6 +114,13 @@ class VoiceConfirm
         }
 
         return $this->isAction((string) ($reply['tool'] ?? '')) ? 'done' : 'info';
+    }
+
+    /** The same short answers in the language they were just said in. */
+    private static function saysDone(string $text): bool
+    {
+        return in_array($text, [__('Done.'), __('Okay.'), __('Sound on.'), __('Camera on.'), __('Camera off.')], true)
+            || preg_match('/^'.str_replace('0000', '\d{1,3}', preg_quote(__('Volume :value.', ['value' => '0000']), '/')).'$/u', $text) === 1;
     }
 
     /** True for a tool that acts on a device, a speaker or a screen and does not only read. */

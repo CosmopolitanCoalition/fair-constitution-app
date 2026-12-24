@@ -40,7 +40,7 @@ final class CommitteeTestimonyDirectory
 
         return [
             'rows' => $page->getCollection()->map(fn (PublicRecord $record) => [
-                'who' => $record->actor_display ?? 'Resident',
+                'who' => $record->actor_display ?? __('Resident'),
                 'text' => $record->body,
                 'recorded_at' => $record->published_at?->toIso8601String(),
                 'seq' => (int) $record->seq,

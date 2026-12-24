@@ -69,7 +69,7 @@ class SettingsController extends Controller
             ['id' => 'sharing', 'kind' => 'rule', 'value' => null, 'href' => null],
             ['id' => 'profile_findable', 'kind' => 'live', 'value' => $read(fn () => app(ProfileCard::class)->settings($user)['findable']), 'href' => '/civic/record?tab=settings'],
             ['id' => 'memory', 'kind' => 'live', 'value' => $read(fn () => app(Memories::class)->enabled($uid)), 'href' => '/settings/memory'],
-            ['id' => 'quiet_hours', 'kind' => 'live', 'value' => $quiet === null ? null : ($quiet['quiet_on'] ? $quiet['quiet_from'].' to '.$quiet['quiet_until'] : false), 'href' => '/settings/notifications'],
+            ['id' => 'quiet_hours', 'kind' => 'live', 'value' => $quiet === null ? null : ($quiet['quiet_on'] ? __(':from to :until', ['from' => $quiet['quiet_from'], 'until' => $quiet['quiet_until']]) : false), 'href' => '/settings/notifications'],
             ['id' => 'previews', 'kind' => 'live', 'value' => $quiet === null ? null : (bool) $quiet['previews'], 'href' => '/settings/notifications'],
             ['id' => 'digests', 'kind' => 'live', 'value' => $notifier === null ? null : implode(', ', (array) $notifier['digest_times']), 'href' => '/settings/notifications'],
             ['id' => 'theme', 'kind' => 'live', 'value' => $read(fn () => ThemeChoice::for($uid)), 'href' => ThemeChoice::PAGE],

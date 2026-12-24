@@ -412,7 +412,7 @@ class SettingReach
             throw new InvalidArgumentException(__('Illegal settings column name [:key].', ['key' => $key]));
         }
         if (! self::reaches($key)) {
-            throw new InvalidArgumentException("[{$key}] is not an amendable setting.");
+            throw new InvalidArgumentException(__('[:key] is not an amendable setting.', ['key' => $key]));
         }
     }
 }

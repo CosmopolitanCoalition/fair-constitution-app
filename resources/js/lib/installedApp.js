@@ -37,9 +37,21 @@ export function setSecureAddressOverride(value) {
     secureOverride = value === null || value === undefined ? null : !!value;
 }
 
+/* The worker shows the offline page and a notification with no text of its own in the language the
+ * person reads: the language of the page, told at the start and again when the person changes it. */
+async function tellLanguage() {
+    const tell = async () => {
+        const worker = (await navigator.serviceWorker.ready).active;
+        worker?.postMessage({ type: 'language', code: document.documentElement.lang || navigator.language });
+    };
+    new MutationObserver(tell).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    await tell();
+}
+
 export function registerAppWorker() {
     if (window.isSecureContext && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            .then(tellLanguage)
             .catch(error => console.warn('App background support is unavailable', error));
     }
 }

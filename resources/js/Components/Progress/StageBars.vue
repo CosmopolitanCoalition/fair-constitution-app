@@ -112,7 +112,7 @@ function isSettled(s) {
                 </div>
                 <div class="font-mono text-xs text-gray-400 tabular-nums">
                     {{ fmt(shown[s.kind] ?? s.done) }}/{{ fmt(s.total) }}
-                    <span v-if="s.review" class="ml-2 text-amber-400">{{ t('c_civic_components.stage_bars.to_review', { count: fmt(s.review) }) }}</span>
+                    <span v-if="s.review" class="ms-2 text-amber-400">{{ t('c_civic_components.stage_bars.to_review', { count: fmt(s.review) }) }}</span>
                 </div>
             </div>
 

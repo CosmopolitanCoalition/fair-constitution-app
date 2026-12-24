@@ -71,7 +71,7 @@ class TwitchAdapter extends HttpPlatformAdapter
         if ($r->json('data.0.is_sent') === false) {
             $why = $r->json('data.0.drop_reason.message');
 
-            return PostResult::failed(__('Twitch did not post the message.:value', ['value' => (is_string($why) && $why !== '' ? ' Twitch said: "'.$this->scrub($why).'"' : '')]), false);
+            return PostResult::failed(__('Twitch did not post the message.:value', ['value' => (is_string($why) && $why !== '' ? ' '.__('Twitch said: ":scrub"', ['scrub' => $this->scrub($why)]) : '')]), false);
         }
         $id = $r->json('data.0.message_id');
 

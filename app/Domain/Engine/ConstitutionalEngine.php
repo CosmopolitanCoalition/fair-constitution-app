@@ -316,7 +316,7 @@ class ConstitutionalEngine
 
         if (array_intersect($required, $held) === []) {
             throw new ConstitutionalViolation(
-                __('Filing :canonical requires role :required; actor holds [:held].', ['canonical' => $canonical, 'required' => implode(' or ', $required), 'held' => implode(', ', $held)]),
+                __('Filing :canonical requires role :required; actor holds [:held].', ['canonical' => $canonical, 'required' => implode(' '.__('or').' ', $required), 'held' => implode(', ', $held)]),
                 'CGA Roles & Forms Chart'
             );
         }

@@ -463,7 +463,7 @@ class FoundationDrainService
                 $last = "HTTP {$response->status()}";
             } catch (NoSurvivingTransport $e) {
                 if ($e->undialable) {
-                    throw new RuntimeException("Foundation page fetch: {$e->getMessage()}");
+                    throw new RuntimeException(__('Foundation page fetch: :error', ['error' => $e->getMessage()]));
                 }
                 $last = 'no surviving transport: '.$e->getMessage();
             }

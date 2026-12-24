@@ -92,17 +92,19 @@ final class DavStore
     }
 
     /**
-     * The person's two address books.
+     * The person's two address books. A contacts app shows their names and sends no language of its own,
+     * so the names are in the language the person picked in their account.
      *
      * @return array<string, array<string, mixed>>
      */
     public function books(User $user): array
     {
         $uid = (string) $user->getKey();
+        $locale = (string) (($user->locale ?? null) ?: app()->getLocale());
 
         return [
-            'own' => ['kind' => 'contact', 'id' => 'own', 'collection_id' => 'book:'.$uid, 'name' => 'Contacts', 'writable' => true, 'user_id' => $uid, 'owner' => 'own', 'color' => null],
-            'shared' => ['kind' => 'contact', 'id' => 'shared', 'collection_id' => 'shared:'.$uid, 'name' => 'Shared with me', 'writable' => false, 'user_id' => $uid, 'owner' => 'shared', 'color' => null],
+            'own' => ['kind' => 'contact', 'id' => 'own', 'collection_id' => 'book:'.$uid, 'name' => __('Contacts', [], $locale), 'writable' => true, 'user_id' => $uid, 'owner' => 'own', 'color' => null],
+            'shared' => ['kind' => 'contact', 'id' => 'shared', 'collection_id' => 'shared:'.$uid, 'name' => __('Shared with me', [], $locale), 'writable' => false, 'user_id' => $uid, 'owner' => 'shared', 'color' => null],
         ];
     }
 

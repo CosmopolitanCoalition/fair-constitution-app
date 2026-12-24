@@ -317,7 +317,7 @@ class DepartmentReportingController extends Controller
             $options[] = [
                 'type' => ExecutiveOrder::ENABLING_LAW,
                 'id' => (string) $law->id,
-                'label' => trim(($law->act_number ?? 'Act').' — '.($law->title ?? '')),
+                'label' => trim(($law->act_number ?? __('Act')).' — '.($law->title ?? '')),
             ];
         }
 

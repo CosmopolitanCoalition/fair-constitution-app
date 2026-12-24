@@ -42,4 +42,19 @@ final class Words
 
         return is_string($line) ? $line : $value;
     }
+
+    /**
+     * One plain word or phrase from a list of words for a person ('filed', 'under appeal'). of()
+     * takes a single lower-case word for a code and leaves it. Use this where the list holds
+     * words only.
+     */
+    public static function word(string $text): string
+    {
+        if (trim($text) === '') {
+            return $text;
+        }
+        $line = __($text);
+
+        return is_string($line) ? $line : $text;
+    }
 }

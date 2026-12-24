@@ -47,10 +47,10 @@ final class ServiceUses
     public static function label(string $use): string
     {
         return match ($use) {
-            self::CONNECT => 'Your own pages',
-            self::ASSISTANT_TOOLS => 'Your assistant',
-            self::ROUTINES => 'Your routines',
-            CredentialAccess::ASSISTANT => 'Your assistant\'s answers',
+            self::CONNECT => __('Your own pages'),
+            self::ASSISTANT_TOOLS => __('Your assistant'),
+            self::ROUTINES => __('Your routines'),
+            CredentialAccess::ASSISTANT => __('Your assistant\'s answers'),
             default => $use,
         };
     }
@@ -125,12 +125,12 @@ final class ServiceUses
     {
         $name = (string) (Integrations::provider($provider)['name'] ?? $provider);
         $who = match ($use) {
-            self::ASSISTANT_TOOLS => 'Your assistant',
-            self::ROUTINES => 'Your routines',
-            default => 'This page',
+            self::ASSISTANT_TOOLS => __('Your assistant'),
+            self::ROUTINES => __('Your routines'),
+            default => __('This page'),
         };
         $sentence = $why === 'grant'
-            ? __(':who may not use :name. The credential is shared with you without the permission ":use". Ask :value to give it. See :page.', ['who' => $who, 'name' => $name, 'use' => self::label($use), 'value' => $owner ?: 'its owner', 'page' => self::PAGE])
+            ? __(':who may not use :name. The credential is shared with you without the permission ":use". Ask :value to give it. See :page.', ['who' => $who, 'name' => $name, 'use' => self::label($use), 'value' => $owner ?: __('its owner'), 'page' => self::PAGE])
             : __(':who may not use :name. The permission ":use" is off for this service. You can turn it on at :page.', ['who' => $who, 'name' => $name, 'use' => self::label($use), 'page' => self::PAGE]);
         // Outside within() nobody reads the list, so nothing is kept.
         if (self::$current !== null) {

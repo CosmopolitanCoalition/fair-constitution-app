@@ -4,6 +4,7 @@ namespace App\Services\Routines;
 
 use App\Services\Assistant\SpokenTasks;
 use App\Services\Integrations\Integrations;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -120,7 +121,7 @@ class Routines
     public function store(string $userId, ?string $id, array $d): array|string
     {
         $name = trim((string) ($d['name'] ?? ''));
-        if (SpokenTasks::words($name) === '') {
+        if (self::nameKey($name) === '') {
             return __('Give the routine a name with letters or numbers.');
         }
         $owners = app(RoutineOwners::class);
@@ -168,7 +169,7 @@ class Routines
         if ($id === null && $others->count() >= self::MAX_PER_PERSON) {
             return __('You have the most routines this box keeps for one owner.');
         }
-        if ($others->contains(fn ($o) => self::spokenName((string) $o->name) === self::spokenName($name))) {
+        if ($others->contains(fn ($o) => self::nameKey((string) $o->name) === self::nameKey($name))) {
             return __('You already have a routine with that name.');
         }
         if ($phrase !== '' && $others->contains(fn ($o) => (string) $o->phrase === $phrase)) {
@@ -246,6 +247,12 @@ class Routines
      */
     public function run(string $userId, string $routineId, string $via, ?string $tz = null, array $trigger = []): ?string
     {
+        // Lane reader-language: the clock starts most runs. The words are made in the language of the person who hears them.
+        return ReaderLanguage::as($userId, fn () => $this->runIn($userId, $routineId, $via, $tz, $trigger));
+    }
+
+    private function runIn(string $userId, string $routineId, string $via, ?string $tz, array $trigger): ?string
+    {
         $r = DB::table('routines')->where('id', $routineId)->whereNull('deleted_at')->first();
         if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {
             return null;
@@ -256,7 +263,7 @@ class Routines
         $start = ['via' => $via] + $trigger;
         $flow = new FlowRun($userId, $r, $tz, FlowRun::fresh($start), false, RoutineOwners::householdOf($r), $runId);
         $out = $this->walk($flow, $steps, 0, 0);
-        $text = $out['said'] === [] ? 'Done.' : implode(' ', $out['said']);
+        $text = $out['said'] === [] ? __('Done.') : implode(' ', $out['said']);
         DB::table('routine_runs')->insert(['id' => $runId, 'routine_id' => $r->id, 'user_id' => $userId, 'via' => mb_substr($via, 0, 12), 'said' => $text, 'created_at' => now()]
             + $this->runState($out, $steps, 0)
             + (RoutineFlow::ready() ? ['trigger_data' => json_encode(RoutineFlow::bound($start), JSON_UNESCAPED_UNICODE)] : []));
@@ -284,7 +291,7 @@ class Routines
         $flow = new FlowRun($userId, $r, $tz, FlowRun::fresh(['via' => 'test']), true, RoutineOwners::householdOf($r), null, 0, 0, $answers);
         $out = $this->walk($flow, $this->steps($r), 0, 0);
 
-        return ['said' => $out['said'] === [] ? 'Done.' : implode(' ', $out['said']), 'status' => (string) $out['status'],
+        return ['said' => $out['said'] === [] ? __('Done.') : implode(' ', $out['said']), 'status' => (string) $out['status'],
             'steps' => array_map(fn ($x) => [
                 'position' => (int) $x['position'], 'step_id' => $x['step_id'] ?? null, 'kind' => (string) $x['kind'], 'tool' => $x['tool'] ?? null,
                 'tool_name' => ! empty($x['tool']) ? RoutineTools::name((string) $x['tool']) : null, 'outcome' => (string) $x['outcome'],
@@ -311,7 +318,7 @@ class Routines
         $moved = 0;
         foreach ($rows as $run) {
             try {
-                $moved += $this->resume($run) ? 1 : 0;
+                $moved += ReaderLanguage::as((string) $run->user_id, fn () => $this->resume($run)) ? 1 : 0;
             } catch (\Throwable) {
                 // One run that cannot go on is closed, so it never holds up the runs after it.
                 $this->close($run);
@@ -331,6 +338,11 @@ class Routines
 
     /** Closes a run that cannot go on. The step it waited at is marked as not done. */
     private function close(object $run): void
+    {
+        ReaderLanguage::as((string) $run->user_id, fn () => $this->closeIn($run));
+    }
+
+    private function closeIn(object $run): void
     {
         try {
             DB::table('routine_runs')->where('id', $run->id)->whereIn('status', ['waiting', 'resuming'])
@@ -760,6 +772,15 @@ class Routines
         return $out;
     }
 
+    /**
+     * The name for "is this the same name". Spoken words keep the letters a to z only, so a name in
+     * another script (a template in the language of the person) is compared by its own letters.
+     */
+    private static function nameKey(string $name): string
+    {
+        return preg_match('/[^\x00-\x7F]/', $name) === 1 ? trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', mb_strtolower($name))) : self::spokenName($name);
+    }
+
     /** A routine name as spoken: lower case, no punctuation, and no "my", "the" or "routine" around it. */
     public static function spokenName(string $name): string
     {
@@ -822,9 +843,9 @@ class Routines
         if ($rows->isEmpty()) {
             return __('Nothing else is on your calendar today.');
         }
-        $list = $rows->map(fn ($e) => $e->title.' at '.Carbon::parse((string) $e->starts_at, 'UTC')->setTimezone($tz)->format('g:i A'))->implode(', ');
+        $list = $rows->map(fn ($e) => __(':title at :time', ['title' => $e->title, 'time' => \App\Support\SpokenTime::time(Carbon::parse((string) $e->starts_at, 'UTC')->setTimezone($tz))]))->implode(', ');
 
-        return __('Today you have :count :value on your calendar: :list.', ['count' => $rows->count(), 'value' => Str::plural('thing', $rows->count()), 'list' => $list]);
+        return trans_choice('{1} Today you have :count thing on your calendar: :list.|[2,*] Today you have :count things on your calendar: :list.', $rows->count(), ['count' => $rows->count(), 'list' => $list]);
     }
 
     private function mail(string $userId): string
@@ -834,7 +855,7 @@ class Routines
         }
         $n = DB::table('mail_messages')->where('user_id', $userId)->whereNull('deleted_at')->where('is_read', false)->count();
 
-        return $n === 0 ? __('You have no unread mail.') : __('You have :count unread :value.', ['count' => $n, 'value' => Str::plural('message', $n)]);
+        return $n === 0 ? __('You have no unread mail.') : trans_choice('{1} You have :count unread message.|[2,*] You have :count unread messages.', $n, ['count' => $n]);
     }
 
     /** Starts one scene by its name in the person's own Home Assistant. Nothing else in the home is touched. */

@@ -1,5 +1,6 @@
 /* The locked area in the browser (W-0607): the calls of the settings page and the passkey step. */
 import { csrfFetch } from '@/lib/csrf';
+import { say } from '@/lib/say.js';
 
 const toBytes = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(text.length / 4) * 4, '=')), c => c.charCodeAt(0));
 const toText = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -10,14 +11,14 @@ export async function lockedCall(path, method = 'POST', data = null) {
     if (data !== null) options.body = JSON.stringify(data);
     const response = await csrfFetch(`/locked-area${path}`, options);
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.message || `Request failed (${response.status})`);
+    if (!response.ok) throw new Error(body.message || say('c_pagewords.request_failed', 'Request failed ({status})', { status: response.status }));
     return body;
 }
 
 /** The state of the locked area for this session. Reading it does not keep the area open. */
 export async function lockedState() {
     const response = await fetch('/locked-area/state', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-    if (!response.ok) throw new Error(`Request failed (${response.status})`);
+    if (!response.ok) throw new Error(say('c_pagewords.request_failed', 'Request failed ({status})', { status: response.status }));
     return response.json();
 }
 

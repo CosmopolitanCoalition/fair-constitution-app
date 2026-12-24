@@ -2,6 +2,7 @@
 
 namespace App\Services\Outside;
 
+use App\Support\ReaderLanguage;
 use App\Jobs\FetchVoicemail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -65,6 +66,27 @@ class TwilioVoice
         private readonly TelephoneRoutes $routes,
         private readonly TwilioChannel $twilio,
     ) {}
+
+    /**
+     * Lane reader-language: the languages Twilio speaks and hears, by the language code of this app.
+     * The spoken menu, the answers of the assistant and the speech it listens for use the language of
+     * the owner of the number. A language that is not in this list gets no attribute: Twilio then uses
+     * its own default, English, as before.
+     */
+    public const LANGUAGES = [
+        'ca' => 'ca-ES', 'da' => 'da-DK', 'de' => 'de-DE', 'es' => 'es-ES', 'fi' => 'fi-FI', 'fr' => 'fr-FR', 'it' => 'it-IT',
+        'ja' => 'ja-JP', 'ko' => 'ko-KR', 'nb' => 'nb-NO', 'nl' => 'nl-NL', 'pl' => 'pl-PL', 'pt' => 'pt-BR', 'pt-BR' => 'pt-BR',
+        'pt-PT' => 'pt-PT', 'ru' => 'ru-RU', 'sv' => 'sv-SE', 'zh-Hans' => 'zh-CN', 'zh-Hant' => 'zh-TW',
+    ];
+
+    /** The language attribute of a Say or a speech Gather for the language in use, or nothing for English and for a language Twilio lacks. */
+    public static function lang(?string $locale = null): string
+    {
+        $locale = $locale ?? (string) app()->getLocale();
+        $code = self::LANGUAGES[$locale] ?? self::LANGUAGES[ReaderLanguage::speechCode($locale)] ?? null;
+
+        return $code === null ? '' : ' language="'.$code.'"';
+    }
 
     public static function twiml(string $inner = ''): string
     {
@@ -159,7 +181,7 @@ class TwilioVoice
 
         return self::twiml(
             '<Gather input="dtmf" numDigits="1" timeout="'.self::MENU_SECONDS.'" action="'.self::x(TwilioChannel::hook($channel, 'menu', (string) $call->id)).'">'
-            .'<Say>'.self::x($say).'</Say></Gather>'
+            .'<Say'.self::lang().'>'.self::x($say).'</Say></Gather>'
             // No key: the instructions go on with the voicemail of the number.
             .(string) preg_replace('#^.*?<Response>|</Response>\s*$#s', '', $voicemail)
         );
@@ -195,7 +217,7 @@ class TwilioVoice
         $uid = (string) $channel->user_id;
         $triesKey = 'twl:assistant:tries:'.$call->id;
         if (self::pinHeld($uid) || (int) Cache::get($triesKey, 0) >= self::PIN_TRIES) {
-            return self::twiml('<Say>'.self::x(__('That PIN is not right. Goodbye.')).'</Say><Hangup/>');
+            return self::twiml('<Say'.self::lang().'>'.self::x(__('That PIN is not right. Goodbye.')).'</Say><Hangup/>');
         }
         $digits = is_scalar($f['Digits'] ?? null) ? preg_replace('/\D+/', '', (string) $f['Digits']) : '';
         if ($digits !== '' && app(\App\Services\Household\SharedDisplay::class)->checkPin($uid, (string) $digits)) {
@@ -214,7 +236,7 @@ class TwilioVoice
         if ($tries >= self::PIN_TRIES) {
             $this->mark($call, 'missed', __('A caller from your own number gave a wrong PIN three times.'), true);
 
-            return self::twiml('<Say>'.self::x(__('That PIN is not right. Goodbye.')).'</Say><Hangup/>');
+            return self::twiml('<Say'.self::lang().'>'.self::x(__('That PIN is not right. Goodbye.')).'</Say><Hangup/>');
         }
 
         return $this->askPin($channel, $call, true);
@@ -248,7 +270,7 @@ class TwilioVoice
         if ($words === '' || in_array($plain, ['goodbye', 'bye', 'good bye', 'hang up', 'that is all', 'thats all'], true) || (int) $turns >= self::ASSISTANT_TURNS) {
             Cache::forget($openKey);
 
-            return self::twiml('<Say>'.self::x(__('Goodbye.')).'</Say><Hangup/>');
+            return self::twiml('<Say'.self::lang().'>'.self::x(__('Goodbye.')).'</Say><Hangup/>');
         }
         Cache::put($openKey, (int) $turns + 1, now()->addMinutes(self::ASSISTANT_MINUTES));
         $owner = \App\Models\User::query()->find($channel->user_id);
@@ -274,7 +296,7 @@ class TwilioVoice
 
         return self::twiml(
             '<Gather input="dtmf" finishOnKey="#" timeout="10" numDigits="8" action="'.self::x(TwilioChannel::hook($channel, 'assistant-pin', (string) $call->id)).'">'
-            .'<Say>'.self::x($say).'</Say></Gather><Hangup/>'
+            .'<Say'.self::lang().'>'.self::x($say).'</Say></Gather><Hangup/>'
         );
     }
 
@@ -282,9 +304,9 @@ class TwilioVoice
     private function listen(object $channel, object $call, string $say): string
     {
         return self::twiml(
-            '<Gather input="speech" speechTimeout="auto" timeout="8" action="'.self::x(TwilioChannel::hook($channel, 'assistant', (string) $call->id)).'">'
-            .'<Say>'.self::x($say).'</Say></Gather>'
-            .'<Say>'.self::x(__('Goodbye.')).'</Say><Hangup/>'
+            '<Gather input="speech"'.self::lang().' speechTimeout="auto" timeout="8" action="'.self::x(TwilioChannel::hook($channel, 'assistant', (string) $call->id)).'">'
+            .'<Say'.self::lang().'>'.self::x($say).'</Say></Gather>'
+            .'<Say'.self::lang().'>'.self::x(__('Goodbye.')).'</Say><Hangup/>'
         );
     }
 
@@ -331,7 +353,7 @@ class TwilioVoice
             $this->mark($call, 'missed', __('Missed call.'));
         }
 
-        return self::twiml('<Say>'.self::x(__('Thank you. Goodbye.')).'</Say><Hangup/>');
+        return self::twiml('<Say'.self::lang().'>'.self::x(__('Thank you. Goodbye.')).'</Say><Hangup/>');
     }
 
     /** Twilio reports that the recording is ready. It is fetched for the owner. */
@@ -387,7 +409,8 @@ class TwilioVoice
         ]);
         // The end-of-call report may have counted this call as missed already. It is counted as unread once.
         $counted = $call->status === 'missed';
-        $body = $seconds ? __('Voicemail, :seconds seconds.', ['seconds' => $seconds]) : __('Voicemail.');
+        // Lane reader-language: a queue worker fetches the recording. The line is in the language of the owner of the number.
+        $body = ReaderLanguage::as((string) $call->user_id, fn () => $seconds ? __('Voicemail, :seconds seconds.', ['seconds' => $seconds]) : __('Voicemail.'));
         $this->mark(DB::table('telephone_calls')->where('id', $call->id)->first(), 'voicemail', $body, ! $counted);
         if ($counted && $call->thread_id) {
             DB::table('outside_threads')->where('id', $call->thread_id)->update(['last_at' => now(), 'last_preview' => $body, 'updated_at' => now()]);
@@ -509,7 +532,7 @@ class TwilioVoice
         $this->mark($call, 'recording', __('Incoming call. The caller may leave a voicemail.'));
 
         return self::twiml(
-            '<Say>'.self::x($cfg['greeting'] !== '' ? $cfg['greeting'] : __(self::GREETING)).'</Say>'
+            '<Say'.self::lang().'>'.self::x($cfg['greeting'] !== '' ? $cfg['greeting'] : __(self::GREETING)).'</Say>'
             .'<Record maxLength="'.self::MAX_RECORD_SECONDS.'" playBeep="true"'
             .' action="'.self::x(TwilioChannel::hook($channel, 'record', (string) $call->id)).'"'
             .' recordingStatusCallback="'.self::x(TwilioChannel::hook($channel, 'recording', (string) $call->id)).'"/>'

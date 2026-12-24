@@ -264,6 +264,20 @@ class TwoNodeCheckTest extends TestCase
             }
         }
         $this->assertStringContainsString('The retry delivered them', collect($view['latest']['steps'])->firstWhere('step', 'delivery_retry')['detail']);
+        // The stored result is said in the language of the person who reads it, not of the one who ran the check.
+        $catalogue = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
+        \Illuminate\Support\Facades\Lang::setLoaded(['*' => ['*' => ['es' => array_map(fn (string $t) => '<'.$t.'>', $catalogue)]]]);
+        app()->setLocale('es');
+        try {
+            $read = app(TwoNodeCheck::class)->view();
+            foreach ($read['latest']['steps'] as $step) {
+                $this->assertMatchesRegularExpression('/^<.*>$/s', $step['label'], $step['step']);
+                $this->assertMatchesRegularExpression('/^<.*>$/s', $step['detail'], $step['step']);
+            }
+        } finally {
+            app()->setLocale('en');
+            \Illuminate\Support\Facades\Lang::setLoaded([]);
+        }
         $this->assertSame(['Elm node', 'Oak node'], [$view['latest']['here_name'], $view['latest']['peer_name']]);
         $this->assertContains('revoke', $this->holder->log);
 

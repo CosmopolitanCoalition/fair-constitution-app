@@ -84,7 +84,7 @@ final class PetitionFlow
             $lines[] = self::line('pt_place', ['place' => (string) $place]);
         }
         $lines[] = self::line('pt_status_'.$p->status);
-        $lines[] = self::line('pt_rule', ['need' => $need, 'pct' => rtrim(rtrim(number_format((float) $p->threshold_pct, 2, '.', ''), '0'), '.'),
+        $lines[] = self::line('pt_rule', ['need' => $need, 'pct' => \App\Support\ReaderLanguage::number((float) $p->threshold_pct, 2, false, true),
             'pop' => (int) $p->population_basis]);
         $lines[] = self::line('pt_count', ['have' => $live, 'need' => $need]);
         $open = in_array($p->status, Petition::SIGNABLE_STATUSES, true);

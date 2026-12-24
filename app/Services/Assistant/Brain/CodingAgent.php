@@ -391,7 +391,7 @@ class CodingAgent
         $a = app(Approvals::class)->create($userId, [
             'kind' => 'agent_write', 'risk' => 'high', 'tool' => self::WRITE_TOOL,
             'title' => mb_substr(__('Coding agent wants to write: :resolved', ['resolved' => $resolved]), 0, 200),
-            'detail' => __("File: :resolved\nSize: :bytes bytes\n\n:content:value", ['resolved' => $resolved, 'bytes' => $bytes, 'content' => mb_substr($content, 0, 1500), 'value' => (mb_strlen($content) > 1500 ? "\n... (".(mb_strlen($content) - 1500).' more characters are not shown here)' : '')]),
+            'detail' => __("File: :resolved\nSize: :bytes bytes\n\n:content:value", ['resolved' => $resolved, 'bytes' => $bytes, 'content' => mb_substr($content, 0, 1500), 'value' => (mb_strlen($content) > 1500 ? "\n".__('... (:count more characters are not shown here)', ['count' => mb_strlen($content) - 1500]) : '')]),
         ]);
         DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => self::WRITE_TOOL, 'tool_args' => $args]);
 
@@ -443,7 +443,7 @@ class CodingAgent
         $done = false;
         if ($text === null) {
             $done = @file_put_contents($path, $content, LOCK_EX) !== false;
-            $text = $done ? 'Written: '.$path : __('The file could not be written. The queue user may not have the right to write there.');
+            $text = $done ? __('Written: :path', ['path' => $path]) : __('The file could not be written. The queue user may not have the right to write there.');
         }
         DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000), 'updated_at' => now()]);
         $this->markWrite((string) ($args['run'] ?? ''), $approvalId, $done ? 'written' : 'not-written');

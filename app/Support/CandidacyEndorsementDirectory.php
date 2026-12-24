@@ -121,7 +121,7 @@ class CandidacyEndorsementDirectory
     {
         $names = CandidacyPanel::displayNames(array_column($rows, 'user_id'));
 
-        return array_map(fn ($row) => $row + ['name' => $names[$row['user_id']] ?? 'Candidate'], $rows);
+        return array_map(fn ($row) => $row + ['name' => $names[$row['user_id']] ?? __('Candidate')], $rows);
     }
 
     private function page(Request $request, ?Candidacy $candidate, string $kind, $query, string $idColumn, callable $map, string $person = ''): array

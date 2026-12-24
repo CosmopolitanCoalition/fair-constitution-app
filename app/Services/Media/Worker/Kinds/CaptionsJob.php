@@ -32,7 +32,7 @@ class CaptionsJob extends RecordingKind
 
     public function label(): string
     {
-        return 'Make a caption file';
+        return __('Make a caption file');
     }
 
     public function programs(): array

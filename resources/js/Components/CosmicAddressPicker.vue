@@ -50,7 +50,7 @@ async function fetchChildren(parentId) {
     const res = await fetch(`/api/cosmic-addresses/${parentId}/children`, {
         headers: { 'Accept': 'application/json' },
     })
-    if (!res.ok) throw new Error(`children fetch failed (${res.status})`)
+    if (!res.ok) throw new Error(t('c_shell_components.cosmic_address_picker.err_children', { status: res.status }))
     const data = await res.json()
     return data.children ?? []
 }
@@ -62,7 +62,7 @@ async function loadDefaultPath() {
         const res = await fetch('/api/cosmic-addresses/default-path', {
             headers: { 'Accept': 'application/json' },
         })
-        if (!res.ok) throw new Error(`default-path failed (${res.status})`)
+        if (!res.ok) throw new Error(t('c_shell_components.cosmic_address_picker.err_path', { status: res.status }))
         const data = await res.json()
         const path = data.path ?? []
 
@@ -149,7 +149,7 @@ watch(() => props.modelValue, (v) => {
 
 <template>
     <div class="space-y-3">
-        <div class="text-xs text-gray-400 pl-1">{{ t('c_shell_components.cosmic_address_picker.multiverse', 'Multiverse ▸') }}</div>
+        <div class="text-xs text-gray-400 ps-1">{{ t('c_shell_components.cosmic_address_picker.multiverse', 'Multiverse ▸') }}</div>
 
         <div v-if="loadingPath" class="text-sm text-gray-400">{{ t('c_shell_components.cosmic_address_picker.loading', 'Loading cosmic address…') }}</div>
         <div v-else-if="error" class="text-sm text-red-400">{{ error }}</div>

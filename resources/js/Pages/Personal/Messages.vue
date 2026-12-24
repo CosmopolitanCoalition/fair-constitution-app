@@ -9,6 +9,7 @@
  * and written in the person's Matrix app, because this box holds no key of it. A conversation
  * stored on this box is sealed there, and the page says that this is not end-to-end encryption.
  */
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
@@ -69,7 +70,7 @@ const circles = computed(() => props.groups?.circles || []);
 // W-0548: the people of my own households. One touch opens the conversation; no address is typed.
 const housemates = computed(() => props.groups?.people || []);
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${localeFmt.date(d)} ${localeFmt.time(d)}`; };
-const size = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const size = n => (n >= 1048576 ? sizeIn((n / 1048576).toFixed(1), 'MB') : sizeIn(Math.max(1, Math.round(n / 1024)), 'KB'));
 // The sentence that says how a conversation is protected. It follows what the server stored.
 const protection = e => (e?.end_to_end ? t('c_personal.dmx_enc_matrix') : t('c_personal.dmx_enc_sealed'));
 const previewOf = r => {

@@ -17,6 +17,8 @@
    verbatim; only the judges drop the chart's "(Appointed)/(Elected)"
    parenthetical — the chip is plain chrome, the distinction lives in the
    Learn layer. */
+import { say } from './say.js';
+
 export const ROLE_LABELS = {
     'R-00': 'Visitor',
     'R-01': 'Individual',
@@ -59,5 +61,5 @@ export function highestRole(roles) {
         (a, b) => (parseInt(a.slice(2), 10) || 0) - (parseInt(b.slice(2), 10) || 0),
     );
     const id = sorted[sorted.length - 1] ?? 'R-00';
-    return { id, label: ROLE_LABELS[id] ?? 'Civic role' };
+    return { id, label: ROLE_LABELS[id] ?? say('c_pagewords.ref_role', 'Civic role') };
 }

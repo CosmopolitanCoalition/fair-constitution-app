@@ -89,7 +89,7 @@ class CaseAcceptanceAndPanelAssignment implements FormHandler
             'filing_kind' => CaseFiling::KIND_PANEL_ASSIGNMENT,
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
-            'title' => __('Panel assigned — :size judges (:value)', ['size' => (int) $panel->size, 'value' => $panel->is_en_banc ? 'en banc' : $courtSeverity]),
+            'title' => __('Panel assigned — :size judges (:value)', ['size' => (int) $panel->size, 'value' => $panel->is_en_banc ? __('en banc') : $courtSeverity]),
             'enforce_attach_window' => false,
         ]);
 

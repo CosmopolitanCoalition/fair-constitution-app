@@ -44,7 +44,7 @@ class CalendarImporter implements FileImporter
     {
         $events = Blocks::of($text, 'VEVENT');
         if ($events === []) {
-            return Blocks::of($text, 'VTODO') !== [] ? null : 'the file holds no event.';
+            return Blocks::of($text, 'VTODO') !== [] ? null : __('the file holds no event.');
         }
         $zones = [];
         foreach (Blocks::of($text, 'VTIMEZONE') as $tz) {
@@ -72,7 +72,7 @@ class CalendarImporter implements FileImporter
                 }
             }
             $one = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//CGA//Import//EN\n".$named.$body."END:VCALENDAR\n";
-            $label = $rel.' event '.mb_substr((string) $uid, 0, 60);
+            $label = __(':file event :id', ['file' => $rel, 'id' => mb_substr((string) $uid, 0, 60)]);
             $read = ICalendar::read($one, $zone);
             if (! $read['ok']) {
                 $ctx->refuse($label.': '.$read['error']);

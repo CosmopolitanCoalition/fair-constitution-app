@@ -4,6 +4,7 @@
  * and ticks "keep", the picture is stored in their private files and listed here. Only that person
  * sees this list. They download or delete each picture.
  */
+import { sizeIn } from '@/lib/fileSize.js';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
@@ -19,7 +20,7 @@ const localeFmt = useLocaleFormat();
 const list = ref(props.pictures || []);
 const busy = ref(false), error = ref(''), notice = ref('');
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
-const size = bytes => `${Math.max(1, Math.round(bytes / 1024))} KB`;
+const size = bytes => sizeIn(Math.max(1, Math.round(bytes / 1024)), 'KB');
 
 async function remove(p) {
     busy.value = true; error.value = ''; notice.value = '';

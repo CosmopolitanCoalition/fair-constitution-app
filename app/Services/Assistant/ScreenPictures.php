@@ -101,7 +101,7 @@ class ScreenPictures
         if (! Storage::disk($this->disk())->put($path, $bytes)) {
             return __('The picture could not be kept. Try again.');
         }
-        $name = 'Screen '.now()->utc()->format('Y-m-d H.i.s').'.'.self::TYPES[$type]['ending'];
+        $name = __('Screen :time', ['time' => now()->utc()->format('Y-m-d H.i.s')]).'.'.self::TYPES[$type]['ending'];
         try {
             DB::table('screen_pictures')->insert(['id' => $id, 'user_id' => $userId, 'name' => $name, 'mime' => $type, 'bytes' => strlen($bytes), 'path' => $path,
                 'page' => is_string($page) && str_starts_with($page, '/') ? mb_substr($page, 0, 200) : null, 'created_at' => now(), 'updated_at' => now()]);

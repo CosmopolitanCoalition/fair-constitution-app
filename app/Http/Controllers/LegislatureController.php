@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\ConstitutionalDefaults;
+use App\Support\MarkedText;
+use App\Support\StoredText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -1813,7 +1815,7 @@ class LegislatureController extends Controller
 
         } catch (\Throwable $e) {
             DB::rollBack();
-            return response()->json(['error' => __('Failed to create district: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to create district: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
     }
 
@@ -2046,7 +2048,7 @@ class LegislatureController extends Controller
 
         } catch (\Throwable $e) {
             DB::rollBack();
-            return response()->json(['error' => __('Failed to update district: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to update district: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
     }
 
@@ -2110,7 +2112,7 @@ class LegislatureController extends Controller
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
-            return response()->json(['error' => __('Failed to delete district: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to delete district: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         $this->flushRevealedCache($legislature_id, $distMapId, $scopeId);
@@ -2781,7 +2783,7 @@ class LegislatureController extends Controller
             'started_at'       => time(),
             'scope_started_at' => time(),
             'phase'            => 'starting',
-            'phase_label'      => __('Starting autoseed for :scope', ['scope' => $scopeName]),
+            'phase_label'      => StoredText::of('Starting autoseed for :scope', ['scope' => $scopeName]),
             'phase_current'    => 0,
             'phase_total'      => 0,
         ], reset: true);
@@ -2821,20 +2823,20 @@ class LegislatureController extends Controller
                 DB::rollBack();
                 Cache::forget("legislature.{$legislature_id}.mass_running");
                 Cache::forget("legislature.{$legislature_id}.mass_progress");
-                return response()->json(['error' => $result['error']], 422);
+                return response()->json(['error' => MarkedText::of((string) $result['error'])], 422);
             }
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
             Cache::forget("legislature.{$legislature_id}.mass_running");
             Cache::forget("legislature.{$legislature_id}.mass_progress");
-            return response()->json(['error' => __('Auto-composite failed: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Auto-composite failed: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         $this->publishMassProgress($legislature_id, [
             'completed'    => 1,
             'phase'        => 'done',
-            'phase_label'  => __('Autoseed complete: :count districts created', ['count' => $result['districts_created']]),
+            'phase_label'  => StoredText::of('Autoseed complete: :count districts created', ['count' => $result['districts_created']]),
         ]);
 
         // Invalidate revealed.geojson cache — autoComposite creates/replaces districts.
@@ -2975,7 +2977,7 @@ class LegislatureController extends Controller
             'phase_current'    => 0,
             'phase_total'      => 0,
             'phase'            => 'queued',
-            'phase_label'      => __('Queued — waiting for worker'),
+            'phase_label'      => StoredText::of('Queued — waiting for worker'),
         ], reset: true);
 
         // Dispatch to Horizon. The job's timeout is 7200 s (2 h) which
@@ -3062,7 +3064,7 @@ class LegislatureController extends Controller
             ->whereNull('deleted_at')
             ->first();
         if (!$leg) {
-            throw new \RuntimeException("Legislature {$legislature_id} not found");
+            throw new \RuntimeException(__('Legislature :legislature_id not found', ['legislature_id' => $legislature_id]));
         }
 
         $clearExisting = str_ends_with($operationScope, '_all');
@@ -3129,7 +3131,7 @@ class LegislatureController extends Controller
             'started_at'    => $runStartedAt,
             'current_scope' => $scopeNames[$scopeIds[0] ?? null] ?? null,
             'phase'         => 'starting',
-            'phase_label'   => __('Starting mass-reseed sweep'),
+            'phase_label'   => StoredText::of('Starting mass-reseed sweep'),
         ]);
 
         // Per-scope commits: each scope commits independently so partial
@@ -3152,7 +3154,7 @@ class LegislatureController extends Controller
                 $halted = true;
                 $this->publishMassProgress($legislature_id, [
                     'phase'       => 'halted',
-                    'phase_label' => __('Halted by operator after :done/:total scopes', ['done' => $scopesProcessed, 'total' => $totalScopes]),
+                    'phase_label' => StoredText::of('Halted by operator after :done/:total scopes', ['done' => $scopesProcessed, 'total' => $totalScopes]),
                     'completed'   => $scopeIdx,
                 ]);
                 break;
@@ -3200,8 +3202,8 @@ class LegislatureController extends Controller
                 'total'            => $totalScopes,
                 'phase'            => 'scope_start',
                 'phase_label'      => ($leafCtx !== null
-                    ? __('Line-splitting scope: :name (:budget seats, :template)', ['name' => $scopeNames[$sid] ?? $sid, 'budget' => $leafCtx['budget'], 'template' => $lineTemplate])
-                    : __('Starting scope: :name', ['name' => $scopeNames[$sid] ?? $sid])),
+                    ? StoredText::of('Line-splitting scope: :name (:budget seats, :template)', ['name' => $scopeNames[$sid] ?? $sid, 'budget' => $leafCtx['budget'], 'template' => $lineTemplate])
+                    : StoredText::of('Starting scope: :name', ['name' => $scopeNames[$sid] ?? $sid])),
                 'phase_current'    => 0,
                 'phase_total'      => 0,
                 'scope_started_at' => $scopeStart,
@@ -3246,10 +3248,10 @@ class LegislatureController extends Controller
                     if ($leafScopeTx) {
                         DB::rollBack();
                     }
-                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . $e->getMessage();
+                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . MarkedText::of($e->getMessage());
                     $this->publishMassProgress($legislature_id, [
                         'phase'       => 'scope_failed',
-                        'phase_label' => __('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => $e->getMessage()]),
+                        'phase_label' => StoredText::of('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => MarkedText::stored($e->getMessage())]),
                     ]);
                 }
                 continue;
@@ -3309,16 +3311,16 @@ class LegislatureController extends Controller
                     $legislature_id, $leg, $sid, $clearExisting, $seatBudget, $mapId
                 );
                 if ($result['error'] !== null) {
-                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . $result['error'];
+                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . MarkedText::of((string) $result['error']);
                 } else {
                     $totalCreated    += $result['districts_created'];
                     $scopesProcessed++;
                 }
             } catch (\Throwable $e) {
-                $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . $e->getMessage();
+                $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . MarkedText::of($e->getMessage());
                 $this->publishMassProgress($legislature_id, [
                     'phase'       => 'scope_failed',
-                    'phase_label' => __('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => $e->getMessage()]),
+                    'phase_label' => StoredText::of('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => MarkedText::stored($e->getMessage())]),
                 ]);
             }
         }
@@ -3362,10 +3364,10 @@ class LegislatureController extends Controller
             'completed'   => $halted ? $scopesProcessed : $totalScopes,
             'phase'       => $halted ? 'halted' : 'sweep_done',
             'phase_label' => $halted
-                ? __('Halted by operator: :done/:total scopes complete, :created districts', ['done' => $scopesProcessed, 'total' => $totalScopes, 'created' => $totalCreated])
+                ? StoredText::of('Halted by operator: :done/:total scopes complete, :created districts', ['done' => $scopesProcessed, 'total' => $totalScopes, 'created' => $totalCreated])
                 : ($stalePurged > 0
-                    ? __('Sweep complete: :done/:total scopes, :created districts, :purged stale purged', ['done' => $scopesProcessed, 'total' => $totalScopes, 'created' => $totalCreated, 'purged' => $stalePurged])
-                    : __('Sweep complete: :done/:total scopes, :created districts', ['done' => $scopesProcessed, 'total' => $totalScopes, 'created' => $totalCreated])),
+                    ? StoredText::of('Sweep complete: :done/:total scopes, :created districts, :purged stale purged', ['done' => $scopesProcessed, 'total' => $totalScopes, 'created' => $totalCreated, 'purged' => $stalePurged])
+                    : StoredText::of('Sweep complete: :done/:total scopes, :created districts', ['done' => $scopesProcessed, 'total' => $totalScopes, 'created' => $totalCreated])),
         ]);
 
         // Clean up the recorded backend PID — we're done, no further halts apply.
@@ -3472,8 +3474,8 @@ class LegislatureController extends Controller
         $this->publishMassProgress($legislature_id, [
             'phase'       => 'halted',
             'phase_label' => $terminated
-                ? __('Halted by operator (terminated stuck query)')
-                : __('Halted by operator.'),
+                ? StoredText::of('Halted by operator (terminated stuck query)')
+                : StoredText::of('Halted by operator.'),
         ]);
 
         return response()->json([
@@ -3668,7 +3670,7 @@ class LegislatureController extends Controller
             DB::rollBack();
             Cache::forget("legislature.{$legislature_id}.mass_running");
             Cache::forget("legislature.{$legislature_id}.mass_progress");
-            return response()->json(['error' => __('Mass disband failed: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Mass disband failed: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         Cache::forget("legislature.{$legislature_id}.mass_running");
@@ -3703,8 +3705,18 @@ class LegislatureController extends Controller
         return response()->json([
             'running'        => (bool) Cache::get("legislature.{$legislature_id}.mass_running", false),
             'autoscale_busy' => $autoscaleBusy,
-            'mass_progress'  => Cache::get("legislature.{$legislature_id}.mass_progress"),
+            'mass_progress'  => $this->progressForReader(Cache::get("legislature.{$legislature_id}.mass_progress")),
         ]);
+    }
+
+    /** The run writes its progress line with no reader. The line is said here in the language of the person who looks. */
+    private function progressForReader(mixed $progress): mixed
+    {
+        if (is_array($progress) && isset($progress['phase_label'])) {
+            $progress['phase_label'] = MarkedText::of(StoredText::read((string) $progress['phase_label']));
+        }
+
+        return $progress;
     }
 
     // ── District map management ───────────────────────────────────────────────
@@ -3872,7 +3884,7 @@ class LegislatureController extends Controller
             return response()->json(['error' => __('Map not found')], 404);
         }
 
-        $newName  = substr(trim($request->input('name', 'Copy of ' . $map->name)), 0, 120);
+        $newName  = substr(trim($request->input('name', __('Copy of :name', ['name' => $map->name]))), 0, 120);
         $newMapId = (string) Str::uuid();
         $now      = now();
         $idMap    = [];   // old district id → new district id
@@ -4008,7 +4020,7 @@ class LegislatureController extends Controller
         } catch (\Throwable $e) {
             // Surface the real reason as JSON — an uncaught throw here rendered
             // as a bare 500 the mapper could only report as "network error".
-            return response()->json(['error' => __('Failed to copy map: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to copy map: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         return response()->json([

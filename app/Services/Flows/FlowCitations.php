@@ -157,7 +157,7 @@ final class FlowCitations
         [$article, $section] = array_pad(explode('.', $src['article'], 2), 2, null);
 
         return ['article' => $article, 'section' => $section !== null ? (int) $section : null,
-            'name' => $this->articles()[$src['article']], 'line' => $src['line'],
+            'name' => __($this->articles()[$src['article']]), 'line' => $src['line'],
             // Work row W-0965: the words of the section (or of the clauses the note names), from the committed text file.
             'text' => $this->words($src['article'], $src['clause'] ?? null)];
     }
@@ -241,7 +241,7 @@ final class FlowCitations
             [$article, $section] = array_pad(explode('.', $ref, 2), 2, null);
 
             return [['kind' => 'founding', 'article' => $article, 'section' => $section !== null ? (int) $section : null,
-                'name' => $this->articles()[$ref], 'advisory' => true]];
+                'name' => __($this->articles()[$ref]), 'advisory' => true]];
         }
         if ($kind === 'setting') {
             return [$this->setting($ref, $subject)];
@@ -338,7 +338,7 @@ final class FlowCitations
         return $place !== null ? (string) $place : null;
     }
 
-    /** @return array<string, string> article or section => its name */
+    /** @return array<string, string> article or section => its English name. Where a person reads it, it goes through __(). */
     public function articles(): array
     {
         if ($this->articles === null) {

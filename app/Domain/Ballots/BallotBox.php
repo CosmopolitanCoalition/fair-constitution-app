@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use App\Services\Federation\Copy\MeshCopyBatches;
 use App\Support\DemoMode;
+use App\Support\StatusWords;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -157,7 +158,7 @@ class BallotBox
             // constitutionally; the box refuses out-of-window writes too.
             if ($election->status !== Election::STATUS_RANKED_OPEN) {
                 throw new ConstitutionalViolation(
-                    "Referendum ballots may only be committed while the ranked window is open (election status: {$election->status}).",
+                    __('Referendum ballots may only be committed while the ranked window is open (election status: :status).', ['status' => StatusWords::word($election->status)]),
                     'Art. II §6'
                 );
             }
@@ -311,7 +312,7 @@ class BallotBox
         // even when called directly.
         if ($election->status !== Election::STATUS_RANKED_OPEN) {
             throw new ConstitutionalViolation(
-                "Ballots may only be committed while the ranked window is open (election status: {$election->status}).",
+                __('Ballots may only be committed while the ranked window is open (election status: :status).', ['status' => StatusWords::word($election->status)]),
                 'Art. II §2'
             );
         }

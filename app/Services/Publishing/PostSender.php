@@ -5,6 +5,7 @@ namespace App\Services\Publishing;
 use App\Jobs\Publishing\SendOutsidePostJob;
 use App\Models\User;
 use App\Services\Media\Board\ContentBoardFeed;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -92,6 +93,14 @@ class PostSender
         if ($row === null) {
             return 'skipped';
         }
+
+        // Lane reader-language: a queue worker sends the post. A reason it was not sent is in the language of the person who approved it.
+        return ReaderLanguage::as((string) $row->approved_by, fn () => $this->sendClaimed($id, $row));
+    }
+
+    /** The post is claimed: every condition is checked again, then it goes to the platform. */
+    private function sendClaimed(string $id, object $row): string
+    {
         $draft = PostDraft::fromRow($row);
         $approverId = (string) $row->approved_by;
 
@@ -159,14 +168,15 @@ class PostSender
      */
     public function stopStale(): int
     {
-        $rows = DB::table(OutsidePosts::TABLE)->where('state', 'sending')->where('lease_until', '<', now())->limit(100)->pluck('id');
+        $rows = DB::table(OutsidePosts::TABLE)->where('state', 'sending')->where('lease_until', '<', now())->limit(100)->pluck('approved_by', 'id');
         $n = 0;
-        foreach ($rows as $id) {
+        foreach ($rows as $id => $approvedBy) {
+            [$failure, $line] = ReaderLanguage::as($approvedBy, fn () => [__('The send stopped before the platform answered. Look on the platform before you approve it again.'),
+                __('The send stopped before the platform answered.')]);
             $n += DB::table(OutsidePosts::TABLE)->where('id', $id)->where('state', 'sending')->where('lease_until', '<', now())->update([
-                'state' => 'failed', 'lease_until' => null, 'updated_at' => now(),
-                'failure' => __('The send stopped before the platform answered. Look on the platform before you approve it again.'),
+                'state' => 'failed', 'lease_until' => null, 'updated_at' => now(), 'failure' => $failure,
             ]);
-            $this->posts->event((string) $id, null, 'failed', __('The send stopped before the platform answered.'));
+            $this->posts->event((string) $id, null, 'failed', $line);
         }
 
         return $n;

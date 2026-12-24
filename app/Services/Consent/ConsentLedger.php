@@ -1196,7 +1196,7 @@ class ConsentLedger
     {
         $name = Schema::hasTable('instance_settings') ? (string) DB::table('instance_settings')->whereNull('deleted_at')->value('instance_name') : '';
 
-        return trim($name) !== '' ? mb_substr(trim($name), 0, 160) : 'This community';
+        return trim($name) !== '' ? mb_substr(trim($name), 0, 160) : __('This community');
     }
 
     private function storeName(string $type, string $id): ?string

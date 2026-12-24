@@ -135,12 +135,29 @@ screen_code() {
 # screen_ready_code CODE: any HTTP answer below 500 means the server runs. 000 and 5xx mean not ready.
 screen_ready_code() { case "$1" in [1-4][0-9][0-9]) return 0 ;; esac; return 1; }
 
+# screen_word KEY "fallback": a line of the start page in the language of this box. SCREEN_WORDS is a
+# setup_text file (scripts/i18n/installer_text.mjs makes one for each language); the caller names it.
+# With no file, or no line for KEY, the English text is used. The three signs of HTML are escaped.
+screen_word() {
+  _sw=""
+  if [ -n "${SCREEN_WORDS:-}" ] && [ -f "$SCREEN_WORDS" ]; then
+    _sw=$(grep -m1 "^$1=" "$SCREEN_WORDS" 2>/dev/null | tr -d '\r' || true); _sw="${_sw#*=}"
+  fi
+  printf '%s' "${_sw:-$2}" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+# screen_words_are NAME DEFAULT: the first lines of a language file say "# lang=es" and "# dir=ltr".
+screen_words_are() {
+  _sa=$(sed -n "s/^# $1=\([A-Za-z-]*\).*/\1/p" "${SCREEN_WORDS:-/dev/null}" 2>/dev/null | head -n 1)
+  printf '%s' "${_sa:-$2}"
+}
+
 # screen_starting_url: the local starting page as a data address. It needs no file and no network,
 # and the browser rules of the display (no file addresses) do not block it.
 screen_starting_url() {
-  html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>This box is starting</title>
+  _su_title=$(screen_word S0_1_screen_starting "This box is starting")
+  html='<!doctype html><html lang="'"$(screen_words_are lang en)"'" dir="'"$(screen_words_are dir ltr)"'"><head><meta charset="utf-8"><title>'"$_su_title"'</title>
 <style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#0d1117;color:#e6edf3;font:1.6rem/1.5 system-ui,sans-serif;text-align:center}h1{font-size:2.6rem;margin:0 0 1rem}p{margin:.4rem 2rem;color:#9da7b3}</style>
-</head><body><main><h1>This box is starting</h1><p>The screen opens by itself when the box is ready.</p><p>This can take some minutes after a power cut.</p></main></body></html>'
+</head><body><main><h1>'"$_su_title"'</h1><p>'"$(screen_word S0_1_screen_opens "The screen opens by itself when the box is ready.")"'</p><p>'"$(screen_word S0_1_screen_wait "This can take some minutes after a power cut.")"'</p></main></body></html>'
   printf 'data:text/html;charset=utf-8;base64,%s' "$(printf '%s' "$html" | base64 | tr -d '\n')"
 }
 

@@ -29,13 +29,13 @@ final class MyRepresentatives
     {
         $user = $this->places->person($userId);
         if ($user === null || $this->places->of($userId) === []) {
-            return PersonPlaces::missing('who represents you');
+            return PersonPlaces::missing('representatives');
         }
         $resolved = $this->resolver->resolve($user);
         $rows = $resolved['members'];
         // Chambers where the person's district is not resolved: a count, never a roster.
-        $unresolved = array_map(fn (array $c) => '- '.((string) ($c['jurisdiction']['name'] ?? 'A chamber above you')).': '.$c['members']
-            .' members, your district is not resolved. Page: '.$c['href'], $resolved['chambers']);
+        $unresolved = array_map(fn (array $c) => '- '.trans_choice('{1} :place: :count member, your district is not resolved. Page: :href|[2,*] :place: :count members, your district is not resolved. Page: :href', (int) $c['members'],
+            ['place' => (string) ($c['jurisdiction']['name'] ?? __('A chamber above you')), 'count' => $c['members'], 'href' => $c['href']]), $resolved['chambers']);
         if ($rows === []) {
             $text = $unresolved === []
                 ? __('No representative is seated for the places you live in yet. Page: :page', ['page' => self::PAGE])
@@ -48,9 +48,9 @@ final class MyRepresentatives
         $groups = [];
         foreach ($rows as $row) {
             $key = $row['legislature_id'].'|'.($row['seat_type'] ?? 'a');
-            $groups[$key] ??= ['legislature_id' => $row['legislature_id'], 'place' => (string) ($row['jurisdiction']['name'] ?? 'Your community'),
+            $groups[$key] ??= ['legislature_id' => $row['legislature_id'], 'place' => (string) ($row['jurisdiction']['name'] ?? __('Your community')),
                 'chamber' => ($row['seat_type'] ?? 'a') === 'b' ? 'B' : 'A', 'members' => []];
-            $groups[$key]['members'][] = ['member_id' => $row['member_id'], 'name' => (string) ($row['name'] ?? 'A member'), 'is_speaker' => (bool) $row['is_speaker']];
+            $groups[$key]['members'][] = ['member_id' => $row['member_id'], 'name' => (string) ($row['name'] ?? __('A member')), 'is_speaker' => (bool) $row['is_speaker']];
         }
 
         $lines = [];
@@ -63,9 +63,10 @@ final class MyRepresentatives
 
                 continue;
             }
-            $names = array_map(fn (array $m) => $m['name'].($m['is_speaker'] ? ' (speaker)' : ''), array_slice($g['members'], 0, self::NAME_CAP));
+            $names = array_map(fn (array $m) => $m['is_speaker'] ? __(':name (speaker)', ['name' => $m['name']]) : $m['name'], array_slice($g['members'], 0, self::NAME_CAP));
             $more = count($g['members']) - count($names);
-            $lines[] = '- '.$g['place'].', chamber '.$g['chamber'].': '.implode(', ', $names).($more > 0 ? ' and '.$more.' more' : '').'.';
+            $facts = ['place' => $g['place'], 'chamber' => $g['chamber'], 'names' => implode(', ', $names), 'more' => $more];
+            $lines[] = '- '.($more > 0 ? __(':place, chamber :chamber: :names and :more more.', $facts) : __(':place, chamber :chamber: :names.', $facts));
         }
         if ($left > 0) {
             $lines[] = __('The page lists the chambers of your other places.');

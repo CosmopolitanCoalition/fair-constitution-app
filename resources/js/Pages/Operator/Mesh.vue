@@ -92,6 +92,13 @@ const RELATION_GLOSS = {
     host: t('c_operator_pages.mesh.relation_host', 'the box we joined under'),
     mirror: t('c_operator_pages.mesh.relation_mirror', 'holds no place’s home copy here, still a full peer for reads and forwarded writes'),
 };
+/* Read at each draw, so the word follows a change of language. */
+const RELATION_WORD = {
+    sovereign: () => t('c_operator_pages.mesh.relation_word_sovereign', 'sovereign'),
+    host: () => t('c_operator_pages.mesh.relation_word_host', 'host'),
+    mirror: () => t('c_operator_pages.mesh.relation_word_mirror', 'mirror'),
+};
+const relationWord = (relation) => RELATION_WORD[relation ?? 'sovereign']?.() ?? relation;
 const relationGloss = (relation) => RELATION_GLOSS[relation] ?? '';
 
 const GATE_TONE = { pass: 'success', warn: 'warning', fail: 'danger' };
@@ -222,8 +229,8 @@ const syncColumns = [
                         </StatusBadge>
                     </template>
                     <template #cell-relation="{ row }">
-                        <Hint :text="relationGloss(row.relation) || ''" :label="row.relation ?? 'sovereign'">
-                            <span class="relation-chip" data-no-i18n>{{ row.relation ?? 'sovereign' }}</span>
+                        <Hint :text="relationGloss(row.relation) || ''" :label="relationWord(row.relation)">
+                            <span class="relation-chip">{{ relationWord(row.relation) }}</span>
                         </Hint>
                     </template>
                     <template #cell-version="{ row }">

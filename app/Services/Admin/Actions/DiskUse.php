@@ -15,7 +15,7 @@ class DiskUse extends AdminAction
 
     public function name(): string
     {
-        return 'Show disk use';
+        return __('Show disk use');
     }
 
     public function description(): string

@@ -194,7 +194,7 @@ final class PracticeProver
                 $tell($line);
             }
         };
-        $scenario = is_string($def['practice'] ?? null) ? $this->scenarios->get($def['practice']) : null;
+        $scenario = is_string($def['practice'] ?? null) ? $this->scenarios->play($def['practice']) : null;
         $walks = array_values(array_filter((array) ($scenario['prove'] ?? []), 'is_array'));
         if ($scenario === null || $walks === []) {
             $say('-', '-', 'flow', false, 'The scenario of this flow lists no proof walk (`prove`).', microtime(true));
@@ -249,8 +249,8 @@ final class PracticeProver
             }
         };
         $plan = app(\App\Services\Flows\Tour\FlowTour::class);
-        $scenario = is_string($def['practice'] ?? null) ? $this->scenarios->get($def['practice']) : null;
-        $walks = $plan->walks($def);
+        $scenario = is_string($def['practice'] ?? null) ? $this->scenarios->play($def['practice']) : null;
+        $walks = array_map(Scenarios::walkWords(...), $plan->walks($def));
         if ($scenario === null || $walks === []) {
             $say('-', '-', 'flow', false, 'The scenario of this flow lists no proof walk (`prove`): the tour cannot play it.', microtime(true));
 

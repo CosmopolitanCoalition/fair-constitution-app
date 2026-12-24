@@ -207,20 +207,21 @@ class TimerWords
         $s = $seconds % 60;
         $parts = [];
         if ($h > 0) {
-            $parts[] = $h.' '.($h === 1 ? 'hour' : 'hours');
+            $parts[] = trans_choice('{1} :count hour|[2,*] :count hours', $h, ['count' => $h]);
         }
         if ($m > 0) {
-            $parts[] = $m.' '.($m === 1 ? 'minute' : 'minutes');
+            $parts[] = trans_choice('{1} :count minute|[2,*] :count minutes', $m, ['count' => $m]);
         }
         // Seconds are said only when less than ten minutes are left, so a long timer is read in a short sentence.
         if ($s > 0 && $seconds < 600) {
-            $parts[] = $s.' '.($s === 1 ? 'second' : 'seconds');
+            $parts[] = trans_choice('{1} :count second|[2,*] :count seconds', $s, ['count' => $s]);
         }
         if ($parts === []) {
-            return $seconds > 0 ? $seconds.' seconds' : 'no time';
+            return __('no time');
         }
 
-        return count($parts) === 1 ? $parts[0] : implode(', ', array_slice($parts, 0, -1)).' and '.$parts[count($parts) - 1];
+        // Never three parts: seconds are said only below ten minutes.
+        return count($parts) === 1 ? $parts[0] : __(':first and :last', ['first' => $parts[0], 'last' => $parts[1]]);
     }
 
     /** The length of a timer as a name: "10 minute", "1 hour 30 minute". */
@@ -231,13 +232,13 @@ class TimerWords
         $s = $seconds % 60;
         $parts = [];
         if ($h > 0) {
-            $parts[] = $h.' hour';
+            $parts[] = __(':count hour', ['count' => $h]);
         }
         if ($m > 0) {
-            $parts[] = $m.' minute';
+            $parts[] = __(':count minute', ['count' => $m]);
         }
         if ($s > 0 || $parts === []) {
-            $parts[] = $s.' second';
+            $parts[] = __(':count second', ['count' => $s]);
         }
 
         return implode(' ', $parts);

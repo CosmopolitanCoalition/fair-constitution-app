@@ -39,7 +39,7 @@
                     "value": "yes"
                 },
                 "helper-find": {
-                    "name": "Sample"
+                    "name": "Sample helper"
                 },
                 "helper-who": {
                     "id": "read.helper-who.items.0.id",

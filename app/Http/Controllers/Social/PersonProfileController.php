@@ -299,7 +299,7 @@ class PersonProfileController extends Controller
         $space = $this->findDirect($me, $user);
 
         if ($space === null) {
-            $space = $this->rooms->create($me, 'Direct message');
+            $space = $this->rooms->create($me, __('Direct message'));
             $this->rooms->admit($space, $user);
         }
 

@@ -738,6 +738,7 @@
   "executive_home.advisory_gloss": "Steps in, in rank order, if the office vacates: the popular count, not an appointment, decides succession (sequential exclusion · Art. III §3).",
   "executive_home.advisory_heading": "Advisory",
   "executive_home.all_departments": "All {count} department{s} →",
+  "executive_home.all_departments_n": "All {count} department → | All {count} departments →",
   "executive_home.chamber_record": "chamber record →",
   "executive_home.chamber_super_eyebrow": "The chamber supermajority",
   "executive_home.constituted_chip": "delegated by default · converts only by dual supermajority · Art. III §2 to 3",
@@ -817,6 +818,7 @@
   "judiciary_home.filed_by_member": "filed by a member of the source legislature (R-09)",
   "judiciary_home.intro": "An independent court serving this jurisdiction and its constituents. Created by supermajority act of the legislature; judges nominated by the constituent jurisdictions in equal numbers (or the judicial committee as fallback) and confirmed by consent vote. Appointed is the default kind of court: converting it to an elected court takes two separate supermajorities.",
   "judiciary_home.judges_on_bench": "{count} judge{s} on the bench",
+  "judiciary_home.judges_on_bench_n": "{count} judge on the bench | {count} judges on the bench",
   "judiciary_home.lifecycle_before": "One judiciary row per jurisdiction with a legislature: the same row evolves through its lifecycle (Art. IV §1 to §3). There is no per-case entity behind this surface; cases live on the",
   "judiciary_home.lifecycle_eyebrow": "Judiciary lifecycle · ESM-18",
   "judiciary_home.lifecycle_title": "Judiciary lifecycle",
@@ -827,6 +829,7 @@
   "judiciary_home.nomination_cite": "Constituent jurisdictions nominate equal numbers; judicial committee as fallback · Art. IV §2",
   "judiciary_home.nomination_heading": "Nomination",
   "judiciary_home.nomination_intro": "This court's {count} seat{s} were nominated by {mode}.",
+  "judiciary_home.nomination_intro_n": "This court's {count} seat was nominated by {mode}. | This court's {count} seats were nominated by {mode}.",
   "judiciary_home.nomination_intro_after": "Equal numbers from each constituent jurisdiction are mandatory; where a constituent declines, the legislature's judicial committee supplies the nomination in its stead.",
   "judiciary_home.panel_caption": "Panel size by case severity",
   "judiciary_home.panels_cite": "Panels of at least 3, odd, scaled to severity; full court for major constitutional questions · Art. IV §4 · CLK-16, elected judges (if converted) run in groups of at least {min} · Art. IV §4 · CLK-15",
@@ -1245,5 +1248,6 @@
   "maps.send_org": "Record the map",
   "maps.open_org": "Areas where the organization works",
   "maps.open_legislature": "Maps of the legislature",
-  "maps.open_place": "Municipal areas of the place"
+  "maps.open_place": "Municipal areas of the place",
+  "org_detail.job_applications_n": "· {count} application | · {count} applications"
 }

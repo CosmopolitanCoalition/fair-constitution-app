@@ -12,7 +12,7 @@ class VerticalCutJob extends CutJob
 {
     public function label(): string
     {
-        return 'Cut a vertical variant (9:16)';
+        return __('Cut a vertical variant (9:16)');
     }
 
     protected function kindId(): string

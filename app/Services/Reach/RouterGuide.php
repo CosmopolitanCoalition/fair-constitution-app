@@ -2,9 +2,12 @@
 
 namespace App\Services\Reach;
 
+use App\Support\Words;
+
 /**
  * Lane S2 (wn-reach-check) - the list of known routers and providers (resources/reach/routers.json)
- * and the choice of the entry that fits what the check found.
+ * and the choice of the entry that fits what the check found. The file holds English. An entry
+ * handed out has its name, steps and notes in the language of the person.
  */
 class RouterGuide
 {
@@ -120,12 +123,12 @@ class RouterGuide
             }
             foreach ($words as $w) {
                 if ($text !== '' && str_contains($text, strtolower((string) $w))) {
-                    return $e + ['matched' => true];
+                    return self::worded($e) + ['matched' => true];
                 }
             }
         }
 
-        return ($generic ?? ['id' => 'generic', 'kind' => 'router', 'name' => 'Router', 'steps' => [], 'notes' => []]) + ['matched' => false];
+        return self::worded($generic ?? ['id' => 'generic', 'kind' => 'router', 'name' => __('Router'), 'steps' => [], 'notes' => []]) + ['matched' => false];
     }
 
     /** @return array<string, mixed>|null the provider entry for a sign */
@@ -133,11 +136,17 @@ class RouterGuide
     {
         foreach ($this->entries() as $e) {
             if (($e['kind'] ?? null) === 'provider' && in_array($sign, (array) ($e['match']['signs'] ?? []), true)) {
-                return $e;
+                return self::worded($e);
             }
         }
 
         return null;
+    }
+
+    /** An entry with its text in the language of the person. The ids and the match words stay. */
+    private static function worded(array $entry): array
+    {
+        return Words::of($entry, ['name', 'open_ports', 'tunnel', 'notes']);
     }
 
     /**
@@ -148,7 +157,7 @@ class RouterGuide
      */
     public function fill(array $steps, ?string $box, ?string $gateway): array
     {
-        $fb = (array) ($this->data()['fallbacks'] ?? []);
+        $fb = Words::of((array) ($this->data()['fallbacks'] ?? []));
         $values = ['{box}' => $box ?? (string) ($fb['box'] ?? ''), '{gateway}' => $gateway ?? (string) ($fb['gateway'] ?? '')];
 
         return array_values(array_map(fn ($s) => strtr((string) $s, $values), $steps));

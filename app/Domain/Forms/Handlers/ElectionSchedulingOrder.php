@@ -215,7 +215,7 @@ class ElectionSchedulingOrder implements FormHandler
                 }
 
                 throw new ConstitutionalViolation(
-                    "F-ELB-001 requires {$key} (ISO-8601, UTC).",
+                    __('F-ELB-001 requires :key (ISO-8601, UTC).', ['key' => $key]),
                     'Art. II §2'
                 );
             }
@@ -327,7 +327,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if ($dates['finalist_cutoff_at']->lessThan($dates['approval_opens_at']->addDays($approvalMinDays))) {
             throw new ConstitutionalViolation(
-                "finalist_cutoff_at must be at least approval_min_days ({$approvalMinDays}) after approval_opens_at.",
+                __('finalist_cutoff_at must be at least approval_min_days (:days) after approval_opens_at.', ['days' => $approvalMinDays]),
                 'Art. II §2 · as implemented'
             );
         }

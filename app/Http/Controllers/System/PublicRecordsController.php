@@ -373,7 +373,7 @@ class PublicRecordsController extends Controller
 
         return [
             'type'  => $record->subject_type,
-            'label' => str_replace('_', ' ', (string) $record->subject_type),
+            'label' => \App\Support\CodeWords::of((string) $record->subject_type),
             'href'  => $href,
         ];
     }

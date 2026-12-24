@@ -23,6 +23,8 @@ use Tests\TestCase;
  */
 class NodeBundlesTest extends TestCase
 {
+    use \Tests\Support\MadeUpLanguage;
+
     /** What the pretend connected service answers to a test call. */
     public static array $pingAnswer = ['ok' => true, 'message' => 'Folder is readable.'];
 
@@ -275,5 +277,25 @@ class NodeBundlesTest extends TestCase
         $this->act($dana, 'tasks_notes', 'block')->assertStatus(422);
         $this->act($dana, 'tasks_notes', 'destroy')->assertStatus(422);
         $this->assertSame(0, DB::table('node_bundles')->count());
+    }
+
+    /** Wave R: each line of the check is a sentence in the language of the reader. */
+    public function test_the_check_answers_in_the_language_of_the_reader(): void
+    {
+        $dana = $this->person('dana@example.test');
+        $uid = (string) $dana->id;
+        $this->act($dana, 'home_media', 'install')->assertOk();
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'provider' => 'media', 'enabled' => true,
+            'config' => json_encode(['root_path' => '/srv/media']), 'created_at' => now(), 'updated_at' => now()]);
+        self::$pingAnswer = ['ok' => true, 'message' => ''];
+        $this->inXx();
+        $check = app(\App\Services\Node\Bundles::class)->check($uid, 'home_media')[0];
+        $this->assertContains('xx xx Media library answers.', $check['works']);
+        foreach ($check['works'] as $line) {
+            $this->assertStringStartsWith('xx ', $line);
+        }
+        self::$pingAnswer = ['ok' => false, 'message' => ''];
+        $check = app(\App\Services\Node\Bundles::class)->check($uid, 'home_media')[0];
+        $this->assertSame('xx Connected services', collect($check['missing'])->firstWhere('kind', 'service')['links'][0]['name']);
     }
 }

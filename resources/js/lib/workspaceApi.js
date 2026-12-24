@@ -1,4 +1,5 @@
 import { csrfFetch } from '@/lib/csrf';
+import { say } from '@/lib/say.js';
 
 /** One call to the signed-in user's workspace API. Throws an Error carrying the server's message. */
 export async function wapi(path, method = 'GET', data = null) {
@@ -9,7 +10,7 @@ export async function wapi(path, method = 'GET', data = null) {
         : await csrfFetch(`/workspace/api${path}`, options);
     if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        throw new Error(body.message || `Request failed (${response.status})`);
+        throw new Error(body.message || say('c_pagewords.request_failed', 'Request failed ({status})', { status: response.status }));
     }
     return response.status === 204 ? null : response.json();
 }

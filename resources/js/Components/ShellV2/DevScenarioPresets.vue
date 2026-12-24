@@ -57,9 +57,9 @@ async function run(preset) {
     error.value = '';
     try {
         const r = await csrfFetch(`/dev/scenario/${preset.id}`, { method: 'POST' });
-        if (r.status === 404) throw new Error('route not available in this build');
+        if (r.status === 404) throw new Error(t('c_shell_components.dev_clock_controls.err_no_route', 'route not available in this build'));
         const data = await r.json();
-        if (!r.ok) throw new Error(data?.error || `queue failed (${r.status})`);
+        if (!r.ok) throw new Error(data?.error || t('c_shell_components.dev_scenario_presets.err_status', { status: r.status }));
         await poll();
     } catch (e) {
         error.value = e?.message || t('c_shell_components.dev_scenario_presets.err_queue', 'Could not queue the scenario.');

@@ -29,8 +29,8 @@ final class BoxWorlds
         }
 
         return match ($make) {
-            'box-link' => $this->link($for, (string) ($with['name'] ?? 'Sample box')),
-            'box-peer-link' => $this->peerLink($for, (string) ($with['name'] ?? 'Sample box')),
+            'box-link' => $this->link($for, (string) ($with['name'] ?? __('Sample box'))),
+            'box-peer-link' => $this->peerLink($for, (string) ($with['name'] ?? __('Sample box'))),
         };
     }
 
@@ -68,7 +68,7 @@ final class BoxWorlds
         $id = $key('link');
         DB::table('peer_links')->insert([
             'id' => $id, 'wire_id' => $key('wire'), 'join_request_id' => $key('request'), 'direction' => 'incoming', 'kind' => 'community',
-            'target_label' => 'This box', 'requester_name' => $name, 'peer_server_id' => $key('server'), 'peer_name' => $name,
+            'target_label' => __('This box'), 'requester_name' => $name, 'peer_server_id' => $key('server'), 'peer_name' => $name,
             'scopes' => json_encode(['members']), 'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
         ]);
 

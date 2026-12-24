@@ -220,7 +220,7 @@ final class FlowMapper
             $kind = is_string($s['kind'] ?? null) ? $s['kind'] : '';
             $mapped = $this->mapStep($kind, $s, $n, $link);
             if (is_string($mapped)) {
-                $this->marked('Step '.$n.' was '.$mapped, $id);
+                $this->marked($mapped, $id);
 
                 continue;
             }
@@ -237,33 +237,32 @@ final class FlowMapper
     }
 
     /**
-     * One step of the package form. Returns the routine step without its id, or the words for what
-     * it was (after "Step n was ") when it cannot be mapped.
+     * One step of the package form. Returns the routine step without its id, or the sentence
+     * that says what it was when it cannot be mapped.
      *
      * @param  array<string, mixed>  $s
      * @return array<string, mixed>|string
      */
     private function mapStep(string $kind, array $s, int $n, \Closure $link): array|string
     {
-        $where = 'step '.$n;
         switch ($kind) {
             case 'say':
             case 'notice':
             case 'stop':
-                $text = $this->scrub->sentence(self::str($s['text'] ?? ''), $where.', the words');
+                $text = $this->scrub->sentence(self::str($s['text'] ?? ''), __('step :count, the words', ['count' => $n]));
                 if ($kind !== 'stop' && $text === '') {
-                    return 'a step with no words.';
+                    return __('Step :count was a step with no words.', ['count' => $n]);
                 }
 
-                return ['kind' => $kind, 'label' => ['say' => __('Say'), 'notice' => 'Send a notice', 'stop' => 'Stop'][$kind]] + ($text === '' ? [] : ['text' => $text]);
+                return ['kind' => $kind, 'label' => ['say' => __('Say'), 'notice' => __('Send a notice'), 'stop' => __('Stop')][$kind]] + ($text === '' ? [] : ['text' => $text]);
             case 'events':
             case 'tasks_due':
             case 'mail_count':
                 return ['kind' => $kind];
             case 'add_task':
-                $text = $this->scrub->sentence(self::str($s['text'] ?? ''), $where.', the task');
+                $text = $this->scrub->sentence(self::str($s['text'] ?? ''), __('step :count, the task', ['count' => $n]));
 
-                return $text === '' ? 'a task with no words.' : ['kind' => 'add_task', 'text' => $text];
+                return $text === '' ? __('Step :count was a task with no words.', ['count' => $n]) : ['kind' => 'add_task', 'text' => $text];
             case 'wait':
                 if (isset($s['minutes']) && (is_int($s['minutes']) || (is_string($s['minutes']) && ctype_digit($s['minutes'])))) {
                     return ['kind' => 'wait', 'minutes' => max(1, (int) $s['minutes']), 'label' => __('Wait')];
@@ -272,74 +271,74 @@ final class FlowMapper
                     return ['kind' => 'wait', 'until' => $s['until'], 'label' => __('Wait')];
                 }
 
-                return 'a wait with no number of minutes and no time of day.';
+                return __('Step :count was a wait with no number of minutes and no time of day.', ['count' => $n]);
             case 'set':
                 $name = self::str($s['name'] ?? '');
                 if (! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name)) {
-                    return 'a value with a name this box does not read.';
+                    return __('Step :count was a value with a name this box does not read.', ['count' => $n]);
                 }
                 if (is_string($s['from'] ?? null)) {
-                    return FlowExpression::checkPath($s['from']) === null ? ['kind' => 'set', 'name' => $name, 'from' => trim($s['from'])] : 'a value read in a way that is not allowed.';
+                    return FlowExpression::checkPath($s['from']) === null ? ['kind' => 'set', 'name' => $name, 'from' => trim($s['from'])] : __('Step :count was a value read in a way that is not allowed.', ['count' => $n]);
                 }
                 $value = $s['value'] ?? null;
                 if (! ($value === null || is_scalar($value))) {
-                    return 'a value that is a list or an object.';
+                    return __('Step :count was a value that is a list or an object.', ['count' => $n]);
                 }
 
-                return ['kind' => 'set', 'name' => $name, 'value' => is_string($value) ? $this->scrub->value($name, $value, $where.', the value '.$name) : $value];
+                return ['kind' => 'set', 'name' => $name, 'value' => is_string($value) ? $this->scrub->value($name, $value, __('step :count, the value :name', ['count' => $n, 'name' => $name])) : $value];
             case 'condition':
                 $test = self::str($s['test'] ?? '');
                 if (FlowExpression::check($test) !== null) {
-                    return 'a test written in a form this box does not read.';
+                    return __('Step :count was a test written in a form this box does not read.', ['count' => $n]);
                 }
                 $then = $link($s['then'] ?? null);
                 $else = $link($s['else'] ?? null);
                 if ($then === null || $else === null) {
-                    return 'a test that goes on to a step that is not in the flow.';
+                    return __('Step :count was a test that goes on to a step that is not in the flow.', ['count' => $n]);
                 }
 
                 return ['kind' => 'condition', 'test' => $test, 'then' => $then, 'else' => $else, 'label' => __('Test')];
             case 'ask':
-                $q = $this->scrub->sentence(self::str($s['question'] ?? ''), $where.', the question');
+                $q = $this->scrub->sentence(self::str($s['question'] ?? ''), __('step :count, the question', ['count' => $n]));
                 if ($q === '') {
-                    return 'a question with no words.';
+                    return __('Step :count was a question with no words.', ['count' => $n]);
                 }
                 $choices = [];
                 foreach (is_array($s['choices'] ?? null) ? array_values($s['choices']) : [] as $c) {
-                    $choices[] = $this->scrub->sentence(self::str($c), $where.', a choice');
+                    $choices[] = $this->scrub->sentence(self::str($c), __('step :count, a choice', ['count' => $n]));
                 }
 
                 return ['kind' => 'ask', 'question' => $q, 'choices' => array_values(array_filter($choices, fn ($c) => $c !== '')), 'label' => __('Ask')];
             case 'tool':
-                return $this->tool(self::str($s['tool'] ?? ''), is_array($s['args'] ?? null) ? $s['args'] : [], $where);
+                return $this->tool(self::str($s['tool'] ?? ''), is_array($s['args'] ?? null) ? $s['args'] : [], $n);
             case 'device':
                 $action = strtolower(self::str($s['action'] ?? ''));
                 if (! in_array($action, ['on', 'off', 'level'], true)) {
-                    return 'a switch of a home device with an action this box does not know.';
+                    return __('Step :count was a switch of a home device with an action this box does not know.', ['count' => $n]);
                 }
                 $args = ['device' => self::str($s['device'] ?? ''), 'action' => $action] + (is_numeric($s['level'] ?? null) ? ['level' => (int) $s['level']] : []);
 
-                return $this->tool('pac_device', $args, $where);
+                return $this->tool('pac_device', $args, $n);
             case 'media':
                 $action = strtolower(self::str($s['action'] ?? ''));
                 $tool = ['play' => 'play', 'pause' => 'pause', 'stop' => 'pause', 'next' => 'next', 'volume' => 'volume'][$action] ?? null;
                 if ($tool === null) {
-                    return 'a media step with an action this box does not know.';
+                    return __('Step :count was a media step with an action this box does not know.', ['count' => $n]);
                 }
                 $args = array_filter(['what' => $tool === 'play' ? self::str($s['what'] ?? '') : '', 'where' => self::str($s['where'] ?? '')], fn ($v) => $v !== '')
                     + ($action === 'stop' ? ['stop' => true] : []) + ($tool === 'volume' && is_numeric($s['level'] ?? null) ? ['level' => (int) $s['level']] : []);
 
-                return $this->tool($tool, $args, $where);
+                return $this->tool($tool, $args, $n);
             case 'timer':
-                return $this->tool('tmr_timers', ['text' => self::str($s['text'] ?? '')], $where);
+                return $this->tool('tmr_timers', ['text' => self::str($s['text'] ?? '')], $n);
             case 'watch':
-                return $this->tool('wch_watches', ['text' => self::str($s['text'] ?? '')], $where);
+                return $this->tool('wch_watches', ['text' => self::str($s['text'] ?? '')], $n);
             case 'show':
-                return $this->tool('show_page', array_filter(['page' => self::str($s['page'] ?? ''), 'device' => self::str($s['screen'] ?? '')], fn ($v) => $v !== ''), $where);
+                return $this->tool('show_page', array_filter(['page' => self::str($s['page'] ?? ''), 'device' => self::str($s['screen'] ?? '')], fn ($v) => $v !== ''), $n);
             case 'scene':
-                return 'the start of a Home Assistant scene. A scene starts without asking you, so it is not brought in. Use the step "Switch a home device", which asks you first.';
+                return __('Step :count was the start of a Home Assistant scene. A scene starts without asking you, so it is not brought in. Use the step "Switch a home device", which asks you first.', ['count' => $n]);
             default:
-                return 'a step of a kind this box does not know'.($kind !== '' ? ' ('.self::plainName($kind).')' : '').'.';
+                return $kind !== '' ? __('Step :count was a step of a kind this box does not know (:name).', ['count' => $n, 'name' => self::plainName($kind)]) : __('Step :count was a step of a kind this box does not know.', ['count' => $n]);
         }
     }
 
@@ -350,28 +349,28 @@ final class FlowMapper
      * @param  array<string, mixed>  $args
      * @return array<string, mixed>|string
      */
-    private function tool(string $toolId, array $args, string $where): array|string
+    private function tool(string $toolId, array $args, int $n): array|string
     {
         $tool = ToolCatalog::find($toolId);
         if ($tool === null || $tool['status'] === 'not_built') {
-            return 'a tool this box does not have'.($toolId !== '' ? ' ('.self::plainName($toolId).')' : '').'.';
+            return $toolId !== '' ? __('Step :count was a tool this box does not have (:name).', ['count' => $n, 'name' => self::plainName($toolId)]) : __('Step :count was a tool this box does not have.', ['count' => $n]);
         }
         $kept = [];
         foreach ($args as $name => $value) {
             if (! is_string($name) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name)) {
-                $this->leftOut[] = __('A value of :where had a name this box does not read. It was left out.', ['where' => $where]);
+                $this->leftOut[] = __('A value of :where had a name this box does not read. It was left out.', ['where' => __('step :count', ['count' => $n])]);
 
                 continue;
             }
             if (! is_scalar($value)) {
-                $this->leftOut[] = __('The value :name of :where was a list or an object. It was left out.', ['name' => $name, 'where' => $where]);
+                $this->leftOut[] = __('The value :name of :where was a list or an object. It was left out.', ['name' => $name, 'where' => __('step :count', ['count' => $n])]);
 
                 continue;
             }
             // The value "device" of the tool "Show a page on a screen" names a screen, so its placeholder is a screen.
             $field = $toolId === 'show_page' && $name === 'device' ? 'screen' : $name;
             $kept[$name] = is_string($value) ? (in_array($name, ['text', 'body', 'title', 'what', 'query'], true)
-                ? $this->scrub->sentence($value, $where.', the value '.$name) : $this->scrub->value($field, $value, $where.', the value '.$name)) : $value;
+                ? $this->scrub->sentence($value, __('step :count, the value :name', ['count' => $n, 'name' => $name])) : $this->scrub->value($field, $value, __('step :count, the value :name', ['count' => $n, 'name' => $name]))) : $value;
         }
 
         return ['kind' => RoutineTools::KIND, 'tool' => $toolId, 'args' => array_filter($kept, fn ($v) => $v !== ''), 'label' => (string) $tool['name']];
@@ -535,9 +534,8 @@ final class FlowMapper
         $id = 'p'.$n;
         $type = self::shortType($node);
         $p = is_array($node['parameters'] ?? null) ? $node['parameters'] : [];
-        $where = 'step '.$n;
         if (! empty($node['disabled'])) {
-            $this->marked(__('Step :count was switched off in the flow. It was :node_words', ['count' => $n, 'node_words' => $this->nodeWords($node)]), $id);
+            $this->marked(__('Step :count was switched off in the flow.', ['count' => $n]).' '.$this->nodeWords($node, $n), $id);
 
             return;
         }
@@ -560,7 +558,7 @@ final class FlowMapper
             $service = (string) ($p['service'] ?? '');
             $action = ['turn_on' => 'on', 'turn_off' => 'off'][$service] ?? null;
             if (in_array($domain, ['light', 'switch', 'fan', 'input_boolean'], true) && $action !== null) {
-                $mapped = $this->tool('pac_device', ['device' => self::entity($p), 'action' => $action], $where);
+                $mapped = $this->tool('pac_device', ['device' => self::entity($p), 'action' => $action], $n);
                 if (is_array($mapped)) {
                     $this->add(['id' => $id] + $mapped);
 
@@ -590,10 +588,11 @@ final class FlowMapper
                 }
                 $made++;
                 $this->add(['id' => $id.($made > 1 ? '_'.$made : ''), 'kind' => 'set', 'name' => $name,
-                    'value' => is_string($value) ? $this->scrub->value($name, $value, $where.', the value '.$name) : $value, 'label' => __('Keep a value')]);
+                    'value' => is_string($value) ? $this->scrub->value($name, $value, __('step :count, the value :name', ['count' => $n, 'name' => $name])) : $value, 'label' => __('Keep a value')]);
             }
             if ($made < count($pairs) || $pairs === []) {
-                $this->marked(__('Step :count set :value. Set the value in the workflow editor.', ['count' => $n, 'value' => $pairs === [] ? 'no value' : 'a value made by an expression of the outside program']), $made === 0 ? $id : $id.'_x');
+                $this->marked($pairs === [] ? __('Step :count set no value. Set the value in the workflow editor.', ['count' => $n])
+                    : __('Step :count set a value made by an expression of the outside program. Set the value in the workflow editor.', ['count' => $n]), $made === 0 ? $id : $id.'_x');
             }
 
             return;
@@ -608,21 +607,21 @@ final class FlowMapper
 
             return;
         }
-        $this->marked('Step '.$n.' was '.$this->nodeWords($node), $id);
+        $this->marked($this->nodeWords($node, $n), $id);
     }
 
-    /** What a node of the outside program did, in plain words, ending with a full stop. */
-    private function nodeWords(array $node): string
+    /** The whole sentence that says what a node of the outside program did, ending with a full stop. */
+    private function nodeWords(array $node, int $n): string
     {
         $type = self::shortType($node);
         $plain = match (true) {
-            in_array($type, ['code', 'function', 'functionItem', 'executeCommand', 'ssh'], true) => 'a piece of program code or a command on a machine. A routine never runs code',
-            in_array($type, ['if', 'switch', 'filter', 'merge', 'splitInBatches', 'loop'], true) => 'a test or a path choice written as code. Use a test step in the workflow editor',
-            in_array($type, ['httpRequest', 'webhook', 'respondToWebhook'], true) => 'a call to an outside web address',
-            in_array($type, ['emailSend', 'gmail', 'telegram', 'slack', 'discord', 'twilio', 'matrix'], true) => 'a message sent through an outside service. Use the tool "Send a message", which asks you first',
-            $type === 'homeAssistant' => 'a call to Home Assistant',
-            $type === 'wait' => 'a wait',
-            default => 'a step of a kind this box does not know',
+            in_array($type, ['code', 'function', 'functionItem', 'executeCommand', 'ssh'], true) => __('Step :count was a piece of program code or a command on a machine. A routine never runs code', ['count' => $n]),
+            in_array($type, ['if', 'switch', 'filter', 'merge', 'splitInBatches', 'loop'], true) => __('Step :count was a test or a path choice written as code. Use a test step in the workflow editor', ['count' => $n]),
+            in_array($type, ['httpRequest', 'webhook', 'respondToWebhook'], true) => __('Step :count was a call to an outside web address', ['count' => $n]),
+            in_array($type, ['emailSend', 'gmail', 'telegram', 'slack', 'discord', 'twilio', 'matrix'], true) => __('Step :count was a message sent through an outside service. Use the tool "Send a message", which asks you first', ['count' => $n]),
+            $type === 'homeAssistant' => __('Step :count was a call to Home Assistant', ['count' => $n]),
+            $type === 'wait' => __('Step :count was a wait', ['count' => $n]),
+            default => __('Step :count was a step of a kind this box does not know', ['count' => $n]),
         };
 
         return $plain.($type !== '' ? ' ('.self::plainName($type).').' : '.');
@@ -715,7 +714,7 @@ final class FlowMapper
         $text = is_string($name) ? trim((string) preg_replace('/\s+/u', ' ', $name)) : '';
         if ($text === '' || mb_strlen($text) > 80 || Placeholders::looksSecret($text) || Placeholders::looksAddress($text) || Placeholders::looksContact($text)
             || preg_match(Placeholders::TOKEN, $text) || SpokenTasks::words($text) === '') {
-            return 'Flow '.($index + 1);
+            return __('Flow :number', ['number' => $index + 1]);
         }
 
         return $text;
@@ -726,7 +725,7 @@ final class FlowMapper
     {
         $clean = (string) preg_replace('/[^A-Za-z0-9_]/', '', $name);
 
-        return $clean === '' ? 'no name' : mb_substr($clean, 0, 40);
+        return $clean === '' ? __('no name') : mb_substr($clean, 0, 40);
     }
 
     private static function str(mixed $v): string

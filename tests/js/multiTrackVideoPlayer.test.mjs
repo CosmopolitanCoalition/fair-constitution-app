@@ -5,6 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import * as MessageLanguage from '../../resources/js/lib/messageLanguage.js';
 
 const source = readFileSync(new URL('../../resources/js/Components/Media/MultiTrackVideoPlayer.vue', import.meta.url), 'utf8');
 // The real c_media English catalog, so the i18n stub resolves the same strings
@@ -52,6 +53,7 @@ async function fixture(t, options = {}) {
     await mod.link(name => {
         const values = name === 'vue' ? Vue
             : name === 'vue-i18n' ? i18nStub
+            : name === '@/lib/messageLanguage.js' ? MessageLanguage
             : Object.fromEntries(['Play', 'Pause', 'Captions', 'Volume2', 'VolumeX', 'SkipBack', 'SkipForward'].map(name => [name, { render: () => null }]));
         return new vm.SyntheticModule(Object.keys(values), function () {
             for (const [name, value] of Object.entries(values)) this.setExport(name, value);

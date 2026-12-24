@@ -720,7 +720,7 @@ onBeforeUnmount(() => {
                 :aria-label="t('c_civic.residency.map_of', { home: homeName })"
             ></div>
             <p class="res-gap">
-                {{ t('c_civic.residency.belong_count', { count: associations.length, plural: associations.length === 1 ? '' : 's' }) }}
+                {{ t('c_civic.residency.belong_count_n', { count: associations.length }, associations.length) }}
             </p>
             <div class="civ-actions res-gap-s">
                 <AdmChip

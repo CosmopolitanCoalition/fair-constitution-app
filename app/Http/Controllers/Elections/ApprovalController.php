@@ -177,8 +177,9 @@ class ApprovalController extends Controller
         if ($race !== null && ! RaceFootprint::isResidentsRace($race)) {
             if ($user === null || ! RaceFootprint::userTakesPart((string) $user->getKey(), $race)) {
                 throw new ConstitutionalViolation(
-                    'no_class_membership: approving in this board race belongs to its '
-                    . ($race->electorate_type === ElectionRace::ELECTORATE_WORKERS ? 'worker' : 'owner') . ' class.',
+                    $race->electorate_type === ElectionRace::ELECTORATE_WORKERS
+                        ? __('Approving in this board race belongs to its worker class.')
+                        : __('Approving in this board race belongs to its owner class.'),
                     'Art. III §6'
                 );
             }

@@ -76,8 +76,9 @@ class EmergencyPowerService
      * 1..min(90, resolved max) — the hardened 90-day ceiling binds every
      * declaration AND every renewal extension alike.
      */
-    public static function assertDuration(int $days, int $resolvedMaxDays, string $what = 'duration'): void
+    public static function assertDuration(int $days, int $resolvedMaxDays, ?string $what = null): void
     {
+        $what ??= __('duration');
         $ceiling = min(EmergencyPower::HARD_MAX_DAYS, max(1, $resolvedMaxDays));
 
         if ($days < 1 || $days > $ceiling) {
@@ -128,7 +129,7 @@ class EmergencyPowerService
         self::assertCause($cause);
 
         $days = (int) ($payload['duration_days'] ?? 0);
-        self::assertDuration($days, $this->resolvedMaxDays((string) $legislature->jurisdiction_id), 'declared duration');
+        self::assertDuration($days, $this->resolvedMaxDays((string) $legislature->jurisdiction_id), __('declared duration'));
 
         $label = trim((string) ($payload['label'] ?? ''));
 
@@ -266,7 +267,7 @@ class EmergencyPowerService
         self::assertDuration(
             $extensionDays,
             $this->resolvedMaxDays((string) $power->jurisdiction_id),
-            'renewal extension'
+            __('renewal extension')
         );
 
         // Ruling emergency-renewal-total (2026-12-19): the end reaches at most the ceiling
@@ -334,7 +335,7 @@ class EmergencyPowerService
         $extension = (int) $payload['extension_days'];
 
         // The ceiling binds at adoption too (TOCTOU posture, like settings).
-        self::assertDuration($extension, $this->resolvedMaxDays((string) $power->jurisdiction_id), 'renewal extension');
+        self::assertDuration($extension, $this->resolvedMaxDays((string) $power->jurisdiction_id), __('renewal extension'));
 
         $previous = $power->expires_at;
         $new = self::renewedExpiry(

@@ -99,7 +99,34 @@
   "say": {
     "reprompt": "I am still here. Say your answer, or say repeat.",
     "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
-    "act_yes_or_no": "Say yes to do it, or no to stop."
+    "act_yes_or_no": "Say yes to do it, or no to stop.",
+    "miss": "I did not catch that. Please say it again.",
+    "time": "It is {time}.",
+    "date": "Today is {weekday}, {month} {day}.",
+    "dictate_start": "I am listening. Say end dictation when you are done.",
+    "dictate_empty": "I heard nothing to write down.",
+    "dictate_message": "It is in the message box.",
+    "dictate_notes": "Saved to your scratch notes.",
+    "dictate_failed": "I could not save that. It is still on the screen.",
+    "learn_no_model": "This room speaker cannot learn voices. Its operator can install the speaker model.",
+    "learn_no_node": "I could not reach Statecraft.",
+    "learn_press": "First press Teach my voice on your settings page. Then ask me again.",
+    "learn_say": "Please say: {phrase}",
+    "learn_unheard": "I did not hear that well. Start again from your settings page.",
+    "learn_failed": "I could not save your voice. Nothing was kept.",
+    "learn_done": "Done.",
+    "phrase_1": "The quick brown fox jumps over the lazy dog.",
+    "phrase_2": "I would like a cup of tea and some toast.",
+    "phrase_3": "Please turn on the lights in the kitchen.",
+    "fault_no_mic": "No microphone is working, so check that it is plugged in and switched on.",
+    "fault_stt_down": "Speech to text is not running, so restart the voice service on this box.",
+    "fault_tts_down": "Speech output is not running, so restart the voice service on this box.",
+    "fault_node_down": "I cannot reach the box, so check that it is switched on and on the network.",
+    "fault_model_down": "The assistant model did not answer, so try again in a minute or check Connected services.",
+    "fault_tool_refused": "I may not use that tool for you, so check the tool switches under This box, Assistant.",
+    "fault_no_permission": "You have not given me the right for that, so change it under Datastores and permissions.",
+    "fault_key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
+    "fault_server_error": "The box had a problem with that request, so try again in a minute."
   },
   "acts": [
     [
@@ -202,5 +229,33 @@
       "^(?:file|send|submit) my (?:ballot|vote)(?: (?:now))?$",
       "cast"
     ]
-  ]
+  ],
+  "clock": {
+    "hours": 12,
+    "am": "A M",
+    "pm": "P M",
+    "days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ]
+  }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Mesh;
 
+use App\Support\ReaderLanguage;
 use App\Domain\Forms\FormRegistry;
 use App\Models\FederationPeer;
 use App\Models\User;
@@ -309,8 +310,15 @@ class CarriedFilings
     /** The notice to the person: a message in the inbox of their workspace, and a notifier signal. */
     private function tellRefused(object $row): void
     {
+        // Lane reader-language: the answer of the other node comes in outside a request of the person.
+        // The notice is written in the language of the person who filed.
+        ReaderLanguage::as((string) $row->user_id, fn () => $this->tellRefusedIn($row));
+    }
+
+    private function tellRefusedIn(object $row): void
+    {
         $node = (string) ($row->peer_name ?: $row->peer_server_id);
-        $place = (string) ($row->place_name ?: 'the place');
+        $place = (string) ($row->place_name ?: __('the place'));
         $reason = self::reasonText($row->reason_code);
         $subject = mb_substr(__('Your filing was refused by :node', ['node' => $node]), 0, 400);
         $text = __('Your filing :form_id for :place was carried to :node. That node refused it. The reason: :reason:value Your reference: :reference.', ['form_id' => $row->form_id, 'place' => $place, 'node' => $node, 'reason' => $reason, 'value' => ($row->citation ? ' '.__('The rule it named: :citation.', ['citation' => $row->citation]) : ''), 'reference' => $row->reference]);
@@ -319,7 +327,7 @@ class CarriedFilings
                 // The reference makes the notice one message, even when the answer comes twice.
                 DB::table('mail_messages')->insertOrIgnore([
                     'id' => (string) Str::uuid(), 'user_id' => (string) $row->user_id, 'account' => 'node',
-                    'external_id' => 'carried-filing:'.$row->reference, 'from_name' => 'This node', 'from_email' => null,
+                    'external_id' => 'carried-filing:'.$row->reference, 'from_name' => __('This node'), 'from_email' => null,
                     'subject' => $subject, 'preview' => mb_substr($text, 0, 200), 'body' => $text,
                     'received_at' => now(), 'is_read' => false, 'is_flagged' => false, 'created_at' => now(), 'updated_at' => now(),
                 ]);

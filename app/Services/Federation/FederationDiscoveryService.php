@@ -481,7 +481,7 @@ class FederationDiscoveryService
     {
         $cidr = trim($cidr);
         if (! str_contains($cidr, '/')) {
-            throw new \InvalidArgumentException('Provide a CIDR range, e.g. 192.168.1.0/24.');
+            throw new \InvalidArgumentException(__('Provide a CIDR range, e.g. 192.168.1.0/24.'));
         }
         [$network, $prefix] = explode('/', $cidr, 2);
         $prefix = (int) $prefix;

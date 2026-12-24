@@ -99,7 +99,7 @@ function fmtNum(n) {
             <FrameCard :title="text('maps')">
                 <p class="civ-note">{{ text('map_intro') }}</p>
                 <dl class="civ-stats frame-card-foot">
-                    <div><dt>{{ maps.total === 1 ? t('c_legislature_workspace.show.district_map', 'district map') : t('c_legislature_workspace.show.district_maps', 'district maps') }}</dt><dd>{{ fmtNum(maps.total) }}</dd></div>
+                    <div><dt>{{ t('c_legislature_workspace.show.district_maps_n', { n: maps.total }, maps.total) }}</dt><dd>{{ fmtNum(maps.total) }}</dd></div>
                     <div v-if="maps.active"><dt>{{ t('c_civic_leg.sh_districts_on', { name: maps.active.name }) }}</dt><dd>{{ fmtNum(maps.active.district_count) }}</dd></div>
                 </dl>
                 <p v-if="maps.active" class="frame-card-foot"><CivicChip tone="info" icon="map">{{ mapState(maps.active.status) }}</CivicChip></p>

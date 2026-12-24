@@ -27,10 +27,11 @@ export const EXPLORER_GLOBAL_LINKS = {
 };
 
 // Explicit seating examples for the guide, never identities or a live roster.
-const guideSeat = (role, display_name) => ({ handle: 'guide-' + role, role, display_name });
+// The page puts the words of display_key in the place of display_name.
+const guideSeat = (role, display_name, display_key) => ({ handle: 'guide-' + role, role, display_name, display_key });
 export const ROOM_GUIDES = {
-    legislature: { roster: [guideSeat('speaker', 'Speaker'), guideSeat('legislator', 'Legislator'), guideSeat('guest', 'Public observer'), guideSeat('recognized', 'Recognized speaker')], floorHolder: 'guide-recognized' },
-    committee: { roster: [guideSeat('chair', 'Committee chair'), guideSeat('committee_member', 'Committee member'), guideSeat('guest', 'Public observer'), guideSeat('recognized', 'Person giving testimony')], floorHolder: 'guide-recognized' },
-    court: { roster: [guideSeat('presiding_judge', 'Presiding judge'), guideSeat('judge', 'Judge'), guideSeat('claimant', 'Claimant'), guideSeat('defense', 'Defendant'), guideSeat('juror', 'Juror'), guideSeat('guest', 'Public observer'), guideSeat('recognized', 'Active witness')], activeWitness: 'guide-recognized', floorHolder: 'guide-recognized' },
-    board: { roster: [guideSeat('chair', 'Board chair'), guideSeat('board_member', 'Board member'), guideSeat('recognized', 'Presenter')], floorHolder: 'guide-recognized' },
+    legislature: { roster: [guideSeat('speaker', 'Speaker', 'c_pagewords.guide_seat_speaker'), guideSeat('legislator', 'Legislator', 'c_pagewords.guide_seat_legislator'), guideSeat('guest', 'Public observer', 'c_pagewords.guide_seat_public_observer'), guideSeat('recognized', 'Recognized speaker', 'c_pagewords.guide_seat_recognized_speaker')], floorHolder: 'guide-recognized' },
+    committee: { roster: [guideSeat('chair', 'Committee chair', 'c_pagewords.guide_seat_committee_chair'), guideSeat('committee_member', 'Committee member', 'c_pagewords.guide_seat_committee_member'), guideSeat('guest', 'Public observer', 'c_pagewords.guide_seat_public_observer'), guideSeat('recognized', 'Person giving testimony', 'c_pagewords.guide_seat_person_giving_testimony')], floorHolder: 'guide-recognized' },
+    court: { roster: [guideSeat('presiding_judge', 'Presiding judge', 'c_pagewords.guide_seat_presiding_judge'), guideSeat('judge', 'Judge', 'c_pagewords.guide_seat_judge'), guideSeat('claimant', 'Claimant', 'c_pagewords.guide_seat_claimant'), guideSeat('defense', 'Defendant', 'c_pagewords.guide_seat_defendant'), guideSeat('juror', 'Juror', 'c_pagewords.guide_seat_juror'), guideSeat('guest', 'Public observer', 'c_pagewords.guide_seat_public_observer'), guideSeat('recognized', 'Active witness', 'c_pagewords.guide_seat_active_witness')], activeWitness: 'guide-recognized', floorHolder: 'guide-recognized' },
+    board: { roster: [guideSeat('chair', 'Board chair', 'c_pagewords.guide_seat_board_chair'), guideSeat('board_member', 'Board member', 'c_pagewords.guide_seat_board_member'), guideSeat('recognized', 'Presenter', 'c_pagewords.guide_seat_presenter')], floorHolder: 'guide-recognized' },
 };

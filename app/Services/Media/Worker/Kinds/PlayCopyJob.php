@@ -32,7 +32,7 @@ class PlayCopyJob implements MediaJobKind
 
     public function label(): string
     {
-        return 'Make a copy the browser can play';
+        return __('Make a copy the browser can play');
     }
 
     public function programs(): array

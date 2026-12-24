@@ -81,7 +81,7 @@ class S6_2 extends ConnectStepPage
                 throw new HttpResponseException(response()->json(['error' => __('This box needs a database update before that can be saved.')], 422));
             }
             $updates->setDailyCheck($uid, (bool) $data['daily_check']);
-            $summary[] = $data['daily_check'] ? 'Daily check on' : 'Daily check off';
+            $summary[] = $data['daily_check'] ? __('Daily check on') : __('Daily check off');
         }
         $kind = $data['backup_kind'] ?? null;
         if ($kind !== null) {
@@ -95,7 +95,7 @@ class S6_2 extends ConnectStepPage
                 // The checks of each kind live in BackupDelivery. A refusal is a validation answer.
                 $delivery->saveTarget($uid, ['kind' => $kind] + array_intersect_key($data, array_flip(['destination', 'port', 'endpoint', 'region', 'prefix', 'access_key', 'secret'])));
             }
-            $summary[] = 'Second backup place: '.$kind;
+            $summary[] = __('Second backup place: :kind', ['kind' => $kind]);
         }
 
         return ['next' => null, 'summary' => $summary === [] ? null : implode(', ', $summary), 'reload' => false];

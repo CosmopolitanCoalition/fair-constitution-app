@@ -70,7 +70,7 @@
                     </label>
                     <label class="block">
                         <span class="text-gray-300 text-xs">{{ t('c_shell_components.geodata_repair_modal.synth_name_label', 'Name of the new jurisdiction') }}</span>
-                        <input type="text" v-model.trim="anchorName" placeholder="Northern Cluster"
+                        <input type="text" v-model.trim="anchorName" :placeholder="t('c_shell_components.geodata_repair_modal.synth_name_example', 'Northern Cluster')"
                                class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700
                                       text-gray-200 text-xs focus:border-blue-500 focus:outline-none" />
                     </label>
@@ -358,7 +358,7 @@ async function submit() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            error.value = data.error || data.message || `Repair failed (HTTP ${res.status}).`
+            error.value = data.error || data.message || t('c_shell_components.geodata_repair_modal.err_repair', { status: res.status })
             return
         }
         emit('applied', data)

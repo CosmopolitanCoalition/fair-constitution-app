@@ -190,7 +190,7 @@ class MusicRooms
     /** @return array{key: string, name: string, owner: string, speaker: null, room: null} */
     private function screen(string $viewerId): array
     {
-        return ['key' => 'screen:'.$viewerId, 'name' => 'this screen', 'owner' => $viewerId, 'speaker' => null, 'room' => null];
+        return ['key' => 'screen:'.$viewerId, 'name' => __('this screen'), 'owner' => $viewerId, 'speaker' => null, 'room' => null];
     }
 
     // ── Play ─────────────────────────────────────────────────────────────────────────────────
@@ -295,11 +295,28 @@ class MusicRooms
         if ($queue !== null) {
             $this->step($queue, $action, $level);
         }
-        $done = ['play' => 'Playing', 'pause' => 'Paused', 'stop' => 'Stopped', 'next' => 'Skipped', 'previous' => 'Went back one',
-            'volume' => 'Volume '.$level, 'volume_up' => 'Volume up', 'volume_down' => 'Volume down'][$action];
-        $on = $place['speaker'] !== null ? ' in '.$place['name'] : ' on this screen';
+        $facts = ['name' => $place['name'], 'level' => $level];
+        $said = $place['speaker'] !== null ? match ($action) {
+            'play' => __('Playing in :name.', $facts),
+            'pause' => __('Paused in :name.', $facts),
+            'stop' => __('Stopped in :name.', $facts),
+            'next' => __('Skipped in :name.', $facts),
+            'previous' => __('Went back one in :name.', $facts),
+            'volume' => __('Volume :level in :name.', $facts),
+            'volume_up' => __('Volume up in :name.', $facts),
+            default => __('Volume down in :name.', $facts),
+        } : match ($action) {
+            'play' => __('Playing on this screen.', $facts),
+            'pause' => __('Paused on this screen.', $facts),
+            'stop' => __('Stopped on this screen.', $facts),
+            'next' => __('Skipped on this screen.', $facts),
+            'previous' => __('Went back one on this screen.', $facts),
+            'volume' => __('Volume :level on this screen.', $facts),
+            'volume_up' => __('Volume up on this screen.', $facts),
+            default => __('Volume down on this screen.', $facts),
+        };
 
-        return $this->say($done.$on.'.', ['where' => $key, 'action' => $action]);
+        return $this->say($said, ['where' => $key, 'action' => $action]);
     }
 
     /**

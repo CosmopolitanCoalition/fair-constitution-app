@@ -83,7 +83,7 @@ const codet = computed(() => {
     return {
         tone: 'info',
         icon: 'users',
-        text: t('c_institution_components.department_card.codet_scaling', '{n} worker seat{s} · scaling', { named: { n, s: n > 1 ? 's' : '' } }),
+        text: t('c_institution_components.department_card.codet_scaling_n', { n }, n),
         citation: t('c_institution_components.department_card.codet_scaling_cite', '{n} workers past the CLK-13 minimum', { named: { n: fmt(props.department.worker_count) } }),
     };
 });

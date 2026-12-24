@@ -11,6 +11,7 @@ use App\Services\Messages\DirectMessages;
 use App\Services\Messages\MessageCourier;
 use App\Services\Messages\MessageTransport;
 use App\Services\Messages\PeerLinkTransport;
+use App\Support\StoredText;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -40,7 +41,7 @@ class CrossNodeMessageProbe implements TwoNodeProbe
         try {
             return $this->check($peer, $by);
         } catch (\Throwable) {
-            return ['ok' => false, 'detail' => __('The message step stopped with an error on this node. No message was sent.')];
+            return ['ok' => false, 'detail' => StoredText::of('The message step stopped with an error on this node. No message was sent.')];
         }
     }
 
@@ -49,10 +50,10 @@ class CrossNodeMessageProbe implements TwoNodeProbe
         $name = $this->nameOf($peer);
         $serverId = strtolower((string) $peer->server_id);
         if (! app(DirectMessages::class)->ready() || ! Schema::hasColumn('dm_messages', 'next_try_at')) {
-            return $this->skipped(__('This node has no message tables of the version that sends to other nodes yet.'));
+            return $this->skipped(StoredText::of('This node has no message tables of the version that sends to other nodes yet.'));
         }
         if (! Str::isUuid($serverId)) {
-            return $this->skipped(__(':name has no node id on this node, so no route to it can exist.', ['name' => $name]));
+            return $this->skipped(StoredText::of(':name has no node id on this node, so no route to it can exist.', ['name' => $name]));
         }
 
         $route = app(MessageTransport::class)->route($by, [$serverId]);
@@ -61,13 +62,15 @@ class CrossNodeMessageProbe implements TwoNodeProbe
         }
         $from = app(MessageCourier::class)->addressOf($by);
         if ($from === null) {
-            return $this->skipped(__('The route to :name is open, but you have no address on this node, so no message can leave it.', ['name' => $name]));
+            return $this->skipped(StoredText::of('The route to :name is open, but you have no address on this node, so no message can leave it.', ['name' => $name]));
         }
 
         [$waiting, $more] = $this->waiting($serverId);
-        $queue = sprintf('%s%d message%s wait%s for it', $more ? 'at least ' : '', $waiting,
-            $waiting === 1 ? '' : 's', $waiting === 1 ? 's' : '');
-        $routeText = __('The link and the ledger grant of your messages give a route to :name, and :queue.', ['name' => $name, 'queue' => $queue]);
+        $routeText = StoredText::of(match (true) {
+            $more => 'The link and the ledger grant of your messages give a route to :name, and at least :count messages wait for it.',
+            $waiting === 1 => 'The link and the ledger grant of your messages give a route to :name, and 1 message waits for it.',
+            default => 'The link and the ledger grant of your messages give a route to :name, and :count messages wait for it.',
+        }, ['name' => $name, 'count' => $waiting]);
 
         return $this->deliverOnce($peer, $from, $routeText);
     }
@@ -78,14 +81,14 @@ class CrossNodeMessageProbe implements TwoNodeProbe
         $links = app(JoinLinks::class);
         $person = array_values(array_filter($links->nodeLinks($by), fn ($l) => $l['kind'] === 'person' && $l['server_id'] === $serverId));
         if ($person === []) {
-            return __('You have no active link to a person on :name, so no message route exists. Make a link on the Sharing page first.', ['name' => $name]);
+            return StoredText::of('You have no active link to a person on :name, so no message route exists. Make a link on the Sharing page first.', ['name' => $name]);
         }
         $withMessages = array_values(array_filter($person, fn ($l) => in_array('messages', $l['scopes'], true) && $links->allows($l['link_id'], 'messages')));
         if ($withMessages === []) {
-            return __('Your link to :name does not allow messages, so no message route exists.', ['name' => $name]);
+            return StoredText::of('Your link to :name does not allow messages, so no message route exists.', ['name' => $name]);
         }
 
-        return __('Your link to :name allows messages, but the consent ledger holds no live grant of your messages under it. Share your messages on the Sharing page first.', ['name' => $name]);
+        return StoredText::of('Your link to :name allows messages, but the consent ledger holds no live grant of your messages under it. Share your messages on the Sharing page first.', ['name' => $name]);
     }
 
     /**
@@ -123,26 +126,26 @@ class CrossNodeMessageProbe implements TwoNodeProbe
     private function deliverOnce(FederationPeer $peer, string $from, string $routeText): array
     {
         if (! $peer->isTrusted() || trim((string) $peer->url) === '') {
-            return $this->fault($routeText.' '.__('The node row here has no trusted address, so the delivery step did not run.'));
+            return $this->fault($routeText.' '.StoredText::of('The node row here has no trusted address, so the delivery step did not run.'));
         }
         try {
             $response = app(FederationClient::class)->post((string) $peer->url, PeerLinkTransport::WIRE_PATH, [
                 'type' => 'read', 'up_to_wire_id' => (string) Str::uuid(), 'from' => $from,
             ]);
         } catch (\Throwable) {
-            return $this->fault($routeText.' '.__('The delivery step got no answer from the message path of that node.'));
+            return $this->fault($routeText.' '.StoredText::of('The delivery step got no answer from the message path of that node.'));
         }
         $status = $response->status();
         $state = $response->json('state');
         $state = is_string($state) ? mb_substr(preg_replace('/[^a-z_]/', '', strtolower($state)) ?? '', 0, 30) : '';
         if ($response->successful() || ($status === 404 && $state === 'unknown')) {
-            return ['ok' => true, 'detail' => $routeText.' '.__('The delivery step sent one signed test item, and the message path there checked it and stored nothing.')];
+            return ['ok' => true, 'detail' => $routeText.' '.StoredText::of('The delivery step sent one signed test item, and the message path there checked it and stored nothing.')];
         }
         if (in_array($status, [401, 403, 404, 422], true) && $state !== '') {
-            return $this->fault($routeText.' '.__('The message path of that node refused the signed test item (code :status, :state).', ['status' => $status, 'state' => $state]));
+            return $this->fault($routeText.' '.StoredText::of('The message path of that node refused the signed test item (code :status, :state).', ['status' => $status, 'state' => $state]));
         }
 
-        return $this->fault($routeText.' '.__('The message path of that node did not take the signed test item (code :status).', ['status' => $status]));
+        return $this->fault($routeText.' '.StoredText::of('The message path of that node did not take the signed test item (code :status).', ['status' => $status]));
     }
 
     private function nameOf(FederationPeer $peer): string

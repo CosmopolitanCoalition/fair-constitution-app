@@ -77,18 +77,18 @@ class MapDataImportService
         }
         if ($inner === null) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('Tarball did not contain the expected staging folder.');
+            throw new \RuntimeException(__('Tarball did not contain the expected staging folder.'));
         }
 
         $manifestPath = "{$inner}/manifest.json";
         if (! is_file($manifestPath)) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('manifest.json missing from tarball.');
+            throw new \RuntimeException(__('manifest.json missing from tarball.'));
         }
         $manifest = json_decode((string) file_get_contents($manifestPath), true);
         if (! is_array($manifest)) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('manifest.json is not valid JSON.');
+            throw new \RuntimeException(__('manifest.json is not valid JSON.'));
         }
 
         // ── Compatibility check: refuse imports older than the local
@@ -104,7 +104,7 @@ class MapDataImportService
         $dumpPath = "{$inner}/data.dump";
         if (! is_file($dumpPath)) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('data.dump missing from tarball.');
+            throw new \RuntimeException(__('data.dump missing from tarball.'));
         }
 
         // ── Resolve effective table set ────────────────────────────────────
@@ -127,7 +127,7 @@ class MapDataImportService
         }));
         if (empty($effective)) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('No tables selected for restore (selection has no overlap with bundle).');
+            throw new \RuntimeException(__('No tables selected for restore (selection has no overlap with bundle).'));
         }
 
         // ── Clear the selected tables (FK-aware order, all in one tx), append-only-SAFE. ─
@@ -222,7 +222,7 @@ class MapDataImportService
     public function importSeedFromFile(string $tarPath): array
     {
         if (! is_file($tarPath)) {
-            throw new \RuntimeException("Seed tarball not found at {$tarPath}.");
+            throw new \RuntimeException(__('Seed tarball not found at :tar_path.', ['tar_path' => $tarPath]));
         }
 
         $tmpRoot = storage_path('app/imports');
@@ -246,11 +246,11 @@ class MapDataImportService
                 }
             }
             if ($inner === null || ! is_file("{$inner}/manifest.json") || ! is_file("{$inner}/data.dump")) {
-                throw new \RuntimeException('Seed tarball did not contain the expected manifest.json + data.dump.');
+                throw new \RuntimeException(__('Seed tarball did not contain the expected manifest.json + data.dump.'));
             }
             $manifest = json_decode((string) file_get_contents("{$inner}/manifest.json"), true);
             if (! is_array($manifest)) {
-                throw new \RuntimeException('Seed manifest.json is not valid JSON.');
+                throw new \RuntimeException(__('Seed manifest.json is not valid JSON.'));
             }
 
             // Surface a schema-version delta BEFORE the destructive clear (parity with importFromUpload).
@@ -274,7 +274,7 @@ class MapDataImportService
                 fn ($t) => in_array($t, $included, true) && $t !== 'instance_settings',
             ));
             if ($effective === []) {
-                throw new \RuntimeException('Seed bundle carries no recognised foundation tables.');
+                throw new \RuntimeException(__('Seed bundle carries no recognised foundation tables.'));
             }
 
             // Remember this box's CURRENT cosmic placement so we can re-point to the matching
@@ -337,7 +337,7 @@ class MapDataImportService
                     $node = DB::table('cosmic_addresses')->where('type', $prior->type)->whereNull('deleted_at')->orderBy('sort_order')->first(['id']);
                 }
                 if ($node === null) {
-                    throw new \RuntimeException('Seed import: could not resolve a synced cosmic node to re-point instance_settings to.');
+                    throw new \RuntimeException(__('Seed import: could not resolve a synced cosmic node to re-point instance_settings to.'));
                 }
                 DB::table('instance_settings')->update(['cosmic_address_id' => $node->id]);
             }
@@ -387,7 +387,7 @@ class MapDataImportService
             @mkdir($path, 0775, true);
         }
         if (! is_dir($path)) {
-            throw new \RuntimeException("Could not create {$label} directory: {$path}");
+            throw new \RuntimeException(__($label === 'staging' ? 'Could not create staging directory: :path' : 'Could not create import directory: :path', ['path' => $path]));
         }
     }
 
@@ -437,8 +437,7 @@ class MapDataImportService
             }
             if (! $progressed) {
                 throw new \RuntimeException(
-                    'Could not clear foundation tables (unresolvable foreign-key order or protected ledger): '
-                    .implode(', ', $stuck)
+                    __('Could not clear foundation tables (unresolvable foreign-key order or protected ledger): :stuck', ['stuck' => implode(', ', $stuck)])
                 );
             }
             $remaining = $stuck;

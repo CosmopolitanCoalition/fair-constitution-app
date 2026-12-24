@@ -1495,7 +1495,7 @@ class ConstitutionalValidator
         }
 
         if ($compensation < $floor) {
-            throw new ConstitutionalViolation(__('Compensation :compensation is below the recorded fair-market floor :floor — monopoly acquisition requires fair-market compensation to the prior owners.', ['compensation' => number_format($compensation, 2), 'floor' => number_format($floor, 2)]),
+            throw new ConstitutionalViolation(__('Compensation :compensation is below the recorded fair-market floor :floor — monopoly acquisition requires fair-market compensation to the prior owners.', ['compensation' => \App\Support\ReaderLanguage::number($compensation, 2), 'floor' => \App\Support\ReaderLanguage::number($floor, 2)]),
                 'Art. III §5'
             );
         }

@@ -68,7 +68,7 @@ class HallsController extends Controller
                     'author_display' => $p->author_display,
                     'body'           => $p->body,
                     'mine'           => $user !== null && (string) $p->author_user_id === (string) $user->getKey(),
-                    'at'             => $p->created_at?->toDayDateTimeString(),
+                    'at'             => $p->created_at !== null ? \App\Support\ReaderLanguage::date($p->created_at, 'D, M j, Y g:i A') : null,
                 ])->all(),
             ])->all(),
             'jurisdictions' => array_map(fn ($a) => [

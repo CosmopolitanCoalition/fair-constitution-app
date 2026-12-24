@@ -13,6 +13,7 @@ use App\Services\Mesh\TwoNodeCheck;
 use App\Services\Mesh\TwoNodeProbe;
 use App\Services\Notifications\NotificationSettings;
 use App\Services\Notifications\WebPushService;
+use App\Support\StoredText;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -331,7 +332,10 @@ class CrossNodeMessageProbeTest extends TestCase
 
     private function probeAs(User $by): array
     {
-        return app(CrossNodeMessageProbe::class)->probe(FederationPeer::query()->findOrFail($this->oak['id']), $by);
+        $out = app(CrossNodeMessageProbe::class)->probe(FederationPeer::query()->findOrFail($this->oak['id']), $by);
+        self::assertStringContainsString("\x1e", $out['detail'], 'The detail is made with StoredText::of().');
+
+        return ['detail' => StoredText::read($out['detail'])] + $out;
     }
 
     /** @return list<array<string, mixed>> what this node sent on the message path, of one type */

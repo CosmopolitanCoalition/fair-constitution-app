@@ -27,7 +27,7 @@ class OutsideThreadSource implements ThreadSource
 
             return [
                 'key' => 'outside:'.$t['id'],
-                'channel' => $t['kind'] === 'telephone' ? 'Phone' : 'Email',
+                'channel' => $t['kind'] === 'telephone' ? __('Phone') : __('Email'),
                 'title' => (string) ($t['name'] ?: $t['address']),
                 'preview' => $t['last_preview'],
                 'at_ms' => $at,

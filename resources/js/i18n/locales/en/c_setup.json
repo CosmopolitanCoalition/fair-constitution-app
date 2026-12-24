@@ -438,6 +438,7 @@
   "step2_map_data.err_save_folder": "Could not save the folder (HTTP {status}).",
   "step2_map_data.etl_reads_from": "The ETL reads from the container path <code class=\"text-emerald-300\">{mount}</code>, which your <code>.env</code> maps from a folder on your computer (<code class=\"text-sky-300\">ARCHIVE_PATH</code>). If nothing is detected below, the mount is empty or pointed at the wrong folder. Set your local folder or download the data further down.",
   "step2_map_data.flag_count": "{n} map health flag{s}: review in the Jurisdiction Viewer →",
+  "step2_map_data.flag_count_n": "{n} map health flag: review in the Jurisdiction Viewer → | {n} map health flags: review in the Jurisdiction Viewer →",
   "step2_map_data.flags_critical": "{n} critical",
   "step2_map_data.flags_info": "{n} info",
   "step2_map_data.flags_warning": "{n} warning",
@@ -1050,5 +1051,7 @@
   "worker_activity.measuring": "Collecting a recent sample…",
   "worker_activity.sampled": "Timings sampled at {time}",
   "worker_activity.all_run_details": "Cumulative averages and totals for the entire run",
-  "worker_activity.timing_note": "These totals include earlier performance. Use the recent averages above to compare changes. Acquisition is measured separately; between-item time covers housekeeping, not the database claim. Stage and substage timers overlap, so their bars are not exclusive shares of worker utilization."
+  "worker_activity.timing_note": "These totals include earlier performance. Use the recent averages above to compare changes. Acquisition is measured separately; between-item time covers housekeeping, not the database claim. Stage and substage timers overlap, so their bars are not exclusive shares of worker utilization.",
+  "step3_districts.bar_rate": " · {rate}/min · {elapsed} elapsed",
+  "step3_districts.bar_left": " · ~{eta} left"
 }

@@ -177,7 +177,7 @@ class HomeCutover
             $answer = ['ok' => false, 'message' => __('The device did not answer.')];
         }
         if (! ($answer['ok'] ?? false)) {
-            return [__('The device did not answer the check: :message', ['message' => (string) ($answer['message'] ?? 'no answer.')]), null];
+            return [__('The device did not answer the check: :message', ['message' => (string) ($answer['message'] ?? __('no answer.'))]), null];
         }
         $this->seenNow($d, 'answer', $userId);
 

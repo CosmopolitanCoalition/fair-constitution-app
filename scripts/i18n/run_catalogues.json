@@ -1,0 +1,13 @@
+{
+  "about": "Catalogues the mass run reads besides resources/js/i18n/locales/en/*.json and lang/en.json. One row joins one English JSON file to the run. shape is flat (key -> text) or nested (objects of key -> text, keys joined with a dot). {locale} in target is the language code. A row whose English file is absent is skipped.",
+  "catalogues": [
+    {
+      "ns": "_root",
+      "what": "The root dictionary of the browser: app, header, nav, footer, demo, common.",
+      "shape": "nested",
+      "indent": 4,
+      "english": "resources/js/i18n/en.json",
+      "target": "resources/js/i18n/{locale}.json"
+    }
+  ]
+}

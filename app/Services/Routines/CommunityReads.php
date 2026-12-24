@@ -38,7 +38,7 @@ class CommunityReads
         }
         // The names of the places are read by their ids.
         $names = DB::table('jurisdictions')->whereIn('id', $rows->pluck('jurisdiction_id')->unique()->values()->all())->pluck('name', 'id');
-        $lines = $rows->map(fn ($l) => '- '.$l->title.' ('.$l->act_number.', '.($names[$l->jurisdiction_id] ?? 'your community').', '.date('j M Y', strtotime((string) $l->enacted_at)).')');
+        $lines = $rows->map(fn ($l) => '- '.$l->title.' ('.$l->act_number.', '.($names[$l->jurisdiction_id] ?? __('your community')).', '.\App\Support\SpokenTime::date(\Illuminate\Support\Carbon::parse((string) $l->enacted_at), 'j M Y').')');
 
         return ['text' => __("The newest laws where you live:\n:list", ['list' => $lines->implode("\n")]),
             'data' => ['laws' => $rows->map(fn ($l) => ['id' => (string) $l->id, 'title' => (string) $l->title, 'act_number' => (string) $l->act_number])->all()]];
