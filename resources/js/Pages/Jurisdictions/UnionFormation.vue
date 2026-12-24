@@ -26,6 +26,7 @@ import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import { plainState } from '@/lib/plain.js';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -216,7 +217,7 @@ const diffRows = (diff) =>
             <p>{{ t('c_jurisdictions.union_formation.founding_body', 'A legislative representative proposes the union in their own chamber; the chamber\'s supermajority opens the ratification vote tracked above.') }}</p>
 
             <template v-if="door.seat">
-                <p>{{ t('c_jurisdictions.union_formation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):') }}</p>
+                <p>{{ t('c_jurisdictions.union_formation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ tail(t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):')) }}</p>
                 <fieldset v-if="door.siblings.length" class="civ-form un-fieldset">
                     <legend class="visually-hidden">{{ t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):') }}</legend>
                     <label v-for="s in door.siblings" :key="s.id" class="civ-actions">

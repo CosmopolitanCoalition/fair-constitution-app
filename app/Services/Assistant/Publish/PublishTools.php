@@ -259,8 +259,8 @@ class PublishTools
         if ($saysNote) {
             $note = $this->findNote($me, $noteId, $noteTitle, $screen);
             $concept = $note !== null ? self::noteText($note) : '';
-        } elseif ($concept === '' && $words !== '' && preg_match('/'.CommandWords::BEFORE.$lex->rawPart('publish_deck_about').'\s+(.+)$/isu', $words, $cm)) {
-            $concept = trim($cm[1], " \t\n\r.!?");
+        } elseif ($concept === '') {
+            $concept = (string) self::aboutIn($words);
         }
         $concept = mb_substr(trim(DeckShape::clean($concept)), 0, Decks::CONCEPT_MAX);
 
@@ -419,6 +419,12 @@ class PublishTools
 
     // ── Draft posts ──────────────────────────────────────────────────────────────────────────
 
+    /** What a presentation is about, from the person's own words, or null when they do not say it. */
+    private static function aboutIn(string $words): ?string
+    {
+        return preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_deck_about').CommandWords::TYPED_GAP.'(.+)$/isu', $words, $m) ? trim($m[1], " \t\n\r.!?") : null;
+    }
+
     /**
      * @param  array<string, mixed>  $args
      * @param  array<string, mixed>|null  $screen
@@ -433,8 +439,8 @@ class PublishTools
         if ($given === '' && $text !== '') {
             if (preg_match('/["“„«「]([^"”“»」]{1,160})["”“»」]/u', $text, $q)) {
                 $given = trim($q[1]);
-            } elseif (preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_posts_for').'\s+(.+)$/isu', $text, $m)) {
-                $given = trim((string) preg_replace('/^'.CommandWords::current()->rawPart('publish_project_lead').'\s+/iu', '', trim($m[1], " \t\n\r.!?")));
+            } elseif (preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_posts_for').CommandWords::TYPED_GAP.'(.+)$/isu', $text, $m)) {
+                $given = trim((string) preg_replace('/^'.CommandWords::current()->rawPart('publish_project_lead').CommandWords::TYPED_GAP.'/iu', '', trim($m[1], " \t\n\r.!?")));
             }
         }
         $row = null;
@@ -604,7 +610,7 @@ class PublishTools
             $platform = $this->platformIn($text);
         }
         $time = trim(self::str($args, 'time'));
-        if ($time === '' && $text !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').'(?:\s+["“„«「][^"”“»」]*["”“»」])?\s+'.CommandWords::current()->rawPart('publish_post_at').'\s+(.+)$/isu', $text, $m)) {
+        if ($time === '' && $text !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').'(?:\s+["“„«「][^"”“»」]*["”“»」])?\s+'.CommandWords::current()->rawPart('publish_post_at').CommandWords::TYPED_GAP.'(.+)$/isu', $text, $m)) {
             $time = trim($m[1], " \t\n\r.!?");
         }
         if ($platform !== null && $text !== '' && ($time === '' || self::readTime($time, $tz) === null)) {
@@ -1095,6 +1101,10 @@ class PublishTools
         if (CommandWords::current()->locale !== 'en') {
             $w = (string) preg_replace('/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/', '$1-$2-$3', $w);
         }
+        // "The first monday of january" is no day the date reader finds: its "first" is not the first day of a month.
+        if (preg_match('/(?<![\p{L}\p{N}:])1 (?:mon|tues|wednes|thurs|fri|satur|sun)day/u', self::plainWhen($w))) {
+            return null;
+        }
         // A date with its hour is read in two parts: the date reader takes the 9 of "20 january 9" for a year.
         if (($at = self::dayAndHour($w, $tz, false)) !== null) {
             return $at;
@@ -1120,7 +1130,12 @@ class PublishTools
     /** The words of a time in the words of the date reader, with one space between them. */
     private static function plainWhen(string $words): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', CommandWords::current()->canonicalEither('publish_when_words', $words)));
+        // An article joined to a number by an apostrophe is a word of its own: "l'8 marzo".
+        $words = (string) preg_replace("/(?<=\p{L})['’ʼ](?=\d)/u", ' ', $words);
+        $words = trim((string) preg_replace('/\s+/u', ' ', CommandWords::current()->canonicalEither('publish_when_words', $words)));
+
+        // The date reader takes "next" before the day. Many languages say it after: "vendredi prochain", "venerdì prossimo".
+        return (string) preg_replace('/(?<![\p{L}\p{N}])('.self::DAYS.') next(?![\p{L}\p{N}])/u', 'next $1', $words);
     }
 
     /**

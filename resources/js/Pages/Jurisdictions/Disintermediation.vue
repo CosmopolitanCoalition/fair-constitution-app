@@ -23,6 +23,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import { plainState } from '@/lib/plain.js';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -181,7 +182,7 @@ const statusChip = (s) =>
             <p>{{ t('c_jurisdictions.disintermediation.vote_body', 'The vote is held in each constituent legislature and in the encompassing legislature. A representative proposes it in their own chamber; the parties follow from the chamber\'s place in the hierarchy.') }}</p>
             <template v-if="door.seat">
                 <template v-if="door.proposable">
-                    <p>{{ t('c_jurisdictions.disintermediation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.disintermediation.proposing_2', ' legislature. The middle layer to dissolve is ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ t('c_jurisdictions.disintermediation.proposing_3', ' itself (') }}{{ door.seat.child_count }}{{ t('c_jurisdictions.disintermediation.proposing_4', ' constituent places fold to its parent\'s level).') }}</p>
+                    <p>{{ t('c_jurisdictions.disintermediation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ tail(t('c_jurisdictions.disintermediation.proposing_2', ' legislature. The middle layer to dissolve is ')) }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ tail(t('c_jurisdictions.disintermediation.proposing_3', ' itself (')) }}{{ door.seat.child_count }}{{ t('c_jurisdictions.disintermediation.proposing_4', ' constituent places fold to its parent\'s level).') }}</p>
                     <div class="civ-actions">
                         <button type="button" class="btn btn--primary btn--sm" :disabled="submitting" @click="propose">{{ t('c_jurisdictions.disintermediation.open_proposal', 'Open the chamber proposal') }}</button>
                     </div>

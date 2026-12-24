@@ -25,6 +25,7 @@ class TimerWords
             return null;
         }
         $total = 0.0;
+        $unit = null;
         while ($rest !== '') {
             if (($m = $lex->after('length_and', $rest)) !== null) {
                 $rest = $m['rest'];
@@ -43,7 +44,12 @@ class TimerWords
                 return null;
             }
             [$value, $rest] = $num;
+            $before = $unit;
             [$unit, $rest] = self::first('length_units', $rest) ?? [null, $rest];
+            if ($unit === null && $rest === '' && $before >= 60 && $before % 60 === 0 && $before <= 3600 && $value < 60) {
+                // "une heure vingt", "un'ora e venti": a number with no unit after the hours is minutes, and after the minutes seconds.
+                $unit = $before === 3600 ? 60 : ($before === 60 ? 1 : null);
+            }
             if ($unit === null) {
                 return null;
             }
@@ -116,7 +122,7 @@ class TimerWords
         $lex = CommandWords::current();
         $said = explode(' ', $words);
         // The longest entry that stands there: "treinta y cinco" before "treinta".
-        for ($n = min(count($said), 4); $n > 0; $n--) {
+        for ($n = min(count($said), 5); $n > 0; $n--) {
             if (($value = $lex->number($table, implode(' ', array_slice($said, 0, $n)))) !== null) {
                 return [$value, implode(' ', array_slice($said, $n))];
             }
@@ -134,7 +140,7 @@ class TimerWords
     {
         $now = ($now ?? now())->copy()->setTimezone($tz);
         $lex = CommandWords::current();
-        $said = trim($words);
+        $said = SpokenAnswers::hoursApart(trim($words));
         // "Doce de la noche" is midnight, so the names of noon and midnight are read before the half of the day.
         $name = $lex->withoutLead('time_lead', $lex->swap('day_today', $lex->swap('day_tomorrow', $said)));
         $midnight = $lex->is('time_midnight', $name);
@@ -147,6 +153,8 @@ class TimerWords
         // The half of the day may stand before the hour: "mañana por la mañana a las siete".
         $half = preg_match('/#([ap])m/', $t, $p) ? $p[1].'m' : null;
         $t = $lex->withoutLead('time_lead', trim((string) preg_replace(['/#[ap]m/', '/ +/'], ['', ' '], $t)));
+        // Words of the night stand in both lists ("undici di notte"): the hour says which half it is.
+        $half = SpokenAnswers::atNight($t, $half, $half === 'am' && $lex->swap('time_pm', $said, '#pm') !== $said);
         if ($t === '' && ! $midnight) {
             return null;
         }

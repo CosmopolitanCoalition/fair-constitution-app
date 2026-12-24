@@ -1,0 +1,493 @@
+# What a Portuguese speaker says, in Brazil and in Portugal, and the command that answers (SpokenLanguagesTest).
+#   words | command | act of the display
+#   words | -> tool
+# A line that starts with "!" keeps the timers, questions and modes of the line before it.
+# open pages
+abre o calendário | navigate | nav /workspace/calendar
+abre meu calendário | navigate | nav /workspace/calendar
+abre o meu calendário | navigate | nav /workspace/calendar
+abra a agenda | navigate | nav /workspace/calendar
+abrir calendário | navigate | nav /workspace/calendar
+abre-me o calendário | navigate | nav /workspace/calendar
+me mostra as tarefas | navigate | nav /workspace/tasks
+mostra-me as tarefas | navigate | nav /workspace/tasks
+mostre as minhas tarefas | navigate | nav /workspace/tasks
+me mostre as notas | navigate | nav /workspace/notes
+vai para a música | navigate | nav /workspace/music
+vai pra música | navigate | nav /workspace/music
+vá para as mensagens | navigate | nav /workspace/texts
+ir para mensagens | navigate | nav /workspace/texts
+me leva para o início | navigate | nav /workspace
+leva-me ao início | navigate | nav /workspace
+quero ver minhas notas | navigate | nav /workspace/notes
+eu quero ver as minhas notas | navigate | nav /workspace/notes
+abre as configurações | navigate | nav /connections/services
+abre as definições | navigate | nav /connections/services
+abre meu e-mail | navigate | nav /workspace/inbox
+mostra o correio | navigate | nav /workspace/inbox
+gostaria de ver o calendário | navigate | nav /workspace/calendar
+queria ver o calendário | navigate | nav /workspace/calendar
+deixa eu ver os contatos | navigate | nav /workspace/contacts
+deixa-me ver os contactos | navigate | nav /workspace/contacts
+abre a página de rotinas | navigate | nav /workspace/routines
+abre a página dos dispositivos | navigate | nav /workspace/devices
+você pode abrir o calendário | navigate | nav /workspace/calendar
+podes abrir o calendário | navigate | nav /workspace/calendar
+pode abrir o calendário, por favor | navigate | nav /workspace/calendar
+por favor, abre as minhas notas | navigate | nav /workspace/notes
+abre o calendário, se faz favor | navigate | nav /workspace/calendar
+quero ir para o calendário | navigate | nav /workspace/calendar
+vamos para o calendário | navigate | nav /workspace/calendar
+# back
+volta | navigate | back
+volta uma página | navigate | back
+volte | navigate | back
+voltar | navigate | back
+volta atrás | navigate | back
+página anterior | navigate | back
+volta para a página anterior | navigate | back
+voltar à página anterior | navigate | back
+ir para a tela inicial | navigate | nav /workspace
+vai para o ecrã inicial | navigate | nav /workspace
+vai para a página inicial | navigate | nav /workspace
+desce um pouco | navigate | scroll down
+desce | navigate | scroll down
+rola para baixo | navigate | scroll down
+sobe | navigate | scroll up
+fecha isso | navigate | hide
+fecha isto | navigate | hide
+fecha o painel | navigate | hide
+o que eu posso dizer | navigate | nav /workspace/voice
+o que posso dizer | navigate | nav /workspace/voice
+# play pause next
+pausa | player | media pause
+pausar | player | media pause
+pausa a música | player | media pause
+pause a música | player | media pause
+põe em pausa | player | media pause
+coloca em pausa | player | media pause
+toca música | -> play
+toca uma música | -> play
+põe música | -> play
+coloca uma música | -> play
+continua a música | player | media resume
+continua | player | media resume
+continue | player | media resume
+próxima | player | media next
+próxima música | player | media next
+seguinte | player | media next
+música seguinte | player | media next
+a próxima música | player | media next
+passa para a próxima música | player | media next
+toca a próxima música | player | media next
+pula essa música | player | media next
+passa à frente | player | media next
+outra música | player | media next
+muda de música | player | media next
+música anterior | player | media prev
+a música anterior | player | media prev
+toca a música anterior | player | media prev
+para a música | player | media close
+pare a música | player | media close
+parar a música | player | media close
+tira a música | player | media close
+desliga a música | player | media close
+para o vídeo | player | media close
+reproduz o vídeo | player | media resume
+tela cheia | player | media full
+ecrã inteiro | player | media full
+sai da tela cheia | player | media big
+sair do ecrã inteiro | player | media big
+coloca legendas | player | media subson
+põe legendas | player | media subson
+tira as legendas | player | media subsoff
+avança | player | media forward
+avança trinta segundos | player | media forward
+volta trinta segundos | player | media rewind
+retrocede | player | media rewind
+me mostra a lista de reprodução | player | media playlist
+# volume
+aumenta o volume | devices
+aumente o volume | devices
+aumentar o volume | devices
+sobe o volume | devices
+abaixa o volume | devices
+baixa o volume | devices
+diminui o volume | devices
+mais alto | devices
+mais baixo | devices
+põe mais alto | devices
+coloca o volume em cinquenta | devices
+põe o volume a cinquenta | devices
+coloca o volume em 50 por cento | devices
+volume em 30 | devices
+volume a trinta | devices
+põe o volume nos trinta e cinco | devices
+aumenta o volume em dez | devices
+silêncio | devices
+silencia o som | devices
+tira o som | devices
+liga o som | devices
+silencia o microfone | devices
+desliga a câmera | devices
+desliga a câmara | devices
+aumenta o volume da TV | devices
+# timers
+coloca um timer de dez minutos | timers
+põe um temporizador de dez minutos | timers
+coloque um timer de 10 minutos | timers
+coloca um timer de cinco minutos para o macarrão | timers
+põe um temporizador de cinco minutos para a massa | timers
+coloca um timer para o macarrão de cinco minutos | timers
+colocar um timer de uma hora e meia | timers
+coloca um timer de meia hora | timers
+põe um temporizador de um quarto de hora | timers
+timer de vinte e cinco minutos | timers
+temporizador de trinta e cinco minutos | timers
+coloca um timer de uma hora e vinte minutos | timers
+põe uma contagem decrescente de dez minutos | timers
+põe um cronómetro de cinco minutos | timers
+coloca um cronômetro de cinco minutos | timers
+me avisa em dez minutos | timers
+avisa-me daqui a dez minutos | timers
+me avise daqui a dez minutos | timers
+inicie um timer de 45 segundos | timers
+quero um timer de dois minutos | timers
+programa um temporizador de quinze minutos | timers
+põe o temporizador para dez minutos | timers
+coloca um timer de dois minutos e meio | timers
+!quanto tempo falta | timers
+!quanto falta | timers
+!quanto falta no timer | timers
+!quanto falta para o temporizador | timers
+!quais timers eu tenho | timers
+!que temporizadores tenho | timers
+!pausa o timer | timers
+!retoma o timer | timers
+!adiciona cinco minutos ao timer | timers
+!mais cinco minutos | timers
+!cancela o timer | timers
+coloca um timer de cinco minutos para o macarrão | timers
+!quanto falta no timer do macarrão | timers
+!quanto falta para o macarrão | timers
+!pausa o timer do macarrão | timers
+!retoma o timer do macarrão | timers
+!adiciona dois minutos ao timer do macarrão | timers
+!cancela o timer do macarrão | timers
+põe um temporizador de cinco minutos para a massa | timers
+!cancelar o temporizador da massa | timers
+põe um temporizador de cinco minutos para o arroz | timers
+!cancele o temporizador do arroz | timers
+põe um temporizador de cinco minutos para o arroz | timers
+!tira o temporizador do arroz | timers
+coloca um timer de cinco minutos | timers
+!para o timer | timers
+coloca um timer de cinco minutos | timers
+!apaga o timer | timers
+coloca um timer de cinco minutos | timers
+!cancela todos os timers | timers
+coloca um timer de cinco minutos | timers
+!desliga o timer | timers
+põe um temporizador de cinco minutos | timers
+!parar o temporizador | timers
+# alarms
+coloca um alarme para as sete | timers
+põe um alarme para as sete | timers
+coloca um alarme às sete e meia | timers
+põe um alarme para as sete e um quarto da manhã | timers
+põe um alarme para as oito menos um quarto | timers
+coloca um alarme para quinze para as oito | timers
+coloca um alarme às seis da tarde | timers
+coloca um alarme para as 7:30 | timers
+coloca um alarme para as sete e vinte e cinco | timers
+põe o alarme para as sete | timers
+coloca um alarme para amanhã às sete | timers
+me acorda às sete | timers
+acorda-me às sete | timers
+me acorde às seis e meia | timers
+me acorda amanhã às sete | timers
+põe o despertador para as sete | timers
+coloca o despertador para as seis e meia | timers
+coloca um alarme à uma e dez | timers
+põe um alarme ao meio-dia | timers
+coloca um alarme para meio-dia | timers
+coloca um alarme às vinte e uma e trinta | timers
+coloca um alarme à meia-noite | timers
+coloca o alarme para as 6 | timers
+!que alarmes tenho | timers
+!cancela o alarme | timers
+coloca um alarme às sete | timers
+!tira o alarme | timers
+coloca um alarme às sete | timers
+!cancela o alarme das sete | timers
+coloca um alarme às sete | timers
+!desliga o alarme | timers
+coloca um alarme às sete | timers
+!adia o alarme dez minutos | timers
+!adia o alarme | timers
+!desativa o alarme | timers
+# tasks
+adiciona uma tarefa ligar para o encanador | tasks
+adiciona a tarefa de comprar pão | tasks
+adiciona comprar leite à minha lista | tasks
+adiciona leite na lista de compras | tasks
+acrescenta leite à lista de compras | tasks
+coloca leite na lista de compras | tasks
+põe leite na lista das compras | tasks
+bota leite na lista | tasks
+me lembra de comprar pão amanhã | tasks
+lembra-me de comprar pão amanhã | tasks
+me lembre de ligar para a minha mãe | tasks
+lembre-me de pagar a luz na sexta-feira | tasks
+nova tarefa: pagar o aluguel | tasks
+cria uma tarefa para ligar para o dentista | tasks
+!quais são as minhas tarefas | tasks
+!que tarefas tenho para hoje | tasks
+!o que eu tenho que fazer hoje | tasks
+!o que tenho de fazer hoje | tasks
+!o que tem na minha lista | tasks
+!marca comprar pão como feito | tasks
+!marca a tarefa comprar pão como feita | tasks
+!já fiz comprar pão | tasks
+!conclui a tarefa comprar pão | tasks
+!passa comprar pão para amanhã | tasks
+!apaga a tarefa comprar pão | -> tasks
+# notes
+toma nota: o código está na caixa | -> journal
+anota: o código está na caixa | -> journal
+faz uma nota | -> journal
+anota que amanhã vem o técnico | -> journal
+anote que amanhã vem o técnico | -> journal
+cria uma nota | -> journal
+lê as minhas notas | -> journal
+leia minhas notas | -> journal
+procura pão nas minhas notas | lists | list /workspace/notes|search:pão
+busca pão nas notas | lists | list /workspace/notes|search:pão
+mostra minhas ideias | lists | list /workspace/notes|section:idea
+tenho uma ideia | -> journal
+lembra que o carro está na garagem | -> journal
+# messages
+envia uma mensagem para Ana | -> pac_message
+envia uma mensagem à Ana | -> pac_message
+manda uma mensagem pra Ana | -> pac_message
+mande uma mensagem para a Ana | -> pac_message
+enviar uma mensagem para a Ana | -> pac_message
+manda uma mensagem de texto para Ana dizendo que vou chegar tarde | texts
+envia um sms à Ana a dizer que chego tarde | texts
+manda um sms para Ana | texts
+lê as minhas mensagens | texts
+leia minhas mensagens | texts
+lê as minhas mensagens novas | texts
+tenho mensagens novas | texts
+abre a primeira mensagem | lists | list |open:1
+próxima mensagem | lists | list /workspace/inbox|step:1
+mensagem anterior | lists | list /workspace/inbox|step:-1
+lê o meu e-mail | mail
+leia meus e-mails | mail
+lê o meu correio | mail
+verifica o meu e-mail | mail
+tenho e-mail novo | mail
+lê o próximo | mail
+procura fatura no meu e-mail | lists | list /workspace/inbox|search:fatura
+mostra os e-mails não lidos | lists | list /workspace/inbox|filter:unread
+responde ao e-mail | mail
+escreve um e-mail para Ana dizendo que vou chegar tarde | -> draft_mail
+# calls
+liga para Ana | dial
+liga pra Ana | dial
+ligue para a Ana | dial
+telefona à Ana | dial
+liga para minha mãe | dial
+liga para 555 1234 | dial
+atende | call
+atende o telefone | call
+desliga | call
+desliga a chamada | call
+quem me ligou | dial
+desvia as minhas chamadas para Ana | dial
+qual é o telefone da Ana | people
+qual o número da Ana | people
+# calendar
+o que tenho hoje | -> agenda
+o que eu tenho hoje | -> agenda
+o que tem hoje | -> agenda
+o que há hoje na minha agenda | -> agenda
+o que tenho amanhã | calendar
+o que tem na minha agenda amanhã | calendar
+o que tenho esta semana | -> agenda
+qual é o meu próximo compromisso | calendar
+quando é a minha próxima reunião | calendar
+o que vem a seguir | calendar
+próxima semana | calendar | calendar next:week
+a próxima semana | calendar | calendar next:week
+semana que vem | calendar | calendar next:week
+mês que vem | calendar | calendar next:month
+próximo mês | calendar | calendar next:month
+mês anterior | calendar | calendar prev:month
+vai para hoje | calendar | calendar today:day
+visão mensal | calendar | calendar view:month
+vista de mês | calendar | calendar view:month
+mostra a vista semanal | calendar | calendar view:week
+marca uma reunião com Ana amanhã | -> schedule
+marque uma consulta amanhã às dez | -> schedule
+agenda uma reunião com a Ana | -> schedule
+cria um evento na sexta-feira | -> schedule
+# lights
+acende a luz | home
+liga a luz | home
+acende as luzes | home
+acenda a luz da cozinha | home
+liga a luz da sala | home
+ligue as luzes do quarto | home
+apaga a luz | home
+apague a luz | home
+apagar as luzes do quarto | home
+desliga as luzes | home
+apaga todas as luzes | home
+desliga a luz, por favor | home
+apaga a luz, obrigado | home
+liga o ventilador | home
+desliga o abajur | home
+liga a TV | home
+liga a televisão | home
+desliga a televisão | home
+aumenta a TV | home
+silencia a TV | home
+muda a TV para Netflix | home
+coloca Netflix na TV | home
+põe a luz a cinquenta por cento | -> pac_device
+diminui a luz | -> pac_device
+aumenta as luzes | -> pac_device
+# votes
+quero votar | -> blt_cast_ballot
+eu quero votar | -> blt_cast_ballot
+gostaria de votar | -> blt_cast_ballot
+abre a minha cédula | -> blt_cast_ballot
+abre o meu boletim de voto | -> blt_cast_ballot
+vota sim no referendo | -> blt_referendum_vote
+quero votar no referendo | -> blt_referendum_vote
+que eleições há | -> community_elections
+quais eleições estão abertas | -> community_elections
+que eleições estão abertas | -> community_elections
+posso votar | -> community_elections
+quando são as próximas eleições | -> community_elections
+quem me representa | -> community_representatives
+quem são os meus representantes | -> community_representatives
+meus representantes | -> community_representatives
+quero apoiar um candidato | -> frm_file_form
+apoia um candidato | -> frm_file_form
+dar o meu voto | -> blt_cast_ballot
+quero dar o meu voto | -> blt_cast_ballot
+como está o projeto de lei | -> community_bills
+quando é a próxima reunião | -> community_meeting
+que casos tenho | -> community_cases
+qual é o meu saldo | -> community_balance
+quanto dinheiro eu tenho | -> community_balance
+# connect
+conecta minha página do Facebook | connect | nav /connections/services/facebook/setup
+liga a minha conta do Instagram | connect | nav /connections/services/instagram/setup
+conecte minha conta do Instagram | connect | nav /connections/services/instagram/setup
+conectar Twilio | connect | nav /connections/services/texts/setup
+configura o Twilio | connect | nav /connections/services/texts/setup
+vincula a minha conta do Google | connect | nav /connections/services/google/setup
+quero conectar o meu e-mail | connect | nav /connections/setup/mail_imap
+me ajuda a configurar | -> setup_guide
+ajuda-me a configurar | -> setup_guide
+o que falta configurar | -> setup_guide
+# undo layout modes watches network
+desfaz isso | layouts
+desfazer | layouts
+desfaça | layouts
+tela dividida | layouts | nav /display/screens
+ecrã dividido | layouts | nav /display/screens
+quatro telas | layouts | nav /display/screens
+coloca o calendário na tela 2 | layouts | nav /display/screens
+põe o calendário no ecrã dois | layouts | nav /display/screens
+fecha a tela 2 | layouts | nav /display/screens
+modo rede | modes
+modo estúdio | modes
+modo de rede | modes
+muda para o modo estúdio | modes
+sai deste modo | modes
+modo multimídia | modes
+modo ditado | modes
+!termina o ditado | modes
+me avisa se a porta abrir | watches
+avisa-me quando a latência da wan passar de 80 ms | watches
+me diz se a latência da wan passar de 80 ms | watches
+que vigilâncias tenho | watches
+lista as minhas vigilâncias | watches
+cancela essa vigilância | watches
+que problemas há | network
+há problemas na rede | -> nvc_problems
+quais problemas estão abertos | network
+reconhece o problema do disco | network
+em que ponto de acesso está o telefone | network
+# rooms and routines
+inicia a minha sala pessoal | room
+abre minha sala pessoal | room
+transmitir ao vivo | room
+transmite em direto | room
+executa a rotina de bom dia | routines
+que rotinas tenho | routines
+# misc
+respostas curtas | style
+seja breve | style
+sê breve | style
+fala comigo | style
+lê a tela | screen_words
+lê o ecrã | screen_words
+o que tem na tela | screen_words
+o que está no ecrã | screen_words
+usa o modelo local | brain
+abre o Home Assistant | apps
+me dá um resumo | -> briefing
+dá-me um resumo | -> briefing
+toca a minha lista | -> mus_play
+quantos seguidores temos no Instagram | -> flc_followers
+# No command and no phrase of a tool takes these. They go on to the model.
+preciso comprar pão |
+diz à Ana que chego tarde |
+conecta meus sapatos |
+me diz se vai chover amanhã |
+levanta a mão |
+quero falar |
+que horas são |
+entra na sala |
+sai da reunião |
+# A second set, written after the lists were repaired.
+me leva pra agenda | navigate | nav /workspace/calendar
+abre aí o calendário | navigate | nav /workspace/calendar
+quero ir para as tarefas | navigate | nav /workspace/tasks
+pausa aí | player | media pause
+aumenta um pouquinho o volume | devices
+põe um timer de vinte e cinco minutos | timers
+coloca um cronômetro de uma hora e meia | timers
+temporizador do arroz de quinze minutos | timers
+me acorda às sete e quinze da manhã | timers
+põe o despertador para as oito menos um quarto | timers
+anota que o carro está na oficina | -> journal
+o que tenho na agenda hoje | -> agenda
+mostra a minha caixa de entrada | navigate | nav /workspace/inbox
+abra a música | navigate | nav /workspace/music
+desce a página | navigate | scroll down
+sobe um pouco | navigate | scroll up
+próximo vídeo | player | media next
+põe um pouco de música | -> play
+põe o volume em quarenta | devices
+dá-me mais cinco minutos no temporizador do bolo | timers
+cancela todos os timers | timers
+quanto tempo falta | timers
+cria um timer de quarenta e cinco segundos | timers
+põe um alarme para amanhã às nove | timers
+quero um timer de meia hora para a pizza | timers
+o que tem na lista de compras | tasks
+manda uma mensagem para o João | -> pac_message
+marca uma consulta no dentista amanhã às três | -> schedule
+o que eu tenho essa semana | -> agenda
+diminui a luz da sala | -> pac_device
+desliga a TV | home
+quando é a próxima assembleia | -> community_meeting
+conecta o meu calendário do google | connect
+modo casa | modes
+abre a minha sala | room

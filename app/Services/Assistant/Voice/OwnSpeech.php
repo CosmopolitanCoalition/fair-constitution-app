@@ -75,7 +75,7 @@ final class OwnSpeech
     private static function words(string $text): array
     {
         $letter = '['.\App\Services\Flows\Spoken\SpokenLexicon::NO_SPACE.']\p{M}*';
-        preg_match_all('/'.$letter.'|(?:(?!'.$letter.')[\p{L}\p{M}\p{N}])+/u', mb_strtolower(str_replace(["'", '’', 'ʼ'], '', $text)), $m);
+        preg_match_all('/'.$letter.'|(?:(?!'.$letter.')[\p{L}\p{M}\p{N}])+/u', \App\Services\Flows\Spoken\SpokenLexicon::plain($text), $m);
 
         return $m[0];
     }

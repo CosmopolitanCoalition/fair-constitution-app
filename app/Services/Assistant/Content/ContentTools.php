@@ -794,7 +794,7 @@ class ContentTools
             return $plain;
         }
         $lex = CommandWords::current();
-        $named = self::SHAPE_RATIOS[$plain] ?? $lex->valueEither('clip_shapes', $plain) ?? $lex->valueEither('clip_shapes_alone', $plain);
+        $named = self::SHAPE_RATIOS[$plain] ?? $lex->valueEither('clip_shapes', $plain) ?? $lex->valueEither('clip_shapes_alone', $plain) ?? $lex->valueEither('clip_shapes_alone', CommandWords::norm($words));
         if ($named !== null) {
             return $named;
         }
@@ -820,6 +820,8 @@ class ContentTools
      */
     public static function range(string $text, ?float $length = null): ?array
     {
+        // A hyphen between two words is a space: "demi-minute", "half-minute".
+        $text = (string) preg_replace('/(?<=\p{L})-(?=\p{L})/u', ' ', $text);
         // The words of the person's language become the words of the two patterns below, the same in every language.
         // Outside English the number words come first: the word "y" of "cuarenta y cinco" is also the word for "and".
         $t = CommandWords::current()->locale === 'en' ? mb_strtolower($text) : CommandWords::current()->canonical('clip_numbers', mb_strtolower($text));
@@ -955,7 +957,13 @@ class ContentTools
     public static function languageIn(string $text): ?array
     {
         $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s()-]/u', ' ', $text)).' ';
-        $tail = preg_match('/.*\s'.CommandWords::current()->part('translate_into').'\s(.+)$/u', $plain, $m) ? ' '.trim($m[1]).' ' : null;
+        $lex = CommandWords::current();
+        $tail = preg_match('/.*\s'.$lex->part('translate_into').'\s(.+)$/u', $plain, $m) ? ' '.trim($m[1]).' ' : null;
+        // "Traduis en français les sous-titres en anglais": the language right after the verb is the one that is asked for.
+        $verbs = array_unique(array_map(fn ($p) => preg_quote((string) strtok($p, ' '), '/'), $lex->words('tool_ctl_translate')));
+        if ($verbs !== [] && preg_match('/\s(?:'.implode('|', $verbs).')\s'.$lex->part('translate_into').'\s((?:(?!\s'.$lex->part('translate_into').'\s).)+)/u', $plain, $m)) {
+            $tail = ' '.trim($m[1]).' ';
+        }
         foreach (array_filter([$tail, $plain]) as $where) {
             $best = null;
             foreach ((array) config('locales.locales', []) as $code => $row) {

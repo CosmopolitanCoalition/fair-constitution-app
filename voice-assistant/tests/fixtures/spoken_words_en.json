@@ -54,15 +54,15 @@
   "number": "^(?:10th|1st|2nd|3rd|4th|5th|6th|7th|8th|9th|ate|eight|eighteen|eighth|eleven|fifteen|fifth|first|five|for|fore|four|fourteen|fourth|nine|nineteen|ninth|one|second|seven|seventeen|seventh|six|sixteen|sixth|ten|tenth|third|thirteen|three|to|too|tu|twelve|twenty|two|won|\\d{1,3})$",
   "lead": "^(?:please|ok|okay|um|uh|well|so) (?=\\S)",
   "tail": " (?:please|thanks|thank you)$",
-  "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:are there|do you have|can i do|can i start|can i try)|(?:list|name|tell me|read me)(?: (?:the|my|all the))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:are there|do you have)|what can you teach me)$",
-  "resume": "^(?:(?:continue|resume|go on with|carry on with|back to|pick up|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:was|left off|stopped))$",
+  "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:do you have|can i do|can i start|can i try|are there)|(?:tell me|read me|list|name)(?: (?:all the|the|my))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:do you have|are there)|what can you teach me)$",
+  "resume": "^(?:(?:go on with|carry on with|back to|pick up|continue|resume|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:left off|was|stopped))$",
   "start": [
     [
-      "^(?:(?:lets|let us|i want to|i would like to|can i|help me) )?(?:practice|practise|rehearse)(?: (?:how to|to|how i))? (.+?)$",
+      "^(?:(?:i would like to|i want to|let us|can i|help me|lets) )?(?:practice|practise|rehearse)(?: (?:how to|how i|to))? (.+?)$",
       "practice"
     ],
     [
-      "^(?:teach me|show me how|learn|i want to learn|let me learn)(?: (?:how))?(?: (?:to))? (.+?)$",
+      "^(?:i want to learn|show me how|let me learn|teach me|learn)(?: (?:how))?(?: (?:to))? (.+?)$",
       "practice"
     ],
     [
@@ -92,7 +92,7 @@
       "practice"
     ],
     [
-      "^(?:help me|can you help me|please help me)(?: (?:to))? (.+?)$",
+      "^(?:can you help me|please help me|help me)(?: (?:to))? (.+?)$",
       "practice"
     ]
   ],
@@ -158,15 +158,15 @@
   },
   "acts": [
     [
-      "^(?:(?:(?:i want to|i would like to|i am ready to|let me) )?vote (?:on|in) (?:the|a|my) (?:referendum|measure|ballot measure)(?: (?:now|today))?|(?:(?:i want to|i would like to|let me) )?(?:approve|reject) (?:the|a) (?:measure|ballot measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
+      "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?vote (?:on|in) (?:the|a|my) (?:ballot measure|referendum|measure)(?: (?:now|today))?|(?:(?:i would like to|i want to|let me) )?(?:approve|reject) (?:the|a) (?:ballot measure|measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
       "vote-referendum"
     ],
     [
-      "^(?:(?:(?:i want to|i would like to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
+      "^(?:(?:(?:i would like to|i want to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
       "endorse-candidate"
     ],
     [
-      "^(?:(?:(?:i want to|i would like to|i am ready to|let me) )?(?:vote|cast my ballot|cast a ballot|rank my ballot|mark my ballot|fill in my ballot)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
+      "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?(?:fill in my ballot|cast my ballot|cast a ballot|rank my ballot|mark my ballot|vote)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
       "ranked-ballot"
     ]
   ],
@@ -180,15 +180,15 @@
       "help"
     ],
     [
-      "^what can i (?:press|do|use) (?:here|on this page|on this screen)$",
+      "^what can i (?:press|do|use) (?:on this page|on this screen|here)$",
       "help"
     ],
     [
-      "^what are the (?:buttons|controls|commands)(?: (?:here|on this page|on this screen))?$",
+      "^what are the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
       "help"
     ],
     [
-      "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:here|on this page|on this screen))?$",
+      "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
       "help"
     ],
     [
@@ -224,11 +224,11 @@
       "open"
     ],
     [
-      "^(?:set|change|fill in|fill)(?: (?:the))? (.+?)$",
+      "^(?:fill in|set|change|fill)(?: (?:the))? (.+?)$",
       "set"
     ],
     [
-      "^(?:focus on|focus|jump to|move to)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
+      "^(?:focus on|jump to|move to|focus)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
       "focus"
     ]
   ],
@@ -242,7 +242,7 @@
       "rank"
     ],
     [
-      "^(?:read|read back|say|tell me)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
+      "^(?:read back|tell me|read|say)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
       "read"
     ],
     [
@@ -265,6 +265,6 @@
     "dictate": "^(?:(?:start dictating|start dictation)|take(?: (?:a))? dictation|let me ramble)$",
     "dictate_end": "^(?:stop listening|end dictation|stop dictating|stop dictation|end(?: (?:the))? ramble)$",
     "time": "^(?:(?:(?:what) )?(?:time is it|is the time|s the time)(?: (?:now))?|whats the time(?: (?:now))?|tell me the time|the time)$",
-    "date": "^(?:(?:(?:what) )?(?:is today|s today|day is it|is the date|s the date)|whats the date|whats today|todays date|the date)$"
+    "date": "^(?:(?:(?:what) )?(?:day is it|is the date|s the date|is today|s today)|whats the date|whats today|todays date|the date)$"
   }
 }

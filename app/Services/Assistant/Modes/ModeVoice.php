@@ -149,7 +149,7 @@ class ModeVoice
         $lex = \App\Services\Assistant\Voice\CommandWords::current();
         foreach (self::SPOKEN_MARKS as $code => $mark) {
             foreach ($lex->wordsFor('mark_words', $code) as $said) {
-                $text = (string) preg_replace('/[\s,]*(?<![\p{L}\p{M}\p{N}_])'.str_replace(' ', '\s+', (string) $said).'(?![\p{L}\p{M}\p{N}_])[\s,.]*/iu', trim($mark) === '' ? $mark : $mark.' ', $text);
+                $text = (string) preg_replace('/[\s,]*(?<![\p{L}\p{M}\p{N}_])'.str_replace(' ', \App\Services\Assistant\Voice\CommandWords::TYPED_GAP, (string) $said).'(?![\p{L}\p{M}\p{N}_])[\s,.]*/iu', trim($mark) === '' ? $mark : $mark.' ', $text);
             }
         }
 

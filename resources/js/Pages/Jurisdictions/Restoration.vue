@@ -22,6 +22,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { plainState } from '@/lib/plain.js';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -240,7 +241,7 @@ const tierState = (n) => {
                 <p class="civ-note">{{ t('c_jurisdictions.restoration.legit_citation', 'Legitimacy criteria: authority by consent.') }}</p>
             </FrameCard>
             <FrameCard :title="t('c_jurisdictions.restoration.def_title', 'Defensive forces')">
-                <p>{{ t('c_jurisdictions.restoration.def_body_1', 'Forces are bound to protect the ') }}<strong>{{ t('c_jurisdictions.restoration.def_most_legit', 'most legitimate') }}</strong>{{ t('c_jurisdictions.restoration.def_body_2', ' government, not the incumbent, not the strongest, not their own chain of command\'s preference. During restoration, elections, sessions, and courts that still function cannot be disrupted.') }}</p>
+                <p>{{ t('c_jurisdictions.restoration.def_body_1', 'Forces are bound to protect the ') }}<strong>{{ t('c_jurisdictions.restoration.def_most_legit', 'most legitimate') }}</strong>{{ tail(t('c_jurisdictions.restoration.def_body_2', ' government, not the incumbent, not the strongest, not their own chain of command\'s preference. During restoration, elections, sessions, and courts that still function cannot be disrupted.')) }}</p>
                 <p class="civ-note">{{ t('c_jurisdictions.restoration.def_citation', 'Defensive forces protect the most legitimate government.') }}</p>
             </FrameCard>
         </div>
