@@ -72,6 +72,9 @@ class PublishTools
     /** Words that mean the project in front of the person. */
     private const THIS = 'project_this';
 
+    /** The month names the date reader knows. The words of a person become these (publish_when_words). */
+    private const MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december';
+
     /** The states of a post that a schedule may change. */
     private const OPEN = ['draft', 'waiting', 'approved', 'failed'];
 
@@ -423,7 +426,7 @@ class PublishTools
         $front = $this->frontProject($seen, $screen);
         $given = trim((string) preg_replace('/\s+/u', ' ', self::str($args, 'project')));
         if ($given === '' && $text !== '') {
-            if (preg_match('/["“]([^"”]{1,160})["”]/u', $text, $q)) {
+            if (preg_match('/["“„«「]([^"”“»」]{1,160})["”“»」]/u', $text, $q)) {
                 $given = trim($q[1]);
             } elseif (preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_posts_for').'\s+(.+)$/isu', $text, $m)) {
                 $given = trim((string) preg_replace('/^'.CommandWords::current()->rawPart('publish_project_lead').'\s+/iu', '', trim($m[1], " \t\n\r.!?")));
@@ -599,8 +602,11 @@ class PublishTools
         if ($time === '' && $text !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').'(?:\s+["“„«「][^"”“»」]*["”“»」])?\s+'.CommandWords::current()->rawPart('publish_post_at').'\s+(.+)$/isu', $text, $m)) {
             $time = trim($m[1], " \t\n\r.!?");
         }
+        if ($platform !== null && $text !== '' && ($time === '' || self::readTime($time, $tz) === null)) {
+            $time = $this->timeAfter($text, $platform, $tz) ?? $time;
+        }
         $hint = trim(self::str($args, 'post'));
-        if ($hint === '' && $text !== '' && preg_match('/["“]([^"”]{1,200})["”]/u', $text, $q)) {
+        if ($hint === '' && $text !== '' && preg_match('/["“„«「]([^"”“»」]{1,200})["”“»」]/u', $text, $q)) {
             $hint = trim($q[1]);
         }
         $out = ['platform' => $platform !== null ? $this->rules->name($platform) : trim(self::str($args, 'platform')), 'post' => $hint];
@@ -847,6 +853,25 @@ class PublishTools
         return $best;
     }
 
+    /**
+     * The time that stands right after the name of the platform, for a language that puts the name after the
+     * post: "programa la publicación de Facebook para mañana a las 9". Null when the words there are no whole time.
+     */
+    private function timeAfter(string $text, string $platform, string $tz): ?string
+    {
+        $name = $this->rules->name($platform);
+        foreach (array_unique([$name, (string) strtok($name, ' '), $platform]) as $w) {
+            if ($w !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').CommandWords::AFTER.'.*?'.CommandWords::BEFORE.preg_quote($w, '/').CommandWords::AFTER.'[\s,]*(.+)$/isu', $text, $m)) {
+                $time = trim($m[1], " \t\n\r.!?");
+                if (self::readTime($time, $tz) !== null) {
+                    return $time;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /** The most tags of a first draft on one platform. */
     private static function tagsMax(string $platform): int
     {
@@ -1059,6 +1084,10 @@ class PublishTools
         if ($w === '' || mb_strlen($w) > 80) {
             return null;
         }
+        // Only American English writes the month before the day: "5/1/2027" is the 5th of January in every other language.
+        if (CommandWords::current()->locale !== 'en') {
+            $w = (string) preg_replace('/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/', '$1-$2-$3', $w);
+        }
         // The words of the person's language become the day names and the times that the date reader knows. Small words go out.
         $w = CommandWords::current()->canonicalEither('publish_when_words', $w);
         if (! preg_match('/\d|today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next/u', $w)) {
@@ -1066,7 +1095,12 @@ class PublishTools
         }
         $w = trim((string) preg_replace('/\s+/u', ' ', $w));
         // A bare number after a day is an hour: "tomorrow 9" is tomorrow at 9:00.
-        $w = (string) preg_replace('/\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s+(\d{1,2})$/u', '$1 $2:00', $w);
+        $w = (string) preg_replace('/\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\+\d days)\s+(\d{1,2})$/u', '$1 $2:00', $w);
+        // The same after a date: "20 january 9" is 9:00 on that day, not the year 2009.
+        $month = '(?:'.self::MONTHS.')';
+        $w = (string) preg_replace('/\b(\d{1,2} '.$month.'(?: \d{4})?|'.$month.' \d{1,2}(?: \d{4})?) ([01]?\d|2[0-3])$/u', '$1 $2:00', $w);
+        // "tomorrow pm 5" ("mañana por la tarde a las 5") is tomorrow at 5 pm.
+        $w = (string) preg_replace('/\b(am|pm) (\d{1,2}(?::\d{2})?)$/u', '$2 $1', $w);
         try {
             return CarbonImmutable::parse($w, $tz)->second(0);
         } catch (\Throwable) {

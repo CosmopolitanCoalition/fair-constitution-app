@@ -131,7 +131,7 @@ class ContentTools
         // The project: the value given, "this", a name in quotes or in the words, the page in front, then the one project.
         $given = $out['project'] ?? '';
         $saysThis = $text !== '' && CommandWords::current()->holdsRaw('project_says_this', $text);
-        $quoted = $text !== '' && preg_match('/["“]([^"”]{2,160})["”]/u', $text, $q) ? trim($q[1]) : '';
+        $quoted = $text !== '' && preg_match('/["“„«「]([^"”“»」]{2,160})["”“»」]/u', $text, $q) ? trim($q[1]) : '';
         $front = $this->frontProject($seen, $screen);
         $project = null;
         if (self::meansThis($given)) {
@@ -153,7 +153,7 @@ class ContentTools
         }
         $out['project'] = $project !== null ? (string) $project['name'] : $given;
         // The words without the project's name: a name such as "My short film" names no shape, range or crop.
-        $words = (string) preg_replace('/["“][^"”]*["”]/u', ' ', $text);
+        $words = (string) preg_replace('/["“„«「][^"”“»」]*["”“»」]/u', ' ', $text);
         if ($project !== null && trim((string) $project['name']) !== '') {
             $words = (string) preg_replace('/'.preg_quote((string) $project['name'], '/').'/iu', ' ', $words);
         }
@@ -806,18 +806,26 @@ class ContentTools
     /**
      * The part of a master the words name, as [start, end] in seconds, or null. The words may say
      * "the first minute", "the first 30 seconds", "the last two minutes" (when the length is
-     * known), or "from 1:00 to 1:30".
+     * known), or "from 1:00 to 1:30". Another language may put the number or the unit first:
+     * "los 30 primeros segundos", "los 30 segundos finales", "desde el segundo 10 hasta el 40".
      *
      * @return array{0: float, 1: float}|null
      */
     public static function range(string $text, ?float $length = null): ?array
     {
         // The words of the person's language become the words of the two patterns below, the same in every language.
-        $t = CommandWords::current()->canonicalEither('clip_time_words', mb_strtolower($text));
+        // Outside English the number words come first: the word "y" of "cuarenta y cinco" is also the word for "and".
+        $t = CommandWords::current()->locale === 'en' ? mb_strtolower($text) : CommandWords::current()->canonical('clip_numbers', mb_strtolower($text));
+        $t = CommandWords::current()->canonicalEither('clip_time_words', $t);
         $words = array_map('strval', array_keys(CommandWords::current()->table('clip_numbers') + CommandWords::for('en')->table('clip_numbers')));
         usort($words, fn ($a, $b) => strlen($b) <=> strlen($a));
         $num = '(\d+(?:[.,]\d+)?|'.implode('|', array_map(fn ($w) => preg_quote($w, '/'), $words)).')';
         $unit = '(seconds?|secs?|minutes?|mins?|hours?)';
+        if (CommandWords::current()->locale !== 'en') {
+            // The number before the word, and the word after the unit, go in the order of the pattern below.
+            $t = (string) preg_replace('/(?<![\p{L}\p{M}\p{N}:.,])'.$num.'\s+(first|last)\s+'.$unit.'\b/u', '$2 $1 $3', $t, 1);
+            $t = (string) preg_replace('/(?<![\p{L}\p{M}\p{N}:.,])(?:'.$num.'\s+)?'.$unit.'\s+(first|last)(?!\s+(?:'.$num.'|'.$unit.'))\b/u', '$3 $1 $2', $t, 1);
+        }
         if (preg_match('/\b(first|opening|last|final)\s+(?:'.$num.'\s+)?'.$unit.'\b/u', $t, $m)) {
             $n = ($m[2] ?? '') !== '' ? self::count($m[2]) : 1.0;
             $span = $n * self::unit($m[3]);
@@ -830,6 +838,10 @@ class ContentTools
 
             return $length === null ? null : [round(max(0.0, $length - $span), 3), round($length, 3)];
         }
+        // A unit before its number: "from minute 1 to 2" is 1 minute to 2 minutes. The end takes the unit of the start when it has none.
+        $at = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)(?![\d:])';
+        $t = (string) preg_replace_callback('/\b(from|between)\s+'.$unit.'\s+'.$at.'\s*(to|until|till|and|-)\s*(?:'.$unit.'\s+)?'.$at.'(?!\s*'.$unit.')/u',
+            fn (array $m) => $m[1].' '.$m[3].' '.$m[2].' '.$m[4].' '.$m[6].' '.($m[5] !== '' ? $m[5] : $m[2]).' ', $t);
         $time = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)\s*(seconds?|secs?|s|minutes?|mins?|m)?';
         if (preg_match('/\b(?:from|between)\s+'.$time.'\s*(?:to|until|till|and|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m)
             || (preg_match('/\b'.$time.'\s*(?:to|until|till|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m) && (str_contains($m[1], ':') || str_contains($m[3] ?? '', ':')))) {
@@ -849,6 +861,8 @@ class ContentTools
         if ($v === '') {
             return null;
         }
+        // "minute 2" is 2 minutes.
+        $v = (string) preg_replace('/^(seconds?|minutes?|hours?)\s+(\d\S*)$/u', '$2 $1', $v);
         if (! preg_match('/^(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?|\d+(?:[.,]\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|h)?$/u', $v, $m)) {
             return null;
         }

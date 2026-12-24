@@ -585,7 +585,7 @@
   "spoken_words_publish_project_lead": "(the|my) [video] [project]; video [project]; project",
   "spoken_words_publish_post_word": "post; posts",
   "spoken_words_publish_post_at": "for; at; on; to",
-  "spoken_words_publish_when_words": "today=today; tomorrow=tomorrow; monday=monday; tuesday=tuesday; wednesday=wednesday; thursday=thursday; friday=friday; saturday=saturday; sunday=sunday; january=january; february=february; march=march; april=april; may=may; june=june; july=july; august=august; september=september; october=october; november=november; december=december; next=next; am=am; pm=pm; noon=12:00; midnight=00:00; (o'clock|at|on|the|of|in the)=-",
+  "spoken_words_publish_when_words": "today=today; tomorrow=tomorrow; day after tomorrow=+2 days; monday=monday; tuesday=tuesday; wednesday=wednesday; thursday=thursday; friday=friday; saturday=saturday; sunday=sunday; january=january; february=february; march=march; april=april; may=may; june=june; july=july; august=august; september=september; october=october; november=november; december=december; next=next; am=am; pm=pm; noon=12:00; midnight=00:00; (o'clock|at|on|the|of|in the)=-",
   "spoken_words_keywords_add_person": "new account; invite; people; user",
   "spoken_words_keywords_add_task": "todo; chore; reminder; list",
   "spoken_words_keywords_advocate_first_case": "lawyer; represent; counsel; defend",

@@ -135,7 +135,7 @@ final class FlowFind
     {
         $said = array_flip($this->said($text, $defs));
         $norm = SpokenAnswers::norm($text);
-        $terms = array_values(array_filter(FlowMatch::words($norm), fn ($w) => ! \App\Services\Assistant\Voice\CommandWords::current()->is(self::STOP, $w)));
+        $terms = array_values(array_diff(FlowMatch::words($norm), FlowMatch::words(implode(' ', \App\Services\Assistant\Voice\CommandWords::current()->words(self::STOP)))));
         $out = [];
         foreach ($defs as $id => $def) {
             $id = (string) $id;
