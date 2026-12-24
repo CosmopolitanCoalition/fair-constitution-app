@@ -1,7 +1,8 @@
 {
   "bl_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siégeant\" can mean present at the sitting, the opposite of what is said"
   },
   "bl_act_dual": {
     "status": "machine",
@@ -57,7 +58,8 @@
   },
   "bl_cultural_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"l'honneur\" is the virtue, not an award"
   },
   "bl_empty_member": {
     "status": "machine",
@@ -149,19 +151,23 @@
   },
   "bl_needs_dual": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siégeant\" can mean present at the sitting"
   },
   "bl_needs_ordinary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siégeant\" can mean present at the sitting"
   },
   "bl_needs_setting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siégeant\" can mean present at the sitting"
   },
   "bl_needs_super": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siégeant\" can mean present at the sitting"
   },
   "bl_open": {
     "status": "machine",
@@ -245,7 +251,8 @@
   },
   "cd_chair_for_day": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"président\" alone does not show which president is meant."
   },
   "cd_in_record": {
     "status": "machine",
@@ -261,7 +268,8 @@
   },
   "cd_mark_present": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button had a pronoun and showed the gender of the reader."
   },
   "cd_meeting_rule": {
     "status": "machine",
@@ -289,7 +297,8 @@
   },
   "cd_mt_when": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it must not follow \"le\"."
   },
   "cd_no_agenda": {
     "status": "machine",
@@ -329,7 +338,8 @@
   },
   "cd_open_no_chair_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"président\" alone does not show which president is meant."
   },
   "cd_presence": {
     "status": "machine",
@@ -337,7 +347,8 @@
   },
   "cd_presence_marked_today": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votre propre marque\" is wrong; the members marked themselves, not the reader."
   },
   "cd_presence_own_mark": {
     "status": "machine",
@@ -361,7 +372,8 @@
   },
   "cd_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button puts testimony on the public record; \"Enregistrer\" reads as save or record sound."
   },
   "cd_refer": {
     "status": "machine",
@@ -417,7 +429,8 @@
   },
   "cd_who_calls": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"quand il est absent\" seemed to speak of the alternate chair."
   },
   "cd_who_refers": {
     "status": "machine",
@@ -425,7 +438,8 @@
   },
   "cd_who_reports": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"quand il est absent\" seemed to speak of the alternate chair."
   },
   "cd_who_testifies": {
     "status": "machine",
@@ -445,7 +459,8 @@
   },
   "cm_by_kind": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A number before a singular noun is wrong for more than one; the number goes after a colon."
   },
   "cm_cast_recorded": {
     "status": "machine",
@@ -765,7 +780,8 @@
   },
   "ix_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"le lieu le plus élevé\" reads as altitude"
   },
   "ix_chamber": {
     "status": "machine",
@@ -825,7 +841,8 @@
   },
   "ix_seats_ab": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the numbers count seats; \"5 circonscription\" is wrong in number and in meaning"
   },
   "ix_title": {
     "status": "machine",
@@ -1193,7 +1210,8 @@
   },
   "ov_countback": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In the path of an empty seat this is the countback, not a \"recomptage\" that checks a result."
   },
   "ov_creation_vote": {
     "status": "machine",
@@ -1237,7 +1255,8 @@
   },
   "ov_intake_needs_office": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Les plaintes ouvrent\" is a literal phrase that is not French."
   },
   "ov_intake_note": {
     "status": "machine",
@@ -1305,7 +1324,8 @@
   },
   "ov_nominees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "To nominate is to propose; \"nommer\" means to appoint, which only the vote does."
   },
   "ov_nominees_hint": {
     "status": "machine",
@@ -1381,7 +1401,8 @@
   },
   "ov_special": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it must not follow \"le\"."
   },
   "ov_staff": {
     "status": "machine",
@@ -1405,7 +1426,8 @@
   },
   "ov_watching": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mener les plaintes\" and \"mener les votes\" are not French."
   },
   "ov_who_declares": {
     "status": "machine",
@@ -1461,7 +1483,8 @@
   },
   "pd_audit_when": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it must not follow \"le\", and \"la {board}\" may not agree with the name."
   },
   "pd_ballot_note": {
     "status": "machine",
@@ -1509,7 +1532,8 @@
   },
   "pd_review_skipped": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"poursuivre\" needs an object here; \"went on\" is \"a continué\"."
   },
   "pd_review_title": {
     "status": "machine",
@@ -1753,7 +1777,8 @@
   },
   "rf_queue_empty_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"qualifiée par une pétition\" is a literal calque."
   },
   "rf_queue_title": {
     "status": "machine",
@@ -1921,11 +1946,13 @@
   },
   "sp_own_case": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous êtes visé\" shows the gender of the reader."
   },
   "sp_preside": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ouvrir dans le contrôle\" makes no sense; it opens the oversight page."
   },
   "sp_presiding_note": {
     "status": "machine",
@@ -2013,7 +2040,8 @@
   },
   "st_floor_method": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"à la pluralité\" is a false friend; plurality is \"majorité relative\"."
   },
   "st_floor_range": {
     "status": "machine",
@@ -2033,7 +2061,8 @@
   },
   "st_from": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted name cannot change before a vowel or an article"
   },
   "st_full_bill": {
     "status": "machine",
@@ -2085,11 +2114,13 @@
   },
   "st_propose_aria": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted name cannot change before a vowel"
   },
   "st_propose_one": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a button takes the infinitive"
   },
   "st_propose_title": {
     "status": "machine",

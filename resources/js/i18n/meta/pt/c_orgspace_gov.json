@@ -17,11 +17,13 @@
   },
   "cgc_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cria por carta\" reads as created by a letter."
   },
   "cgc_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cria por carta\" reads as created by a letter, and \"seu lugar\" reads as the reader's place."
   },
   "cgc_kind": {
     "status": "machine",
@@ -41,7 +43,8 @@
   },
   "chartered_by_act": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Criada por carta em uma lei\" reads as created by a letter."
   },
   "choose_org_body": {
     "status": "machine",

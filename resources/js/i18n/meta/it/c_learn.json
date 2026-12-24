@@ -53,7 +53,8 @@
   },
   "module.support": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"qualsiasi cosa non va\" is ungrammatical without \"che\"."
   },
   "module.system": {
     "status": "machine",
@@ -77,7 +78,8 @@
   },
   "modules.chamber_basics.summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"atto pubblico agli atti\" repeats the word and does not read as \"on the record\"."
   },
   "modules.chamber_basics.title": {
     "status": "machine",
@@ -169,7 +171,8 @@
   },
   "q.bench_basics.q2.a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A case in court is \"causa\", as in the explanation of the same question."
   },
   "q.bench_basics.q2.b": {
     "status": "machine",
@@ -241,7 +244,8 @@
   },
   "q.chamber_basics.q2.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject of the sentence needs its article."
   },
   "q.chamber_basics.q2.prompt": {
     "status": "machine",
@@ -249,7 +253,8 @@
   },
   "q.chamber_basics.q3.a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"atto pubblico agli atti\" repeats the word and does not read as \"on the record\"."
   },
   "q.chamber_basics.q3.b": {
     "status": "machine",
@@ -381,7 +386,8 @@
   },
   "q.running_elections.q1.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pluralità\" is not the Italian name of plurality voting."
   },
   "q.running_elections.q1.prompt": {
     "status": "machine",
@@ -401,7 +407,8 @@
   },
   "q.running_elections.q2.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"Earth\" was left in the text."
   },
   "q.running_elections.q2.prompt": {
     "status": "machine",
@@ -421,7 +428,8 @@
   },
   "q.running_elections.q3.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: the oath accepts a seat, not a \"seat certificate\"."
   },
   "q.running_elections.q3.prompt": {
     "status": "machine",
@@ -513,7 +521,8 @@
   },
   "ui.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The clause \"che tu abbia o voglia, o no\" was broken Italian."
   },
   "ui.learning_paths": {
     "status": "machine",
@@ -545,7 +554,8 @@
   },
   "ui.passed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a verbale\" is for the minutes of a meeting, not for a training record."
   },
   "ui.recommended": {
     "status": "machine",
@@ -577,7 +587,8 @@
   },
   "ui.sign_in_to_complete": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mettere a verbale\" is for the minutes of a meeting, not for a training record."
   },
   "ui.step_of": {
     "status": "machine",

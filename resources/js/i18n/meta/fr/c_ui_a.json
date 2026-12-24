@@ -33,7 +33,8 @@
   },
   "confirmed_by.biometric": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Une autre biométrie\" is not natural French; biometry is the technique, not the proof."
   },
   "confirmed_by.label": {
     "status": "machine",
@@ -73,7 +74,8 @@
   },
   "data_table.sort_cleared": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Premier ordre\" is literal and suggests a rank; the order before sorting is meant."
   },
   "data_table.sort_label": {
     "status": "machine",
@@ -81,7 +83,8 @@
   },
   "data_table.sort_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Premier ordre\" is literal and suggests a rank; the order before sorting is meant."
   },
   "data_table.sort_place": {
     "status": "machine",

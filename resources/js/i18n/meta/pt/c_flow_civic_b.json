@@ -109,7 +109,8 @@
   },
   "bc_board_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English says who sits on the board; the sentence with 'e por quê' did not join."
   },
   "bc_board_side_governor": {
     "status": "machine",
@@ -165,7 +166,8 @@
   },
   "bc_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'De verdade' at the start is read as 'truly', not as the real vote."
   },
   "bc_check_say": {
     "status": "machine",
@@ -277,7 +279,8 @@
   },
   "bc_q_who": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Vota no presidente' means to vote for the person who already is chair."
   },
   "bc_q_who_all": {
     "status": "machine",
@@ -337,7 +340,8 @@
   },
   "bc_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Votar no presidente' means to vote for the person who already is chair."
   },
   "bc_try_practice": {
     "status": "machine",
@@ -413,11 +417,13 @@
   },
   "check_again": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'responder' takes 'a' before the question."
   },
   "check_fail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'responder' takes 'a' before the question."
   },
   "check_pass": {
     "status": "machine",
@@ -465,11 +471,13 @@
   },
   "count_elected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label names the elected people, not the result of the election."
   },
   "count_eliminate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'menos votos' means fewer votes, not the fewest."
   },
   "count_exhausted": {
     "status": "machine",
@@ -485,7 +493,8 @@
   },
   "count_quota_how": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The last sentence was hard to read and unnatural."
   },
   "count_round": {
     "status": "machine",
@@ -553,7 +562,8 @@
   },
   "practice_held": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'De verdade' is read as 'truly', not as a real run."
   },
   "practice_other": {
     "status": "machine",
@@ -701,7 +711,8 @@
   },
   "rb_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'De verdade' at the start is read as 'truly', not as the real vote."
   },
   "rb_check_say": {
     "status": "machine",
@@ -877,7 +888,8 @@
   },
   "rb_rank_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Suba ou desça' without an object tells the reader to go up or down."
   },
   "rb_rank_say": {
     "status": "machine",

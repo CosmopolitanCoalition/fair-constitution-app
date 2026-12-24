@@ -77,7 +77,8 @@
   },
   "event_toasts.dismiss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "dismissing a message closes it; \"ignorer\" is the word for skip in the same file"
   },
   "event_toasts.error": {
     "status": "machine",
@@ -569,7 +570,8 @@
   },
   "review_issues_section.orphans_why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the button is \"Enregistrer la décision\"; \"inscrire\" is for the public record"
   },
   "review_issues_section.parent_assignment_audit_title": {
     "status": "machine",
@@ -621,7 +623,8 @@
   },
   "review_issues_section.sovereign_territories_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are territories that belong to a sovereign state, not sovereign territories"
   },
   "review_issues_section.sovereign_territories_why": {
     "status": "machine",
@@ -701,7 +704,8 @@
   },
   "row_detail_panel.centroid_candidates": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"candidats au centroïde\" reads as candidates for the centroid; same form as \"Candidats par recouvrement spatial\""
   },
   "row_detail_panel.children": {
     "status": "machine",

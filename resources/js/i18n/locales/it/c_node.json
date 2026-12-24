@@ -24,7 +24,7 @@
   "home.contacts": "Contatti",
   "home.events": "Eventi del calendario",
   "home.fed": "Federazione",
-  "home.go": "Gestisci",
+  "home.go": "Gestione",
   "home.host": "Servito come",
   "home.identity": "Identità",
   "home.intro": "Cosa ospita questo computer, dove si trova e come le persone lo raggiungono. Tutti iniziano in un nucleo domestico di una persona.",
@@ -52,7 +52,7 @@
   "owner.household": "nucleo domestico",
   "owner.individual": "individuo",
   "owner.organization": "organizzazione",
-  "preview.body": "Le scelte in questa pagina vengono salvate su questo nodo per il tuo account. Alcune hanno effetto solo quando la relativa voce di collegamento nella rubrica dei lavori è completata.",
+  "preview.body": "Le scelte in questa pagina vengono salvate su questo nodo per il tuo account. Alcune hanno effetto solo quando la relativa voce di collegamento nell'elenco dei lavori è completata.",
   "preview.title": "Salvato sul nodo.",
   "reset": "Ripristina l'impostazione predefinita"
 }

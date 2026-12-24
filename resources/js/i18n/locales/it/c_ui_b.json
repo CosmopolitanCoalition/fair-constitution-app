@@ -7,7 +7,7 @@
   "selection_identity.aria_org": "Scheda dell'organizzazione {name}, riferimento {id}",
   "selection_identity.aria_profile": "Profilo pubblico di {name}, riferimento {id}",
   "selection_identity.org_reference": "Riferimento dell'organizzazione:",
-  "selection_identity.organization_record": "Registro dell'organizzazione",
+  "selection_identity.organization_record": "Scheda dell'organizzazione",
   "selection_identity.profile_reference": "Riferimento del profilo:",
   "selection_identity.public_profile": "Profilo pubblico"
 }

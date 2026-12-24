@@ -37,7 +37,7 @@
   "resumed": "Il caricamento continua dai file già presenti.",
   "started": "Il download dei file della mappa da {node} è iniziato.",
   "state_failed": "I file della mappa non sono arrivati o non si sono caricati.",
-  "state_fetched": "Tutti i file della mappa sono presenti e controllati. Il passo dell'host li carica ora.",
+  "state_fetched": "Tutti i file della mappa sono presenti e controllati. Nel passaggio successivo l'host li carica.",
   "state_fetching": "Download dei file della mappa da {node} in corso.",
   "state_listed": "L'elenco dei file della mappa è arrivato da {node}.",
   "state_loaded": "I file della mappa sono caricati.",

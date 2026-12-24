@@ -45,7 +45,8 @@
   },
   "mus_list_opened": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Open now\" is the state of the playlist already open, not the command to open it."
   },
   "mus_lists_none_body": {
     "status": "machine",
@@ -241,7 +242,8 @@
   },
   "vl_sample": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Raconté\" is the wrong word for a film with a narration track."
   },
   "vl_to_learn": {
     "status": "machine",
@@ -269,7 +271,8 @@
   },
   "wfe_opened": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Open now\" is the state of the routine already open, not the command to open it."
   },
   "wfe_pick": {
     "status": "machine",
@@ -281,7 +284,8 @@
   },
   "wfe_picked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Changing\" is the state of the step being changed; \"Modification\" alone does not say it."
   },
   "wfe_set_line": {
     "status": "machine",

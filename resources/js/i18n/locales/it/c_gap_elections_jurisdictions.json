@@ -1,7 +1,7 @@
 {
   "csrf.session_refreshed": "La sessione si è aggiornata a metà del passaggio. Ricarica la pagina e riprova. Non si è perso nulla.",
   "home.act_bootstrapping": "Sta formando il suo governo",
-  "home.act_boundary_loaded": "In mappa, non ancora attivo",
+  "home.act_boundary_loaded": "Sulla mappa, ma non ancora attiva",
   "home.act_critical_population": "Ci sono abbastanza persone per iniziare",
   "home.act_self_governing": "Si autogoverna",
   "home.at_a_glance": "In sintesi",

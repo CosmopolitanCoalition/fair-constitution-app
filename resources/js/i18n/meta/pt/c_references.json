@@ -129,7 +129,8 @@
   },
   "board_elections.every_seat_casts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A seat is not sworn in and does not vote; its member does."
   },
   "board_elections.explanation_optional": {
     "status": "machine",
@@ -245,11 +246,13 @@
   },
   "board_elections.owner_track": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Via\" is a literal reading of track; the page calls it an election elsewhere."
   },
   "board_elections.owners_see_ballot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sua\" is read as the reader's own ballot."
   },
   "board_elections.page_title": {
     "status": "machine",
@@ -325,7 +328,8 @@
   },
   "board_elections.voting_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votando em\" names the person voted for, not the seat to fill."
   },
   "board_elections.window_count": {
     "status": "machine",
@@ -349,7 +353,8 @@
   },
   "board_elections.winner_majority": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A seat is occupied, not \"empossado\"."
   },
   "board_elections.worker_election": {
     "status": "machine",
@@ -357,7 +362,8 @@
   },
   "board_elections.worker_final_round": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"via dos trabalhadores\" is a literal reading of track."
   },
   "board_elections.worker_representation": {
     "status": "machine",
@@ -381,11 +387,13 @@
   },
   "board_elections.worker_track": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Via\" is a literal reading of track; the page calls it an election elsewhere."
   },
   "board_elections.workers_see_ballot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sua\" is read as the reader's own ballot."
   },
   "board_elections.your_chair_ranking": {
     "status": "machine",
@@ -457,7 +465,8 @@
   },
   "board_strip.status_expiring": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a expirar\" is a form of Portugal and unnatural in Brazil."
   },
   "board_strip.status_nominated": {
     "status": "machine",
@@ -521,11 +530,13 @@
   },
   "clock.CLK-05": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Limite\" reads as a maximum; the threshold is the least that is needed."
   },
   "clock.CLK-06": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Limite\" reads as a maximum; this is the point from which the rule applies."
   },
   "clock.CLK-07": {
     "status": "machine",
@@ -569,7 +580,8 @@
   },
   "clock.CLK-17": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Limite de assinaturas\" reads as the most signatures allowed."
   },
   "clock.CLK-18": {
     "status": "machine",
@@ -641,7 +653,8 @@
   },
   "department.board_member_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A remoção é contra\" is a literal, unnatural phrase."
   },
   "department.board_member_label": {
     "status": "machine",
@@ -693,7 +706,8 @@
   },
   "department.grounds_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The finding is made by the person who files, not a decision; \"na apresentação\" reads as a slide deck."
   },
   "department.grounds_label": {
     "status": "machine",
@@ -765,7 +779,8 @@
   },
   "department.nom_consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A person is not \"consentido\"; this matches \"Consentimento negado\" on the same page."
   },
   "department.nom_ended": {
     "status": "machine",
@@ -885,7 +900,8 @@
   },
   "department.status_consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A person is not \"consentido\"; this matches \"Consentimento negado\" on the same page."
   },
   "department.status_dissolved": {
     "status": "machine",
@@ -913,7 +929,8 @@
   },
   "department.status_reporting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Relatando\" means narrating; the state is that the department files reports."
   },
   "department.term": {
     "status": "machine",
@@ -925,7 +942,8 @@
   },
   "department.terms": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"exercem nomeações civis\" is not a Portuguese phrase."
   },
   "department.workers": {
     "status": "machine",
@@ -1233,7 +1251,8 @@
   },
   "form.F-JDG-009": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Sentencing sets the penalty; \"sentença\" is the judgment itself."
   },
   "form.F-JDG-010": {
     "status": "machine",
@@ -1261,7 +1280,8 @@
   },
   "form.F-JDG-016": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Posse\" is for an office; a jury is formed."
   },
   "form.F-JDG-017": {
     "status": "machine",
@@ -1441,7 +1461,8 @@
   },
   "form.F-LEG-044": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The creation and conversion of the judiciary are \"Ato\" in the same list."
   },
   "form.F-LEG-045": {
     "status": "machine",
@@ -1461,7 +1482,8 @@
   },
   "form.F-LEG-049": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other chamber acts of this kind are \"Ato\" in the same list."
   },
   "form.F-LEG-050": {
     "status": "machine",
@@ -1481,7 +1503,8 @@
   },
   "form.F-LEG-054": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other chamber acts of this kind are \"Ato\" in the same list."
   },
   "form.F-ORG-001": {
     "status": "machine",
@@ -1525,7 +1548,8 @@
   },
   "form.F-ORG-011": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Powers are delegated to the staff; \"de equipe\" reads as a team's delegation."
   },
   "form.F-ORG-012": {
     "status": "machine",
@@ -1557,7 +1581,8 @@
   },
   "form.F-SOC-004": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lei física\" means a law of physics."
   },
   "form.F-SPK-001": {
     "status": "machine",
@@ -1577,7 +1602,8 @@
   },
   "form.F-SPK-005": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Members are assigned to committees; the text said that committees are designated."
   },
   "form.F-SPK-006": {
     "status": "machine",
@@ -1597,7 +1623,8 @@
   },
   "form.F-SPK-010": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Arranjo da sala\" reads as decoration or furniture."
   },
   "form.F-SPK-011": {
     "status": "machine",
@@ -1609,7 +1636,8 @@
   },
   "form.F-SPK-013": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Arranjo\" is a literal word that does not fit an order of questions."
   },
   "form.F-TRE-005": {
     "status": "machine",
@@ -1857,7 +1885,8 @@
   },
   "setting.critical_population_threshold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Limite\" reads as a maximum; this is the point from which the rule applies."
   },
   "setting.election_board_min_members": {
     "status": "machine",
@@ -1881,7 +1910,8 @@
   },
   "setting.initiative_petition_threshold_pct": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Percentual limite\" reads as a maximum; the threshold is the least that is needed."
   },
   "setting.issuance_rate_bps": {
     "status": "machine",
@@ -1937,7 +1967,8 @@
   },
   "setting.speaker_open_vote_power": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old order reads as a vote on the speaker."
   },
   "setting.special_election_max_days": {
     "status": "machine",
@@ -2053,7 +2084,8 @@
   },
   "workflow.WF-ELE-02": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"eleição de partida\" has no meaning in Portuguese."
   },
   "workflow.WF-ELE-03": {
     "status": "machine",
@@ -2161,7 +2193,8 @@
   },
   "workflow.WF-JUR-01": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Partida\" reads as departure or as a match."
   },
   "workflow.WF-JUR-02": {
     "status": "machine",
@@ -2253,7 +2286,8 @@
   },
   "workflow.WF-LEG-15": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One adopts a code of ethics, not \"a ética\"."
   },
   "workflow.WF-LEG-16": {
     "status": "machine",
@@ -2293,7 +2327,8 @@
   },
   "workflow.WF-ORG-05": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vias\" is a literal reading of track and says nothing here."
   },
   "workflow.WF-ORG-06": {
     "status": "machine",
@@ -2337,6 +2372,7 @@
   },
   "workforce_projection": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ao vivo\" is for broadcasts; the same page calls live values \"real\"."
   }
 }

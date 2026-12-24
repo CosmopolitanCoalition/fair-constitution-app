@@ -41,7 +41,8 @@
   },
   "agreement_detail.date_ended": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Termine\" can mean a term or a deadline; this is the date on which the agreement ended."
   },
   "agreement_detail.drafted": {
     "status": "machine",
@@ -53,7 +54,8 @@
   },
   "agreement_detail.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A registro\" is not natural Italian for on the record."
   },
   "agreement_detail.kind_commercial": {
     "status": "machine",
@@ -161,7 +163,8 @@
   },
   "agreement_detail.status_draft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An agreement is proposed in Italian, not offered, and the word did not agree with bozza."
   },
   "agreement_detail.status_ended": {
     "status": "machine",
@@ -169,7 +172,8 @@
   },
   "agreement_detail.status_offered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An agreement is proposed in Italian, not offered."
   },
   "agreement_detail.status_voided": {
     "status": "machine",
@@ -205,7 +209,8 @@
   },
   "agreements.group_resident_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An agreement is proposed in Italian, not offered."
   },
   "agreements.group_resident_title": {
     "status": "machine",
@@ -249,7 +254,8 @@
   },
   "agreements.offer_between_people": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Offri un accordo\" is a literal copy; an agreement is proposed."
   },
   "agreements.older_agreements": {
     "status": "machine",
@@ -261,7 +267,8 @@
   },
   "agreements.signed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word follows the name of a person of unknown gender, and \"firmato\" does not fit a person."
   },
   "agreements.status_active": {
     "status": "machine",
@@ -297,7 +304,8 @@
   },
   "exchange.buy_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without a colon the number does not connect to \"tutto\"."
   },
   "exchange.choose_holding": {
     "status": "machine",
@@ -325,11 +333,13 @@
   },
   "exchange.none_for_sale": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mettere in lista\" is a literal copy of to list; the button says \"Metti in vendita\"."
   },
   "exchange.offer_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page calls them azioni, and \"mettere in lista\" is a literal copy of to list."
   },
   "exchange.offer_for_sale": {
     "status": "machine",
@@ -409,7 +419,8 @@
   },
   "help.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sostegno\" is the settled word for an endorsement."
   },
   "help.need_hint": {
     "status": "machine",
@@ -545,7 +556,8 @@
   },
   "help_detail.mark_completed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian needs \"come\" after segnare."
   },
   "help_detail.my_requests": {
     "status": "machine",
@@ -605,7 +617,8 @@
   },
   "help_detail.resolve_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian needs \"come\" after segnare, and the sentence needs its object."
   },
   "help_detail.resp_accepted": {
     "status": "machine",
@@ -705,7 +718,8 @@
   },
   "home.assistanceHint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sostegno\" is the settled word for an endorsement."
   },
   "home.balance": {
     "status": "machine",
@@ -833,7 +847,8 @@
   },
   "joint_ledgers.co_owners_ids_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are money accounts, which the same page calls conto."
   },
   "joint_ledgers.co_owners_label": {
     "status": "machine",
@@ -853,7 +868,8 @@
   },
   "joint_ledgers.how_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Regolare\" clashes with regola, the approval rule, on the same page."
   },
   "joint_ledgers.majority_of_signers": {
     "status": "machine",
@@ -861,7 +877,8 @@
   },
   "joint_ledgers.money_enters_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The unit is the currency; \"l'unità\" alone is not understood."
   },
   "joint_ledgers.movement_pending": {
     "status": "machine",
@@ -873,7 +890,8 @@
   },
   "joint_ledgers.movement_settled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Regolato\" clashes with regola, the approval rule, on the same page."
   },
   "joint_ledgers.movement_to": {
     "status": "machine",
@@ -889,7 +907,8 @@
   },
   "joint_ledgers.new_ledger_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are money accounts, which the same page calls conto."
   },
   "joint_ledgers.new_ledger_heading": {
     "status": "machine",
@@ -929,15 +948,18 @@
   },
   "joint_ledgers.propose_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si regola solo quando la regola\" has no clear subject and mixes settle with rule."
   },
   "joint_ledgers.public_ledger": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registro pubblico\" alone is the settled term for the public record."
   },
   "joint_ledgers.public_ledger_option": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registro pubblico\" alone is the settled term for the public record."
   },
   "joint_ledgers.purpose_label": {
     "status": "machine",
@@ -961,7 +983,8 @@
   },
   "joint_ledgers.rail_3_strong": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Binari\" is a literal copy that means railway tracks."
   },
   "joint_ledgers.rail_4_body": {
     "status": "machine",
@@ -973,11 +996,13 @@
   },
   "joint_ledgers.rail_5_strong": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Alla radice\" alone is not understood."
   },
   "joint_ledgers.rails_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Binari\" is a literal copy that means railway tracks."
   },
   "joint_ledgers.rule_line": {
     "status": "machine",
@@ -1005,11 +1030,13 @@
   },
   "joint_ledgers.step_settle_strong": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Regola\" is read as the noun rule on this page."
   },
   "joint_ledgers.step_wait_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A registro\" is not natural Italian for on the record."
   },
   "joint_ledgers.step_wait_strong": {
     "status": "machine",
@@ -1025,7 +1052,8 @@
   },
   "joint_ledgers.to_account_placeholder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The field label above it says \"Al conto\"."
   },
   "joint_ledgers.what_for_label": {
     "status": "machine",
@@ -1053,7 +1081,8 @@
   },
   "listing.accept_settle": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Regola\" is read as the noun rule."
   },
   "listing.back_label": {
     "status": "machine",
@@ -1061,7 +1090,8 @@
   },
   "listing.buyers_accounts_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il regolamento\" is read as a set of rules."
   },
   "listing.buying_it": {
     "status": "machine",
@@ -1173,7 +1203,8 @@
   },
   "listing.settling": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Regolamento\" is read as a set of rules."
   },
   "listing.status_label": {
     "status": "machine",
@@ -1181,7 +1212,8 @@
   },
   "listing.whats_on_offer": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In offerta\" means at a reduced price."
   },
   "listing.your_listing": {
     "status": "machine",
@@ -1189,7 +1221,8 @@
   },
   "market.applied_meta": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "People applied for the work; \"Applicato\" is a wrong meaning."
   },
   "market.assistance_section": {
     "status": "machine",
@@ -1473,7 +1506,8 @@
   },
   "org_settings.conversions_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lo\" had no noun to refer to."
   },
   "org_settings.conversions_title": {
     "status": "machine",
@@ -1525,7 +1559,8 @@
   },
   "org_settings.issue_shares_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Proprietà pubblica\" means state ownership; here the ownership entry is publicly visible."
   },
   "org_settings.issue_to_recipient": {
     "status": "machine",
@@ -1541,7 +1576,8 @@
   },
   "org_settings.ledger_restricted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Next to a wallet, \"prelievi\" alone is read as cash withdrawals."
   },
   "org_settings.ledger_title": {
     "status": "machine",
@@ -1573,7 +1609,8 @@
   },
   "org_settings.next": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It moves between pages and stands beside \"Precedente\"."
   },
   "org_settings.no_account": {
     "status": "machine",
@@ -1733,7 +1770,8 @@
   },
   "org_settings.taxes_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The second verb needs its own \"ciò che\"."
   },
   "org_settings.taxes_title": {
     "status": "machine",
@@ -1749,7 +1787,8 @@
   },
   "org_settings.th_fair_market_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page calls it \"valore equo di mercato minimo\", and soglia means a threshold."
   },
   "org_settings.th_levy": {
     "status": "machine",
@@ -1917,11 +1956,13 @@
   },
   "resident_agreements.offer_it": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An agreement is proposed in Italian, not offered."
   },
   "resident_agreements.offer_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Offri un accordo\" is a literal copy; an agreement is proposed."
   },
   "resident_agreements.opt_edit": {
     "status": "machine",
@@ -2037,7 +2078,8 @@
   },
   "resident_agreements.you_offered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An agreement is proposed in Italian, not offered."
   },
   "resident_agreements.you_suffix": {
     "status": "machine",
@@ -2073,7 +2115,8 @@
   },
   "stipend.examples_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The floor is the basic amount paid; \"soglia\" means a threshold."
   },
   "stipend.examples_title": {
     "status": "machine",
@@ -2081,7 +2124,8 @@
   },
   "stipend.formula_line1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The floor is the basic amount paid, and the next line calls it base."
   },
   "stipend.formula_line2": {
     "status": "machine",
@@ -2105,7 +2149,8 @@
   },
   "stipend.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Nobody receives a \"soglia\"; the floor is the basic amount paid."
   },
   "stipend.k_anon_note": {
     "status": "machine",
@@ -2165,7 +2210,8 @@
   },
   "stipend.office_holder_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A person holds the office, so the last item must be a member of a board and not the board itself."
   },
   "stipend.office_holder_label": {
     "status": "machine",
@@ -2209,7 +2255,8 @@
   },
   "stipend.social_moderator_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The commons here are the shared social spaces that a moderator looks after, not common goods."
   },
   "stipend.social_moderator_label": {
     "status": "machine",
@@ -2433,11 +2480,13 @@
   },
   "treasury.levies_for": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Prelievi alone on a page of accounts reads as cash withdrawals."
   },
   "treasury.levies_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Prelievi alone on a page of accounts reads as cash withdrawals."
   },
   "treasury.levy_line": {
     "status": "machine",
@@ -2477,7 +2526,8 @@
   },
   "treasury.no_levies": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Prelievo alone on a page of accounts reads as a cash withdrawal."
   },
   "treasury.no_report": {
     "status": "machine",
@@ -2549,7 +2599,8 @@
   },
   "treasury.select_revenue": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Prelievi alone on a page of accounts reads as cash withdrawals."
   },
   "treasury.selected_account": {
     "status": "machine",
@@ -2621,7 +2672,8 @@
   },
   "units.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Completato was attached to denaro and not to the report."
   },
   "units.issued_by": {
     "status": "machine",
@@ -2745,7 +2797,8 @@
   },
   "units.stat_issued_supply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Offerta emessa is an unnatural literal phrase; the file says denaro emesso for the same thing."
   },
   "units.stat_name": {
     "status": "machine",
@@ -2813,7 +2866,8 @@
   },
   "units.worth_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Enacted means set by a legislative act; per atto alone is unclear."
   },
   "wallet.activity_title": {
     "status": "machine",
@@ -2825,7 +2879,8 @@
   },
   "wallet.caption_assets": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The file says articoli for items, and the account of a wallet is conto."
   },
   "wallet.caption_receipts": {
     "status": "machine",
@@ -3005,7 +3060,8 @@
   },
   "wallet.send_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The account that receives money is conto; account is a user login."
   },
   "wallet.sending": {
     "status": "machine",
@@ -3033,7 +3089,8 @@
   },
   "wallet.worth_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Enacted means set by a legislative act; per atto alone is unclear."
   },
   "work.accept_sign": {
     "status": "machine",
@@ -3105,7 +3162,8 @@
   },
   "work.job_title_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Titolo del lavoro is a literal phrase that Italian does not use for a job title."
   },
   "work.manage_hiring_note": {
     "status": "machine",

@@ -13,7 +13,8 @@
   },
   "appointed_terms": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nominatif\" means bearing a name; these are terms given by appointment."
   },
   "appointment_record": {
     "status": "machine",
@@ -77,7 +78,8 @@
   },
   "legislature_navigation": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Archives\" suggests old papers; the page says \"enregistrements\" for the same records."
   },
   "legislature_pages": {
     "status": "machine",
@@ -169,7 +171,8 @@
   },
   "role_board_governor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Gouverneur\" alone hides which office this is; the first mention must name the board."
   },
   "role_board_seat": {
     "status": "machine",
@@ -225,7 +228,8 @@
   },
   "status_dissolved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is that of an \"assemblée législative\", which is feminine."
   },
   "status_forming": {
     "status": "machine",

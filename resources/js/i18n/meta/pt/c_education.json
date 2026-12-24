@@ -261,7 +261,8 @@
   },
   "education_civic_journeys.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a court's opinion is its reasoned decision; 'parecer' is an advisory opinion"
   },
   "education_civic_journeys.s1_detail": {
     "status": "machine",
@@ -305,7 +306,8 @@
   },
   "education_civic_live_room.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'suas próprias regras' reads as the reader's rules"
   },
   "education_civic_live_room.s2_do": {
     "status": "machine",
@@ -325,11 +327,13 @@
   },
   "education_civic_live_room.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'a votação se contar sozinha' is an unnatural literal phrase"
   },
   "education_civic_live_room.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'spam neutro' read as neutral spam; now the same wording as the public square text"
   },
   "education_civic_my_record.learn": {
     "status": "machine",
@@ -365,7 +369,8 @@
   },
   "education_civic_petition_detail.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'seu texto, suas assinaturas' reads as the reader's own"
   },
   "education_civic_petition_detail.s1_detail": {
     "status": "machine",
@@ -441,7 +446,8 @@
   },
   "education_civic_public_square.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the old text said it changes what nobody else sees, which is a wrong meaning"
   },
   "education_civic_public_square.s2_do": {
     "status": "machine",
@@ -545,7 +551,8 @@
   },
   "education_civic_rooms.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'uma pessoa forma uma mensagem direta' is an unnatural literal phrase"
   },
   "education_civic_rooms.s2_do": {
     "status": "machine",
@@ -773,7 +780,8 @@
   },
   "education_economy_home.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the civic stipend is 'auxílio cívico' in the app, and 'bolsa' already means the exchange in this sentence"
   },
   "education_economy_home.s1_do": {
     "status": "machine",
@@ -1017,7 +1025,8 @@
   },
   "education_economy_stipend.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the civic stipend is 'auxílio cívico' on its own pages; 'bolsa' is the share exchange"
   },
   "education_economy_stipend.s1_detail": {
     "status": "machine",
@@ -1045,7 +1054,8 @@
   },
   "education_economy_stipend.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word for the stipend: 'auxílio'"
   },
   "education_economy_stipend.s4_do": {
     "status": "machine",
@@ -1053,7 +1063,8 @@
   },
   "education_economy_stipend.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'paga a todos a menos' and 'se recusa a permitir isso' were unnatural literal phrases"
   },
   "education_economy_treasury.learn": {
     "status": "machine",
@@ -1109,7 +1120,8 @@
   },
   "education_economy_units.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word for the stipend: 'auxílio'"
   },
   "education_economy_units.s2_do": {
     "status": "machine",
@@ -1149,11 +1161,13 @@
   },
   "education_economy_wallet.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the civic stipend is 'auxílio cívico'"
   },
   "education_economy_wallet.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word for the stipend: 'auxílio'"
   },
   "education_economy_wallet.s3_detail": {
     "status": "machine",
@@ -1169,11 +1183,13 @@
   },
   "education_economy_work.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the work page itself calls the offer 'oferta'"
   },
   "education_economy_work.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the work page calls a posting 'vaga'"
   },
   "education_economy_work.s1_do": {
     "status": "machine",
@@ -1181,7 +1197,8 @@
   },
   "education_economy_work.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the button on that page reads 'Encontrar trabalho', and a posting is 'vaga' there"
   },
   "education_economy_work.s2_do": {
     "status": "machine",
@@ -1189,11 +1206,13 @@
   },
   "education_economy_work.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the work page itself calls the offer 'oferta'"
   },
   "education_economy_work.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the work page itself calls the offer 'oferta'"
   },
   "education_economy_work.s4_detail": {
     "status": "machine",
@@ -1273,7 +1292,8 @@
   },
   "education_elections_board_console.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the verb 'mexer' needs the preposition 'em'"
   },
   "education_elections_board_console.s1_detail": {
     "status": "machine",
@@ -1305,7 +1325,8 @@
   },
   "education_elections_candidacy_registration.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'nada para o qual se qualificar' is an unnatural literal phrase"
   },
   "education_elections_candidacy_registration.s1_detail": {
     "status": "machine",
@@ -1325,7 +1346,8 @@
   },
   "education_elections_candidacy_registration.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'aperto de mãos' is a literal handshake and does not carry the meaning of request and grant"
   },
   "education_elections_candidacy_registration.s3_do": {
     "status": "machine",
@@ -1473,7 +1495,8 @@
   },
   "education_elections_vacancy_countback.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'em de 90 a 180 dias' is ungrammatical"
   },
   "education_elections_vacancy_countback.s3_do": {
     "status": "machine",
@@ -1573,11 +1596,13 @@
   },
   "education_executive_executive_actions.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a nomination is 'indicação'; 'nomeação' is the appointment"
   },
   "education_executive_executive_actions.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a nomination is 'indicação'; 'nomeação' is the appointment"
   },
   "education_executive_executive_actions.why": {
     "status": "machine",
@@ -1637,7 +1662,8 @@
   },
   "education_groups_create.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'não cabem ao governo registrar' has wrong agreement, and 'é o ponto' is a literal phrase"
   },
   "education_groups_create.s3_do": {
     "status": "machine",
@@ -1681,7 +1707,8 @@
   },
   "education_groups_detail.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'ambos' had no noun to agree with"
   },
   "education_groups_detail.s4_do": {
     "status": "machine",
@@ -1717,7 +1744,8 @@
   },
   "education_invite_landing.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'leva a autoria' does not say that the invite records who sent it"
   },
   "education_judiciary_advocate_console.learn": {
     "status": "machine",
@@ -1753,7 +1781,8 @@
   },
   "education_judiciary_case_detail.s11_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a court's opinion is its reasoned decision; 'parecer' is an advisory opinion"
   },
   "education_judiciary_case_detail.s11_do": {
     "status": "machine",
@@ -1809,7 +1838,8 @@
   },
   "education_judiciary_case_detail.s7_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'parecer' is an advisory opinion, and a criminal sentence is 'pena'"
   },
   "education_judiciary_case_detail.s7_do": {
     "status": "machine",
@@ -1973,7 +2003,8 @@
   },
   "education_jurisdictions_bootstrap.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'gente verificada o bastante' is unnatural and reads as verified enough"
   },
   "education_jurisdictions_bootstrap.s1_detail": {
     "status": "machine",
@@ -2013,7 +2044,8 @@
   },
   "education_jurisdictions_disintermediation.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'aprova o voto' is wrong: 'voto' is a single vote, not the voting"
   },
   "education_jurisdictions_disintermediation.s1_do": {
     "status": "machine",
@@ -2317,7 +2349,8 @@
   },
   "education_learn_home.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a stipend is 'auxílio' in the app; 'bolsa' is the share exchange"
   },
   "education_learn_home.s3_do": {
     "status": "machine",
@@ -2357,7 +2390,8 @@
   },
   "education_learn_lesson.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a stipend is 'auxílio', and 'apresentação' is a slide deck in the app"
   },
   "education_learn_lesson.s3_do": {
     "status": "machine",
@@ -2433,7 +2467,8 @@
   },
   "education_legislature_bill_conversation.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the civic hall is 'salão' in the app, and a bill is debated, not 'ouvido'"
   },
   "education_legislature_bill_conversation.s3_do": {
     "status": "machine",
@@ -2593,7 +2628,8 @@
   },
   "education_legislature_districts.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'redistribuição' does not mean redistricting, and 'visível' did not agree"
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
@@ -2713,7 +2749,8 @@
   },
   "education_legislature_legislature_home.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'casa' is the household in the app; here the house is the chamber"
   },
   "education_legislature_legislature_home.s4_detail": {
     "status": "machine",
@@ -2841,7 +2878,8 @@
   },
   "education_legislature_settings.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'mexer' needs 'em' here, so the sentence was ungrammatical."
   },
   "education_legislature_settings.s1_detail": {
     "status": "machine",
@@ -2957,7 +2995,8 @@
   },
   "education_operator_dns.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Fique por nome' has no meaning in Portuguese."
   },
   "education_operator_dns.s4_detail": {
     "status": "machine",
@@ -2997,7 +3036,8 @@
   },
   "education_operator_identity.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Whose record' was read as 'which record', and the opening was a literal calque."
   },
   "education_operator_identity.s1_do": {
     "status": "machine",
@@ -3045,15 +3085,18 @@
   },
   "education_operator_moderation.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Relaying a request is 'encaminhar'; 'retransmitir' is to rebroadcast."
   },
   "education_operator_moderation.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Relaying a request is 'encaminhar', not 'retransmitir'."
   },
   "education_operator_moderation.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Relaying a request is 'encaminhamento', not 'retransmissão'."
   },
   "education_operator_moderation.s3_do": {
     "status": "machine",
@@ -3069,7 +3112,8 @@
   },
   "education_operator_moderation.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Puxar o fio' does not say 'pull the plug', and relaying a request is 'encaminhamento'."
   },
   "education_operator_roles.learn": {
     "status": "machine",
@@ -3081,7 +3125,8 @@
   },
   "education_operator_roles.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text said what the peer trusts, not what it is trusted for."
   },
   "education_operator_roles.s2_detail": {
     "status": "machine",
@@ -3097,7 +3142,8 @@
   },
   "education_operator_setup.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Repetida entre equipamentos' reads as reusing the same password, not as sending it on."
   },
   "education_operator_setup.s1_do": {
     "status": "machine",
@@ -3129,7 +3175,8 @@
   },
   "education_operator_setup.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Máquina' is not used for the box, and 'conceder' lacked its object."
   },
   "education_operator_versioning.learn": {
     "status": "machine",
@@ -3217,7 +3264,8 @@
   },
   "education_organizations_cgc_detail.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Cláusula cortante' is a literal, unnatural phrase."
   },
   "education_organizations_co_determination.learn": {
     "status": "machine",
@@ -3269,7 +3317,8 @@
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Aperto de mãos do apoio' is a literal phrase that does not describe the request and grant."
   },
   "education_organizations_org_detail.s3_detail": {
     "status": "machine",
@@ -3429,7 +3478,8 @@
   },
   "education_shared_atlas.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Nós' at the start of the sentence is read as 'we'."
   },
   "education_shared_atlas.s1_do": {
     "status": "machine",
@@ -3445,7 +3495,8 @@
   },
   "education_shared_atlas.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Bolsas' beside 'mercado' reads as stock exchanges, and the same file says 'auxílio' for the stipend."
   },
   "education_shared_atlas.s3_do": {
     "status": "machine",
@@ -3529,11 +3580,13 @@
   },
   "education_shared_coverage_ops.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The tour is 'passeio' and the surface is 'tela' elsewhere in this file."
   },
   "education_shared_coverage_ops.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Superfície' is a literal calque; the same file says 'tela'."
   },
   "education_shared_coverage_ops.s1_do": {
     "status": "machine",
@@ -3545,7 +3598,8 @@
   },
   "education_shared_coverage_ops.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Persiga o vermelho' is a literal phrase that says nothing in Portuguese."
   },
   "education_shared_coverage_ops.s3_detail": {
     "status": "machine",
@@ -3757,7 +3811,8 @@
   },
   "education_support_report.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Acompanhado de novo até resolvido' reads as 'followed again until resolved'."
   },
   "education_support_report.s3_do": {
     "status": "machine",
@@ -3974,7 +4029,8 @@
   },
   "education_system_public_records.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old order read as 'barred by the publication structure', not 'barred from publication'."
   },
   "education_system_public_records.s2_do": {
     "status": "machine",

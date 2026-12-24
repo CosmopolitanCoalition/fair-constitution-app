@@ -45,11 +45,13 @@
   },
   "bn_state_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot stand after \"le\"."
   },
   "bn_state_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot stand after \"le\"."
   },
   "bn_state_none": {
     "status": "machine",
@@ -57,11 +59,13 @@
   },
   "bn_state_running": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot stand after \"le\"."
   },
   "bn_state_waiting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot stand after \"le\"."
   },
   "bn_status_done": {
     "status": "machine",
@@ -229,7 +233,8 @@
   },
   "dns_how_4": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sert avec le certificat\" is a literal copy of \"serves on\"."
   },
   "dns_how_title": {
     "status": "machine",
@@ -237,7 +242,8 @@
   },
   "dns_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sert avec ce certificat\" is a literal copy of \"serves on\"."
   },
   "dns_key_kept": {
     "status": "machine",
@@ -581,7 +587,8 @@
   },
   "pp_invite_until": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot stand after \"jusqu'au\"."
   },
   "pp_invites_title": {
     "status": "machine",
@@ -589,7 +596,8 @@
   },
   "pp_joined": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it stands after a colon and never after \"le\"."
   },
   "pp_none": {
     "status": "machine",
@@ -721,7 +729,8 @@
   },
   "rch_first_t": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"façons d'accéder\" lacks its complement in French."
   },
   "rch_start": {
     "status": "machine",
@@ -785,7 +794,8 @@
   },
   "up_confirm_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"c'est bien vous ci-dessus\" and a button that \"s'ouvre\" are literal and unclear."
   },
   "up_irreversible_count": {
     "status": "machine",

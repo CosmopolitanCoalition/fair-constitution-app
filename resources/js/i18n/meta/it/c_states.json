@@ -29,7 +29,8 @@
   },
   "bill.reported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A reported bill is sent by the committee to the chamber; \"riferito\" does not mean this for a bill."
   },
   "bill.tabled": {
     "status": "machine",

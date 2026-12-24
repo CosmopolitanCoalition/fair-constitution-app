@@ -81,7 +81,8 @@
   },
   "broadcast.on_node": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One does not watch a link; the old relative clause was wrong."
   },
   "broadcast.other_live": {
     "status": "machine",
@@ -337,7 +338,8 @@
   },
   "institution.read_only_public_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two infinitives as subject take a singular verb."
   },
   "institution_intro": {
     "status": "machine",
@@ -365,7 +367,8 @@
   },
   "muted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The mark is on a person whose microphone is off; \"Sem som\" reads as no sound to hear."
   },
   "no_agenda": {
     "status": "machine",
@@ -601,7 +604,8 @@
   },
   "witness_position_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court case is \"processo\", not \"caso\"."
   },
   "yield_floor": {
     "status": "machine",

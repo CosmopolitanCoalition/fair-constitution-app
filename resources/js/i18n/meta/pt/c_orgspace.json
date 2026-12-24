@@ -21,7 +21,8 @@
   },
   "acp_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"onde você é identificado\" suggests identification of the person; the English means where the name shows."
   },
   "acp_remove": {
     "status": "machine",
@@ -121,7 +122,8 @@
   },
   "dkind_charter": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" as a document type reads as a letter, not a charter."
   },
   "dkind_compensation_policy": {
     "status": "machine",
@@ -625,7 +627,8 @@
   },
   "mem_ref_paid": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The column is about the people who joined by the link, not about the member in the row."
   },
   "mem_ref_qr": {
     "status": "machine",
@@ -673,7 +676,8 @@
   },
   "mem_seat_mail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Brazilian spelling is \"e-mail\"."
   },
   "mem_seat_member": {
     "status": "machine",
@@ -705,7 +709,8 @@
   },
   "mem_seats_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Brazilian spelling is \"e-mail\"."
   },
   "mem_seats_save": {
     "status": "machine",
@@ -749,11 +754,13 @@
   },
   "no_documents_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"carta\" alone reads as a letter that one mails, not a charter."
   },
   "no_documents_body_manage": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"carta\" alone reads as a letter that one mails, not a charter."
   },
   "no_jobs_body": {
     "status": "machine",

@@ -105,7 +105,8 @@
   },
   "any_cross_jurisdiction_record_event_bdbfe07b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"événement d'enregistrement\" means a recording or saving event, not an event on a record."
   },
   "any_dissent_no_dissolution_b48aa42e": {
     "status": "machine",
@@ -345,7 +346,8 @@
   },
   "cause_shown_post_certification_or_board__070f1cc6": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The board here is the election board, not a \"conseil\"."
   },
   "censure_recorded_346b8404": {
     "status": "machine",
@@ -385,7 +387,8 @@
   },
   "chair_calls_meeting_bill_referred_8085efb3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"président\" alone does not show which one; it is the committee chair."
   },
   "challenge_filed_by_any_inhabitant_d3ce9e00": {
     "status": "machine",
@@ -665,7 +668,8 @@
   },
   "create_committees_run_seat_assignment_el_a0fcf6bc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"présidents\" alone does not show which ones."
   },
   "create_independent_administrative_office_42a3cd6a": {
     "status": "machine",
@@ -1053,7 +1057,8 @@
   },
   "file_registration_type_stock_partnership_30d990aa": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"actions\" is not used for stock in this app; the settled word is part."
   },
   "filled_step_4_e2f26859": {
     "status": "machine",
@@ -1177,7 +1182,8 @@
   },
   "hearing_with_due_process_per_rules_ethic_d24206a9": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This hearing is held by the legislature; \"audience\" is only for a court."
   },
   "if_accused_entitled_jury_selection_rando_9025f86f": {
     "status": "machine",
@@ -1289,7 +1295,8 @@
   },
   "jointly_elect_chair_rcv_59033e9f": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"président\" alone does not show which one; it is the board chair."
   },
   "judge_removal_a25f8b23": {
     "status": "machine",
@@ -1581,7 +1588,8 @@
   },
   "optionally_synchronize_records_pursue_un_22793524": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"poursuivre une union\" means to continue a union that exists."
   },
   "order_issued_within_delegated_scope_engi_ce1e1004": {
     "status": "machine",
@@ -1621,7 +1629,8 @@
   },
   "ownership_transfer_mutual_95108411": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"réciproque\" means an exchange in both directions; the sense is mutual agreement."
   },
   "ownership_transferred_with_full_faith_an_6b126540": {
     "status": "machine",
@@ -1897,7 +1906,8 @@
   },
   "re_run_prior_election_ballots_with_the_v_fc620853": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"membre sortant\" is a member at the end of a term, not one who left a vacant seat."
   },
   "re_seat_re_validate_committee_factional__dc5f83c0": {
     "status": "machine",
@@ -1917,7 +1927,8 @@
   },
   "records_also_drive_taxes_resources_appor_2699d684": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The records are the population registers, not documents, and the acts are legislative acts."
   },
   "recount_audit_4744144c": {
     "status": "machine",
@@ -1985,11 +1996,13 @@
   },
   "registered_entity_stock_partnership_equa_11433487": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"actions\" is not used for stock in this app; the settled word is part."
   },
   "registration_voting_per_wf_ele_01_11ef6563": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is registration for an election; \"immatriculation\" is for an organization."
   },
   "regular_session_daily_order_of_business_d4b3ac34": {
     "status": "machine",
@@ -2089,7 +2102,8 @@
   },
   "retire_bootstrap_board_if_present_transf_359b4e59": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"documents de conservation\" does not say chain of custody."
   },
   "review_against_jurisdiction_qualificatio_5f96a95a": {
     "status": "machine",

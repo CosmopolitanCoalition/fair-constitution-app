@@ -293,7 +293,8 @@
   },
   "dev_clock_controls.col_window": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The column shows a time window; \"Janela\" reads as a window on the screen."
   },
   "dev_clock_controls.cols_summary": {
     "status": "machine",
@@ -413,7 +414,8 @@
   },
   "dev_clock_controls.refused_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seus\" is read as \"your\"; the handlers belong to the timers."
   },
   "dev_clock_controls.rows_moved": {
     "status": "machine",
@@ -421,7 +423,8 @@
   },
   "dev_clock_controls.solo": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"para coordenar\" said peers to be coordinated; the English says to coordinate with."
   },
   "dev_clock_controls.soonest_50": {
     "status": "machine",
@@ -561,7 +564,8 @@
   },
   "dev_scenario_presets.lights": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lights\" is a verb here, what the scenario lights up, not the noun \"luzes\"."
   },
   "dev_scenario_presets.live_output": {
     "status": "machine",
@@ -669,7 +673,8 @@
   },
   "geodata_flag_queue.detected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The thing detected is a flag (sinalização), which is feminine."
   },
   "geodata_flag_queue.err_flags": {
     "status": "machine",
@@ -749,7 +754,8 @@
   },
   "geodata_flag_queue.nature_structural_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"nó\" means a network node in this app; the parent is a jurisdiction, as in the other lines of the file."
   },
   "geodata_flag_queue.no_open_flags": {
     "status": "machine",
@@ -809,15 +815,18 @@
   },
   "geodata_flag_queue.sev_critical": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The count is of flags (feminine) and it can be 1, so the masculine plural is wrong."
   },
   "geodata_flag_queue.sev_info": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The count is of flags (feminine) and it can be 1."
   },
   "geodata_flag_queue.sev_warning": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the other two severities, and right for a count of 1."
   },
   "geodata_flag_queue.starting": {
     "status": "machine",
@@ -837,7 +846,8 @@
   },
   "geodata_flag_queue.truncated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The marker is a status, not a type."
   },
   "geodata_flag_queue.why_label": {
     "status": "machine",
@@ -1117,7 +1127,8 @@
   },
   "geodata_pull_panel.wb_gate_refusals": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"recusas de barreira\" is a literal phrase with no meaning in Portuguese."
   },
   "geodata_pull_panel.wb_legislatures": {
     "status": "machine",
@@ -1181,7 +1192,8 @@
   },
   "geodata_repair_modal.child_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The style rules out endings in brackets; this form fits every number."
   },
   "geodata_repair_modal.confirm_label": {
     "status": "machine",
@@ -1237,7 +1249,8 @@
   },
   "geodata_repair_modal.new_parent_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The parent is a jurisdiction, not a node; one word for one thing."
   },
   "geodata_repair_modal.note_label": {
     "status": "machine",
@@ -1265,7 +1278,8 @@
   },
   "geodata_repair_modal.reparent_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The parent is a jurisdiction, not a node."
   },
   "geodata_repair_modal.reparent_move_label": {
     "status": "machine",
@@ -1293,7 +1307,8 @@
   },
   "geodata_repair_modal.suggested_parents": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The parents are jurisdictions, not nodes."
   },
   "geodata_repair_modal.survivor": {
     "status": "machine",
@@ -1301,7 +1316,8 @@
   },
   "geodata_repair_modal.synth_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The parent is a jurisdiction, not a node."
   },
   "geodata_repair_modal.synth_children_label": {
     "status": "machine",
@@ -1317,7 +1333,8 @@
   },
   "geodata_repair_modal.synth_parent_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The parent is a jurisdiction, not a node."
   },
   "geodata_repair_modal.title_accept_flag": {
     "status": "machine",
@@ -1337,7 +1354,8 @@
   },
   "geodata_repair_modal.title_reparent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The parent is a jurisdiction, not a node; same words as the action that opens this window."
   },
   "geodata_repair_modal.title_synthesize_anchor": {
     "status": "machine",

@@ -5,7 +5,8 @@
   },
   "home.act_bootstrapping": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seu governo\" is read as \"your government\"; the place is meant."
   },
   "home.act_boundary_loaded": {
     "status": "machine",
@@ -57,7 +58,8 @@
   },
   "home.gov_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seu governo\" is read as \"Your government\"; the place is meant."
   },
   "home.intro_child": {
     "status": "machine",
@@ -69,7 +71,8 @@
   },
   "home.largest_inside": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no interior\" means \"in the countryside\" in Brazil."
   },
   "home.open_map": {
     "status": "machine",
@@ -85,7 +88,8 @@
   },
   "home.places_inside_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no interior\" means \"in the countryside\" in Brazil."
   },
   "home.population_unmeasured": {
     "status": "machine",
@@ -109,7 +113,8 @@
   },
   "home.stat_places_inside": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no interior\" means \"in the countryside\" in Brazil."
   },
   "home.stat_reach_unmeasured": {
     "status": "machine",
@@ -117,7 +122,8 @@
   },
   "home.stat_seats": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sua\" is read as \"your\"; the legislature of the place is meant."
   },
   "home.take_part": {
     "status": "machine",

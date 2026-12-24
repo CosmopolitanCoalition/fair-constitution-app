@@ -22,7 +22,7 @@
   "narrated": "Narrado em {count} idiomas · legendas em {captions} · sua escolha de idioma fica guardada",
   "next_film": "Próximo filme",
   "play_pause": "Reproduzir ou pausar",
-  "port_note": "Uma adaptação fiel do reprodutor de várias faixas da Coalition. Nenhuma mídia vem nesta versão. O palco é um espaço reservado com rótulo. Ele reproduz de verdade quando um servidor de mídia estiver configurado.",
+  "port_note": "Uma adaptação fiel do reprodutor de várias faixas da Coalition. Nenhuma mídia vem nesta versão. A área de exibição é um espaço reservado com rótulo. A reprodução real começa quando um servidor de mídia estiver configurado.",
   "poster_label": "Guia em vídeo: {title}. Vídeo ainda não disponível.",
   "previous_film": "Filme anterior",
   "seek": "Avançar ou voltar no tempo",

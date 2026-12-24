@@ -25,7 +25,8 @@
   },
   "act_on_findings_b2ef65fa": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "findings of an inquiry are conclusioni, not pronunce"
   },
   "act_passes_only_when_population_apportio_25272418": {
     "status": "machine",
@@ -37,7 +38,8 @@
   },
   "activate_powers_start_clk_03_countdown_n_b09d9291": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "notificare takes the thing notified as its object, not the person"
   },
   "adjourn_publish_minutes_records_9fbfa075": {
     "status": "machine",
@@ -45,7 +47,8 @@
   },
   "admission_on_supermajority_of_applicant__6e3595a3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents of a union are places"
   },
   "adopt_ethics_code_applying_to_all_electe_709898a2": {
     "status": "machine",
@@ -73,15 +76,18 @@
   },
   "all_constituents_encompassing_jurisdicti_53f4d86c": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents here are places"
   },
   "all_constituents_of_the_intermediary_agr_95570d6c": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents here are places"
   },
   "amend_eaf42427": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a bill is amended, emendare is the word used in the rest of the file"
   },
   "amendable_setting_change_425f6e1f": {
     "status": "machine",
@@ -93,7 +99,8 @@
   },
   "amended_reported_abdeb598": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a bill reported by a committee is riferito, not comunicato"
   },
   "amendment_proposal_drafted_b7e1b365": {
     "status": "machine",
@@ -101,7 +108,8 @@
   },
   "amendment_proposal_meeting_art_vii_requi_d8bfad19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the preposition needs the article"
   },
   "any_cross_jurisdiction_record_event_bdbfe07b": {
     "status": "machine",
@@ -137,7 +145,8 @@
   },
   "apply_as_member_shareholder_or_register__4a816ebf": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "candidarsi means to stand for election"
   },
   "apply_cgc_rules_identical_regulation_to__19bdf7bb": {
     "status": "machine",
@@ -185,7 +194,8 @@
   },
   "association_transferred_old_roles_eligib_2cea8e1e": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "eligibilities are idoneità, not requirements"
   },
   "at_cutoff_top_x_per_race_x_f_seats_clk_2_70049e61": {
     "status": "machine",
@@ -273,11 +283,13 @@
   },
   "both_kinds_approve_independently_reporte_c4ca5f10": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "reported by a committee is riferito"
   },
   "both_peg_quorum_thresholds_met_independe_955a5274": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "enacted is promulgato, approvato is passed"
   },
   "boundary_becomes_a_live_self_governing_j_b23ac787": {
     "status": "machine",
@@ -345,7 +357,8 @@
   },
   "cause_shown_post_certification_or_board__070f1cc6": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the board of a recount is the election board"
   },
   "censure_recorded_346b8404": {
     "status": "machine",
@@ -433,7 +446,8 @@
   },
   "committee_action_report_amend_refer_to_f_9c440d67": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "refer is deferire, rinviare reads as postpone"
   },
   "committee_chair_alternate_election_aa1bdda6": {
     "status": "machine",
@@ -505,7 +519,8 @@
   },
   "compensation_shareholders_paid_at_least__6a648673": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "compenso is pay for work"
   },
   "complaint_filed_or_admin_office_self_ini_9cebff5e": {
     "status": "machine",
@@ -537,7 +552,8 @@
   },
   "confirm_schedule_ranked_window_dates_and_3a6ab109": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ranked window is the voting period"
   },
   "confirmation_votes_bd387daa": {
     "status": "machine",
@@ -633,7 +649,8 @@
   },
   "conversion_to_cgc_with_fair_market_share_0c17b520": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "compenso is pay for work"
   },
   "conversion_to_elected_executive_office_4db65cb9": {
     "status": "machine",
@@ -737,7 +754,8 @@
   },
   "detect_activation_condition_countermandi_38a929ff": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "contrordine is a counter-order, not a government stripped of its power"
   },
   "detect_declare_vacancy_death_resignation_0e14f213": {
     "status": "machine",
@@ -745,7 +763,8 @@
   },
   "detect_sustained_ping_pattern_outside_cu_d755e910": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rilevare rilevazioni\" repeats itself and the pattern was missing"
   },
   "differ_corrected_certification_seat_adju_297db1ff": {
     "status": "machine",
@@ -765,7 +784,8 @@
   },
   "dissolve_intermediary_incorporate_its_ac_0ee39c41": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents here are places"
   },
   "dissolve_wind_down_3e8ffdb8": {
     "status": "machine",
@@ -781,7 +801,8 @@
   },
   "each_nominates_an_equal_number_of_judges_a2de4aa6": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents here are places"
   },
   "each_session_resolve_as_first_order_of_b_e3db1c36": {
     "status": "machine",
@@ -789,7 +810,8 @@
   },
   "either_fails_not_reported_a4e05eb0": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "either refers to the two kinds of seat, which are masculine"
   },
   "elect_speaker_supermajority_rcv_fde69ab8": {
     "status": "machine",
@@ -881,11 +903,13 @@
   },
   "encompassing_jurisdiction_agrees_6acb4179": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"che comprende\" lacks its object"
   },
   "encrypted_ranked_ballot_finalist_block_f_6175b0e0": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aggiunto a mano libero\" does not read and differs from the same phrase below"
   },
   "endorsement_recorded_candidate_gains_r_0_1a912bbf": {
     "status": "machine",
@@ -1081,7 +1105,8 @@
   },
   "first_legislature_certified_bootstrap_bo_a1a0907d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the bootstrap board is the election board"
   },
   "first_meeting_after_election_or_motion_t_ecfd3e14": {
     "status": "machine",
@@ -1145,7 +1170,8 @@
   },
   "government_countermanded_captured_disabl_01762a3f": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"colpito da contrordine\" has no meaning for a government"
   },
   "governor_removal_50a22823": {
     "status": "machine",
@@ -1185,7 +1211,8 @@
   },
   "if_jurisdiction_has_constituents_superma_6490c080": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents here are places"
   },
   "impeachment_censure_expulsion_1e1e483f": {
     "status": "machine",
@@ -1205,7 +1232,8 @@
   },
   "independent_election_board_seated_bootst_442375d0": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the bootstrap board is the election board, and a body is dissolved, not withdrawn"
   },
   "independent_transparent_signature_audit_ccb6b620": {
     "status": "machine",
@@ -1229,7 +1257,8 @@
   },
   "inform_legislature_which_laws_err_recomm_e3e44fe0": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"quali leggi sbagliano\" is an unnatural literal phrase"
   },
   "initial_hearing_scheduling_advocate_appe_66b64ed6": {
     "status": "machine",
@@ -1253,7 +1282,8 @@
   },
   "intermediary_dissolves_its_acts_incorpor_c548ccdb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents here are places"
   },
   "introduce_bill_with_text_scale_scope_def_65db2faf": {
     "status": "machine",
@@ -1405,7 +1435,8 @@
   },
   "live_filterable_candidate_marketplace_pr_23968325": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mercato dei candidati\" suggests that candidates are bought"
   },
   "live_standings_continuously_re_rank_fina_5fe1796c": {
     "status": "machine",
@@ -1417,7 +1448,8 @@
   },
   "meet_art_vii_ratification_thresholds_inc_76e6dfdf": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "missing article, and constituents here are places"
   },
   "membership_shareholding_or_worker_contra_839ea8ff": {
     "status": "machine",
@@ -1457,7 +1489,8 @@
   },
   "motion_resolved_per_rules_of_order_table_30b36c26": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "refer is deferire, rinviare reads as postpone"
   },
   "motion_to_modify_repeal_a_referendum_ori_45905550": {
     "status": "machine",
@@ -1489,7 +1522,8 @@
   },
   "new_encompassing_jurisdiction_with_codif_83e6548d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"che comprende\" lacks its object"
   },
   "new_general_election_lockstep_renewal_of_add3c2a2": {
     "status": "machine",
@@ -1529,7 +1563,8 @@
   },
   "not_called_auto_notice_attendance_compul_4f285818": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "I-ADM keeps the record, it is not the thing violated"
   },
   "not_reached_adjourn_reschedule_within_cl_5c277f54": {
     "status": "machine",
@@ -1581,7 +1616,8 @@
   },
   "optionally_synchronize_records_pursue_un_22793524": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the steps of this page use the infinitive"
   },
   "order_issued_within_delegated_scope_engi_ce1e1004": {
     "status": "machine",
@@ -1609,7 +1645,8 @@
   },
   "outgoing_records_sealed_referendum_act_p_83c816f4": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in uscita\" reads as outbound data, the text means the outgoing term"
   },
   "owner_member_decision_or_judicial_order_0ff33449": {
     "status": "machine",
@@ -1889,11 +1926,13 @@
   },
   "ratification_votes_per_art_vii_requireme_c87b4516": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the preposition needs the article"
   },
   "ratified_new_encompassing_jurisdiction_i_b7106977": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"che comprende\" lacks its object"
   },
   "re_run_prior_election_ballots_with_the_v_fc620853": {
     "status": "machine",
@@ -2001,7 +2040,8 @@
   },
   "rejected_constituent_renominates_edf84dff": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the constituent that nominates is a place"
   },
   "rejected_renominate_7b91f6d3": {
     "status": "machine",
@@ -2045,7 +2085,8 @@
   },
   "repeated_failure_i_adm_referral_1a0cb7b3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "quorum failure is mancanza in the same file"
   },
   "replacement_winner_from_prior_ballots_or_87374c23": {
     "status": "machine",
@@ -2089,7 +2130,8 @@
   },
   "retire_bootstrap_board_if_present_transf_359b4e59": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the bootstrap board is the election board, and a body is dissolved"
   },
   "review_against_jurisdiction_qualificatio_5f96a95a": {
     "status": "machine",
@@ -2165,7 +2207,8 @@
   },
   "session_count_below_majority_of_all_serv_52ec8680": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the count is of members present, not of sessions"
   },
   "session_scheduled_or_attendance_compelle_6ed20d0c": {
     "status": "machine",
@@ -2173,7 +2216,8 @@
   },
   "setting_updated_within_hardened_min_max__552bc743": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an act does not promulgate a setting"
   },
   "settle_obligations_terminate_memberships_7e35776a": {
     "status": "machine",
@@ -2225,7 +2269,8 @@
   },
   "struck_powers_terminate_immediately_e56281fc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the participle refers to the powers, plural"
   },
   "stv_group_election_same_as_legislators_88ad4328": {
     "status": "machine",
@@ -2245,7 +2290,8 @@
   },
   "submit_motion_table_amend_refer_adjourn_7b85b52e": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "refer is deferire, rinviare reads as postpone"
   },
   "submit_ranked_committee_preferences_9e6e8243": {
     "status": "machine",
@@ -2393,7 +2439,8 @@
   },
   "tier_1_constituents_elect_new_legislatur_4e5860dd": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents are places, and \"che comprende\" lacks its object"
   },
   "tier_1_hold_elections_to_form_new_legisl_751e9189": {
     "status": "machine",
@@ -2401,7 +2448,8 @@
   },
   "tier_2_if_no_insufficient_constituents_c_807a4f1f": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "constituents are places, and \"che comprende\" lacks its object"
   },
   "tier_3_individuals_gather_however_they_c_ef3c8bb8": {
     "status": "machine",
@@ -2433,11 +2481,13 @@
   },
   "unconstitutional_invalidated_terminal_7a0ec663": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the petition is invalidated, feminine"
   },
   "unconstitutional_invalidated_with_publis_9d9eb6a8": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the petition is invalidated, feminine"
   },
   "union_formation_bdb3ad86": {
     "status": "machine",
@@ -2513,7 +2563,8 @@
   },
   "variable_path_update_jurisdiction_settin_1aa9cf19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the path is for variables, the path itself does not vary"
   },
   "verified_auto_registration_eligible_with_7058b715": {
     "status": "machine",
@@ -2521,7 +2572,8 @@
   },
   "verified_individual_record_eligible_to_d_bf54fa63": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "idoneo does not agree with persona"
   },
   "verified_resident_count_crosses_critical_86ec6c9b": {
     "status": "machine",

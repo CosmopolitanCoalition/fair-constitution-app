@@ -93,7 +93,8 @@
   },
   "port_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Palco\" is a theatre stage; here it is the video area, and \"riproduce davvero\" had no subject."
   },
   "poster_label": {
     "status": "machine",
@@ -213,7 +214,8 @@
   },
   "video.driving-reform": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Driving\" means pushing forward, not driving a car."
   },
   "video.edit-profile": {
     "status": "machine",
@@ -361,7 +363,8 @@
   },
   "video.scaling-co-determination": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Su scala\" is incomplete; the title means co-determination that grows with the size of the company."
   },
   "video.shop": {
     "status": "machine",
@@ -385,7 +388,8 @@
   },
   "video.thank-you-and-welcome": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Benvenuto\" gives the reader a gender."
   },
   "video.translations": {
     "status": "machine",

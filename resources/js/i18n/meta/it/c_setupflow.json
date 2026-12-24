@@ -445,7 +445,8 @@
   },
   "S2_4_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un adulto lì approvi\" is a literal phrase that no Italian writes."
   },
   "S2_4_title": {
     "status": "machine",
@@ -745,7 +746,8 @@
   },
   "S6_2_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The noun was missing, so the adjective stood alone."
   },
   "S7_1_sees": {
     "status": "machine",
@@ -1021,7 +1023,8 @@
   },
   "S9_7_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Funzionario\" is a civil servant, not an officer of a club or a business."
   },
   "S9_7_title": {
     "status": "machine",

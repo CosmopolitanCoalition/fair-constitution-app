@@ -13,7 +13,8 @@
   },
   "choose_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un luogo ovunque\" is not correct Italian."
   },
   "choose_role": {
     "status": "machine",
@@ -93,7 +94,8 @@
   },
   "link.chamber-room": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Live for a room is dal vivo elsewhere in the file."
   },
   "link.committee-rooms": {
     "status": "machine",
@@ -117,7 +119,8 @@
   },
   "link.docket": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A docket belongs to one case."
   },
   "link.election": {
     "status": "machine",
@@ -165,7 +168,8 @@
   },
   "link.speaker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Workspace is spazio di lavoro elsewhere in the file."
   },
   "link.wallet": {
     "status": "machine",

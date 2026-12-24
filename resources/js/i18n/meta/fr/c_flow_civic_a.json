@@ -261,7 +261,8 @@
   },
   "court_intake_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "That screen says Étape, not stade."
   },
   "court_intake_new": {
     "status": "machine",
@@ -269,7 +270,8 @@
   },
   "court_intake_new_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "That screen says Étape : déposée, not stade du dépôt."
   },
   "court_intake_say": {
     "status": "machine",
@@ -285,7 +287,8 @@
   },
   "court_jeopardy_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A case does not judge a person in French, and 'à la page' is the wrong preposition."
   },
   "court_launch": {
     "status": "machine",
@@ -397,15 +400,18 @@
   },
   "court_other_vote_liable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'de' before an inserted name needs elision with a vowel."
   },
   "court_other_vote_not_liable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'de' before an inserted name needs elision with a vowel."
   },
   "court_outcome_dismissed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Classée\" alone reads as closed, and this must match the stage."
   },
   "court_outcome_for_petitioner": {
     "status": "machine",
@@ -501,7 +507,8 @@
   },
   "court_panel": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Hears is entendre, and \"juges juge\" repeats the word."
   },
   "court_panel_h": {
     "status": "machine",
@@ -621,7 +628,8 @@
   },
   "court_severity_constitutional_major_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Juges en siège\" is not French, and the file says juges en poste elsewhere."
   },
   "court_severity_h": {
     "status": "machine",
@@ -657,7 +665,8 @@
   },
   "court_severity_serious_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Juges en siège\" is not French, and the file says juges en poste elsewhere."
   },
   "court_split_h": {
     "status": "machine",
@@ -705,7 +714,8 @@
   },
   "court_state_dismissed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Classée\" alone reads as closed, which is another stage."
   },
   "court_state_filed": {
     "status": "machine",
@@ -717,11 +727,13 @@
   },
   "court_state_jury_empaneled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Siège\" says that the jury is in session, but the hearing is not open."
   },
   "court_state_paneled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Siège\" says that the panel is in session, but the hearing is not open."
   },
   "court_state_sentenced": {
     "status": "machine",
@@ -933,7 +945,8 @@
   },
   "leg_floor_session": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En session : 4\" does not say that this is the number of the session."
   },
   "leg_lane_a": {
     "status": "machine",
@@ -949,15 +962,18 @@
   },
   "leg_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Votre chambre' alone reads as your bedroom."
   },
   "leg_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'de' before an inserted place fails, and the civic sense of chambre was not clear."
   },
   "leg_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'de' before an inserted place fails, and the civic sense of chambre was not clear."
   },
   "leg_other_closed": {
     "status": "machine",
@@ -1117,11 +1133,13 @@
   },
   "leg_t_hours": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un nombre d'heures égal à\" is not natural."
   },
   "leg_t_majority": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il faut ce nombre de votes pour\" reads as an unfinished sentence."
   },
   "leg_t_not_present": {
     "status": "machine",
@@ -1137,7 +1155,8 @@
   },
   "leg_t_super": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il faut ce nombre de votes pour\" reads as an unfinished sentence."
   },
   "leg_t_two": {
     "status": "machine",
@@ -1185,7 +1204,8 @@
   },
   "leg_value_opt_no_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"S'opposer à la question\" is a literal phrase, and this must match the yes choice."
   },
   "leg_value_opt_yes": {
     "status": "machine",
@@ -1193,7 +1213,8 @@
   },
   "leg_value_opt_yes_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Appuyer la question\" is a literal phrase that French does not use."
   },
   "leg_value_ranked": {
     "status": "machine",

@@ -97,15 +97,18 @@
   },
   "bc_board_owner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plural after {n} is wrong for 0 and 1."
   },
   "bc_board_parity": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plural after {n} is wrong for 1."
   },
   "bc_board_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plural after {n} is wrong for 0 and 1."
   },
   "bc_board_say": {
     "status": "machine",
@@ -129,7 +132,8 @@
   },
   "bc_board_worker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plural after {n} is wrong for 0 and 1."
   },
   "bc_board_you": {
     "status": "machine",
@@ -453,7 +457,8 @@
   },
   "count_elect": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'candidature élue' is not natural French; a person is elected, not a candidacy."
   },
   "count_elect_fill": {
     "status": "machine",
@@ -877,7 +882,8 @@
   },
   "rb_rank_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Retirez-le pour l'enlever' says the same thing twice and loses the meaning."
   },
   "rb_rank_say": {
     "status": "machine",

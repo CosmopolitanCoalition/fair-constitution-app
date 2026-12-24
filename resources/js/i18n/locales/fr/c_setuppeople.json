@@ -11,7 +11,7 @@
   "handoff_open": "Afficher l'adresse sous forme de code QR",
   "handoff_qr_label": "Code QR de l'adresse d'inscription",
   "handoff_title": "Continuer sur un autre appareil",
-  "house_guest_line": "Vous êtes invité de la maison dans le foyer {name}. Vous pouvez lire ce qu'il partage.",
+  "house_guest_line": "Vous participez au foyer {name} à titre d'invité de la maison. Vous pouvez lire ce qu'il partage.",
   "hp_add": "Ajouter la personne",
   "hp_added": "Personne ajoutée.",
   "hp_claimed": "Fiche reprise par {name}",

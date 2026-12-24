@@ -105,7 +105,8 @@
   },
   "halls.opened_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Apertura di\" reads as the opening of the person; the discussion was opened by the person."
   },
   "halls.post_to_halls": {
     "status": "machine",
@@ -157,7 +158,8 @@
   },
   "home.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ognuno\" does not agree with \"tutto ciò\"."
   },
   "home.live_here": {
     "status": "machine",
@@ -193,11 +195,13 @@
   },
   "home.page_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Casa\" is a house; this is the title of the home page."
   },
   "home.page_title_count_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Casa\" is a house, not the home page, and \"1 cosa sta succedendo\" is unnatural."
   },
   "home.qualifying_days": {
     "status": "machine",
@@ -237,7 +241,8 @@
   },
   "home.verified_associated_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sei associato\" gives the reader a gender, and the two forms used different wording."
   },
   "home.voting_unlocked": {
     "status": "machine",
@@ -349,7 +354,8 @@
   },
   "journey.intro_flow": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La cosa reale\" is an unnatural literal phrase."
   },
   "journey.medal_joins": {
     "status": "machine",
@@ -717,7 +723,8 @@
   },
   "public_square.opened_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Apertura di\" reads as the opening of the person; the discussion was opened by the person."
   },
   "public_square.post_label": {
     "status": "machine",
@@ -749,11 +756,13 @@
   },
   "reach.activating_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si sono verificate\" means happened, and \"indicare singole persone\" is a literal phrase."
   },
   "reach.capped_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si sono verificate\" means happened."
   },
   "reach.count_hidden_body": {
     "status": "machine",
@@ -781,7 +790,8 @@
   },
   "reach.gauge_banner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Reach\" was left in English although the page calls it copertura, verdict is verdetto, and \"conteggio di teste\" is literal."
   },
   "reach.gov_start_title": {
     "status": "machine",
@@ -1157,7 +1167,8 @@
   },
   "residency.filing_refused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Presentazione\" is the app's word for a slide deck and reads wrongly here."
   },
   "residency.finding_point": {
     "status": "machine",

@@ -53,7 +53,8 @@
   },
   "stop.0.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other titles of the tour stops take the infinitive (Explorer le monde, Se porter candidat)."
   },
   "stop.1.blurb": {
     "status": "machine",
@@ -289,7 +290,8 @@
   },
   "stop.36.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Privé pour vous\" is a literal phrase that French does not use."
   },
   "stop.36.title": {
     "status": "machine",
@@ -409,7 +411,8 @@
   },
   "stop.5.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In French \"qualification\" means a skill level, so the sentence lost its sense; knowledge is not a requirement."
   },
   "stop.5.title": {
     "status": "machine",
@@ -473,7 +476,8 @@
   },
   "stop.57.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The legal phrase was left in English."
   },
   "stop.57.title": {
     "status": "machine",

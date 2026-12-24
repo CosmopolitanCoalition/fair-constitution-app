@@ -5,7 +5,8 @@
   },
   "back_to": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An inserted name cannot follow the preposition a."
   },
   "broken_body": {
     "status": "machine",
@@ -13,7 +14,8 @@
   },
   "broken_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The preposition is su, not in."
   },
   "busy_body": {
     "status": "machine",
@@ -29,7 +31,8 @@
   },
   "closed_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ti è chiusa\" is a literal copy that is unnatural."
   },
   "closed_who": {
     "status": "machine",

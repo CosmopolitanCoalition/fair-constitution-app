@@ -133,7 +133,8 @@
   },
   "data_size_unknown": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The present tense did not agree with the future \"for publicado\"."
   },
   "data_title": {
     "status": "machine",
@@ -357,7 +358,8 @@
   },
   "gap_absent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A shared panel of places has the settled term \"grupo de jurisdições\"."
   },
   "gap_build": {
     "status": "machine",

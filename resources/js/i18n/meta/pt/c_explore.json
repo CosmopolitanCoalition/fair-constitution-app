@@ -213,7 +213,8 @@
   },
   "speaker.description": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One gives the floor to a person who asks for it, not to one who already speaks."
   },
   "speaker.title": {
     "status": "machine",

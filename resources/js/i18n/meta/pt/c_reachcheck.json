@@ -25,7 +25,8 @@
   },
   "check_ports": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"443 de fora\" does not say that the ports are checked from outside."
   },
   "check_public": {
     "status": "machine",
@@ -85,7 +86,8 @@
   },
   "notes_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Bom saber\" is a literal phrase."
   },
   "owner_only": {
     "status": "machine",
@@ -97,7 +99,8 @@
   },
   "reason_cgnat_mismatch": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pode colocar\" reads as permission or ability; the English states a possibility."
   },
   "reason_cgnat_no": {
     "status": "machine",
@@ -149,7 +152,8 @@
   },
   "reason_double_nat_unclear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"isto não é certo\" reads as \"this is not right\"."
   },
   "reason_double_nat_yes": {
     "status": "machine",
@@ -201,7 +205,8 @@
   },
   "reason_ports_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"este equipamento de fora\" reads as \"this outside box\"."
   },
   "reason_ports_peer_private": {
     "status": "machine",

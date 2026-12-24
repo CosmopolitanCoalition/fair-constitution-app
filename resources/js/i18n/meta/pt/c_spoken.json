@@ -9,7 +9,8 @@
   },
   "spoken_words_answer_last": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a último\" has the wrong gender and nobody says it."
   },
   "spoken_words_answer_letters": {
     "status": "machine",
@@ -525,7 +526,8 @@
   },
   "spoken_words_keywords_add_task": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tarefa de casa\" is school homework in Brazil, not a chore."
   },
   "spoken_words_keywords_advocate_first_case": {
     "status": "machine",
@@ -689,7 +691,8 @@
   },
   "spoken_words_keywords_own_domain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"nome próprio\" means a proper noun or a first name; one's own web name is \"domínio próprio\"."
   },
   "spoken_words_keywords_pair_screen": {
     "status": "machine",

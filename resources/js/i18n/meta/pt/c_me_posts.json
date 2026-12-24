@@ -61,7 +61,8 @@
   },
   "sit_analytics_none_t": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "it is an analytics service that is connected, not one analysis"
   },
   "sit_no_pictures_b": {
     "status": "machine",

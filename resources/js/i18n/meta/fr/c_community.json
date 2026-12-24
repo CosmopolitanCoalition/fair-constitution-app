@@ -17,11 +17,13 @@
   },
   "person_picker.change": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button picks another person; \"Modifier\" would mean to edit the person."
   },
   "person_picker.chosen": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label is for a chosen person; \"Choisi\" alone does not agree with it."
   },
   "person_picker.count": {
     "status": "machine",

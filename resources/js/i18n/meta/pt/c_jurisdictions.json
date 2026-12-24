@@ -145,7 +145,8 @@
   },
   "between_governments.settlement_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The closed doors are an English image that has no sense here in Portuguese."
   },
   "between_governments.signin_hint": {
     "status": "machine",
@@ -253,7 +254,8 @@
   },
   "bootstrap.threshold_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a move\" had the wrong gender for \"o limite\" and was literal."
   },
   "bootstrap.threshold_before": {
     "status": "machine",
@@ -381,7 +383,8 @@
   },
   "disintermediation.none_strong": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page calls this a \"processo\"; \"caso\" is a second word for it."
   },
   "disintermediation.not_middle": {
     "status": "machine",
@@ -389,7 +392,8 @@
   },
   "disintermediation.open_consent_vote": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote as an event is \"votação\", not \"voto\"."
   },
   "disintermediation.open_proposal": {
     "status": "machine",
@@ -397,7 +401,8 @@
   },
   "disintermediation.process_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The closed doors are an English image that has no sense here in Portuguese."
   },
   "disintermediation.process_title": {
     "status": "machine",
@@ -461,7 +466,8 @@
   },
   "disintermediation.vote_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The jurisdiction is \"integrante\" or \"abrangente\", not its legislature."
   },
   "disintermediation.vote_title": {
     "status": "machine",
@@ -933,7 +939,8 @@
   },
   "federation.needs_config": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"drop\" means to put the key in here; \"descarte\" says the opposite."
   },
   "federation.no_checkpoints": {
     "status": "machine",
@@ -1001,7 +1008,8 @@
   },
   "federation.pending_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"leg\" was left in English."
   },
   "federation.pending_title": {
     "status": "machine",
@@ -1025,7 +1033,8 @@
   },
   "federation.probe_reached": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"alcançou(aram)\" is not readable."
   },
   "federation.probe_version_match": {
     "status": "machine",
@@ -1085,7 +1094,8 @@
   },
   "federation.role_board_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ingressado\" cannot be said of a channel."
   },
   "federation.role_board_title": {
     "status": "machine",
@@ -1497,11 +1507,13 @@
   },
   "progress.provision_body_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"gêmeo\" after a command name has no sense; the bracket now reads \"(equivale a …)\"."
   },
   "progress.provision_body_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It opens the bracket that the next part closes, so both parts read as one sentence."
   },
   "progress.provision_queue": {
     "status": "machine",
@@ -1625,7 +1637,8 @@
   },
   "restoration.declare_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arma\" reads as a weapon and is literal."
   },
   "restoration.declare_btn": {
     "status": "machine",
@@ -1657,7 +1670,8 @@
   },
   "restoration.dormant_rest": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o arma\" reads as a weapon and is literal."
   },
   "restoration.dormant_strong": {
     "status": "machine",
@@ -1733,7 +1747,8 @@
   },
   "restoration.tier1_actor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The jurisdictions are \"integrantes\", not their legislatures and populations."
   },
   "restoration.tier1_label": {
     "status": "machine",
@@ -1741,7 +1756,8 @@
   },
   "restoration.tier2_actor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The jurisdiction is \"abrangente\", not its bodies."
   },
   "restoration.tier2_label": {
     "status": "machine",
@@ -1817,7 +1833,8 @@
   },
   "show.ack_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"dados abertos\" means open data; the alerts are open."
   },
   "show.ack_warning": {
     "status": "machine",
@@ -2077,7 +2094,8 @@
   },
   "show.phase_ranked_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Por ordem aberta\" reads as \"by open order\"; the phase is ranked voting, now open."
   },
   "show.phase_scheduled": {
     "status": "machine",
@@ -2189,7 +2207,8 @@
   },
   "union_formation.aligned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a setting (configuração), which is feminine."
   },
   "union_formation.applicant_label": {
     "status": "machine",
@@ -2205,7 +2224,8 @@
   },
   "union_formation.constituent_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The count is of jurisdictions, so the adjective is feminine."
   },
   "union_formation.constituent_label": {
     "status": "machine",
@@ -2221,7 +2241,8 @@
   },
   "union_formation.founding_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote that is opened is a votação, not a single voto."
   },
   "union_formation.founding_note": {
     "status": "machine",
@@ -2281,7 +2302,8 @@
   },
   "union_formation.open_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote that is opened is a votação, not a single voto."
   },
   "union_formation.open_proposal": {
     "status": "machine",
@@ -2325,7 +2347,8 @@
   },
   "union_formation.signin_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote that is opened is a votação, not a single voto."
   },
   "union_formation.supermajority_met": {
     "status": "machine",

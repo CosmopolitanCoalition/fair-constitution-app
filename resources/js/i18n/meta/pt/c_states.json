@@ -133,7 +133,8 @@
   },
   "constitutional_challenge.overridden": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In a constitutional challenge the legislature overrides the court's finding; no veto is involved."
   },
   "constitutional_challenge.remedy_recommended": {
     "status": "machine",
@@ -149,7 +150,8 @@
   },
   "department_board.consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consentido\" does not describe a board; the state means that consent was given."
   },
   "department_board.dissolved": {
     "status": "machine",

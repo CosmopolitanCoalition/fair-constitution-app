@@ -17,7 +17,8 @@
   },
   "ach_journeys_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"por você mesmo\" is a clumsy passive and gives the reader a gender"
   },
   "ach_journeys_title": {
     "status": "machine",
@@ -193,7 +194,8 @@
   },
   "bv_none_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a sua voz\" reads as the voice of the reader, and the sentence had no subject"
   },
   "bv_not_switchable": {
     "status": "machine",
@@ -273,7 +275,8 @@
   },
   "cns_no_links_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the old text says there is no link to be shared, but the link is what permits sharing"
   },
   "cns_received_none_body": {
     "status": "machine",
@@ -593,7 +596,8 @@
   },
   "md_play": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the library also holds films, and \"Tocar\" fits only sound; the other media pages say \"Reproduzir\""
   },
   "md_root": {
     "status": "machine",
@@ -689,7 +693,8 @@
   },
   "ph_muted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the state of a call where the microphone is muted; \"Sem som\" says that no sound is heard"
   },
   "ph_state_call": {
     "status": "machine",
@@ -937,7 +942,8 @@
   },
   "sec_prov_secret": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "it is the secret of this registered app, like \"Número do aplicativo\"; \"senha de aplicativo\" is the other kind of password for phone apps"
   },
   "sec_prov_secret_hint": {
     "status": "machine",
@@ -969,7 +975,8 @@
   },
   "svc_answer_ok": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O serviço fez\" is an incomplete phrase without an object"
   },
   "svc_find_clear": {
     "status": "machine",
@@ -1117,7 +1124,8 @@
   },
   "wal_kind_order": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a payment for an order placed on the market; \"ordem de mercado\" is a stock trading term"
   },
   "wal_kind_other": {
     "status": "machine",
@@ -1137,7 +1145,8 @@
   },
   "wal_no_currency_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"nada para ter\" is a literal phrase that is not natural Portuguese"
   },
   "wal_no_parts": {
     "status": "machine",

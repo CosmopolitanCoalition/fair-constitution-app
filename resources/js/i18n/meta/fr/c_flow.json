@@ -97,7 +97,8 @@
   },
   "add_task_day_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A-t-elle un jour\" is a literal phrase that nobody says."
   },
   "add_task_day_no": {
     "status": "machine",
@@ -109,11 +110,13 @@
   },
   "add_task_day_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A-t-elle un jour\" is a literal phrase that nobody says."
   },
   "add_task_day_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Oui, un jour\" means yes, some day."
   },
   "add_task_day_yes_d": {
     "status": "machine",
@@ -365,7 +368,8 @@
   },
   "loading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as in the other messages about this text."
   },
   "music_button": {
     "status": "machine",
@@ -393,11 +397,13 @@
   },
   "practice_banner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Practice is entraînement in the rest of the file."
   },
   "practice_checking": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Practice is entraînement in the rest of the file."
   },
   "practice_completed": {
     "status": "machine",
@@ -493,7 +499,8 @@
   },
   "spoken_again_option": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lequel\" does not agree with option."
   },
   "spoken_again_text": {
     "status": "machine",
@@ -561,7 +568,8 @@
   },
   "spoken_list": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"À ceux-ci\" was a literal phrase; the list holds guides."
   },
   "spoken_list_how": {
     "status": "machine",
@@ -645,7 +653,8 @@
   },
   "spoken_loop_date": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In French the day stands before the month."
   },
   "spoken_loop_dictate_empty": {
     "status": "machine",
@@ -793,7 +802,8 @@
   },
   "spoken_page_help_more": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "All three are things to say, but the French told the person to do two of them."
   },
   "spoken_page_none_seen": {
     "status": "machine",
@@ -1033,7 +1043,8 @@
   },
   "spoken_words_list": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The assistant tells the person to say \"à quoi puis-je m'entraîner\", and the list did not hold it."
   },
   "spoken_words_loop_cancel": {
     "status": "machine",
@@ -1137,7 +1148,8 @@
   },
   "spoken_words_resume": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app calls a practice entraînement, so a person says that word too."
   },
   "spoken_words_screen": {
     "status": "machine",
@@ -1157,7 +1169,8 @@
   },
   "spoken_words_stop": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app calls a practice entraînement, so a person says that word too."
   },
   "spoken_words_tail": {
     "status": "machine",
@@ -1197,7 +1210,8 @@
   },
   "typed_ballot_quiet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tour de vote\" is a round of voting; here it is a turn of the conversation."
   },
   "typed_ballot_review": {
     "status": "machine",

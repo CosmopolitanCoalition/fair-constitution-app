@@ -21,7 +21,8 @@
   },
   "codet_below_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sous le premier siège\" is a literal phrase; the threshold is meant."
   },
   "codet_owner_seats": {
     "status": "machine",

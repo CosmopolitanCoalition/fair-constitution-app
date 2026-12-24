@@ -1,5 +1,5 @@
 {
-  "cover_join": "Entra",
+  "cover_join": "Unisciti",
   "cover_mode_real": "Questa è una comunità reale. Conta solo persone reali.",
   "cover_mode_simulation": "Questa comunità esegue una simulazione. Le persone e i voti che vedi qui sono inventati.",
   "cover_place": "Questo computer ospita {place}.",
@@ -46,5 +46,5 @@
   "org_link_make": "Invita con un link",
   "org_link_qr": "Codice QR del link per membri",
   "reg_taken": "Questa email ha già un account qui.",
-  "reg_taken_sign_in": "Invece accedi"
+  "reg_taken_sign_in": "Accedi"
 }

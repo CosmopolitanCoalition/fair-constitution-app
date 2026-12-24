@@ -57,7 +57,8 @@
   },
   "bill_detail.scale_eyebrow": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vinculadas\" reads as linked, the word of the app for a link; here the law binds them"
   },
   "bill_detail.scope_eyebrow": {
     "status": "machine",
@@ -113,7 +114,8 @@
   },
   "introduced_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a date needs the preposition \"em\""
   },
   "law_about": {
     "status": "machine",

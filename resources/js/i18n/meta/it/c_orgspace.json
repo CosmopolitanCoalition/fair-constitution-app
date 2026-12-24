@@ -9,7 +9,8 @@
   },
   "accounts_signin_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are the shared accounts that the link below calls account, not bank accounts."
   },
   "acp_alt": {
     "status": "machine",
@@ -245,7 +246,8 @@
   },
   "mem_badge_shield": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A shield is scudo; stemma is a coat of arms."
   },
   "mem_badge_sparkles": {
     "status": "machine",
@@ -277,7 +279,8 @@
   },
   "mem_card_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_card_since": {
     "status": "machine",
@@ -305,7 +308,8 @@
   },
   "mem_dues_factor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_dues_level": {
     "status": "machine",
@@ -337,7 +341,8 @@
   },
   "mem_dues_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_dues_where": {
     "status": "machine",
@@ -665,11 +670,13 @@
   },
   "mem_seat_give": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seat_given": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seat_mail": {
     "status": "machine",
@@ -677,19 +684,23 @@
   },
   "mem_seat_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seat_offered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seat_take": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seat_taken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seat_waiting": {
     "status": "machine",
@@ -697,27 +708,33 @@
   },
   "mem_seats": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seats_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seats_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seats_save": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seats_saved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "mem_seats_used": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A paid place of a membership is posto; seggio is a seat in an elected body."
   },
   "member_tools": {
     "status": "machine",
@@ -813,7 +830,8 @@
   },
   "reg_carried_by_template": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trasportato dal modello\" is an unnatural literal phrase."
   },
   "reg_cgc_note": {
     "status": "machine",
@@ -853,7 +871,8 @@
   },
   "sec_accounts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The section holds the accounts and keys of the organization, called account in its own link."
   },
   "sec_members": {
     "status": "machine",

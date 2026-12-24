@@ -37,7 +37,8 @@
   },
   "cli_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'enveloppe' is a literal rendering of wraps"
   },
   "cli_heading": {
     "status": "machine",
@@ -93,7 +94,8 @@
   },
   "kind.constitutional_bump": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constitution keeps its capital letter"
   },
   "kind.role_grant": {
     "status": "machine",
@@ -281,7 +283,8 @@
   },
   "not_in_play": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Hors jeu' means offside in sport; the check does not apply here"
   },
   "open_proposals": {
     "status": "machine",

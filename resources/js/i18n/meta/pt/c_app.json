@@ -101,7 +101,8 @@
   },
   "location_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abra a residência\" reads as opening the house; it is the page"
   },
   "location_stop": {
     "status": "machine",
@@ -185,7 +186,8 @@
   },
   "save_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"conectado\" beside \"conexão\" reads as the network, not as being signed in"
   },
   "saved": {
     "status": "machine",

@@ -5,7 +5,8 @@
   },
   "accessibility.contrast_body_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Níveis de texto discreto sobem\" is a literal phrase that does not say that contrast increases."
   },
   "accessibility.contrast_body_b": {
     "status": "machine",
@@ -101,7 +102,8 @@
   },
   "amendments.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Têm o alcance de cada jurisdição\" is an unnatural literal rendering of \"scoped per jurisdiction\"."
   },
   "amendments.check_allowed": {
     "status": "machine",
@@ -241,7 +243,8 @@
   },
   "amendments.ratify_hardened_threshold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same release is called \"versão\" in the neighbouring row and link."
   },
   "amendments.ratify_title": {
     "status": "machine",
@@ -285,7 +288,8 @@
   },
   "amendments.rule_voting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pluralidade\" does not mean plurality voting in Portuguese; the term is \"maioria relativa\"."
   },
   "amendments.settings_register_link": {
     "status": "machine",
@@ -409,7 +413,8 @@
   },
   "atlas.exec_civil_workers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Servidores do serviço civil\" is a redundant literal phrase; the Portuguese term is \"servidores públicos\"."
   },
   "atlas.exec_days_left": {
     "status": "machine",
@@ -501,7 +506,8 @@
   },
   "atlas.land_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A terra é um contorno\" is a literal phrase that reads as earth or soil."
   },
   "atlas.layer_nodes": {
     "status": "machine",
@@ -1329,7 +1335,8 @@
   },
   "constitutional_questions.about_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The link that follows begins with \"a página\", so the sentence read \"em a página\", without the obligatory contraction."
   },
   "constitutional_questions.about_b": {
     "status": "machine",
@@ -1865,7 +1872,8 @@
   },
   "public_records.kind_act": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for an act of a chamber; \"Ato\" alone means something a person does."
   },
   "public_records.kind_bill": {
     "status": "machine",
@@ -1889,7 +1897,8 @@
   },
   "public_records.kind_opinion": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the opinion of a court; \"parecer\" is an advisory report and is already used for committee reports."
   },
   "public_records.kind_other": {
     "status": "machine",
@@ -1965,7 +1974,8 @@
   },
   "public_records.stat_acts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for the acts of a chamber; \"atos\" alone means things that people do."
   },
   "public_records.stat_entries": {
     "status": "machine",
@@ -2081,7 +2091,8 @@
   },
   "translation_review.intro_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next words are \"verificado pela comunidade\", so \"a verificado\" was ungrammatical."
   },
   "translation_review.intro_b": {
     "status": "machine",
@@ -2125,7 +2136,8 @@
   },
   "translation_review.queue_gloss_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next words are a state name, so \"o levam a verificado\" was ungrammatical, and \"Aceite um bom\" is not natural."
   },
   "translation_review.queue_gloss_b": {
     "status": "machine",
@@ -2201,7 +2213,8 @@
   },
   "translation_review.wording_aria": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{name} is the language and {key} is the term; the Portuguese had the relation reversed."
   },
   "translation_review.you_said": {
     "status": "machine",
@@ -2245,7 +2258,8 @@
   },
   "translations.can_verify": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sua fila\" reads as the reader's queue, and \"dos piores casos primeiro\" is ungrammatical."
   },
   "translations.cell_aria": {
     "status": "machine",
@@ -2353,7 +2367,8 @@
   },
   "translations.findings_run_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the verb before a command (\"Run ... for the per-key detail\"), not the noun."
   },
   "translations.findings_run_b": {
     "status": "machine",
@@ -2365,7 +2380,8 @@
   },
   "translations.gate_passes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A barreira foi aprovada\" says that somebody approved the gate."
   },
   "translations.halt_note": {
     "status": "machine",
@@ -2649,7 +2665,8 @@
   },
   "translations.sop1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other step titles of this list use the infinitive (Gerar, Abrir, Publicar)."
   },
   "translations.sop2_detail": {
     "status": "machine",

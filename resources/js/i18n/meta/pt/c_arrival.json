@@ -17,11 +17,13 @@
   },
   "arrival_hub.economy": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"trocas\" reads as swaps or barter; this is trade in goods and services"
   },
   "arrival_hub.economyHint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"troque\" means barter; the marketplace buys and sells"
   },
   "arrival_hub.everyday": {
     "status": "machine",

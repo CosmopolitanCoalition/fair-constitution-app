@@ -73,11 +73,13 @@
   },
   "h_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Avoids a participle that must agree with an inserted name."
   },
   "h_done_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Avoids a participle that must agree with an inserted name."
   },
   "h_need": {
     "status": "machine",
@@ -325,7 +327,8 @@
   },
   "sign_in_error": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"affiche une erreur et aucune connexion\" is a literal phrase that is not French."
   },
   "sign_in_failed_do": {
     "status": "machine",
@@ -349,11 +352,13 @@
   },
   "stored_mailbox": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word is \"e-mail\", not \"mail\"."
   },
   "stored_mailbox_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app word is \"e-mail\", not \"mail\"."
   },
   "test_b": {
     "status": "machine",

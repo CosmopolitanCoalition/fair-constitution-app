@@ -45,11 +45,13 @@
   },
   "impersonating": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot elide before an inserted name."
   },
   "impersonating_really": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot elide before an inserted name."
   },
   "instant": {
     "status": "machine",
@@ -101,7 +103,8 @@
   },
   "link.committees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A hearing of a committee is audition publique."
   },
   "link.court": {
     "status": "machine",
@@ -117,7 +120,8 @@
   },
   "link.docket": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "On this page no case is chosen, so the docket is the list of cases of the court."
   },
   "link.election": {
     "status": "machine",

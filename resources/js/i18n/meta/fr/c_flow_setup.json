@@ -69,7 +69,8 @@
   },
   "bc_boxes_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"relié à ce boîtier avec sa confiance\" is not correct French."
   },
   "bc_check_first_q": {
     "status": "machine",
@@ -661,7 +662,8 @@
   },
   "dm_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text said the sign-in belongs to the company, but it is the reader's own."
   },
   "md_after_alias": {
     "status": "machine",
@@ -821,7 +823,8 @@
   },
   "md_no_domain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ne peut être modifié par vous\" is an unnatural literal phrase."
   },
   "md_not_proved": {
     "status": "machine",
@@ -905,11 +908,13 @@
   },
   "md_stop_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Arrêter ce boîtier\" means to shut the machine down."
   },
   "md_stop_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Arrêter le boîtier\" means to shut the machine down."
   },
   "md_stop_lede": {
     "status": "machine",
@@ -941,7 +946,8 @@
   },
   "md_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"D'autres boîtiers à vous\" is not natural French."
   },
   "md_what_say": {
     "status": "machine",
@@ -1033,7 +1039,8 @@
   },
   "rb_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"absent\" shows the gender of the reader."
   },
   "rb_make_h": {
     "status": "machine",
@@ -1221,7 +1228,8 @@
   },
   "rb_way_direct_set": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"passer une vérification\" means to undergo a check, the English means to succeed."
   },
   "rb_way_h": {
     "status": "machine",
@@ -1233,11 +1241,13 @@
   },
   "rb_way_name_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"fonctionne à\" with a web name is not natural."
   },
   "rb_way_name_set": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"passer une vérification\" means to undergo a check, the English means to succeed."
   },
   "rb_way_say": {
     "status": "machine",
@@ -1249,15 +1259,18 @@
   },
   "rb_way_tunnel_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"fonctionne à\" with a web name is not natural."
   },
   "rb_way_tunnel_set": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"passer une vérification\" means to undergo a check, the English means to succeed."
   },
   "rb_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"absent\" shows the gender of the reader."
   },
   "rb_what_lede": {
     "status": "machine",

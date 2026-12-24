@@ -253,7 +253,8 @@
   },
   "roles_skip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Stay\" was lost: the person already is the operator."
   },
   "roles_title": {
     "status": "machine",
@@ -281,7 +282,8 @@
   },
   "rule_judges": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"disputa judicial\" means a lawsuit; the English means an election race for court seats."
   },
   "rule_judiciary_is_elected": {
     "status": "machine",
@@ -397,7 +399,8 @@
   },
   "stage": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other setup pages call this stage \"fase 8\"; \"etapa\" is a step."
   },
   "walk_calls_off": {
     "status": "machine",

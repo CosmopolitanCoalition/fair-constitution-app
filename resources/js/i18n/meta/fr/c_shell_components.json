@@ -141,11 +141,13 @@
   },
   "dev_assume.role_R-19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a court is not appointed, its judges are"
   },
   "dev_assume.role_R-20": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a court is not elected, its judges are"
   },
   "dev_assume.role_R-21": {
     "status": "machine",
@@ -269,7 +271,8 @@
   },
   "dev_clock_controls.advanced_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "two colons in one short line, and \"jours avancés\" is unnatural"
   },
   "dev_clock_controls.all_places": {
     "status": "machine",
@@ -561,7 +564,8 @@
   },
   "dev_scenario_presets.lights": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"allume\" is for lamps, here the scenario turns flags on"
   },
   "dev_scenario_presets.live_output": {
     "status": "machine",
@@ -585,11 +589,13 @@
   },
   "emergency_banner.active": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a sitting of a legislature is séance"
   },
   "emergency_banner.judicial_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"contrôle judiciaire\" is a restriction placed on an accused person in France"
   },
   "emergency_banner.open_dashboard": {
     "status": "machine",
@@ -773,7 +779,8 @@
   },
   "geodata_flag_queue.remedy_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mesure corrective\" is the court term, here it is a repair of map data"
   },
   "geodata_flag_queue.resolution_label": {
     "status": "machine",
@@ -869,7 +876,8 @@
   },
   "geodata_pull_panel.err_control": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "French quotation marks are required for text a reader sees."
   },
   "geodata_pull_panel.err_progress": {
     "status": "machine",
@@ -1093,7 +1101,8 @@
   },
   "geodata_pull_panel.wb_board_missing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes the bootstrap board, commission, which is feminine."
   },
   "geodata_pull_panel.wb_bootstrap_board": {
     "status": "machine",
@@ -1105,7 +1114,8 @@
   },
   "geodata_pull_panel.wb_building": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La fin des GeoData\" reads as the end of the data, not of the step that processes it."
   },
   "geodata_pull_panel.wb_complete": {
     "status": "machine",
@@ -1201,7 +1211,8 @@
   },
   "geodata_repair_modal.merge_body_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other repair descriptions use the infinitive, and this one stood in the third person."
   },
   "geodata_repair_modal.merge_chain_label": {
     "status": "machine",
@@ -1365,7 +1376,8 @@
   },
   "scan_detector_bars.measures_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English is a verb (what the check measures), but \"Mesures.\" reads as a plural noun."
   },
   "scan_detector_bars.queued": {
     "status": "machine",

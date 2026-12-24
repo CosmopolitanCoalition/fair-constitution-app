@@ -93,7 +93,8 @@
   },
   "landing.honest_watch_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A galeria é livre para assistir\" is an unnatural literal phrase."
   },
   "landing.honest_watch_strong": {
     "status": "machine",
@@ -309,7 +310,8 @@
   },
   "material_edit.minutes_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The field is the length of a training module in minutes, not the minutes of a meeting."
   },
   "material_edit.notice_filed": {
     "status": "machine",
@@ -361,7 +363,8 @@
   },
   "material_manager.minutes_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The field is the length of a training module in minutes, not the minutes of a meeting."
   },
   "material_manager.modules_h": {
     "status": "machine",
@@ -537,7 +540,8 @@
   },
   "register.with_provider": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb is reflexive when the reader registers; without \"se\" it means to register something else."
   },
   "report.about": {
     "status": "machine",

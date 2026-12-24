@@ -117,6 +117,7 @@
   },
   "you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the English is the word \"you\" shown in place of a name; \"seu nome\" reads as a field to fill in"
   }
 }

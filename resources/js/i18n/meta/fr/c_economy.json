@@ -153,7 +153,8 @@
   },
   "agreement_detail.signed_when": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it must not follow \"le\"."
   },
   "agreement_detail.status_active": {
     "status": "machine",
@@ -205,7 +206,8 @@
   },
   "agreements.group_resident_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"qu'on vous a invité\" must agree with the reader, whose gender is unknown."
   },
   "agreements.group_resident_title": {
     "status": "machine",
@@ -309,7 +311,8 @@
   },
   "exchange.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"some of your own\" was lost, and \"parts offertes\" reads as a gift."
   },
   "exchange.newer_offers": {
     "status": "machine",
@@ -329,7 +332,8 @@
   },
   "exchange.offer_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"offrir\" reads as to give, and the end of the sentence was not correct French."
   },
   "exchange.offer_for_sale": {
     "status": "machine",
@@ -341,7 +345,8 @@
   },
   "exchange.offer_your_shares": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Offrir vos parts\" means to give them away; the button of this form says \"Mettre en vente\"."
   },
   "exchange.older_offers": {
     "status": "machine",
@@ -445,7 +450,8 @@
   },
   "help.privacy_private": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Moi seul\" shows the gender of the reader."
   },
   "help.privacy_public": {
     "status": "machine",
@@ -653,7 +659,8 @@
   },
   "help_detail.status_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ouverte à l'aide\" is a literal phrase that is not French."
   },
   "help_detail.status_recorded": {
     "status": "machine",
@@ -705,7 +712,8 @@
   },
   "home.assistanceHint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Help for a person is \"aide\"; \"soutien\" is the app word for an endorsement, and the page is called \"Demandes d'aide\"."
   },
   "home.balance": {
     "status": "machine",
@@ -901,7 +909,8 @@
   },
   "joint_ledgers.no_movements_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next part begins with \"une majorité\" or \"tous les signataires\", so \"l'accord de\" gives \"de une\"."
   },
   "joint_ledgers.none_yet": {
     "status": "machine",
@@ -1065,7 +1074,8 @@
   },
   "listing.buying_it": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"L'acheter\" is not a natural heading."
   },
   "listing.cant_order_own": {
     "status": "machine",
@@ -1117,7 +1127,8 @@
   },
   "listing.ordered_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle \"commandé\" agreed with nothing."
   },
   "listing.ordering": {
     "status": "machine",
@@ -1469,7 +1480,8 @@
   },
   "org_settings.conversion_pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"conversion de propriété\" for the same thing."
   },
   "org_settings.conversions_desc": {
     "status": "machine",
@@ -1525,7 +1537,8 @@
   },
   "org_settings.issue_shares_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"propriété publique\" means owned by the state; \"ownership\" was missing from the percentages."
   },
   "org_settings.issue_to_recipient": {
     "status": "machine",
@@ -1661,7 +1674,8 @@
   },
   "org_settings.rate_on_base": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A levy rate applies on a base; \"le\" is for a date and is wrong here."
   },
   "org_settings.recipient_pages": {
     "status": "machine",
@@ -1849,7 +1863,8 @@
   },
   "request_detail.rate_on_agreement": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the pay for a job; \"tarif\" is the price of a service."
   },
   "request_detail.recorded_after": {
     "status": "machine",
@@ -1881,7 +1896,8 @@
   },
   "resident_agreements.agreement_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the record of one agreement, not a register."
   },
   "resident_agreements.back_label": {
     "status": "machine",
@@ -2045,7 +2061,8 @@
   },
   "resident_agreements.your_language_placeholder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In the form for a changed clause, \"language\" means the wording, not a language that is spoken."
   },
   "stipend.across_recipients": {
     "status": "machine",
@@ -2065,7 +2082,8 @@
   },
   "stipend.classes_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un fait sur ce qu'une personne fait\" is clumsy, and \"Leur\" referred to a singular noun."
   },
   "stipend.classes_title": {
     "status": "machine",
@@ -2165,7 +2183,8 @@
   },
   "stipend.office_holder_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The list names persons; \"exécutif\" and \"conseil\" are bodies."
   },
   "stipend.office_holder_label": {
     "status": "machine",
@@ -2401,7 +2420,8 @@
   },
   "treasury.ledger_appendonly": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sont seulement ajoutées\" is a literal phrase that does not say that entries can never be changed."
   },
   "treasury.ledger_empty_choose": {
     "status": "machine",
@@ -2441,7 +2461,8 @@
   },
   "treasury.levy_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A levy is charged \"sur\" its base; \"le {base}\" reads as a price per unit and forces a gender."
   },
   "treasury.money_comes_from": {
     "status": "machine",
@@ -2513,7 +2534,8 @@
   },
   "treasury.public_ledger": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registre public\" is the settled term for the public record; this is the currency ledger."
   },
   "treasury.report_collecting": {
     "status": "machine",
@@ -2765,7 +2787,8 @@
   },
   "units.stat_turned_over": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Turnover of money, not renewal; the same file calls it \"rotation\" in the note below."
   },
   "units.stat_wallets_funded": {
     "status": "machine",
@@ -2773,7 +2796,8 @@
   },
   "units.subdivision_ratio": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The gender of the unit name is not known, so \"un\" can be wrong."
   },
   "units.subdivisions_desc": {
     "status": "machine",
@@ -2961,7 +2985,8 @@
   },
   "wallet.register_it": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive with no pronoun."
   },
   "wallet.registering": {
     "status": "machine",
@@ -3069,11 +3094,13 @@
   },
   "work.choose_posting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The file uses \"offre\" for both the posting and the offer made to a candidate; the posting is \"annonce\"."
   },
   "work.close_posting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posting, not the offer sent to a candidate."
   },
   "work.closing_note": {
     "status": "machine",
@@ -3125,7 +3152,8 @@
   },
   "work.next_postings": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posting, not the offer sent to a candidate."
   },
   "work.no_applications": {
     "status": "machine",
@@ -3141,7 +3169,8 @@
   },
   "work.no_postings": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posting, not the offer sent to a candidate."
   },
   "work.offered_terms": {
     "status": "machine",
@@ -3169,7 +3198,8 @@
   },
   "work.posting_pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posting, not the offer sent to a candidate."
   },
   "work.prepare_offer": {
     "status": "machine",
@@ -3185,7 +3215,8 @@
   },
   "work.previous_postings": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posting, not the offer sent to a candidate."
   },
   "work.private_applications": {
     "status": "machine",
@@ -3193,7 +3224,8 @@
   },
   "work.publish_opportunity": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It publishes the posting; \"offre\" is the offer sent to a candidate on the same page."
   },
   "work.publishing": {
     "status": "machine",
@@ -3237,7 +3269,8 @@
   },
   "work.status_posting_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "As an application status, \"Offre fermée\" reads as the closed offer to the candidate."
   },
   "work.status_recorded": {
     "status": "machine",
@@ -3257,7 +3290,8 @@
   },
   "work.view_public_posting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posting, not the offer sent to a candidate."
   },
   "work.withdraw_application": {
     "status": "machine",
@@ -3265,11 +3299,13 @@
   },
   "work.work_postings": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word for the posting on the whole page."
   },
   "work.work_terms_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posting, not the offer sent to a candidate."
   },
   "work.work_terms_label": {
     "status": "machine",

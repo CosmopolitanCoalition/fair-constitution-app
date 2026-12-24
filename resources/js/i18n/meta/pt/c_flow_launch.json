@@ -45,7 +45,8 @@
   },
   "find_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"correspondem\" without an object is a literal phrase."
   },
   "find_hint": {
     "status": "machine",
@@ -57,7 +58,8 @@
   },
   "find_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"corresponde\" without an object is a literal phrase."
   },
   "find_placeholder": {
     "status": "machine",
@@ -65,7 +67,8 @@
   },
   "find_results": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Guias que correspondem\" without an object is a literal phrase."
   },
   "group_advocate": {
     "status": "machine",
@@ -245,7 +248,8 @@
   },
   "practice_only": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Para valer, a ação é feita\" is colloquial and unclear, and it uses two words for the act."
   },
   "practice_passed": {
     "status": "machine",
@@ -393,7 +397,8 @@
   },
   "why_not_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The passive \"não pode ser feito por você\" is unnatural."
   },
   "why_practice_only": {
     "status": "machine",
@@ -441,11 +446,13 @@
   },
   "why_vote_referendum_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A referendum question is \"questão\" in the referendum guide."
   },
   "why_vote_referendum_not_resident": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A referendum question is \"questão\" in the referendum guide."
   },
   "why_voted": {
     "status": "machine",

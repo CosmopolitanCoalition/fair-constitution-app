@@ -21,7 +21,8 @@
   },
   "selection_identity.aria_org": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registro de organização de {name}\" reads as an organization that belongs to {name}"
   },
   "selection_identity.aria_profile": {
     "status": "machine",

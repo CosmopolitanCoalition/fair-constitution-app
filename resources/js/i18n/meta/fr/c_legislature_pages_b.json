@@ -265,7 +265,8 @@
   },
   "oversight.docket_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The docket here is the list of investigations, not one file."
   },
   "oversight.file_creation": {
     "status": "machine",
@@ -397,7 +398,8 @@
   },
   "referendums.question_placeholder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Faut-il' followed by a place name is not a sentence."
   },
   "referendums.replacement_label": {
     "status": "machine",
@@ -549,7 +551,8 @@
   },
   "type_b_districts.accepting_needs_draft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A draft plan is plan provisoire on the twin districts page."
   },
   "type_b_districts.adding_count": {
     "status": "machine",
@@ -569,7 +572,8 @@
   },
   "type_b_districts.auto_seed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé auto on the twin page; 'ensemencement' is a farming word."
   },
   "type_b_districts.auto_step": {
     "status": "machine",
@@ -581,19 +585,23 @@
   },
   "type_b_districts.autoseed_btn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé auto on the twin page; 'ensemencer' is a farming word."
   },
   "type_b_districts.autoseed_complete": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.autoseed_preview_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.autoseed_proposal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.autoseed_proposing": {
     "status": "machine",
@@ -601,15 +609,18 @@
   },
   "type_b_districts.autoseed_queued": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.autoseed_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.autoseed_skipped": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique and a draft is plan provisoire."
   },
   "type_b_districts.autoseed_summary": {
     "status": "machine",
@@ -629,11 +640,13 @@
   },
   "type_b_districts.band_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The seat band is fourchette on the twin page and in the lessons."
   },
   "type_b_districts.band_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The seat band is fourchette on the twin page and in the lessons."
   },
   "type_b_districts.cancel": {
     "status": "machine",
@@ -665,7 +678,8 @@
   },
   "type_b_districts.ci_tooltip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The heading of this text says 'Intégrité des communautés'; one word for one thing."
   },
   "type_b_districts.clear_btn": {
     "status": "machine",
@@ -673,7 +687,8 @@
   },
   "type_b_districts.clear_confirm_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.clear_failed": {
     "status": "machine",
@@ -689,7 +704,8 @@
   },
   "type_b_districts.clear_result": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "type_b_districts.clump_members": {
     "status": "machine",
@@ -773,11 +789,13 @@
   },
   "type_b_districts.constitutional_flags": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Flags are signalements on the twin page."
   },
   "type_b_districts.contig_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a circonscription, which is feminine."
   },
   "type_b_districts.contig_not_computed": {
     "status": "machine",
@@ -809,7 +827,8 @@
   },
   "type_b_districts.contiguous_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a circonscription, which is feminine."
   },
   "type_b_districts.contiguous_yes": {
     "status": "machine",
@@ -853,19 +872,23 @@
   },
   "type_b_districts.dev_seat_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The act of seating failed, not the seat."
   },
   "type_b_districts.dev_seat_network": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The act of seating failed, not the seat."
   },
   "type_b_districts.dev_unknown": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Dev' is the population deviation here; 'Dév.' reads as development."
   },
   "type_b_districts.dev_value": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Dev' is the population deviation here; 'Dév.' reads as development."
   },
   "type_b_districts.disband_btn": {
     "status": "machine",
@@ -877,7 +900,8 @@
   },
   "type_b_districts.district_created": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "type_b_districts.district_disbanded": {
     "status": "machine",
@@ -889,11 +913,13 @@
   },
   "type_b_districts.district_updated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "type_b_districts.districting_needed_above": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.done": {
     "status": "machine",
@@ -909,15 +935,18 @@
   },
   "type_b_districts.draw_needs_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A drawing cannot 'file' a form in French; same wording as the twin message."
   },
   "type_b_districts.draw_needs_draft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.drawing_needed_above": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.drawn_deleted": {
     "status": "machine",
@@ -1025,7 +1054,8 @@
   },
   "type_b_districts.halt_autoseed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé auto, not ensemencement."
   },
   "type_b_districts.halt_requested": {
     "status": "machine",
@@ -1037,7 +1067,8 @@
   },
   "type_b_districts.halted_cleared": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.halting": {
     "status": "machine",
@@ -1057,7 +1088,8 @@
   },
   "type_b_districts.in_band": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The seat band is fourchette on the twin page and in the lessons."
   },
   "type_b_districts.incl_assigned": {
     "status": "machine",
@@ -1109,7 +1141,8 @@
   },
   "type_b_districts.leaf_intro_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It must name the button ⚡ Tracé auto."
   },
   "type_b_districts.leaf_intro_before": {
     "status": "machine",
@@ -1125,7 +1158,8 @@
   },
   "type_b_districts.leaf_title_needdraft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.leaf_title_propose": {
     "status": "machine",
@@ -1157,7 +1191,8 @@
   },
   "type_b_districts.map_complete_flags": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Flags are signalements on the twin page."
   },
   "type_b_districts.map_delete_confirm": {
     "status": "machine",
@@ -1209,7 +1244,8 @@
   },
   "type_b_districts.new_or_autoseed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé auto, not ensemencement."
   },
   "type_b_districts.no_maps": {
     "status": "machine",
@@ -1221,7 +1257,8 @@
   },
   "type_b_districts.noncontiguous_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a circonscription, which is feminine."
   },
   "type_b_districts.not_computed_label": {
     "status": "machine",
@@ -1245,11 +1282,13 @@
   },
   "type_b_districts.out_of_band": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The seat band is fourchette on the twin page and in the lessons."
   },
   "type_b_districts.out_of_band_short": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The seat band is fourchette on the twin page and in the lessons."
   },
   "type_b_districts.outside": {
     "status": "machine",
@@ -1337,11 +1376,13 @@
   },
   "type_b_districts.reseed_choose_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Réensemencer' is a farming word; autoseed is tracé auto."
   },
   "type_b_districts.reseed_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Réensemencement' is a farming word; autoseed is tracé automatique."
   },
   "type_b_districts.return_to_setup": {
     "status": "machine",
@@ -1409,19 +1450,23 @@
   },
   "type_b_districts.seat_me": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The board is the election board; same wording as the twin button."
   },
   "type_b_districts.seated_map_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.seating": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It must match the button 'M'installer dans cette commission électorale'."
   },
   "type_b_districts.seeding": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Seeding is tracé automatique, not ensemencement."
   },
   "type_b_districts.segmented_label": {
     "status": "machine",
@@ -1457,7 +1502,8 @@
   },
   "type_b_districts.side_out_of_band": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The seat band is fourchette on the twin page and in the lessons."
   },
   "type_b_districts.skip_complete": {
     "status": "machine",
@@ -1485,11 +1531,13 @@
   },
   "type_b_districts.split_drag": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled word for tap is appuyer."
   },
   "type_b_districts.split_instructions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled word for tap is appuyer sur."
   },
   "type_b_districts.split_line": {
     "status": "machine",
@@ -1501,11 +1549,13 @@
   },
   "type_b_districts.split_tap_end": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled word for tap is appuyer sur."
   },
   "type_b_districts.split_tap_start": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled word for tap is appuyer sur."
   },
   "type_b_districts.stat_constituents": {
     "status": "machine",
@@ -1705,7 +1755,8 @@
   },
   "type_b_districts.undo_autoseed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.undo_drawn": {
     "status": "machine",
@@ -1741,7 +1792,8 @@
   },
   "type_b_districts.vertex_snap_unavailable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'A changé sous cet outil' is a literal phrase."
   },
   "type_b_districts.view_leg_districts": {
     "status": "machine",

@@ -321,7 +321,8 @@
   },
   "board_elections.vote_ranked_ballot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Scheda\" alone reads as a page tab and \"con classifica\" is unnatural; the file calls ranked voting \"a preferenze\"."
   },
   "board_elections.voting_seat": {
     "status": "machine",
@@ -457,7 +458,8 @@
   },
   "board_strip.status_expiring": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Renomination concerns an appointed governor, so it is a nomina, not a candidatura."
   },
   "board_strip.status_nominated": {
     "status": "machine",
@@ -477,7 +479,8 @@
   },
   "board_strip.status_serving_worker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Classe dei lavoratori\" reads as the working class; here it is the category of the seat."
   },
   "board_strip.status_term_ended": {
     "status": "machine",
@@ -561,11 +564,13 @@
   },
   "clock.CLK-15": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Competizione elettiva\" is wrong Italian; an electoral race is \"competizione elettorale\"."
   },
   "clock.CLK-16": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term is \"collegio giudicante\"; \"Minimo del collegio\" was unclear."
   },
   "clock.CLK-17": {
     "status": "machine",
@@ -581,7 +586,8 @@
   },
   "clock.CLK-20": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Battito\" is a literal rendering of the technical word heartbeat."
   },
   "clock.CLK-21": {
     "status": "machine",
@@ -601,7 +607,8 @@
   },
   "co_det_scale.explorer_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Esploratore\" means a person who explores; here it is a control for trying out values."
   },
   "co_det_scale.meter_aria": {
     "status": "machine",
@@ -693,7 +700,8 @@
   },
   "department.grounds_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pronuncia\" is a finding of a court; this is the assessment of the person who asks for the removal."
   },
   "department.grounds_label": {
     "status": "machine",
@@ -753,11 +761,13 @@
   },
   "department.no_reporting_interval": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Orologio\" is a literal clock on the wall; here it is an automatic time limit."
   },
   "department.no_seated_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One files a request for removal, not a removal, and the settled term is \"consiglio direttivo\"."
   },
   "department.no_seated_title": {
     "status": "machine",
@@ -825,7 +835,8 @@
   },
   "department.removal_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voto in camera\" reads as a vote in a bedroom."
   },
   "department.removal_intro_after": {
     "status": "machine",
@@ -913,7 +924,8 @@
   },
   "department.status_reporting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a status, not a title."
   },
   "department.term": {
     "status": "machine",
@@ -997,7 +1009,8 @@
   },
   "form.F-CHR-003": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rinvio\" reads as a postponement or a sending back."
   },
   "form.F-CHR-004": {
     "status": "machine",
@@ -1049,7 +1062,8 @@
   },
   "form.F-ELB-008": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for district is \"collegio elettorale\"."
   },
   "form.F-EXE-001": {
     "status": "machine",
@@ -1233,7 +1247,8 @@
   },
   "form.F-JDG-009": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Sentencing sets the penalty; \"condanna\" is the conviction."
   },
   "form.F-JDG-010": {
     "status": "machine",
@@ -1365,7 +1380,8 @@
   },
   "form.F-LEG-022": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English word \"impeachment\" left although Italian has a term."
   },
   "form.F-LEG-023": {
     "status": "machine",
@@ -1393,7 +1409,8 @@
   },
   "form.F-LEG-029": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Formazione a un'unione\" is wrong grammar."
   },
   "form.F-LEG-030": {
     "status": "machine",
@@ -1417,7 +1434,8 @@
   },
   "form.F-LEG-035": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"superamento del veto\"; \"superamento sul potere giudiziario\" has no meaning."
   },
   "form.F-LEG-036": {
     "status": "machine",
@@ -1557,7 +1575,8 @@
   },
   "form.F-SOC-004": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Legge fisica\" reads as a law of physics; here it is the law of the physical place."
   },
   "form.F-SPK-001": {
     "status": "machine",
@@ -1585,7 +1604,8 @@
   },
   "form.F-SPK-007": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English word \"impeachment\" left although Italian has a term."
   },
   "form.F-SPK-008": {
     "status": "machine",
@@ -2021,7 +2041,8 @@
   },
   "workflow.WF-CIV-02": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Stabilimento\" reads as a factory or a beach resort."
   },
   "workflow.WF-CIV-03": {
     "status": "machine",
@@ -2037,7 +2058,8 @@
   },
   "workflow.WF-CIV-06": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Legge di iniziativa\" is incomplete and does not say \"by petition\"."
   },
   "workflow.WF-CIV-07": {
     "status": "machine",
@@ -2149,7 +2171,8 @@
   },
   "workflow.WF-JUD-07": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word order of \"seggi vacanti giudiziari\" is wrong."
   },
   "workflow.WF-JUD-08": {
     "status": "machine",
@@ -2181,7 +2204,8 @@
   },
   "workflow.WF-JUR-06": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Piena fede e credito\" is a literal calque that Italian readers do not understand."
   },
   "workflow.WF-JUR-07": {
     "status": "machine",
@@ -2241,7 +2265,8 @@
   },
   "workflow.WF-LEG-12": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word order of \"seggi vacanti legislativi\" is wrong."
   },
   "workflow.WF-LEG-13": {
     "status": "machine",
@@ -2261,7 +2286,8 @@
   },
   "workflow.WF-LEG-17": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English word \"impeachment\" left although Italian has a term."
   },
   "workflow.WF-LEG-18": {
     "status": "machine",
@@ -2269,7 +2295,8 @@
   },
   "workflow.WF-LEG-19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a title, so it takes nouns, not infinitives."
   },
   "workflow.WF-LEG-20": {
     "status": "machine",

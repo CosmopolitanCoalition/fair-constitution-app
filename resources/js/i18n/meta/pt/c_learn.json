@@ -109,7 +109,8 @@
   },
   "q.advocacy_basics.q1.a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb had no object and \"em registro\" is not Portuguese for \"on the record\"."
   },
   "q.advocacy_basics.q1.b": {
     "status": "machine",
@@ -241,7 +242,8 @@
   },
   "q.chamber_basics.q2.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article before \"Art. VII\" was missing at the start of the sentence."
   },
   "q.chamber_basics.q2.prompt": {
     "status": "machine",
@@ -265,11 +267,13 @@
   },
   "q.chamber_basics.q3.prompt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Como seu voto é de fato dado\" is a literal, unnatural passive."
   },
   "q.department_basics.q1.a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The adjective must agree with \"anos\"."
   },
   "q.department_basics.q1.b": {
     "status": "machine",
@@ -361,7 +365,8 @@
   },
   "q.executive_basics.q3.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The articles were missing before the citation and the clock used as subjects."
   },
   "q.executive_basics.q3.prompt": {
     "status": "machine",
@@ -381,7 +386,8 @@
   },
   "q.running_elections.q1.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article was missing before the citation used as subject."
   },
   "q.running_elections.q1.prompt": {
     "status": "machine",

@@ -43,7 +43,7 @@
   "host_approve": "Approva ogni computer",
   "host_approve_note": "Vedi ogni richiesta e rispondi sì o no.",
   "host_intro": "Vuoi lasciare che altri computer si uniscano alla tua comunità?",
-  "host_open": "Apri",
+  "host_open": "Aperto",
   "host_open_note": "La tua scelta è salvata. Per ora ogni computer aspetta comunque il tuo sì.",
   "host_queue": "Vedi le richieste",
   "host_title": "Ospita altri computer",
@@ -103,7 +103,7 @@
   "walk_courts_intro": "Tribunali, organizzazioni, petizioni e finanza pubblica.",
   "walk_courts_title": "Tribunali, organizzazioni e denaro",
   "walk_deeper": "Approfondisci",
-  "walk_elections_intro": "La commissione elettorale, le candidature, le schede con preferenze ordinate e la camera.",
+  "walk_elections_intro": "La commissione elettorale, le candidature, le schede elettorali con preferenze ordinate e la camera.",
   "walk_elections_title": "Elezioni e camera",
   "walk_finish": "Fine",
   "walk_guest_failed": "La stanza della chiamata non si è aperta. Riprova.",
@@ -121,5 +121,5 @@
   "walk_place_yours": "Apri {place}",
   "walk_room": "Le riunioni si tengono nelle stanze. Puoi invitare un ospite a una chiamata.",
   "walk_room_link": "Apri le stanze",
-  "walk_title": "Percorri gli strumenti della comunità"
+  "walk_title": "Esplora gli strumenti della comunità"
 }

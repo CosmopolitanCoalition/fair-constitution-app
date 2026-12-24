@@ -313,7 +313,8 @@
   },
   "owner_cap": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ospiti massimi\" is not natural Italian for a maximum number."
   },
   "owner_live": {
     "status": "machine",
@@ -361,7 +362,8 @@
   },
   "register_keep": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il tuo posto resta\" is a clipped literal phrase."
   },
   "register_later": {
     "status": "machine",

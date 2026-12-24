@@ -33,7 +33,8 @@
   },
   "data.vault_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"em vez disso\" stood without commas between the verb and its object"
   },
   "drawer.assistant": {
     "status": "machine",
@@ -113,7 +114,8 @@
   },
   "home.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"numa casa de uma pessoa\" reads as in somebody's house"
   },
   "home.keys": {
     "status": "machine",

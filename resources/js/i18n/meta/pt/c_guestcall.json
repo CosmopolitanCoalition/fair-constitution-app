@@ -93,7 +93,8 @@
   },
   "check_quiet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A muted microphone is \"silenciado\", the word of the Mute button; \"sem som\" fits a speaker."
   },
   "check_works": {
     "status": "machine",
@@ -353,7 +354,8 @@
   },
   "register_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Peça ao dono\" needs an object and is incomplete."
   },
   "register_invite_only": {
     "status": "machine",

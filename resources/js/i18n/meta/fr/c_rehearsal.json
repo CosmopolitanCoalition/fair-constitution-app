@@ -21,7 +21,8 @@
   },
   "asked_nobody": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "After \"Demandé à :\" the word \"personne\" alone reads as \"a person\"."
   },
   "asked_person": {
     "status": "machine",
@@ -169,7 +170,8 @@
   },
   "dev_any": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Toute disposition\" reads as a legal provision."
   },
   "dev_car": {
     "status": "machine",
@@ -337,7 +339,8 @@
   },
   "rsn_light": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A board is a single-board computer here; \"petite carte\" reads as a small card or map."
   },
   "rsn_online": {
     "status": "machine",
@@ -361,11 +364,13 @@
   },
   "speed_60": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is a clock speed; \"60 fois\" reads as a number of repetitions."
   },
   "speed_600": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is a clock speed; \"600 fois\" reads as a number of repetitions."
   },
   "st_connection_lost": {
     "status": "machine",
@@ -445,7 +450,8 @@
   },
   "var_light": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A board is a single-board computer here; \"petite carte\" reads as a small card or map."
   },
   "var_offline": {
     "status": "machine",
@@ -473,7 +479,8 @@
   },
   "vd_broken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verdict is about a step on the screen; \"En panne\" is for a machine."
   },
   "vd_change": {
     "status": "machine",

@@ -69,7 +69,8 @@
   },
   "accounts_sign_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The French spoke of creating a person."
   },
   "accounts_title": {
     "status": "machine",
@@ -229,7 +230,8 @@
   },
   "community_part_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La désactiver la masque\" had no word it refers to and was not natural."
   },
   "community_places": {
     "status": "machine",
@@ -261,11 +263,13 @@
   },
   "done_assistant_quiet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Paroles\" are spoken words; here the assistant is silent and shows only text."
   },
   "done_assistant_voice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous parle\" loses the two-way sense of talks with you."
   },
   "done_box": {
     "status": "machine",
@@ -273,7 +277,8 @@
   },
   "done_captions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Words are the text on the screen, not spoken words."
   },
   "done_colours": {
     "status": "machine",
@@ -285,7 +290,8 @@
   },
   "done_hearing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Words are the text on the screen, not spoken words."
   },
   "done_home": {
     "status": "machine",
@@ -485,7 +491,8 @@
   },
   "hear_sample": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"comment je sonne\" is a literal phrase."
   },
   "hearing_lede": {
     "status": "machine",
@@ -697,7 +704,8 @@
   },
   "no_box_voice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Paroles\" are spoken words; here it is the text on the screen."
   },
   "off": {
     "status": "machine",
@@ -725,7 +733,8 @@
   },
   "org_parked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il démarre après que vous avez défini\" is heavy and in the wrong tense."
   },
   "org_shape": {
     "status": "machine",
@@ -753,7 +762,8 @@
   },
   "org_shape_esop_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"leur\" does not agree with \"le personnel\", and \"sa page\" was unclear."
   },
   "org_shape_trad": {
     "status": "machine",
@@ -761,7 +771,8 @@
   },
   "org_shape_trad_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous grandissez\" says that the reader grows taller."
   },
   "org_start": {
     "status": "machine",
@@ -769,7 +780,8 @@
   },
   "org_started": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"création faite\" is not natural."
   },
   "org_title": {
     "status": "machine",
@@ -985,7 +997,8 @@
   },
   "ready_missing_account": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"l'écran qui parle de vous\" is a literal phrase; the step is named À propos de vous."
   },
   "ready_missing_kind": {
     "status": "machine",
@@ -1105,7 +1118,8 @@
   },
   "restore_key_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ce boîtier\" would be the box in front of the reader, but the key is of the other box."
   },
   "restore_key_label": {
     "status": "machine",
@@ -1141,7 +1155,8 @@
   },
   "restore_place_household_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ce boîtier\" would be the box in front of the reader, but the copy is on the household box."
   },
   "restore_place_household_title": {
     "status": "machine",
@@ -1281,7 +1296,8 @@
   },
   "say_uses": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de ceci\" is not natural in speech."
   },
   "say_voice": {
     "status": "machine",
@@ -1413,7 +1429,8 @@
   },
   "start_new_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Repartir de zéro\" says that something earlier is thrown away."
   },
   "start_restore_desc": {
     "status": "machine",
@@ -1489,7 +1506,8 @@
   },
   "tv_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Les flèches déplacent\" has no object and is not French."
   },
   "use_assistant": {
     "status": "machine",
@@ -1529,7 +1547,8 @@
   },
   "use_household_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"corvées\" has a negative sense, and another sense in Canada and Africa."
   },
   "use_org": {
     "status": "machine",
@@ -1641,7 +1660,8 @@
   },
   "where_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rien sur votre lieu ne quitte\" is a literal phrase."
   },
   "where_label_home": {
     "status": "machine",
@@ -1753,7 +1773,8 @@
   },
   "where_within": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"dans {place}\" is wrong before the name of a country or a town."
   },
   "who_box_hint": {
     "status": "machine",
@@ -1793,7 +1814,8 @@
   },
   "who_first_no_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"garde les paramètres\" is a literal phrase."
   },
   "who_first_title": {
     "status": "machine",
@@ -1801,7 +1823,8 @@
   },
   "who_first_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Oui, personne avant moi\" is not a natural answer."
   },
   "who_first_yes_desc": {
     "status": "machine",

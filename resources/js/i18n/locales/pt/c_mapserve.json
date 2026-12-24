@@ -37,7 +37,7 @@
   "resumed": "O carregamento continua a partir dos arquivos que já estão aqui.",
   "started": "A busca dos arquivos do mapa em {node} começou.",
   "state_failed": "Os arquivos do mapa não chegaram ou não foram carregados.",
-  "state_fetched": "Todos os arquivos do mapa estão aqui e verificados. A etapa de hospedagem os carrega em seguida.",
+  "state_fetched": "Todos os arquivos do mapa estão aqui e verificados. A etapa do sistema hospedeiro os carrega em seguida.",
   "state_fetching": "Buscando os arquivos do mapa em {node}.",
   "state_listed": "A lista de arquivos do mapa chegou de {node}.",
   "state_loaded": "Os arquivos do mapa foram carregados.",

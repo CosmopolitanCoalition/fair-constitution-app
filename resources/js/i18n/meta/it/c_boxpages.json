@@ -277,7 +277,8 @@
   },
   "dns_nb_limits_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ferma un computer a un limite\" is an unnatural literal phrase."
   },
   "dns_nb_moving": {
     "status": "machine",

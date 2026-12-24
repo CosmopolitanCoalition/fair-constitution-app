@@ -97,7 +97,8 @@
   },
   "ap_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The last part had lost its verb and hung on indica, which gave a wrong meaning."
   },
   "ap_offer_work": {
     "status": "machine",
@@ -165,7 +166,8 @@
   },
   "ch_check": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The check at the end of a guide is called verifica (Hai superato la verifica)."
   },
   "ch_deliberate": {
     "status": "machine",
@@ -289,7 +291,8 @@
   },
   "cr_jy_drawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The noun-number order without a colon inside a sentence was not natural Italian."
   },
   "cr_jy_none": {
     "status": "machine",
@@ -945,11 +948,13 @@
   },
   "jy_q4_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ti sei fatto gives the reader a gender."
   },
   "jy_q4_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ti sei fatto gives the reader a gender."
   },
   "jy_q5_h": {
     "status": "machine",
@@ -1341,7 +1346,8 @@
   },
   "wt_q_kept_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The room is the court room, which is aula in this file, not stanza."
   },
   "wt_q_who": {
     "status": "machine",

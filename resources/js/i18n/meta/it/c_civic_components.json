@@ -21,11 +21,13 @@
   },
   "candidacy_endorsements.citation": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Informano la tua scelta\" is a literal copy of the English."
   },
   "candidacy_endorsements.close": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button closes the list of connections; \"Contatti stretti\" means close friends."
   },
   "candidacy_endorsements.counts": {
     "status": "machine",
@@ -233,7 +235,8 @@
   },
   "signature_meter.signatures": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, and the text has no plural forms."
   },
   "signature_meter.threshold_note": {
     "status": "machine",
@@ -289,7 +292,8 @@
   },
   "sync_progress.pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, and the text has no plural forms."
   },
   "sync_progress.rate_per_sec": {
     "status": "machine",
@@ -297,7 +301,8 @@
   },
   "sync_progress.records": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first, as in the lines beside it."
   },
   "sync_progress.status_done": {
     "status": "machine",
@@ -321,15 +326,18 @@
   },
   "voice_controls.camera_device": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same camera was called fotocamera, videocamera and camera in one panel."
   },
   "voice_controls.camera_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the camera; \"camera\" alone is a chamber or a room."
   },
   "voice_controls.camera_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the camera; \"camera\" alone is a chamber or a room."
   },
   "voice_controls.camera_turn_off": {
     "status": "machine",
@@ -341,7 +349,8 @@
   },
   "voice_controls.camera_updating": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Camera\" is a chamber or a room, and a status takes a noun."
   },
   "voice_controls.cancel_joining": {
     "status": "machine",
@@ -353,7 +362,8 @@
   },
   "voice_controls.default_camera": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the camera in the panel."
   },
   "voice_controls.default_microphone": {
     "status": "machine",
@@ -365,7 +375,8 @@
   },
   "voice_controls.device_camera": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the camera in the panel."
   },
   "voice_controls.device_microphone": {
     "status": "machine",
@@ -385,7 +396,8 @@
   },
   "voice_controls.leave_call": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lascia chiamata\" is a literal phrase."
   },
   "voice_controls.mic_mute": {
     "status": "machine",
@@ -405,7 +417,8 @@
   },
   "voice_controls.mic_updating": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A status takes a noun, not the first person."
   },
   "voice_controls.microphone_device": {
     "status": "machine",
@@ -421,7 +434,8 @@
   },
   "voice_controls.screen_updating": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A status takes a noun, not the first person."
   },
   "voice_controls.speaker_device": {
     "status": "machine",

@@ -601,11 +601,13 @@
   },
   "case_detail.ruling_admitted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The ruling is on an exhibit, \"pièce\", which is feminine."
   },
   "case_detail.ruling_denied": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The ruling is on a motion, \"requête\", which is feminine."
   },
   "case_detail.ruling_error": {
     "status": "machine",
@@ -613,7 +615,8 @@
   },
   "case_detail.ruling_excluded": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The ruling is on an exhibit, \"pièce\", which is feminine."
   },
   "case_detail.ruling_filed": {
     "status": "machine",
@@ -621,7 +624,8 @@
   },
   "case_detail.ruling_granted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The ruling is on a motion, \"requête\", which is feminine."
   },
   "case_detail.ruling_label": {
     "status": "machine",
@@ -837,7 +841,8 @@
   },
   "cgc_detail.asset_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Actif\" alone reads as the adjective active, not as an asset."
   },
   "cgc_detail.board_title": {
     "status": "machine",
@@ -877,7 +882,8 @@
   },
   "cgc_detail.effective": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs \"le\" in front."
   },
   "cgc_detail.filing": {
     "status": "machine",
@@ -953,7 +959,8 @@
   },
   "cgc_detail.removal_no_governor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"N'est visé\" has another meaning; the English says there is no seated governor."
   },
   "cgc_detail.removal_not_active": {
     "status": "machine",
@@ -1049,7 +1056,8 @@
   },
   "co_determination.chair_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Chair of a board must be named président du conseil, never président alone."
   },
   "co_determination.chair_workspace": {
     "status": "machine",
@@ -1253,7 +1261,8 @@
   },
   "department_reporting.role_chair": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Chair alone does not show which president; this is a department board."
   },
   "department_reporting.role_member": {
     "status": "machine",
@@ -1297,7 +1306,8 @@
   },
   "departments.consent_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: the serving members are the total, the yes votes are the part."
   },
   "departments.create_title": {
     "status": "machine",
@@ -1337,7 +1347,8 @@
   },
   "election_detail.boundary_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Limite du scrutin\" reads as a limit on the vote, not a geographic boundary."
   },
   "election_detail.cancel": {
     "status": "machine",
@@ -1369,7 +1380,8 @@
   },
   "election_detail.cta_rank": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A voter ranks the candidates, not the ballot; the literal phrase is unnatural."
   },
   "election_detail.cta_stand": {
     "status": "machine",
@@ -1505,7 +1517,8 @@
   },
   "election_detail.seats_across_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La circonscription {n}\" reads as district number 1, and the seat count before it is usually plural."
   },
   "election_detail.seats_in_district": {
     "status": "machine",
@@ -1557,11 +1570,13 @@
   },
   "executive_home.enacted_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs le, as on the other pages."
   },
   "executive_home.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Qui la composent\" pointed to the majority, not to the jurisdiction."
   },
   "executive_home.office_today_title": {
     "status": "machine",
@@ -1621,11 +1636,13 @@
   },
   "judiciary_home.effective_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The date needs a link word in French."
   },
   "judiciary_home.enacted_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs le."
   },
   "judiciary_home.intro": {
     "status": "machine",
@@ -1641,11 +1658,13 @@
   },
   "judiciary_home.mode_committee": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Stands after \"proposé par\" and needs the article; \"repli constitutionnelle\" was unnatural."
   },
   "judiciary_home.mode_constituent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Stands after \"proposés par\"; the old text gave a broken sentence and said \"for\" instead of \"from\"."
   },
   "judiciary_home.nomination_heading": {
     "status": "machine",
@@ -1653,7 +1672,8 @@
   },
   "judiciary_home.nomination_intro_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The numbers come from each jurisdiction, not for it."
   },
   "judiciary_home.nomination_intro_n": {
     "status": "machine",
@@ -1677,7 +1697,8 @@
   },
   "judiciary_home.subject": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Subject means the kind of cases of the court; \"objet\" reads as its purpose."
   },
   "judiciary_home.term_title": {
     "status": "machine",
@@ -1729,7 +1750,8 @@
   },
   "juror_view.screening_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dépistage\" is a medical word and unnatural here."
   },
   "juror_view.see_case": {
     "status": "machine",
@@ -1741,7 +1763,8 @@
   },
   "juror_view.step_conflict_screening": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dépistage\" is a medical word and unnatural here."
   },
   "juror_view.step_deliberation": {
     "status": "machine",
@@ -1801,7 +1824,8 @@
   },
   "maps.f_purpose_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Affaires d'eau\" is not French."
   },
   "maps.f_search": {
     "status": "machine",
@@ -2089,7 +2113,8 @@
   },
   "org_detail.f_contract_ref_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb \"contresigner\" needs its object."
   },
   "org_detail.f_find_by": {
     "status": "machine",
@@ -2117,7 +2142,8 @@
   },
   "org_detail.grant_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Start of the sentence \"Grant ... to ...\"; the noun \"Octroi\" does not fit it."
   },
   "org_detail.grant_btn": {
     "status": "machine",
@@ -2137,7 +2163,8 @@
   },
   "org_detail.granted_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A date needs le, and the noun avoids the wrong gender for a delegation."
   },
   "org_detail.granted_heading": {
     "status": "machine",
@@ -2433,7 +2460,8 @@
   },
   "org_detail.worker_banner_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous êtes inscrit\" shows the gender of the reader."
   },
   "org_detail.worker_citation": {
     "status": "machine",
@@ -2441,7 +2469,8 @@
   },
   "org_detail.worker_since": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs le, as in the other date texts of the page."
   },
   "org_detail.working": {
     "status": "machine",
@@ -2593,7 +2622,8 @@
   },
   "registry.start_org_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The adjective alone was ungrammatical; the option on the page reads Groupe informel."
   },
   "registry.structure_label": {
     "status": "machine",
@@ -2749,7 +2779,8 @@
   },
   "transfers_conversions.opt_individual": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: the type of transferee is a person, not the adjective \"individuel\"."
   },
   "transfers_conversions.opt_member_owned": {
     "status": "machine",
@@ -2785,7 +2816,8 @@
   },
   "transfers_conversions.restructuring_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"N'exige pas l'assemblée législative\" is an unnatural literal phrase."
   },
   "transfers_conversions.restructuring_title": {
     "status": "machine",

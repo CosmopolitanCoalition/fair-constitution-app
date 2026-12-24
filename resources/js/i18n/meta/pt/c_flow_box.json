@@ -53,7 +53,8 @@
   },
   "ap_check_send_me": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Eu mesmo\" is masculine for a reader whose gender is not known."
   },
   "ap_check_send_q": {
     "status": "machine",
@@ -253,7 +254,8 @@
   },
   "bk_made_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"corre em segundo plano\" is not said in Brazil."
   },
   "bk_made_say": {
     "status": "machine",
@@ -361,7 +363,8 @@
   },
   "bk_verify_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The check verifies the files, it does not guarantee them."
   },
   "bk_verify_say": {
     "status": "machine",
@@ -397,7 +400,8 @@
   },
   "bx_secret": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A página pede qualquer senha ou chave\" says that any password at all will do."
   },
   "ca_check_h": {
     "status": "machine",
@@ -789,7 +793,8 @@
   },
   "jm_digits_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Leiam-nos\" can be read as \"read us\"."
   },
   "jm_digits_none": {
     "status": "machine",
@@ -1097,7 +1102,8 @@
   },
   "lm_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O que faz encerrar um vínculo\" means \"what makes a link end\"."
   },
   "lm_what_lede": {
     "status": "machine",
@@ -1105,7 +1111,8 @@
   },
   "lm_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o que faz encerrar um vínculo\" means \"what makes a link end\"."
   },
   "vs_check_h": {
     "status": "machine",
@@ -1309,7 +1316,8 @@
   },
   "vs_voice_mine": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sua voz agora\" is read as the voice of the reader, not the voice chosen for the assistant."
   },
   "vs_voice_say": {
     "status": "machine",

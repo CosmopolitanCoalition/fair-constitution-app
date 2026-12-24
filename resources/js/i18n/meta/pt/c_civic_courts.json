@@ -113,7 +113,8 @@
   },
   "ac_no_applications": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are applications for a grant; \"candidatura\" is the word for standing in an election"
   },
   "ac_no_investigations": {
     "status": "machine",
@@ -153,7 +154,8 @@
   },
   "ac_not_issued_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the order register is \"livro de ordens\" on this page, not \"lista\""
   },
   "ac_of_total": {
     "status": "machine",
@@ -245,11 +247,13 @@
   },
   "ac_whole_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"todo o lugar\" reads as \"everywhere\""
   },
   "av_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de toda parte\" means \"from everywhere\""
   },
   "av_as": {
     "status": "machine",
@@ -265,7 +269,8 @@
   },
   "av_court_sits": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"integra\" means \"is a part of\"; the court serves the place"
   },
   "av_docketed": {
     "status": "machine",
@@ -289,7 +294,8 @@
   },
   "av_kind_case_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without \"você\" it reads as the person who does the representing"
   },
   "av_kind_evidence": {
     "status": "machine",
@@ -325,7 +331,8 @@
   },
   "av_no_court_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without \"você\" the subject of \"reside\" is unclear"
   },
   "av_no_court_title": {
     "status": "machine",
@@ -397,11 +404,13 @@
   },
   "cc_file_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"apresentar\" needs an object"
   },
   "cc_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"resolve a lei\" is a literal phrase without sense"
   },
   "cc_no_court_note": {
     "status": "machine",
@@ -413,11 +422,13 @@
   },
   "cc_place_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without \"você\" the subject of \"resida\" is unclear"
   },
   "cc_residency_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the settled term for a finding of a court is \"decisão do tribunal\""
   },
   "cc_title": {
     "status": "machine",
@@ -629,7 +640,8 @@
   },
   "cd_jsplit_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Não está de acordo\" reads as the jury objecting to something; the same page says \"não chegou a acordo\"."
   },
   "cd_jsplit_reason_label": {
     "status": "machine",
@@ -789,7 +801,8 @@
   },
   "cd_panel_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court case is always \"processo\", not \"caso\"."
   },
   "cd_preview_back": {
     "status": "machine",
@@ -1081,7 +1094,8 @@
   },
   "dd_nominate_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The noun \"apresentação\" is a slide deck and does not say what is filed."
   },
   "dd_nominee_hint": {
     "status": "machine",
@@ -1141,7 +1155,8 @@
   },
   "dk_after_filing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The noun \"apresentação\" is a slide deck; name the case that is filed."
   },
   "dk_challenges": {
     "status": "machine",
@@ -1181,15 +1196,18 @@
   },
   "dk_filing_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Qual a gravidade que vê\" is unnatural and \"a apresentação\" is a slide deck."
   },
   "dk_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Apresentar\" needs its object."
   },
   "dk_intro_chain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Apresentar\" needs its object."
   },
   "dk_no_cases": {
     "status": "machine",
@@ -1241,7 +1259,8 @@
   },
   "dk_who_files": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Apresentar\" needs its object."
   },
   "dp_about_terms": {
     "status": "machine",
@@ -1281,7 +1300,8 @@
   },
   "dp_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Um conselho de conselheiros\" is a clumsy literal repetition."
   },
   "dp_list_title": {
     "status": "machine",
@@ -1525,7 +1545,8 @@
   },
   "ff_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The docket is \"registro do processo\"; \"registro público\" is another thing."
   },
   "ff_legend": {
     "status": "machine",
@@ -1605,7 +1626,8 @@
   },
   "jv_report": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Report on\" is the day the juror must appear, not a matter to inform about."
   },
   "jv_room_body": {
     "status": "machine",
@@ -1753,7 +1775,8 @@
   },
   "os_strike_vote_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text said the vote adopts the order, the opposite of the meaning."
   },
   "os_strike_votes": {
     "status": "machine",
@@ -1773,7 +1796,8 @@
   },
   "pt_presiding": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A state label takes the plain present, not a gerund."
   },
   "pt_replaced": {
     "status": "machine",
@@ -1813,7 +1837,8 @@
   },
   "tr_finding": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for a finding; the rest of the page says \"decisão\"."
   },
   "tr_full_court": {
     "status": "machine",
@@ -1849,7 +1874,8 @@
   },
   "tr_panel": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{court} is the court, not a number of judges."
   },
   "tr_path1": {
     "status": "machine",
@@ -1885,7 +1911,8 @@
   },
   "tr_remedy_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rejeitar\" without an object can be read as rejecting the law."
   },
   "tr_remedy_gate": {
     "status": "machine",
@@ -1897,7 +1924,8 @@
   },
   "tr_step_finding": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for a finding; the rest of the page says \"decisão\"."
   },
   "tr_step_remedy": {
     "status": "machine",
@@ -1937,6 +1965,7 @@
   },
   "tr_window_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A rejeição encerra\" is unnatural and does not say that a time limit ends."
   }
 }

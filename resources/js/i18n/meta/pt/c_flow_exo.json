@@ -49,7 +49,8 @@
   },
   "cert_cand_home_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Só assim' means 'only in this way', and 'la' pointed to the residency."
   },
   "cert_cand_home_yes": {
     "status": "machine",
@@ -133,7 +134,8 @@
   },
   "cert_count_elected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label names the elected people, not the result of the election."
   },
   "cert_count_h": {
     "status": "machine",
@@ -157,7 +159,8 @@
   },
   "cert_count_round_out": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'menos votos' means fewer votes, not the fewest."
   },
   "cert_count_say": {
     "status": "machine",
@@ -221,7 +224,8 @@
   },
   "cert_q_close_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'à mão' fits counting or writing, not closing a vote."
   },
   "cert_q_close_clock": {
     "status": "machine",
@@ -309,7 +313,8 @@
   },
   "cert_seated_who": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label names the elected people, not the result of the election."
   },
   "cert_title": {
     "status": "machine",
@@ -461,7 +466,8 @@
   },
   "eo_bases_some": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{n} is a number, so the singular verb was wrong and the noun was missing."
   },
   "eo_basis_h": {
     "status": "machine",
@@ -785,11 +791,13 @@
   },
   "org_board_seats": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Owner seats are 'assentos de donos' in the lines before."
   },
   "org_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same title is 'Confira o que aprendeu' in the other guides."
   },
   "org_check_lede": {
     "status": "machine",
@@ -801,11 +809,13 @@
   },
   "org_codet_example": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Owner seats are 'assentos de donos' in the lines before."
   },
   "org_codet_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'seu' is read as the reader's."
   },
   "org_codet_h": {
     "status": "machine",
@@ -813,7 +823,8 @@
   },
   "org_codet_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Owner is 'dono' in the lines before; one word for one thing."
   },
   "org_codet_now": {
     "status": "machine",
@@ -821,7 +832,8 @@
   },
   "org_codet_parity": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Owner is 'dono' in the lines before."
   },
   "org_codet_say": {
     "status": "machine",
@@ -837,7 +849,8 @@
   },
   "org_delegate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Helper is 'ajudante' in the lines before."
   },
   "org_delegate_say": {
     "status": "machine",
@@ -845,7 +858,8 @@
   },
   "org_find_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A guide step is 'passo' everywhere else."
   },
   "org_find_none": {
     "status": "machine",
@@ -909,11 +923,13 @@
   },
   "org_helper_task_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Helper is 'ajudante' in the lines before; one word for one thing."
   },
   "org_helper_task_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Helper is 'ajudante' in the lines before."
   },
   "org_helper_who_h": {
     "status": "machine",
@@ -985,7 +1001,8 @@
   },
   "org_kinds_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question at the end of the guide calls this act 'ato legislativo'; one word for one thing."
   },
   "org_kinds_say": {
     "status": "machine",
@@ -1065,7 +1082,8 @@
   },
   "org_q_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'ocupar o conselho' means to take over the board."
   },
   "org_q_board_founder": {
     "status": "machine",
@@ -1073,7 +1091,8 @@
   },
   "org_q_board_vacant": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Owner is 'dono' in the lines before."
   },
   "org_q_cgc": {
     "status": "machine",
@@ -1109,11 +1128,13 @@
   },
   "org_q_workers_owners": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Owner is 'dono' in the lines before."
   },
   "org_q_workers_settings": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'limites' are upper limits; a threshold is the number from which seats come."
   },
   "org_seats_field": {
     "status": "machine",
@@ -1133,15 +1154,18 @@
   },
   "org_staff_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Helper is 'ajudante' in the lines before."
   },
   "org_staff_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'sua tarefa' is read as the reader's task."
   },
   "org_staff_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Helper is 'ajudante' in the lines before."
   },
   "org_staff_one": {
     "status": "machine",
@@ -1149,11 +1173,13 @@
   },
   "org_staff_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Helper is 'ajudante' and to name one is 'indicar' in the lines before."
   },
   "org_staff_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Helper is 'ajudante' in the lines before."
   },
   "org_structure_equal_partnership": {
     "status": "machine",
@@ -1165,7 +1191,8 @@
   },
   "org_structure_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'como a empresa é possuída' is an unnatural literal phrase."
   },
   "org_structure_member_owned": {
     "status": "machine",
@@ -1193,7 +1220,8 @@
   },
   "org_task_contracts_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_credentials": {
     "status": "machine",
@@ -1201,7 +1229,8 @@
   },
   "org_task_credentials_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_documents": {
     "status": "machine",
@@ -1209,7 +1238,8 @@
   },
   "org_task_documents_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_endorsements": {
     "status": "machine",
@@ -1217,7 +1247,8 @@
   },
   "org_task_endorsements_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_hiring": {
     "status": "machine",
@@ -1225,7 +1256,8 @@
   },
   "org_task_hiring_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_membership": {
     "status": "machine",
@@ -1233,7 +1265,8 @@
   },
   "org_task_membership_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_profile": {
     "status": "machine",
@@ -1241,7 +1274,8 @@
   },
   "org_task_profile_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_publishing": {
     "status": "machine",
@@ -1249,7 +1283,8 @@
   },
   "org_task_publishing_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_task_shares": {
     "status": "machine",
@@ -1257,7 +1292,8 @@
   },
   "org_task_shares_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The line describes the helper's task; the imperative orders the reader to do it."
   },
   "org_title": {
     "status": "machine",
@@ -1341,11 +1377,13 @@
   },
   "pb_chamber_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Aqui aparece se você ocupa' is unnatural, and the guide speaks as 'eu' elsewhere."
   },
   "pb_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same title is 'Confira o que aprendeu' in the other guides."
   },
   "pb_check_lede": {
     "status": "machine",
@@ -1489,7 +1527,8 @@
   },
   "pb_move_carry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject is plural, so the verbs must be plural."
   },
   "pb_none": {
     "status": "machine",
@@ -1533,7 +1572,8 @@
   },
   "pb_q_next_automatic": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'sozinho' is read as 'alone', not as 'by itself'."
   },
   "pb_q_next_motion": {
     "status": "machine",
@@ -1613,7 +1653,8 @@
   },
   "pb_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The impersonal 'escreve-se' and 'faz-se a sua apresentação' are unnatural and do not address the reader."
   },
   "pb_what_say": {
     "status": "machine",

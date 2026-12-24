@@ -77,15 +77,18 @@
   },
   "between_governments.intro_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The edge between two places is a \"confine\", not a \"lato\"."
   },
   "between_governments.intro_link_disinter": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text continues the sentence \"I passi più grandi sono\" and needs its article."
   },
   "between_governments.intro_link_union": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text continues the sentence \"I passi più grandi sono\" and needs its article."
   },
   "between_governments.intro_mid": {
     "status": "machine",
@@ -141,11 +144,13 @@
   },
   "between_governments.servers_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"I server che stanno dietro\" is incomplete: it does not say behind what."
   },
   "between_governments.settlement_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le sue porte sono chiuse\" is a literal image that an Italian reader does not understand here."
   },
   "between_governments.signin_hint": {
     "status": "machine",
@@ -349,7 +354,8 @@
   },
   "disintermediation.encompassing_must_agree": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La giurisdizione che comprende\" has no object, and the page says \"giurisdizione superiore\"."
   },
   "disintermediation.finalize": {
     "status": "machine",
@@ -365,7 +371,8 @@
   },
   "disintermediation.folded_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The heading is about all the acts passed down, not about one law."
   },
   "disintermediation.history_label": {
     "status": "machine",
@@ -373,7 +380,8 @@
   },
   "disintermediation.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Confluiscono in basso\" is a literal phrase that is not Italian."
   },
   "disintermediation.move_forward": {
     "status": "machine",
@@ -397,7 +405,8 @@
   },
   "disintermediation.process_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le sue porte sono chiuse\" is a literal image that an Italian reader does not understand here."
   },
   "disintermediation.process_title": {
     "status": "machine",
@@ -405,7 +414,8 @@
   },
   "disintermediation.proposing_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English is a condition; \"Proponi\" reads as an order and does not fit the rest of the sentence."
   },
   "disintermediation.proposing_2": {
     "status": "machine",
@@ -701,11 +711,13 @@
   },
   "federation.console_foot_2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word \"governata\" follows this piece, so the noun must stand before it."
   },
   "federation.console_foot_3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The noun moved to the piece before, so the sentence reads \"una concessione separata, governata e decisa dal governo\"."
   },
   "federation.console_foot_governed": {
     "status": "machine",
@@ -941,7 +953,8 @@
   },
   "federation.no_claims": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Invertita\" means reversed; a flipped partition is one whose authority passed to another server."
   },
   "federation.no_keys": {
     "status": "machine",
@@ -1001,7 +1014,8 @@
   },
   "federation.pending_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"leg.\" is read as the abbreviation of \"legge\"."
   },
   "federation.pending_title": {
     "status": "machine",
@@ -1025,7 +1039,8 @@
   },
   "federation.probe_reached": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The transports reach the target; \"trasporti raggiunti {target}\" is ungrammatical and reverses the meaning."
   },
   "federation.probe_version_match": {
     "status": "machine",
@@ -1105,7 +1120,8 @@
   },
   "federation.rw_notgranted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text follows \"La lettura e scrittura è\", so \"è non si ottiene\" was ungrammatical."
   },
   "federation.rw_petitions_title": {
     "status": "machine",
@@ -1145,7 +1161,8 @@
   },
   "federation.step2_pub_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next words are \"registri pubblici, sempre scaricati\", and \"Dell'host registri pubblici\" does not join."
   },
   "federation.step2_pub_2": {
     "status": "machine",
@@ -1221,11 +1238,13 @@
   },
   "federation.will": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject before it is \"Tu\", so the verb must be in the second person."
   },
   "federation.will_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject before it is \"Tu\", so the verb must be in the second person."
   },
   "index.activate": {
     "status": "machine",
@@ -1301,7 +1320,8 @@
   },
   "index.board_not_constitute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rows are jurisdictions, which are feminine as in the other messages of this page."
   },
   "index.booting": {
     "status": "machine",
@@ -1333,15 +1353,18 @@
   },
   "index.f_activated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The filter lists jurisdictions, which are feminine."
   },
   "index.f_active_inactive": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The filter lists jurisdictions, which are feminine."
   },
   "index.f_not_activated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The filter lists jurisdictions, which are feminine."
   },
   "index.filter_activation_aria": {
     "status": "machine",
@@ -1465,7 +1488,8 @@
   },
   "index.subtree_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number counts jurisdictions, so \"{n} fatto\" does not agree."
   },
   "index.subtree_title": {
     "status": "machine",
@@ -1593,7 +1617,8 @@
   },
   "restoration.cond_captured_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The two titles beside it, \"Esautorato\" and \"Distrutto\", are masculine singular for the government."
   },
   "restoration.cond_countermanded_body": {
     "status": "machine",
@@ -2077,7 +2102,8 @@
   },
   "show.phase_ranked_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voto ordinato\" reads as an orderly vote; the elections column already uses \"Voto a preferenze aperto\" for this phase."
   },
   "show.phase_scheduled": {
     "status": "machine",
@@ -2205,7 +2231,8 @@
   },
   "union_formation.constituent_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence was twisted and hard to read."
   },
   "union_formation.constituent_label": {
     "status": "machine",
@@ -2225,7 +2252,8 @@
   },
   "union_formation.founding_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"Earth\" was left in the text."
   },
   "union_formation.founding_title": {
     "status": "machine",

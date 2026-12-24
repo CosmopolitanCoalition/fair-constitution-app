@@ -85,7 +85,8 @@
   },
   "G5_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The list mixed verbs and nouns under one plural verb."
   },
   "G5_title": {
     "status": "machine",
@@ -245,7 +246,8 @@
   },
   "R8_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"na bancada\" was a literal reading of \"desk\" and means a workbench."
   },
   "R8_title": {
     "status": "machine",
@@ -529,7 +531,8 @@
   },
   "S3_3_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"continua morando em lugares no seu próprio equipamento\" was a literal phrase that says a person lives inside the box."
   },
   "S3_3_title": {
     "status": "machine",
@@ -725,7 +728,8 @@
   },
   "S5_4_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"These\" are the accounts of the heading, so the masculine \"Estes\" was the wrong gender."
   },
   "S5_4_title": {
     "status": "machine",
@@ -793,7 +797,8 @@
   },
   "S7_4_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chave\" is the settled word for a key, so it was the wrong word for an on/off switch."
   },
   "S7_4_title": {
     "status": "machine",
@@ -833,7 +838,8 @@
   },
   "S8_1_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Panels of places have the settled term \"grupo de jurisdições\"; \"grupos\" alone was unclear."
   },
   "S8_1_title": {
     "status": "machine",
@@ -857,7 +863,8 @@
   },
   "S8_3_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chave\" is the settled word for a key, not for an on/off switch."
   },
   "S8_3_title": {
     "status": "machine",
@@ -873,7 +880,8 @@
   },
   "S8_4_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Casa\" is the household; the home that is confirmed is \"residência\", as on the button of this step."
   },
   "S8_4_title": {
     "status": "machine",
@@ -1013,7 +1021,8 @@
   },
   "S9_6_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The heading of this step calls the house guest \"hóspede\"; \"convidado\" is the call guest."
   },
   "S9_6_title": {
     "status": "machine",
@@ -1029,7 +1038,8 @@
   },
   "S9_8_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The home to find is \"residência\"; \"casa\" is the household."
   },
   "S9_8_title": {
     "status": "machine",

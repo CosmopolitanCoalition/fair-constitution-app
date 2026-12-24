@@ -53,7 +53,8 @@
   },
   "app_shell_v2.register": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb is reflexive when the reader registers."
   },
   "app_shell_v2.settings": {
     "status": "machine",

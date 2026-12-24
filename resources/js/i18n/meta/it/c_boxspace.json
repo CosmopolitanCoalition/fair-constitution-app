@@ -261,7 +261,8 @@
   },
   "wz_permissions_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{n} is a count, and \"Autorizzazioni di 3\" would be wrong."
   },
   "wz_result_t": {
     "status": "machine",
@@ -297,7 +298,8 @@
   },
   "wz_signed_in_since": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A date needs the article after \"da\", as in \"fino al {when}\" on the same page."
   },
   "wz_signin_failed_do": {
     "status": "machine",

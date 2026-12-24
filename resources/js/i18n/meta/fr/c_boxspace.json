@@ -73,7 +73,8 @@
   },
   "own_note_box_not_offered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Connectez-le comme le vôtre\" seems to speak of the box and is not natural."
   },
   "own_note_box_owner_only": {
     "status": "machine",
@@ -81,7 +82,8 @@
   },
   "own_note_household_not_built": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Connectez-la comme la vôtre\" is a literal phrase: one does not connect a connection."
   },
   "own_note_me_box_only": {
     "status": "machine",
@@ -105,19 +107,23 @@
   },
   "own_note_pay_community": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"reviennent\" can mean that payments are returned; the sense is who receives them."
   },
   "own_note_pay_household": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"reviennent\" can mean that payments are returned; the sense is who receives them."
   },
   "own_note_pay_organization": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"reviennent\" can mean that payments are returned; the sense is who receives them."
   },
   "own_note_pay_user": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous reviennent\" can mean that payments are returned; the sense is who receives them."
   },
   "own_organization": {
     "status": "machine",
@@ -261,7 +267,8 @@
   },
   "wz_permissions_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The colon before the number is missing."
   },
   "wz_result_t": {
     "status": "machine",
@@ -277,7 +284,8 @@
   },
   "wz_runs_to_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot stand after \"jusqu'au\"."
   },
   "wz_scopes": {
     "status": "machine",
@@ -289,7 +297,8 @@
   },
   "wz_signed_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label asks whether the person is signed in (Yes / Not yet); \"Connexion\" alone does not say it."
   },
   "wz_signed_in_not": {
     "status": "machine",
@@ -297,7 +306,8 @@
   },
   "wz_signed_in_since": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot stand after \"le\"."
   },
   "wz_signin_failed_do": {
     "status": "machine",

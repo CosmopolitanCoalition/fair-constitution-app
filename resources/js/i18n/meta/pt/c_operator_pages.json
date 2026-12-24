@@ -585,7 +585,8 @@
   },
   "identity.device_revoked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the preposition before the date was missing"
   },
   "identity.devices": {
     "status": "machine",
@@ -865,7 +866,8 @@
   },
   "judiciary_kit.card_conv_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The contraction \"do\" is obligatory before Art."
   },
   "judiciary_kit.card_conv_passed": {
     "status": "machine",
@@ -901,7 +903,8 @@
   },
   "judiciary_kit.card_panel_serious": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court case is \"processo\", not \"caso\"."
   },
   "judiciary_kit.card_public_read": {
     "status": "machine",
@@ -937,7 +940,8 @@
   },
   "judiciary_kit.cite_case_whitfield": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court case is \"processo\", not \"caso\"."
   },
   "judiciary_kit.cite_conv_open": {
     "status": "machine",
@@ -977,7 +981,8 @@
   },
   "judiciary_kit.eyebrow_case": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court case is \"processo\", not \"caso\"."
   },
   "judiciary_kit.eyebrow_challenge": {
     "status": "machine",
@@ -997,7 +1002,8 @@
   },
   "judiciary_kit.gloss_state_machines": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text used both \"caso\" and \"processo\" for the same court case."
   },
   "judiciary_kit.intro_after": {
     "status": "machine",
@@ -1017,11 +1023,13 @@
   },
   "judiciary_kit.label_pool": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Grupo\" alone reads as the group of judges; this is the pool of eligible people for the draw."
   },
   "judiciary_kit.label_report": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "On a jury summons \"Report\" is when to appear, not a written report."
   },
   "judiciary_kit.label_where": {
     "status": "machine",
@@ -1029,7 +1037,8 @@
   },
   "judiciary_kit.pin_broken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Agrees with \"garantia\" like the other state \"mantida\"."
   },
   "judiciary_kit.pin_broken_banner": {
     "status": "machine",
@@ -1274,7 +1283,8 @@
   },
   "legislature_kit.fixture_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Portuguese said the chambers are the mockups of New York County; they are the county chamber taken from the mockups."
   },
   "legislature_kit.fixture_data_only": {
     "status": "machine",
@@ -1346,7 +1356,8 @@
   },
   "mesh.authority_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence continues with \"qualquer\" and \"nó\", so \"em um\" broke the grammar."
   },
   "mesh.authority_title": {
     "status": "machine",
@@ -1366,7 +1377,8 @@
   },
   "mesh.behind": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"{n} atrás\" reads as \"{n} ago\", not as entries behind."
   },
   "mesh.caught_up": {
     "status": "machine",
@@ -2054,7 +2066,8 @@
   },
   "operations.instance_class_submit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mudar de classe\" means the person moves to another class; the button changes the class of the instance."
   },
   "operations.instance_class_target": {
     "status": "machine",
@@ -2134,7 +2147,8 @@
   },
   "roles.approval_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The contraction \"do\" is obligatory before Art."
   },
   "roles.attest_approve": {
     "status": "machine",
@@ -2434,7 +2448,8 @@
   },
   "roles.meter_b_applies": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The pronoun refers to \"assembleia legislativa\", which is feminine."
   },
   "roles.meter_b_name": {
     "status": "machine",
@@ -2482,11 +2497,13 @@
   },
   "roles.nine_intro_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next piece is the singular word \"autodeclarado\", so \"Três canais são autodeclarado\" did not agree."
   },
   "roles.nine_intro_2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next piece is the singular word \"regulado\", so \"Os outros seis são regulado\" did not agree."
   },
   "roles.nine_intro_3": {
     "status": "machine",
@@ -2774,7 +2791,8 @@
   },
   "sim_console.gap_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sorteiam\" means to draw lots; here districts are drawn on a map and give a number of seats."
   },
   "sim_console.h1": {
     "status": "machine",
@@ -2810,7 +2828,8 @@
   },
   "sim_console.no_run_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"bomba\" reads as a bomb or a water pump; here it is the job that feeds the queue."
   },
   "sim_console.no_run_before": {
     "status": "machine",
@@ -2822,7 +2841,8 @@
   },
   "sim_console.over_bound_body_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"returned members\" means elected members, not gave members back."
   },
   "sim_console.over_bound_body_before": {
     "status": "machine",
@@ -2862,7 +2882,8 @@
   },
   "sim_console.refused_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Recusado\" in the singular did not fit a count and seemed to describe the run."
   },
   "sim_console.resume_run": {
     "status": "machine",
@@ -2886,7 +2907,8 @@
   },
   "sim_console.smoke_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The field limits the number of jurisdictions, a feminine plural."
   },
   "sim_console.smoke_hint": {
     "status": "machine",
@@ -2946,7 +2968,8 @@
   },
   "versioning.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aumento constitucional\" is a wrong reading of a version bump."
   },
   "versioning.answerable_body": {
     "status": "machine",

@@ -97,7 +97,8 @@
   },
   "add_task_day_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ha un giorno?\" is a literal phrase that is not natural Italian."
   },
   "add_task_day_no": {
     "status": "machine",
@@ -109,7 +110,8 @@
   },
   "add_task_day_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ha un giorno?\" is a literal phrase that is not natural Italian."
   },
   "add_task_day_yes": {
     "status": "machine",
@@ -169,7 +171,8 @@
   },
   "add_task_other_added": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sua lista\" can be the list of another person; the English says their own list."
   },
   "add_task_title": {
     "status": "machine",
@@ -361,7 +364,8 @@
   },
   "held_wait": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Attendi: minuti {n}\" is not a correct Italian phrase."
   },
   "loading": {
     "status": "machine",
@@ -409,7 +413,8 @@
   },
   "practice_error": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A step does not \"funzionare\"; run means execute here."
   },
   "practice_held": {
     "status": "machine",
@@ -513,7 +518,8 @@
   },
   "spoken_card_waits": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The object of \"approve it\" was missing."
   },
   "spoken_card_yes": {
     "status": "machine",
@@ -545,7 +551,8 @@
   },
   "spoken_have": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ho:\" is a literal phrase; the assistant repeats what it understood."
   },
   "spoken_help": {
     "status": "machine",
@@ -645,7 +652,8 @@
   },
   "spoken_loop_date": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An Italian date puts the day before the month and has no comma."
   },
   "spoken_loop_dictate_empty": {
     "status": "machine",
@@ -769,11 +777,13 @@
   },
   "spoken_page_act": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"{name} presenta qualcosa\" reads as \"shows something odd\"; the control files an act."
   },
   "spoken_page_act_hand": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"{name} presenta qualcosa\" reads as \"shows something odd\"; the control files an act."
   },
   "spoken_page_card": {
     "status": "machine",
@@ -801,7 +811,8 @@
   },
   "spoken_page_sealed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bare \"scheda\" also means a tab of the page."
   },
   "spoken_page_secret": {
     "status": "machine",
@@ -837,7 +848,8 @@
   },
   "spoken_rank_lost": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The ranking is \"ordine\" in all other texts of this guide, not \"classifica\"."
   },
   "spoken_rank_none": {
     "status": "machine",

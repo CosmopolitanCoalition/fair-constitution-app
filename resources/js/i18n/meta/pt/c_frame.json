@@ -269,7 +269,8 @@
   },
   "civ_status_approval_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "approval voting is \"votação por aprovação\"; \"votação de aprovação\" is a vote to approve something"
   },
   "civ_status_audit_rerun": {
     "status": "machine",
@@ -357,7 +358,8 @@
   },
   "detail_count_vault": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "counts the saved keys (\"Chaves salvas\"), so feminine"
   },
   "detail_password_only": {
     "status": "machine",
@@ -589,7 +591,8 @@
   },
   "notice_needs_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"dela\" and the missing subject do not say that the account is meant"
   },
   "notice_needs_more_n": {
     "status": "machine",

@@ -329,7 +329,8 @@
   },
   "journey.earned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a date needs the preposition \"em\""
   },
   "journey.earns_title": {
     "status": "machine",
@@ -433,7 +434,8 @@
   },
   "my_record.earned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a date needs the preposition \"em\""
   },
   "my_record.interface_language": {
     "status": "machine",
@@ -613,7 +615,8 @@
   },
   "private_room.add_leave_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"add\" means to add another person, not to enter"
   },
   "private_room.all_messages": {
     "status": "machine",
@@ -693,7 +696,8 @@
   },
   "public_square.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seguimentos\" does not mean follows in a social feed"
   },
   "public_square.declare_residency": {
     "status": "machine",
@@ -809,7 +813,8 @@
   },
   "reach.over_time_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"registros tirados\" is not said in Portuguese"
   },
   "reach.page_title": {
     "status": "machine",
@@ -837,7 +842,8 @@
   },
   "reach.threshold_enabled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cerca da raiz cúbica\" reads as \"near the root\"; the adverb is needed"
   },
   "reach.threshold_met": {
     "status": "machine",
@@ -873,7 +879,8 @@
   },
   "relocation.away_meter_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same CLK-05 threshold is \"prazo\" in the other texts of this page"
   },
   "relocation.away_note": {
     "status": "machine",
@@ -1117,7 +1124,8 @@
   },
   "residency.declared_instant": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a person declares a residency, not a place; the literal phrase is unnatural"
   },
   "residency.declared_label": {
     "status": "machine",
@@ -1229,7 +1237,8 @@
   },
   "residency.locked_h2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a person declares a residency, not a place; the literal phrase is unnatural"
   },
   "residency.longitude": {
     "status": "machine",

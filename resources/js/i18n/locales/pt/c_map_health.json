@@ -23,7 +23,7 @@
   "nature.informational.text": "Medição",
   "nature.reality.hint": "Geografia registrada com fidelidade. Em geral, aceitar.",
   "nature.reality.text": "Mundo real",
-  "nature.structural.hint": "A própria árvore está errada. Aja sobre isto.",
+  "nature.structural.hint": "A própria árvore está errada. É preciso corrigir.",
   "nature.structural.text": "Estrutural",
   "orphaned_rows.label": "Linhas órfãs",
   "orphaned_rows.measures": "Jurisdições ativas sem jurisdição superior ativa: ou não têm nenhuma, ou a que tinham foi removida.",

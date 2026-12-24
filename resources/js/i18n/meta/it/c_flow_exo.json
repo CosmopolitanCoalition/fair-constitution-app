@@ -173,7 +173,8 @@
   },
   "cert_decide_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In prova, prova repeated one word with two meanings."
   },
   "cert_decide_reject": {
     "status": "machine",
@@ -297,7 +298,8 @@
   },
   "cert_seated_oath": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Giuramento d'ufficio is an oath that a judge orders in a trial, not an oath of office."
   },
   "cert_seated_say": {
     "status": "machine",
@@ -329,7 +331,8 @@
   },
   "cert_validate_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Pronto gives the reader a gender."
   },
   "cert_waiting": {
     "status": "machine",
@@ -369,7 +372,8 @@
   },
   "ch_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The board of this guide is the election board, which is commissione elettorale, not consiglio."
   },
   "ch_candidacy": {
     "status": "machine",
@@ -385,7 +389,8 @@
   },
   "ch_check": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The check at the end of a guide is verifica, and I controlli is already the chapter with the checks of the order."
   },
   "ch_count": {
     "status": "machine",
@@ -413,7 +418,8 @@
   },
   "ch_office": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Office is the position in the executive; ufficio is read as a room or a bureau."
   },
   "ch_path": {
     "status": "machine",
@@ -461,7 +467,8 @@
   },
   "eo_bases_some": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Fondare un ordine is read as to found an order."
   },
   "eo_basis_h": {
     "status": "machine",
@@ -569,7 +576,8 @@
   },
   "eo_issue_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Pronto gives the reader a gender."
   },
   "eo_launch": {
     "status": "machine",
@@ -789,11 +797,13 @@
   },
   "org_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same heading is Controlla cosa hai imparato in the other guides of this file."
   },
   "org_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Practice is prova in the same sentence of the other guides, not esercizio."
   },
   "org_check_say": {
     "status": "machine",
@@ -801,7 +811,8 @@
   },
   "org_codet_example": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Con seggi dei proprietari: n e lavoratori: n is not a natural Italian sentence."
   },
   "org_codet_first": {
     "status": "machine",
@@ -837,7 +848,8 @@
   },
   "org_delegate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the helper: aiutante."
   },
   "org_delegate_say": {
     "status": "machine",
@@ -845,7 +857,8 @@
   },
   "org_find_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A step of a guide is passo in the other texts."
   },
   "org_find_none": {
     "status": "machine",
@@ -909,11 +922,13 @@
   },
   "org_helper_task_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The helper is aiutante in the first texts of this guide; assistente is the voice assistant."
   },
   "org_helper_task_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the helper: aiutante."
   },
   "org_helper_who_h": {
     "status": "machine",
@@ -1001,7 +1016,8 @@
   },
   "org_made": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The gender of an inserted name is unknown, so the participle needs a noun."
   },
   "org_made_h": {
     "status": "machine",
@@ -1133,7 +1149,8 @@
   },
   "org_staff_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the helper: aiutante."
   },
   "org_staff_lede": {
     "status": "machine",
@@ -1141,7 +1158,8 @@
   },
   "org_staff_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the helper: aiutante."
   },
   "org_staff_one": {
     "status": "machine",
@@ -1149,11 +1167,13 @@
   },
   "org_staff_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the helper: aiutante."
   },
   "org_staff_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the helper: aiutante."
   },
   "org_structure_equal_partnership": {
     "status": "machine",
@@ -1273,7 +1293,8 @@
   },
   "org_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Home place is luogo di residenza principale in the other texts of this guide."
   },
   "pb_amend_button": {
     "status": "machine",
@@ -1345,11 +1366,13 @@
   },
   "pb_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same heading is Controlla cosa hai imparato in the other guides."
   },
   "pb_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Practice is prova in the other guides, not esercizio."
   },
   "pb_check_say": {
     "status": "machine",
@@ -1485,11 +1508,13 @@
   },
   "pb_mine_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ora questo è il tuo disegno di legge says that the bill has just become yours."
   },
   "pb_move_carry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two subjects need a plural verb."
   },
   "pb_none": {
     "status": "machine",

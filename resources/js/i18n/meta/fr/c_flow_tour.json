@@ -49,7 +49,8 @@
   },
   "ch_governor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"gouverneur\" alone reads as the head of a territory, and the first mention must name the board."
   },
   "ch_household": {
     "status": "machine",
@@ -133,7 +134,8 @@
   },
   "open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arrêté\" shows the gender of the reader."
   },
   "pause": {
     "status": "machine",
@@ -173,7 +175,8 @@
   },
   "sign_in_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arrêté\" shows the gender of the reader."
   },
   "skip_flow": {
     "status": "machine",
@@ -305,7 +308,8 @@
   },
   "walk_box_certificates__a_box_gets_a_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"droit à un nom\" is another meaning, and the certificate guide says \"droit sur\"."
   },
   "walk_box_certificates__a_contact_that_is_no_address": {
     "status": "machine",
@@ -341,7 +345,8 @@
   },
   "walk_chamber_vote__pass": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A motion is adopted, a vote is not."
   },
   "walk_chamber_vote__quorum": {
     "status": "machine",
@@ -397,11 +402,13 @@
   },
   "walk_first_broadcast__another_service": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"passe sur\" reads as if the room moves there, the meaning is a broadcast."
   },
   "walk_first_broadcast__youtube": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"passe sur YouTube\" reads as if the room moves there, the meaning is a broadcast."
   },
   "walk_first_start__join_a_box": {
     "status": "machine",
@@ -409,7 +416,8 @@
   },
   "walk_first_start__new_box": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"toutes les étapes en plus\" is unnatural and unclear."
   },
   "walk_first_start__new_person": {
     "status": "machine",

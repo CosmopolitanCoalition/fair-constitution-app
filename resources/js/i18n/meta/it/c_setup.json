@@ -25,11 +25,13 @@
   },
   "join_host.already_connected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two words for the same host in one sentence."
   },
   "join_host.approval_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Piano operatore\" is a literal rendering of \"operator plane\" and reads as a plan or a floor."
   },
   "join_host.approval_its_federation_page": {
     "status": "machine",
@@ -89,7 +91,8 @@
   },
   "join_host.host_url": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page calls the host \"nodo ospitante\" elsewhere."
   },
   "join_host.host_url_ph": {
     "status": "machine",
@@ -117,11 +120,13 @@
   },
   "join_host.mesh_id_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page calls the host \"nodo ospitante\" elsewhere."
   },
   "join_host.none_found": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page calls the host \"nodo ospitante\" elsewhere."
   },
   "join_host.not_open": {
     "status": "machine",
@@ -145,7 +150,8 @@
   },
   "join_host.syncing_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"in background\" left although Italian has \"in secondo piano\"."
   },
   "join_host.use": {
     "status": "machine",
@@ -249,7 +255,8 @@
   },
   "operator_setup.continue_join": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Unione\" in this app is a political union of jurisdictions; here one joins the network."
   },
   "operator_setup.err_create_founder": {
     "status": "machine",
@@ -377,7 +384,8 @@
   },
   "operator_setup.role_established": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Stabilito\" is a literal rendering that does not say that a role is now in place."
   },
   "operator_setup.role_heading": {
     "status": "machine",
@@ -429,7 +437,8 @@
   },
   "operator_setup.role_social_moderator_duty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Beni comuni\" means common goods; the commons here is the shared public space."
   },
   "operator_setup.role_social_moderator_label": {
     "status": "machine",
@@ -437,7 +446,8 @@
   },
   "operator_setup.role_social_moderator_what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Live is \"in diretta\" and \"superfici\" is a literal calque."
   },
   "operator_setup.saved": {
     "status": "machine",
@@ -461,7 +471,8 @@
   },
   "operator_setup.share_join_warning": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Unione\" is the settled term for a union of jurisdictions, not for joining."
   },
   "operator_setup.share_solo": {
     "status": "machine",
@@ -477,7 +488,8 @@
   },
   "progress_snapshot.cadence": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Worker\" was left in English; it is \"processo\" in the setup."
   },
   "progress_snapshot.computing": {
     "status": "machine",
@@ -785,7 +797,8 @@
   },
   "step1_constants.initiative_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian uses the decimal comma."
   },
   "step1_constants.initiative_label": {
     "status": "machine",
@@ -825,7 +838,8 @@
   },
   "step1_constants.judiciary_method_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The default must name the option exactly as the option label does."
   },
   "step1_constants.judiciary_method_label": {
     "status": "machine",
@@ -945,7 +959,8 @@
   },
   "step1_constants.selected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button marks a game mode, which is feminine, so \"Scelto\" does not agree."
   },
   "step1_constants.sizing_law_cube_root": {
     "status": "machine",
@@ -997,7 +1012,8 @@
   },
   "step1_constants.supermajority_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A majority of all serving members is never \"maggioranza semplice\"."
   },
   "step1_constants.supermajority_label": {
     "status": "machine",
@@ -1333,7 +1349,8 @@
   },
   "step2_map_data.mode_desc_eager": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A setup step is \"passaggio\" in the rest of the setup."
   },
   "step2_map_data.mode_desc_manual": {
     "status": "machine",
@@ -1709,7 +1726,8 @@
   },
   "step2_media.help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Learning Drawer\" was left in English."
   },
   "step2_media.media_dir_label": {
     "status": "machine",
@@ -1789,7 +1807,8 @@
   },
   "step2_media.status_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A file cannot be \"riuscito\"; the download failed."
   },
   "step2_media.status_halted": {
     "status": "machine",
@@ -1837,7 +1856,8 @@
   },
   "step3_districts.adm_5": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Township below a municipality is \"frazione\", as on the other setup cards; \"cittadine\" means small towns."
   },
   "step3_districts.adm_6": {
     "status": "machine",
@@ -1861,11 +1881,13 @@
   },
   "step3_districts.autokill_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes \"chiusura automatica\", feminine, and a function is not \"spento\"."
   },
   "step3_districts.autokill_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes \"chiusura automatica\", which is feminine."
   },
   "step3_districts.autokill_saving": {
     "status": "machine",
@@ -1917,7 +1939,8 @@
   },
   "step3_districts.continue_title_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A setup step is \"passaggio\" in the rest of the setup."
   },
   "step3_districts.continue_title_wait": {
     "status": "machine",
@@ -1929,7 +1952,8 @@
   },
   "step3_districts.drift_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sommare al totale\" is not correct Italian and \"le figlie\" alone is unclear."
   },
   "step3_districts.elapsed": {
     "status": "machine",
@@ -2005,7 +2029,8 @@
   },
   "step3_districts.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents here are places, not represented people, and a crash is \"arresto anomalo\"."
   },
   "step3_districts.kill": {
     "status": "machine",
@@ -2169,7 +2194,8 @@
   },
   "step3_districts.no_root_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A setup step is \"passaggio\" in the rest of the setup."
   },
   "step3_districts.no_root_title": {
     "status": "machine",
@@ -2341,7 +2367,8 @@
   },
   "step3_districts.row_even_equal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Clump is \"raggruppamento\" in this file; \"gruppo\" is the panel."
   },
   "step3_districts.row_even_except_one": {
     "status": "machine",
@@ -2529,7 +2556,8 @@
   },
   "step3_districts.tip_a_contiguity": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Alcuna sorella\" alone reads as a person."
   },
   "step3_districts.tip_a_diversity": {
     "status": "machine",
@@ -2549,15 +2577,18 @@
   },
   "step3_districts.tip_b_contiguity": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Spread is \"scarto\" in the rows of the same page, and \"sorella\" alone reads as a person."
   },
   "step3_districts.tip_b_diversity": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Spread is \"scarto\" in the rows that this text explains."
   },
   "step3_districts.tip_b_legality": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sommare ai seggi\" is not correct Italian."
   },
   "step3_districts.value_maps": {
     "status": "machine",
@@ -2657,7 +2688,8 @@
   },
   "step4_scale_up.adm_5": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Township below a municipality is \"frazione\", as on the other setup cards; \"cittadine\" means small towns."
   },
   "step4_scale_up.adm_6": {
     "status": "machine",
@@ -2773,7 +2805,8 @@
   },
   "step4_scale_up.heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A page title is a noun, not a command."
   },
   "step4_scale_up.in_review": {
     "status": "machine",
@@ -2833,7 +2866,8 @@
   },
   "step4_scale_up.maps_running": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Step is \"passaggio\" elsewhere in this file."
   },
   "step4_scale_up.max_ms": {
     "status": "machine",
@@ -2857,7 +2891,8 @@
   },
   "step4_scale_up.no_run": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Step is \"passaggio\" elsewhere in this file."
   },
   "step4_scale_up.notice_adopted": {
     "status": "machine",
@@ -2893,7 +2928,8 @@
   },
   "step4_scale_up.review_sub": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1."
   },
   "step4_scale_up.rollback_confirm_acts": {
     "status": "machine",
@@ -2961,7 +2997,8 @@
   },
   "step4_scale_up.sim_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The game mode is called \"Sandbox\" on the settings page."
   },
   "step4_scale_up.tile_elapsed": {
     "status": "machine",
@@ -3077,7 +3114,8 @@
   },
   "step5_simulate.adm_5": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Township below a municipality is \"frazione\", as on the other setup cards; \"cittadine\" means small towns."
   },
   "step5_simulate.adm_6": {
     "status": "machine",
@@ -3205,7 +3243,8 @@
   },
   "step5_simulate.exclusions_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Step is \"passaggio\" elsewhere in this file."
   },
   "step5_simulate.exclusions_more": {
     "status": "machine",
@@ -3245,7 +3284,8 @@
   },
   "step5_simulate.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Halt button of this page is \"Interrompi\"."
   },
   "step5_simulate.kind_civics": {
     "status": "machine",
@@ -3285,7 +3325,8 @@
   },
   "step5_simulate.kind_stipend": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Stipend is \"indennità\" in this file and in the settings; \"stipendio\" is a salary."
   },
   "step5_simulate.kind_training": {
     "status": "machine",
@@ -3309,15 +3350,18 @@
   },
   "step5_simulate.layer_headline_with_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the other review counts of this file."
   },
   "step5_simulate.layer_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the other review counts of this file."
   },
   "step5_simulate.ledger_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the other review counts of this file."
   },
   "step5_simulate.legend_done": {
     "status": "machine",
@@ -3325,7 +3369,8 @@
   },
   "step5_simulate.legend_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same legend entry is \"Da rivedere\" in Step 4."
   },
   "step5_simulate.legend_running": {
     "status": "machine",
@@ -3361,7 +3406,8 @@
   },
   "step5_simulate.n_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same count is \"da rivedere\" in Step 4."
   },
   "step5_simulate.no_run": {
     "status": "machine",
@@ -3369,11 +3415,13 @@
   },
   "step5_simulate.notice_halt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Halt and claim boundary have other words in the same message of Step 4."
   },
   "step5_simulate.notice_resumed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Worker\" was left in English; it is \"processo\" in the setup."
   },
   "step5_simulate.notice_resuming": {
     "status": "machine",
@@ -3433,11 +3481,13 @@
   },
   "step5_simulate.rollback_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Halt button of this page is \"Interrompi\"."
   },
   "step5_simulate.run_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is the noun label of the run, as in Step 4, not a command."
   },
   "step5_simulate.scope_heading": {
     "status": "machine",
@@ -3445,7 +3495,8 @@
   },
   "step5_simulate.scope_sub": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Persone ... eseguiti\" is wrong; people are not executed."
   },
   "step5_simulate.tile_done": {
     "status": "machine",
@@ -3473,7 +3524,8 @@
   },
   "step5_simulate.timing_claim_next": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same timing is \"Acquisizione dell'incarico\" in Step 4."
   },
   "step5_simulate.timing_cohort": {
     "status": "machine",
@@ -3501,7 +3553,8 @@
   },
   "step5_simulate.timing_judiciary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Court nominations are \"nomine\"; \"candidature\" are candidacies in an election."
   },
   "step5_simulate.timing_seat": {
     "status": "machine",
@@ -3509,7 +3562,8 @@
   },
   "step5_simulate.timing_stipend": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Stipend is \"indennità\", and \"piano\" reads as a plan."
   },
   "step5_simulate.timing_training": {
     "status": "machine",
@@ -3581,7 +3635,8 @@
   },
   "step6_confirm.closed_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sono in piedi\" is a literal calque of \"stand\"."
   },
   "step6_confirm.closed_heading": {
     "status": "machine",
@@ -3661,7 +3716,8 @@
   },
   "worker_activity.batch_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Stipend is \"indennità\" in the setup; \"stipendio\" is a salary."
   },
   "worker_activity.executing": {
     "status": "machine",
@@ -3681,7 +3737,8 @@
   },
   "worker_activity.recent_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Worker\" was left in English."
   },
   "worker_activity.recent_note": {
     "status": "machine",
@@ -3697,7 +3754,8 @@
   },
   "worker_activity.timing_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Worker\" was left in English."
   },
   "worker_activity.unknown": {
     "status": "machine",

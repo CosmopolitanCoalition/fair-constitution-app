@@ -12,7 +12,7 @@
   "br_screen": "schermo",
   "du_repeats": "Questo pagamento si ripete da solo. Quando esci, termina.",
   "du_stop": "Ferma il pagamento ricorrente",
-  "du_stopped": "Il pagamento ricorrente è fermato. Il periodo che hai pagato resta pagato.",
+  "du_stopped": "Il pagamento ricorrente è stato fermato. Il periodo che hai pagato resta pagato.",
   "lm_caption": "Membri e loro livello",
   "lm_find": "Cerca un membro per nome",
   "lm_hint": "Scegli un livello accanto a un nome e il membro si sposta subito. Il pagamento del vecchio livello termina, e il membro paga per quello nuovo.",

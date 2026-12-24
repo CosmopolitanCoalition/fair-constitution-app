@@ -121,7 +121,8 @@
   },
   "reason_dns_elsewhere": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The record is changed to point to the address, not replaced by it."
   },
   "reason_dns_found": {
     "status": "machine",

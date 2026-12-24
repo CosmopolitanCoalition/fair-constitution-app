@@ -185,7 +185,8 @@
   },
   "stop.24.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In the open\" means publicly; \"ambas abertas\" says that the doors are not closed."
   },
   "stop.24.title": {
     "status": "machine",
@@ -201,7 +202,8 @@
   },
   "stop.26.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Apresente aqui\" without an object is unnatural, and the page title uses \"Relatar um problema\"."
   },
   "stop.26.title": {
     "status": "machine",
@@ -273,7 +275,8 @@
   },
   "stop.34.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Civic firsts\" are things done for the first time and \"milestones\" are \"marcos\"; the two were mixed up."
   },
   "stop.34.title": {
     "status": "machine",
@@ -377,11 +380,13 @@
   },
   "stop.46.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the page where the issue is reported."
   },
   "stop.46.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are reported issues, not \"relatórios\", which are report documents."
   },
   "stop.47.blurb": {
     "status": "machine",
@@ -433,7 +438,8 @@
   },
   "stop.52.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The box is never \"máquina\", and the last clause had no clear subject."
   },
   "stop.52.title": {
     "status": "machine",
@@ -457,7 +463,8 @@
   },
   "stop.55.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Por isso isso\" is clumsy and unclear."
   },
   "stop.55.title": {
     "status": "machine",

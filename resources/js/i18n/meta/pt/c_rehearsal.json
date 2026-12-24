@@ -1,7 +1,8 @@
 {
   "asked_box": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page and the other pages call the box owner \"titular\"."
   },
   "asked_call_host": {
     "status": "machine",
@@ -129,7 +130,8 @@
   },
   "card_repeat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The value is a state such as \"definido uma vez\", so the label is a noun, not a command."
   },
   "card_terminal": {
     "status": "machine",
@@ -161,11 +163,13 @@
   },
   "clk_sizes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same sentence further down says \"exemplos\"."
   },
   "clk_task": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"exemplo\" for sample data; \"amostra\" is a statistical sample."
   },
   "dev_any": {
     "status": "machine",
@@ -441,7 +445,8 @@
   },
   "var_large_host": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Computador de grande porte\" means a mainframe."
   },
   "var_light": {
     "status": "machine",

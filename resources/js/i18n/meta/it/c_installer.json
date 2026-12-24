@@ -29,7 +29,8 @@
   },
   "S0_0_missing_group": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "To log out is \"uscire\", and \"e disconnettiti e accedi\" is clumsy."
   },
   "S0_0_missing_linux": {
     "status": "machine",
@@ -149,7 +150,8 @@
   },
   "S0_1_card_already_collected_packages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Unnatural word order."
   },
   "S0_1_card_already_unpacked": {
     "status": "machine",
@@ -193,7 +195,8 @@
   },
   "S0_1_card_cga_pi_node_url_for": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"è il proprio nodo\" is a literal phrase that is not Italian."
   },
   "S0_1_card_cga_pi_set_pi5": {
     "status": "machine",
@@ -253,7 +256,8 @@
   },
   "S0_1_card_collected_packages_mb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Unnatural word order, and the same message for Python packages already has this form."
   },
   "S0_1_card_collected_python_packages": {
     "status": "machine",
@@ -1045,7 +1049,8 @@
   },
   "S0_1_cloud_usage_force": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The help lines use the third person; \"apri\" is an order to the reader."
   },
   "S0_1_cloud_usage_head": {
     "status": "machine",
@@ -1101,7 +1106,8 @@
   },
   "S0_1_cloud_usage_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other help lines describe what the option does; \"non chiedere\" reads as an order to the reader."
   },
   "S0_1_cloud_wait_until_first_start": {
     "status": "machine",
@@ -1193,7 +1199,8 @@
   },
   "S0_1_kiosk_box_has_desktop_login": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"togliere lo schermo alla visualizzazione\" makes no sense in Italian."
   },
   "S0_1_kiosk_browser_rules_could_not": {
     "status": "machine",
@@ -1593,7 +1600,8 @@
   },
   "S0_1_light_local": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nessuna versione è ancora pubblicata\" can be read as \"still published\"; 12541 already has the clear form."
   },
   "S0_1_light_local_failed": {
     "status": "machine",
@@ -1737,7 +1745,8 @@
   },
   "S0_1_live_file_name_checksum_list": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non è semplice\" reads as \"is not easy\"; plain here means only allowed characters."
   },
   "S0_1_live_image_layer_could_not": {
     "status": "machine",
@@ -2037,7 +2046,8 @@
   },
   "S0_1_mem_voice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sommano {TOTAL} MB\" is not natural Italian for a total."
   },
   "S0_1_mem_voice_joined": {
     "status": "machine",
@@ -2269,7 +2279,8 @@
   },
   "S0_1_room_7_speech_text_and": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The noun was missing, and the same file says \"conversione da voce a testo\"."
   },
   "S0_1_room_8_assistant_model": {
     "status": "machine",
@@ -2393,7 +2404,8 @@
   },
   "S0_1_room_no_model_set_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"risponde solo per frasi\" has no clear meaning in Italian."
   },
   "S0_1_room_no_speaker_found_in": {
     "status": "machine",
@@ -2421,15 +2433,18 @@
   },
   "S0_1_room_node_answers_its_voice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chiamate vocali\" means phone calls; these are requests to the node."
   },
   "S0_1_room_node_answers_its_voice_calls": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chiamate vocali\" means phone calls; these are requests to the node."
   },
   "S0_1_room_node_at_answered_its": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chiamata vocale\" means a phone call; this is a request to the node."
   },
   "S0_1_room_node_at_did_not": {
     "status": "machine",
@@ -2437,7 +2452,8 @@
   },
   "S0_1_room_node_at_has_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chiamate vocali\" means phone calls; these are requests to the node."
   },
   "S0_1_room_node_url_not_set": {
     "status": "machine",
@@ -2457,7 +2473,8 @@
   },
   "S0_1_room_pair_voice_with_person": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English word left for the permission name."
   },
   "S0_1_room_programs_could_not_installed": {
     "status": "machine",
@@ -2521,11 +2538,13 @@
   },
   "S0_1_room_screen_runs_as_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"funziona come {name}\" is literal and does not say that it is an account."
   },
   "S0_1_room_screen_runs_as_so": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"funziona come {name}\" is literal and does not say that it is an account."
   },
   "S0_1_room_session_did_not_start": {
     "status": "machine",
@@ -2713,7 +2732,8 @@
   },
   "S0_1_run_box_light_install_run": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dimensioni leggere\" is a literal phrase; the sizes belong to the light install."
   },
   "S0_1_run_box_was_light_install": {
     "status": "machine",
@@ -2761,7 +2781,8 @@
   },
   "S0_1_run_dry_run_would_ask": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dry run\" was left in English, while the same file uses \"prova a vuoto\"."
   },
   "S0_1_run_folder_and_could_not": {
     "status": "machine",
@@ -2813,11 +2834,13 @@
   },
   "S0_1_run_rebuilding_config_cache_required": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ricreazione\" is read as a school break in Italian."
   },
   "S0_1_run_recreate_failed_env_already": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ricreazione\" is read as a school break in Italian."
   },
   "S0_1_run_run_dry_run_from": {
     "status": "machine",
@@ -2885,7 +2908,8 @@
   },
   "S0_1_start_retry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un'altra spinta\" is a literal phrase that does not say that the start is tried again."
   },
   "S0_1_step1": {
     "status": "machine",
@@ -2929,7 +2953,8 @@
   },
   "S0_1_stick_boot_menu_also_has": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English left in the text; the menu line itself has an Italian text."
   },
   "S0_1_stick_cga_live_suite_not": {
     "status": "machine",
@@ -2937,11 +2962,13 @@
   },
   "S0_1_stick_cga_usb_account_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nome semplice\" is literal; plain here means only allowed characters."
   },
   "S0_1_stick_cga_usb_app_dir": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cartella semplice\" is a literal phrase; an ordinary folder is meant."
   },
   "S0_1_stick_cga_usb_arch_amd64": {
     "status": "machine",
@@ -2965,7 +2992,8 @@
   },
   "S0_1_stick_cga_usb_hostname_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nome semplice\" is literal; plain here means only allowed characters."
   },
   "S0_1_stick_cga_usb_sudo_firstboot": {
     "status": "machine",
@@ -3069,7 +3097,8 @@
   },
   "S0_1_stick_image_name_not_plain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non è semplice\" reads as \"is not easy\"; plain here means only allowed characters."
   },
   "S0_1_stick_installed_libraries_not_libraries": {
     "status": "machine",
@@ -3141,7 +3170,8 @@
   },
   "S0_1_stick_menu_install": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English verb left in the menu line."
   },
   "S0_1_stick_menu_start": {
     "status": "machine",
@@ -3149,7 +3179,8 @@
   },
   "S0_1_stick_menu_try": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English verb left in the menu line."
   },
   "S0_1_stick_no_container_image_named": {
     "status": "machine",
@@ -3245,7 +3276,8 @@
   },
   "S0_1_units_device_not_written": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Unit\" was left in English; the Italian word for a systemd unit is \"unità\"."
   },
   "S0_1_units_device_on": {
     "status": "machine",
@@ -3385,7 +3417,8 @@
   },
   "S0_1_usb_file_name_checksum_list": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non è semplice\" reads as \"is not easy\"; plain here means only allowed characters."
   },
   "S0_1_usb_file_stick_changed": {
     "status": "machine",
@@ -3709,7 +3742,8 @@
   },
   "S0_1_windows_prefix_1_16_small": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ranges are written \"da ... a ...\"; \"è di 1-16 lettere\" is unnatural."
   },
   "S0_1_windows_prefix_web_port": {
     "status": "machine",

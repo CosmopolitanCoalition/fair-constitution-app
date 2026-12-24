@@ -77,11 +77,13 @@
   },
   "box_link_border_settled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"accord frontalier\", and \"frontière réglée\" is not natural."
   },
   "box_link_conflict_resolution": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"différend\" is a quarrel between people, the English means a difference in the data."
   },
   "box_link_departed": {
     "status": "machine",
@@ -181,7 +183,8 @@
   },
   "car_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Le dire' is an unnatural literal button for speaking to the assistant, and buttons take no pronoun"
   },
   "car_say_hint": {
     "status": "machine",
@@ -269,7 +272,8 @@
   },
   "civ_status_approval_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled name of this vote is \"vote par approbation\"."
   },
   "civ_status_audit_rerun": {
     "status": "machine",
@@ -277,15 +281,18 @@
   },
   "civ_status_cancelled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is of an election or a referendum, so the masculine \"Annulé\" does not always agree."
   },
   "civ_status_certified": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is of an election, so the masculine alone does not agree."
   },
   "civ_status_final": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is of an election, so the masculine alone does not agree."
   },
   "civ_status_finalist_cutoff": {
     "status": "machine",
@@ -297,7 +304,8 @@
   },
   "civ_status_scheduled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is of an election, so the masculine \"Prévu\" does not agree."
   },
   "civ_status_tabulating": {
     "status": "machine",
@@ -313,7 +321,8 @@
   },
   "civ_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Travail ouvert\" is a literal phrase with no meaning in French."
   },
   "civ_work_cast": {
     "status": "machine",
@@ -357,7 +366,8 @@
   },
   "detail_count_vault": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The count is of saved keys, \"Enregistrements\" means records or recordings."
   },
   "detail_password_only": {
     "status": "machine",
@@ -493,7 +503,8 @@
   },
   "keys_filter": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The owner names that follow (Moi, Tout, Foyer) do not fit after \"de\"."
   },
   "keys_intro": {
     "status": "machine",
@@ -689,7 +700,8 @@
   },
   "pg_box_health": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"État de santé\" is said of a person, this page is about the box."
   },
   "pg_box_home": {
     "status": "machine",
@@ -733,7 +745,8 @@
   },
   "pg_civ_square": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La place\" alone in a menu can mean a seat or a spot."
   },
   "pg_civ_today": {
     "status": "machine",
@@ -1041,7 +1054,8 @@
   },
   "setup_row_text": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one short label are bad style."
   },
   "setup_you_name": {
     "status": "machine",

@@ -153,7 +153,8 @@
   },
   "state_fetched": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Next\" means the following step, not now, and \"il passo dell'host\" is literal."
   },
   "state_fetching": {
     "status": "machine",

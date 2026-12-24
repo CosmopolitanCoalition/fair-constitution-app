@@ -45,7 +45,8 @@
   },
   "ch_vote": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step is the vote of the chamber, which this file calls \"votazione\"; \"voto\" is one member's vote."
   },
   "cm_adjourn_button": {
     "status": "machine",
@@ -81,7 +82,8 @@
   },
   "cm_b_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in aula nella camera\" was a clumsy literal phrase."
   },
   "cm_b_need": {
     "status": "machine",
@@ -145,7 +147,8 @@
   },
   "cm_c_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in aula nella camera\" was a clumsy literal phrase."
   },
   "cm_c_minutes": {
     "status": "machine",
@@ -321,7 +324,8 @@
   },
   "cm_offer_alt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The alternate chair is \"sostituto\" everywhere else in this guide."
   },
   "cm_offer_member": {
     "status": "machine",
@@ -509,7 +513,8 @@
   },
   "pt_b_audit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bare \"commissione\" reads as a committee, and \"{checked} firme\" is wrong for 1."
   },
   "pt_b_failed": {
     "status": "machine",
@@ -553,7 +558,8 @@
   },
   "pt_board_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bare \"commissione\" reads as a legislative committee; this is the election board."
   },
   "pt_board_lede": {
     "status": "machine",
@@ -577,7 +583,8 @@
   },
   "pt_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same heading has \"che cosa\" earlier in this file."
   },
   "pt_check_lede": {
     "status": "machine",
@@ -589,7 +596,8 @@
   },
   "pt_check_secret_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a registro\" is not natural, and the open act is \"atto palese\" earlier in this guide."
   },
   "pt_check_secret_b": {
     "status": "machine",
@@ -681,7 +689,8 @@
   },
   "pt_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian petitions collect \"firme\", and \"nomi\" was literal."
   },
   "pt_other_signed": {
     "status": "machine",
@@ -989,7 +998,8 @@
   },
   "sit_next_speak": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian says \"cedere la parola\", as the button of this step does."
   },
   "sit_next_vote": {
     "status": "machine",
@@ -1217,11 +1227,13 @@
   },
   "sm_result_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A count is of the votes, in the plural."
   },
   "sm_result_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A count is of the votes, in the plural."
   },
   "sm_speak_h": {
     "status": "machine",
@@ -1233,7 +1245,8 @@
   },
   "sm_speak_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ecco la parola\" has no meaning for the floor of a sitting."
   },
   "sm_title": {
     "status": "machine",
@@ -1281,15 +1294,18 @@
   },
   "sm_yield_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian says \"cedere la parola\", as the button of this step already does."
   },
   "sm_yield_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian says \"cedere la parola\", as the button of this step already does."
   },
   "sm_yield_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian says \"cedere la parola\", as the button of this step already does."
   },
   "sp_break_button": {
     "status": "machine",
@@ -1313,7 +1329,8 @@
   },
   "sp_c_clock": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Due by\" is a duty with a limit, and \"prevista\" only says that it is planned."
   },
   "sp_c_minutes": {
     "status": "machine",
@@ -1465,7 +1482,8 @@
   },
   "sp_due": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Due by\" is a duty with a limit, and \"prevista\" only says that it is planned."
   },
   "sp_floor_h": {
     "status": "machine",
@@ -1713,7 +1731,8 @@
   },
   "sp_result_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The heading is the vote of the chamber, which this file calls \"votazione\"."
   },
   "sp_result_lede": {
     "status": "machine",
@@ -1721,7 +1740,8 @@
   },
   "sp_result_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for the vote of the chamber, and one takes part in a \"votazione\", not in a \"voto\"."
   },
   "sp_serving": {
     "status": "machine",
@@ -1785,7 +1805,8 @@
   },
   "sp_w_hours": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"resta aperta per ore: {hours}\" was broken Italian."
   },
   "sp_w_neutral": {
     "status": "machine",

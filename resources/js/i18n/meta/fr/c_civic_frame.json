@@ -153,7 +153,8 @@
   },
   "bill_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a failure does not itself reject a bill"
   },
   "bill_both_kinds": {
     "status": "machine",
@@ -169,7 +170,8 @@
   },
   "bill_effective": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the date can be in the future, \"depuis\" is only for the past"
   },
   "bill_enacted": {
     "status": "machine",
@@ -249,7 +251,8 @@
   },
   "bill_reading_do_object": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"son abandon\" can be read as dropping the bill, and the button says \"passer outre\""
   },
   "bill_reading_do_pass": {
     "status": "machine",
@@ -269,11 +272,13 @@
   },
   "bill_reading_objected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"son abandon\" can be read as dropping the bill, and the button says \"passer outre\""
   },
   "bill_reading_passed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"passée\" reads as over and done, but the reading was skipped"
   },
   "bill_reading_read": {
     "status": "machine",
@@ -281,7 +286,8 @@
   },
   "bill_reading_waived": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same verb as the button \"renoncer à cette lecture\"; \"abandonnée\" says something else"
   },
   "bill_readings_label": {
     "status": "machine",
@@ -361,11 +367,13 @@
   },
   "cand_defeated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"élection non obtenue\" is not natural French"
   },
   "cand_elected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the generic masculine is right for a candidate, and this is the usual word for the status"
   },
   "cand_finalist": {
     "status": "machine",
@@ -473,7 +481,8 @@
   },
   "ch_next_session": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"by\" includes the date itself, \"avant le\" leaves it out"
   },
   "ch_none_body": {
     "status": "machine",
@@ -705,7 +714,8 @@
   },
   "ex_no_conversion_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la rendre élue\" is not correct French"
   },
   "ex_no_delegation": {
     "status": "machine",
@@ -893,7 +903,8 @@
   },
   "ju_serves": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the label tells which places the court serves; \"Siège\" reads as a seat"
   },
   "ju_steps_label": {
     "status": "machine",
@@ -905,11 +916,13 @@
   },
   "ju_term": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"l'une ... l'autre\" agrees with nothing in the sentence before"
   },
   "mem_elected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word as the candidate status"
   },
   "mem_seated": {
     "status": "machine",
@@ -1145,7 +1158,8 @@
   },
   "ra_id_pending": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase and must not follow le"
   },
   "ra_id_request_office": {
     "status": "machine",
@@ -1233,11 +1247,13 @@
   },
   "ra_vc_branch_winner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one word for the winner on this page: vainqueur"
   },
   "ra_vc_certified": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one word for the winner on this page: vainqueur"
   },
   "ra_vc_certified_at": {
     "status": "machine",
@@ -1245,7 +1261,8 @@
   },
   "ra_vc_certifies": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one certifies a result or a winner; \"certifie\" with a bare name is not natural"
   },
   "ra_vc_committees": {
     "status": "machine",
@@ -1385,7 +1402,8 @@
   },
   "ra_vc_winner_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one word for the winner on this page: vainqueur"
   },
   "ra_vc_winner_named": {
     "status": "machine",
@@ -1393,7 +1411,8 @@
   },
   "rb_closes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase and must not follow le"
   },
   "rb_custody": {
     "status": "machine",
@@ -1585,7 +1604,8 @@
   },
   "rb_pp_following": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the button shows that the reader follows this person; \"Abonnements\" is a list"
   },
   "rb_pp_following_n": {
     "status": "machine",
@@ -1737,7 +1757,8 @@
   },
   "rb_ref_secret": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"à part de\" is not correct French here"
   },
   "rb_ref_voted": {
     "status": "machine",
@@ -1873,7 +1894,8 @@
   },
   "rc_ax_limit_translation": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se lire maladroitement\" says that the reader is clumsy"
   },
   "rc_ck_counts": {
     "status": "machine",
@@ -1945,7 +1967,8 @@
   },
   "rc_pr_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sur place\" means on the spot, not that an entry is changed later"
   },
   "rc_pr_never_suspended": {
     "status": "machine",
@@ -1961,7 +1984,8 @@
   },
   "rc_rp_abuse_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"équipe de modération et juridique\" is bad grammar, and Constitution takes a capital"
   },
   "rc_rp_my_reports": {
     "status": "machine",
@@ -1993,7 +2017,8 @@
   },
   "rc_tk_route_moderation": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"équipe de modération et juridique\" is bad grammar, and Constitution takes a capital"
   },
   "rc_tk_sev_critical": {
     "status": "machine",
@@ -2109,7 +2134,8 @@
   },
   "rd_di_step_constituents": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the settled term for a constituent place is collectivité constituante"
   },
   "rd_di_step_encompassing": {
     "status": "machine",
@@ -2117,7 +2143,8 @@
   },
   "rd_di_step_fold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"reportées\" reads as postponed, and the direction down was missing"
   },
   "rd_di_step_proposed": {
     "status": "machine",
@@ -2149,7 +2176,8 @@
   },
   "rd_fed_claim_mirrored": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the settled term for a mirror is copie miroir"
   },
   "rd_fed_claim_negotiating": {
     "status": "machine",
@@ -2433,7 +2461,8 @@
   },
   "rd_state_assessed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a tax or a levy is set at an amount; \"évalué\" reads as a judgment of quality"
   },
   "rd_state_authorised": {
     "status": "machine",
@@ -2505,7 +2534,8 @@
   },
   "rd_un_step_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the settled term for a constituent place is collectivité constituante"
   },
   "rd_un_step_differences": {
     "status": "machine",
@@ -2553,7 +2583,8 @@
   },
   "rel_detect_none_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"rien ne surveille un déménagement\" is a literal phrase"
   },
   "rel_grace_label": {
     "status": "machine",
@@ -2561,7 +2592,8 @@
   },
   "rel_home_since": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase and must not follow le"
   },
   "rel_moving_note": {
     "status": "machine",
@@ -2585,7 +2617,8 @@
   },
   "rel_step1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"les présences y commencent\" is a literal phrase"
   },
   "rel_step2_t": {
     "status": "machine",
@@ -2641,7 +2674,8 @@
   },
   "res_simulate_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a person does not file \"présences réelles\""
   },
   "res_steps_label": {
     "status": "machine",
@@ -2661,7 +2695,8 @@
   },
   "rs_certified": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase and must not follow le"
   },
   "rs_certified_by": {
     "status": "machine",
@@ -2681,7 +2716,8 @@
   },
   "rs_ordered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase and must not follow le"
   },
   "rs_quota": {
     "status": "machine",
@@ -2769,7 +2805,8 @@
   },
   "ses_failed_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"relancer la limite\" is a literal phrase"
   },
   "ses_failed_quorum": {
     "status": "machine",
@@ -2849,7 +2886,8 @@
   },
   "ses_present": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a button takes the infinitive, and the text must not show the gender of the reader"
   },
   "ses_public_rankings": {
     "status": "machine",
@@ -2897,7 +2935,8 @@
   },
   "ses_vote_closes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"à la fin d'un délai en heures ({hours}) après\" is not natural French"
   },
   "ses_wait_for_speaker": {
     "status": "machine",

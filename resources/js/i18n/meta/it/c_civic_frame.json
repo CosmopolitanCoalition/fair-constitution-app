@@ -45,7 +45,8 @@
   },
   "area_rooms": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Live is \"in diretta\"; \"dal vivo\" is said of concerts and shows."
   },
   "area_square": {
     "status": "machine",
@@ -121,7 +122,8 @@
   },
   "bc_recount_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Causa\" is the court case in this app; here it is the reason."
   },
   "bc_recount_open": {
     "status": "machine",
@@ -149,7 +151,8 @@
   },
   "bc_viewing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One cannot \"leggere una commissione\" in Italian."
   },
   "bill_about": {
     "status": "machine",
@@ -205,7 +208,8 @@
   },
   "bill_move": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Disegno\" alone means a drawing; the term is \"disegno di legge\"."
   },
   "bill_move_closed": {
     "status": "machine",
@@ -217,7 +221,8 @@
   },
   "bill_no_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In camera\" is read as in the bedroom."
   },
   "bill_on_floor": {
     "status": "machine",
@@ -245,11 +250,13 @@
   },
   "bill_reading_carried": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In cammino\" is said of a person who walks, not of a bill."
   },
   "bill_reading_do_object": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Opponiti a superarla\" is wrong grammar in Italian."
   },
   "bill_reading_do_pass": {
     "status": "machine",
@@ -269,7 +276,8 @@
   },
   "bill_reading_objected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si oppongono a superarla\" is wrong grammar in Italian."
   },
   "bill_reading_passed": {
     "status": "machine",
@@ -301,7 +309,8 @@
   },
   "bill_reported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Riportato\" does not say that the committee sent the bill back to the chamber."
   },
   "bill_sealed": {
     "status": "machine",
@@ -461,7 +470,8 @@
   },
   "ch_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One cannot \"leggere la camera\" in Italian."
   },
   "ch_lockstep": {
     "status": "machine",
@@ -501,7 +511,8 @@
   },
   "ch_seat_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Posto più recente\" means the newest place, not the most junior one."
   },
   "ch_share_note": {
     "status": "machine",
@@ -697,7 +708,8 @@
   },
   "ex_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The legislature made the executive; the Italian said that it made the laws."
   },
   "ex_no_conversion": {
     "status": "machine",
@@ -893,7 +905,8 @@
   },
   "ju_serves": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Serve\" alone is read as \"is needed\"."
   },
   "ju_steps_label": {
     "status": "machine",
@@ -1253,7 +1266,8 @@
   },
   "ra_vc_committees_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The committee fills the seats; it does not occupy them."
   },
   "ra_vc_date_hint": {
     "status": "machine",
@@ -1269,7 +1283,8 @@
   },
   "ra_vc_exhausted_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Giorni dal seggio vacante\" is not correct; a period starts from an event."
   },
   "ra_vc_intro": {
     "status": "machine",
@@ -1277,7 +1292,8 @@
   },
   "ra_vc_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ha lasciato\" needs an object; the same file already says \"membro uscito\"."
   },
   "ra_vc_not_taken": {
     "status": "machine",
@@ -1325,7 +1341,8 @@
   },
   "ra_vc_rerun_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"corsa\" for race; \"sfida elettorale\" was a second word."
   },
   "ra_vc_seat": {
     "status": "machine",
@@ -1413,7 +1430,8 @@
   },
   "rb_halls_who_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Deliberare\" means to take a formal decision; here residents discuss."
   },
   "rb_how": {
     "status": "machine",
@@ -1437,7 +1455,8 @@
   },
   "rb_inst_no_call": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A live call is \"in corso\"; \"in diretta\" is for a broadcast."
   },
   "rb_inst_room": {
     "status": "machine",
@@ -1517,7 +1536,8 @@
   },
   "rb_lesson_track": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Posto\" is read as a seat or a rank; the meaning is progress."
   },
   "rb_mc_not_ready": {
     "status": "machine",
@@ -1557,7 +1577,8 @@
   },
   "rb_pp_ask_org_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La concessione\" does not say what is granted and is read as a concession."
   },
   "rb_pp_awaiting_validation": {
     "status": "machine",
@@ -1945,7 +1966,8 @@
   },
   "rc_pr_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Modificato sul posto\" is literal and means on the spot."
   },
   "rc_pr_never_suspended": {
     "status": "machine",
@@ -2117,7 +2139,8 @@
   },
   "rd_di_step_fold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si trasferiscono in basso\" is literal and does not say where the laws go."
   },
   "rd_di_step_proposed": {
     "status": "machine",
@@ -2353,7 +2376,8 @@
   },
   "rd_opened_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article before the date was missing."
   },
   "rd_pf_no_payments": {
     "status": "machine",
@@ -2553,7 +2577,8 @@
   },
   "rel_detect_none_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nulla sorveglia ancora un trasloco\" is literal and unnatural."
   },
   "rel_grace_label": {
     "status": "machine",
@@ -2605,7 +2630,8 @@
   },
   "rel_travel_standing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un viaggio in arrivo è un viaggio\" repeats itself and does not say that the trip is still to come."
   },
   "rel_vacancy_note": {
     "status": "machine",
@@ -2637,7 +2663,8 @@
   },
   "res_monitoring": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file says \"check-in\" everywhere else; \"presenze\" means attendance at work or school."
   },
   "res_simulate_note": {
     "status": "machine",
@@ -2701,15 +2728,18 @@
   },
   "ses_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si aggiorna\" is read as is updated."
   },
   "ses_adjourn_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aggiorna la sessione\" is read as refreshes the session."
   },
   "ses_adjourned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aggiornata\" is read as updated on a screen; the session is over."
   },
   "ses_agenda_note": {
     "status": "machine",
@@ -2749,7 +2779,8 @@
   },
   "ses_demands": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, and \"1 membri hanno\" is wrong."
   },
   "ses_end_rule": {
     "status": "machine",
@@ -2769,7 +2800,8 @@
   },
   "ses_failed_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aggiorna\" is read as update, and \"seduta\" was a second word for \"sessione\"."
   },
   "ses_failed_quorum": {
     "status": "machine",
@@ -2901,7 +2933,8 @@
   },
   "ses_wait_for_speaker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The pronoun \"la\" had nothing to refer to in this label; \"this question\" was missing."
   },
   "ses_waiting": {
     "status": "machine",
@@ -2909,7 +2942,8 @@
   },
   "ses_winner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Presiede l'assemblea per elezione\" is unnatural and does not use the settled term."
   },
   "stage_unknown": {
     "status": "machine",

@@ -161,15 +161,18 @@
   },
   "aud_shared_none_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous ouvre un type de choses\" is a literal phrase that French does not use."
   },
   "bv_how_back": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "French quotation marks are required in text a reader sees."
   },
   "bv_how_carry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "French quotation marks are required in text a reader sees."
   },
   "bv_how_offer": {
     "status": "machine",
@@ -177,7 +180,8 @@
   },
   "bv_how_switch": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "French quotation marks are required in text a reader sees."
   },
   "bv_in_use": {
     "status": "machine",
@@ -185,7 +189,8 @@
   },
   "bv_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "French quotation marks are required in text a reader sees."
   },
   "bv_none": {
     "status": "machine",
@@ -393,7 +398,8 @@
   },
   "crh_no_choices_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text means the person's own boxes, not boxes linked to the person."
   },
   "crh_only_some": {
     "status": "machine",
@@ -797,15 +803,18 @@
   },
   "rcp_key_s": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Une aide\" reads as help, not as the tool that answers callers."
   },
   "rcp_key_t": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"L'aide\" alone reads as help, not as the tool that answers callers."
   },
   "rcp_slug_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as in the other texts for the helper."
   },
   "rcp_state_off": {
     "status": "machine",
@@ -1117,7 +1126,8 @@
   },
   "wal_kind_order": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ordre de marché\" is a stock trading term; this is an order placed on the market."
   },
   "wal_kind_other": {
     "status": "machine",

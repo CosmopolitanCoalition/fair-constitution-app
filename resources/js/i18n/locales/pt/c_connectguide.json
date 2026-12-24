@@ -78,7 +78,7 @@
   "save": "Salvar e continuar",
   "saved": "Salvo.",
   "saved_sign_in": "Salvo. Entre de novo, porque o aplicativo mudou.",
-  "sign_in_b": "{name} abre nesta aba. Entre e permita cada permissão. Depois {name} traz você de volta a este passo.",
+  "sign_in_b": "{name} abre nesta aba. Entre e conceda cada permissão. Depois {name} traz você de volta a este passo.",
   "sign_in_do": "Entrar em {name}",
   "sign_in_error": "Se {name} mostrar um erro e nenhuma tela de entrada, volte com o navegador. Depois confira os valores e o endereço de retorno.",
   "sign_in_failed_do": "Confira os valores e o endereço de retorno. Depois entre de novo.",

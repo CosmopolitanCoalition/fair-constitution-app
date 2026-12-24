@@ -37,7 +37,8 @@
   },
   "community_link_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"donne une liaison\" is an unnatural literal phrase"
   },
   "community_title": {
     "status": "machine",
@@ -101,7 +102,8 @@
   },
   "household_invited_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"inviter dans le foyer\" is unnatural and \"invité\" shows the gender of the reader"
   },
   "household_joined": {
     "status": "machine",
@@ -185,11 +187,13 @@
   },
   "org_card_away": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il\" had the wrong gender, it stands for une organisation"
   },
   "org_card_here": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un\" had the wrong gender, it stands for une organisation"
   },
   "org_card_start": {
     "status": "machine",
@@ -201,7 +205,8 @@
   },
   "org_code_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous a invité\" shows the gender of the reader"
   },
   "org_name": {
     "status": "machine",
@@ -237,7 +242,8 @@
   },
   "org_what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous a invité\" shows the gender of the reader"
   },
   "organization_intro": {
     "status": "machine",
@@ -257,7 +263,8 @@
   },
   "pair_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same verb as the title of this step"
   },
   "pair_intro": {
     "status": "machine",
@@ -277,7 +284,8 @@
   },
   "pair_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the setup list uses associer for the same step"
   },
   "pair_waiting": {
     "status": "machine",
@@ -293,7 +301,8 @@
   },
   "reach_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a stage of the setup is phase, étape is a step"
   },
   "refuse": {
     "status": "machine",

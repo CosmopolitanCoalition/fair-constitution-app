@@ -37,7 +37,8 @@
   },
   "community_link_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A link between boxes is \"vínculo\", not \"link\", and \"morando em lugares no seu equipamento\" was a literal phrase."
   },
   "community_title": {
     "status": "machine",
@@ -261,7 +262,8 @@
   },
   "pair_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"entra no equipamento\" was literal and reads as going inside the box."
   },
   "pair_qr_label": {
     "status": "machine",
@@ -293,7 +295,8 @@
   },
   "reach_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A setup stage is \"fase\" in the rest of the setup; \"etapa\" is a step."
   },
   "refuse": {
     "status": "machine",

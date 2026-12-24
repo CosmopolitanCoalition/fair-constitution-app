@@ -125,7 +125,8 @@
   },
   "rpk_added_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"È aggiunta e disattivata\" mixes a finished act and a state in one verb."
   },
   "rpk_need_alexa": {
     "status": "machine",
@@ -153,7 +154,8 @@
   },
   "rpk_need_monitoring": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Controllato\" reads as controlled or checked; the device is watched."
   },
   "rpk_need_off": {
     "status": "machine",

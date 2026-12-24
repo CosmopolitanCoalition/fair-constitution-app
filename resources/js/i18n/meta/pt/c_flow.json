@@ -105,7 +105,8 @@
   },
   "add_task_day_no_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"até a concluir\" is unnatural and can be misread."
   },
   "add_task_day_say": {
     "status": "machine",
@@ -645,7 +646,8 @@
   },
   "spoken_loop_date": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A Portuguese date puts the day before the month, with \"de\"."
   },
   "spoken_loop_dictate_empty": {
     "status": "machine",
@@ -1121,7 +1123,8 @@
   },
   "spoken_words_page_tab": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"guia\" is the word for a guide in this app, so \"abre o guia {name}\" would be taken as a tab."
   },
   "spoken_words_page_to": {
     "status": "machine",
@@ -1193,7 +1196,8 @@
   },
   "typed_ballot_page": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sua própria página\" is read as the reader's own page, not the page of the guide."
   },
   "typed_ballot_quiet": {
     "status": "machine",

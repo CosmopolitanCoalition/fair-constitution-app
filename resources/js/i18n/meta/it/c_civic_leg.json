@@ -5,7 +5,8 @@
   },
   "bl_act_dual": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same unnatural phrase \"atto dei due terzi\"."
   },
   "bl_act_ordinary": {
     "status": "machine",
@@ -17,7 +18,8 @@
   },
   "bl_act_super": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Atto dei due terzi\" is unnatural; the act needs a two-thirds majority."
   },
   "bl_answers_challenge": {
     "status": "machine",
@@ -149,7 +151,8 @@
   },
   "bl_needs_dual": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Al suo interno\" had nothing to refer to; the English says inside this place."
   },
   "bl_needs_ordinary": {
     "status": "machine",
@@ -265,7 +268,8 @@
   },
   "cd_meeting_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"È allora nel registro\" is a literal copy of the English."
   },
   "cd_members_title": {
     "status": "machine",
@@ -509,7 +513,8 @@
   },
   "cm_last_run": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one sentence."
   },
   "cm_lost": {
     "status": "machine",
@@ -577,11 +582,13 @@
   },
   "cm_share": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence had two colons and could not be read as a sentence."
   },
   "cm_share_extra": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence had two colons and could not be read as a sentence."
   },
   "cm_share_none": {
     "status": "machine",
@@ -709,7 +716,8 @@
   },
   "em_rail_expiry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Di al massimo\" is wrong Italian, and a time is prolonged."
   },
   "em_rail_first": {
     "status": "machine",
@@ -765,7 +773,8 @@
   },
   "ix_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il luogo più alto\" is read as the place with the highest altitude."
   },
   "ix_chamber": {
     "status": "machine",
@@ -1077,7 +1086,8 @@
   },
   "mr_no_places_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Intorno\" means the neighbouring places, but the enclosing places are meant."
   },
   "mr_no_reps": {
     "status": "machine",
@@ -1181,7 +1191,8 @@
   },
   "ov_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Esecutivi\" does not mean the persons who hold executive office."
   },
   "ov_case": {
     "status": "machine",
@@ -1193,7 +1204,8 @@
   },
   "ov_countback": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button is about filling an empty seat from the last count, which is the settled term countback, not a recount."
   },
   "ov_creation_vote": {
     "status": "machine",
@@ -1325,7 +1337,8 @@
   },
   "ov_office_neutral": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non prende parte\" means does not take part, not takes no side."
   },
   "ov_office_staffed": {
     "status": "machine",
@@ -1493,7 +1506,8 @@
   },
   "pd_review_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se lo fa\" could be read as the court doing its check."
   },
   "pd_review_failed": {
     "status": "machine",
@@ -1801,7 +1815,8 @@
   },
   "sh_districts_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The name is the name of a map, not of a place."
   },
   "sh_intro": {
     "status": "machine",
@@ -1849,7 +1864,8 @@
   },
   "sp_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Office here is the position, not a bureau."
   },
   "sp_call_session": {
     "status": "machine",
@@ -1905,7 +1921,8 @@
   },
   "sp_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non prende parte\" means does not take part, and office here is the position, not a bureau."
   },
   "sp_no_session": {
     "status": "machine",
@@ -1957,11 +1974,13 @@
   },
   "sp_rule_neutral": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non prende parte\" means does not take part, not takes no side."
   },
   "sp_rule_ties": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rompere una parità\" is a literal copy, and the same page says risolvere."
   },
   "sp_speaker": {
     "status": "machine",
@@ -2013,7 +2032,8 @@
   },
   "st_floor_method": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A pluralità\" is not the Italian name of plurality voting."
   },
   "st_floor_range": {
     "status": "machine",

@@ -19,6 +19,6 @@
         "pseudo": "Pseudo-lingua",
         "session_notice_title": "Mondo demo",
         "session_notice_body": "Ogni modifica che fai qui è reale solo per questa sessione. Viene annullata quando esci o quando la sessione termina.",
-        "session_notice_dismiss": "Ignora"
+        "session_notice_dismiss": "Chiudi"
     }
 }

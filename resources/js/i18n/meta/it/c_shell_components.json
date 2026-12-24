@@ -93,11 +93,13 @@
   },
   "dev_assume.assume": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Assumi\" alone reads as hire; the button takes on the identity of a person."
   },
   "dev_assume.assuming": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Assunzione\" reads as hiring."
   },
   "dev_assume.becoming": {
     "status": "machine",
@@ -113,7 +115,8 @@
   },
   "dev_assume.label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Assumi un residente\" means hire a resident."
   },
   "dev_assume.place_placeholder": {
     "status": "machine",
@@ -161,7 +164,8 @@
   },
   "dev_chamber_cast.ballots_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bare \"schede\" is not allowed for ballots, and \"presentate come i membri\" was not clear."
   },
   "dev_chamber_cast.bicameral": {
     "status": "machine",
@@ -185,15 +189,18 @@
   },
   "dev_chamber_cast.file_ballots": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bare \"schede\" is not allowed for ballots, and votes are sent, not filed."
   },
   "dev_chamber_cast.filed_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word for ballots as on the button, and the number of members can be 1."
   },
   "dev_chamber_cast.filing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word for ballots as on the button."
   },
   "dev_chamber_cast.lane_tally": {
     "status": "machine",
@@ -293,7 +300,8 @@
   },
   "dev_clock_controls.col_window": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A window of time is not \"finestra\", which is a window of the screen."
   },
   "dev_clock_controls.cols_summary": {
     "status": "machine",
@@ -517,11 +525,13 @@
   },
   "dev_playtest_panels.summary_assume": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Assumi un residente\" means hire a resident."
   },
   "dev_playtest_panels.summary_chamber": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voto a blocco di una votazione\" is wrong Italian, and bare \"schede\" is not allowed for ballots."
   },
   "dev_playtest_panels.summary_scenarios": {
     "status": "machine",
@@ -801,7 +811,8 @@
   },
   "geodata_flag_queue.scan_running_since": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"dal\" does not fit an inserted time of day."
   },
   "geodata_flag_queue.scanning": {
     "status": "machine",
@@ -809,15 +820,18 @@
   },
   "geodata_flag_queue.sev_critical": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun comes first."
   },
   "geodata_flag_queue.sev_info": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun comes first."
   },
   "geodata_flag_queue.sev_warning": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun comes first."
   },
   "geodata_flag_queue.starting": {
     "status": "machine",
@@ -917,11 +931,13 @@
   },
   "geodata_pull_panel.hold_retries_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: the retries left items unresolved; the Italian said that the retries remain."
   },
   "geodata_pull_panel.idle": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the word goes first."
   },
   "geodata_pull_panel.idle_between_n": {
     "status": "machine",
@@ -973,7 +989,8 @@
   },
   "geodata_pull_panel.n_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the word goes first."
   },
   "geodata_pull_panel.n_review": {
     "status": "machine",
@@ -1053,7 +1070,8 @@
   },
   "geodata_pull_panel.review_chip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This marks a state, not a command, and the file uses \"da rivedere\" for it elsewhere."
   },
   "geodata_pull_panel.review_then_continue": {
     "status": "machine",
@@ -1105,7 +1123,8 @@
   },
   "geodata_pull_panel.wb_building": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ingestion is \"acquisizione\" in this file, and the first words did not say that work is under way."
   },
   "geodata_pull_panel.wb_complete": {
     "status": "machine",
@@ -1117,7 +1136,8 @@
   },
   "geodata_pull_panel.wb_gate_refusals": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "geodata_pull_panel.wb_legislatures": {
     "status": "machine",
@@ -1125,11 +1145,13 @@
   },
   "geodata_pull_panel.wb_missing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the word goes first."
   },
   "geodata_pull_panel.wb_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes the bootstrap board (commissione), like \"mancante\", so it is feminine singular."
   },
   "geodata_pull_panel.wb_stamped": {
     "status": "machine",
@@ -1137,11 +1159,13 @@
   },
   "geodata_pull_panel.wb_uncovered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the word goes first."
   },
   "geodata_pull_panel.wb_unstamped": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the word goes first."
   },
   "geodata_pull_panel.workers": {
     "status": "machine",
@@ -1181,7 +1205,8 @@
   },
   "geodata_repair_modal.child_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English allows one child, so the noun goes first."
   },
   "geodata_repair_modal.confirm_label": {
     "status": "machine",
@@ -1325,7 +1350,8 @@
   },
   "geodata_repair_modal.title_merge_chain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: the chain consists of same-space rows; it is not merged into the same space."
   },
   "geodata_repair_modal.title_prune": {
     "status": "machine",
@@ -1445,7 +1471,8 @@
   },
   "setup_stepper.step_6": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the name of a setup step, and the other steps are nouns."
   },
   "tour_bar.all_steps": {
     "status": "machine",

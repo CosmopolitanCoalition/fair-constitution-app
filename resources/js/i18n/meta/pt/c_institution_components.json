@@ -97,7 +97,8 @@
   },
   "art4_section5_tracker.applied_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"editado\" agreed in gender with an inserted name"
   },
   "art4_section5_tracker.applied_title": {
     "status": "machine",
@@ -125,7 +126,8 @@
   },
   "art4_section5_tracker.determination": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the label over the choice contradiction or no contradiction; \"Determinação\" reads as an order or as willpower"
   },
   "art4_section5_tracker.diff_as_edited": {
     "status": "machine",
@@ -145,7 +147,8 @@
   },
   "art4_section5_tracker.enforce_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o caminho que resolva\" has no object and is a literal phrase"
   },
   "art4_section5_tracker.executive_actions": {
     "status": "machine",
@@ -602,7 +605,8 @@
   },
   "constituent_consent_panel.body_vote_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"da jurisdição integrante\" after \"cada\" reads as several legislatures of one jurisdiction"
   },
   "constituent_consent_panel.both_cleared": {
     "status": "machine",
@@ -646,7 +650,8 @@
   },
   "constituent_consent_panel.more": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"+ {n} mais\" says \"more\" twice"
   },
   "constituent_consent_panel.open_both": {
     "status": "machine",
@@ -754,7 +759,8 @@
   },
   "department_card.status_reporting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Em relatórios\" is not a natural status"
   },
   "department_card.workers": {
     "status": "machine",
@@ -846,7 +852,8 @@
   },
   "judicial_nominations.constituent_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"maioria simples\" means a majority of those present, which contradicts all serving members"
   },
   "judicial_nominations.decisions_title": {
     "status": "machine",
@@ -926,7 +933,8 @@
   },
   "judicial_nominations.nominee_pager": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pessoas para juiz\" is incomplete"
   },
   "judicial_nominations.proposal_adopted": {
     "status": "machine",
@@ -1018,7 +1026,8 @@
   },
   "judicial_nominations.selected_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Selecionado\" agreed in gender with an inserted name, which can be a person or a committee"
   },
   "judicial_nominations.selected_person": {
     "status": "machine",
@@ -1042,7 +1051,8 @@
   },
   "juror_screening.clean_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without a subject it is not clear who remains in the pool"
   },
   "juror_screening.clean_title": {
     "status": "machine",
@@ -1142,7 +1152,8 @@
   },
   "ownership_panel.cgc_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ledger\" was left in English; the same file says \"conforme implementado (livro de registro ...)\""
   },
   "ownership_panel.cgc_structure": {
     "status": "machine",
@@ -1254,7 +1265,8 @@
   },
   "panel_table.res_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the judge joins the panel for this case; \"Empossado\" means sworn into office"
   },
   "phase_banner.frozen_cutoff": {
     "status": "machine",
@@ -1286,7 +1298,8 @@
   },
   "phase_banner.rank_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a link that acts takes the infinitive, as \"acompanhar a contagem\" in the same banner"
   },
   "phase_banner.reg_closed_title": {
     "status": "machine",
@@ -1362,7 +1375,8 @@
   },
   "seat_map.kind_type_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same phrase as \"Tipo A · distribuído pela população\" in this file"
   },
   "seat_map.kind_type_b": {
     "status": "machine",

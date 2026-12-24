@@ -97,7 +97,8 @@
   },
   "nature.structural.hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aja sobre isto\" is a literal phrase that is not natural Portuguese"
   },
   "nature.structural.text": {
     "status": "machine",

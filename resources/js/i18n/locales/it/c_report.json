@@ -1,10 +1,10 @@
 {
-  "file_private": "Presenta in privato a questa istanza",
+  "file_private": "Invia in privato a questa istanza",
   "github_notice": "Le segnalazioni sul software si possono aprire su GitHub per gli sviluppatori. Controllerai e invierai la segnalazione lì con un account GitHub. Le segnalazioni su GitHub possono essere pubbliche: includi solo dettagli sul software, non messaggi privati, password o informazioni personali.",
   "guest_edit": "Puoi scrivere la tua segnalazione qui sotto. Per inviarla in privato a questa istanza, accedi con il pulsante qui sotto; la tua bozza tornerà con te.",
   "long_report": "Copia questi dettagli prima di aprire GitHub",
   "long_report_hint": "Questa segnalazione è troppo lunga per un link precompilato. Seleziona e copia tutti questi dettagli, poi incollali nella descrizione della segnalazione su GitHub. La segnalazione completa è conservata qui.",
   "open_github": "Apri segnalazione su GitHub",
-  "sign_in_private": "Accedi per presentare in privato",
+  "sign_in_private": "Accedi per inviare in privato",
   "storage_unavailable": "Il browser non ha potuto conservare questa bozza per l'accesso. Copia la segnalazione prima di usare il link Accedi in alto nella pagina."
 }

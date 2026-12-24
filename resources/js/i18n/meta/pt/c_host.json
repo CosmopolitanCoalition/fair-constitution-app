@@ -74,7 +74,8 @@
   },
   "consent_leg.seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"em seu nome\" can be read as \"in your name\"; the government is meant."
   },
   "gate.blocked": {
     "status": "machine",

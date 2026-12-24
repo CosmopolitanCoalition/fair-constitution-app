@@ -325,7 +325,8 @@
   },
   "cm_offer_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Votre part est le vote\" is a literal phrase, and \"part\" is a share of stock in this app."
   },
   "cm_offer_role": {
     "status": "machine",
@@ -509,7 +510,8 @@
   },
   "pt_b_audit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La commission\" alone means a committee; this is the election board."
   },
   "pt_b_failed": {
     "status": "machine",
@@ -553,11 +555,13 @@
   },
   "pt_board_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La commission\" alone means a committee of the legislature; this is the election board."
   },
   "pt_board_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La population la vote\" is not correct: one does not vote a petition."
   },
   "pt_board_say": {
     "status": "machine",
@@ -577,7 +581,8 @@
   },
   "pt_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same heading earlier in this file has this wording."
   },
   "pt_check_lede": {
     "status": "machine",
@@ -589,7 +594,8 @@
   },
   "pt_check_secret_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Action publique\" is a criminal prosecution in French law."
   },
   "pt_check_secret_b": {
     "status": "machine",
@@ -613,7 +619,8 @@
   },
   "pt_check_who_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De son lieu\" does not show whose place it is."
   },
   "pt_check_who_b": {
     "status": "machine",
@@ -669,7 +676,8 @@
   },
   "pt_n_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constitution keeps its capital letter."
   },
   "pt_name": {
     "status": "machine",
@@ -681,7 +689,8 @@
   },
   "pt_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dans {place}\" is wrong with most place names, and a petition collects signatures."
   },
   "pt_other_signed": {
     "status": "machine",
@@ -697,7 +706,8 @@
   },
   "pt_public_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Acte public\" is a notarial deed; what a person does is \"action\", and the ballot is \"bulletin de vote\"."
   },
   "pt_public_lede": {
     "status": "machine",
@@ -781,7 +791,8 @@
   },
   "pt_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"S'engage vers un vote\" is not French usage."
   },
   "pt_what_say": {
     "status": "machine",
@@ -809,7 +820,8 @@
   },
   "sc_after_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app closes a sitting with \"lever la séance\"."
   },
   "sc_after_say": {
     "status": "machine",
@@ -829,7 +841,8 @@
   },
   "sc_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same heading as in the other guides of this page."
   },
   "sc_check_lede": {
     "status": "machine",
@@ -841,7 +854,8 @@
   },
   "sc_check_publish_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same clerk of the assembly, not a court clerk."
   },
   "sc_check_publish_q": {
     "status": "machine",
@@ -857,7 +871,8 @@
   },
   "sc_check_source_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same clerk of the assembly, not a court clerk."
   },
   "sc_check_source_q": {
     "status": "machine",
@@ -893,7 +908,8 @@
   },
   "sc_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In most countries \"greffier\" is a court clerk; this person keeps the minutes of an assembly."
   },
   "sc_offer_role": {
     "status": "machine",
@@ -945,7 +961,8 @@
   },
   "sit_next_close": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app closes a sitting with \"lever la séance\"."
   },
   "sit_next_count": {
     "status": "machine",
@@ -1089,11 +1106,13 @@
   },
   "sm_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same heading as in the other guides of this page."
   },
   "sm_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Page de session\" reads as a login session; the page is called \"page des séances\" elsewhere."
   },
   "sm_check_order_a": {
     "status": "machine",
@@ -1113,7 +1132,8 @@
   },
   "sm_check_present_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In most countries \"greffier\" is a court clerk; this person keeps the minutes of an assembly."
   },
   "sm_check_present_q": {
     "status": "machine",
@@ -1193,7 +1213,8 @@
   },
   "sm_other_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other sittings and committee guides of this page say \"a voté pour\"."
   },
   "sm_present_button": {
     "status": "machine",
@@ -1205,7 +1226,8 @@
   },
   "sm_present_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One does not \"déposer\" a presence."
   },
   "sm_present_say": {
     "status": "machine",
@@ -1233,7 +1255,8 @@
   },
   "sm_speak_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voici la parole\" has no meaning in French."
   },
   "sm_title": {
     "status": "machine",
@@ -1521,7 +1544,8 @@
   },
   "sp_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous présidez l'assemblée de la chambre\" loses the settled title of Speaker and reads badly."
   },
   "sp_open_button": {
     "status": "machine",

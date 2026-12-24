@@ -1,10 +1,10 @@
 {
   "android_install": "Sur Android, ou avec Chrome et Edge sur ordinateur, ouvrez le menu du navigateur et choisissez Installer l'application. Si elle est déjà installée, choisissez Ouvrir dans l'application.",
   "browser_controls": "Ces réglages de l'application ne peuvent pas passer outre les autorisations du navigateur ou du système d'exploitation. Pour retirer une autorisation du navigateur, utilisez les réglages du site à côté de l'adresse, ou les paramètres système de l'application installée. La déconnexion désactive les notifications enregistrées dans cette session.",
-  "clock_lead": "Me le rappeler avant",
+  "clock_lead": "Délai du rappel avant l'échéance",
   "clock_place": "Lieu",
   "clock_residency": "Confirmez votre domicile pour choisir un lieu pour les rappels d'échéance.",
-  "clock_scope": "Les rappels portent sur la prochaine échéance prévue dans ce lieu : élection, réunion, pouvoir d'urgence ou allocation civique. Les vérifications ont lieu chaque minute. Elles n'incluent pas les échéances d'affaires privées et ne changent pas le moment où une horloge se déclenche.",
+  "clock_scope": "Les rappels portent sur la prochaine échéance prévue dans ce lieu : élection, réunion, pouvoir d'urgence ou allocation civique. Les vérifications ont lieu chaque minute. Elles n'incluent pas les échéances privées des affaires en justice et ne changent pas le moment où une horloge se déclenche.",
   "clocks": "Les échéances civiques à venir",
   "day": "1 jour",
   "device_number": "Appareil {n}",
@@ -24,7 +24,7 @@
   "location_body": "Partagez votre position pour trouver votre domicile sur la carte ou vous signaler sur place. C'est toujours vous qui choisissez et confirmez votre domicile. Il n'y a aucun suivi de position continu ou en arrière-plan. Vous pouvez aussi sélectionner votre domicile à la main.",
   "location_denied": "La position est bloquée. Modifiez l'autorisation de position de ce site dans les paramètres du navigateur ou de l'appareil, puis réessayez. Vous pouvez toujours choisir votre domicile sur la carte.",
   "location_enable": "Autoriser / vérifier la position",
-  "location_ready": "La position fonctionne. Ouvrez la résidence pour trouver et confirmer votre domicile. Cette vérification n'a ni envoyé ni enregistré vos coordonnées.",
+  "location_ready": "La localisation fonctionne. Ouvrez la page Résidence pour trouver et confirmer votre domicile. Cette vérification n'a ni envoyé ni enregistré vos coordonnées.",
   "location_stop": "Ne plus utiliser la position dans cette application",
   "location_stopped": "Les demandes de position sont désactivées dans cette application sur cet appareil. La sélection manuelle sur la carte fonctionne toujours.",
   "location_title": "Position pour la résidence",
@@ -52,5 +52,5 @@
   "test": "M'envoyer une notification d'essai",
   "test_queued": "Essai mis en file d'attente. Il arrive normalement en moins d'une minute ; la réception dépend aussi des paramètres de votre navigateur et de votre appareil.",
   "this_device": "Cet appareil",
-  "worker_wait": "La prise en charge en arrière-plan de l'application est encore en cours de démarrage. Rechargez cette page et réessayez."
+  "worker_wait": "Le fonctionnement en arrière-plan de l'application est encore en cours de démarrage. Rechargez cette page et réessayez."
 }

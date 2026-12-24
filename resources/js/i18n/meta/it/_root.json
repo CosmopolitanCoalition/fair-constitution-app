@@ -25,7 +25,8 @@
   },
   "demo.session_notice_dismiss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the button closes the notice, \"Ignora\" says to disregard it"
   },
   "demo.session_notice_title": {
     "status": "machine",

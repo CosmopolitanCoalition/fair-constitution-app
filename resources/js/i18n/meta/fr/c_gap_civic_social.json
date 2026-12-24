@@ -201,7 +201,8 @@
   },
   "person_profile.frozen_cutoff": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the cutoff is a moment in time; 'seuil' is already the finalist line on this page"
   },
   "person_profile.full_race_rank": {
     "status": "machine",
@@ -225,7 +226,8 @@
   },
   "person_profile.keep_running": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Continuer la course' reads as a foot race; the button keeps the candidacy"
   },
   "person_profile.loading_section": {
     "status": "machine",
@@ -329,7 +331,8 @@
   },
   "person_profile.published_record_pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the section is named 'Documents publiés', so its page label uses the same word"
   },
   "person_profile.published_records": {
     "status": "machine",
@@ -337,7 +340,8 @@
   },
   "person_profile.race_meta": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'avancent' is a literal rendering of advance"
   },
   "person_profile.rank_inside_top": {
     "status": "machine",
@@ -473,7 +477,8 @@
   },
   "person_profile.visibility_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'vos nombres' alone has no meaning; these are the follow counts"
   },
   "person_profile.visible_only_to_you": {
     "status": "machine",
@@ -497,7 +502,8 @@
   },
   "person_profile.withdrawal_window": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the cutoff is a moment in time, not the finalist line"
   },
   "person_profile.withdrawing": {
     "status": "machine",
@@ -517,7 +523,8 @@
   },
   "person_profile.you_endorse_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'publiquement au registre' is not natural French and the settled term is registre public"
   },
   "person_profile.your_endorsement": {
     "status": "machine",

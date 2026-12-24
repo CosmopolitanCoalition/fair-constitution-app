@@ -17,7 +17,8 @@
   },
   "ce_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ver\" loses the sense of a check; the other guides say \"Confira o que aprendeu\"."
   },
   "ce_check_lede": {
     "status": "machine",
@@ -201,7 +202,8 @@
   },
   "hi_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ver\" loses the sense of a check; the other guides say \"Confira o que aprendeu\"."
   },
   "hi_check_lede": {
     "status": "machine",
@@ -305,7 +307,8 @@
   },
   "hi_link_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The passive \"O envio é feito por você\" reads as a statement of fact, not as a task for the reader."
   },
   "hi_not_made_h": {
     "status": "machine",
@@ -373,7 +376,8 @@
   },
   "hi_shares_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'correio' is the postal service; the page says e-mail elsewhere."
   },
   "hi_shares_say": {
     "status": "machine",
@@ -433,7 +437,8 @@
   },
   "ps_check_approve_q": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'se aprova' is impersonal and does not fit the answers in the first person."
   },
   "ps_check_code_always": {
     "status": "machine",
@@ -449,7 +454,8 @@
   },
   "ps_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same title is 'Confira o que aprendeu' in the other guides."
   },
   "ps_check_lede": {
     "status": "machine",
@@ -461,7 +467,8 @@
   },
   "ps_check_password_q": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Digita-se' is impersonal and does not fit the answers in the first person."
   },
   "ps_check_password_yes": {
     "status": "machine",
@@ -497,7 +504,8 @@
   },
   "ps_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without a subject it is not clear who 'pode fazer'."
   },
   "ps_not_paired_h": {
     "status": "machine",
@@ -537,7 +545,8 @@
   },
   "ps_paired_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'A tela entra sozinha' does not say that it signs in."
   },
   "ps_paired_say": {
     "status": "machine",
@@ -629,7 +638,8 @@
   },
   "rt_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same title is 'Confira o que aprendeu' in the other guides."
   },
   "rt_check_lede": {
     "status": "machine",

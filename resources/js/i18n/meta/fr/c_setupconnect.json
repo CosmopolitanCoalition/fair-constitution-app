@@ -177,7 +177,8 @@
   },
   "def_money": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vont directement à vous\" is an unnatural literal phrase, and the same sentence elsewhere uses this wording"
   },
   "def_previews_off": {
     "status": "machine",
@@ -189,7 +190,8 @@
   },
   "def_private": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous seul\" shows the gender of the reader"
   },
   "def_profile_findable_off": {
     "status": "machine",
@@ -221,7 +223,8 @@
   },
   "def_sharing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the link is the approved connection between boxes, so liaison, not a web address"
   },
   "def_text_size": {
     "status": "machine",
@@ -293,7 +296,8 @@
   },
   "kind_denon": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a receiver is an ampli-tuner, not a plain amplifier"
   },
   "kind_home_assistant": {
     "status": "machine",
@@ -409,7 +413,8 @@
   },
   "part_no_account_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ceux-ci\" has no noun to refer to; the page above speaks of cards (feminine)"
   },
   "part_no_account_t": {
     "status": "machine",
@@ -437,7 +442,8 @@
   },
   "reach_ask": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without \"pouvoir\" the question asks if they are obliged to reach it"
   },
   "reach_first": {
     "status": "machine",

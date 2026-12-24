@@ -29,7 +29,8 @@
   },
   "demo_activity_vote_held": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Contrari\" does not agree when the number is 1 and does not match \"a favore\"."
   },
   "demo_days_ago": {
     "status": "machine",
@@ -65,7 +66,8 @@
   },
   "demo_dept_housing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dell'abitazione\" reads as the department of the home, and the minister of the same demo has \"edilizia abitativa\"."
   },
   "demo_dept_justice": {
     "status": "machine",
@@ -97,7 +99,8 @@
   },
   "demo_home_no_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The heading of the same page calls it \"Demo di presentazione\"."
   },
   "demo_home_real_legislature": {
     "status": "machine",

@@ -25,7 +25,8 @@
   },
   "bg_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"relief\" means terrain height, the English says land"
   },
   "bg_none": {
     "status": "machine",
@@ -173,7 +174,8 @@
   },
   "dl_go_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la fin de ceci\" is unnatural and unclear"
   },
   "dl_halt": {
     "status": "machine",
@@ -333,11 +335,13 @@
   },
   "films_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constitution keeps its capital"
   },
   "films_skip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ignorer\" means to disregard, and the setup pages name this button Passer"
   },
   "films_skip_note": {
     "status": "machine",
@@ -345,7 +349,8 @@
   },
   "films_stream": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"diffuser\" means to broadcast, here the person watches the films"
   },
   "films_stream_note": {
     "status": "machine",
@@ -457,7 +462,8 @@
   },
   "where_linked_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"les lit de là-bas\" is not natural French"
   },
   "where_small": {
     "status": "machine",

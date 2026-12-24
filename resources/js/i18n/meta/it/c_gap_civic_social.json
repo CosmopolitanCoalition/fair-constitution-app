@@ -201,7 +201,8 @@
   },
   "person_profile.frozen_cutoff": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The cutoff is a moment in time; \"soglia\" is already the word for the finalist line."
   },
   "person_profile.full_race_rank": {
     "status": "machine",
@@ -225,7 +226,8 @@
   },
   "person_profile.keep_running": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Continua a candidarti\" says to run again and again; the button keeps the present candidacy."
   },
   "person_profile.loading_section": {
     "status": "machine",
@@ -237,11 +239,13 @@
   },
   "person_profile.message": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button acts and needs a verb, as in \"Accedi per scrivere\"."
   },
   "person_profile.meter_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A part of a total takes \"su\", not \"di\"."
   },
   "person_profile.my_record": {
     "status": "machine",
@@ -329,11 +333,13 @@
   },
   "person_profile.published_record_pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registri\" means registers; these are the published documents, as named elsewhere on this page."
   },
   "person_profile.published_records": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registri\" means registers; these are the published documents, as named elsewhere on this page."
   },
   "person_profile.race_meta": {
     "status": "machine",
@@ -345,7 +351,8 @@
   },
   "person_profile.rank_of": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A rank out of a total takes \"su\", not \"di\"."
   },
   "person_profile.read_published_text": {
     "status": "machine",
@@ -361,7 +368,8 @@
   },
   "person_profile.record_rides_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Viaggia insieme\" is a literal phrase with no sense in Italian."
   },
   "person_profile.record_self_gloss": {
     "status": "machine",
@@ -489,7 +497,8 @@
   },
   "person_profile.withdraw_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The bare infinitive question is not natural and the second sentence had no subject."
   },
   "person_profile.withdraw_my_endorsement": {
     "status": "machine",
@@ -497,7 +506,8 @@
   },
   "person_profile.withdrawal_window": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The cutoff is a moment in time; \"soglia\" is the finalist line."
   },
   "person_profile.withdrawing": {
     "status": "machine",

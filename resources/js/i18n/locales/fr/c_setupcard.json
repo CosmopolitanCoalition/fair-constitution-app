@@ -24,7 +24,7 @@
   "stage_saved": "Enregistré.",
   "stage_set_once": "Ce réglage se fait une seule fois. Il ne peut pas être changé ici.",
   "stage_state": "État : {state}",
-  "stage_task_no_page": "La page de cette tâche n'est pas encore prête. Rien ne démarre d'ici.",
+  "stage_task_no_page": "La page de cette tâche n'est pas encore prête. Rien ne démarre depuis cette page.",
   "stage_value": "Votre réponse : {value}",
   "state_done": "Terminé",
   "state_not_started": "Pas commencé",

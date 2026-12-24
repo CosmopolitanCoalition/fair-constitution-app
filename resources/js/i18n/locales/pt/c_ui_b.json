@@ -4,7 +4,7 @@
   "law_diff.removed": "removido: ",
   "planned_banner.default_body": "Esta parte do mundo é desenhada antes de ser construída. Nada aqui está no ar ainda, e não há dinheiro real em lugar nenhum.",
   "planned_banner.title": "Planejado: uma prévia.",
-  "selection_identity.aria_org": "Registro de organização de {name}, referência {id}",
+  "selection_identity.aria_org": "Registro da organização {name}, referência {id}",
   "selection_identity.aria_profile": "Perfil público de {name}, referência {id}",
   "selection_identity.org_reference": "Referência da organização:",
   "selection_identity.organization_record": "Registro da organização",

@@ -49,15 +49,18 @@
   },
   "court_accept_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file says \"juízes em exercício\" for seated judges."
   },
   "court_call_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "court_call_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "court_call_lede": {
     "status": "machine",
@@ -65,11 +68,13 @@
   },
   "court_call_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "court_case": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Portuguese text uses curly quotation marks."
   },
   "court_case_h": {
     "status": "machine",
@@ -133,7 +138,8 @@
   },
   "court_check_witness_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "court_check_witness_b": {
     "status": "machine",
@@ -169,11 +175,13 @@
   },
   "court_decided_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text shows the present state of the case; the literal phrase identifies a case instead."
   },
   "court_decided_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same literal phrase for the present state of the case."
   },
   "court_deliberate_button": {
     "status": "machine",
@@ -213,7 +221,8 @@
   },
   "court_fl_next_call": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "court_fl_next_hear": {
     "status": "machine",
@@ -229,7 +238,8 @@
   },
   "court_fl_not_presiding": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "court_fl_stand": {
     "status": "machine",
@@ -245,7 +255,8 @@
   },
   "court_fl_you_preside": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "court_intake_formed": {
     "status": "machine",
@@ -261,7 +272,8 @@
   },
   "court_intake_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The screen before says \"Fase\", so the same word is needed."
   },
   "court_intake_new": {
     "status": "machine",
@@ -269,7 +281,8 @@
   },
   "court_intake_new_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The screen says \"Fase: apresentado\", and \"A etapa é apresentado\" does not agree."
   },
   "court_intake_say": {
     "status": "machine",
@@ -301,7 +314,8 @@
   },
   "court_motion_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The answers to this step say \"ordem\" for what the motion asks for."
   },
   "court_motion_now_h": {
     "status": "machine",
@@ -333,7 +347,8 @@
   },
   "court_next_decided": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"parecer\" is the advice of an expert, not the written opinion of a court."
   },
   "court_next_deliberation": {
     "status": "machine",
@@ -753,7 +768,8 @@
   },
   "court_witness_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chama a testemunha ao banco\" is a literal phrase that reads as a bank or a bench."
   },
   "gate_practice": {
     "status": "machine",
@@ -853,7 +869,8 @@
   },
   "leg_check_short_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A votação aprova\" lacks an object and is not a result."
   },
   "leg_check_short_q": {
     "status": "machine",
@@ -869,11 +886,13 @@
   },
   "leg_check_two_q": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A \"pergunta\" is not passed; the thing voted on is a proposal."
   },
   "leg_floor_bill": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question before a chamber is a proposal to vote on, not a \"pergunta\"."
   },
   "leg_floor_cast_already": {
     "status": "machine",
@@ -889,11 +908,13 @@
   },
   "leg_floor_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question before a chamber is a proposal to vote on, not a \"pergunta\"."
   },
   "leg_floor_motion": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question before a chamber is a proposal to vote on, not a \"pergunta\"."
   },
   "leg_floor_no_session": {
     "status": "machine",
@@ -909,7 +930,8 @@
   },
   "leg_floor_other": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question before a chamber is a proposal to vote on, not a \"pergunta\"."
   },
   "leg_floor_place": {
     "status": "machine",
@@ -917,7 +939,8 @@
   },
   "leg_floor_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question before a chamber is a proposal to vote on, not a \"pergunta\"."
   },
   "leg_floor_seat_no": {
     "status": "machine",
@@ -937,11 +960,13 @@
   },
   "leg_lane_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"distrito eleitoral\", and \"por distritos\" reads as \"divided by districts\"."
   },
   "leg_lane_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"jurisdição integrante\"."
   },
   "leg_launch": {
     "status": "machine",
@@ -1017,7 +1042,8 @@
   },
   "leg_r_adopted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A \"pergunta\" is not passed; the thing voted on is a proposal."
   },
   "leg_r_bill_failed": {
     "status": "machine",
@@ -1073,7 +1099,8 @@
   },
   "leg_r_two": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A \"pergunta\" is not passed; the thing voted on is a proposal."
   },
   "leg_r_voted_down": {
     "status": "machine",
@@ -1085,7 +1112,8 @@
   },
   "leg_refused_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"É aqui que está a sua situação\" is unnatural, and the same sentence later in the file is right."
   },
   "leg_refused_say": {
     "status": "machine",
@@ -1185,7 +1213,8 @@
   },
   "leg_value_opt_no_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A chamber votes on a proposal; one does not oppose a \"pergunta\"."
   },
   "leg_value_opt_yes": {
     "status": "machine",
@@ -1193,7 +1222,8 @@
   },
   "leg_value_opt_yes_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A chamber votes on a proposal; one does not support a \"pergunta\"."
   },
   "leg_value_ranked": {
     "status": "machine",

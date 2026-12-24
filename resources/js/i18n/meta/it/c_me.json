@@ -133,7 +133,8 @@
   },
   "aud_classes_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tipo di cosa\" is a literal phrase that Italian does not use here."
   },
   "aud_fields_none": {
     "status": "machine",
@@ -161,7 +162,8 @@
   },
   "aud_shared_none_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ti apre un tipo di cosa\" is literal and hard to understand."
   },
   "bv_how_back": {
     "status": "machine",
@@ -213,7 +215,8 @@
   },
   "cal_changed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The confirmation of a finished change needs the passato prossimo."
   },
   "cal_earlier_day": {
     "status": "machine",
@@ -481,7 +484,8 @@
   },
   "jv_usage": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The separator was a broken character pair instead of the middle dot."
   },
   "la_chip_closed": {
     "status": "machine",
@@ -553,11 +557,13 @@
   },
   "md_empty_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A videoteca holds only films; this one holds music and photos too."
   },
   "md_error_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A videoteca holds only films; same term as the other lines of this page."
   },
   "md_kind_audio": {
     "status": "machine",
@@ -597,7 +603,8 @@
   },
   "md_root": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This library also holds music and photos, so \"videoteca\" is wrong here."
   },
   "md_view": {
     "status": "machine",
@@ -825,7 +832,8 @@
   },
   "rel_linked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Collegati\" alone reads as the command \"connect\", but this is a state."
   },
   "rel_needs_answer": {
     "status": "machine",
@@ -969,7 +977,8 @@
   },
   "svc_answer_ok": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ha eseguito\" needs an object, so the sentence was incomplete."
   },
   "svc_find_clear": {
     "status": "machine",
@@ -989,7 +998,8 @@
   },
   "task_changed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The confirmation of a finished change needs the passato prossimo."
   },
   "task_done": {
     "status": "machine",
@@ -1105,7 +1115,8 @@
   },
   "wal_kind_dues": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bare \"Quote\" reads as shares or parts; these are membership dues."
   },
   "wal_kind_grant": {
     "status": "machine",
@@ -1161,7 +1172,8 @@
   },
   "wal_origin_imported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Portato dentro\" is a literal phrase; the place is the imported origin of an item."
   },
   "wal_origin_local": {
     "status": "machine",

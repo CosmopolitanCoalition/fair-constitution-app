@@ -505,7 +505,8 @@
   },
   "cand_endorse_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Résident de la course\" is a literal phrase with no meaning in French."
   },
   "cand_endorse_say": {
     "status": "machine",
@@ -549,23 +550,28 @@
   },
   "cand_mine_defeated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_elected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_finalist": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_in_pool": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_non_finalist": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_none": {
     "status": "machine",
@@ -581,19 +587,23 @@
   },
   "cand_mine_registered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_rejected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_validated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_mine_withdrawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_not_h": {
     "status": "machine",
@@ -609,7 +619,8 @@
   },
   "cand_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "cand_office_closes": {
     "status": "machine",
@@ -953,7 +964,8 @@
   },
   "res_home_waiting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au lieu\" reads as instead."
   },
   "res_home_where": {
     "status": "machine",
@@ -1117,7 +1129,8 @@
   },
   "res_state_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A réuni ses jours, au lieu\" was not natural, and \"au lieu\" reads as instead."
   },
   "res_state_waiting": {
     "status": "machine",

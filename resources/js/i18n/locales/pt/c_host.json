@@ -17,7 +17,7 @@
   "col.state": "Estado",
   "col.what": "O que faz",
   "consent_leg.operator": "Ainda não há governo instalado neste âmbito: o consentimento passa pelo medidor A, o conselho de operadores.",
-  "consent_leg.seated": "Há um governo instalado neste âmbito: o medidor B detém o consentimento, e o conselho de operadores não pode mais atestar em seu nome.",
+  "consent_leg.seated": "Há um governo instalado neste âmbito: o medidor B detém o consentimento, e o conselho de operadores não pode mais atestar em nome dele.",
   "gate.blocked": "Bloqueado",
   "gate.todo": "A fazer",
   "intro": "Verifique se este host está pronto, gerencie seus serviços e conecte-o a outros hosts.",

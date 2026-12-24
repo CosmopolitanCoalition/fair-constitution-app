@@ -65,7 +65,8 @@
   },
   "adv_case_not_registered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"os seus documentos apresentados\" speaks of documents already filed."
   },
   "adv_case_open": {
     "status": "machine",
@@ -185,11 +186,13 @@
   },
   "adv_gate_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Antes do seu primeiro documento apresentado\" is an unnatural literal phrase."
   },
   "adv_gate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal text was unnatural and had broken sentences."
   },
   "adv_gate_lesson_done": {
     "status": "machine",
@@ -197,7 +200,8 @@
   },
   "adv_gate_lesson_needed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seus documentos apresentados exigem\" speaks of documents already filed."
   },
   "adv_gate_lesson_none": {
     "status": "machine",
@@ -225,7 +229,8 @@
   },
   "adv_gate_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"antes do primeiro documento apresentado\" is an unnatural literal phrase."
   },
   "adv_launch": {
     "status": "machine",
@@ -349,7 +354,8 @@
   },
   "adv_q_lesson_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Antes do primeiro documento apresentado\" is an unnatural literal phrase."
   },
   "adv_q_lesson_registration": {
     "status": "machine",
@@ -549,11 +555,13 @@
   },
   "cand_mine_defeated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Não houve a sua eleição\" reads as if no election was held."
   },
   "cand_mine_elected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Houve a sua eleição\" is not natural Portuguese and hides the result."
   },
   "cand_mine_finalist": {
     "status": "machine",
@@ -805,7 +813,8 @@
   },
   "ch_home": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same guide says \"residência\" for the declared home, and \"casa\" is the word for household."
   },
   "ch_learn": {
     "status": "machine",
@@ -985,11 +994,13 @@
   },
   "res_place_chosen": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same guide says \"residência\" for the declared home."
   },
   "res_place_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same guide says \"residência\" for the declared home."
   },
   "res_place_in": {
     "status": "machine",
@@ -1009,7 +1020,8 @@
   },
   "res_place_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same guide says \"residência\" for the declared home."
   },
   "res_place_search": {
     "status": "machine",
@@ -1085,7 +1097,8 @@
   },
   "res_rule_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The passive \"é confirmada por você\" is unnatural."
   },
   "res_rule_h": {
     "status": "machine",

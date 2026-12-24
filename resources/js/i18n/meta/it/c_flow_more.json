@@ -1,7 +1,8 @@
 {
   "ch_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step belongs to the guide on a department's governors, so the board is not the election board."
   },
   "ch_chamber": {
     "status": "machine",
@@ -49,7 +50,8 @@
   },
   "ch_question": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the referendum guide, where the question is \"quesito\" in every text."
   },
   "ch_rank": {
     "status": "machine",
@@ -165,7 +167,8 @@
   },
   "cp_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The clipped word order was not a correct sentence."
   },
   "cp_oath_button": {
     "status": "machine",
@@ -177,7 +180,8 @@
   },
   "cp_oath_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"d'ufficio\" means automatically or ex officio, not of office"
   },
   "cp_oath_say": {
     "status": "machine",
@@ -269,7 +273,8 @@
   },
   "cp_seat_tie": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"questo seggio di quanti ne avesse\" had no meaning."
   },
   "cp_share": {
     "status": "machine",
@@ -293,7 +298,8 @@
   },
   "cp_training_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"atti aperti\" does not say that the person may already act"
   },
   "cp_training_open": {
     "status": "machine",
@@ -313,7 +319,8 @@
   },
   "cp_unranked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Choices cannot be \"piene\", and \"più posto\" was literal."
   },
   "cp_wait": {
     "status": "machine",
@@ -405,7 +412,8 @@
   },
   "em_chamber_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A yes vote is \"voto favorevole\", not \"voto sì\"."
   },
   "em_check_h": {
     "status": "machine",
@@ -505,7 +513,8 @@
   },
   "em_lane_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for constituent places is \"giurisdizioni componenti\"."
   },
   "em_lapse_button": {
     "status": "machine",
@@ -545,7 +554,8 @@
   },
   "em_live": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A date takes the article: \"fino al\"."
   },
   "em_move_voted": {
     "status": "machine",
@@ -553,7 +563,8 @@
   },
   "em_need": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A yes vote is \"voto favorevole\", not \"voto sì\"."
   },
   "em_next_end": {
     "status": "machine",
@@ -593,7 +604,8 @@
   },
   "em_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The clipped word order was not a correct sentence."
   },
   "em_offer_role": {
     "status": "machine",
@@ -681,7 +693,8 @@
   },
   "em_renew_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A yes vote is \"voto favorevole\", not \"voto sì\"."
   },
   "em_renew_h": {
     "status": "machine",
@@ -693,7 +706,8 @@
   },
   "em_renew_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A yes vote is \"voto favorevole\", not \"voto sì\"."
   },
   "em_renew_say": {
     "status": "machine",
@@ -785,7 +799,8 @@
   },
   "em_vote_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A yes vote is \"voto favorevole\", not \"voto sì\"."
   },
   "em_vote_h": {
     "status": "machine",
@@ -797,7 +812,8 @@
   },
   "em_vote_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A yes vote is \"voto favorevole\", not \"voto sì\"."
   },
   "em_vote_say": {
     "status": "machine",
@@ -949,7 +965,8 @@
   },
   "gv_people_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"libero per la proposta\" is an unnatural literal phrase"
   },
   "gv_people_some": {
     "status": "machine",
@@ -1253,7 +1270,8 @@
   },
   "hl_remove_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"è a registro\" is not natural Italian"
   },
   "hl_shown_h": {
     "status": "machine",
@@ -1277,7 +1295,8 @@
   },
   "hl_speak_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a registro\" is not natural Italian"
   },
   "hl_speak_say": {
     "status": "machine",
@@ -1297,7 +1316,8 @@
   },
   "hl_threads": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"numero {n}\" reads as the ordinal number of one statement"
   },
   "hl_title": {
     "status": "machine",
@@ -1457,7 +1477,8 @@
   },
   "ps_mine_snapshot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article before the percentage was missing and \"non lo sposta\" was literal."
   },
   "ps_mine_where": {
     "status": "machine",
@@ -1469,7 +1490,8 @@
   },
   "ps_next_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"entrambi\" had no noun to refer to."
   },
   "ps_next_say": {
     "status": "machine",
@@ -1717,7 +1739,8 @@
   },
   "rf_kept_spoken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"è tenuta per\" was a literal phrase that does not work in Italian."
   },
   "rf_launch": {
     "status": "machine",
@@ -1765,7 +1788,8 @@
   },
   "rf_open_until": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A date takes the article: \"fino al\"."
   },
   "rf_out_count": {
     "status": "machine",
@@ -1917,7 +1941,8 @@
   },
   "rf_vote_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votala\" wrongly says to vote on the choice."
   },
   "rf_vote_lost": {
     "status": "machine",
@@ -1941,7 +1966,8 @@
   },
   "rf_vote_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"votala\" wrongly says to vote on the choice."
   },
   "rf_what_h": {
     "status": "machine",
@@ -1973,7 +1999,8 @@
   },
   "src_limit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "standard Italian needs \"non\" after \"a meno che\""
   },
   "src_petition": {
     "status": "machine",

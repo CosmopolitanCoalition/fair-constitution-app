@@ -33,7 +33,8 @@
   },
   "data_chambers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"groupes\" alone does not say which groups"
   },
   "data_downloads": {
     "status": "machine",
@@ -41,7 +42,8 @@
   },
   "data_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the other setup pages call it données communautaires"
   },
   "data_learn": {
     "status": "machine",
@@ -57,11 +59,13 @@
   },
   "data_parked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"partie communauté\" is not correct French"
   },
   "data_parked_link": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the other setup pages call it données communautaires"
   },
   "data_people": {
     "status": "machine",
@@ -73,7 +77,8 @@
   },
   "data_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the other setup pages call it données communautaires"
   },
   "data_running": {
     "status": "machine",
@@ -85,7 +90,8 @@
   },
   "data_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the other setup pages call it données communautaires"
   },
   "home_address": {
     "status": "machine",
@@ -105,7 +111,8 @@
   },
   "home_declare": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ceci\" is unnatural for a place, and the setup list uses this label"
   },
   "home_done": {
     "status": "machine",
@@ -353,7 +360,8 @@
   },
   "rules_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constitution keeps its capital"
   },
   "rules_keep": {
     "status": "machine",
@@ -361,7 +369,8 @@
   },
   "rules_kept": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the other setup pages call it données communautaires"
   },
   "rules_locked": {
     "status": "machine",
@@ -397,7 +406,8 @@
   },
   "stage": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a stage of the setup is phase, étape is a step"
   },
   "walk_calls_off": {
     "status": "machine",
@@ -465,7 +475,8 @@
   },
   "walk_place_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"groupe\" alone does not say which group"
   },
   "walk_place_none": {
     "status": "machine",

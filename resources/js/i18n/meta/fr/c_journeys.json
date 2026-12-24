@@ -49,7 +49,8 @@
   },
   "become-a-resident.step.3.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Passer d'en attente à confirmée\" is ungrammatical without quotes."
   },
   "become-a-resident.step.4.label": {
     "status": "machine",
@@ -209,7 +210,8 @@
   },
   "board-meeting.step.3.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"À tour de rôle\" means that people take turns, not that motions follow each other."
   },
   "board-meeting.step.3.you": {
     "status": "machine",
@@ -253,7 +255,8 @@
   },
   "budget.step.1.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Propose comment dépenser\" is a literal and incorrect construction."
   },
   "budget.step.1.you": {
     "status": "machine",
@@ -325,7 +328,8 @@
   },
   "committee-session.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: a committee hearing is audition publique."
   },
   "committee-session.step.0.label": {
     "status": "machine",
@@ -337,7 +341,8 @@
   },
   "committee-session.step.0.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step above says \"ouvre la séance\" for the same meeting."
   },
   "committee-session.step.1.label": {
     "status": "machine",
@@ -649,7 +654,8 @@
   },
   "election.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous votez celle-ci\" is ungrammatical."
   },
   "form-a-group.earn": {
     "status": "machine",
@@ -721,7 +727,8 @@
   },
   "form-a-group.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same English phrase as the later journeys in this file, which read \"à vous de jouer\"."
   },
   "generic.arc": {
     "status": "machine",
@@ -745,7 +752,8 @@
   },
   "get-started.step.0.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: \"passer une étape\" means to skip it."
   },
   "get-started.title": {
     "status": "machine",
@@ -781,7 +789,8 @@
   },
   "mutual-aid.step.1.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Proposez une offre\" is a pleonasm; French says \"faire une offre\"."
   },
   "mutual-aid.step.2.label": {
     "status": "machine",
@@ -813,7 +822,8 @@
   },
   "mutual-aid.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same phrase as the other journeys in this file."
   },
   "petition-to-referendum.earn": {
     "status": "machine",
@@ -909,7 +919,8 @@
   },
   "petition-to-referendum.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same phrase as the other journeys in this file."
   },
   "public-service.earn": {
     "status": "machine",
@@ -925,7 +936,8 @@
   },
   "public-service.step.0.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Jusqu'à devenir\" attached to the reader, and \"en chambre\" is not the civic sense."
   },
   "public-service.step.1.label": {
     "status": "machine",
@@ -933,11 +945,13 @@
   },
   "public-service.step.1.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Nominate is to propose here; \"désigne\" says that the choice is already made."
   },
   "public-service.step.1.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nomination\" in French is the appointment itself, not the proposal of names."
   },
   "public-service.step.2.label": {
     "status": "machine",
@@ -981,7 +995,8 @@
   },
   "set-up-your-node.step.0.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: \"passer une étape\" means to skip it."
   },
   "set-up-your-node.title": {
     "status": "machine",
@@ -993,19 +1008,23 @@
   },
   "start-org.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same English phrase as the other journeys, which use \"connaît déjà les usages\"."
   },
   "start-org.step.0.label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Enregistrer\" reads as Save; the step labels are nouns and the app says \"inscrire une organisation\"."
   },
   "start-org.step.0.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as in the rest of the app for registering an organization."
   },
   "start-org.step.0.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as in the rest of the app for registering an organization."
   },
   "start-org.step.1.label": {
     "status": "machine",
@@ -1061,11 +1080,13 @@
   },
   "start-org.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as in the rest of the app for registering an organization."
   },
   "stipend-and-tax.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same English phrase as the other journeys in this file."
   },
   "stipend-and-tax.step.0.label": {
     "status": "machine",
@@ -1125,7 +1146,8 @@
   },
   "two-governments.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same English text above reads \"réunion publique\" and \"connaît déjà les usages\"."
   },
   "two-governments.step.0.label": {
     "status": "machine",
@@ -1137,7 +1159,8 @@
   },
   "two-governments.step.0.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Collectivités paires\" reads as even-numbered."
   },
   "two-governments.step.1.label": {
     "status": "machine",
@@ -1145,11 +1168,13 @@
   },
   "two-governments.step.1.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Les deux gouvernements ... de l'autre\" does not agree."
   },
   "two-governments.step.1.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: peer is nœud pair; \"pairs\" alone means people."
   },
   "two-governments.step.2.label": {
     "status": "machine",
@@ -1169,7 +1194,8 @@
   },
   "two-governments.step.3.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Collectivité paire\" reads as even-numbered."
   },
   "two-governments.step.3.you": {
     "status": "machine",

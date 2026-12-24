@@ -97,7 +97,8 @@
   },
   "board.open_leg_browser": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Navegador' is a web browser; this opens a list to browse."
   },
   "board.order_recount": {
     "status": "machine",
@@ -277,7 +278,8 @@
   },
   "candidacy.rejected_pool_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article before 'Art. I' was missing."
   },
   "candidacy.rejected_pool_link": {
     "status": "machine",
@@ -665,7 +667,8 @@
   },
   "ranked.announce_writein": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Adicionado' agreed with the inserted name, whose gender is not known."
   },
   "ranked.browse_open": {
     "status": "machine",
@@ -709,7 +712,8 @@
   },
   "ranked.commit_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence was tangled ('Registrar a cédula a criptografa e a separa') and stiff ('à sua pessoa')."
   },
   "ranked.commit_btn": {
     "status": "machine",
@@ -745,11 +749,13 @@
   },
   "ranked.guidance_full": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Fechar esta aba perde o rascunho' is a literal, unnatural construction."
   },
   "ranked.guidance_more": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Fechar esta aba perde o rascunho' is a literal, unnatural construction."
   },
   "ranked.how_body": {
     "status": "machine",
@@ -757,7 +763,8 @@
   },
   "ranked.how_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Empossados' means sworn in, which comes after the count, and 'all' was missing."
   },
   "ranked.intro": {
     "status": "machine",
@@ -1030,7 +1037,8 @@
   },
   "results.write_in_note_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Apurado' agreed with an inserted name whose gender is not known."
   },
   "results.write_in_tag": {
     "status": "machine",

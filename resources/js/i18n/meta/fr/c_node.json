@@ -105,7 +105,8 @@
   },
   "home.host": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Servi comme\" is literal; the value is the name under which the box is served."
   },
   "home.identity": {
     "status": "machine",
@@ -125,7 +126,8 @@
   },
   "home.kits_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"N'importe lesquels\" has nothing to refer to and is unnatural."
   },
   "home.mail": {
     "status": "machine",
@@ -145,7 +147,8 @@
   },
   "home.reach_legend": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Choisissez-en un\" has no masculine noun to refer to under this heading."
   },
   "home.secrets": {
     "status": "machine",

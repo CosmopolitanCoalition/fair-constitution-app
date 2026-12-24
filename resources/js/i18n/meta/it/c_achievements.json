@@ -45,7 +45,8 @@
   },
   "achievement.ach_can_006": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si è presentato\" gives a gender to a person whose gender is unknown."
   },
   "achievement.ach_civ_001": {
     "status": "machine",
@@ -101,7 +102,8 @@
   },
   "achievement.ach_eco_007": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lavoro pubblicato\" reads as a published work; the badge is for posting a job."
   },
   "achievement.ach_eco_008": {
     "status": "machine",
@@ -153,7 +155,8 @@
   },
   "achievement.ach_exe_006": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consiglio dei consiglieri\" is a literal phrase; the settled term for a board is consiglio direttivo."
   },
   "achievement.ach_fed_001": {
     "status": "machine",
@@ -317,7 +320,8 @@
   },
   "achievement.ach_leg_001": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Giuramento d'ufficio\" is an oath ordered by a judge in a trial, not the oath of a person who takes office."
   },
   "achievement.ach_leg_002": {
     "status": "machine",
@@ -345,7 +349,8 @@
   },
   "achievement.ach_leg_008": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ha\" does not agree with \"tue\", and \"ordinato\" can mean commanded."
   },
   "achievement.ach_leg_009": {
     "status": "machine",
@@ -465,7 +470,8 @@
   },
   "achievement.ach_vot_001": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other badges use the third person; the English does not address the reader here."
   },
   "achievement.ach_vot_002": {
     "status": "machine",

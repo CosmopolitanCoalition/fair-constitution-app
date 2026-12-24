@@ -85,7 +85,8 @@
   },
   "cp_assigned_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En attente au dossier\" is a literal phrase, and \"dossier\" is the docket in this app."
   },
   "cp_assigned_say": {
     "status": "machine",
@@ -181,7 +182,8 @@
   },
   "cp_oath_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prêt\" shows the gender of the reader."
   },
   "cp_offer_role": {
     "status": "machine",
@@ -293,7 +295,8 @@
   },
   "cp_training_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vos actions sont ouvertes\" is literal and has no clear meaning."
   },
   "cp_training_open": {
     "status": "machine",
@@ -313,7 +316,8 @@
   },
   "cp_unranked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vos choix étaient complets\" reads as if the list of choices was complete."
   },
   "cp_wait": {
     "status": "machine",
@@ -345,7 +349,8 @@
   },
   "cp_you_filed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Est au dossier\" is a literal phrase, and \"dossier\" is the docket in this app."
   },
   "cp_you_member": {
     "status": "machine",
@@ -429,11 +434,13 @@
   },
   "em_declare_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A vote does not \"réussir\" in French; the text is adopted."
   },
   "em_declare_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La chambre la vote\" means that it passes it; the result is still open."
   },
   "em_draft_days": {
     "status": "machine",
@@ -505,7 +512,8 @@
   },
   "em_lane_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Collectivité constituante\" is the settled term."
   },
   "em_lapse_button": {
     "status": "machine",
@@ -529,7 +537,8 @@
   },
   "em_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Votez-la\" tells the reader to pass it; the English only says to vote on it."
   },
   "em_limits_h": {
     "status": "machine",
@@ -873,7 +882,8 @@
   },
   "gv_lane_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for a constituent place is collectivité constituante."
   },
   "gv_launch": {
     "status": "machine",
@@ -881,7 +891,8 @@
   },
   "gv_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voter le consentement\" means to pass it; the member votes on it, yes or no."
   },
   "gv_move_voted": {
     "status": "machine",
@@ -909,7 +920,8 @@
   },
   "gv_nom_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Siège pourvu par {name}\" says that this person did the appointing."
   },
   "gv_nominate_button": {
     "status": "machine",
@@ -925,7 +937,8 @@
   },
   "gv_nominate_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La vote\" says that the legislature passes it; it only votes on it."
   },
   "gv_nominee_h": {
     "status": "machine",
@@ -949,7 +962,8 @@
   },
   "gv_people_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Libre pour être proposé\" is a literal phrase that suggests a prisoner or a free person."
   },
   "gv_people_some": {
     "status": "machine",
@@ -1065,7 +1079,8 @@
   },
   "gv_term_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Exerce le mandat de nomination civile\" is literal and unclear; the text is about the length of the term."
   },
   "gv_title": {
     "status": "machine",
@@ -1073,7 +1088,8 @@
   },
   "gv_two": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Exige les deux\" is incomplete in French."
   },
   "gv_vote_button": {
     "status": "machine",
@@ -1097,7 +1113,8 @@
   },
   "gv_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vote le consentement\" means that it passes; the legislature votes on it."
   },
   "gv_what_say": {
     "status": "machine",
@@ -1105,7 +1122,8 @@
   },
   "gv_you_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voter le consentement\" means to pass it."
   },
   "gv_you_neither": {
     "status": "machine",
@@ -1113,7 +1131,8 @@
   },
   "gv_you_principal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous êtes un membre\" is unnatural and \"proposer\" needs its object."
   },
   "hl_check_h": {
     "status": "machine",
@@ -1145,7 +1164,8 @@
   },
   "hl_file_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prêt\" shows the gender of the reader."
   },
   "hl_hall_h": {
     "status": "machine",
@@ -1529,7 +1549,8 @@
   },
   "ps_q_then_ballot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La votent\" means that they pass it; the English says that they vote on it."
   },
   "ps_q_then_chamber": {
     "status": "machine",
@@ -1761,7 +1782,8 @@
   },
   "rf_not_in_box": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aucun bulletin de vous\" is not natural French."
   },
   "rf_open_until": {
     "status": "machine",
@@ -1789,7 +1811,8 @@
   },
   "rf_out_other": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The votes are counted, not the question."
   },
   "rf_out_passed": {
     "status": "machine",
@@ -1845,7 +1868,8 @@
   },
   "rf_q_who_registered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English means people who registered beforehand, not those who were the first to register."
   },
   "rf_q_who_resident": {
     "status": "machine",
@@ -1889,7 +1913,8 @@
   },
   "rf_secret_spoken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Jusqu'à l'expression de votre vote\" is stiff and unnatural in speech."
   },
   "rf_text": {
     "status": "machine",
@@ -1945,7 +1970,8 @@
   },
   "rf_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A direct question form without a question mark is wrong; the English is a title."
   },
   "rf_what_lede": {
     "status": "machine",

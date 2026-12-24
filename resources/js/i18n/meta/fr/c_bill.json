@@ -57,7 +57,8 @@
   },
   "bill_detail.scale_eyebrow": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"liées\" reads as linked; the sense is the places the law binds."
   },
   "bill_detail.scope_eyebrow": {
     "status": "machine",
@@ -113,7 +114,8 @@
   },
   "introduced_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs \"le\" in front."
   },
   "law_about": {
     "status": "machine",
@@ -305,7 +307,8 @@
   },
   "status_reported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rapporté\" for a legal text means revoked; the bill has left the committee."
   },
   "status_tabled": {
     "status": "machine",

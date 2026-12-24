@@ -9,7 +9,8 @@
   },
   "module.electoral": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Approvals decide who is on the ballot; they do not 'choose the ballot paper'."
   },
   "module.executive": {
     "status": "machine",
@@ -17,7 +18,8 @@
   },
   "module.federation": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term for a peer is nœud pair."
   },
   "module.judiciary": {
     "status": "machine",
@@ -101,7 +103,8 @@
   },
   "modules.running_elections.summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Commission' alone reads as a committee; the board is the commission électorale."
   },
   "modules.running_elections.title": {
     "status": "machine",
@@ -109,7 +112,8 @@
   },
   "q.advocacy_basics.q1.a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'De façon inscrite au registre' is not natural French."
   },
   "q.advocacy_basics.q1.b": {
     "status": "machine",
@@ -209,7 +213,8 @@
   },
   "q.chamber_basics.q1.a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A meeting of a chamber is a séance; a session is a longer period."
   },
   "q.chamber_basics.q1.b": {
     "status": "machine",
@@ -241,7 +246,8 @@
   },
   "q.chamber_basics.q2.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing in front of the subject."
   },
   "q.chamber_basics.q2.prompt": {
     "status": "machine",
@@ -361,7 +367,8 @@
   },
   "q.executive_basics.q3.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing in front of the subject."
   },
   "q.executive_basics.q3.prompt": {
     "status": "machine",
@@ -377,11 +384,13 @@
   },
   "q.running_elections.q1.c": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Commission' alone reads as a committee; the board is the commission électorale."
   },
   "q.running_elections.q1.explain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing in front of the subject, and 'à la pluralité' alone is incomplete."
   },
   "q.running_elections.q1.prompt": {
     "status": "machine",
@@ -405,7 +414,8 @@
   },
   "q.running_elections.q2.prompt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Un scrutin porte des sièges' is a literal calque; a scrutin porte sur des sièges."
   },
   "q.running_elections.q3.a": {
     "status": "machine",
@@ -413,7 +423,8 @@
   },
   "q.running_elections.q3.b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Commission' alone reads as a committee; the board is the commission électorale."
   },
   "q.running_elections.q3.c": {
     "status": "machine",
@@ -537,7 +548,8 @@
   },
   "ui.notice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "What a person does in the app is an action, not an acte."
   },
   "ui.open_journeys": {
     "status": "machine",

@@ -81,7 +81,8 @@
   },
   "state_applied": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In the work and hiring list, applied means that a person applied for the job."
   },
   "state_cancelled": {
     "status": "machine",

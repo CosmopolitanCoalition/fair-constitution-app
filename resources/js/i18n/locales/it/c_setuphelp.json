@@ -43,7 +43,7 @@
   "google_need2": "Un computer o un telefono con un browser. Alcune pagine della console di Google sono più comode al computer.",
   "google_step1": "Apri la console di Google Cloud e accedi. Crea un progetto o scegline uno che hai. Un progetto è gratuito.",
   "google_step2": "Apri API e servizi, poi Libreria. Attiva Google Calendar API, People API e Gmail API.",
-  "google_step3": "Apri la schermata di consenso del progetto. Dai all'app un nome che riconosci e il tuo indirizzo email. Aggiungi te stesso come utente di prova.",
+  "google_step3": "Apri la schermata di consenso del progetto. Dai all'app un nome che riconosci e il tuo indirizzo email. Aggiungiti come utente di prova.",
   "google_step4": "Apri Credenziali e crea un client OAuth. Scegli Applicazione web come tipo.",
   "google_step5": "Copia l'indirizzo di ritorno dalla pagina di configurazione di questo computer. Incollalo in Google come indirizzo di reindirizzamento autorizzato, poi salva.",
   "google_step6": "Copia l'ID client e il client secret da Google nella pagina di configurazione di questo computer. Google mostra il secret completo una sola volta. Il secret va nella cassaforte.",

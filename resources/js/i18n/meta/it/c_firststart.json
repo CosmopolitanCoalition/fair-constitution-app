@@ -101,7 +101,8 @@
   },
   "assistant_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question asks for the reader's choice of how to be helped."
   },
   "assistant_voice": {
     "status": "machine",
@@ -173,7 +174,8 @@
   },
   "ch_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pronto\" alone gives the reader a gender and is also a telephone greeting."
   },
   "ch_seeing": {
     "status": "machine",
@@ -273,7 +275,8 @@
   },
   "done_captions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The inserted state cannot agree with the feminine plural noun; a colon solves it."
   },
   "done_colours": {
     "status": "machine",
@@ -317,11 +320,13 @@
   },
   "done_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Spento\" is put after feminine and plural nouns, and does not pair with On; an invariable word is needed."
   },
   "done_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Attivo\" is put after feminine and plural nouns (musica, parole); an invariable word is needed."
   },
   "done_org": {
     "status": "machine",
@@ -365,11 +370,13 @@
   },
   "done_sound_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A colon is needed before the inserted state, so that nothing has to agree."
   },
   "done_sound_music": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The inserted state cannot agree with the feminine noun; a colon solves it."
   },
   "done_start": {
     "status": "machine",
@@ -561,7 +568,8 @@
   },
   "join_stage_joined": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Collegato ad esso\" is stiff and bookish."
   },
   "join_stage_none": {
     "status": "machine",
@@ -577,7 +585,8 @@
   },
   "join_stage_waiting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dica di sì lì\" is awkward and hard to read aloud."
   },
   "join_stop": {
     "status": "machine",
@@ -705,7 +714,8 @@
   },
   "on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The pair of Spento is Acceso."
   },
   "org_lede": {
     "status": "machine",
@@ -853,15 +863,18 @@
   },
   "people_status_invited": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle gave a person of unknown gender a gender."
   },
   "people_status_left": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle gave a person of unknown gender a gender."
   },
   "people_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fai entrare persone\" is read as letting people in through a door."
   },
   "places_add": {
     "status": "machine",
@@ -933,7 +946,8 @@
   },
   "places_unplaced": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un luogo non si è trovato\" is unnatural."
   },
   "planned": {
     "status": "machine",
@@ -953,7 +967,8 @@
   },
   "react_theme_dark": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Scuro sia\" is a literal copy that nobody says."
   },
   "react_theme_device": {
     "status": "machine",
@@ -961,7 +976,8 @@
   },
   "react_theme_light": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chiaro sia\" is a literal copy that nobody says."
   },
   "react_voice": {
     "status": "machine",
@@ -977,7 +993,8 @@
   },
   "ready_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Niente lascia questo computer\" is a literal copy."
   },
   "ready_missing": {
     "status": "machine",
@@ -1021,7 +1038,8 @@
   },
   "ready_signin": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label describes how the reader signs in next time; it is not a command."
   },
   "ready_signin_pair": {
     "status": "machine",
@@ -1241,7 +1259,8 @@
   },
   "say_language": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La parlerò anche\" is an incomplete sentence."
   },
   "say_look": {
     "status": "machine",
@@ -1341,7 +1360,8 @@
   },
   "size_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cresce con essa\" is stiff and literal."
   },
   "size_normal": {
     "status": "machine",
@@ -1437,7 +1457,8 @@
   },
   "step_people": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fai entrare persone\" is read as letting people in through a door."
   },
   "step_reach": {
     "status": "machine",
@@ -1489,7 +1510,8 @@
   },
   "tv_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le frecce spostano\" lacks an object."
   },
   "use_assistant": {
     "status": "machine",
@@ -1641,7 +1663,8 @@
   },
   "where_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Niente ... lascia questo computer\" is a literal copy."
   },
   "where_label_home": {
     "status": "machine",
@@ -1837,7 +1860,8 @@
   },
   "who_passkey_retry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb riprovare needs con here."
   },
   "who_password_confirm_label": {
     "status": "machine",

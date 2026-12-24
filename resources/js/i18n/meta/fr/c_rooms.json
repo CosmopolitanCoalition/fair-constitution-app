@@ -129,7 +129,8 @@
   },
   "broadcast.watch_ended_short": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes the broadcast (la diffusion), which is feminine."
   },
   "broadcast.watch_live": {
     "status": "machine",
@@ -149,7 +150,8 @@
   },
   "broadcast.where": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vers où va-t-elle\" is unnatural and \"elle\" has no noun on the page."
   },
   "browse_rooms": {
     "status": "machine",
@@ -157,7 +159,8 @@
   },
   "call_not_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The committee hearing is \"audition\", and \"suivre la parole\" is not natural."
   },
   "call_witness": {
     "status": "machine",
@@ -289,7 +292,8 @@
   },
   "explore_chair": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"président\" alone does not show which one."
   },
   "fewer_seats": {
     "status": "machine",
@@ -337,7 +341,8 @@
   },
   "institution.read_only_public_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"membres en siège\" is not French and the settled wording is \"en place\"."
   },
   "institution_intro": {
     "status": "machine",
@@ -373,7 +378,8 @@
   },
   "no_assignment": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A place is assigned to a participant, not a participant \"attribué\"."
   },
   "no_messages": {
     "status": "machine",
@@ -425,7 +431,8 @@
   },
   "private_board_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"membres en siège\" is not French."
   },
   "public_name_hint": {
     "status": "machine",
@@ -473,7 +480,8 @@
   },
   "retry_room": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Réessayer la salle\" is an unnatural literal phrase."
   },
   "room_discussion": {
     "status": "machine",
@@ -521,7 +529,8 @@
   },
   "sign_in_call": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same committee hearing is \"audition\" elsewhere on this page."
   },
   "sign_in_hand": {
     "status": "machine",
@@ -593,7 +602,8 @@
   },
   "vote_called": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le vote est appelé\" is a literal copy of the English."
   },
   "vote_failed": {
     "status": "machine",
@@ -613,7 +623,8 @@
   },
   "zone.board.dais": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"président\" alone does not show which one; this is the boardroom."
   },
   "zone.board.floor": {
     "status": "machine",
@@ -629,7 +640,8 @@
   },
   "zone.committee.dais": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"président\" alone does not show which one; this is the committee room."
   },
   "zone.committee.floor": {
     "status": "machine",

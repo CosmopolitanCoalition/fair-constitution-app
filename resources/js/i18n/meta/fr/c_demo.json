@@ -77,7 +77,8 @@
   },
   "demo_detail_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A standing government is one that is in office, not a permanent one."
   },
   "demo_detail_title_court": {
     "status": "machine",
@@ -149,7 +150,8 @@
   },
   "demo_label_seats": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1; the same form is used on the lines around it."
   },
   "demo_more": {
     "status": "machine",
@@ -157,11 +159,13 @@
   },
   "demo_note_chamber_below_band": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A comma cannot join these two sentences."
   },
   "demo_note_made_up": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"rien ici n'est un registre réel\" gives a wrong meaning."
   },
   "demo_note_population_not_measured": {
     "status": "machine",
@@ -169,7 +173,8 @@
   },
   "demo_open_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de {place}\" fails before a vowel or an article."
   },
   "demo_org_name_business": {
     "status": "machine",
@@ -185,7 +190,8 @@
   },
   "demo_org_name_nonprofit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de {place}\" fails before a vowel or an article."
   },
   "demo_org_name_party": {
     "status": "machine",

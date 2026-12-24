@@ -25,7 +25,8 @@
   },
   "app_shell_v2.guest_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Proceedings are not a register; they are part of the public record."
   },
   "app_shell_v2.guest_signup": {
     "status": "machine",
@@ -45,11 +46,13 @@
   },
   "app_shell_v2.paired_screen": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The screen is a device, so \"schermo\"; \"schermata\" is a view of the software."
   },
   "app_shell_v2.paired_screen_room": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The screen is a device in a room, so \"schermo\"; \"schermata\" is a view of the software."
   },
   "app_shell_v2.register": {
     "status": "machine",

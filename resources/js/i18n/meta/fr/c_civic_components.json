@@ -25,7 +25,8 @@
   },
   "candidacy_endorsements.close": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a button that closes the connections panel, not \"close relations\"."
   },
   "candidacy_endorsements.counts": {
     "status": "machine",
@@ -73,7 +74,8 @@
   },
   "candidacy_endorsements.other_by_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot change before a name, and it left open who gives the endorsements."
   },
   "candidacy_endorsements.other_public": {
     "status": "machine",
@@ -149,7 +151,8 @@
   },
   "office_history.left_office": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs \"le\" in front."
   },
   "office_history.no_offices": {
     "status": "machine",
@@ -169,11 +172,13 @@
   },
   "office_history.scheduled_end": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs \"le\" in front."
   },
   "office_history.started": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A calendar date needs \"le\" in front."
   },
   "office_history.status_active": {
     "status": "machine",
@@ -185,7 +190,8 @@
   },
   "office_history.status_elected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siège en attente\" says that the seat waits; the person has not taken it yet."
   },
   "office_history.status_left": {
     "status": "machine",
@@ -253,7 +259,8 @@
   },
   "sync_progress.eta_left": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"restant\" cannot agree with an inserted duration."
   },
   "sync_progress.imported": {
     "status": "machine",
@@ -297,7 +304,8 @@
   },
   "sync_progress.records": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A text with one form only puts the number after a colon."
   },
   "sync_progress.status_done": {
     "status": "machine",

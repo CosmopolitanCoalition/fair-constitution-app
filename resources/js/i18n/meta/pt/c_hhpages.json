@@ -5,7 +5,8 @@
   },
   "dev_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Switches are \"interruptores\"; \"tomadas\" are wall sockets."
   },
   "dev_none_body": {
     "status": "machine",

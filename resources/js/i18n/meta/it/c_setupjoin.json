@@ -13,7 +13,8 @@
   },
   "calendar_no_household": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for the head of a household as on the other setup pages."
   },
   "calendar_ready": {
     "status": "machine",
@@ -73,11 +74,13 @@
   },
   "head_email": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Capofamiglia del nucleo domestico\" says the same thing twice and differs from the other setup pages."
   },
   "head_email_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for the head of a household as on the other setup pages."
   },
   "household_away_intro": {
     "status": "machine",
@@ -89,7 +92,8 @@
   },
   "household_here_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The head of a household is \"responsabile del nucleo domestico\" on the other setup pages."
   },
   "household_here_title": {
     "status": "machine",
@@ -133,7 +137,8 @@
   },
   "make_own_box": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button makes the box independent instead of a helper box; the old text only said that it is mine."
   },
   "make_own_box_note": {
     "status": "machine",
@@ -241,11 +246,13 @@
   },
   "organization_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un'organizzazione è un'organizzazione\" is circular, and the same text elsewhere has \"ente\"."
   },
   "organization_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Raggiungi\" means to reach, not to become a member."
   },
   "other_address": {
     "status": "machine",
@@ -389,11 +396,13 @@
   },
   "status_approved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is of the request, which is feminine."
   },
   "status_refused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is of the request, which is feminine."
   },
   "status_waiting": {
     "status": "machine",
@@ -401,7 +410,8 @@
   },
   "status_withdrawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is of the request, which is feminine."
   },
   "this_box_address": {
     "status": "machine",
@@ -437,7 +447,8 @@
   },
   "waiting_adult": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un adulto lì\" is a literal phrase that no Italian writes."
   },
   "waiting_other_owner": {
     "status": "machine",

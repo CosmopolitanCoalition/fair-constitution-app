@@ -56,7 +56,7 @@
   "node_card_data_title": "Archivi dati e permessi",
   "node_card_links": "Collegamenti con altri nuclei domestici e organizzazioni, e le risorse che presti.",
   "node_card_links_title": "Collegamenti e nodi peer",
-  "node_card_tools": "Strumenti self-hosted che funzionano con l'app e servizi esterni da collegare.",
+  "node_card_tools": "Strumenti ospitati in proprio che funzionano con l'app e servizi esterni da collegare.",
   "node_card_tools_title": "Strumenti da aggiungere",
   "rate_b": "{n} B/s",
   "rate_gb": "{n} GB/s",

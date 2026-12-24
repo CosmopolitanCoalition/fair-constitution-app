@@ -25,15 +25,18 @@
   },
   "cue_round_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Partez\" tells the person to leave; the start of an exercise is \"c'est parti\"."
   },
   "cue_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Partez\" tells the person to leave; the start of an exercise is \"c'est parti\"."
   },
   "day_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The double \"pour ce jour pour l'instant\" is clumsy."
   },
   "day_rounds": {
     "status": "machine",

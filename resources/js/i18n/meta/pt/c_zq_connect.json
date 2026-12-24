@@ -45,7 +45,8 @@
   },
   "du_repeats": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without the subject, \"Quando sair\" can be read as the payment leaving"
   },
   "du_stop": {
     "status": "machine",
@@ -73,7 +74,8 @@
   },
   "lm_made": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"já existe\" reads as an error that the level existed before"
   },
   "lm_make": {
     "status": "machine",

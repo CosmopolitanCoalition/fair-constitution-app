@@ -177,7 +177,8 @@
   },
   "hc_connection_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without the capital of the option, \"Scegli nessuno\" reads as choose nobody."
   },
   "hc_connection_none": {
     "status": "machine",
@@ -521,7 +522,8 @@
   },
   "tk_import_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a parti\" is not Italian usage."
   },
   "tk_import_progress": {
     "status": "machine",

@@ -385,7 +385,8 @@
   },
   "session_console.adjourn_submit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aggiorna\" reads as \"update\", but the button ends the sitting, as the next lines say."
   },
   "session_console.adjourn_title": {
     "status": "machine",
@@ -461,7 +462,8 @@
   },
   "session_console.due_banner_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English word \"scheduler\" was left in."
   },
   "session_console.kind_label": {
     "status": "machine",
@@ -481,7 +483,8 @@
   },
   "session_console.motion_replace_speaker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other options are nouns, and the settled term for Speaker is presidente dell'assemblea."
   },
   "session_console.motion_text_hint": {
     "status": "machine",
@@ -505,7 +508,8 @@
   },
   "session_console.open_balloting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bare \"presidente\" is the chair; the settled term for Speaker is presidente dell'assemblea."
   },
   "session_console.opt_no": {
     "status": "machine",
@@ -609,7 +613,8 @@
   },
   "settings_page.history_caption": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Leggi di approvazione\" is not idiomatic and does not say that these acts made the changes."
   },
   "settings_page.history_pages": {
     "status": "machine",
@@ -717,7 +722,8 @@
   },
   "speaker_tools.no_priorities": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Priorità facilitata\" is a literal phrase that Italian does not use."
   },
   "speaker_tools.no_proceedings": {
     "status": "machine",
@@ -729,7 +735,8 @@
   },
   "speaker_tools.priorities_caption": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Priorità facilitate\" is a literal phrase that Italian does not use."
   },
   "speaker_tools.read_only_title": {
     "status": "machine",

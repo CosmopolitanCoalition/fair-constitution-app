@@ -5,7 +5,8 @@
   },
   "eta_minutes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plural agreement fails for 1, and the sister text already uses this form."
   },
   "fetch": {
     "status": "machine",
@@ -41,7 +42,8 @@
   },
   "reason_bad_checksum": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A été erroné\" is not natural French."
   },
   "reason_bundle_changed": {
     "status": "machine",
@@ -153,7 +155,8 @@
   },
   "state_fetched": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Étape hôte\" is not understandable French."
   },
   "state_fetching": {
     "status": "machine",

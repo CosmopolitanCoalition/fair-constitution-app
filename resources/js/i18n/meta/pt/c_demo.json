@@ -45,35 +45,43 @@
   },
   "demo_dept_culture": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_dept_education": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_dept_environment": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_dept_finance": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_dept_health": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_dept_housing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_dept_justice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_dept_transport": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same demo page has the heading \"Departamentos\", one word for one thing"
   },
   "demo_detail_lede": {
     "status": "machine",
@@ -97,7 +105,8 @@
   },
   "demo_home_no_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"demonstração de telas\" reads as a demo of screens, the page calls it \"Demonstração\""
   },
   "demo_home_real_legislature": {
     "status": "machine",

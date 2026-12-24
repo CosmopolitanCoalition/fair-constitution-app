@@ -109,7 +109,8 @@
   },
   "bg_no_currency": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Au sommet de ce lieu\" reads as the top of a mountain."
   },
   "bg_no_exec": {
     "status": "machine",
@@ -121,7 +122,8 @@
   },
   "bg_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De\" changes with the name of the place, so the name stands after a colon."
   },
   "bg_place": {
     "status": "machine",
@@ -181,7 +183,8 @@
   },
   "bg_res_enacted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Est loi\" is not natural French."
   },
   "bg_res_failed": {
     "status": "machine",
@@ -205,7 +208,8 @@
   },
   "bg_result_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tel que la chambre le détient\" is a literal phrase."
   },
   "bg_result_say": {
     "status": "machine",
@@ -273,7 +277,8 @@
   },
   "bg_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for an act of the legislature is acte législatif."
   },
   "bg_what_lede": {
     "status": "machine",
@@ -449,7 +454,8 @@
   },
   "chg_finding_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de Art.\" is bad grammar."
   },
   "chg_finding_say": {
     "status": "machine",
@@ -665,7 +671,8 @@
   },
   "dr_filed_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"n'est trouvé\" is not idiomatic."
   },
   "dr_filed_record": {
     "status": "machine",
@@ -681,7 +688,8 @@
   },
   "dr_kind_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"remplir une échéance\" is not correct French."
   },
   "dr_kind_periodic": {
     "status": "machine",
@@ -689,7 +697,8 @@
   },
   "dr_kind_periodic_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"remplir une échéance\" is not correct French."
   },
   "dr_kind_periodic_short": {
     "status": "machine",
@@ -717,7 +726,8 @@
   },
   "dr_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The first mention must name the board of a department in full."
   },
   "dr_next": {
     "status": "machine",
@@ -733,7 +743,8 @@
   },
   "dr_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision, and the board is the conseil des gouverneurs."
   },
   "dr_overdue": {
     "status": "machine",
@@ -817,7 +828,8 @@
   },
   "dr_you_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déposer\" needs an object in French."
   },
   "es_check_h": {
     "status": "machine",
@@ -925,7 +937,8 @@
   },
   "es_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "es_order_button": {
     "status": "machine",
@@ -965,7 +978,8 @@
   },
   "es_q_freeze_cutoff": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"clôture des finalistes\" has no clear meaning."
   },
   "es_q_freeze_never": {
     "status": "machine",
@@ -997,7 +1011,8 @@
   },
   "es_rules": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ce nombre de jours\" before the number is clumsy and hard to follow."
   },
   "es_start_h": {
     "status": "machine",
@@ -1045,7 +1060,8 @@
   },
   "es_term_ends": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"by then\" includes the day itself, \"avant\" excludes it."
   },
   "es_timers": {
     "status": "machine",
@@ -1165,7 +1181,8 @@
   },
   "fc_docket_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Telle que le tribunal la détient\" is a literal phrase."
   },
   "fc_docket_say": {
     "status": "machine",
@@ -1345,11 +1362,13 @@
   },
   "fc_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous n'avez besoin ni de frais\" is unnatural; nobody needs fees."
   },
   "fc_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous n'avez besoin ni de frais\" is unnatural; nobody needs fees."
   },
   "gate_practice": {
     "status": "machine",
@@ -1365,7 +1384,8 @@
   },
   "jc_apply_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "What a person does in the app is \"action\", not \"acte\"."
   },
   "jc_apply_say": {
     "status": "machine",
@@ -1397,7 +1417,8 @@
   },
   "jc_contra_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A part of the English answer was missing."
   },
   "jc_contra_no_d": {
     "status": "machine",
@@ -1497,7 +1518,8 @@
   },
   "jc_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "jc_opinion_citation": {
     "status": "machine",
@@ -1625,11 +1647,13 @@
   },
   "jc_st_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word completes \"La contestation est\", so it is feminine."
   },
   "jc_st_dismissed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word completes \"La contestation est\", so it is feminine."
   },
   "jc_st_finding_issued": {
     "status": "machine",
@@ -1645,7 +1669,8 @@
   },
   "jc_st_overridden": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A noun phrase did not fit after \"La contestation est\"."
   },
   "jc_st_under_review": {
     "status": "machine",
@@ -1757,11 +1782,13 @@
   },
   "jc_you_judge": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file says \"occupez un siège\"."
   },
   "jc_you_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file says \"occupez un siège\"."
   },
   "jn_c_committee": {
     "status": "machine",
@@ -1813,7 +1840,8 @@
   },
   "jn_c_designate_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vote sur elle\" is not natural French."
   },
   "jn_c_designation_open": {
     "status": "machine",
@@ -1837,7 +1865,8 @@
   },
   "jn_c_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aucun lieu entre lesquels\" mixes singular and plural."
   },
   "jn_c_named_h": {
     "status": "machine",
@@ -1861,7 +1890,8 @@
   },
   "jn_c_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal phrase was hard to read and \"n'est trouvé\" is not idiomatic."
   },
   "jn_c_propose_h": {
     "status": "machine",
@@ -1869,11 +1899,13 @@
   },
   "jn_c_propose_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"proposer\" needs an object in French."
   },
   "jn_c_propose_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vote sur elle\" is unnatural and can be read as the committee."
   },
   "jn_c_result_h": {
     "status": "machine",
@@ -1901,7 +1933,8 @@
   },
   "jn_c_why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aucun lieu situé sous lui\" is a literal phrase that reads as physically under it."
   },
   "jn_c_yes_button": {
     "status": "machine",
@@ -1989,11 +2022,13 @@
   },
   "jn_nom_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"n'est trouvée\" is not idiomatic."
   },
   "jn_nom_rejected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chambre créatrice\" and \"consenti pour\" are unnatural, and the file says \"la chambre qui a créé le tribunal\"."
   },
   "jn_nom_seated": {
     "status": "machine",
@@ -2017,7 +2052,8 @@
   },
   "jn_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De\" changes with the name of the place, so the name stands after a colon."
   },
   "jn_people_none": {
     "status": "machine",
@@ -2049,7 +2085,8 @@
   },
   "jn_propose_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vote sur elle\" is unnatural for a thing."
   },
   "jn_q_eligible": {
     "status": "machine",
@@ -2193,11 +2230,13 @@
   },
   "jn_you_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"proposer\" needs an object in French."
   },
   "jn_you_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"situé sous ce tribunal\" reads as physically under the court."
   },
   "jn_yours": {
     "status": "machine",
@@ -2225,7 +2264,8 @@
   },
   "un_chamber": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "un_chamber_h": {
     "status": "machine",
@@ -2241,15 +2281,18 @@
   },
   "un_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same English heading has this text elsewhere in the file."
   },
   "un_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same wording as the other guides in the file."
   },
   "un_check_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same wording as the other guides in the file."
   },
   "un_constituents": {
     "status": "machine",
@@ -2273,7 +2316,8 @@
   },
   "un_move_agreed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted name can need elision."
   },
   "un_move_voted": {
     "status": "machine",
@@ -2285,7 +2329,8 @@
   },
   "un_no_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file says \"occupez un siège\"."
   },
   "un_no_union": {
     "status": "machine",
@@ -2305,7 +2350,8 @@
   },
   "un_p_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"en a besoin de\" is bad grammar."
   },
   "un_p_none": {
     "status": "machine",
@@ -2317,11 +2363,13 @@
   },
   "un_p_referendum_met": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "un_p_referendum_next": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "un_p_refused": {
     "status": "machine",
@@ -2329,15 +2377,18 @@
   },
   "un_p_vote_adopted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "un_p_vote_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "un_p_vote_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "un_p_waiting": {
     "status": "machine",

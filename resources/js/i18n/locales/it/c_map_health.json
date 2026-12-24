@@ -1,7 +1,7 @@
 {
   "displaced_geometry.label": "Geometria spostata",
   "displaced_geometry.measures": "Righe il cui centroide cade fuori dal genitore dichiarato e che si sovrappongono a quel genitore per meno di metà della propria area.",
-  "displaced_geometry.reading": "Consideralo rumore di fondo, salvo che una giurisdizione specifica si comporti male. La scansione limita questo controllo a ogni esecuzione, quindi il numero è un tetto e non un conteggio. Leggilo come \"almeno tante\".",
+  "displaced_geometry.reading": "Consideralo rumore di fondo, salvo che una giurisdizione specifica dia problemi. La scansione limita questo controllo a ogni esecuzione, quindi il numero è un tetto e non un conteggio. Leggilo come \"almeno questo numero\".",
   "displaced_geometry.remedy": "Cambia genitore quando una riga specifica è sbagliata; altrimenti lasciala.",
   "displaced_geometry.why": "Una riga fuori dal suo genitore di solito significa che la fonte ha disegnato i due confini su coste o annate diverse. Qui compaiono anche veri errori di parentela, ma su scala mondiale la maggior parte è rumore geografico.",
   "dual_coverage.label": "Copertura doppia",
@@ -40,7 +40,7 @@
   "same_space_chain.reading": "Concentrate per paese invece che distribuite in modo uniforme: un istituto nazionale di statistica suddivide quel livello oppure no. Conteggi alti in un paese sono una proprietà di quella fonte, non un danno.",
   "same_space_chain.remedy": "Unisci la catena: la riga più in alto resta come giurisdizione giocabile ed eredita i figli della gemella inferiore.",
   "same_space_chain.why": "La pubblicazione della fonte ha registrato un luogo due volte a due livelli amministrativi. Le due righe sono lo stesso territorio, quindi una è un semplice passaggio e non un luogo distinto da governare.",
-  "stray_synthetic.label": "Sintetiche estranee",
+  "stray_synthetic.label": "Righe sintetiche fuori posto",
   "stray_synthetic.measures": "Righe di paese che sono segnaposto sintetizzati anche se il set di dati di origine include un vero file dei confini ADM0 per quel paese.",
   "stray_synthetic.reading": "Atteso zero. Ogni voce richiede un intervento immediato: la riga indicata sta al posto di dati reali presenti su disco.",
   "stray_synthetic.remedy": "Riesegui l'importazione dei confini limitata a quel paese: l'importatore aggiorna il segnaposto sul posto con la geometria fornita, poi la riattribuzione ripristina la sua popolazione.",

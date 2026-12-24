@@ -29,7 +29,8 @@
   },
   "explore_inside": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Esplora dentro\" is not natural"
   },
   "explore_roles": {
     "status": "machine",
@@ -45,7 +46,8 @@
   },
   "host_registry": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "ospite reads as guest"
   },
   "inside": {
     "status": "machine",

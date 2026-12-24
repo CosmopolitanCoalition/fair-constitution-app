@@ -29,7 +29,7 @@
   "reason_cgnat_no_router": "Inconnu, car le routeur n'a pas pu être interrogé sur son adresse externe.",
   "reason_cgnat_public_shared": "Internet voit une adresse ({address}) que les fournisseurs partagent entre plusieurs foyers. Ouvrir des ports sur votre routeur ne peut pas fonctionner.",
   "reason_cgnat_yes": "L'adresse externe de votre routeur ({address}) est une adresse partagée du fournisseur. Ouvrir des ports sur votre routeur ne peut pas fonctionner.",
-  "reason_dns_elsewhere": "Le nom {name} mène à {addresses}, mais votre foyer est à {address}. Remplacez l'enregistrement du nom par {address}.",
+  "reason_dns_elsewhere": "Le nom {name} mène à {addresses}, mais votre foyer est à {address}. Modifiez l'enregistrement du nom pour qu'il mène à {address}.",
   "reason_dns_found": "Le nom {name} mène à {addresses}.",
   "reason_dns_is_address": "Le boîtier est atteint par son adresse {name}. Aucun nom à rechercher.",
   "reason_dns_no_name": "Aucun nom n'est encore enregistré pour ce boîtier. Un tunnel ou un domaine lui en donne un.",

@@ -21,7 +21,8 @@
   },
   "cgc_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"est en concurrence et réglementée\" joins two parts that do not fit together."
   },
   "cgc_kind": {
     "status": "machine",
@@ -77,7 +78,8 @@
   },
   "dissolution_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The recorded history is \"historique\", not \"histoire\"."
   },
   "dues_set_below": {
     "status": "machine",
@@ -133,7 +135,8 @@
   },
   "ip_design": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "As a kind of intellectual property, \"dessin\" alone reads as a drawing."
   },
   "ip_other": {
     "status": "machine",
@@ -313,11 +316,13 @@
   },
   "published_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The work is feminine (œuvre) and \"le\" does not fit every form of {at}."
   },
   "restructure_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The proposal is refused, not the person; \"refusée avec le motif\" was unnatural."
   },
   "restructure_heading": {
     "status": "machine",
@@ -365,7 +370,8 @@
   },
   "shared_with_boxes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A date without \"le\" or a colon does not fit the sentence."
   },
   "stage_vote": {
     "status": "machine",
@@ -377,7 +383,8 @@
   },
   "status_active": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state of the corporation (entreprise) is feminine."
   },
   "status_adopted": {
     "status": "machine",
@@ -405,11 +412,13 @@
   },
   "status_registered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state of the corporation (entreprise) is feminine."
   },
   "status_suspended": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state of the corporation (entreprise) is feminine."
   },
   "structure_employee_owned": {
     "status": "machine",
@@ -437,7 +446,8 @@
   },
   "structure_stock": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Parts\" alone does not name a structure; the page says \"structure à parts\"."
   },
   "structure_unequal_partnership": {
     "status": "machine",
@@ -525,7 +535,8 @@
   },
   "worker_threshold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Seats do not \"commencent\" in French."
   },
   "workers_n": {
     "status": "machine",

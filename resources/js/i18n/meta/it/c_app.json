@@ -21,7 +21,8 @@
   },
   "clock_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Scatta un orologio\" is a literal phrase that says nothing in Italian; the clock is a deadline."
   },
   "clocks": {
     "status": "machine",
@@ -157,7 +158,8 @@
   },
   "permission_prompt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a permission state, not an order to the reader to ask."
   },
   "permission_unknown": {
     "status": "machine",

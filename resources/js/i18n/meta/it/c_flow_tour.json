@@ -133,7 +133,8 @@
   },
   "open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ti sei fermato\" gives the reader a gender."
   },
   "pause": {
     "status": "machine",
@@ -165,7 +166,8 @@
   },
   "seen": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It marks a guide, which is feminine."
   },
   "sign_in": {
     "status": "machine",
@@ -173,7 +175,8 @@
   },
   "sign_in_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ti sei fermato\" gives the reader a gender."
   },
   "skip_flow": {
     "status": "machine",
@@ -381,7 +384,8 @@
   },
   "walk_endorse_candidate__person": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un candidato come persona\" describes the candidate, not the reader who acts as a person."
   },
   "walk_endorse_candidate__unchecked": {
     "status": "machine",
@@ -537,7 +541,8 @@
   },
   "walk_own_domain__proves_the_sample_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In Italian a name is not \"dimostrato\"; the software calls it verificato."
   },
   "walk_pair_screen__pages": {
     "status": "machine",
@@ -597,7 +602,8 @@
   },
   "walk_take_payments__gifts_on_a_site": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Gifts of money to an organization are donazioni, not presents."
   },
   "walk_take_payments__links_of_members": {
     "status": "machine",

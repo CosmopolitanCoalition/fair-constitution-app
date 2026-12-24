@@ -21,11 +21,13 @@
   },
   "chamber_page.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Tête de salle' and 'sont l'affichage de documents' are literal phrases."
   },
   "chamber_page.forming_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Membres siégeants' is unnatural and 'la liste est la liste' repeats itself."
   },
   "chamber_page.members": {
     "status": "machine",
@@ -205,11 +207,13 @@
   },
   "index.election_final": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Finale' reads as the final of a contest; the same status is 'Définitive' elsewhere."
   },
   "index.election_finalist_cutoff": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Clôture des finalistes' has no clear meaning; the same phase is 'Sélection des finalistes' elsewhere."
   },
   "index.election_ranked_open": {
     "status": "machine",
@@ -245,7 +249,8 @@
   },
   "index.seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Siégeants' is not natural beside a number of members."
   },
   "index.seats_ab": {
     "status": "machine",
@@ -277,7 +282,8 @@
   },
   "member_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'En siège' does not say that a member holds a seat."
   },
   "member_term_ends": {
     "status": "machine",
@@ -457,11 +463,13 @@
   },
   "session_console.chamber_checklist": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A checklist is a list of things to check, not a list of the chamber."
   },
   "session_console.due_banner_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Discrétion\" reads as secrecy in French, and \"by\" includes the day itself."
   },
   "session_console.kind_label": {
     "status": "machine",
@@ -485,7 +493,8 @@
   },
   "session_console.motion_text_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vote décisif\" is the tie-breaking vote in this file; here it is the vote on the motion."
   },
   "session_console.motion_text_label": {
     "status": "machine",
@@ -609,7 +618,8 @@
   },
   "settings_page.history_caption": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text means the acts that enact the changes, not adopted laws in general."
   },
   "settings_page.history_pages": {
     "status": "machine",
@@ -653,7 +663,8 @@
   },
   "show.serving_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English is \"serving now\"; \"aucun\" was added and reverses the meaning."
   },
   "show.speaker": {
     "status": "machine",
@@ -681,7 +692,8 @@
   },
   "speaker_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Tie-breaking was lost; \"votes décisifs\" alone means any deciding vote."
   },
   "speaker_tools.add_agenda": {
     "status": "machine",
@@ -717,7 +729,8 @@
   },
   "speaker_tools.no_priorities": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Priorité facilitée\" is a literal phrase that French does not use."
   },
   "speaker_tools.no_proceedings": {
     "status": "machine",
@@ -729,7 +742,8 @@
   },
   "speaker_tools.priorities_caption": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Priorités facilitées\" is a literal phrase that French does not use."
   },
   "speaker_tools.read_only_title": {
     "status": "machine",
@@ -745,7 +759,8 @@
   },
   "speaker_tools.tiebreak_caption": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Tie-breaking was lost in \"votes décisifs\"."
   },
   "speaker_tools.tiebreak_record": {
     "status": "machine",

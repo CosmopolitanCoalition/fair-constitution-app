@@ -261,7 +261,8 @@
   },
   "wz_permissions_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{n} is a count, and \"Permissões de 3\" has no sense"
   },
   "wz_result_t": {
     "status": "machine",
@@ -289,7 +290,8 @@
   },
   "wz_signed_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"com entrada feita\" is not a natural label; the value beside it is \"Sim, desde\" or \"Ainda não\""
   },
   "wz_signed_in_not": {
     "status": "machine",

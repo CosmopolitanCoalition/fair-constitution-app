@@ -449,7 +449,8 @@
   },
   "be_seats_org": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the number can be 1, and \"1 seggi\" is wrong"
   },
   "be_seats_race": {
     "status": "machine",
@@ -529,7 +530,8 @@
   },
   "bm_floor_you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"parlare per secondi: {seconds}\" is broken Italian"
   },
   "bm_hand_up": {
     "status": "machine",
@@ -697,11 +699,13 @@
   },
   "bmc_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same heading is \"Verifica cosa hai imparato\" elsewhere in this file"
   },
   "bmc_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nella realtà, parti\" is an unnatural literal phrase"
   },
   "bmc_check_say": {
     "status": "machine",
@@ -721,7 +725,8 @@
   },
   "bmc_close_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"redatto dal registro\" says that the record itself writes the minutes"
   },
   "bmc_count_h": {
     "status": "machine",
@@ -933,11 +938,13 @@
   },
   "bmm_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same heading is \"Verifica cosa hai imparato\" in the other guides of this page"
   },
   "bmm_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nella realtà, parti\" is an unnatural literal phrase"
   },
   "bmm_check_say": {
     "status": "machine",
@@ -1185,7 +1192,8 @@
   },
   "ch_check": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the check step of the guide is called \"Verifica\" elsewhere in this file"
   },
   "ch_close": {
     "status": "machine",
@@ -1257,11 +1265,13 @@
   },
   "ch_race": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"gara\" reads as a sports contest or a public tender"
   },
   "ch_rank": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the file uses \"classifica\" for ranking, and \"Ordina\" also means to place an order"
   },
   "ch_seats": {
     "status": "machine",
@@ -1369,7 +1379,8 @@
   },
   "en_as_me_desc2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sostieni qualsiasi candidato\" reads as an order to endorse anyone"
   },
   "en_as_org": {
     "status": "machine",
@@ -1397,11 +1408,13 @@
   },
   "en_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same heading is \"Verifica cosa hai imparato\" elsewhere in this file"
   },
   "en_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nella realtà, sostieni\" is unnatural, and the same sentence has another wording elsewhere in this file"
   },
   "en_check_say": {
     "status": "machine",
@@ -1461,7 +1474,8 @@
   },
   "en_keep_lede2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"competizione\" alone does not say that an election race is meant"
   },
   "en_keep_say": {
     "status": "machine",
@@ -1501,7 +1515,8 @@
   },
   "en_org_keep_lede2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"competizione\" alone does not say that an election race is meant"
   },
   "en_org_withdraw_desc": {
     "status": "machine",
@@ -1509,7 +1524,8 @@
   },
   "en_org_withdraw_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"conserva che\" is not correct Italian"
   },
   "en_q_board": {
     "status": "machine",
@@ -1525,7 +1541,8 @@
   },
   "en_q_org": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the word order left unclear who endorses whom"
   },
   "en_q_org_any": {
     "status": "machine",
@@ -1549,7 +1566,8 @@
   },
   "en_q_who": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"come persona\" is literal and reads as endorsing the candidate as a person"
   },
   "en_q_who_anyone": {
     "status": "machine",
@@ -1557,7 +1575,8 @@
   },
   "en_q_who_resident2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"competizione\" alone does not say that an election race is meant"
   },
   "en_rec_mine_none": {
     "status": "machine",
@@ -1577,7 +1596,8 @@
   },
   "en_rec_org": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in pubblico\" means in front of people, not openly on the record"
   },
   "en_rec_org_none": {
     "status": "machine",
@@ -1677,7 +1697,8 @@
   },
   "en_withdraw_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"conserva che\" is not correct Italian"
   },
   "en_withdraw_say": {
     "status": "machine",
@@ -1933,7 +1954,8 @@
   },
   "jo_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"membro dei suoi proprietari\" is not a natural phrase and is hard to understand"
   },
   "jo_what_say": {
     "status": "machine",
@@ -1949,11 +1971,13 @@
   },
   "om_case_decided": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"È decisa\" reads as \"she is determined\""
   },
   "om_case_filed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"È presentata\" does not state a completed act"
   },
   "om_case_hearing": {
     "status": "machine",
@@ -2005,11 +2029,13 @@
   },
   "om_f_about_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"nominare un membro\" is read as to appoint a member"
   },
   "om_f_about_nobody": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"nominare\" is read as to appoint, and the file uses it so for the officer"
   },
   "om_f_about_person": {
     "status": "machine",
@@ -2077,11 +2103,13 @@
   },
   "om_f_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same heading is \"Verifica cosa hai imparato\" in the other guides of this page"
   },
   "om_f_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nella realtà, parti\" is an unnatural literal phrase"
   },
   "om_f_check_say": {
     "status": "machine",
@@ -2097,7 +2125,8 @@
   },
   "om_f_close_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"redatto dal registro\" says that the record itself writes the minutes"
   },
   "om_f_close_say": {
     "status": "machine",
@@ -2177,7 +2206,8 @@
   },
   "om_f_move_agree": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the gender of the inserted name is unknown"
   },
   "om_f_move_decide": {
     "status": "machine",
@@ -2641,7 +2671,8 @@
   },
   "rb_cast_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"scheda votata\" is wrong for a cast ballot"
   },
   "rb_cast_h": {
     "status": "machine",
@@ -2649,7 +2680,8 @@
   },
   "rb_cast_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one does not \"votare\" a ranking or a ballot; a ballot is sent"
   },
   "rb_cast_lost": {
     "status": "machine",
@@ -2661,7 +2693,8 @@
   },
   "rb_cast_practice_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"scheda votata\" is wrong for a cast ballot"
   },
   "rb_cast_receipt": {
     "status": "machine",
@@ -2673,7 +2706,8 @@
   },
   "rb_cast_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a ballot is sent, not \"voted\""
   },
   "rb_count_h": {
     "status": "machine",
@@ -2749,11 +2783,13 @@
   },
   "sh_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same heading is \"Verifica cosa hai imparato\" in the other guides of this page"
   },
   "sh_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nella realtà, emetti\" is unnatural, and the page has another wording for the same sentence"
   },
   "sh_check_say": {
     "status": "machine",
@@ -2777,7 +2813,8 @@
   },
   "sh_holder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"detiene azioni: {units}. Sono il\" is broken and fails for one share"
   },
   "sh_issue_button": {
     "status": "machine",
@@ -2793,7 +2830,8 @@
   },
   "sh_issue_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pronto\" gives the reader a gender"
   },
   "sh_issued_h": {
     "status": "machine",
@@ -2821,7 +2859,8 @@
   },
   "sh_move_bought": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one buys the shares, not the offer"
   },
   "sh_move_elected": {
     "status": "machine",
@@ -2829,7 +2868,8 @@
   },
   "sh_new_owner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the gender of the inserted name is unknown"
   },
   "sh_no_board": {
     "status": "machine",
@@ -2857,7 +2897,8 @@
   },
   "sh_offer_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"azioni {units} a\" is broken Italian"
   },
   "sh_offer_say": {
     "status": "machine",
@@ -2965,7 +3006,8 @@
   },
   "sh_sold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the number in the middle of the sentence broke it"
   },
   "sh_table_h": {
     "status": "machine",
@@ -2985,7 +3027,8 @@
   },
   "sh_total": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ha azioni: {total}\" is broken Italian"
   },
   "sh_total_none": {
     "status": "machine",
@@ -2997,7 +3040,8 @@
   },
   "sh_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one buys the shares, not the offer"
   },
   "sh_what_say": {
     "status": "machine",
@@ -3005,19 +3049,23 @@
   },
   "sh_you_hold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Detieni azioni: {units}\" is broken Italian"
   },
   "sh_you_hold_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non ne detieni azioni\" is wrong grammar"
   },
   "sh_you_left": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the gender of the reader is unknown"
   },
   "sh_you_stay": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the gender of the reader is unknown"
   },
   "wr_check_h": {
     "status": "machine",
@@ -3221,7 +3269,8 @@
   },
   "wr_seats_rule_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the sentence with two colons inside was broken and hard to read"
   },
   "wr_seats_say": {
     "status": "machine",
@@ -3233,11 +3282,13 @@
   },
   "wr_small_election": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the side of the board is \"parte dei lavoratori\" on this page, not \"lato\""
   },
   "wr_small_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the literal sentence was unnatural, and the page has this wording elsewhere"
   },
   "wr_small_h": {
     "status": "machine",
@@ -3249,7 +3300,8 @@
   },
   "wr_small_no_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the number in the middle of the sentence broke it"
   },
   "wr_small_none": {
     "status": "machine",
@@ -3257,7 +3309,8 @@
   },
   "wr_small_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"conta lavoratori: {n}\" is broken Italian"
   },
   "wr_small_say": {
     "status": "machine",

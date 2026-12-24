@@ -65,7 +65,8 @@
   },
   "ask_page_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question asks what the assistant can do, like the next one; the Portuguese lost \"you\"."
   },
   "ask_page_read": {
     "status": "machine",
@@ -165,7 +166,8 @@
   },
   "guide_seat_recognized_speaker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Orador reconhecido\" means a famous orator; the English means the person who was given the floor."
   },
   "guide_seat_speaker": {
     "status": "machine",
@@ -205,7 +207,8 @@
   },
   "node_card_assistant": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seu, seus, suas\" reads as the reader's own brain and rights."
   },
   "node_card_assistant_title": {
     "status": "machine",

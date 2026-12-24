@@ -309,7 +309,8 @@
   },
   "committees.reg_bills": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The slash form \"disegno/i\" is not allowed; the noun first fits every number."
   },
   "committees.reg_seats": {
     "status": "machine",
@@ -477,11 +478,13 @@
   },
   "districts.community_integrity_tip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page writes \"sottocollegi\" as one word everywhere else."
   },
   "districts.compactness_tip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Italian uses a decimal comma."
   },
   "districts.confirm_activate": {
     "status": "machine",
@@ -537,7 +540,8 @@
   },
   "districts.contiguous": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Label of a count of districts; its pair on the page is \"Non contigui:\"."
   },
   "districts.copy_of": {
     "status": "machine",
@@ -585,7 +589,8 @@
   },
   "districts.dev_deviation_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page calls this value \"quoziente\" in the summary line."
   },
   "districts.dev_label": {
     "status": "machine",
@@ -641,11 +646,13 @@
   },
   "districts.draw_locked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A drawing cannot \"present\" a form; the literal sentence was not understandable."
   },
   "districts.drawing_edits_draft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mappa\"."
   },
   "districts.drawn_district": {
     "status": "machine",
@@ -665,7 +672,8 @@
   },
   "districts.drill_subdistricts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The file writes \"sottocollegi\" as one word everywhere else."
   },
   "districts.duplicate_title": {
     "status": "machine",
@@ -677,7 +685,8 @@
   },
   "districts.edits_draft_plan": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mappa\"."
   },
   "districts.eq_bad": {
     "status": "machine",
@@ -701,7 +710,8 @@
   },
   "districts.err_accept_draft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mappa\"."
   },
   "districts.err_activate_map": {
     "status": "machine",
@@ -773,7 +783,8 @@
   },
   "districts.err_probe": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sondaggio\" reads as an opinion poll; this is a check of the drawn line."
   },
   "districts.err_rename_map": {
     "status": "machine",
@@ -821,7 +832,8 @@
   },
   "districts.floor_exc_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English separates the exception from the override; the file already uses \"eccezioni al minimo\"."
   },
   "districts.floor_flag": {
     "status": "machine",
@@ -841,7 +853,8 @@
   },
   "districts.giant_incomplete_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Componenti componibili\" is a confusing repetition and does not say children."
   },
   "districts.giant_none_title": {
     "status": "machine",
@@ -893,7 +906,8 @@
   },
   "districts.hint_incl_assigned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to jurisdictions, which are feminine."
   },
   "districts.hint_shift_drag": {
     "status": "machine",
@@ -949,7 +963,8 @@
   },
   "districts.issue_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "districts.key_space": {
     "status": "machine",
@@ -1245,7 +1260,8 @@
   },
   "districts.scope_unassigned_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to jurisdictions, which are feminine."
   },
   "districts.scope_unassigned_rec_desc": {
     "status": "machine",
@@ -1253,7 +1269,8 @@
   },
   "districts.scope_unassigned_rec_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to jurisdictions, which are feminine."
   },
   "districts.seats_n": {
     "status": "machine",
@@ -1349,7 +1366,8 @@
   },
   "districts.suboptimal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The explanation on the page names this line \"Subottimale\", beside \"Ottimale\" and \"Attuale\"."
   },
   "districts.target_label": {
     "status": "machine",
@@ -1409,7 +1427,8 @@
   },
   "districts.tip_unassigned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to jurisdictions, which are feminine."
   },
   "districts.toast_autoseed_complete": {
     "status": "machine",
@@ -1421,7 +1440,8 @@
   },
   "districts.toast_clear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The numbers can be 1, so the nouns go first."
   },
   "districts.toast_disbanded": {
     "status": "machine",
@@ -1437,7 +1457,8 @@
   },
   "districts.toast_draw_locked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A drawing cannot \"present\" a form; the literal sentence was not understandable."
   },
   "districts.toast_drawn_deleted": {
     "status": "machine",
@@ -1557,7 +1578,8 @@
   },
   "districts.unassigned_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to jurisdictions, which are feminine, as in the next text."
   },
   "districts.unassigned_n": {
     "status": "machine",
@@ -1573,7 +1595,8 @@
   },
   "districts.undivided_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button on this page is named \"⚡ Autogenera\"."
   },
   "districts.undivided_before": {
     "status": "machine",

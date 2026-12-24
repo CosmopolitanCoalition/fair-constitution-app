@@ -1,11 +1,13 @@
 {
   "board.board_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The election board is the commission électorale, not a conseil."
   },
   "board.bootstrap_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The election board is a commission, and a session of the legislature is a séance."
   },
   "board.bootstrap_suffix": {
     "status": "machine",
@@ -97,7 +99,8 @@
   },
   "board.open_leg_browser": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"navigateur\" is a web browser."
   },
   "board.order_recount": {
     "status": "machine",
@@ -105,7 +108,8 @@
   },
   "board.queue_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file says rattachement de résidence everywhere else."
   },
   "board.queue_caption": {
     "status": "machine",
@@ -157,7 +161,8 @@
   },
   "board.sig_counts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Live signatures are those still in force, not signatures shown in real time."
   },
   "board.sig_empty": {
     "status": "machine",
@@ -237,7 +242,8 @@
   },
   "candidacy.next_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Et ensuite\" is not complete as a heading."
   },
   "candidacy.no_offices": {
     "status": "machine",
@@ -245,7 +251,8 @@
   },
   "candidacy.office_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous êtes rattaché\" shows the gender of the reader."
   },
   "candidacy.office_label": {
     "status": "machine",
@@ -277,7 +284,8 @@
   },
   "candidacy.rejected_pool_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article before the citation was missing."
   },
   "candidacy.rejected_pool_link": {
     "status": "machine",
@@ -301,7 +309,8 @@
   },
   "candidacy.tags_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"position\" alone reads as a location or a rank."
   },
   "candidacy.withdrawn_body": {
     "status": "machine",
@@ -329,7 +338,8 @@
   },
   "countback.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The last sentence had an English word order."
   },
   "countback.knockon_title": {
     "status": "machine",
@@ -633,7 +643,8 @@
   },
   "open.updated_daily": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase, so it cannot follow \"au\"."
   },
   "open.viewing": {
     "status": "machine",
@@ -649,7 +660,8 @@
   },
   "ranked.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"par clic avec les touches\" made no sense."
   },
   "ranked.add_btn": {
     "status": "machine",
@@ -665,7 +677,8 @@
   },
   "ranked.announce_writein": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A write-in is \"nom ajouté\" in this file, and the participle showed a gender."
   },
   "ranked.browse_open": {
     "status": "machine",
@@ -673,7 +686,8 @@
   },
   "ranked.check_found": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase and must follow a colon."
   },
   "ranked.check_not_found": {
     "status": "machine",
@@ -749,7 +763,8 @@
   },
   "ranked.guidance_more": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"{more} de plus recommandés\" is wrong with 1 and not natural."
   },
   "ranked.how_body": {
     "status": "machine",
@@ -801,7 +816,8 @@
   },
   "ranked.ranked_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The plural was wrong with 0 and 1."
   },
   "ranked.ranked_hash": {
     "status": "machine",
@@ -1029,7 +1045,8 @@
   },
   "results.write_in_note_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participles showed the gender of the inserted names."
   },
   "results.write_in_tag": {
     "status": "machine",

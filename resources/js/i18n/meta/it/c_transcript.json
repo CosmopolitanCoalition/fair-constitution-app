@@ -61,7 +61,8 @@
   },
   "ch_check": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a chapter title, so a noun fits, not a command."
   },
   "ch_learn": {
     "status": "machine",
@@ -161,15 +162,18 @@
   },
   "line_hide_original": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text before translation is the original, not the first one."
   },
   "line_original_language": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prima lingua\" means mother tongue; the original language is meant."
   },
   "line_show_original": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text before translation is the original, not the first one."
   },
   "lines_count": {
     "status": "machine",
@@ -265,7 +269,8 @@
   },
   "motion_service_speech": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Speech to text is trascrizione vocale in the rest of this file."
   },
   "motion_service_translation": {
     "status": "machine",
@@ -289,7 +294,8 @@
   },
   "mt_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question is asked again, not the answer."
   },
   "mt_check_say": {
     "status": "machine",
@@ -353,7 +359,8 @@
   },
   "mt_private_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chiunque legge\" as a main clause is bad grammar."
   },
   "mt_private_say": {
     "status": "machine",
@@ -377,7 +384,8 @@
   },
   "mt_q_errors_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Speech to text is trascrizione vocale elsewhere in this guide."
   },
   "mt_q_errors_b": {
     "status": "machine",
@@ -525,7 +533,8 @@
   },
   "svc_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Speech to text is trascrizione vocale in the rest of this file."
   },
   "svc_community": {
     "status": "machine",
@@ -553,7 +562,8 @@
   },
   "svc_incoming_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"prima lingua\" means mother tongue; the original language is meant."
   },
   "svc_incoming_on": {
     "status": "machine",
@@ -561,7 +571,8 @@
   },
   "svc_offer_speech": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Speech to text is trascrizione vocale in the rest of this file."
   },
   "svc_offer_translation": {
     "status": "machine",
@@ -585,7 +596,8 @@
   },
   "svc_speech_mine": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Speech to text is trascrizione vocale in the rest of this file."
   },
   "svc_title": {
     "status": "machine",
@@ -613,7 +625,8 @@
   },
   "unknown_speaker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A person who speaks is chi parla, not parlante."
   },
   "waiting": {
     "status": "machine",

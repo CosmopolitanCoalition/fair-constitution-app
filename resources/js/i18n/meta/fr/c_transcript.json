@@ -85,7 +85,8 @@
   },
   "correct_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La première ligne\" reads as line number one; the original line is meant."
   },
   "correct_save": {
     "status": "machine",
@@ -145,7 +146,8 @@
   },
   "first_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Première ligne\" reads as line number one; the line before the correction is meant."
   },
   "level_community": {
     "status": "machine",
@@ -161,15 +163,18 @@
   },
   "line_hide_original": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le premier texte\" is literal; the untranslated text is meant."
   },
   "line_original_language": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Première langue\" means a person's mother tongue; the original language of the message is meant."
   },
   "line_show_original": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le premier texte\" is literal; the untranslated text is meant."
   },
   "lines_count": {
     "status": "machine",
@@ -257,7 +262,8 @@
   },
   "motion_service_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other transcript texts call a public body \"instance publique\"."
   },
   "motion_service_offer": {
     "status": "machine",
@@ -277,7 +283,8 @@
   },
   "mt_after_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La première ligne\" reads as line number one; the original line is meant."
   },
   "mt_after_say": {
     "status": "machine",
@@ -361,7 +368,8 @@
   },
   "mt_q_correct": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La première ligne\" reads as line number one."
   },
   "mt_q_correct_a": {
     "status": "machine",
@@ -453,7 +461,8 @@
   },
   "page_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La première ligne\" reads as line number one; the original line is meant."
   },
   "page_on": {
     "status": "machine",
@@ -533,7 +542,8 @@
   },
   "svc_community_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other transcript texts call a public body \"instance publique\"."
   },
   "svc_failed": {
     "status": "machine",
@@ -553,7 +563,8 @@
   },
   "svc_incoming_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Première langue\" and \"premier texte\" are literal; the original language and text are meant."
   },
   "svc_incoming_on": {
     "status": "machine",

@@ -321,7 +321,8 @@
   },
   "be_closed_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rien à voter\" is unnatural for an election."
   },
   "be_closed_lede": {
     "status": "machine",
@@ -329,11 +330,13 @@
   },
   "be_closed_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rien à voter\" is unnatural for an election."
   },
   "be_launch": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The file says \"élection au conseil\" everywhere else."
   },
   "be_learn": {
     "status": "machine",
@@ -381,7 +384,8 @@
   },
   "be_q_sides": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un membre des propriétaires\" is a literal phrase."
   },
   "be_q_sides_all": {
     "status": "machine",
@@ -493,7 +497,8 @@
   },
   "be_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The file says \"élection au conseil\" everywhere else."
   },
   "be_voted": {
     "status": "machine",
@@ -517,7 +522,8 @@
   },
   "bm_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De\" changes before a vowel, so the name stands after a colon."
   },
   "bm_floor_none": {
     "status": "machine",
@@ -553,7 +559,8 @@
   },
   "bm_m_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De\" changes before a vowel, so the title stands after a colon."
   },
   "bm_meeting_none": {
     "status": "machine",
@@ -609,7 +616,8 @@
   },
   "bm_next_wait_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prend les mains\" means to take hold of hands."
   },
   "bm_next_wait_open": {
     "status": "machine",
@@ -633,7 +641,8 @@
   },
   "bm_queue_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A hand cannot be a person in French."
   },
   "bm_result_adopted": {
     "status": "machine",
@@ -657,7 +666,8 @@
   },
   "bm_you_chair": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La présidence vous revient\" says that the post is due to the person, not that the person holds it."
   },
   "bm_you_guest": {
     "status": "machine",
@@ -689,7 +699,8 @@
   },
   "bmc_cast_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il va à la motion qui vous attend\" is a literal phrase."
   },
   "bmc_cast_say": {
     "status": "machine",
@@ -717,7 +728,8 @@
   },
   "bmc_close_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The votes are counted, not the number of motions."
   },
   "bmc_close_say": {
     "status": "machine",
@@ -1017,7 +1029,8 @@
   },
   "bmm_propose_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vote sur elle\" is unnatural for a thing."
   },
   "bmm_propose_say": {
     "status": "machine",
@@ -1093,7 +1106,8 @@
   },
   "bmm_speak_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voici la parole\" has no meaning in French."
   },
   "bmm_text_h": {
     "status": "machine",
@@ -1149,7 +1163,8 @@
   },
   "bmm_wait_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prend les mains\" means to take hold of hands."
   },
   "bmm_yield_button": {
     "status": "machine",
@@ -1161,7 +1176,8 @@
   },
   "bmm_yield_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prend la main\" means to take control."
   },
   "bmm_yield_say": {
     "status": "machine",
@@ -1169,7 +1185,8 @@
   },
   "ch_apply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Demander\" alone means to ask a question; the step is an application to join."
   },
   "ch_candidate": {
     "status": "machine",
@@ -1245,7 +1262,8 @@
   },
   "ch_offer": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The step is the action of offering an agreement, and the guide says \"Proposez l'accord\"."
   },
   "ch_org": {
     "status": "machine",
@@ -1297,7 +1315,8 @@
   },
   "count_elect_majority": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Membres en siège\" is not French."
   },
   "count_elected": {
     "status": "machine",
@@ -1369,7 +1388,8 @@
   },
   "en_as_me_desc2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"N'importe quel candidat\" here sounds as if the person supports anyone at random."
   },
   "en_as_org": {
     "status": "machine",
@@ -1397,7 +1417,8 @@
   },
   "en_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same heading reads \"Vérifiez vos acquis\" earlier in this file."
   },
   "en_check_lede": {
     "status": "machine",
@@ -1749,7 +1770,8 @@
   },
   "jo_gives_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The file says \"élection au conseil\" everywhere else."
   },
   "jo_gives_say": {
     "status": "machine",
@@ -2029,7 +2051,8 @@
   },
   "om_f_ask_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Accord au changement\" has the wrong preposition, and \"cela demande\" is unclear."
   },
   "om_f_ask_say": {
     "status": "machine",
@@ -2125,7 +2148,8 @@
   },
   "om_f_do_motion_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Votent sur elle\" is unnatural for a thing."
   },
   "om_f_do_say": {
     "status": "machine",
@@ -2181,7 +2205,8 @@
   },
   "om_f_move_decide": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rédiger l'issue\" is not natural French."
   },
   "om_f_move_hear": {
     "status": "machine",
@@ -2225,7 +2250,8 @@
   },
   "om_f_org_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The list also holds workers and board people, not only members."
   },
   "om_f_org_say": {
     "status": "machine",
@@ -2417,7 +2443,8 @@
   },
   "om_f_value_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sur elle\" is unnatural for a thing."
   },
   "om_f_value_yes": {
     "status": "machine",
@@ -2453,7 +2480,8 @@
   },
   "om_m_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"De\" changes before a vowel, so the title stands after a colon."
   },
   "om_meeting_none": {
     "status": "machine",
@@ -2865,7 +2893,8 @@
   },
   "sh_offer_wait": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "To take back an offer is retirer, and \"là\" is unnatural."
   },
   "sh_owner_rule": {
     "status": "machine",
@@ -2873,7 +2902,8 @@
   },
   "sh_owner_side": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pour eux\" reads as a vote for the owners themselves."
   },
   "sh_owners_h": {
     "status": "machine",
@@ -2965,7 +2995,8 @@
   },
   "sh_sold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Achetées chez vous\" means bought at your home or shop."
   },
   "sh_table_h": {
     "status": "machine",
@@ -2993,11 +3024,13 @@
   },
   "sh_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Les parts sont la propriété\" is literal and unclear."
   },
   "sh_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Appartient à ses parts\" says that the shares are the owner."
   },
   "sh_what_say": {
     "status": "machine",
@@ -3009,11 +3042,13 @@
   },
   "sh_you_hold_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"En\" with \"aucune part\" is wrong here; the shares are held in the organization."
   },
   "sh_you_left": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The person had the vote before, so \"ne votez plus\" is needed."
   },
   "sh_you_stay": {
     "status": "machine",
@@ -3097,7 +3132,8 @@
   },
   "wr_grown_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Décompte is the count of votes here; the number of workers reached the threshold."
   },
   "wr_grown_say": {
     "status": "machine",
@@ -3117,7 +3153,8 @@
   },
   "wr_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The negation with \"d'une organisation\" is wrong in French."
   },
   "wr_offer_role": {
     "status": "machine",
@@ -3209,7 +3246,8 @@
   },
   "wr_seats_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one sentence are hard to read and wrong."
   },
   "wr_seats_parity": {
     "status": "machine",
@@ -3221,7 +3259,8 @@
   },
   "wr_seats_rule_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence was broken by the colons and unnatural."
   },
   "wr_seats_say": {
     "status": "machine",
@@ -3237,7 +3276,8 @@
   },
   "wr_small_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Arrive au seuil de travailleurs suivant\" is unnatural and hard to understand."
   },
   "wr_small_h": {
     "status": "machine",
@@ -3249,7 +3289,8 @@
   },
   "wr_small_no_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Compte des sièges au nombre de\" is unnatural."
   },
   "wr_small_none": {
     "status": "machine",
@@ -3257,7 +3298,8 @@
   },
   "wr_small_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Compte des travailleurs au nombre de\" is unnatural."
   },
   "wr_small_say": {
     "status": "machine",
@@ -3285,11 +3327,13 @@
   },
   "wr_vote_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bulletin is a paper and is not open; the vote is."
   },
   "wr_vote_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A bulletin is a paper and is not open; the vote is."
   },
   "wr_what_h": {
     "status": "machine",

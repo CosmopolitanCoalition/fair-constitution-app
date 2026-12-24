@@ -89,7 +89,8 @@
   },
   "S0_1_boot_log": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is an instruction in running text, so it takes the imperative like the other lines."
   },
   "S0_1_boot_no_systemd": {
     "status": "machine",
@@ -485,7 +486,8 @@
   },
   "S0_1_card_package_folder_could_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"bound\" is a bind mount of a folder; \"vincular\" is the word for linking nodes"
   },
   "S0_1_card_package_list_card_could": {
     "status": "machine",
@@ -849,7 +851,8 @@
   },
   "S0_1_cloud_machine_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the English is a check; the Portuguese stated that the machine is on"
   },
   "S0_1_cloud_machine_was_not_made": {
     "status": "machine",
@@ -925,7 +928,8 @@
   },
   "S0_1_cloud_open_https_first_start": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"até fazer isso\" made the address the one who creates the account"
   },
   "S0_1_cloud_parts_box": {
     "status": "machine",
@@ -933,7 +937,8 @@
   },
   "S0_1_cloud_point_three_names_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a step title that goes on with \"depois esperar\"; the other steps use the infinitive"
   },
   "S0_1_cloud_program_provider_not_installed": {
     "status": "machine",
@@ -1193,7 +1198,8 @@
   },
   "S0_1_kiosk_box_has_desktop_login": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"the display\" is the display session of Statecraft, not the monitor"
   },
   "S0_1_kiosk_browser_rules_could_not": {
     "status": "machine",
@@ -1209,7 +1215,8 @@
   },
   "S0_1_kiosk_cage_still_absent_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ainda não existe\" is wrong: the program is absent on this box"
   },
   "S0_1_kiosk_changed": {
     "status": "machine",
@@ -1253,11 +1260,13 @@
   },
   "S0_1_kiosk_layout_must_standard_or": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Está: X\" is not a natural way to give a value"
   },
   "S0_1_kiosk_lock_browser_must_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Está: X\" is not a natural way to give a value"
   },
   "S0_1_kiosk_no_browser_found_install": {
     "status": "machine",
@@ -1277,7 +1286,8 @@
   },
   "S0_1_kiosk_node_url_must_look": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Está: X\" is not a natural way to give a value"
   },
   "S0_1_kiosk_node_url_not_set": {
     "status": "machine",
@@ -1285,11 +1295,13 @@
   },
   "S0_1_kiosk_not_up": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stay up\"."
   },
   "S0_1_kiosk_not_up_short": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stay up\"."
   },
   "S0_1_kiosk_note_account_has_shell": {
     "status": "machine",
@@ -1381,7 +1393,8 @@
   },
   "S0_1_kiosk_settle": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stays up\"."
   },
   "S0_1_kiosk_stage_needs_folder": {
     "status": "machine",
@@ -1513,7 +1526,8 @@
   },
   "S0_1_light_data_on_normal_write": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ficam\" alone does not say that the settings stay the same"
   },
   "S0_1_light_data_on_sd_card": {
     "status": "machine",
@@ -1521,7 +1535,8 @@
   },
   "S0_1_light_database_and_logs_set": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a power cut does not itself lose changes; literal phrase"
   },
   "S0_1_light_docker_checks_image_against": {
     "status": "machine",
@@ -1693,7 +1708,8 @@
   },
   "S0_1_light_your_own_tools_and": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hospedar uma comunidade fica inativo\" is an unnatural literal phrase"
   },
   "S0_1_limits_loose": {
     "status": "machine",
@@ -1829,11 +1845,13 @@
   },
   "S0_1_loop_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stay up\"."
   },
   "S0_1_loop_watch": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stays up\"."
   },
   "S0_1_map_app": {
     "status": "machine",
@@ -2069,7 +2087,8 @@
   },
   "S0_1_mem_why_mapping_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for district is \"distrito eleitoral\"."
   },
   "S0_1_mem_why_pin": {
     "status": "machine",
@@ -2269,7 +2288,8 @@
   },
   "S0_1_room_7_speech_text_and": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fala em texto\" is incomplete and the same file says \"conversão de fala em texto\""
   },
   "S0_1_room_8_assistant_model": {
     "status": "machine",
@@ -2329,7 +2349,8 @@
   },
   "S0_1_room_docker_absent_so_whisper": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"não existe\" says that docker does not exist at all; it is only absent here"
   },
   "S0_1_room_every_step_done": {
     "status": "machine",
@@ -2413,7 +2434,8 @@
   },
   "S0_1_room_node_address_must_look": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Está: X\" is not a natural way to give a value"
   },
   "S0_1_room_node_answers_each_request": {
     "status": "machine",
@@ -2421,15 +2443,18 @@
   },
   "S0_1_room_node_answers_its_voice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chamadas de voz\" means phone calls; these are requests to the voice service"
   },
   "S0_1_room_node_answers_its_voice_calls": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chamadas de voz\" means phone calls; these are requests to the voice service"
   },
   "S0_1_room_node_at_answered_its": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chamada de voz\" means a phone call; this is a request to the voice service"
   },
   "S0_1_room_node_at_did_not": {
     "status": "machine",
@@ -2437,7 +2462,8 @@
   },
   "S0_1_room_node_at_has_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chamadas de voz\" means phone calls; these are requests to the voice service"
   },
   "S0_1_room_node_url_not_set": {
     "status": "machine",
@@ -2473,7 +2499,8 @@
   },
   "S0_1_room_pw_dump_and_pactl": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"não existem\" says that the programs do not exist at all; \"verificado no lugar\" is a literal phrase"
   },
   "S0_1_room_python_environment_could_not": {
     "status": "machine",
@@ -2501,7 +2528,8 @@
   },
   "S0_1_room_room_speech_must_box": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Está: X\" is not a natural way to give a value"
   },
   "S0_1_room_room_speech_node_reads": {
     "status": "machine",
@@ -2533,7 +2561,8 @@
   },
   "S0_1_room_settle": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stay up\"."
   },
   "S0_1_room_skipped_room_no_docker": {
     "status": "machine",
@@ -2541,7 +2570,8 @@
   },
   "S0_1_room_sound_chosen_absent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A escolha fica\" is an unnatural literal rendering of \"The choice stays\"."
   },
   "S0_1_room_sound_env": {
     "status": "machine",
@@ -2557,7 +2587,8 @@
   },
   "S0_1_room_sound_kept": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ela fica\" is an unnatural literal rendering of \"it stays\"."
   },
   "S0_1_room_sound_missing": {
     "status": "machine",
@@ -2641,11 +2672,13 @@
   },
   "S0_1_room_unit_not_up": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stay up\"."
   },
   "S0_1_room_unit_not_up_short": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de pé\" is a literal rendering of \"stay up\"."
   },
   "S0_1_room_unit_restarted": {
     "status": "machine",
@@ -2689,7 +2722,8 @@
   },
   "S0_1_run_app_containers_had_trouble": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app is \"aplicativo\" in the rest of the file, not \"aplicação\"."
   },
   "S0_1_run_app_not_running_next": {
     "status": "machine",
@@ -2725,7 +2759,8 @@
   },
   "S0_1_run_chat_services_did_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Chat is \"bate-papo\" and the app is \"aplicativo\" in the rest of the file."
   },
   "S0_1_run_clock_registry_was_not": {
     "status": "machine",
@@ -2761,7 +2796,8 @@
   },
   "S0_1_run_dry_run_would_ask": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English was left in; the same mark is \"[simulação]\" later in the file."
   },
   "S0_1_run_folder_and_could_not": {
     "status": "machine",
@@ -2797,7 +2833,8 @@
   },
   "S0_1_run_migration_failed_run_docker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app is \"aplicativo\" in the rest of the file."
   },
   "S0_1_run_need_either_git_or": {
     "status": "machine",
@@ -2813,7 +2850,8 @@
   },
   "S0_1_run_rebuilding_config_cache_required": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The counts are cached, not the processes, and workers are \"processos de trabalho\" in this file."
   },
   "S0_1_run_recreate_failed_env_already": {
     "status": "machine",
@@ -2829,7 +2867,8 @@
   },
   "S0_1_run_schema_load_failed_run": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app is \"aplicativo\" in the rest of the file."
   },
   "S0_1_run_setting_up_clocks_and": {
     "status": "machine",
@@ -3117,7 +3156,8 @@
   },
   "S0_1_stick_making_light_install_its": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app is \"aplicativo\" in the rest of the file."
   },
   "S0_1_stick_making_live_system_in": {
     "status": "machine",
@@ -3345,7 +3385,8 @@
   },
   "S0_1_usb_baseline_folder_app_already": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app is \"aplicativo\" in the rest of the file."
   },
   "S0_1_usb_baseline_folder_could_not": {
     "status": "machine",
@@ -3405,7 +3446,8 @@
   },
   "S0_1_usb_first_start_box_finished": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The start of the box is \"partida\" in the rest of the installer texts."
   },
   "S0_1_usb_installing_programs_stick_docker": {
     "status": "machine",
@@ -3469,7 +3511,8 @@
   },
   "S0_1_usb_putting_map_baseline_files": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app is \"aplicativo\" in the rest of the file."
   },
   "S0_1_usb_putting_statecraft_code_in": {
     "status": "machine",
@@ -3485,7 +3528,8 @@
   },
   "S0_1_usb_starting_every_part_statecraft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The first start is \"primeira partida\" in the rest of the installer texts."
   },
   "S0_1_usb_state_unknown": {
     "status": "machine",

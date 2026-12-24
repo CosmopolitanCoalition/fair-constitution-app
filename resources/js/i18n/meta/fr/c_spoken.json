@@ -609,7 +609,8 @@
   },
   "spoken_words_keywords_endorse_candidate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Support\" here means to endorse a candidate, and \"aider\" means to help a person."
   },
   "spoken_words_keywords_executive_order": {
     "status": "machine",
@@ -745,7 +746,8 @@
   },
   "spoken_words_keywords_stand_for_office": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "To nominate a candidate is \"désigner\"; \"nommer\" means to appoint to a post."
   },
   "spoken_words_keywords_start_organization": {
     "status": "machine",

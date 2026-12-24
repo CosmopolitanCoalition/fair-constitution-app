@@ -1,7 +1,8 @@
 {
   "ap_box_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Entrare in un computer\" reads as breaking into it; the text is about who may get an account."
   },
   "ap_box_lede": {
     "status": "machine",
@@ -113,7 +114,8 @@
   },
   "ap_private_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The possessive was missing in one member of the list."
   },
   "ap_private_say": {
     "status": "machine",
@@ -253,7 +255,8 @@
   },
   "bk_made_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A backup does not \"funzionare\", and \"in background\" has an Italian form."
   },
   "bk_made_say": {
     "status": "machine",
@@ -329,7 +332,8 @@
   },
   "bk_second_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The pronoun refers to the copy, which is feminine."
   },
   "bk_second_now_d": {
     "status": "machine",
@@ -337,7 +341,8 @@
   },
   "bk_second_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The pronoun \"lo\" did not agree with \"una copia\"."
   },
   "bk_target_h": {
     "status": "machine",
@@ -485,7 +490,8 @@
   },
   "ca_reads_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Resta al fornitore\" is the wrong preposition."
   },
   "ca_reads_say": {
     "status": "machine",
@@ -493,7 +499,8 @@
   },
   "ca_stop_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fermare\" needs an object; the step is about stopping the copying."
   },
   "ca_stop_lede": {
     "status": "machine",
@@ -501,7 +508,8 @@
   },
   "ca_stop_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fermare\" needs an object; the step is about stopping the copying."
   },
   "ca_test_button": {
     "status": "machine",
@@ -829,7 +837,8 @@
   },
   "jm_match_different_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Essere nel mezzo\" is a literal phrase and does not give the warning."
   },
   "jm_match_h": {
     "status": "machine",
@@ -841,7 +850,8 @@
   },
   "jm_match_same_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conferma lo stesso\" also means \"confirms anyway\"."
   },
   "jm_match_say": {
     "status": "machine",
@@ -949,7 +959,8 @@
   },
   "lm_after_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"L'attesa della rete mesh\" is unclear; it is a set waiting time."
   },
   "lm_after_say": {
     "status": "machine",
@@ -957,15 +968,18 @@
   },
   "lm_back_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un luogo torna indietro\" is a literal phrase; the other texts say \"restituisce\"."
   },
   "lm_back_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un luogo torna indietro\" and \"l'attesa della rete mesh\" are literal and unclear."
   },
   "lm_back_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un luogo torna indietro\" is an unnatural literal phrase."
   },
   "lm_box_h": {
     "status": "machine",
@@ -977,7 +991,8 @@
   },
   "lm_box_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Come lo ha dato il passo\" is an unnatural literal phrase."
   },
   "lm_box_say": {
     "status": "machine",
@@ -1097,7 +1112,8 @@
   },
   "lm_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cosa fa la fine di un collegamento\" is an unnatural literal phrase."
   },
   "lm_what_lede": {
     "status": "machine",
@@ -1105,7 +1121,8 @@
   },
   "lm_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cosa fa la fine di un collegamento\" is an unnatural literal phrase."
   },
   "vs_check_h": {
     "status": "machine",
@@ -1137,7 +1154,8 @@
   },
   "vs_check_quiet_words": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A parole\" means spoken, the opposite of the meaning."
   },
   "vs_check_say": {
     "status": "machine",
@@ -1309,7 +1327,8 @@
   },
   "vs_voice_mine": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La tua voce\" reads as the voice of the reader."
   },
   "vs_voice_say": {
     "status": "machine",
@@ -1325,7 +1344,8 @@
   },
   "vs_wake_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ecco come avvii\" is not natural Italian."
   },
   "vs_what_h": {
     "status": "machine",

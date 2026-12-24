@@ -157,7 +157,8 @@
   },
   "electoral_kit.gloss_keyboard": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Polite\" is a technical value of the live region, not the adjective cortese."
   },
   "electoral_kit.gloss_stvround": {
     "status": "machine",
@@ -185,7 +186,8 @@
   },
   "electoral_kit.live_aggregate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In diretta\" is for a broadcast; here live is a state of the data."
   },
   "electoral_kit.mid_label": {
     "status": "machine",
@@ -289,7 +291,8 @@
   },
   "executive_org_kit.card_codet_nondefault": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"By act\" means set by a law of the legislature, not by an act of a person."
   },
   "executive_org_kit.card_codet_pins": {
     "status": "machine",
@@ -377,7 +380,8 @@
   },
   "executive_org_kit.cite_codet_explorer": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In diretta\" is for a broadcast; the badge shows the current value."
   },
   "executive_org_kit.cite_codet_nondefault": {
     "status": "machine",
@@ -409,7 +413,8 @@
   },
   "executive_org_kit.cite_ownership_cgc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consiglio dei consiglieri\" is a clumsy repetition; the settled term for the board is consiglio direttivo."
   },
   "executive_org_kit.cite_state_machines": {
     "status": "machine",
@@ -489,7 +494,8 @@
   },
   "host_proposals.constitutional_bump": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Costituzione takes a capital letter."
   },
   "host_proposals.role_grant": {
     "status": "machine",
@@ -961,7 +967,8 @@
   },
   "judiciary_kit.cite_public_read": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The name of the principle was left in English."
   },
   "judiciary_kit.cite_state_machines": {
     "status": "machine",
@@ -1001,7 +1008,8 @@
   },
   "judiciary_kit.intro_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The code CLK-16 stood in the wrong place and broke the sentence."
   },
   "judiciary_kit.intro_before": {
     "status": "machine",
@@ -1053,7 +1061,8 @@
   },
   "judiciary_kit.stage6_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{court} is a court, not a jurisdiction."
   },
   "judiciary_kit.stage6_title": {
     "status": "machine",
@@ -1185,7 +1194,8 @@
   },
   "legislature_kit.cite_ranklist_removable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "name and chips are field names of the code and must not be translated."
   },
   "legislature_kit.cite_seatmap_bi": {
     "status": "machine",
@@ -1237,7 +1247,8 @@
   },
   "legislature_kit.eyebrow_bi_majority_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tipo mancante\" means a missing kind, not the kind that fails."
   },
   "legislature_kit.eyebrow_bi_majority_pending": {
     "status": "machine",
@@ -1441,11 +1452,13 @@
   },
   "mesh.ffc_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The name of the principle was left in English."
   },
   "mesh.gates_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"solo l'essere pronti\" is an unnatural literal phrase."
   },
   "mesh.gates_title": {
     "status": "machine",
@@ -1469,7 +1482,8 @@
   },
   "mesh.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is nodo peer."
   },
   "mesh.ledger_lr_after": {
     "status": "machine",
@@ -1585,7 +1599,8 @@
   },
   "mesh.relation_host": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One joins the mesh under a box, not the box itself."
   },
   "mesh.relation_mirror": {
     "status": "machine",
@@ -1637,7 +1652,8 @@
   },
   "mesh.step_flip_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lo verifica\" had the wrong gender, because it refers to the export."
   },
   "mesh.step_flip_strong": {
     "status": "machine",
@@ -1881,7 +1897,8 @@
   },
   "moderation.never_logged": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The column is \"Registrata?\" about an eccezione, so the feminine is needed as in the other rows."
   },
   "moderation.no_content_control": {
     "status": "machine",
@@ -1905,7 +1922,8 @@
   },
   "moderation.sealed_trail_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"più recenti\" had no noun to agree with."
   },
   "moderation.stat_seated": {
     "status": "machine",
@@ -1949,7 +1967,8 @@
   },
   "operations.apply_restart_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word \"first\" was missing."
   },
   "operations.apply_restart_before": {
     "status": "machine",
@@ -2153,7 +2172,8 @@
   },
   "roles.chip_self": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same kind of channel is called autodichiarato everywhere else on the page."
   },
   "roles.col_actions": {
     "status": "machine",
@@ -2445,7 +2465,8 @@
   },
   "roles.meter_b_who": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents are the jurisdictions; \"assemblee legislative componenti\" is unclear."
   },
   "roles.meter_c_applies": {
     "status": "machine",
@@ -2481,11 +2502,13 @@
   },
   "roles.nine_intro_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next word is the singular \"autodichiarato\", which did not agree with \"Tre canali sono\"."
   },
   "roles.nine_intro_2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The next word is the singular \"governato\", which did not agree with \"Gli altri sei sono\"."
   },
   "roles.nine_intro_3": {
     "status": "machine",
@@ -2641,7 +2664,8 @@
   },
   "roles.stat_awaiting_founding": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English says that the reader is founding now, and the gender of the reader is unknown."
   },
   "roles.stat_governed": {
     "status": "machine",
@@ -2773,7 +2797,8 @@
   },
   "sim_console.gap_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"disegno dei collegi\" with a bare number did not say that the districts draw that many seats."
   },
   "sim_console.h1": {
     "status": "machine",
@@ -2881,7 +2906,8 @@
   },
   "sim_console.seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"da insediare\" means not yet seated, the opposite of the English."
   },
   "sim_console.smoke_all": {
     "status": "machine",
@@ -2945,7 +2971,8 @@
   },
   "versioning.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la verità sulle versioni\" is an unnatural literal phrase."
   },
   "versioning.answerable_body": {
     "status": "machine",
@@ -2997,7 +3024,8 @@
   },
   "versioning.failclosed_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"non al meglio possibile\" does not give the meaning of \"not best-effort\"."
   },
   "versioning.for_place": {
     "status": "machine",

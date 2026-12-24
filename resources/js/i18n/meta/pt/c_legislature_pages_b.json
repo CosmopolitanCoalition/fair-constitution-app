@@ -45,15 +45,18 @@
   },
   "institution_acts.field_charter": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter; a founding charter is a \"carta constitutiva\"."
   },
   "institution_acts.field_charter_text_court": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter from the court."
   },
   "institution_acts.field_charter_text_exec": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter from the executive."
   },
   "institution_acts.field_committee_judge_count": {
     "status": "machine",
@@ -165,7 +168,8 @@
   },
   "institution_acts.no_executive_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Carta\" alone reads as a letter; same term as the charter field."
   },
   "institution_acts.no_processes": {
     "status": "machine",
@@ -349,7 +353,8 @@
   },
   "oversight.you_suffix": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"(seu nome)\" means \"your name\", but the text marks the reader in a list."
   },
   "referendums.failed_badge": {
     "status": "machine",
@@ -397,7 +402,8 @@
   },
   "referendums.question_placeholder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The inserted name can be \"esta jurisdição\" in lower case, so the question must not begin with it."
   },
   "referendums.replacement_label": {
     "status": "machine",
@@ -569,7 +575,8 @@
   },
   "type_b_districts.auto_seed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is \"gerar automaticamente\" on the sister districts page; \"semear\" is an unnatural literal phrase."
   },
   "type_b_districts.auto_step": {
     "status": "machine",
@@ -581,19 +588,23 @@
   },
   "type_b_districts.autoseed_btn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.autoseed_complete": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.autoseed_preview_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.autoseed_proposal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.autoseed_proposing": {
     "status": "machine",
@@ -601,15 +612,18 @@
   },
   "type_b_districts.autoseed_queued": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.autoseed_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.autoseed_skipped": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.autoseed_summary": {
     "status": "machine",
@@ -673,7 +687,8 @@
   },
   "type_b_districts.clear_confirm_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.clear_failed": {
     "status": "machine",
@@ -709,7 +724,8 @@
   },
   "type_b_districts.col_chr_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sister districts page says \"fecho convexo\", which both countries use."
   },
   "type_b_districts.col_dev": {
     "status": "machine",
@@ -757,7 +773,8 @@
   },
   "type_b_districts.confirm_activate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Apportionment is \"distribuição de assentos\" on the other pages."
   },
   "type_b_districts.confirm_delete_drawn": {
     "status": "machine",
@@ -869,7 +886,8 @@
   },
   "type_b_districts.disband_btn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Desfazer\" is the undo button on this page; the confirm button says \"dissolução\"."
   },
   "type_b_districts.discard": {
     "status": "machine",
@@ -881,7 +899,8 @@
   },
   "type_b_districts.district_disbanded": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the disband button; \"desfeito\" means undone."
   },
   "type_b_districts.district_fallback": {
     "status": "machine",
@@ -969,7 +988,8 @@
   },
   "type_b_districts.fail_disband": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the disband button; \"desfazer\" means undo."
   },
   "type_b_districts.fail_rename_map": {
     "status": "machine",
@@ -1005,7 +1025,8 @@
   },
   "type_b_districts.floor_override_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The override is the floor exception itself, not a \"substituição manual\"."
   },
   "type_b_districts.giant_title_clean": {
     "status": "machine",
@@ -1025,7 +1046,8 @@
   },
   "type_b_districts.halt_autoseed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.halt_requested": {
     "status": "machine",
@@ -1037,7 +1059,8 @@
   },
   "type_b_districts.halted_cleared": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.halting": {
     "status": "machine",
@@ -1109,7 +1132,8 @@
   },
   "type_b_districts.leaf_intro_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button it names is \"⚡ Gerar automaticamente\"."
   },
   "type_b_districts.leaf_intro_before": {
     "status": "machine",
@@ -1209,7 +1233,8 @@
   },
   "type_b_districts.new_or_autoseed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the sister districts page."
   },
   "type_b_districts.no_maps": {
     "status": "machine",
@@ -1337,11 +1362,13 @@
   },
   "type_b_districts.reseed_choose_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Autoseed is \"gerar automaticamente\" on the districts pages; \"semear\" is an unnatural literal phrase."
   },
   "type_b_districts.reseed_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the districts pages."
   },
   "type_b_districts.return_to_setup": {
     "status": "machine",
@@ -1381,7 +1408,8 @@
   },
   "type_b_districts.sc_tooltip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sister districts page says \"fecho convexo\", which both countries use."
   },
   "type_b_districts.scope_all": {
     "status": "machine",
@@ -1409,7 +1437,8 @@
   },
   "type_b_districts.seat_me": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dar-me um assento\" is an unnatural literal phrase for a button."
   },
   "type_b_districts.seated_map_hint": {
     "status": "machine",
@@ -1421,7 +1450,8 @@
   },
   "type_b_districts.seeding": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the districts pages."
   },
   "type_b_districts.segmented_label": {
     "status": "machine",
@@ -1437,7 +1467,8 @@
   },
   "type_b_districts.setup_build": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the districts pages."
   },
   "type_b_districts.setup_step": {
     "status": "machine",
@@ -1541,11 +1572,13 @@
   },
   "type_b_districts.title_activate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Apportionment is \"distribuição de assentos\" on the other pages."
   },
   "type_b_districts.title_constituent_parts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Partes integrantes\" means \"integral parts\"; the parts are constituent jurisdictions."
   },
   "type_b_districts.title_delete_named": {
     "status": "machine",
@@ -1573,11 +1606,13 @@
   },
   "type_b_districts.title_one_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Parte integrante\" means \"integral part\"; the part is a constituent jurisdiction."
   },
   "type_b_districts.title_overage": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Os distritos abaixo\" reads as \"the districts below on the screen\"."
   },
   "type_b_districts.title_remove": {
     "status": "machine",
@@ -1685,7 +1720,8 @@
   },
   "type_b_districts.ud_tooltip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Partes integrantes\" means \"integral parts\"; the parts are constituent jurisdictions."
   },
   "type_b_districts.unassigned_count": {
     "status": "machine",
@@ -1705,7 +1741,8 @@
   },
   "type_b_districts.undo_autoseed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same term for autoseed as on the districts pages."
   },
   "type_b_districts.undo_drawn": {
     "status": "machine",

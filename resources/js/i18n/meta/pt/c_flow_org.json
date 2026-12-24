@@ -37,7 +37,8 @@
   },
   "ag_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same phrase is \"De verdade\" elsewhere in this file, and \"Para valer\" is colloquial Brazilian."
   },
   "ag_check_say": {
     "status": "machine",
@@ -293,7 +294,8 @@
   },
   "ag_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The present \"está em vigor\" did not fit the future tense after \"quando\"."
   },
   "ag_what_say": {
     "status": "machine",
@@ -301,7 +303,8 @@
   },
   "be_ballot_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is a voting event here, and a paper ballot is not \"open\"."
   },
   "be_ballot_lines": {
     "status": "machine",
@@ -313,7 +316,8 @@
   },
   "be_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Para valer\" is colloquial Brazilian, and the other guides say \"De verdade\"."
   },
   "be_check_say": {
     "status": "machine",
@@ -457,7 +461,8 @@
   },
   "be_seats_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ela\" had no clear noun, because the line before is about the board."
   },
   "be_seats_say": {
     "status": "machine",
@@ -545,7 +550,8 @@
   },
   "bm_m_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encerra\" needs an object."
   },
   "bm_m_text": {
     "status": "machine",
@@ -633,7 +639,8 @@
   },
   "bm_queue_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The hand belongs to the person, so \"de\" was missing."
   },
   "bm_result_adopted": {
     "status": "machine",
@@ -689,7 +696,8 @@
   },
   "bmc_cast_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"escrito com seu nome\" was a literal phrase that does not say the vote is recorded under the name."
   },
   "bmc_cast_say": {
     "status": "machine",
@@ -729,7 +737,8 @@
   },
   "bmc_count_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encerra\" needs an object or a passive form."
   },
   "bmc_count_say": {
     "status": "machine",
@@ -861,7 +870,8 @@
   },
   "bmc_q_novote": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encerra\" needs an object."
   },
   "bmc_q_novote_no": {
     "status": "machine",
@@ -925,7 +935,8 @@
   },
   "bmm_cast_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"escrito com seu nome\" does not say that the vote is recorded under the name."
   },
   "bmm_cast_say": {
     "status": "machine",
@@ -1089,11 +1100,13 @@
   },
   "bmm_speak_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Este é quem está\" was not correct Portuguese."
   },
   "bmm_speak_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aqui está a palavra\" means \"here is the word\"; the screen shows who holds the floor."
   },
   "bmm_text_h": {
     "status": "machine",
@@ -1145,7 +1158,8 @@
   },
   "bmm_wait_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app avoids \"lhe\"."
   },
   "bmm_wait_say": {
     "status": "machine",
@@ -1169,7 +1183,8 @@
   },
   "ch_apply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pedir\" alone does not say that the person applies to join."
   },
   "ch_candidate": {
     "status": "machine",
@@ -1289,11 +1304,13 @@
   },
   "count_elect": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"eleito\" agreed in gender with the inserted name."
   },
   "count_elect_fill": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"eleito\" agreed in gender with the inserted name, and \"que sobra\" was unnatural."
   },
   "count_elect_majority": {
     "status": "machine",
@@ -1305,7 +1322,8 @@
   },
   "count_eliminate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tem menos votos\" says fewer votes, not the fewest."
   },
   "count_exhausted": {
     "status": "machine",
@@ -1321,7 +1339,8 @@
   },
   "count_quota_how": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The second sentence was hard to understand and the first was ambiguous."
   },
   "count_round": {
     "status": "machine",
@@ -1373,7 +1392,8 @@
   },
   "en_as_org": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"em nome da qual ajo\" was stiff and unnatural for a choice."
   },
   "en_as_org_desc2": {
     "status": "machine",
@@ -1481,7 +1501,8 @@
   },
   "en_launch_org": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label starts a guide and needs the infinitive, like the label beside it."
   },
   "en_learn": {
     "status": "machine",
@@ -1517,11 +1538,13 @@
   },
   "en_q_board_any": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same verb \"conferir\" is used elsewhere in this file."
   },
   "en_q_board_checked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The election board is \"conselho eleitoral\" and the verb is \"conferir\" elsewhere in this file."
   },
   "en_q_org": {
     "status": "machine",
@@ -1709,7 +1732,8 @@
   },
   "jo_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Para valer\" is colloquial Brazilian, and the other guides say \"De verdade\"."
   },
   "jo_check_say": {
     "status": "machine",
@@ -2041,7 +2065,8 @@
   },
   "om_f_case_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ouvinte\" is a listener, not a person who hears a dispute."
   },
   "om_f_case_say": {
     "status": "machine",
@@ -2057,7 +2082,8 @@
   },
   "om_f_cast_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"escrito com seu nome\" does not say that the vote is recorded under the name."
   },
   "om_f_cast_say": {
     "status": "machine",
@@ -2237,7 +2263,8 @@
   },
   "om_f_owners_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"que se deixa\" did not say who leaves the structure."
   },
   "om_f_owners_say": {
     "status": "machine",
@@ -2377,7 +2404,8 @@
   },
   "om_f_to_member_owned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seus membros\" can be read as \"your members\"."
   },
   "om_f_to_nonprofit": {
     "status": "machine",
@@ -2397,7 +2425,8 @@
   },
   "om_f_to_worker_owned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seus trabalhadores\" can be read as \"your workers\"."
   },
   "om_f_value_abstain": {
     "status": "machine",
@@ -2541,7 +2570,8 @@
   },
   "om_s_member_owned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seus membros\" can be read as \"your members\"."
   },
   "om_s_nonprofit": {
     "status": "machine",
@@ -2557,7 +2587,8 @@
   },
   "om_s_worker_owned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seus trabalhadores\" can be read as \"your workers\"."
   },
   "om_vote_cast": {
     "status": "machine",
@@ -2829,7 +2860,8 @@
   },
   "sh_new_owner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"proprietário\" agreed in gender with the inserted name."
   },
   "sh_no_board": {
     "status": "machine",
@@ -2997,7 +3029,8 @@
   },
   "sh_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text said that the organization belongs to its shares."
   },
   "sh_what_say": {
     "status": "machine",
@@ -3025,7 +3058,8 @@
   },
   "wr_check_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Para valer\" is colloquial Brazilian, and the other guides say \"De verdade\"."
   },
   "wr_check_say": {
     "status": "machine",
@@ -3097,7 +3131,8 @@
   },
   "wr_grown_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"limite\" reads as a maximum, but this is a threshold that gives a seat."
   },
   "wr_grown_say": {
     "status": "machine",
@@ -3217,7 +3252,8 @@
   },
   "wr_seats_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituição has a capital letter."
   },
   "wr_seats_rule_now": {
     "status": "machine",
@@ -3285,11 +3321,13 @@
   },
   "wr_vote_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is a voting event here."
   },
   "wr_vote_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is a voting event here."
   },
   "wr_what_h": {
     "status": "machine",

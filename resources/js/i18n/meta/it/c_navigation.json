@@ -73,7 +73,8 @@
   },
   "commons-halls": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The halls are called sale on the live page itself; aula is the floor of a chamber."
   },
   "commons-square": {
     "status": "machine",
@@ -153,7 +154,8 @@
   },
   "halls": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The halls are called sale on the live page itself; aula is the floor of a chamber."
   },
   "home": {
     "status": "machine",
@@ -189,7 +191,8 @@
   },
   "juror-view": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Visuale\" is what the eye can see, not a person's view of the process."
   },
   "launchpad": {
     "status": "machine",
@@ -197,7 +200,8 @@
   },
   "learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Impara e aiuto\" joins a verb and a noun."
   },
   "learn-flows": {
     "status": "machine",
@@ -285,7 +289,8 @@
   },
   "open-ballot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voto palese\" means a vote that is not secret, which is the opposite of the rule of the app."
   },
   "operator-console": {
     "status": "machine",
@@ -361,7 +366,8 @@
   },
   "ranked-ballot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is scheda elettorale, never bare scheda."
   },
   "reach": {
     "status": "machine",
@@ -417,7 +423,8 @@
   },
   "section_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Impara e aiuto\" joins a verb and a noun."
   },
   "section_market": {
     "status": "machine",

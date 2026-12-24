@@ -325,7 +325,8 @@
   },
   "advocate_console.submitting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the running state of the button \"Apresentar ao registro do processo\" must use the same verb"
   },
   "advocate_console.summary_label": {
     "status": "machine",
@@ -405,7 +406,8 @@
   },
   "case_detail.badge_remand": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a remand is for further proceedings, not always a new trial"
   },
   "case_detail.badge_reverse": {
     "status": "machine",
@@ -429,7 +431,8 @@
   },
   "case_detail.dismiss_case": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "to dismiss; \"Encerrar\" is any end of a case, and the verdict in this file is \"Arquivado\""
   },
   "case_detail.dismiss_gloss": {
     "status": "machine",
@@ -441,7 +444,8 @@
   },
   "case_detail.dismiss_reason_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word as the act of dismissal and the verdict \"Arquivado\""
   },
   "case_detail.evidence_caption": {
     "status": "machine",
@@ -469,7 +473,8 @@
   },
   "case_detail.issue_sentence": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sentença\" is the judgement in this file; the sentencing order sets the penalty"
   },
   "case_detail.issue_warrant": {
     "status": "machine",
@@ -489,7 +494,8 @@
   },
   "case_detail.max_hold_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the longest time a person is held under a warrant; \"Retenção\" is not the word for a person"
   },
   "case_detail.motions_caption": {
     "status": "machine",
@@ -557,7 +563,8 @@
   },
   "case_detail.outcome_remand": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the English says further proceedings, not a new trial"
   },
   "case_detail.outcome_reverse": {
     "status": "machine",
@@ -637,7 +644,8 @@
   },
   "case_detail.sentence_terms_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sentence\" here is the penalty; \"sentença\" is the judgement in this file"
   },
   "case_detail.sev_major": {
     "status": "machine",
@@ -693,7 +701,8 @@
   },
   "case_detail.verdict_not_guilty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Inocente\" says more than \"not guilty\""
   },
   "case_detail.verdict_not_liable": {
     "status": "machine",
@@ -753,7 +762,8 @@
   },
   "case_docket.confirm_residency_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"apresentar\" had no object"
   },
   "case_docket.docket_caption": {
     "status": "machine",
@@ -893,7 +903,8 @@
   },
   "cgc_detail.grounds_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "not a decision of a court; \"apresentação\" is the word for a slide deck"
   },
   "cgc_detail.grounds_label": {
     "status": "machine",
@@ -937,7 +948,8 @@
   },
   "cgc_detail.removal_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"maioria simples\" means a majority of those present, which contradicts all serving members"
   },
   "cgc_detail.removal_gloss_after": {
     "status": "machine",
@@ -1189,7 +1201,8 @@
   },
   "constitutional_challenge.jurisdiction_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb had no object and read as unfinished."
   },
   "constitutional_challenge.law_label": {
     "status": "machine",
@@ -1317,7 +1330,8 @@
   },
   "election_detail.about_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A board is \"conselho\"; \"comissão\" is a committee."
   },
   "election_detail.at_large_note": {
     "status": "machine",
@@ -1433,7 +1447,8 @@
   },
   "election_detail.intro_place_adm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The gender of the inserted level name is not known, so \"uma\" can be wrong."
   },
   "election_detail.map_aria": {
     "status": "machine",
@@ -1473,7 +1488,8 @@
   },
   "election_detail.races_gloss_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It follows \"antes que\", which needs the subjunctive."
   },
   "election_detail.races_gloss_before": {
     "status": "machine",
@@ -1505,7 +1521,8 @@
   },
   "election_detail.seats_across_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"no 1 distrito\" is not correct Portuguese."
   },
   "election_detail.seats_in_district": {
     "status": "machine",
@@ -1561,7 +1578,8 @@
   },
   "executive_home.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"que o compõem\" pointed to the Executive, and \"titulares iguais\" and \"igualam o mandato\" were literal."
   },
   "executive_home.office_today_title": {
     "status": "machine",
@@ -1629,7 +1647,8 @@
   },
   "judiciary_home.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The constituents of a jurisdiction are places here, not represented persons."
   },
   "judiciary_home.judges_on_bench_n": {
     "status": "machine",
@@ -1801,7 +1820,8 @@
   },
   "maps.f_purpose_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court case is \"processo\"."
   },
   "maps.f_search": {
     "status": "machine",
@@ -1937,7 +1957,8 @@
   },
   "org_detail.agent_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Running text addresses the reader, so the verb is an imperative and not an infinitive."
   },
   "org_detail.agent_title": {
     "status": "machine",
@@ -2117,7 +2138,8 @@
   },
   "org_detail.grant_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is a verb that opens the phrase \"Grant … to …\", not the noun."
   },
   "org_detail.grant_btn": {
     "status": "machine",
@@ -2285,7 +2307,8 @@
   },
   "org_detail.review_apply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button belongs to a job on the job board, where apply means to become a candidate."
   },
   "org_detail.revoke": {
     "status": "machine",
@@ -2593,7 +2616,8 @@
   },
   "registry.start_org_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Escolha informal\" reads as \"informal choice\"."
   },
   "registry.structure_label": {
     "status": "machine",
@@ -2617,7 +2641,8 @@
   },
   "transfers_conversions.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se move\" is a literal rendering of ownership moving."
   },
   "transfers_conversions.acquisition_title": {
     "status": "machine",
@@ -2653,7 +2678,8 @@
   },
   "transfers_conversions.consented_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The date had no preposition, and \"consentiu em\" would mean \"agreed to\"."
   },
   "transfers_conversions.conversion_processing": {
     "status": "machine",

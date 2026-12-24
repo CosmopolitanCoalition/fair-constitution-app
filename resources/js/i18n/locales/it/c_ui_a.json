@@ -17,9 +17,9 @@
   "data_table.caption_scrollable": "{caption} (scorrevole)",
   "data_table.descending": "decrescente",
   "data_table.scrollable_table": "Tabella scorrevole",
-  "data_table.sort_cleared": "La tabella è nel suo primo ordine.",
+  "data_table.sort_cleared": "La tabella è nel suo ordine iniziale.",
   "data_table.sort_label": "Ordina",
-  "data_table.sort_none": "Primo ordine",
+  "data_table.sort_none": "Ordine iniziale",
   "data_table.sort_place": "Livello di ordinamento {n}",
   "data_table.sort_then": "Poi per",
   "data_table.sort_then_none": "Nessuna seconda colonna",
@@ -28,7 +28,7 @@
   "data_table.sorted_descending": "Ordinata per {column}, decrescente.",
   "history_pager.first_page": "Prima pagina",
   "history_pager.load_error": "Impossibile caricare questa pagina. Riprova.",
-  "history_pager.loading": "Caricamento dei registri in corso…",
+  "history_pager.loading": "Caricamento delle voci in corso…",
   "history_pager.next": "Avanti",
   "history_pager.previous": "Precedente"
 }

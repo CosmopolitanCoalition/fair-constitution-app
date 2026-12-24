@@ -1,7 +1,8 @@
 {
   "file_private": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A report about the software is sent, not \"presentata\"; the text above also uses \"inviare\"."
   },
   "github_notice": {
     "status": "machine",
@@ -25,7 +26,8 @@
   },
   "sign_in_private": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A report about the software is sent, not \"presentata\"; the text above also uses \"inviare\"."
   },
   "storage_unavailable": {
     "status": "machine",

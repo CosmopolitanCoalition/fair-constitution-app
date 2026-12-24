@@ -101,7 +101,8 @@
   },
   "stage_task_no_page": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"démarre d'ici\" is not idiomatic and unclear"
   },
   "stage_value": {
     "status": "machine",

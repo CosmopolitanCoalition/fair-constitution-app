@@ -93,7 +93,8 @@
   },
   "board.open_countback": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for countback is scrutinio di subentro."
   },
   "board.open_leg_browser": {
     "status": "machine",
@@ -161,7 +162,8 @@
   },
   "board.sig_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nessuna petizione alla soglia\" is a literal fragment."
   },
   "board.sig_result": {
     "status": "machine",
@@ -245,7 +247,8 @@
   },
   "candidacy.office_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sei associato\" gives the reader a gender."
   },
   "candidacy.office_label": {
     "status": "machine",
@@ -261,7 +264,8 @@
   },
   "candidacy.page_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Candidati a una carica\" is read as the noun candidates."
   },
   "candidacy.platform_label": {
     "status": "machine",
@@ -277,7 +281,8 @@
   },
   "candidacy.rejected_pool_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article before the citation was missing."
   },
   "candidacy.rejected_pool_link": {
     "status": "machine",
@@ -301,7 +306,8 @@
   },
   "candidacy.tags_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Etichette di posizione\" is read as location tags."
   },
   "candidacy.withdrawn_body": {
     "status": "machine",
@@ -329,7 +335,8 @@
   },
   "countback.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is scheda elettorale, never bare scheda."
   },
   "countback.knockon_title": {
     "status": "machine",
@@ -349,7 +356,8 @@
   },
   "countback.running_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is scheda elettorale, never bare scheda."
   },
   "countback.schedule_special": {
     "status": "machine",
@@ -433,7 +441,8 @@
   },
   "open.dismiss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Dismiss closes the message; \"Ignora\" says that the problem is ignored."
   },
   "open.endorsement_pages": {
     "status": "machine",
@@ -589,11 +598,13 @@
   },
   "open.stand_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registrarsi\" is read as creating an account."
   },
   "open.stand_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Candidati a una carica\" is read as the noun candidates."
   },
   "open.standings": {
     "status": "machine",
@@ -637,7 +648,8 @@
   },
   "open.viewing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In visione\" means shown on approval or on screen, not what the reader is viewing."
   },
   "open.withdrawn": {
     "status": "machine",
@@ -665,7 +677,8 @@
   },
   "ranked.announce_writein": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle agreed with an inserted name of unknown gender."
   },
   "ranked.browse_open": {
     "status": "machine",
@@ -709,7 +722,8 @@
   },
   "ranked.commit_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tu stesso\" gives the reader a gender."
   },
   "ranked.commit_btn": {
     "status": "machine",
@@ -885,7 +899,8 @@
   },
   "results.audit_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is scheda elettorale, never bare scheda."
   },
   "results.audit_rerun_progress": {
     "status": "machine",
@@ -921,7 +936,8 @@
   },
   "results.download_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is scheda elettorale, never bare scheda."
   },
   "results.droop_quota_sr": {
     "status": "machine",
@@ -989,11 +1005,13 @@
   },
   "results.recount_how": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is scheda elettorale, never bare scheda."
   },
   "results.rerun_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Verbale ripetuto\" says that the record was repeated, not the count."
   },
   "results.seat_no": {
     "status": "machine",
@@ -1029,7 +1047,8 @@
   },
   "results.write_in_note_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participles agreed with inserted names of unknown gender."
   },
   "results.write_in_tag": {
     "status": "machine",

@@ -149,7 +149,8 @@
   },
   "dr_test_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A title or button takes the infinitive with no pronoun."
   },
   "dr_test_lede": {
     "status": "machine",
@@ -269,7 +270,8 @@
   },
   "fb_test_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "On a page about live video \"Regarder maintenant\" reads as \"watch now\"; the button checks if the service took the stream."
   },
   "fb_test_h": {
     "status": "machine",
@@ -625,7 +627,8 @@
   },
   "sf_test_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One cannot ask for \"les 28 derniers jours\"; the figures are what is asked for."
   },
   "sf_test_say": {
     "status": "machine",
@@ -753,7 +756,8 @@
   },
   "tp_test_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive with no pronoun."
   },
   "tp_test_h": {
     "status": "machine",

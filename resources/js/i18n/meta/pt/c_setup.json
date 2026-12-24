@@ -429,7 +429,8 @@
   },
   "operator_setup.role_social_moderator_duty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"servidor doméstico\" reads as a household server; a homeserver here is the messaging server"
   },
   "operator_setup.role_social_moderator_label": {
     "status": "machine",
@@ -461,7 +462,8 @@
   },
   "operator_setup.share_join_warning": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"para onde chamar\" is a literal phrase that suggests a phone call"
   },
   "operator_setup.share_solo": {
     "status": "machine",
@@ -1029,7 +1031,8 @@
   },
   "step1_constants.worker_parity_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "thousands take a point"
   },
   "step1_constants.worker_parity_label": {
     "status": "machine",
@@ -1357,7 +1360,8 @@
   },
   "step2_map_data.mount_not_present": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arquivo\" is read as a computer file; this is the archive of map data"
   },
   "step2_map_data.no_scope_warning": {
     "status": "machine",
@@ -1401,7 +1405,8 @@
   },
   "step2_map_data.reading_mount": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arquivo\" is read as a computer file; this is the archive"
   },
   "step2_map_data.recheck": {
     "status": "machine",
@@ -1409,7 +1414,8 @@
   },
   "step2_map_data.release_product": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Produto de publicação\" is a literal phrase; the choice is the type of release"
   },
   "step2_map_data.review_body": {
     "status": "machine",
@@ -1489,11 +1495,13 @@
   },
   "step2_map_data.source_archive_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Arquivo local\" means a local file; this is the local archive"
   },
   "step2_map_data.source_download_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arquivo\" is read as a single file; this is the archive"
   },
   "step2_map_data.source_download_title": {
     "status": "machine",
@@ -1501,7 +1509,8 @@
   },
   "step2_map_data.source_folder_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Portuguese text uses curly quotation marks"
   },
   "step2_map_data.source_folder_title": {
     "status": "machine",
@@ -1529,7 +1538,8 @@
   },
   "step2_map_data.tooltip_p2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"continente distante\" says a distant continent; mainland is meant"
   },
   "step2_map_data.tooltip_p3": {
     "status": "machine",
@@ -1601,11 +1611,13 @@
   },
   "step2_map_data.wp_res_100m": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "agrees with \"resolução\"; \"fino\" is literal"
   },
   "step2_map_data.wp_res_1km": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"grosso\" is literal and does not agree with \"resolução\""
   },
   "step2_map_data.wp_resolution": {
     "status": "machine",
@@ -1773,7 +1785,8 @@
   },
   "step2_media.source_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same page says \"trazer\" for pull; \"puxar\" is literal"
   },
   "step2_media.source_web": {
     "status": "machine",
@@ -1881,7 +1894,8 @@
   },
   "step3_districts.bar_rate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"decorrido\" does not agree with an inserted time such as 5 minutos"
   },
   "step3_districts.btn_halt": {
     "status": "machine",
@@ -1905,7 +1919,8 @@
   },
   "step3_districts.col_b_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the old text said maps of identical jurisdictions; equal representation is meant"
   },
   "step3_districts.completed_drift": {
     "status": "machine",
@@ -1981,11 +1996,13 @@
   },
   "step3_districts.halt_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"limite de tarefa\" is a literal phrase that reads as a task limit"
   },
   "step3_districts.halting_boundary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"próximo limite\" is a literal phrase"
   },
   "step3_districts.heading": {
     "status": "machine",
@@ -2005,7 +2022,8 @@
   },
   "step3_districts.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sufrágio geral\" means general suffrage; the page calls at-large \"distrito único geral\""
   },
   "step3_districts.kill": {
     "status": "machine",
@@ -2029,7 +2047,8 @@
   },
   "step3_districts.kill_title_idle": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"próximo limite\" is a literal phrase"
   },
   "step3_districts.kind_single": {
     "status": "machine",
@@ -2301,7 +2320,8 @@
   },
   "step3_districts.row_at_large": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sufrágio geral\" means general suffrage; the page calls at-large \"distrito único geral\""
   },
   "step3_districts.row_awaiting_review": {
     "status": "machine",
@@ -2513,7 +2533,8 @@
   },
   "step3_districts.th_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ocupados\" says people hold the seats; the column counts the seats the map gives"
   },
   "step3_districts.th_status": {
     "status": "machine",
@@ -2865,7 +2886,8 @@
   },
   "step4_scale_up.notice_halt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"limite de tarefa\" is a literal phrase that reads as a task limit"
   },
   "step4_scale_up.notice_resumed": {
     "status": "machine",
@@ -2949,7 +2971,8 @@
   },
   "step4_scale_up.sim_floor_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the review list is called \"revisão\" in the setup steps"
   },
   "step4_scale_up.sim_floor_label": {
     "status": "machine",
@@ -3173,11 +3196,13 @@
   },
   "step5_simulate.dial_floor_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "follows \"controle\"; \"controle substituição desligada\" is not a phrase"
   },
   "step5_simulate.dial_floor_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "follows \"controle\"; \"controle substituição ligada\" is not a phrase, and the option is worded with \"ignorar\""
   },
   "step5_simulate.dial_next_run": {
     "status": "machine",
@@ -3225,7 +3250,8 @@
   },
   "step5_simulate.in_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"revisão\" in the rest of the file"
   },
   "step5_simulate.inactive_heading": {
     "status": "machine",
@@ -3245,7 +3271,8 @@
   },
   "step5_simulate.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tribunais são ocupados\" reads as occupied by force; halt, roll back and founding election take the words of the buttons and of step 4"
   },
   "step5_simulate.kind_civics": {
     "status": "machine",
@@ -3273,11 +3300,13 @@
   },
   "step5_simulate.kind_judiciary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ocupando tribunais\" reads as occupying the courts"
   },
   "step5_simulate.kind_profile_research": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the app says \"lugar\", not \"localidade\""
   },
   "step5_simulate.kind_seat": {
     "status": "machine",
@@ -3289,7 +3318,8 @@
   },
   "step5_simulate.kind_training": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"frota\" is a fleet of vehicles; the simulated people are trained"
   },
   "step5_simulate.kind_verify": {
     "status": "machine",
@@ -3297,7 +3327,8 @@
   },
   "step5_simulate.lanes_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "lanes are \"filas\" in the rest of the file"
   },
   "step5_simulate.lanes_sub": {
     "status": "machine",
@@ -3309,15 +3340,18 @@
   },
   "step5_simulate.layer_headline_with_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"revisão\" in the rest of the file"
   },
   "step5_simulate.layer_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"revisão\" in the rest of the file"
   },
   "step5_simulate.ledger_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"revisão\" in the rest of the file"
   },
   "step5_simulate.legend_done": {
     "status": "machine",
@@ -3325,7 +3359,8 @@
   },
   "step5_simulate.legend_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"revisão\" in the rest of the file"
   },
   "step5_simulate.legend_running": {
     "status": "machine",
@@ -3361,7 +3396,8 @@
   },
   "step5_simulate.n_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"revisão\" in the rest of the file"
   },
   "step5_simulate.no_run": {
     "status": "machine",
@@ -3369,11 +3405,13 @@
   },
   "step5_simulate.notice_halt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "lanes are \"filas\" and halt is \"interromper\" in the rest of the file"
   },
   "step5_simulate.notice_resumed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"bomba\" is a water pump or a bomb; step 4 says \"agendador\""
   },
   "step5_simulate.notice_resuming": {
     "status": "machine",
@@ -3381,11 +3419,13 @@
   },
   "step5_simulate.notice_rolled_back": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "roll back is \"reverter\" on the button and in step 4"
   },
   "step5_simulate.notice_started": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "lanes are \"filas\" in the rest of the file"
   },
   "step5_simulate.phases_done": {
     "status": "machine",
@@ -3425,7 +3465,8 @@
   },
   "step5_simulate.review_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"revisão\" in the rest of the file"
   },
   "step5_simulate.review_sub": {
     "status": "machine",
@@ -3433,11 +3474,13 @@
   },
   "step5_simulate.rollback_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same words as the buttons and step 4: reverter, filas, interrompida"
   },
   "step5_simulate.run_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a label for the run, not a button; step 4 says \"Execução\""
   },
   "step5_simulate.scope_heading": {
     "status": "machine",
@@ -3457,11 +3500,13 @@
   },
   "step5_simulate.tile_lanes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "lanes are \"filas\" in the rest of the file"
   },
   "step5_simulate.tile_rate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same tile in step 4 says \"Taxa\""
   },
   "step5_simulate.tile_work_items": {
     "status": "machine",
@@ -3513,7 +3558,8 @@
   },
   "step5_simulate.timing_training": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"frota\" is a fleet of vehicles; the simulated people are trained"
   },
   "step5_simulate.timing_verify": {
     "status": "machine",
@@ -3569,7 +3615,8 @@
   },
   "step6_confirm.btn_closing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the page says \"encerrar\" for closing setup"
   },
   "step6_confirm.btn_enter": {
     "status": "machine",
@@ -3637,7 +3684,8 @@
   },
   "step6_confirm.heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the page says \"encerrar\" for closing setup"
   },
   "step6_confirm.intro": {
     "status": "machine",

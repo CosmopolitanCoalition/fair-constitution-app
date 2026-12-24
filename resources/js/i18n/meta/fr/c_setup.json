@@ -213,7 +213,8 @@
   },
   "operator_setup.channels_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English lets the person turn on any of them, not each one."
   },
   "operator_setup.channels_locked": {
     "status": "machine",
@@ -349,7 +350,8 @@
   },
   "operator_setup.reach_solo_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"prêt\" shows the gender of the reader."
   },
   "operator_setup.reach_solo_title": {
     "status": "machine",
@@ -361,7 +363,8 @@
   },
   "operator_setup.role_archivist_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "To self-assert a role is to give it to oneself; \"vous l'affirmez\" has no clear meaning."
   },
   "operator_setup.role_archivist_duty": {
     "status": "machine",
@@ -401,7 +404,8 @@
   },
   "operator_setup.role_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "To self-assert a role is to give it to oneself; \"vous les affirmez\" has no clear meaning."
   },
   "operator_setup.role_recommended": {
     "status": "machine",
@@ -409,7 +413,8 @@
   },
   "operator_setup.role_record_keeper_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Auto-affirmé\" is an unnatural literal calque"
   },
   "operator_setup.role_record_keeper_duty": {
     "status": "machine",
@@ -425,7 +430,8 @@
   },
   "operator_setup.role_social_moderator_consent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same wording as the self-asserted text, \"affirmez\" is a calque"
   },
   "operator_setup.role_social_moderator_duty": {
     "status": "machine",
@@ -449,7 +455,8 @@
   },
   "operator_setup.share_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an instruction in a sentence takes the vous imperative"
   },
   "operator_setup.share_intro": {
     "status": "machine",
@@ -981,7 +988,8 @@
   },
   "step1_constants.stipend_floor_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"plancher de résidence\" is literal and reads as a floor of a home"
   },
   "step1_constants.stipend_interval_hint": {
     "status": "machine",
@@ -1217,7 +1225,8 @@
   },
   "step2_map_data.err_control": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a quote that a reader sees takes French quotation marks"
   },
   "step2_map_data.err_folder_required": {
     "status": "machine",
@@ -1273,7 +1282,8 @@
   },
   "step2_map_data.gb_authoritative": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"officiel, des pouvoirs publics\" is broken French"
   },
   "step2_map_data.gb_humanitarian": {
     "status": "machine",
@@ -1409,7 +1419,8 @@
   },
   "step2_map_data.release_product": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Release\" is the noun for the data release, not the verb to free"
   },
   "step2_map_data.review_body": {
     "status": "machine",
@@ -1561,7 +1572,8 @@
   },
   "step2_map_data.wb_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the root board is the election board of the root jurisdiction, not a company board"
   },
   "step2_map_data.wb_building": {
     "status": "machine",
@@ -1845,7 +1857,8 @@
   },
   "step3_districts.all_layers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "layers are the administrative levels, called \"niveau\" in the same file (Par niveau)"
   },
   "step3_districts.autokill_after": {
     "status": "machine",
@@ -1881,7 +1894,8 @@
   },
   "step3_districts.bar_rate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"écoulées\" cannot agree with an inserted duration such as 3 min"
   },
   "step3_districts.btn_halt": {
     "status": "machine",
@@ -2209,7 +2223,8 @@
   },
   "step3_districts.phase_mapping_precompute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"48k\" is English shorthand"
   },
   "step3_districts.phase_queued": {
     "status": "machine",
@@ -2261,7 +2276,8 @@
   },
   "step3_districts.rewind_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the founding boards are election boards, so commission électorale"
   },
   "step3_districts.rewind_title": {
     "status": "machine",
@@ -2421,7 +2437,8 @@
   },
   "step3_districts.row_uneven": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "must match the singular \"Égal\" of the other rows in the same section"
   },
   "step3_districts.scopes": {
     "status": "machine",
@@ -2581,7 +2598,8 @@
   },
   "step3_districts.wb_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the bootstrap board is the election board, not a company board"
   },
   "step3_districts.wb_borders": {
     "status": "machine",
@@ -2597,7 +2615,8 @@
   },
   "step3_districts.wb_gate_refusals": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Refus aux conditions\" is an unnatural literal phrase; the gate is a check before drawing"
   },
   "step3_districts.wb_legislatures": {
     "status": "machine",
@@ -2673,7 +2692,8 @@
   },
   "step4_scale_up.baseline": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the numbers in brackets after nouns made an unnatural sentence"
   },
   "step4_scale_up.between_claims": {
     "status": "machine",
@@ -2949,7 +2969,8 @@
   },
   "step4_scale_up.sim_floor_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"révision\" is the wrong word for review"
   },
   "step4_scale_up.sim_floor_label": {
     "status": "machine",
@@ -2961,7 +2982,8 @@
   },
   "step4_scale_up.sim_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the wizard calls this mode \"bac à sable\""
   },
   "step4_scale_up.tile_elapsed": {
     "status": "machine",
@@ -3013,7 +3035,8 @@
   },
   "step4_scale_up.timing_shell_board_members": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are the members of the election boards, not of a company board"
   },
   "step4_scale_up.timing_shell_election_boards": {
     "status": "machine",
@@ -3053,7 +3076,8 @@
   },
   "step4_scale_up.timing_unit_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seat\" names the seating step, not one seat"
   },
   "step5_simulate.adm_0": {
     "status": "machine",
@@ -3205,7 +3229,8 @@
   },
   "step5_simulate.exclusions_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déclaration silencieuse de disponibilité\" is a literal phrase with no clear sense"
   },
   "step5_simulate.exclusions_more": {
     "status": "machine",
@@ -3225,7 +3250,8 @@
   },
   "step5_simulate.in_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "review is \"à examiner\" elsewhere in the wizard, \"révision\" means a revision"
   },
   "step5_simulate.inactive_heading": {
     "status": "machine",
@@ -3301,23 +3327,28 @@
   },
   "step5_simulate.lanes_sub": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "number after a colon avoids wrong agreement with 0 or 1"
   },
   "step5_simulate.layer_headline": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "number after a colon avoids wrong agreement with 0 or 1"
   },
   "step5_simulate.layer_headline_with_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "agreement with 0 or 1, and \"révision\" is the wrong word for review"
   },
   "step5_simulate.layer_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "agreement with 0 or 1, and \"révision\" is the wrong word for review"
   },
   "step5_simulate.ledger_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"révision\" is the wrong word for review"
   },
   "step5_simulate.legend_done": {
     "status": "machine",
@@ -3325,7 +3356,8 @@
   },
   "step5_simulate.legend_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Révision\" means a revision; these items wait for a look"
   },
   "step5_simulate.legend_running": {
     "status": "machine",
@@ -3341,11 +3373,13 @@
   },
   "step5_simulate.lock_title_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "scope is \"portée\" in the same file"
   },
   "step5_simulate.lock_title_wait": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a button does not \"s'ouvre\"; same wording as the other steps"
   },
   "step5_simulate.max_ms": {
     "status": "machine",
@@ -3361,7 +3395,8 @@
   },
   "step5_simulate.n_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"révision\" is the wrong word for review"
   },
   "step5_simulate.no_run": {
     "status": "machine",
@@ -3385,11 +3420,13 @@
   },
   "step5_simulate.notice_started": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "work-list is \"liste de travail\" in the same file"
   },
   "step5_simulate.phases_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "number after a colon avoids wrong agreement with 0 or 1"
   },
   "step5_simulate.phases_heading": {
     "status": "machine",
@@ -3413,19 +3450,23 @@
   },
   "step5_simulate.readiness_review": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "scope is \"portée\" in the same file"
   },
   "step5_simulate.readiness_verified": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "scope is \"portée\", and \"périmètres réussis\" is unnatural"
   },
   "step5_simulate.readiness_verified_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "scope is \"portée\" in the same file, number after a colon"
   },
   "step5_simulate.review_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Révision\" means a revision; the same heading is \"Examen\" in step 4"
   },
   "step5_simulate.review_sub": {
     "status": "machine",
@@ -3433,15 +3474,18 @@
   },
   "step5_simulate.rollback_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "work-list is \"liste de travail\" in the same file"
   },
   "step5_simulate.run_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a heading that names the run, as in step 4, not the command to run"
   },
   "step5_simulate.scope_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "scope is \"portée\" in the same file"
   },
   "step5_simulate.scope_sub": {
     "status": "machine",
@@ -3533,7 +3577,8 @@
   },
   "step5_simulate.verify_scopes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "scope is \"portée\" in the same file"
   },
   "step5_simulate.verify_unresolved": {
     "status": "machine",
@@ -3541,7 +3586,8 @@
   },
   "step5_simulate.world_awaiting_election": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same form as the other counters"
   },
   "step5_simulate.world_chambers_governed": {
     "status": "machine",
@@ -3581,11 +3627,13 @@
   },
   "step6_confirm.closed_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constitution keeps its capital letter"
   },
   "step6_confirm.closed_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one verb for closing the setup in the same file (fermer)"
   },
   "step6_confirm.courts": {
     "status": "machine",
@@ -3637,11 +3685,13 @@
   },
   "step6_confirm.heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "one verb for closing the setup in the same file (fermer)"
   },
   "step6_confirm.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la forme de l'instance\" is a literal calque"
   },
   "step6_confirm.legislatures": {
     "status": "machine",
@@ -3693,7 +3743,8 @@
   },
   "worker_activity.samples": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "number after a colon avoids wrong agreement with 1"
   },
   "worker_activity.timing_note": {
     "status": "machine",

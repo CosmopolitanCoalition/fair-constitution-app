@@ -1,7 +1,8 @@
 {
   "change_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"These\" was missing."
   },
   "change_set": {
     "status": "machine",
@@ -9,7 +10,8 @@
   },
   "cue_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pronto\" gives the reader a gender, and the next line already uses \"quando vuoi\"."
   },
   "cue_ready": {
     "status": "machine",
@@ -65,7 +67,8 @@
   },
   "keys_row_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Spostano\" has no object, so the sentence was ungrammatical."
   },
   "library_none": {
     "status": "machine",
@@ -137,7 +140,8 @@
   },
   "set_recorded": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a set (serie), which is feminine."
   },
   "shared_with_you": {
     "status": "machine",

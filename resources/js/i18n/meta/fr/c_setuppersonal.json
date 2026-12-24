@@ -17,11 +17,13 @@
   },
   "example_brief": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "page texts use vous, never tu"
   },
   "example_task": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "page texts use vous, never tu"
   },
   "example_today": {
     "status": "machine",
@@ -69,7 +71,8 @@
   },
   "gtk_memory_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"garder en souvenir\" means to keep as a souvenir"
   },
   "gtk_memory_on": {
     "status": "machine",
@@ -297,7 +300,8 @@
   },
   "remember_quiet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "tu beside \"Appelez-moi\" in the same list, the form is vous"
   },
   "tile_calendar_mail": {
     "status": "machine",

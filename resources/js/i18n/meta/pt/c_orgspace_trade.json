@@ -81,7 +81,8 @@
   },
   "state_applied": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Beside offered, accepted and declined this is a person who applied for work; \"Aplicado\" is a false friend."
   },
   "state_cancelled": {
     "status": "machine",
@@ -125,7 +126,8 @@
   },
   "state_matched": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Correspondido\" is said of love or feelings, not of a matched order."
   },
   "state_offered": {
     "status": "machine",

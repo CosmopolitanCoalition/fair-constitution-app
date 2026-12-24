@@ -165,7 +165,8 @@
   },
   "no_address": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Allora\" at the end is a literal copy of the English word order."
   },
   "open_choice": {
     "status": "machine",
@@ -253,7 +254,8 @@
   },
   "s_ask": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Posts published on a connected service are meant, not messages."
   },
   "s_choose": {
     "status": "machine",
@@ -317,11 +319,13 @@
   },
   "sign_in_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An autorizzazione is granted with concedere, not consentire."
   },
   "sign_in_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "No \"a\" before an inserted name, and the same page says \"Accedi su {name}\"."
   },
   "sign_in_error": {
     "status": "machine",

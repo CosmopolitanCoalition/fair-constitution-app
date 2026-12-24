@@ -5,7 +5,8 @@
   },
   "bc_address_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Indirizzo di casa\" reads as the street address of the home."
   },
   "bc_address_say": {
     "status": "machine",
@@ -37,7 +38,8 @@
   },
   "bc_ask_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dimostra il nome\" is a literal phrase with no clear sense."
   },
   "bc_ask_say": {
     "status": "machine",
@@ -381,7 +383,8 @@
   },
   "bc_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dimostra il nome\" is a literal phrase with no clear sense."
   },
   "bc_what_say": {
     "status": "machine",
@@ -433,7 +436,8 @@
   },
   "ch_way": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La via\" does not mean a way of doing something here."
   },
   "ch_what": {
     "status": "machine",
@@ -637,7 +641,8 @@
   },
   "dm_web_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Apre la via\" is a literal phrase; the file calls the way in \"accesso\"."
   },
   "dm_web_own": {
     "status": "machine",
@@ -645,7 +650,8 @@
   },
   "dm_web_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Indirizza l'indirizzo\" is a clumsy repetition."
   },
   "dm_web_tunnel": {
     "status": "machine",
@@ -777,11 +783,13 @@
   },
   "md_domain_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dimostrato\" is not said of a domain; the software calls it verificato."
   },
   "md_domain_proved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dimostrato\" is not said of a domain; the software calls it verificato."
   },
   "md_domain_say": {
     "status": "machine",
@@ -825,7 +833,8 @@
   },
   "md_not_proved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dimostrato\" is not said of a domain; the software calls it verificato."
   },
   "md_owner_h": {
     "status": "machine",
@@ -881,7 +890,8 @@
   },
   "md_remove_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In Italian one does not \"dimostrare\" a domain but that it is one's own."
   },
   "md_remove_say": {
     "status": "machine",
@@ -905,11 +915,13 @@
   },
   "md_stop_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ferma questo computer\" reads as shutting the computer down; only the hosting stops."
   },
   "md_stop_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ferma il computer\" reads as shutting the computer down; only the hosting stops."
   },
   "md_stop_lede": {
     "status": "machine",
@@ -921,7 +933,8 @@
   },
   "md_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Titles of the guides use the tu imperative, not the infinitive."
   },
   "md_warn_h": {
     "status": "machine",
@@ -937,7 +950,8 @@
   },
   "md_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Titles of the guides use the tu imperative, not the infinitive."
   },
   "md_what_lede": {
     "status": "machine",
@@ -953,7 +967,8 @@
   },
   "rb_after_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Accedere\" means to sign in; here the way to reach the box is meant."
   },
   "rb_after_say": {
     "status": "machine",
@@ -1073,7 +1088,8 @@
   },
   "rb_pick_direct": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Diretto a casa\" reads as \"on the way home\"."
   },
   "rb_pick_direct_d": {
     "status": "machine",
@@ -1153,7 +1169,8 @@
   },
   "rb_start_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The box answers, not the reader, so an imperative to the reader is wrong."
   },
   "rb_start_lede": {
     "status": "machine",
@@ -1169,7 +1186,8 @@
   },
   "rb_state_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Accedere\" means to sign in; here the way to reach the box is meant."
   },
   "rb_state_say": {
     "status": "machine",
@@ -1213,15 +1231,18 @@
   },
   "rb_way_direct_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Diretto a casa\" reads as \"on the way home\"."
   },
   "rb_way_direct_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Diretto a casa\" reads as \"on the way home\"."
   },
   "rb_way_direct_set": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Diretto a casa\" reads as \"on the way home\"."
   },
   "rb_way_h": {
     "status": "machine",
@@ -1433,7 +1454,8 @@
   },
   "sb_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Titles of the guides use the tu imperative, not the infinitive."
   },
   "sb_what_h": {
     "status": "machine",
@@ -1525,7 +1547,8 @@
   },
   "su_rec_site": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Indirizza l'indirizzo\" is a clumsy repetition."
   },
   "su_secret": {
     "status": "machine",

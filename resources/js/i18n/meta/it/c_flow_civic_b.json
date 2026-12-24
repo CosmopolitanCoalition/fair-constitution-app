@@ -381,7 +381,8 @@
   },
   "ch_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In the guide to an election the board is the election board, not a board of directors."
   },
   "ch_cast": {
     "status": "machine",
@@ -389,7 +390,8 @@
   },
   "ch_check": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same check is called verifica in the other texts of this guide (Hai superato la verifica)."
   },
   "ch_count": {
     "status": "machine",
@@ -657,7 +659,8 @@
   },
   "rb_cast_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ballot is scheda elettorale, never bare scheda, which is a tab of a page."
   },
   "rb_cast_done": {
     "status": "machine",

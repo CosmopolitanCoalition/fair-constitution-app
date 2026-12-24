@@ -21,7 +21,8 @@
   },
   "acp_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous êtes nommé\" shows a gender for the reader and can mean appointed."
   },
   "acp_remove": {
     "status": "machine",
@@ -129,7 +130,8 @@
   },
   "dkind_custom_form": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Formulaire propre\" reads as a clean form."
   },
   "dkind_hr_policy": {
     "status": "machine",
@@ -141,7 +143,8 @@
   },
   "doc_active": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A charter or a policy is \"en vigueur\"; \"en service\" is for a machine."
   },
   "doc_key": {
     "status": "machine",
@@ -165,7 +168,8 @@
   },
   "join_active": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state stands after \"Votre adhésion en tant que …\", feminine."
   },
   "join_applied": {
     "status": "machine",
@@ -173,11 +177,13 @@
   },
   "join_declined": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state stands after \"Votre adhésion en tant que …\", feminine."
   },
   "join_ended": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state stands after \"Votre adhésion en tant que …\", feminine."
   },
   "join_needs_home": {
     "status": "machine",
@@ -385,7 +391,8 @@
   },
   "mem_join_level_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous a accepté\" shows a gender for the reader."
   },
   "mem_join_no_level": {
     "status": "machine",

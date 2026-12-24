@@ -9,7 +9,8 @@
   },
   "directory.lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for hearing is audience, and the same page lists the court hearings."
   },
   "directory.more_rooms": {
     "status": "machine",
@@ -125,7 +126,8 @@
   },
   "home.calendar_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ce qui arrive\" reads as what is happening; the English speaks of what is coming up."
   },
   "home.calendar_title": {
     "status": "machine",
@@ -157,7 +159,8 @@
   },
   "home.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"à un seul geste\" is a literal phrase that is not natural."
   },
   "home.live_here": {
     "status": "machine",
@@ -181,7 +184,8 @@
   },
   "home.open_residency": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ouvrir la résidence\" reads as opening a house; it is the Residency page."
   },
   "home.opening_now": {
     "status": "machine",
@@ -197,7 +201,8 @@
   },
   "home.page_title_count_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Home is the home page here, not the house."
   },
   "home.qualifying_days": {
     "status": "machine",
@@ -289,7 +294,8 @@
   },
   "identity_verification.pending_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Une demande de {when}\" is wrong with a date or a phrase."
   },
   "identity_verification.request_again": {
     "status": "machine",
@@ -377,7 +383,8 @@
   },
   "journey.progress_aria": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one short sentence are wrong."
   },
   "journey.progress_yours": {
     "status": "machine",
@@ -493,7 +500,8 @@
   },
   "my_record.resident_of": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot change before a place name that starts with a vowel or needs an article."
   },
   "my_record.revisit_journey": {
     "status": "machine",
@@ -613,7 +621,8 @@
   },
   "private_room.add_leave_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ajouter\" has no object in French; the sense is to add people."
   },
   "private_room.all_messages": {
     "status": "machine",
@@ -749,7 +758,8 @@
   },
   "reach.activating_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"rejoindre\" needs an object."
   },
   "reach.capped_note": {
     "status": "machine",
@@ -773,7 +783,8 @@
   },
   "reach.gates_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old word order \"le droit de se présenter de quiconque\" is not correct French."
   },
   "reach.gates_start": {
     "status": "machine",
@@ -781,7 +792,8 @@
   },
   "reach.gauge_banner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The link word before the citation is missing."
   },
   "reach.gov_start_title": {
     "status": "machine",
@@ -865,11 +877,13 @@
   },
   "relocation.away_banner_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot change before an inserted name, and the number was cut off from its sentence."
   },
   "relocation.away_meter": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot change before an inserted name."
   },
   "relocation.away_meter_label": {
     "status": "machine",
@@ -877,7 +891,8 @@
   },
   "relocation.away_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"que quand le schéma d'absence\" is a literal and awkward phrase."
   },
   "relocation.detection_title": {
     "status": "machine",
@@ -949,7 +964,8 @@
   },
   "relocation.new_claim_meter": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"à {place}\" is wrong before countries and names with an article."
   },
   "relocation.new_claim_meter_label": {
     "status": "machine",
@@ -997,7 +1013,8 @@
   },
   "relocation.travel_or_move_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"le schéma de seuil complet\" has no meaning in French."
   },
   "relocation.your_home": {
     "status": "machine",
@@ -1053,7 +1070,8 @@
   },
   "residency.checked_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one short sentence are wrong."
   },
   "residency.checkin_body": {
     "status": "machine",
@@ -1061,7 +1079,8 @@
   },
   "residency.checkin_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot change before an inserted name."
   },
   "residency.choose_first": {
     "status": "machine",
@@ -1077,7 +1096,8 @@
   },
   "residency.confirm_h2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The preposition \"à ce lieu\" is wrong."
   },
   "residency.confirm_my_home": {
     "status": "machine",
@@ -1169,7 +1189,8 @@
   },
   "residency.grant_already": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot change before an inserted name."
   },
   "residency.grant_failed": {
     "status": "machine",
@@ -1185,7 +1206,8 @@
   },
   "residency.grant_ok": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"de\" cannot change before an inserted name."
   },
   "residency.granting": {
     "status": "machine",
@@ -1193,7 +1215,8 @@
   },
   "residency.home_is_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A place name follows; \"à\" is wrong before countries and names with an article."
   },
   "residency.how_works_summary": {
     "status": "machine",
@@ -1201,11 +1224,13 @@
   },
   "residency.in_parent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"à {parent}\" is wrong before countries and names with an article."
   },
   "residency.instant_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déclarez\" has no object, and \"confirmé\" shows the gender of the reader."
   },
   "residency.instant_value": {
     "status": "machine",
@@ -1249,7 +1274,8 @@
   },
   "residency.monitored_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous êtes confirmé\" shows the gender of the reader and is not natural."
   },
   "residency.moved": {
     "status": "machine",
@@ -1429,7 +1455,8 @@
   },
   "residency.verified_h2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The preposition \"à ce lieu\" is wrong."
   },
   "residency.vouch_button": {
     "status": "machine",

@@ -253,7 +253,8 @@
   },
   "S0_1_card_collected_packages_mb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two colons in one line read badly, and the sister line 12841yu says \"Paquets Python collectés\"."
   },
   "S0_1_card_collected_python_packages": {
     "status": "machine",
@@ -417,7 +418,8 @@
   },
   "S0_1_card_map_baseline_with_its": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La base de la carte\" reads as the base of the memory card; the English means the map data."
   },
   "S0_1_card_mode_debs_wheels_build": {
     "status": "machine",
@@ -457,7 +459,8 @@
   },
   "S0_1_card_no_requirements_file": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fichier d'exigences\" is a literal rendering; the file is the Python requirements list, in French the dependencies."
   },
   "S0_1_card_no_settings_file_build": {
     "status": "machine",
@@ -681,7 +684,8 @@
   },
   "S0_1_cloud_costs_money_from_first": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dès … jusqu'à ce que\" without \"et\" is not correct French."
   },
   "S0_1_cloud_data_disk_needs_another": {
     "status": "machine",
@@ -1073,7 +1077,8 @@
   },
   "S0_1_cloud_usage_owner_ip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Recherchée\" reads as \"wanted\"; the English means the script finds it itself."
   },
   "S0_1_cloud_usage_project": {
     "status": "machine",
@@ -1101,7 +1106,8 @@
   },
   "S0_1_cloud_usage_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Demander\" had no object, and remove is \"supprimer\" in the other lines of this tool."
   },
   "S0_1_cloud_wait_until_first_start": {
     "status": "machine",
@@ -1321,7 +1327,8 @@
   },
   "S0_1_kiosk_remove_device_on_node": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The menu names were left in English."
   },
   "S0_1_kiosk_restart_box_start_screen": {
     "status": "machine",
@@ -1357,7 +1364,8 @@
   },
   "S0_1_kiosk_screen_shows_short_code": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The menu names were left in English."
   },
   "S0_1_kiosk_script_needs_systemd_systemctl": {
     "status": "machine",
@@ -1785,7 +1793,8 @@
   },
   "S0_1_live_starting_every_part_statecraft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "part is 'partie' in the other installer texts"
   },
   "S0_1_live_statecraft_already_runs_in": {
     "status": "machine",
@@ -1889,7 +1898,8 @@
   },
   "S0_1_mem_fits": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'sa pleine proportion' is not natural French"
   },
   "S0_1_mem_floor": {
     "status": "machine",
@@ -2289,7 +2299,8 @@
   },
   "S0_1_room_already_made_with_current": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Python requirements are \"dépendances\" in French; \"exigences\" is a literal rendering."
   },
   "S0_1_room_apt_get_said": {
     "status": "machine",
@@ -2365,7 +2376,8 @@
   },
   "S0_1_room_made_and_requirements_installed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Python requirements are \"dépendances\" in French; \"exigences\" is a literal rendering."
   },
   "S0_1_room_microphone_not_in_sound": {
     "status": "machine",
@@ -2457,7 +2469,8 @@
   },
   "S0_1_room_pair_voice_with_person": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The menu names were left in English."
   },
   "S0_1_room_programs_could_not_installed": {
     "status": "machine",
@@ -2725,7 +2738,8 @@
   },
   "S0_1_run_chat_services_did_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "chat is 'discussion' in the other texts of this file"
   },
   "S0_1_run_clock_registry_was_not": {
     "status": "machine",
@@ -3025,7 +3039,8 @@
   },
   "S0_1_stick_dry_run_stick_files": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "dry run is 'simulation à blanc' in the other texts of this file"
   },
   "S0_1_stick_file_could_not_moved": {
     "status": "machine",
@@ -3253,7 +3268,8 @@
   },
   "S0_1_units_device_root": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'en tant que cette personne' is an unnatural literal phrase"
   },
   "S0_1_units_device_settings": {
     "status": "machine",
@@ -3485,7 +3501,8 @@
   },
   "S0_1_usb_starting_every_part_statecraft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "part is 'partie' in the other installer texts"
   },
   "S0_1_usb_state_unknown": {
     "status": "machine",

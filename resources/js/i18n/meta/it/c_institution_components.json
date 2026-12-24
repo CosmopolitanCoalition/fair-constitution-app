@@ -9,7 +9,8 @@
   },
   "agenda_strip.kind_emergency_powers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in sospeso\" reads as suspended or undecided; the powers are still in force."
   },
   "agenda_strip.kind_motion": {
     "status": "machine",
@@ -97,7 +98,8 @@
   },
   "art4_section5_tracker.applied_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle \"modificato\" agreed with a name of unknown gender."
   },
   "art4_section5_tracker.applied_title": {
     "status": "machine",
@@ -601,7 +603,8 @@
   },
   "constituent_consent_panel.body_vote_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"voto in camera\" reads as a vote in a bedroom."
   },
   "constituent_consent_panel.both_cleared": {
     "status": "machine",
@@ -613,7 +616,8 @@
   },
   "constituent_consent_panel.col_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voto in camera\" reads as a vote in a bedroom."
   },
   "constituent_consent_panel.col_result": {
     "status": "machine",
@@ -621,7 +625,8 @@
   },
   "constituent_consent_panel.constituent_reached": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"giurisdizione componente\"; \"componenti\" alone reads as members."
   },
   "constituent_consent_panel.constituent_supermajority": {
     "status": "machine",
@@ -673,7 +678,8 @@
   },
   "constituent_consent_panel.table_caption": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"giurisdizione componente\"; \"componenti\" alone reads as members."
   },
   "constituent_consent_panel.window_closes": {
     "status": "machine",
@@ -809,7 +815,8 @@
   },
   "judicial_confirmations.status_consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle agreed with a person of unknown gender."
   },
   "judicial_confirmations.status_nominated": {
     "status": "machine",
@@ -817,11 +824,13 @@
   },
   "judicial_confirmations.status_rejected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle agreed with a person of unknown gender."
   },
   "judicial_confirmations.status_withdrawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle agreed with a person of unknown gender."
   },
   "judicial_confirmations.term": {
     "status": "machine",
@@ -1041,7 +1050,8 @@
   },
   "juror_screening.clean_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"collegio\" is the panel of judges; this is the pool of jurors."
   },
   "juror_screening.clean_title": {
     "status": "machine",
@@ -1061,7 +1071,8 @@
   },
   "juror_screening.legend": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The questions serve the screening; they are not about it."
   },
   "juror_screening.opt_no": {
     "status": "machine",
@@ -1137,7 +1148,8 @@
   },
   "ownership_panel.cgc_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The board as a body was missing; the settled term is \"consiglio direttivo\"."
   },
   "ownership_panel.cgc_cite": {
     "status": "machine",
@@ -1201,7 +1213,8 @@
   },
   "ownership_panel.rule_stock": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Italian term for voting shares is \"azioni con diritto di voto\"."
   },
   "ownership_panel.rule_worker_owned": {
     "status": "machine",
@@ -1229,7 +1242,8 @@
   },
   "panel_table.gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two words, \"caso\" and \"causa\", for one court case."
   },
   "panel_table.headline_full": {
     "status": "machine",
@@ -1253,7 +1267,8 @@
   },
   "panel_table.res_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In carica\" means holding office; here the judge has a place on the panel."
   },
   "phase_banner.frozen_cutoff": {
     "status": "machine",
@@ -1289,7 +1304,8 @@
   },
   "phase_banner.reg_closed_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The cutoff is a moment in time; \"la soglia è passata\" is a literal phrase."
   },
   "phase_banner.reg_open_body": {
     "status": "machine",
@@ -1365,7 +1381,8 @@
   },
   "seat_map.kind_type_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"uno per componente\" reads as one per member; the settled term is \"giurisdizione componente\"."
   },
   "seat_map.legend": {
     "status": "machine",
@@ -1373,7 +1390,8 @@
   },
   "seat_map.seat_occupied": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "seat_map.seat_vacant": {
     "status": "machine",
@@ -1397,7 +1415,8 @@
   },
   "stv_bar.votes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "stv_bar.write_in": {
     "status": "machine",
@@ -1417,7 +1436,8 @@
   },
   "stv_round.quota_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Quorum\" is the settled term for the members needed to vote; the Droop quota is another thing."
   },
   "stv_round.round_n": {
     "status": "machine",
@@ -1425,7 +1445,8 @@
   },
   "stv_round.transfer_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "vote_cast_list.absent_title": {
     "status": "machine",
@@ -1497,7 +1518,8 @@
   },
   "vote_tally.closes_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb needs \"si\"; the next text already has \"si chiude\"."
   },
   "vote_tally.closing_passed": {
     "status": "machine",
@@ -1521,11 +1543,13 @@
   },
   "vote_tally.combined_ref_majority": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"ledger\" left in; the same file says \"registro\"."
   },
   "vote_tally.combined_ref_super": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English \"ledger\" left in; the same file says \"registro\"."
   },
   "vote_tally.explanation_label": {
     "status": "machine",
@@ -1601,7 +1625,8 @@
   },
   "vote_tally.peg_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A seat is not \"in carica\"; the member is."
   },
   "vote_tally.peg_quorum_note": {
     "status": "machine",
@@ -1638,7 +1663,8 @@
   },
   "vote_tally.serving_present": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Unnatural word order, and the number can be 1."
   },
   "vote_tally.stage_committee": {
     "status": "machine",

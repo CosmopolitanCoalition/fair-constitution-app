@@ -309,7 +309,8 @@
   },
   "readiness": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Stato dell'host\" loses the readiness, which this page calls \"stato di preparazione\"."
   },
   "readiness_checks": {
     "status": "machine",
@@ -389,7 +390,8 @@
   },
   "task.mesh.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Collega\" needs an object; the sentence is incomplete without it."
   },
   "task.operations.note": {
     "status": "machine",

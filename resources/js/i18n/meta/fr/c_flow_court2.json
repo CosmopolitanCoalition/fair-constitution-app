@@ -37,7 +37,8 @@
   },
   "ap_file_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word tribunal was repeated in a clumsy way."
   },
   "ap_filed_h": {
     "status": "machine",
@@ -85,11 +86,13 @@
   },
   "ap_jeopardy_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'à la page' is the wrong preposition and 'votent sur elle' is unnatural."
   },
   "ap_jeopardy_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'le fait' had no clear meaning after a negative sentence."
   },
   "ap_launch": {
     "status": "machine",
@@ -101,7 +104,8 @@
   },
   "ap_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'un appel est ouvert' says that an appeal already exists, and the place did not fit in the sentence."
   },
   "ap_q_criminal": {
     "status": "machine",
@@ -117,11 +121,13 @@
   },
   "ap_q_when": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'un appel ouvert' is an appeal that already exists."
   },
   "ap_q_when_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'elle est close' referred to the sentence, not to the case."
   },
   "ap_q_when_b": {
     "status": "machine",
@@ -149,7 +155,8 @@
   },
   "ap_rule_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'elle est close' referred to the sentence, not to the case."
   },
   "ap_statement_field": {
     "status": "machine",
@@ -205,11 +212,13 @@
   },
   "cr_ap_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Aucun appel n'est ouvert' says that no appeal exists, not that none is allowed."
   },
   "cr_ap_filed_en_banc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word tribunal was repeated in a clumsy way."
   },
   "cr_ap_filed_parent": {
     "status": "machine",
@@ -229,7 +238,8 @@
   },
   "cr_ap_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Un appel est ouvert' says that an appeal already exists."
   },
   "cr_ap_party": {
     "status": "machine",
@@ -289,7 +299,8 @@
   },
   "cr_jy_drawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Four colons in one sentence made the line hard to read."
   },
   "cr_jy_none": {
     "status": "machine",
@@ -317,7 +328,8 @@
   },
   "cr_jy_orders": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'l'une de trois' is not correct French."
   },
   "cr_jy_room_closed": {
     "status": "machine",
@@ -329,11 +341,13 @@
   },
   "cr_jy_seat_alternate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'tiré' showed the gender of the reader."
   },
   "cr_jy_seat_juror": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'tiré' showed the gender of the reader."
   },
   "cr_jy_status_cleared": {
     "status": "machine",
@@ -413,7 +427,8 @@
   },
   "cr_panel": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'juges juge' is a clumsy repetition, and the English says hears."
   },
   "cr_panel_none": {
     "status": "machine",
@@ -517,7 +532,8 @@
   },
   "cr_wt_stand_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'appelé' showed the gender of the reader."
   },
   "cr_wt_waiting_none": {
     "status": "machine",
@@ -525,7 +541,8 @@
   },
   "jv_appeal_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The French said what gives the right to appeal, but the text tells which appeals become possible."
   },
   "jv_appeal_lede": {
     "status": "machine",
@@ -609,7 +626,8 @@
   },
   "jv_deliberate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'en siège' is not a French expression for a serving judge."
   },
   "jv_deliberate_say": {
     "status": "machine",
@@ -637,7 +655,8 @@
   },
   "jv_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The French said what gives the right to appeal, not which appeals become possible."
   },
   "jv_offer_role": {
     "status": "machine",
@@ -677,11 +696,13 @@
   },
   "jv_other_vote_liable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'de' before an inserted name needs elision with a vowel."
   },
   "jv_other_vote_not_liable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'de' before an inserted name needs elision with a vowel."
   },
   "jv_outcome_h": {
     "status": "machine",
@@ -733,7 +754,8 @@
   },
   "jv_q_dismiss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'un vote' was read as a noun."
   },
   "jv_q_dismiss_a": {
     "status": "machine",
@@ -809,7 +831,8 @@
   },
   "jy_cast_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'le saisit' also means seizes it and is unclear for a judge."
   },
   "jy_cast_say": {
     "status": "machine",
@@ -833,7 +856,8 @@
   },
   "jy_deliberate_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Record here is the recording, not a register."
   },
   "jy_deliberate_say": {
     "status": "machine",
@@ -937,11 +961,13 @@
   },
   "jy_q3_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'mêlé' showed the gender of the reader."
   },
   "jy_q3_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'mêlé' showed the gender of the reader."
   },
   "jy_q4_h": {
     "status": "machine",
@@ -953,11 +979,13 @@
   },
   "jy_q5_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'collège' alone reads as a school."
   },
   "jy_q5_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'collège' alone reads as a school."
   },
   "jy_q_agree": {
     "status": "machine",
@@ -997,7 +1025,8 @@
   },
   "jy_q_record_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'en siège' is not a French expression for a serving juror."
   },
   "jy_q_room": {
     "status": "machine",
@@ -1005,7 +1034,8 @@
   },
   "jy_q_room_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Record here is the recording, not a register."
   },
   "jy_q_room_b": {
     "status": "machine",
@@ -1033,7 +1063,8 @@
   },
   "jy_seated_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'admis' showed the gender of the reader."
   },
   "jy_seated_say": {
     "status": "machine",
@@ -1045,7 +1076,8 @@
   },
   "jy_stuck_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'l'une de trois' is not correct French."
   },
   "jy_stuck_say": {
     "status": "machine",
@@ -1085,7 +1117,8 @@
   },
   "jy_vote_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'en siège' is not a French expression for a serving juror."
   },
   "jy_vote_opt_guilty": {
     "status": "machine",
@@ -1117,7 +1150,8 @@
   },
   "jy_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'désigné' showed the gender of the reader."
   },
   "jy_yes": {
     "status": "machine",
@@ -1189,7 +1223,8 @@
   },
   "lr_other_stand": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'appelé' showed the gender of the reader."
   },
   "lr_q_stand": {
     "status": "machine",
@@ -1253,7 +1288,8 @@
   },
   "lr_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'connecté' showed the gender of the reader."
   },
   "practice_open": {
     "status": "machine",
@@ -1317,7 +1353,8 @@
   },
   "wt_other_stand": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle 'appelé' showed the gender of the reader."
   },
   "wt_q_doc": {
     "status": "machine",

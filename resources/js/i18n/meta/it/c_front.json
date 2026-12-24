@@ -117,11 +117,13 @@
   },
   "landing.kind_commons": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pubblica piazza\" is a fixed idiom about gossip; the place is \"piazza pubblica\"."
   },
   "landing.kind_default": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other kinds in this series have no preposition, so \"alla\" breaks the sentence."
   },
   "landing.kind_household": {
     "status": "machine",
@@ -181,7 +183,8 @@
   },
   "landing.roster_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sei entrato\" fixes the gender of the reader."
   },
   "landing.signup_join": {
     "status": "machine",
@@ -213,7 +216,8 @@
   },
   "login.eyebrow": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Bentornato\" fixes the gender of the reader."
   },
   "login.field_email": {
     "status": "machine",
@@ -273,7 +277,8 @@
   },
   "login.stay_signed_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Connesso\" fixes the gender of the reader."
   },
   "login.title": {
     "status": "machine",
@@ -461,11 +466,13 @@
   },
   "register.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Inerenti\" alone is not idiomatic Italian for inherent rights."
   },
   "register.intro_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Inerenti\" alone is not idiomatic Italian for inherent rights."
   },
   "register.invited_prefix": {
     "status": "machine",
@@ -517,7 +524,8 @@
   },
   "register.reg_cite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Inerenti\" alone is not idiomatic Italian for inherent rights."
   },
   "register.reg_desc": {
     "status": "machine",
@@ -561,11 +569,13 @@
   },
   "report.filed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button says \"Invia segnalazione\", so the result uses the same verb."
   },
   "report.filed_from": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Presentata da\" reads as the person who filed it, but this is where it was filed from."
   },
   "report.goes_to": {
     "status": "machine",
@@ -617,11 +627,13 @@
   },
   "ticket.filed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the button \"Invia segnalazione\"."
   },
   "ticket.filed_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the button \"Invia segnalazione\"."
   },
   "ticket.from_page": {
     "status": "machine",
@@ -649,11 +661,13 @@
   },
   "ticket.route_translation_text": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Routed is the step after sending, so it needs a different verb from \"inviata\"."
   },
   "ticket.routed_to": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Routed is the step after sending, so it needs a different verb from \"inviata\"."
   },
   "ticket.save": {
     "status": "machine",
@@ -677,7 +691,8 @@
   },
   "ticket.triage_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Scheda con autore\" does not say that the change is attributed."
   },
   "tickets.filter": {
     "status": "machine",
@@ -685,11 +700,13 @@
   },
   "tickets.intro_operator": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the button \"Invia segnalazione\"."
   },
   "tickets.intro_self": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same verb as the button, and \"privata per te\" is a literal phrase."
   },
   "tickets.kind_all": {
     "status": "machine",

@@ -57,7 +57,8 @@
   },
   "G2_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"rejoindre\" needs an object"
   },
   "G3_c1": {
     "status": "machine",
@@ -345,7 +346,8 @@
   },
   "S1_5_c1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"courrier\" reads as paper mail, and the same tile is Agenda et messagerie on its page"
   },
   "S1_5_c2": {
     "status": "machine",
@@ -373,7 +375,8 @@
   },
   "S1_5_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the real buttons of this page are named Passer and Garder"
   },
   "S1_5_title": {
     "status": "machine",
@@ -445,7 +448,8 @@
   },
   "S2_4_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"l'approuve\" had nothing to refer to"
   },
   "S2_4_title": {
     "status": "machine",
@@ -469,7 +473,8 @@
   },
   "S2_6_c2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the skip button is named Passer on the setup pages"
   },
   "S2_6_sees": {
     "status": "machine",
@@ -529,7 +534,8 @@
   },
   "S3_3_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"donne une liaison\" and \"vivez dans des lieux sur votre boîtier\" are unnatural literal phrases"
   },
   "S3_3_title": {
     "status": "machine",
@@ -625,7 +631,8 @@
   },
   "S4_3_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"la fin de ceci\" is unnatural and unclear"
   },
   "S4_3_title": {
     "status": "machine",
@@ -633,7 +640,8 @@
   },
   "S4_4_c1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"diffuser\" means to broadcast, here the person watches the films"
   },
   "S4_4_c2": {
     "status": "machine",
@@ -641,11 +649,13 @@
   },
   "S4_4_c3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the skip button is named Passer on the setup pages"
   },
   "S4_4_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constitution keeps its capital"
   },
   "S4_4_title": {
     "status": "machine",
@@ -669,7 +679,8 @@
   },
   "S5_1_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the old sentence could mean that this box is away from home"
   },
   "S5_1_title": {
     "status": "machine",
@@ -781,7 +792,8 @@
   },
   "S7_3_c3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the skip button is named Passer on the setup pages"
   },
   "S7_3_sees": {
     "status": "machine",
@@ -805,7 +817,8 @@
   },
   "S7_4a_c2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the skip button is named Passer on the setup pages"
   },
   "S7_4a_sees": {
     "status": "machine",
@@ -833,7 +846,8 @@
   },
   "S8_1_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Personne encore\" is not correct French"
   },
   "S8_1_title": {
     "status": "machine",
@@ -861,7 +875,8 @@
   },
   "S8_3_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "founding applies to both words, and the page itself uses this title"
   },
   "S8_4_c1": {
     "status": "machine",
@@ -881,7 +896,8 @@
   },
   "S8_4a_c1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the literal phrase changed the meaning and showed the gender, and the page uses this title"
   },
   "S8_4a_c2": {
     "status": "machine",
@@ -897,7 +913,8 @@
   },
   "S8_4a_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vont directement à vous\" is an unnatural literal phrase"
   },
   "S8_4a_title": {
     "status": "machine",
@@ -905,7 +922,8 @@
   },
   "S8_5_c1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Approuver chacun\" does not say what is approved, and the page uses this label"
   },
   "S8_5_c2": {
     "status": "machine",
@@ -945,7 +963,8 @@
   },
   "S9_12_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word as the button Passer"
   },
   "S9_12_title": {
     "status": "machine",
@@ -981,7 +1000,8 @@
   },
   "S9_2_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the skip button is named Passer on the setup pages"
   },
   "S9_2_title": {
     "status": "machine",
@@ -989,7 +1009,8 @@
   },
   "S9_3_sees": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vous a invité\" shows the gender of the reader"
   },
   "S9_3_title": {
     "status": "machine",
@@ -1081,7 +1102,8 @@
   },
   "stage_S7": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"fonctions\" is used for public offices in the same file, here it is app features"
   },
   "stage_S8": {
     "status": "machine",

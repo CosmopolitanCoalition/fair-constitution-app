@@ -549,7 +549,8 @@
   },
   "adr_addresses_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "adr_addresses_note": {
     "status": "machine",
@@ -661,7 +662,8 @@
   },
   "adr_cert_waiting_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"gerencia\" is not clear."
   },
   "adr_certs_empty": {
     "status": "machine",
@@ -697,7 +699,8 @@
   },
   "adr_delegation_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject was not clear and \"your domain\" had lost its \"your\"."
   },
   "adr_delegation_target": {
     "status": "machine",
@@ -729,7 +732,8 @@
   },
   "adr_domain_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject was missing and \"assinala-a\" is unnatural for most readers."
   },
   "adr_domain_remove": {
     "status": "machine",
@@ -813,7 +817,8 @@
   },
   "adr_id_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" it read as if the identifier moves."
   },
   "adr_id_title": {
     "status": "machine",
@@ -841,7 +846,8 @@
   },
   "adr_no_place": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page is called \"Meus equipamentos\", and the subject of \"pode\" was not clear."
   },
   "adr_no_trusted_boxes": {
     "status": "machine",
@@ -865,7 +871,8 @@
   },
   "adr_record_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"gerencia\" is not clear."
   },
   "adr_record_value": {
     "status": "machine",
@@ -913,7 +920,8 @@
   },
   "afl_answer_by_phrase": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Set request\" is one fixed in advance; \"definido\" does not say that."
   },
   "afl_daily": {
     "status": "machine",
@@ -969,7 +977,8 @@
   },
   "afl_now_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Set requests\" are fixed in advance; \"definidos\" does not say that."
   },
   "afl_now_off": {
     "status": "machine",
@@ -977,11 +986,13 @@
   },
   "afl_now_on_fmt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seu modelo\" is read as the reader's model; it belongs to the box."
   },
   "afl_now_on_no_limit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seu modelo\" is read as the reader's model; it belongs to the box."
   },
   "afl_now_title": {
     "status": "machine",
@@ -1001,7 +1012,8 @@
   },
   "afl_own_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aí\" for \"then\" is colloquial Brazilian speech."
   },
   "afl_own_link": {
     "status": "machine",
@@ -1013,11 +1025,13 @@
   },
   "afl_remove": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sua chave\" is read as the reader's key; it is the key of the model."
   },
   "afl_removed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sua chave\" is read as the reader's key; it is the key of the model."
   },
   "afl_save": {
     "status": "machine",
@@ -1045,7 +1059,8 @@
   },
   "afl_start_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Notes are \"anotações\" everywhere else in the app."
   },
   "afl_start_link": {
     "status": "machine",
@@ -1065,11 +1080,13 @@
   },
   "afl_status_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Set requests\" are fixed in advance, and \"cannot\" was missing."
   },
   "afl_status_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Set requests\" are fixed in advance; \"definidos\" does not say that."
   },
   "afl_status_own": {
     "status": "machine",
@@ -1077,7 +1094,8 @@
   },
   "afl_status_quota": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Set requests\" are fixed in advance; \"definidos\" does not say that."
   },
   "afl_try_label": {
     "status": "machine",
@@ -1369,7 +1387,8 @@
   },
   "aks_kind_own_key": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The key is for a cloud service; \"chave na nuvem\" says that the key is kept in the cloud."
   },
   "aks_kind_own_key_does": {
     "status": "machine",
@@ -1469,7 +1488,8 @@
   },
   "aks_node_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Set phrases\" are fixed in advance; \"definidas\" does not say that."
   },
   "aks_node_yes": {
     "status": "machine",
@@ -1497,7 +1517,8 @@
   },
   "aks_received_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lend you\" was missing the person who receives."
   },
   "aks_received_none": {
     "status": "machine",
@@ -1997,7 +2018,8 @@
   },
   "apm_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"ele\" the sentence says that the box uses the tool."
   },
   "apm_kit_community": {
     "status": "machine",
@@ -2081,7 +2103,8 @@
   },
   "apm_why_vault_is_never_read": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The vault holds secrets; the vault itself is not secret."
   },
   "approve": {
     "status": "machine",
@@ -2285,7 +2308,8 @@
   },
   "atb_node_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lugar de origem' is a birthplace; the home place is where the person lives."
   },
   "atb_node_off": {
     "status": "machine",
@@ -2309,7 +2333,8 @@
   },
   "atb_node_place_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lugar de origem' is a birthplace; the same page already says 'lugar de residência'."
   },
   "atb_node_place_move": {
     "status": "machine",
@@ -2469,7 +2494,8 @@
   },
   "aud_hint_free_busy": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"está ocupado\" had no clear subject and gave the reader a gender"
   },
   "aud_hint_mail": {
     "status": "machine",
@@ -2573,7 +2599,8 @@
   },
   "aur_fixed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb had no object."
   },
   "aur_guests": {
     "status": "machine",
@@ -2641,7 +2668,8 @@
   },
   "aur_public_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"com ou sem conta aberta\" reads as having opened an account, not as being signed in."
   },
   "aur_save": {
     "status": "machine",
@@ -2713,7 +2741,8 @@
   },
   "bck_held_text": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Ele' had nothing to refer to."
   },
   "bck_held_title": {
     "status": "machine",
@@ -2957,7 +2986,8 @@
   },
   "bkd_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seus dados\" is read as the reader's data; it is the data of the box."
   },
   "bkd_kind": {
     "status": "machine",
@@ -3073,7 +3103,8 @@
   },
   "bkd_status_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Bom\" alone is not said of the state of a backup."
   },
   "bkd_status_failed": {
     "status": "machine",
@@ -3277,7 +3308,8 @@
   },
   "bnd_added": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle must not agree with an inserted name."
   },
   "bnd_badge_off": {
     "status": "machine",
@@ -3301,7 +3333,8 @@
   },
   "bnd_check_notes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Bom saber\" is an exclamation, not a heading for useful notes."
   },
   "bnd_check_ok": {
     "status": "machine",
@@ -3541,7 +3574,8 @@
   },
   "bnd_removed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle agreed with an inserted name and \"suas\" reads as \"your\"."
   },
   "bnd_saved": {
     "status": "machine",
@@ -3661,7 +3695,8 @@
   },
   "bsc_edit": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button edits the scenes; \"mudar cenas\" is read as switching between them."
   },
   "bsc_heading": {
     "status": "machine",
@@ -3837,7 +3872,8 @@
   },
   "bvc_not_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence says that the box saves the settings; the English says the person does."
   },
   "bvc_paid_label": {
     "status": "machine",
@@ -4065,7 +4101,8 @@
   },
   "cab_answer_questions_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English name Talk was left in; the menu calls it \"Conversa\"."
   },
   "cab_asked": {
     "status": "machine",
@@ -4541,7 +4578,8 @@
   },
   "cch_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"prazo para rejeição\" read as the rejection of the law; it is the finding that is overruled."
   },
   "cch_modify": {
     "status": "machine",
@@ -5113,7 +5151,8 @@
   },
   "cns_choose": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The gender of the item is not known, and the same placeholder on this page is \"Escolha uma opção\"."
   },
   "cns_days_1": {
     "status": "machine",
@@ -5369,7 +5408,8 @@
   },
   "cns_svc_not_granted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Peça que ela seja dada' is an unnatural literal phrase"
   },
   "cns_svc_off": {
     "status": "machine",
@@ -5469,7 +5509,8 @@
   },
   "cns_svc_stopped_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Nada usa agora' lacks its object"
   },
   "cns_svc_the_node": {
     "status": "machine",
@@ -5689,7 +5730,8 @@
   },
   "cpa_dissolve_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"listados como precisando de\" is a literal, unnatural phrase."
   },
   "cpa_dissolve_reason": {
     "status": "machine",
@@ -5793,7 +5835,8 @@
   },
   "cpo_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O que quer dizer?\" means \"What does it mean?\"."
   },
   "cpo_circle_add": {
     "status": "machine",
@@ -5825,7 +5868,8 @@
   },
   "cpo_circles_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The subject was missing and \"a que dá nome\" is hard to read."
   },
   "cpo_community_no_removal": {
     "status": "machine",
@@ -5865,7 +5909,8 @@
   },
   "cpo_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"pode\" is not clear after \"elas\"."
   },
   "cpo_more": {
     "status": "machine",
@@ -5949,7 +5994,8 @@
   },
   "cpo_reply_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English is present tense (the audience of the post), not people who read it in the past."
   },
   "cpo_reply_send": {
     "status": "machine",
@@ -6113,7 +6159,8 @@
   },
   "cpr_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Running text needs the imperative, not the infinitive."
   },
   "cpr_key_intro": {
     "status": "machine",
@@ -6161,7 +6208,8 @@
   },
   "cpr_preview": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prever\" means to predict, not to preview."
   },
   "cpr_preview_counts": {
     "status": "machine",
@@ -6181,7 +6229,8 @@
   },
   "cpr_status_previewed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Previsto\" means planned or expected, not previewed."
   },
   "cpr_status_refused": {
     "status": "machine",
@@ -6209,7 +6258,8 @@
   },
   "cred_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vazio para sem fim\" is a literal phrase that is not Portuguese."
   },
   "cred_decline": {
     "status": "machine",
@@ -6333,15 +6383,18 @@
   },
   "crh_add_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed; the page now says 'destino' for a home of credentials."
   },
   "crh_add_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed; same word as the page title."
   },
   "crh_added": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed; same word as the button."
   },
   "crh_all": {
     "status": "machine",
@@ -6373,7 +6426,8 @@
   },
   "crh_homes_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed; same word as the page title."
   },
   "crh_intro": {
     "status": "machine",
@@ -6381,7 +6435,8 @@
   },
   "crh_link": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed and is a nursing home in Portugal; a copy home is 'destino' elsewhere."
   },
   "crh_may_remain": {
     "status": "machine",
@@ -6405,7 +6460,8 @@
   },
   "crh_not_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed; same word as the page title."
   },
   "crh_password": {
     "status": "machine",
@@ -6417,7 +6473,8 @@
   },
   "crh_remove": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed; same word as the page title."
   },
   "crh_removed_ok": {
     "status": "machine",
@@ -6445,7 +6502,8 @@
   },
   "crh_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lar' is not allowed; same word as the copy home."
   },
   "crh_title_hint": {
     "status": "machine",
@@ -6513,7 +6571,8 @@
   },
   "crm_followup_what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same thing is called \"retorno\" on the heading and the button beside it."
   },
   "crm_followups": {
     "status": "machine",
@@ -7013,7 +7072,8 @@
   },
   "cxm_from_turn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'foi dito por você' is an unnatural passive"
   },
   "cxm_never_kept": {
     "status": "machine",
@@ -7521,11 +7581,13 @@
   },
   "dck_built_model": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the message reports a finished act, 'é montada' reads as a habit"
   },
   "dck_built_template": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the message reports a finished act, 'é montada' reads as a habit"
   },
   "dck_choose_picture": {
     "status": "machine",
@@ -7741,7 +7803,8 @@
   },
   "dck_read_only": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the owner of a project is 'dono' on the project pages, 'responsável' is another role"
   },
   "dck_remove": {
     "status": "machine",
@@ -8017,7 +8080,8 @@
   },
   "dle_lead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is an instruction in running text and the next sentence is already imperative."
   },
   "dle_move": {
     "status": "machine",
@@ -8065,7 +8129,8 @@
   },
   "dmap_panels": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for this panel is \"grupo de jurisdições\"; \"grupos da assembleia\" reads as party groups."
   },
   "dmx_address": {
     "status": "machine",
@@ -8101,7 +8166,8 @@
   },
   "dmx_blocks": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "dmx_blocks_hint": {
     "status": "machine",
@@ -8117,7 +8183,8 @@
   },
   "dmx_call_matrix": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive, not the imperative."
   },
   "dmx_call_started": {
     "status": "machine",
@@ -8137,7 +8204,8 @@
   },
   "dmx_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "dmx_enc_matrix": {
     "status": "machine",
@@ -8273,7 +8341,8 @@
   },
   "dmx_other_box_unreachable": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"pode\" reads as the box or the person."
   },
   "dmx_people": {
     "status": "machine",
@@ -8305,7 +8374,8 @@
   },
   "dmx_replying": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "dmx_report": {
     "status": "machine",
@@ -8321,7 +8391,8 @@
   },
   "dmx_report_message": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "dmx_report_no_copy": {
     "status": "machine",
@@ -8329,7 +8400,8 @@
   },
   "dmx_report_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"denuncia\" is not clear."
   },
   "dmx_report_note_encrypted": {
     "status": "machine",
@@ -8465,7 +8537,8 @@
   },
   "dp_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mesmo acesso de entrada\" is not a natural phrase for the same sign-in."
   },
   "dp_name": {
     "status": "machine",
@@ -8577,7 +8650,8 @@
   },
   "dp_status_wrong_answer": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal phrase did not say that another box answers."
   },
   "dp_status_wrong_certificate": {
     "status": "machine",
@@ -8873,7 +8947,8 @@
   },
   "dsp_limited_tile": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text states that this person is using the display now; it is not an order to use it."
   },
   "dsp_pin_count": {
     "status": "machine",
@@ -8933,7 +9008,8 @@
   },
   "dvs_car_preview": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the screen read as the one that selects"
   },
   "dvs_car_send": {
     "status": "machine",
@@ -9013,7 +9089,8 @@
   },
   "dvs_pair_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ele\" pointed to the new code"
   },
   "dvs_pair_offline": {
     "status": "machine",
@@ -9053,7 +9130,8 @@
   },
   "dvs_pair_voice_only": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"só teve a voz permitida\" is an unnatural literal phrase"
   },
   "dvs_screen_hint": {
     "status": "machine",
@@ -9185,7 +9263,8 @@
   },
   "exa_how_rules": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituição takes a capital as a settled term."
   },
   "exa_how_title": {
     "status": "machine",
@@ -9201,7 +9280,8 @@
   },
   "exa_page_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituição takes a capital as a settled term."
   },
   "exa_page_title": {
     "status": "machine",
@@ -9261,7 +9341,8 @@
   },
   "exa_settings_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituição takes a capital as a settled term."
   },
   "exa_settings_label": {
     "status": "machine",
@@ -9285,7 +9366,8 @@
   },
   "exa_status_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The voters here are constituent jurisdictions, not represented persons."
   },
   "exa_status_scheduled": {
     "status": "machine",
@@ -9329,7 +9411,8 @@
   },
   "fld_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the option stands for notes, contacts and media, so the masculine plural does not fit all of them"
   },
   "fld_contact_book_default": {
     "status": "machine",
@@ -9361,7 +9444,8 @@
   },
   "fld_lock_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without the subject the folder reads as the one that unlocks"
   },
   "fld_manage": {
     "status": "machine",
@@ -9521,7 +9605,8 @@
   },
   "fno_run_community_unknown": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"precisar\" needs the preposition \"de\"."
   },
   "fno_run_community_yes": {
     "status": "machine",
@@ -9565,7 +9650,8 @@
   },
   "frl_link_name_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"encontram este por este nome\" is unclear"
   },
   "frl_stated_address": {
     "status": "machine",
@@ -10697,7 +10783,8 @@
   },
   "home_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Agora mesmo\" is read as \"just now\"; the heading means the present moment."
   },
   "home_questions": {
     "status": "machine",
@@ -10817,7 +10904,8 @@
   },
   "hrl_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nada é escolhido por você\" reads as \"nothing is chosen by you\", the opposite sense."
   },
   "hrl_ocg_by_agent": {
     "status": "machine",
@@ -10845,7 +10933,8 @@
   },
   "hrl_ocg_grant": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dar o uso\" is a literal phrase and not natural on a button."
   },
   "hrl_ocg_granted": {
     "status": "machine",
@@ -11133,7 +11222,8 @@
   },
   "hro_rel_child": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The relation covers both, like \"Pai ou mãe\" in the same list."
   },
   "hro_rel_friend": {
     "status": "machine",
@@ -11713,11 +11803,13 @@
   },
   "ifc_key_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dias até parar\" does not say what stops and is a literal phrase."
   },
   "ifc_key_days_change": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A key is deactivated, not \"parada\"."
   },
   "ifc_key_days_save": {
     "status": "machine",
@@ -11725,7 +11817,8 @@
   },
   "ifc_key_ends": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Para em\" reads as the preposition \"to\", not as \"stops\"."
   },
   "ifc_key_expiry_saved": {
     "status": "machine",
@@ -11757,7 +11850,8 @@
   },
   "ifc_key_new_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Parar uma chave\" is a literal phrase; a key is deactivated."
   },
   "ifc_key_new_title": {
     "status": "machine",
@@ -11769,11 +11863,13 @@
   },
   "ifc_key_revoke": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A key is deactivated, not \"parada\"."
   },
   "ifc_key_revoked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A chave foi parada\" is an unnatural literal phrase."
   },
   "ifc_key_used": {
     "status": "machine",
@@ -11857,7 +11953,8 @@
   },
   "ifc_pair_found_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The unspecified device needs the subjunctive."
   },
   "ifc_pair_name": {
     "status": "machine",
@@ -12201,7 +12298,8 @@
   },
   "imp_then": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb needs an object."
   },
   "imp_title": {
     "status": "machine",
@@ -12249,7 +12347,8 @@
   },
   "jap_decider_household_adults_together": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Um não recusa o pedido\" reads as \"one person does not refuse the request\""
   },
   "jap_decider_household_any_adult": {
     "status": "machine",
@@ -12573,7 +12672,8 @@
   },
   "jrq_copy_refused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cópias de {n}\" reads as copies that belong to {n}; it is the number of copies."
   },
   "jrq_copy_sealed": {
     "status": "machine",
@@ -12601,7 +12701,8 @@
   },
   "jrq_end_sure": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive, as the other confirm button on this page does."
   },
   "jrq_ended_done": {
     "status": "machine",
@@ -12653,19 +12754,23 @@
   },
   "jrq_linked_community": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rest of the page says \"vínculo com\", not \"vínculo a\"."
   },
   "jrq_linked_household": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rest of the page says \"vínculo com\", not \"vínculo a\"."
   },
   "jrq_linked_organization": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rest of the page says \"vínculo com\", not \"vínculo a\"."
   },
   "jrq_linked_person": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rest of the page says \"vínculo com\", not \"vínculo a\"."
   },
   "jrq_links_none": {
     "status": "machine",
@@ -12745,7 +12850,8 @@
   },
   "jrq_returning": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seus lugares\" reads as \"your places\"."
   },
   "jrq_scope_calendar": {
     "status": "machine",
@@ -13249,7 +13355,8 @@
   },
   "lab_switch_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chave\" is the word for a key; this heading is above the on and off control."
   },
   "lab_switched_off": {
     "status": "machine",
@@ -13757,7 +13864,8 @@
   },
   "lck_title_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"bloquear atrás de\" is an unnatural literal phrase"
   },
   "lck_unlock": {
     "status": "machine",
@@ -13777,7 +13885,8 @@
   },
   "lin_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Executa sua casa' is a literal phrase that makes no sense."
   },
   "lin_more": {
     "status": "machine",
@@ -13797,7 +13906,8 @@
   },
   "lin_sentence": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A household is not 'executada'."
   },
   "lin_step_backup": {
     "status": "machine",
@@ -13845,7 +13955,8 @@
   },
   "lpk_bounds": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Descompactar no máximo\" says that the zip unpacks something; the limit is the size after unpacking."
   },
   "lpk_changed": {
     "status": "machine",
@@ -13909,11 +14020,13 @@
   },
   "lpk_python_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ferramentas de mesa\" reads as tools for a table."
   },
   "lpk_python_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ferramentas de mesa\" reads as tools for a table."
   },
   "lpk_rejected": {
     "status": "machine",
@@ -14109,7 +14222,8 @@
   },
   "lpo_mail_readers_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text says the readers were confirmed by mail; the English means confirmed readers who get mail."
   },
   "lpo_mine_title": {
     "status": "machine",
@@ -14353,7 +14467,8 @@
   },
   "lrn_broadcast_send_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these guides use the imperative."
   },
   "lrn_broadcast_send_s2_detail": {
     "status": "machine",
@@ -14477,7 +14592,8 @@
   },
   "lrn_device_settings_s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The place where a person lives is \"residência\"; \"casa\" is the household."
   },
   "lrn_device_settings_s2_do": {
     "status": "machine",
@@ -14537,7 +14653,8 @@
   },
   "lrn_display_guest_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these guides use the imperative."
   },
   "lrn_display_guest_s2_detail": {
     "status": "machine",
@@ -14553,15 +14670,18 @@
   },
   "lrn_display_home_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A tool is \"desativada\" in the rest of the file, not \"desligada\"."
   },
   "lrn_display_home_s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A kit is \"ativo\" in the rest of the file, not \"ligado\"."
   },
   "lrn_display_home_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these guides use the imperative."
   },
   "lrn_display_home_s2_detail": {
     "status": "machine",
@@ -14569,7 +14689,8 @@
   },
   "lrn_display_home_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these guides use the imperative."
   },
   "lrn_display_home_s3_detail": {
     "status": "machine",
@@ -14577,7 +14698,8 @@
   },
   "lrn_display_home_s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these guides use the imperative."
   },
   "lrn_display_picker_learn": {
     "status": "machine",
@@ -14613,7 +14735,8 @@
   },
   "lrn_display_screens_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rest of this guide says \"layout\", not \"disposição\"."
   },
   "lrn_display_screens_not": {
     "status": "machine",
@@ -15005,11 +15128,13 @@
   },
   "lrn_g_speaker_maynot_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lido de volta\" is a literal copy of \"read back\"."
   },
   "lrn_g_speaker_maynot_2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page is called Área bloqueada; one word for one thing."
   },
   "lrn_g_speaker_maynot_3": {
     "status": "machine",
@@ -15089,7 +15214,8 @@
   },
   "lrn_g_tv_maynot_2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page is called Área bloqueada; one word for one thing."
   },
   "lrn_g_tv_maynot_3": {
     "status": "machine",
@@ -15353,7 +15479,8 @@
   },
   "lrn_node_assistant_agent_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Salve\" does not name the button Salvar."
   },
   "lrn_node_assistant_agent_s2_detail": {
     "status": "machine",
@@ -15505,7 +15632,8 @@
   },
   "lrn_node_change_lab_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The page is called Backups in the other guides."
   },
   "lrn_node_change_lab_s1_detail": {
     "status": "machine",
@@ -15565,7 +15693,8 @@
   },
   "lrn_node_community_dormant_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Executa sua casa' makes no sense."
   },
   "lrn_node_community_dormant_not": {
     "status": "machine",
@@ -15577,7 +15706,8 @@
   },
   "lrn_node_community_dormant_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Salve este equipamento' reads as 'rescue this box'."
   },
   "lrn_node_data_learn": {
     "status": "machine",
@@ -15841,7 +15971,8 @@
   },
   "lrn_node_reach_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"não dá conta\" is an idiom for \"cannot cope\"."
   },
   "lrn_node_reach_s1_detail": {
     "status": "machine",
@@ -15901,7 +16032,8 @@
   },
   "lrn_node_update_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Volta o equipamento' is wrong grammar."
   },
   "lrn_node_update_not": {
     "status": "machine",
@@ -15929,15 +16061,18 @@
   },
   "lrn_node_zone_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chave\" was used for a switch and for a private key in the same text."
   },
   "lrn_node_zone_s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Switch on is \"ativar\" in the rest of the file."
   },
   "lrn_node_zone_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other steps of this guide use the imperative, and the section name begins with a capital."
   },
   "lrn_node_zone_s2_detail": {
     "status": "machine",
@@ -15953,7 +16088,8 @@
   },
   "lrn_node_zone_s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other steps of this guide use the imperative."
   },
   "lrn_not_title": {
     "status": "machine",
@@ -16077,7 +16213,8 @@
   },
   "lrn_posts_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"manifestação pública\" is read as a street demonstration."
   },
   "lrn_posts_s1_detail": {
     "status": "machine",
@@ -16125,7 +16262,8 @@
   },
   "lrn_role_explorer_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sob uma função\" is not natural for a position on the page."
   },
   "lrn_role_explorer_s3_detail": {
     "status": "machine",
@@ -16213,7 +16351,8 @@
   },
   "lrn_settings_articles_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"alteração é marcada como editado\" does not agree in gender."
   },
   "lrn_settings_articles_s1_detail": {
     "status": "machine",
@@ -16229,7 +16368,8 @@
   },
   "lrn_settings_articles_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Salve\" with a capital does not name the button Salvar."
   },
   "lrn_settings_articles_s3_detail": {
     "status": "machine",
@@ -16289,7 +16429,8 @@
   },
   "lrn_settings_assistant_voices_s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without quotes the spoken words cannot be told from the sentence."
   },
   "lrn_settings_assistant_voices_s2_do": {
     "status": "machine",
@@ -16333,7 +16474,8 @@
   },
   "lrn_settings_boxes_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A sua entrada é enviada\" does not say that the sign-in data is meant."
   },
   "lrn_settings_boxes_s1_detail": {
     "status": "machine",
@@ -16361,7 +16503,8 @@
   },
   "lrn_settings_calendar_sync_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same file calls it Calendário, not \"agenda\"."
   },
   "lrn_settings_calendar_sync_not": {
     "status": "machine",
@@ -16389,7 +16532,8 @@
   },
   "lrn_settings_calendar_sync_s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other steps of this guide use the imperative."
   },
   "lrn_settings_copies_learn": {
     "status": "machine",
@@ -16465,7 +16609,8 @@
   },
   "lrn_settings_domains_s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old order read as if the page shows where the domain is managed."
   },
   "lrn_settings_domains_s2_do": {
     "status": "machine",
@@ -16489,7 +16634,8 @@
   },
   "lrn_settings_economy_achievements_s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The quoted heading must match the heading on the page."
   },
   "lrn_settings_economy_achievements_s1_do": {
     "status": "machine",
@@ -16665,7 +16811,8 @@
   },
   "lrn_settings_mail_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Precisar' needs 'de'."
   },
   "lrn_settings_mail_not": {
     "status": "machine",
@@ -16685,7 +16832,8 @@
   },
   "lrn_settings_mail_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other steps of this guide use the imperative."
   },
   "lrn_settings_mail_s3_detail": {
     "status": "machine",
@@ -17017,7 +17165,8 @@
   },
   "lrn_settings_record_translation_s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The quoted button must match the button on the page."
   },
   "lrn_settings_record_translation_s3_do": {
     "status": "machine",
@@ -17233,7 +17382,8 @@
   },
   "lrn_settings_two_node_check_s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mesa de trabalho\" is a piece of furniture; the desk here is the people who keep the list of work."
   },
   "lrn_settings_two_node_check_s3_do": {
     "status": "machine",
@@ -17313,11 +17463,13 @@
   },
   "lrn_settings_watches_s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without quotes the sentence says to add the words each time; \"avisado\" also fixed the gender of the reader."
   },
   "lrn_settings_watches_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other steps of this guide use the imperative."
   },
   "lrn_settings_watches_s2_detail": {
     "status": "machine",
@@ -17325,7 +17477,8 @@
   },
   "lrn_settings_watches_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other steps of this guide use the imperative."
   },
   "lrn_settings_watches_s3_detail": {
     "status": "machine",
@@ -17593,7 +17746,8 @@
   },
   "lrn_setup_personal_s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"tem\" was unclear, and the option itself says \"para um que já tenho\"."
   },
   "lrn_setup_personal_s1_do": {
     "status": "machine",
@@ -17661,7 +17815,8 @@
   },
   "lrn_setup_rules_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for an act of a legislature is \"ato legislativo\"."
   },
   "lrn_setup_rules_s1_detail": {
     "status": "machine",
@@ -17757,7 +17912,8 @@
   },
   "lrn_setup_walk_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Do percurso não é possível\" is a literal phrase that is not natural."
   },
   "lrn_setup_walk_s1_detail": {
     "status": "machine",
@@ -18041,7 +18197,8 @@
   },
   "lrn_support_report_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Esta página apresenta um relato\" reads as \"this page shows a report\"."
   },
   "lrn_support_report_not": {
     "status": "machine",
@@ -18449,7 +18606,8 @@
   },
   "lrn_workspace_jarvis_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Chat is \"bate-papo\" in the other texts of this page."
   },
   "lrn_workspace_jarvis_not": {
     "status": "machine",
@@ -18681,7 +18839,8 @@
   },
   "lrn_workspace_payments_s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Escolha você mesmo\" is read as \"do the choosing yourself\"."
   },
   "lrn_workspace_payments_s1_do": {
     "status": "machine",
@@ -18693,7 +18852,8 @@
   },
   "lrn_workspace_payments_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A guide step in this file uses the imperative, not the infinitive."
   },
   "lrn_workspace_payments_s3_detail": {
     "status": "machine",
@@ -18805,7 +18965,8 @@
   },
   "lrn_workspace_questions_not": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Chat is \"bate-papo\" elsewhere; \"conversa\" is used for conversation."
   },
   "lrn_workspace_questions_s1_detail": {
     "status": "machine",
@@ -18857,7 +19018,8 @@
   },
   "lrn_workspace_receptionist_s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"antes disso\" did not say clearly that the limit is the hours of notice."
   },
   "lrn_workspace_receptionist_s3_do": {
     "status": "machine",
@@ -18877,7 +19039,8 @@
   },
   "lrn_workspace_routine_editor_s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of the other guides in this file use the imperative."
   },
   "lrn_workspace_routine_editor_s2_detail": {
     "status": "machine",
@@ -18885,7 +19048,8 @@
   },
   "lrn_workspace_routine_editor_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of the other guides in this file use the imperative."
   },
   "lrn_workspace_routine_editor_s3_detail": {
     "status": "machine",
@@ -18893,7 +19057,8 @@
   },
   "lrn_workspace_routine_editor_s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Imperative like the other steps, and to save is \"salvar\", the name of the button."
   },
   "lrn_workspace_routines_learn": {
     "status": "machine",
@@ -19165,7 +19330,8 @@
   },
   "lrn_workspace_workout_mode_s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Avance\" means go forward, which is wrong for the Back button."
   },
   "lrn_workspace_workout_mode_s3_detail": {
     "status": "machine",
@@ -19525,7 +19691,8 @@
   },
   "mal_say_reply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Leia de volta\" is a literal copy of \"read it back\", and the last command had another verb form."
   },
   "mbx_add": {
     "status": "machine",
@@ -19577,7 +19744,8 @@
   },
   "mbx_how": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Como é feita a entrada?\" is unnatural and does not ask the reader."
   },
   "mbx_how_password": {
     "status": "machine",
@@ -19721,7 +19889,8 @@
   },
   "md_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Navegue a pasta\" is wrong grammar: the verb needs \"por\"."
   },
   "md_tiles": {
     "status": "machine",
@@ -19809,7 +19978,8 @@
   },
   "mdc_remove_sent": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Foram solicitados a remover' is a literal and wrong construction."
   },
   "mdc_save": {
     "status": "machine",
@@ -19993,7 +20163,8 @@
   },
   "mdl_open_closing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive, not the imperative."
   },
   "mdl_pick_place": {
     "status": "machine",
@@ -20589,7 +20760,8 @@
   },
   "mdt_state_waiting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'em' does not fit a clock time"
   },
   "mdt_stop": {
     "status": "machine",
@@ -20653,11 +20825,13 @@
   },
   "mem_closed_lost": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A note is \"anotação\" everywhere else in the app."
   },
   "mem_closed_sealed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A note is \"anotação\" everywhere else in the app."
   },
   "mem_count": {
     "status": "machine",
@@ -20973,7 +21147,8 @@
   },
   "mhl_retry_one": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Tentar este equipamento\" is a literal phrase that is not said in Portuguese."
   },
   "mhl_state_ended": {
     "status": "machine",
@@ -21097,7 +21272,8 @@
   },
   "mls_eco_earned_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Ganha em' reads as the verb 'wins on'."
   },
   "mls_eco_failed": {
     "status": "machine",
@@ -21113,7 +21289,8 @@
   },
   "mls_eco_not_yet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Ainda não ganha' reads as 'does not win yet'."
   },
   "mls_eco_private_note": {
     "status": "machine",
@@ -21257,7 +21434,8 @@
   },
   "mmb_refused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The past tense \"permitiu\" needs the past subjunctive."
   },
   "mmb_source": {
     "status": "machine",
@@ -21353,7 +21531,8 @@
   },
   "mnr_draft_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a spoken name of the draft area, not a button, so it needs a noun."
   },
   "mnr_rooms_add": {
     "status": "machine",
@@ -21689,7 +21868,8 @@
   },
   "mon_row_port_down": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the network link of a port, not a \"vínculo\" between nodes."
   },
   "mon_row_unknown_client": {
     "status": "machine",
@@ -21797,7 +21977,8 @@
   },
   "mon_wan_unknown": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state belongs to \"linha de internet\", feminine, like \"Ativa\"."
   },
   "mon_wan_up": {
     "status": "machine",
@@ -21933,7 +22114,8 @@
   },
   "mrl_wait_status_agreed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Acordado\" alone reads as \"awake\"; this is the state of a proposal."
   },
   "mrl_wait_status_open": {
     "status": "machine",
@@ -21941,7 +22123,8 @@
   },
   "mrl_wait_status_refused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Não acordado\" reads as \"not awake\"; this is the state of a proposal."
   },
   "mrl_wait_title": {
     "status": "machine",
@@ -22409,7 +22592,8 @@
   },
   "mus_next": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In a music player this goes to the next track, \"Avançar\" is read as fast forward."
   },
   "mus_no_folder": {
     "status": "machine",
@@ -22461,7 +22645,8 @@
   },
   "mus_prev": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In a music player this goes to the previous track, \"Voltar\" is read as leaving the page."
   },
   "mus_queue_empty": {
     "status": "machine",
@@ -23009,7 +23194,8 @@
   },
   "mwk_switch_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Chave' is the word for a key on these pages, so it misleads as the name of a switch"
   },
   "mwk_switched_off": {
     "status": "machine",
@@ -23133,7 +23319,8 @@
   },
   "nbr_filings_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other node puts the filing on record; it does not submit it."
   },
   "nbr_filings_title": {
     "status": "machine",
@@ -23285,7 +23472,8 @@
   },
   "nbx_list_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"pode\" is not clear."
   },
   "nbx_measure": {
     "status": "machine",
@@ -23337,7 +23525,8 @@
   },
   "nbx_privacy_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seu acesso é enviado\" does not say that the sign-in data is sent."
   },
   "nbx_this_name": {
     "status": "machine",
@@ -23393,11 +23582,13 @@
   },
   "ncp_comm_here": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject reads as the box."
   },
   "ncp_comm_here_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "ncp_comm_linked": {
     "status": "machine",
@@ -23697,7 +23888,8 @@
   },
   "nmh_people_max": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Caixas' alone does not say inboxes."
   },
   "nmh_quota_mb": {
     "status": "machine",
@@ -23797,7 +23989,8 @@
   },
   "nml_forgot_back": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Voltar para entrar' reads as 'come back in order to enter'."
   },
   "nml_forgot_field": {
     "status": "machine",
@@ -23953,7 +24146,8 @@
   },
   "nml_step_config": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of this list use the imperative."
   },
   "nml_step_dns": {
     "status": "machine",
@@ -23969,7 +24163,8 @@
   },
   "nml_step_start": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of this list use the imperative."
   },
   "nml_steps_title": {
     "status": "machine",
@@ -24053,7 +24248,8 @@
   },
   "nms_kits_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"precisar\" needs the preposition \"de\"."
   },
   "nms_limit": {
     "status": "machine",
@@ -24169,7 +24365,8 @@
   },
   "notes_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The thing marked is an \"anotação\", feminine like \"Ativas\" and \"Arquivadas\" on the same page."
   },
   "notes_edit": {
     "status": "machine",
@@ -24345,7 +24542,8 @@
   },
   "ntf_flood_window": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Minutos a contar\" reads as \"minutes starting from\"; the label is the length of the counting period."
   },
   "ntf_intro": {
     "status": "machine",
@@ -24565,7 +24763,8 @@
   },
   "ntj_alarms_in_quiet_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Desative e um temporizador tocando espera\" is a literal phrase that is hard to read, and the last verb had no object."
   },
   "ntj_auto": {
     "status": "machine",
@@ -26073,7 +26272,8 @@
   },
   "ogd_outside_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"página de entrar\" is not correct Portuguese"
   },
   "ogd_outside_title": {
     "status": "machine",
@@ -26117,7 +26317,8 @@
   },
   "ohm_claim_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the subject was missing and the sentence was unclear"
   },
   "ohm_closes": {
     "status": "machine",
@@ -26133,7 +26334,8 @@
   },
   "ohm_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the subject was missing and the sentence was unclear"
   },
   "ohm_nothing_open": {
     "status": "machine",
@@ -26157,7 +26359,8 @@
   },
   "ohm_vote_approval": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the subject was missing and the sentence was unclear"
   },
   "ohm_vote_ranked": {
     "status": "machine",
@@ -26225,7 +26428,8 @@
   },
   "olc_channels_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject reads as the email or the telephone."
   },
   "olc_choose": {
     "status": "machine",
@@ -26353,7 +26557,8 @@
   },
   "olc_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"tocar\" reads as the reply."
   },
   "olc_kind_email": {
     "status": "machine",
@@ -26409,7 +26614,8 @@
   },
   "olc_new_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The infinitive \"até tocar\" had no subject after a passive."
   },
   "olc_no_account": {
     "status": "machine",
@@ -26453,7 +26659,8 @@
   },
   "olc_reply_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"tocar\" is missing."
   },
   "olc_same_credential": {
     "status": "machine",
@@ -26485,7 +26692,8 @@
   },
   "olc_sent_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o seu estado\" reads as \"your state\"."
   },
   "olc_state_needs_account": {
     "status": "machine",
@@ -26501,7 +26709,8 @@
   },
   "olc_status_approved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb \"envia\" had no object."
   },
   "olc_status_failed": {
     "status": "machine",
@@ -26757,7 +26966,8 @@
   },
   "opq_rules_reset": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'os primeiros valores de novo' is a literal phrase that does not say the original values"
   },
   "opq_rules_save": {
     "status": "machine",
@@ -26913,7 +27123,8 @@
   },
   "opr_disputes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão', not 'corpo'."
   },
   "opr_failed": {
     "status": "machine",
@@ -26941,7 +27152,8 @@
   },
   "opr_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão'; 'corpo' reads as a human body."
   },
   "opr_intro_board": {
     "status": "machine",
@@ -26977,7 +27189,8 @@
   },
   "opr_motion_meta": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The first number is the votes needed and the second is the members; the old text said the reverse."
   },
   "opr_motion_text": {
     "status": "machine",
@@ -27005,7 +27218,8 @@
   },
   "opr_not_a_court": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão', not 'corpo'."
   },
   "opr_open_meeting": {
     "status": "machine",
@@ -27025,11 +27239,13 @@
   },
   "opr_private_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão', not 'corpo'."
   },
   "opr_private_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão'; 'corpo' reads as a human body."
   },
   "opr_propose": {
     "status": "machine",
@@ -27037,7 +27253,8 @@
   },
   "opr_public_fixed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão', not 'corpo'."
   },
   "opr_public_help": {
     "status": "machine",
@@ -27049,7 +27266,8 @@
   },
   "opr_public_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão', not 'corpo'."
   },
   "opr_record_outcome": {
     "status": "machine",
@@ -27085,7 +27303,8 @@
   },
   "opr_rules": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A body that decides is 'órgão'; 'corpo' reads as a human body."
   },
   "opr_rules_saved": {
     "status": "machine",
@@ -27337,7 +27556,8 @@
   },
   "pas_print_when": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Último ensino' is an unnatural literal phrase"
   },
   "pas_refuse": {
     "status": "machine",
@@ -27625,7 +27845,8 @@
   },
   "pay_how_stripe": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English words \"at Stripe\" were left in the text."
   },
   "pay_interval_month": {
     "status": "machine",
@@ -27649,7 +27870,8 @@
   },
   "pay_key_paypal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The guide on the same page calls this field \"segredo de cliente\", beside \"ID de cliente\"."
   },
   "pay_key_stripe": {
     "status": "machine",
@@ -27949,7 +28171,8 @@
   },
   "pbr_on_node": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One does not \"assistir um link\"; the stream is watched through the link."
   },
   "pbr_once": {
     "status": "machine",
@@ -28021,7 +28244,8 @@
   },
   "pbr_step_key": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Copying into a field takes \"para\", not \"em\"."
   },
   "pbr_step_open": {
     "status": "machine",
@@ -28033,7 +28257,8 @@
   },
   "pbr_step_server": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Copying into a field takes \"para\", not \"em\"."
   },
   "pbr_this_node": {
     "status": "machine",
@@ -28269,7 +28494,8 @@
   },
   "pfc_ex_status_active": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The masculine 'Trocado' does not fit 'troca' beside Recusada and Encerrada."
   },
   "pfc_ex_status_asked": {
     "status": "machine",
@@ -28781,15 +29007,18 @@
   },
   "pfi_each_month": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This answers \"how often\"; Portuguese needs \"a cada\"."
   },
   "pfi_each_quarter": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This answers \"how often\"; Portuguese needs \"a cada\"."
   },
   "pfi_each_year": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This answers \"how often\"; Portuguese needs \"a cada\", as in \"a cada período\" in the same form."
   },
   "pfi_event_borrowing_draw": {
     "status": "machine",
@@ -28965,7 +29194,8 @@
   },
   "pfi_pending": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"acts\" is the plural noun here; the old text said that a finance law acts earlier than the legislature."
   },
   "pfi_period": {
     "status": "machine",
@@ -29297,7 +29527,8 @@
   },
   "ph_unmute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In a phone call, unmute turns the caller's own microphone back on, not the sound."
   },
   "ph_yes": {
     "status": "machine",
@@ -29337,7 +29568,8 @@
   },
   "phn_devices_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without the pronoun the phone reads as the one that turned them on"
   },
   "phn_devices_none": {
     "status": "machine",
@@ -29345,7 +29577,8 @@
   },
   "phn_devices_signout": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"sai num dispositivo\" does not say sign out and is unnatural"
   },
   "phn_devices_title": {
     "status": "machine",
@@ -29469,7 +29702,8 @@
   },
   "phn_reminders_does": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without the pronoun it is not clear who set and asked"
   },
   "phn_save": {
     "status": "machine",
@@ -29489,7 +29723,8 @@
   },
   "phn_share_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the subject was missing, so it was not clear who shared"
   },
   "phn_share_message_body": {
     "status": "machine",
@@ -29553,7 +29788,8 @@
   },
   "phn_share_what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the subject was missing in a heading with no context"
   },
   "phn_title": {
     "status": "machine",
@@ -29861,7 +30097,8 @@
   },
   "plf_offer_text": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without the subject it reads as \"it stopped\""
   },
   "plf_progress": {
     "status": "machine",
@@ -29937,7 +30174,8 @@
   },
   "pll_public_finance": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Returns are tax returns, not things given back, and grants of money are 'subvenções', not 'concessões'."
   },
   "pll_standing_rooms": {
     "status": "machine",
@@ -30049,7 +30287,8 @@
   },
   "pmg_rooms_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English is about being in a room, not about owning one."
   },
   "pmg_rooms_failed": {
     "status": "machine",
@@ -30145,7 +30384,8 @@
   },
   "prc_circle_people_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"há um vínculo seu\" and \"Publicações forem compartilhadas\" are unnatural and hide who acts."
   },
   "prc_circle_people_title": {
     "status": "machine",
@@ -30173,7 +30413,8 @@
   },
   "prc_linked_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"com que há um vínculo seu\" is unnatural and linked the box, not the person."
   },
   "prc_linked_title": {
     "status": "machine",
@@ -30181,7 +30422,8 @@
   },
   "prc_no_people": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"não há vínculo seu\" is unnatural."
   },
   "prc_other_node": {
     "status": "machine",
@@ -30265,7 +30507,8 @@
   },
   "prg_identity": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"quem é\" reads as \"who it is\""
   },
   "prg_node_assistant_start": {
     "status": "machine",
@@ -30309,7 +30552,8 @@
   },
   "prg_setup_host": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Hospedar para outros equipamentos\" is literal and has no clear sense; the page is about being the host of other boxes."
   },
   "prg_setup_join": {
     "status": "machine",
@@ -31161,7 +31405,8 @@
   },
   "rbx_withdraw": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button ends the permission of the other box; \"Parar\" reads as shutting that box down."
   },
   "rbx_withdrawn": {
     "status": "machine",
@@ -31189,7 +31434,8 @@
   },
   "rcp_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Por conversa\" does not say a written chat; a phone call is a conversation too."
   },
   "rcp_minutes": {
     "status": "machine",
@@ -31293,7 +31539,8 @@
   },
   "rep_copies_empty": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "rep_copies_title": {
     "status": "machine",
@@ -31393,7 +31640,8 @@
   },
   "rep_moved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ao equipamento antigo é pedido que\" is a literal, unnatural construction."
   },
   "rep_nav": {
     "status": "machine",
@@ -31517,7 +31765,8 @@
   },
   "rep_sent_some": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dentro de uma hora\" reads as one hour from now, not within the hour."
   },
   "rep_size_gb": {
     "status": "machine",
@@ -31545,7 +31794,8 @@
   },
   "rep_started": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dentro de uma hora\" reads as one hour from now, not within the hour."
   },
   "rep_stop": {
     "status": "machine",
@@ -31557,7 +31807,8 @@
   },
   "rep_stopped": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ao outro equipamento é pedido que\" is a literal, unnatural construction."
   },
   "rep_store_calendar": {
     "status": "machine",
@@ -31869,7 +32120,8 @@
   },
   "rmt_key_delete": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This key of the remote deletes typed letters; \"excluir\" is for a final deletion."
   },
   "rmt_key_down": {
     "status": "machine",
@@ -31893,7 +32145,8 @@
   },
   "rmt_lead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is an instruction in running text, so it takes the imperative."
   },
   "rmt_none": {
     "status": "machine",
@@ -31901,7 +32154,8 @@
   },
   "rmt_off_mark": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It describes a screen, \"tela\", which is feminine."
   },
   "rmt_offline": {
     "status": "machine",
@@ -32145,7 +32399,8 @@
   },
   "rof_taken_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aceito\" does not agree with an amount such as 10 GB."
   },
   "rof_target": {
     "status": "machine",
@@ -32193,7 +32448,8 @@
   },
   "rpk_fill_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the rest of the page."
   },
   "rpk_fill_device": {
     "status": "machine",
@@ -32305,7 +32561,8 @@
   },
   "rpk_import_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the button and the report."
   },
   "rpk_import_file": {
     "status": "machine",
@@ -32313,7 +32570,8 @@
   },
   "rpk_import_go": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trazer\" is literal; the same page says \"Relatório de importação\"."
   },
   "rpk_import_intro": {
     "status": "machine",
@@ -32325,11 +32583,13 @@
   },
   "rpk_import_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trazer\" is literal; the same page says \"Relatório de importação\"."
   },
   "rpk_line_mapped": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trazidos\" is literal and unclear as a label."
   },
   "rpk_line_marked": {
     "status": "machine",
@@ -32369,7 +32629,8 @@
   },
   "rpk_parity_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trazido\" is literal and unnatural."
   },
   "rpk_parity_not_run": {
     "status": "machine",
@@ -32385,7 +32646,8 @@
   },
   "rpk_parity_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fluxos que foram trazidos\" is literal and unnatural."
   },
   "rpk_parity_yes": {
     "status": "machine",
@@ -32469,11 +32731,13 @@
   },
   "rpk_tpl_door_watch": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vigia\" is a guard; a watch is \"monitoramento\" on the Watches page."
   },
   "rpk_tpl_door_watch_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A watch is \"monitoramento\" on the Watches page, not \"alerta\"."
   },
   "rpk_tpl_film_time": {
     "status": "machine",
@@ -32669,7 +32933,8 @@
   },
   "rrc_review_accepted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without the pronoun 'que criar' has no clear subject"
   },
   "rrc_review_count": {
     "status": "machine",
@@ -32681,7 +32946,8 @@
   },
   "rrc_review_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'antes de aceitar' has no clear subject"
   },
   "rrc_review_more": {
     "status": "machine",
@@ -32937,7 +33203,8 @@
   },
   "rrl_tie_act_person_invite": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"com elas\" pointed to the invited people, not to the member who invites."
   },
   "rrl_tie_act_remove_member": {
     "status": "machine",
@@ -32985,7 +33252,8 @@
   },
   "rrl_tie_end": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A tie is \"relacionamento\" everywhere else on this page."
   },
   "rrl_tie_end_confirm": {
     "status": "machine",
@@ -33093,7 +33361,8 @@
   },
   "rrl_tie_rule_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chamado\" is read as the person's own name, here it is the relationship word."
   },
   "rrl_tie_rule_remove": {
     "status": "machine",
@@ -33101,11 +33370,13 @@
   },
   "rrl_tie_rule_word": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"chamados\" is read as the people's own names, here it is the relationship word."
   },
   "rrl_tie_rules_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Running text needs the imperative, not the infinitive."
   },
   "rrl_tie_rules_empty": {
     "status": "machine",
@@ -33221,7 +33492,8 @@
   },
   "rrl_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "this is the shared room of a household, organization or community, not a physical room of a house"
   },
   "rrl_why_former_read_only": {
     "status": "machine",
@@ -33253,7 +33525,8 @@
   },
   "rso_accepted_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conta contra a oferta\" is an unnatural literal phrase."
   },
   "rso_amount": {
     "status": "machine",
@@ -33277,7 +33550,8 @@
   },
   "rso_aud_links": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "rso_aud_organization": {
     "status": "machine",
@@ -33289,7 +33563,8 @@
   },
   "rso_available_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "rso_base_disk": {
     "status": "machine",
@@ -33477,7 +33752,8 @@
   },
   "rso_new_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The comparison \"maior do que este equipamento pode ceder\" was incomplete."
   },
   "rso_new_title": {
     "status": "machine",
@@ -33605,11 +33881,13 @@
   },
   "rso_res_backup": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app says \"cópia de segurança\", not the English \"backup\"."
   },
   "rso_res_backup_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"os seus\" reads as \"your\", and \"backup\" is English."
   },
   "rso_res_compute": {
     "status": "machine",
@@ -33633,7 +33911,8 @@
   },
   "rso_res_storage": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trancadas\" is a literal phrase; locked data is \"cifrado\" elsewhere in the app."
   },
   "rso_res_storage_note": {
     "status": "machine",
@@ -33737,11 +34016,13 @@
   },
   "rso_uses_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject of \"pediu\" is not clear."
   },
   "rso_uses_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "rso_uses_title": {
     "status": "machine",
@@ -33749,7 +34030,8 @@
   },
   "rso_what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"você\" the subject is not clear."
   },
   "rso_who": {
     "status": "machine",
@@ -34277,7 +34559,8 @@
   },
   "sat_joined": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Está junto a\" means \"is standing next to\"."
   },
   "sat_kind_fixed": {
     "status": "machine",
@@ -34337,11 +34620,13 @@
   },
   "sat_off_organization": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ferramentas de organização\" reads as tools for tidying up; these are the tools of organizations."
   },
   "sat_off_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Leaves off\" means keeps switched off, not left out."
   },
   "sat_only_owner": {
     "status": "machine",
@@ -34389,7 +34674,8 @@
   },
   "sat_run_sign_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is an item in a list of what runs on the box, beside nouns, not a button."
   },
   "sat_run_tasks": {
     "status": "machine",
@@ -34801,11 +35087,13 @@
   },
   "scp_groups_note_display": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"seus\" for other people reads as \"your\""
   },
   "scp_groups_note_own": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"os seus próprios grupos\" read as your groups, not those of the display"
   },
   "scp_groups_title": {
     "status": "machine",
@@ -35281,7 +35569,8 @@
   },
   "sec_eco_to_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Lhe' is avoided and can be read as another person."
   },
   "sec_eco_to_short": {
     "status": "machine",
@@ -35289,7 +35578,8 @@
   },
   "sec_eco_treasury_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Grants of money are 'subvenções', not 'concessões'."
   },
   "sec_eco_treasury_title": {
     "status": "machine",
@@ -35433,7 +35723,8 @@
   },
   "sec_reset_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Pessoalmente\" means face to face; the English says that the reader, not the box, passes on the link."
   },
   "sec_reset_clear": {
     "status": "machine",
@@ -35521,7 +35812,8 @@
   },
   "secrets_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"Guarde as senhas\" and \"Nada guardado ainda\" for the same thing."
   },
   "seo_description_hint": {
     "status": "machine",
@@ -35781,7 +36073,8 @@
   },
   "sfl_counted_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"às\" fits only an hour, not a date, and the counts are not masculine singular"
   },
   "sfl_counting": {
     "status": "machine",
@@ -35813,15 +36106,18 @@
   },
   "sfl_history": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abriu\" does not say that the lock was removed"
   },
   "sfl_history_lift": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aberto\" does not say unlocked, and \"às\" fits only an hour"
   },
   "sfl_history_lock": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"às\" fits only an hour, not a date"
   },
   "sfl_intro": {
     "status": "machine",
@@ -35837,19 +36133,23 @@
   },
   "sfl_lift": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abrir o bloqueio\" is an unnatural literal phrase"
   },
   "sfl_lift_confirm": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abrir o bloqueio\" is an unnatural literal phrase"
   },
   "sfl_lift_warn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abrir o bloqueio\" is an unnatural literal phrase"
   },
   "sfl_lifted_msg": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o bloqueio está aberto\" is an unnatural literal phrase"
   },
   "sfl_link_all_places": {
     "status": "machine",
@@ -35873,11 +36173,13 @@
   },
   "sfl_locked_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"às\" fits only an hour, not a date"
   },
   "sfl_locked_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"abra o bloqueio\" is an unnatural literal phrase"
   },
   "sfl_locked_msg": {
     "status": "machine",
@@ -36237,7 +36539,8 @@
   },
   "sit5_entries_new": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A free number with no plural form must not force \"1 novos\"."
   },
   "sit5_entries_none": {
     "status": "machine",
@@ -36381,7 +36684,8 @@
   },
   "sit5_type_choice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Um de uma lista\" is a literal phrase with no noun."
   },
   "sit5_type_email": {
     "status": "machine",
@@ -36637,7 +36941,8 @@
   },
   "sit_f_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Quantos' has the wrong gender for publicações and imagens"
   },
   "sit_f_description": {
     "status": "machine",
@@ -36913,7 +37218,8 @@
   },
   "sit_marks_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the example still had the English word 'words'"
   },
   "sit_media_note": {
     "status": "machine",
@@ -36973,7 +37279,8 @@
   },
   "sit_none_yet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'titular' is the holder of an office, the owner is 'dono'"
   },
   "sit_not_in_menu": {
     "status": "machine",
@@ -37201,7 +37508,8 @@
   },
   "srp_alexa_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"alcança o assistente\" is a literal phrase, and a room is \"cômodo\" in this file."
   },
   "srp_alexa_key_b": {
     "status": "machine",
@@ -37449,7 +37757,8 @@
   },
   "srp_facebook_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A post is \"publicação\" elsewhere in this file, not \"postagem\"."
   },
   "srp_facebook_f_client_id": {
     "status": "machine",
@@ -37557,7 +37866,8 @@
   },
   "srp_home_assistant_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"alcança suas luzes\" is an unnatural literal phrase."
   },
   "srp_home_assistant_f_base_url": {
     "status": "machine",
@@ -37593,7 +37903,8 @@
   },
   "srp_http_basic_f_check_path": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"quando o acesso foi feito\" is unnatural and does not use the settled word for sign in."
   },
   "srp_http_basic_f_secret": {
     "status": "machine",
@@ -37649,7 +37960,8 @@
   },
   "srp_hue_key_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"em seguida\" loses \"at once\", and the bridge accepts the request only for a short time."
   },
   "srp_hue_key_t": {
     "status": "machine",
@@ -37669,7 +37981,8 @@
   },
   "srp_instagram_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A post is \"publicação\" elsewhere in this file, not \"postagem\"."
   },
   "srp_instagram_f_client_id": {
     "status": "machine",
@@ -37745,7 +38058,8 @@
   },
   "srp_linkedin_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One word for post in this file, and the choice is already made (\"you chose\")."
   },
   "srp_linkedin_f_client_id": {
     "status": "machine",
@@ -37769,7 +38083,8 @@
   },
   "srp_local_model_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without quotation marks the spoken words run into the sentence and it cannot be understood."
   },
   "srp_local_model_f_context": {
     "status": "machine",
@@ -37905,7 +38220,8 @@
   },
   "srp_mastodon_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A post is \"publicação\" elsewhere in this file, not \"postagem\"."
   },
   "srp_mastodon_f_base_url": {
     "status": "machine",
@@ -38097,7 +38413,8 @@
   },
   "srp_obs_f_host": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O computador, como o navegador o alcança\" is literal and does not say what to type."
   },
   "srp_obs_f_port": {
     "status": "machine",
@@ -38209,7 +38526,8 @@
   },
   "srp_public_access_f_method": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Tunnel is a choice on a page of this app, so it must not stay in English."
   },
   "srp_public_access_f_token": {
     "status": "machine",
@@ -38765,7 +39083,8 @@
   },
   "srp_tiktok_app_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The switch on the page was written as \"chave\", which means the key everywhere else in this text."
   },
   "srp_tiktok_app_t": {
     "status": "machine",
@@ -38797,7 +39116,8 @@
   },
   "srp_tmdb_f_language": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'marca de idioma' reads as a brand, and the same file says 'código de idioma'"
   },
   "srp_tmdb_f_secret": {
     "status": "machine",
@@ -39021,7 +39341,8 @@
   },
   "srp_x_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A post is \"publicação\" elsewhere in this file, not \"postagem\"."
   },
   "srp_x_f_client_id": {
     "status": "machine",
@@ -39053,7 +39374,8 @@
   },
   "srp_youtube_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English word \"streams\" was left in the text."
   },
   "srp_youtube_f_client_id": {
     "status": "machine",
@@ -39065,7 +39387,8 @@
   },
   "srp_youtube_f_stream_id": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English word \"stream\" was left in the text."
   },
   "srp_youtube_key_done": {
     "status": "machine",
@@ -39109,7 +39432,8 @@
   },
   "srp_zabbix_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without quotation marks the spoken words run into the sentence and it cannot be understood."
   },
   "srp_zabbix_f_base_url": {
     "status": "machine",
@@ -39997,7 +40321,8 @@
   },
   "tmr_rings_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A clock time takes \"às\", not \"em\"."
   },
   "tmr_room": {
     "status": "machine",
@@ -40113,7 +40438,8 @@
   },
   "tnc_export_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mesa\" is the piece of furniture, here the desk is the team that keeps the list."
   },
   "tnc_export_open": {
     "status": "machine",
@@ -40249,7 +40575,8 @@
   },
   "tnc_step_message_relay": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"entre nós\" is read as \"between us\"."
   },
   "tnc_step_reach": {
     "status": "machine",
@@ -40697,7 +41024,8 @@
   },
   "tun_help_refused": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chamar um endereço\" is a literal phrase."
   },
   "tun_help_wrong_host": {
     "status": "machine",
@@ -40717,7 +41045,8 @@
   },
   "tun_login_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Não dá conta\" is an idiom for \"cannot cope\" and misleads."
   },
   "tun_nav": {
     "status": "machine",
@@ -40969,11 +41298,13 @@
   },
   "twl_assistant_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A call does not \"alcança\" an assistant in Portuguese, it \"chega ao\" assistant."
   },
   "twl_by_hand": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"você mesmo\" fixes the gender of the reader and the word order is unnatural."
   },
   "twl_call_answered": {
     "status": "machine",
@@ -41173,7 +41504,8 @@
   },
   "twl_form_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"é preciso a permissão\" is bad grammar, the verb was missing."
   },
   "twl_goto_credentials": {
     "status": "machine",
@@ -41349,7 +41681,8 @@
   },
   "tx_reply": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the label of the reply field, not a button, so a noun is needed."
   },
   "tx_sent": {
     "status": "machine",
@@ -41581,7 +41914,8 @@
   },
   "vlp_fault_no_permission": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'o direito para isso' is an unnatural literal phrase"
   },
   "vlp_fault_node_down": {
     "status": "machine",
@@ -41621,7 +41955,8 @@
   },
   "vlp_state_listening": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the same state is 'Ouvindo' elsewhere on this page, one word for one thing"
   },
   "vlp_state_none": {
     "status": "machine",
@@ -41681,7 +42016,8 @@
   },
   "vmg_err_forbidden": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without the subject it reads as a general \"it cannot\""
   },
   "vmg_err_long_name": {
     "status": "machine",
@@ -42205,7 +42541,8 @@
   },
   "vsn_save_speech": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Salvar como soa\" reads as \"Save as\" and is not a Portuguese phrase."
   },
   "vsn_saved": {
     "status": "machine",
@@ -42281,7 +42618,8 @@
   },
   "vsn_speed_slower": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The other speeds agree with \"velocidade\" (Mais rápida, Rápida), so this one must too."
   },
   "vsn_title": {
     "status": "machine",
@@ -42305,15 +42643,18 @@
   },
   "vsn_voice_gb_man": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the other voices in the list."
   },
   "vsn_voice_gb_woman": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the other voices in the list."
   },
   "vsn_voice_gb_woman_clear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mulher, muito clara\" reads as a woman with fair skin; the English describes the voice."
   },
   "vsn_voice_note": {
     "status": "machine",
@@ -42325,23 +42666,28 @@
   },
   "vsn_voice_us_man": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the other voices in the list."
   },
   "vsn_voice_us_man_clear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"homem, muito clara\" does not agree; the voice is described."
   },
   "vsn_voice_us_woman": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the other voices in the list."
   },
   "vsn_voice_us_woman_clear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mulher, muito clara\" reads as a woman with fair skin; the English describes the voice."
   },
   "vsn_voice_us_woman_reader": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same form as the other voices in the list."
   },
   "vsn_volume": {
     "status": "machine",
@@ -42377,7 +42723,8 @@
   },
   "vsn_wake_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Straight quotation marks; the rule and the rest of the file use curly ones."
   },
   "vsn_word_absent": {
     "status": "machine",
@@ -42445,7 +42792,8 @@
   },
   "wbx_linked_from": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ao qual há um vínculo\" has the wrong preposition and leaves out the reader."
   },
   "wbx_linked_read_at": {
     "status": "machine",
@@ -42501,11 +42849,13 @@
   },
   "wbx_pick_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"até ele voltar\" could be read as the replacement box."
   },
   "wbx_see_map": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o que é executado onde\" is a word-for-word copy of the English."
   },
   "wbx_served_by": {
     "status": "machine",
@@ -42609,7 +42959,8 @@
   },
   "wch_new_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Straight quotation marks; the rule and the rest of the file use curly ones."
   },
   "wch_new_example": {
     "status": "machine",
@@ -42661,7 +43012,8 @@
   },
   "wch_title_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence is not well formed: \"as coisas que pediu ao assistente para avisar\"."
   },
   "wfe_add_step": {
     "status": "machine",
@@ -42713,19 +43065,23 @@
   },
   "wfe_hook_make": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Gancho\" is a literal hook; the web term is \"webhook\"."
   },
   "wfe_hook_new": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Gancho\" is a literal hook; the web term is \"webhook\"."
   },
   "wfe_hook_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Gancho\" is a literal hook; the web term is \"webhook\"."
   },
   "wfe_hook_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Gancho\" is a literal hook; the web term is \"webhook\", used elsewhere in this file."
   },
   "wfe_hook_once": {
     "status": "machine",
@@ -42733,15 +43089,18 @@
   },
   "wfe_hook_remove": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Gancho\" is a literal hook; the web term is \"webhook\"."
   },
   "wfe_import": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Trazer um arquivo\" is literal; the usual word is \"importar\", as in \"Relatório de importação\"."
   },
   "wfe_imported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A rotina foi trazida\" is literal and unnatural."
   },
   "wfe_intro": {
     "status": "machine",
@@ -42853,7 +43212,8 @@
   },
   "wfe_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state belongs to a routine, feminine, like \"Ativada\" on the same page."
   },
   "wfe_out_approved": {
     "status": "machine",
@@ -43469,7 +43829,8 @@
   },
   "wkm_started_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'às' fails when the marker holds a date or a relative time"
   },
   "wkm_state_done": {
     "status": "machine",
@@ -43757,7 +44118,8 @@
   },
   "znr_child_address_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Endereço de fora daquele equipamento\" reads as an address outside that box."
   },
   "znr_child_delegated": {
     "status": "machine",
@@ -43773,7 +44135,8 @@
   },
   "znr_child_needs_address_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"endereço de fora daquele equipamento\" reads as an address outside that box."
   },
   "znr_child_no_name": {
     "status": "machine",
@@ -43885,7 +44248,8 @@
   },
   "znr_group_tree_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence could not be understood."
   },
   "znr_home_address": {
     "status": "machine",
@@ -43929,7 +44293,8 @@
   },
   "znr_not_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"os seus nomes\" reads as \"your names\"."
   },
   "znr_now_title": {
     "status": "machine",

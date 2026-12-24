@@ -1,7 +1,8 @@
 {
   "institution_acts.about_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents here are places, not \"rappresentati\"; one word for one thing."
   },
   "institution_acts.about_2": {
     "status": "machine",
@@ -17,7 +18,8 @@
   },
   "institution_acts.browse_decisions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents here are places, not \"rappresentati\"."
   },
   "institution_acts.choose": {
     "status": "machine",
@@ -29,11 +31,13 @@
   },
   "institution_acts.consent_tally": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"richieste su\" said that the agreeing jurisdictions are the required ones, and the verb failed with 1."
   },
   "institution_acts.consents_heading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Constituents here are places, not \"rappresentati\"."
   },
   "institution_acts.court_min_fallback": {
     "status": "machine",
@@ -101,7 +105,8 @@
   },
   "institution_acts.field_member_count_committee": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same body is \"comitato esecutivo\" in the other texts of this form."
   },
   "institution_acts.field_member_count_exec": {
     "status": "machine",
@@ -253,7 +258,8 @@
   },
   "oversight.close_option": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Findings of an inquiry are \"conclusioni\", as on the same page; \"pronunce\" are of a court."
   },
   "oversight.complaint_summary": {
     "status": "machine",
@@ -353,7 +359,8 @@
   },
   "referendums.failed_badge": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fallito alla soglia\" is an unnatural literal phrase."
   },
   "referendums.law_text_hint": {
     "status": "machine",
@@ -397,7 +404,8 @@
   },
   "referendums.question_placeholder": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si deve questa giurisdizione\" is ungrammatical once the name is inserted."
   },
   "referendums.replacement_label": {
     "status": "machine",
@@ -481,7 +489,8 @@
   },
   "session_record.opened_adjourned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aggiornata\" reads as updated; the session was closed."
   },
   "session_record.published_records": {
     "status": "machine",
@@ -509,7 +518,8 @@
   },
   "session_record.readonly_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in diretta\" is for a broadcast, not for actions that can be used now."
   },
   "session_record.record_pages": {
     "status": "machine",
@@ -689,7 +699,8 @@
   },
   "type_b_districts.clear_result": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The numbers can be 1, so the nouns go first."
   },
   "type_b_districts.clump_members": {
     "status": "machine",
@@ -701,7 +712,8 @@
   },
   "type_b_districts.clump_plus_unassigned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to constituent jurisdictions, which are feminine."
   },
   "type_b_districts.col_chr": {
     "status": "machine",
@@ -837,7 +849,8 @@
   },
   "type_b_districts.deep_overage": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The words stood side by side with no grammar."
   },
   "type_b_districts.delete_btn": {
     "status": "machine",
@@ -909,7 +922,8 @@
   },
   "type_b_districts.draw_needs_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A drawing cannot \"present\" a form; the literal sentence was not understandable."
   },
   "type_b_districts.draw_needs_draft": {
     "status": "machine",
@@ -1061,7 +1075,8 @@
   },
   "type_b_districts.incl_assigned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to jurisdictions, which are feminine."
   },
   "type_b_districts.inside": {
     "status": "machine",
@@ -1109,7 +1124,8 @@
   },
   "type_b_districts.leaf_intro_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button on this page is named \"⚡ Genera\"."
   },
   "type_b_districts.leaf_intro_before": {
     "status": "machine",
@@ -1321,7 +1337,8 @@
   },
   "type_b_districts.probe_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sondaggio\" reads as an opinion poll; this is a check of the drawn line."
   },
   "type_b_districts.proposal_timeout": {
     "status": "machine",
@@ -1401,11 +1418,13 @@
   },
   "type_b_districts.scope_unassigned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to constituent jurisdictions, which are feminine."
   },
   "type_b_districts.scope_unassigned_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One cannot \"fill\" jurisdictions; they are assigned to panels."
   },
   "type_b_districts.seat_me": {
     "status": "machine",
@@ -1561,7 +1580,8 @@
   },
   "type_b_districts.title_incomplete": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Componenti componibili\" is a confusing repetition and does not say children."
   },
   "type_b_districts.title_navigate": {
     "status": "machine",
@@ -1685,11 +1705,13 @@
   },
   "type_b_districts.ud_tooltip": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ogni raggruppamento è uguale\" does not say equal to what."
   },
   "type_b_districts.unassigned_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It refers to constituent jurisdictions, which are feminine."
   },
   "type_b_districts.under_rep": {
     "status": "machine",

@@ -133,7 +133,8 @@
   },
   "ip_design": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A design as intellectual property is not only graphic."
   },
   "ip_other": {
     "status": "machine",
@@ -169,7 +170,8 @@
   },
   "ledger_private_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Privato dell'organizzazione\" reads as \"deprived of the organization\"."
   },
   "me_intro": {
     "status": "machine",
@@ -225,7 +227,8 @@
   },
   "mm_state_live": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Learners are allievi in the other texts of this page."
   },
   "mm_status_draft": {
     "status": "machine",
@@ -249,7 +252,8 @@
   },
   "no_election_scheduled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"classifica\" is a league table; here the voters rank the candidates."
   },
   "no_seated_title": {
     "status": "machine",
@@ -481,7 +485,8 @@
   },
   "vm_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Learners are allievi in the other texts of this page."
   },
   "vm_no_pages_match": {
     "status": "machine",

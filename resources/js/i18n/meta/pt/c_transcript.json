@@ -17,7 +17,8 @@
   },
   "caption_spoken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O idioma que é falado\" is an unnatural literal phrase."
   },
   "captions_empty": {
     "status": "machine",
@@ -157,19 +158,23 @@
   },
   "level_person": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The owner of a room is \"dono\" everywhere else in this file."
   },
   "line_hide_original": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text before translation is \"o texto original\"."
   },
   "line_original_language": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The original language of the message, not a mother tongue."
   },
   "line_show_original": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text before translation is \"o texto original\"."
   },
   "lines_count": {
     "status": "machine",
@@ -265,7 +270,8 @@
   },
   "motion_service_speech": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same thing is \"reconhecimento de fala\" in the rest of the file."
   },
   "motion_service_translation": {
     "status": "machine",
@@ -313,7 +319,8 @@
   },
   "mt_lang_spoken": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O idioma que é falado\" is an unnatural literal phrase."
   },
   "mt_launch": {
     "status": "machine",
@@ -377,7 +384,8 @@
   },
   "mt_q_errors_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One term for speech to text."
   },
   "mt_q_errors_b": {
     "status": "machine",
@@ -405,7 +413,8 @@
   },
   "mt_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Uma transcrição são as palavras\" has an awkward agreement."
   },
   "mt_what_lede": {
     "status": "machine",
@@ -453,7 +462,8 @@
   },
   "page_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Feito\" agreed with nothing in the sentence before it."
   },
   "page_on": {
     "status": "machine",
@@ -509,7 +519,8 @@
   },
   "spoken_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Idioma que é falado\" is an unnatural literal phrase."
   },
   "summary_button": {
     "status": "machine",
@@ -525,7 +536,8 @@
   },
   "svc_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One term for speech to text."
   },
   "svc_community": {
     "status": "machine",
@@ -553,7 +565,8 @@
   },
   "svc_incoming_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"First language\" is the original language of the message; \"primeiro idioma\" reads as a mother tongue."
   },
   "svc_incoming_on": {
     "status": "machine",
@@ -561,7 +574,8 @@
   },
   "svc_offer_speech": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One term for speech to text."
   },
   "svc_offer_translation": {
     "status": "machine",
@@ -585,7 +599,8 @@
   },
   "svc_speech_mine": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One term for speech to text."
   },
   "svc_title": {
     "status": "machine",
@@ -613,7 +628,8 @@
   },
   "unknown_speaker": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Quem fala não identificado\" is ungrammatical."
   },
   "waiting": {
     "status": "machine",

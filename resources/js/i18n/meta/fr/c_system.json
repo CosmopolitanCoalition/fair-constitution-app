@@ -625,7 +625,8 @@
   },
   "atlas.node_up": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Up\" is the uptime of the node; \"actif à 99 %\" reads as partly active, and the uptime column already says \"Disponibilité\"."
   },
   "atlas.nodes_alive_of": {
     "status": "machine",
@@ -641,7 +642,8 @@
   },
   "atlas.optin_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A button takes the infinitive, not the imperative."
   },
   "atlas.org_businesses": {
     "status": "machine",
@@ -993,11 +995,13 @@
   },
   "audit_chain.reconcile_break": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rapprocher une rupture\" has no meaning; the act accounts for the break and closes it."
   },
   "audit_chain.reconcile_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same act as the button, same verb; \"rapprocher\" has no meaning here."
   },
   "audit_chain.reconcile_placeholder": {
     "status": "machine",
@@ -1349,7 +1353,8 @@
   },
   "constitutional_questions.candidate_next_draft": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Candidat\" is a person who stands for election in this app; here it is a point to consider for the next draft."
   },
   "constitutional_questions.fair_constitution": {
     "status": "machine",
@@ -1401,7 +1406,8 @@
   },
   "constitutional_questions.or_individual": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word is a noun here (any organization or individual can endorse), not the adjective \"individuel\"."
   },
   "constitutional_questions.q1_answer_a": {
     "status": "machine",
@@ -1493,7 +1499,8 @@
   },
   "constitutional_questions.q4_touches": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The quote from the constitution was left in English; the other quotes on this page are translated."
   },
   "constitutional_questions.q4_where": {
     "status": "machine",
@@ -1837,11 +1844,13 @@
   },
   "public_records.field_attach": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The statement is tied to a bill, session or vote; \"joindre\" reads as attaching a file."
   },
   "public_records.field_attach_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word as the label \"Rattacher à\"."
   },
   "public_records.field_chamber": {
     "status": "machine",
@@ -1861,7 +1870,8 @@
   },
   "public_records.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The quote was left in English."
   },
   "public_records.kind_act": {
     "status": "machine",
@@ -1989,7 +1999,8 @@
   },
   "public_records.subject_general": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Wrong meaning: \"pièce jointe\" is an attached file; here the statement is tied to no bill, session or vote."
   },
   "public_records.submit_label": {
     "status": "machine",
@@ -2041,7 +2052,8 @@
   },
   "translation_review.can_verify_strong": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A language name cannot stand without an article after \"vérifier\"."
   },
   "translation_review.cancel": {
     "status": "machine",
@@ -2101,7 +2113,8 @@
   },
   "translation_review.nobody_verified": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A language name cannot stand without an article after \"vérifié\"."
   },
   "translation_review.nothing_here": {
     "status": "machine",
@@ -2109,7 +2122,8 @@
   },
   "translation_review.nothing_waiting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The label is a type of content, so \"en {label}\" is not grammatical."
   },
   "translation_review.pct_overall": {
     "status": "machine",
@@ -2137,7 +2151,8 @@
   },
   "translation_review.reading_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lisent {name}\" lacks the article before a language name."
   },
   "translation_review.reading_strong": {
     "status": "machine",
@@ -2149,7 +2164,8 @@
   },
   "translation_review.reviewing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A language name cannot stand without an article after \"relisez\"."
   },
   "translation_review.rtl": {
     "status": "machine",
@@ -2201,7 +2217,8 @@
   },
   "translation_review.wording_aria": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The language name needs \"en\"."
   },
   "translation_review.you_said": {
     "status": "machine",
@@ -2289,7 +2306,8 @@
   },
   "translations.col_carried": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Contenus\" reads as the noun \"contents\"; the column counts the messages a language has, beside \"Manquants\"."
   },
   "translations.col_coverage": {
     "status": "machine",
@@ -2413,7 +2431,8 @@
   },
   "translations.measured_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{when} can be a phrase such as \"il y a 3 heures\", so it cannot follow \"le\"."
   },
   "translations.not_measured_a": {
     "status": "machine",
@@ -2609,7 +2628,8 @@
   },
   "translations.records_publish": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are public records, not archives; the translations are their own."
   },
   "translations.request_language": {
     "status": "machine",

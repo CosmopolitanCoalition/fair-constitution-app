@@ -89,7 +89,8 @@
   },
   "stop.13.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ciò che riguarda qui\" is not correct Italian."
   },
   "stop.13.title": {
     "status": "machine",
@@ -225,7 +226,8 @@
   },
   "stop.29.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term for constituents as places is giurisdizioni componenti."
   },
   "stop.29.title": {
     "status": "machine",
@@ -257,7 +259,8 @@
   },
   "stop.32.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Accounts are user accounts here, set against real people; \"conti\" means money accounts."
   },
   "stop.32.title": {
     "status": "machine",
@@ -273,7 +276,8 @@
   },
   "stop.34.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Primati\" means records or supremacy, not things done for the first time."
   },
   "stop.34.title": {
     "status": "machine",
@@ -481,7 +485,8 @@
   },
   "stop.58.blurb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"conduce la stanza\" is a literal rendering of runs the room."
   },
   "stop.58.title": {
     "status": "machine",

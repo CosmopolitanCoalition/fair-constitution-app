@@ -1,7 +1,8 @@
 {
   "education_auth_login.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The record is the person's \"dossier\", as in the rest of the file, not an \"inscription\"."
   },
   "education_auth_login.s1_detail": {
     "status": "machine",
@@ -29,7 +30,8 @@
   },
   "education_auth_login.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The record is the person's \"dossier\", as in the rest of the file."
   },
   "education_auth_register.learn": {
     "status": "machine",
@@ -45,7 +47,8 @@
   },
   "education_auth_register.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Individuel\" is an adjective; the role is a person."
   },
   "education_auth_register.s2_do": {
     "status": "machine",
@@ -305,7 +308,8 @@
   },
   "education_civic_live_room.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Président\" must not stand alone, and \"ordonne le reste\" reads as \"commands the rest\"."
   },
   "education_civic_live_room.s2_do": {
     "status": "machine",
@@ -313,7 +317,8 @@
   },
   "education_civic_live_room.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Président\" must not stand alone, and \"tient le temps\" is not French."
   },
   "education_civic_live_room.s3_do": {
     "status": "machine",
@@ -321,7 +326,8 @@
   },
   "education_civic_live_room.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Président\" must not stand alone where any kind of meeting is meant."
   },
   "education_civic_live_room.s4_do": {
     "status": "machine",
@@ -361,7 +367,8 @@
   },
   "education_civic_my_record.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Literal imperatives (\"Détenez un pouvoir et…\") are unnatural, and the record here is the person's own."
   },
   "education_civic_petition_detail.learn": {
     "status": "machine",
@@ -401,7 +408,8 @@
   },
   "education_civic_petitions.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Association with a jurisdiction is \"rattachement\" in the rest of the file."
   },
   "education_civic_petitions.s1_do": {
     "status": "machine",
@@ -545,7 +553,8 @@
   },
   "education_civic_rooms.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Une personne donne un message direct\" is a literal phrase with no clear sense."
   },
   "education_civic_rooms.s2_do": {
     "status": "machine",
@@ -585,7 +594,8 @@
   },
   "education_economy_agreement_detail.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous y êtes nommé\" shows the gender of the reader."
   },
   "education_economy_agreement_detail.s1_detail": {
     "status": "machine",
@@ -605,7 +615,8 @@
   },
   "education_economy_agreement_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A clause does not itself give up a right; it makes a person give it up."
   },
   "education_economy_agreement_detail.s3_do": {
     "status": "machine",
@@ -661,7 +672,8 @@
   },
   "education_economy_exchange.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Parquet\" is also the public prosecutor's office, and the same place is \"la bourse\" elsewhere in the file."
   },
   "education_economy_exchange.s1_detail": {
     "status": "machine",
@@ -681,7 +693,8 @@
   },
   "education_economy_exchange.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word \"bourse\" for the exchange, not \"parquet\"."
   },
   "education_economy_exchange.s3_do": {
     "status": "machine",
@@ -689,7 +702,8 @@
   },
   "education_economy_exchange.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word \"bourse\" for the exchange, not \"parquet\"."
   },
   "education_economy_exchange.s4_do": {
     "status": "machine",
@@ -709,7 +723,8 @@
   },
   "education_economy_help.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Prêt\" shows the gender of the reader, and \"inviter des offres\" is not French."
   },
   "education_economy_help.s2_do": {
     "status": "machine",
@@ -857,7 +872,8 @@
   },
   "education_economy_listing_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Régler une commande\" means to pay for it, which is what the buyer does."
   },
   "education_economy_listing_detail.s3_do": {
     "status": "machine",
@@ -889,7 +905,8 @@
   },
   "education_economy_marketplace.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Quelque chose à vous\" is clumsy as a heading."
   },
   "education_economy_marketplace.s3_detail": {
     "status": "machine",
@@ -909,7 +926,8 @@
   },
   "education_economy_org_settings.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A charter is \"les statuts\", in the plural; \"aucun statut\" reads as \"no status\"."
   },
   "education_economy_org_settings.s1_detail": {
     "status": "machine",
@@ -945,7 +963,8 @@
   },
   "education_economy_request_detail.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The rate is the pay, not a \"taux\", and the board here is a job board."
   },
   "education_economy_request_detail.s1_detail": {
     "status": "machine",
@@ -985,7 +1004,8 @@
   },
   "education_economy_resident_agreements.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "To redline is to change the text, not to annotate it; the steps below say \"retoucher\"."
   },
   "education_economy_resident_agreements.s1_detail": {
     "status": "machine",
@@ -993,7 +1013,8 @@
   },
   "education_economy_resident_agreements.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Où vous êtes nommé\" shows the gender of the reader."
   },
   "education_economy_resident_agreements.s2_detail": {
     "status": "machine",
@@ -1029,7 +1050,8 @@
   },
   "education_economy_stipend.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"S'attache à un fait sur ce que vous faites\" is a literal phrase."
   },
   "education_economy_stipend.s2_do": {
     "status": "machine",
@@ -1045,7 +1067,8 @@
   },
   "education_economy_stipend.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Éligibilité\" in French is the right to be elected, and the phrase was hard to read."
   },
   "education_economy_stipend.s4_do": {
     "status": "machine",
@@ -1053,7 +1076,8 @@
   },
   "education_economy_stipend.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The treasury is \"trésorerie\" on the economy pages."
   },
   "education_economy_treasury.learn": {
     "status": "machine",
@@ -1069,7 +1093,8 @@
   },
   "education_economy_treasury.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Les lignes sont seulement ajoutées\" does not say that lines can never be changed."
   },
   "education_economy_treasury.s2_do": {
     "status": "machine",
@@ -1149,7 +1174,8 @@
   },
   "education_economy_wallet.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Éligibilité\" in French is the right to be elected; the meaning is what a person is entitled to."
   },
   "education_economy_wallet.s2_do": {
     "status": "machine",
@@ -1185,7 +1211,8 @@
   },
   "education_economy_work.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Examiner du travail\" means to inspect work done."
   },
   "education_economy_work.s3_detail": {
     "status": "machine",
@@ -1197,7 +1224,8 @@
   },
   "education_economy_work.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Seuls … ou … peuvent faire leur part\" is wrong grammar."
   },
   "education_economy_work.s4_do": {
     "status": "machine",
@@ -1205,7 +1233,8 @@
   },
   "education_economy_work.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The agreement is \"accord de travail\" elsewhere, and \"parcourir\" needs an object."
   },
   "education_education_material_edit.learn": {
     "status": "machine",
@@ -1241,7 +1270,8 @@
   },
   "education_education_material_manager.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Corps rédacteur\" is not French for the body that writes the lessons."
   },
   "education_education_material_manager.s1_detail": {
     "status": "machine",
@@ -1273,7 +1303,8 @@
   },
   "education_elections_board_console.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Surface de travail\" is a worktop."
   },
   "education_elections_board_console.s1_detail": {
     "status": "machine",
@@ -1357,7 +1388,8 @@
   },
   "education_elections_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ordonné au registre\" has no sense; the order is recorded there."
   },
   "education_elections_detail.s3_do": {
     "status": "machine",
@@ -1369,7 +1401,8 @@
   },
   "education_elections_open_ballot.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Avec qui vous pourriez vivre\" means to share a home with someone."
   },
   "education_elections_open_ballot.s1_do": {
     "status": "machine",
@@ -1505,7 +1538,8 @@
   },
   "education_executive_department_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Des actes déposés, au registre\" is an incomplete literal phrase."
   },
   "education_executive_department_detail.s3_do": {
     "status": "machine",
@@ -1637,7 +1671,8 @@
   },
   "education_groups_create.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ne sont pas à enregistrer par le gouvernement\" is a literal, unnatural construction."
   },
   "education_groups_create.s3_do": {
     "status": "machine",
@@ -1681,7 +1716,8 @@
   },
   "education_groups_detail.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Surface publique\" is a literal rendering, and \"les deux à dessein\" does not hold together."
   },
   "education_groups_detail.s4_do": {
     "status": "machine",
@@ -1701,7 +1737,8 @@
   },
   "education_invite_landing.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Parler au registre\" means to talk to the register, and \"voix\" reads as a vote here."
   },
   "education_invite_landing.s2_do": {
     "status": "machine",
@@ -1717,11 +1754,13 @@
   },
   "education_invite_landing.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Porte une attribution\" has no sense in French; it means that the inviter is named."
   },
   "education_judiciary_advocate_console.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Surface de travail\" is a worktop."
   },
   "education_judiciary_advocate_console.s1_detail": {
     "status": "machine",
@@ -1849,7 +1888,8 @@
   },
   "education_judiciary_case_docket.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb \"déposer\" needs its object."
   },
   "education_judiciary_case_docket.s2_do": {
     "status": "machine",
@@ -1869,7 +1909,8 @@
   },
   "education_judiciary_constitutional_challenge.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb \"déposer\" needs its object."
   },
   "education_judiciary_constitutional_challenge.s1_do": {
     "status": "machine",
@@ -1905,7 +1946,8 @@
   },
   "education_judiciary_constitutional_challenge.s5_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled term is \"rejet du veto\", and what a person opens is the vote."
   },
   "education_judiciary_constitutional_challenge.s6_detail": {
     "status": "machine",
@@ -1933,7 +1975,8 @@
   },
   "education_judiciary_judiciary_home.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nomination made by others is not a \"candidature\", and a date is written with the month in words."
   },
   "education_judiciary_judiciary_home.s2_do": {
     "status": "machine",
@@ -1953,7 +1996,8 @@
   },
   "education_judiciary_juror_view.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Convoqué\" shows the gender of the reader."
   },
   "education_judiciary_juror_view.s1_detail": {
     "status": "machine",
@@ -2045,7 +2089,8 @@
   },
   "education_jurisdictions_disintermediation.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Refusé avec sa citation\" does not say what is cited."
   },
   "education_jurisdictions_disintermediation.s5_do": {
     "status": "machine",
@@ -2177,7 +2222,8 @@
   },
   "education_jurisdictions_restoration.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A finding of the court is \"constat\", not \"décision\"."
   },
   "education_jurisdictions_restoration.s5_do": {
     "status": "machine",
@@ -2201,7 +2247,8 @@
   },
   "education_jurisdictions_union_formation.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Aplatir la loi\" is a literal phrase."
   },
   "education_jurisdictions_union_formation.s2_do": {
     "status": "machine",
@@ -2217,7 +2264,8 @@
   },
   "education_jurisdictions_union_formation.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Partir suit la même procédure, …, qu'adhérer\" is a broken sentence."
   },
   "education_jurisdictions_union_formation.s4_do": {
     "status": "machine",
@@ -2225,7 +2273,8 @@
   },
   "education_jurisdictions_union_formation.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Refusé avec sa citation\" does not say what is cited."
   },
   "education_jurisdictions_union_formation.s5_do": {
     "status": "machine",
@@ -2233,7 +2282,8 @@
   },
   "education_jurisdictions_union_formation.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Qui siège avec les deux types de membres\" is wrong, and the passing of the act was missing."
   },
   "education_jurisdictions_viewer.learn": {
     "status": "machine",
@@ -2281,7 +2331,8 @@
   },
   "education_learn_guides.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le gouvernement avec lui\" has no sense in French."
   },
   "education_learn_guides.s2_do": {
     "status": "machine",
@@ -2289,7 +2340,8 @@
   },
   "education_learn_guides.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"L'état vide\" is developer jargon that a reader does not understand."
   },
   "education_learn_guides.s3_do": {
     "status": "machine",
@@ -2333,7 +2385,8 @@
   },
   "education_learn_home.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Vous rendre bon\" shows the gender of the reader and is clumsy."
   },
   "education_learn_lesson.learn": {
     "status": "machine",
@@ -2405,7 +2458,8 @@
   },
   "education_learn_video_library.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Knowledge\" was missing, so the kind of check was not clear."
   },
   "education_learn_video_library.s4_do": {
     "status": "machine",
@@ -2433,7 +2487,8 @@
   },
   "education_legislature_bill_conversation.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The halls are \"forums\" in these lessons, and a bill is not \"entendu\"."
   },
   "education_legislature_bill_conversation.s3_do": {
     "status": "machine",
@@ -2525,7 +2580,8 @@
   },
   "education_legislature_committee_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The public record was missing."
   },
   "education_legislature_committee_detail.s3_do": {
     "status": "machine",
@@ -2561,7 +2617,8 @@
   },
   "education_legislature_committees.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ceux soutenus par aucune\" is wrong grammar."
   },
   "education_legislature_districts.learn": {
     "status": "machine",
@@ -2597,7 +2654,8 @@
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"L'enferment\" is a literal rendering; limits on a power \"l'encadrent\"."
   },
   "education_legislature_emergency_powers.s1_detail": {
     "status": "machine",
@@ -2685,7 +2743,8 @@
   },
   "education_legislature_institution_acts.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Son auteur\" pointed to the office, not to the proposer."
   },
   "education_legislature_legislature_home.learn": {
     "status": "machine",
@@ -2705,7 +2764,8 @@
   },
   "education_legislature_legislature_home.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Élu\" shows the gender of the reader."
   },
   "education_legislature_legislature_home.s3_detail": {
     "status": "machine",
@@ -2741,7 +2801,8 @@
   },
   "education_legislature_oversight.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The French said that the office itself is removed, not the person."
   },
   "education_legislature_oversight.s2_do": {
     "status": "machine",
@@ -2749,11 +2810,13 @@
   },
   "education_legislature_oversight.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"c'est déclaré\" had no clear subject."
   },
   "education_legislature_oversight.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_legislature_oversight.why": {
     "status": "machine",
@@ -2781,7 +2844,8 @@
   },
   "education_legislature_referendums.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"rendre une décision\" means to give a ruling, not to hand it back."
   },
   "education_legislature_referendums.s1_detail": {
     "status": "machine",
@@ -2825,11 +2889,13 @@
   },
   "education_legislature_session_console.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_legislature_session_console.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The permanent record is the registre, not a dossier."
   },
   "education_legislature_session_console.s3_do": {
     "status": "machine",
@@ -2873,7 +2939,8 @@
   },
   "education_legislature_speaker_tools.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"soit moins que ... le croient\" is not correct French."
   },
   "education_legislature_speaker_tools.s1_detail": {
     "status": "machine",
@@ -2953,7 +3020,8 @@
   },
   "education_operator_dns.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English word Manual was left in."
   },
   "education_operator_dns.s3_do": {
     "status": "machine",
@@ -2961,7 +3029,8 @@
   },
   "education_operator_dns.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"domaine\" stood for two different things in one sentence."
   },
   "education_operator_dns.s4_do": {
     "status": "machine",
@@ -2973,7 +3042,8 @@
   },
   "education_operator_home.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ce qu'il dessert\" is the wrong verb for what a server serves."
   },
   "education_operator_home.s1_do": {
     "status": "machine",
@@ -3025,7 +3095,8 @@
   },
   "education_operator_mesh.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Achievements are réussites in the app, and the last word needs a comma."
   },
   "education_operator_mesh.s2_do": {
     "status": "machine",
@@ -3033,11 +3104,13 @@
   },
   "education_operator_moderation.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The French said that the legal floor itself can act on each reason."
   },
   "education_operator_moderation.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ordre judiciaire\" means the court system, not an order of a judge."
   },
   "education_operator_moderation.s1_do": {
     "status": "machine",
@@ -3049,7 +3122,8 @@
   },
   "education_operator_moderation.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_operator_moderation.s3_detail": {
     "status": "machine",
@@ -3061,7 +3135,8 @@
   },
   "education_operator_moderation.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The French said that an action never applies to a filter, and the image match was unclear."
   },
   "education_operator_moderation.s4_do": {
     "status": "machine",
@@ -3069,7 +3144,8 @@
   },
   "education_operator_moderation.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The permanent record is the registre, not a dossier."
   },
   "education_operator_roles.learn": {
     "status": "machine",
@@ -3141,7 +3217,8 @@
   },
   "education_operator_versioning.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_operator_versioning.s2_detail": {
     "status": "machine",
@@ -3229,7 +3306,8 @@
   },
   "education_organizations_co_determination.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ce qu'il donne droit\" is a grammar error."
   },
   "education_organizations_co_determination.s2_detail": {
     "status": "machine",
@@ -3269,7 +3347,8 @@
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"poignée de main du soutien\" is a literal phrase with no sense in French."
   },
   "education_organizations_org_detail.s3_detail": {
     "status": "machine",
@@ -3281,15 +3360,18 @@
   },
   "education_organizations_org_detail.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mandat\" is the term of office in the app; here it is the role of agent."
   },
   "education_organizations_org_detail.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mandat\" is the term of office in the app; here it is the role of agent."
   },
   "education_organizations_org_detail.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mandat\" is the term of office, and the last sentence told the reader to withdraw everything."
   },
   "education_organizations_org_detail.s5_do": {
     "status": "machine",
@@ -3317,7 +3399,8 @@
   },
   "education_organizations_org_registry.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_organizations_org_registry.s3_detail": {
     "status": "machine",
@@ -3445,7 +3528,8 @@
   },
   "education_shared_atlas.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"une donnée du gouvernement\" reads as government data, not an input to governance."
   },
   "education_shared_atlas.s3_do": {
     "status": "machine",
@@ -3513,7 +3597,8 @@
   },
   "education_shared_coverage.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_shared_coverage.s3_detail": {
     "status": "machine",
@@ -3521,7 +3606,8 @@
   },
   "education_shared_coverage.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_shared_coverage.why": {
     "status": "machine",
@@ -3553,7 +3639,8 @@
   },
   "education_shared_coverage_ops.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_shared_coverage_ops.why": {
     "status": "machine",
@@ -3573,7 +3660,8 @@
   },
   "education_shared_launchpad.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ouverts au regard\" is an unnatural literal phrase."
   },
   "education_shared_launchpad.s2_do": {
     "status": "machine",
@@ -3585,7 +3673,8 @@
   },
   "education_shared_launchpad.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_shared_launchpad.s4_detail": {
     "status": "machine",
@@ -3605,7 +3694,8 @@
   },
   "education_shared_tour.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_shared_tour.s2_detail": {
     "status": "machine",
@@ -3653,7 +3743,8 @@
   },
   "education_social_achievements.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Stipend is allocation in the same file, and \"terminer verse une prime d'indemnité\" is not natural."
   },
   "education_social_achievements.s4_do": {
     "status": "machine",
@@ -3661,7 +3752,8 @@
   },
   "education_social_achievements.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"se présenter à une charge\" is not the phrase of the app for standing for office."
   },
   "education_social_legitimacy.learn": {
     "status": "machine",
@@ -3681,7 +3773,8 @@
   },
   "education_social_legitimacy.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_social_legitimacy.s3_detail": {
     "status": "machine",
@@ -3729,7 +3822,8 @@
   },
   "education_social_profile.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_social_profile.why": {
     "status": "machine",
@@ -3809,7 +3903,8 @@
   },
   "education_support_ticket.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_support_tickets.learn": {
     "status": "machine",
@@ -3873,7 +3968,8 @@
   },
   "education_system_atlas.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"saisi par personne\" is a grammar error, and a legislature is not \"pourvue\"."
   },
   "education_system_atlas.s1_do": {
     "status": "machine",
@@ -3929,7 +4025,8 @@
   },
   "education_system_audit_chain.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"une preuve de falsification\" says that there is proof of a forgery."
   },
   "education_system_clocks.learn": {
     "status": "machine",
@@ -3957,7 +4054,8 @@
   },
   "education_system_clocks.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_system_public_records.learn": {
     "status": "machine",
@@ -3969,11 +4067,13 @@
   },
   "education_system_public_records.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_system_public_records.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"réseau social\" is a social media service, not the graph of a person's contacts."
   },
   "education_system_public_records.s2_do": {
     "status": "machine",
@@ -3997,7 +4097,8 @@
   },
   "education_system_term_sync.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_system_term_sync.why": {
     "status": "machine",
@@ -4021,7 +4122,8 @@
   },
   "education_system_translation_review.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_system_translation_review.s3_detail": {
     "status": "machine",
@@ -4049,7 +4151,8 @@
   },
   "education_system_translations.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of these lessons use the vous imperative."
   },
   "education_system_translations.s2_detail": {
     "status": "machine",

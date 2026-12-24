@@ -17,7 +17,8 @@
   },
   "bg_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the check step of these guides is called \"Verifica\""
   },
   "bg_check_lede": {
     "status": "machine",
@@ -185,7 +186,8 @@
   },
   "bg_res_failed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Servivano sì\" is not understandable"
   },
   "bg_res_lines": {
     "status": "machine",
@@ -197,7 +199,8 @@
   },
   "bg_res_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Servono sì\" is not understandable"
   },
   "bg_result_h": {
     "status": "machine",
@@ -205,7 +208,8 @@
   },
   "bg_result_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"come la camera lo conserva ora\" is an unnatural literal phrase"
   },
   "bg_result_say": {
     "status": "machine",
@@ -225,7 +229,8 @@
   },
   "bg_spend_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in pubblico\" means in front of people"
   },
   "bg_stance_abstain": {
     "status": "machine",
@@ -257,7 +262,8 @@
   },
   "bg_vote_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the imperative \"Esprimi\" with \"mio\" does not fit, and the same button is \"Vota\" in the other guides"
   },
   "bg_vote_h": {
     "status": "machine",
@@ -449,7 +455,8 @@
   },
   "chg_finding_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The preposition must join the article."
   },
   "chg_finding_say": {
     "status": "machine",
@@ -465,7 +472,8 @@
   },
   "chg_law_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non servono avvocato né tariffe\" is ungrammatical and unnatural."
   },
   "chg_law_none": {
     "status": "machine",
@@ -489,7 +497,8 @@
   },
   "chg_move_overrule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"L'ha votato\" suggests approval; the English only says that a vote took place."
   },
   "chg_none": {
     "status": "machine",
@@ -645,11 +654,13 @@
   },
   "dr_file_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One report is not itself a register; it is published in the public record."
   },
   "dr_file_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A report cannot become a register; it enters the public record."
   },
   "dr_filed": {
     "status": "machine",
@@ -669,7 +680,8 @@
   },
   "dr_filed_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One report is not itself a register; it is published in the public record."
   },
   "dr_filed_say": {
     "status": "machine",
@@ -765,7 +777,8 @@
   },
   "dr_q_readers_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A report is not a register; it is in the public record."
   },
   "dr_q_who": {
     "status": "machine",
@@ -861,7 +874,8 @@
   },
   "es_election_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb must be plural before two things, as in the same sentence about the department."
   },
   "es_election_say": {
     "status": "machine",
@@ -1093,7 +1107,8 @@
   },
   "fc_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the check step of these guides is called \"Verifica\""
   },
   "fc_check_lede": {
     "status": "machine",
@@ -1153,7 +1168,8 @@
   },
   "fc_doc_record": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a filing is published in the register, not as a register"
   },
   "fc_doc_state": {
     "status": "machine",
@@ -1165,7 +1181,8 @@
   },
   "fc_docket_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"come il tribunale la conserva ora\" is an unnatural literal phrase"
   },
   "fc_docket_say": {
     "status": "machine",
@@ -1233,7 +1250,8 @@
   },
   "fc_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"luoghi di casa\" is not Italian; the app says \"luoghi di residenza\""
   },
   "fc_not_resident": {
     "status": "machine",
@@ -1261,7 +1279,8 @@
   },
   "fc_q_public": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a filing is an entry in the register, not a register itself"
   },
   "fc_q_public_no": {
     "status": "machine",
@@ -1345,11 +1364,13 @@
   },
   "fc_what_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tariffe\" is the wrong word for a court fee, and \"legittimazione\" is legal jargon"
   },
   "fc_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"tariffe\" is the wrong word for a court fee"
   },
   "gate_practice": {
     "status": "machine",
@@ -1385,7 +1406,8 @@
   },
   "jc_claim": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The claim is what the resident asserts, not a request."
   },
   "jc_contra_h": {
     "status": "machine",
@@ -1425,7 +1447,8 @@
   },
   "jc_docket_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The claim is what the resident asserts, not a request."
   },
   "jc_docket_say": {
     "status": "machine",
@@ -1441,7 +1464,8 @@
   },
   "jc_finding_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Questo presenta il modulo\" is a literal phrase; the same file already uses \"Così si presenta\"."
   },
   "jc_finding_say": {
     "status": "machine",
@@ -1561,7 +1585,8 @@
   },
   "jc_q_when_after": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The two Italian verbs need their objects."
   },
   "jc_q_when_once": {
     "status": "machine",
@@ -1581,7 +1606,8 @@
   },
   "jc_remedy_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Questo presenta il modulo\" is a literal phrase; the same file already uses \"Così si presenta\"."
   },
   "jc_remedy_rationale_field": {
     "status": "machine",
@@ -1609,7 +1635,8 @@
   },
   "jc_src_enactment": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Enacted means passed by the legislature; \"promulgato\" is a different act."
   },
   "jc_src_judicial_remedy": {
     "status": "machine",
@@ -1625,11 +1652,13 @@
   },
   "jc_st_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It completes \"Il ricorso è\", so it must be masculine."
   },
   "jc_st_dismissed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It completes \"Il ricorso è\", so it must be masculine, and the file uses respingere for dismiss."
   },
   "jc_st_finding_issued": {
     "status": "machine",
@@ -1645,7 +1674,8 @@
   },
   "jc_st_overridden": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It completes \"Il ricorso è\", so it must be masculine."
   },
   "jc_st_under_review": {
     "status": "machine",
@@ -1721,15 +1751,18 @@
   },
   "jc_w_remedy_due": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The two windows are called \"periodi\" everywhere else in this guide."
   },
   "jc_w_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The two windows are called \"periodi\" everywhere else in this guide."
   },
   "jc_w_veto_closes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The two windows are called \"periodi\" everywhere else in this guide."
   },
   "jc_what_h": {
     "status": "machine",
@@ -1741,7 +1774,8 @@
   },
   "jc_what_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La esamina\" points to the law, but the court hears the challenge."
   },
   "jc_window_h": {
     "status": "machine",
@@ -1841,7 +1875,8 @@
   },
   "jn_c_named_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"è indicata\" does not state a completed act"
   },
   "jn_c_named_lede": {
     "status": "machine",
@@ -1917,7 +1952,8 @@
   },
   "jn_check_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the check step of these guides is called \"Verifica\""
   },
   "jn_check_lede": {
     "status": "machine",
@@ -1953,7 +1989,8 @@
   },
   "jn_court_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a place does not occupy the seats, it fills them with persons"
   },
   "jn_court_say": {
     "status": "machine",
@@ -2077,7 +2114,8 @@
   },
   "jn_q_votes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the question is about two separate votings, not two single votes"
   },
   "jn_q_votes_one": {
     "status": "machine",
@@ -2157,7 +2195,8 @@
   },
   "jn_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the member proposes and does not appoint; the rest of the guide says \"Proponi un giudice\""
   },
   "jn_vacant": {
     "status": "machine",
@@ -2165,7 +2204,8 @@
   },
   "jn_vote_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the imperative \"Esprimi\" with \"mio\" does not fit, and the same button is \"Vota\" in the other guides"
   },
   "jn_vote_h": {
     "status": "machine",
@@ -2181,7 +2221,8 @@
   },
   "jn_what_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a place does not occupy the seats, it fills them with persons"
   },
   "jn_what_lede": {
     "status": "machine",
@@ -2345,7 +2386,8 @@
   },
   "un_propose_button": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article is missing."
   },
   "un_propose_h": {
     "status": "machine",
@@ -2409,7 +2451,8 @@
   },
   "un_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Titles of the guides use the tu imperative, not the infinitive."
   },
   "un_union": {
     "status": "machine",

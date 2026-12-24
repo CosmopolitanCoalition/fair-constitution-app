@@ -9,7 +9,8 @@
   },
   "clock_lead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "With the options 1 hour and 1 day, \"avant 1 heure\" reads as \"before one o'clock\"; the label means the lead time."
   },
   "clock_place": {
     "status": "machine",
@@ -21,7 +22,8 @@
   },
   "clock_scope": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"affaires privées\" reads as private business; these are private deadlines of court cases."
   },
   "clocks": {
     "status": "machine",
@@ -101,7 +103,8 @@
   },
   "location_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ouvrez la résidence\" reads as opening a house; it is the Residency page."
   },
   "location_stop": {
     "status": "machine",
@@ -213,6 +216,7 @@
   },
   "worker_wait": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La prise en charge en arrière-plan\" is a literal phrase that does not say what is starting."
   }
 }

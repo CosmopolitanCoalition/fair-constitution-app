@@ -373,7 +373,8 @@
   },
   "board_elections.worker_seats_explained": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence was clumsy and unnatural."
   },
   "board_elections.worker_threshold": {
     "status": "machine",
@@ -561,7 +562,8 @@
   },
   "clock.CLK-15": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The judges are elected, not the \"scrutin\"."
   },
   "clock.CLK-16": {
     "status": "machine",
@@ -577,7 +579,8 @@
   },
   "clock.CLK-19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A law in force is \"loi\"; the French term is \"loi référendaire\"."
   },
   "clock.CLK-20": {
     "status": "machine",
@@ -925,7 +928,8 @@
   },
   "department.terms": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"exercent des nominations\" is not French."
   },
   "department.workers": {
     "status": "machine",
@@ -1277,7 +1281,8 @@
   },
   "form.F-JDG-021": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Venue is the place of the trial; \"lieu de l'affaire\" reads as the place of the facts."
   },
   "form.F-LEG-001": {
     "status": "machine",
@@ -1337,7 +1342,8 @@
   },
   "form.F-LEG-015": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Executive office is a function here; \"bureau exécutif\" is a steering committee in French."
   },
   "form.F-LEG-016": {
     "status": "machine",
@@ -1413,7 +1419,8 @@
   },
   "form.F-LEG-034": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A law in force is \"loi\"; the French term is \"loi référendaire\"."
   },
   "form.F-LEG-035": {
     "status": "machine",
@@ -1453,7 +1460,8 @@
   },
   "form.F-LEG-047": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Age applies to both consent and majority; \"la majorité\" alone reads as a voting majority."
   },
   "form.F-LEG-048": {
     "status": "machine",
@@ -1557,7 +1565,8 @@
   },
   "form.F-SOC-004": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"loi physique\" means a law of physics; the law of the real-world place is meant."
   },
   "form.F-SPK-001": {
     "status": "machine",
@@ -1869,11 +1878,13 @@
   },
   "setting.emergency_powers_max_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Jours maximum des pouvoirs\" is an unnatural literal phrase."
   },
   "setting.floor_vote_hours": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is a duration, as in the body vote setting, not the hours of the day."
   },
   "setting.inflation_target_bps": {
     "status": "machine",
@@ -1937,7 +1948,8 @@
   },
   "setting.speaker_open_vote_power": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The setting is the power to open a vote, not a right to a public vote."
   },
   "setting.special_election_max_days": {
     "status": "machine",
@@ -2093,11 +2105,13 @@
   },
   "workflow.WF-EXE-02": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Executive office is a function; \"bureau exécutif\" is a steering committee in French."
   },
   "workflow.WF-EXE-03": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Executive office is a function; \"bureau exécutif\" is a steering committee in French."
   },
   "workflow.WF-EXE-04": {
     "status": "machine",
@@ -2149,7 +2163,8 @@
   },
   "workflow.WF-JUD-07": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siège vacant judiciaire\" is not natural French."
   },
   "workflow.WF-JUD-08": {
     "status": "machine",
@@ -2269,7 +2284,8 @@
   },
   "workflow.WF-LEG-19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A law in force is \"loi\"; the French term is \"loi référendaire\"."
   },
   "workflow.WF-LEG-20": {
     "status": "machine",
@@ -2321,7 +2337,8 @@
   },
   "workflow.WF-SYS-02": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A rule is enforced, not a meeting."
   },
   "workflow.WF-SYS-03": {
     "status": "machine",

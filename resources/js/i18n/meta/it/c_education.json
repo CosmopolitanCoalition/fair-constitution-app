@@ -61,7 +61,8 @@
   },
   "education_auth_register.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Bookkeeping is figurative here; contabilità means accounting."
   },
   "education_build_progress.learn": {
     "status": "machine",
@@ -141,7 +142,8 @@
   },
   "education_civic_commons_square.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Incensurabile means beyond reproach in Italian, and tengono is a literal rendering of hold."
   },
   "education_civic_halls.learn": {
     "status": "machine",
@@ -261,7 +263,8 @@
   },
   "education_civic_journeys.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The opinion that ends a court case is the reasoned judgment; parere is only advice."
   },
   "education_civic_journeys.s1_detail": {
     "status": "machine",
@@ -305,7 +308,8 @@
   },
   "education_civic_live_room.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The slots are items of an agenda, which are punti and not posti."
   },
   "education_civic_live_room.s2_do": {
     "status": "machine",
@@ -317,7 +321,8 @@
   },
   "education_civic_live_room.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Se lo intendi davvero is a literal rendering of if you mean it."
   },
   "education_civic_live_room.s4_detail": {
     "status": "machine",
@@ -369,7 +374,8 @@
   },
   "education_civic_petition_detail.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Sotto i tuoi piedi is a literal English image."
   },
   "education_civic_petition_detail.s1_do": {
     "status": "machine",
@@ -445,7 +451,8 @@
   },
   "education_civic_public_square.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Chiunque with the indicative is a grammar error here."
   },
   "education_civic_public_square.s3_detail": {
     "status": "machine",
@@ -485,7 +492,8 @@
   },
   "education_civic_relocation.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The personal record of a reader is documentazione in the other lessons; registro is the ledger or the public record."
   },
   "education_civic_relocation.why": {
     "status": "machine",
@@ -585,7 +593,8 @@
   },
   "education_economy_agreement_detail.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Sei nominato gives the reader a masculine gender."
   },
   "education_economy_agreement_detail.s1_detail": {
     "status": "machine",
@@ -709,7 +718,8 @@
   },
   "education_economy_help.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Non sei pronto gives the reader a masculine gender."
   },
   "education_economy_help.s2_do": {
     "status": "machine",
@@ -793,7 +803,8 @@
   },
   "education_economy_home.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Binari for rails is a literal image that Italian readers do not understand."
   },
   "education_economy_home.why": {
     "status": "machine",
@@ -821,7 +832,8 @@
   },
   "education_economy_joint_ledgers.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Una di diverse is unnatural, and si regola next to la regola is confusing."
   },
   "education_economy_joint_ledgers.s3_do": {
     "status": "machine",
@@ -909,7 +921,8 @@
   },
   "education_economy_org_settings.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old sentence did not say that this is a view of the economic life, and ciascuna had nothing to refer to."
   },
   "education_economy_org_settings.s1_detail": {
     "status": "machine",
@@ -937,7 +950,8 @@
   },
   "education_economy_org_settings.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Privato dell'organizzazione can read as deprived of the organization, and prelievi alone reads as withdrawals."
   },
   "education_economy_org_settings.s4_do": {
     "status": "machine",
@@ -965,7 +979,8 @@
   },
   "education_economy_request_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The record is the registration just filed, not a register."
   },
   "education_economy_request_detail.s3_do": {
     "status": "machine",
@@ -985,7 +1000,8 @@
   },
   "education_economy_resident_agreements.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text used voi and then tu in the next sentence."
   },
   "education_economy_resident_agreements.s1_detail": {
     "status": "machine",
@@ -993,7 +1009,8 @@
   },
   "education_economy_resident_agreements.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Sei nominato gives the reader a masculine gender."
   },
   "education_economy_resident_agreements.s2_detail": {
     "status": "machine",
@@ -1057,11 +1074,13 @@
   },
   "education_economy_treasury.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Il denaro è registro pubblico is a literal phrase that does not work in Italian."
   },
   "education_economy_treasury.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An act of the legislature is atto legislativo."
   },
   "education_economy_treasury.s1_do": {
     "status": "machine",
@@ -1085,7 +1104,8 @@
   },
   "education_economy_treasury.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Prelievi alone next to money accounts reads as withdrawals."
   },
   "education_economy_treasury.s4_do": {
     "status": "machine",
@@ -1117,7 +1137,8 @@
   },
   "education_economy_units.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Di cui è il denaro is not natural Italian."
   },
   "education_economy_units.s3_do": {
     "status": "machine",
@@ -1133,7 +1154,8 @@
   },
   "education_economy_units.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Di cui è il denaro is not natural Italian."
   },
   "education_economy_wallet.learn": {
     "status": "machine",
@@ -1157,7 +1179,8 @@
   },
   "education_economy_wallet.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Te stesso gives the reader a masculine gender."
   },
   "education_economy_wallet.s3_do": {
     "status": "machine",
@@ -1173,7 +1196,8 @@
   },
   "education_economy_work.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ti sei candidato gives the reader a masculine gender."
   },
   "education_economy_work.s1_do": {
     "status": "machine",
@@ -1197,7 +1221,8 @@
   },
   "education_economy_work.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The terms of work are condizioni in the other texts of this lesson."
   },
   "education_economy_work.s4_do": {
     "status": "machine",
@@ -1205,11 +1230,13 @@
   },
   "education_economy_work.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The terms of work are condizioni in the other texts of this lesson."
   },
   "education_education_material_edit.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Schermata che insegna reads as if the screen did the teaching."
   },
   "education_education_material_edit.s1_detail": {
     "status": "machine",
@@ -1237,7 +1264,8 @@
   },
   "education_education_material_edit.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Modulo stood for both the lesson module and the form in one text."
   },
   "education_education_material_manager.learn": {
     "status": "machine",
@@ -1309,7 +1337,8 @@
   },
   "education_elections_candidacy_registration.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Sei associato gives the reader a masculine gender."
   },
   "education_elections_candidacy_registration.s1_do": {
     "status": "machine",
@@ -1317,7 +1346,8 @@
   },
   "education_elections_candidacy_registration.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Tu sia associato gives the reader a masculine gender."
   },
   "education_elections_candidacy_registration.s2_do": {
     "status": "machine",
@@ -1325,7 +1355,8 @@
   },
   "education_elections_candidacy_registration.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Atto proprio had no clear owner, stretta di mano is a literal handshake, and the agent of an organization is agente."
   },
   "education_elections_candidacy_registration.s3_do": {
     "status": "machine",
@@ -1357,7 +1388,8 @@
   },
   "education_elections_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ordinare agli atti is not Italian."
   },
   "education_elections_detail.s3_do": {
     "status": "machine",
@@ -1465,7 +1497,8 @@
   },
   "education_elections_vacancy_countback.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A ballot is never bare scheda."
   },
   "education_elections_vacancy_countback.s2_do": {
     "status": "machine",
@@ -1505,7 +1538,8 @@
   },
   "education_executive_department_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Atti presentati, agli atti repeats the same word in two meanings."
   },
   "education_executive_department_detail.s3_do": {
     "status": "machine",
@@ -1573,11 +1607,13 @@
   },
   "education_executive_executive_actions.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nomination is a proposal; nomina means the appointment itself."
   },
   "education_executive_executive_actions.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nomination is a proposal; nomina means the appointment itself."
   },
   "education_executive_executive_actions.why": {
     "status": "machine",
@@ -1637,7 +1673,8 @@
   },
   "education_groups_create.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text left out that the government may not record them."
   },
   "education_groups_create.s3_do": {
     "status": "machine",
@@ -1653,7 +1690,8 @@
   },
   "education_groups_detail.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A live room is stanza in diretta in the other lessons; dal vivo means in person."
   },
   "education_groups_detail.s1_detail": {
     "status": "machine",
@@ -1669,7 +1707,8 @@
   },
   "education_groups_detail.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A live room is stanza in diretta in the other lessons; dal vivo means in person."
   },
   "education_groups_detail.s3_detail": {
     "status": "machine",
@@ -1833,7 +1872,8 @@
   },
   "education_judiciary_case_detail.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Essere processato gives the reader a masculine gender."
   },
   "education_judiciary_case_docket.learn": {
     "status": "machine",
@@ -1933,7 +1973,8 @@
   },
   "education_judiciary_judiciary_home.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nomination by a legislature is a proposta di nomina; candidatura is what a person files to stand for election."
   },
   "education_judiciary_judiciary_home.s2_do": {
     "status": "machine",
@@ -1993,7 +2034,8 @@
   },
   "education_jurisdictions_bootstrap.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Gli umani eletti is an unnatural literal phrase."
   },
   "education_jurisdictions_bootstrap.s3_do": {
     "status": "machine",
@@ -2077,7 +2119,8 @@
   },
   "education_jurisdictions_federation.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Associazione di casa is a literal phrase with no meaning here."
   },
   "education_jurisdictions_federation.s3_do": {
     "status": "machine",
@@ -2085,7 +2128,8 @@
   },
   "education_jurisdictions_federation.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An achievement is traguardo in the other lessons; risultati reads as election results."
   },
   "education_jurisdictions_federation.s4_do": {
     "status": "machine",
@@ -2129,7 +2173,8 @@
   },
   "education_jurisdictions_place.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A live room is stanza in diretta in the other lessons; dal vivo means in person."
   },
   "education_jurisdictions_place.s4_do": {
     "status": "machine",
@@ -2169,7 +2214,8 @@
   },
   "education_jurisdictions_restoration.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The incumbent here is the government in office, not the holder of a seat."
   },
   "education_jurisdictions_restoration.s4_do": {
     "status": "machine",
@@ -2177,7 +2223,8 @@
   },
   "education_jurisdictions_restoration.s5_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Ripristinato dal terzo livello reads as restored by the third tier."
   },
   "education_jurisdictions_restoration.s5_do": {
     "status": "machine",
@@ -2189,7 +2236,8 @@
   },
   "education_jurisdictions_union_formation.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text mixed tu and voi in one sentence."
   },
   "education_jurisdictions_union_formation.s1_detail": {
     "status": "machine",
@@ -2205,7 +2253,8 @@
   },
   "education_jurisdictions_union_formation.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The reader is addressed with tu, never voi."
   },
   "education_jurisdictions_union_formation.s3_detail": {
     "status": "machine",
@@ -2289,7 +2338,8 @@
   },
   "education_learn_guides.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Lo stato vuoto is a literal rendering of a design term that no reader understands."
   },
   "education_learn_guides.s3_do": {
     "status": "machine",
@@ -2317,7 +2367,8 @@
   },
   "education_learn_home.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An achievement is traguardo in the other lessons."
   },
   "education_learn_home.s3_do": {
     "status": "machine",
@@ -2337,7 +2388,8 @@
   },
   "education_learn_lesson.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Dal vivo means in person; live here means for real."
   },
   "education_learn_lesson.s1_detail": {
     "status": "machine",
@@ -2357,7 +2409,8 @@
   },
   "education_learn_lesson.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An achievement is traguardo in the other lessons."
   },
   "education_learn_lesson.s3_do": {
     "status": "machine",
@@ -2369,11 +2422,13 @@
   },
   "education_learn_lesson.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Dal vivo means in person; live here means for real."
   },
   "education_learn_lesson.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An achievement is traguardo, and darti un voto (a grade) clashed with voto (a vote) in the next sentence."
   },
   "education_learn_video_library.learn": {
     "status": "machine",
@@ -2417,7 +2472,8 @@
   },
   "education_legislature_bill_conversation.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The gallery of the public is tribuna in the other lessons; galleria reads as a picture gallery."
   },
   "education_legislature_bill_conversation.s1_do": {
     "status": "machine",
@@ -2433,7 +2489,8 @@
   },
   "education_legislature_bill_conversation.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The hall is sala in the other lessons, aula is the floor, and the handle is pseudonimo there."
   },
   "education_legislature_bill_conversation.s3_do": {
     "status": "machine",
@@ -2525,7 +2582,8 @@
   },
   "education_legislature_committee_detail.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Rinviare means to send back or to postpone, which is a wrong meaning here."
   },
   "education_legislature_committee_detail.s3_do": {
     "status": "machine",
@@ -2597,7 +2655,8 @@
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Lo rinchiudono is a literal rendering of box it in."
   },
   "education_legislature_emergency_powers.s1_detail": {
     "status": "machine",
@@ -2661,7 +2720,8 @@
   },
   "education_legislature_institution_acts.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nomination is a proposal; nomina means the appointment itself."
   },
   "education_legislature_institution_acts.s1_do": {
     "status": "machine",
@@ -2697,7 +2757,8 @@
   },
   "education_legislature_legislature_home.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Siede in seggio is not natural Italian."
   },
   "education_legislature_legislature_home.s2_detail": {
     "status": "machine",
@@ -2741,11 +2802,13 @@
   },
   "education_legislature_oversight.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Asticella\" is a literal image for the bar; the file calls it soglia elsewhere."
   },
   "education_legislature_oversight.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Capisci l'asticella\" is not understandable as a label."
   },
   "education_legislature_oversight.s3_detail": {
     "status": "machine",
@@ -2781,7 +2844,8 @@
   },
   "education_legislature_referendums.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"The people\" here is the electorate, not \"persone\"."
   },
   "education_legislature_referendums.s1_detail": {
     "status": "machine",
@@ -2821,7 +2885,8 @@
   },
   "education_legislature_session_console.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Contano contro\" has no object and is a literal copy."
   },
   "education_legislature_session_console.s2_do": {
     "status": "machine",
@@ -2837,11 +2902,13 @@
   },
   "education_legislature_session_console.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same word for the bar as in the rest of the file."
   },
   "education_legislature_settings.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Manopole da girare\" is a literal image that is unnatural here."
   },
   "education_legislature_settings.s1_detail": {
     "status": "machine",
@@ -2933,7 +3000,8 @@
   },
   "education_operator_dns.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La cosa più pesante\" reads as burdensome, not as weighty."
   },
   "education_operator_dns.s1_detail": {
     "status": "machine",
@@ -2957,11 +3025,13 @@
   },
   "education_operator_dns.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Resta nome per nome\" is a literal copy with no clear meaning."
   },
   "education_operator_dns.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Say\" is voce in capitolo, and \"compra un voto\" suggests vote buying."
   },
   "education_operator_dns.s4_do": {
     "status": "machine",
@@ -2969,7 +3039,8 @@
   },
   "education_operator_home.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Compra un voto\" suggests vote buying."
   },
   "education_operator_home.s1_detail": {
     "status": "machine",
@@ -3045,11 +3116,13 @@
   },
   "education_operator_moderation.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Relay is inoltro, as in the next texts; trasmettere is for a stream."
   },
   "education_operator_moderation.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Relay is inoltro, not trasmissione."
   },
   "education_operator_moderation.s3_detail": {
     "status": "machine",
@@ -3094,11 +3167,13 @@
   },
   "education_operator_setup.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Say\" is voce in capitolo, and \"compra un voto\" suggests vote buying."
   },
   "education_operator_setup.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ripetuta\" is a wrong sense of replayed."
   },
   "education_operator_setup.s1_do": {
     "status": "machine",
@@ -3126,11 +3201,13 @@
   },
   "education_operator_setup.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cosa ti compra\" is a literal copy of \"buys you\"."
   },
   "education_operator_setup.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Da fuori del computer\" is not correct Italian."
   },
   "education_operator_versioning.learn": {
     "status": "machine",
@@ -3174,7 +3251,8 @@
   },
   "education_organizations_board_elections.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Senza classe\" is read as lacking style."
   },
   "education_organizations_board_elections.s3_do": {
     "status": "machine",
@@ -3210,7 +3288,8 @@
   },
   "education_organizations_cgc_detail.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La rimozione è assumere e licenziare\" is a literal, broken sentence."
   },
   "education_organizations_cgc_detail.s4_do": {
     "status": "machine",
@@ -3230,7 +3309,8 @@
   },
   "education_organizations_co_determination.s1_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Cosa dà\" does not say that the headcount earns seats."
   },
   "education_organizations_co_determination.s2_detail": {
     "status": "machine",
@@ -3242,7 +3322,8 @@
   },
   "education_organizations_co_determination.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A tempo\" does not mean on a schedule."
   },
   "education_organizations_co_determination.s3_do": {
     "status": "machine",
@@ -3266,11 +3347,13 @@
   },
   "education_organizations_org_detail.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The relative clause had no antecedent and \"per forza\" is colloquial."
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Stretta di mano\" is a literal copy of a software image."
   },
   "education_organizations_org_detail.s3_detail": {
     "status": "machine",
@@ -3334,7 +3417,8 @@
   },
   "education_organizations_transfers_conversions.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Un atto ... agli atti\" repeats the word and is unclear."
   },
   "education_organizations_transfers_conversions.s1_do": {
     "status": "machine",
@@ -3354,7 +3438,8 @@
   },
   "education_organizations_transfers_conversions.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The verb needs its object, the organization."
   },
   "education_rooms_directory.learn": {
     "status": "machine",
@@ -3398,7 +3483,8 @@
   },
   "education_shared_accessibility.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Specchiatura da destra a sinistra\" does not say what is mirrored or why."
   },
   "education_shared_accessibility.s1_do": {
     "status": "machine",
@@ -3414,7 +3500,8 @@
   },
   "education_shared_accessibility.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Titoli di account\" has no meaning in Italian."
   },
   "education_shared_accessibility.s3_do": {
     "status": "machine",
@@ -3446,7 +3533,8 @@
   },
   "education_shared_atlas.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Reach is portata and stipend is compenso elsewhere in the file; copertura is coverage."
   },
   "education_shared_atlas.s3_do": {
     "status": "machine",
@@ -3482,7 +3570,8 @@
   },
   "education_shared_constitutional_questions.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "English was left in the text."
   },
   "education_shared_constitutional_questions.s3_detail": {
     "status": "machine",
@@ -3494,7 +3583,8 @@
   },
   "education_shared_constitutional_questions.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Solo in aggiunta\" does not mean append-only."
   },
   "education_shared_coverage.learn": {
     "status": "machine",
@@ -3530,11 +3620,13 @@
   },
   "education_shared_coverage_ops.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Tour is visita and surface is interfaccia elsewhere in the file."
   },
   "education_shared_coverage_ops.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Route is percorso and surface is interfaccia elsewhere in the file."
   },
   "education_shared_coverage_ops.s1_do": {
     "status": "machine",
@@ -3546,15 +3638,18 @@
   },
   "education_shared_coverage_ops.s2_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Insegui il rosso\" is a literal copy with no clear meaning."
   },
   "education_shared_coverage_ops.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must be those of the English."
   },
   "education_shared_coverage_ops.s3_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consegna con tutto verde\" is not correct Italian."
   },
   "education_shared_coverage_ops.why": {
     "status": "machine",
@@ -3590,7 +3685,8 @@
   },
   "education_shared_launchpad.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sotto\" alone reads as a place on the screen."
   },
   "education_shared_launchpad.s4_do": {
     "status": "machine",
@@ -3654,7 +3750,8 @@
   },
   "education_social_achievements.s4_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must be those of the English."
   },
   "education_social_achievements.s4_do": {
     "status": "machine",
@@ -3662,7 +3759,8 @@
   },
   "education_social_achievements.why": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sotto un altro cappello\" is a literal copy of an English idiom."
   },
   "education_social_legitimacy.learn": {
     "status": "machine",
@@ -3710,7 +3808,8 @@
   },
   "education_social_profile.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without \"vi\" the sentence says that the tab itself is added."
   },
   "education_social_profile.s2_do": {
     "status": "machine",
@@ -3778,7 +3877,8 @@
   },
   "education_support_ticket.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A report is not deposited, and \"a cui puoi aggiungere\" has no object."
   },
   "education_support_ticket.s1_detail": {
     "status": "machine",
@@ -3798,7 +3898,8 @@
   },
   "education_support_ticket.s3_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must be those of the English."
   },
   "education_support_ticket.s3_do": {
     "status": "machine",
@@ -3810,15 +3911,18 @@
   },
   "education_support_ticket.s4_do": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must be those of the English."
   },
   "education_support_tickets.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Depositata\" is for court papers, not for a support report."
   },
   "education_support_tickets.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must be those of the English."
   },
   "education_support_tickets.s1_do": {
     "status": "machine",
@@ -3842,7 +3946,8 @@
   },
   "education_system_amendments.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Si spostano\" is a literal copy; settings change."
   },
   "education_system_amendments.s1_detail": {
     "status": "machine",
@@ -3854,7 +3959,8 @@
   },
   "education_system_amendments.s2_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ovunque\" is wrong after a negative, and \"spostarli\" is literal."
   },
   "education_system_amendments.s2_do": {
     "status": "machine",
@@ -3906,7 +4012,8 @@
   },
   "education_system_audit_chain.s1_detail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One filing cannot be both accepted and rejected, and to file is presentare."
   },
   "education_system_audit_chain.s1_do": {
     "status": "machine",
@@ -4006,7 +4113,8 @@
   },
   "education_system_translation_review.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The Italian said how much of the world is read, not how many people read the language."
   },
   "education_system_translation_review.s1_detail": {
     "status": "machine",
@@ -4042,7 +4150,8 @@
   },
   "education_system_translations.learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Quanto completamente\" is a literal copy."
   },
   "education_system_translations.s1_detail": {
     "status": "machine",

@@ -265,7 +265,8 @@
   },
   "dns_ledger_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a date needs the preposition \"em\""
   },
   "dns_ledger_title": {
     "status": "machine",
@@ -321,7 +322,8 @@
   },
   "dns_signed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "it describes a statement (declaração), which is feminine"
   },
   "dns_source_here": {
     "status": "machine",

@@ -49,7 +49,8 @@
   },
   "court_accept_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An order of the court is \"depositata\" in the other texts of this guide, not \"presentata\"."
   },
   "court_call_button": {
     "status": "machine",
@@ -333,7 +334,8 @@
   },
   "court_next_decided": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The written opinion of a court is its \"motivazione\"; \"parere\" is only advice."
   },
   "court_next_deliberation": {
     "status": "machine",
@@ -537,7 +539,8 @@
   },
   "court_room_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The room is the courtroom, not a room of a home or a call."
   },
   "court_room_lede": {
     "status": "machine",
@@ -677,7 +680,8 @@
   },
   "court_stand_room_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The room is the court room, which is aula in the same text; stanza is a room of a home or a call."
   },
   "court_stand_room_say": {
     "status": "machine",
@@ -869,11 +873,13 @@
   },
   "leg_check_two_q": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
   },
   "leg_floor_bill": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", and \"deve essere approvato\" reads as a duty."
   },
   "leg_floor_cast_already": {
     "status": "machine",
@@ -889,11 +895,13 @@
   },
   "leg_floor_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\"; \"domanda\" is a question that one answers."
   },
   "leg_floor_motion": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
   },
   "leg_floor_no_session": {
     "status": "machine",
@@ -909,7 +917,8 @@
   },
   "leg_floor_other": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
   },
   "leg_floor_place": {
     "status": "machine",
@@ -917,7 +926,8 @@
   },
   "leg_floor_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
   },
   "leg_floor_seat_no": {
     "status": "machine",
@@ -1017,7 +1027,8 @@
   },
   "leg_r_adopted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
   },
   "leg_r_bill_failed": {
     "status": "machine",
@@ -1037,7 +1048,8 @@
   },
   "leg_r_no_members": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Approvarlo\" had no noun to refer to, and a chamber without members does not act."
   },
   "leg_r_no_quorum": {
     "status": "machine",
@@ -1073,7 +1085,8 @@
   },
   "leg_r_two": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
   },
   "leg_r_voted_down": {
     "status": "machine",
@@ -1117,7 +1130,8 @@
   },
   "leg_t_hours": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Resta aperto per ore: {hours}\" is not a correct phrase."
   },
   "leg_t_majority": {
     "status": "machine",
@@ -1141,7 +1155,8 @@
   },
   "leg_t_two": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Approvarlo\" had no noun to refer to except the vote or the count."
   },
   "leg_threshold_h": {
     "status": "machine",
@@ -1173,7 +1188,8 @@
   },
   "leg_value_opt_abstain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The options are Sì and No, and the text before says \"Sì, no o astensione\"; an imperative does not fit."
   },
   "leg_value_opt_abstain_d": {
     "status": "machine",
@@ -1185,7 +1201,8 @@
   },
   "leg_value_opt_no_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
   },
   "leg_value_opt_yes": {
     "status": "machine",
@@ -1193,7 +1210,8 @@
   },
   "leg_value_opt_yes_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question put to a chamber vote is a \"proposta\"; one does not support a \"domanda\"."
   },
   "leg_value_ranked": {
     "status": "machine",

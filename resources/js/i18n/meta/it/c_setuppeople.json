@@ -1,7 +1,8 @@
 {
   "cover_join": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Entra\" beside \"Accedi\" reads as a second sign-in button."
   },
   "cover_mode_real": {
     "status": "machine",
@@ -189,6 +190,7 @@
   },
   "reg_taken_sign_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Invece accedi\" is a literal phrase that no Italian writes on a link."
   }
 }

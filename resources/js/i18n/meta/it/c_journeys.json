@@ -5,7 +5,8 @@
   },
   "become-a-resident.step.0.label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the label of a step, a noun like the other steps and like the same label in the organization journey."
   },
   "become-a-resident.step.0.what": {
     "status": "machine",
@@ -81,7 +82,8 @@
   },
   "become-a-resident.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"This one\" is the journey (percorso), and the other journeys say \"questo lo fai tu\"."
   },
   "bill.earn": {
     "status": "machine",
@@ -209,7 +211,8 @@
   },
   "board-meeting.step.3.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A turno\" means that the voters take turns, not that motions come in order."
   },
   "board-meeting.step.3.you": {
     "status": "machine",
@@ -301,7 +304,8 @@
   },
   "budget.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"This one\" is the journey (percorso), and \"lo scrive\" had no clear reference."
   },
   "class.gov-gov": {
     "status": "machine",
@@ -345,7 +349,8 @@
   },
   "committee-session.step.1.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Maggioranza attiva\" does not mean a working majority."
   },
   "committee-session.step.1.you": {
     "status": "machine",
@@ -417,7 +422,8 @@
   },
   "community-walk.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The walk is \"visita\" in this journey; \"percorso gli strumenti\" is not natural."
   },
   "community-walk.step.0.label": {
     "status": "machine",
@@ -433,7 +439,8 @@
   },
   "community-walk.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The walk is \"visita\" in this journey; \"percorri gli strumenti\" is not natural."
   },
   "community-walk.your_part": {
     "status": "machine",
@@ -585,7 +592,8 @@
   },
   "election.step.2.label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chiusura dei finalisti\" is a literal copy that makes no sense in Italian."
   },
   "election.step.2.what": {
     "status": "machine",
@@ -605,7 +613,8 @@
   },
   "election.step.3.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A ballot is never a bare \"scheda\"."
   },
   "election.step.4.label": {
     "status": "machine",
@@ -649,7 +658,8 @@
   },
   "election.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "One votes in an election; \"questa la voti tu\" is wrong Italian."
   },
   "form-a-group.earn": {
     "status": "machine",
@@ -721,7 +731,8 @@
   },
   "form-a-group.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same phrase is \"questo lo fai tu\" in the other journeys."
   },
   "generic.arc": {
     "status": "machine",
@@ -749,7 +760,8 @@
   },
   "get-started.title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a title, and the other texts of this journey say \"primi passi\"."
   },
   "get-started.your_part": {
     "status": "machine",
@@ -813,7 +825,8 @@
   },
   "mutual-aid.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same phrase is \"questo lo fai tu\" in the other journeys."
   },
   "petition-to-referendum.earn": {
     "status": "machine",
@@ -825,7 +838,8 @@
   },
   "petition-to-referendum.step.0.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question of a referendum is \"quesito\", as in the voting step of the same journey."
   },
   "petition-to-referendum.step.0.you": {
     "status": "machine",
@@ -861,7 +875,8 @@
   },
   "petition-to-referendum.step.3.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question of a referendum is \"quesito\", one word for one thing."
   },
   "petition-to-referendum.step.3.you": {
     "status": "machine",
@@ -873,7 +888,8 @@
   },
   "petition-to-referendum.step.4.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question of a referendum is \"quesito\", one word for one thing."
   },
   "petition-to-referendum.step.4.you": {
     "status": "machine",
@@ -909,7 +925,8 @@
   },
   "petition-to-referendum.your_part": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same phrase is \"questo lo fai tu\" in the other journeys."
   },
   "public-service.earn": {
     "status": "machine",
@@ -993,7 +1010,8 @@
   },
   "start-org.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conosce il mestiere\" is about a trade, and the same English is \"sa come funziona\" elsewhere."
   },
   "start-org.step.0.label": {
     "status": "machine",
@@ -1065,7 +1083,8 @@
   },
   "stipend-and-tax.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Conosce il mestiere\" is about a trade, and the same English is \"sa come funziona\" elsewhere."
   },
   "stipend-and-tax.step.0.label": {
     "status": "machine",
@@ -1097,7 +1116,8 @@
   },
   "stipend-and-tax.step.2.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The public treasury is \"tesoreria\" in the budget journey; \"tesoro\" also means treasure."
   },
   "stipend-and-tax.step.2.you": {
     "status": "machine",
@@ -1113,7 +1133,8 @@
   },
   "stipend-and-tax.step.3.you": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The public treasury is \"tesoreria\" in the budget journey."
   },
   "stipend-and-tax.title": {
     "status": "machine",
@@ -1125,7 +1146,8 @@
   },
   "two-governments.earn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same English sentence has this translation in the petition journey."
   },
   "two-governments.step.0.label": {
     "status": "machine",
@@ -1157,7 +1179,8 @@
   },
   "two-governments.step.2.what": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Accordo oltre confine\" means an agreement made abroad."
   },
   "two-governments.step.2.you": {
     "status": "machine",

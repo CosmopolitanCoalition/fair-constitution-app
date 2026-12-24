@@ -249,7 +249,8 @@
   },
   "av_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Non deve mai registrarsi\" can mean that the person must never register."
   },
   "av_as": {
     "status": "machine",
@@ -261,7 +262,8 @@
   },
   "av_court_forming": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Il posto di\" the court \"non è occupato\" is not how a court that is not seated is described."
   },
   "av_court_sits": {
     "status": "machine",
@@ -329,7 +331,8 @@
   },
   "av_no_court_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registrarsi a un tribunale\" takes the wrong preposition."
   },
   "av_no_filings": {
     "status": "machine",
@@ -341,11 +344,13 @@
   },
   "av_not_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court is insediato, not occupato."
   },
   "av_practice_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An advocate registers with a court; \"aderire a un tribunale\" is unnatural."
   },
   "av_qualifications_hint": {
     "status": "machine",
@@ -401,7 +406,8 @@
   },
   "cc_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rileva di sì\" is not correct Italian."
   },
   "cc_no_court_note": {
     "status": "machine",
@@ -469,7 +475,8 @@
   },
   "cd_adv_joined": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ingresso\" reads as an entrance; the status says that the advocate is joined to the case."
   },
   "cd_adv_none": {
     "status": "machine",
@@ -513,7 +520,8 @@
   },
   "cd_deliberation_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"In stanze chiuse\" is literal; the Italian phrase is \"a porte chiuse\"."
   },
   "cd_dj_body": {
     "status": "machine",
@@ -613,7 +621,8 @@
   },
   "cd_jsilent_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Risulta non d'accordo\" is unnatural; same wording as in the related text."
   },
   "cd_jsplit_end": {
     "status": "machine",
@@ -629,7 +638,8 @@
   },
   "cd_jsplit_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"La giuria non è d'accordo\" says that the jury disagrees with someone else."
   },
   "cd_jsplit_reason_label": {
     "status": "machine",
@@ -637,11 +647,13 @@
   },
   "cd_jsplit_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Same wrong meaning of \"la giuria non era d'accordo\"."
   },
   "cd_jtime_days_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Fa risultare la giuria non d'accordo\" is unnatural and unclear."
   },
   "cd_jtime_days_label": {
     "status": "machine",
@@ -681,7 +693,8 @@
   },
   "cd_juror_excuse_hardship": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Disagio\" means discomfort, not a hardship that excuses a juror."
   },
   "cd_juror_juror": {
     "status": "machine",
@@ -813,7 +826,8 @@
   },
   "cd_sentence_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A penalty is \"inflitta\", not \"emessa\"."
   },
   "cd_sentence_only": {
     "status": "machine",
@@ -821,11 +835,13 @@
   },
   "cd_severity_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Claim\" is here what the filer states, not a request."
   },
   "cd_stage1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The docket is here the court's list of cases; a case is not inside its own \"fascicolo\"."
   },
   "cd_stage2": {
     "status": "machine",
@@ -1157,7 +1173,8 @@
   },
   "dk_courts_span": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The docket of a court is its list of cases, not the file of one case."
   },
   "dk_door_advocate": {
     "status": "machine",
@@ -1181,11 +1198,13 @@
   },
   "dk_filing_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Quanto pensi sia grave\" referred to the law instead of the case."
   },
   "dk_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The docket of a court is its list of cases, not the file of one case."
   },
   "dk_intro_chain": {
     "status": "machine",
@@ -1209,7 +1228,8 @@
   },
   "dk_no_courts_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The docket is here the list of cases of all courts, not the file of one case."
   },
   "dk_path_note": {
     "status": "machine",
@@ -1221,7 +1241,8 @@
   },
   "dk_residency_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The docket of a court is its list of cases, not the file of one case."
   },
   "dk_residency_link": {
     "status": "machine",
@@ -1281,7 +1302,8 @@
   },
   "dp_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consiglio di consiglieri\" repeats itself, and \"lo vigila\" is the wrong construction of the verb."
   },
   "dp_list_title": {
     "status": "machine",
@@ -1525,7 +1547,8 @@
   },
   "ff_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Box is the computer in this app, not a field of the form."
   },
   "ff_legend": {
     "status": "machine",
@@ -1549,7 +1572,8 @@
   },
   "ff_problem_large": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Box is the computer in this app, not a field of the form."
   },
   "ff_remove": {
     "status": "machine",
@@ -1569,7 +1593,8 @@
   },
   "jv_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ascolta la causa\" and \"controllati per conflitti\" are literal and unnatural."
   },
   "jv_draw_check": {
     "status": "machine",

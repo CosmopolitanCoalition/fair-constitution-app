@@ -137,7 +137,8 @@
   },
   "agreement_detail.rights_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the three verbs do not take the same preposition, the old sentence was not grammatical"
   },
   "agreement_detail.rights_summary": {
     "status": "machine",
@@ -205,7 +206,8 @@
   },
   "agreements.group_resident_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"foi convidado\" gives the reader a gender"
   },
   "agreements.group_resident_title": {
     "status": "machine",
@@ -653,7 +655,8 @@
   },
   "help_detail.status_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"aberto para ajuda\" is a literal phrase and not clear"
   },
   "help_detail.status_recorded": {
     "status": "machine",
@@ -961,7 +964,8 @@
   },
   "joint_ledgers.rail_3_strong": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"trilhos\" are railway tracks, the English means the rules that hold the money"
   },
   "joint_ledgers.rail_4_body": {
     "status": "machine",
@@ -977,7 +981,8 @@
   },
   "joint_ledgers.rails_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"trilhos\" are railway tracks, the English means the rules that hold the money"
   },
   "joint_ledgers.rule_line": {
     "status": "machine",
@@ -1113,7 +1118,8 @@
   },
   "listing.order_for": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the button acts, so it needs an infinitive, and \"Pedido de\" is a noun"
   },
   "listing.ordered_line": {
     "status": "machine",
@@ -1189,7 +1195,8 @@
   },
   "market.applied_meta": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "this is the number of people who applied for the work, not the number of filters applied"
   },
   "market.assistance_section": {
     "status": "machine",
@@ -1209,7 +1216,8 @@
   },
   "market.check_prefix": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "it is the start of a sentence that points to a page, as in the same sentence of the request page, not a button"
   },
   "market.choose_item_legend": {
     "status": "machine",
@@ -1473,7 +1481,8 @@
   },
   "org_settings.conversions_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"o ato que autoriza registra\" lacks its object and is hard to read"
   },
   "org_settings.conversions_title": {
     "status": "machine",
@@ -1709,7 +1718,8 @@
   },
   "org_settings.share_units_help": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "on a page about stock \"ação\" means a share, and \"collect\" is \"cobrar\""
   },
   "org_settings.shares_entry_note": {
     "status": "machine",
@@ -1749,7 +1759,8 @@
   },
   "org_settings.th_fair_market_floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"mercado justo\" means a fair market, the same page says \"valor justo de mercado\""
   },
   "org_settings.th_levy": {
     "status": "machine",
@@ -1849,7 +1860,8 @@
   },
   "request_detail.rate_on_agreement": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the English means that the rate is agreed later, not a rate inside the agreement"
   },
   "request_detail.recorded_after": {
     "status": "machine",
@@ -2165,7 +2177,8 @@
   },
   "stipend.office_holder_basis": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'executivo' alone reads as a business executive, and 'conselho' is not a person"
   },
   "stipend.office_holder_label": {
     "status": "machine",
@@ -2441,7 +2454,8 @@
   },
   "treasury.levy_line": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a tax rate is applied 'sobre' a base, not 'em'"
   },
   "treasury.money_comes_from": {
     "status": "machine",
@@ -2465,7 +2479,8 @@
   },
   "treasury.no_currency_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the preposition 'de' was missing"
   },
   "treasury.no_currency_title": {
     "status": "machine",
@@ -2629,7 +2644,8 @@
   },
   "units.levers_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'act' is 'ato legislativo' elsewhere on this page, and the plural pronoun did not agree with 'cada um'"
   },
   "units.levers_title": {
     "status": "machine",
@@ -2653,7 +2669,8 @@
   },
   "units.no_subdivisions": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "no word may agree with the inserted currency name"
   },
   "units.not_reported_yet": {
     "status": "machine",
@@ -2785,7 +2802,8 @@
   },
   "units.telemetry_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'saldos com fundos' is an unnatural literal phrase"
   },
   "units.the_currency": {
     "status": "machine",
@@ -3077,7 +3095,8 @@
   },
   "work.closing_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'não são aceitas ... nem a aceitação' was ungrammatical and unnatural"
   },
   "work.complete_offer_hint": {
     "status": "machine",

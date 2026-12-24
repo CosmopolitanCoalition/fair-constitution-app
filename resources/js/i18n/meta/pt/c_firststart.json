@@ -57,7 +57,8 @@
   },
   "accounts_own_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Foi escolhido usar' is an unnatural passive."
   },
   "accounts_own_title": {
     "status": "machine",
@@ -229,7 +230,8 @@
   },
   "community_part_d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Desligado fica oculta' is ungrammatical."
   },
   "community_places": {
     "status": "machine",
@@ -309,7 +311,8 @@
   },
   "done_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without 'você' it is not clear who chose."
   },
   "done_look": {
     "status": "machine",
@@ -317,11 +320,13 @@
   },
   "done_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word follows a marker after \"música\" and \"palavras\", so the masculine \"desligado\" does not agree."
   },
   "done_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The word follows a marker after \"música\" and \"palavras\", so the masculine \"ligado\" does not agree."
   },
   "done_org": {
     "status": "machine",
@@ -533,7 +538,8 @@
   },
   "home_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without 'você' the question can be about another person."
   },
   "join_ask": {
     "status": "machine",
@@ -769,7 +775,8 @@
   },
   "org_started": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Criada' agreed with the inserted name, whose gender is not known."
   },
   "org_title": {
     "status": "machine",
@@ -833,7 +840,8 @@
   },
   "people_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Parte' reads as a portion; the text means the role (adult, child, guest)."
   },
   "people_role_adult": {
     "status": "machine",
@@ -893,7 +901,8 @@
   },
   "places_residency_confirmed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without 'você' the sentence has no clear subject."
   },
   "places_residency_kept": {
     "status": "machine",
@@ -917,7 +926,8 @@
   },
   "places_rule_declared": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is a person's place of residence, and \"casa\" is the settled word for household."
   },
   "places_rule_first_owner": {
     "status": "machine",
@@ -989,7 +999,8 @@
   },
   "ready_missing_kind": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Tela inicial' is the home screen, not the step that asks how to start."
   },
   "ready_missing_language": {
     "status": "machine",
@@ -1237,7 +1248,8 @@
   },
   "say_home": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without 'você' the question can be about another person."
   },
   "say_language": {
     "status": "machine",
@@ -1797,11 +1809,13 @@
   },
   "who_first_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Without 'você' the question reads as 'Is it the first person here?'."
   },
   "who_first_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Ninguém veio antes' is a roundabout phrase that does not answer the question as written."
   },
   "who_first_yes_desc": {
     "status": "machine",

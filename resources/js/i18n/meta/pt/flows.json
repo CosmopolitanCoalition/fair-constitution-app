@@ -25,7 +25,8 @@
   },
   "act_on_findings_b2ef65fa": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are findings of an investigation, not decisions of a court"
   },
   "act_passes_only_when_population_apportio_25272418": {
     "status": "machine",
@@ -45,7 +46,8 @@
   },
   "admission_on_supermajority_of_applicant__6e3595a3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the individuals of the applicant jurisdiction vote; they are not applicants themselves"
   },
   "adopt_ethics_code_applying_to_all_electe_709898a2": {
     "status": "machine",
@@ -81,7 +83,8 @@
   },
   "amend_eaf42427": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "amending a bill or motion is \"emendar\", as in the other steps of this file"
   },
   "amendable_setting_change_425f6e1f": {
     "status": "machine",
@@ -93,7 +96,8 @@
   },
   "amended_reported_abdeb598": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a committee amends a bill: \"emendar\", the verb used in the committee step"
   },
   "amendment_proposal_drafted_b7e1b365": {
     "status": "machine",
@@ -133,7 +137,8 @@
   },
   "applicant_aligns_institutions_with_union_e13ebdce": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Candidata\" alone reads as a woman who stands for election"
   },
   "apply_as_member_shareholder_or_register__4a816ebf": {
     "status": "machine",
@@ -161,7 +166,8 @@
   },
   "appointment_votes_for_members_96e26625": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\", not \"voto\""
   },
   "apportionment_shows_representatives_woul_7db008e7": {
     "status": "machine",
@@ -177,7 +183,8 @@
   },
   "arguments_openings_witness_examination_c_2ec66ba4": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"reinquirição\" is a second examination, not cross-examination"
   },
   "assign_panel_3_judges_odd_scaled_to_seve_129bcc0c": {
     "status": "machine",
@@ -313,7 +320,8 @@
   },
   "candidate_in_approval_pool_with_live_sta_2900d6a2": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"ou retirada\" had no noun it could agree with"
   },
   "candidate_requests_org_offers_endorsemen_16fb8d9e": {
     "status": "machine",
@@ -381,7 +389,8 @@
   },
   "chair_alternate_s_per_committee_via_whol_a962a43f": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"voto de classificação única\" is a wrong name for ranked-choice voting"
   },
   "chair_calls_meeting_bill_referred_8085efb3": {
     "status": "machine",
@@ -485,11 +494,13 @@
   },
   "committee_vote_s_a75cbd8c": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "committee_vote_tallied_separately_per_se_1279dbe3": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "committees_seated_via_modified_multi_fac_7259987c": {
     "status": "machine",
@@ -513,7 +524,8 @@
   },
   "complaint_or_admin_office_s_own_motion_e824b2a1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"own motion\" means own initiative, not a motion in a chamber"
   },
   "complete_profile_communication_preferenc_f23177ac": {
     "status": "machine",
@@ -541,7 +553,8 @@
   },
   "confirmation_votes_bd387daa": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "confirmed_or_corrected_results_public_ch_eb49f9a4": {
     "status": "machine",
@@ -565,7 +578,8 @@
   },
   "constitutional_challenge_law_remedy_0fde1733": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "settled term: remedy = medida corretiva"
   },
   "constitutional_petition_proceeds_to_ball_2eb8969b": {
     "status": "machine",
@@ -625,7 +639,8 @@
   },
   "continuous_approval_phase_candidates_reg_765d3e36": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "approvals do not compete for places; they move the standings"
   },
   "contradiction_finding_issued_4eba3759": {
     "status": "machine",
@@ -657,7 +672,8 @@
   },
   "court_operational_advocate_registration__ef7c8982": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "settled term: a court case = processo"
   },
   "create_account_accept_terms_set_language_4e6d7101": {
     "status": "machine",
@@ -697,7 +713,8 @@
   },
   "debate_if_debatable_and_vote_f15d456f": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a step needs verbs, and \"voto\" is a single vote"
   },
   "declare_residency_intent_in_a_jurisdicti_3fd3abb7": {
     "status": "machine",
@@ -713,7 +730,8 @@
   },
   "department_creation_act_legislative_vote_aec20b4b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "department_creation_c8177a0e": {
     "status": "machine",
@@ -965,7 +983,8 @@
   },
   "executive_s_good_faith_competence_ethics_6eb87541": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a finding of the executive, not a decision of a court"
   },
   "executives_enforce_outcome_298df09f": {
     "status": "machine",
@@ -977,7 +996,8 @@
   },
   "exhausted_countback_failed_special_elect_4e5cbb39": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "settled term for countback; \"recontagem\" alone is a recount"
   },
   "export_jurisdiction_s_logical_partition__4e8c73dd": {
     "status": "machine",
@@ -985,7 +1005,8 @@
   },
   "f_ind_016_017_case_filing_9d59e272": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "settled term: a court case = processo"
   },
   "f_leg_003_bill_introduction_49f57e92": {
     "status": "machine",
@@ -1037,7 +1058,8 @@
   },
   "file_case_with_claimed_scale_severity_3d24929a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "settled term: a court case = processo"
   },
   "file_committee_report_feae93cf": {
     "status": "machine",
@@ -1077,7 +1099,8 @@
   },
   "findings_published_referral_to_impeachme_2f506425": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are findings of an investigation, not decisions"
   },
   "first_legislature_certified_bootstrap_bo_a1a0907d": {
     "status": "machine",
@@ -1097,7 +1120,8 @@
   },
   "flip_authority_local_instance_authoritat_106a4941": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Inverter a autoridade\" does not say that authority passes to the local instance"
   },
   "floor_debate_amendments_via_motions_1f520cdf": {
     "status": "machine",
@@ -1105,11 +1129,13 @@
   },
   "floor_vote_peg_quorum_majority_or_stated_6e22e998": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "floor_vote_tallied_separately_per_seat_k_1334d7d9": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "full_faith_credit_record_sync_753c2231": {
     "status": "machine",
@@ -1173,7 +1199,8 @@
   },
   "hearing_debate_amendments_committee_vote_40b8ffdf": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "hearing_with_due_process_per_rules_ethic_d24206a9": {
     "status": "machine",
@@ -1229,7 +1256,8 @@
   },
   "inform_legislature_which_laws_err_recomm_e3e44fe0": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "settled term: remedy = medida corretiva"
   },
   "initial_hearing_scheduling_advocate_appe_66b64ed6": {
     "status": "machine",
@@ -1265,7 +1293,8 @@
   },
   "invalid_transitions_rejected_pre_commit__9c72dc9c": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "tamper-evident is not tamper-proof"
   },
   "investigate_gather_records_audit_chain_a_8cb5621d": {
     "status": "machine",
@@ -1277,7 +1306,8 @@
   },
   "investigation_record_findings_can_feed_w_0592d2bc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are findings of an investigation, not decisions"
   },
   "invoke_supermajority_citing_natural_disa_8a8c160a": {
     "status": "machine",
@@ -1369,7 +1399,8 @@
   },
   "legislative_consent_vote_peg_quorum_majo_1838cfb0": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "legislative_executive_and_judicial_terms_7c3bf7e3": {
     "status": "machine",
@@ -1377,11 +1408,13 @@
   },
   "legislative_finding_monopolistic_control_73948725": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the legislature establishes a fact here; it is not a decision"
   },
   "legislative_finding_of_monopolistic_cont_0aa8b14f": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the legislature establishes a fact here; it is not a decision"
   },
   "legislative_referral_bb788218": {
     "status": "machine",
@@ -1597,11 +1630,13 @@
   },
   "otherwise_supermajority_vote_may_modify__a58515d8": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "out_of_range_bill_blocked_pre_vote_with__795df043": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "out_of_scope_rejected_pre_issuance_30a13bc0": {
     "status": "machine",
@@ -1609,7 +1644,8 @@
   },
   "outgoing_records_sealed_referendum_act_p_83c816f4": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Registros de saída\" reads as exit records, not records of the outgoing term"
   },
   "owner_member_decision_or_judicial_order_0ff33449": {
     "status": "machine",
@@ -1645,15 +1681,18 @@
   },
   "passes_i_jde_a3a14ebb": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote that passes is \"aprovado\"; \"passa\" is literal"
   },
   "passes_office_altered_with_transition_ru_f73c3ed6": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote that passes is \"aprovado\"; \"passa\" is literal"
   },
   "passes_proceed_158a9736": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote that passes is \"aprovado\"; \"passa\" is literal"
   },
   "path_a_legislature_modifies_removes_with_16678165": {
     "status": "machine",
@@ -1661,7 +1700,8 @@
   },
   "path_a_modify_remove_offending_law_withi_7201664a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"lei infratora\" is an unnatural literal phrase"
   },
   "path_b_supermajority_override_within_vet_40015fd2": {
     "status": "machine",
@@ -1809,7 +1849,8 @@
   },
   "publish_findings_7957abad": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "these are findings of an investigation, not decisions"
   },
   "publish_opinion_401fe82f": {
     "status": "machine",
@@ -1889,7 +1930,8 @@
   },
   "ratification_votes_per_art_vii_requireme_c87b4516": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "ratified_new_encompassing_jurisdiction_i_b7106977": {
     "status": "machine",
@@ -2049,7 +2091,8 @@
   },
   "replacement_winner_from_prior_ballots_or_87374c23": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "settled term for countback; \"recontagem\" alone is a recount"
   },
   "reported_to_floor_f_com_003_df83b711": {
     "status": "machine",
@@ -2137,11 +2180,13 @@
   },
   "seat_r_12_chairs_and_r_13_alternates_b4cb6513": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dar assento a R-12 presidentes\" is literal and reads as a number of chairs"
   },
   "seat_r_18_governors_politically_neutral__eb4b200d": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Dar assento a R-18 conselheiros\" is literal and reads as a number of governors"
   },
   "seat_refilled_by_countback_else_special__a8a9b733": {
     "status": "machine",
@@ -2277,7 +2322,8 @@
   },
   "supermajority_of_constituent_jurisdictio_63e918af": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "supermajority_of_constituent_jurisdictio_9833dc97": {
     "status": "machine",
@@ -2313,7 +2359,8 @@
   },
   "supermajority_removal_vote_parity_for_re_33328dbf": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "sustained_pings_outside_current_jurisdic_c2dd0b5d": {
     "status": "machine",
@@ -2545,7 +2592,8 @@
   },
   "whole_legislature_votes_chair_alternate__6236aa86": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"vota o presidente\" is not correct for electing a person"
   },
   "winner_r_10_seated_politically_neutral_v_a37e241b": {
     "status": "machine",

@@ -177,7 +177,8 @@
   },
   "host_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the choice of an open community beside \"Approve each box\", not a command to open something."
   },
   "host_open_note": {
     "status": "machine",
@@ -417,7 +418,8 @@
   },
   "walk_elections_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A ballot is never bare \"scheda\"."
   },
   "walk_elections_title": {
     "status": "machine",
@@ -489,6 +491,7 @@
   },
   "walk_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Percorri gli strumenti\" is not Italian usage, and the setup list has \"Esplora\"."
   }
 }

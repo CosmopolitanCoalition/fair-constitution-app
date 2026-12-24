@@ -45,11 +45,13 @@
   },
   "app_shell_v2.paired_screen": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'un écran : {node}' loses the meaning that the screen belongs to the node"
   },
   "app_shell_v2.paired_screen_room": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'un écran : {node}' loses the meaning that the screen belongs to the node"
   },
   "app_shell_v2.register": {
     "status": "machine",

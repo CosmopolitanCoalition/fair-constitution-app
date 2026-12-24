@@ -101,7 +101,8 @@
   },
   "intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"dá ela mesma as respostas\" is unnatural"
   },
   "leave": {
     "status": "machine",
@@ -125,7 +126,8 @@
   },
   "moves_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Como se mover\" is about moving the body; this is moving through the tour"
   },
   "not_played": {
     "status": "machine",
@@ -405,7 +407,8 @@
   },
   "walk_first_start__join_a_box": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"entra em um equipamento\" reads as going inside a device"
   },
   "walk_first_start__new_box": {
     "status": "machine",

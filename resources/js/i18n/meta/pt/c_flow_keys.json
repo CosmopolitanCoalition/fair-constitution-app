@@ -113,7 +113,8 @@
   },
   "dr_need_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The guide says \"função\" for a Discord role everywhere else; only the name of the Discord permission keeps \"cargos\"."
   },
   "dr_need_say": {
     "status": "machine",
@@ -241,7 +242,8 @@
   },
   "fb_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"veja que o serviço\" is a literal phrase; the sense is to check it."
   },
   "fb_not_yet_h": {
     "status": "machine",
@@ -821,7 +823,8 @@
   },
   "tp_use_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"outro\" has no masculine noun to refer to; the options are things people pay for."
   },
   "tp_use_say": {
     "status": "machine",

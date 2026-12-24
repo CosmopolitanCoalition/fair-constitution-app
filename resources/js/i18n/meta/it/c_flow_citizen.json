@@ -505,7 +505,8 @@
   },
   "cand_endorse_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Residente della stessa competizione\" is a literal phrase with no meaning, and \"stessa\" was added."
   },
   "cand_endorse_say": {
     "status": "machine",
@@ -609,11 +610,13 @@
   },
   "cand_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"I candidati possono candidarsi\" repeats itself and is unnatural."
   },
   "cand_office_closes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"I candidati possono dichiararsi\" is a literal phrase, and \"a {date}\" lacks the article."
   },
   "cand_office_declared": {
     "status": "machine",
@@ -941,7 +944,8 @@
   },
   "res_home_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Posizione\" reads as location here; the English means the record."
   },
   "res_home_rights": {
     "status": "machine",
@@ -957,7 +961,8 @@
   },
   "res_home_where": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Posizione\" reads as location here; the English means the record."
   },
   "res_launch": {
     "status": "machine",
@@ -1081,7 +1086,8 @@
   },
   "res_q_public_where": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sei stato\" gives the reader a masculine gender."
   },
   "res_rule_days": {
     "status": "machine",
@@ -1101,7 +1107,8 @@
   },
   "res_rule_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Posizione\" reads as location here; the English means the record."
   },
   "res_rule_say": {
     "status": "machine",

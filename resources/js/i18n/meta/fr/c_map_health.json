@@ -9,7 +9,8 @@
   },
   "displaced_geometry.reading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se comporte mal\" is a literal phrase for a place on a map."
   },
   "displaced_geometry.remedy": {
     "status": "machine",
@@ -29,7 +30,8 @@
   },
   "dual_coverage.reading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Information par conception\" is a literal phrase with no clear sense."
   },
   "dual_coverage.remedy": {
     "status": "machine",
@@ -49,11 +51,13 @@
   },
   "mis_anchored_cluster.reading": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Petit et stable\" has no noun; the text speaks of the count."
   },
   "mis_anchored_cluster.remedy": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Synthétisez un point d'ancrage\" is literal and does not match \"rattaché\" in this file."
   },
   "mis_anchored_cluster.why": {
     "status": "machine",
@@ -165,7 +169,8 @@
   },
   "stray_synthetic.label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Synthétiques\" is not a noun for these rows."
   },
   "stray_synthetic.measures": {
     "status": "machine",

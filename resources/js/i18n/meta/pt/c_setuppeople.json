@@ -77,7 +77,8 @@
   },
   "hp_link_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"registro aberto\" read as if the record were open, not the link."
   },
   "hp_link_qr": {
     "status": "machine",

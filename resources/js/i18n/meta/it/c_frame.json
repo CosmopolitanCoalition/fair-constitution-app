@@ -29,7 +29,8 @@
   },
   "bell_needs": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Richiedono te\" is a literal phrase; the same file uses \"richiede il tuo intervento\"."
   },
   "box_backup_cron": {
     "status": "machine",
@@ -209,7 +210,8 @@
   },
   "civ_kind_judicial": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Elezione giudiziaria\" does not say in Italian that judges are elected."
   },
   "civ_kind_org_board_owner": {
     "status": "machine",
@@ -265,11 +267,13 @@
   },
   "civ_set_home": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The heading beside this button says \"abitazione\" for the same thing."
   },
   "civ_status_approval_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app calls this vote \"voto per approvazione\"; \"voto di approvazione\" means a vote that approves something."
   },
   "civ_status_audit_rerun": {
     "status": "machine",
@@ -293,7 +297,8 @@
   },
   "civ_status_ranked_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The app calls this vote \"voto a preferenze ordinate\"; the ranking was missing."
   },
   "civ_status_scheduled": {
     "status": "machine",
@@ -401,7 +406,8 @@
   },
   "hh_invited": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Invitato\" gives a gender to a person whose gender is unknown."
   },
   "hh_make": {
     "status": "machine",
@@ -505,7 +511,8 @@
   },
   "keys_needs": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Richiedono te\" is a literal phrase; the same file uses \"richiede il tuo intervento\"."
   },
   "keys_none_household": {
     "status": "machine",
@@ -529,7 +536,8 @@
   },
   "kind_calendar_sync": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The preposition is missing."
   },
   "kind_domains": {
     "status": "machine",
@@ -617,7 +625,8 @@
   },
   "org_members": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "org_mine": {
     "status": "machine",
@@ -665,7 +674,8 @@
   },
   "owner_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The filter shows all owners, so the plural is needed."
   },
   "owner_box": {
     "status": "machine",
@@ -693,7 +703,8 @@
   },
   "pg_box_home": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Iniziale\" is missing; the parallel entries have it."
   },
   "pg_box_settings": {
     "status": "machine",
@@ -745,7 +756,8 @@
   },
   "pg_hh_home": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the start page of the household space, called Inizio in the community space of the same menu."
   },
   "pg_hh_home_full": {
     "status": "machine",
@@ -777,7 +789,8 @@
   },
   "pg_me_dashboards": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The settled word for an overview screen is pannello; \"cruscotti\" are car dashboards."
   },
   "pg_me_home": {
     "status": "machine",
@@ -809,7 +822,8 @@
   },
   "pg_org_home_full": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The preposition is missing; the parallel entries have it."
   },
   "pg_org_registry": {
     "status": "machine",
@@ -985,7 +999,8 @@
   },
   "set_search": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "It is the label of a search field, not the settings of a search."
   },
   "set_search_hint": {
     "status": "machine",
@@ -1093,11 +1108,13 @@
   },
   "state_needs": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Richiede te\" is a literal phrase that Italian does not use."
   },
   "state_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "This is the state of an account, not of a light or a machine."
   },
   "state_ok": {
     "status": "machine",

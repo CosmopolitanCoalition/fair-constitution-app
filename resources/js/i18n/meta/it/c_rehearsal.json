@@ -421,7 +421,8 @@
   },
   "var_call_guest": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ospite di chiamata\" lacks the article and is unnatural."
   },
   "var_child": {
     "status": "machine",

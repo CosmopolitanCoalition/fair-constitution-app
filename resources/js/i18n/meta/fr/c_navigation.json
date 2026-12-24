@@ -225,7 +225,8 @@
   },
   "marketplace": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Marché libre\" is the free market of economics; this is a market open to everyone."
   },
   "material-manager": {
     "status": "machine",
@@ -309,7 +310,8 @@
   },
   "operator-moderation": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The legal floor is the minimum the law requires, not a threshold to reach."
   },
   "operator-operations": {
     "status": "machine",
@@ -349,7 +351,8 @@
   },
   "public-docket": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The public docket is the list of cases of the courts, not one file."
   },
   "public-records": {
     "status": "machine",
@@ -449,7 +452,8 @@
   },
   "section_rooms": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The live rooms are \"salles\" in this same menu."
   },
   "section_workspace": {
     "status": "machine",

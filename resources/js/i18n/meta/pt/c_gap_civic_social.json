@@ -109,7 +109,8 @@
   },
   "person_profile.col_requested": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The column belongs to endorsement requests (pedidos de apoio), so the feminine plural agrees with nothing."
   },
   "person_profile.confirmed_residencies": {
     "status": "machine",
@@ -237,7 +238,8 @@
   },
   "person_profile.message": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The button opens a message to the person, so it needs a verb, as in \"Entrar para enviar mensagem\"."
   },
   "person_profile.meter_note": {
     "status": "machine",

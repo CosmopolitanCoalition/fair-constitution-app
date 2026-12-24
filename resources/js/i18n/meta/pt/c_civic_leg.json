@@ -285,7 +285,8 @@
   },
   "cd_mt_steps": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a vida desta reunião\" is a literal phrase"
   },
   "cd_mt_when": {
     "status": "machine",
@@ -401,7 +402,8 @@
   },
   "cd_via_tie_break": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same term for vote share"
   },
   "cd_vote_meeting_link": {
     "status": "machine",
@@ -413,7 +415,8 @@
   },
   "cd_vote_opens": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"envia para aqui\" is not natural in Brazilian Portuguese"
   },
   "cd_who_calls": {
     "status": "machine",
@@ -437,7 +440,8 @@
   },
   "cm_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a maior parte dos votos\" means most of the votes, not the larger share"
   },
   "cm_assign_who": {
     "status": "machine",
@@ -445,7 +449,8 @@
   },
   "cm_by_kind": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the numbers count members of each kind, the old text was not grammatical"
   },
   "cm_cast_recorded": {
     "status": "machine",
@@ -453,7 +458,8 @@
   },
   "cm_chair_cast": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the body must be named, because the assembly has a president too"
   },
   "cm_chair_rank": {
     "status": "machine",
@@ -473,7 +479,8 @@
   },
   "cm_contested_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same term for vote share, and \"sua\" can be read as \"your\""
   },
   "cm_create_note": {
     "status": "machine",
@@ -541,7 +548,8 @@
   },
   "cm_open_chair": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the body must be named, because the assembly has a president too"
   },
   "cm_prefs_in": {
     "status": "machine",
@@ -565,7 +573,8 @@
   },
   "cm_seat_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same term for vote share"
   },
   "cm_seat_path": {
     "status": "machine",
@@ -581,7 +590,8 @@
   },
   "cm_share_extra": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"maior parte justa dos votos\" reads as most of the votes and is unnatural"
   },
   "cm_share_none": {
     "status": "machine",
@@ -825,7 +835,8 @@
   },
   "ix_seats_ab": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are numbers of seats; \"5 distrito eleitoral\" does not agree."
   },
   "ix_title": {
     "status": "machine",
@@ -945,7 +956,8 @@
   },
   "lw_rf_scheduled": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "lw_rf_voted": {
     "status": "machine",
@@ -957,7 +969,8 @@
   },
   "lw_rk_executive_removal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"funcionário\" is an employee, the English means a holder of executive office"
   },
   "lw_rk_expulsion": {
     "status": "machine",
@@ -1077,7 +1090,8 @@
   },
   "mr_no_places_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"em volta dele\" means the neighbouring places, the English means the larger places that contain it"
   },
   "mr_no_reps": {
     "status": "machine",
@@ -1141,7 +1155,8 @@
   },
   "mr_record_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the entries are feminine"
   },
   "mr_recorded": {
     "status": "machine",
@@ -1161,7 +1176,8 @@
   },
   "mr_secret": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Se votou é público\" reads as a condition"
   },
   "mr_settings_note": {
     "status": "machine",
@@ -1181,7 +1197,8 @@
   },
   "ov_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"executivos\" are company managers, the English means holders of executive office"
   },
   "ov_case": {
     "status": "machine",
@@ -1433,7 +1450,8 @@
   },
   "pd_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"verifica com o lugar\" is not correct Portuguese, and the ballot is a voting event here"
   },
   "pd_all": {
     "status": "machine",
@@ -1461,11 +1479,13 @@
   },
   "pd_audit_when": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "no article may stand before an inserted name"
   },
   "pd_ballot_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "pd_court": {
     "status": "machine",
@@ -1581,11 +1601,13 @@
   },
   "pt_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "pt_law_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, and the old text could mean that the court goes to the ballot"
   },
   "pt_mine": {
     "status": "machine",
@@ -1669,7 +1691,8 @@
   },
   "rf_ask_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "rf_ask_submit": {
     "status": "machine",
@@ -1721,7 +1744,8 @@
   },
   "rf_on_ballot_needs": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "rf_passed_majority": {
     "status": "machine",
@@ -1753,11 +1777,13 @@
   },
   "rf_queue_empty_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "rf_queue_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "rf_results_empty_body": {
     "status": "machine",
@@ -1781,7 +1807,8 @@
   },
   "rf_who_asks": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "rf_who_votes": {
     "status": "machine",
@@ -1801,7 +1828,8 @@
   },
   "sh_districts_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{name} is the map, not a place where the districts are."
   },
   "sh_intro": {
     "status": "machine",
@@ -1905,7 +1933,8 @@
   },
   "sp_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "without \"ele\" the sentence says that the page broke the ties"
   },
   "sp_no_session": {
     "status": "machine",

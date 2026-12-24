@@ -313,7 +313,8 @@
   },
   "why_chair": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English says only \"board\"; the page names the election board in full where it means it."
   },
   "why_chamber_vote_none": {
     "status": "machine",
@@ -337,7 +338,8 @@
   },
   "why_department_report_no_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The board of a department has the settled name \"conseil des gouverneurs\"; \"conseil d'un département\" also reads as a French departmental council."
   },
   "why_endorse_candidate_none": {
     "status": "machine",
@@ -413,7 +415,8 @@
   },
   "why_sign_in": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English is a sentence with a full stop, an instruction to the reader, not a button."
   },
   "why_speaker": {
     "status": "machine",

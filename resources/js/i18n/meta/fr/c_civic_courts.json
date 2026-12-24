@@ -45,7 +45,8 @@
   },
   "ac_decided_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The date hangs on the noun with no link."
   },
   "ac_domain_label": {
     "status": "machine",
@@ -177,7 +178,8 @@
   },
   "ac_power_ends": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The date hangs on the noun with no link."
   },
   "ac_powers_note": {
     "status": "machine",
@@ -261,7 +263,8 @@
   },
   "av_court_forming": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Le siège de {court}\" reads as one seat or an office building; the court has no judges yet."
   },
   "av_court_sits": {
     "status": "machine",
@@ -341,7 +344,8 @@
   },
   "av_not_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"siège pas encore occupé\" reads as one empty seat; the court has no judges yet."
   },
   "av_practice_hint": {
     "status": "machine",
@@ -441,7 +445,8 @@
   },
   "cd_adv_ask": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "same word as the other texts of the page (rattacher)"
   },
   "cd_adv_asked": {
     "status": "machine",
@@ -469,7 +474,8 @@
   },
   "cd_adv_joined": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the status of an advocate, not a bare noun"
   },
   "cd_adv_none": {
     "status": "machine",
@@ -505,7 +511,8 @@
   },
   "cd_check_draw": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The draw on a case page is the draw of the jury, not the drawing of districts."
   },
   "cd_court": {
     "status": "machine",
@@ -629,7 +636,8 @@
   },
   "cd_jsplit_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"le jury n'est pas d'accord\" means the jury objects, not that the jurors differ"
   },
   "cd_jsplit_reason_label": {
     "status": "machine",
@@ -637,7 +645,8 @@
   },
   "cd_jsplit_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"une fin sans verdict inscrit que\" is not natural French, and the jurors disagree among themselves"
   },
   "cd_jtime_days_hint": {
     "status": "machine",
@@ -693,7 +702,8 @@
   },
   "cd_juror_status_discharged": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Libération\" reads as release from prison; here a juror ends the service"
   },
   "cd_juror_status_empaneled": {
     "status": "machine",
@@ -809,7 +819,8 @@
   },
   "cd_reason_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "a warrant does not itself write on the record; unnatural literal phrase"
   },
   "cd_sentence_note": {
     "status": "machine",
@@ -825,7 +836,8 @@
   },
   "cd_stage1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the docket of a court is the liste des affaires, not a dossier"
   },
   "cd_stage2": {
     "status": "machine",
@@ -1133,7 +1145,8 @@
   },
   "dk_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arrêté\" beside a court reads as arrested"
   },
   "dk_advocates": {
     "status": "machine",
@@ -1149,7 +1162,8 @@
   },
   "dk_conflict": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"arrêter un collège\" reads as an arrest, and \"en conflit\" alone means a quarrel"
   },
   "dk_court_home": {
     "status": "machine",
@@ -1157,11 +1171,13 @@
   },
   "dk_courts_span": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déposer\" alone in a court means to testify"
   },
   "dk_door_advocate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déposer par un avocat\" is not correct French"
   },
   "dk_door_advocate_body": {
     "status": "machine",
@@ -1181,15 +1197,18 @@
   },
   "dk_filing_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déposer vous-même\" means to testify, and \"la gravité que vous estimez\" is unnatural"
   },
   "dk_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the docket of a court is the liste des affaires, and \"déposer\" alone means to testify"
   },
   "dk_intro_chain": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déposer\" alone in a court means to testify"
   },
   "dk_no_cases": {
     "status": "machine",
@@ -1221,7 +1240,8 @@
   },
   "dk_residency_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the docket of a court is the liste des affaires, and \"ouvert à la lecture\" is literal"
   },
   "dk_residency_link": {
     "status": "machine",
@@ -1241,7 +1261,8 @@
   },
   "dk_who_files": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"déposer\" alone in a court means to testify"
   },
   "dp_about_terms": {
     "status": "machine",
@@ -1281,7 +1302,8 @@
   },
   "dp_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"fait une tâche\" is not natural for the job of a department"
   },
   "dp_list_title": {
     "status": "machine",
@@ -1353,7 +1375,8 @@
   },
   "dr_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an act in force is loi, and the page already says lois in its introduction"
   },
   "dr_about_dept": {
     "status": "machine",
@@ -1365,7 +1388,8 @@
   },
   "dr_basis_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an act in force is loi"
   },
   "dr_basis_label": {
     "status": "machine",
@@ -1417,7 +1441,8 @@
   },
   "dr_no_instrument": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an act in force is loi"
   },
   "dr_no_reports": {
     "status": "machine",
@@ -1433,7 +1458,8 @@
   },
   "dr_no_rules_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an act in force is loi"
   },
   "dr_public_note": {
     "status": "machine",
@@ -1461,11 +1487,13 @@
   },
   "dr_rule_text_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an act in force is loi"
   },
   "dr_rules_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "an act in force is loi"
   },
   "dr_rules_title": {
     "status": "machine",
@@ -1605,7 +1633,8 @@
   },
   "jv_report": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "here \"report on\" is the day the juror must appear, not a report about something"
   },
   "jv_room_body": {
     "status": "machine",
@@ -1697,7 +1726,8 @@
   },
   "os_power_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"un pouvoir élargit le pouvoir\" uses one word for two things"
   },
   "os_record_entry": {
     "status": "machine",
@@ -1705,7 +1735,8 @@
   },
   "os_rejected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"champ\" alone reads as a form field"
   },
   "os_rejected_reason": {
     "status": "machine",
@@ -1717,7 +1748,8 @@
   },
   "os_step_check": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"champ\" alone reads as a form field"
   },
   "os_step_draft": {
     "status": "machine",
@@ -1793,7 +1825,8 @@
   },
   "tr_bill_gate": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the text tells when a bill can be brought, not that one is being proposed"
   },
   "tr_bill_link": {
     "status": "machine",
@@ -1849,7 +1882,8 @@
   },
   "tr_panel": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{court} is the name of the court, not a number of judges"
   },
   "tr_path1": {
     "status": "machine",

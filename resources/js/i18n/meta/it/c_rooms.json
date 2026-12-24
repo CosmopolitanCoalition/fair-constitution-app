@@ -157,7 +157,8 @@
   },
   "call_not_ready": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee hearing is \"audizione\", and the floor here is who may speak, not the hall."
   },
   "call_witness": {
     "status": "machine",
@@ -321,11 +322,13 @@
   },
   "hearing_call_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee hearing is \"audizione\", as in the heading of the same page."
   },
   "hearing_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee hearing is \"audizione\", as in the heading of the same page."
   },
   "in_call": {
     "status": "machine",
@@ -357,7 +360,8 @@
   },
   "message_label": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee hearing is \"audizione\", as in the heading of the same page."
   },
   "messages_unavailable": {
     "status": "machine",
@@ -377,7 +381,8 @@
   },
   "no_messages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee hearing is \"audizione\", as in the heading of the same page."
   },
   "no_queue": {
     "status": "machine",
@@ -521,7 +526,8 @@
   },
   "sign_in_call": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A committee hearing is \"audizione\", as in the heading of the same page."
   },
   "sign_in_hand": {
     "status": "machine",

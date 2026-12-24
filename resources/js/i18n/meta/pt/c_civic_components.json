@@ -225,7 +225,8 @@
   },
   "signature_meter.compact_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "{threshold} is the total needed; \"faltam\" says that many are still missing"
   },
   "signature_meter.label": {
     "status": "machine",
@@ -265,11 +266,13 @@
   },
   "sync_progress.leave_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"continua se for interrompida\" contradicts itself; it resumes after an interruption"
   },
   "sync_progress.lifecycle_done": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "the other states agree with \"sincronização\" (Parada, Inativa); \"Atualizado\" does not"
   },
   "sync_progress.lifecycle_failed": {
     "status": "machine",
@@ -441,7 +444,8 @@
   },
   "voice_controls.status_join": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"até que os ligue\" leaves open who turns them on"
   },
   "voice_controls.status_listening_only": {
     "status": "machine",

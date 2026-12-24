@@ -29,7 +29,8 @@
   },
   "bill.reported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rapporté\" said of a legal text means revoked in French; here the committee has reported on the bill."
   },
   "bill.tabled": {
     "status": "machine",
@@ -221,7 +222,8 @@
   },
   "executive_office.reverted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rétabli\" says the office is restored to working order; \"reverted\" means it went back to its earlier form."
   },
   "individual_onboarding.identity_verified": {
     "status": "machine",

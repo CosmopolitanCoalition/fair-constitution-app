@@ -37,11 +37,13 @@
   },
   "bill_detail.opt_pick": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The feminine \"una\" does not agree with the label Percorso."
   },
   "bill_detail.opt_refer_committee": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rinvia in commissione\" means to send a bill back or to postpone it; this is the first referral."
   },
   "bill_detail.own_jurisdiction": {
     "status": "machine",
@@ -273,7 +275,8 @@
   },
   "sponsor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Sostenuto\" is the settled word for an endorsement; a sponsor proposes the bill."
   },
   "status_enacted": {
     "status": "machine",
@@ -297,15 +300,18 @@
   },
   "status_passed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Passato\" alone reads as past, not as passed by a vote."
   },
   "status_referred": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rinviato\" reads as postponed; the bill was referred to a committee."
   },
   "status_reported": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Riferito in aula\" does not say that the committee sent the bill on to the floor."
   },
   "status_tabled": {
     "status": "machine",

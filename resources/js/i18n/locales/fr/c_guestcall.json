@@ -27,7 +27,7 @@
   "close": "Fermer",
   "create_account": "Créer un compte",
   "first_call_not_ready": "Les appels ne sont pas encore activés. Activez d'abord la discussion et les appels dans les outils du serveur.",
-  "first_call_open": "Ouvrir une salle",
+  "first_call_open": "Ouvrir une salle maintenant",
   "first_call_ready": "Les appels fonctionnent maintenant. Essayez-en un.",
   "first_call_title": "Votre premier appel",
   "host_admit": "Admettre",

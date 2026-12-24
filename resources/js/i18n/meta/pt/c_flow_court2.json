@@ -101,7 +101,8 @@
   },
   "ap_offer_work": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'há recurso aberto' says that an appeal is already pending."
   },
   "ap_q_criminal": {
     "status": "machine",
@@ -117,7 +118,8 @@
   },
   "ap_q_when": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The question asks when an appeal is allowed, not when one is pending."
   },
   "ap_q_when_a": {
     "status": "machine",
@@ -205,7 +207,8 @@
   },
   "cr_ap_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Não há recurso aberto' says that no appeal is pending, not that none is allowed."
   },
   "cr_ap_filed_en_banc": {
     "status": "machine",
@@ -229,7 +232,8 @@
   },
   "cr_ap_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Um recurso está aberto' says that an appeal is already pending."
   },
   "cr_ap_party": {
     "status": "machine",
@@ -357,7 +361,8 @@
   },
   "cr_jy_status_summoned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'responder' takes 'a' before the question."
   },
   "cr_jy_vote_open": {
     "status": "machine",
@@ -525,7 +530,8 @@
   },
   "jv_appeal_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'O que se abre para recurso' is a literal phrase without a clear sense."
   },
   "jv_appeal_lede": {
     "status": "machine",
@@ -593,11 +599,13 @@
   },
   "jv_decided_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text shows the present state of the case, as elsewhere in this file."
   },
   "jv_decided_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The text shows the present state of the case, as elsewhere in this file."
   },
   "jv_deliberate_button": {
     "status": "machine",
@@ -637,11 +645,13 @@
   },
   "jv_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'O que se abre para recurso' is a literal phrase without a clear sense."
   },
   "jv_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'leva você por um veredito' is an unnatural literal phrase."
   },
   "jv_opt_guilty": {
     "status": "machine",
@@ -689,7 +699,8 @@
   },
   "jv_outcome_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The literal text said that the case itself is liable or guilty."
   },
   "jv_outcome_say": {
     "status": "machine",
@@ -845,7 +856,8 @@
   },
   "jy_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'responder' takes 'a' before what is answered."
   },
   "jy_may_h": {
     "status": "machine",
@@ -857,7 +869,8 @@
   },
   "jy_may_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'Ouvir o processo' is a literal phrase that is not used."
   },
   "jy_no": {
     "status": "machine",
@@ -889,7 +902,8 @@
   },
   "jy_offer_role": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'leva você pela triagem' is an unnatural literal phrase."
   },
   "jy_offer_work": {
     "status": "machine",
@@ -909,7 +923,8 @@
   },
   "jy_other_screening": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'responder' takes 'a' before the question."
   },
   "jy_other_seat": {
     "status": "machine",
@@ -1237,7 +1252,8 @@
   },
   "lr_stand_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'responder' takes 'a' before the question."
   },
   "lr_title": {
     "status": "machine",
@@ -1273,7 +1289,8 @@
   },
   "wt_after_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'retoma a palavra' says the judge starts to speak again; 'banco' alone is not clear."
   },
   "wt_check_h": {
     "status": "machine",
@@ -1309,7 +1326,8 @@
   },
   "wt_learn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'ir ao banco' means to go to the bank."
   },
   "wt_other_record": {
     "status": "machine",
@@ -1365,7 +1383,8 @@
   },
   "wt_record_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'banco' alone is read as a bank or a bench."
   },
   "wt_room_h": {
     "status": "machine",
@@ -1389,11 +1408,13 @@
   },
   "wt_speak_say": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'responder' takes 'a' before the question."
   },
   "wt_stand_h": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "'No banco' alone is read as 'at the bank'."
   },
   "wt_stand_lede": {
     "status": "machine",

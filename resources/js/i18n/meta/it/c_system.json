@@ -45,7 +45,8 @@
   },
   "accessibility.keyboard_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A web link is \"link\"; \"collegamento\" is the link between two nodes, and the same sentence used both words."
   },
   "accessibility.keyboard_label": {
     "status": "machine",
@@ -101,7 +102,8 @@
   },
   "amendments.about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"dei componenti\" alone reads as parts or members; the settled term is giurisdizioni componenti."
   },
   "amendments.check_allowed": {
     "status": "machine",
@@ -285,7 +287,8 @@
   },
   "amendments.rule_voting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"pluralità\" in Italian means a multitude; plurality voting is maggioranza relativa."
   },
   "amendments.settings_register_link": {
     "status": "machine",
@@ -357,7 +360,8 @@
   },
   "atlas.col_uptime": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Attività\" means activity; the column shows uptime."
   },
   "atlas.col_where": {
     "status": "machine",
@@ -385,7 +389,8 @@
   },
   "atlas.econ_minted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The feminine \"emessa\" agreed with no visible noun."
   },
   "atlas.econ_open_agreements": {
     "status": "machine",
@@ -461,7 +466,8 @@
   },
   "atlas.hero_seats_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in palio\" means contested in an election, which is the separate label for seats up for election."
   },
   "atlas.hero_verified": {
     "status": "machine",
@@ -605,7 +611,8 @@
   },
   "atlas.node_residents": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "atlas.node_resolving": {
     "status": "machine",
@@ -637,7 +644,8 @@
   },
   "atlas.optin_approx": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The adjective \"approssimativo\" agreed with nothing."
   },
   "atlas.optin_off": {
     "status": "machine",
@@ -793,7 +801,8 @@
   },
   "atlas.rep_seats_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"in palio\" repeats the meaning of seats up for election; here it stands against seats filled."
   },
   "atlas.rep_seats_up": {
     "status": "machine",
@@ -1093,7 +1102,8 @@
   },
   "clocks.CLK-16": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A court panel is collegio giudicante, never bare collegio."
   },
   "clocks.CLK-17": {
     "status": "machine",
@@ -1105,11 +1115,13 @@
   },
   "clocks.CLK-19": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The old text could be read as protection from a referendum."
   },
   "clocks.CLK-20": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Sync is sincronizzazione, not sincronia."
   },
   "clocks.CLK-21": {
     "status": "machine",
@@ -1217,7 +1229,8 @@
   },
   "clocks.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A far scattare\" had no object."
   },
   "clocks.overdue_count": {
     "status": "machine",
@@ -1245,7 +1258,8 @@
   },
   "clocks.reading_fire_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The link \"catena di audit\" follows, so the preposition needs its article."
   },
   "clocks.reading_live_body": {
     "status": "machine",
@@ -1329,7 +1343,8 @@
   },
   "constitutional_questions.about_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The link starts with \"la\", so \"su la\" was bad grammar."
   },
   "constitutional_questions.about_b": {
     "status": "machine",
@@ -1369,7 +1384,8 @@
   },
   "constitutional_questions.intro_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must follow the English, and \"Luoghi\" read as geographic places."
   },
   "constitutional_questions.intro_b": {
     "status": "machine",
@@ -1421,7 +1437,8 @@
   },
   "constitutional_questions.q1_surfaced": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The article before STV is l', not il."
   },
   "constitutional_questions.q1_touches": {
     "status": "machine",
@@ -1441,7 +1458,8 @@
   },
   "constitutional_questions.q2_surfaced": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must follow the English, and the article before STV is l'."
   },
   "constitutional_questions.q2_touches": {
     "status": "machine",
@@ -1493,7 +1511,8 @@
   },
   "constitutional_questions.q4_touches": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must follow the English."
   },
   "constitutional_questions.q4_where": {
     "status": "machine",
@@ -1777,7 +1796,8 @@
   },
   "coverage_ops.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must follow the English."
   },
   "coverage_ops.nav_rows_region": {
     "status": "machine",
@@ -1829,7 +1849,8 @@
   },
   "public_records.clear": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"cancella\" reads as delete, and the same action is Azzera filtri beside it."
   },
   "public_records.clear_filters": {
     "status": "machine",
@@ -1861,7 +1882,8 @@
   },
   "public_records.intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must follow the English, and \"sul posto\" was a literal rendering of in place."
   },
   "public_records.kind_act": {
     "status": "machine",
@@ -2333,7 +2355,8 @@
   },
   "translations.eyebrow_live": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Live is a state of the translation run here, not a broadcast."
   },
   "translations.fcol_code": {
     "status": "machine",
@@ -2353,7 +2376,8 @@
   },
   "translations.findings_run_a": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The sentence goes on with \"for the per-key detail\", so Run is a verb."
   },
   "translations.findings_run_b": {
     "status": "machine",
@@ -2637,7 +2661,8 @@
   },
   "translations.six_kinds_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Quotation marks must follow the English."
   },
   "translations.six_kinds_title": {
     "status": "machine",
@@ -2757,7 +2782,8 @@
   },
   "translations.wcol_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The column says what the worker is on; the state has its own column."
   },
   "translations.wcol_progress": {
     "status": "machine",

@@ -57,7 +57,8 @@
   },
   "bc_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "bc_below": {
     "status": "machine",
@@ -65,7 +66,8 @@
   },
   "bc_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "bc_cert_body": {
     "status": "machine",
@@ -85,7 +87,8 @@
   },
   "bc_districts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: district is \"distrito eleitoral\"."
   },
   "bc_map_active": {
     "status": "machine",
@@ -101,19 +104,23 @@
   },
   "bc_member": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "bc_no_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "bc_no_maps": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: district is \"distrito eleitoral\"."
   },
   "bc_no_maps_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: district is \"distrito eleitoral\"."
   },
   "bc_race_finalists": {
     "status": "machine",
@@ -149,7 +156,8 @@
   },
   "bc_viewing": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term, and one does not \"ler\" a board in Portuguese."
   },
   "bill_about": {
     "status": "machine",
@@ -205,15 +213,18 @@
   },
   "bill_move": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mover o projeto de lei\" is a literal phrase; the bill is sent on to its next step."
   },
   "bill_move_closed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mover o projeto de lei\" is a literal phrase; the bill is sent on to its next step."
   },
   "bill_move_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Mover o projeto de lei\" is a literal phrase; the bill is sent on to its next step."
   },
   "bill_no_floor": {
     "status": "machine",
@@ -245,15 +256,18 @@
   },
   "bill_reading_carried": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Adiantado\" means ahead of time; the bill was already under way."
   },
   "bill_reading_do_object": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Superar\" means to overcome, not to move past."
   },
   "bill_reading_do_pass": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Superar\" means to overcome, not to move past."
   },
   "bill_reading_do_read": {
     "status": "machine",
@@ -269,11 +283,13 @@
   },
   "bill_reading_objected": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Superar\" means to overcome, not to move past."
   },
   "bill_reading_passed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Superada\" means overcome, not passed over."
   },
   "bill_reading_read": {
     "status": "machine",
@@ -289,7 +305,8 @@
   },
   "bill_readings_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Move past\" and \"waive\" are two different steps and both were \"dispensar\"; \"na apresentação\" reads as a slide deck."
   },
   "bill_readings_title": {
     "status": "machine",
@@ -329,7 +346,8 @@
   },
   "bill_to_floor_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Depois que a votação aprovar\" has no object and is not natural."
   },
   "bill_v_committee": {
     "status": "machine",
@@ -353,7 +371,8 @@
   },
   "cand_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "cand_closed_note": {
     "status": "machine",
@@ -381,7 +400,8 @@
   },
   "cand_next_1": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "cand_next_2": {
     "status": "machine",
@@ -409,7 +429,8 @@
   },
   "cand_registered_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "cand_rejected": {
     "status": "machine",
@@ -433,7 +454,8 @@
   },
   "cand_withdrawn": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The candidate withdrew; \"Retirado\" says that someone removed the candidate."
   },
   "ch_browse": {
     "status": "machine",
@@ -461,7 +483,8 @@
   },
   "ch_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ler a câmara\" is an unnatural literal phrase."
   },
   "ch_lockstep": {
     "status": "machine",
@@ -485,7 +508,8 @@
   },
   "ch_panel_seat": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugar interno\" reads as an indoor place; it is a constituent place."
   },
   "ch_panel_seats": {
     "status": "machine",
@@ -501,7 +525,8 @@
   },
   "ch_seat_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O lugar mais novo\" says the place is new, not that it is the most junior."
   },
   "ch_share_note": {
     "status": "machine",
@@ -521,7 +546,8 @@
   },
   "el_board": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "el_cancelled": {
     "status": "machine",
@@ -529,7 +555,8 @@
   },
   "el_has_districts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: district is \"distrito eleitoral\"."
   },
   "el_next_due": {
     "status": "machine",
@@ -541,11 +568,13 @@
   },
   "el_no_races_map": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled terms: board is \"conselho\", district is \"distrito eleitoral\"."
   },
   "el_no_races_order": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "el_now": {
     "status": "machine",
@@ -553,7 +582,8 @@
   },
   "el_open_maps": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: district is \"distrito eleitoral\"."
   },
   "el_order": {
     "status": "machine",
@@ -645,7 +675,8 @@
   },
   "ex_conversion_alone": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugar interno\" reads as an indoor place; it is a constituent place."
   },
   "ex_conversion_voted": {
     "status": "machine",
@@ -693,7 +724,8 @@
   },
   "ex_how": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugares internos\" reads as indoor places; they are the constituent places."
   },
   "ex_intro": {
     "status": "machine",
@@ -705,7 +737,8 @@
   },
   "ex_no_conversion_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugares internos\" reads as indoor places; they are the constituent places."
   },
   "ex_no_delegation": {
     "status": "machine",
@@ -773,7 +806,8 @@
   },
   "ji_districts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: district is \"distrito eleitoral\"."
   },
   "ji_find": {
     "status": "machine",
@@ -833,11 +867,13 @@
   },
   "ju_conversion": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugares internos\" reads as indoor places; they are the constituent places."
   },
   "ju_conversion_alone": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugar interno\" reads as an indoor place; it is a constituent place."
   },
   "ju_creating": {
     "status": "machine",
@@ -845,7 +881,8 @@
   },
   "ju_default": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugares internos\" reads as indoor places; they are the constituent places."
   },
   "ju_docket": {
     "status": "machine",
@@ -861,7 +898,8 @@
   },
   "ju_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugares internos\" reads as indoor places; they are the constituent places."
   },
   "ju_made_by": {
     "status": "machine",
@@ -937,7 +975,8 @@
   },
   "mot_pending": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Voto contado\" is one single vote; this is the vote on the motion."
   },
   "mot_recognized": {
     "status": "machine",
@@ -1049,7 +1088,8 @@
   },
   "ra_home_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A fala, o depoimento e o voto se exercem onde se reside\" is stiff and official."
   },
   "ra_home_browse_places": {
     "status": "machine",
@@ -1085,7 +1125,8 @@
   },
   "ra_home_rail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A participação é onde se reside\" is unnatural."
   },
   "ra_home_record_empty_body": {
     "status": "machine",
@@ -1125,7 +1166,8 @@
   },
   "ra_id_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Criar um vínculo entre um documento e a conta\" is a heavy literal phrase."
   },
   "ra_id_no_documents": {
     "status": "machine",
@@ -1137,7 +1179,8 @@
   },
   "ra_id_optional_step": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Criar o vínculo de um documento\" is unnatural and does not say to what."
   },
   "ra_id_path": {
     "status": "machine",
@@ -1209,7 +1252,8 @@
   },
   "ra_pd_ballot_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The English says votes cast, not valid votes."
   },
   "ra_rx_journeys": {
     "status": "machine",
@@ -1269,7 +1313,8 @@
   },
   "ra_vc_exhausted_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"eleição suplementar\", the natural term, for a special election."
   },
   "ra_vc_intro": {
     "status": "machine",
@@ -1285,7 +1330,8 @@
   },
   "ra_vc_open_special": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"eleição suplementar\" for a special election."
   },
   "ra_vc_pending": {
     "status": "machine",
@@ -1345,7 +1391,8 @@
   },
   "ra_vc_special": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"eleição suplementar\" for a special election."
   },
   "ra_vc_special_opens": {
     "status": "machine",
@@ -1377,7 +1424,8 @@
   },
   "ra_vc_who_schedules": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page says \"eleição suplementar\" for a special election."
   },
   "ra_vc_winner": {
     "status": "machine",
@@ -1557,7 +1605,8 @@
   },
   "rb_pp_ask_org_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Uma concessão\" reads as a public concession; what is granted is the endorsement."
   },
   "rb_pp_awaiting_validation": {
     "status": "machine",
@@ -1569,7 +1618,8 @@
   },
   "rb_pp_edit_gloss": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"São apresentados no registro\" reads as displayed there."
   },
   "rb_pp_filing": {
     "status": "machine",
@@ -1609,7 +1659,8 @@
   },
   "rb_pp_list_never_score": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A role is \"função\" in the app; \"papel\" also reads as paper."
   },
   "rb_pp_no_bio": {
     "status": "machine",
@@ -1621,7 +1672,8 @@
   },
   "rb_pp_nothing_earned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same page calls a guided journey \"jornada guiada\"."
   },
   "rb_pp_office_note": {
     "status": "machine",
@@ -1681,7 +1733,8 @@
   },
   "rb_prc_step_name": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of this list use the infinitive (Compartilhar o link)."
   },
   "rb_prc_step_share": {
     "status": "machine",
@@ -1689,7 +1742,8 @@
   },
   "rb_prc_step_start": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The steps of this list use the infinitive (Compartilhar o link)."
   },
   "rb_projection": {
     "status": "machine",
@@ -1857,7 +1911,8 @@
   },
   "rc_ax_feedback": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Denunciar\" is to accuse someone, not to report a defect."
   },
   "rc_ax_i18n": {
     "status": "machine",
@@ -1945,7 +2000,8 @@
   },
   "rc_pr_intro": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Editado no lugar\" reads as edited in the jurisdiction."
   },
   "rc_pr_never_suspended": {
     "status": "machine",
@@ -1965,7 +2021,8 @@
   },
   "rc_rp_my_reports": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are support reports of any kind (they can be \"fixed\"); \"denúncia\" is only an abuse report."
   },
   "rc_rr_text": {
     "status": "machine",
@@ -1981,7 +2038,8 @@
   },
   "rc_tk_new": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are support reports of any kind; \"denúncia\" is only an abuse report."
   },
   "rc_tk_open_label": {
     "status": "machine",
@@ -2041,11 +2099,13 @@
   },
   "rc_tk_triage_who": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are support reports of any kind; \"denúncia\" is only an abuse report."
   },
   "rc_tk_where": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "These are support reports of any kind; \"denúncia\" is only an abuse report."
   },
   "rc_ts_refused": {
     "status": "machine",
@@ -2081,7 +2141,8 @@
   },
   "rd_bs_no_focus_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Navegador\" is a web browser."
   },
   "rd_cadence_monthly": {
     "status": "machine",
@@ -2117,7 +2178,8 @@
   },
   "rd_di_step_fold": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The laws fold down; \"nível seguinte\" does not say which way."
   },
   "rd_di_step_proposed": {
     "status": "machine",
@@ -2209,7 +2271,8 @@
   },
   "rd_fed_mem_live": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state of a cluster member that is working; \"Ao vivo\" is a live broadcast."
   },
   "rd_fed_mem_requested": {
     "status": "machine",
@@ -2433,7 +2496,8 @@
   },
   "rd_state_assessed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An assessed charge is worked out; \"avaliado\" means evaluated."
   },
   "rd_state_authorised": {
     "status": "machine",
@@ -2657,7 +2721,8 @@
   },
   "rs_cert_pending": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Settled term: board is \"conselho\"."
   },
   "rs_certified": {
     "status": "machine",
@@ -2697,19 +2762,23 @@
   },
   "rs_running": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"A apuração corre sobre todas as cédulas\" is an unnatural literal phrase."
   },
   "ses_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Suspensa\" is a paused session; an adjourned session has ended."
   },
   "ses_adjourn_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Suspende\" means to pause, not to adjourn."
   },
   "ses_adjourned": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Suspensa\" is a paused session; an adjourned session has ended."
   },
   "ses_agenda_note": {
     "status": "machine",
@@ -2733,7 +2802,8 @@
   },
   "ses_close_due": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Está para fechar\" says it will close soon; its time has already passed."
   },
   "ses_close_vote": {
     "status": "machine",
@@ -2761,15 +2831,18 @@
   },
   "ses_expired": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A question before the chamber is \"questão\" on this page."
   },
   "ses_expires": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A question before the chamber is \"questão\" on this page; \"pergunta\" is something one asks."
   },
   "ses_failed_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Suspenda\" had no object and means to pause, not to adjourn."
   },
   "ses_failed_quorum": {
     "status": "machine",
@@ -2789,19 +2862,23 @@
   },
   "ses_join": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A question before the chamber is \"questão\" on this page."
   },
   "ses_join_pick": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A question before the chamber is \"questão\" on this page."
   },
   "ses_join_rule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A question before the chamber is \"questão\" on this page."
   },
   "ses_joined": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A question before the chamber is \"questão\" on this page."
   },
   "ses_kind_a": {
     "status": "machine",
@@ -2809,7 +2886,8 @@
   },
   "ses_kind_b": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Lugar interno\" reads as an indoor place; it is a constituent place."
   },
   "ses_last_ballot": {
     "status": "machine",
@@ -2885,7 +2963,8 @@
   },
   "ses_speaker_presides": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Uma votação no prazo\" is a vote still within its time, the opposite of due."
   },
   "ses_statement_hint": {
     "status": "machine",
@@ -2953,7 +3032,8 @@
   },
   "vac_seat_ended": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"O assento terminou\" is unnatural; a seat does not finish."
   },
   "vac_special_election_scheduled": {
     "status": "machine",

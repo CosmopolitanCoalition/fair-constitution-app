@@ -22,7 +22,7 @@
   "narrated": "Narration en {count} langues · sous-titres en {captions} · votre choix de langue est mémorisé",
   "next_film": "Film suivant",
   "play_pause": "Lire ou mettre en pause",
-  "port_note": "Un portage fidèle du lecteur multipiste de la Coalition. Aucun média n'est fourni dans cette version. La scène est un emplacement réservé signalé par un libellé. Il lit pour de vrai une fois qu'un hébergeur de médias est configuré.",
+  "port_note": "Un portage fidèle du lecteur multipiste de la Coalition. Aucun média n'est fourni dans cette version. La scène est un emplacement provisoire, avec un libellé. La lecture devient réelle une fois qu'un hébergeur de médias est configuré.",
   "poster_label": "Guide vidéo : {title}. Vidéo pas encore disponible.",
   "previous_film": "Film précédent",
   "seek": "Se déplacer dans la vidéo",

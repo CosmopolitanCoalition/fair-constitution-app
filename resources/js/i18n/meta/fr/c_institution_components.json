@@ -97,7 +97,8 @@
   },
   "art4_section5_tracker.applied_body": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The participle \"modifié\" had to agree with an inserted name of unknown gender."
   },
   "art4_section5_tracker.applied_title": {
     "status": "machine",
@@ -113,7 +114,8 @@
   },
   "art4_section5_tracker.badge_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The badge speaks of the contestation or its voie, both feminine, as in \"Close : réglée par une autre voie\"."
   },
   "art4_section5_tracker.badge_pending_window": {
     "status": "machine",
@@ -121,7 +123,8 @@
   },
   "art4_section5_tracker.badge_resolved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The badge speaks of the contestation or its voie, both feminine, as in \"Close : réglée par une autre voie\"."
   },
   "art4_section5_tracker.determination": {
     "status": "machine",
@@ -441,7 +444,8 @@
   },
   "cgc_governors.nominate_summary": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nommer\" means to appoint; here the executive only nominates and the legislature must consent."
   },
   "cgc_governors.nominee_pager_aria": {
     "status": "machine",
@@ -449,7 +453,8 @@
   },
   "cgc_governors.nominee_requirement": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nominee is not yet appointed, so \"personne nommée\" is a wrong meaning."
   },
   "cgc_governors.overseeing_executive": {
     "status": "machine",
@@ -517,7 +522,8 @@
   },
   "cgc_governors.select_prompt": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Nommer\" means to appoint; here the person is only nominated."
   },
   "cgc_governors.selected_nominee": {
     "status": "machine",
@@ -557,7 +563,8 @@
   },
   "cgc_governors.term": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two dates need \"du … au …\" in French."
   },
   "consent_vote_card.break_tie_no": {
     "status": "machine",
@@ -589,7 +596,8 @@
   },
   "constituent_consent_panel.act_fails": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The same act is \"acte législatif\" in the adopted message of this panel, and it is not yet a law."
   },
   "constituent_consent_panel.and_join": {
     "status": "machine",
@@ -601,7 +609,8 @@
   },
   "constituent_consent_panel.body_vote_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Est lié ci-dessus\" is a literal phrase that does not say there is a link to open."
   },
   "constituent_consent_panel.both_cleared": {
     "status": "machine",
@@ -705,7 +714,8 @@
   },
   "department_card.codet_scaling_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Progressif\" did not agree with the plural and did not say that the number grows."
   },
   "department_card.oversees": {
     "status": "machine",
@@ -725,19 +735,23 @@
   },
   "department_card.status_chartered": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Chartée\" is not a French word in this sense."
   },
   "department_card.status_consented": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Consentie\" cannot describe a department, and its gender did not fit."
   },
   "department_card.status_dissolved": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The card shows a department, which is masculine; a noun avoids the wrong agreement."
   },
   "department_card.status_governors_nominated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The status is nomination before consent, not appointment."
   },
   "department_card.status_operating": {
     "status": "machine",
@@ -769,7 +783,8 @@
   },
   "judicial_confirmations.nominated_by": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The person is nominated, not yet appointed."
   },
   "judicial_confirmations.none_recorded": {
     "status": "machine",
@@ -793,7 +808,8 @@
   },
   "judicial_confirmations.role_preview": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A nominee is not yet appointed, so \"personnes nommées\" is a wrong meaning."
   },
   "judicial_confirmations.seat_label": {
     "status": "machine",
@@ -825,7 +841,8 @@
   },
   "judicial_confirmations.term": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "Two dates need \"du … au …\" in French."
   },
   "judicial_confirmations.title": {
     "status": "machine",
@@ -849,7 +866,8 @@
   },
   "judicial_nominations.decisions_title": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Décisions sur les nominations et de la commission\" joins two different constructions."
   },
   "judicial_nominations.designate_note": {
     "status": "machine",
@@ -1081,7 +1099,8 @@
   },
   "order_scope_card.rejected_never_took_effect": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "An executive order is \"arrêté\" in the other lines of this file."
   },
   "order_scope_card.status_drafted": {
     "status": "machine",
@@ -1201,7 +1220,8 @@
   },
   "ownership_panel.rule_stock": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "A consent cannot count shares; the consent is counted in shares."
   },
   "ownership_panel.rule_worker_owned": {
     "status": "machine",
@@ -1253,7 +1273,8 @@
   },
   "panel_table.res_seated": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Siège\" alone reads as the noun seat, not as the state of the judge."
   },
   "phase_banner.frozen_cutoff": {
     "status": "machine",
@@ -1285,7 +1306,8 @@
   },
   "phase_banner.rank_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "In French one ranks candidates, not a ballot."
   },
   "phase_banner.reg_closed_title": {
     "status": "machine",
@@ -1313,7 +1335,8 @@
   },
   "phase_banner.watch_count": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The link ends a sentence to the reader, as \"classez\" does in the sister line."
   },
   "rank_list.list_aria": {
     "status": "machine",
@@ -1353,7 +1376,8 @@
   },
   "seat_map.floor": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Plancher\" is a floorboard or a minimum; here it is the floor of the chamber on the seat map."
   },
   "seat_map.kind_suffix": {
     "status": "machine",
@@ -1377,7 +1401,8 @@
   },
   "seat_map.seat_vacant": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Rejoint\" had no subject and no object."
   },
   "seat_map.speaker_suffix": {
     "status": "machine",
@@ -1497,11 +1522,13 @@
   },
   "vote_tally.closes_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ferme à {when}\" fails with a date or a phrase, so the value stands after a colon."
   },
   "vote_tally.closing_passed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"L'heure de clôture était {when}\" fails with a date or a phrase, so the value stands after a colon."
   },
   "vote_tally.combined_body": {
     "status": "machine",

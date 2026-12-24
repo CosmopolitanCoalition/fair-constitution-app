@@ -177,7 +177,8 @@
   },
   "hc_connection_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Ne choisissez aucun pour\" is not correct French; the option is named \"Aucun\"."
   },
   "hc_connection_none": {
     "status": "machine",
@@ -621,7 +622,8 @@
   },
   "tk_to_asked": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "The state name stood in the sentence without quotes and read as a wrong agreement."
   },
   "tk_to_received": {
     "status": "machine",

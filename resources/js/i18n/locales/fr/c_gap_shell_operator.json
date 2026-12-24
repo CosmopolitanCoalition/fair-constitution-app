@@ -10,8 +10,8 @@
   "app_shell_v2.guest_title": "Vous consultez en tant qu'invité",
   "app_shell_v2.log_in": "Se connecter",
   "app_shell_v2.log_out": "Se déconnecter",
-  "app_shell_v2.paired_screen": "{device}, un écran : {node}",
-  "app_shell_v2.paired_screen_room": "{device} dans {room}, un écran : {node}",
+  "app_shell_v2.paired_screen": "{device}, écran du nœud {node}",
+  "app_shell_v2.paired_screen_room": "{device} dans {room}, écran du nœud {node}",
   "app_shell_v2.register": "S'inscrire",
   "app_shell_v2.settings": "Paramètres"
 }

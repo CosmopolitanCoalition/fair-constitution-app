@@ -68,7 +68,7 @@
   "dns_ledger_line": "Emesso il {issued}. Valido fino al {until}.",
   "dns_ledger_title": "Certificati emessi da questo computer",
   "dns_nb_limits": "Limiti settimanali sui nuovi certificati",
-  "dns_nb_limits_body": "L'elenco dei certificati emessi qui sopra conta già ciò che un limite conterebbe. Ancora nulla ferma un computer a un limite.",
+  "dns_nb_limits_body": "L'elenco dei certificati emessi qui sopra conta già ciò che un limite conterebbe. Per ora nulla ferma un computer che raggiunge un limite.",
   "dns_nb_moving": "I computer che si spostano aggiornano il proprio record del nome",
   "dns_nb_moving_body": "Oggi, quando un computer si sposta, il suo operatore cambia il record a mano.",
   "dns_nb_providers": "Provider DNS diversi da Cloudflare",

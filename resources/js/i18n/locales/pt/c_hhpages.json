@@ -1,6 +1,6 @@
 {
   "dbx_key_summary": "Código para suporte",
-  "dev_none": "Não foram encontradas luzes, tomadas ou TV",
+  "dev_none": "Não foram encontradas luzes, interruptores ou TV",
   "dev_none_body": "O Home Assistant respondeu e não enviou nenhum dispositivo que esta página possa controlar. Adicione dispositivos no Home Assistant e leia de novo.",
   "dev_other": "Outros dispositivos",
   "dev_source_of": "Entrada de {name}",

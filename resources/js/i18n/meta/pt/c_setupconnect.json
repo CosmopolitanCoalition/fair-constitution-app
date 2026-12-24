@@ -293,7 +293,8 @@
   },
   "kind_denon": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"Receiver\" was left in English."
   },
   "kind_home_assistant": {
     "status": "machine",
@@ -597,7 +598,8 @@
   },
   "scan_none": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "second-pass:claude-sonnet-5-6",
+    "second_pass_reason": "\"a rede de casa de onde ele é executado\" was a literal phrase that attached to the wrong word."
   },
   "scan_note": {
     "status": "machine",
