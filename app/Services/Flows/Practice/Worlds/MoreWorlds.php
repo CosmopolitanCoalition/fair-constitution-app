@@ -53,7 +53,7 @@ use Ramsey\Uuid\Uuid;
 final class MoreWorlds
 {
     /** The committees of the more-committees world, in the order they were made. @return list<string> */
-    private static function committeeNames(): array
+    public static function committeeNames(): array
     {
         return [__('Sample budget committee'), __('Sample works committee'), __('Sample health committee')];
     }
