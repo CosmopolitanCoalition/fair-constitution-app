@@ -8,7 +8,7 @@ import { say } from './say.js';
 export const TOOLKIT_STATES = ['asked', 'approved', 'sent', 'received', 'refused'];
 
 /** What the owner matches the columns of an old list to. */
-export const TOOLKIT_COLUMNS = ['name', 'email', 'address', 'place', 'state', 'asked_on', 'tracking', 'note'];
+export const TOOLKIT_COLUMNS = ['name', 'email', 'company', 'address', 'city', 'region', 'postcode', 'place', 'state', 'asked_on', 'tracking', 'note'];
 
 /** The rows one call sends. The server refuses more. */
 export const TOOLKIT_CHUNK = 200;
@@ -21,6 +21,10 @@ const HINTS = {
     name: ['name', 'full name', 'recipient'],
     email: ['email', 'e-mail', 'mail'],
     address: ['address', 'street', 'ship to', 'shipping address'],
+    company: ['company', 'organization', 'organisation'],
+    city: ['city', 'town'],
+    region: ['region', 'province', 'state/province'],
+    postcode: ['postcode', 'postal code', 'zip', 'zip code'],
     place: ['country', 'place', 'nation', 'state/country'],
     state: ['status', 'state', 'stage'],
     asked_on: ['date', 'requested', 'created', 'submitted', 'asked'],

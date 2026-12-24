@@ -70,6 +70,7 @@ export const PAGE_LEARN = {
     'settings-mesh-health': { controls: ['c_personal.mhl_all_title', 'c_personal.mhl_retry_one'], go: ['node-sharing'] },
     'settings-two-node-check': { controls: ['c_personal.tnc_run', 'c_personal.tnc_latest_title', 'c_personal.tnc_copy'], go: ['node-sharing'] },
     'settings-sites': { controls: ['c_personal.sit_make', 'c_personal.sit_edit'], go: ['settings-articles', 'settings-domains'] },
+    'settings-toolkits': { controls: ['c_zo_sites.tk_parcel_edit', 'c_zo_sites.tp_title', 'c_zo_sites.tk_import_title'], go: ['settings-sites'] },
     'settings-articles': { controls: ['c_personal.lpo_start', 'c_personal.lpo_save', 'c_personal.lpo_publish'], go: ['posts'] },
     'settings-relationships': { controls: ['c_personal.rrl_tie_send', 'c_personal.rrl_tie_approve', 'c_personal.rrl_tie_rename'], go: ['settings-audience', 'household'] },
     'settings-voice-print': { controls: ['c_personal.pas_print_start', 'c_personal.pas_print_refresh', 'c_personal.pas_print_delete'], go: ['settings-sound'] },
