@@ -5,6 +5,7 @@ namespace App\Services\Sites;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\Integrations;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\DB;
 
 /**
  * W-1107: the search figures of a site from Google Search Console, through the person's own
@@ -31,22 +32,25 @@ class GoogleSearchFigures implements SearchFigureSource
             return ['ok' => false, 'message' => __('The search data connection did not open. Check it in the connections area.')];
         }
 
-        return self::read($client, $hosts, $fromDay, $toDay);
+        $config = json_decode((string) DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->value('config'), true) ?: [];
+
+        return self::read($client, $hosts, $fromDay, $toDay, trim((string) ($config['site_url'] ?? '')));
     }
 
     /**
      * The two calls, on a client that already carries the sign-in.
      *
      * @param  list<string>  $hosts
+     * @param  string  $chosen  the entry the person picked in the setup, or an empty text
      */
-    public static function read(PendingRequest $client, array $hosts, string $fromDay, string $toDay): array
+    public static function read(PendingRequest $client, array $hosts, string $fromDay, string $toDay, string $chosen = ''): array
     {
         try {
             $list = $client->get('/sites');
             if (! $list->successful()) {
                 return ['ok' => false, 'message' => __('The search service refused the list of your sites (answer :status).', ['status' => $list->status()])];
             }
-            $property = self::match((array) $list->json('siteEntry'), $hosts);
+            $property = self::match((array) $list->json('siteEntry'), $hosts, $chosen);
             if ($property === null) {
                 return ['ok' => false, 'message' => __('The search service has no verified site for a host name of this site. Add the site there and verify it first.')];
             }
@@ -73,14 +77,19 @@ class GoogleSearchFigures implements SearchFigureSource
 
     /**
      * The site of the account that is a host name of this site: a domain entry (sc-domain:) or an
-     * address entry, and only one the account has verified.
+     * address entry, and only one the account has verified. The entry the person picked is tried
+     * first. It counts only when it is a host name of this site, because one connection can serve
+     * more than one site.
      *
      * @param  list<mixed>  $entries
      * @param  list<string>  $hosts
      */
-    public static function match(array $entries, array $hosts): ?string
+    public static function match(array $entries, array $hosts, string $chosen = ''): ?string
     {
         $hosts = array_map('strtolower', $hosts);
+        if ($chosen !== '') {
+            usort($entries, fn ($a, $b) => (int) (is_array($b) && ($b['siteUrl'] ?? '') === $chosen) <=> (int) (is_array($a) && ($a['siteUrl'] ?? '') === $chosen));
+        }
         foreach ($entries as $e) {
             $url = is_array($e) ? (string) ($e['siteUrl'] ?? '') : '';
             if ($url === '' || (string) ($e['permissionLevel'] ?? '') === 'siteUnverifiedUser') {

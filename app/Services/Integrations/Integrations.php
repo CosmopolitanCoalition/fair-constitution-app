@@ -22,7 +22,7 @@ class Integrations
                 'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.50:8123)'), 'required' => true], ['key' => 'tv_entity', 'label' => __('TV entity (for example media_player.living_room_tv)'), 'required' => false]]],
             ['id' => 'zabbix', 'name' => __('Zabbix monitoring'), 'does' => __('Watches your machines. Say "open Zabbix" to see it.'), 'secret' => __('Zabbix API token'),
                 'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.70/zabbix)'), 'required' => true]]],
-            ['id' => 'cloudflare', 'name' => __('Cloudflare'), 'does' => __('Your domain and the tunnel that makes this box reachable from outside.'), 'secret' => __('Cloudflare API token'),
+            ['id' => 'cloudflare', 'name' => __('Cloudflare'), 'does' => __('Clears the copies of your site at Cloudflare when you publish it.'), 'secret' => __('Cloudflare API token'),
                 'fields' => [['key' => 'zone', 'label' => __('Domain (for example example.org)'), 'required' => true]]],
             ['id' => 'microsoft', 'name' => __('Microsoft account'), 'does' => __('Your Microsoft 365 or Outlook account: calendar, contacts and the inbox, read only. You register an app at Microsoft, then sign in here.'), 'secret' => __('Client secret of your app registration (leave empty for a public client)'), 'secret_optional' => true,
                 'fields' => [['key' => 'client_id', 'label' => __('Application (client) ID'), 'required' => true], ['key' => 'tenant', 'label' => __('Tenant (leave empty for any Microsoft account)'), 'required' => false]],
@@ -40,7 +40,7 @@ class Integrations
                     // Work row W-0606: Google asks which account to use, so a second account can be signed in. "consent" gives the key that renews the access.
                     'extra' => ['access_type' => 'offline', 'prompt' => 'consent select_account']]],
             ['id' => 'geocoder', 'name' => __('Address lookup'), 'does' => __('Finds the point for a typed address when a person sets their home. Set by the box operator. Works with Nominatim and services that copy it.'), 'secret' => __('Service key (leave empty when the service needs none)'), 'secret_optional' => true,
-                'fields' => [['key' => 'base_url', 'label' => __('Address of the service (for example https://nominatim.openstreetmap.org)'), 'required' => true]]],
+                'fields' => [['key' => 'base_url', 'label' => __('Address of the service (for example https://nominatim.example.org)'), 'required' => true]]],
             ['id' => 'n8n', 'name' => __('n8n workflows'), 'does' => __('Shows your workflows and recent runs. Read only.'), 'secret' => __('n8n API key'),
                 'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.60:5678)'), 'required' => true]]],
             ['id' => 'texts', 'name' => __('Text messages (Twilio)'), 'does' => __('Reads and sends texts on your Twilio numbers.'), 'secret' => __('Twilio auth token'),
@@ -52,7 +52,7 @@ class Integrations
                     // Work row W-0631: the size of this model's context. A long conversation is folded against the size of the model that answers it.
                     ['key' => 'context', 'label' => __('Context size of this model in tokens (for example 8192). Leave empty to use the size set for this box'), 'required' => false]]],
             ['id' => 'media', 'name' => __('Media library'), 'does' => __('Browses and plays files from a folder on this box.'), 'secret' => null,
-                'fields' => [['key' => 'root_path', 'label' => __('Folder on this box (for example /srv/media)'), 'required' => true]]],
+                'fields' => [['key' => 'root_path', 'label' => __('Folder on this box (for example /media-source)'), 'required' => true]]],
             // Work row W-0967: the outside accounts a meeting transcript may use (App\Services\Transcripts\TranscriptAccounts). Never called for a private room.
             ['id' => 'speech_to_text', 'name' => __('Speech to text account'), 'does' => __('Turns the audio of a public meeting into text when you turn its transcript on and pick this account. With no account the box uses its built-in speech to text.'), 'secret' => __('Speech service API key'),
                 'fields' => [['key' => 'endpoint', 'label' => __('Endpoint (for example https://api.openai.com/v1)'), 'required' => true], ['key' => 'model', 'label' => __('Model name (for example whisper-1)'), 'required' => true]]],
@@ -247,16 +247,22 @@ class Integrations
         }
     }
 
-    /** @return array{ok: bool, message: string} */
+    /**
+     * One call to the service. "untested" says that the value is saved and that the box has no test for it.
+     *
+     * @return array{ok: bool, message: string, status?: int, said?: string, untested?: bool}
+     */
     public function ping(string $userId, string $provider): array
     {
         $c = $this->load($userId, $provider);
+        // A second account ("model.work") is tested like the first.
+        $base = self::base($provider);
         if (! $c) {
             return ['ok' => false, 'message' => __('Not connected.')];
         }
         $cfg = $c['config'];
         try {
-            if ($provider === 'media') {
+            if ($base === 'media') {
                 $root = (string) ($cfg['root_path'] ?? '');
 
                 return is_dir($root) && is_readable($root) ? ['ok' => true, 'message' => __('Folder is readable.')] : ['ok' => false, 'message' => __('That folder is not readable by the app.')];
@@ -266,9 +272,10 @@ class Integrations
                 if (! $client) {
                     return ['ok' => false, 'message' => __('No account is connected, or the provider ended the connection. Use Connect account.')];
                 }
-                $r = $client->get($oauth['ping']);
+                // A connector may name a setting here ("/{page_id|me}"), so a wrong Page ID does not pass.
+                $r = $client->get(ConnectorTemplates::fill((string) $oauth['ping'], $cfg));
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The account answered.') : __('The provider answered with :status.', ['status' => $r->status()])];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The account answered.') : __('The provider answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
             }
             $template = self::provider($provider);
             if (! empty($template['template'])) {
@@ -282,10 +289,16 @@ class Integrations
                         $form = app(\App\Services\Broadcast\StreamTargets::class)->formProblem($template, $cfg, $c['secret']);
 
                         return $form !== null ? ['ok' => false, 'message' => $form]
-                            : ['ok' => true, 'message' => __('Saved. A stream key has no test without a stream. The first broadcast tests it.')];
+                            : ['ok' => true, 'untested' => true, 'message' => __('Saved. A stream key has no test without a stream. The first broadcast tests it.')];
+                    }
+                    if (self::base($provider) === \App\Services\Sites\SiteAnalytics::PROVIDER) {
+                        // The box does not call this service. It can read the form of the ID and nothing more.
+                        return \App\Services\Sites\SiteAnalytics::validId($cfg['measurement_id'] ?? null) === null
+                            ? ['ok' => false, 'message' => __('That is not a Measurement ID. It starts with G-, then letters and digits. A stream ID is digits only.')]
+                            : ['ok' => true, 'untested' => true, 'message' => __('The form of the Measurement ID is right. The box does not call Google. Open your public site in a private window and look at the Realtime report.')];
                     }
 
-                    return ['ok' => true, 'message' => __('Saved. This service is reached from your own browser, not from the box.')];
+                    return ['ok' => true, 'untested' => true, 'message' => __('Saved. This service is reached from your own browser, not from the box.')];
                 }
                 if (($template['protocol'] ?? '') === 'ssap') {
                     // The first test waits while the person accepts the prompt on the television.
@@ -308,7 +321,10 @@ class Integrations
                         // An account opens other calls than a key does.
                         $template = array_intersect_key($template['auth']['or_session'], ['ping' => 1, 'ping_or' => 1]) + $template;
                     }
-                    $r = $client->get(ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
+                    // An empty path means the address itself. A slash after it is another address (a Discord webhook answers 404).
+                    $r = $client->get(($template['ping'] ?? '/') === ''
+                        ? ConnectorTemplates::fill((string) $template['api'], $cfg, $c['secret'])
+                        : ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
                     // A service that lives under one of several paths names the others in "ping_or". Such a
                     // service must answer as JSON: a web page with code 200 is not the service.
                     foreach ((array) ($template['ping_or'] ?? []) as $other) {
@@ -323,54 +339,76 @@ class Integrations
                     }
                 }
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
             }
-            if ($provider === 'speech_to_text') {
+            if ($base === 'speech_to_text') {
                 // The list of models answers with the key and sends no audio.
                 if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {
                     return ['ok' => false, 'message' => __('The endpoint address is not allowed.')];
                 }
                 $r = Http::timeout(10)->withToken((string) $c['secret'])->get(rtrim((string) $cfg['endpoint'], '/').'/models');
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The endpoint answered.') : __('The endpoint answered with :status.', ['status' => $r->status()])];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The endpoint answered.') : __('The endpoint answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
             }
-            if ($provider === 'translation') {
+            if ($base === 'translation') {
                 // The usage count answers with the key and translates nothing.
                 if (! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
                     return ['ok' => false, 'message' => __('The address is not allowed.')];
                 }
                 $r = Http::timeout(10)->withHeaders(['Authorization' => 'DeepL-Auth-Key '.(string) $c['secret']])->get(rtrim((string) $cfg['base_url'], '/').'/v2/usage');
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
             }
-            if ($provider === 'model' || $provider === 'local_model') {
+            if ($base === 'model' || $base === 'local_model') {
                 if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {
                     return ['ok' => false, 'message' => __('The endpoint address is not allowed.')];
                 }
-                $r = Http::timeout(10)->withToken((string) $c['secret'])->get(rtrim((string) $cfg['endpoint'], '/').'/models');
+                // Anthropic takes its key in a header of its own and asks for a version. Every other endpoint of this kind takes a bearer token.
+                $anthropic = parse_url((string) $cfg['endpoint'], PHP_URL_HOST) === 'api.anthropic.com';
+                $r = Http::timeout(10)->withToken((string) $c['secret'])
+                    ->withHeaders($anthropic ? ['x-api-key' => (string) $c['secret'], 'anthropic-version' => '2023-06-01'] : [])
+                    ->get(rtrim((string) $cfg['endpoint'], '/').'/models');
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The endpoint answered.') : __('The endpoint answered with :status.', ['status' => $r->status()])];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The endpoint answered.') : __('The endpoint answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
             }
-            if (! in_array($provider, ['texts', 'cloudflare'], true) && ! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
+            if (! in_array($base, ['texts', 'cloudflare'], true) && ! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
                 return ['ok' => false, 'message' => __('The address is not allowed.')];
             }
-            if ($provider === 'zabbix') {
+            if ($base === 'zabbix') {
                 $r = $this->client($userId, $provider)->post('/api_jsonrpc.php', ['jsonrpc' => '2.0', 'method' => 'host.get', 'params' => ['countOutput' => true], 'id' => 1]);
                 $ok = $r->successful() && $r->json('result') !== null;
 
-                return ['ok' => $ok, 'message' => $ok ? __('Connected.') : __('Zabbix refused the token or the address.')];
+                return ['ok' => $ok, 'message' => $ok ? __('Connected.') : __('Zabbix refused the token or the address.')] + self::said($r, $c['secret']);
             }
-            if ($provider === 'cloudflare') {
-                $r = $this->client($userId, $provider)->get('/user/tokens/verify');
+            if ($base === 'cloudflare') {
+                // The domain is read, because a valid token can still have no right to it.
+                $zone = trim((string) ($cfg['zone'] ?? ''));
+                $r = $this->client($userId, $provider)->get($zone === '' ? '/user/tokens/verify' : '/zones', $zone === '' ? null : ['name' => $zone]);
+                if ($r->successful() && $zone !== '' && (array) $r->json('result') === []) {
+                    return ['ok' => false, 'message' => __('Cloudflare took the token, but the token cannot read :domain.', ['domain' => $zone])];
+                }
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The token is valid.') : __('Cloudflare refused the token.')];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The token is valid.') : __('Cloudflare refused the token.')] + self::said($r, $c['secret']);
             }
-            $path = ['geocoder' => '/search?q=Paris&format=json&limit=1', 'home_assistant' => '/api/', 'n8n' => '/api/v1/workflows?limit=1', 'texts' => '.json', 'phone' => '/status'][$provider] ?? '/';
+            $path = ['geocoder' => '/search?q=Paris&format=json&limit=1', 'home_assistant' => '/api/', 'n8n' => '/api/v1/workflows?limit=1', 'phone' => '/status',
+                // The account itself. The address of the account ends in .json with no slash before it.
+                'texts' => 'https://api.twilio.com/2010-04-01/Accounts/'.rawurlencode((string) ($cfg['account_sid'] ?? '')).'.json'][$base] ?? '/';
             $r = $this->client($userId, $provider)->get($path);
 
-            return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])];
+            return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
         } catch (\Throwable) {
             return ['ok' => false, 'message' => __('The service did not answer.')];
         }
+    }
+
+    /**
+     * Lane guide-core: the code and the reason of a service that refused, beside the sentence of the check.
+     * The guide of the service reads them to name the fix. The key of the connection is never in them.
+     *
+     * @return array{status?: int, said?: string}
+     */
+    private static function said(\Illuminate\Http\Client\Response $r, ?string $secret): array
+    {
+        return $r->successful() ? [] : array_filter(['status' => $r->status(), 'said' => ProviderWords::of($r, [$secret])]);
     }
 }

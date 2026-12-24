@@ -278,6 +278,13 @@ class ServerFixedTextTest extends TestCase
             $this->assertTrue(CatalogueValue::fits($text, $catalogue[$text] ?? null), $text);
         }
 
+        // Lane guide-core: every text of every guide file that connects a service.
+        $guides = ServerText::guideTexts(base_path());
+        $this->assertGreaterThan(15, count($guides));
+        foreach ($guides as $text) {
+            $this->assertTrue(CatalogueValue::fits($text, $catalogue[$text] ?? null), $text);
+        }
+
         // The check finds what it must find.
         $this->assertSame(['Not found', 'Site menu', 'No page is here.'], $this->fixedInView($tool, "{{-- A note --}}<h1>Not found</h1><nav aria-label=\"Site menu\"><p class=\"a b\">{{ __('Fine') }} {{ \$x ? 'No page is here.' : '' }}</p>"));
     }

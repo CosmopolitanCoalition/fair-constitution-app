@@ -1,0 +1,137 @@
+{
+  "service": "linkedin",
+  "need": [
+    "A LinkedIn account.",
+    "A LinkedIn Page. LinkedIn ties each app to a Page. You can make a Page in the same form.",
+    "A square logo picture.",
+    "The web address of a privacy policy. If you have none, first write one on a page of your own site."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the form for a new app at LinkedIn and sign in.",
+      "link": "https://www.linkedin.com/developers/apps/new",
+      "link_label": "Open the form for a new app",
+      "copy": null
+    },
+    {
+      "text": "Fill in \"App name\", \"LinkedIn Page\" and \"Privacy policy URL\". Press \"Upload a logo\". Tick the terms. Press \"Create app\".",
+      "link": "https://www.linkedin.com/help/learning/answer/a1667239",
+      "link_label": "Read the help of LinkedIn",
+      "copy": null
+    },
+    {
+      "text": "Open your app and press the tab \"Products\". Add the product \"Share on LinkedIn\". The button beside it can read \"Request access\".",
+      "link": "https://www.linkedin.com/developers/apps",
+      "link_label": "Open my apps at LinkedIn",
+      "copy": null
+    },
+    {
+      "text": "On the same tab, add the product \"Sign In with LinkedIn using OpenID Connect\". The sign-in needs both products.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Press the tab \"Auth\". Find the redirect URLs. Copy this return address, add it there and save.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Stay on the tab \"Auth\". It shows the Client ID and the Client Secret. You need both in the next step.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "On the tab \"Auth\" of your app.",
+      "link": "https://www.linkedin.com/developers/apps"
+    },
+    "secret": {
+      "label": "Client Secret",
+      "where": "On the tab \"Auth\" of your app, under the Client ID.",
+      "link": "https://www.linkedin.com/developers/apps"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "LinkedIn answered. The account is connected.",
+    "errors": [
+      {
+        "match": "did not match this request",
+        "say": "The sign-in took more than 10 minutes, or another tab was used. Press the sign-in button again."
+      },
+      {
+        "match": "access_denied",
+        "say": "The access was not allowed at LinkedIn. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "user_cancelled",
+        "say": "The access was not allowed at LinkedIn. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "scope",
+        "say": "The app misses a product. On the tab \"Products\", add \"Share on LinkedIn\" and \"Sign In with LinkedIn using OpenID Connect\". Then sign in again."
+      },
+      {
+        "match": "denied the request",
+        "say": "The access was not allowed at LinkedIn. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "cancelled",
+        "say": "The access was not allowed at LinkedIn. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "redirect",
+        "say": "The return address at LinkedIn is not the same as the one of this box. Copy it again and add it on the tab \"Auth\"."
+      },
+      {
+        "match": "invalid_client",
+        "say": "LinkedIn does not know the Client ID or the Client Secret. Copy both again from the tab \"Auth\"."
+      },
+      {
+        "match": "client authentication failed",
+        "say": "LinkedIn does not know the Client ID or the Client Secret. Copy both again from the tab \"Auth\"."
+      },
+      {
+        "match": "refused the request",
+        "say": "LinkedIn does not know the Client ID or the Client Secret. Copy both again from the tab \"Auth\"."
+      },
+      {
+        "match": "ended the connection",
+        "say": "LinkedIn ends each sign-in after about 60 days. Press the sign-in button again."
+      },
+      {
+        "match": "401",
+        "say": "LinkedIn ends each sign-in after about 60 days. Press the sign-in button again."
+      },
+      {
+        "match": "403",
+        "say": "The app misses a product. On the tab \"Products\", add both products. Then sign in again."
+      },
+      {
+        "match": "did not answer",
+        "say": "LinkedIn did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "The box can read your LinkedIn profile.",
+    "You can publish posts on that profile.",
+    "Posts on a company page are not possible.",
+    "LinkedIn ends the sign-in after about 60 days. Then sign in again."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Posts go out on the personal profile of the officer who signs in. They do not go out on the page of the organization."
+  }
+}

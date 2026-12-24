@@ -3,7 +3,7 @@
   "name": "Twitch",
   "group": "social",
   "does": "Your Twitch channel: account, stream key and stream facts.",
-  "docs": "https://dev.twitch.tv/docs/authentication/",
+  "docs": "https://dev.twitch.tv/docs/authentication/register-app/",
   "secret": "Client secret of your Twitch app",
   "fields": [
     {

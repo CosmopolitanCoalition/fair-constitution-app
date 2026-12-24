@@ -1,0 +1,66 @@
+{
+  "service": "twitch_key",
+  "need": [
+    "A Twitch account with a channel.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the stream settings of your Creator Dashboard. Sign in if Twitch asks for it.",
+      "link": "https://dashboard.twitch.tv/settings/stream",
+      "link_label": "Open the stream settings",
+      "copy": null
+    },
+    {
+      "text": "If a different page opens: press your profile at the top right, then Creator Dashboard. In the menu on the left, press Settings, then Stream.",
+      "link": "https://www.twitch.tv/",
+      "link_label": "Open Twitch",
+      "copy": null
+    },
+    {
+      "text": "Find the stream key. The key is hidden. Copy it with the button beside it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "secret": {
+      "label": "Stream key",
+      "where": "Creator Dashboard: Settings, then Stream.",
+      "link": "https://dashboard.twitch.tv/settings/stream"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The key is saved. Your first broadcast tests it. The room then shows if Twitch took the stream.",
+    "errors": [
+      {
+        "match": "address",
+        "say": "The key or the server address is not written right. Copy it again at the service. Remove spaces and line ends."
+      },
+      {
+        "match": "did not take the stream",
+        "say": "Twitch did not take the stream. Copy the key again, or reset it on the same page. A new Twitch password also makes a new key. Save the key here and start again."
+      }
+    ]
+  },
+  "done": [
+    "You can send a live room to your Twitch channel.",
+    "In a room, join the call and press \"Broadcast this room\". Then choose this place."
+  ],
+  "done_links": [
+    {
+      "text": "Guide: send your room to a live service",
+      "href": "/flows/first-broadcast"
+    },
+    {
+      "text": "Open my room",
+      "href": "/civic/rooms/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The key belongs to the organization. Keep the use \"Stream live\" on. The people who may use the accounts of the organization can then choose this place in a room."
+  }
+}

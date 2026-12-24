@@ -8,7 +8,7 @@
   "fields": [
     {
       "key": "tenant",
-      "label": "Tenant ID",
+      "label": "Directory (tenant) ID",
       "required": true
     },
     {

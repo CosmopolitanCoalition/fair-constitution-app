@@ -1,0 +1,96 @@
+{
+  "service": "mastodon_token",
+  "need": [
+    "The Mastodon account of the organization.",
+    "The address of its server."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in at your own Mastodon server in the browser, not in the phone app. For an account on mastodon.social, use the button and go to the step with \"New application\".",
+      "link": "https://mastodon.social/settings/applications",
+      "link_label": "Open the applications of mastodon.social",
+      "copy": null
+    },
+    {
+      "text": "On another server, open \"Preferences\" in the menu, then \"Development\". Or copy this text and put it after the address of your server.",
+      "link": null,
+      "link_label": null,
+      "copy": "/settings/applications"
+    },
+    {
+      "text": "Press \"New application\". Type a name for this box in \"Application name\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Leave \"Redirect URI\" as it is.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the list of scopes, tick read:accounts, write:statuses and write:media. Clear the others.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Press \"Submit\". Then press the name of the application in the list. The page shows \"Your access token\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of your server",
+      "where": "The web address where you sign in to Mastodon. Start it with https://, for example https://mastodon.social.",
+      "link": null
+    },
+    "secret": {
+      "label": "Your access token",
+      "where": "On your server: \"Preferences\", then \"Development\", then the name of your application. The button opens the page of mastodon.social.",
+      "link": "https://mastodon.social/settings/applications"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Your Mastodon server answered. The account is connected.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "The server refused the access token. Open the application at your server, copy \"Your access token\" and paste it again."
+      },
+      {
+        "match": "403",
+        "say": "The application misses a scope. Tick read:accounts, write:statuses and write:media. Then copy the new access token."
+      },
+      {
+        "match": "404",
+        "say": "No Mastodon server answers at this address. Check the address of your server."
+      },
+      {
+        "match": "did not answer",
+        "say": "Your Mastodon server did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "Officers can publish posts with pictures and videos on this Mastodon account."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    },
+    {
+      "text": "Open my organizations",
+      "href": "/organizations/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "This way is only for an organization. A person signs in at the server."
+  }
+}

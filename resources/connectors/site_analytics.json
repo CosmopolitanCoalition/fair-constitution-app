@@ -2,13 +2,13 @@
   "id": "site_analytics",
   "name": "Site analytics (Google Analytics)",
   "group": "infra",
-  "does": "Counts the visits to the public pages of your own site with your own analytics account. You enter the measurement id only. It starts with G-, for example G-ABC123XYZ. The visitor's browser sends the count to your account. The node sends nothing.",
+  "does": "Counts the visits to the public pages of your own site with your own analytics account. You enter the Measurement ID only. It starts with G-, for example G-ABC123XYZ. The visitor's browser sends the count to your account. The node sends nothing.",
   "docs": "https://support.google.com/analytics/answer/9539598",
   "secret": null,
   "fields": [
     {
       "key": "measurement_id",
-      "label": "Measurement id (for example G-ABC123XYZ)",
+      "label": "Measurement ID",
       "required": true
     }
   ],

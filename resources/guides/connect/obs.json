@@ -1,0 +1,73 @@
+{
+  "service": "obs",
+  "need": [
+    "Statecraft does not control OBS yet. This page only keeps the values for later.",
+    "Do you want to stream with OBS now? You do not need this connection. Open the page Send a stream from another tool.",
+    "For the values you need OBS Studio 28 or later on your own computer."
+  ],
+  "provider_steps": [
+    {
+      "text": "To stream with OBS now, stop here. Open the page Connected services in Statecraft. Press Send a stream from another tool at the top. It gives you the server and the stream key for OBS.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "To keep the values for later, open the menu Tools in OBS. Open the settings of the WebSocket server. Turn the server on.",
+      "link": "https://github.com/obsproject/obs-websocket",
+      "link_label": "Open the page of the OBS project",
+      "copy": null
+    },
+    {
+      "text": "On the same screen read the port and the password.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "Computer that runs OBS",
+      "where": "Type localhost when OBS runs on the computer that you use now.",
+      "link": null
+    },
+    "port": {
+      "label": "Server Port",
+      "where": "It is in OBS, in the settings of the WebSocket server under Tools. Leave this empty for 4455.",
+      "link": "https://github.com/obsproject/obs-websocket"
+    },
+    "secret": {
+      "label": "Server Password",
+      "where": "It is in OBS, in the settings of the WebSocket server under Tools. Leave this empty when authentication is off.",
+      "link": "https://github.com/obsproject/obs-websocket"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The values are saved. Nothing was tested, because this box does not talk to OBS yet.",
+    "errors": [
+      {
+        "match": "Not connected",
+        "say": "Nothing is saved yet. Go back, fill in the values and save."
+      }
+    ]
+  },
+  "done": [
+    "The values are kept for later. Statecraft cannot switch scenes or start a stream in OBS yet.",
+    "You can send a stream from OBS to a room or a live service now. Use the page Send a stream from another tool."
+  ],
+  "done_links": [
+    {
+      "text": "Send a stream from another tool",
+      "href": "/broadcasts/send"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=obs"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection now. A person connects it."
+  }
+}

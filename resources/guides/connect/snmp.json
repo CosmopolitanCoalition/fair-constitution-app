@@ -1,0 +1,95 @@
+{
+  "service": "snmp",
+  "need": [
+    "You must be the owner of this box. One connection serves the whole box.",
+    "You have a router, switch, access point, printer or server that speaks SNMP. Most of them do.",
+    "You can open the settings page of the device.",
+    "This box must be on the same home network as the device."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the address of the device in your browser, for example http://192.168.1.1. The list of connected devices in the app of your router shows the address. Sign in.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Find SNMP. It is often under Management, Services or Monitoring. Each maker has its own place.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Turn on version 2c, for reading only.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Set a community word. It is the read password. Use a word that you use nowhere else, because version 2c does not hide it on your network.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "If the device can limit who may ask, allow only the address of this box. Save.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "Address of the device",
+      "where": "Open the app or the web page of your router. The label on the router often names it. Look for the list of connected devices. It shows the address of each device. Type the numbers only, for example 192.168.1.50.",
+      "link": null
+    },
+    "port": {
+      "label": "Port",
+      "where": "Leave this empty. Type a port only when the device does not use port 161.",
+      "link": null
+    },
+    "secret": {
+      "label": "Community word",
+      "where": "You set it in the settings of the device, on the SNMP page. Some devices call it community string.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The device answers. The box can read its name and its ports.",
+    "errors": [
+      {
+        "match": "The device did not answer",
+        "say": "The device did not answer. A wrong community word gives the same answer as a device that is off. Check the address, that SNMP is on, and the community word."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Type the numbers only, for example 192.168.1.50. Do not type http://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The device did not answer. Make sure that it is on. Check the address. Make sure that this box is on the same network."
+      }
+    ]
+  },
+  "done": [
+    "See the device and which of its ports are up.",
+    "You get an alert when the device stops answering.",
+    "Say: which devices are offline."
+  ],
+  "done_links": [
+    {
+      "text": "Open Machines and network",
+      "href": "/machines"
+    },
+    {
+      "text": "Add a second device",
+      "href": "/connections/services?open=snmp"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. The owner of the box connects it for the box."
+  }
+}

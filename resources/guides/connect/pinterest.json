@@ -1,0 +1,111 @@
+{
+  "service": "pinterest",
+  "need": [
+    "A Pinterest business account with a confirmed email address.",
+    "An approval by Pinterest. It comes by email."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open \"My apps\" at Pinterest. Sign in with the business account and accept the terms.",
+      "link": "https://developers.pinterest.com/apps/",
+      "link_label": "Open my apps at Pinterest",
+      "copy": null
+    },
+    {
+      "text": "Press \"Connect app\" and fill in the form. The app name must not contain the word Pinterest. Send it.",
+      "link": "https://developers.pinterest.com/docs/getting-started/connect-app/",
+      "link_label": "Read the help of Pinterest",
+      "copy": null
+    },
+    {
+      "text": "Wait for the email that approves the trial access. You can leave this page and come back later.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open \"My apps\" again. Press \"Manage\" at your app and open the tab \"Configure\".",
+      "link": "https://developers.pinterest.com/apps/",
+      "link_label": "Open my apps at Pinterest",
+      "copy": null
+    },
+    {
+      "text": "Go to \"Redirect URIs\". Copy this return address, paste it there and press \"Add\".",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "App ID",
+      "where": "On \"My apps\" at Pinterest. It shows after the trial access is approved.",
+      "link": "https://developers.pinterest.com/apps/"
+    },
+    "secret": {
+      "label": "App secret",
+      "where": "On \"My apps\" at Pinterest, with the App ID.",
+      "link": "https://developers.pinterest.com/apps/"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Pinterest answered. The account is connected.",
+    "errors": [
+      {
+        "match": "did not match this request",
+        "say": "The sign-in took more than 10 minutes, or another tab was used. Press the sign-in button again."
+      },
+      {
+        "match": "access_denied",
+        "say": "The access was not allowed at Pinterest. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "denied the request",
+        "say": "The access was not allowed at Pinterest. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "cancelled",
+        "say": "The access was not allowed at Pinterest. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "redirect",
+        "say": "The return address at Pinterest is not the same as the one of this box. Copy it again and add it in \"Redirect URIs\"."
+      },
+      {
+        "match": "refused the request",
+        "say": "Pinterest does not know the App ID or the App secret. Copy both again from \"My apps\"."
+      },
+      {
+        "match": "ended the connection",
+        "say": "The box is not signed in now. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "401",
+        "say": "Pinterest ended the sign-in. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "403",
+        "say": "Pinterest refused the call. Check that the trial access of your app is approved."
+      },
+      {
+        "match": "did not answer",
+        "say": "Pinterest did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "The box can read your Pinterest account and your boards.",
+    "The box cannot publish a pin."
+  ],
+  "done_links": [
+    {
+      "text": "Open your own connection",
+      "href": "/connections/services?open=pinterest"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The account of an organization is for reading only. In the step \"What it may be used for\", only \"Read the account\" has a use."
+  }
+}

@@ -1,0 +1,75 @@
+# The guide files
+
+One file for each service: `resources/guides/connect/<service_id>.json`.
+The loader is `app/Services/Integrations/ConnectGuides.php`. The page is `resources/js/Components/Connect/ConnectGuide.vue`.
+`facebook.json` is the complete reference file.
+The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each fault.
+
+## The service id
+
+- The id of a connector file in `resources/connectors`, or the id of a built-in service (`Integrations::catalog`).
+- For an account of an organization with a key: the id in `OrgKeyServices`. Example: `mastodon_token`.
+- The person and the organization use the same file.
+
+## The parts
+
+| Part | What it is |
+|---|---|
+| `service` | The service id. It is the same as the file name. |
+| `need` | A list of texts. What the person must have before the start. |
+| `provider_steps` | A list of steps at the provider, in order. |
+| `fields` | One entry for each value the person brings back. The key is the field key of the connector, or `secret` for its key. |
+| `choose` | A list of choices the page reads from the service. The person picks a name. Set `optional` to true for a choice the service works without. `only` keeps the things of one kind: `{ "path": "*.type", "is": [0, 5] }`. |
+| `test` | `ok`: the sentence for a success. `errors`: a list of reasons with their fix. |
+| `done` | A list of texts. What the person can do now. |
+| `done_links` | A list of links in this app. |
+| `organization` | `offered`: true or false. `note`: what is different for an organization, or null. |
+
+### A provider step
+
+`{ "text": "...", "link": "https://..." or null, "link_label": "..." or null, "copy": ... or null }`
+
+- One instruction for each step.
+- `link` opens in a new tab. Use the exact page of the provider. A link needs a `link_label`.
+- `copy` gives the person a Copy button. The value is one of these words, or a literal text to copy:
+  - `redirect_uri`: the return address of this box for the service. A service with a sign-in needs one step with it.
+  - `webhook_url`: the address the provider sends messages to. Only `texts` has one now. When the box has no address yet, the page says so.
+  - `scopes`: the permissions of the sign-in, as the connector file has them.
+
+### A field
+
+`{ "label": "...", "where": "...", "link": "https://..." or null }`
+
+- `label` is the word of the provider. Example: Meta says "App ID".
+- `where` says where the provider shows the value. The page shows it below the box.
+- Every setting of the service needs an entry in `fields` or in `choose`.
+- A service with a key needs `secret`.
+
+### A choice
+
+`{ "field": "...", "action": "...", "id": "...", "name": "...", "prompt": "...", "fallback_where": "...", "fallback_link": "https://..." or null }`
+
+- `field` is the setting that keeps the chosen id. A field that is no setting is kept for the next choices only. Example: the server of a Discord channel.
+- `action` is a GET action of the connector file. An action marked `internal` is refused. The built-in services have these actions: `texts` has `my_numbers`, `cloudflare` has `my_domains`, `home_assistant` has `players`.
+- `id` and `name` are paths in the answer of the service. Points separate the parts. `*` walks a list. Example: `data.*.id`. For a list at the top, use `*.id`.
+- A parameter of the action is filled from the settings and from the choices before it, by the same key.
+- `fallback_where` says where the provider shows the id. The person can type it there when the list does not work.
+- A required setting of the service stays in `fields`, because the service cannot be saved without it.
+
+### A reason in `test.errors`
+
+`{ "match": "...", "say": "..." }`
+
+- `match` is a part of the words of the provider, or its code. Capitals do not matter. A code of digits must stand alone.
+- The first match counts. Put the exact words before the codes.
+- `say` gives the plain reason and the fix.
+- The same list serves the test and the lists of the choices.
+
+## The texts
+
+- Every text is English. Short sentences. One idea in each. No long dash.
+- After a change run `php scripts/i18n/server_text.php --write`, then `node scripts/i18n/awaiting.mjs`.
+- No key, no real id and no name of a person in a file.
+- A new service also needs its spoken words in `ConnectGuides::SPOKEN`.
+- A guide of a thing with a page of its own (`stripe`, `paypal`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
+- Take the service out of `ConnectGuidesTest::OWED` when its file is there.

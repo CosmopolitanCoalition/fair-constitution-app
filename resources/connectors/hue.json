@@ -1,7 +1,7 @@
 {
   "id": "hue",
   "name": "Philips Hue bridge",
-  "does": "The lights and rooms on a Hue bridge. You create an application key on the bridge once, by pressing its button.",
+  "does": "The lights and rooms on a Hue bridge. You make a key on the bridge one time, with its round button.",
   "docs": "https://developers.meethue.com/develop/hue-api-v2/getting-started/",
   "api": "https://{host}",
   "tls": "lan",
@@ -62,6 +62,20 @@
       "name": "List the light groups",
       "method": "GET",
       "path": "/clip/v2/resource/grouped_light",
+      "params": []
+    },
+    {
+      "id": "rooms",
+      "name": "List the rooms",
+      "method": "GET",
+      "path": "/clip/v2/resource/room",
+      "params": []
+    },
+    {
+      "id": "zones",
+      "name": "List the zones",
+      "method": "GET",
+      "path": "/clip/v2/resource/zone",
       "params": []
     },
     {

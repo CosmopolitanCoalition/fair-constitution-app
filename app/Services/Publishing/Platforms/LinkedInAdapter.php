@@ -146,7 +146,7 @@ class LinkedInAdapter extends HttpPlatformAdapter
     private function rest(string $token): \Illuminate\Http\Client\PendingRequest
     {
         return $this->client()->withToken($token)->withHeaders([
-            'LinkedIn-Version' => (string) config('outside_platforms.linkedin_version', '202506'),
+            'LinkedIn-Version' => (string) (config('outside_platforms.linkedin_version') ?: now()->subMonthNoOverflow()->format('Ym')),
             'X-Restli-Protocol-Version' => '2.0.0',
         ]);
     }

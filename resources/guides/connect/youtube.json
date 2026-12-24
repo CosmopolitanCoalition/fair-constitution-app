@@ -1,0 +1,212 @@
+{
+  "service": "youtube",
+  "need": [
+    "A Google account with a YouTube channel.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu.",
+    "For live rooms only, use \"YouTube Live (stream key)\". It is shorter and needs no app."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Google Cloud and sign in. Press the project picker at the top. Make a new project, or choose one.",
+      "link": "https://console.cloud.google.com/",
+      "link_label": "Open Google Cloud",
+      "copy": null
+    },
+    {
+      "text": "In the search box, enter \"YouTube Data API v3\". Open it and press Enable.",
+      "link": "https://console.cloud.google.com/apis/library",
+      "link_label": "Open the API library",
+      "copy": null
+    },
+    {
+      "text": "Set up the sign-in screen. Press Get Started if you see it. Enter an app name, for example Statecraft. Choose your email address. Press Next.",
+      "link": "https://console.developers.google.com/auth/branding",
+      "link_label": "Open the sign-in screen settings",
+      "copy": null
+    },
+    {
+      "text": "At Audience, choose External. Press Next.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "At Contact Information, enter your email address. Press Next.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Read the policy of Google. If you agree, tick the box. Press Continue, then Create.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Under Test users, press Add users. Enter the Google address of the channel and press Save.",
+      "link": "https://console.developers.google.com/auth/audience",
+      "link_label": "Open Audience",
+      "copy": null
+    },
+    {
+      "text": "Press Add or Remove Scopes. Paste these two lines in the box \"Manually add scopes\". Press Update, then Save.",
+      "link": "https://console.developers.google.com/auth/scopes",
+      "link_label": "Open Data Access",
+      "copy": "https://www.googleapis.com/auth/youtube.readonly\nhttps://www.googleapis.com/auth/youtube.upload"
+    },
+    {
+      "text": "Press CREATE CLIENT. Choose the type Web application and give it a name.",
+      "link": "https://console.developers.google.com/auth/clients",
+      "link_label": "Open Clients",
+      "copy": null
+    },
+    {
+      "text": "Under Authorized redirect URIs, add this return address. Then press CREATE.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Copy the Client ID and the Client secret now. Google shows the full secret one time only.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "For live rooms with this account, make one stream. In YouTube Studio, press CREATE, then Go Live, then Stream. Press Edit stream, then Create stream. Skip this step if you only upload videos.",
+      "link": "https://studio.youtube.com/",
+      "link_label": "Open YouTube Studio",
+      "copy": null
+    },
+    {
+      "text": "Later, at the sign-in, Google can say that it has not verified this app. The app is your own. Press Continue. If you do not see Continue, press Advanced, then the link \"Go to\" with the name of your app.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "The window after CREATE. Later: the page of the client.",
+      "link": "https://console.developers.google.com/auth/clients"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "The window after CREATE, one time only. If you lost it, open the client and press Add Secret.",
+      "link": "https://console.developers.google.com/auth/clients"
+    }
+  },
+  "choose": [
+    {
+      "field": "stream_id",
+      "action": "stream_list",
+      "id": "items.*.id",
+      "name": "items.*.snippet.title",
+      "prompt": "Which stream do your live rooms use?",
+      "fallback_where": "YouTube Studio shows the names of your streams, but not this id. If the list is empty, make a stream there. Then press \"Read the list again\". You can also press \"Choose later\". This box then uses the first stream of the channel.",
+      "fallback_link": "https://studio.youtube.com/",
+      "optional": true
+    }
+  ],
+  "test": {
+    "ok": "YouTube answered. The account works.",
+    "errors": [
+      {
+        "match": "redirect_uri_mismatch",
+        "say": "The return address at Google is not the same as the one of this box. Copy it again into Authorized redirect URIs of the client."
+      },
+      {
+        "match": "access_denied",
+        "say": "Google did not allow the sign-in. Add your Google address under Test users, then sign in again and allow both permissions."
+      },
+      {
+        "match": "invalid_client",
+        "say": "Google does not accept the Client ID or the Client secret. Open the client, press Add Secret, and save the new secret here."
+      },
+      {
+        "match": "invalid_grant",
+        "say": "Google ended the sign-in. While the app is in Testing, a sign-in ends after seven days. Open Audience, press Publish app, then sign in again."
+      },
+      {
+        "match": "accessNotConfigured",
+        "say": "YouTube Data API v3 is off in your Google project. Turn it on in the API library, wait some minutes and test again."
+      },
+      {
+        "match": "liveStreamingNotEnabled",
+        "say": "Live streaming is not on for this channel. Verify the channel at YouTube and wait up to 24 hours."
+      },
+      {
+        "match": "youtubeSignupRequired",
+        "say": "This Google account has no YouTube channel. Make a channel at YouTube, then test again."
+      },
+      {
+        "match": "quotaExceeded",
+        "say": "The daily limit of your Google project is used up. Test again tomorrow."
+      },
+      {
+        "match": "has not been used in project",
+        "say": "YouTube Data API v3 is off in your Google project. Turn it on in the API library, wait some minutes and test again."
+      },
+      {
+        "match": "not enabled",
+        "say": "Live streaming is not on for this channel. Verify the channel at YouTube and wait up to 24 hours."
+      },
+      {
+        "match": "unable to stream live",
+        "say": "Live streaming is not on for this channel. Verify the channel at YouTube and wait up to 24 hours."
+      },
+      {
+        "match": "exceeded your",
+        "say": "The daily limit of your Google project is used up. Test again tomorrow."
+      },
+      {
+        "match": "insufficient",
+        "say": "The sign-in did not allow every permission. Sign in again and allow both permissions."
+      },
+      {
+        "match": "client secret",
+        "say": "Google does not accept the Client ID or the Client secret. Open the client, press Add Secret, and save the new secret here."
+      },
+      {
+        "match": "client was not found",
+        "say": "Google does not accept the Client ID or the Client secret. Open the client, press Add Secret, and save the new secret here."
+      },
+      {
+        "match": "expired or revoked",
+        "say": "Google ended the sign-in. While the app is in Testing, a sign-in ends after seven days. Open Audience, press Publish app, then sign in again."
+      },
+      {
+        "match": "401",
+        "say": "Google no longer accepts the sign-in. Sign in again."
+      },
+      {
+        "match": "403",
+        "say": "Google refused the request. Check that YouTube Data API v3 is on in your project. Then sign in again and allow both permissions."
+      }
+    ]
+  },
+  "done": [
+    "This box reads your channel, your live broadcasts and your streams.",
+    "You can upload a video to YouTube after you approve it.",
+    "In a room, join the call and press \"Broadcast this room\". Then choose this place."
+  ],
+  "done_links": [
+    {
+      "text": "Plan a post",
+      "href": "/workspace/posts"
+    },
+    {
+      "text": "Open my room",
+      "href": "/civic/rooms/mine"
+    },
+    {
+      "text": "See my channel here",
+      "href": "/connections/services?open=youtube"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Sign in at the provider with the account of the organization, not with your own account. The return address is the same. Choose what the account may be used for. The test needs the use \"Read the account\"."
+  }
+}

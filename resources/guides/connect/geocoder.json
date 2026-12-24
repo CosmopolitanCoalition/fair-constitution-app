@@ -1,0 +1,95 @@
+{
+  "service": "geocoder",
+  "need": [
+    "You must be the owner of this box. One connection serves the whole box.",
+    "You have the address of a lookup service that works like Nominatim. Run your own, or use a paid service.",
+    "People type home addresses here, and the box sends each one to this service. The rules of the public Nominatim server say: send no personal data."
+  ],
+  "provider_steps": [
+    {
+      "text": "Choose the service. Your own Nominatim server is the most private way. The service must offer the Nominatim search.",
+      "link": "https://nominatim.org/release-docs/latest/api/Search/",
+      "link_label": "Read about the search it must offer",
+      "copy": null
+    },
+    {
+      "text": "Do you want to try the public server first? Read its rules before you use it. It allows at most one request each second. It must not get personal data, so do not use it for the homes of people.",
+      "link": "https://operations.osmfoundation.org/policies/nominatim/",
+      "link_label": "Read the rules of the public server",
+      "copy": null
+    },
+    {
+      "text": "For a paid service, make a key in your account there and copy it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of the service",
+      "where": "The service names it in its documentation. Leave out /search at the end. Start it with https://.",
+      "link": null
+    },
+    "secret": {
+      "label": "Service key",
+      "where": "Leave this empty when the service needs no key. A paid service shows the key in your account there.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The service found the city of Paris. The lookup works.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http:// or https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The service did not answer. Check the address and the internet connection of this box."
+      },
+      {
+        "match": "404",
+        "say": "The service answers, but it does not know the search path. Remove /search from the end of the address."
+      },
+      {
+        "match": "401",
+        "say": "The service refused the request. Check the key. A public server also refuses too many requests."
+      },
+      {
+        "match": "403",
+        "say": "The service refused the request. Check the key. A public server also refuses too many requests."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "A person types an address and picks the match. The box finds the point on the map."
+  ],
+  "done_links": [
+    {
+      "text": "Open the residency page",
+      "href": "/civic/residency"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=geocoder"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. The owner of the box connects it for the box."
+  }
+}

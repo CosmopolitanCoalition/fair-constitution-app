@@ -3,13 +3,19 @@ import SortedRows from '@/Components/Ui/SortedRows.vue';
 import SortTh from '@/Components/Ui/SortTh.vue';
 /**
  * Lane org-accounts (W-0641): outside accounts connected in the name of one organization.
- * A person who belongs to the organization sees the list. An officer adds an account, signs in to it,
- * sets what it may be used for, removes it and reads its use log. An officer or a staff member runs a test.
+ * A person who belongs to the organization sees the list. An officer connects an account, changes its
+ * settings, sets what it may be used for, removes it and reads its use log. An officer or a staff member runs a test.
+ * Lane guide-core: connecting and changing the settings happen in the one guided setup of the service
+ * (/connections/services/<service>/setup?owner=organization), the same one a person has.
  * Anybody else sees one line that says members see this. No secret is ever sent to this page.
  */
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
+import Field from '@/Components/Ui/Field.vue';
+import Icon from '@/Components/Ui/Icon.vue';
+import { serviceGroups } from '@/lib/connectGuide.js';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs } from '@/lib/workspaceApi';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -19,11 +25,16 @@ const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const base = `/organizations/${props.organizationId}/accounts`;
 const view = ref(null), loaded = ref(false), closed = ref(false), busy = ref(false), error = ref(''), notice = ref('');
-const form = reactive({ service: '', name: '', config: {}, client_secret: '', uses: ['read', 'post', 'upload', 'stream'] });
+const adding = ref(false), words = ref(''); // the list of services
+const results = reactive({}); // the last test of each account
 const edits = reactive({}); // the uses being changed, by account id
 const logs = reactive({}); // the open use logs, by account id
 
-const service = computed(() => (view.value?.services || []).find(s => s.id === form.service) || null);
+const groups = computed(() => serviceGroups(view.value?.services || [], view.value?.groups || {}, words.value));
+const guideOf = s => `/connections/services/${s.id}/setup?owner=organization&id=${props.organizationId}`;
+const offered = a => (view.value?.uses || []).filter(u => a.uses_offered.includes(u.key));
+// The plain settings an officer sees at the account: the chosen Page, the server. The app id is in the guide.
+const settingsOf = a => Object.entries(a.settings || {}).filter(([k, v]) => k !== 'client_id' && v).map(([k, v]) => a.names?.[k] || v);
 const useLabel = key => t(`c_personal.oac_use_${key}`);
 const when = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const json = (method, data) => ({ method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
@@ -47,35 +58,19 @@ async function call(path, options, done) {
     } catch (e) { error.value = e.message; return null; } finally { busy.value = false; loaded.value = true; }
 }
 
-async function add() {
-    const isKey = service.value?.kind === 'key'; // lane post-org-join
-    const j = await call('', json('POST', { service: form.service, name: form.name, config: form.config, client_secret: form.client_secret, uses: form.uses }),
-        isKey ? t('c_personal.poj_key_added') : t('c_personal.oac_added'));
-    // Lane post-org-join: the key is never sent back, so the form forgets it at once.
-    if (j) { form.name = ''; form.client_secret = ''; form.config = {}; }
-    if (j && j.start) {
-        // The sign-in happens at the provider. The provider sends the officer back to the organization page.
-        window.location.assign(j.start);
-    }
-}
-// Lane post-org-join: a key service starts with the uses it serves (posting, or streaming).
-function pickService() {
-    form.config = {};
-    if (service.value?.uses) form.uses = [...service.value.uses];
-}
-watch(() => form.service, pickService);
 function signIn(a) { window.location.assign(`${base}/${a.id}/connect`); }
 function saveUses(a) { call(`/${a.id}`, json('PATCH', { uses: edits[a.id] || [] }), t('c_personal.oac_saved')); }
 function remove(a) {
     if (window.confirm(t('c_personal.oac_remove_sure', { name: a.name }))) call(`/${a.id}`, json('DELETE'), t('c_personal.oac_removed'));
 }
 async function check(a) {
+    delete results[a.id];
     busy.value = true; error.value = ''; notice.value = '';
     try {
         const r = await csrfFetch(`${base}/${a.id}/check`, json('POST', {}));
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
-        notice.value = j.ok ? t('c_personal.oac_check_ok', { name: a.name }) : t('c_personal.oac_check_failed', { name: a.name, why: j.message || '' });
+        results[a.id] = j;
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 async function toggleLog(a) {
@@ -112,9 +107,17 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <template v-if="a.uses.length">{{ a.uses.map(useLabel).join(', ') }}</template>
                         <template v-else>{{ t('c_personal.oac_nothing_allowed') }}</template>
                     </p>
+                    <p v-if="settingsOf(a).length" class="muted">{{ t('c_connectguide.org_chosen', { what: settingsOf(a).join(', ') }) }}</p>
+                    <p v-if="a.note" class="muted">{{ a.note }}</p>
+                    <div v-if="results[a.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !results[a.id].ok }">
+                        <p>{{ results[a.id].ok ? t('c_personal.oac_check_ok', { name: a.name }) : t('c_personal.oac_check_failed', { name: a.name, why: results[a.id].message || '' }) }}</p>
+                        <p v-if="results[a.id].said">{{ t('c_connectguide.said', { name: a.service_name, said: results[a.id].said }) }}</p>
+                        <p v-if="results[a.id].fix"><strong>{{ t('c_connectguide.fix') }}</strong> {{ results[a.id].fix }}</p>
+                    </div>
                     <div class="cluster">
-                        <button v-if="view.can_use && a.connected && a.kind !== 'key'" type="button" class="btn btn--secondary" :disabled="busy" @click="check(a)">{{ t('c_personal.oac_check') }}</button>
+                        <button v-if="view.can_use && a.connected && a.testable" type="button" class="btn btn--secondary" :disabled="busy" @click="check(a)">{{ t('c_personal.oac_check') }}</button>
                         <button v-if="view.can_manage && a.kind !== 'key'" type="button" class="btn btn--secondary" :disabled="busy" @click="signIn(a)">{{ a.connected ? t('c_personal.oac_sign_in_again') : t('c_personal.oac_sign_in') }}</button>
+                        <Link v-if="view.can_manage && a.guide" class="btn btn--secondary" :href="`${a.guide}&at=${a.connected ? 'choose' : 'values'}`">{{ t('c_connectguide.org_settings') }}</Link>
                         <span v-if="a.kind === 'key'" class="muted">{{ t('c_personal.poj_key_kept') }}</span>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="toggleLog(a)">{{ logs[a.id] ? t('c_personal.oac_hide_log') : t('c_personal.oac_show_log') }}</button>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(a)">{{ t('c_personal.oac_remove') }}</button>
@@ -124,7 +127,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <form class="cluster" @submit.prevent="saveUses(a)">
                             <fieldset class="cluster">
                                 <legend class="visually-hidden">{{ t('c_personal.oac_uses_legend') }}</legend>
-                                <label v-for="u in view.uses" :key="u.key"><input v-model="edits[a.id]" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
+                                <label v-for="u in offered(a)" :key="u.key"><input v-model="edits[a.id]" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
                             </fieldset>
                             <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.oac_save_uses') }}</button>
                         </form>
@@ -148,33 +151,28 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                 <li v-if="!view.accounts.length" class="muted">{{ t('c_personal.oac_none') }}</li>
             </ul>
 
-            <form v-if="view.can_manage" class="oac-add" @submit.prevent="add">
-                <h4>{{ t('c_personal.oac_add_title') }}</h4>
-                <p class="muted">{{ t('c_personal.oac_add_help') }}</p>
-                <label>{{ t('c_personal.oac_service') }}
-                    <select v-model="form.service" required>
-                        <option value="" disabled>{{ t('c_personal.oac_pick_service') }}</option>
-                        <option v-for="s in view.services" :key="s.id" :value="s.id">{{ s.name }}</option>
-                    </select>
-                </label>
-                <template v-if="service">
-                    <p class="muted">{{ service.does }}</p>
-                    <p v-if="service.redirect_uri" class="muted">{{ t('c_personal.oac_redirect_help') }} <code>{{ service.redirect_uri }}</code></p>
-                    <p v-else class="muted">{{ t('c_personal.poj_key_help') }}</p>
-                    <label>{{ t('c_personal.oac_name') }} <input v-model="form.name" required maxlength="60" :placeholder="t('c_personal.oac_name_example')"></label>
-                    <label v-for="f in service.fields" :key="f.key">{{ f.label }}
-                        <input v-model="form.config[f.key]" :required="f.required" maxlength="300" autocomplete="off">
-                    </label>
-                    <label v-if="service.secret">{{ service.secret }}
-                        <input v-model="form.client_secret" type="text" :required="!service.secret_optional" maxlength="2000" autocomplete="off" spellcheck="false">
-                    </label>
-                    <fieldset class="cluster">
-                        <legend>{{ t('c_personal.oac_uses_legend') }}</legend>
-                        <label v-for="u in view.uses" :key="u.key"><input v-model="form.uses" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
-                    </fieldset>
-                    <button class="btn btn--primary" :disabled="busy">{{ service.kind === 'key' ? t('c_personal.poj_add_key_account') : t('c_personal.oac_add_and_sign_in') }}</button>
-                </template>
-            </form>
+            <!-- One button opens the list of services. Each service opens its guide with the organization as the owner. -->
+            <section v-if="view.can_manage" class="oac-add" aria-labelledby="oac-add-h">
+                <h4 id="oac-add-h">{{ t('c_personal.oac_add_title') }}</h4>
+                <p class="muted">{{ t('c_connectguide.org_help') }}</p>
+                <div><button type="button" class="btn" :class="adding ? 'btn--ghost' : 'btn--primary'" :aria-expanded="adding" aria-controls="oac-services" @click="adding = !adding"><Icon v-if="!adding" name="plus" size="sm" />{{ adding ? t('c_connectguide.org_close') : t('c_connectguide.org_connect') }}</button></div>
+                <div v-if="adding" id="oac-services" class="oac-services">
+                    <p>{{ t('c_connectguide.org_connect_b') }}</p>
+                    <Field :label="t('c_connectguide.org_find')"><template #control="{ id }"><input :id="id" v-model="words" type="search" class="field-input" autocomplete="off"></template></Field>
+                    <div v-for="g in groups" :key="g.id">
+                        <h5>{{ g.label }}</h5>
+                        <ul class="oac-service-list" role="list">
+                            <li v-for="s in g.services" :key="s.id"><Link :href="guideOf(s)" class="oac-service">
+                                <span class="oac-service-text"><strong>{{ s.name }}</strong><span class="muted">{{ s.does }}</span><span v-if="s.note" class="muted">{{ s.note }}</span></span>
+                                <Icon name="arrow-right" size="sm" />
+                            </Link></li>
+                        </ul>
+                    </div>
+                    <p v-if="!groups.length" role="status">{{ t('c_connectguide.org_none_found') }}</p>
+                    <p class="muted">{{ t('c_connectguide.org_whatsapp') }} <Link href="/connections/services/whatsapp/setup">{{ t('c_connectguide.org_whatsapp_do') }}</Link></p>
+                </div>
+            </section>
+            <p v-if="view.payments_href" class="oac-pay">{{ t('c_connectguide.org_payments_b') }} <Link :href="view.payments_href">{{ t('c_connectguide.org_payments') }}</Link></p>
         </div>
     </FrameCard>
 </template>
@@ -196,8 +194,12 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
 .oac-uses > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
 .oac-add { margin-block-start: var(--space-5, 1.5rem); border: 2px dashed var(--gov-border); border-radius: var(--radius-md); padding: var(--space-4, 1rem); background: var(--gov-surface-2); display: grid; gap: var(--space-2, 0.5rem); }
 .oac-add h4 { margin: 0; }
-/* One field per line: the name of a field stands above its own box, so a name is never read with the box of its neighbour. */
-.oac-add > label { display: grid; gap: 0.25rem; font-weight: 600; }
-.oac-add > label > input, .oac-add > label > select { inline-size: 100%; max-inline-size: 40rem; font-weight: 400; }
+.oac-services, .oac-service-list { display: grid; gap: var(--space-2, 0.5rem); min-inline-size: 0; }
+.oac-services h5 { margin: var(--space-2, 0.5rem) 0; }
+.oac-service-list { list-style: none; margin: 0; padding: 0; }
+.oac-service { display: flex; gap: var(--space-3, 0.75rem); align-items: center; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-3, 0.75rem); border: 1px solid var(--gov-border); border-radius: var(--radius-md); background: var(--gov-surface); color: inherit; text-decoration: none; }
+.oac-service:hover { border-color: var(--gov-fg-muted); }
+.oac-service-text { display: grid; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.oac-pay { margin-block-start: var(--space-4, 1rem); }
 :deep(.btn), :deep(input:not([type=checkbox]):not([type=radio])), :deep(select) { min-block-size: var(--frame-target, 2.75rem); }
 </style>

@@ -341,7 +341,7 @@ class PostOrgJoinTest extends TestCase
         $this->assertStringNotContainsString('hook-secret-for-tests', $this->getJson("/organizations/$org/accounts")->assertOk()->getContent());
         $this->assertStringNotContainsString('hook-secret-for-tests', $this->actingAs($member)->getJson("/organizations/$org/accounts")->assertOk()->getContent());
         $this->assertStringNotContainsString('hook-secret-for-tests', $this->actingAs($agent)->getJson("/organizations/$org/accounts/$id/log")->assertOk()->getContent());
-        $this->assertStringNotContainsString('hook-secret-for-tests', $this->postJson("/organizations/$org/accounts/$id/check")->assertStatus(422)->getContent());
+        $this->assertStringNotContainsString('hook-secret-for-tests', $this->postJson("/organizations/$org/accounts/$id/check")->assertOk()->assertJsonPath('ok', true)->getContent()); // lane guide-core: a key account has a test
         $this->assertNull(app(OrgAccounts::class)->client($id, $agent, 'post', $no));
         $this->assertSame(422, $no['code']);
 

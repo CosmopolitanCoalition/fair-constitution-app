@@ -4,7 +4,7 @@
   "group": "devices",
   "protocol": "ssap",
   "does": "An LG television on your network: volume, playback, inputs, apps and power off. The first test shows a prompt on the television; accept it with the remote. Power on is not possible this way while the television is fully off.",
-  "docs": "https://webostv.developer.lge.com/develop/guides/luna-service-introduction",
+  "docs": "https://www.home-assistant.io/integrations/webostv/",
   "api": "wss://{host}:3001",
   "secret": "Pairing key (leave empty: the television gives it)",
   "secret_optional": true,

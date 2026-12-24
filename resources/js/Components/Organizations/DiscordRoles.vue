@@ -4,13 +4,15 @@
  *
  * A member writes their own Discord user ID. The box then gives the role of their level on the
  * Discord server of the organization, and takes it when the level ends.
- * An officer links each level to a role (the ID of the server, the ID of the role and the bot
- * account of the organization), reads one plain line for each change Discord refused, and asks
+ * An officer links each level to a role: they choose the bot account of the organization, then the
+ * server and the role by name. The box reads both lists with the bot. When Discord gives no list, the
+ * officer types the ID. The officer also reads one plain line for each change Discord refused, and asks
  * for a check now.
  *
  * The part loads when the person opens it.
  */
 import { ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -25,6 +27,47 @@ const myId = ref('');
 const busy = ref(false);
 const message = ref('');
 const failed = ref(false);
+/** The lists Discord gave, by address: "bot" => servers, "bot|server" => roles. */
+const lists = ref({});
+const accountsPage = `/organizations/${props.organization.id}?section=accounts#org-accounts`;
+
+async function readList(account, guild = '') {
+    const at = guild ? `${account}|${guild}` : account;
+    if (!account || lists.value[at]) return;
+    lists.value[at] = { items: [], message: '' };
+    try {
+        const r = await csrfFetch(`${base}/choices?account_id=${encodeURIComponent(account)}&guild_id=${encodeURIComponent(guild)}`, { headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        lists.value[at] = { items: r.ok ? j.items || [] : [], message: j.message || (r.ok ? '' : t('c_zo_sites.dr_failed')) };
+    } catch { lists.value[at] = { items: [], message: t('c_zo_sites.dr_failed') }; }
+}
+/** The choices of a list. A saved ID that Discord did not name stays in the list as its number. */
+function options(at, saved) {
+    const items = lists.value[at]?.items || [];
+    return items.length && saved && !items.some((i) => i.id === saved) ? [...items, { id: saved, name: saved }] : items;
+}
+const servers = (l) => options(l.account_id, l.guild_id);
+const roles = (l) => options(`${l.account_id}|${l.guild_id}`, l.role_id);
+const problem = (l) => lists.value[l.account_id]?.message || lists.value[`${l.account_id}|${l.guild_id}`]?.message || '';
+async function readFor(l) {
+    if (!view.value.accounts.some((a) => a.id === l.account_id && a.roles_on)) return;
+    await readList(l.account_id);
+    // One server is no choice: it is taken.
+    const only = lists.value[l.account_id].items;
+    if (!l.guild_id && only.length === 1) l.guild_id = only[0].id;
+    if (l.guild_id) await readList(l.account_id, l.guild_id);
+}
+async function readAll() { lists.value = {}; await fill(); }
+async function pickBot(l) { l.guild_id = ''; l.role_id = ''; await readFor(l); }
+async function pickServer(l) { l.role_id = ''; await readFor(l); }
+async function fill() {
+    const on = view.value.accounts.filter((a) => a.roles_on);
+    for (const l of view.value.levels) {
+        // One bot is no choice either.
+        if (!l.account_id && on.length === 1) l.account_id = on[0].id;
+        await readFor(l);
+    }
+}
 
 function take(j) {
     view.value = j;
@@ -39,6 +82,7 @@ async function call(path, method = 'GET', body = undefined, done = '') {
         if (!r.ok) { failed.value = true; message.value = j.message || t('c_zo_sites.dr_failed'); return null; }
         take(j);
         message.value = done;
+        if (j.manage) await fill();
         return j;
     } catch { failed.value = true; message.value = t('c_zo_sites.dr_failed'); return null; } finally { busy.value = false; }
 }
@@ -57,7 +101,7 @@ async function checkNow() {
 
 <template>
     <details class="dr" data-section="discord-roles" @toggle="open">
-        <summary>{{ t('c_zo_sites.dr_title') }}</summary>
+        <summary>{{ view?.manage || organization.officer ? t('c_zo_sites.dr_title_officer') : t('c_zo_sites.dr_title') }}</summary>
         <p v-if="message" :role="failed ? 'alert' : 'status'" :class="failed ? 'field-error' : 'muted'">{{ message }}</p>
         <p v-if="view && !view.ready" class="muted">{{ t('c_zo_sites.dr_not_ready') }}</p>
         <template v-if="view && view.ready">
@@ -75,27 +119,37 @@ async function checkNow() {
                 <h4 class="dr-head">{{ t('c_zo_sites.dr_levels_title') }}</h4>
                 <p class="muted">{{ t('c_zo_sites.dr_levels_note') }}</p>
                 <FlowStart surface="organizations.discord-roles" flow="discord-roles" variant="secondary" :label="t('c_flow_keys.dr_launch')" />
-                <p v-if="!view.accounts.length" class="muted">{{ t('c_zo_sites.dr_no_bot') }}</p>
+                <p v-if="!view.accounts.length" class="muted">{{ t('c_zo_sites.dr_no_bot') }} <Link :href="accountsPage">{{ t('c_zo_sites.dr_open_accounts') }}</Link></p>
                 <p v-if="!view.levels.length" class="muted">{{ t('c_zo_sites.dr_no_levels') }}</p>
                 <form v-for="l in view.levels" :key="l.id" class="dr-form dr-level" @submit.prevent="saveLevel(l)">
                     <fieldset class="dr-set">
                         <legend>{{ l.name }}</legend>
-                        <Field :id="`dr-guild-${l.id}`" :label="t('c_zo_sites.dr_f_guild')"><template #control="{ id }">
-                            <input :id="id" v-model="l.guild_id" class="field-input" type="text" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false">
-                        </template></Field>
-                        <Field :id="`dr-role-${l.id}`" :label="t('c_zo_sites.dr_f_role')"><template #control="{ id }">
-                            <input :id="id" v-model="l.role_id" class="field-input" type="text" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false">
-                        </template></Field>
-                        <Field :id="`dr-bot-${l.id}`" :label="t('c_zo_sites.dr_f_bot')"><template #control="{ id }"><select :id="id" v-model="l.account_id" class="select">
+                        <Field :id="`dr-bot-${l.id}`" :label="t('c_zo_sites.dr_f_bot')"><template #control="{ id }"><select :id="id" v-model="l.account_id" class="select" @change="pickBot(l)">
                             <option value="">{{ t('c_zo_sites.dr_bot_choose') }}</option>
                             <option v-for="a in view.accounts" :key="a.id" :value="a.id" :disabled="!a.roles_on">{{ a.roles_on ? a.name : t('c_zo_sites.dr_bot_off', { name: a.name }) }}</option>
                         </select></template></Field>
+                        <p v-if="problem(l)" class="field-error" role="status">{{ problem(l) }}</p>
+                        <Field v-if="servers(l).length" :id="`dr-guild-${l.id}`" :label="t('c_zo_sites.dr_f_server')"><template #control="{ id }"><select :id="id" v-model="l.guild_id" class="select" @change="pickServer(l)">
+                            <option value="">{{ t('c_zo_sites.dr_server_choose') }}</option>
+                            <option v-for="g in servers(l)" :key="g.id" :value="g.id">{{ g.name }}</option>
+                        </select></template></Field>
+                        <Field v-else :id="`dr-guild-${l.id}`" :label="t('c_zo_sites.dr_f_guild')" :hint="t('c_zo_sites.dr_id_hint')"><template #control="{ id }">
+                            <input :id="id" v-model="l.guild_id" class="field-input" type="text" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false">
+                        </template></Field>
+                        <Field v-if="roles(l).length" :id="`dr-role-${l.id}`" :label="t('c_zo_sites.dr_f_role_name')"><template #control="{ id }"><select :id="id" v-model="l.role_id" class="select">
+                            <option value="">{{ t('c_zo_sites.dr_role_choose') }}</option>
+                            <option v-for="o in roles(l)" :key="o.id" :value="o.id">{{ o.name }}</option>
+                        </select></template></Field>
+                        <Field v-else :id="`dr-role-${l.id}`" :label="t('c_zo_sites.dr_f_role')" :hint="t('c_zo_sites.dr_id_hint')"><template #control="{ id }">
+                            <input :id="id" v-model="l.role_id" class="field-input" type="text" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false">
+                        </template></Field>
                         <div class="dr-actions">
                             <Btn variant="primary" size="sm" type="submit" :disabled="busy">{{ t('c_zo_sites.dr_level_save') }}</Btn>
                             <Btn v-if="l.role_id" variant="ghost" size="sm" :disabled="busy" @click="removeLevel(l)">{{ t('c_zo_sites.dr_level_remove') }}</Btn>
                         </div>
                     </fieldset>
                 </form>
+                <div v-if="view.levels.length && view.accounts.length"><Btn variant="ghost" size="sm" :disabled="busy" @click="readAll">{{ t('c_zo_sites.dr_reload') }}</Btn></div>
                 <p>{{ t('c_zo_sites.dr_given', { n: view.given }) }}</p>
                 <div><Btn variant="ghost" size="sm" :disabled="busy" @click="checkNow">{{ t('c_zo_sites.dr_check') }}</Btn></div>
                 <template v-if="view.problems.length">

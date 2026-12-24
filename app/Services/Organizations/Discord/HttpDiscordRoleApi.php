@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Http;
  *
  *   PUT    /guilds/{server}/members/{member}/roles/{role}    gives the role
  *   DELETE /guilds/{server}/members/{member}/roles/{role}    takes the role
+ *   GET    /users/@me/guilds                                 the servers the bot is in
+ *   GET    /guilds/{server}/roles                            the roles of one server
  *
  * The bot token goes in the Authorization header. The node sends the three ids and nothing else:
  * no name, no email address. The bot needs the right "Manage Roles", and its own role must stand
@@ -42,6 +44,39 @@ class HttpDiscordRoleApi implements DiscordRoleApi
     public function take(string $botToken, string $guildId, string $discordUserId, string $roleId): array
     {
         return $this->send('delete', $botToken, $guildId, $discordUserId, $roleId);
+    }
+
+    public function servers(string $botToken): array
+    {
+        return $this->list($botToken, '/users/@me/guilds', fn (array $g) => true);
+    }
+
+    public function roles(string $botToken, string $guildId): array
+    {
+        if (preg_match('/^[0-9]{15,20}$/', $guildId) !== 1) {
+            return ['items' => [], 'message' => __('An ID of Discord is a number of 15 to 20 digits.')];
+        }
+
+        // The role with the ID of the server is the role of everyone. A "managed" role belongs to an app. A bot gives neither.
+        return $this->list($botToken, '/guilds/'.$guildId.'/roles', fn (array $r) => (string) $r['id'] !== $guildId && empty($r['managed']));
+    }
+
+    /** One read of a list of things with an id and a name. @return array{items: list<array{id: string, name: string}>, message: string} */
+    private function list(string $botToken, string $path, callable $keep): array
+    {
+        try {
+            $r = Http::timeout(10)->acceptJson()->withHeaders(['Authorization' => 'Bot '.$botToken])
+                ->withUserAgent((string) config('app.name', 'Statecraft').' node')->get(self::BASE.$path);
+        } catch (\Throwable) {
+            return ['items' => [], 'message' => __('Discord did not answer.')];
+        }
+        if (! $r->successful()) {
+            return ['items' => [], 'message' => self::read($r)['message']];
+        }
+        $items = collect((array) $r->json())->filter(fn ($i) => is_array($i) && is_scalar($i['id'] ?? null) && is_scalar($i['name'] ?? null) && $keep($i))
+            ->sortByDesc(fn ($i) => (int) ($i['position'] ?? 0))->map(fn ($i) => ['id' => (string) $i['id'], 'name' => (string) $i['name']])->values()->all();
+
+        return ['items' => $items, 'message' => self::NOTHING_TO_SAY];
     }
 
     private function send(string $method, string $botToken, string $guildId, string $discordUserId, string $roleId): array

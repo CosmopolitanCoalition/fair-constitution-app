@@ -1,0 +1,169 @@
+{
+  "service": "tiktok",
+  "need": [
+    "A TikTok account.",
+    "A TikTok developer account. You can make one in the first step.",
+    "A square picture for the app icon: 1024 x 1024 pixels, PNG or JPEG.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu.",
+    "This connection uploads videos. It does not send a live room. For TikTok LIVE, use \"Stream target (RTMP)\".",
+    "Until TikTok has reviewed your app, every post stays private."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in to TikTok for Developers, or make a developer account there. Press the profile icon at the top, then Manage apps.",
+      "link": "https://developers.tiktok.com/apps/",
+      "link_label": "Open Manage apps",
+      "copy": null
+    },
+    {
+      "text": "Press Connect an app. Choose the owner of the app and press Confirm.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Test first, without a review by TikTok. Change the switch beside the app name to Sandbox. Press Create Sandbox, enter a name and press Confirm.",
+      "link": "https://developers.tiktok.com/doc/add-a-sandbox/",
+      "link_label": "Read about the sandbox",
+      "copy": null
+    },
+    {
+      "text": "Under App details, find Basic information. Add the app icon, the app name, the category and a short description.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Under Platforms, choose Web. Paste this address there. Then delete everything after the name of the site. Example: https://example.org",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "In Products, press Add products and add Login Kit. In its settings, paste this return address as Redirect URI.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Press Add products again and add Content Posting API. In its settings, turn on Direct Post.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In Scopes, add these three: user.info.basic, video.upload and video.publish.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Press Apply changes.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Sandbox settings. Under Target users, press Add account. Sign in with the TikTok account that you will connect. It can take one hour before the account shows.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Keep the switch at Sandbox. Under App details, open Credentials. Copy the Client key and the Client secret.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Later, for public posts: change the switch to Production and send the app to TikTok for a review. You can do this after the test.",
+      "link": "https://developers.tiktok.com/doc/getting-started-create-an-app/",
+      "link_label": "Read about the review",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client key",
+      "where": "The page of your app: App details, then Credentials.",
+      "link": "https://developers.tiktok.com/apps/"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "The same place, below the Client key.",
+      "link": "https://developers.tiktok.com/apps/"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "TikTok answered. The account works.",
+    "errors": [
+      {
+        "match": "redirect_uri",
+        "say": "TikTok does not accept the return address. Copy it again into the settings of Login Kit."
+      },
+      {
+        "match": "client_key",
+        "say": "TikTok does not accept the Client key. Copy the Client key and the Client secret again from Credentials."
+      },
+      {
+        "match": "access_denied",
+        "say": "You did not allow the access at TikTok. Sign in again and allow every permission."
+      },
+      {
+        "match": "unaudited_client_can_only_post_to_private_accounts",
+        "say": "TikTok has not reviewed your app. Set the TikTok account to private, or ask TikTok to review the app."
+      },
+      {
+        "match": "scope_not_authorized",
+        "say": "The account did not allow every permission. Sign in again and allow all of them."
+      },
+      {
+        "match": "access_token_invalid",
+        "say": "TikTok no longer accepts the sign-in. Sign in again."
+      },
+      {
+        "match": "client key",
+        "say": "TikTok does not accept the Client key. Copy the Client key and the Client secret again from Credentials."
+      },
+      {
+        "match": "invalid_client",
+        "say": "TikTok does not accept the Client key. Copy the Client key and the Client secret again from Credentials."
+      },
+      {
+        "match": "did not authorize the scope",
+        "say": "The account did not allow every permission. Sign in again and allow all of them."
+      },
+      {
+        "match": "401",
+        "say": "TikTok no longer accepts the sign-in. Sign in again."
+      },
+      {
+        "match": "403",
+        "say": "TikTok refused the request. In a sandbox, add your account under Target users. Then sign in again."
+      }
+    ]
+  },
+  "done": [
+    "This box reads your TikTok profile.",
+    "You can upload a video to TikTok after you approve it."
+  ],
+  "done_links": [
+    {
+      "text": "Plan a post",
+      "href": "/workspace/posts"
+    },
+    {
+      "text": "See my TikTok profile here",
+      "href": "/connections/services?open=tiktok"
+    },
+    {
+      "text": "Set up TikTok LIVE with a stream key",
+      "href": "/connections/services/rtmp/setup"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Sign in at the provider with the account of the organization, not with your own account. The return address is the same. Choose what the account may be used for. The test needs the use \"Read the account\"."
+  }
+}

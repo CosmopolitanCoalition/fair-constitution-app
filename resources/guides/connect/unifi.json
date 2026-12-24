@@ -1,0 +1,135 @@
+{
+  "service": "unifi",
+  "need": [
+    "You must be the owner of this box. One connection serves the whole box.",
+    "You have a UniFi gateway or a UniFi Network server on the network of this box.",
+    "You can sign in to it as an administrator."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the address of your UniFi controller in the browser. For a UniFi gateway it is the address of your router, for example https://192.168.1.1. Sign in as an administrator. Do not use the cloud site unifi.ui.com. A key from there does not work here.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Now choose your way. A UniFi gateway makes an API key. Do the next two steps. A UniFi Network server that you host yourself makes no key. Go to the step that starts with Only for your own server.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Only for a gateway: open Settings, then Control Plane, then Integrations. In newer versions Integrations stands in the menu of UniFi Network. Create an API key. Paste this name for it.",
+      "link": "https://help.ui.com/hc/en-us/articles/30076656117655",
+      "link_label": "Open the UniFi guide to API keys",
+      "copy": "Statecraft"
+    },
+    {
+      "text": "Only for a gateway: copy the key at once. UniFi shows it one time. You are done here.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Only for your own server: open Settings, then Admins & Users. Press Create a New Admin. Turn on Restrict to Local Access Only.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Only for your own server: type a user name and a password that you use nowhere else. For Network choose View Only. If you see Use a Predefined Role, turn it off first. Save. Write down the name and the password.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of the controller",
+      "where": "Copy it from the address bar of your browser. For example https://192.168.1.1. A server that you host yourself often needs the port 8443, for example https://192.168.1.5:8443.",
+      "link": null
+    },
+    "username": {
+      "label": "Username of the local account",
+      "where": "Leave this empty when you have an API key. Type it only for an account in place of a key.",
+      "link": null
+    },
+    "secret": {
+      "label": "API key, or the password of the local account",
+      "where": "Open UniFi Network, then Settings, then Control Plane, then Integrations. UniFi shows a key one time. If you lost it, make a new one.",
+      "link": "https://help.ui.com/hc/en-us/articles/30076656117655"
+    }
+  },
+  "choose": [
+    {
+      "field": "site",
+      "action": "sites",
+      "id": "data.*.internalReference",
+      "name": "data.*.name",
+      "prompt": "Which UniFi site does this box watch?",
+      "fallback_where": "With one site you can skip this question. With more sites, open the site in the controller. Its short name is in the address bar.",
+      "fallback_link": null,
+      "optional": true
+    }
+  ],
+  "test": {
+    "ok": "The UniFi controller answers and takes the key or the account.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The controller refused the account, or the address is not right. Correct the user name and the password. Then wait two minutes and test again. After a refusal the box waits two minutes, so the account is not locked."
+      },
+      {
+        "match": "did not answer",
+        "say": "The controller did not answer. Open the address in your browser. Make sure that this box is on the same network."
+      },
+      {
+        "match": "not as this service",
+        "say": "The address answers, but not as a UniFi controller. Check the address and the port. A server that you host yourself often uses port 8443."
+      },
+      {
+        "match": "401",
+        "say": "The controller refused the key. Make a new key on the controller itself and not on the cloud site. Leave the user name empty when you use a key."
+      },
+      {
+        "match": "403",
+        "say": "The controller refused the key. Make a new key on the controller itself and not on the cloud site. Leave the user name empty when you use a key."
+      },
+      {
+        "match": "404",
+        "say": "The address answers, but not as a UniFi controller. Check the address and the port. A server that you host yourself often uses port 8443."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "See each network device, whether it is online, and how it connects.",
+    "You get an alert when a device goes offline.",
+    "The box only reads. It changes nothing in UniFi."
+  ],
+  "done_links": [
+    {
+      "text": "Open Machines and network",
+      "href": "/machines"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=unifi"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. The owner of the box connects it for the box."
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "service": "discord",
+  "need": [
+    "A Discord account.",
+    "This service only reads. For posts, use the Discord webhook or the Discord bot."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open your applications at Discord and sign in. Open the application of your bot, if you have one.",
+      "link": "https://discord.com/developers/applications",
+      "link_label": "Open my applications at Discord",
+      "copy": null
+    },
+    {
+      "text": "If you have no application, make one. Enter a name and press \"Create\".",
+      "link": "https://discord.com/developers/applications?new_application=true",
+      "link_label": "Open the form for a new application",
+      "copy": null
+    },
+    {
+      "text": "In the menu of the application, press \"OAuth2\". Go to \"Redirects\" and press \"Add Redirect\".",
+      "link": "https://docs.discord.com/developers/topics/oauth2",
+      "link_label": "Read the help of Discord",
+      "copy": null
+    },
+    {
+      "text": "Copy this return address, paste it there and save the changes.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Stay on the page \"OAuth2\". Copy the Client ID first. Then press \"Reset Secret\" to see the Client Secret. Leave that tab open. Discord shows the secret only once.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "On the page \"OAuth2\" of your application.",
+      "link": "https://discord.com/developers/applications"
+    },
+    "secret": {
+      "label": "Client Secret",
+      "where": "On the page \"OAuth2\", after you press \"Reset Secret\". The token of a bot does not work here.",
+      "link": "https://discord.com/developers/applications"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Discord answered. The account is connected.",
+    "errors": [
+      {
+        "match": "did not match this request",
+        "say": "The sign-in took more than 10 minutes, or another tab was used. Press the sign-in button again."
+      },
+      {
+        "match": "access_denied",
+        "say": "The access was not allowed at Discord. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "denied the request",
+        "say": "The access was not allowed at Discord. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "cancelled",
+        "say": "The access was not allowed at Discord. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "redirect",
+        "say": "The return address at Discord is not the same as the one of this box. Copy it again, add it under \"Redirects\" and save the changes."
+      },
+      {
+        "match": "invalid_client",
+        "say": "Discord does not know the Client ID or the Client Secret. Copy the Client ID again and make a new secret with \"Reset Secret\"."
+      },
+      {
+        "match": "client authentication failed",
+        "say": "Discord does not know the Client ID or the Client Secret. Copy the Client ID again and make a new secret with \"Reset Secret\"."
+      },
+      {
+        "match": "refused the request",
+        "say": "Discord does not know the Client ID or the Client Secret. Copy the Client ID again and make a new secret with \"Reset Secret\"."
+      },
+      {
+        "match": "ended the connection",
+        "say": "The box is not signed in now. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "401",
+        "say": "Discord ended the sign-in. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "429",
+        "say": "Discord received too many calls. Wait a minute and test again."
+      },
+      {
+        "match": "did not answer",
+        "say": "Discord did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "The box knows who you are at Discord and which servers you are in.",
+    "This account cannot post and cannot give roles."
+  ],
+  "done_links": [
+    {
+      "text": "Set up the Discord webhook",
+      "href": "/connections/services/discord_hook/setup"
+    },
+    {
+      "text": "Set up the Discord bot",
+      "href": "/connections/services/discord_bot/setup"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "An organization has no use for this account now. For posts and roles, choose \"Discord webhook\" or \"Discord bot\"."
+  }
+}

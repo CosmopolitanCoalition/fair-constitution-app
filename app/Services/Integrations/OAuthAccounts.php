@@ -23,6 +23,9 @@ class OAuthAccounts
 {
     private const RENEW_BEFORE_SECONDS = 120;
 
+    /** The end time written for a token whose provider names none. ServiceScopes shows no end date for it. */
+    public const NO_END_SECONDS = 20 * 365 * 86400;
+
     public function __construct(private readonly CredentialAccess $access) {}
 
     /** The provider's addresses with the saved settings filled in, or null when it is not an OAuth service. */
@@ -100,7 +103,7 @@ class OAuthAccounts
             return __('The provider did not answer.');
         }
         if (! $r->successful() || ! is_string($r->json('access_token'))) {
-            return __('The provider refused the request.');
+            return ProviderWords::after(__('The provider refused the request.'), ProviderWords::of($r, [$c['secret'], $code]));
         }
         // Lane platform-posts (W-0643): a provider with a short first token (Meta) swaps it for a long one here.
         $answer = \App\Services\Publishing\Platforms\LongLivedTokens::exchange($spec, $c['config'], $c['secret'], (array) $r->json());
@@ -280,7 +283,8 @@ class OAuthAccounts
             'access_token' => (string) $answer['access_token'],
             // Some providers send a new refresh token on each renewal and some send none. Keep the newest.
             'refresh_token' => is_string($answer['refresh_token'] ?? null) ? $answer['refresh_token'] : $oldRefresh,
-            'expires_at' => time() + max(60, (int) ($answer['expires_in'] ?? 3600)),
+            // No end and nothing to renew with: the token lasts until the provider refuses it (Mastodon).
+            'expires_at' => time() + (isset($answer['expires_in']) || ! empty($answer['refresh_token']) || $oldRefresh ? max(60, (int) ($answer['expires_in'] ?? 3600)) : self::NO_END_SECONDS),
             'scope' => is_array($answer['scope'] ?? null) ? implode(' ', $answer['scope']) : (string) ($answer['scope'] ?? ''),
         ];
     }

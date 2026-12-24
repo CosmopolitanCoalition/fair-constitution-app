@@ -2,7 +2,7 @@
   "id": "denon",
   "name": "Denon or Marantz receiver",
   "does": "A Denon or Marantz network receiver: power, volume and mute. No account and no key. Newer models answer on port 8080.",
-  "docs": "https://www.denon.com/en-us/support",
+  "docs": "https://manuals.denon.com/",
   "api": "http://{host}:{port|80}",
   "ping": "/goform/formMainZone_MainZoneXml.xml",
   "fields": [

@@ -3,7 +3,7 @@
   "name": "YouTube Live (stream key)",
   "group": "social",
   "does": "Broadcast a room to your YouTube channel with the channel's stream key. No app registration. In YouTube Studio choose Create, then Go live, then the Stream tab, and copy the Stream key.",
-  "docs": "https://studio.youtube.com/channel/UC/livestreaming/stream",
+  "docs": "https://support.google.com/youtube/answer/2907883?hl=en",
   "secret": "Stream key from YouTube Studio",
   "fields": [],
   "reach": "stream",

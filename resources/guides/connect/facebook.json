@@ -1,0 +1,187 @@
+{
+  "service": "facebook",
+  "need": [
+    "A Facebook account that manages at least one Page.",
+    "A Meta developer account. It is free. Meta makes it from your Facebook account.",
+    "For live video, a Facebook account that is at least 60 days old and a Page with at least 100 followers.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu.",
+    "To publish the app: the web address of a privacy policy, and a web address that tells people how to delete their data.",
+    "A square picture for the app. It has 512 by 512 pixels or more."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Meta for Developers and sign in with your Facebook account. If you have an app for this box, open it and go to the step with \"Dashboard\".",
+      "link": "https://developers.facebook.com/apps",
+      "link_label": "Open Meta for Developers",
+      "copy": null
+    },
+    {
+      "text": "Make a new app. Enter a name that you will know and your email address. Choose \"Next\".",
+      "link": "https://developers.facebook.com/apps/creation/",
+      "link_label": "Make an app at Meta",
+      "copy": null
+    },
+    {
+      "text": "Choose the use case \"Manage everything on your Page\". Choose \"Next\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "If Meta asks for a business portfolio, choose yours, or choose \"I don't want to connect a business portfolio yet\". Choose \"Next\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose \"Next\" until you see \"Go to dashboard\". Choose it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the left menu, choose \"Dashboard\". Then choose \"Customize the Manage everything on your Page use case\".",
+      "link": "https://developers.facebook.com/documentation/pages-api/create-an-app",
+      "link_label": "Read the Meta guide for this app",
+      "copy": null
+    },
+    {
+      "text": "Choose \"Add\" at each of these permissions: pages_show_list, pages_read_engagement, pages_manage_posts, publish_video and business_management. The button copies the names, so you can compare them. You do not paste them at Meta.",
+      "link": null,
+      "link_label": null,
+      "copy": "scopes"
+    },
+    {
+      "text": "If publish_video is not in the list, choose \"Use cases\" in the left menu. Add the Live Video use case to the app and add publish_video there.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the left menu, choose \"Facebook Login for Business\", then \"Settings\". Paste this return address in the box for the redirect URI. Choose \"Check URI\", then \"Save changes\".",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "In the left menu, choose \"App settings\", then \"Basic\". Enter the \"Privacy Policy URL\" and the \"User Data Deletion\" address. Add the \"App Icon\". Save the changes.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the left menu, choose \"Publish\". Then choose \"Publish\" at the lower right. Before this, only people with a role in the app see your posts.",
+      "link": "https://developers.facebook.com/documentation/development/build-and-test/app-modes",
+      "link_label": "Read what Meta says about this",
+      "copy": null
+    },
+    {
+      "text": "In the left menu, choose \"App settings\", then \"Basic\". Keep this page open. The next step of this guide asks for the App ID and the App secret.",
+      "link": "https://developers.facebook.com/apps",
+      "link_label": "Open Meta for Developers",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "App ID",
+      "where": "Open your app at Meta. In the left menu, choose App settings, then Basic. The App ID is a number.",
+      "link": "https://developers.facebook.com/apps"
+    },
+    "secret": {
+      "label": "App secret",
+      "where": "The same page, Basic settings, shows the App secret. Meta can ask for your Facebook password before it shows the secret.",
+      "link": "https://developers.facebook.com/apps"
+    }
+  },
+  "choose": [
+    {
+      "field": "page_id",
+      "action": "my_pages",
+      "id": "data.*.id",
+      "name": "data.*.name",
+      "prompt": "Which Page does Statecraft use for posts and live video?",
+      "fallback_where": "If your Page is not in the list, sign in again, choose the Page and allow every permission. You can also type the Page ID. On Facebook, open your Page, choose its name below the cover photo, then choose Transparency and privacy policy. The Page ID is there.",
+      "fallback_link": "https://www.facebook.com/help/1503421039731588"
+    }
+  ],
+  "test": {
+    "ok": "Facebook answered. Your sign-in works.",
+    "errors": [
+      {
+        "match": "Permissions error",
+        "say": "The sign-in stopped before the end. Sign in again and allow every permission."
+      },
+      {
+        "match": "denied",
+        "say": "The sign-in stopped before the end. Sign in again and allow every permission."
+      },
+      {
+        "match": "Error validating client secret",
+        "say": "The App secret is wrong. Copy it again from Meta, paste it and save."
+      },
+      {
+        "match": "Invalid Client ID",
+        "say": "The App ID is wrong. Copy the number again from Meta, paste it and save."
+      },
+      {
+        "match": "Error validating application",
+        "say": "The App ID is wrong. Copy the number again from Meta, paste it and save."
+      },
+      {
+        "match": "redirect_uri",
+        "say": "The return address at Meta is not the same as the address of this box. Copy it again from the step at the provider and save it at Meta."
+      },
+      {
+        "match": "URL Blocked",
+        "say": "Meta does not know the return address of this box. Copy it again from the step at the provider and save it at Meta."
+      },
+      {
+        "match": "Error validating access token",
+        "say": "The sign-in at Meta ended. Go back to the sign-in step and sign in to Facebook again."
+      },
+      {
+        "match": "(#200)",
+        "say": "Meta says that a permission is missing. Sign in again and allow every permission."
+      },
+      {
+        "match": "(#10)",
+        "say": "Meta says that a permission is missing. Sign in again and allow every permission."
+      },
+      {
+        "match": "Unsupported get request",
+        "say": "Facebook does not know this Page ID, or your account does not manage the Page. Choose the Page again from the list."
+      },
+      {
+        "match": "request limit reached",
+        "say": "Meta received too many requests. Wait one hour, then press the test button again."
+      },
+      {
+        "match": "An unknown error",
+        "say": "Meta could not answer now. Wait some minutes, then press the test button again."
+      },
+      {
+        "match": "190",
+        "say": "The sign-in at Meta ended. Go back to the sign-in step and sign in to Facebook again."
+      }
+    ]
+  },
+  "done": [
+    "Write a post in Statecraft. After you approve it, it goes to your Page.",
+    "Send a live room to your Page. Open the room, join the call and choose \"Broadcast this room\"."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    },
+    {
+      "text": "Open your live room",
+      "href": "/civic/rooms/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The organization owns the account. An officer of the organization connects it. That person must manage the Page at Facebook."
+  }
+}

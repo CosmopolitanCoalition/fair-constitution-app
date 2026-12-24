@@ -1,0 +1,150 @@
+{
+  "service": "paypal",
+  "need": [
+    "A PayPal account that can sign in to the PayPal developer dashboard.",
+    "For real money you need a PayPal Business account.",
+    "For an organization you must be its agent."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Apps & Credentials at PayPal and sign in.",
+      "link": "https://developer.paypal.com/dashboard/applications",
+      "link_label": "Open Apps & Credentials",
+      "copy": null
+    },
+    {
+      "text": "Look at the switch between Sandbox and Live. Choose Sandbox. A sandbox moves no real money.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Under REST API apps, open Default Application, or click Create App.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "The page of the app shows the client ID and the client secret. Copy one value, paste it in Statecraft, then copy the other.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Go back to Statecraft. Choose the mode Sandbox and save the two values. Then Statecraft makes the webhook address for the next steps.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the same app again and go down to its webhooks. Click Add Webhooks. The button can also say Add Webhook.",
+      "link": "https://developer.paypal.com/dashboard/applications",
+      "link_label": "Open your app at PayPal",
+      "copy": null
+    },
+    {
+      "text": "Paste the webhook address of this box as the URL.",
+      "link": null,
+      "link_label": null,
+      "copy": "webhook_url"
+    },
+    {
+      "text": "Select the event of a finished payment. PayPal can show it in plain words.",
+      "link": null,
+      "link_label": null,
+      "copy": "PAYMENT.CAPTURE.COMPLETED"
+    },
+    {
+      "text": "Select the event of a refund.",
+      "link": null,
+      "link_label": null,
+      "copy": "PAYMENT.CAPTURE.REFUNDED"
+    },
+    {
+      "text": "Click Save. The webhook is now in the list on the page of the app. Copy its webhook ID.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "On the page of your app at PayPal.",
+      "link": "https://developer.paypal.com/dashboard/applications"
+    },
+    "mode": {
+      "label": "Mode",
+      "where": "Choose Sandbox for a test. Choose Live only with the values of a live app.",
+      "link": null
+    },
+    "key": {
+      "label": "Client secret",
+      "where": "On the page of the same app at PayPal.",
+      "link": "https://developer.paypal.com/dashboard/applications"
+    },
+    "signing": {
+      "label": "Webhook ID",
+      "where": "In the list of webhooks on the page of your app. It has capital letters and digits only. It is not the address.",
+      "link": "https://developer.paypal.com/dashboard/applications"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "PayPal accepts the app. To test the webhook too, make a pay button of a small amount and pay it with a test account. At PayPal, open Testing Tools, then Sandbox Accounts. At the personal account, open the menu and select View/Edit Account. It shows the email address and the password.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "PayPal does not accept the two values. Copy both from the same app. Sandbox values need the mode Sandbox."
+      },
+      {
+        "match": "Enter the client id",
+        "say": "The client ID is empty or not complete. Copy it again from the page of your app."
+      },
+      {
+        "match": "Enter the client secret",
+        "say": "The client secret is empty. Copy it from the page of your app."
+      },
+      {
+        "match": "That does not look like a PayPal client secret",
+        "say": "Copy the client secret again, with no spaces."
+      },
+      {
+        "match": "A PayPal webhook id is",
+        "say": "This is not the webhook ID. Copy the ID from the list of webhooks of your app, not the address."
+      },
+      {
+        "match": "The signing value is not saved yet",
+        "say": "The app is right. Now add the webhook at PayPal. Then save its webhook ID in Statecraft."
+      },
+      {
+        "match": "No payment notice arrived yet",
+        "say": "The app is right. Make a test payment, then test again. When no notice arrives, compare the address and the two events of the webhook at PayPal."
+      },
+      {
+        "match": "PayPal did not answer",
+        "say": "PayPal did not answer. Wait a minute and test again."
+      }
+    ]
+  },
+  "done": [
+    "People can pay you on the page of PayPal.",
+    "PayPal takes one payment at a time here. Use Stripe for a payment every month or every year.",
+    "The money goes to your own PayPal account. This box never holds it.",
+    "For real money, choose Live at PayPal and do this guide again with the values and the webhook of a live app. Choose the mode Live in Statecraft."
+  ],
+  "done_links": [
+    {
+      "text": "Make a pay button",
+      "href": "/connections/payments"
+    },
+    {
+      "text": "Follow the payments guide",
+      "href": "/flows/take-payments"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Only the agent of the organization can connect its payments. The money goes to the PayPal account of the organization."
+  }
+}

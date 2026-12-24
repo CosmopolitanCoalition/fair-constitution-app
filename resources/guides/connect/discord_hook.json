@@ -1,0 +1,82 @@
+{
+  "service": "discord_hook",
+  "need": [
+    "A Discord server where you have the right \"Manage Webhooks\". The owner of the server has it.",
+    "A computer is easier than a phone for this."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Discord and open your server.",
+      "link": "https://discord.com/app",
+      "link_label": "Open Discord",
+      "copy": null
+    },
+    {
+      "text": "Press the name of the server at the top. Press \"Server Settings\", then \"Integrations\".",
+      "link": "https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks",
+      "link_label": "Read the help of Discord",
+      "copy": null
+    },
+    {
+      "text": "Press \"Create Webhook\". If the server has webhooks already, press \"Webhooks\", then \"New Webhook\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Give the webhook a name. Choose the channel that receives the posts.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Press \"Copy Webhook URL\". Save the changes.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "secret": {
+      "label": "Webhook URL",
+      "where": "The button \"Copy Webhook URL\" of the webhook copies it. It starts with https://discord.com/api/webhooks/. Anyone who has it can post, so keep it secret.",
+      "link": "https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Discord answered. The webhook is connected.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "Discord refused the webhook. Copy it again with \"Copy Webhook URL\"."
+      },
+      {
+        "match": "404",
+        "say": "Discord did not find this webhook. Copy it again with \"Copy Webhook URL\". If it was removed, make a new one."
+      },
+      {
+        "match": "not allowed",
+        "say": "This is not a web address. Copy it again with \"Copy Webhook URL\"."
+      },
+      {
+        "match": "did not answer",
+        "say": "Discord did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "You can publish posts and files in that Discord channel.",
+    "A post needs no channel ID. The webhook knows its channel."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Make the webhook on the Discord server of the organization."
+  }
+}

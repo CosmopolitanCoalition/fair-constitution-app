@@ -1,0 +1,94 @@
+{
+  "service": "mail_imap",
+  "need": [
+    "A mailbox that lets a mail program read it (IMAP).",
+    "For Gmail: a Google account with 2-Step Verification on. Google then gives you an app password.",
+    "Outlook.com asks for a sign-in at Microsoft. It does not take a password here. To read an Outlook.com mailbox, connect a Microsoft account on the page Connected services."
+  ],
+  "provider_steps": [
+    {
+      "text": "For Gmail: turn on 2-Step Verification, if it is off. The page of Google shows the steps.",
+      "link": "https://support.google.com/accounts/answer/185839",
+      "link_label": "Open the Google help page",
+      "copy": null
+    },
+    {
+      "text": "For Gmail: copy this server name for reading mail. Write it down.",
+      "link": "https://developers.google.com/workspace/gmail/imap/imap-smtp",
+      "link_label": "Open the Gmail server names",
+      "copy": "imap.gmail.com"
+    },
+    {
+      "text": "For Gmail: open the App passwords page and sign in. Make a new app password with the name Statecraft. Copy the 16 characters. Leave their window open until you have stored the password.",
+      "link": "https://myaccount.google.com/apppasswords",
+      "link_label": "Open the App passwords page",
+      "copy": null
+    },
+    {
+      "text": "If that page offers no app password, read the Google help page. A work or school account and Advanced Protection can block it.",
+      "link": "https://support.google.com/accounts/answer/185833",
+      "link_label": "Open the Google help page",
+      "copy": null
+    },
+    {
+      "text": "For a different provider: open its help pages and search for IMAP. Copy the server name and the user name. Look for the words app password too.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "IMAP server",
+      "where": "For Gmail, type imap.gmail.com. The help pages of a different provider name its IMAP server.",
+      "link": "https://developers.google.com/workspace/gmail/imap/imap-smtp"
+    },
+    "port": {
+      "label": "Port",
+      "where": "Leave this empty for port 993, the protected port.",
+      "link": null
+    },
+    "username": {
+      "label": "User name",
+      "where": "Most providers use your full mail address.",
+      "link": null
+    },
+    "secret": {
+      "label": "App password",
+      "where": "For Gmail, the App passwords page shows it one time. For a different provider, use its app password, or your mail password when it has none.",
+      "link": "https://myaccount.google.com/apppasswords"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The mail server accepted the user name and the password. The test read no mail.",
+    "errors": [
+      {
+        "match": "refused the user name or the password",
+        "say": "The mail server did not accept the user name or the password. Use an app password, not your main password. Google ends all app passwords when you change the password of the Google account."
+      },
+      {
+        "match": "no protected connection",
+        "say": "The server offers no protected connection on this port. The password was not sent. Leave the port empty."
+      },
+      {
+        "match": "did not answer",
+        "say": "The mail server did not answer. Check the server name and the port."
+      }
+    ]
+  },
+  "done": [
+    "The box can read this mailbox.",
+    "One step is left. Under Your mailboxes, connect the mailbox. At How do you sign in?, choose With a stored credential."
+  ],
+  "done_links": [
+    {
+      "text": "Open Your mailboxes",
+      "href": "/workspace/inbox#mbx-h"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization can own the password. On the page Keys and vault, choose the organization at Owner when you store it. The mailbox itself stands on your own Inbox page."
+  }
+}

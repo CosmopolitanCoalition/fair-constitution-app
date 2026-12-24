@@ -93,6 +93,40 @@ class PaymentAccounts
         return null;
     }
 
+    /**
+     * Ask the provider whether it accepts the stored key, and say whether its notices arrive.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function check(User $by, string $ownerType, string $ownerId, string $providerId): array
+    {
+        $row = $this->owners->manages($by, $ownerType, $ownerId, 'spending') ? $this->account($ownerType, $ownerId, $providerId) : null;
+        $provider = PaymentProviders::get($providerId);
+        $key = $row !== null && $provider !== null ? $this->secret($row, 'key', (string) $by->id) : null;
+        if ($key === null) {
+            return ['ok' => false, 'message' => __('Nothing is saved yet. Enter the key and save it first.')];
+        }
+        $out = $provider->check($this->shape($row), $key);
+        if (! $out['ok']) {
+            return $out;
+        }
+        $rest = match (true) {
+            $row->signing_credential_id === null => __('The signing value is not saved yet. Without it the box cannot read the payment notices.'),
+            ($row->notice_at ?? null) === null => __('No payment notice arrived yet. Make a test payment to test the notices.'),
+            default => __('Payment notices arrive. The last one came on :when UTC.', ['when' => \Illuminate\Support\Carbon::parse($row->notice_at)->utc()->toDateTimeString()]),
+        };
+
+        return ['ok' => true, 'message' => $out['message'].' '.$rest];
+    }
+
+    /** A notice with a good signature arrived. A payment report alone does not prove that: the return of the payer makes one too. */
+    public function noticed(object $account): void
+    {
+        if (Schema::hasColumn('payment_accounts', 'notice_at')) {
+            DB::table('payment_accounts')->where('id', $account->id)->update(['notice_at' => now()]);
+        }
+    }
+
     /** Remove a provider account, its sealed secrets and its buttons. The reports stay with the owner. */
     public function remove(User $by, string $id): ?string
     {
@@ -182,7 +216,8 @@ class PaymentAccounts
                 'id' => (string) $r->id, 'provider' => (string) $r->provider, 'mode' => (string) $r->mode,
                 'key_hint' => (string) ($hints[(string) $r->key_credential_id] ?? ''), 'signing_set' => $r->signing_credential_id !== null,
                 'client_id' => isset($settings['client_id']) ? (string) $settings['client_id'] : null,
-                'payer_names' => (bool) $r->payer_names, 'notice_url' => url('/pay/notice/'.$r->notice_token),
+                'payer_names' => (bool) $r->payer_names, 'notice_at' => isset($r->notice_at) ? (string) $r->notice_at : null, // the last signed notice
+                'notice_url' => url('/pay/notice/'.$r->notice_token),
                 'running' => app(PaymentSubscriptions::class)->running((string) $r->id), // repeat payments that still run at the provider
             ];
         })->values()->all();

@@ -1,0 +1,131 @@
+{
+  "service": "twitch",
+  "need": [
+    "A Twitch account with a verified email address. Twitch sent you an email with a link for that.",
+    "Two-factor sign-in at Twitch. Twitch asks for it before you can make an app.",
+    "For live rooms only, the Twitch stream key is shorter. It needs no app."
+  ],
+  "provider_steps": [
+    {
+      "text": "Turn on two-factor authentication. Skip this step if it is on.",
+      "link": "https://www.twitch.tv/settings/security",
+      "link_label": "Open the security settings",
+      "copy": null
+    },
+    {
+      "text": "Open the developer console and sign in. Press the tab Applications, then Register Your Application.",
+      "link": "https://dev.twitch.tv/console",
+      "link_label": "Open the developer console",
+      "copy": null
+    },
+    {
+      "text": "At Name, enter a name that no other Twitch app has. Your channel name in it helps.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "At OAuth Redirect URLs, paste this return address and press Add.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "At Category, choose the one that fits best. This box does not use it. If Twitch asks for a client type, choose the type that has a client secret.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Do the check \"I'm not a robot\" and press Create.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Under Developer Applications, press Manage beside your app. Copy the Client ID.",
+      "link": "https://dev.twitch.tv/console",
+      "link_label": "Open the developer console",
+      "copy": null
+    },
+    {
+      "text": "Press New Secret and copy the secret. A new secret stops the old one.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "Developer console: Applications, then Manage beside your app.",
+      "link": "https://dev.twitch.tv/console"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "The same page, after you press New Secret.",
+      "link": "https://dev.twitch.tv/console"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Twitch answered. The account works.",
+    "errors": [
+      {
+        "match": "redirect_mismatch",
+        "say": "The return address at Twitch is not the same as the one of this box. Copy it again into OAuth Redirect URLs of your app."
+      },
+      {
+        "match": "access_denied",
+        "say": "You did not allow the access at Twitch. Sign in again and allow it."
+      },
+      {
+        "match": "invalid client secret",
+        "say": "Twitch does not accept the Client secret. Press New Secret at Twitch, save the new secret here, and sign in again."
+      },
+      {
+        "match": "invalid client",
+        "say": "Twitch does not accept the Client ID. Copy it again from the page of your app."
+      },
+      {
+        "match": "redirect_uri",
+        "say": "The return address at Twitch is not the same as the one of this box. Copy it again into OAuth Redirect URLs of your app."
+      },
+      {
+        "match": "denied",
+        "say": "You did not allow the access at Twitch. Sign in again and allow it."
+      },
+      {
+        "match": "401",
+        "say": "Twitch no longer accepts the sign-in. Sign in again."
+      },
+      {
+        "match": "403",
+        "say": "Twitch refused the request. Sign in again and allow every permission."
+      }
+    ]
+  },
+  "done": [
+    "This box reads your Twitch account and finds the stream key by itself.",
+    "You can post an approved message in the chat of your channel and change its title.",
+    "In a room, join the call and press \"Broadcast this room\". Then choose this place."
+  ],
+  "done_links": [
+    {
+      "text": "Plan a post",
+      "href": "/workspace/posts"
+    },
+    {
+      "text": "Open my room",
+      "href": "/civic/rooms/mine"
+    },
+    {
+      "text": "See my Twitch account here",
+      "href": "/connections/services?open=twitch"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Sign in at the provider with the account of the organization, not with your own account. The return address is the same. Choose what the account may be used for. The test needs the use \"Read the account\"."
+  }
+}

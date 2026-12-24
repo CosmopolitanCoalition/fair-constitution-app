@@ -1,0 +1,97 @@
+{
+  "service": "restream",
+  "need": [
+    "A Restream account.",
+    "The places you stream to are connected at Restream.",
+    "A picture for the app."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the page Applications of Restream and sign in. Press Create New.",
+      "link": "https://developers.restream.io/apps",
+      "link_label": "Open Applications",
+      "copy": null
+    },
+    {
+      "text": "Enter a display name and add a picture. You see both when you allow the access.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the section \"Redirect URI's\", paste this return address in the box.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "In the section Scopes, tick profile.read, channels.read and stream.read. Tick no other one.",
+      "link": "https://developers.restream.io/guide/getting-started",
+      "link_label": "Read the Restream guide",
+      "copy": null
+    },
+    {
+      "text": "Copy the Client ID. Press the hidden field Client Secret to show it, then copy it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "The settings page of your app at Restream.",
+      "link": "https://developers.restream.io/apps"
+    },
+    "secret": {
+      "label": "Client Secret",
+      "where": "The same page. Press the hidden field to show the secret.",
+      "link": "https://developers.restream.io/apps"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Restream answered. The account works.",
+    "errors": [
+      {
+        "match": "redirect_uri",
+        "say": "Restream does not accept the return address. Copy it again into the section \"Redirect URI's\" of your app."
+      },
+      {
+        "match": "invalid_client",
+        "say": "Restream does not accept the Client ID or the Client Secret. Copy both again from the settings page of your app."
+      },
+      {
+        "match": "access_denied",
+        "say": "You did not allow the access at Restream. Sign in again and allow it."
+      },
+      {
+        "match": "401",
+        "say": "Restream no longer accepts the sign-in. Sign in again."
+      },
+      {
+        "match": "403",
+        "say": "Restream refused the request. Check the three scopes of your app, then sign in again."
+      }
+    ]
+  },
+  "done": [
+    "This box reads your Restream profile and finds the stream key by itself.",
+    "Restream sends your live room to every place you connected there.",
+    "In a room, join the call and press \"Broadcast this room\". Then choose this place."
+  ],
+  "done_links": [
+    {
+      "text": "Open my room",
+      "href": "/civic/rooms/mine"
+    },
+    {
+      "text": "See my Restream account here",
+      "href": "/connections/services?open=restream"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Sign in at the provider with the account of the organization, not with your own account. The return address is the same. Choose what the account may be used for. The test needs the use \"Read the account\"."
+  }
+}

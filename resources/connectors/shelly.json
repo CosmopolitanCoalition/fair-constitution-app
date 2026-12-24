@@ -4,7 +4,7 @@
   "does": "A Shelly relay or plug (second generation and later) on your network: on, off and state. Works when the device has no password set.",
   "docs": "https://shelly-api-docs.shelly.cloud/gen2/",
   "api": "http://{host}",
-  "ping": "/rpc/Shelly.GetDeviceInfo",
+  "ping": "/rpc/Switch.GetStatus?id={channel|0}",
   "fields": [
     {
       "key": "host",

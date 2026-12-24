@@ -1,0 +1,95 @@
+{
+  "service": "denon",
+  "need": [
+    "You have a Denon or Marantz network receiver. It needs no account and no key.",
+    "This box must be on the same home network as the device."
+  ],
+  "provider_steps": [
+    {
+      "text": "In the setup menu of the receiver, set Network Control to Always On. Then the box can also turn it on. The name can differ on your model. The manual of your model has it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the setup menu, open the network information and read the IP address.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the app or on the web page of your router, give the device a fixed address. Many routers call this DHCP reservation. Then the address does not change. You can also do this later.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "IP address of the receiver",
+      "where": "It is in the setup menu of the receiver, in the network information. The device list of your router shows it too. Type the numbers only, for example 192.168.1.50.",
+      "link": null
+    },
+    "port": {
+      "label": "Port",
+      "where": "Leave this empty first. If the test gets no answer, type 8080. Newer models use it.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The receiver answers.",
+    "errors": [
+      {
+        "match": "did not answer",
+        "say": "The receiver did not answer. Type 8080 as the port, save, and test again. If that fails, check the address and that the receiver is on."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Type the numbers only, for example 192.168.1.50. Do not type http://."
+      },
+      {
+        "match": "404",
+        "say": "The receiver answers, but not on this port. Type 8080 as the port, save, and test again."
+      },
+      {
+        "match": "401",
+        "say": "The receiver answers, but not on this port. Type 8080 as the port, save, and test again."
+      },
+      {
+        "match": "403",
+        "say": "The receiver answers, but not on this port. Type 8080 as the port, save, and test again."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Turn the receiver on and off, and set the volume and mute. You can do it by voice.",
+    "To press a button by hand, open this connection and press Try it."
+  ],
+  "done_links": [
+    {
+      "text": "Open your devices",
+      "href": "/workspace/devices"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=denon"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

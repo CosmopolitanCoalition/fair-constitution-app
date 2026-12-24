@@ -2,7 +2,7 @@
   "id": "bluesky",
   "name": "Bluesky",
   "group": "social",
-  "does": "Your Bluesky account, signed in with an app password.",
+  "does": "Your Bluesky account, signed in with an app password. The box reads who you are. It cannot post.",
   "docs": "https://docs.bsky.app/docs/api/com-atproto-server-create-session",
   "secret": "App password (make one in Bluesky settings)",
   "fields": [

@@ -44,6 +44,7 @@ class PaymentNotices
 
             return ['status' => 400, 'recorded' => false];
         }
+        $this->accounts->noticed($account);
         if (($event['refund'] ?? null) !== null) {
             return $this->refund($account, $provider, $shape, $event['refund']);
         }

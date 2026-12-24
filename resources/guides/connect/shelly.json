@@ -1,0 +1,96 @@
+{
+  "service": "shelly",
+  "need": [
+    "You have a Shelly relay or plug of the second generation or later. It needs no key.",
+    "The device has no password. A device with a password does not work here.",
+    "This box must be on the same home network as the device."
+  ],
+  "provider_steps": [
+    {
+      "text": "Find the device in the list of connected devices of your router. The app or the web page of the router has this list. Open its address in your browser. You see the page of the device.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Check that the page opens without a password. If it asks for one, turn off the authentication in the settings of the device.",
+      "link": "https://shelly-api-docs.shelly.cloud/gen2/General/Authentication/",
+      "link_label": "Read about the password of a Shelly",
+      "copy": null
+    },
+    {
+      "text": "In the app or on the web page of your router, give the device a fixed address. Many routers call this DHCP reservation. Then the address does not change. You can also do this later.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "Address of the device",
+      "where": "Open the app or the web page of your router. The label on the router often names it. Look for the list of connected devices. It shows the address of each device. Type the numbers only, for example 192.168.1.50.",
+      "link": null
+    },
+    "channel": {
+      "label": "Switch number",
+      "where": "Leave this empty for a device with one switch. A device with more switches counts from 0. Its own page lists them.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The device answers, and the switch is there.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Type the numbers only, for example 192.168.1.50. Do not type http://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The device did not answer. Make sure that it is on. Check the address. Make sure that this box is on the same network."
+      },
+      {
+        "match": "401",
+        "say": "The device has a password. The box cannot use a device with a password yet. Remove the password on the page of the device, or do not connect it."
+      },
+      {
+        "match": "403",
+        "say": "The device has a password. The box cannot use a device with a password yet. Remove the password on the page of the device, or do not connect it."
+      },
+      {
+        "match": "404",
+        "say": "The device answers, but it has no switch that this box can use. Check the address and the switch number. The first switch is 0. The device must be a Shelly of the second generation or later."
+      },
+      {
+        "match": "500",
+        "say": "The device does not know that switch number. Type 0 for the first switch, save, and test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Turn the switch on and off. You can do it by voice.",
+    "To press a button by hand, open this connection and press Try it."
+  ],
+  "done_links": [
+    {
+      "text": "Open your devices",
+      "href": "/workspace/devices"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=shelly"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

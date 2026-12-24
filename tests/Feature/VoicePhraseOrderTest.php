@@ -267,6 +267,11 @@ class VoicePhraseOrderTest extends TestCase
             'open machines' => 'navigate',
             'open the display box' => 'navigate',
             'search my mail for invoice' => 'lists',
+            // Lane guide-core: the guide of an outside service. Words that name no service go on.
+            'connect my facebook page' => 'connect',
+            'set up twilio' => 'connect',
+            'link our instagram account' => 'connect',
+            'connect my shoes' => null,
             // Work row W-0545: the person's own room. With no private room in front only these two are taken;
             // "turn the camera off" and "mute the microphone" above stay with the room devices.
             'start my personal room' => 'room',

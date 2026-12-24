@@ -72,6 +72,10 @@ class LevelDuesTest extends TestCase
         // The price of a level is no pay button of the organization.
         $view = $this->actingAs($agent)->getJson('/connections/payments/data?'.http_build_query(['owner_type' => 'organization', 'owner_id' => $org]))->assertOk()->json();
         $this->assertSame([], $view['buttons']);
+        // Lane guide-core: a link from the organization opens the Payments page with the organization selected. Another person sees their own.
+        $holder = fn ($u, $id) => $this->actingAs($u)->get(\App\Http\Controllers\Personal\PaymentsController::hrefFor('organization', $id))->assertOk()->viewData('page')['props']['view']['holder']['type'];
+        $this->assertSame(['organization', 'user'], [$holder($agent, $org), $holder($pat, $org)]);
+        $this->actingAs($agent);
         $this->get('/pay/'.DB::table('payment_buttons')->value('id'))->assertNotFound();
         $this->postJson('/pay/'.DB::table('payment_buttons')->value('id').'/checkout')->assertStatus(422);
 

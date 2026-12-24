@@ -86,6 +86,20 @@ final class PayPalProvider implements PaymentProvider
         return ['key' => $key !== '' ? $key : null, 'signing' => $signing !== '' ? $signing : null, 'mode' => $mode, 'settings' => ['client_id' => $clientId]];
     }
 
+    /** PayPal gives a short access token when the client ID, the client secret and the mode belong together. */
+    public function check(array $account, string $key): array
+    {
+        try {
+            $r = Http::timeout(15)->asForm()->acceptJson()->withBasicAuth((string) ($account['settings']['client_id'] ?? ''), $key)
+                ->post($this->base($account).self::TOKEN_PATH, ['grant_type' => 'client_credentials']);
+        } catch (\Throwable) {
+            return ['ok' => false, 'message' => __('PayPal did not answer. Try again later.')];
+        }
+
+        return $r->successful() && is_string($r->json('access_token')) ? ['ok' => true, 'message' => __('PayPal accepted the app details.')]
+            : ['ok' => false, 'message' => __('PayPal refused the app details. The answer of PayPal is :status.', ['status' => $r->status()])];
+    }
+
     public function checkout(array $account, string $key, array $button, int $amountMinor, string $returnUrl): array
     {
         if ($button['interval'] !== 'once') {

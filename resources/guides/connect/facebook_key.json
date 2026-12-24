@@ -1,0 +1,82 @@
+{
+  "service": "facebook_key",
+  "need": [
+    "A Facebook account that is at least 60 days old.",
+    "To go live from a Page or a professional profile, at least 100 followers.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu.",
+    "You do not need an app at Meta."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the live page of Facebook and sign in.",
+      "link": "https://www.facebook.com/live/create",
+      "link_label": "Open Facebook Live",
+      "copy": null
+    },
+    {
+      "text": "In the left menu, choose \"Choose where to post\". Choose your Page or your profile.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose \"Go live\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Under \"Select a video source\", choose \"Streaming software\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open \"Advanced Settings\" and turn on \"Persistent stream key\". Then you can use the same key each time.",
+      "link": "https://www.facebook.com/help/587160588142067",
+      "link_label": "Read the Facebook help page",
+      "copy": null
+    },
+    {
+      "text": "Copy the \"Stream key\". You do not need the \"Server URL\". Statecraft knows it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "secret": {
+      "label": "Stream key",
+      "where": "The live page of Facebook shows it after you choose \"Streaming software\". Do not show this key to other people.",
+      "link": "https://www.facebook.com/live/create"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The key is saved. A stream key has no test without a stream. Your first broadcast is the test.",
+    "errors": [
+      {
+        "match": "not written right",
+        "say": "The stream key is not complete, or it has a space in it. Copy it again from Facebook and save it."
+      }
+    ]
+  },
+  "done": [
+    "Send a live room to Facebook. Open your room, join the call, choose \"Broadcast this room\" and choose Facebook.",
+    "Then open the live page of Facebook and wait for the picture. Choose \"Go live now\". Other people see nothing before you do this."
+  ],
+  "done_links": [
+    {
+      "text": "Open your live room",
+      "href": "/civic/rooms/mine"
+    },
+    {
+      "text": "Start the guide for a first broadcast",
+      "href": "/flows/first-broadcast"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The organization owns the key. An officer of the organization adds it. Take the key from the Page of the organization, not from your own profile."
+  }
+}

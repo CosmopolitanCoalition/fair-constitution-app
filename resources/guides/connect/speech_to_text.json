@@ -1,0 +1,95 @@
+{
+  "service": "speech_to_text",
+  "need": [
+    "You can do without this. With no account, the box uses its own speech to text.",
+    "An account at a service with the OpenAI audio interface, with a way to pay. This guide uses OpenAI."
+  ],
+  "provider_steps": [
+    {
+      "text": "Look up the name of the model. OpenAI stops whisper-1 on 26 February 2027.",
+      "link": "https://developers.openai.com/api/docs/guides/speech-to-text",
+      "link_label": "Open the list of speech models",
+      "copy": null
+    },
+    {
+      "text": "Copy this address and write it down. It is the Endpoint in the next step.",
+      "link": null,
+      "link_label": null,
+      "copy": "https://api.openai.com/v1"
+    },
+    {
+      "text": "Sign in at OpenAI. Create a new secret key. OpenAI can ask for a mobile number for the first key.",
+      "link": "https://platform.openai.com/api-keys",
+      "link_label": "Open the API keys page",
+      "copy": null
+    },
+    {
+      "text": "Copy the key now. OpenAI shows it one time. Leave its window open until you have saved the key in this guide.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "endpoint": {
+      "label": "Endpoint",
+      "where": "For OpenAI, type https://api.openai.com/v1.",
+      "link": null
+    },
+    "model": {
+      "label": "Model name",
+      "where": "For OpenAI, type whisper-1. It works until 26 February 2027. The OpenAI guide names the models.",
+      "link": "https://developers.openai.com/api/docs/guides/speech-to-text"
+    },
+    "secret": {
+      "label": "API key",
+      "where": "The API keys page of OpenAI shows it one time, when you create it.",
+      "link": "https://platform.openai.com/api-keys"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The service answered and accepted the key. This test does not check the model name.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "The service did not accept the key. Create a new key and paste it."
+      },
+      {
+        "match": "403",
+        "say": "The service gave no access with this key. Check the permissions of the key at the service."
+      },
+      {
+        "match": "404",
+        "say": "The service does not know this address. The Endpoint must end with /v1."
+      },
+      {
+        "match": "429",
+        "say": "The account has no credit, or it is at its limit. Look at the billing page of the service."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The service did not answer. Check the Endpoint and the internet connection of this box."
+      }
+    ]
+  },
+  "done": [
+    "One step is left. On the page Keys and vault, tick Use my speech to text account.",
+    "Then the box can use this account for the transcript of a public meeting.",
+    "The audio of a private room does not go to it unless you allow that on the same page."
+  ],
+  "done_links": [
+    {
+      "text": "Turn on the account",
+      "href": "/connections#cns-transcript-services"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "This service is not offered to an organization. On the page Keys and vault you can offer your account to a community of yours."
+  }
+}

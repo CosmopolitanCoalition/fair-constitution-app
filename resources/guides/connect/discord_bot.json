@@ -1,0 +1,123 @@
+{
+  "service": "discord_bot",
+  "need": [
+    "A Discord account.",
+    "The right \"Manage Server\" on the Discord server, to add the bot."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the form for a new application at Discord and sign in. Enter a name and press \"Create\".",
+      "link": "https://discord.com/developers/applications?new_application=true",
+      "link_label": "Open the form for a new application",
+      "copy": null
+    },
+    {
+      "text": "In the menu of the application, press \"Installation\". At \"Install Link\", choose \"Discord Provided Link\". Under \"Default Install Settings\", at \"Guild Install\", add the scope \"bot\".",
+      "link": "https://docs.discord.com/developers/quick-start/getting-started",
+      "link_label": "Read the help of Discord",
+      "copy": null
+    },
+    {
+      "text": "A menu \"Permissions\" comes under the scope. In it, choose \"Send Messages\", \"View Channels\" and \"Attach Files\". For the roles of member levels, also choose \"Manage Roles\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Save the changes when the page asks for it. Copy the link under \"Install Link\" and open it in a new tab. Choose \"Add to server\", then your server.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Only for the roles of member levels: in Discord, open \"Server Settings\", then \"Roles\". Pull the role of the bot above each role it must give.",
+      "link": "https://docs.discord.com/developers/topics/permissions",
+      "link_label": "Read how roles work at Discord",
+      "copy": null
+    },
+    {
+      "text": "Go back to your application at Discord. In its menu, press \"Bot\". Under \"Token\", press \"Reset Token\". Copy the token at once and paste it in the next step. Discord shows it only once.",
+      "link": "https://discord.com/developers/applications",
+      "link_label": "Open my applications at Discord",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "secret": {
+      "label": "Token",
+      "where": "On the page \"Bot\" of your application, under \"Token\". Press \"Reset Token\" to see a new one.",
+      "link": "https://discord.com/developers/applications"
+    }
+  },
+  "choose": [
+    {
+      "field": "server_id",
+      "action": "guilds",
+      "id": "*.id",
+      "name": "*.name",
+      "prompt": "Which server does the bot post to?",
+      "fallback_where": "In Discord, open \"User Settings\", then \"Advanced\", and turn on \"Developer Mode\". Press the picture of the server with the right mouse button. On a phone, press and hold it. Choose \"Copy Server ID\".",
+      "fallback_link": "https://support.discord.com/hc/en-us/articles/206346498"
+    },
+    {
+      "field": "channel_id",
+      "action": "channels",
+      "id": "*.id",
+      "name": "*.name",
+      "prompt": "Which text channel does the bot post to?",
+      "fallback_where": "In Discord, open \"User Settings\", then \"Advanced\", and turn on \"Developer Mode\". Press the channel with the right mouse button. On a phone, press and hold it. Choose \"Copy Channel ID\".",
+      "fallback_link": "https://support.discord.com/hc/en-us/articles/206346498",
+      "only": {
+        "path": "*.type",
+        "is": [
+          0,
+          5
+        ]
+      }
+    }
+  ],
+  "test": {
+    "ok": "Discord answered. The bot is connected.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "Discord refused the token. On the page \"Bot\", press \"Reset Token\". Copy the new token and paste it."
+      },
+      {
+        "match": "403",
+        "say": "The bot has no access. Open the \"Install Link\" of your application again and add the bot to your server. Give it the permissions \"View Channels\" and \"Send Messages\"."
+      },
+      {
+        "match": "404",
+        "say": "The bot is not on this server, or the server does not exist. Add the bot to the server, then choose the server again."
+      },
+      {
+        "match": "429",
+        "say": "Discord received too many calls. Wait a minute and test again."
+      },
+      {
+        "match": "did not answer",
+        "say": "Discord did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "Your bot can publish posts and files in the channel you chose.",
+    "A post can also name another channel.",
+    "A bot of an organization can give a member the role of their level."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    },
+    {
+      "text": "Link levels to Discord roles",
+      "href": "/organizations/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "For the roles of member levels, tick \"Give and take roles\" in the step \"What it may be used for\". Then open \"Discord roles of the levels\" on the page \"My organizations\". There you choose the server and the role of each level by name."
+  }
+}

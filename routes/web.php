@@ -579,6 +579,8 @@ Route::middleware('auth')->prefix('organizations/{organization}/accounts')->grou
     Route::delete('/{account}', [$oac, 'destroy'])->whereUuid(['organization', 'account'])->middleware('throttle:20,1,oac-save')->name('organizations.accounts.destroy');
     Route::post('/{account}/check', [$oac, 'check'])->whereUuid(['organization', 'account'])->middleware('throttle:20,1,oac-check')->name('organizations.accounts.check');
     Route::get('/{account}/log', [$oac, 'log'])->whereUuid(['organization', 'account'])->middleware('throttle:60,1,oac-log')->name('organizations.accounts.log');
+    // Lane guide-core: the lists of the guided setup (Pages, channels), read through the organization's own account.
+    Route::get('/{account}/choices', [$oac, 'choices'])->whereUuid(['organization', 'account'])->middleware('throttle:60,1,oac-choices')->name('organizations.accounts.choices');
 });
 // Lane body-homes (W-0624): the menu entries of a person's households and organizations, and the parts their home pages add.
 Route::middleware('auth')->group(function () {
@@ -625,6 +627,7 @@ Route::middleware('auth')->group(function () {
     // W-1106: a Discord role given and taken with a membership level.
     $dr = \App\Http\Controllers\Organizations\OrgDiscordRolesController::class;
     Route::get('/organizations/{organization}/discord-roles', [$dr, 'show'])->whereUuid('organization')->middleware('throttle:120,1,org-discord')->name('organizations.discord-roles');
+    Route::get('/organizations/{organization}/discord-roles/choices', [$dr, 'choices'])->whereUuid('organization')->middleware('throttle:60,1,org-discord-choices')->name('organizations.discord-roles.choices');
     Route::put('/organizations/{organization}/discord-roles/me', [$dr, 'mine'])->whereUuid('organization')->middleware('throttle:20,1,org-discord-save')->name('organizations.discord-roles.mine');
     Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
     Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
@@ -949,6 +952,7 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::get('/services', [$sv, 'show'])->name('connections.services');
     Route::get('/services/home_assistant/entities', [$sv, 'entities'])->middleware('throttle:30,1,jv-ha-entities')->name('connections.services.entities');
     Route::get('/services/{provider}/setup', [$sv, 'setup'])->name('connections.services.setup');
+    Route::get('/services/{provider}/setup/choices', [$sv, 'choices'])->middleware('throttle:60,1,jv-guide-choices')->name('connections.services.setup.choices');
     Route::get('/services/{provider}/oauth/start', [$sv, 'oauthStart'])->middleware('throttle:20,1,jv-oauth-start')->name('connections.services.oauth.start');
     Route::get('/services/{provider}/oauth/callback', [$sv, 'oauthCallback'])->middleware('throttle:20,1,jv-oauth-callback')->name('connections.services.oauth.callback');
     Route::post('/services/{provider}/run/{action}', [$sv, 'run'])->middleware('throttle:30,1,jv-connector-run')->name('connections.services.run');
@@ -1008,6 +1012,7 @@ Route::middleware('auth')->prefix('connections/payments')->group(function () {
     Route::post('/handles/{handle}/audience', [$pc, 'handleAudience'])->whereUuid('handle')->middleware('throttle:30,1,jv-pay-handle-aud')->name('connections.payments.handles.audience');
     Route::delete('/handles/{handle}', [$pc, 'removeHandle'])->whereUuid('handle')->name('connections.payments.handles.remove');
     Route::put('/accounts/{provider}', [$pc, 'saveAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-account')->name('connections.payments.accounts.save');
+    Route::post('/accounts/{provider}/check', [$pc, 'checkAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-check')->name('connections.payments.accounts.check');
     Route::delete('/accounts/{account}', [$pc, 'removeAccount'])->whereUuid('account')->name('connections.payments.accounts.remove');
     Route::post('/buttons', [$pc, 'addButton'])->middleware('throttle:30,1,jv-pay-button')->name('connections.payments.buttons.add');
     Route::post('/buttons/{button}', [$pc, 'changeButton'])->whereUuid('button')->middleware('throttle:30,1,jv-pay-button-change')->name('connections.payments.buttons.change');

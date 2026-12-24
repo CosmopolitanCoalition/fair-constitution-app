@@ -67,6 +67,18 @@ final class OrgKeyServices
         return null;
     }
 
+    /** The id of a key service by the provider it is stored as, or null. */
+    public static function idOf(string $provider): ?string
+    {
+        foreach (self::ALL as $s) {
+            if ($s['provider'] === $provider) {
+                return $s['id'];
+            }
+        }
+
+        return null;
+    }
+
     /** The shown name of a key service by the provider it is stored as, or null. */
     public static function nameOf(string $provider): ?string
     {

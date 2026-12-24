@@ -185,6 +185,9 @@ class PaymentRefundsAndStopsTest extends TestCase
         [$pat] = $this->payer($org, 'pat@example.org', $level['Friend']);
         $this->assertSame(['status' => 'accepted', 'words' => 'A payment of 30.00 USD arrived. It is on the list of the payment reports.'], $run($agent, 'keys.paytest'));
         $this->assertSame('refused', $run($agent, 'keys.paytest', 'gift')['status'], 'a payment of another kind is no answer');
+        // Fault F6: the return of the payer makes a report too. The guide says when no signed notice arrived.
+        DB::table('payment_accounts')->update(['notice_at' => null]);
+        $this->assertStringContainsString('But no payment notice of the provider arrived yet.', $run($agent, 'keys.paytest')['words']);
         $this->assertSame(['refused', null], [$run($pat, 'keys.paytest')['status'], $run($pat, 'keys.provider')['page']]);
     }
 }

@@ -1,0 +1,124 @@
+{
+  "service": "local_model",
+  "need": [
+    "A computer on your network that stays on, with Ollama and one model.",
+    "This box must reach that computer on the network.",
+    "You need no account and no key."
+  ],
+  "provider_steps": [
+    {
+      "text": "On that computer, download Ollama and install it.",
+      "link": "https://ollama.com/download",
+      "link_label": "Open the Ollama download page",
+      "copy": null
+    },
+    {
+      "text": "Choose a model. A small model needs less memory.",
+      "link": "https://ollama.com/search",
+      "link_label": "Open the list of models",
+      "copy": null
+    },
+    {
+      "text": "Open the Terminal of that computer. Type this command, then a space and the name of the model. For example ollama pull gemma4:e2b.",
+      "link": "https://docs.ollama.com/quickstart",
+      "link_label": "Open the Ollama guide for this step",
+      "copy": "ollama pull"
+    },
+    {
+      "text": "Then type this command in the same Terminal. It shows the exact name of each model.",
+      "link": null,
+      "link_label": null,
+      "copy": "ollama list"
+    },
+    {
+      "text": "Ollama answers only its own computer at first. On Windows, quit Ollama from the task bar. Then open Settings and search for environment variables. Press Edit environment variables for your account.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Make a new variable with this name.",
+      "link": null,
+      "link_label": null,
+      "copy": "OLLAMA_HOST"
+    },
+    {
+      "text": "Give the variable this value and press OK. Then start Ollama again.",
+      "link": null,
+      "link_label": null,
+      "copy": "0.0.0.0:11434"
+    },
+    {
+      "text": "For Linux and Mac, follow the Ollama page.",
+      "link": "https://docs.ollama.com/faq",
+      "link_label": "Open the steps for Linux and Mac",
+      "copy": null
+    },
+    {
+      "text": "Find the network address of that computer. On Windows, open Settings, then Network & internet, then your network. It shows as IPv4 address. Write it down.",
+      "link": "https://support.microsoft.com/en-us/windows/find-your-ip-address-in-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": null
+    },
+    {
+      "text": "Do this only on your own network. Ollama asks for no password. Every person on that network can use it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "endpoint": {
+      "label": "Endpoint",
+      "where": "Type http://, then the network address of that computer, then :11434/v1. For example http://192.168.1.50:11434/v1. Do not type localhost.",
+      "link": null
+    },
+    "model": {
+      "label": "Model name",
+      "where": "The command ollama list shows it. Write it in the same way.",
+      "link": null
+    },
+    "vision": {
+      "label": "Can this model see pictures? Type yes or no",
+      "where": "You can leave this empty. Type yes only when the page of the model says that it reads pictures.",
+      "link": null
+    },
+    "context": {
+      "label": "Context size of this model in tokens",
+      "where": "You can leave this empty. Ollama uses 4096 when you set no other size.",
+      "link": "https://docs.ollama.com/faq"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The model server answered. This test does not check the model name. Ask the assistant one question to check it.",
+    "errors": [
+      {
+        "match": "404",
+        "say": "The model server does not know this address. The Endpoint must end with /v1."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The computer with the model did not answer. Check that Ollama runs and that OLLAMA_HOST is set. Check that no firewall stops port 11434. Use the network address, not localhost."
+      }
+    ]
+  },
+  "done": [
+    "Say to the assistant: use the local model.",
+    "Your questions then stay on your network."
+  ],
+  "done_links": [
+    {
+      "text": "Choose which model answers first",
+      "href": "/assistant-keys"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "This service is not offered to an organization."
+  }
+}

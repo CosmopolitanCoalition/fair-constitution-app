@@ -1,0 +1,162 @@
+{
+  "service": "google",
+  "need": [
+    "A Google account.",
+    "A project in the Google Cloud console. A project is free. You make one on the way.",
+    "A computer, if you have one. The Google pages are easier on a computer than on a phone."
+  ],
+  "provider_steps": [
+    {
+      "text": "Turn on the Google Calendar API. Pick a project or make one when Google asks. Then press Enable. Use this project in every step below. Its name is at the top of each page.",
+      "link": "https://console.cloud.google.com/apis/enableflow;apiid=calendar-json.googleapis.com",
+      "link_label": "Open the Calendar API page",
+      "copy": null
+    },
+    {
+      "text": "Turn on the People API in the same project. It gives your contacts. Press Enable.",
+      "link": "https://console.cloud.google.com/apis/enableflow;apiid=people.googleapis.com",
+      "link_label": "Open the People API page",
+      "copy": null
+    },
+    {
+      "text": "Turn on the Gmail API in the same project. Press Enable.",
+      "link": "https://console.cloud.google.com/apis/enableflow;apiid=gmail.googleapis.com",
+      "link_label": "Open the Gmail API page",
+      "copy": null
+    },
+    {
+      "text": "Name the app. If you see Google Auth platform not configured yet, press Get Started. Fill in App name and User support email. Press Next.",
+      "link": "https://console.developers.google.com/auth/branding",
+      "link_label": "Open the Branding page",
+      "copy": null
+    },
+    {
+      "text": "Under Audience, choose External for a normal Gmail account. Press Next. Fill in your email address and press Next. Read the policy. If you agree, tick the box and press Continue, then Create.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Under Test users, press Add users. Type the Gmail address you want to connect. Press Save.",
+      "link": "https://console.developers.google.com/auth/audience",
+      "link_label": "Open the Audience page",
+      "copy": null
+    },
+    {
+      "text": "Press Add or Remove Scopes. Copy these five permissions. Paste them in the box under Manually add scopes. Press Add to table, then Update, then Save.",
+      "link": "https://console.developers.google.com/auth/scopes",
+      "link_label": "Open the Data Access page",
+      "copy": "openid,email,https://www.googleapis.com/auth/calendar.readonly,https://www.googleapis.com/auth/contacts.readonly,https://www.googleapis.com/auth/gmail.readonly"
+    },
+    {
+      "text": "Press Create Client. At Application type, choose Web application. At Name, type a name you will know, for example Statecraft.",
+      "link": "https://console.developers.google.com/auth/clients",
+      "link_label": "Open the Clients page",
+      "copy": null
+    },
+    {
+      "text": "Under Authorized redirect URIs, press Add URI. Paste this address with no space at its end.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Press Create. A window shows the Client ID and the Client secret. Keep it open. Google shows the full secret only one time.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "You sign in later in this guide. Google then says that it has not verified this app. It is your own app. Press Continue. If you see no Continue, press Advanced, then the line that opens your app.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "The window after Create shows it. Later, open your client on the Clients page.",
+      "link": "https://console.developers.google.com/auth/clients"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "Only the window after Create shows it. If you lost it, open your client on the Clients page and press Add Secret.",
+      "link": "https://console.developers.google.com/auth/clients"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Your Google account answered. The box can read your calendar, your contacts and your Gmail inbox.",
+    "errors": [
+      {
+        "match": "redirect_uri_mismatch",
+        "say": "The return address at Google is not the same as the address of this box. Copy the return address again. Paste it under Authorized redirect URIs of your client. Google can take from 5 minutes to a few hours to use the change."
+      },
+      {
+        "match": "admin_policy_enforced",
+        "say": "The administrator of this Google Workspace does not allow the app. Ask the administrator to allow it, or use a different account."
+      },
+      {
+        "match": "org_internal",
+        "say": "The app accepts only accounts of its own organization. On the Audience page, choose External."
+      },
+      {
+        "match": "access_denied",
+        "say": "Google gave no access. Sign in again and allow every permission. If Google refuses the account, add its address under Test users on the Audience page."
+      },
+      {
+        "match": "invalid_client",
+        "say": "The Client ID or the Client secret is wrong. Copy both again. If you lost the secret, press Add Secret at your client."
+      },
+      {
+        "match": "invalid_grant",
+        "say": "The sign-in ended. Sign in again. While the app is in testing, Google ends each sign-in after seven days. The button Publish app on the Audience page stops this."
+      },
+      {
+        "match": "refused the request",
+        "say": "Google refused the sign-in. The Client secret can be wrong. Press Add Secret at your client, paste the new secret, save, and sign in again."
+      },
+      {
+        "match": "ended the connection",
+        "say": "No account is signed in, or Google ended the sign-in. Sign in again. While the app is in testing, Google ends each sign-in after seven days."
+      },
+      {
+        "match": "401",
+        "say": "Google ended the sign-in. Sign in again."
+      },
+      {
+        "match": "403",
+        "say": "Google gave no access to one of the three services. Check that the Calendar API, the People API and the Gmail API are on in the same project. Then sign in again and allow every permission."
+      },
+      {
+        "match": "did not answer",
+        "say": "Google did not answer. Check that this box has a connection to the internet. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Your Google calendar and contacts show on this box, read only.",
+    "Your Gmail inbox shows on this box, read only.",
+    "The box copies them again every half hour.",
+    "You can add a second Google account with the same app. Add its address under Test users first."
+  ],
+  "done_links": [
+    {
+      "text": "Open your calendar",
+      "href": "/workspace/calendar"
+    },
+    {
+      "text": "Open your inbox",
+      "href": "/workspace/inbox"
+    },
+    {
+      "text": "Add a second account",
+      "href": "/connections/services?open=google"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The organization can sign in to its Google account and test it. No page copies its calendar, contacts or mail yet. To read them on this box, connect the account as your own."
+  }
+}

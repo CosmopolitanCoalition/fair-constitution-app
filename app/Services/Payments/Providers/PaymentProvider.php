@@ -29,6 +29,14 @@ interface PaymentProvider
     public function clean(array $in, bool $first, array $old): array|string;
 
     /**
+     * One read call that shows whether the provider accepts the key. It changes nothing and moves no money.
+     * The answer never holds a part of the key.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function check(array $account, string $key): array;
+
+    /**
      * Ask the provider for a hosted checkout page.
      *
      * @param  array{id: string, name: string, currency: string, interval: string, subject?: ?string}  $button  subject: the membership a dues payment is for
