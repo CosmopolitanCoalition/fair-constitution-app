@@ -60,7 +60,7 @@ final class OpenElections
             };
             $href = self::PAGE.'/'.$e->id;
             $time = PersonPlaces::when($at, $zone);
-            $lines[] = '- '.$rank[(string) $e->jurisdiction_id]['name'].', '.Election::kindLabel((string) $e->kind).'. '.$stage.'. '
+            $lines[] = '- '.$rank[(string) $e->jurisdiction_id]['name'].', '.__(Election::kindLabel((string) $e->kind)).'. '.$stage.'. '
                 .($time !== null ? $verb.' '.$time.'.' : __('No closing time is set.')).' Page: '.$href;
             $data[] = ['id' => (string) $e->id, 'jurisdiction_id' => (string) $e->jurisdiction_id, 'status' => (string) $e->status,
                 'phase' => ElectionController::phase((string) $e->status), 'target_at' => PersonPlaces::iso($at), 'href' => $href];

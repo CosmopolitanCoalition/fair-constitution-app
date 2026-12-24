@@ -262,7 +262,7 @@ class MyRecordController extends Controller
         $seats = $candidacy->race?->seats;
 
         $kindLabel = $kind !== null
-            ? __(':kind election', ['kind' => str_replace('_', ' ', $kind)])
+            ? __(\App\Models\Election::kindLabel($kind))
             : __('election');
 
         $seatLabel = null;

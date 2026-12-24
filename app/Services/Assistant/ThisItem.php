@@ -489,7 +489,7 @@ class ThisItem
     {
         $place = $this->placeName((string) $e->jurisdiction_id);
 
-        return ucfirst(Election::kindLabel((string) $e->kind)).($place !== '' ? ' in '.$place : '');
+        return __(ucfirst(Election::kindLabel((string) $e->kind))).($place !== '' ? ' in '.$place : '');
     }
 
     /** @return list<string> */

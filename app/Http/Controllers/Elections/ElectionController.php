@@ -263,7 +263,7 @@ class ElectionController extends Controller
             'election' => [
                 'id' => (string) $model->id,
                 'kind' => $model->kind,
-                'kind_label' => Election::kindLabel($model->kind),
+                'kind_label' => __(Election::kindLabel($model->kind)),
                 'status' => $model->status,
                 'phase' => $phase,
                 'certSubStep' => self::certSubStep($model->status),
