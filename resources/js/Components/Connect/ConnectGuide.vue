@@ -79,10 +79,12 @@ function next() { tick(); go(at.value + 1); }
 /* ---- The first question. Another answer than the saved one needs another app, so the values start empty. */
 const answerTo = ref(picks[props.guide.ask?.field] || (props.guide.saved ? props.guide.ask?.value : '') || '');
 function useAnswer() {
+    const before = g.value;
     picks[props.guide.ask.field] = answerTo.value;
-    if (g.value.moved) {
+    if (g.value.ask.answer !== before.ask.answer) {
+        // The steps at the provider are other steps. Back at the saved answer, the saved values stand there again.
         ticks.value = ticks.value.filter((id) => id === 'owner');
-        for (const f of g.value.fields) values[f.key] = '';
+        for (const f of g.value.fields) values[f.key] = f.secret ? '' : (f.value ?? '');
     }
     next();
 }

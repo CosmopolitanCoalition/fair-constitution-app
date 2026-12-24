@@ -90,12 +90,13 @@ class PostAccounts
                 ->whereNotIn('kind', [CredentialAccess::ASSET_KIND, CredentialAccess::ORG_ACCOUNT_KIND])->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'provider']);
             foreach ($rows as $row) {
                 // Lane platform-posts (W-0643): a Discord bot or webhook posts to Discord.
-                $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf(Integrations::base((string) ($row->provider ?? '')));
+                $service = Integrations::base((string) ($row->provider ?? ''));
+                $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf($service);
                 if (! in_array($platform, $platforms, true)) {
                     continue;
                 }
                 $out[] = ['kind' => 'credential', 'ref' => (string) $row->id, 'platform' => $platform, 'label' => (string) $row->name.' · '.$this->rules->name($platform),
-                    'service' => 'credential', 'name' => (string) $row->name, 'config' => [], 'person' => ''];
+                    'service' => $platform === 'discord' ? $service : $platform, 'name' => (string) $row->name, 'config' => [], 'person' => ''];
             }
         }
 
@@ -108,6 +109,7 @@ class PostAccounts
         if ($kind === null || $ref === null) {
             return null;
         }
+
         return self::pick($this->accounts($ownerType, $ownerId), $kind, $ref);
     }
 

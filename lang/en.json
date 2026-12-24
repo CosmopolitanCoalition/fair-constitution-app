@@ -160,6 +160,7 @@
     ":kind: :reason · :citation": ":kind: :reason · :citation",
     ":kind_words did not run in the last :hours hours.": ":kind_words did not run in the last :hours hours.",
     ":label (claimed)": ":label (claimed)",
+    ":label is not one of the ways of this service.": ":label is not one of the ways of this service.",
     ":label is required.": ":label is required.",
     ":label must be a number.": ":label must be a number.",
     ":label must be a web address that starts with https://.": ":label must be a web address that starts with https://.",

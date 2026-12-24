@@ -221,9 +221,13 @@ class ServicesController extends Controller
             abort_if($f['required'] && $v === '', 422, __(':label is required.', ['label' => $f['label']]));
             if ($v !== '') {
                 abort_if(in_array($f['key'], ['base_url', 'endpoint'], true) && ! Integrations::safeUrl($v), 422, __('That address is not allowed.'));
+                $why = \App\Services\Organizations\OrgKeyServices::formProblem($f['form'] ?? null, $v, (string) $f['label']);
+                abort_if($why !== null, 422, (string) $why);
                 $config[$f['key']] = mb_substr($v, 0, 300);
             }
         }
+        $config = \App\Services\Integrations\OAuthAccounts::fitMode($provider, $config);
+        abort_if(is_string($config), 422, is_string($config) ? $config : '');
         $secretId = $d['secret_id'] ?? null;
         if ($p['secret'] !== null && trim((string) ($d['secret_value'] ?? '')) !== '') {
             // The person pasted the key on the service's own card. It goes into their vault under the service's name, and this card uses it.

@@ -134,14 +134,20 @@ async function check() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 
+const refusedAt = ref(null); // the post whose button was refused: its row says why, because the top of the page can be out of sight
 async function act(p, what) {
-    busy.value = true; error.value = ''; notice.value = ''; problems.value = [];
+    busy.value = true; refusedAt.value = null; error.value = ''; notice.value = ''; problems.value = [];
     try {
         await call(`/workspace/posts/${p.id}/${what}`, 'POST', what === 'approve' && p.goes_to ? { goes_to: p.goes_to } : {});
         notice.value = t(`c_personal.opq_done_${what}`);
         if (editing.value === p.id) startNew();
         await load();
-    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+    } catch (e) {
+        // The post, or the place it goes to, can have changed. The person reads it as it is now, beside the reason.
+        await load();
+        error.value = e.message;
+        refusedAt.value = p.id;
+    } finally { busy.value = false; }
 }
 
 async function loadItems() {
@@ -332,6 +338,7 @@ async function resetRules(p) {
                             <span v-if="p.approved_at" class="frame-row-s">{{ t('c_personal.opq_approved_by', { name: p.approved_by_name || t('c_personal.opq_someone'), time: timeText(p.approved_at) }) }}</span>
                             <a v-if="p.state === 'sent' && p.outside_url" :href="p.outside_url" rel="noopener noreferrer" target="_blank">{{ t('c_personal.opq_sent_view') }}</a>
                             <span v-if="p.failure" class="field-error">{{ p.failure }}</span>
+                            <span v-if="error && refusedAt === p.id" class="field-error">{{ error }}</span>
                             <ul v-if="p.problems.length && p.state !== 'approved'" class="field-error opq-problems">
                                 <li v-for="(x, i) in p.problems" :key="i">{{ x }}</li>
                             </ul>

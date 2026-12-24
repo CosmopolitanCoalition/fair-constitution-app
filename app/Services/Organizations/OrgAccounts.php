@@ -298,8 +298,16 @@ class OrgAccounts
                 return ['ok' => false, 'code' => 422, 'message' => __('Fill in: :field.', ['field' => ($f['label'] ?? $key)])];
             }
             if ($value !== '') {
+                $why = OrgKeyServices::formProblem($f['form'] ?? null, $value, (string) ($f['label'] ?? $key));
+                if ($why !== null) {
+                    return ['ok' => false, 'code' => 422, 'message' => $why];
+                }
                 $clean[$key] = mb_substr($value, 0, 300);
             }
+        }
+        $clean = OAuthAccounts::fitMode($service, $clean);
+        if (is_string($clean)) {
+            return ['ok' => false, 'code' => 422, 'message' => $clean];
         }
         if (OAuthAccounts::spec($service, $clean) === null) {
             return ['ok' => false, 'code' => 422, 'message' => __('The settings do not make a safe sign-in address.')];
@@ -563,6 +571,10 @@ class OrgAccounts
             }
 
             return ['config' => $clean, 'seal' => $secret === '' ? null : ['secret' => $secret], 'again' => false];
+        }
+        $clean = OAuthAccounts::fitMode((string) $row->provider, $clean);
+        if (is_string($clean)) {
+            return $clean;
         }
         $spec = OAuthAccounts::spec((string) $row->provider, $clean);
         if ($spec === null) {

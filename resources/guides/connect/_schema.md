@@ -31,7 +31,7 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 `{ "field": "post_as", "prompt": "...", "options": [{ "value": "page", "label": "...", "text": "...", "need": [...], "done": [...] }] }`
 
 - Use it when the answer changes the app or the permissions. `linkedin.json` is the example.
-- `field` is a setting of the service. The values are the ways in `oauth.modes` of the connector file. The first option is the way with no `modes` entry.
+- `field` is a setting of the service. The values are the ways in `oauth.modes` of the connector file. The first option is the way with no `modes` entry. `oauth.modes.first` names it. Any other word is refused at the save.
 - `need` and `done` of the option stand before the common texts.
 - A provider step or a choice with `"for": "page"` shows only for that answer.
 - Another answer later means another app. The guide then asks for the values and the sign-in again.

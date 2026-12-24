@@ -68,7 +68,7 @@ final class PostDestinations
                 ? __('This goes out in the Telegram channel or chat :name.', ['name' => $field('chat')])
                 : __('This goes out in the Telegram channel or chat that the post names. It names none yet.'),
             'discord_bot' => match (true) {
-                $field('channel') !== '' => __('This goes out in the Discord channel with the number :name.', ['name' => $field('channel')]),
+                $field('channel') !== '' && $field('channel') !== self::digits($c, 'channel_id') => __('This goes out in the Discord channel with the number :name.', ['name' => $field('channel')]),
                 self::digits($c, 'channel_id') !== '' => __('This goes out in the Discord channel :name.', ['name' => self::chosen($c, 'channel_id')]),
                 default => __('This goes out in the Discord channel that the post names. It names none yet.'),
             },

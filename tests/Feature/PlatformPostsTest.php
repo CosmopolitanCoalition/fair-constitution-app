@@ -566,6 +566,7 @@ class PlatformPostsTest extends TestCase
         }
         $this->assertSame('This goes out in the Reddit community r/choirs. It uses the Reddit account ann.', $say('reddit', ['_account' => 'ann'], ['subreddit' => 'r/choirs']));
         $this->assertSame('This goes out in the Telegram channel or chat @choir.', $say('telegram', [], ['chat' => '@choir']));
+        $this->assertSame('This goes out in the Discord channel news.', $say('discord_bot', ['channel_id' => '7', '_names' => ['channel_id' => 'news']], ['channel' => '7']), 'the chosen channel, written in the post too, keeps its name');
         $this->assertSame('This goes out in the Discord channel with the number 8.', $say('discord_bot', ['channel_id' => '7'], ['channel' => '8']));
     }
 

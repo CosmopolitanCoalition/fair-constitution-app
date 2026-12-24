@@ -71,6 +71,28 @@ class OAuthAccounts
         return is_array($modes[$set] ?? null) ? $set : null;
     }
 
+    /**
+     * The settings of a service with more than one way, made fit for the way they name. A thing that belongs to
+     * the other way (the Page of an account that posts on a profile) goes. A way that does not exist is refused in
+     * one sentence, so it never means a profile without a word.
+     *
+     * @return array<string, mixed>|string
+     */
+    public static function fitMode(string $provider, array $config): array|string
+    {
+        $p = Integrations::provider($provider);
+        $modes = $p['oauth']['modes'] ?? null;
+        if (! is_array($modes) || self::mode($provider, $config) !== null) {
+            return $config;
+        }
+        if (! in_array(strtolower(trim((string) ($config[$modes['field']] ?? ''))), ['', $modes['first']], true)) {
+            return __(':label is not one of the ways of this service.', ['label' => collect($p['fields'])->firstWhere('key', $modes['field'])['label'] ?? $modes['field']]);
+        }
+        unset($config[$modes['implied_by']]);
+
+        return $config;
+    }
+
     public static function redirectUri(string $provider): string
     {
         return url('/connections/services/'.Integrations::base($provider).'/oauth/callback');
@@ -207,7 +229,7 @@ class OAuthAccounts
                     continue;
                 }
                 $known = $who['id'];
-                DB::table('user_integrations')->where('id', $row->id)->update(['config' => json_encode($config + ['_account_id' => $who['id'], '_account' => $who['name']])]);
+                DB::table('user_integrations')->where('id', $row->id)->update(['config' => json_encode($config + ['_account_id' => $who['id']] + array_filter(['_account' => $who['name']]))]);
             }
             if (hash_equals((string) $known, $accountId)) {
                 return (string) ($config['_label'] ?? Integrations::provider((string) $row->provider)['name'] ?? $row->provider);

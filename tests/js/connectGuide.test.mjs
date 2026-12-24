@@ -250,6 +250,26 @@ test('the person chooses a LinkedIn Page first, reads the steps for a Page, and 
     assert.deepEqual(m.errors, []);
 });
 
+test('a change of the answer clears the values of the other app, and the way back brings the saved ones', async () => {
+    const { m, press, submit } = await page(linkedin({ saved: true }), () => ({ http: 204, body: null }));
+    const choose = async (way) => {
+        const radio = m.find((n) => n.tag === 'input' && n.props.value === way)[0];
+        (radio.props['onUpdate:modelValue'] || radio.props.onChange)(way);
+        await submit();
+    };
+    const go = async (label) => { m.find((n) => n.tag === 'button' && deep(n).includes(label))[0].props.onClick(); await new Promise((r) => setTimeout(r, 5)); };
+    const shown = () => cg.keptDraft(linkedin()).client_id;
+    await go('Where posts go');
+    await choose('page');
+    await press('Next'); await press('I did these steps');
+    assert.equal(shown(), '');
+    await go('Where posts go');
+    await choose('profile');
+    await go('Bring the values back');
+    assert.equal(shown(), 'old');
+    assert.deepEqual(m.errors, []);
+});
+
 async function whole(path, props, body, search = '') {
     const { h } = await import('vue');
     const { createLoader, mount, settle } = await import('./lib/sfcMount.mjs');
@@ -286,6 +306,12 @@ test('the section of the organization: a list of services that opens guides, the
     assert.ok(m.find((n) => n.tag === 'a' && n.props.href === account.guide + '&at=choose').length);
     assert.ok(m.find((n) => n.props.href === view.payments_href).length);
     assert.ok(!m.text().includes('555') && m.text().includes('1001'), 'the chosen Page is shown and the app id is not');
+    // The test of an account can read its name: the list is read again, and the place of a post shows one time.
+    Object.assign(account, { goes_to: 'This goes out on the Facebook Page 1001.' });
+    view.ok = true;
+    await m.find((n) => n.tag === 'button' && deep(n).includes('Test the account'))[0].props.onClick();
+    await settle();
+    assert.equal(m.text().split('Page 1001').length - 1, 1);
     await m.find((n) => n.tag === 'button' && deep(n).includes('Connect an account'))[0].props.onClick();
     await settle();
     assert.ok(m.find((n) => n.tag === 'a' && n.props.href === '/connections/services/facebook/setup?owner=organization&id=o1').length);

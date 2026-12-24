@@ -19,6 +19,7 @@
     {
       "key": "page_id",
       "label": "Number of the LinkedIn Page (only to post as a Page)",
+      "form": "digits",
       "required": false
     }
   ],
@@ -39,6 +40,7 @@
     },
     "modes": {
       "field": "post_as",
+      "first": "profile",
       "implied_by": "page_id",
       "implies": "page",
       "page": {

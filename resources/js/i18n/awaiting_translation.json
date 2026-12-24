@@ -618,7 +618,7 @@
       "zu"
     ],
     "page_texts": 23296,
-    "server_texts": 9747,
+    "server_texts": 9748,
     "groups": [
       {
         "languages": "all",
@@ -1268,6 +1268,7 @@
           ":kind warrant issued",
           ":kind · :status",
           ":kind_words did not run in the last :hours hours.",
+          ":label is not one of the ways of this service.",
           ":label is required.",
           ":label must be a number.",
           ":label must be a web address that starts with https://.",
