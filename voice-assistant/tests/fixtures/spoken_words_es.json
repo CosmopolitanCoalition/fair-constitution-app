@@ -118,7 +118,7 @@
     "act_yes_or_no": "Diga sí para hacerlo, o no para detenerse.",
     "miss": "No le entendí. Repítalo, por favor.",
     "time": "La hora es {time}.",
-    "date": "Hoy es {weekday}, {month} {day}.",
+    "date": "Hoy es {weekday}, {day} de {month}.",
     "dictate_start": "Estoy escuchando. Diga terminar dictado cuando acabe.",
     "dictate_empty": "No oí nada que anotar.",
     "dictate_message": "Está en el cuadro de mensaje.",
