@@ -64,7 +64,7 @@ class SpokenFollowers
         }
         $lines = count($lines) > self::LINES ? [...array_slice($lines, 0, self::LINES), __('And more on the page.')] : $lines;
         $href = $found[0]['href'];
-        $head = $with > 1 ? __('In total :n over :accounts accounts. One person can follow more than one account.', ['n' => number_format($total), 'accounts' => $with])."\n" : '';
+        $head = $with > 1 ? __('In total :n over :accounts accounts. One person can follow more than one account.', ['n' => \App\Support\ReaderLanguage::number($total), 'accounts' => $with])."\n" : '';
 
         return ['text' => $head.implode("\n", $lines)."\n".__('Page: :page', ['page' => $href]), 'data' => [
             'total' => $with === 0 ? null : $total, 'href' => $href,
@@ -78,7 +78,7 @@ class SpokenFollowers
         if ($f['count'] === null) {
             return __(':account: no number yet.', ['account' => $who]).($f['message'] ? ' '.$f['message'] : '');
         }
-        $n = number_format($f['count']);
+        $n = \App\Support\ReaderLanguage::number($f['count']);
         $text = match ($f['noun']) {
             'members' => __(':account: :n members, read on :day.', ['account' => $who, 'n' => $n, 'day' => $f['day']]),
             'subscribers' => __(':account: :n subscribers, read on :day.', ['account' => $who, 'n' => $n, 'day' => $f['day']]),
@@ -86,8 +86,8 @@ class SpokenFollowers
         };
 
         return $f['change'] === null ? $text : $text.' '.match (true) {
-            $f['change'] > 0 => __(':n more than 30 days before.', ['n' => number_format($f['change'])]),
-            $f['change'] < 0 => __(':n fewer than 30 days before.', ['n' => number_format(-$f['change'])]),
+            $f['change'] > 0 => __(':n more than 30 days before.', ['n' => \App\Support\ReaderLanguage::number($f['change'])]),
+            $f['change'] < 0 => __(':n fewer than 30 days before.', ['n' => \App\Support\ReaderLanguage::number(-$f['change'])]),
             default => __('The same as 30 days before.'),
         };
     }

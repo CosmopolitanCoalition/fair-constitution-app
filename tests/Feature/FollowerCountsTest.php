@@ -330,6 +330,16 @@ class FollowerCountsTest extends TestCase
         $this->assertSame('rw_organization_admin', FollowerCounts::scopes('linkedin', 'openid profile w_member_social', true, 'org_account_id', $in));
     }
 
+    public function test_the_number_of_a_site_block_follows_the_language_of_the_reader(): void
+    {
+        $b = ['title' => '', 'rows' => [['service_name' => 'X', 'noun' => 'followers', 'count' => 1234567]]];
+        $this->assertStringContainsString('1,234,567', view('sites.blocks.followers', ['b' => $b])->render());
+        if (class_exists(\NumberFormatter::class)) {
+            app()->setLocale('de');
+            $this->assertStringContainsString('1.234.567', view('sites.blocks.followers', ['b' => $b])->render());
+        }
+    }
+
     public function test_a_hidden_number_is_not_kept_and_too_many_calls_stop_that_service_for_the_run(): void
     {
         $ann = $this->person('Ann');

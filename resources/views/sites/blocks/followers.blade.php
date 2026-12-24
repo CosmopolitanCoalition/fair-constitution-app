@@ -8,7 +8,7 @@
     <ul class="site-support">
         @foreach ($b['rows'] as $row)
             <li><strong>{{ $row['service_name'] }}</strong>
-                <span>{{ number_format($row['count']) }} {{ ['members' => __('members'), 'subscribers' => __('subscribers')][$row['noun']] ?? __('followers') }}</span>
+                <span>{{ \App\Support\ReaderLanguage::number($row['count']) }} {{ ['members' => __('members'), 'subscribers' => __('subscribers')][$row['noun']] ?? __('followers') }}</span>
             </li>
         @endforeach
     </ul>
