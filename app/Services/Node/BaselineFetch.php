@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Federation\BaselineFiles;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -33,6 +34,12 @@ use Illuminate\Support\Str;
  * (BaselineBundle, CGA_BASELINE_BUNDLE_URL) the same way: the checked list first, then pages with a
  * byte cursor, each file checked against the manifest. The run keeps the address (source_url).
  *
+ * W-0793: MapFilesKeeper starts a run by itself for a box that must hold the files and lacks them.
+ * Such a run can come from any public box: its list must then have the sha256 this box already
+ * trusts. A run with files_only brings the files and loads nothing; it ends as `kept`. When the
+ * box holds some files of the same list already (one is missing or damaged), those files are
+ * checked and kept, and only the rest is downloaded.
+ *
  * Stop is an escape hatch: it always works, whatever state the run is in.
  */
 class BaselineFetch
@@ -50,6 +57,18 @@ class BaselineFetch
     public const LOADED = 'loaded';
 
     public const FAILED = 'failed';
+
+    /** The files are here and checked, and nothing was asked to load them. */
+    public const KEPT = 'kept';
+
+    /** The longest and the shortest pause a busy source can ask for, in seconds. */
+    private const PAUSE = [5, 120];
+
+    /** So many pauses in a row, with no byte between them, end the run. */
+    private const MAX_PAUSES = 60;
+
+    /** The seconds to wait before the next step, when the source said it is busy. */
+    public int $pause = 0;
 
     /** The states of a run that is still going. */
     public const RUNNING = [self::LISTED, self::FETCHING, self::FETCHED, self::LOADING];
@@ -80,9 +99,12 @@ class BaselineFetch
      * When the files are here already, no node is asked and $serverId may be empty: the run goes
      * to the load. This is also how a stopped or failed load starts again (loadResumable).
      *
+     * @param  string|null  $url  a public address of the files, in place of a linked node
+     * @param  string|null  $expect  the sha256 the list from that address must have
+     * @param  bool  $filesOnly  bring the files and load nothing
      * @return array{ok: bool, reason: string|null, fetch: array<string, mixed>|null}
      */
-    public function start(?User $by, string $serverId, bool $queue = true): array
+    public function start(?User $by, string $serverId, bool $queue = true, ?string $url = null, ?string $expect = null, bool $filesOnly = false): array
     {
         if ($by !== null && ! $by->is_operator) {
             return ['ok' => false, 'reason' => 'not_operator', 'fetch' => null];
@@ -99,7 +121,7 @@ class BaselineFetch
             return ['ok' => false, 'reason' => 'busy', 'fetch' => $this->running()];
         }
         try {
-            [$result, $send] = $this->startLocked($by, $serverId);
+            [$result, $send] = $this->startLocked($by, $serverId, $url, $expect, $filesOnly);
         } finally {
             self::releaseLock($lock);
         }
@@ -116,21 +138,32 @@ class BaselineFetch
      *
      * @return array{0: array{ok: bool, reason: string|null, fetch: array<string, mixed>|null}, 1: string|null} the answer, and the id of the run whose first step must be sent
      */
-    private function startLocked(?User $by, string $serverId): array
+    private function startLocked(?User $by, string $serverId, ?string $url, ?string $expect, bool $filesOnly): array
     {
         $no = fn (string $reason, ?array $fetch = null): array => [['ok' => false, 'reason' => $reason, 'fetch' => $fetch], null];
         $serverId = strtolower(trim($serverId));
         $running = $this->running();
         if ($running !== null) {
+            if (! $filesOnly && $running['files_only'] && ! app(MapSources::class)->loaded()) {
+                $this->loadAfter();
+
+                return [['ok' => true, 'reason' => null, 'fetch' => $this->find((string) $running['id'])], null];
+            }
+
             return $no('busy', $running);
         }
         // A load that started and did not finish has put rows in the first tables. The box then
         // holds a country row, but its map is not whole: that load goes on.
-        if (app(MapSources::class)->loaded() && ! $this->loadResumable()) {
+        if (! $filesOnly && app(MapSources::class)->loaded() && ! $this->loadResumable()) {
             return $no('already_here');
         }
         $summary = app(BaselineFiles::class)->summary();
-        if ($summary !== null) {
+        // A file the last check found damaged is fetched again, so the box does not count as whole.
+        $whole = $summary !== null && MapBundleSettings::damaged() === null;
+        if ($whole && $filesOnly) {
+            return $no('already_here');
+        }
+        if ($whole) {
             // The files are here already (a fetch finished and its load did not). No node is
             // asked: the run goes straight to the load, which resumes from its own marks.
             $last = DB::table(self::TABLE)->orderByDesc('created_at')->first();
@@ -147,8 +180,8 @@ class BaselineFetch
             return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], null];
         }
         // W-0779: no node named and a published bundle is set: the download comes from the bundle.
-        if (! Str::isUuid($serverId) && BaselineBundle::configured() && self::bundleReady()) {
-            return $this->startFromBundle($by);
+        if ($url !== null || (! Str::isUuid($serverId) && BaselineBundle::configured() && self::bundleReady())) {
+            return $this->startFromBundle($by, $url, $expect, $filesOnly);
         }
         if (! Str::isUuid($serverId) || ! $this->isLinked($by, $serverId)) {
             return $no('not_linked');
@@ -208,10 +241,28 @@ class BaselineFetch
             'commit' => $listing['parsed']['commit'],
             'files_total' => count($files),
             'bytes_total' => array_sum(array_column($files, 'bytes')),
-        ]);
+        ] + self::filesOnly($filesOnly));
         $this->writeProgress($id, $files);
 
         return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], $id];
+    }
+
+    /** @return array<string, bool> the mark of a run that loads nothing */
+    private static function filesOnly(bool $filesOnly): array
+    {
+        return $filesOnly && Schema::hasColumn(self::TABLE, 'files_only') ? ['files_only' => true] : [];
+    }
+
+    /**
+     * A person asked for the community data while a run brings the files only: the same run loads
+     * them when they are here. Nothing is downloaded twice.
+     */
+    public function loadAfter(): void
+    {
+        if (self::available() && Schema::hasColumn(self::TABLE, 'files_only') && ! app(MapSources::class)->loaded()) {
+            DB::table(self::TABLE)->whereIn('state', [self::LISTED, self::FETCHING])->where('files_only', true)
+                ->update(['files_only' => null, 'updated_at' => now()]);
+        }
     }
 
     /**
@@ -220,10 +271,10 @@ class BaselineFetch
      *
      * @return array{0: array{ok: bool, reason: string|null, fetch: array<string, mixed>|null}, 1: string|null}
      */
-    private function startFromBundle(?User $by): array
+    private function startFromBundle(?User $by, ?string $address, ?string $expect, bool $filesOnly): array
     {
-        $url = (string) BaselineBundle::url();
-        $listing = app(BaselineBundle::class)->listing();
+        $url = $address ?? (string) BaselineBundle::url();
+        $listing = app(BaselineBundle::class)->listing($address, $expect);
         if ($listing === null) {
             $id = $this->insert($by, null, null, self::FAILED, ['source_url' => $url, 'error' => 'bundle_failed', 'finished_at' => now()]);
 
@@ -244,7 +295,7 @@ class BaselineFetch
             'commit' => $listing['parsed']['commit'],
             'files_total' => count($files),
             'bytes_total' => array_sum(array_column($files, 'bytes')),
-        ]);
+        ] + self::filesOnly($filesOnly));
         $this->writeProgress($id, $files);
 
         return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], $id];
@@ -336,11 +387,13 @@ class BaselineFetch
         if ($row === null || ! in_array($row->state, [self::LISTED, self::FETCHING], true)) {
             return false;
         }
-        // W-0779: a bundle download has an address and no node. The address must still be the one set.
+        $this->pause = 0;
+        // W-0779: a bundle download has an address and no node. The address must still be one this
+        // box takes the files from: the one set, or a public box MapFilesKeeper knows.
         $bundleUrl = isset($row->source_url) && $row->source_url !== null ? (string) $row->source_url : null;
         $peer = null;
         if ($bundleUrl !== null) {
-            if (BaselineBundle::url() !== $bundleUrl) {
+            if (BaselineBundle::url() !== $bundleUrl && ! app(MapFilesKeeper::class)->knows($bundleUrl)) {
                 $this->fail($id, 'bundle_changed');
 
                 return false;
@@ -418,7 +471,7 @@ class BaselineFetch
                     $max = min($page, $file['bytes'] - $have);
                     try {
                         $response = $bundleUrl !== null
-                            ? app(BaselineBundle::class)->page($file['name'], $have, $max, $timeout)
+                            ? app(BaselineBundle::class)->page($file['name'], $have, $max, $timeout, $bundleUrl)
                             : $this->client->get((string) $peer->url, self::FILE_PATH, [
                                 'name' => $file['name'], 'offset' => $have, 'len' => $page,
                             ], $timeout, ['stream' => true]);
@@ -426,6 +479,13 @@ class BaselineFetch
                         $this->fail($id, 'unreachable', $file['name']);
 
                         return false;
+                    }
+                    // The source is busy (its limit for each minute). The run waits and goes on. Many
+                    // pauses in a row with no byte between them end it, so another source gets a turn.
+                    if (in_array($response->status(), [429, 503], true) && $this->mayPause($id, $response)) {
+                        $this->writeProgress($id, $parsed['files'], $file['name'], $have);
+
+                        return true;
                     }
                     // A bundle host answers a range (206), or the whole file from its first byte (200).
                     if (! $response->successful() || ($bundleUrl !== null && $response->status() !== 206 && ! ($response->status() === 200 && $have === 0))) {
@@ -455,6 +515,7 @@ class BaselineFetch
                     fwrite($fh, $chunk);
                     fflush($fh);
                     fclose($fh);
+                    Cache::forget(self::pauseKey($id));
                     $this->writeProgress($id, $parsed['files'], $file['name'], $have + strlen($chunk));
 
                     continue;
@@ -478,6 +539,27 @@ class BaselineFetch
         }
 
         return $this->finishFetch($id, $parsed['files']);
+    }
+
+    private static function pauseKey(string $id): string
+    {
+        return 'baseline-fetch-pauses:'.$id;
+    }
+
+    /** Notes one pause a busy source asked for. False when it asked too often in a row. */
+    private function mayPause(string $id, \Illuminate\Http\Client\Response $response): bool
+    {
+        $count = (int) Cache::get(self::pauseKey($id), 0) + 1;
+        if ($count > self::MAX_PAUSES) {
+            Cache::forget(self::pauseKey($id));
+
+            return false;
+        }
+        Cache::put(self::pauseKey($id), $count, 86400);
+        $asked = $response->header('Retry-After');
+        $this->pause = max(self::PAUSE[0], min(self::PAUSE[1], ctype_digit((string) $asked) ? (int) $asked : 30));
+
+        return true;
     }
 
     /**
@@ -695,7 +777,7 @@ class BaselineFetch
      * Reads the body of a streamed answer, at most $limit bytes. The rest is never read into
      * memory. Null when the body cannot be read.
      */
-    private static function readAtMost(\Illuminate\Http\Client\Response $response, int $limit): ?string
+    public static function readAtMost(\Illuminate\Http\Client\Response $response, int $limit): ?string
     {
         try {
             $stream = $response->toPsrResponse()->getBody();
@@ -793,6 +875,37 @@ class BaselineFetch
         }
         file_put_contents($dir.'/'.BaselineFiles::SPEC, $listing['spec']);
         file_put_contents($dir.'/'.BaselineFiles::MANIFEST, $listing['manifest']);
+        $this->adopt($listing);
+    }
+
+    /**
+     * The box holds files of this same list already, but not all of them, or one is damaged. Each
+     * file that has the size of its line is taken over as a download that is complete: a second
+     * name for the same bytes, so nothing is copied. The step then checks its sha256 like every
+     * other file, and a damaged one is downloaded again.
+     *
+     * @param  array{manifest_sha256: string, parsed: array{files: list<array<string, mixed>>}}  $listing
+     */
+    private function adopt(array $listing): void
+    {
+        $held = app(BaselineFiles::class)->manifest();
+        if ($held === null || ! hash_equals($listing['manifest_sha256'], $held['sha256'])) {
+            return;
+        }
+        foreach ($listing['parsed']['files'] as $file) {
+            $from = BaselineFiles::outDir().'/'.$file['name'];
+            $to = BaselineFiles::incomingDir().'/'.$file['name'];
+            clearstatcache(true, $from);
+            if (! is_file($to) && is_file($from) && filesize($from) === $file['bytes']) {
+                // A disk without second names gives false: the file is then downloaded, and the
+                // part that is here already stays.
+                @unlink($to.'.held');
+                if (@link($from, $to.'.held')) {
+                    @unlink($to.'.part');
+                    @rename($to.'.held', $to.'.part');
+                }
+            }
+        }
     }
 
     /**
@@ -812,6 +925,11 @@ class BaselineFetch
 
                 return false;
             }
+            // Two names of the same bytes (adopt): the move leaves both, so the second name goes here.
+            clearstatcache(true, $in.'/'.$file['name']);
+            if (is_file($in.'/'.$file['name'])) {
+                @unlink($in.'/'.$file['name']);
+            }
         }
         @rename($in.'/'.BaselineFiles::SPEC, $out.'/'.BaselineFiles::SPEC);
         if (! @rename($in.'/'.BaselineFiles::MANIFEST, $out.'/'.BaselineFiles::MANIFEST)) {
@@ -819,8 +937,17 @@ class BaselineFetch
 
             return false;
         }
-        DB::table(self::TABLE)->where('id', $id)->where('state', self::FETCHING)->update([
-            'state' => self::FETCHED, 'files_done' => count($files), 'bytes_done' => array_sum(array_column($files, 'bytes')),
+        // The new files have no published description yet. The description of older files says nothing about them.
+        @unlink($out.'/'.BaselineBundle::DESCRIPTOR);
+        // Every file was checked against the list a moment ago, so an older finding about a damaged file is over.
+        if (MapBundleSettings::damaged() !== null || (MapBundleSettings::row()->publish_state ?? null) === 'failed') {
+            MapBundleSettings::save(['publish_state' => null, 'publish_error' => null, 'publish_file' => null]);
+        }
+        // W-0793: read again now. A person can have asked for the load while the files came in.
+        $row = DB::table(self::TABLE)->where('id', $id)->first();
+        $kept = (bool) ($row->files_only ?? false);
+        DB::table(self::TABLE)->where('id', $id)->where('state', self::FETCHING)->update(($kept ? ['finished_at' => now()] : []) + [
+            'state' => $kept ? self::KEPT : self::FETCHED, 'files_done' => count($files), 'bytes_done' => array_sum(array_column($files, 'bytes')),
             'current_file' => null, 'cursor_bytes' => 0, 'fetched_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -909,6 +1036,7 @@ class BaselineFetch
             'source_node' => $row->server_id === null ? null : ['server_id' => (string) $row->server_id, 'name' => $row->node_name],
             // W-0779: the address of the published bundle, for a download from it.
             'source_url' => isset($row->source_url) ? $row->source_url : null,
+            'files_only' => (bool) ($row->files_only ?? false),
             'error' => $row->error,
             'error_file' => $row->error_file,
             'link_first' => is_array($linkFirst) ? $linkFirst : [],

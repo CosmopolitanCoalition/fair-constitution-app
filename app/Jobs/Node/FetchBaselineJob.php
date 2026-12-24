@@ -36,7 +36,11 @@ class FetchBaselineJob implements ShouldQueue
     public function handle(BaselineFetch $fetch): void
     {
         if ($fetch->step($this->fetchId)) {
-            self::dispatch($this->fetchId);
+            // A busy source asked for a pause: the next step comes after it, and no worker waits.
+            $next = self::dispatch($this->fetchId);
+            if ($fetch->pause > 0) {
+                $next->delay($fetch->pause);
+            }
         }
     }
 

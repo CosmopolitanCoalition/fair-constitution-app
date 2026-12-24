@@ -353,6 +353,9 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs
 // W-0779: sends the next step of a community data download whose worker is gone, for example after a restart of the box. No download means one small read.
 Schedule::call(fn () => app(\App\Services\Node\BaselineFetch::class)->wake())
     ->name('baseline-fetch-wake')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// W-0793: brings the map data and communities files this box lacks, from any box that has them. A few small reads; the asking and the download run on the queue. A box that lacks nothing does nothing.
+Schedule::call(fn () => app(\App\Services\Node\MapFilesKeeper::class)->tick())
+    ->name('map-files-keeper')->everyFiveMinutes()->withoutOverlapping(5)->onOneServer();
 // Lane post-queue (W-0642): hands each approved outside post whose time has come to its own queued job. The sender checks the approval again. Nothing due means two small indexed queries.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('outside_posts') ? app(\App\Services\Publishing\PostSender::class)->due() : 0)
     ->name('outside-posts-due')->everyMinute()->withoutOverlapping(5)->onOneServer();

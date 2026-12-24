@@ -51,6 +51,12 @@ return Application::configure(basePath: dirname(__DIR__))
             // Stateless: no session, no CSRF. Every /dav address needs an app password.
             Route::group([], __DIR__.'/../routes/dav.php');
 
+            // W-0779: the map data and communities files of this box, for any box, when the owner allows it.
+            // No session, no CSRF, no cookie. Only the names of the list answer. GET only.
+            Route::middleware('throttle:600,1,map-bundle')
+                ->get('map-bundle/{name}', [\App\Http\Controllers\Node\MapBundleController::class, 'file'])
+                ->where('name', '[A-Za-z0-9_.]{1,90}')->name('map-bundle.file');
+
             // The node's own stream server asks which broadcasts to carry and whether a sender or
             // reader may proceed. No session, no CSRF: the guard is the shared secret.
             Route::middleware('throttle:1200,1')->prefix('internal/broadcast')->group(function (): void {

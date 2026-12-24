@@ -34,6 +34,7 @@ class BrowserToPage
         '/node/offers' => '/settings/sharing',
         '/node/choices' => '/node',
         '/node/guest-calls' => '/node',
+        '/node/map-data' => '/node/bundles',
         '/drafts' => '/workspace',
         '/handoff/link' => '/workspace',
         '/people/card' => '/settings/relationships',
