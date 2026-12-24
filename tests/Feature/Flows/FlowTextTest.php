@@ -2,7 +2,14 @@
 
 namespace Tests\Feature\Flows;
 
+use App\Services\Flows\FlowActs;
+use App\Services\Flows\FlowCitations;
+use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowText;
+use App\Services\Flows\Practice\Scenarios;
+use App\Services\Flows\Tour\FlowTour;
+use Illuminate\Support\Facades\Lang;
+use Tests\Support\ServerText;
 use Tests\TestCase;
 
 /**
@@ -10,7 +17,9 @@ use Tests\TestCase;
  *   - every line of the shared table (tests/js/fixtures_flow_text.json) gives the same rules as the
  *     page twin (resources/js/flows/flowText.js, tests/js/flowText.test.mjs);
  *   - the minutes of every listed flow follow the rule of its steps;
- *   - the faults of every flow and every English flow catalogue stay under the ceilings.
+ *   - the faults of every flow and every English flow catalogue stay under the ceilings;
+ *   - the words of the practice worlds, the fixed values of the acts and the founding names have an
+ *     English entry and are played and shown in the language of the reader.
  * The catalogue c_flow_roles belongs to a sibling lane. Needs no database.
  */
 class FlowTextTest extends TestCase
@@ -50,6 +59,64 @@ class FlowTextTest extends TestCase
                 $steps[] = $kind === 'check' ? ['id' => 's'.$i, 'kind' => $kind, 'questions' => array_fill(0, (int) $n, [])] : ['id' => 's'.$i, 'kind' => $kind];
             }
             $this->assertSame($m['want'], FlowText::minutesFor(['steps' => $steps]), implode(',', $m['kinds']));
+        }
+    }
+
+    public function test_every_sample_word_and_founding_name_has_an_english_entry_and_follows_the_text_rules(): void
+    {
+        $catalogue = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
+        $texts = ServerText::guideTexts(base_path());
+        $this->assertGreaterThan(190, count($texts));
+        foreach (['Sample judge A', 'Sample town court', 'Sample motion: the workshop shares its tools.', 'Sample cause: a voter asked the board to check the count.', 'Legislatures: Basic Duties'] as $t) {
+            $this->assertContains($t, $texts);
+        }
+        $this->assertSame([], array_values(array_filter($texts, fn ($t) => trim((string) ($catalogue[$t] ?? '')) === '')), 'Run: node scripts/i18n/extract_flows.mjs --guides --write');
+        foreach ($texts as $t) {
+            // The names of the founding text are the words of the document.
+            $this->assertTrue(in_array($t, app(FlowCitations::class)->articles(), true) || FlowText::lineFaults($t) === [], $t);
+        }
+    }
+
+    public function test_the_sample_world_and_the_founding_names_are_in_the_language_of_the_reader(): void
+    {
+        $dir = sys_get_temp_dir().'/cga_guides_'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents($dir.'/es.json', json_encode([
+            'Sample box' => 'Caja de ejemplo', 'Another box' => 'Otra caja', 'Sample neighbour' => 'Vecina de ejemplo', 'Sample motion for more time' => 'Mocion de ejemplo',
+            'Sample cause: a voter asked the board to check the count.' => 'Causa de ejemplo.', 'Legislatures: Basic Duties' => 'Legislaturas: Deberes',
+        ]));
+        try {
+            Lang::addJsonPath($dir);
+            Lang::setLoaded([]);
+            app()->setLocale('es');
+            $scenarios = new Scenarios(resource_path('flows/scenarios'));
+            // The world, the moves of the others and the sample answers.
+            $leave = $scenarios->play('sample-leave-mesh');
+            $this->assertSame('Caja de ejemplo', $leave['world'][0]['with']['name']);
+            $this->assertSame('Caja de ejemplo', $leave['prove'][0]['answers']['box']['box'], 'The answer names the box the world made.');
+            $this->assertSame('ends-the-sample-link', $leave['prove'][0]['name'], 'The name of a walk is an id.');
+            $case = $scenarios->play('sample-court-case');
+            $this->assertSame('Mocion de ejemplo', $case['moves'][0]['act']['fixed']['title']);
+            $this->assertSame('liable', $case['moves'][2]['act']['fixed']['outcome'], 'A code stays.');
+            $deal = $scenarios->play('sample-agreement');
+            $this->assertSame(['Vecina de ejemplo', 'Vecina de ejemplo'], [$deal['cast'][0]['name'], $deal['prove'][0]['answers']['find']['name']]);
+            $this->assertSame('samp le22', $scenarios->play('sample-screen')['prove'][1]['answers']['code-practice']['code'], 'A code to type stays.');
+            // The checker reads the file as it is written.
+            $this->assertSame('Sample box', $scenarios->get('sample-leave-mesh')['world'][0]['with']['name']);
+            // The script of the tour.
+            $flows = new FlowRegistry(resource_path('flows'));
+            $script = (new FlowTour($flows, $scenarios))->script($flows->get('leave-mesh'), 'a-name-with-no-link');
+            $this->assertSame('Otra caja', $script['answers']->box['box']);
+            // A fixed value of an act.
+            $act = collect($flows->get('certify-election')['steps'])->first(fn ($s) => isset($s['act']['fixed']['cause']))['act'];
+            $this->assertSame('Causa de ejemplo.', app(FlowActs::class)->payload($act, [], ['subject' => ['id' => 'x']])['cause']);
+            // A founding name.
+            config(['flows.founding_citations' => true]);
+            $this->assertSame('Legislaturas: Deberes', app(FlowCitations::class)->resolve('founding:II.2')[0]['name']);
+        } finally {
+            app()->setLocale('en');
+            unlink($dir.'/es.json');
+            rmdir($dir);
         }
     }
 
