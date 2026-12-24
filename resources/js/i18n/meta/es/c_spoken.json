@@ -319,6 +319,18 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_words_followers_me": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_followers_services": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_followers_us": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "spoken_words_form_appeal": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2714,6 +2726,14 @@
   "spoken_words_watch_when_words": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_words_window_no": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_window_yes": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_workout_back": {
     "status": "machine",

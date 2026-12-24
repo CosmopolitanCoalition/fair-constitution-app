@@ -156,6 +156,10 @@ const READERS = [
     ['app/Services/Assistant/ThisItem.php', 0],
     ['app/Services/Assistant/Voice/PageVoice.php', 0],
     ['app/Services/Assistant/Voice/PhraseOrder.php', 0],
+    ['app/Services/Assistant/Voice/ApprovalWindow.php', 0],
+    ['app/Services/Integrations/ConnectGuides.php', 0],
+    ['app/Services/Integrations/ConnectGuideDesk.php', 0],
+    ['app/Services/Followers/SpokenFollowers.php', 0],
     ['app/Services/Assistant/Voice/SpokenConfirmation.php', 1], // the title of an approval card: written by the box
     ['app/Services/Broadcast/SpokenRepeater.php', 0],
     ['app/Services/Devices/ScreenActs.php', 0],
@@ -189,7 +193,7 @@ const BUILT = ['tool_', 'names_', 'keywords_', 'undo_'];
 /** The lines of a PHP file whose pattern holds a word of two letters or more. */
 function wordPatterns(src) {
     return src.split('\n').filter((line) => {
-        if (!/preg_[a-z_]+\(/.test(line)) return false;
+        if (!/preg_[a-z_]+\(|\bconst [A-Z_]+ = '[/~#]\^?\(/.test(line)) return false;
         return [...line.matchAll(/'((?:[^'\\]|\\.)*)'/g)].some(([, lit]) => {
             if (!/^[/~#]/.test(lit)) return false;
             const bare = lit
@@ -206,6 +210,7 @@ function wordPatterns(src) {
 test('the word pattern scan catches a command word', () => {
     assert.equal(wordPatterns("if (preg_match('/^(open|show) (?<name>.+)$/', $t)) {").length, 1);
     assert.equal(wordPatterns("$t = preg_replace('/[^\\p{L}\\p{M}\\p{N} ]+/u', ' ', $t);").length, 0);
+    assert.equal(wordPatterns("private const YES = '/^(yes|sure|ok)$/';").length, 1);
     assert.equal(wordPatterns("if (preg_match('/^[0-9 ]+$/', $t)) {").length, 0);
     assert.equal(wordPatterns("if (preg_match('/^'.$lex->part('undo_action_words').'\\b/u', $t)) {").length, 0);
 });

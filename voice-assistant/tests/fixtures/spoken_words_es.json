@@ -1,0 +1,294 @@
+{
+  "language": "es",
+  "own": [
+    "next",
+    "back",
+    "repeat",
+    "stop",
+    "skip",
+    "help",
+    "screen",
+    "restart",
+    "why",
+    "yes",
+    "no",
+    "act_yes",
+    "noise",
+    "list",
+    "resume",
+    "start_practice",
+    "start_real",
+    "loose",
+    "page_help",
+    "page_next",
+    "page_tab",
+    "page_press",
+    "page_open",
+    "page_set",
+    "page_focus",
+    "ballot_rank",
+    "ballot_read",
+    "ballot_cast",
+    "page_to",
+    "numbers",
+    "ordinals",
+    "number_sounds",
+    "lead",
+    "tail"
+  ],
+  "control": {
+    "next": "^(?:siguiente|el siguiente|la siguiente|siguiente paso|paso siguiente|próximo paso|continúa|continúe|continuar|sigue|siga|seguir|adelante|avanza|avance|avanzar|y luego|y después)$",
+    "back": "^(?:atrás|volver|vuelve|vuelva|vuelve atrás|vuelva atrás|volver atrás|regresa|regrese|regresar|anterior|el anterior|paso anterior|un paso atrás|el paso de antes)$",
+    "repeat": "^(?:repite|repita|repetir|repítelo|repítalo|repetirlo|otra vez|de nuevo|dilo otra vez|dígalo otra vez|dilo de nuevo|dígalo de nuevo|léelo otra vez|léalo otra vez|léelo de nuevo|léalo de nuevo|qué dijiste|qué dijo|cómo dices|cómo dijo|perdón|una vez más)$",
+    "stop": "^(?:para|pare|parar|detente|deténgase|detener|detén la guía|detenga la guía|detener la guía|detén la práctica|detenga la práctica|detener la práctica|termina la práctica|termine la práctica|salir|sal|salga|salir de la guía|sal de la guía|salga de la guía|cancela|cancele|cancelar|cancela eso|cancele eso|termina la guía|termine la guía|terminar la guía|cierra la guía|cierre la guía|cerrar la guía|ya terminé|he terminado|eso es todo|nada más|basta|ya basta|suficiente|déjalo|déjelo|olvídalo|olvídelo|no importa)$",
+    "skip": "^(?:omitir|omite|omita|omítelo|omítalo|salta|salte|saltar|sáltalo|sáltelo|salta esto|salte esto|saltar esto|por ahora no|salta este paso|salte este paso|saltar este paso|déjalo fuera|déjelo fuera|déjalo vacío|déjelo vacío|dejarlo vacío|déjalo en blanco|déjelo en blanco|nada|paso)$",
+    "help": "^(?:ayuda|ayúdame|ayúdeme|ayudarme|qué puedo decir|qué digo|qué tengo que decir|qué opciones tengo|cuáles son mis opciones|cuáles son las opciones)$",
+    "screen": "^(?:muéstrame|muéstreme|enséñame|enséñeme|muéstralo|muéstrelo|mostrarlo|muéstramelo|muéstremelo|enséñamelo|enséñemelo|en la pantalla|en una pantalla|en pantalla|(?:ábrelo|ábralo|abrirlo|muéstralo|muéstrelo|mostrarlo|ponlo|póngalo|ponerlo) en (?:la|el|mi|una|un) (?:pantalla|tele|televisión|televisor|teléfono|celular|móvil|tableta|tablet)|(?:usa|use|usar) la pantalla)$",
+    "restart": "^(?:empieza de nuevo|empiece de nuevo|empezar de nuevo|empieza otra vez|empiece otra vez|empezar otra vez|vuelve a empezar|vuelva a empezar|volver a empezar|desde el principio|desde el comienzo|desde cero|reinicia|reinicie|reiniciar|comienza de nuevo|comience de nuevo|comenzar de nuevo)$",
+    "why": "^(?:por qué|por qué es así|por qué eso|por qué este paso|de dónde viene esto|de dónde sale esto|cuál es la fuente|lee la fuente|lea la fuente|leer la fuente)$"
+  },
+  "yes": "^(?:sí|sí quiero|sí lo es|sí así es|claro|claro que sí|por supuesto|seguro|ok|okay|vale|de acuerdo|está bien|hazlo|hágalo|sí hazlo|sí hágalo|adelante|confirma|confirme|confirmar|confirmo|correcto|es correcto|eso es correcto|así es|eso es|está bien así|déjalo así|déjelo así|emítelo|emítalo|emitirlo|guárdalo|guárdelo|guardarlo)$",
+  "no": "^(?:no|no gracias|qué va|para nada|no lo hagas|no lo haga|no hacerlo|ahora no|todavía no|mal|está mal|eso está mal|incorrecto|eso es incorrecto|no es correcto|eso no es correcto|no está bien|eso no está bien|cámbialo|cámbielo|cambiarlo)$",
+  "act_yes": "^(?:sí|sí quiero|hazlo|hágalo|sí hazlo|sí hágalo|adelante|confirma|confirme|confirmar|confirmo|sí confirmo|emítelo|emítalo|emitirlo|guárdalo|guárdelo|guardarlo)$",
+  "noise": "^(?:eh|em|este|mmm|mm|ah|tú|usted|gracias|muchas gracias|adiós|chao)$",
+  "number": "^(?:10ª|10º|1ª|1º|2ª|2º|3ª|3º|4ª|4º|5ª|5º|6ª|6º|7ª|7º|8ª|8º|9ª|9º|catorce|cinco|cuarta|cuarto|cuatro|cuatros|diecinueve|dieciocho|diecisiete|dieciséis|diez|doce|dos|décima|décimo|novena|noveno|nueve|ocho|ochos|octava|octavo|once|primer|primera|primero|quince|quinta|quinto|segunda|segundo|seis|sexta|sexto|siete|séptima|séptimo|tercer|tercera|tercero|tos|trece|tres|un|una|uno|veinte|\\d{1,3})$",
+  "lead": "^(?:por favor|ok|okay|vale|eh|este|bueno|bien|pues|entonces|a ver) (?=\\S)",
+  "tail": " (?:por favor|gracias|muchas gracias)$",
+  "list": "^(?:qué puedo (?:practicar|aprender|probar|ensayar)(?: (?:aquí|ahora))?|qué (?:guías|lecciones|prácticas) (?:hay|tienes|tiene|puedo hacer|puedo empezar|puedo probar)|(?:lista|liste|listar|di|diga|dime|dígame|léeme|léame|leer)(?: (?:las|mis|todas las))? (?:guías|lecciones|prácticas)|cuáles (?:guías|lecciones|prácticas) (?:hay|tienes|tiene)|cuáles son las (?:guías|lecciones|prácticas)|qué me puedes enseñar|qué me puede enseñar|qué puedes enseñarme|qué puede enseñarme)$",
+  "resume": "^(?:(?:continúa|continúe|continuar|reanuda|reanude|reanudar|retoma|retome|retomar|abre|abra|abrir)(?: (?:con))?(?: (?:la|mi))? (?:guía|práctica|lección)(?: (?:otra vez|de nuevo))?|(?:sigue|siga|seguir) con(?: (?:la|mi))? (?:guía|práctica|lección)|(?:vuelve|vuelva|volver) a(?: (?:la|mi))? (?:guía|práctica|lección)|(?:continúa|continúe|continuar|sigue|siga|seguir) donde (?:estaba|me quedé|lo dejé|paré))$",
+  "start": [
+    [
+      "^(?:(?:vamos a|quiero|quisiera|me gustaría|puedo|ayúdame a|ayúdeme a) )?(?:practicar|ensayar)(?: (?:cómo|a))? (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:practiquemos|ensayemos)(?: (?:cómo))? (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:enséñame|enséñeme) (?:a|cómo) (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:muéstrame|muéstreme) cómo (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:aprender|quiero aprender|déjame aprender|déjeme aprender)(?: (?:a|cómo))? (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:empieza|empiece|empezar|inicia|inicie|iniciar|abre|abra|abrir|comienza|comience|comenzar|haz|haga|hacer)(?: (?:la|una|mi))? (?:práctica|lección) (?:de|del|para|sobre) (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:empieza|empiece|empezar|inicia|inicie|iniciar|abre|abra|abrir|comienza|comience|comenzar|haz|haga|hacer)(?: (?:la|una|mi))? (?:práctica|lección) (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:empieza|empiece|empezar|inicia|inicie|iniciar|abre|abra|abrir|comienza|comience|comenzar)(?: (?:la|el|una|un|mi))? (?:guía|flujo) (?:de|del|para|sobre) (.+?)$",
+      "real"
+    ],
+    [
+      "^(?:empieza|empiece|empezar|inicia|inicie|iniciar|abre|abra|abrir|comienza|comience|comenzar)(?: (?:la|el|una|un|mi))? (?:guía|flujo) (.+?)$",
+      "real"
+    ],
+    [
+      "^(?:guíame|guíeme|guiarme|acompáñame|acompáñeme) (?:en|para|por|con) (.+?)$",
+      "real"
+    ]
+  ],
+  "loose": [
+    [
+      "^(?:cómo puedo|cómo podría|cómo se puede|cómo hago para|cómo se hace para|cómo) (.+?)$",
+      "practice"
+    ],
+    [
+      "^(?:ayúdame|ayúdeme|me ayudas|me ayuda|puedes ayudarme|puede ayudarme|me puedes ayudar|me puede ayudar)(?: (?:a|con))? (.+?)$",
+      "practice"
+    ],
+    [
+      "^por favor (?:ayúdame|ayúdeme)(?: (?:a|con))? (.+?)$",
+      "practice"
+    ]
+  ],
+  "say": {
+    "reprompt": "Sigo aquí. Diga su respuesta, o diga repetir.",
+    "parked": "Puse la guía en pausa. Su lugar en ella se conserva. Diga continuar la guía cuando esté listo.",
+    "act_yes_or_no": "Diga sí para hacerlo, o no para detenerse.",
+    "miss": "No le entendí. Repítalo, por favor.",
+    "time": "La hora es {time}.",
+    "date": "Hoy es {weekday}, {month} {day}.",
+    "dictate_start": "Estoy escuchando. Diga terminar dictado cuando acabe.",
+    "dictate_empty": "No oí nada que anotar.",
+    "dictate_message": "Está en el cuadro de mensaje.",
+    "dictate_notes": "Guardado en sus notas rápidas.",
+    "dictate_failed": "No pude guardarlo. Sigue en la pantalla.",
+    "learn_no_model": "El altavoz de esta sala no puede aprender voces. Su operador puede instalar el modelo de hablantes.",
+    "learn_no_node": "No pude comunicarme con Statecraft.",
+    "learn_press": "Primero pulse Enseñar mi voz en su página de ajustes. Después pídamelo de nuevo.",
+    "learn_say": "Diga, por favor: {phrase}",
+    "learn_unheard": "No lo oí bien. Empiece de nuevo desde su página de ajustes.",
+    "learn_failed": "No pude guardar su voz. No se conservó nada.",
+    "learn_done": "Listo.",
+    "phrase_1": "El veloz murciélago hindú comía feliz cardillo y kiwi.",
+    "phrase_2": "Quisiera una taza de té y unas tostadas.",
+    "phrase_3": "Por favor, encienda las luces de la cocina.",
+    "fault_no_mic": "Ningún micrófono funciona, así que compruebe que esté enchufado y encendido.",
+    "fault_stt_down": "La conversión de voz a texto no está en marcha, así que reinicie el servicio de voz en este equipo.",
+    "fault_tts_down": "La salida de voz no está en marcha, así que reinicie el servicio de voz en este equipo.",
+    "fault_node_down": "No puedo acceder al equipo, así que compruebe que esté encendido y conectado a la red.",
+    "fault_model_down": "El modelo del asistente no respondió, así que inténtelo de nuevo en un minuto o revise Servicios conectados.",
+    "fault_tool_refused": "No puedo usar esa herramienta por usted, así que revise los interruptores de herramientas en Este equipo, Asistente.",
+    "fault_no_permission": "Usted no me ha dado el permiso para eso; cámbielo en Almacenes de datos y permisos.",
+    "fault_key_refused": "Este altavoz no tiene permiso para responder; emparéjelo de nuevo en Ajustes, Aplicaciones y dispositivos.",
+    "fault_server_error": "El equipo tuvo un problema con esa solicitud, así que inténtelo de nuevo en un minuto."
+  },
+  "clock": {
+    "hours": 24,
+    "am": "a. m.",
+    "pm": "p. m.",
+    "days": [
+      "lunes",
+      "martes",
+      "miércoles",
+      "jueves",
+      "viernes",
+      "sábado",
+      "domingo"
+    ],
+    "months": [
+      "enero",
+      "febrero",
+      "marzo",
+      "abril",
+      "mayo",
+      "junio",
+      "julio",
+      "agosto",
+      "septiembre",
+      "octubre",
+      "noviembre",
+      "diciembre"
+    ]
+  },
+  "acts": [
+    [
+      "^(?:(?:(?:quiero|quisiera|me gustaría|estoy listo para|estoy lista para|déjame|déjeme) )?votar (?:en|sobre) (?:el|la|un|una|mi) (?:referéndum|medida|consulta)(?: (?:ahora|hoy))?|(?:(?:quiero|quisiera|me gustaría|déjame|déjeme) )?(?:aprobar|rechazar) (?:el|la|un|una) (?:medida|consulta|referéndum)|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir)(?: (?:la página del|la papeleta del|la boleta del))?(?: (?:mi|el))? referéndum)$",
+      "vote-referendum"
+    ],
+    [
+      "^(?:(?:(?:quiero|quisiera|me gustaría|déjame|déjeme) )?(?:respaldar|apoyar)(?: (?:a))?(?: (?:un|una|el|la|mi))? (?:candidato|candidata|alguien)(?: (?:ahora|hoy))?|quiero respaldar|quiero dar mi respaldo|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir)(?: (?:la página de))?(?: (?:mi|mis|el|los))? (?:respaldo|respaldos))$",
+      "endorse-candidate"
+    ],
+    [
+      "^(?:(?:(?:quiero|quisiera|me gustaría|estoy listo para|estoy lista para|déjame|déjeme) )?(?:votar|emitir mi voto|emitir mi papeleta|emitir un voto|ordenar mi papeleta|marcar mi papeleta|marcar mi boleta|rellenar mi papeleta|llenar mi boleta)(?: (?:en la elección|en las elecciones|en mi elección|en la contienda|en mi contienda))?(?: (?:ahora|hoy))?|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir|trae|traiga|traer)(?: (?:la página de))?(?: (?:mi|la))? (?:papeleta|boleta)(?: (?:de voto))?)$",
+      "ranked-ballot"
+    ]
+  ],
+  "page": [
+    [
+      "^qué puedo decir aquí$",
+      "help"
+    ],
+    [
+      "^qué puedo decir en esta (?:página|pantalla)$",
+      "help"
+    ],
+    [
+      "^qué puedo (?:pulsar|presionar|tocar|hacer|usar) (?:aquí|en esta página|en esta pantalla)$",
+      "help"
+    ],
+    [
+      "^cuáles son los (?:botones|controles|comandos)(?: (?:aquí|de esta página|de esta pantalla))?$",
+      "help"
+    ],
+    [
+      "^qué (?:botones|controles|comandos) hay(?: (?:aquí|en esta página|en esta pantalla))?$",
+      "help"
+    ],
+    [
+      "^(?:lista|liste|listar|lee|lea|leer|di|diga|decir) los (?:botones|controles|comandos)(?: (?:de aquí|de esta página|de esta pantalla))?$",
+      "help"
+    ],
+    [
+      "^página siguiente$",
+      "next"
+    ],
+    [
+      "^siguiente página$",
+      "next"
+    ],
+    [
+      "^próxima página$",
+      "next"
+    ],
+    [
+      "^(?:ve|vaya|ir) a la (?:página siguiente|siguiente página|próxima página)$",
+      "next"
+    ],
+    [
+      "^(?:pulsa|pulse|pulsar|presiona|presione|presionar|toca|toque|tocar) siguiente$",
+      "next"
+    ],
+    [
+      "^(?:ve a|vaya a|ir a|cambia a|cambie a|cambiar a|abre|abra|abrir|muestra|muestre|mostrar|pulsa|pulse|pulsar|selecciona|seleccione|seleccionar)(?: (?:la))? pestaña (.+?)$",
+      "tab"
+    ],
+    [
+      "^(?:(?:la) )?pestaña (.+?)$",
+      "tab"
+    ],
+    [
+      "^(?:pulsa|pulse|pulsar|presiona|presione|presionar|toca|toque|tocar|haz clic en|haga clic en|hacer clic en|activa|active|activar|elige|elija|elegir|selecciona|seleccione|seleccionar|escoge|escoja|escoger)(?: (?:en))?(?: (?:el|la|los|las))?(?: (?:botón|enlace|fila|opción|elemento))? (.+?)$",
+      "press"
+    ],
+    [
+      "^(?:abre|abra|abrir|muestra|muestre|mostrar|despliega|despliegue|desplegar|ve|vea|ver)(?: (?:el|la|los|las))?(?: (?:fila|enlace|sección|elemento|tarjeta))? (.+?)$",
+      "open"
+    ],
+    [
+      "^(?:pon|ponga|poner|cambia|cambie|cambiar|rellena|rellene|rellenar|completa|complete|completar|llena|llene|llenar)(?: (?:el|la|los|las))? (.+?)$",
+      "set"
+    ],
+    [
+      "^(?:enfoca|enfoque|enfocar|salta a|salte a|saltar a|ve a|vaya a|ir a)(?: (?:el|la|los|las))?(?: (?:campo|casilla|botón))? (.+?)$",
+      "focus"
+    ]
+  ],
+  "ballot": [
+    [
+      "^(?:(?:yo) )?(?:ordeno|clasifico|pongo en orden) (.+?)$",
+      "rank"
+    ],
+    [
+      "^mi (?:orden|clasificación) es (.+?)$",
+      "rank"
+    ],
+    [
+      "^(?:lee|lea|leer|léeme|léame|di|diga|dime|dígame) mi (?:papeleta|boleta|orden|clasificación)(?: (?:otra vez|de nuevo))?$",
+      "read"
+    ],
+    [
+      "^cuál es mi (?:orden|clasificación|papeleta|boleta)$",
+      "read"
+    ],
+    [
+      "^(?:emite|emita|emitir) (?:mi papeleta|mi boleta|mi voto|la papeleta|la boleta)(?: (?:ahora))?$",
+      "cast"
+    ],
+    [
+      "^(?:presenta|presente|presentar|envía|envíe|enviar|manda|mande|mandar) mi (?:papeleta|boleta|voto)(?: (?:ahora))?$",
+      "cast"
+    ]
+  ],
+  "loop": {
+    "workout": "^(?:hecho|listo|lista|serie hecha|serie terminada|ya terminé|terminé|he terminado|terminé (?:la|esa|esta) serie|terminado|ya hice (?:la|esa|esta) serie|siguiente|el siguiente|siguiente ejercicio|ejercicio siguiente|próximo ejercicio|salta|salte|saltar|sáltalo|sáltelo|saltarlo|salta este|salte este|saltar este|omite|omita|omitir|(?:salta|salte|saltar|omite|omita|omitir) (?:este|el) ejercicio|pausa|pause|pausar|(?:pausa|pause|pausar)(?: (?:el|mi))? (?:entrenamiento|ejercicio)|reanuda|reanude|reanudar|continúa|continúe|continuar|sigue|siga|seguir|(?:reanuda|reanude|reanudar|continúa|continúe|continuar|sigue con|siga con|seguir con)(?: (?:el|mi))? entrenamiento)$",
+    "cancel": "^(?:para|pare|parar|ya para|para ya|para eso|páralo|párelo|detente|deténgase|alto|deja de hablar|deje de hablar|deja de leer|deje de leer|cállate|cállese|silencio|cancela|cancele|cancelar|cancela eso|cancele eso|cancélalo|cancélelo|basta|ya basta|suficiente|es suficiente|olvídalo|olvídelo|déjalo|déjelo|no importa|nada más|eso es todo|gracias|muchas gracias)$",
+    "learn": "^(?:(?:aprende|aprenda|aprender) mi voz|(?:aprende|aprenda|aprender) quién soy|(?:aprende|aprenda|aprender) a reconocer mi voz|(?:registra|registre|registrar) mi voz|(?:reconoce|reconozca|reconocer) mi voz|enseñarte mi voz|(?:guarda|guarde|guardar) mi voz)$",
+    "dictate": "^(?:(?:empieza|empiece|empezar|comienza|comience|comenzar|inicia|inicie|iniciar) (?:el dictado|a dictar|un dictado)|(?:toma|tome|tomar)(?: (?:un))? dictado|(?:toma|tome|tomar) nota de lo que digo|(?:quiero|voy a|déjame|déjeme) dictar|dictado)$",
+    "dictate_end": "^(?:(?:termina|termine|terminar|finaliza|finalice|finalizar|para|pare|parar|detén|detenga|detener|acaba|acabe|acabar)(?: (?:el))? dictado|fin del dictado|fin de dictado|(?:deja|deje|dejar) de (?:escuchar|dictar)|(?:termina|termine|terminar) de dictar)$",
+    "time": "^(?:qué hora es(?: (?:ahora))?|qué horas son(?: (?:ahora))?|qué hora tienes|qué hora tiene|me (?:dices|dice|das|da) la hora|(?:dime|dígame|decirme|dame|deme) la hora|(?:dime|dígame) qué hora es|la hora|sabes qué hora es|sabe qué hora es|tienes hora|tiene hora)$",
+    "date": "^(?:qué día es(?: (?:hoy))?|qué fecha es(?: (?:hoy))?|a qué (?:día|fecha) estamos(?: (?:hoy))?|a cuánto estamos(?: (?:hoy))?|a cuántos estamos(?: (?:hoy))?|en qué (?:día|fecha) estamos|cuál es la fecha(?: (?:de hoy))?|(?:dime|dígame|decirme|dame|deme) la fecha(?: (?:de hoy))?|(?:dime|dígame) qué día es(?: (?:hoy))?|la fecha|la fecha de hoy|hoy qué día es)$"
+  }
+}

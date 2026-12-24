@@ -145,8 +145,8 @@ class TimerWords
         $t = $lex->swap('day_today', $t);
         $t = $lex->swap('clock_oclock', $t);
         // The half of the day may stand before the hour: "mañana por la mañana a las siete".
-        $half = preg_match('/#(am|pm)/', $t, $p) ? $p[1] : null;
-        $t = $lex->withoutLead('time_lead', trim((string) preg_replace(['/#(am|pm)/', '/ +/'], ['', ' '], $t)));
+        $half = preg_match('/#([ap])m/', $t, $p) ? $p[1].'m' : null;
+        $t = $lex->withoutLead('time_lead', trim((string) preg_replace(['/#[ap]m/', '/ +/'], ['', ' '], $t)));
         if ($t === '' && ! $midnight) {
             return null;
         }

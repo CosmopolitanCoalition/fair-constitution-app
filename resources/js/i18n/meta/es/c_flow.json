@@ -1153,7 +1153,7 @@
   },
   "spoken_words_start_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_start_real": {
     "status": "machine",
