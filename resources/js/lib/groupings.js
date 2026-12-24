@@ -1,4 +1,5 @@
 import { csrfFetch } from '@/lib/csrf';
+import { say } from '@/lib/say.js';
 
 /**
  * Note folders, contact books and media libraries of the signed-in person (W-0605).
@@ -11,7 +12,7 @@ async function call(kind, path = '', method = 'GET', data = null) {
     const response = method === 'GET' ? await fetch(url, { ...options, credentials: 'same-origin' }) : await csrfFetch(url, options);
     if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        throw new Error(body.message || `Request failed (${response.status})`);
+        throw new Error(body.message || say('c_pagewords.request_failed', 'Request failed ({status})', { status: response.status }));
     }
     return response.status === 204 ? null : response.json();
 }

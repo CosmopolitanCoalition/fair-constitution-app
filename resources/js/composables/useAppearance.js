@@ -32,6 +32,7 @@
 import { computed, reactive, readonly, ref } from 'vue';
 import { applyTheme } from '../lib/theme.js';
 import { csrfFetch } from '../lib/csrf.js';
+import { say } from '../lib/say.js';
 import { ensureDeviceMode, setDeviceMode, setTvDisplay, useDeviceMode, screenClassOf, SCREEN_CLASSES } from '../lib/deviceMode.js';
 import { startTvFocus } from '../lib/tvFocus.js';
 
@@ -145,7 +146,7 @@ function screenToMode(value) {
 async function put(url, body, t) {
     const r = await csrfFetch(url, { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, t);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.message || 'The change was not saved.');
+    if (!r.ok) throw new Error(j.message || say('c_pagewords.change_not_saved', 'The change was not saved.'));
     return j;
 }
 
@@ -178,7 +179,7 @@ async function set(values = {}, t = null) {
         Object.assign(look, before);
         applyAppearance(look);
         if (!prop.value?.display) writeKept({ ...readKept(), ...Object.fromEntries(Object.keys(change).map((k) => [k, before[k]])) });
-        error.value = e.message || 'The change was not saved.';
+        error.value = e.message || say('c_pagewords.change_not_saved', 'The change was not saved.');
     } finally {
         saving.value = false;
     }
@@ -203,7 +204,7 @@ async function setBox(values = {}, t = null) {
         prop.value = { ...(prop.value || {}), box: cleanLook(j.box) };
         return cleanLook(j.box);
     } catch (e) {
-        error.value = e.message || 'The change was not saved.';
+        error.value = e.message || say('c_pagewords.change_not_saved', 'The change was not saved.');
         return null;
     } finally {
         saving.value = false;

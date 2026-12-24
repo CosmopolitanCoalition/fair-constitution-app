@@ -79,11 +79,12 @@ export function shouldOffer(detected, reader) {
     return Boolean(a && b && a !== b);
 }
 
-/** The name of a language in the reader's language, or the code when the browser has no name. */
-export function languageName(code, reader) {
+/** The name of a language in the reader's language, or `other` (the code) when the browser has no name. */
+export function languageName(code, reader, other = code) {
     try {
-        return new Intl.DisplayNames([reader || 'en'], { type: 'language' }).of(code) || code;
+        const name = new Intl.DisplayNames([reader || 'en'], { type: 'language' }).of(code);
+        return name && name !== code ? name : other;
     } catch {
-        return code;
+        return other;
     }
 }

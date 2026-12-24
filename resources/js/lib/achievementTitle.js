@@ -1,3 +1,5 @@
+import { say } from './say.js';
+
 /**
  * Readable titles for achievements whose translation hasn't landed yet.
  *
@@ -59,7 +61,7 @@ function humanise(key) {
  * @returns {string} always something printable
  */
 export function achievementTitle(raw, t = null) {
-    if (raw === null || raw === undefined || raw === '') return 'Achievement';
+    if (raw === null || raw === undefined || raw === '') return say('c_pagewords.achievement', 'Achievement');
 
     const value = String(raw).trim();
     if (!looksLikeKey(value)) return value; // already a human title

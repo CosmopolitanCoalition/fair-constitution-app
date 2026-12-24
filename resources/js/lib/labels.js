@@ -7,6 +7,7 @@
  */
 import { reactive } from 'vue';
 import { csrfFetch } from '@/lib/csrf';
+import { say } from '@/lib/say.js';
 
 export const LABEL_KINDS = ['label', 'tag', 'project'];
 export const ITEM_KINDS = ['note', 'contact', 'task', 'mail', 'media'];
@@ -24,7 +25,7 @@ const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/
 
 async function answer(response) {
     const body = response.status === 204 ? null : await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body?.message || `Request failed (${response.status})`);
+    if (!response.ok) throw new Error(body?.message || say('c_pagewords.request_failed', 'Request failed ({status})', { status: response.status }));
     return body;
 }
 const send = (path, method, data) => csrfFetch(`/labels${path}`, { method, headers: JSON_HEADERS, body: data ? JSON.stringify(data) : undefined }).then(answer);
