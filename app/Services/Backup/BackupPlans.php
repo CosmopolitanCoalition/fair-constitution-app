@@ -136,10 +136,15 @@ class BackupPlans
         return $this->due($kind) && ($this->get($kind)['asked'] || ! Cache::has($this->tryKey($kind)));
     }
 
-    /** The scheduler starts the command now. */
+    /**
+     * The scheduler starts the command now. The wish of the owner ("now") ends here: a command that stops
+     * before its first step is not started again each minute. The row of the request stays, so the run
+     * still knows the owner asked for it (BackupRequests::starts).
+     */
     public function tried(string $kind): void
     {
         Cache::put($this->tryKey($kind), 1, now()->addMinutes(self::RETRY_MINUTES));
+        $this->started($kind);
     }
 
     /** The plan as the pages of the box name it: hourly, "dailyAt 02:40", six_hours, weekly, monthly, or null when it is off. */

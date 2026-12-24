@@ -143,6 +143,10 @@ class BackupPlanTest extends TestCase
         $this->assertSame(['people' => 'hourly', 'files' => 'dailyAt 02:40'], \App\Http\Controllers\Personal\SettingsController::backupTimes());
         $this->postJson('/node/backups/make', ['kind' => 'database'])->assertOk()->assertJsonPath('plans.kinds.3.run.status', 'waiting');
         $this->assertTrue($plans->startsNow('database'));
+        // The clock starts the command. A command that stops before its first step is not started again each minute,
+        // and the run still knows that the owner asked for it.
+        $plans->tried('database');
+        $this->assertFalse($plans->startsNow('database'));
         [$id, $asked] = app(BackupRequests::class)->starts('database');
         $this->assertTrue($asked);
         $this->assertFalse($plans->startsNow('database'));
@@ -327,6 +331,27 @@ class BackupPlanTest extends TestCase
         $this->assertSame(['files'], array_keys(app(BackupAlerts::class)->lateCopies()));
         Carbon::setTestNow('2027-03-20 12:00:00');
         $this->assertSame(['files'], $drill->late());
+    }
+
+    public function test_a_box_with_no_second_place_is_told_when_no_restore_test_passed(): void
+    {
+        $drill = app(RestoreDrill::class);
+        $this->fileBackup('20270210T110000Z');
+        [$id] = app(BackupRequests::class)->starts('files');
+        app(BackupRequests::class)->finished($id, '20270210T110000Z', 5, [], false, 'files');
+        $this->assertSame([], $drill->late());
+        Carbon::setTestNow('2027-03-20 12:00:00');
+        $this->assertSame(['files'], $drill->late(), 'backups for 38 days and no passed test');
+        DB::table('backup_events')->insert(['id' => (string) Str::uuid(), 'action' => 'restore', 'kind' => 'files', 'backup' => '20270210T110000Z', 'status' => 'done',
+            'started_at' => now(), 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame([], $drill->late());
+    }
+
+    public function test_a_plan_saved_before_a_drive_is_chosen_leaves_the_days_of_the_drive_open(): void
+    {
+        $this->actingAs($this->owner);
+        $this->postJson('/node/backups/plan', ['kind' => 'files', 'enabled' => true, 'every' => 'daily', 'hour' => 2, 'weekday' => 0, 'keep' => null])->assertOk();
+        $this->assertSame(BackupPlans::DRIVE_DAYS, app(BackupPlans::class)->keepDays('files', 'drive'));
     }
 
     public function test_the_acts_are_spoken_and_only_the_owner_is_heard(): void

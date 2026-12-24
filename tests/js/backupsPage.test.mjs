@@ -70,7 +70,8 @@ test('the plan cards say when each kind runs, and the owner starts a copy and a 
     const form = m.find((n) => n.tag === 'form')[0];
     await form.props.onSubmit({ preventDefault: noop });
     await settle(4);
-    assert.deepEqual(calls.at(-1), ['POST', '/node/backups/plan', { kind: 'database', enabled: false, hour: 3, weekday: 0, keep: null, keep_days: 0 }]);
+    // No second place is set, so the days there are not sent: a drive chosen later starts with its own number of days.
+    assert.deepEqual(calls.at(-1), ['POST', '/node/backups/plan', { kind: 'database', enabled: false, hour: 3, weekday: 0, keep: null }]);
 });
 
 test('the drive is picked from the list, and a box with no drive program shows the one command', async () => {
@@ -97,6 +98,13 @@ test('every state of the drive has words, and the owner lets it go before unplug
     assert.ok(m.text().includes('statecraft-backups-0a1b2c3d') && m.text().includes('Free room'));
     await press('Get ready to unplug');
     assert.deepEqual(calls.at(-1), ['POST', '/node/backups/drive/rest', { rest: true }]);
+    // With a drive the days at the second place show in the form and are sent.
+    await press('Change the plan', 2);
+    assert.ok(m.text().includes('Days to keep'));
+    await m.find((n) => n.tag === 'form')[0].props.onSubmit({ preventDefault: noop });
+    await settle(4);
+    assert.equal(calls.at(-1)[1], '/node/backups/plan');
+    assert.equal(calls.at(-1)[2].keep_days, 0);
 });
 
 test('a person who is not the owner reads the plan and has no button', async () => {

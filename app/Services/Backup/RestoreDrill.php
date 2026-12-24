@@ -111,7 +111,8 @@ class RestoreDrill
                 return false;
             }
             $events = DB::table('backup_events')->where('kind', $kind)->where('status', 'done');
-            $since = (clone $events)->where('action', 'restore')->max('finished_at') ?? (clone $events)->where('action', 'deliver')->min('finished_at');
+            // With no passed test yet, the time counts from the first backup or copy of the kind. A box with no second place is told too.
+            $since = (clone $events)->where('action', 'restore')->max('finished_at') ?? (clone $events)->whereIn('action', ['make', 'deliver'])->min('finished_at');
 
             return $since !== null && CarbonImmutable::parse($since)->lt(now()->subDays(max(1, (int) config('backup.database.test_days', 35))));
         }));

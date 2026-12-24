@@ -132,7 +132,7 @@ missed backup when it is on again.
    `docker-compose.backup-drive.yml` to `COMPOSE_FILE` in `.env`, and starts the app, queue and scheduler containers again.
 2. On the Backups page: Set a second place, A drive attached to this box, choose the drive, save.
 
-The program mounts the drive by its unique id in a place only root can enter. It makes one folder,
+The program mounts the drive by its unique id below a folder only root can enter. It makes one folder,
 `statecraft-backups-<id>`, and shows only that folder to the containers. It never lists, reads or changes anything
 else on the drive, and it never formats or repairs a drive. With the drive gone, a read-only place stands there, so
 nothing is written to the disk of the box by mistake.

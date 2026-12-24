@@ -5,7 +5,7 @@ The owner picks an attached drive on the Backups page. This program does the par
 
   1. It lists the drives that are attached (name, size, format, unique id). It asks the system for
      that. It never opens a drive to list files. A disk that holds the box itself is left out.
-  2. It mounts the chosen drive by its unique id, in a place only root can enter.
+  2. It mounts the chosen drive by its unique id, below a folder only root can enter.
   3. It makes ONE folder on the drive, "statecraft-backups-<id>", with a mark file in it. When the name
      is taken by something without the mark, it stops and says so. It never lists, reads, renames
      or removes anything else on the drive, and it never formats or repairs a drive.
@@ -33,7 +33,10 @@ import sys
 import time
 
 VIEW = "/var/lib/statecraft-backup"            # what the containers see
-HOLD = "/var/lib/statecraft-backup-drive"      # where the drive itself is mounted: root only
+# Where the drive itself is mounted. An exFAT mount gives its top folder to the user of the app, so the
+# folder above it is the lock: only root enters KEEP, and so only root reaches the drive.
+KEEP = "/var/lib/statecraft-backup-drive"
+HOLD = KEEP + "/drive"
 UNITS = "/etc/systemd/system"
 MARK = ".statecraft-backup.json"
 APP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -205,6 +208,7 @@ def connect(drive, folder, uid, gid):
 def once(app):
     os.makedirs(VIEW + "/box", mode=0o755, exist_ok=True)
     os.makedirs(HOLD, mode=0o700, exist_ok=True)
+    os.chmod(os.path.dirname(HOLD), 0o700)
     blank()
     found = drives(lsblk())
     want = wish(app)
@@ -224,9 +228,11 @@ def once(app):
                 let_go(True)
         else:
             shown = current(want)
-            if now is not None and (now != drive["dev"] or not shown):
+            # btrfs shows a device number of its own ("0:n"), never the one of the partition. There the mark decides.
+            other = now is not None and now != drive["dev"] and not now.startswith("0:")
+            if now is not None and (other or not shown):
                 # Another drive, or the same one after it was pulled out and came back.
-                let_go(now != drive["dev"])
+                let_go(other)
                 now = None
             state, detail = ("ready", None) if now is not None else connect(drive, want["folder"], owner.st_uid, owner.st_gid)
             chosen["state"] = state
@@ -268,11 +274,14 @@ def units(app):
     }
 
 
-def compose_line(text):
-    """The .env text with the drive file in COMPOSE_FILE, and the services to start again."""
+def compose_line(text, override=False):
+    """The .env text with the drive file in COMPOSE_FILE, and the services to start again.
+
+    override: the box has a docker-compose.override.yml. Docker reads that file by itself only while
+    COMPOSE_FILE is not set, so a new COMPOSE_FILE line names it too."""
     lines = text.split("\n")
     at = max((i for i, l in enumerate(lines) if l.startswith("COMPOSE_FILE=")), default=None)
-    files = (lines[at].split("=", 1)[1].strip().strip("\"'") if at is not None else "") or "docker-compose.yml"
+    files = (lines[at].split("=", 1)[1].strip().strip("\"'") if at is not None else "") or ("docker-compose.yml:docker-compose.override.yml" if override else "docker-compose.yml")
     light = "docker-compose.light.yml" in files.split(":")
     own = "docker-compose.backup-drive-light.yml" if light else "docker-compose.backup-drive.yml"
     if own not in files.split(":"):
@@ -294,7 +303,7 @@ def install(app):
     env = os.path.join(app, ".env")
     with open(env, encoding="utf-8", newline="") as f:
         old = f.read()
-    new, services = compose_line(old)
+    new, services = compose_line(old, os.path.exists(os.path.join(app, "docker-compose.override.yml")))
     if new != old:
         # Written in place: the file keeps its owner, its rights and its place in the containers.
         with open(env, "r+", encoding="utf-8", newline="") as f:

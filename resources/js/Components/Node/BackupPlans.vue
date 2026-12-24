@@ -43,8 +43,11 @@ function edit(p) {
 }
 function save() {
     const f = form.value;
-    const d = { kind: f.kind, enabled: f.every !== 'off', hour: Number(f.hour), weekday: Number(f.weekday), keep: f.keep === '' ? null : Number(f.keep), keep_days: f.keep_days === '' ? 0 : Number(f.keep_days) };
+    const d = { kind: f.kind, enabled: f.every !== 'off', hour: Number(f.hour), weekday: Number(f.weekday), keep: f.keep === '' ? null : Number(f.keep) };
     if (f.every !== 'off') d.every = f.every;
+    // The days at the second place are sent only when the field shows. A plan saved before a place is chosen
+    // leaves them open, so a drive chosen later starts with its own number of days and does not fill up.
+    if (removable.value) d.keep_days = f.keep_days === '' ? 0 : Number(f.keep_days);
     emit('save', d);
     open.value = '';
 }

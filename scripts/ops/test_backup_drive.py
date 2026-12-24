@@ -21,8 +21,8 @@ class Machine:
     """Mounts as a table: point -> list of (device, folder behind it)."""
 
     def __init__(self, top):
-        self.top, self.table, self.calls, self.busy = top, {}, [], False
-        self.disk = os.path.join(top, "disk")
+        self.top, self.table, self.calls, self.busy, self.dev = top, {}, [], False, "8:17"
+        self.disk = os.path.join(top, "keep", "disk")
         os.makedirs(self.disk)
         self.tree = [SYSTEM, {"path": "/dev/sdb", "type": "disk", "mountpoints": [None], "children": [dict(BIG)]}]
 
@@ -32,7 +32,7 @@ class Machine:
             return 0, json.dumps({"blockdevices": self.tree}), ""
         if args[0] == "mount":
             point = args[-1]
-            dev = "0:99" if "tmpfs" in args else "8:17"
+            dev = "0:99" if "tmpfs" in args else self.dev
             self.table.setdefault(point, []).append(dev)
             return 0, "", ""
         if args[0] == "umount":
@@ -59,7 +59,7 @@ class DriveTest(unittest.TestCase):
         bd.blank = lambda: "0:99"
         # The bind mount of the test: the program reads the mark through the view.
         self.seen = bd.current
-        bd.current = lambda want: self.m.mounted(bd.VIEW + "/box") == "8:17"
+        bd.current = lambda want: self.m.mounted(bd.VIEW + "/box") == self.m.dev
         self.room = getattr(os, "statvfs", None)
         os.statvfs = lambda p: type("Room", (), {"f_bavail": 5, "f_blocks": 9, "f_frsize": 100})()
 
@@ -153,7 +153,38 @@ class DriveTest(unittest.TestCase):
             self.want(**w)
             self.assertIsNone(bd.wish(self.app), w)
 
+    def test_only_root_reaches_the_drive(self):
+        # exFAT has no owners: the mount gives its top folder to the user of the app. The folder above it is the lock.
+        self.assertEqual(bd.KEEP, os.path.dirname(self.saved["HOLD"]))
+        self.assertNotEqual(self.saved["VIEW"], bd.KEEP)
+        os.chmod(os.path.dirname(bd.HOLD), 0o755)
+        self.want(uuid="1234-ABCD", folder="statecraft-backups-0a1b2c3d")
+        bd.once(self.app)
+        if os.name == "posix":
+            self.assertEqual(0o700, os.stat(os.path.dirname(bd.HOLD)).st_mode & 0o777)
+
+    def test_a_btrfs_drive_is_not_mounted_again_at_each_look(self):
+        # btrfs names a device number of its own, never the one of the partition.
+        self.m.tree[1]["children"][0]["fstype"] = "btrfs"
+        self.m.dev = "0:55"
+        self.want(uuid="1234-ABCD", folder="statecraft-backups-0a1b2c3d")
+        real = getattr(os, "chown", None)
+        os.chown = lambda *a: None   # the pretend machine has no owners to give
+        try:
+            self.assertEqual("ready", bd.once(self.app)["chosen"]["state"])
+            count = len(self.m.calls)
+            self.assertEqual("ready", bd.once(self.app)["chosen"]["state"])
+        finally:
+            if real is None:
+                del os.chown
+            else:
+                os.chown = real
+        self.assertEqual([], [c for c in self.m.calls[count:] if c[0] in ("mount", "umount")])
+
     def test_the_compose_line(self):
+        # A box with an override file keeps it: Docker reads it by itself only while COMPOSE_FILE is not set.
+        self.assertEqual("A=b\nCOMPOSE_FILE=docker-compose.yml:docker-compose.override.yml:docker-compose.backup-drive.yml\n", bd.compose_line("A=b\n", True)[0])
+        self.assertNotIn("override", bd.compose_line("COMPOSE_FILE=docker-compose.yml\n", True)[0])
         text, parts = bd.compose_line("APP_KEY=x\nCOMPOSE_FILE=docker-compose.yml:docker-compose.livekit-host.yml\n")
         self.assertIn("COMPOSE_FILE=docker-compose.yml:docker-compose.livekit-host.yml:docker-compose.backup-drive.yml\n", text)
         self.assertEqual(["app", "horizon", "scheduler"], parts)
