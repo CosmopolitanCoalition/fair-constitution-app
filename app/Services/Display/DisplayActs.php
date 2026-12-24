@@ -4,6 +4,7 @@ namespace App\Services\Display;
 
 use App\Services\Assistant\Modes\DisplayModes;
 use App\Services\Assistant\Modes\ModeBook;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\VoiceCommands;
 use App\Support\DisplaySession;
 use Illuminate\Support\Facades\Cache;
@@ -38,19 +39,10 @@ class DisplayActs
     /** The assistant tools this class answers for. */
     public const TOOLS = [self::LAYOUT, self::PLACE, self::CLOSE, self::BACK, self::UNDO, self::MODE];
 
-    /** Spoken tile numbers. "to", "too" and "for" are what speech recognition often hears for two and four. */
-    private const NUMBERS = ['one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8,
-        'first' => 1, 'second' => 2, 'third' => 3, 'fourth' => 4, 'fifth' => 5, 'sixth' => 6, 'seventh' => 7, 'eighth' => 8, 'to' => 2, 'too' => 2, 'for' => 4];
+    /** One word of any language, and a name of one to three words, as they stand in a place of a list. */
+    private const WORD = '[\p{L}\p{M}\p{N}]+';
 
-    /** Spoken layout words and the layout each one means. */
-    private const LAYOUT_WORDS = [
-        'single' => 'single', 'one' => 'single',
-        'split' => 'split', 'side by side' => 'split', 'two' => 'split', 'dual' => 'split',
-        'vertical split' => 'vsplit', 'split vertical' => 'vsplit', 'top and bottom' => 'vsplit', 'stacked' => 'vsplit',
-        'three' => 'three', 'triple' => 'three',
-        'quad' => 'quad', 'four' => 'quad',
-        'six' => 'six', 'eight' => 'eight',
-    ];
+    private const NAME = '[\p{L}\p{M}\p{N}]+(?: [\p{L}\p{M}\p{N}]+){0,2}?';
 
     public function __construct(
         private readonly ScreenLayouts $layouts,
@@ -70,21 +62,22 @@ class DisplayActs
      */
     public static function words(string $t): ?array
     {
-        $t = trim((string) preg_replace('/^(?:please|can you|could you|would you) /', '', trim($t)));
-        if (preg_match('/^(?:undo|undo that|undo it|undo the last (?:thing|action|change)|take that back|reverse that)$/', $t)) {
+        $lex = CommandWords::current();
+        $t = $lex->withoutLead('command_lead', trim($t));
+        if ($lex->is('layout_undo', $t)) {
             return [self::UNDO, []];
         }
-        if (preg_match('/^(?:previous layout|last layout|layout back|undo (?:the )?layout|go back to the (?:previous|last|earlier) layout)$/', $t)) {
+        if ($lex->is('layout_back', $t)) {
             return [self::BACK, []];
         }
         $layout = self::layoutWord($t);
         if ($layout !== null) {
             return [self::LAYOUT, ['layout' => $layout]];
         }
-        if (preg_match('/^(?:put|show|open|move|place|bring up) (.+?) (?:on|in|to|into|onto) (?:screen|tile|panel|window|square) ([a-z0-9]+)$/', $t, $m) && ($n = self::tileNumber($m[2])) !== null) {
-            return [self::PLACE, ['what' => trim($m[1]), 'tile' => $n]];
+        if (($m = $lex->match('tile_place', $t, ['tile' => [null, self::WORD]])) !== null && ($n = self::tileNumber($m['tile'])) !== null) {
+            return [self::PLACE, ['what' => $m['name'], 'tile' => $n]];
         }
-        if (preg_match('/^(?:close|clear|remove|shut) (?:screen|tile|panel|window|square) ([a-z0-9]+)$/', $t, $m) && ($n = self::tileNumber($m[1])) !== null) {
+        if (($m = $lex->match('tile_close', $t, ['tile' => [null, self::WORD]])) !== null && ($n = self::tileNumber($m['tile'])) !== null) {
             return [self::CLOSE, ['tile' => $n]];
         }
         $mode = self::modeName($t);
@@ -115,24 +108,22 @@ class DisplayActs
     /** The tile number of "focus screen 3", or null. Focus is not a tool: it is a spoken and touch act only. */
     public static function focusWords(string $t): ?int
     {
-        return preg_match('/^(?:focus(?: on)?|select|go to|switch to|use) (?:screen|tile|panel|window|square) ([a-z0-9]+)$/', $t, $m) ? self::tileNumber($m[1]) : null;
+        $m = CommandWords::current()->match('tile_focus', $t, ['tile' => [null, self::WORD]]);
+
+        return $m !== null ? self::tileNumber($m['tile']) : null;
     }
 
     /** The layout these words ask for, or null. A layout word needs "layout", "screens", "view" or "split" with it. */
     public static function layoutWord(string $t): ?string
     {
-        if (in_array($t, ['quad', 'quad view', 'split screen', 'split', 'vertical split', 'vertical split screen', 'side by side'], true)) {
-            return self::LAYOUT_WORDS[preg_replace('/ (screen|view|layout)$/', '', $t)] ?? null;
-        }
-        if (! preg_match('/^(?:use |show |switch to |set |make it |go to |change to )?(?:a |an |the )?(?:layout )?(single|one|split|side by side|two|dual|vertical split|split vertical|top and bottom|stacked|three|triple|quad|four|six|eight)(?: way)?(?: (screen|screens|tile|tiles|split|window|windows))?(?: (layout|view))?$/', $t, $m)) {
-            return null;
+        $lex = CommandWords::current();
+        if (($alone = $lex->value('layout_alone', $t)) !== null) {
+            return $alone;
         }
         // "Three" alone, or "split" alone with a word that is not about a layout, is not a layout command.
-        if (($m[2] ?? '') === '' && ($m[3] ?? '') === '') {
-            return null;
-        }
+        $m = $lex->match('layout_set', $t, ['layout' => 'layout_words']);
 
-        return self::LAYOUT_WORDS[$m[1]] ?? null;
+        return $m !== null ? $lex->value('layout_words', $m['layout']) : null;
     }
 
     /** A layout given by its id or by a spoken word, or null. */
@@ -143,7 +134,8 @@ class DisplayActs
             return $s;
         }
 
-        return self::LAYOUT_WORDS[$s] ?? self::layoutWord($s) ?? self::layoutWord($s.' layout');
+        return CommandWords::current()->value('layout_words', $s) ?? CommandWords::for('en')->value('layout_words', $s)
+            ?? self::layoutWord($s) ?? self::layoutWord(CommandWords::current()->sentence('layout_named', ['name' => $s]));
     }
 
     /**
@@ -152,21 +144,14 @@ class DisplayActs
      */
     public static function modeName(string $t): ?string
     {
-        if (preg_match('/^(?:(?:switch|go|change|turn) (?:on |over )?(?:to |into )?|enter |start |use |open )?(?:the )?([a-z0-9]+(?: [a-z0-9]+){0,2}?) mode$/', $t, $m)) {
-            return $m[1];
-        }
-        if (preg_match('/^mode ([a-z0-9]+(?: [a-z0-9]+){0,2})$/', $t, $m)) {
-            return $m[1];
-        }
-
-        return null;
+        return CommandWords::current()->match('mode_name', $t, ['mode' => [null, self::NAME]])['mode'] ?? null;
     }
 
     /** A spoken or written tile number from 1 to 8, or null. */
     public static function tileNumber(string $s): ?int
     {
         $s = trim($s);
-        $n = ctype_digit($s) ? (int) $s : (self::NUMBERS[$s] ?? null);
+        $n = ctype_digit($s) ? (int) $s : CommandWords::current()->number('tile_numbers', $s);
 
         return $n !== null && $n >= 1 && $n <= 8 ? $n : null;
     }
@@ -249,7 +234,7 @@ class DisplayActs
         if ($display === null) {
             return __('A mode belongs to a room screen. Choose it on the screen, or say it in the room.');
         }
-        $found = $this->book->named($userId, (string) preg_replace('/ mode$/', '', strtolower($name)));
+        $found = $this->book->named($userId, CommandWords::current()->withoutTail('mode_noun', mb_strtolower($name)));
         if ($found === null) {
             return DisplayModes::unknown($name, $this->book->forPerson($userId));
         }

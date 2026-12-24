@@ -61,6 +61,7 @@
     "c_setupjoin.json",
     "c_setuppeople.json",
     "c_setuppersonal.json",
+    "c_spoken.json",
     "c_transcript.json",
     "c_zo_sites.json",
     "c_zq_connect.json"
@@ -828,7 +829,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 24627,
+    "page_texts": 25303,
     "root_texts": 11,
     "server_texts": 13010,
     "groups": [
@@ -887,6 +888,7 @@
           "c_setupjoin.json",
           "c_setuppeople.json",
           "c_setuppersonal.json",
+          "c_spoken.json",
           "c_transcript.json",
           "c_zo_sites.json",
           "c_zq_connect.json"

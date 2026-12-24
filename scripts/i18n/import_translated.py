@@ -104,7 +104,7 @@ def _validate(key: str, value: str, en: dict, meta: dict, script: str) -> str | 
         return UNCHANGED
     if meta.get(key, {}).get("status") in tc.PROTECTED_STATUS:
         return f"locked or human-reviewed ({meta[key]['status']})"
-    reason = tc.qa(en[key], value, script)
+    reason = tc.qa(en[key], value, script, key)
     if reason:
         return reason
     if not compiles_vue_i18n(value):

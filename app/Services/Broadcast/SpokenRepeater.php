@@ -2,6 +2,7 @@
 
 namespace App\Services\Broadcast;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Models\User;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Flows\Spoken\SpokenWords;
@@ -68,21 +69,17 @@ class SpokenRepeater
     /** @return array{0: string, 1: string}|null the act and the spoken name of a box */
     public static function parse(string $t): ?array
     {
-        $streams = '(?:my |the )?(?:streams?|broadcasts?)';
-        if (preg_match('/^(?:send|stream) '.$streams.' (?:straight |directly )?from this box$|^stop using (?:the|my) repeater$|^(?:stream|broadcast) (?:straight|directly) from this box$/', $t)) {
+        $lex = CommandWords::current();
+        if ($lex->is('repeater_straight', $t)) {
             return ['straight', ''];
         }
-        if (preg_match('/^(?:where do '.$streams.' go through|(?:which|what) repeater (?:do i use|is on|am i using)|(?:which|what) box do '.$streams.' go through)$/', $t)) {
+        if ($lex->is('repeater_which', $t)) {
             return ['which', ''];
         }
-        if (preg_match('/^(?:let|allow) (.+?) (?:to )?(?:send|put) (?:its )?streams? through this box$/', $t, $m)) {
-            return ['permit', $m[1]];
-        }
-        if (preg_match('/^(?:stop|do not let|dont let) (.+?) (?:from )?(?:send|sending|put|putting) (?:its )?streams? through this box$/', $t, $m)) {
-            return ['withdraw', $m[1]];
-        }
-        if (preg_match('/^send '.$streams.' through (?:the )?(.+)$/', $t, $m) || preg_match('/^use (.+) as (?:my |the )?repeater$/', $t, $m)) {
-            return ['through', $m[1]];
+        foreach (['permit', 'withdraw', 'through'] as $act) {
+            if (($name = $lex->name('repeater_'.$act, $t)) !== null) {
+                return [$act, $name];
+            }
         }
 
         return null;
@@ -91,7 +88,7 @@ class SpokenRepeater
     /** The one box a spoken name means: its exact name, else the only name that holds the words. */
     private static function named(string $spoken, array $boxes): ?array
     {
-        $plain = fn (string $s) => trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower($s))));
+        $plain = fn (string $s) => CommandWords::norm($s);
         $exact = array_values(array_filter($boxes, fn ($b) => $plain($b['name']) === $spoken));
         $part = array_values(array_filter($boxes, fn ($b) => str_contains(' '.$plain($b['name']).' ', ' '.$spoken.' ')));
 

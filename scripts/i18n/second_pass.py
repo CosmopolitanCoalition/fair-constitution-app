@@ -124,7 +124,7 @@ def apply(args, script: str) -> int:
             if meta.get(key, {}).get("status") in tc.PROTECTED_STATUS:
                 refused += 1
                 continue
-            reason = tc.qa(row["english"], row.get("proposed"), script)
+            reason = tc.qa(row["english"], row.get("proposed"), script, key)
             if reason:
                 refused += 1
                 row["qa"] = reason
@@ -238,13 +238,16 @@ def main() -> int:
         beat.beat(state="reviewing", namespace=ns)
         print(f"\n  {ns}: {len(rows)} to read")
         done_here = 0
+        # Word lists (spoken_words_*) are read in chunks of their own, with their own rules.
+        kinds = [[e for e in rows if tc.is_word_list(e[0]) == as_list] for as_list in (False, True)]
         for n_chunk, batch in enumerate(
-                tc.chunks(rows, args.chunk, budget, text_of=lambda e: e[1] + e[2]), start=1):
+                (b for kind in kinds for b in tc.chunks(kind, args.chunk, budget, text_of=lambda e: e[1] + e[2])), start=1):
             if tc.halted():
                 print("    halt requested — parking at a committed boundary")
                 beat.retire("halted")
                 return tc.HALTED_EXIT
             t0 = time.time()
+            provider.word_lists = tc.is_word_list(batch[0][0])
             try:
                 verdicts = provider.review([(en, cur) for _, en, cur in batch], args.locale)
             except Exception as exc:  # noqa: BLE001
@@ -275,7 +278,7 @@ def main() -> int:
                     continue
                 lead, trail = en[:len(en) - len(en.lstrip())], en[len(en.rstrip()):]
                 new = lead + verdict["new"].strip() + trail
-                reason = tc.qa(en, new, script)
+                reason = tc.qa(en, new, script, key)
                 entries[key] = {"english": en, "current": cur, "proposed": new,
                                 "reason": verdict["reason"], "qa": reason,
                                 "accept": False if reason else None}

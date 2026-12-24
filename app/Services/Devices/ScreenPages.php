@@ -18,8 +18,8 @@ namespace App\Services\Devices;
 class ScreenPages
 {
     /**
-     * Spoken words, the registry id each one means, and the address to use when the registry
-     * file cannot be read. tests/js/screenActs.test.mjs holds each pair to the registry.
+     * The words of the list page_words: the registry id each one means, and the address to use when
+     * the registry file cannot be read. Another language gives its own words for the same keys. tests/js/screenActs.test.mjs holds each pair to the registry.
      */
     public const SPOKEN = [
         'home' => ['workspace-home', '/workspace'],
@@ -83,8 +83,9 @@ class ScreenPages
             return null;
         }
         // A spoken word comes first: "home" means the person's own start page.
-        if (isset(self::SPOKEN[$word])) {
-            [$id, $href] = self::SPOKEN[$word];
+        $meant = \App\Services\Assistant\Voice\CommandWords::current()->value('page_words', $word) ?? $word;
+        if (isset(self::SPOKEN[$meant])) {
+            [$id, $href] = self::SPOKEN[$meant];
 
             return self::page($rows[$id] ?? ['id' => $id, 'href' => $href, 'name' => ucfirst($word), 'area' => 'workspace']);
         }
@@ -176,10 +177,14 @@ class ScreenPages
     /** What a person said, in lower case, without "my", "the" and the word "page". */
     public static function normalize(string $said): string
     {
-        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}\- ]+/u', ' ', mb_strtolower($said))));
-        $s = (string) preg_replace('/^(?:my|the|our|a|an) /', '', $s);
+        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N}\- ]+/u', ' ', mb_strtolower($said))));
+        // The names of the registry are English, so their small words come off in every language.
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        foreach ($lex->locale === 'en' ? [$lex] : [$lex, \App\Services\Assistant\Voice\CommandWords::for('en')] as $of) {
+            $s = $of->withoutTail('page_noun', $of->withoutLead('page_article', $s));
+        }
 
-        return trim((string) preg_replace('/ (?:page|screen|tab)$/', '', $s));
+        return $s;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Services\Music;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\AssistantTools;
 use Illuminate\Support\Facades\Cache;
@@ -23,7 +24,7 @@ class MusicTools
     public const TOOLS = ['mus_find', 'mus_play', 'mus_control'];
 
     /** Words that mean the list the person had open last. */
-    private const IT_WORDS = ['', 'it', 'that', 'this', 'music', 'the music', 'some music', 'the queue', 'my queue', 'the playlist', 'my playlist', 'this playlist', 'that playlist'];
+    private const IT_WORDS = 'music_it';
 
     /** The most tracks one "play" takes from a search. */
     private const FROM_SEARCH = 25;
@@ -100,11 +101,11 @@ class MusicTools
      */
     private function play(string $userId, array $args): array
     {
-        $what = strtolower(trim((string) ($args['playlist'] ?? $args['what'] ?? '')));
+        $what = mb_strtolower(trim((string) ($args['playlist'] ?? $args['what'] ?? '')));
         $where = trim((string) ($args['where'] ?? ''));
         $ids = $this->resolve($userId, $what);
         if ($ids === null) {
-            return ['text' => in_array($what, self::IT_WORDS, true) ? __('Tell me what to play: a playlist, a title or an artist.') : __('I found no music for ":what".', ['what' => $what]), 'data' => []];
+            return ['text' => self::isIt($what) ? __('Tell me what to play: a playlist, a title or an artist.') : __('I found no music for ":what".', ['what' => $what]), 'data' => []];
         }
         $this->remember($userId, $ids);
 
@@ -119,7 +120,7 @@ class MusicTools
      */
     private function resolve(string $userId, string $what): ?array
     {
-        if (in_array($what, self::IT_WORDS, true)) {
+        if (self::isIt($what)) {
             $ids = $this->last($userId);
 
             return $ids === [] ? null : $ids;
@@ -167,35 +168,36 @@ class MusicTools
      */
     public function parse(string $userId, string $t): ?array
     {
-        if (preg_match('/^play (?:my |the )?playlist (.+?)(?: (?:in|on) (?:the |my )?(.+))?$/', $t, $m)
-            && $this->playlists->find($userId, $m[1]) !== null && (($m[2] ?? '') === '' || $this->rooms->place($userId, $m[2]) !== null)) {
-            return ['mus_play', ['playlist' => $m[1], 'where' => $m[2] ?? '']];
+        $lex = CommandWords::current();
+        if (($m = $lex->match('music_playlist', $t)) !== null
+            && $this->playlists->find($userId, $m['name']) !== null && (($m['place'] ?? '') === '' || $this->rooms->place($userId, $m['place']) !== null)) {
+            return ['mus_play', ['playlist' => $m['name'], 'where' => $m['place'] ?? '']];
         }
-        if (preg_match('/^play (.+) (?:in|on) (?:the |my )?(.+)$/', $t, $m) && $this->rooms->place($userId, $m[2]) !== null) {
-            $what = $m[1];
-            if ($this->rooms->isRoom($userId, $m[2]) || $this->knows($userId, $what)) {
-                return ['mus_play', ['what' => $what, 'where' => $m[2]]];
+        if (($m = $lex->match('media_play_in', $t, greedy: true)) !== null && $this->rooms->place($userId, $m['place']) !== null) {
+            $what = $m['name'];
+            if ($this->rooms->isRoom($userId, $m['place']) || $this->knows($userId, $what)) {
+                return ['mus_play', ['what' => $what, 'where' => $m['place']]];
             }
 
             return null;
         }
-        if (preg_match('/^find (?:the |my )?(?:song|songs|track|tracks|music|album|artist) (.+)$/', $t, $m)) {
-            return ['mus_find', ['query' => $m[1]]];
+        if (($name = $lex->name('music_find', $t)) !== null) {
+            return ['mus_find', ['query' => $name]];
         }
-        if (preg_match('/^(pause|stop|resume|play) (?:the )?(?:music )?(?:in|on) (?:the |my )?(.+)$/', $t, $m) && $this->rooms->isRoom($userId, $m[2])) {
-            return ['mus_control', ['where' => $m[2], 'action' => $m[1] === 'resume' ? 'play' : $m[1]]];
+        if (($m = $lex->match('music_act_in', $t, ['act' => 'media_acts'])) !== null && $this->rooms->isRoom($userId, $m['place'])) {
+            return ['mus_control', ['where' => $m['place'], 'action' => (string) $lex->value('media_acts', $m['act'])]];
         }
-        if (preg_match('/^(pause|stop|resume) (?:the |my )?(.+)$/', $t, $m) && $this->rooms->isRoom($userId, $m[2])) {
-            return ['mus_control', ['where' => $m[2], 'action' => $m[1] === 'resume' ? 'play' : $m[1]]];
+        if (($m = $lex->match('media_act', $t, ['act' => 'music_hold_acts'])) !== null && $this->rooms->isRoom($userId, $m['place'])) {
+            return ['mus_control', ['where' => $m['place'], 'action' => (string) $lex->value('music_hold_acts', $m['act'])]];
         }
-        if (preg_match('/^(next|skip|previous)(?: song| track)? (?:in|on) (?:the |my )?(.+)$/', $t, $m) && $this->rooms->isRoom($userId, $m[2])) {
-            return ['mus_control', ['where' => $m[2], 'action' => $m[1] === 'previous' ? 'previous' : 'next']];
+        if (($m = $lex->match('media_skip_in', $t, ['act' => 'media_steps'])) !== null && $this->rooms->isRoom($userId, $m['place'])) {
+            return ['mus_control', ['where' => $m['place'], 'action' => (string) $lex->value('media_steps', $m['act'])]];
         }
-        if (preg_match('/^(?:set )?(?:the |my )?(.+?) volume (?:to )?(\d{1,3})(?: percent)?$/', $t, $m) && $this->rooms->isRoom($userId, $m[1])) {
-            return ['mus_control', ['where' => $m[1], 'action' => 'volume', 'level' => (int) $m[2]]];
+        if (($m = $lex->match('media_volume_set', $t, ['level' => [null, '\d{1,3}']])) !== null && $this->rooms->isRoom($userId, $m['place'])) {
+            return ['mus_control', ['where' => $m['place'], 'action' => 'volume', 'level' => (int) $m['level']]];
         }
-        if ((preg_match('/^(?:the |my )?(.+?) volume (up|down)$/', $t, $m) || preg_match('/^turn (?:the |my )?(.+?) (up|down)$/', $t, $m)) && $this->rooms->isRoom($userId, $m[1])) {
-            return ['mus_control', ['where' => $m[1], 'action' => 'volume_'.$m[2]]];
+        if (($m = $lex->match('media_volume_step', $t, ['way' => 'media_ways'])) !== null && $this->rooms->isRoom($userId, $m['place'])) {
+            return ['mus_control', ['where' => $m['place'], 'action' => 'volume_'.$lex->value('media_ways', $m['way'])]];
         }
 
         return null;
@@ -217,24 +219,32 @@ class MusicTools
         if ($toolId === 'mus_find') {
             return ['query' => $rest];
         }
+        $lex = CommandWords::current();
         if ($toolId === 'mus_play') {
-            if (preg_match('/\bplay (?:my |the )?playlist (.+?)(?: (?:in|on) (?:the |my )?(.+))?$/', $t, $m)) {
-                return ['playlist' => $m[1], 'where' => $m[2] ?? ''];
+            if (($m = $lex->match('music_playlist', $t, anywhere: true)) !== null) {
+                return ['playlist' => $m['name'], 'where' => $m['place'] ?? ''];
             }
+            $m = $lex->match('media_play_in', $t, greedy: true, anywhere: true);
 
-            return preg_match('/\bplay (.+) (?:in|on) (?:the |my )?(.+)$/', $t, $m) ? ['what' => $m[1], 'where' => $m[2]] : [];
+            return $m !== null ? ['what' => $m['name'], 'where' => $m['place']] : [];
         }
-        if (preg_match('/\b(pause|stop|resume|play|next|skip|previous)\b.*? (?:in|on) (?:the |my )?(.+)$/', $t, $m)) {
-            return ['where' => $m[2], 'action' => ['resume' => 'play', 'skip' => 'next'][$m[1]] ?? $m[1]];
+        if (($m = $lex->match('music_act_said', $t, ['act' => 'music_all_acts'], anywhere: true)) !== null) {
+            return ['where' => $m['place'], 'action' => (string) $lex->value('music_all_acts', $m['act'])];
         }
 
         return [];
     }
 
+    /** True for no words, and for words that mean the list the person had open last. */
+    private static function isIt(string $what): bool
+    {
+        return $what === '' || CommandWords::current()->isEither(self::IT_WORDS, $what);
+    }
+
     /** True when the words mean the last open list, a playlist, or tracks in the music the person may hear. */
     private function knows(string $userId, string $what): bool
     {
-        return in_array($what, self::IT_WORDS, true)
+        return self::isIt($what)
             ? $this->last($userId) !== []
             : $this->playlists->find($userId, $what) !== null || $this->library->search($userId, $what, 1) !== [];
     }

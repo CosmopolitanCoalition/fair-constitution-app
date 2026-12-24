@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Brain;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\AssistantService;
 use App\Services\Assistant\TurnRedactor;
 use Illuminate\Support\Facades\DB;
@@ -28,12 +29,6 @@ class BrainSwitch
     /** The mode of a switch answer, as stored with the turn. */
     public const MODE = 'switch';
 
-    /** The words at the end that make a switch a carry switch. */
-    private const CARRY = '/\s+(?:and\s+)?carry\s+(?:on|over|it\s+on|it\s+over|the\s+conversation(?:\s+over)?)$/';
-
-    /** Words that name a model, so a switch to an unknown one is refused instead of passed on. */
-    private const MODEL_WORDS = '/(?:^|\s)(?:local|main|cloud|ollama|model|models|brain|ai|llm|connection|key|rules)$/';
-
     public function __construct(private readonly BrainRoster $roster) {}
 
     /**
@@ -44,20 +39,17 @@ class BrainSwitch
     public static function parse(string $text): ?array
     {
         $t = BrainRoster::norm(str_replace("'", '', $text));
-        $t = trim((string) preg_replace('/^(?:please|ok|okay|now|can you|could you|would you)\s+/', '', $t));
-        $t = trim((string) preg_replace('/\s+(?:please|now|for me)$/', '', $t));
-        $carry = false;
-        if (preg_match(self::CARRY, $t)) {
-            $carry = true;
-            $t = trim((string) preg_replace(self::CARRY, '', $t));
-        }
+        $lex = CommandWords::current();
+        $t = $lex->withoutTail('brain_tail', $lex->withoutLead('brain_lead', $t));
+        // The words at the end that make a switch a carry switch.
+        $bare = $lex->withoutTail('brain_carry', $t);
+        [$carry, $t] = [$bare !== $t, $bare];
         // W-0735: a bare "go back" is the page or layout back of the display, never a switch of the brain.
-        if (preg_match('/^(?:switch|change) back(?: to (?:the )?(?:last|previous|other|old) (?:one|model|brain))?$/', $t)
-            || preg_match('/^go back to (?:the )?(?:last|previous|other|old) (?:model|brain)$/', $t)) {
+        if ($lex->is('brain_back', $t)) {
             return ['target' => 'back', 'carry' => $carry];
         }
-        if (preg_match('/^(?:switch|change) (?:over )?to (?:the |my |our )?(.{2,60})$/', $t, $m)) {
-            return ['target' => trim($m[1]), 'carry' => $carry];
+        if (($m = $lex->match('brain_to', $t, ['name' => [null, '.{2,60}']])) !== null) {
+            return ['target' => $m['name'], 'carry' => $carry];
         }
 
         return null;
@@ -78,7 +70,7 @@ class BrainSwitch
             return true;
         }
 
-        return $this->roster->find($userId, $p['target']) !== null || preg_match(self::MODEL_WORDS, BrainRoster::norm($p['target'])) === 1;
+        return $this->roster->find($userId, $p['target']) !== null || CommandWords::current()->ends('brain_model_words', BrainRoster::norm($p['target']));
     }
 
     /**

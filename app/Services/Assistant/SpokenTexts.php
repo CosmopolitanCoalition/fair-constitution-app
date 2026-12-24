@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Texts\NoTextProvider;
 use App\Services\Texts\TextProvider;
 use Illuminate\Support\Facades\DB;
@@ -20,11 +21,12 @@ class SpokenTexts
         $to = '';
         $body = '';
         $read = false;
-        if (preg_match('/^(?:send )?(?:a )?text(?: message)? (?:to )?(.+?) (?:saying|that says|and say|to say) (.+)$/', $t, $m)) {
-            [$to, $body] = [trim($m[1]), trim($m[2])];
-        } elseif (preg_match('/^(?:send|write) (?:a )?text(?: message)?(?: to (.+))?$/', $t, $m)) {
-            $to = trim($m[1] ?? '');
-        } elseif (preg_match('/^(?:read|check)(?: me)?(?: my| the)?(?: new| unread)? (?:texts|text messages)$/', $t)) {
+        $lex = CommandWords::current();
+        if (($m = $lex->match('text_saying', $t)) !== null) {
+            [$to, $body] = [$m['name'], $m['value']];
+        } elseif (($m = $lex->match('text_to', $t)) !== null) {
+            $to = $m['name'] ?? '';
+        } elseif ($lex->is('text_read', $t)) {
             $read = true;
         } else {
             return null;

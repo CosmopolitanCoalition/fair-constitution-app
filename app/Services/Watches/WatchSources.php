@@ -77,8 +77,8 @@ class WatchSources
     {
         $subject = (string) $spec['subject'];
         $host = null;
-        if (preg_match('/^(.+?) on (?:the )?(.+)$/', $subject, $m)) {
-            [$subject, $host] = [$m[1], $m[2]];
+        if (($m = \App\Services\Assistant\Voice\CommandWords::current()->match('watch_on_host', $subject)) !== null) {
+            [$subject, $host] = [$m['name'], $m['place']];
         }
         [$zabbix, $no, $hasZabbix] = $this->open($uid, 'zabbix');
         if ($no !== null) {
@@ -207,8 +207,9 @@ class WatchSources
         }
         $q = DB::table('personal_events')->where('user_id', $uid)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
             ->where('starts_at', '>', now())->orderBy('starts_at');
-        if (! in_array($subject, WatchWords::NEXT_EVENT, true)) {
-            $like = '%'.addcslashes(trim((string) preg_replace('/ (?:appointment|meeting|event|call)$/', '', $subject)), '%_\\').'%';
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        if (! $lex->is(WatchWords::NEXT_EVENT, $subject)) {
+            $like = '%'.addcslashes($lex->withoutTail('watch_event_words', $subject), '%_\\').'%';
             $q->whereRaw('lower(title) like ?', [$like]);
         }
         $e = $q->first(['id', 'title', 'starts_at']);

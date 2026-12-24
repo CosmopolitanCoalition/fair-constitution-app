@@ -75,9 +75,16 @@ test('the node reads the copy, and hears a name the way the build wrote it', asy
     const php = await readFile(new URL('../../app/Services/Devices/ScreenPages.php', import.meta.url), 'utf8');
     assert.match(php, /resource_path\('registry\/pages\.json'\)/);
     // The same steps as normalizeName: the characters kept, the first words dropped, the last word dropped.
-    assert.ok(php.includes("'/[^\\p{L}\\p{N}\\- ]+/u'"));
-    assert.ok(php.includes("'/^(?:my|the|our|a|an) /'"));
-    assert.ok(php.includes("'/ (?:page|screen|tab)$/'"));
+    assert.ok(php.includes("'/[^\\p{L}\\p{M}\\p{N}\\- ]+/u'"));
+    // The words are lists (CommandWords). The names of the registry are English, so the English lists always count.
+    assert.ok(php.includes("withoutTail('page_noun', $of->withoutLead('page_article', $s))"));
+    assert.ok(php.includes("CommandWords::for('en')] as $of"));
+    const words = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_spoken.json', import.meta.url), 'utf8'));
+    assert.deepEqual(words.spoken_words_page_article.split('; '), ['my', 'the', 'our', 'a', 'an']);
+    assert.deepEqual(words.spoken_words_page_noun.split('; '), ['page', 'screen', 'tab']);
+    // Every word that means a page is a key of ScreenPages::SPOKEN, and every key is said in English.
+    const keys = [...php.slice(php.indexOf('const SPOKEN = ['), php.indexOf('];', php.indexOf('const SPOKEN = ['))).matchAll(/'([a-z ]+)' => \[/g)].map((m) => m[1]);
+    assert.deepEqual(words.spoken_words_page_words.split('; ').sort(), keys.map((k) => `${k}=${k}`).sort());
     assert.equal(normalizeName('The Elections page'), 'elections');
     assert.equal(normalizeName('my To-Do list'), 'to-do list');
 });

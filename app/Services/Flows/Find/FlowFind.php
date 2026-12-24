@@ -222,8 +222,9 @@ final class FlowFind
     private function fields(string $id, array $def): array
     {
         $names = FlowMatch::names($id, $def, $this->words);
-        foreach ((array) ($def['keywords'] ?? []) as $k) {
-            $names[] = SpokenAnswers::norm((string) $k);
+        // Wave R: the keywords of the person's language (FlowMatch::listed), else the keywords of the guide file.
+        foreach (FlowMatch::listed($id, $def, 'keywords', $this->words) as $k) {
+            $names[] = SpokenAnswers::norm($k);
         }
         $locale = (string) app()->getLocale();
         $learn = [];
@@ -235,6 +236,12 @@ final class FlowFind
         }
         if ($locale !== 'en' && is_string($def['title'] ?? null)) {
             $names[] = SpokenAnswers::norm($this->words->t($def, $def['title'], [], 'en'));
+        }
+        if ($locale !== 'en') {
+            // Wave R: English words find a guide in every language, so the English lists of the guide file stay read.
+            foreach (array_merge((array) ($def['spoken_names'] ?? []), (array) ($def['keywords'] ?? [])) as $k) {
+                $names[] = SpokenAnswers::norm((string) $k);
+            }
         }
         $nameWords = [];
         foreach ($names as $n) {

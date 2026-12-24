@@ -2,6 +2,7 @@
 
 namespace App\Services\Timers;
 
+use App\Services\Assistant\Voice\CommandWords;
 use Illuminate\Support\Carbon;
 
 /**
@@ -11,55 +12,45 @@ use Illuminate\Support\Carbon;
  */
 class TimerWords
 {
-    private const UNITS = ['zero' => 0, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9,
-        'ten' => 10, 'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14, 'fifteen' => 15, 'sixteen' => 16, 'seventeen' => 17, 'eighteen' => 18, 'nineteen' => 19];
-
-    private const TENS = ['twenty' => 20, 'thirty' => 30, 'forty' => 40, 'fifty' => 50, 'sixty' => 60, 'seventy' => 70, 'eighty' => 80, 'ninety' => 90];
-
-    private const SECONDS = ['second' => 1, 'seconds' => 1, 'sec' => 1, 'secs' => 1, 'minute' => 60, 'minutes' => 60, 'min' => 60, 'mins' => 60,
-        'hour' => 3600, 'hours' => 3600, 'hr' => 3600, 'hrs' => 3600];
-
     /**
      * Seconds in a spoken length of time, or null when the words are not one.
      * "ten minutes", "a minute", "1 hour 30 minutes", "an hour and a half", "half an hour", "two and a half minutes".
      */
     public static function duration(string $words): ?int
     {
-        $w = array_values(array_filter(explode(' ', trim($words)), fn ($x) => $x !== ''));
-        $n = count($w);
-        if ($n === 0) {
+        $lex = CommandWords::current();
+        $rest = trim($words);
+        if ($rest === '') {
             return null;
         }
         $total = 0.0;
-        $i = 0;
-        while ($i < $n) {
-            if ($w[$i] === 'and') {
-                $i++;
+        while ($rest !== '') {
+            if (($m = $lex->after('length_and', $rest)) !== null) {
+                $rest = $m['rest'];
 
                 continue;
             }
             // "half an hour", "half a minute"
-            if ($w[$i] === 'half' && in_array($w[$i + 1] ?? '', ['a', 'an'], true) && isset(self::SECONDS[$w[$i + 2] ?? ''])) {
-                $total += 0.5 * self::SECONDS[$w[$i + 2]];
-                $i += 3;
+            if (($m = $lex->after('length_half_of', $rest, ['unit' => 'length_units'])) !== null) {
+                $total += 0.5 * (int) $lex->number('length_units', $m['unit']);
+                $rest = $m['rest'];
 
                 continue;
             }
-            $num = self::number($w, $i, true);
+            $num = self::read($rest, true);
             if ($num === null) {
                 return null;
             }
-            [$value, $i] = $num;
-            $unit = self::SECONDS[$w[$i] ?? ''] ?? null;
+            [$value, $rest] = $num;
+            [$unit, $rest] = self::first('length_units', $rest) ?? [null, $rest];
             if ($unit === null) {
                 return null;
             }
             $total += $value * $unit;
-            $i++;
             // "an hour and a half"
-            if (($w[$i] ?? '') === 'and' && ($w[$i + 1] ?? '') === 'a' && ($w[$i + 2] ?? '') === 'half') {
+            if (($m = $lex->after('length_and_half', $rest)) !== null) {
                 $total += 0.5 * $unit;
-                $i += 3;
+                $rest = $m['rest'];
             }
         }
         $seconds = (int) round($total);
@@ -76,43 +67,57 @@ class TimerWords
      */
     public static function number(array $w, int $i, bool $article = false): ?array
     {
-        $word = $w[$i] ?? '';
-        $value = null;
-        if (preg_match('/^\d{1,5}$/', $word)) {
-            $value = (float) $word;
-            $i++;
-        } elseif ($article && in_array($word, ['a', 'an'], true)) {
-            $value = 1.0;
-            $i++;
+        $rest = implode(' ', array_slice($w, $i));
+        $got = self::read($rest, $article);
+
+        return $got === null ? null : [$got[0], count($w) - ($got[1] === '' ? 0 : count(explode(' ', $got[1])))];
+    }
+
+    /**
+     * The number at the start of the words, and the words after it.
+     *
+     * @return array{0: float, 1: string}|null
+     */
+    private static function read(string $words, bool $article): ?array
+    {
+        $lex = CommandWords::current();
+        if (preg_match('/^(\d{1,5})(?: (.*))?$/u', $words, $m)) {
+            $got = [(int) $m[1], $m[2] ?? ''];
+        } elseif ($article && ($m = $lex->after('length_couple', $words)) !== null) {
             // "a couple of minutes"
-            if (($w[$i] ?? '') === 'couple' && ($w[$i + 1] ?? '') === 'of') {
-                $value = 2.0;
-                $i += 2;
+            $got = [2, $m['rest']];
+        } elseif ($article && ($m = $lex->after('length_a', $words)) !== null) {
+            $got = [1, $m['rest']];
+        } elseif (($got = self::first('length_ones', $words)) === null && ($got = self::first('length_tens', $words)) !== null) {
+            $one = $got[0] < 100 ? self::first('length_ones', $got[1]) : null;
+            if ($one !== null && $one[0] > 0 && $one[0] < 10) {
+                $got = [$got[0] + $one[0], $one[1]];
             }
-        } elseif (isset(self::UNITS[$word])) {
-            $value = (float) self::UNITS[$word];
-            $i++;
-        } elseif (isset(self::TENS[$word])) {
-            $value = (float) self::TENS[$word];
-            $i++;
-            $next = $w[$i] ?? '';
-            if (isset(self::UNITS[$next]) && self::UNITS[$next] > 0 && self::UNITS[$next] < 10) {
-                $value += self::UNITS[$next];
-                $i++;
-            }
-        } elseif ($word === 'hundred' || ($word === 'one' && ($w[$i + 1] ?? '') === 'hundred')) {
-            $value = 100.0;
-            $i += $word === 'one' ? 2 : 1;
         }
-        if ($value === null) {
+        if ($got === null) {
             return null;
         }
-        if (($w[$i] ?? '') === 'and' && ($w[$i + 1] ?? '') === 'a' && ($w[$i + 2] ?? '') === 'half' && isset(self::SECONDS[$w[$i + 3] ?? ''])) {
-            $value += 0.5;
-            $i += 3;
+        // "two and a half minutes"
+        if (($m = $lex->after('length_and_half', $got[1])) !== null && self::first('length_units', $m['rest']) !== null) {
+            return [$got[0] + 0.5, $m['rest']];
         }
 
-        return [$value, $i];
+        return [(float) $got[0], $got[1]];
+    }
+
+    /** @return array{0: int, 1: string}|null the number of the entry of a table at the start of the words, and the words after it */
+    private static function first(string $table, string $words): ?array
+    {
+        $lex = CommandWords::current();
+        $said = explode(' ', $words);
+        // The longest entry that stands there: "treinta y cinco" before "treinta".
+        for ($n = min(count($said), 4); $n > 0; $n--) {
+            if (($value = $lex->number($table, implode(' ', array_slice($said, 0, $n)))) !== null) {
+                return [$value, implode(' ', array_slice($said, $n))];
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -123,52 +128,47 @@ class TimerWords
     public static function clock(string $words, string $tz, ?Carbon $now = null): ?Carbon
     {
         $now = ($now ?? now())->copy()->setTimezone($tz);
-        $t = ' '.trim($words).' ';
-        $tomorrow = str_contains($t, ' tomorrow ');
-        $t = str_replace([' tomorrow ', ' today ', ' tonight '], [' ', ' ', ' pm '], $t);
-        $t = str_replace([' in the morning ', ' a m ', ' this morning '], ' am ', $t);
-        $t = str_replace([' in the afternoon ', ' in the evening ', ' at night ', ' p m ', ' this evening '], ' pm ', $t);
-        $t = str_replace([' oclock ', ' o clock '], ' ', $t);
-        $w = array_values(array_filter(explode(' ', trim($t)), fn ($x) => $x !== ''));
-        if ($w === []) {
+        $lex = CommandWords::current();
+        $said = trim($words);
+        // The half of the day comes off first: in Spanish "de la mañana" is "in the morning" and "mañana" is "tomorrow".
+        $half = $lex->swap('time_pm', $lex->swap('time_am', $said, '#am'), '#pm');
+        $t = $lex->swap('day_tomorrow', $half);
+        $tomorrow = $t !== $half;
+        $t = $lex->swap('day_today', $t);
+        $t = $lex->swap('clock_oclock', $t);
+        if ($t === '') {
             return null;
         }
         $half = null;
-        if ($w === ['noon'] || $w === ['midday']) {
+        if ($lex->is('time_noon', $t)) {
             [$h, $m, $half] = [12, 0, 'pm'];
-        } elseif ($w === ['midnight']) {
+        } elseif ($lex->is('time_midnight', $t)) {
             [$h, $m, $half] = [0, 0, 'am'];
         } else {
-            if (preg_match('/^(\d{1,2})(\d{2})$/', $w[0], $p) && count($w) <= 2) {
+            if (preg_match('/^(\d{1,2})(\d{2})(?: (\S+))?$/', $t, $p)) {
                 // "730" or "1930"
-                $h = (int) $p[1];
-                $m = (int) $p[2];
-                $i = 1;
+                [$h, $m, $rest] = [(int) $p[1], (int) $p[2], $p[3] ?? ''];
             } else {
-                $num = self::number($w, 0);
+                $num = self::read($t, false);
                 if ($num === null) {
                     return null;
                 }
-                [$h, $i] = $num;
-                $h = (int) $h;
+                [$h, $rest] = [(int) $num[0], $num[1]];
                 $m = 0;
-                if (in_array($w[$i] ?? '', ['oh', 'o'], true) && isset(self::UNITS[$w[$i + 1] ?? ''])) {
-                    $m = self::UNITS[$w[$i + 1]];
-                    $i += 2;
-                } elseif (isset($w[$i]) && ! in_array($w[$i], ['am', 'pm'], true)) {
-                    $mm = self::number($w, $i);
+                $oh = $lex->after('time_oh', $rest);
+                $one = $oh === null ? null : self::first('length_ones', $oh['rest']);
+                if ($one !== null) {
+                    [$m, $rest] = $one;
+                } elseif ($rest !== '' && $rest[0] !== '#') {
+                    $mm = self::read($rest, false);
                     if ($mm === null) {
                         return null;
                     }
-                    [$m, $i] = $mm;
-                    $m = (int) $m;
+                    [$m, $rest] = [(int) $mm[0], $mm[1]];
                 }
             }
-            $half = in_array($w[$i] ?? '', ['am', 'pm'], true) ? $w[$i] : null;
-            if ($half !== null) {
-                $i++;
-            }
-            if (isset($w[$i])) {
+            $half = in_array($rest, ['#am', '#pm'], true) ? substr($rest, 1) : null;
+            if ($rest !== '' && $half === null) {
                 return null;
             }
         }
