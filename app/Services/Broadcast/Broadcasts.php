@@ -54,7 +54,18 @@ class Broadcasts
         $uid = (string) $user->getKey();
         $source = ($d['source'] ?? 'browser') === 'push' ? 'push' : 'browser';
         $room = $source === 'browser' ? (string) ($d['room'] ?? '') : null;
-        if ($source === 'browser') {
+        // Work row W-0545: a room that another box holds. Its host decides there; this box asks that box at the start.
+        $cohosts = app(Cohosts::class);
+        $away = $source === 'browser' && $cohosts->away($room) !== null;
+        $cohost = $away ? $cohosts->mine($uid, $room) : null;
+        if ($away && ($cohost === null || $cohost->status !== 'allowed')) {
+            return ['error' => match ($cohost->status ?? '') {
+                'refused' => __(self::REFUSED),
+                'asked' => __('The host of this room has not allowed your broadcast yet.'),
+                default => __('Ask the host of this room first. The room is on another box.'),
+            }];
+        }
+        if ($source === 'browser' && ! $away) {
             try {
                 empty($d['jurisdiction_id'])
                     ? $this->gate->assertMayAccessPrivateRoom($user, $room)
@@ -90,11 +101,19 @@ class Broadcasts
         $id = (string) Str::uuid();
         $title = mb_substr(trim((string) ($d['title'] ?? '')) ?: __('Live room'), 0, 160);
         $framing = ($d['framing'] ?? '') === 'portrait' ? 'portrait' : 'landscape';
+        if ($cohost !== null && ($problem = $cohosts->open($cohost, $id, $shown, $onNode, $onNode ? url('/live/'.$id) : null)) !== null) {
+            return ['error' => $problem];
+        }
         // Work row W-0544: the person's repeater takes one stream and sends it to the places. This box then sends to the repeater only.
         $repeater = $addresses !== [] ? app(Repeaters::class)->chosen($uid) : null;
         if ($repeater) {
             $way = app(Repeaters::class)->open($repeater, $id, $title, $framing, $shown, $addresses);
             if (isset($way['error'])) {
+                // Work row W-0545: the box of the room already lists this start. It did not happen, so that box hears the end.
+                if ($cohost !== null) {
+                    $cohosts->close((object) ['id' => $id, 'cohost_id' => $cohost->id]);
+                }
+
                 return $way;
             }
             $addresses = [$way['address']];
@@ -104,7 +123,7 @@ class Broadcasts
             'source' => $source, 'framing' => $framing, 'status' => 'starting', 'on_node' => $onNode,
             'targets' => json_encode($shown), 'sealed_addresses' => Crypt::encryptString(json_encode($addresses)),
             'push_token_hash' => $token ? hash('sha256', $token) : null, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-        ] + ($repeater ? ['repeater_id' => $repeater->id, 'repeater_name' => $repeater->peer_name] : []));
+        ] + ($repeater ? ['repeater_id' => $repeater->id, 'repeater_name' => $repeater->peer_name] : []) + ($cohost ? ['cohost_id' => $cohost->id] : []));
         // Lane qr-short-links (W-0698): the watch page gets its short address code.
         \App\Support\ShortLinks::assign('broadcast', $id);
 
@@ -118,6 +137,10 @@ class Broadcasts
         // Work row W-0544: the repeater hears that its stream ended, unless the repeater ended it.
         if ($ended === 1 && $by !== 'repeater' && ($b = DB::table('room_broadcasts')->find($id)) && ($b->repeater_id ?? null) !== null) {
             app(Repeaters::class)->close($b);
+        }
+        // Work row W-0545: the box of the room hears that this person is no longer live, unless its host ended it.
+        if ($ended === 1 && $by !== 'host' && ($b ??= DB::table('room_broadcasts')->find($id)) && ($b->cohost_id ?? null) !== null) {
+            app(Cohosts::class)->close($b);
         }
     }
 
@@ -204,6 +227,7 @@ class Broadcasts
     public function sweep(): void
     {
         $cut = now()->subSeconds(self::STALE_SECONDS);
+        app(Cohosts::class)->sweep(); // work row W-0545: a person of another box whose box went silent leaves the live list
         // Work row W-0544: a stream this box repeats ends when the box it comes from gave no news for the length of the lease.
         if (Repeaters::ready()) {
             foreach (DB::table('room_broadcasts')->where('source', 'repeat')->where('status', '!=', 'ended')->where('lease_until', '<', now())->limit(100)->pluck('id') as $id) {

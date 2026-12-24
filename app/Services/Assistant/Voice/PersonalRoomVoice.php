@@ -6,6 +6,7 @@ use App\Models\MatrixRoom;
 use App\Models\User;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Broadcast\Broadcasts;
+use App\Services\Broadcast\Cohosts;
 use App\Services\Broadcast\StreamTargets;
 use App\Services\Flows\Spoken\SpokenWords;
 use App\Services\Social\PersonalRooms;
@@ -29,7 +30,11 @@ use Illuminate\Support\Facades\DB;
  *                              2026-12-20, rubric go-live-by-voice-confirm). "Go live on YouTube"
  *                              asks for the named ones. "Stop the broadcast" ends it
  *     stop the other broadcasts   the host ends the broadcasts of other people in the room
- *     let them broadcast again    the host lets those people start again
+ *     let them broadcast again    the host lets those people start again, and allows the people of other boxes who ask
+ *     refuse the requests         the host refuses the people of other boxes who ask to broadcast the room
+ *     ask the host to let me broadcast   opens the page that asks for a room another box holds (/broadcasts/rooms).
+ *                              In a room of this box there is nobody to ask. The page of a room on another box takes
+ *                              the call and broadcast words above too
  *     invite a guest           a guest link with its QR code shows on the display
  *     let them in              the guests that wait are admitted
  *     end the call
@@ -72,6 +77,8 @@ class PersonalRoomVoice
         'stop_live' => ['live_stop_live', 'spoken_live_stop'],
         'refuse_live' => ['live_refuse_live', 'spoken_live_refuse'],
         'allow_live' => ['live_allow_live', 'spoken_live_allow'],
+        'ask_live' => ['live_ask_live', 'spoken_live_ask_host'],
+        'refuse_ask' => ['live_refuse_ask', 'spoken_live_refuse_ask'],
         'invite' => ['live_invite', 'spoken_live_invite'],
         'captions_on' => ['room_captions_on', 'spoken_room_captions_on'],
         'captions_off' => ['room_captions_off', 'spoken_room_captions_off'],
@@ -83,6 +90,14 @@ class PersonalRoomVoice
      * goes on there: "turn the camera off" and "mute the microphone" stay the commands of the room devices.
      */
     private const ANSWER_ANYWHERE = ['go_live'];
+
+    /** The page where a person asks for a room on another box, and the page of one such room (W-0545). */
+    public const AWAY_PAGE = '/broadcasts/rooms';
+
+    private const AWAY_PATH = '#^/broadcasts/rooms/([0-9a-fA-F-]{36})/?$#';
+
+    /** The acts that a room on another box has no part for on this box. */
+    private const HERE_ONLY = ['invite', 'admit', 'captions_on', 'captions_off', 'refuse_live', 'allow_live', 'refuse_ask'];
 
     /** The seconds the question of "go live" waits for its answer. */
     private const ASK_SECONDS = 60;
@@ -128,10 +143,16 @@ class PersonalRoomVoice
         return null;
     }
 
-    /** True when the address is the page of a private room. */
+    /** True when the address is the page of a private room, or of a room on another box. */
     public static function inRoom(?string $path): bool
     {
-        return is_string($path) && preg_match(self::PATH, (string) strtok($path, '?')) === 1;
+        return is_string($path) && (preg_match(self::PATH, (string) strtok($path, '?')) === 1 || self::away($path) !== null);
+    }
+
+    /** The id of the request behind the page of a room on another box, or null. */
+    private static function away(string $path): ?string
+    {
+        return preg_match(self::AWAY_PATH, (string) strtok($path, '?'), $m) === 1 ? $m[1] : null;
     }
 
     /**
@@ -157,7 +178,20 @@ class PersonalRoomVoice
             return null;
         }
         $ui = Cache::get('jarvis:ui:'.$uid);
-        if (! is_array($ui) || ! self::inRoom((string) ($ui['path'] ?? ''))) {
+        $path = is_array($ui) ? (string) ($ui['path'] ?? '') : '';
+        // "Ask the host": with a room of this box in front there is nobody to ask. Else the page with the address field opens.
+        if ($act === 'ask_live' && self::away($path) === null) {
+            if (self::inRoom($path)) {
+                return $this->say($uid, 'spoken_live_no_ask');
+            }
+            VoiceCommands::sendToScreen($uid, 'nav', self::AWAY_PAGE);
+
+            return $this->say($uid, 'spoken_live_ask_where');
+        }
+        if (self::away($path) !== null && in_array($act, self::HERE_ONLY, true)) {
+            return null;
+        }
+        if (! is_array($ui) || ! self::inRoom($path)) {
             return in_array($act, self::ANSWER_ANYWHERE, true) ? $this->say($uid, 'spoken_live_no_room') : null;
         }
         if ($act === 'go_live') {
@@ -271,6 +305,9 @@ class PersonalRoomVoice
     /** True when the host of the room in front ended this person's broadcast and has not allowed a new one. */
     private function refused(string $uid, string $path): bool
     {
+        if (($asked = self::away($path)) !== null) {
+            return Cohosts::ready() && DB::table('room_cohosts')->where('id', $asked)->where('user_id', $uid)->value('status') === 'refused';
+        }
         $name = basename((string) strtok($path, '?'));
         $space = ShortLinks::isUuid($name) ? $name : ShortLinks::idFor('room', $name);
         $room = $space !== null

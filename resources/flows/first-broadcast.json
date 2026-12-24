@@ -166,6 +166,15 @@
             }
         },
         {
+            "id": "other-box",
+            "kind": "info",
+            "chapter": "test",
+            "title": "fb_other_box_h",
+            "lede": "fb_other_box_lede",
+            "say": "fb_other_box_say",
+            "handsFree": true
+        },
+        {
             "id": "check",
             "kind": "check",
             "chapter": "check",

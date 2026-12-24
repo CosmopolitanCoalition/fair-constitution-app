@@ -95,6 +95,7 @@ onBeforeUnmount(() => clearInterval(poll));
     <div class="frame-page hh-page">
         <SpaceHead space="household" :title="t('c_personal.pbr_title')" :intro="t('c_personal.pbr_intro')" />
         <FlowStart surface="broadcasts.send" flow="first-broadcast" :label="t('c_flow_keys.fb_launch')" />
+        <p class="hh-actions"><Link class="btn btn--ghost btn--sm" href="/broadcasts/rooms"><Icon name="radio" size="sm" />{{ t('c_personal.awr_title') }}</Link></p>
         <HhStatus :notice="notice" :error="error || (!state.ready ? t('c_personal.pbr_not_ready') : '')" />
 
         <!-- The key of the broadcast just started. Shown until the page closes or the broadcast ends. -->

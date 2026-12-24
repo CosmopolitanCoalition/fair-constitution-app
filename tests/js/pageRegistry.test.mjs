@@ -128,7 +128,7 @@ const NOT_PAGES = new Set([
     '/workspace/timers/data',
     '/household/places', '/posts/feed', '/posts/audiences', '/posts/reports', '/posts/circles',
     '/display/people', '/display/idle', '/display/shell', '/display/shell/alerts', '/display/shell/alerts/history', '/display/shell/devices',
-    '/broadcasts', '/broadcasts/mine', '/broadcasts/scenes', '/broadcasts/scenes/picture',
+    '/broadcasts', '/broadcasts/mine', '/broadcasts/cohosts', '/broadcasts/scenes', '/broadcasts/scenes/picture',
     '/connections/services/home_assistant/entities',
     '/messenger/state', '/messenger/conversations', '/messenger/public-options',
     '/workspace/device', '/workspace/overlay',

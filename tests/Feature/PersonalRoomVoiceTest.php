@@ -326,6 +326,45 @@ class PersonalRoomVoiceTest extends TestCase
         }
     }
 
+    /** W-0545, between two boxes: the co-host asks the host by voice, and the host refuses the requests by voice. */
+    public function test_the_words_of_a_co_host_and_of_the_host_about_a_request_go_to_the_display(): void
+    {
+        $pins = [
+            'ask the host to let me broadcast' => 'ask_live', 'Ask the host if I can go live.' => 'ask_live', 'ask to stream this room' => 'ask_live', 'may I broadcast this room' => 'ask_live',
+            'refuse the requests' => 'refuse_ask', 'decline their broadcast request' => 'refuse_ask', 'do not let them broadcast' => 'refuse_ask', 'do not let him stream this room' => 'refuse_ask',
+            // The words of the acts beside them keep their own act.
+            'let them broadcast' => 'allow_live', 'stop the other broadcasts' => 'refuse_live', 'go live' => 'go_live', 'let them in' => 'admit',
+        ];
+        foreach ($pins as $words => $act) {
+            $this->assertSame($act, PersonalRoomVoice::phrase($words), $words);
+        }
+        foreach (['ask ann to dinner', 'ask the host', 'refuse', 'do not let the dog in', 'ask the host to let me in'] as $other) {
+            $this->assertNull(PersonalRoomVoice::phrase($other), $other);
+        }
+        $ann = $this->person('ann@example.test');
+        $this->showing($ann, '/civic/rooms/ab12cd34ef');
+        // A room of this box needs no question.
+        $this->assertSame('This room is on this box. You do not need to ask. Say go live.', $this->hears($ann, 'ask the host to let me broadcast'));
+        foreach ([
+            'refuse the requests' => ['refuse_ask', 'Refusing the requests to broadcast this room. Only the host of the room can do this.'],
+        ] as $words => [$act, $reply]) {
+            $this->assertSame($reply, $this->hears($ann, $words), $words);
+            $this->assertSame([PersonalRoomVoice::ROOM_ACT, $act], $this->act($ann), $words);
+        }
+        // With no room in front the page with the address field opens. A refusal goes on: nothing is refused.
+        $this->showing($ann, '/workspace');
+        $this->assertSame('Paste the address of the room on the other box, then press Ask the host.', $this->hears($ann, 'ask the host to let me broadcast'));
+        $this->assertSame(['nav', '/broadcasts/rooms'], $this->act($ann));
+        $this->assertNull(app(PersonalRoomVoice::class)->spoken((string) $ann->id, 'refuse the requests'));
+        // The page of a room on another box takes the words of the call and of the own broadcast, and not the words of its host.
+        $this->showing($ann, '/broadcasts/rooms/0b9d3b0e-6f0b-4c53-9a53-0d2f6a1c7e11');
+        $this->hears($ann, 'mute me');
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'mute'], $this->act($ann));
+        $this->hears($ann, 'ask the host to let me broadcast');
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'ask_live'], $this->act($ann));
+        $this->assertNull(app(PersonalRoomVoice::class)->spoken((string) $ann->id, 'invite a guest'));
+    }
+
     private function connect(User $person, string $provider, string $name): void
     {
         $secretId = app(\App\Services\Credentials\PersonalSecrets::class)->keep((string) $person->id, $name, $provider, 'fixture-stream-name');

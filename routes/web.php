@@ -887,6 +887,17 @@ Route::middleware('auth')->prefix('broadcasts')->group(function () {
     Route::put('/repeater', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'choose'])->middleware('throttle:30,1,zx-rep-choose')->name('broadcasts.repeater.choose');
     Route::post('/repeater/permissions', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'permit'])->middleware('throttle:30,1,zx-rep-permit')->name('broadcasts.repeater.permit');
     Route::delete('/repeater/permissions/{id}', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'withdraw'])->whereUuid('id')->middleware('throttle:30,1,zx-rep-withdraw')->name('broadcasts.repeater.withdraw');
+    // Work row W-0545, between two boxes: a person asks the host of a room on another box; the host of a room here allows, refuses or ends.
+    $c = \App\Http\Controllers\Broadcast\CohostsController::class;
+    Route::get('/rooms', [$c, 'page'])->name('broadcasts.rooms');
+    Route::get('/rooms/{id}', [$c, 'page'])->whereUuid('id')->name('broadcasts.rooms.show');
+    Route::get('/cohosts', [$c, 'mine'])->middleware('throttle:120,1,zz-coh-mine')->name('broadcasts.cohosts.index');
+    Route::post('/cohosts/{id}/call-token', [$c, 'pass'])->whereUuid('id')->middleware('throttle:60,1,zz-coh-pass')->name('broadcasts.cohosts.pass');
+    Route::post('/cohosts', [$c, 'ask'])->middleware('throttle:20,1,zz-coh-ask')->name('broadcasts.cohosts.ask');
+    Route::delete('/cohosts/{id}', [$c, 'withdraw'])->whereUuid('id')->middleware('throttle:30,1,zz-coh-withdraw')->name('broadcasts.cohosts.withdraw');
+    Route::post('/cohosts/{id}/allow', [$c, 'allow'])->whereUuid('id')->middleware('throttle:60,1,zz-coh-decide')->name('broadcasts.cohosts.allow');
+    Route::post('/cohosts/{id}/refuse', [$c, 'refuse'])->whereUuid('id')->middleware('throttle:60,1,zz-coh-decide')->name('broadcasts.cohosts.refuse');
+    Route::post('/cohosts/{id}/end', [$c, 'end'])->whereUuid('id')->middleware('throttle:60,1,zz-coh-end')->name('broadcasts.cohosts.end');
 });
 // Broadcast scenes: a person's own layouts, title and name strips, and overlay picture for a room broadcast.
 Route::middleware('auth')->prefix('broadcasts/scenes')->group(function () {

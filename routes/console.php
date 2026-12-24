@@ -368,6 +368,8 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
     ->name('watches-poll')->everyMinute()->withoutOverlapping(5)->onOneServer();
 // Work row W-0544: a stream that goes through a repeater box keeps its place there, and a box hears a permission it missed. Nothing running means two short reads.
 Schedule::call(fn () => app(\App\Services\Broadcast\Repeaters::class)->tick())->name('stream-repeaters')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Work row W-0545: the decision of a host reaches a box that missed it, and a broadcast of a room on another box keeps its place in the live list there. Nothing to do means two short reads.
+Schedule::call(fn () => app(\App\Services\Broadcast\Cohosts::class)->tick())->name('room-cohosts')->everyMinute()->withoutOverlapping(5)->onOneServer();
 
 // Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();

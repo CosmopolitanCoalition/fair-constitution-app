@@ -86,9 +86,10 @@ const takeLease = () => { if (hasStorage()) writeJson(LEASE, { tab: tabId, ts: D
  */
 export const GUEST_TOKEN_URL = '/guest-call/token';
 
-function guestRequester() {
+/** A pass from one address of this box: the seat of a guest, or a room on another box whose host allowed the person (W-0545). */
+function passRequester(url) {
     return async () => {
-        const response = await csrfFetch(GUEST_TOKEN_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: '{}' });
+        const response = await csrfFetch(url, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: '{}' });
         if (response.status === 503) {
             const e = new Error('voice_unavailable');
             e.response = { status: 503 };
@@ -100,7 +101,8 @@ function guestRequester() {
 }
 
 function requesterFor(descriptor) {
-    if (descriptor.mode === 'guest') return guestRequester();
+    if (descriptor.mode === 'guest') return passRequester(GUEST_TOKEN_URL);
+    if (descriptor.mode === 'cohost' && descriptor.tokenUrl) return passRequester(descriptor.tokenUrl);
     if (descriptor.mode === 'private') return ({ room }) => requestPrivateVoiceToken({ room });
     if (descriptor.mode === 'url' && descriptor.tokenUrl) {
         return async () => {

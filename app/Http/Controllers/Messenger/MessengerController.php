@@ -37,7 +37,7 @@ class MessengerController extends Controller
             'following' => 'array|max:10', 'following.*' => ['string', 'regex:'.self::KEY],
             'reads' => 'array|max:60', 'reads.*' => 'integer|min:0',
             'call' => 'nullable|array', 'call.descriptor' => 'nullable|array', 'call.beat' => 'nullable|integer|min:0',
-            'call.descriptor.mode' => 'nullable|in:commons,private,url', 'call.descriptor.room' => 'nullable|string|max:255',
+            'call.descriptor.mode' => 'nullable|in:commons,private,url,cohost', 'call.descriptor.room' => 'nullable|string|max:255',
             'call.descriptor.jurisdictionId' => 'nullable|string|max:64', 'call.descriptor.pseudonym' => 'nullable|string|max:255',
             'call.descriptor.subjectUserId' => 'nullable|string|max:64', 'call.descriptor.title' => 'nullable|string|max:200',
             'call.descriptor.href' => 'nullable|string|max:500', 'call.descriptor.tokenUrl' => 'nullable|string|max:500',

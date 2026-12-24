@@ -12,9 +12,9 @@ import Btn from '@/Components/Ui/Btn.vue';
 import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
 import PlaceStates from '@/Components/Civic/Room/PlaceStates.vue'; // work row W-0543
 import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue'; // lane scheduled-stream (W-0645)
-import { allowBroadcast, broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
+import { allowBroadcast, askCohost, broadcast, decideCohost, endBroadcast, endCohost, listBroadcasts, startBroadcast, stopBroadcast, withdrawCohost } from '@/lib/roomBroadcast.js';
 import { useSpoken } from '@/lib/spokenAct';
-import { LIVE_PART, liveBroadcastChoice, liveBroadcastStep, liveHostStep, pullLine, readLiveAct } from '@/lib/liveRoomActs.js';
+import { LIVE_PART, liveAskStep, liveBroadcastChoice, liveBroadcastStep, liveCohostStep, liveHostStep, pullLine, readLiveAct } from '@/lib/liveRoomActs.js';
 
 const props = defineProps({
     room: { type: String, required: true },
@@ -35,6 +35,10 @@ const live = ref([]);
 const refused = ref(false); // the host ended this person's broadcast of this room
 const hosting = ref(false);
 const refusals = ref([]); // for the host: the people the host refused
+// Work row W-0545, between two boxes.
+const away = ref(null); // the room is on another box: { id, box, state: none | asked | allowed | refused }
+const asks = ref([]); // for the host: people of other boxes who ask, and the ones the host refused
+const askProblem = ref(''); // the sentence of the box when a question could not be sent
 const chosen = ref([]);
 const onNode = ref(true);
 const framing = ref('landscape');
@@ -54,7 +58,10 @@ const clock = computed(() => {
     const s = broadcast.seconds;
     return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
 });
-const canStart = computed(() => props.inCall && broadcast.phase === 'idle' && !refused.value && (onNode.value || chosen.value.length > 0));
+// In a room on another box, the start waits for the yes of its host.
+const awayWaits = computed(() => Boolean(away.value) && away.value.state !== 'allowed');
+watch(awayWaits, (waits) => { if (waits) open.value = false; }); // the choices close; the button that opens them is off
+const canStart = computed(() => props.inCall && broadcast.phase === 'idle' && !refused.value && !awayWaits.value && (onNode.value || chosen.value.length > 0));
 
 async function load() {
     try {
@@ -65,6 +72,8 @@ async function load() {
         refused.value = Boolean(r.refused);
         refusals.value = r.refusals ?? [];
         hosting.value = Boolean(r.host);
+        away.value = r.away ?? null;
+        asks.value = r.asks ?? [];
     } catch { /* the list is a courtesy; the next poll tries again */ }
 }
 
@@ -84,8 +93,13 @@ const attach = (sch) => {
         participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
     }).then(load);
 };
-const endOther = (b) => endBroadcast(b.id).catch(() => {}).then(load);
+// A person of another box is ended through the request of that person, not through a broadcast of this box.
+const endOther = (b) => (b.away ? endCohost(b.id) : endBroadcast(b.id)).catch(() => {}).then(load);
 const allow = (r) => allowBroadcast(r.id).catch(() => {}).then(load);
+// Work row W-0545, between two boxes: the question of the person, and the answer of the host.
+const askHost = () => { askProblem.value = ''; return askCohost(props.room).catch((e) => { askProblem.value = e.message; }).then(load); };
+const askBack = () => (away.value?.id ? withdrawCohost(away.value.id).catch(() => {}).then(load) : null);
+const decide = (a, yes) => decideCohost(a.id, yes).catch(() => {}).then(load);
 // The box ended this browser's broadcast: read at once whether the host refused it.
 watch(() => broadcast.phase, (now, before) => { if (now === 'idle' && before !== 'idle') load(); });
 async function copy(text) {
@@ -107,11 +121,20 @@ let liveWaits = null;
 async function spokenLive(said) {
     const { act, places } = readLiveAct(said) ?? {};
     if (act === 'go_live') await load();
-    if (act === 'refuse_live' || act === 'allow_live') {
+    if (act === 'ask_live') {
+        await load();
+        if (liveAskStep(act, away.value)) await askHost();
+        return;
+    }
+    if (act === 'refuse_live' || act === 'allow_live' || act === 'refuse_ask') {
         await load();
         const { end, allow: again } = liveHostStep(act, { others: others.value, refusals: refusals.value });
+        const far = liveCohostStep(act, { others: others.value, asks: asks.value });
         for (const id of end) await endOther({ id });
         for (const id of again) await allow({ id });
+        for (const id of far.end) await endOther({ id, away: true });
+        for (const id of far.allow) await decide({ id }, true);
+        for (const id of far.refuse) await decide({ id }, false);
         return;
     }
     const step = liveBroadcastStep(act, { inCall: props.inCall, phase: broadcast.phase, ready: ready.value && !refused.value, mine: Boolean(mineHere.value) });
@@ -131,12 +154,12 @@ watch(() => props.inCall, (now) => { if (now && liveWaits) { const said = liveWa
 watch(() => props.inCall, (now) => { if (!now && mineHere.value && broadcast.phase === 'live') stop(); });
 // While this browser broadcasts, the list is read each 5 seconds, so a place that refuses shows soon.
 let beats = 0;
-onMounted(() => { load(); poll = setInterval(() => { beats += 1; if (mineHere.value || beats % 3 === 0) load(); }, 5000); });
+onMounted(() => { load(); poll = setInterval(() => { beats += 1; if (mineHere.value || away.value?.state === 'asked' || beats % 3 === 0) load(); }, 5000); });
 onBeforeUnmount(() => clearInterval(poll));
 </script>
 
 <template>
-    <div v-if="inCall || others.length || mineHere || refusals.length" class="space-y-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
+    <div v-if="inCall || others.length || mineHere || refusals.length || asks.length" class="space-y-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
         <!-- The notice every person in the room sees while the room goes out -->
         <p v-if="roomIsOut" class="flex items-start gap-2 rounded-lg bg-red-600/15 px-3 py-2 font-medium text-red-200" role="status">
             <Radio :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
@@ -180,8 +203,21 @@ onBeforeUnmount(() => clearInterval(poll));
         <!-- Not live: the start button, then the choices -->
         <template v-else-if="inCall">
             <p v-if="others.length && ready" class="text-xs text-gray-300">{{ t('c_personal.coh_also') }}</p>
+            <!-- Work row W-0545, between two boxes: the room is on another box, and its host decides -->
+            <div v-if="away && ready && !refused" class="space-y-2">
+                <p class="text-xs text-gray-300">{{ t('c_personal.coh_away', { box: away.box }) }}</p>
+                <div v-if="away.state === 'none'" class="flex flex-wrap items-center gap-2">
+                    <Btn variant="secondary" @click="askHost">{{ t('c_personal.coh_ask') }}</Btn>
+                </div>
+                <div v-else-if="away.state === 'asked'" class="flex flex-wrap items-center gap-2">
+                    <p class="text-sm" role="status">{{ t('c_personal.coh_asked') }}</p>
+                    <Btn variant="secondary" size="sm" @click="askBack">{{ t('c_personal.coh_ask_back') }}</Btn>
+                </div>
+                <p v-else-if="away.state === 'allowed'" class="text-sm" role="status">{{ t('c_personal.coh_ask_allowed') }}</p>
+                <p v-if="askProblem" class="text-sm text-amber-300" role="alert">{{ askProblem }}</p>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
-                <Btn variant="secondary" :pressed="open" :disabled="!ready || refused" @click="open = !open">
+                <Btn variant="secondary" :pressed="open" :disabled="!ready || refused || awayWaits" @click="open = !open">
                     <Radio :size="16" class="me-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
                 </Btn>
                 <span v-if="!ready" class="text-xs text-gray-300">{{ tx('not_ready', 'Broadcasting is not set up on this node.') }}</span>
@@ -217,12 +253,26 @@ onBeforeUnmount(() => clearInterval(poll));
         <ul v-if="others.length" class="space-y-1 text-xs text-gray-300">
             <li v-for="b in others" :key="b.id" class="flex flex-wrap items-center gap-2">
                 <Radio :size="13" class="text-red-400" aria-hidden="true" />
-                {{ placesOf(b) ? t('c_personal.coh_other_to', { name: b.by, places: placesOf(b) }) : t('c_personal.coh_other', { name: b.by }) }}
+                <template v-if="b.away">{{ placesOf(b) ? t('c_personal.coh_other_box_to', { name: b.by, box: b.box, places: placesOf(b) }) : t('c_personal.coh_other_box', { name: b.by, box: b.box }) }}</template>
+                <template v-else>{{ placesOf(b) ? t('c_personal.coh_other_to', { name: b.by, places: placesOf(b) }) : t('c_personal.coh_other', { name: b.by }) }}</template>
                 <a v-if="b.watch_url" :href="b.watch_url" target="_blank" rel="noopener" class="underline">{{ tx('watch', 'Watch') }}</a>
                 <Btn v-if="b.can_end" variant="secondary" size="sm" :aria-label="t('c_personal.coh_end_label', { name: b.by })" @click="endOther(b)">{{ t('c_personal.coh_end') }}</Btn>
             </li>
         </ul>
         <p v-if="hosting && others.some((b) => b.can_end)" class="text-xs text-gray-300">{{ t('c_personal.coh_end_note') }}</p>
+
+        <!-- Work row W-0545, between two boxes: for the host, the people of other boxes who ask, and the ones the host allowed or refused -->
+        <div v-if="asks.length" class="space-y-1 text-xs text-gray-300">
+            <p class="font-medium" role="status">{{ t('c_personal.coh_asks_title') }}</p>
+            <p>{{ t('c_personal.coh_asks_note') }}</p>
+            <ul class="space-y-1">
+                <li v-for="a in asks" :key="a.id" class="flex flex-wrap items-center gap-2">
+                    {{ a.state === 'refused' ? t('c_personal.coh_ask_refused', { name: a.name, box: a.box }) : a.state === 'allowed' ? t('c_personal.coh_ask_may', { name: a.name, box: a.box }) : t('c_personal.coh_ask_from', { name: a.name, box: a.box }) }}
+                    <Btn v-if="a.state !== 'allowed'" variant="secondary" size="sm" :aria-label="t('c_personal.coh_ask_allow_label', { name: a.name })" @click="decide(a, true)">{{ a.state === 'refused' ? t('c_personal.coh_allow') : t('c_personal.coh_ask_allow') }}</Btn>
+                    <Btn v-if="a.state !== 'refused'" variant="secondary" size="sm" :aria-label="a.state === 'allowed' ? t('c_personal.coh_ask_stop_label', { name: a.name }) : t('c_personal.coh_ask_refuse_label', { name: a.name })" @click="decide(a, false)">{{ a.state === 'allowed' ? t('c_personal.coh_ask_stop') : t('c_personal.coh_ask_refuse') }}</Btn>
+                </li>
+            </ul>
+        </div>
 
         <!-- Work row W-0545: for the host, the people whose broadcast the host ended -->
         <div v-if="refusals.length" class="space-y-1 text-xs text-gray-300">
