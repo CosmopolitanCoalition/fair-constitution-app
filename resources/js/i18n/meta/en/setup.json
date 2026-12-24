@@ -1364,13 +1364,6 @@
     "line": 1003,
     "status": "source"
   },
-  "setup_step2_mapdata.open_data_flag_review_repair_in_the_jurisd": {
-    "source_hash": "26ba4feeea41715d96a6df3dcbbab04f691ab8ffa10c1bb8c9c3b87bbde63829",
-    "shape": "template",
-    "file": "Pages/Setup/Step2_MapData.vue",
-    "line": 1065,
-    "status": "source"
-  },
   "setup_step2_mapdata.pause_on_first_exception_when_any_country_": {
     "source_hash": "01188c5a58e7cedf15a3f190049356aeee5d0341d054d90eb462899b0f6dcc8d",
     "shape": "template",
@@ -1518,13 +1511,6 @@
     "line": 238,
     "status": "source"
   },
-  "setup_step3_districts.adm_cascade_depth": {
-    "source_hash": "1aafd03342f97401bb48f56750949e18839dfd1815698e4e0cf3890497c958d2",
-    "shape": "template",
-    "file": "Pages/Setup/Step3_Districts.vue",
-    "line": 432,
-    "status": "source"
-  },
   "setup_step3_districts.and_more": {
     "source_hash": "eb82c822862601c1aa2b06677d9757f640a1f7542e47cd028b442404139c0a77",
     "shape": "template",
@@ -1670,13 +1656,6 @@
     "shape": "template",
     "file": "Pages/Setup/Step3_Districts.vue",
     "line": 451,
-    "status": "source"
-  },
-  "setup_step3_districts.review": {
-    "source_hash": "efcbe51dcaa94df31cdabb3c5f79e82fc96bd390d2b92511daf3271b86b0c760",
-    "shape": "template",
-    "file": "Pages/Setup/Step3_Districts.vue",
-    "line": 375,
     "status": "source"
   },
   "setup_step3_districts.review_items_above_link_straight_into_the_": {

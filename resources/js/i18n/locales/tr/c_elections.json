@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Göreve başlama sonrası komisyon orantılılığı yeniden kontrol edildi · WF-LEG-13",
   "countback.rerun_cite": "Boşalan üye çıkarılarak önceki pusulaların yeniden çalıştırılması · Art. II §5 · evrensel — grup filtresi yok · Droop kotalı STV — kesinleşmiş",
   "countback.rerun_source_body": "Sistem boşalan üyeyi siler ve sayıma seçmenlerin bir sonraki tercihlerinden devam eder. Yeniden çalıştırma evrenseldir; prosedürün hiçbir yerinde grup filtresi olmadan tüm önceki oy pusulaları sayılır.",
-  "countback.rerun_source_lead": "Yeniden çalıştırma kaynağı: önceki {label} — {total} geçerli oy pusulası, {seats} {seatWord}, Droop kotası",
   "countback.rerun_title": "Yeniden çalıştırma",
   "countback.resigned": "istifa etti",
   "countback.running": "Geri sayım çalışıyor",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Ara seçim planla",
   "countback.scheduling": "Planlanıyor…",
   "countback.scheduling_gated": "Planlama yalnızca geri sayım tükendiğinde açılır.",
-  "countback.seat_one": "sandalye",
-  "countback.seat_other": "sandalyeler",
   "countback.special_date_hint": "Bu boşluk için pencere: {opens} ile {closes} arası (en geç başlangıç {latest} — {days} günlük sıralı pencere bunun içine sığmalıdır). Sistem pencere dışındaki tarihleri reddeder.",
   "countback.special_date_label": "Ara seçim tarihi (sıralı pencere açılır)",
   "countback.special_scheduled": "Ara seçim planlandı — sıralı pencere {when} tarihinde açılır (durum: {status}). Aşağıdaki sıra, pencere içindeki tarihleri netleştirir.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Sıralama süresi doldu ve korumalı sayım motoru her oy pusulasını yeniden işliyor. Kayıt tamamlanana kadar bu sayfa kendini yeniler.",
   "results.tab_running_title": "Hesaplanıyor — anlık sayım devam ediyor.",
   "results.title": "Sonuçlar — {race}",
-  "results.write_in_note_one": "{names} dışarıdan yazılan aday olarak girildi ve aynı şekilde hesaplandı — transferler diğerleri gibi devam ediyor.",
-  "results.write_in_note_other": "{names} dışarıdan yazılan adaylar olarak girildi ve aynı şekilde hesaplandı — transferler diğerleri gibi devam ediyor.",
   "results.write_in_tag": "dışarıdan yazılan aday"
 }

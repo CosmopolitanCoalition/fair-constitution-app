@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "در غیر این صورت بایگانی شد",
   "else_certified_c2735a3c": "در غیر این صورت تأیید شد",
   "else_failed_5cab959c": "در غیر این صورت شکست خورد",
-  "else_proceeds_8da2ed76": "در غیر این صورت ← ادامه می‌یابد",
   "emergency_powers_judicial_review_0ed7af58": "بازبینی قضایی اختیارات اضطراری",
   "emergency_powers_lifecycle_504dddf3": "چرخه حیات اختیارات اضطراری",
   "emergency_powers_review_initiated_ee0c0ca9": "بازبینی اختیارات اضطراری آغاز شد",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "مسیر الف — قوه مقننه در بازه زمانی تغییر می‌دهد/حذف می‌کند",
   "path_a_modify_remove_offending_law_withi_7201664a": "مسیر الف: تغییر یا حذف قانون متخلف در بازه زمانی",
   "path_b_supermajority_override_within_vet_40015fd2": "مسیر ب: ابطال وتو توسط اکثریت ویژه در مهلت وتو",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "مسیر ب — ابطال وتو توسط اکثریت ویژه در مهلت وتو",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "مسیر ج: هیچ‌کدام تا پایان مهلت رخ ندهد ← قوه قضاییه اصلاح قضایی خود را مستقیماً اعمال می‌کند",
   "path_c_window_closes_without_action_6683a8eb": "مسیر ج — مهلت بدون اقدام به پایان می‌رسد",
   "peer_discovery_border_settlement_a223500b": "کشف همتا و توافق مرزی",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "کل قوه مقننه برای رئیس + جایگزین(ها) در هر کمیته رأی می‌دهد",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "برنده ← R-10 در کرسی مستقر می‌شود، از نظر سیاسی بی‌طرف است و فقط در موارد تساوی رأی می‌دهد",
   "winners_accept_seats_oath_4b311537": "برندگان کرسی‌ها را می‌پذیرند / سوگند یاد می‌کنند",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "منصرف شده ← از استخر/برگه رأی حذف شد",
   "worker_elected_board_seats_added_on_unif_d2e01182": "کرسی‌های هیئت مدیره منتخب کارکنان با مقیاس یکنواخت برای برابری اضافه می‌شوند؛ انتخابات مشترک رئیس در صورت تغییر ترکیب فعال می‌شود",
   "worker_elected_seats_via_stv_2c01733e": "کرسی‌های منتخب کارکنان از طریق STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "تعداد کارکنان از حداقل (۱۰۰) / نقاط میان‌یابی / حداکثر برابری (۲۰۰۰) عبور می‌کند"

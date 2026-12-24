@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "muuten arkistoitu",
   "else_certified_c2735a3c": "muuten vahvistettu",
   "else_failed_5cab959c": "muuten epäonnistunut",
-  "else_proceeds_8da2ed76": "muuten → jatkuu",
   "emergency_powers_judicial_review_0ed7af58": "Poikkeusvaltuuksien oikeudellinen tarkastelu",
   "emergency_powers_lifecycle_504dddf3": "Poikkeusvaltuuksien elinkaari",
   "emergency_powers_review_initiated_ee0c0ca9": "Poikkeusvaltuuksien tarkastelu aloitettu",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "POLKU A — lainsäädäntöelin muuttaa/poistaa määräajassa",
   "path_a_modify_remove_offending_law_withi_7201664a": "POLKU A: muuta/poista kyseinen laki määräajassa",
   "path_b_supermajority_override_within_vet_40015fd2": "POLKU B: määräenemmistön veton kumoaminen veto-aikana",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "POLKU B — määräenemmistön veton kumoaminen veto-aikana",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "POLKU C: kumpikaan ei tapahdu ajan päättyessä → tuomiovalta toteuttaa oikeudellisen korjauksen suoraan",
   "path_c_window_closes_without_action_6683a8eb": "POLKU C — aika päättyy ilman toimia",
   "peer_discovery_border_settlement_a223500b": "Vertaisetsintä ja rajasovinto",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Koko lainsäädäntöelin äänestää puheenjohtajan ja varajäsenet per valiokunta",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "voittaja → R-10 nimitetty, poliittisesti neutraali, äänestää vain tasapeleissä",
   "winners_accept_seats_oath_4b311537": "Voittajat hyväksyvät paikan / valan",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "peruutettu → poistettu altaasta/äänestyslipusta",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Työntekijöiden valitsemat hallituksen paikat lisätään tasaisella asteikolla tasa-arvoon; yhteinen puheenjohtajan vaali käynnistyy kokoonpanon muuttuessa",
   "worker_elected_seats_via_stv_2c01733e": "Työntekijöiden valitsemat paikat STV-menetelmällä",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Työntekijöiden lukumäärä ylittää minimin (100) / interpolointipisteet / tasa-arvon maksimin (2000)"

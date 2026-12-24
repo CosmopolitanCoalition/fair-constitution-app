@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Kļūdaini pārejiem tiek noraidīti pirms fiksēšanas; pilnīga, manipulācijām noticamā vēsture · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Jaunākie ieraksti",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Jaunākie vispirms · saglabāti UTC, rādīti UTC.",
-  "system_auditchain.page_of_entr": "Lapa {current_page} no {last_page} · {total} ierakst{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Pārrēķina visus {count} saites hashus pret galvu.",
   "system_auditchain.rejections_are_appended_too": "Noraidījumi arī tiek pievienoti",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Ķēde ir tukša — iesniegumu vēl nav.",

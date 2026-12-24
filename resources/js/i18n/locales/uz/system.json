@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Noto'g'ri o'tishlar commit-dan oldin rad etiladi; to'liq o'zgartirishlar aniqlanadigan tarix · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Oxirgi yozuvlar",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Eng yangilari birinchi · UTC formatida saqlanadi, UTC formatida ko'rsatiladi.",
-  "system_auditchain.page_of_entr": "{last_page} sahifadan {current_page} · {entries} yozuv{total}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Barcha {count} havola xeshlarini boshiga nisbatan qayta hisoblaydi.",
   "system_auditchain.rejections_are_appended_too": "Rad etishlar ham qo'shib boriladi",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Zanjir bo'sh — hali hech qanday hujjatlar yo'q.",

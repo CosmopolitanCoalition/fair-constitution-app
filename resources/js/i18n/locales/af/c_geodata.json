@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Geen herstelwerk nog toegepas nie.",
   "geodata_geodataflagqueue.prune": "Snoei…",
   "geodata_geodataflagqueue.repairs_log": "Herstelwerk-log",
-  "geodata_geodataflagqueue.scan_running": "Skandering loop{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Wys die {length} ernstigste van {flagsTotal} {statusFilter} vlagge — filter volgens kategorie, of werk die lys af en verfris.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Aanvaar hierdie vlag soos dit is: die toestand bly in die data, aangeteken as hersien en aanvaarbaar. Geen rye verander nie.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskade — skrap ook die hele subboom daaronder. Sonder dit word die snoei van 'n ry wat steeds aktiewe kinders het, geweier.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Voorgestelde ouers",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Som van aktiewe kinders Tel die direkte kinders se bevolkings bymekaar.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} oorlewende saamgevoeg",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Tik die slug om te bevestig{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Waarom hierdie herstel?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop raster totaal Tel die land se bevolkingsraster op (totale ISO-totaal)."
 }

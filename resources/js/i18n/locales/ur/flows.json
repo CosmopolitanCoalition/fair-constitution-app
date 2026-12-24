@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "ورنہ آرکائیو کیا گیا",
   "else_certified_c2735a3c": "ورنہ تصدیق شدہ",
   "else_failed_5cab959c": "ورنہ ناکام",
-  "else_proceeds_8da2ed76": "ورنہ → آگے بڑھتا ہے",
   "emergency_powers_judicial_review_0ed7af58": "ہنگامی اختیارات کا عدالتی جائزہ",
   "emergency_powers_lifecycle_504dddf3": "ہنگامی اختیارات کا لائف سائیکل",
   "emergency_powers_review_initiated_ee0c0ca9": "ہنگامی اختیارات کا جائزہ شروع کیا گیا",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "راستہ A — مقننہ مقررہ وقت کے اندر ترمیم/ختم کرتا ہے",
   "path_a_modify_remove_offending_law_withi_7201664a": "راستہ A: مقررہ وقت کے اندر خلاف ورزی کرنے والے قانون میں ترمیم/ختم کریں",
   "path_b_supermajority_override_within_vet_40015fd2": "راستہ B: ویٹو کی مدت کے اندر خصوصی اکثریت سے ویٹو کی منسوخی",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "راستہ B — ویٹو کی مدت کے اندر خصوصی اکثریت سے ویٹو کی منسوخی",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "راستہ C: مدت ختم ہونے تک کچھ نہیں ہوتا → عدلیہ براہ راست اپنا ازالہ کرتی ہے",
   "path_c_window_closes_without_action_6683a8eb": "راستہ C — کارروائی کے بغیر مدت ختم ہو گئی",
   "peer_discovery_border_settlement_a223500b": "ساتھیوں کی تلاش اور سرحدی تصفیہ",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "پوری مقننہ ہر کمیٹی کے لیے چیئر + متبادل(وں) کو ووٹ دیتی ہے",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "جیتنے والا → R-10 بٹھایا گیا، سیاسی طور پر غیر جانبدار، صرف برابر ووٹوں کی صورت میں ووٹ دیتا ہے",
   "winners_accept_seats_oath_4b311537": "جیتنے والے نشستیں قبول کریں / حلف اٹھائیں",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "واپس لے لیا گیا → پول/بیلٹ سے نکال دیا گیا",
   "worker_elected_board_seats_added_on_unif_d2e01182": "ورکرز کے منتخب کردہ بورڈ کی نشستیں برابری کے لیے یکساں پیمانے پر شامل کی گئیں؛ ساخت کی تبدیلی پر مشترکہ چیئر کا انتخاب شروع ہوگا",
   "worker_elected_seats_via_stv_2c01733e": "STV کے ذریعے ورکرز کی منتخب کردہ نشستیں",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "ورکرز کی تعداد کم از کم (100) / انٹرپولیشن پوائنٹس / برابری کی زیادہ سے زیادہ حد (2000) سے تجاوز کر گئی"

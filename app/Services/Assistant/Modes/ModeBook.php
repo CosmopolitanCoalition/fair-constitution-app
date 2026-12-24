@@ -3,6 +3,7 @@
 namespace App\Services\Assistant\Modes;
 
 use App\Services\Assistant\ToolCatalog;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Display\DisplayPlaces;
 use App\Services\Display\TabGroups;
 use App\Services\Household\Households;
@@ -116,6 +117,11 @@ class ModeBook
             if ($want === self::words($m['key']) || $want === self::words($m['name'])) {
                 return $m;
             }
+        }
+        // The names of the modes that come with the box, in the language of the person: "red" is the Network mode.
+        $key = CommandWords::current()->value('mode_names', $want);
+        if ($key !== null && ($found = $this->find($userId, $key)) !== null) {
+            return $found;
         }
         // "network ops" names the Network mode: the first word of the name is enough when only one mode starts with it.
         $hits = array_values(array_filter($this->forPerson($userId), fn ($m) => str_starts_with($want.' ', self::words($m['name']).' ') || str_starts_with(self::words($m['name']).' ', $want.' ')));
@@ -256,6 +262,23 @@ class ModeBook
             // A dictation mode always has a way out.
             'end_words' => $dictation ? (self::phrases($m['end_words'] ?? [], 12) ?: ['end dictation']) : [],
         ];
+    }
+
+    /**
+     * The words that end a dictation in the language of the request. The words a person wrote for the mode
+     * come first; the English words of the mode that comes with the box still end it, after the list.
+     *
+     * @param  array<string, mixed>  $mode
+     * @return list<string>
+     */
+    public static function endWords(array $mode): array
+    {
+        $own = array_values((array) ($mode['end_words'] ?? []));
+        $list = CommandWords::current()->said('mode_dictation_end');
+
+        $shipped = array_merge(...array_column(self::defaults(), 'end_words'));
+
+        return array_values(array_unique($own === [] || in_array($own[0], $shipped, true) ? [...$list, ...$own] : [...$own, ...$list]));
     }
 
     /** Lower case words with single spaces, for matching what was said. */

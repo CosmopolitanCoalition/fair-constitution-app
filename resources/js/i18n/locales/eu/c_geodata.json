@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Oraindik ez da konponketaik aplikatu.",
   "geodata_geodataflagqueue.prune": "Kezatu...",
   "geodata_geodataflagqueue.repairs_log": "Konponketen erregistroa",
-  "geodata_geodataflagqueue.scan_running": "Eskaneatzea exekutatzen {scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} banderen artean {length} larrienak erakutsiz —onartu kategoriaren arabera, edo kudeatu zerrenda eta eguneratu.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Onartu bandera hau modu honetan: baldintza datuetan geratzen da, berrikustua eta onargarria gisa erregistratuta. Ez da linewidthik aldatzen.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskadea — ezbatez, ezbatez delete subtree beneath it Without this, pruning a row that still has live children is refused.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Gurasun iradokizunak",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Seme bizien batutsumena Seme zuzenen populazioak batzen ditu.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} bizirik geratu zena mergeatuta",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Idatzen sluga berresteko{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Zergatik konponketa hau?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop rasterren guztia Herrialdeko populazio-rasterra batzen du (ISO guztia)."
 }

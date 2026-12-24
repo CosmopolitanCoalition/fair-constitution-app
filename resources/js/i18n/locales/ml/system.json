@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "അസാധുവായ മാറ്റങ്ങൾ പ്രീ-കമിറ്റിന് മുൻപ് നിരസിക്കപ്പെടുന്നു; തിരുത്തലുകൾ കണ്ടെത്താവുന്ന സമ്പൂർണ്ണ ചരിത്രം · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "ഏറ്റവും പുതിയ എൻട്രികൾ",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "ഏറ്റവും പുതിയത് ആദ്യം · UTC ആയി സംഭരിക്കുന്നു, UTC ആയി കാണിക്കുന്നു.",
-  "system_auditchain.page_of_entr": "പേജ് {current_page} ഓഫ് {last_page} · {total} എൻട്ര{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "എല്ലാ {count} ലിങ്ക് ഹാഷുകളും ഹെഡിന് അനുസരിച്ച് പുനർകണക്കുകൂട്ടുന്നു.",
   "system_auditchain.rejections_are_appended_too": "നിരസിക്കപ്പെട്ടവയും ഇവിടെ ചേർക്കപ്പെടുന്നു",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "ചെയിൻ ശൂന്യമാണ് — ഫയലിംഗുകൾ ഇതുവരെയില്ല.",

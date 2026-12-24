@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "មិនទាន់មានការជួសជុលណាមួយត្រូវបានអនុវត្តទេ។",
   "geodata_geodataflagqueue.prune": "កាត់ចេញ…",
   "geodata_geodataflagqueue.repairs_log": "កំណត់ហេតុការជួសជុល",
-  "geodata_geodataflagqueue.scan_running": "កំពុងស្កែន{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "បង្ហាញសញ្ញា {statusFilter} ដែលធ្ងន់ធ្ងរជាងគេ {length} ក្នុងចំណោម {flagsTotal} — ចម្រោះតាមប្រភេទ ឬដោះស្រាយតាមលំដាប់ រួចធ្វើបច្ចុប្បន្នភាព។",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "យល់ព្រមលើសញ្ញានេះតាមស្ថានភាពបច្ចុប្បន្ន៖ លក្ខខណ្ឌនឹងនៅតែមានក្នុងទិន្នន័យ ដោយកត់ត្រាថាបានពិនិត្យ និងអាចទទួលយកបាន។ គ្មានជួរទិន្នន័យណាមួយផ្លាស់ប្តូរទេ។",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "បន្តបន្ទាប់ — លុបមែកធាងទាំងមូលនៅខាងក្រោមវាផងដែរ បើគ្មានចំណុចនេះ ការកាត់ជួរទិន្នន័យដែលនៅមានកូននឹងត្រូវបដិសេធ។",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "មាតាដែលត្រូវបានណែនាំ",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "ផលបូកនៃកូនៗដែលនៅមានសកម្មភាព បូកសរុបចំនួនប្រជាជនរបស់កូនៗផ្ទាល់។",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} អ្នករស់នៅដែលនៅសល់ត្រូវបានបញ្ចូលចេញ",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "វាយ slug ដើម្បីបញ្ជាក់{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "ហេតុអ្វីបានជាមានការជួសជុលនេះ?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "សរុប raster របស់ WorldPop បូកសរុប raster ប្រជាជនរបស់ប្រទេស (សរុប ISO ទាំងមូល)។"
 }

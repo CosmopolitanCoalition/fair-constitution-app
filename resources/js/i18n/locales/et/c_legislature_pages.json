@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktiveerida \"{name}\" ametliku jaotusena?",
   "districts.confirm_delete_drawn": "Kustutada joonistatud ringkond {name}? Selle ala liitub ülejäämisega.",
   "districts.confirm_disband": "Kinnita lahutamine",
-  "districts.confirm_undo": "Kättu võtta {label}? See kustutab {n} ringkonn{plural}.",
   "districts.constitutional_contiguity": "Põhiseaduse vastavus",
   "districts.constitutional_flags": "Põhiseaduse märgid",
   "districts.contig_no": "✗ Mitte-kokkupidev",

@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "CLK-13 ন্যূনতমের নিচে {n} কর্মী",
   "department_card.codet_parity": "সাম্যতা",
   "department_card.codet_parity_cite": "{n} কর্মী · কর্মী আসন মালিকের আসনের সমান · CLK-14",
-  "department_card.codet_scaling": "{n} কর্মী আসন{s} · স্কেলিং",
   "department_card.codet_scaling_cite": "CLK-13 ন্যূনতমের বেশি {n} কর্মী",
   "department_card.oversees": "তত্ত্বাবধান করে:",
   "department_card.report_due_soon": "রিপোর্ট জমা দেওয়ার তারিখ {date}",

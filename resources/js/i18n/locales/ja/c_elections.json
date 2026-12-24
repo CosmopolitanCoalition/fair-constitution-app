@@ -180,7 +180,6 @@
   "countback.prop_recheck": "就任後に委員会の比例性を再チェックしました · WF-LEG-13",
   "countback.rerun_cite": "欠員となった議員を除外した以前の投票用紙の再実行 · Art. II §5 · ユニバーサル（派閥フィルタリングなし） · ドループ方式のSTV — 厳格適用",
   "countback.rerun_source_body": "エンジンは欠員となった議員を除外し、有権者の次の優先順位から集計を続けます。再実行はユニバーサルであり、手続きのどこにも派閥フィルタリングを適用せず、以前のすべての投票用紙をカウントします。",
-  "countback.rerun_source_lead": "再実行ソース: 以前の {label} — 有効投票 {total} 枚, {seats} {seatWord}, ドループ方式の定数",
   "countback.rerun_title": "再実行",
   "countback.resigned": "辞任",
   "countback.running": "再集計実行中",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "特別選挙をスケジュール",
   "countback.scheduling": "スケジュール中…",
   "countback.scheduling_gated": "スケジュール設定は、再集計が尽きた場合にのみ可能です。",
-  "countback.seat_one": "議席",
-  "countback.seat_other": "議席",
   "countback.special_date_hint": "この欠員の期間: {opens} から {closes} まで（最終開始日 {latest} — {days} 日間の優先期間がこの範囲に収まる必要があります）。エンジンは期間外の日付を拒否します。",
   "countback.special_date_label": "特別選挙日（優先期間の開始）",
   "countback.special_scheduled": "特別選挙がスケジュールされました — 優先期間は {when} に開始します（ステータス: {status}）。以下の順序で期間内の日付を詳細に設定します。",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "順位付け期間が終了し、保護された集計エンジンがすべての投票用紙を再集計しています。記録が確定するまで、このページは自動的に更新されます。",
   "results.tab_running_title": "集計中 — 即時集計が進行しています。",
   "results.title": "結果 — {race}",
-  "results.write_in_note_one": "{names} は書き込み候補として入力され、同様に集計されました。移譲は他の候補と同様に進行します。",
-  "results.write_in_note_other": "{names} は書き込み候補として入力され、同様に集計されました。移譲は他の候補と同様に進行します。",
   "results.write_in_tag": "書き込み候補"
 }

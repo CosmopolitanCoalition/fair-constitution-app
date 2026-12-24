@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "ការរាប់ឡើងវិញទទួលបានអ្នកជំនួស។ ក្រុមប្រឹក្សាការបោះឆ្នោតបញ្ជាក់សពលភាព អ្នកឈ្នះចូលកាន់អាសនៈតាមរយៈការស្បថ (F-LEG-001) ហើយសមាមាត្រគណៈកម្មាធិការត្រូវបានត្រួតពិនិត្យឡើងវិញ។",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "អាសនៈទំនេរដែលបំពេញដោយការរាប់ឡើងវិញនៃសន្លឹកឆ្នោតមុន · Art. II §5 · ប្រព័ន្ធរាប់ឡើងវិញ — កម្រិតសុវត្ថិភាពខ្ពស់",
   "elections_vacancycountback.vacancy_declaration": "ការប្រកាសអាសនៈទំនេរ {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ម៉ាស៊ីនស្ថានភាពអាសនៈទំនេរ",
-  "elections_vacancycountback.winner_found": "រកឃើញអ្នកឈ្នះ {rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ម៉ាស៊ីនស្ថានភាពអាសនៈទំនេរ"
 }

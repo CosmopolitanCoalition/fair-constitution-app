@@ -115,8 +115,6 @@
   "ui.about_fallback": "მოკლე გზამკვლევი ამ ეკრანისთვის.",
   "ui.after_this": "→ ამის შემდეგ: {step}",
   "ui.all_tracks": "ყველა ტრეკი",
-  "ui.also_part_many": "ასევე {count}-ის სხვა პროცესების ნაწილია",
-  "ui.also_part_one": "ასევე {count}-ის სხვა პროცესის ნაწილია",
   "ui.back_to_learn": "გაიგეთ",
   "ui.before_this": "← ამის წინ: {step}",
   "ui.check_heading": "შეამოწმეთ თქვენი ცოდნა",

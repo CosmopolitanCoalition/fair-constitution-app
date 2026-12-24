@@ -1,8 +1,6 @@
 {
   "about_after": "bevel druk, dieselfde rol en kanaalstatus waarvoor die raad optree, en dieselfde drie toestemmingsmeters wat elke bevoegdheidstoekenning en opgradering beheer. Gesag hier beteken altyd 'n feit oor 'n plek — watter node 'n jurisdiksie se tuiskopie hou — nooit 'n rang van node nie.",
   "about_before": "Hierdie konsole is die leesoppervlak oor die node se mesh-dienste — dieselfde poorte as die",
-  "active_operator_many": "aktiewe operateurs op die raad.",
-  "active_operator_one": "aktiewe operateur op die raad.",
   "advanced": "Gevorderd",
   "applies_now": "Pas nou toe",
   "capability_summary": "Bevoegdheidstatus",
@@ -11,9 +9,7 @@
   "channels_heading": "Die nege bevoegdheidskanale",
   "cli_gloss": "Alles op hierdie konsole is ook 'n bevel. Dit is die operateursvlak-werkwoorde wat die konsole omsluit.",
   "cli_heading": "CLI-wenke",
-  "coaffected_peer_many": "mede-geaffekteerde eweknieë moet toestemming gee (eenstemmigheid).",
   "coaffected_peer_none": "Geen mede-geaffekteerde eweknieë — Meter C word outomaties goedgekeur.",
-  "coaffected_peer_one": "mede-geaffekteerde eweknie moet toestemming gee (eenstemmigheid).",
   "col.channel": "Kanaal",
   "col.consent": "Toestemming",
   "col.state": "Status",

@@ -112,9 +112,7 @@ const writeIns = computed(() => {
 /* Write-in footnote as one sentence per plurality (§B.6). */
 const writeInNote = computed(() => {
     const names = writeIns.value.join(', ');
-    return writeIns.value.length === 1
-        ? t('c_elections.results.write_in_note_one', '{names} entered as a write-in and was tabulated identically. Transfers flow onward like any other.', { named: { names } })
-        : t('c_elections.results.write_in_note_other', '{names} entered as write-ins and were tabulated identically. Transfers flow onward like any other.', { named: { names } });
+    return t('c_elections.results.write_in_note_n', { names }, writeIns.value.length);
 });
 
 const words = civicWords(t);

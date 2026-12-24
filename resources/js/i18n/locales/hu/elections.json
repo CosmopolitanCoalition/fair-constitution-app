@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "A visszaszámlálás egy utódját találja. A választási bizottság hitelesíti, a győztes eskütétel után kapja meg a mandátumát (F-LEG-001), majd a bizottsági arányosságot újra ellenőrzik.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Korábbi szavazólapok visszaszámlálásával betöltött mandátumok · Art. II §5 · visszaszámláló rendszer — ellenőrzött",
   "elections_vacancycountback.vacancy_declaration": "Betöltetlen mandátum deklarálása {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Betöltetlen mandátum állapotgépe",
-  "elections_vacancycountback.winner_found": "Győztes megtalálva{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Betöltetlen mandátum állapotgépe"
 }

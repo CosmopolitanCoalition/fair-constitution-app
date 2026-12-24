@@ -66,11 +66,9 @@ class CrossNodeMessageProbe implements TwoNodeProbe
         }
 
         [$waiting, $more] = $this->waiting($serverId);
-        $routeText = StoredText::of(match (true) {
-            $more => 'The link and the ledger grant of your messages give a route to :name, and at least :count messages wait for it.',
-            $waiting === 1 => 'The link and the ledger grant of your messages give a route to :name, and 1 message waits for it.',
-            default => 'The link and the ledger grant of your messages give a route to :name, and :count messages wait for it.',
-        }, ['name' => $name, 'count' => $waiting]);
+        $routeText = $more
+            ? StoredText::of('The link and the ledger grant of your messages give a route to :name, and at least :count messages wait for it.', ['name' => $name, 'count' => $waiting])
+            : StoredText::choice('{1} The link and the ledger grant of your messages give a route to :name, and :count message waits for it.|[0,*] The link and the ledger grant of your messages give a route to :name, and :count messages wait for it.', $waiting, ['name' => $name]);
 
         return $this->deliverOnce($peer, $from, $routeText);
     }

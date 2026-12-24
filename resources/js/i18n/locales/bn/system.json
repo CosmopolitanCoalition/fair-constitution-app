@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "প্রি-কমিটের আগে অবৈধ ট্রানজিশন প্রত্যাখ্যাত হয়; সম্পূর্ণ টেম্পার-এভিডেন্ট ইতিহাস · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "সাম্প্রতিক এন্ট্রি",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "নতুনগুলো আগে · UTC হিসেবে সংরক্ষিত, UTC হিসেবে প্রদর্শিত।",
-  "system_auditchain.page_of_entr": "পৃষ্ঠা {current_page} এর {last_page} · {total} এন্ট্রি{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "হেডের বিপরীতে সমস্ত {count} লিঙ্ক হ্যাশ পুনরায় গণনা করে।",
   "system_auditchain.rejections_are_appended_too": "প্রত্যাখ্যানগুলোও যুক্ত করা হয়",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "চেইনটি খালি — এখনো কোনো ফাইলিং নেই।",

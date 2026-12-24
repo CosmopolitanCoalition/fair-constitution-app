@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Term ends",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "A delegated committee carries no term of its own: each member's term IS their legislative seat's term (ESM-16). The office never outlives the chamber that delegated it.",
   "executive_home.act_fixed_committee_size": "act-fixed committee size",
-  "executive_home.all_department": "All {total} department{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "An elected executive runs in lockstep with the legislative election. The two elections share one clock, and neither can be skipped or delayed.",
   "executive_home.chamber_record": "chamber record →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Conversion adopted on the chamber supermajority alone",

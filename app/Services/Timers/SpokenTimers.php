@@ -26,6 +26,9 @@ class SpokenTimers
     /** The tool id in the tool catalog. */
     public const TOOL = 'tmr_timers';
 
+    /** The time zone of the speaker, for an alarm named by its time. */
+    private string $tz = 'UTC';
+
     public function __construct(private readonly Timers $timers, private readonly AssistantAccess $access) {}
 
     /**
@@ -37,6 +40,7 @@ class SpokenTimers
         if (! Timers::ready()) {
             return null;
         }
+        $this->tz = $tz;
         $lex = CommandWords::current();
         $said = $lex->withoutLead('command_lead', $lex->withoutLead('timer_hey', $t));
         // Words at the end that let the shared display of the household show the timer.
@@ -227,7 +231,7 @@ class SpokenTimers
             $this->timers->dismiss($uid, (string) $r->id);
         }
 
-        return count($ringing) === 1 ? __('Stopped :what.', ['what' => self::spokenName($ringing[0])]) : __('Stopped :count timers.', ['count' => count($ringing)]);
+        return trans_choice('{1} Stopped :what.|[0,*] Stopped :count timers.', count($ringing), ['what' => isset($ringing[0]) ? self::spokenName($ringing[0]) : '', 'count' => count($ringing)]);
     }
 
     private function cancelAll(string $uid): string
@@ -265,8 +269,11 @@ class SpokenTimers
             return $ringingFirst && $ringing !== [] ? $ringing : $all;
         }
         $seconds = TimerWords::duration($target);
+        // "Cancel the 7 am alarm", "cancela la alarma de las siete": an alarm is also named by the time it rings.
+        $clock = TimerWords::clock($target, $this->tz)?->setTimezone($this->tz)->format('g:i');
         $hits = array_values(array_filter($all, fn ($r) => ($r->name !== '' && str_contains(SpokenTasks::words((string) $r->name), $target))
-            || ($seconds !== null && (int) $r->duration_seconds === $seconds)));
+            || ($seconds !== null && (int) $r->duration_seconds === $seconds)
+            || ($clock !== null && $r->kind === 'alarm' && $r->ends_at !== null && \Illuminate\Support\Carbon::parse((string) $r->ends_at, 'UTC')->setTimezone($this->tz)->format('g:i') === $clock)));
 
         return $hits !== [] ? $hits : __('I found no timer called :target.', ['target' => $target]);
     }

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "تفعيل \"{name}\" كتقسيم رسمي؟",
   "districts.confirm_delete_drawn": "حذف الدائرة المرسومة {name}؟ ستعود مساحتها إلى المتبقي.",
   "districts.confirm_disband": "تأكيد الحل",
-  "districts.confirm_undo": "تراجع عن {label}؟ سيؤدي هذا إلى حذف {n} دائرة{plural}.",
   "districts.constitutional_contiguity": "التجاور الدستوري",
   "districts.constitutional_flags": "أعلام دستورية",
   "districts.contig_no": "✗ غير متجاور",

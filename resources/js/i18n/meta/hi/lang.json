@@ -7,14 +7,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "+:count more candidate with first-preference support": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "+:count more candidates with first-preference support": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "3 judges": {
     "status": "machine",
     "provider": "ollama"
@@ -24,22 +16,6 @@
     "provider": "ollama"
   },
   "5-year default": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":act — charter": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":act — charter function": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":act — delegation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":act — delegation act": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -60,10 +36,6 @@
     "provider": "ollama"
   },
   ":canonicalformid may not carry a charge for filing (offending key: :offender). Individuals cannot be compelled to pay taxes, fees, liens, or costs to exercise their Civic Rights and Obligations.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":committee — hearing": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -91,19 +63,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":count seat": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":count seats": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":count seats are open in a legislature — anyone resident may stand.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":court — :jurors jurors + :alternates alternates will be empaneled": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -119,23 +79,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":formId nominee [:userId] holds no active association with the jurisdiction — association is the only eligibility check (Art. I).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":formId requires a valid committee_id.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":jurisdiction at-large — :seats seats": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":jurisdiction — :seats seats": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":jurisdiction — district :number · :seats seats": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -175,10 +119,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":label — emergency power": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":name (:level)": {
     "status": "machine",
     "provider": "ollama"
@@ -192,14 +132,6 @@
     "provider": "ollama"
   },
   ":name :kind election": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":name :kind — :seats seat (:status)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":name :kind — :seats seats (:status)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -240,10 +172,6 @@
     "provider": "ollama"
   },
   ":name legislature · :seat": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":name legislature · :seat — :who": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -315,10 +243,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A :kind appeal is recorded as :allowed — a criminal appeal may only affirm or vacate, never order a re-trial.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A :s-seat budget cannot be grouped into districts of :floor–:ceiling seats.": {
     "status": "machine",
     "provider": "ollama"
@@ -368,10 +292,6 @@
     "provider": "ollama"
   },
   "A border settlement names the affected area.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A boundary change is adopted only on a supermajority of the population in the AFFECTED AREA (Art. V §2) — the denominator is the affected sub-jurisdictions, never the whole jurisdiction.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -435,10 +355,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A constituent nominates only onto ITS OWN allocated seats (Art. IV §2 — equal number by each).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A constituent process needs at least one constituent.": {
     "status": "machine",
     "provider": "ollama"
@@ -448,30 +364,6 @@
     "provider": "ollama"
   },
   "A constitutional bump clears every applicable meter; a regressive bump can never pass · Art. VII": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A constitutional finding issues after the case is heard (the court must hear the challenge before resolving the question of law) — Art. IV §5.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A constitutional finding names a law in error (Art. IV §5.2) — it never re-opens a closed criminal judgement (Art. II §8).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A constitutional-version upgrade affecting a subtree a peer is authoritative for requires that peer's mesh consent (Meter C) before the mesh resumes cross-counting — it has not been recorded for every co-affected peer.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A constitutional-version upgrade in bootstrap mode requires the operator board's attestation (Meter A) — the scaling-consent threshold has not been reached.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A constitutional-version upgrade to a jurisdiction with a seated government requires that government's supermajority consent (Meter B) — it has not been reached.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A conversion proceeds only on an enacted authorizing law — CGCs are never self-converted.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -627,15 +519,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A list, never a score — achievements decorate, they never empower. No vote, seat, role or eligibility ever consults this page · Art. I; CI-1; PI-6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A listing needs a title.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A live heartbeat of the whole game. A gauge, never a lever — nothing here changes a vote, a seat or a right, and no figure on it is ever consulted on a rights path. A withheld number is a gap, never a zero (k-anonymity floor 5) · Preamble; Art. I": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -703,10 +587,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A petition is created inside the creator's own association chain — association is the only gate (Art. I).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A petition review carries its opinion (opinion_text).": {
     "status": "machine",
     "provider": "ollama"
@@ -739,10 +619,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A reason is required — the record must say WHY the break is grounded.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A referendum act is modified by the legislature of its own jurisdiction.": {
     "status": "machine",
     "provider": "ollama"
@@ -771,10 +647,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A removal request states good-faith competence/ethics grounds — published at filing.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A remove remedy carries no replacement text (it repeals).": {
     "status": "machine",
     "provider": "ollama"
@@ -784,10 +656,6 @@
     "provider": "ollama"
   },
   "A resident with no serving roles": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A restoration condition is activated only on a judicial constitutional finding — no Government may unilaterally declare Article VI active.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -819,10 +687,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A separate box, a sealed token — the write token never leaves the broker · authority ≠ leadership": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A share is issued to a person or an organization.": {
     "status": "machine",
     "provider": "ollama"
@@ -839,10 +703,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A speaker balloting is already open for this chamber — close it before opening another.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A split line needs at least two points": {
     "status": "machine",
     "provider": "ollama"
@@ -852,10 +712,6 @@
     "provider": "ollama"
   },
   "A statement carries text.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A supermajority tie is unbreakable by a single vote — the tie-break never manufactures a supermajority.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -875,10 +731,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A transfer is made by a person — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A transfer moves a positive amount.": {
     "status": "machine",
     "provider": "ollama"
@@ -895,15 +747,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "A union change requires BOTH a supermajority of the APPLICANT population AND a supermajority of the UNION constituents (Art. V §7) — :reason": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "A union process names at least one applicant jurisdiction.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "A warrant must establish the reason — no warrant issues without a stated reason (Art. II §8).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -915,15 +759,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Accept the map data first — review and repair the data flags in the Jurisdiction Viewer, then Accept Map Data & Continue.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Accepted": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Accepted — panel assignment with conflict screening is next": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -935,23 +771,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Act :act_number is :status — only an in-force or amended law can be challenged (there is nothing to remedy in a repealed or struck law).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Act :act_number was passed by population supermajority — the legislature cannot modify or repeal it until the next general election certifies (the shield lapses there).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Activate this jurisdiction first — the sim elects into chambers that exist.": {
     "status": "machine",
     "provider": "ollama"
   },
   "Activation failed: :error": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Active emergency powers are the first order of business — general business (:votetype) cannot open while slot-1 agenda items are pending.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -968,10 +792,6 @@
     "provider": "ollama"
   },
   "Administrative office creation act": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Administrative office creation act filed — majority vote open; staff nominees follow the appointment-consent pipeline.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1003,10 +823,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Agency transferred — effective immediately; the new representative now manages this organization.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Agenda Setting": {
     "status": "machine",
     "provider": "ollama"
@@ -1019,19 +835,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Agenda updated — the locked head is engine-composed and immutable.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Agendas are set on scheduled/open meetings (status: :status).": {
     "status": "machine",
     "provider": "ollama"
   },
   "Agreement": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Agreement offered. It takes effect only when every party has signed — a one-sided contract never takes effect (Art. I).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1044,10 +852,6 @@
     "provider": "ollama"
   },
   "All three duties at once": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Already certified — the replacement holds the seat.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1072,10 +876,6 @@
     "provider": "ollama"
   },
   "Amending [:key] requires a Supermajority of Constituent Jurisdictions to ALSO consent — it cannot be changed by a single legislature's supermajority alone (Art. IV §3).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Amendment bill introduced for :key — it takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1135,10 +935,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "An asset belongs to somebody — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "An at-large race may not carry :seats seats (max :max) — above the maximum, subdivision into separate voter pools is mandatory.": {
     "status": "machine",
     "provider": "ollama"
@@ -1155,19 +951,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "An emergency declaration states its methods — \"within constitutional order\" is published, not implied.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "An executive election certifies against its legislature (lockstep anchor) and office.": {
     "status": "machine",
     "provider": "ollama"
   },
   "An executive-committee race elects at least 5 seats (got :seats).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "An expired or struck power cannot be renewed (status: :status) — a new emergency requires a new declaration.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1207,10 +995,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "An organization's settings are changed by a person — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "An override answers a finding whose window is open (challenge status: :status).": {
     "status": "machine",
     "provider": "ollama"
@@ -1231,23 +1015,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Appeal filed — a new case opens at the appellate court and the original judgement rests as appealed; its verdict and opinion are preserved (Art. II §8).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Appealed": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Appealed — re-enters the lifecycle at a wider panel": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Appearing on the map is opt-in. A person shows as a single pixel snapped to a coarse grid — an approximate place, never a real coordinate, never a name. Where you actually are is private, like a ballot.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Application declined — the applicant may apply again.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1259,27 +1031,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Applied. The organization decides — if it accepts, the work agreement is recorded with both signatures, never one.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Apply requested — the host supervisor will rewrite .env and recreate the service. Watch the status below.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Applying for work is done by a person — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Appointed judiciary · panels ≥3 odd, full court for major questions · Art. IV §2; Art. IV §4 · CLK-16": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Appropriations attach to an act in force — legislatures appropriate by act.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Approval phase opens — registration + open ballot": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1291,19 +1043,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Approved — revocable until the finalist cutoff.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Approved — the applicant is admitted as a read-only mirror (authoritative for nothing).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Approved. If yours was the signature that completed the rule, the movement has settled — money moved in the same act as the consent.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Archive and folder ingestion run on the pull engine — use the pull-start endpoint.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1319,47 +1059,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. I (Economic Freedom) — any associated resident may register": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (Economic Freedom) — self-managed profile": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (Economic Freedom) — the agent delegates a scoped task; it confers no office (R-31)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (Economic Freedom) — voluntary; judicial dissolution (WF-ORG-10) is Phase E": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (Freedom of Assembly) — creates the membership record (R-24)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (Freedom of Assembly) — granting confers R-07": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (Freedom of Assembly) — the candidate requests": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (Freedom to Contract) — mutual consent mandatory, no hostile path": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. I (Right to Reside)": {
     "status": "machine",
     "provider": "ollama"
   },
   "Art. I (Right to Stand for Office)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I (a resident's own public endorsement of a candidacy — the endorser's choice, distinct from the secret approval vote and the organization handshake)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1391,22 +1095,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. I — case filing on behalf of a client": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I — new case on behalf of a client; queued for acceptance + panel assignment": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I — the public square cannot be censored": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. I — warrant; stated reason and duration required": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. I; Art. II §2 (never a rights requirement)": {
     "status": "machine",
     "provider": "ollama"
@@ -1420,10 +1108,6 @@
     "provider": "ollama"
   },
   "Art. II §2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §2 (Enact Laws via Art. V §4) — scale & scope fixed at introduction": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1443,10 +1127,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §2 (Peg Quorum) — feeds the quorum call, never a vote denominator": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §2 (Publish Public Records)": {
     "status": "machine",
     "provider": "ollama"
@@ -1459,15 +1139,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §2 (Publish Public Records) — corrections append, never edit": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §2 (Rules of Order)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §2 (campaign statement — self-managed, every edit on the record)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1479,27 +1151,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §2 (endorsement request — the org's agent decides via F-ORG-002)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §2 (ethics code — binds all elected officials and civil officers)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §2 (ethics code)": {
     "status": "machine",
     "provider": "ollama"
   },
   "Art. II §2 (independent administrative office)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §2 (manual district draw — childless leaf giants)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §2 (proper election board — bootstrap board retired)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1535,14 +1191,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §2 — file a live message as testimony to seal it": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §2 — filing testimony seals it into the append-only record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §3 (Committee Assignments)": {
     "status": "machine",
     "provider": "ollama"
@@ -1559,10 +1207,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §3 (Speaker election — supermajority RCV)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §3 (Tie-Breaking Vote)": {
     "status": "machine",
     "provider": "ollama"
@@ -1571,15 +1215,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §4 (chair/alternate — whole-legislature RCV)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §4 (committee agenda)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §4 (committee creation — supermajority act)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1639,27 +1275,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §6 — revocable until the audited count freezes": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §6 — threshold derived from the act type, never editable": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §7 (Judicial Review) — available at any time, by any inhabitant": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §7 caps emergency powers at 90 days; reaching that expiry is a journey.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §7 — disaster or invasion only · ≤ 90 days, validated pre-vote": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §7 — fresh supermajority, fresh ≤ 90-day maximum": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1667,75 +1283,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. II §8 — appeal a decided/sentenced judgement; a party files, the parent court (or the same court en banc) hears it; criminal appeals affirm or vacate only": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §8 — sentencing order; criminal outcome carries the double-jeopardy flag": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. II §9 · Art. III §2–6 · Art. IV §2–3": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. II §9 — department creation is an ordinary-majority act": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §1–3 — scope validated pre-issuance; rejections go on the public record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §2 — delegation by act; members remain seated legislators": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §3 · Art. VII — dual supermajority (own chamber + constituent jurisdictions)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §3; Art. IV §4; Art. II §3 — removal parity, supermajority of all serving": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 (Powers and Oversight) — the board adopts, amends, or declines": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — consent = peg-quorum majority of all serving": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — full and equal investigative power over overseen departments": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — good-faith competence/ethics finding; grounds published": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — nomination dossier; governors are politically neutral": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — removal by ordinary majority of all serving (hiring and firing)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — reports to executive + legislature, published to public record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — rules implement, they cannot exceed, the charter and enabling acts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4 — triggers the F-LEG-020 consent vote (peg-quorum majority of all serving)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §4, §6 — owner track; the same PR-STV engine as public elections": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1759,27 +1307,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. III §5 — public→private runs through the legislature; public-domain IP stays public": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §5 — removal by ordinary majority of all serving through the creating legislature": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §5 — the legislature creates; oversight assigned at creation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §5 — the only path overriding owner consent; ordinary majority of all serving": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. III §6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §6 (Work Councils) — THE co-determination headcount feed · CLK-13 / CLK-14": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1787,131 +1315,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Art. III §6 (filed on acceptance — the hire chain)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §6 — composition change re-triggers the joint chair election": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §6 — seated members jointly elect the board chair": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §6 — worker track; also fired system-side by CLK-13": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §2 — judicial nomination confirmed by a majority of all serving members": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §2 — judiciary creation by supermajority act of the legislature": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §3 — conversion to elected, dual supermajority (legislature + constituent jurisdictions)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — brief / argument; accepted until deliberation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — case acceptance + conflict-screened panel; hardened": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — case acceptance + panel assignment with conflict screening; hardened": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — civil/criminal case filing": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — civil/criminal case filing; the court classifies justiciability + severity at acceptance": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — deliberation order; submits the case (heard → deliberation)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — dismissal order; not justiciable or withdrawn, with a stated reason": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — evidence submission": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — evidence submission; on the open docket": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — hearing order; opens arguments (paneled/jury_empaneled → heard)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — jury selection order; random draw, seed published to the audit chain": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — motion / evidence ruling; an appended follow-up with a written reason": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — motion filing": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — motion filing; stage-gated by the engine": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4 — the Jury Selection Order that created this summons": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4; Art. I — advocate registration; confers R-21, keeps the bar zealous and competent": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §4–§5 — opinion / ruling, commentary on the law as written or edited; on an appeal case it carries the appellate outcome (IO-2)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §5 — constitutional challenge filing; any inhabitant, no standing gatekeeper": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §5 — constitutional challenge; any inhabitant, no standing gatekeeper": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §5 — constitutional finding (a contradiction in law)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §5 — judiciary applies the remedy directly when the window closes; judicial_remedy law version": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §5 — remedy recommendation; sets the CLK-11/CLK-12 per-case windows": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. IV §5; Art. VII — supermajority override of all serving, cast within the veto window": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Art. V §2 (single-chamber cultural institution recognition)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. V §2; Art. I (joint movement — consent before money)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1924,10 +1328,6 @@
     "provider": "ollama"
   },
   "Art. VII": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. VII; \"unless otherwise amended\" clauses — out-of-range rejected pre-vote": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1967,19 +1367,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Attendance registered — feeds the quorum call, never a vote denominator.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Attestation appointment requested — your rights are unaffected while this is pending.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Audit chain": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Audit re-run ordered — tabulation re-runs from the stored ballots (no hand count).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2011,15 +1399,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Award :amount exceeds the appropriation's remaining :remaining — awards never exceed the act.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Ballot Submission (Ranked Choice)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Ballot committed — your participation is recorded; your choices are sealed.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2048,18 +1428,6 @@
     "provider": "ollama"
   },
   "Bill has no current version text.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Bill introduced — version 1 recorded; scale & scope are fixed at introduction (Art. V §4).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Bill referred to the floor — the floor vote is open at the act's threshold class.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Bill — :title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2111,23 +1479,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Board seats are stood for from the organization's board-elections page — the worker or owner class decides eligibility there, not the open right to stand for public office (Art. III §6).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Board-seat casts belong to board votes — chamber members cast through their member row.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Bootstrap election board (system)": {
     "status": "machine",
     "provider": "ollama"
   },
   "Borough / Township": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Bought. Units moved on the named ownership plane, money on the wallet ledger — in one act, both or neither. No overdraft.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2187,31 +1543,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Built from the manifest and the routes — anything not green is Planned across the site": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Buying and selling is done by a person — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "CGC Reorganization/Sale Vote": {
     "status": "machine",
     "provider": "ollama"
   },
-  "CGC ownership never transfers privately — reorganization/sale is a legislative act.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "CGC public-domain dedications are irreversible — no reorganization or sale may reclaim or privatize dedicated intellectual property (offending key: :key).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "CGC public-domain dedications are irreversible — no sale or reorganization may reclaim or privatize dedicated IP.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "CHAIN BROKEN at seq #:seq — the link does not recompute. Investigate immediately.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2247,10 +1583,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Campaign profile updated — the change is on the public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Candidacy Registration": {
     "status": "machine",
     "provider": "ollama"
@@ -2259,19 +1591,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Candidacy registered — awaiting board validation (residency is the only check).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Candidacy registration": {
     "status": "machine",
     "provider": "ollama"
   },
   "Candidacy rejection knows a single permissible ground — no_residency_association. Ground :ground is unconstitutional (candidacy is an absolute right of residency).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Candidacy withdrawn — recorded permanently on the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2299,10 +1623,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Cannot resolve the grantee's public key (server :granteeServerId) — discover/handshake it first.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Carve-out refused.": {
     "status": "machine",
     "provider": "ollama"
@@ -2315,43 +1635,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Case accepted — severity classified and the panel seated with conflict screening (Art. IV §4). Recused judges are excluded and the draw re-runs.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Case detail": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Case dismissed — the public record names the reason (Art. IV §4).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Case docket": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Case filed on behalf of your client — a docket number is assigned (Art. IV §4).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Case filing — on behalf of client": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Case lifecycle · panel ≥3 odd · Art. IV §4 · CLK-16 — double jeopardy barred · Art. II §8": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Case submitted to deliberation — the only unrecorded space; the verdict is recorded (Art. IV §4).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Certification cannot seat winners — the election has no legislature.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Certified — winners granted roles; the next cycle's approval phase is open.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2367,15 +1655,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Chain verified — every link recomputed through head #:head in :ms ms.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Chair ballot is open.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Chair balloting opened for :name — whole-legislature ranked-choice vote; candidates are the committee's seated members.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2388,10 +1668,6 @@
     "provider": "ollama"
   },
   "Charter": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Charter — :name": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2447,15 +1723,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Clocks hold no state — they move other things · the registry is the scheduler spec": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Closed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Closed — no further filings": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2511,10 +1779,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee creation act filed — the supermajority vote is open; the committee exists only on adoption · Art. II §4.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Committee creation acts": {
     "status": "machine",
     "provider": "ollama"
@@ -2531,10 +1795,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee hearing — testimony, vote, referral, report · Art. II §4": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Committee kind split :typeaseats + :typebseats must total the :seats seats.": {
     "status": "machine",
     "provider": "ollama"
@@ -2543,15 +1803,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee meeting adjourned — minutes sealed into the public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Committee meeting called.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Committee meeting opened — the hearing floor is live.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2559,19 +1811,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Committee preferences recorded — input to the assignment algorithm; re-submittable until a run consumes them.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Committee record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Committee report filed — sealed into the public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Committee report — publication unavailable": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2599,14 +1839,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Complaint docketed as :code — intake is open to any resident; the docket is public.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Complete Step 5 verification first — the world-readiness scan must pass (or finish with documented exclusions) before setup can close.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Component district c:n collapsed to an empty geometry — cut it by hand.": {
     "status": "machine",
     "provider": "ollama"
@@ -2615,23 +1847,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Compulsion order issued — recorded publicly; re-publish the quorum count when members arrive.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Confirm & Close": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Connected, but the sync did not finish — re-submit to resume: :error": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Consent belongs to the named transferee.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Consent recorded — both consents are now on record. Ownership transfers by mutual consent, never by a hostile path.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2640,10 +1860,6 @@
     "provider": "ollama"
   },
   "Consent vote · F-LEG-020": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Consented. If yours met the current structure's rule, the new structure is adopted — structure history stays on the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2703,10 +1919,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Contract countersigned — both signatures on record; the contract takes effect only with both.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Contradicts another (superior) law": {
     "status": "machine",
     "provider": "ollama"
@@ -2748,14 +1960,6 @@
     "provider": "ollama"
   },
   "Could not write error_resolution.json.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Countback complete — the replacement is certified and seated.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Countback exhausted — the special-election window is armed.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2851,10 +2055,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Cultural-institution recognition proposed (:name) — it opens a supermajority chamber vote; the institution is recognised only if the chamber adopts it.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Custom data root must be an absolute container path (e.g. /archive/snapshots/2026-05).": {
     "status": "machine",
     "provider": "ollama"
@@ -2864,14 +2064,6 @@
     "provider": "ollama"
   },
   "Decided": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Declared jurisdiction has no boundary geometry — cannot simulate pings.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dedicated to the public domain, irreversibly (Art. III §5). The entry is appended to the register and sealed to the public record — it can never be edited or revoked.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2895,15 +2087,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Delegation filed — supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot; the threshold is derived from the act type, never editable (Art. II §6).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Delegation requires an executive awaiting formation.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Delegation revoked — the person can no longer act for this organization.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2943,10 +2127,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Department charter & board · Art. II §9 · Art. III §4 — worker seats · Art. III §6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Department detail": {
     "status": "machine",
     "provider": "ollama"
@@ -2967,35 +2147,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Department worker contracts land with the executive scope — file against the department once its contracting surface ships.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Departments · Art. II §9 — boards & oversight · Art. III §4 — co-determination · Art. III §6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Designate :committee": {
     "status": "machine",
     "provider": "ollama"
   },
   "Designated judicial committee": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dev harness — fixture-first component verification (FE-B1) · not product UI": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dev harness — fixture-first component verification (FE-C1) · not product UI": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dev harness — fixture-first component verification (FE-D1) · not product UI": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dev harness — fixture-first component verification (FE-E1) · not product UI": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3027,27 +2183,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Disintermediation requires UNANIMITY of all constituent jurisdictions AND the encompassing jurisdiction's consent (Art. V §8) — :reason": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Dismissal Order": {
     "status": "machine",
     "provider": "ollama"
   },
   "Dismissed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dismissed — no further filings": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dissolution filed — obligations settled, records archived, the audit chain preserved. A CGC dissolves only by legislative act.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Dissolution requires settled obligations — :openContracts contract(s) are still offered/active (end or void them first).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3064,10 +2204,6 @@
     "provider": "ollama"
   },
   "District map [:id] is not a draft (status: :status) — a standing government drafts new plans and votes them active.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "District map is not a draft (status: :status) — a standing government drafts new plans and votes them active.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3095,10 +2231,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Document package version recorded — internal packages never override the constitutional forms.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Dropped [:capability].": {
     "status": "machine",
     "provider": "ollama"
@@ -3112,10 +2244,6 @@
     "provider": "ollama"
   },
   "Dues paid. The payment is on the public ledger, recorded as dues.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "EO — pending": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3203,15 +2331,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Emergency power — :label (expires :date)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Emergency powers": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Emergency powers exist for natural disaster or actual invasion only — cause :cause is rejected pre-vote (economic, political, or public-order rationales are not causes).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3228,18 +2348,6 @@
     "provider": "ollama"
   },
   "Endorsement Request": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Endorsement recorded — private unless you chose to make it public.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Endorsement withdrawn — you may endorse again while the candidacy stands.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Endorsements are polymorphic — granting confers R-07 · Art. I · Art. II §2": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3271,10 +2379,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Every carve-out is exercised by judicial authority and written to the public record (a moderation-flip entry) — the removal is as visible as the post was.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Every committee of 2+ seats must seat both chamber kinds — per-kind dual agreement may never be vacuous.": {
     "status": "machine",
     "provider": "ollama"
@@ -3295,22 +2399,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Every place governs itself — sitting inside a bigger one changes scope, never rank · Art. V §1": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Every place is given the same institutions before anyone arrives — a chamber, an executive, a court, an election board, and somewhere to talk · Art. II §2; Art. III; Art. IV §1": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Every registry row, tour stop, and surface must resolve before handoff — that green is what \"done\" means": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Every training is open to every user — recommended by role, hidden from no one. Acquiring is free, acting asks · GOVERNING EFFECTIVELY (ruling A5); K2 §5.0.2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Every trust-established peer that holds the home copy of a co-affected place must consent (unanimity). It auto-passes when no such peer exists.": {
     "status": "machine",
     "provider": "ollama"
@@ -3324,10 +2412,6 @@
     "provider": "ollama"
   },
   "Evidence docket": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Evidence docket open — submissions accepted": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3411,15 +2495,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "F-ADV-001 is filed ON BEHALF OF a client — name filed_on_behalf_of_user_id.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "F-ADV-001 is filed by a registered advocate.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-BOG-001 is filed by a seated board member — system filings name no seat.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3428,10 +2504,6 @@
     "provider": "ollama"
   },
   "F-BOG-001 names a chartered department.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-BOG-002 is filed by a seated board member — system filings name no seat.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3528,10 +2600,6 @@
     "provider": "ollama"
   },
   "F-IND-027 requires a valid case_id (the original case).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "F-IND-027 states the grounds — the contradiction in law or the error in the case (Art. II §8).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3707,19 +2775,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Filed FOR you when you pass the check — grading is server-side and the filing records the pass, never answers": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Filed as testimony — sealed into the append-only record (Art. II §2).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Filing": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Filing accepted for review — a docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3727,31 +2783,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Filing testimony seals your statement into this jurisdiction's deliberative record — reserved to those associated with the jurisdiction. You may speak in its open commons, but not seal its record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Filings may not insert locked agenda items — the locked head is engine-composed.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Finalist cutoff must fall at least :approvalMinDays days after the approval phase opens.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Finalists confirmed — ranked ballot finalized": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Find your ballot": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Findings publication is the operative constitutional duty — findings text is required.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Findings published — :code closed with no finding; the record stands.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3779,10 +2815,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Freedom to contract, on a floor no clause can lower — both parties sign · Art. I": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Freedom to contract; a clause redline that waives a right is refused · Art. I": {
     "status": "machine",
     "provider": "ollama"
@@ -3792,18 +2824,6 @@
     "provider": "ollama"
   },
   "Full court": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Full court — all :size judges": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Full court — all judges": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Full court — all judges hear major constitutional questions · Art. IV §4": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3859,10 +2879,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Grading is server-side; a pass files the completion on the record and the answer key never reaches a browser. Retakes unlimited — the check teaches, it never filters · K2_ENGINE_PLAN §2/§3.5": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Grant application submitted against :line.": {
     "status": "machine",
     "provider": "ollama"
@@ -3872,14 +2888,6 @@
     "provider": "ollama"
   },
   "Granted [:capability] — channel enabled, grant minted.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Granting [:capability] in a jurisdiction with a seated government requires that government's supermajority consent (Meter B) — it has not been reached.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Granting [:capability] in bootstrap mode requires the operator board's attestation (Meter A) — the scaling-consent threshold has not been reached.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3931,10 +2939,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Hearing ordered — arguments are open on the record (Art. IV §4).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Help request": {
     "status": "machine",
     "provider": "ollama"
@@ -3947,19 +2951,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "IP dedications belong to Common Good Corporations — this organization is not a CGC.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Identity Verification Submission": {
     "status": "machine",
     "provider": "ollama"
   },
   "Identity verification": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Identity verification strengthens election integrity — never a voting requirement · Art. I; Art. II §2": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3983,19 +2979,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "In deliberation — no filings accepted; await judgement": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "In session": {
     "status": "machine",
     "provider": "ollama"
   },
   "Independent admin office · removal by supermajority · Art. II §2; Art. III §3; Art. IV §4": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Independent election board — politically neutral · Art. II §2": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4027,10 +3015,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Instruments and holdings, on the open market's terms — no privileged floor · Art. III §5": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Internal Restructuring": {
     "status": "machine",
     "provider": "ollama"
@@ -4044,18 +3028,6 @@
     "provider": "ollama"
   },
   "Investigation :code is now investigating.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Investigation opened — full and equal investigative power; findings publish to the public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Investigation subjects are legislature_members, users, legislatures, executive_members, board_seats, or judicial_seats — not [:subjectType].": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Investigation — :scope": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4100,10 +3072,6 @@
     "provider": "ollama"
   },
   "Judgement": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Judgement entered — opinions and sentencing follow (court action)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4187,15 +3155,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Jury of peers · Art. IV §4 — no interference, no fees · Art. II §8": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Jury selection": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Jury selection ordered — jurors drawn at random from the eligible pool; the selection seed is published to the audit chain (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4299,10 +3259,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Listed. Anyone in this world can see it and order it — the market is open (Art. III §5).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Listing": {
     "status": "machine",
     "provider": "ollama"
@@ -4320,10 +3276,6 @@
     "provider": "ollama"
   },
   "Loading…": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Lock Step 4 first — the simulation needs the scaled institutions in place before it can populate them.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4359,10 +3311,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Marked as travel — nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Marketplace Listing / Order": {
     "status": "machine",
     "provider": "ollama"
@@ -4383,19 +3331,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Member has already cast on this vote — casts are immutable (the record is the record).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Member has no lane on this committee vote.": {
     "status": "machine",
     "provider": "ollama"
   },
   "Member priorities are facilitated for currently serving members of this chamber.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Member priority facilitated — added to the session's unlocked agenda tail; the filing is the priorities log.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4439,18 +3379,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Meter A — the operator board": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Meter B — the seated government": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Meter C — co-affected peers": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Minor": {
     "status": "machine",
     "provider": "ollama"
@@ -4479,10 +3407,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Modification filed for :act — same-term change to a referendum act runs at chamber supermajority (Art. II §6).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Modification of referendum act": {
     "status": "machine",
     "provider": "ollama"
@@ -4508,14 +3432,6 @@
     "provider": "ollama"
   },
   "Motion or Evidence Ruling": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Motion submitted — adoption applies the referral in the same transaction as the closing vote.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Motion submitted — its majority vote is open; every cast publishes.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4571,10 +3487,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No UI, admin panel, or legislative act can carry an out-of-range value — the engine rejects pre-vote with citation, and the rejection itself is chained.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "No active district map — open Districts → and draw or autoseed one first. Elections need districts to elect from.": {
     "status": "machine",
     "provider": "ollama"
@@ -4583,19 +3495,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No active legislature in your association chain — jurisdictions activate at critical population.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No administrative office exists — the chamber creates one by majority act before intake can docket (Art. II §2).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "No chair balloting is open for this committee.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No changes — nothing was filed.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4623,18 +3523,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No control on this page removes a post, and no code path removes one for its content or opinion. The only removals are four narrow, content-neutral carve-outs — each judicially authorised and logged on the public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No count exists yet — results appear once the ranked window closes and tabulation runs.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No court in your association chain yet — judiciaries form when a legislature creates one.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "No district plan exists for this legislature yet": {
     "status": "machine",
     "provider": "ollama"
@@ -4655,10 +3543,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No executive office in your association chain yet — offices form when a legislature delegates one.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "No failover accept opt-in for this domain from this sender.": {
     "status": "machine",
     "provider": "ollama"
@@ -4668,10 +3552,6 @@
     "provider": "ollama"
   },
   "No hands are raised to recognize.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No judiciary exists in the law's footprint yet — a challenge waits for a court to form, but a court row must exist to park against (the jurisdiction has no judiciaries row).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4687,23 +3567,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No legislature exists to consent — the BoG pipeline requires the chartering chamber.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No legislature exists to consent — the judicial consent pipeline requires the chartering chamber.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "No legislature found for that identifier.": {
     "status": "machine",
     "provider": "ollama"
   },
   "No live signature to revoke.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No lockstep expiry exists to inherit — the chamber has no term schedule.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4763,14 +3631,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "No residency claim is under ping monitoring for this individual — declare residency first.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No residency claim is under ping monitoring — declare residency first.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "No run to rewind.": {
     "status": "machine",
     "provider": "ollama"
@@ -4796,14 +3656,6 @@
     "provider": "ollama"
   },
   "No vacant governor seat exists on this institution's current board.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No vacant owner-elected seats — nothing to elect.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No vacant worker-elected seats — nothing to elect.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4835,10 +3687,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Nonprofit; no ownership stakes — the board governs per its charter.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Not a districtable leaf giant at this scope": {
     "status": "machine",
     "provider": "ollama"
@@ -4859,19 +3707,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Nothing remains to draw — the whole area is already districted.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Oath of Office / Seating Acceptance": {
     "status": "machine",
     "provider": "ollama"
   },
   "Oath of office / seating acceptance": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Oath taken — you are seated (Art. II §1). The public record carries the entry.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4899,15 +3739,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Offered. Your shares are listed at a fixed price — a buyer takes the whole offer, money and units moving together or not at all.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Office alteration applies to an ELECTED executive office (Art. III §2).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Once a government seats for the scope, its supermajority consent supersedes the operator board — operators can no longer attest on its behalf.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4919,23 +3751,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "One live signature per person per petition — the existing signature stands (revocable while gathering).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "One or more jurisdictions are invalid or do not belong to the scope": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "One person, one profile — candidacy and office are tabs, never separate identities; a pseudonym is a first-class civic life · Art. I; Art. II §2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "One person’s speech cannot erase another’s Art. I privacy — this protects a right, it does not police an opinion.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "One process to peerage — a node that can get a cert and take clients is a full, equal peer · authority attaches to a place, never a node": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4948,10 +3764,6 @@
     "provider": "ollama"
   },
   "Only a currently seated member of this legislature may sponsor a bill.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Only a decided or sentenced judgement can be appealed — this case is :status.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4996,10 +3808,6 @@
     "provider": "ollama"
   },
   "Only a seated principal of this corporation's overseeing executive may nominate its governors.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Only a stock organization issues shares — ownership elsewhere is by membership, not equity.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5111,10 +3919,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Only the seller accepts an order — a buyer cannot settle their own purchase.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Only the transferee organization's agent may consent on its behalf.": {
     "status": "machine",
     "provider": "ollama"
@@ -5132,10 +3936,6 @@
     "provider": "ollama"
   },
   "Only this organization's agent may initiate a transfer (R-23).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Only this organization's agent may perform this act (R-23) — it is never delegable.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5167,10 +3967,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Opened. Fund it with a plain transfer to its account — and from here on, no movement leaves it without the agreed signatures.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Operator home": {
     "status": "machine",
     "provider": "ollama"
@@ -5191,23 +3987,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Opinion published to the public record — commentary on the law as written or edited; only the Art. IV §5 process can change a law's text (Art. IV §4–§5).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Opt-in only — nobody is placed on the map without choosing to be": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Order issued — scope validated pre-issuance; judicially reviewable at any time (Art. IV §5).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Ordered. Nothing has moved yet — the seller accepts, and money and thing move together or not at all.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Orders within delegated scope · Art. III §2–3 — judicially reviewable · Art. IV §5": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5252,10 +4032,6 @@
     "provider": "ollama"
   },
   "Organization profile": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Organization registered (Art. I) — association is the only requirement; the public record carries the entry.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5331,10 +4107,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Panel seated — motions and evidence accepted": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Panel ≥3 and odd, scaled to severity · full court for major constitutional questions · Art. IV §4 · CLK-16": {
     "status": "machine",
     "provider": "ollama"
@@ -5367,10 +4139,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Peg quorum of all serving — never of those present · constitutional order of business · Art. II §2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Pending acceptance": {
     "status": "machine",
     "provider": "ollama"
@@ -5399,23 +4167,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Petition is not open for signatures (status: :status) — the audited count froze at the threshold check.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Petition registered — signature gathering opens immediately.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Petitions": {
     "status": "machine",
     "provider": "ollama"
   },
   "Petitions face two kill-paths: failed audit, unconstitutional finding · Art. II §6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Ping recorded — :count qualifying day(s).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5428,10 +4184,6 @@
     "provider": "ollama"
   },
   "Plan changed — run the preview again.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Policy proposed — the board adopts, amends, or declines; proposals never bypass the board.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5455,10 +4207,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Posted to the public square — open discourse, residency-only, uncensorable (Art. I).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Posted.": {
     "status": "machine",
     "provider": "ollama"
@@ -5470,11 +4218,6 @@
   "Posting could not be confirmed. Your draft has been kept; try again.": {
     "status": "machine",
     "provider": "ollama"
-  },
-  "Presider designated — the engine blocks the subject from presiding.": {
-    "status": "machine",
-    "provider": "review-fix",
-    "source": "hindi-full-pass-sample-review wf_7f39ccd3-107"
   },
   "Private draft saved. Publish it when you are ready to receive offers of help.": {
     "status": "machine",
@@ -5512,10 +4255,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Profile updated — the change is on your record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Profile updated.": {
     "status": "machine",
     "provider": "ollama"
@@ -5525,10 +4264,6 @@
     "provider": "ollama"
   },
   "Proposal filed. Its public vote and progress appear below.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Proposed. Your signature is on it; the movement waits until the ledger's rule is met — one signer never moves shared money alone.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5549,10 +4284,6 @@
     "provider": "ollama"
   },
   "Public finance": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Public money in public view — every movement on the record · Art. V §4": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5608,15 +4339,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Quorum met — published to the public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Race": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Race [:id] has no complete tabulation — certification requires every race counted.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5640,27 +4363,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Ranking filed — the ballot closes when every serving member has cast.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Ranking filed.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Re-grounded :n chain break — signed by :signer. Run 'Verify the full chain' to confirm.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Re-grounded :n chain breaks — signed by :signer. Run 'Verify the full chain' to confirm.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Reach": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Reach = verified residents ÷ population estimate. A gauge, never a lever — it changes no vote, no seat, no right. NOT the Art. VI §3 legitimacy verdict (that is the allegiance/restoration test — see RestorationService) · Preamble; Art. I; Art. II §1": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5712,10 +4419,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Redline resolved. An accepted change voids the signatures — the parties re-sign the changed text.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Referendum Act Modification Vote": {
     "status": "machine",
     "provider": "ollama"
@@ -5725,10 +4428,6 @@
     "provider": "ollama"
   },
   "Referendum Vote": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Referendum ballot committed — your participation is recorded; your choice is sealed.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5744,19 +4443,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Referral to floor follows a passed committee vote — the bill stands [:status], not reported.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Referred to the floor — the floor vote is open.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Registered. It is yours, it has its own provenance, and every hand it passes through is recorded.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Registration is open to any person — rights are inherent · Art. I": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5772,10 +4459,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Rejected — no residency association found; the appeal path is open (Art. I).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Relocation": {
     "status": "machine",
     "provider": "ollama"
@@ -5784,31 +4467,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Removal proceeding opened — the Speaker presides, never over their own case (Art. II §3).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Removal proceedings run against CURRENT members of this chamber.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Removal requested — grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing — never the supermajority machinery).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Removal requested — grounds published; the legislature decides by ordinary majority of all serving (hiring and firing — never the supermajority machinery).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Removal requests run against SEATED board members.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Removal vote cast recorded — published with your name · Art. II §2.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Removal vote opened — supermajority of ALL serving; vacancies stay in the denominator (Art. VII).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5820,19 +4483,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Renewal filed — a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Renewal — extension of :days day(s)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Reorganization requires the new charter text.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Report filed — to the executive and the legislature, published to the public record.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5841,10 +4492,6 @@
     "provider": "ollama"
   },
   "Reports are filed by SEATED committees.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Reports route, they never remove — the routed six · Art. I": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5896,18 +4543,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Residency confirmed — you now belong to every place that contains your home.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Residency declared — check in from home to confirm it.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Residency verified — your jurisdictional associations are active.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Residency verified → all associations → rights unlocked · Art. I; Art. V §1 · CLK-05": {
     "status": "machine",
     "provider": "ollama"
@@ -5928,27 +4563,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Restoration completes only from the third tier — the cascade runs constituents → encompassing → individuals in order.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Restoration tier :tier cannot be entered from tier :current — the cascade runs in order (constituents → encompassing → individuals).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Restoration tiers are 1, 2, or 3.": {
     "status": "machine",
     "provider": "ollama"
   },
   "Restoration tiers run only after judicial confirmation.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Restructuring is the owners' act — system filing is not defined.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Restructuring proposed. Your consent is on it; the change adopts only when the current structure's own rule is met — the organization stays private throughout.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5960,19 +4579,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Rewind refused — halt the run first and wait for workers to park.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Right to stand — residency is the only requirement · Art. I · CLK-18": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Roles self-assert only during founding; use the operator console afterwards.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Rule filed — in force, published for comment. Rules implement; they cannot exceed the charter and enabling acts. An emergency-enabled rule expires with the power.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6016,10 +4623,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly — both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\". Tip: next time, the start script asks for your map folder up front so no recreate is needed.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Scale & scope declared at introduction · Art. II §2 via Art. V §4": {
     "status": "machine",
     "provider": "ollama"
@@ -6044,10 +4647,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Scheduling order issued — X pre-published per race.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Schema updates are pending. Apply them at /setup/bootstrap before starting an ETL run.": {
     "status": "machine",
     "provider": "ollama"
@@ -6061,18 +4660,6 @@
     "provider": "ollama"
   },
   "Scope not found": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Screening answers recorded — flagged for voir dire review (Art. IV §4). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Screening answers recorded — no conflicts declared (Art. IV §4). You remain in the panel pool; empanelment is confirmed at voir dire.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Screening is closed for this summons — voir dire has moved on.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6160,27 +4747,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Sent. It is on the ledger, and the ledger is append-only — a transfer cannot be unsent, only sent back.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Sentenced": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Sentenced — the order is on the public record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Sentencing Order": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Sentencing order issued on the guilty verdict — the outcome record carries the double-jeopardy flag (Art. II §8).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Sentencing requires a GUILTY verdict on the record — a sentence without a guilty verdict is rejected (Art. IV §4).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6212,27 +4783,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Session adjourned — minutes sealed to the public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Session called and opened — attendance and the quorum call are live.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Session console": {
     "status": "machine",
     "provider": "ollama"
   },
   "Sessions are called by the chamber's Speaker (or the system).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Setting recorded — an organization's own rule about itself, on the audit chain, never a constitutional value.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Settled. Money and thing moved in ONE transaction — both, or neither.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6252,27 +4807,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Shared money moves only by agreement — one signer never moves it alone · Art. V §2; Art. I": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Shares decide the owner side; members are shareholders.": {
     "status": "machine",
     "provider": "ollama"
   },
   "Shares issued: :units units to :name. Public ownership is recorded; no payment was made.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Signature appended to the record — revocable while the petition gathers.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Signature audit complete — :valid of :checked valid (:pct%): :verdict": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Signature revoked — signatures stay revocable until the audited count freezes.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6285,10 +4824,6 @@
     "provider": "ollama"
   },
   "Signing in recognises your record; rights ride with residency, not the session · Art. I": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Signing requires an active association with the petition's jurisdiction — association is the only gate.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6348,23 +4883,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Special election scheduled — ranked window opens :date · scheduling order issued.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Speech that is itself an act of harm is not a viewpoint — the narrowest floor every free-speech order keeps.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Staff": {
     "status": "machine",
     "provider": "ollama"
   },
   "Staff Delegation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Staff delegation is granted by a person — system filing is not defined.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6397,10 +4920,6 @@
     "provider": "ollama"
   },
   "State / Province / Region": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Statement entered verbatim into the immutable public record — record #:seq, sealed into the audit chain at commit.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6448,15 +4967,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Tabulation & certification — winners seated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Take part": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Task delegated — a scoped staff grant on the audit chain; it confers no constitutional office and you can revoke it.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6469,14 +4980,6 @@
     "provider": "ollama"
   },
   "Testimony entered verbatim into the immutable public record.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Testimony enters YOUR own statement into the record — a resident cannot file another resident's post as testimony.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Testimony filed — sealed into the append-only record (Art. II §2).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6512,10 +5015,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The Open Market — CGCs trade on identical terms to private enterprise · Art. III §5": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The Speaker does not cast an ordinary confirmation vote.": {
     "status": "machine",
     "provider": "ollama"
@@ -6536,10 +5035,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The Speaker votes only to break ties — they remain a serving member and stay in every denominator.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The Step 4 run is not done. Wait for it, or roll it back and start again.": {
     "status": "machine",
     "provider": "ollama"
@@ -6549,10 +5044,6 @@
     "provider": "ollama"
   },
   "The affected-area supermajority has not been met yet.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The alternate acts only when the chair is absent — attest chair_unavailable on the filing.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6569,10 +5060,6 @@
     "provider": "ollama"
   },
   "The balanced line no longer crosses the jurisdiction — place it nearer the middle.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The bill has no committee — direct-to-floor bills move by motion, not F-CHR-003.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6604,10 +5091,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The chamber has a Speaker — replacement runs through a replace_speaker motion (Art. II §3).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The charter fixes at least one governor seat.": {
     "status": "machine",
     "provider": "ollama"
@@ -6621,10 +5104,6 @@
     "provider": "ollama"
   },
   "The committee hears the matter, takes testimony, and may report to the floor.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The consent meters govern capability grants and upgrades — never a caste of node · Art. II §2; Art. VII": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6656,15 +5135,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The declared area must be this legislature's jurisdiction or a descendant — never beyond its authority.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The delegated committee (:memberCount) cannot exceed the chamber's serving members (:serving).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The department has no board to decide the proposal — proposals never bypass the board.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6728,10 +5199,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The floor is open — recognize the next speaker.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The floor is open.": {
     "status": "machine",
     "provider": "ollama"
@@ -6740,15 +5207,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The independent admin office (I-ADM) — oversight intake and record-keeping.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The judge-set remedy timeframe and veto window are both positive durations (Art. IV §5.3/§5.4).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The judicial veto window has closed — a supermajority override must be adopted within the set window (Art. IV §5.4); the window has expired.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6812,10 +5271,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The node signs as itself (Ed25519); operators are recognized by device-key possession — the password never federates": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The nomination must use this institution's jurisdiction.": {
     "status": "machine",
     "provider": "ollama"
@@ -6824,19 +5279,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The offending law has no legislature to override the finding — Art. IV §5.4.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The open market": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The operator plane — capability, not role · off the constitutional plane": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The org sets its own dues policy — not a constitutional value": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6860,10 +5303,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The power expired before the renewal vote closed (status: :status) — nothing rolls over silently; a new declaration is required.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The proper board retires the bootstrap board and takes custody of elections.": {
     "status": "machine",
     "provider": "ollama"
@@ -6876,23 +5315,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The ranked ballot requires a jurisdictional association inside this race — voting and candidacy unlock together at residency verification (Art. I). You can browse the open ballot.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The recorded bench slate was confirmed together.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "The remainder is split into :parts pieces — draw those separately.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The removal vote opens only once a presider is designated (removal.presider, Art. II §3).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The renewal window opens :opensAt (the final :windowDays days before expiry) — a renewal vote this early would pre-commit a future chamber.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6917,10 +5344,6 @@
     "provider": "ollama"
   },
   "The seated leg has not been opened.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The seed list for the post-game redraft — every \"as implemented\" marker resolves here": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6956,23 +5379,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The tie-breaking vote is the Speaker's own — never the system's.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The unavoidable legal minimum — a hash match or a named judicial order, never a discretionary content call.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The upgrade proposal is not open.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "There is no “remove for content” or “community-guidelines” action anywhere in the code — the carve-out map knows only the classes above. A removal that isn’t one of them cannot be invoked.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "There is nothing to agree — the constitutional_version is unchanged.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6992,10 +5399,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This bill has no discussion space yet — it opens when the bill is live in the halls.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "This board call is not available.": {
     "status": "machine",
     "provider": "ollama"
@@ -7004,19 +5407,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This box cannot mint the grant — :detail. An authority.grant holder for the scope mints + signs it (the grant is delivered to the grantee for cross-instance requests).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "This box holds its own credential for the domain — refusing to overwrite it.": {
     "status": "machine",
     "provider": "ollama"
   },
   "This case page link is invalid. Search again or open the first page.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This challenge is not at the legislative-window-open stage — there is no remedy to apply (it has already been amended, overridden, or remedied).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7120,15 +5515,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This jurisdiction has a seated government — its supermajority consent (Meter B) supersedes the operator board; an operator cannot attest on its behalf.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "This jurisdiction has no Type B chamber — a leaf has no constituents to group.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This jurisdiction has no seated government — the operator board stands in (Meter A); there is no seated leg to open.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7164,19 +5551,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This organization carries no ownership structure — it accepts no membership class.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "This organization charges no dues.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This organization has no board yet — provision the board on the owner track first.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This organization has no board — provision_board first.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7256,10 +5631,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This proceeding has no open vote — the presider opens it (F-SPK-007).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "This process has no constituent vote to close.": {
     "status": "machine",
     "provider": "ollama"
@@ -7296,19 +5667,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This scope already holds :count drawn district — accept with replace, or clear them first.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This scope already holds :count drawn districts — accept with replace, or clear them first.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "This scope is a single landmass — the components template needs detached parts.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This seat has already cast on this vote — casts are immutable (the record is the record).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7340,19 +5699,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "This world has no currency yet — the root jurisdiction defines one (Art. V §5).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Threshold fixed by act type · population-supermajority acts shielded · Art. II §6 · CLK-19": {
     "status": "machine",
     "provider": "ollama"
   },
   "Threshold snapshot: :count signatures.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Tie broken — recomputed against the unchanged peg threshold.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7381,10 +5732,6 @@
     "provider": "ollama"
   },
   "Transfer [:id] is not consented (status: :status).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Transfer initiated — your side has consented. The transferee must consent before anything moves; the engine rejects completion with anything less than both consents.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7461,10 +5808,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Unknown F-ORG-009 action [:action] — propose or consent.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Unknown F-ORG-011 action [:action].": {
     "status": "machine",
     "provider": "ollama"
@@ -7478,14 +5821,6 @@
     "provider": "ollama"
   },
   "Unknown act_type [:acttype].": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Unknown action [:action] — draft or enact.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Unknown action [:action] — transfer, joint_open, joint_propose or joint_approve.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7581,10 +5916,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Unknown market action [:action] — list, order or settle.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Unknown member": {
     "status": "machine",
     "provider": "ollama"
@@ -7617,10 +5948,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Unknown petition act_type [:actType] — ordinary, setting_change, or supermajority (no dual_supermajority by petition).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Unknown post.": {
     "status": "machine",
     "provider": "ollama"
@@ -7638,10 +5965,6 @@
     "provider": "ollama"
   },
   "Unknown redline.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Unknown referendum act_type [:actType] — ordinary, setting_change, or supermajority.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7697,19 +6020,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Validated — the candidate is in the approval pool.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Value is conserved on an append-only public ledger · Art. V §5": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Verdict recorded — the outcome is on the public record (a criminal verdict locks double jeopardy · Art. II §8; Art. IV §4).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Verification pending — the run finished but the acceptance scan (the verifying phase) never ran. Run the verify phase before locking. This cannot be forced past: nothing has been verified.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7729,31 +6040,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Voir dire under way — challenge motions only": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Volume-based spam suppression — by behaviour and rate, never by what is said.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Vote :id is not open (status: :status).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Vote cast — published with your name (Art. II §2).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Vote cast — published with your name and explanation (Art. II §2).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Vote — :type (:status)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Voting and candidacy unlocked — no other requirements · Art. I; Art. V §1": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7761,15 +6048,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Walkthroughs of the things people actually do — the live half is the journeys engine · K2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Warrant Issuance": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Warrant issued with a stated reason and (for an arrest) a maximum hold duration — the two constitutional facts are mandatory (Art. II §8).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7829,10 +6108,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Worker registration filed (Art. III §6) — activates on the organization's countersign; headcount feeds the co-determination scale.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Worker registration is already ended.": {
     "status": "machine",
     "provider": "ollama"
@@ -7861,27 +6136,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "You have no account in this world yet — one opens with confirmed residency.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "You have no active jury summons — jurors are drawn per case from the residency pool.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "You have no wallet in this currency yet — one opens with confirmed residency.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "You have no wallet in this currency yet. A wallet opens with confirmed residency.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "You hold a seat in more than one executive — showing one; switch from the office page.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "You hold seats in more than one chamber — pick one below (its Chamber link opens the legislature surfaces).": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7889,19 +6144,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "You sit on more than one court — showing one; switch from the court page.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "You sit on more than one department board — showing one; pick another from its department page.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "You: ": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Your account, your acts — counterparties are accounts, never people · Art. I": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7913,27 +6156,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Your conversation is ready — share a link to bring people in.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Your hand is lowered.": {
     "status": "machine",
     "provider": "ollama"
   },
-  "Your hand is raised — the chair recognizes speakers in turn.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Your hand is raised.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Zealous & competent advocates · Art. IV §4 — right to legal representation · Art. I": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[:capability] acts under a peer's subtree — every co-affected peer must consent (Meter C, unanimity) before it is granted.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7942,10 +6169,6 @@
     "provider": "ollama"
   },
   "[:capability] is not a governed channel.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[:capability] is self-asserted — enable it directly (CapabilityService::registerSelf), it needs no grant.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -7958,34 +6181,6 @@
     "provider": "ollama"
   },
   "[DROPPED] :capability.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[ESTABLISHED] :capability (self-asserted — founding node).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[ESTABLISHED] :capability (self-asserted — no consent needed).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[GRANTED] :capability — channel enabled, grant minted (:status).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[NOT QUALIFIED] :capability — :detail": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[QUALIFIED] :capability — :detail": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[QUALIFIED] :capability — founding node self-asserts every role.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "[REQUESTED] :capability — proposal :id…. The dual-meter consent decides; approve it from the pending list.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8053,10 +6248,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "below threshold — the petition is invalidated (kill-path, Art. II §6).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board :status": {
     "status": "machine",
     "provider": "ollama"
@@ -8073,10 +6264,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "castManyYes is the yes/no bulk path — a ranked vote is cast through cast().": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "cause: :cause · duration :days day(s) · methods stated": {
     "status": "machine",
     "provider": "ollama"
@@ -8086,10 +6273,6 @@
     "provider": "ollama"
   },
   "ceil(serving × n/d) of all serving": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ceiling 9 — mandatory subdivision above": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8122,10 +6305,6 @@
     "provider": "ollama"
   },
   "court": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "criminal — will carry the double-jeopardy flag · Art. II §8": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8302,10 +6481,6 @@
     "provider": "ollama"
   },
   "never below 3, always odd": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "no Speaker yet — first order of the first session": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -8546,10 +6721,6 @@
     "provider": "ollama"
   },
   "under way": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "vacant — :reason": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -9094,10 +7265,6 @@
     "provider": "ollama"
   },
   "validation.uuid": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "version :n — supersedes a prior rule": {
     "status": "machine",
     "provider": "ollama"
   },

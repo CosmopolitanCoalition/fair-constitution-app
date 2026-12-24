@@ -22,7 +22,7 @@ const name = computed(() => (shown.value ? accountName(shown.value, t) : ''));
         <Icon name="alert-triangle" size="sm" />
         <p>
             <strong>{{ t('c_frame.notice_needs_title', { name }) }}</strong>
-            {{ needs > 1 ? t('c_frame.notice_needs_more', { n: needs - 1 }) : t('c_frame.notice_needs_body') }}
+            {{ needs > 1 ? t('c_frame.notice_needs_more_n', { n: needs - 1 }, needs - 1) : t('c_frame.notice_needs_body') }}
         </p>
         <Link :href="shown.href" class="btn btn--primary btn--sm">{{ t('c_frame.notice_fix') }}</Link>
         <Link v-if="needs > 1" href="/keys" class="btn btn--ghost btn--sm">{{ t('c_frame.notice_all') }}</Link>

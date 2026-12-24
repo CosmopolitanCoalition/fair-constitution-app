@@ -254,7 +254,6 @@
   "districts.confirm_activate": "¿Activar \"{name}\" como el reparto oficial?",
   "districts.confirm_delete_drawn": "¿Eliminar el distrito dibujado {name}? Su área vuelve al resto.",
   "districts.confirm_disband": "Confirmar disolución",
-  "districts.confirm_undo": "¿Deshacer {label}? Esto elimina {n} distrito{plural}.",
   "districts.confirm_undo_n": "¿Deshacer {label}? Esto elimina {n} distrito. | ¿Deshacer {label}? Esto elimina {n} distritos.",
   "districts.constitutional_contiguity": "Contigüidad constitucional",
   "districts.constitutional_flags": "Alertas constitucionales",

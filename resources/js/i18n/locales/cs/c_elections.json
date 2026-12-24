@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalita výborů prověřena po jmenování · WF-LEG-13",
   "countback.rerun_cite": "Znovuzpracování předchozích lístků bez uvolněného člena · Art. II §5 · univerzální — bez filtrování frakcí · STV s Droopovou kvótou — striktní",
   "countback.rerun_source_body": "Systém vyřadí uvolněného člena a pokračuje v sčítání z dalších preferencí voličů. Znovuzpracování je univerzální — započítávají se všechny předchozí lístky, bez jakéhokoli filtrování frakcí v celém procesu.",
-  "countback.rerun_source_lead": "Zdroj znovuzpracování: předchozí {label} — {total} platných lístků, {seats} {seatWord}, Droopova kvóta",
   "countback.rerun_title": "Znovuzpracování",
   "countback.resigned": "rezignoval",
   "countback.running": "Probíhá zpětné sčítání",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Naplánovat mimořádné volby",
   "countback.scheduling": "Plánování…",
   "countback.scheduling_gated": "Plánování je možné pouze v případě, že zpětné sčítání vyčerpá lístky.",
-  "countback.seat_one": "křeslo",
-  "countback.seat_other": "křesla",
   "countback.special_date_hint": "Lhůta pro toto uvolněné křeslo: {opens} až {closes} (nejpozdnější začátek {latest} — {days}-denní řazené okno musí být v této lhůtě). Systém zamítne data mimo tuto lhůtu.",
   "countback.special_date_label": "Datum mimořádných voleb (otevření řazeného okna)",
   "countback.special_scheduled": "Mimořádné volby naplánovány — řazené okno se otevírá {when} (stav: {status}). Níže uvedený pořadí upřesňuje data v rámci okna.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Lhůta pro řazení skončila a chráněný sčítací systém znovu zpracovává každý hlasovací lístek. Tato stránka se aktualizuje, dokud záznam nedorazí.",
   "results.tab_running_title": "Sčítání — probíhá okamžité sčítání.",
   "results.title": "Výsledky — {race}",
-  "results.write_in_note_one": "{names} bylo zadáno jako dopisný kandidát a bylo sčítáno identicky — převody hlasů pokračují jako u ostatních.",
-  "results.write_in_note_other": "{names} byly zadány jako dopisní kandidáti a byly sčítány identicky — převody hlasů pokračují jako u ostatních.",
   "results.write_in_tag": "dopisný kandidát"
 }

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "El recompte retroactiu produeix un substitut. El consell d'administració de l'elecció ho certifica, el guanyador ocupa l'escó mitjançant un jurament (F-LEG-001) i es torna a comprovar la proporcionalitat de la comissió.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vacants omplertes mitjançant el recompte retroactiu de paperetes anteriors · Art. II §5 · motor de recompte retroactiu — reforçat",
   "elections_vacancycountback.vacancy_declaration": "Declaració de vacant {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Màquina d'estats de la vacant",
-  "elections_vacancycountback.winner_found": "Guanyador trobat{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Màquina d'estats de la vacant"
 }

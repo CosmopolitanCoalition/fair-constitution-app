@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\"-ஐ அதிகாரப்பூர்வ ஒதுக்கீடாகச் செயல்படுத்த வேண்டுமா?",
   "districts.confirm_delete_drawn": "வரையப்பட்ட தொகுதி {name}-ஐ நீக்க வேண்டுமா? அதன் பரப்பளவு மீதமுள்ள பகுதிக்குத் திரும்பும்.",
   "districts.confirm_disband": "கலைப்பதை உறுதிப்படுத்து",
-  "districts.confirm_undo": "{label}-ஐ ரத்து செய்ய வேண்டுமா? இது {n} தொகுதி{plural}-ஐ நீக்கும்.",
   "districts.constitutional_contiguity": "அரசியலமைப்பு தொடர்ச்சி",
   "districts.constitutional_flags": "அரசியலமைப்பு குறிகாட்டிகள்",
   "districts.contig_no": "✗ தொடர்ச்சியற்றது",

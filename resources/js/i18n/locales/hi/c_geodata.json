@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "अभी तक कोई मरम्मत लागू नहीं की गई है।",
   "geodata_geodataflagqueue.prune": "छँटाई करें…",
   "geodata_geodataflagqueue.repairs_log": "मरम्मत लॉग",
-  "geodata_geodataflagqueue.scan_running": "स्कैन चल रहा है{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} फ्लैग्स में से {length} सबसे गंभीर दिखाए जा रहे हैं — श्रेणी द्वारा फ़िल्टर करें, या कतार को पूरा कर रिफ्रेश करें।",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "इस फ्लैग को जैसा है वैसा ही स्वीकार करें: स्थिति डेटा में बनी रहेगी, जिसे समीक्षा की गई और स्वीकार्य के रूप में दर्ज किया जाएगा। कोई पंक्ति नहीं बदलेगी।",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "कैस्केड — इसके नीचे के पूरे सबट्री को भी हटा दें। इसके बिना, उन पंक्तियों की छँटाई नहीं की जा सकती जिनके सक्रिय बच्चे हैं।",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "सुझाए गए पैरेंट",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "सक्रिय बच्चों का योग प्रत्यक्ष बच्चों की जनसंख्या को जोड़ता है।",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} जीवित सदस्य विलीन हो गया",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "पुष्टि करने के लिए स्लग टाइप करें{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "यह मरम्मत क्यों?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop रास्टर कुल देश के जनसंख्या रास्टर (संपूर्ण-ISO कुल) का योग करता है।"
 }

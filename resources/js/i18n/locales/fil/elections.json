@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Ang muling pagbilang ay nagbigay ng kapalit. Sertipikasyon ng lupon ng halalan, ang nanalo ay uupo sa puwesto sa pamamagitan ng panunumpa (F-LEG-001), at muling susuriin ang proporsyonalidad ng komite.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Mga bakanteng puwestong pinunan ng muling pagbilang ng mga naunang balota · Art. II §5 · countback engine — hardened",
   "elections_vacancycountback.vacancy_declaration": "Deklarasyon ng bakanteng puwesto {value}",
-  "elections_vacancycountback.vacancy_state_machine": "State machine ng bakanteng puwesto",
-  "elections_vacancycountback.winner_found": "May nahanap na nanalo{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "State machine ng bakanteng puwesto"
 }

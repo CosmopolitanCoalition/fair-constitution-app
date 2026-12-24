@@ -246,7 +246,6 @@
   "districts.confirm_activate": "Aktivoidaan \"{name}\" viralliseksi paikkajaoksi?",
   "districts.confirm_delete_drawn": "Poistetaanko piirretty vaalipiiri {name}? Sen alue palautuu jäännökseen.",
   "districts.confirm_disband": "Vahvista purku",
-  "districts.confirm_undo": "Kumotaan {label}? Tämä poistaa {n} vaalipiiri{plural}.",
   "districts.constitutional_contiguity": "Perustuslaillinen yhtenäisyys",
   "districts.constitutional_flags": "Perustuslailliset liput",
   "districts.contig_no": "✗ Ei yhtenäinen",

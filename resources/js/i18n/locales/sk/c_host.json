@@ -1,8 +1,6 @@
 {
   "about_after": "príkazy, rovnaké stavy rolí a kanálov, na ktoré správna rada pôsobí, a rovnaké tri meradlá súhlasu, ktoré riadia každé udelenie a upgrade schopnosti. Autorita tu vždy znamená fakt o mieste — ktorý uzol drží domovskú kópiu jurisdikcie — nikdy nie stupeň uzla.",
   "about_before": "Táto konzola je povrch na čítanie mesh služieb uzla — rovnaké brány, ktoré",
-  "active_operator_many": "aktívni operátori v správnej rade.",
-  "active_operator_one": "aktívny operátor v správnej rade.",
   "advanced": "Pokročilé",
   "applies_now": "Platí teraz",
   "capability_summary": "Stav schopnosti",
@@ -11,9 +9,7 @@
   "channels_heading": "Deväť kanálov schopností",
   "cli_gloss": "Všetko v tejto konzole je zároveň príkazom. Sú to slovesá operačnej roviny, ktoré konzola obaluje.",
   "cli_heading": "Tipy pre CLI",
-  "coaffected_peer_many": "spoluoctený peer musí súhlasiť (jednotnosť).",
   "coaffected_peer_none": "Žiadni spoluoctení peerovia — Meradlo C automaticky schvaľuje.",
-  "coaffected_peer_one": "spoluoctený peer musí súhlasiť (jednotnosť).",
   "col.channel": "Kanál",
   "col.consent": "Súhlas",
   "col.state": "Stav",

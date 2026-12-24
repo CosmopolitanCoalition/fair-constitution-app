@@ -247,7 +247,6 @@
   "districts.confirm_activate": "فعال‌سازی \"{name}\" به عنوان تقسیم‌بندی رسمی؟",
   "districts.confirm_delete_drawn": "حذف حوزه ترسیم شده {name}؟ مساحت آن به باقی‌مانده باز می‌گردد.",
   "districts.confirm_disband": "تأیید انحلال",
-  "districts.confirm_undo": "لغو {label}؟ این کار {n} حوزه{plural} را حذف می‌کند.",
   "districts.constitutional_contiguity": "پیوستگی قانون اساسی",
   "districts.constitutional_flags": "پرچم‌های قانون اساسی",
   "districts.contig_no": "✗ غیرپیوسته",

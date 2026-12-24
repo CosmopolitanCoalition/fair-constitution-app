@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "අවලංගු සංක්‍රමණයන් තීරණය කිරීමට පෙර ප්‍රතික්ෂේප වේ; සම්පූර්ණ වෙනස් කිරීම් හඳුනාගත හැකි ඉතිහාසය · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "නවතම ඇතුළත් කිරීම්",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "අලුත්ම ඒවා පළමුව · UTC ලෙස ගබඩා කර, UTC ලෙස පෙන්වයි.",
-  "system_auditchain.page_of_entr": "පිටුව {current_page} {last_page} න් · ඇතුළත් කිරීම් {total} {entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "සියලු {count} සම්බන්ධක හැෂ් හිසට සාපේක්ෂව නැවත ගණනය කරයි.",
   "system_auditchain.rejections_are_appended_too": "ප්‍රතික්ෂේප කිරීම්ද අලුතින් එකතු වේ",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "දාමය හිස්ය — තවමත් කිසිදු ගොනු කිරීමක් නැත.",

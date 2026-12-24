@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "haddii kale waa la kaydiyay",
   "else_certified_c2735a3c": "haddii kale waa la xaqiijiyay",
   "else_failed_5cab959c": "haddii kale waa la fashilmay",
-  "else_proceeds_8da2ed76": "haddii kale → waa la sii wadaa",
   "emergency_powers_judicial_review_0ed7af58": "Dib-u-eegista Garsoorka ee Awoodaha Degdegga ah",
   "emergency_powers_lifecycle_504dddf3": "Wareegga Awoodaha Degdegga ah",
   "emergency_powers_review_initiated_ee0c0ca9": "Dib-u-eegista awoodaha degdegga ah ayaa la bilaabay",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "WADADA A — golaha sharci-dejinta ayaa wax ka beddelaya/ka saaraya muddada cayiman",
   "path_a_modify_remove_offending_law_withi_7201664a": "WADADA A: wax ka beddel/ka saar sharciga khaldan muddada cayiman",
   "path_b_supermajority_override_within_vet_40015fd2": "WADADA B: burinta diidmada ee aqlabiyad gaar ah muddada diidmada dhexdeeda",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "WADADA B — burinta diidmada ee aqlabiyad gaar ah muddada diidmada dhexdeeda",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "WADADA C: midna ma dhicin muddada ay xirantay → garsoorku wuxuu si toos ah u hirgelinayaa sixid garsoor",
   "path_c_window_closes_without_action_6683a8eb": "WADADA C — muddadu way xirantay wax ficil ahna ma jirin",
   "peer_discovery_border_settlement_a223500b": "Helitaanka Saaxiibka & Heshiis Xuduudeed",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Gola sharci-dejinta oo dhan ayaa u codeeya guddoomiye + beddel(lo) guddi kasta",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "guuleystaha → R-10 ayaa kursi helay, dhinac la'aan siyaasadeed, wuxuu u codeeyaa kaliya marka ay codadka siman yihiin",
   "winners_accept_seats_oath_4b311537": "Guuleystayaashu waxay aqbalayaan kursiyada / dhaartu",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "la noqday → laga saaray ururka/warqadda codeynta",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Kursiyada guddiga maamulka ee shaqaaluhu doortaan waxaa lagu daraa miisaan isku mid ah si loo gaaro isu-dheelitirnaan; doorashada guddoomiye wadajir ah ayaa bilaabata marka ay isbeddesho qaabdhismeedka",
   "worker_elected_seats_via_stv_2c01733e": "Kursiyada ay shaqaaluhu doortaan iyadoo loo marayo STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Tirada shaqaaluhu waxay dhaafay xadka ugu hooseeya (100) / qodobbada u dhexeeya / xadka ugu sarreeya ee isu-dheelitirka (2000)"

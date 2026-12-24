@@ -115,8 +115,6 @@
   "ui.about_fallback": "Кратко упатство за овој екран.",
   "ui.after_this": "→ по ова: {step}",
   "ui.all_tracks": "Сите патеки",
-  "ui.also_part_many": "Исто така дел од други процеси на {count}",
-  "ui.also_part_one": "Исто така дел од друг процес на {count}",
   "ui.back_to_learn": "Научи",
   "ui.before_this": "← пред ова: {step}",
   "ui.check_heading": "Проверете го вашето разбирање",

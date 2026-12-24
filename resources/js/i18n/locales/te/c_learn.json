@@ -115,8 +115,6 @@
   "ui.about_fallback": "ఈ స్క్రీన్‌కు ఒక క్విక్ గైడ్.",
   "ui.after_this": "→ దీని తర్వాత: {step}",
   "ui.all_tracks": "అన్ని ట్రాక్‌లు",
-  "ui.also_part_many": "ఇది {count} ఇతర ప్రక్రియలలో కూడా భాగం",
-  "ui.also_part_one": "ఇది {count} ఇతర ప్రక్రియలో కూడా భాగం",
   "ui.back_to_learn": "నేర్చుకోండి",
   "ui.before_this": "← దీని ముందు: {step}",
   "ui.check_heading": "మీ అవగాహనను సరిచూసుకోండి",

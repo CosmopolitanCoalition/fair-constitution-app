@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "បើមិនដូច្នេះទេ ត្រូវរក្សាទុកក្នុងប័ណ្ណសារ",
   "else_certified_c2735a3c": "បើមិនដូច្នេះទេ ត្រូវបានបញ្ជាក់",
   "else_failed_5cab959c": "បើមិនដូច្នេះទេ បានបរាជ័យ",
-  "else_proceeds_8da2ed76": "បើមិនដូច្នេះទេ → បន្ត",
   "emergency_powers_judicial_review_0ed7af58": "ការពិនិត្យឡើងវិញតាមផ្លូវតុលាការលើអំណាចអាសន្ន",
   "emergency_powers_lifecycle_504dddf3": "វដ្តជីវិតនៃអំណាចអាសន្ន",
   "emergency_powers_review_initiated_ee0c0ca9": "ការពិនិត្យឡើងវិញលើអំណាចអាសន្នត្រូវបានចាប់ផ្តើម",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ផ្លូវ A — អង្គនីតិប្បញ្ញត្តិកែប្រែ/លុបចោល ក្នុងកាលកំណត់",
   "path_a_modify_remove_offending_law_withi_7201664a": "ផ្លូវ A៖ កែប្រែ/លុបចោលច្បាប់ដែលល្មើស ក្នុងកាលកំណត់",
   "path_b_supermajority_override_within_vet_40015fd2": "ផ្លូវ B៖ ការទម្លាក់វេតូដោយសំឡេងភាគច្រើនពិសេស ក្នុងរយៈពេលវេតូ",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ផ្លូវ B — ការទម្លាក់វេតូដោយសំឡេងភាគច្រើនពិសេស ក្នុងរយៈពេលវេតូ",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ផ្លូវ C៖ គ្មានសកម្មភាពណាមួយកើតឡើងមុនពេលបិទរយៈពេល → អង្គតុលាការអនុវត្តការកែតម្រូវតាមផ្លូវតុលាការដោយផ្ទាល់",
   "path_c_window_closes_without_action_6683a8eb": "ផ្លូវ C — រយៈពេលបិទដោយគ្មានសកម្មភាព",
   "peer_discovery_border_settlement_a223500b": "ការស្វែងរកដៃគូ និងកិច្ចព្រមព្រៀងព្រំដែន",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "អង្គនីតិប្បញ្ញត្តិទាំងមូលបោះឆ្នោតជ្រើសរើសប្រធាន + អ្នកជំនួស តាមគណៈកម្មាធិការ",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "អ្នកឈ្នះ → R-10 ទទួលបានអាសនៈ, អព្យាក្រឹតខាងនយោបាយ, បោះឆ្នោតតែពេលមានសម្លេងស្មើគ្នាเท่านั้น",
   "winners_accept_seats_oath_4b311537": "អ្នកឈ្នះទទួលយកអាសនៈ / សច្ចាប្រណិធាន",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ដកចេញ → លុបចេញពីបញ្ជី/សន្លឹកឆ្នោត",
   "worker_elected_board_seats_added_on_unif_d2e01182": "អាសនៈក្រុមប្រឹក្សាដែលបោះឆ្នោតដោយកម្មករ ត្រូវបានបន្ថែមតាមខ្នាតឯកសណ្ឋានដើម្បីឱ្យមានសមភាព; ការបោះឆ្នោតជ្រើសរើសប្រធានរួមត្រូវបានចាប់ផ្តើមនៅពេលមានការផ្លាស់ប្តូរសមាសភាព",
   "worker_elected_seats_via_stv_2c01733e": "អាសនៈដែលបោះឆ្នោតដោយកម្មករ តាមរយៈ STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "ចំនួនកម្មករលើសកម្រិតអប្បបរមា (100) / ចំណុចបំពេញចន្លោះ / កម្រិតអតិបរមាសមភាព (2000)"

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "再集計により補充者が決定しました。選挙理事会が認定し、当選者が宣誓 (F-LEG-001) によって議席に就き、委員会の比例性が再確認されます。",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "以前の投票用紙の再集計により補充された欠員 · Art. II §5 · 再集計エンジン — 強化済み",
   "elections_vacancycountback.vacancy_declaration": "欠員宣言 {value}",
-  "elections_vacancycountback.vacancy_state_machine": "欠員ステートマシン",
-  "elections_vacancycountback.winner_found": "当選者が決定しました{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "欠員ステートマシン"
 }

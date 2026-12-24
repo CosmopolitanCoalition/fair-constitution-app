@@ -1,8 +1,6 @@
 {
   "about_after": "comandos de impresión, o mesmo estado de roles e canais sobre os que actúa o consello de administración, e os mesmos tres medidores de consentimento que rexen cada concesión e actualización de capacidades. A autoridade aquí refírese sempre a un feito sobre un lugar —que nodo ten a copia orixinal dunha xurisdición— nunca a un rango de nodo.",
   "about_before": "Esta consola é a superficie de lectura dos servizos de malla do nodo —as mesmas portas que os",
-  "active_operator_many": "operadores activos no consello de administración.",
-  "active_operator_one": "operador activo no consello de administración.",
   "advanced": "Avanzado",
   "applies_now": "Aplícase agora",
   "capability_summary": "Estado da capacidade",
@@ -11,9 +9,7 @@
   "channels_heading": "Os nove canais de capacidade",
   "cli_gloss": "Todo neste panel é tamén un comando. Estes son os verbos do plano do operador que a consola engloba.",
   "cli_heading": "Suxestións de CLI",
-  "coaffected_peer_many": "os pares coafectados deben consentir (unanimidade).",
   "coaffected_peer_none": "Sen pares coafectados — o Medidor C apróbase automaticamente.",
-  "coaffected_peer_one": "o par coafectado debe consentir (unanimidade).",
   "col.channel": "Canal",
   "col.consent": "Consentimento",
   "col.state": "Estado",

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Kratki vodič za ovaj ekran.",
   "ui.after_this": "→ nakon ovoga: {step}",
   "ui.all_tracks": "Svi putovi",
-  "ui.also_part_many": "Također dio drugih procesa {count}",
-  "ui.also_part_one": "Također dio drugog procesa {count}",
   "ui.back_to_learn": "Saznaj više",
   "ui.before_this": "← prije ovoga: {step}",
   "ui.check_heading": "Provjerite svoje razumijevanje",

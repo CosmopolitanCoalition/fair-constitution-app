@@ -147,9 +147,7 @@ const resultLabel = computed(() => {
     if (busy.value) return t('c_shell_components.dev_persona_switcher.searching', 'Searching…');
     if (!searched.value) return t('c_shell_components.dev_persona_switcher.prompt', 'Type a name or email to find someone.');
     if (!results.value.length) return t('c_shell_components.dev_persona_switcher.none', 'Nobody matched.');
-    return results.value.length === 1
-        ? t('c_shell_components.dev_persona_switcher.count_one', { count: results.value.length })
-        : t('c_shell_components.dev_persona_switcher.count_other', { count: results.value.length });
+    return t('c_shell_components.dev_persona_switcher.count_n', { count: results.value.length }, results.value.length);
 });
 </script>
 

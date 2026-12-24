@@ -115,8 +115,6 @@
   "ui.about_fallback": "මෙම තිරය සඳහා වන කෙටි මාර්ගෝපදේශයකි.",
   "ui.after_this": "→ මෙයින් පසුව: {step}",
   "ui.all_tracks": "සියලුම මාර්ග",
-  "ui.also_part_many": "එසේම {count} හි අනෙකුත් ක්‍රියාවලීන්හි කොටසකි",
-  "ui.also_part_one": "එසේම {count} හි අනෙකුත් ක්‍රියාවලියක කොටසකි",
   "ui.back_to_learn": "ඉගෙන ගන්න",
   "ui.before_this": "← මෙයට පෙර: {step}",
   "ui.check_heading": "ඔබේ අවබෝධය පරීක්ෂා කරන්න",

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\"-কে অফিসিয়াল বণ্টন হিসেবে সক্রিয় করবেন?",
   "districts.confirm_delete_drawn": "আঁকা নির্বাচনী এলাকা {name} মুছে ফেলবেন? এর আয়তন অবশিষ্টাংশের সাথে যুক্ত হবে।",
   "districts.confirm_disband": "বিলুপ্তিকরণ নিশ্চিত করুন",
-  "districts.confirm_undo": "{label} পূর্বাবস্থায় আনবেন? এতে {n}টি নির্বাচনী এলাকা{plural} মুছে যাবে।",
   "districts.constitutional_contiguity": "সাংবিধানিক সংলগ্নতা",
   "districts.constitutional_flags": "সাংবিধানিক ফ্ল্যাগ",
   "districts.contig_no": "✗ অসংলগ্ন",

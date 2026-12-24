@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "əks halda arxivlənib",
   "else_certified_c2735a3c": "əks halda təsdiqlənib",
   "else_failed_5cab959c": "əks halda uğursuz oldu",
-  "else_proceeds_8da2ed76": "əks halda → davam edir",
   "emergency_powers_judicial_review_0ed7af58": "Fövqəladə səlahiyyətlərin məhkəmə nəzarəti",
   "emergency_powers_lifecycle_504dddf3": "Fövqəladə səlahiyyətlərin həyat dövrü",
   "emergency_powers_review_initiated_ee0c0ca9": "Fövqəladə səlahiyyətlərin nəzərdən keçirilməsi başladıldı",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "YOL A — qanunverici orqan müddət ərzində dəyişdirir/ləğv edir",
   "path_a_modify_remove_offending_law_withi_7201664a": "YOL A: müddət ərzində qayda pozan qanunu dəyişdir/ləğv et",
   "path_b_supermajority_override_within_vet_40015fd2": "YOL B: veto müddəti ərzində kvalifikasiyalı çoxluqla vetonun aşılması",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "YOL B — veto müddəti ərzində kvalifikasiyalı çoxluqla vetonun aşılması",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "YOL C: müddət bitənə qədər heç biri baş vermir → məhkəmə hakimiyyəti düzəlişi birbaşa tətbiq edir",
   "path_c_window_closes_without_action_6683a8eb": "YOL C — müddət hər hansı tədbir olmadan bağlanır",
   "peer_discovery_border_settlement_a223500b": "Həmyaşıdların Kəşfi və Sərhəd Razılaşması",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Bütün qanunverici orqan hər komitə üzrə sədr və əvəzedici(lər) seçir",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "qalib → R-10 kürsüyə təyin edilir, siyasi cəhətdən neytraldır, yalnız bərabərlik hallarında səs verir",
   "winners_accept_seats_oath_4b311537": "Qaliblər kürsüləri qəbul edir / and içir",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "geri çəkildi → hovuzdan/səsvermə bülletenindən çıxarıldı",
   "worker_elected_board_seats_added_on_unif_d2e01182": "İşçilər tərəfindən seçilmiş idarə heyəti kürsüləri bərabərlik üçün vahid şkala ilə əlavə edilir; tərkib dəyişdikdə birgə sədr seçkisi başladılır",
   "worker_elected_seats_via_stv_2c01733e": "STV vasitəsilə işçilər tərəfindən seçilmiş kürsülər",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "İşçi sayı minimumu (100) / interpolasiya nöqtələrini / bərabərlik maksimumunu (2000) keçir"

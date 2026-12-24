@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "കാലാവധി അവസാനിക്കുന്നു",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "ഒരു ഡെലിഗേറ്റഡ് സമിതിക്ക് സ്വന്തമായി കാലാവധിയില്ല: ഓരോ അംഗത്തിന്റെയും കാലാവധി അവരുടെ നിയമനിർമ്മാണ സീറ്റിന്റെ കാലാവധിയാണ് (ESM-16). ഡെലിഗേറ്റ് ചെയ്ത ചേംബറിനേക്കാൾ കൂടുതൽ കാലം ഈ ഓഫീസ് നിലനിൽക്കില്ല.",
   "executive_home.act_fixed_committee_size": "തീരുമാനത്താൽ നിശ്ചയിച്ച സമിതി വലിപ്പം",
-  "executive_home.all_department": "എല്ലാ {total} വകുപ്പ്{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "തിരഞ്ഞെടുക്കപ്പെട്ട ഒരു ഭരണനിർവഹണ വിഭാഗം നിയമനിർമ്മാണ തിരഞ്ഞെടുപ്പിനൊപ്പം തന്നെയാണ് പ്രവർത്തിക്കുന്നത് — രണ്ട് തിരഞ്ഞെടുപ്പുകളും ഒരേ സമയക്രമം പങ്കിടുന്നു, ഇവയൊന്നും ഒഴിവാക്കാനോ വൈകിപ്പിക്കാനോ കഴിയില്ല.",
   "executive_home.chamber_record": "ചേംബർ റെക്കോർഡ് →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "ചേംബർ പ്രത്യേക ഭൂരിപക്ഷത്തിലൂടെ മാത്രം മാറ്റം അംഗീകരിച്ചു",

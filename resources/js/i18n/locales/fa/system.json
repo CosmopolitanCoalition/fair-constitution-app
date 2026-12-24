@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "انتقالات نامعتبر پیش از ثبت رد می‌شوند؛ تاریخچه کامل و ضد دستکاری · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "آخرین ورودی‌ها",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "جدیدترین‌ها در ابتدا · ذخیره شده به صورت UTC، نمایش داده شده به صورت UTC.",
-  "system_auditchain.page_of_entr": "صفحه {current_page} از {last_page} · {total} مورد{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "تمام هش‌های پیوند {count} را نسبت به سر زنجیره مجدداً محاسبه می‌کند.",
   "system_auditchain.rejections_are_appended_too": "ردها نیز به صورت الحاقی ثبت می‌شوند",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "زنجیره خالی است — هنوز پرونده‌ای ثبت نشده است.",

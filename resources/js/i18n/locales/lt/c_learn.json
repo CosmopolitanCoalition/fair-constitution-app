@@ -115,8 +115,6 @@
   "ui.about_fallback": "Trumpas šio ekrano vadovas.",
   "ui.after_this": "→ po šio: {step}",
   "ui.all_tracks": "Visi takai",
-  "ui.also_part_many": "Taip pat yra {count} kitų procesų dalis",
-  "ui.also_part_one": "Taip pat yra {count} kitos proceso dalis",
   "ui.back_to_learn": "Sužinoti",
   "ui.before_this": "← prieš šį: {step}",
   "ui.check_heading": "Patikrinkite savo supratimą",

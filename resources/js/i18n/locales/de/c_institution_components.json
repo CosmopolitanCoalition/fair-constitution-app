@@ -207,7 +207,6 @@
   "department_card.codet_below_cite": "{n} Arbeiter unter dem Minimum von CLK-13",
   "department_card.codet_parity": "Parität",
   "department_card.codet_parity_cite": "{n} Arbeiter · Arbeiter-Sitze gleich Eigentümer-Sitze · CLK-14",
-  "department_card.codet_scaling": "{n} Arbeiter-Sitz{s} · Skalierung",
   "department_card.codet_scaling_cite": "{n} Arbeiter über dem Minimum von CLK-13",
   "department_card.oversees": "überwacht:",
   "department_card.report_due_soon": "Bericht fällig am {date}",

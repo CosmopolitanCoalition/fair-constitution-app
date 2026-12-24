@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} کارکن CLK-13 کم سے کم حد سے کم ہیں",
   "department_card.codet_parity": "برابری",
   "department_card.codet_parity_cite": "{n} کارکن · کارکنوں کی نشستیں مالکان کی نشستوں کے برابر ہیں · CLK-14",
-  "department_card.codet_scaling": "{n} کارکن نشست{s} · اسکیلنگ",
   "department_card.codet_scaling_cite": "{n} کارکن CLK-13 کم سے کم حد سے زیادہ ہیں",
   "department_card.oversees": "نگرانی کرتا ہے:",
   "department_card.report_due_soon": "رپورٹ کی تاریخ {date}",

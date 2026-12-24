@@ -115,8 +115,6 @@
   "ui.about_fallback": "Gyors útmutató ehhez a képernyőhöz.",
   "ui.after_this": "→ ez után: {step}",
   "ui.all_tracks": "Összes szakág",
-  "ui.also_part_many": "Szintén része {count} egyéb folyamatainak",
-  "ui.also_part_one": "Szintén része {count} egyéb folyamatának",
   "ui.back_to_learn": "Tanulás",
   "ui.before_this": "← ez előtt: {step}",
   "ui.check_heading": "Ellenőrizze a tudását",

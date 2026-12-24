@@ -207,7 +207,6 @@
   "department_card.codet_below_cite": "{n} työntekijää alle CLK-13 minimin",
   "department_card.codet_parity": "tasavertaisuus",
   "department_card.codet_parity_cite": "{n} työntekijää · työntekijöiden paikat ovat yhtä monet kuin omistajien paikat · CLK-14",
-  "department_card.codet_scaling": "{n} työntekijän paikka{s} · skaalaus",
   "department_card.codet_scaling_cite": "{n} työntekijää yli CLK-13 minimin",
   "department_card.oversees": "valvoo:",
   "department_card.report_due_soon": "raportti erääntyy {date}",

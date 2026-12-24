@@ -924,10 +924,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "type_b_districts.accept_retires": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "type_b_districts.accepting_needs_draft": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1023,11 +1019,6 @@
   "type_b_districts.cap_line": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.ceiling_bonus": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"de más\" reads as an error, a surplus"
   },
   "type_b_districts.ceiling_exception": {
     "status": "machine",
@@ -1150,10 +1141,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "type_b_districts.confirm_disband": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.confirm_undo": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1399,10 +1386,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "type_b_districts.filling": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.floor_exceptions": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

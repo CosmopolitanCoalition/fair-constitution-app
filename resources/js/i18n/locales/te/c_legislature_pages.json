@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\"ను అధికారిక కేటాయింపుగా యాక్టివేట్ చేయాలా?",
   "districts.confirm_delete_drawn": "గీసిన నియోజకవర్గం {name}ను తొలగించాలా? దాని వైశాల్యం మిగిలిన ప్రాంతంలోకి చేరుతుంది.",
   "districts.confirm_disband": "విలీనం రద్దును ధృవీకరించండి",
-  "districts.confirm_undo": "{label}ను అన్-డూ చేయాలా? ఇది {n} నియోజకవర్గం{plural}ను తొలగిస్తుంది.",
   "districts.constitutional_contiguity": "రాజ్యాంగబద్ధమైన సామీప్యత",
   "districts.constitutional_flags": "రాజ్యాంగ ఫ్లాగ్‌లు",
   "districts.contig_no": "✗ సామీప్యత లేదు",

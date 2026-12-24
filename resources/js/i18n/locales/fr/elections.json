@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Le recomptage rétroactif désigne un remplaçant. Le conseil d'administration de l'élection certifie, le vainqueur est installé par serment (F-LEG-001), et la proportionnalité de la commission est vérifiée.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vacances comblées par recomptage rétroactif des bulletins précédents · Art. II §5 · moteur de recomptage — sécurisé",
   "elections_vacancycountback.vacancy_declaration": "Déclaration de vacance {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Machine à états de la vacance",
-  "elections_vacancycountback.winner_found": "Vainqueur trouvé{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Machine à états de la vacance"
 }

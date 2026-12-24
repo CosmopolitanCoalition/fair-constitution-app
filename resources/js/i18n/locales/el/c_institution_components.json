@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} εργαζόμενοι κάτω από το ελάχιστο CLK-13",
   "department_card.codet_parity": "ισότητα",
   "department_card.codet_parity_cite": "{n} εργαζόμενοι · οι έδρες εργαζομένων ισούνται με τις έδρες ιδιοκτητών · CLK-14",
-  "department_card.codet_scaling": "{n} έδρα εργαζόμενου{s} · κλιμάκωση",
   "department_card.codet_scaling_cite": "{n} εργαζόμενοι πάνω από το ελάχιστο CLK-13",
   "department_card.oversees": "εποπτεύει:",
   "department_card.report_due_soon": "η αναφορά οφείλεται έως {date}",

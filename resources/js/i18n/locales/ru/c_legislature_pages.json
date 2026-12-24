@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Активировать «{name}» в качестве официального распределения?",
   "districts.confirm_delete_drawn": "Удалить нарисованный округ {name}? Его площадь вернется в остаток.",
   "districts.confirm_disband": "Подтвердить расформирование",
-  "districts.confirm_undo": "Отменить {label}? Это удалит {n} округ{plural}.",
   "districts.constitutional_contiguity": "Конституционная связность",
   "districts.constitutional_flags": "Конституционные флаги",
   "districts.contig_no": "✗ Несвязный",

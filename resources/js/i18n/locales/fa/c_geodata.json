@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "هنوز هیچ اصلاحی اعمال نشده است.",
   "geodata_geodataflagqueue.prune": "هرس کردن...",
   "geodata_geodataflagqueue.repairs_log": "گزارش اصلاحات",
-  "geodata_geodataflagqueue.scan_running": "اسکن در حال اجراست {scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "نمایش {length} مورد از شدیدترین پرچم‌های {statusFilter} از مجموع {flagsTotal} مورد — بر اساس دسته‌بندی فیلتر کنید یا صف را پیش ببرید و به‌روزرسانی کنید.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "این پرچم را به همین شکل بپذیرید: وضعیت در داده‌ها باقی می‌ماند و به عنوان بررسی شده و قابل قبول ثبت می‌شود. هیچ ردیفی تغییر نمی‌کند.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "آبشاری — کل زیردرخت زیر آن را نیز حذف کنید. بدون این گزینه، هرس کردن ردیفی که هنوز فرزندان فعال دارد، رد می‌شود.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "والدین پیشنهادی",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "مجموع فرزندان فعال. جمع جمعیت فرزندان مستقیم را محاسبه می‌کند.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} بازمانده ادغام شد",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "برای تایید شناسه را تایپ کنید {cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "دلیل این اصلاح چیست؟",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "مجموع رستر WorldPop. جمع رستر جمعیت کشور (کل ISO) را محاسبه می‌کند."
 }

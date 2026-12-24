@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "પ્રી-કમિટ પહેલા અમાન્ય ટ્રાન્ઝિશન નકારવામાં આવે છે; સંપૂર્ણ છેડછાડ-પ્રમાણિત ઇતિહાસ · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "નવીનતમ એન્ટ્રીઓ",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "નવાતા પહેલા · UTC તરીકે સંગ્રહિત, UTC તરીકે દર્શાવેલ.",
-  "system_auditchain.page_of_entr": "પેજ {current_page} of {last_page} · {total} એન્ટ્રી {entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "હેડ સામે તમામ {count} લિંક હેશ ફરીથી ગણે છે.",
   "system_auditchain.rejections_are_appended_too": "નકારવામાં આવેલી વિગતો પણ ઉમેરવામાં આવે છે",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "ચેઇન ખાલી છે — હજુ સુધી કોઈ ફાઇલિંગ નથી.",

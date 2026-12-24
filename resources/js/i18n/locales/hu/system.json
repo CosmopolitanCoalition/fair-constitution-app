@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Érvénytelen átlépesek elutasítva a commit előtt; teljes manipuláció-észlelelhető történet · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Legutóbbi bejegyzések",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Legújabb előre · UTC-ben tárolva, UTC-ben megjelenítve.",
-  "system_auditchain.page_of_entr": "{current_page} oldal {last_page}-ből · {total} bejegyz{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Újraszámolja az összes {count} kapcsoló hash értékét a főhöz képest.",
   "system_auditchain.rejections_are_appended_too": "Az elutasítások is hozzáadódnak",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "A lánc üres — még nincsenek benyújtások.",

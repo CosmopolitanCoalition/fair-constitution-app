@@ -43,10 +43,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "bootstrap.schema_pending": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "bootstrap.schema_up_to_date": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -589,10 +585,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "setup_eventtoasts.events_ewi": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "setup_eventtoasts.no_events_yet": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -840,10 +832,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "setup_reviewissuessection.the_etl_surfaced_no_potential_issue_across": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "setup_reviewissuessection.top_countries": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -951,15 +939,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "setup_stackedprogressbars.currently": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "setup_stackedprogressbars.elapsed_eta_done": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "setup_stackedprogressbars.of": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -996,14 +976,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step0_cosmic_address.cosmic_address": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "step0_cosmic_address.cycle_days": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "step0_cosmic_address.cycle_hours": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1744,11 +1716,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "Settled term: computer is \"equipo\"."
-  },
-  "step2_map_data.flag_count": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "A link needs the infinitive, and \"revise\" lacks its object."
   },
   "step2_map_data.flag_count_n": {
     "status": "machine",
@@ -4284,5 +4251,13 @@
   "worker_activity.waiting": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "step0_cosmic_address.cycle_days_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "step0_cosmic_address.cycle_hours_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   }
 }

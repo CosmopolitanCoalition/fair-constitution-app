@@ -247,7 +247,6 @@
   "districts.confirm_activate": "เปิดใช้งาน \"{name}\" เป็นการจัดสรรที่นั่งอย่างเป็นทางการหรือไม่?",
   "districts.confirm_delete_drawn": "ลบเขตเลือกตั้งที่วาดไว้ {name} หรือไม่? พื้นที่ของเขตนี้จะกลับคืนสู่ส่วนที่เหลือ",
   "districts.confirm_disband": "ยืนยันการยุบ",
-  "districts.confirm_undo": "ยกเลิก {label} หรือไม่? การดำเนินการนี้จะลบเขตเลือกตั้ง {n} เขต{plural}",
   "districts.constitutional_contiguity": "ความต่อเนื่องตามรัฐธรรมนูญ",
   "districts.constitutional_flags": "เครื่องหมายระบุรัฐธรรมนูญ",
   "districts.contig_no": "✗ ไม่ต่อเนื่อง",

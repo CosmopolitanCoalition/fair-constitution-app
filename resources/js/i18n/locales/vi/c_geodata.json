@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Chưa có bản sửa lỗi nào được áp dụng.",
   "geodata_geodataflagqueue.prune": "Cắt tỉa…",
   "geodata_geodataflagqueue.repairs_log": "Nhật ký sửa lỗi",
-  "geodata_geodataflagqueue.scan_running": "Đang quét{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Đang hiển thị {length} cờ {statusFilter} nghiêm trọng nhất trong số {flagsTotal} cờ — lọc theo danh mục, hoặc xử lý hàng đợi và làm mới.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Chấp nhận cờ này như hiện tại: điều kiện vẫn giữ trong dữ liệu, được ghi nhận là đã xem xét và chấp nhận được. Không có hàng nào thay đổi.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Thác đổ — đồng thời xóa toàn bộ cây con bên dưới. Nếu không có tùy chọn này, việc cắt tỉa một hàng vẫn còn con sẽ bị từ chối.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Các cấp cha gợi ý",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Tổng các con hiện có Cộng tổng dân số của các con trực tiếp.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} thành viên tồn tại đã bị hợp nhất",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Nhập slug để xác nhận{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Tại sao cần sửa lỗi này?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Tổng raster WorldPop Tổng hợp raster dân số của quốc gia (tổng toàn bộ ISO)."
 }

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Hage kooban oo ku saabsan shaashkan.",
   "ui.after_this": "→ kan ka dib: {step}",
   "ui.all_tracks": "Dhammaan waddooyinka",
-  "ui.also_part_many": "Sidoo kale qayb ka mid ah geedi-socodyada kale ee {count}",
-  "ui.also_part_one": "Sidoo kale qayb ka mid ah geedi-socodka kale ee {count}",
   "ui.back_to_learn": "Baro",
   "ui.before_this": "← kan ka hor: {step}",
   "ui.check_heading": "Hubi fahamkaaga",

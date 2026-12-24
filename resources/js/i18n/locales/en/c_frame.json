@@ -55,7 +55,7 @@
   "bell_needs": "{n} accounts need you",
   "notice_needs_title": "{name} needs you.",
   "notice_needs_body": "Sign in again or check its settings. Until then it does not work.",
-  "notice_needs_more": "{n} more accounts need you too.",
+  "notice_needs_more_n": "{n} more account needs you too. | {n} more accounts need you too.",
   "notice_fix": "Fix it",
   "notice_all": "See all",
   "notice_later": "Later",

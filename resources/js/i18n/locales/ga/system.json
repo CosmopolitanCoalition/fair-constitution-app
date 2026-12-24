@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Diúltaítear tranzishintí mícheart sula committear; stair iomlán a thaispeánann tampering · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Na hiontráil is déanaí",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Is déanaí ar dtús · stóráilte mar UTC, taispeánta mar UTC.",
-  "system_auditchain.page_of_entr": "Leathanach {current_page} as {last_page} · {total} entr{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Árthéarlaíonn gach hash nasc {count} in aghaidh an cheann.",
   "system_auditchain.rejections_are_appended_too": "Cuirtear diúltuithe leis freisin",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Tá an slabhra folúnta — gan comhaid go henüz.",

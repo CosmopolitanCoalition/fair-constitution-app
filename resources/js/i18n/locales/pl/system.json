@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Nieprawidłowe przejścia odrzucane przed zatwierdzeniem; pełna historia odporna na manipulacje · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Najnowsze wpisy",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Najnowsze najpierw · przechowywane w UTC, wyświetlane w UTC.",
-  "system_auditchain.page_of_entr": "Strona {current_page} z {last_page} · {total} wpis{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Przelicza wszystkie hashe ogniw {count} względem głowy.",
   "system_auditchain.rejections_are_appended_too": "Odrzucenia również są dopisywane",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Łańcuch jest pusty — brak zgłoszeń.",

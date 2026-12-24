@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Activar \"{name}\" com a repartiment oficial?",
   "districts.confirm_delete_drawn": "Esborrar el districte traçat {name}? La seva àrea torna al restant.",
   "districts.confirm_disband": "Confirmar dissolució",
-  "districts.confirm_undo": "Desfer {label}? Això esborra {n} districte{plural}.",
   "districts.constitutional_contiguity": "Contigüitat constitucional",
   "districts.constitutional_flags": "Indicadors constitucionals",
   "districts.contig_no": "✗ No contig",

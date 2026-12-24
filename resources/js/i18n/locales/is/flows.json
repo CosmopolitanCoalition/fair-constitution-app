@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "annars skráð í safn",
   "else_certified_c2735a3c": "annars staðfest",
   "else_failed_5cab959c": "annars mistekist",
-  "else_proceeds_8da2ed76": "annars → heldur áfram",
   "emergency_powers_judicial_review_0ed7af58": "Dómsyfirfarnir á neyðarheimildir",
   "emergency_powers_lifecycle_504dddf3": "Lífshringur neyðarheimilda",
   "emergency_powers_review_initiated_ee0c0ca9": "Yfirfarnir á neyðarheimildir hafin",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "LEIÐ A — löggjafarþing breytir/tekur úr innan tilgreins og tímaramma",
   "path_a_modify_remove_offending_law_withi_7201664a": "LEIÐ A: breyta/fjarlægja vandamálalög innan tímaramma",
   "path_b_supermajority_override_within_vet_40015fd2": "LEIÐ B: yfirstigning neitunarvalds með auknum meirihluta innan neitunarfrests",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "LEIÐ B — yfirstigning neitunarvalds með auknum meirihluta innan neitunarfrests",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "LEIÐ C: enginn af þessum kostum innan frests → dómsvald beytir úrbótum beint",
   "path_c_window_closes_without_action_6683a8eb": "LEIÐ C — frestur lýkur án aðgerða",
   "peer_discovery_border_settlement_a223500b": "Leit að jafnpýringum og landamærasátt",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Allt löggjafarþing kjöser formaðra og varamanna fyrir hverja nefnd",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "sigurvegarinn → R-10 tekur sæti, pólitískt hlutlaus, atkvæðar aðeins við jafna kjör",
   "winners_accept_seats_oath_4b311537": "Vinnendur taka við sæti / eið",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "dregið tilbaka → fjarlagt úr hóp/atkvæðaseðli",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Sæti í stjórn kjörin af starfsmönnum bætt við á samstæðum mælikvarða til jafnvægis; sameiginleg kosning formaðars kveikt við breytingu á samsetningu",
   "worker_elected_seats_via_stv_2c01733e": "Sæti kjörin af starfsmönnum með STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Fjöldi starfsmanna fer yfir lágmark (100) / innviðslínur / hámark jafnvægis (2000)"

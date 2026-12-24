@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Udvalgets proportionalitet kontrolleret efter indsættelse · WF-LEG-13",
   "countback.rerun_cite": "Genkørsel af tidligere stemmesedler uden det medlem, der har forladt sædet · Art. II §5 · universel — ingen fraktionsfiltrering · STV med Droop-kvota — hærdet",
   "countback.rerun_source_body": "Motoren sletter det medlem, der har forladt sædet, og fortsætter optællingen fra vælgernes næste præferencer. Genkørslen er universel — hver tidligere stemmeseddel tæller, uden fraktionsfiltrering i proceduren.",
-  "countback.rerun_source_lead": "Genkørselskilde: den tidligere {label} — {total} gyldige stemmesedler, {seats} {seatWord}, Droop-kvota",
   "countback.rerun_title": "Genkørslen",
   "countback.resigned": "trådt tilbage",
   "countback.running": "Tilbagetælling kører",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Planlæg særvalg",
   "countback.scheduling": "Planlægger…",
   "countback.scheduling_gated": "Planlægning åbner kun, hvis tilbagetællingen opbruges.",
-  "countback.seat_one": "sæde",
-  "countback.seat_other": "sæder",
   "countback.special_date_hint": "Vindue for dette ledige sæde: {opens} til {closes} (seneste start {latest} — det {days}-dages rangerede vindue skal passe indenfor). Motoren afviser datoer uden for vinduet.",
   "countback.special_date_label": "Dato for særvalg (rangeret vindue åbner)",
   "countback.special_scheduled": "Særvalg planlagt — rangeret vindue åbner {when} (status: {status}). Rækkefølgen nedenfor præciserer datoer inden for vinduet.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Det rangerede vindue er lukket, og den beskyttede tællemotor genbehandler hver stemmeseddel. Denne side opdateres, indtil optegnelsen er på plads.",
   "results.tab_running_title": "Tabulering — øjeblikkelig optælling i gang.",
   "results.title": "Resultater — {race}",
-  "results.write_in_note_one": "{names} blev indtastet som skrive-ind og blev tabuleret identisk — overførsler fortsætter som for alle andre.",
-  "results.write_in_note_other": "{names} blev indtastet som skrive-ind og blev tabuleret identisk — overførsler fortsætter som for alle andre.",
   "results.write_in_tag": "skrive-ind"
 }

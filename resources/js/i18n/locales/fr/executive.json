@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Fin de mandat",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Une commission déléguée n'a pas de mandat propre : le mandat de chaque membre EST le mandat de son siège législatif (ESM-16). Le bureau ne survit jamais à la chambre qui l'a délégué.",
   "executive_home.act_fixed_committee_size": "taille de la commission fixée par acte",
-  "executive_home.all_department": "Tous les département{departmentsSummary} {total} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Un exécutif élu est nommé en synchronisation avec l'élection législative — les deux élections partagent le même calendrier, et aucune ne peut être sautée ou retardée.",
   "executive_home.chamber_record": "registre de la chambre →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Conversion adoptée sur la seule majorité qualifiée de la chambre",

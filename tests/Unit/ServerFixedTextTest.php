@@ -575,8 +575,8 @@ class ServerFixedTextTest extends TestCase
         mkdir($dir);
         file_put_contents($dir.'/es.json', json_encode(['There is no page at this address.' => 'No hay ninguna pagina en esta direccion.']));
         try {
-            Lang::addJsonPath($dir);
-            Lang::setLoaded([]);
+            // The Spanish catalogue of the box holds these keys as well, so only the texts of the test are loaded.
+            Lang::setLoaded(['*' => ['*' => ['es' => json_decode((string) file_get_contents($dir.'/es.json'), true)]]]);
             $draw = fn () => view('sites.missing', ['nonce' => 'n'])->render();
             app()->setLocale(SetLocale::negotiate('es-MX,es;q=0.9,en;q=0.5') ?? 'en');
             $this->assertStringContainsString('<html lang="es"', $draw());
@@ -585,6 +585,7 @@ class ServerFixedTextTest extends TestCase
             $this->assertStringContainsString('There is no page at this address.', $draw());
         } finally {
             app()->setLocale('en');
+            Lang::setLoaded([]);
             unlink($dir.'/es.json');
             rmdir($dir);
         }

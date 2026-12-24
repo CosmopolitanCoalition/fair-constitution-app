@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktifake \"{name}\" minangka pembagian resmi?",
   "districts.confirm_delete_drawn": "Busak dhaerah pemilihan {name}? Luase bakal bali menyang sisa.",
   "districts.confirm_disband": "Konfirmasi bubarke",
-  "districts.confirm_undo": "Batalake {label}? Iki bakal mbusak {n} dhaerah pemilihan{plural}.",
   "districts.constitutional_contiguity": "Kesinambungan Konstitusional",
   "districts.constitutional_flags": "Tandha Konstitusional",
   "districts.contig_no": "✗ Ora sambung",

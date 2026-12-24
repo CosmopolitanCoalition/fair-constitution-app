@@ -6,8 +6,6 @@
   "home.act_self_governing": "Itsehallinto",
   "home.all_places": "Kaikki paikat",
   "home.at_a_glance": "Yhdellä silmäyksellä",
-  "home.contains_many": "Se sisältää {n} pienempää paikkaa.",
-  "home.contains_one": "Se sisältää {n} pienemmän paikan.",
   "home.courts": "Tuomioistuimet",
   "home.districts": "Vaalipiirit",
   "home.districts_drawn": "vaalipiirit määritetty, paikkoja ei vielä täytetty",

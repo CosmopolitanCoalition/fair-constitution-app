@@ -174,13 +174,6 @@
     "line": 131,
     "status": "source"
   },
-  "system_auditchain.page_of_entr": {
-    "source_hash": "8c636ca28599f3ee40e2c37f1fc5ff3b3529fca3dd0747934ec793e3d0ced7a3",
-    "shape": "template",
-    "file": "Pages/System/AuditChain.vue",
-    "line": 174,
-    "status": "source"
-  },
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": {
     "source_hash": "562e08d354485af50b1b5c58493c4452acfe8ba6df1f5cc6397af96555d3edf1",
     "shape": "template",

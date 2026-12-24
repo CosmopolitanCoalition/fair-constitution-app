@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Kích hoạt \"{name}\" làm phương án phân bổ chính thức?",
   "districts.confirm_delete_drawn": "Xóa khu vực bầu cử {name} đã vẽ? Diện tích của nó sẽ trở lại phần dư.",
   "districts.confirm_disband": "Xác nhận giải tán",
-  "districts.confirm_undo": "Hoàn tác {label}? Thao tác này sẽ xóa {n} khu vực bầu cử{plural}.",
   "districts.constitutional_contiguity": "Tính liên tục theo Hiến pháp",
   "districts.constitutional_flags": "Cờ Hiến pháp",
   "districts.contig_no": "✗ Không liên tục",

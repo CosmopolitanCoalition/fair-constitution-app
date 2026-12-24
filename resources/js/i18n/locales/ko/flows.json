@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "그 외 보관됨",
   "else_certified_c2735a3c": "그 외 인증됨",
   "else_failed_5cab959c": "그 외 실패함",
-  "else_proceeds_8da2ed76": "그 외 → 진행",
   "emergency_powers_judicial_review_0ed7af58": "비상 권한 사법 심사",
   "emergency_powers_lifecycle_504dddf3": "비상 권한 생애주기",
   "emergency_powers_review_initiated_ee0c0ca9": "비상 권한 심사 시작됨",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "경로 A — 입법부가 기간 내에 수정/제거",
   "path_a_modify_remove_offending_law_withi_7201664a": "경로 A: 기간 내에 위반 법률 수정/제거",
   "path_b_supermajority_override_within_vet_40015fd2": "경로 B: 거부권 기간 내 특별다수 거부권 무효화",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "경로 B — 거부권 기간 내 특별다수 거부권 무효화",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "경로 C: 기간 종료 시까지 둘 다 발생하지 않음 → 사법부가 직접 구제 적용",
   "path_c_window_closes_without_action_6683a8eb": "경로 C — 조치 없이 기간 종료",
   "peer_discovery_border_settlement_a223500b": "피어 탐색 및 경계 합의",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "입법부 전체가 위원회별 위원장 및 대리인을 선출함",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "당선자 → R-10 임명, 정치적 중립, 가부동수일 때만 투표",
   "winners_accept_seats_oath_4b311537": "당선자 의석 수락 / 선서",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "철회 → 후보군/투표용지에서 제거",
   "worker_elected_board_seats_added_on_unif_d2e01182": "근로자 선출 이사회 의석이 균등 척도로 추가되어 동수 달성; 구성 변경 시 공동 위원장 선거 시작",
   "worker_elected_seats_via_stv_2c01733e": "STV를 통한 근로자 선출 의석",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "근로자 인원수가 최소치(100) / 보간점 / 동수 최대치(2000)를 초과"

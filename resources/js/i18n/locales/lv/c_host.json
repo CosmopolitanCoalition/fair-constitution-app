@@ -1,8 +1,6 @@
 {
   "about_after": "komandas izraksti, tās pašas lomas un kanālu stāvstis, kurām valde rīkojas, un tie paši trīs piekrišanas mērītāji, kas regulē katru pilnvaru piešķiršanu un uzlabošanu. Varas jēga šeit vienmēr ir fakts par vietu — kurš mezgls glabā jurisdikcijas mātes kopiju — nevis mezgla ranga.",
   "about_before": "Šī konsole ir nolasīšanas saskarne mezgla tīkla pakalpojumiem — tie paši vārtejas, ko",
-  "active_operator_many": "valdes aktīvie operatori.",
-  "active_operator_one": "valdes aktīvais operators.",
   "advanced": "Rīkotne",
   "applies_now": "Pi rodas tūlīt",
   "capability_summary": "Pilnvaru statuss",
@@ -11,9 +9,7 @@
   "channels_heading": "Deviņi pilnvaru kanāli",
   "cli_gloss": "Viss šajā konsolē ir arī komanda. Tie ir operatoru līmeņa darbības vārdi, kurus konsole aptver.",
   "cli_heading": "CLI pavedomi",
-  "coaffected_peer_many": "kopīgi ietekmātiem pieru tīkliem jāpiekrist (viensakamība).",
   "coaffected_peer_none": "Nav kopīgi ietekmātu pieru — Mērītājs C tiek automātiski apstiprināts.",
-  "coaffected_peer_one": "kopīgi ietekmātam pieram jāpiekrist (viensakamība).",
   "col.channel": "Kanāls",
   "col.consent": "Piekrišana",
   "col.state": "Stāvoklis",

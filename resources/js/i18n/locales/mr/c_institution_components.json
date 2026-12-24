@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "CLK-13 किमान संख्येपेक्षा {n} कामगार कमी",
   "department_card.codet_parity": "समानता",
   "department_card.codet_parity_cite": "{n} कामगार · कामगार जागा मालक जागांच्या समान · CLK-14",
-  "department_card.codet_scaling": "{n} कामगार जागा{s} · स्केलिंग",
   "department_card.codet_scaling_cite": "CLK-13 किमान संख्येपेक्षा {n} कामगार जास्त",
   "department_card.oversees": "देखरेख करते:",
   "department_card.report_due_soon": "अहवाल {date} पर्यंत अपेक्षित",

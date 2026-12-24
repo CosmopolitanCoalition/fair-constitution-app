@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Невалидните транзиции се одбиени пред потврдата; комплетна историја отпорна на манипулација · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Најнови записи",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Најновите први · зачувано како UTC, прикажано како UTC.",
-  "system_auditchain.page_of_entr": "Страна {current_page} од {last_page} · {total} запис{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Ги пресметува повторно сите хашови на врските {count} во однос на главата.",
   "system_auditchain.rejections_are_appended_too": "Одбиените се исто така додаваат како додатоци",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Ланецот е празен — нема уште поднесени документи.",

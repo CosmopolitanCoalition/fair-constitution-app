@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} trabalhadores abaixo do mínimo de CLK-13",
   "department_card.codet_parity": "paridade",
   "department_card.codet_parity_cite": "{n} trabalhadores · assentos de trabalhadores iguais aos assentos de proprietários · CLK-14",
-  "department_card.codet_scaling": "{n} assento{s} de trabalhador · escalonamento",
   "department_card.codet_scaling_cite": "{n} trabalhadores acima do mínimo de CLK-13",
   "department_card.oversees": "supervisiona:",
   "department_card.report_due_soon": "relatório devido em {date}",

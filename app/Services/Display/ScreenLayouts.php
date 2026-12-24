@@ -417,7 +417,7 @@ class ScreenLayouts
     /** The plain sentence for a tile number outside the layout. */
     public static function outOfRange(int $count): string
     {
-        return $count === 1 ? __('This layout has one screen. Say screen 1.') : __('This layout has :count screens. Pick a screen from 1 to :count.', ['count' => $count]);
+        return trans_choice('{1} This layout has one screen. Say screen 1.|[0,*] This layout has :count screens. Pick a screen from 1 to :count.', $count, ['count' => $count]);
     }
 
     /**

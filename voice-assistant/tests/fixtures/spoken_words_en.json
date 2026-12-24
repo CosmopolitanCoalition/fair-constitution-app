@@ -128,6 +128,34 @@
     "fault_key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
     "fault_server_error": "The box had a problem with that request, so try again in a minute."
   },
+  "clock": {
+    "hours": 12,
+    "am": "A M",
+    "pm": "P M",
+    "days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ]
+  },
   "acts": [
     [
       "^(?:(?:(?:i want to|i would like to|i am ready to|let me) )?vote (?:on|in) (?:the|a|my) (?:referendum|measure|ballot measure)(?: (?:now|today))?|(?:(?:i want to|i would like to|let me) )?(?:approve|reject) (?:the|a) (?:measure|ballot measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
@@ -230,32 +258,13 @@
       "cast"
     ]
   ],
-  "clock": {
-    "hours": 12,
-    "am": "A M",
-    "pm": "P M",
-    "days": [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday"
-    ],
-    "months": [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December"
-    ]
+  "loop": {
+    "workout": "^(?:done|set done|im done|i am done|finished|finished(?: (?:the|that|this))? set|done with(?: (?:the|that|this))? set|next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise|pause|pause(?: (?:the|my))? workout|resume|continue|unpause|go on|(?:resume|continue)(?: (?:the|my))? workout)$",
+    "cancel": "^(?:stop|stop it|stop that|stop talking|stop reading|be quiet|quiet|hush|never mind|nevermind|cancel|cancel that|enough|that is enough|thats enough|(?:ok|okay) stop|thanks|thank you|that is all|thats all)$",
+    "learn": "^(?:learn my voice|learn who i am|teach you my voice|(?:enrol|enroll) my voice)$",
+    "dictate": "^(?:(?:start dictating|start dictation)|take(?: (?:a))? dictation|let me ramble)$",
+    "dictate_end": "^(?:stop listening|end dictation|stop dictating|stop dictation|end(?: (?:the))? ramble)$",
+    "time": "^(?:(?:(?:what) )?(?:time is it|is the time|s the time)(?: (?:now))?|whats the time(?: (?:now))?|tell me the time|the time)$",
+    "date": "^(?:(?:(?:what) )?(?:is today|s today|day is it|is the date|s the date)|whats the date|whats today|todays date|the date)$"
   }
 }

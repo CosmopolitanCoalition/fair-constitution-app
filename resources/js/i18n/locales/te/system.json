@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "చెల్లని ట్రాన్సిషన్లు ప్రీ-కమిట్ దశలోనే తిరస్కరించబడతాయి; సంపూర్ణ టాంపర్-ఎవిడెంట్ చరిత్ర · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "తాజా ఎంట్రీలు",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "కొత్తవి ముందుగా · UTCగా నిల్వ చేయబడ్డాయి, UTCగా చూపబడ్డాయి.",
-  "system_auditchain.page_of_entr": "పేజీ {current_page} / {last_page} · {total} ఎంట్రీలు{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "హెడ్‌కు వ్యతిరేకంగా అన్ని {count} లింక్ హ్యాష్‌లను తిరిగి లెక్కిస్తుంది.",
   "system_auditchain.rejections_are_appended_too": "తిరస్కరణలు కూడా జోడించబడతాయి",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "చైన్ ఖాళీగా ఉంది — ఇంకా ఎటువంటి ఫైలింగ్‌లు లేవు.",

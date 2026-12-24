@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Повторното броење дава замена. Изборниот одбор сертифицира, победникот се поставува на местото со заклетва (F-LEG-001), и повторно се проверува пропорционалноста во комисиите.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Празни места пополнети со повторно броење на претходни гласачки ливчиња · Art. II §5 · мотор за повторно броење — засилен",
   "elections_vacancycountback.vacancy_declaration": "Декларација за празно место {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Автомат за состојби на празно место",
-  "elections_vacancycountback.winner_found": "Победник е пронајден{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Автомат за состојби на празно место"
 }

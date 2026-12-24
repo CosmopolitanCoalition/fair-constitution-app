@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Ponowne liczenie wyłania zastępcę. Rada wyborcza certyfikuje wynik, zwycięzca obejmuje mandat po złożeniu przysięgi (F-LEG-001), a proporcjonalność komisji jest ponownie sprawdzana.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Wakaty wypełnione poprzez ponowne liczenie poprzednich kart do głosowania · Art. II §5 · silnik ponownego liczenia — utwardzony",
   "elections_vacancycountback.vacancy_declaration": "Deklaracja wakatu {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Maszyna stanów wakatu",
-  "elections_vacancycountback.winner_found": "Znaleziono zwycięzcę{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Maszyna stanów wakatu"
 }

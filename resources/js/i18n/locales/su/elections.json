@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Ngitung deui ngahasilkeun gaganti. Déwan pamilihan ngesahkeun, nu meunang diuk dina korsi ku sumpah (F-LEG-001), sarta proporsionalitas komite dipariksa deui.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Korsi kosong dieusi ku ngitung deui surat sora saméméhna · Art. II §5 · mesin ngitung deui — diperkuat",
   "elections_vacancycountback.vacancy_declaration": "Deklarasi korsi kosong {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Mesin kaayaan korsi kosong",
-  "elections_vacancycountback.winner_found": "Nu meunang kapanggih{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Mesin kaayaan korsi kosong"
 }

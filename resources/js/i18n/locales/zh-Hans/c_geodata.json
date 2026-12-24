@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "尚未应用任何修复。",
   "geodata_geodataflagqueue.prune": "修剪…",
   "geodata_geodataflagqueue.repairs_log": "修复日志",
-  "geodata_geodataflagqueue.scan_running": "扫描运行中{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "显示 {flagsTotal} 个 {statusFilter} 标记中最严重的 {length} 个 — 可按类别筛选，或处理队列后刷新。",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "按原样接受此标记：该条件保留在数据中，记录为已审查且可接受。不更改任何行。",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "级联 — 同时删除其下方的整个子树。否则，拒绝修剪仍有活动子节点的行。",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "建议的父项",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "活动子项总和。汇总直接子项的人口数。",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} 个幸存者已合并",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "输入别名以确认{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "为何进行此修复？",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop 栅格总量。汇总国家人口栅格（整个 ISO 总量）。"
 }

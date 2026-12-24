@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Ógildar umskipti hafnað fyrir commit; algjör söguleg skrá sem sýnir truflun · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Nýjaste færslur",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Nýjasta fyrst · geymt sem UTC, sýnt sem UTC.",
-  "system_auditchain.page_of_entr": "Síða {current_page} af {last_page} · {total} færsl{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Reiknar út alla {count} hlekkjahash gegn hafinu.",
   "system_auditchain.rejections_are_appended_too": "Hafnanir eru líka viðbættar",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Keðjan er tóm — engar skráningar enn.",

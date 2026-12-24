@@ -1,8 +1,6 @@
 {
   "about_after": "əmr çapları, eyni rol və kanal vəziyyətləri (idarə heyətinin təsir etdiyi rollar) və hər bir səlahiyyət verilməsi və təkmilləşdirilməsini tənzimləyən eyni üç razılıq ölçəci. Buradakı səlahiyyət həmişə bir yer haqqında faktı ifadə edir — hansı qovşaq yurisdiksiyanın əsas nüsxəsini saxlayır — heç vaxt qovşağın rütbəsini ifadə etmir.",
   "about_before": "Bu konsol qovşağın şəbəkə xidmətləri üzərində oxuma səthidir — eyni qapılar",
-  "active_operator_many": "idarə heyətindəki aktiv operatorlar.",
-  "active_operator_one": "idarə heyətindəki aktiv operator.",
   "advanced": "Təkmil",
   "applies_now": "İndi tətbiq olunur",
   "capability_summary": "Səlahiyyət statusu",
@@ -11,9 +9,7 @@
   "channels_heading": "Doqquz səlahiyyət kanalı",
   "cli_gloss": "Bu konsoldakı hər şey həmçinin bir əmrdir. Bunlar konsolun əhatə etdiyi operator-səviyyəli fellərdir.",
   "cli_heading": "CLI ipucları",
-  "coaffected_peer_many": "təsirə məruz qalan həmyaşıdlar razılaşmalıdır (birliyə əsasən).",
   "coaffected_peer_none": "Təsirə məruz qalan həmyaşıd yoxdur — Ölçəc C avtomatik keçir.",
-  "coaffected_peer_one": "təsirə məruz qalan həmyaşıd razılaşmalıdır (birliyə əsasən).",
   "col.channel": "Kanal",
   "col.consent": "Razılıq",
   "col.state": "Vəziyyət",

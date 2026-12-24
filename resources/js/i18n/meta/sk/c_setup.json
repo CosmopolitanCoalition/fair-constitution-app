@@ -43,10 +43,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bootstrap.schema_pending": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bootstrap.schema_up_to_date": {
     "status": "machine",
     "provider": "ollama"
@@ -563,10 +559,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "setup_eventtoasts.events_ewi": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "setup_eventtoasts.no_events_yet": {
     "status": "machine",
     "provider": "ollama"
@@ -812,10 +804,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "setup_reviewissuessection.the_etl_surfaced_no_potential_issue_across": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "setup_reviewissuessection.top_countries": {
     "status": "machine",
     "provider": "ollama"
@@ -920,15 +908,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "setup_stackedprogressbars.currently": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "setup_stackedprogressbars.elapsed_eta_done": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "setup_stackedprogressbars.of": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -965,14 +945,6 @@
     "provider": "ollama"
   },
   "step0_cosmic_address.cosmic_address": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "step0_cosmic_address.cycle_days": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "step0_cosmic_address.cycle_hours": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1697,10 +1669,6 @@
     "provider": "ollama"
   },
   "step2_map_data.etl_reads_from": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "step2_map_data.flag_count": {
     "status": "machine",
     "provider": "ollama"
   },

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "liyane diarsipake",
   "else_certified_c2735a3c": "liyane disahake",
   "else_failed_5cab959c": "liyane gagal",
-  "else_proceeds_8da2ed76": "liyane → diterusake",
   "emergency_powers_judicial_review_0ed7af58": "Tinjauan Yudikatif Wewenang Darurat",
   "emergency_powers_lifecycle_504dddf3": "Siklus Hidup Wewenang Darurat",
   "emergency_powers_review_initiated_ee0c0ca9": "Tinjauan wewenang darurat diwiwiti",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "DALAN A — badan legislatif ngowahi/mbatalake ing wektu sing wis ditemtokake",
   "path_a_modify_remove_offending_law_withi_7201664a": "DALAN A: ngowahi/mbatalake undang-undang sing nglanggar ing wektu sing wis ditemtokake",
   "path_b_supermajority_override_within_vet_40015fd2": "DALAN B: pambatalan veto supermayoritas ing wektu veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "DALAN B — pambatalan veto supermayoritas ing wektu veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "DALAN C: kabeh ora kedadeyan nganti wektu rampung → yudikatif ngetrapake pemulihan hukum kanthi langsung",
   "path_c_window_closes_without_action_6683a8eb": "DALAN C — wektu rampung tanpa tumindak",
   "peer_discovery_border_settlement_a223500b": "Penemuan Rekan & Rampungan Wates",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Kabeh badan legislatif milih ketua + wakil saben komite",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "pemenang → R-10 lungguh, netral politik, mung vote yen seri",
   "winners_accept_seats_oath_4b311537": "Pemenang nampa kursi / sumpah",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ditarik → dibusak saka kumpulan/surat suara",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Kursi dewan pilihan buruh ditambah nganggo skala seragam supaya imbang; pemilihan ketua gabungan dipicu nalika ana owah-owahan komposisi",
   "worker_elected_seats_via_stv_2c01733e": "Kursi pilihan buruh liwat STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Gunggung buruh nglewati minimum (100) / titik interpolasi / maksimum imbang (2000)"

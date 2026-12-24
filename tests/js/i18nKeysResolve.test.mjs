@@ -10,6 +10,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import test from 'node:test';
 import { englishKeys, hiddenKeys, missingIn, scan } from '../../scripts/i18n/page_keys.mjs';
 import { drift, referenceNames } from '../../scripts/i18n/reference_names.mjs';
+import { lacks } from '../../scripts/i18n/awaiting.mjs';
 import { flowsCatalogue, movedKeys, renameKeys } from '../../scripts/i18n/extract_flows.mjs';
 import { referenceCatalog } from '../../resources/js/lib/referenceLabels.js';
 
@@ -95,18 +96,19 @@ test('the texts of the process registry are in the catalogue, and a changed key 
 // key there, for example demo.session_notice_title, must be in the list of text that waits.
 test('the list of text that waits names every key of the root dictionary that a language lacks', () => {
     const leaves = (node, prefix = '') => Object.entries(node).flatMap(([k, v]) => (v && typeof v === 'object' ? leaves(v, prefix + k + '.') : [prefix + k]));
-    const { all } = JSON.parse(read('resources/js/i18n/awaiting_translation.json'));
+    const list = JSON.parse(read('resources/js/i18n/awaiting_translation.json'));
+    const codes = [...Object.keys(list.finished), ...list.waiting.languages];
+    assert.equal(codes.length, 75);
     const en = leaves(JSON.parse(read('resources/js/i18n/en.json')));
-    const listed = Object.fromEntries(all.languages.map((c) => [c, []]));
-    for (const g of all.groups) for (const c of g.languages === 'all' ? all.languages : g.languages) listed[c].push(...g.root);
     let total = 0;
-    for (const c of all.languages) {
+    for (const c of codes) {
+        const listed = lacks(list, c).root;
         const has = new Set(existsSync(new URL(`resources/js/i18n/${c}.json`, root)) ? leaves(JSON.parse(read(`resources/js/i18n/${c}.json`))) : []);
-        assert.deepEqual(listed[c].sort(), en.filter((k) => !has.has(k)).sort(), `${c}: run node scripts/i18n/awaiting.mjs`);
-        total += listed[c].length;
+        assert.deepEqual(listed.sort(), en.filter((k) => !has.has(k)).sort(), `${c}: run node scripts/i18n/awaiting.mjs`);
+        total += listed.length;
     }
-    assert.equal(all.groups.reduce((n, g) => n + g.root.length, 0), all.root_texts);
-    assert.ok(total >= all.root_texts);
+    assert.equal(list.waiting.groups.reduce((n, g) => n + g.root.length, 0), list.waiting.root_texts);
+    assert.ok(total >= list.waiting.root_texts);
 });
 
 // The server hands some keys to a page as data (lesson questions, guide offers), and the page

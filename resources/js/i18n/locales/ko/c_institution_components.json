@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n}명의 노동자가 CLK-13 최소 인원 미만임",
   "department_card.codet_parity": "동등",
   "department_card.codet_parity_cite": "{n}명의 노동자 · 노동자 의석이 소유자 의석과 동일함 · CLK-14",
-  "department_card.codet_scaling": "{n} 노동자 의석{s} · 확장 중",
   "department_card.codet_scaling_cite": "{n}명의 노동자가 CLK-13 최소 인원을 초과함",
   "department_card.oversees": "감독 대상:",
   "department_card.report_due_soon": "보고서 마감일 {date}",

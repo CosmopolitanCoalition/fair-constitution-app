@@ -207,7 +207,6 @@
   "department_card.codet_below_cite": "{n} arbetare under minimum på CLK-13",
   "department_card.codet_parity": "paritet",
   "department_card.codet_parity_cite": "{n} arbetare · arbetarplatser är lika med ägarplatser · CLK-14",
-  "department_card.codet_scaling": "{n} arbetarplats{s} · skalning",
   "department_card.codet_scaling_cite": "{n} arbetare över minimum på CLK-13",
   "department_card.oversees": "övervakar:",
   "department_card.report_due_soon": "rapport förfaller {date}",

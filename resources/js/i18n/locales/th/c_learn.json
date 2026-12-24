@@ -115,8 +115,6 @@
   "ui.about_fallback": "คู่มือแนะนำสั้นๆ สำหรับหน้าจอนี้",
   "ui.after_this": "→ หลังจากนี้: {step}",
   "ui.all_tracks": "ทุกเส้นทาง",
-  "ui.also_part_many": "เป็นส่วนหนึ่งของกระบวนการอื่นๆ ใน {count} ด้วย",
-  "ui.also_part_one": "เป็นส่วนหนึ่งของกระบวนการอื่นใน {count} ด้วย",
   "ui.back_to_learn": "เรียนรู้",
   "ui.before_this": "← ก่อนหน้านี้: {step}",
   "ui.check_heading": "ตรวจสอบความเข้าใจของคุณ",

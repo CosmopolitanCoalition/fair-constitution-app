@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktivera \"{name}\" som den officiella fördelningen?",
   "districts.confirm_delete_drawn": "Radera ritad valkrets {name}? Dess area återgår till resten.",
   "districts.confirm_disband": "Bekräfta upplösning",
-  "districts.confirm_undo": "Ångra {label}? Detta raderar {n} valkrets{plural}.",
   "districts.constitutional_contiguity": "Författningsmässig sammanhängning",
   "districts.constitutional_flags": "Författningsflaggor",
   "districts.contig_no": "✗ Ej sammanhängande",

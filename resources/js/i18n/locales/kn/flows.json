@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "ಇಲ್ಲದಿದ್ದರೆ ಆರ್ಕೈವ್ ಮಾಡಲಾಗಿದೆ",
   "else_certified_c2735a3c": "ಇಲ್ಲದಿದ್ದರೆ ಪ್ರಮಾಣೀಕರಿಸಲಾಗಿದೆ",
   "else_failed_5cab959c": "ಇಲ್ಲದಿದ್ದರೆ ವಿಫಲವಾಗಿದೆ",
-  "else_proceeds_8da2ed76": "ಇಲ್ಲದಿದ್ದರೆ → ಮುಂದುವರಿಯುತ್ತದೆ",
   "emergency_powers_judicial_review_0ed7af58": "ತುರ್ತು ಅಧಿಕಾರಗಳ ನ್ಯಾಯಾಂಗ ವಿಮರ್ಶೆ",
   "emergency_powers_lifecycle_504dddf3": "ತುರ್ತು ಅಧಿಕಾರಗಳ ಜೀವನಚಕ್ರ",
   "emergency_powers_review_initiated_ee0c0ca9": "ತುರ್ತು ಅಧಿಕಾರಗಳ ವಿಮರ್ಶೆ ಪ್ರಾರಂಭವಾಗಿದೆ",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ಮಾರ್ಗ A — ಶಾಸಕಾಂಗವು ಕಾಲಮಿತಿಯೊಳಗೆ ಮಾರ್ಪಡಿಸುತ್ತದೆ/ತೆಗೆದುಹಾಕುತ್ತದೆ",
   "path_a_modify_remove_offending_law_withi_7201664a": "ಮಾರ್ಗ A: ಕಾಲಮಿತಿಯೊಳಗೆ ಆಕ್ಷೇಪಾರ್ಹ ಕಾನೂನನ್ನು ಮಾರ್ಪಡಿಸಿ/ತೆಗೆದುಹಾಕಿ",
   "path_b_supermajority_override_within_vet_40015fd2": "ಮಾರ್ಗ B: ವೀಟೋ ಅವಧಿಯೊಳಗೆ ವಿಶೇಷ ಬಹುಮತದ ವೀಟೋ ರದ್ದತಿ",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ಮಾರ್ಗ B — ವೀಟೋ ಅವಧಿಯೊಳಗೆ ವಿಶೇಷ ಬಹುಮತದ ವೀಟೋ ರದ್ದತಿ",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ಮಾರ್ಗ C: ಅವಧಿ ಮುಗಿಯುವವರೆಗೆ ಯಾವುದೂ ನಡೆಯದಿದ್ದರೆ → ನ್ಯಾಯಾಂಗವು ನೇರವಾಗಿ ತನ್ನ ಪರಿಹಾರವನ್ನು ಅನ್ವಯಿಸುತ್ತದೆ",
   "path_c_window_closes_without_action_6683a8eb": "ಮಾರ್ಗ C — ಯಾವುದೇ ಕ್ರಮವಿಲ್ಲದೆ ಅವಧಿ ಮುಕ್ತಾಯಗೊಂಡಿದೆ",
   "peer_discovery_border_settlement_a223500b": "ಸಮಾನರ ಹುಡುಕಾಟ ಮತ್ತು ಗಡಿ ಇತ್ಯರ್ಥ",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "ಇಡೀ ಶಾಸಕಾಂಗವು ಸಮಿತಿಯ ಅಧ್ಯಕ್ಷ + ಪರ್ಯಾಯ(ಗಳನ್ನು) ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "ವಿಜೇತ → R-10 ಸ್ಥಾನಕ್ಕಿರಿಸಲಾಗಿದೆ, ರಾಜಕೀಯವಾಗಿ ತಟಸ್ಥ, ಕೇವಲ ಸಮಬಲದ ಮತಗಳ ಮೇಲೆ ಮತದಾನ ಮಾಡುತ್ತಾರೆ",
   "winners_accept_seats_oath_4b311537": "ವಿಜೇತರು ಸ್ಥಾನಗಳನ್ನು / ಪ್ರಮಾಣ ವಚನವನ್ನು ಸ್ವೀಕರಿಸುತ್ತಾರೆ",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ಹಿಂಪಡೆದರೆ → ಪೂಲ್/ಮತಪತ್ರದಿಂದ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ",
   "worker_elected_board_seats_added_on_unif_d2e01182": "ಸಮಾನತೆಗೆ ಏಕರೂಪದ ಪ್ರಮಾಣದಲ್ಲಿ ಕಾರ್ಮಿಕರಿಂದ ಚುನಾಯಿತರಾದ ಮಂಡಳಿ ಸ್ಥಾನಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ; ರಚನೆಯ ಬದಲಾವಣೆಯಾದಾಗ ಜಂಟಿ ಅಧ್ಯಕ್ಷರ ಚುನಾವಣೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ",
   "worker_elected_seats_via_stv_2c01733e": "STV ಮೂಲಕ ಕಾರ್ಮಿಕರಿಂದ ಚುನಾಯಿತರಾದ ಸ್ಥಾನಗಳು",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "ಕಾರ್ಮಿಕರ ಸಂಖ್ಯೆಯು ಕನಿಷ್ಠ (100) / ಇಂಟರ್ಪೋಲೇಶನ್ ಪಾಯಿಂಟ್ಸ್ / ಗರಿಷ್ಠ ಸಮಾನತೆ (2000) ದಾಟುತ್ತದೆ"

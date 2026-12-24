@@ -180,7 +180,6 @@
   "countback.prop_recheck": "就职后已重新检查委员会比例 · WF-LEG-13",
   "countback.rerun_cite": "移除空缺成员后重新运行之前的选票 · Art. II §5 · 全局 — 无派系过滤 · 采用德鲁普配额的 STV — 硬化",
   "countback.rerun_source_body": "引擎删除空缺成员，并根据选民的下一个偏好继续计票。重新运行是全局的 — 每张之前的选票都有效，流程中没有任何派系过滤。",
-  "countback.rerun_source_lead": "重新运行来源：之前的 {label} — {total} 张有效选票, {seats} {seatWord}, 德鲁普配额",
   "countback.rerun_title": "重新运行",
   "countback.resigned": "已辞职",
   "countback.running": "回溯计票运行中",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "安排特别选举",
   "countback.scheduling": "安排中…",
   "countback.scheduling_gated": "仅在回溯计票耗尽时才开启安排。",
-  "countback.seat_one": "席位",
-  "countback.seat_other": "席位",
   "countback.special_date_hint": "此空缺的时间窗：{opens} 至 {closes}（最晚开始 {latest} — {days} 天的排序窗口必须包含在内）。引擎将拒绝窗口外的日期。",
   "countback.special_date_label": "特别选举日期（排序窗口开启）",
   "countback.special_scheduled": "特别选举已安排 — 排序窗口于 {when} 开启（状态：{status}）。下方顺序细化窗口内的日期。",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "排序窗口已关闭，受保护的计票引擎正在重新计算每张选票。本页面将持续刷新，直到记录生成。",
   "results.tab_running_title": "统计中 — 正在进行即时计票。",
   "results.title": "结果 — {race}",
-  "results.write_in_note_one": "{names} 作为写入候选人输入并被相同地统计 — 转移流程与其他候选人一致。",
-  "results.write_in_note_other": "{names} 作为写入候选人输入并被相同地统计 — 转移流程与其他候选人一致。",
   "results.write_in_tag": "写入候选人"
 }

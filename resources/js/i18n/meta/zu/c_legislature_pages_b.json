@@ -931,10 +931,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "type_b_districts.accept_retires": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "type_b_districts.accepting_needs_draft": {
     "status": "machine",
     "provider": "ollama"
@@ -1028,10 +1024,6 @@
     "provider": "ollama"
   },
   "type_b_districts.cap_line": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.ceiling_bonus": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1156,10 +1148,6 @@
     "provider": "ollama"
   },
   "type_b_districts.confirm_disband": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.confirm_undo": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1405,10 +1393,6 @@
     "provider": "ollama"
   },
   "type_b_districts.filling": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.floor_exceptions": {
     "status": "machine",
     "provider": "ollama"
   },

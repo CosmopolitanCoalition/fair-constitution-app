@@ -41,8 +41,6 @@
   "landing.land_note": "De cualquier modo llegará justo adonde apunta este enlace: el destino ya está guardado.",
   "landing.log_in": "Iniciar sesión",
   "landing.look_around": "Mirar primero",
-  "landing.member_many": "{n} miembros",
-  "landing.member_one": "1 miembro",
   "landing.open_intro_after": "ya tiene la puerta abierta. No necesita una cuenta para mirar.",
   "landing.open_intro_before": "Entre y vea qué es esto:",
   "landing.person_intro": "{name} quiere conectar con usted. Cree una cuenta o inicie sesión para responder.",
@@ -308,5 +306,6 @@
   "video_manager.tracks_line": "{audio} audio · {captions} subtítulos",
   "video_manager.upload_h": "Subir una película",
   "video_manager.upload_progress": "Progreso de la subida",
-  "video_manager.uploading": "Subiendo película…"
+  "video_manager.uploading": "Subiendo película…",
+  "landing.members_n": "{n} miembro | {n} miembros"
 }

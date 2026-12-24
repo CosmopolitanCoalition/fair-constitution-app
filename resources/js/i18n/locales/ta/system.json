@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "தவறான மாற்றங்கள் சமர்ப்பிப்பிற்கு முன்பே நிராகரிக்கப்படுகின்றன; முழுமையான கையாளுதல்-தெரியும் வரலாறு · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "சமீபத்திய பதிவுகள்",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "புதியவை முதலில் · UTC-ஆகச் சேமிக்கப்பட்டு, UTC-ஆகக் காட்டப்படுகிறது.",
-  "system_auditchain.page_of_entr": "பக்கம் {current_page} / {last_page} · {total} பதி{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "அனைத்து {count} இணைப்பு ஹேஷ்களைத் தலைப்புடன் மீண்டும் கணக்கிடுகிறது.",
   "system_auditchain.rejections_are_appended_too": "நிராகரிப்புகளும் சேர்க்கப்படுகின்றன",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "சங்கிலி காலியாக உள்ளது — இன்னும் பதிவுகள் இல்லை.",

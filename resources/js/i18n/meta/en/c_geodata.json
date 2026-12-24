@@ -90,13 +90,6 @@
     "line": 45,
     "status": "source"
   },
-  "geodata_geodataflagqueue.scan_running": {
-    "source_hash": "a674c78f0c11c9bbbc4a070c23ec084c1eec422038e3c323c9167f240b753bff",
-    "shape": "template",
-    "file": "Components/Geodata/GeodataFlagQueue.vue",
-    "line": 27,
-    "status": "source"
-  },
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": {
     "source_hash": "4583be5269ef705ae3a27bd634a43f092fbd7d221934483d92b62823d21312ea",
     "shape": "template",
@@ -249,13 +242,6 @@
     "shape": "template",
     "file": "Components/Geodata/GeodataRepairModal.vue",
     "line": 105,
-    "status": "source"
-  },
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": {
-    "source_hash": "f857df2af10e7fa21586c2624920b5c343b8f4a0f6dea58046ffacbcf8da371b",
-    "shape": "template",
-    "file": "Components/Geodata/GeodataRepairModal.vue",
-    "line": 172,
     "status": "source"
   },
   "geodata_geodatarepairmodal.why_this_repair": {

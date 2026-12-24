@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" නිල බෙදාහැරීම ලෙස සක්‍රිය කරන්නේද?",
   "districts.confirm_delete_drawn": "ඇඳ ඇති {name} මැතිවරණ කොට්ඨාසය මකන්නද? එහි වර්ගඵලය ඉතිරි කොටසට එකතු වේ.",
   "districts.confirm_disband": "විසිරුවා හැරීම තහවුරු කරන්න",
-  "districts.confirm_undo": "{label} අවලංගු කරන්නේද? මෙහිදී {n} මැතිවරණ කොට්ඨාස{plural} මකා දැමේ.",
   "districts.constitutional_contiguity": "ව්‍යවස්ථාපිත අඛණ්ඩතාව",
   "districts.constitutional_flags": "ව්‍යවස්ථාපිත සලකුණු",
   "districts.contig_no": "✗ අඛණ්ඩ නොවේ",

@@ -1,8 +1,6 @@
 {
   "about_after": "komenda wyświetla te same role i stany kanałów, na których działa rada, oraz te same trzy mierniki zgody, które regulują każde przyznanie i aktualizację uprawnień. Uprawnienia oznaczają tutaj fakt dotyczący miejsca — który węzeł posiada kopię główną jurysdykcji — a nie rangę węzła.",
   "about_before": "Ta konsola jest powierzchnią odczytu usług mesh węzła — tymi samymi bramkami, które",
-  "active_operator_many": "aktywni operatorzy w radzie.",
-  "active_operator_one": "aktywny operator w radzie.",
   "advanced": "Zaawansowane",
   "applies_now": "Obowiązuje teraz",
   "capability_summary": "Status uprawnień",
@@ -11,9 +9,7 @@
   "channels_heading": "Dziewięć kanałów uprawnień",
   "cli_gloss": "Wszystko w tej konsoli jest również komendą. Są to czasowniki płaszczyzny operatora, które konsola opakowuje.",
   "cli_heading": "Wskazówki CLI",
-  "coaffected_peer_many": "zaangażowani rówieśnicy muszą wyrazić zgodę (jednomyślnie).",
   "coaffected_peer_none": "Brak zaangażowanych rówieśników — Miernik C przechodzi automatycznie.",
-  "coaffected_peer_one": "zaangażowany rówieśnik musi wyrazić zgodę (jednomyślnie).",
   "col.channel": "Kanał",
   "col.consent": "Zgoda",
   "col.state": "Stan",

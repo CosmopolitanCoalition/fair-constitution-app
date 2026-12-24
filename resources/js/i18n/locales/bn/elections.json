@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "পুনর্গণনার মাধ্যমে একজন প্রতিস্থাপন পাওয়া গেছে। নির্বাচন বোর্ড এটি প্রত্যয়ন করে, বিজয়ী শপথের মাধ্যমে আসনে বসেন (F-LEG-001), এবং কমিটির আনুপাতিকতা পুনরায় যাচাই করা হয়।",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "পূর্ববর্তী ব্যালটের পুনর্গণনার মাধ্যমে শূন্য আসন পূরণ · Art. II §5 · পুনর্গণনা ইঞ্জিন — হার্ডেনড",
   "elections_vacancycountback.vacancy_declaration": "শূন্য আসনের ঘোষণা {value}",
-  "elections_vacancycountback.vacancy_state_machine": "শূন্য আসন স্টেট মেশিন",
-  "elections_vacancycountback.winner_found": "বিজয়ী পাওয়া গেছে{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "শূন্য আসন স্টেট মেশিন"
 }

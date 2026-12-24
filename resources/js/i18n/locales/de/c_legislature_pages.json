@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" als offizielle Sitzverteilung aktivieren?",
   "districts.confirm_delete_drawn": "Gezeichneten Wahlkreis {name} löschen? Die Fläche kehrt zum Rest zurück.",
   "districts.confirm_disband": "Auflösung bestätigen",
-  "districts.confirm_undo": "{label} rückgängig machen? Dies löscht {n} Wahlkreis{plural}.",
   "districts.constitutional_contiguity": "Verfassungsgemäße Kontiguität",
   "districts.constitutional_flags": "Verfassungs-Flags",
   "districts.contig_no": "✗ Nicht kontigu",

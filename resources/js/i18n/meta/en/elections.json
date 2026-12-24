@@ -2315,12 +2315,5 @@
     "file": "Pages/Elections/VacancyCountback.vue",
     "line": 150,
     "status": "source"
-  },
-  "elections_vacancycountback.winner_found": {
-    "source_hash": "fa6f729dacb9278b85b86b35219211ab6421f9e698b7446e839cac060e25f123",
-    "shape": "template",
-    "file": "Pages/Elections/VacancyCountback.vue",
-    "line": 158,
-    "status": "source"
   }
 }

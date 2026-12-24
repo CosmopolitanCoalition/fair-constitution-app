@@ -115,8 +115,6 @@
   "ui.about_fallback": "Kiirjuhend selle ekraani jaoks.",
   "ui.after_this": "→ pärast seda: {step}",
   "ui.all_tracks": "Kõik radad",
-  "ui.also_part_many": "Ka osa teistest {count} protsessidest",
-  "ui.also_part_one": "Ka osa teisest {count} protsessist",
   "ui.back_to_learn": "Õpi",
   "ui.before_this": "← enne seda: {step}",
   "ui.check_heading": "Kontrolli oma teadmisi",

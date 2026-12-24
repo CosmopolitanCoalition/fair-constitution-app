@@ -67,8 +67,8 @@ class ValidationFieldNamesTest extends TestCase
         mkdir($dir);
         file_put_contents($dir.'/es.json', json_encode(['validation.required' => 'El campo :attribute es obligatorio.', 'validation.attributes.starts_at' => 'inicio']));
         try {
-            Lang::addJsonPath($dir);
-            Lang::setLoaded([]);
+            // The Spanish catalogue of the box holds these keys as well, so only the texts of the test are loaded.
+            Lang::setLoaded(['*' => ['*' => ['es' => json_decode((string) file_get_contents($dir.'/es.json'), true)]]]);
             app()->setLocale('es');
             $this->assertSame('El campo inicio es obligatorio.', $said());
             // A name given by the caller still wins, and a field with no line keeps the answer of the framework.

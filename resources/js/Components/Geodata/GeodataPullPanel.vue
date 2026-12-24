@@ -520,7 +520,7 @@ onBeforeUnmount(() => {
                     <span class="block mt-1">
                         {{ t('c_shell_components.geodata_pull_panel.hold_retries_before', { label: run.review_hold.label }) }}
                         <span class="font-semibold">{{ run.review_hold.unresolved }}</span>
-                        {{ run.review_hold.unresolved === 1 ? t('c_shell_components.geodata_pull_panel.hold_retries_after_one', 'item unresolved. No work is happening — the work timers are frozen until you decide.') : t('c_shell_components.geodata_pull_panel.hold_retries_after_other', { count: run.review_hold.unresolved }) }}
+                        {{ t('c_shell_components.geodata_pull_panel.hold_retries_after_n', { count: run.review_hold.unresolved }, run.review_hold.unresolved) }}
                     </span>
                     <span class="block text-amber-300/80 text-xs mt-1">
                         {{ t('c_shell_components.geodata_pull_panel.hold_actions', 'Retry re-runs the full automatic ladder. Continue accepts the residue as flagged items and moves on.') }}
@@ -799,7 +799,7 @@ onBeforeUnmount(() => {
                     </div>
                 </li>
                 <li v-if="idleWorkers" class="text-xs text-gray-500 px-2.5 py-1">
-                    {{ idleWorkers > 1 ? t('c_shell_components.geodata_pull_panel.idle_between_other', { count: idleWorkers }) : t('c_shell_components.geodata_pull_panel.idle_between_one', { count: idleWorkers }) }}
+                    {{ t('c_shell_components.geodata_pull_panel.idle_between_n', { count: idleWorkers }, idleWorkers) }}
                 </li>
             </ul>
         </div>

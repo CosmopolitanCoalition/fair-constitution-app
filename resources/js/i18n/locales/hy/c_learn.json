@@ -115,8 +115,6 @@
   "ui.about_fallback": "Այս էկրանի կարճ ուղեցույց:",
   "ui.after_this": "→ սրանից հետո՝ {step}",
   "ui.all_tracks": "Բոլոր ուղիները",
-  "ui.also_part_many": "Նաև հանդիսանում է {count} այլ գործընթացների մաս",
-  "ui.also_part_one": "Նաև հանդիսանում է {count} այլ գործընթացի մաս",
   "ui.back_to_learn": "Սովորել",
   "ui.before_this": "← սրանից առաջ՝ {step}",
   "ui.check_heading": "Ստուգեք ձեր գիտելիքները",

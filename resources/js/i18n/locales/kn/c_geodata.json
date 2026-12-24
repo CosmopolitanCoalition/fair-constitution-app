@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "ಇನ್ನೂ ಯಾವುದೇ ದುರಸ್ತಿಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಿಲ್ಲ.",
   "geodata_geodataflagqueue.prune": "ಕತ್ತರಿಸಿ (Prune)…",
   "geodata_geodataflagqueue.repairs_log": "ದುರಸ್ತಿಗಳ ಲಾಗ್",
-  "geodata_geodataflagqueue.scan_running": "ಸ್ಕ್ಯಾನ್ ನಡೆಯುತ್ತಿದೆ{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} ಫ್ಲಾಗ್‌ಗಳಲ್ಲಿ ಅತ್ಯಂತ ಗಂಭೀರವಾದ {length} ಫ್ಲಾಗ್‌ಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ — ವರ್ಗದ ಮೂಲಕ ಫಿಲ್ಟರ್ ಮಾಡಿ, ಅಥವಾ ಕ್ಯೂ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ ರಿಫ್ರೆಶ್ ಮಾಡಿ.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "ಈ ಫ್ಲಾಗ್ ಅನ್ನು ಹಾಗೆಯೇ ಅಂಗೀಕರಿಸಿ: ಸ್ಥಿತಿಯು ದತ್ತಾಂಶದಲ್ಲಿ ಉಳಿಯುತ್ತದೆ, ಇದನ್ನು ವಿಮರ್ಶಿಸಲಾಗಿದೆ ಮತ್ತು ಅಂಗೀಕರಿಸಲಾಗಿದೆ ಎಂದು ದಾಖಲಿಸಲಾಗುತ್ತದೆ. ಯಾವುದೇ ಸಾಲುಗಳು ಬದಲಾಗುವುದಿಲ್ಲ.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "ಕ್ಯಾಸ್ಕೇಡ್ — ಇದರ ಕೆಳಗಿರುವ ಸಂಪೂರ್ಣ ಸಬ್‌ಟ್ರೀಯನ್ನು ಸಹ ಅಳಿಸಿಹಾಕಿ. ಇಲ್ಲದಿದ್ದರೆ, ಇನ್ನೂ ಸಕ್ರಿಯ ಮಕ್ಕಳಿರುವ ಸಾಲನ್ನು ಕತ್ತರಿಸಲು ನಿರಾಕರಿಸಲಾಗುತ್ತದೆ.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "ಸೂಚಿಸಲಾದ ಪೋಷಕರು",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "ಸಕ್ರಿಯ ಮಕ್ಕಳ ಮೊತ್ತ ನೇರ ಮಕ್ಕಳ ಜನಸಂಖ್ಯೆಯನ್ನು ಕೂಡಿಸುತ್ತದೆ.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} ಉಳಿದವರು ವಿಲೀನಗೊಂಡಿದ್ದಾರೆ",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "ದೃಢೀಕರಿಸಲು ಸ್ಲಗ್ ಅನ್ನು ಟೈಪ್ ಮಾಡಿ{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "ಈ ದುರಸ್ತಿ ಏಕೆ?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop ರಾಸ್ಟರ್ ಒಟ್ಟು ದೇಶದ ಜನಸಂಖ್ಯೆಯ ರಾಸ್ಟರ್ ಅನ್ನು ಕೂಡಿಸುತ್ತದೆ (ಸಂಪೂರ್ಣ-ISO ಒಟ್ಟು)."
 }

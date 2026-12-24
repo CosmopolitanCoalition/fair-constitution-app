@@ -369,10 +369,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.verified_associated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.verified_associated_n": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -739,27 +735,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.association_many": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.association_one": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.associations_caption": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.associations_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.ballot_many": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.ballot_one": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -833,14 +813,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.earned": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.entry_many": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.entry_one": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -969,14 +941,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.record_entries_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.record_entry_many": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.record_entry_one": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1516,21 +1480,21 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "private_room.no_messages": {
+  "private_room.no_messages_offline": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
-  "private_room.offline_suffix": {
+  "private_room.no_messages_yet": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "private_room.owner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "private_room.people": {
+  "private_room.people_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "private_room.send": {
     "status": "machine",
@@ -2028,10 +1992,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "residency.attr_boundaries": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.belong_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

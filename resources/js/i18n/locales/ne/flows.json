@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "अन्यथा आर्काइभ गरियो",
   "else_certified_c2735a3c": "अन्यथा प्रमाणित गरियो",
   "else_failed_5cab959c": "अन्यथा असफल",
-  "else_proceeds_8da2ed76": "अन्यथा → अगाडि बढ्छ",
   "emergency_powers_judicial_review_0ed7af58": "संकटकालीन अधिकार न्यायिक पुनरावलोकन",
   "emergency_powers_lifecycle_504dddf3": "संकटकालीन अधिकार जीवनचक्र",
   "emergency_powers_review_initiated_ee0c0ca9": "संकटकालीन अधिकार पुनरावलोकन सुरु गरियो",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "मार्ग A — व्यवस्थापिकाले समयसीमा भित्र संशोधन/हटाउँछ",
   "path_a_modify_remove_offending_law_withi_7201664a": "मार्ग A: समयसीमा भित्र त्रुटिपूर्ण कानुन संशोधन/हटाउनुहोस्",
   "path_b_supermajority_override_within_vet_40015fd2": "मार्ग B: भिटो अवधि भित्र विशेष बहुमतबाट भिटो खारेज",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "मार्ग B — भिटो अवधि भित्र विशेष बहुमतबाट भिटो खारेज",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "मार्ग C: अवधि समाप्त हुन्जेल कुनै पनि नभएमा → न्यायपालिकाले प्रत्यक्ष रूपमा उपचार लागू गर्दछ",
   "path_c_window_closes_without_action_6683a8eb": "मार्ग C — कुनै कारबाही बिना अवधि समाप्त",
   "peer_discovery_border_settlement_a223500b": "पियर खोज र सीमा समाधान",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "सम्पूर्ण व्यवस्थापिकाले समिति अनुसार अध्यक्ष + वैकल्पिक सदस्य(हरू) भोट गर्छन्",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "विजेता → R-10 सिटमा नियुक्त, राजनीतिक रूपमा तटस्थ, केवल बराबरीको अवस्थामा मात्र भोट गर्छन्",
   "winners_accept_seats_oath_4b311537": "विजेताहरूले सिट स्वीकार गर्ने / शपथ लिने",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "फिर्ता लिइएको → पूल/मतपत्रबाट हटाइएको",
   "worker_elected_board_seats_added_on_unif_d2e01182": "समान स्केलमा कामदार-निर्वाचित बोर्ड सिटहरू समानताका लागि थपिएका; संरचना परिवर्तन हुँदा संयुक्त अध्यक्ष निर्वाचन सुरु हुने",
   "worker_elected_seats_via_stv_2c01733e": "STV मार्फत कामदार-निर्वाचित सिटहरू",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "कामदार संख्या न्यूनतम (१००) / इन्टरपोलेसन बिन्दुहरू / समानता अधिकतम (२०००) पार गर्दा"

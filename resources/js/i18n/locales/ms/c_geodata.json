@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Belum ada pemulihan digunakan.",
   "geodata_geodataflagqueue.prune": "Cantas…",
   "geodata_geodataflagqueue.repairs_log": "Log pemulihan",
-  "geodata_geodataflagqueue.scan_running": "Imbasan sedang berjalan{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Menunjukkan {length} bendera {statusFilter} paling teruk daripada {flagsTotal} — tapis mengikut kategori, atau selesaikan giliran dan segar semula.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Terima bendera ini seadanya: keadaan kekal dalam data, direkodkan sebagai disemak dan boleh diterima. Tiada baris berubah.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskad — padam juga keseluruhan subpokok di bawahnya. Tanpa ini, pencantasan baris yang masih mempunyai anak aktif akan ditolak.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Induk yang dicadangkan",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Jumlah anak aktif Menjumlahkan populasi anak secara langsung.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} mangsa digabungkan",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Taip slug untuk mengesahkan{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Mengapa pemulihan ini?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Jumlah raster WorldPop Menjumlahkan raster populasi negara (jumlah keseluruhan ISO)."
 }

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Hướng dẫn nhanh cho màn hình này.",
   "ui.after_this": "→ sau bước này: {step}",
   "ui.all_tracks": "Tất cả các luồng",
-  "ui.also_part_many": "Cũng là một phần của các quy trình {count} khác",
-  "ui.also_part_one": "Cũng là một phần của quy trình {count} khác",
   "ui.back_to_learn": "Tìm hiểu",
   "ui.before_this": "← trước bước này: {step}",
   "ui.check_heading": "Kiểm tra mức độ hiểu bài",

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "ካልሆነ ተቀብሮ ይቀመጣል",
   "else_certified_c2735a3c": "ካልሆነ ጸድቋል",
   "else_failed_5cab959c": "ካልሆነ አልተሳካም",
-  "else_proceeds_8da2ed76": "ካልሆነ → ይቀጥላል",
   "emergency_powers_judicial_review_0ed7af58": "የአስቸኳይ ጊዜ ሥልጣን የፍትሕ ክለሳ",
   "emergency_powers_lifecycle_504dddf3": "የአስቸኳይ ጊዜ ሥልጣን የሕይወት ዑደት",
   "emergency_powers_review_initiated_ee0c0ca9": "የአስቸኳይ ጊዜ ሥልጣን ክለሳ ተጀመረ",
@@ -416,7 +415,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "መንገድ ሀ — ሕግ አውጪ ምክር ቤት በጊዜ ገደቡ ውስጥ ያሻሽላል/ያስወግዳል",
   "path_a_modify_remove_offending_law_withi_7201664a": "መንገድ ሀ፦ በጊዜ ገደቡ ውስጥ ጥፋተኛ የሆነውን ሕግ አሻሽል/አስወግድ",
   "path_b_supermajority_override_within_vet_40015fd2": "መንገድ ለ፦ በቬቶ ጊዜ ውስጥ በልዩ አብላጫ ድምፅ ቬቶን መሻር",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "መንገድ ለ — በቬቶ ጊዜ ውስጥ በልዩ አብላጫ ድምፅ ቬቶን መሻር",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "መንገድ ሐ፦ በጊዜ ገደቡ ማብቂያ ድረስ የትኛውም ካልተከናወነ → የፍትሕ አካል መፍትሔውን በቀጥታ ይተገብራል",
   "path_c_window_closes_without_action_6683a8eb": "መንገድ ሐ — ጊዜው ያለ ምንም እርምጃ ተዘጋ",
   "peer_discovery_border_settlement_a223500b": "የእኩያ ፍለጋ እና የድንበር ስምምነት",
@@ -639,7 +637,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "ሙሉው ሕግ አውጪ ምክር ቤት ለእያንዳንዱ ኮሚቴ ሰብሳቢ + ተተኪ(ዎችን) ይመርጣል",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "አሸናፊ → R-10 ይቀመጣል፣ ፖለቲካዊ ገለልተኛ ነው፣ ድምፅ የሚሰጠው ውጤቱ እኩል ሲሆን ብቻ ነው",
   "winners_accept_seats_oath_4b311537": "አሸናፊዎች መቀመጫዎችን ይቀበላሉ / ቃለ መሐላ ያደርጋሉ",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "የተሰረዘ → ከዕጩዎች ዝርዝር/ከየድምፅ መስጫ ወረቀት ላይ ተወገደ",
   "worker_elected_board_seats_added_on_unif_d2e01182": "በሠራተኞች የተመረጡ የቦርድ መቀመጫዎች ለእኩልነት በወጥ ስኬል ይጨመራሉ፤ የቦርድ ስብጥር ሲቀየር የጋራ ሰብሳቢ ምርጫ ይከናወናል",
   "worker_elected_seats_via_stv_2c01733e": "በሠራተኞች የተመረጡ መቀመጫዎች በSTV በኩል",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "የሠራተኞች ብዛት ዝቅተኛውን (100) / የኢንተርፖሌሽን ነጥቦችን / ከፍተኛውን የእኩልነት መጠን (2000) ሲያልፍ"

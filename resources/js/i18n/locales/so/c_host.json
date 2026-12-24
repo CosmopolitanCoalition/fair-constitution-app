@@ -1,8 +1,6 @@
 {
   "about_after": "amarku wuxuu daabacaa, isla doorka iyo xaaladaha kanaalka ee guddiga maamulku ku shaqeeyo, iyo isla saddexda cabbirka ogolaanshaha ee maamula bixinta iyo casriyeynta awood kasta. Awoodda halkan waxay had iyo jeer ka dhigan tahay xaqiiqo ku saabsan goob — node-ka haya nuqulka guriga ee xuduud awoodeed — marna ma aha darajada node-ka.",
   "about_before": "Konsoolkani waa wejiga akhriska ee adeegyada mesh-ka ee node-ka — isla albaabbada ee",
-  "active_operator_many": "hawlwadeennada firfircoon ee guddiga maamulka.",
-  "active_operator_one": "hawlwadeen firfircoon oo guddiga maamulka ah.",
   "advanced": "Sare",
   "applies_now": "Hadda ayay khuseysaa",
   "capability_summary": "Xaaladda awoodda",
@@ -11,9 +9,7 @@
   "channels_heading": "Sagaalka kanaal ee awoodda",
   "cli_gloss": "Wax kasta oo ku jira konsoolkan waa amar. Kuwani waa falalka heerka hawlwadeenka ee konsoolku xiray.",
   "cli_heading": "Tilmaamaha CLI",
-  "coaffected_peer_many": "asxaabta ay saameyntu wada gaarto waa inay ogolaadaan (midnimo).",
   "coaffected_peer_none": "Ma jiraan asxaab ay saameyntu wada gaarto — Cabbirka C ayaa si otomaatig ah u gudba.",
-  "coaffected_peer_one": "asxaab ay saameyntu wada gaarto waa inay ogolaadaan (midnimo).",
   "col.channel": "Kanaal",
   "col.consent": "Ogolaansho",
   "col.state": "Xaalad",

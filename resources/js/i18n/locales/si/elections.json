@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "නැවත ගණන් කිරීමෙන් ප්‍රතිස්ථාපනයක් ලැබේ. මැතිවරණ මණ්ඩලය එය සහතික කරයි, ජයග්‍රාහකයා දිවුරුම් දී ආසනයට පත් වේ (F-LEG-001), සහ කමිටු සමානුපාතිකත්වය නැවත පරීක්ෂා කරනු ලැබේ.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "පෙර ඡන්ද පත්‍රිකා නැවත ගණන් කිරීමෙන් පුරප්පාඩු පිරවීම · Art. II §5 · නැවත ගණන් කිරීමේ එන්ජිම — ශක්තිමත් කරන ලදී",
   "elections_vacancycountback.vacancy_declaration": "පුරප්පාඩුව ප්‍රකාශ කිරීම {value}",
-  "elections_vacancycountback.vacancy_state_machine": "පුරප්පාඩු තත්ත්ව යන්ත්‍රය",
-  "elections_vacancycountback.winner_found": "ජයග්‍රාහකයා හමු විය{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "පුරප්පාඩු තත්ත්ව යන්ත්‍රය"
 }

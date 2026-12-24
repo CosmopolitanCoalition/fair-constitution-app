@@ -115,8 +115,6 @@
   "ui.about_fallback": "Короткий посібник до цього екрана.",
   "ui.after_this": "→ після цього: {step}",
   "ui.all_tracks": "Усі треки",
-  "ui.also_part_many": "Також частина інших процесів {count}",
-  "ui.also_part_one": "Також частина іншого процесу {count}",
   "ui.back_to_learn": "Дізнатися",
   "ui.before_this": "← перед цим: {step}",
   "ui.check_heading": "Перевірте свої знання",

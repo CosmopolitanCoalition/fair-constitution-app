@@ -1063,13 +1063,6 @@
     "line": 165,
     "status": "source"
   },
-  "executive_home.all_department": {
-    "source_hash": "d0b7d7285979bbac2c4bcd8139826dc4e819b4184482c72a7feda50ef71e8465",
-    "shape": "template",
-    "file": "Pages/Executive/Home.vue",
-    "line": 432,
-    "status": "source"
-  },
   "executive_home.an_elected_executive_runs_in_lockstep_with": {
     "source_hash": "f786cef08db83a9730558486c4a237e06679a74a92582d4b785a4051a7840c42",
     "shape": "template",

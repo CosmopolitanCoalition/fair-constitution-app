@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "ยังไม่มีการซ่อมแซมที่ถูกนำมาใช้",
   "geodata_geodataflagqueue.prune": "ตัดออก…",
   "geodata_geodataflagqueue.repairs_log": "บันทึกการซ่อมแซม",
-  "geodata_geodataflagqueue.scan_running": "กำลังสแกน{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "แสดงเครื่องหมาย {statusFilter} ที่รุนแรงที่สุด {length} จาก {flagsTotal} รายการ — กรองตามหมวดหมู่ หรือจัดการตามคิวแล้วรีเฟรช",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "ยอมรับเครื่องหมายนี้ตามที่เป็น: เงื่อนไขจะยังคงอยู่ในข้อมูล โดยบันทึกว่าตรวจสอบแล้วและยอมรับได้ จะไม่มีแถวใดเปลี่ยนแปลง",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "แบบต่อเนื่อง — ลบกิ่งย่อยทั้งหมดที่อยู่ด้านล่างด้วย หากไม่มีตัวเลือกนี้ จะไม่สามารถตัดแถวที่มีลูกที่ยังใช้งานอยู่ได้",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "ตัวแม่ที่แนะนำ",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "ผลรวมของลูกที่ใช้งานอยู่ รวมจำนวนประชากรของลูกโดยตรง",
   "geodata_geodatarepairmodal.survivor_merged_away": "ผู้รอดชีวิต {slug} ถูกรวมเข้าด้วยกัน",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "พิมพ์ slug เพื่อยืนยัน{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "ทำไมต้องซ่อมแซมจุดนี้?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "ยอดรวม raster ของ WorldPop รวมจำนวนประชากรจาก raster ของประเทศ (ยอดรวม ISO ทั้งหมด)"
 }

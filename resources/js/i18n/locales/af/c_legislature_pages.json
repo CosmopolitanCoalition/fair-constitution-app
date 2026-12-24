@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktiveer \"{name}\" as die amptelike toewysing?",
   "districts.confirm_delete_drawn": "Vee getekende distrik {name} uit? Die area keer terug na die restant.",
   "districts.confirm_disband": "Bevestig ontbinding",
-  "districts.confirm_undo": "Ontdoen {label}? Dit vee {n} distrik{plural} uit.",
   "districts.constitutional_contiguity": "Grondwetlike Kontinuïteit",
   "districts.constitutional_flags": "Grondwetlike Vlake",
   "districts.contig_no": "✗ Nie-kontinuïteit",

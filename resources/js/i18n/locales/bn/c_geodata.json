@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "এখন পর্যন্ত কোনো মেরামত প্রয়োগ করা হয়নি।",
   "geodata_geodataflagqueue.prune": "ছাঁটাই করুন…",
   "geodata_geodataflagqueue.repairs_log": "মেরামত লগ",
-  "geodata_geodataflagqueue.scan_running": "স্ক্যান চলছে{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} টি {statusFilter} ফ্ল্যাগের মধ্যে সবচেয়ে গুরুতর {length} টি দেখানো হচ্ছে — বিভাগ অনুযায়ী ফিল্টার করুন, অথবা কিউ শেষ করে রিফ্রেশ করুন।",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "এই ফ্ল্যাগটি যেমন আছে তেমন গ্রহণ করুন: শর্তটি ডেটাতে থাকবে, যা পর্যালোচিত এবং গ্রহণযোগ্য হিসেবে রেকর্ড করা হবে। কোনো রো পরিবর্তিত হবে না।",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "ক্যাসকেড — এর নিচের সম্পূর্ণ সাবট্রি-ও মুছে ফেলুন। এটি ছাড়া, যেসব রো-এর সক্রিয় চাইল্ড আছে তা ছাঁটাই করা যাবে না।",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "প্রস্তাবিত প্যারেন্ট",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "সক্রিয় চাইল্ডদের সমষ্টি সরাসরি চাইল্ডদের জনসংখ্যার যোগফল।",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} সারভাইভার মার্জ করা হয়েছে",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "নিশ্চিত করতে স্ল্যাগ লিখুন{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "এই মেরামতের কারণ কী?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop রাস্টার মোট দেশের জনসংখ্যা রাস্টারের সমষ্টি (সম্পূর্ণ-ISO মোট)।"
 }

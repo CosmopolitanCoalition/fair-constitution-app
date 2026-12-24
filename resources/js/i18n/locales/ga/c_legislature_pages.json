@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Gníomhachtigh \"{name}\" mar an comhroinnú oifiúil?",
   "districts.confirm_delete_drawn": "坂Cuir ceantar tarraingte {name} in iad? Fillfidh a limcroim ar an fhuil.",
   "districts.confirm_disband": "Dearaigh díscarraigeáil",
-  "districts.confirm_undo": "Díriú {label}? Scriosfar {n} ceantar{plural}.",
   "districts.constitutional_contiguity": "Leanúineacht Bunreachtúil",
   "districts.constitutional_flags": "Flocanna Bunreachtúla",
   "districts.contig_no": "✗ Neamh-leanúnach",

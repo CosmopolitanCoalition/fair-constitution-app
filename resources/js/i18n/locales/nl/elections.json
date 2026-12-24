@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "De terugtelling levert een vervanger op. Het verkiezingsbestuur certificeert, de winnaar wordt beëdigd in de zetel (F-LEG-001), en de proportionaliteit van de commissie wordt opnieuw gecontroleerd.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vacatures ingevuld door terugtelling van vorige stembiljetten · Art. II §5 · terugtellingsengine — beveiligd",
   "elections_vacancycountback.vacancy_declaration": "Verklaring van vacature {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Statusmachine vacature",
-  "elections_vacancycountback.winner_found": "Winnaar gevonden{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Statusmachine vacature"
 }

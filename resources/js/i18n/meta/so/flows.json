@@ -847,10 +847,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "else_proceeds_8da2ed76": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "emergency_powers_judicial_review_0ed7af58": {
     "status": "machine",
     "provider": "ollama"
@@ -1668,10 +1664,6 @@
     "provider": "ollama"
   },
   "path_b_supermajority_override_within_vet_40015fd2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "path_b_supermajority_override_within_vet_c33f6f5a": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2560,10 +2552,6 @@
     "provider": "ollama"
   },
   "winners_accept_seats_oath_4b311537": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "withdrawn_removed_from_pool_ballot_82c0b755": {
     "status": "machine",
     "provider": "ollama"
   },

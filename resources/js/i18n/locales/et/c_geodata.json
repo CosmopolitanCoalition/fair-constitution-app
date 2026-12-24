@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Parandusi pole veel rakendatud.",
   "geodata_geodataflagqueue.prune": "Prune…",
   "geodata_geodataflagqueue.repairs_log": "Paranduste logi",
-  "geodata_geodataflagqueue.scan_running": "Skannimine käigu{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Näitaks {length} kõige tõsisemat {flagsTotal} {statusFilter} märguseid — filtrei kategooria järgi või töötle järjekorda ja värskenda.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Nõustu märgusega sellisena: tingimus jääb andmetesse, märkides see ülevaatatud ja acceptableks. Ridad ei muudeta.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskad — kustuta ka kogu selle allolev alatsaar. Ilma sellega keelatakse rea prune, millel on veel aktiivseid lapsi.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Soovitatud vanemad",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Aktiivsete lapsed summa. Kokku liidab otseselt alluvate lapsed rahvastiku.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} ellujääja ühendatud",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Kinnitamiseks trüki slug{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Miks see parandus?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop rastri summa. Summeerib riigi rahvastikurastri (kogu ISO summa)."
 }

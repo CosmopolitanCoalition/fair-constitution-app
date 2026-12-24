@@ -61,7 +61,7 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
                 :aria-expanded="String(!collapsed)"
                 :title="collapsed ? t('c_shell_components.background_jobs_widget.show', 'Show background jobs') : t('c_shell_components.background_jobs_widget.hide', 'Hide background jobs')">
             <span class="bgjobs-dot" aria-hidden="true"></span>
-            <span>{{ streams.length === 1 ? t('c_shell_components.background_jobs_widget.count_one', { count: streams.length }) : t('c_shell_components.background_jobs_widget.count_other', { count: streams.length }) }}</span>
+            <span>{{ t('c_shell_components.background_jobs_widget.count_n', { count: streams.length }, streams.length) }}</span>
             <span class="bgjobs-chev" aria-hidden="true">{{ collapsed ? '▸' : '▾' }}</span>
         </button>
         <ul v-if="!collapsed" class="bgjobs-list">

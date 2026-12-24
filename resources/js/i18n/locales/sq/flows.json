@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "ndryjshe arkivohet",
   "else_certified_c2735a3c": "ndryjshe certifikohet",
   "else_failed_5cab959c": "ndryjshe dështon",
-  "else_proceeds_8da2ed76": "ndryjshe → vazhdon",
   "emergency_powers_judicial_review_0ed7af58": "Rishikimi gjyqësor i kompetencave të emergjencës",
   "emergency_powers_lifecycle_504dddf3": "Cikli i jetës së kompetencave të emergjencës",
   "emergency_powers_review_initiated_ee0c0ca9": "U nis rishikimi i kompetencave të emergjencës",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "RREGA A — legjislativi modifikon/heq brenda afatit",
   "path_a_modify_remove_offending_law_withi_7201664a": "RREGA A: modifikoni/hiqni ligjin shkelës brenda afatit",
   "path_b_supermajority_override_within_vet_40015fd2": "RREGA B: tejkalim i vetos me shumicë të cilësuar brenda afatit vetoje",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "RREGA B — tejkalim i vetos me shumicë të cilësuar brenda afatit vetoje",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "RREGA C: asnjëra nuk ndodh deri në mbylljen e afatit → gjyqësore aplikon korrigjimin gjyqësor direkt",
   "path_c_window_closes_without_action_6683a8eb": "RREGA C — afati mbyllet pa veprim",
   "peer_discovery_border_settlement_a223500b": "Zbulimi i bashkëkryqit dhe marrëveshje kufitare",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Gjithë legjislativi voton kryesuesin + zëvendësit sipas komisionit",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "fituesi → R-10 caktohet, politikisht neutral, voton vetëm në rast barazimi",
   "winners_accept_seats_oath_4b311537": "Fituesit pranojnë vendet / betimin",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "tërhequr → hequr nga pool/fletë votimi",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Vendet e bordit të zgjedhura nga punëtorët shtohen në shkallë uniforme për paritet; zgjedhja e kryesuesit të përbashkët aktivizohet në ndryshimin e përbërjes",
   "worker_elected_seats_via_stv_2c01733e": "Vendet e zgjedhura nga punëtorët përmes STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Numri i punëtorëve kalon minimumin (100) / pikat e interpolimit / maksimumin e paritetit (2000)"

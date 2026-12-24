@@ -115,8 +115,6 @@
   "ui.about_fallback": "د دې سکرین لپاره یو لنډ لارښود.",
   "ui.after_this": "→ له دې وروسته: {step}",
   "ui.all_tracks": "ټول لارې",
-  "ui.also_part_many": "همدارنګه د {count} نورو پروسو برخه",
-  "ui.also_part_one": "همدارنګه د {count} بلې پروسې برخه",
   "ui.back_to_learn": "زده کړئ",
   "ui.before_this": "← له دې وړاندې: {step}",
   "ui.check_heading": "خپل پوهش وګورئ",

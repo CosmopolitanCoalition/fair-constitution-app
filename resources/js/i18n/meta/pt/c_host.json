@@ -8,14 +8,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "active_operator_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "active_operator_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "advanced": {
     "status": "machine",
     "provider": "ollama"
@@ -48,15 +40,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "coaffected_peer_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "coaffected_peer_none": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "coaffected_peer_one": {
     "status": "machine",
     "provider": "ollama"
   },

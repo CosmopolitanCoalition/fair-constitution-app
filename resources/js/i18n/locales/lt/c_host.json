@@ -1,8 +1,6 @@
 {
   "about_after": "komandos spausdinimo, ta pati rolė ir kanalų būsenos, kuriomis valdo valdyba, bei tie patys trys sutikimo matuokliai, kurie reguliuoja kiekvieną galimybės suteikimą ir atnaujinimą. Autoritetas čia visada reiškia faktą apie vietą — kuri mazga turi jurisdikcijos pagrindinę kopiją — niekada ne mazgo rangą.",
   "about_before": "Ši konsolė yra mazgo tinklo paslaugų skaitymo paviršius — tie patys šлюzai, kuriuos",
-  "active_operator_many": "aktyvūs operatoriai valdyboje.",
-  "active_operator_one": "aktyvus operatorius valdyboje.",
   "advanced": "Kengia",
   "applies_now": "Taikoma dabar",
   "capability_summary": "Galimybės būsena",
@@ -11,9 +9,7 @@
   "channels_heading": "Devynių galimybių kanalai",
   "cli_gloss": "Viskas šioje konsolėje taip pat yra komanda. Tai operatorių plano veiksmažodžiai, kuriais konsolė yra apgaubta.",
   "cli_heading": "CLI užuominos",
-  "coaffected_peer_many": "susiję bendrauriavimo mazgai turi sutikti (vienbalsiai).",
   "coaffected_peer_none": "Nėra susijusių bendrauriavimo mazgų — Matuoklis C automatiškai patvirtina.",
-  "coaffected_peer_one": "susijęs bendrauriavimo mazgas turi sutikti (vienbalsiai).",
   "col.channel": "Kanalas",
   "col.consent": "Sutikimas",
   "col.state": "Būsena",

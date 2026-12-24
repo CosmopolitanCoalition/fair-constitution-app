@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Neplatné přechody jsou zamítnuty před potvrzením; kompletní historie s detekcí manipulace · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Poslední záznamy",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Nejnovější nejprve · uloženo jako UTC, zobrazeno jako UTC.",
-  "system_auditchain.page_of_entr": "Strana {current_page} z {last_page} · {total} záznam{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Znovu vypočítá všechny hashe článků {count} proti hlavě.",
   "system_auditchain.rejections_are_appended_too": "Zamítnutí jsou rovněž připojována",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Řetězec je prázdný — zatím žádné podání.",

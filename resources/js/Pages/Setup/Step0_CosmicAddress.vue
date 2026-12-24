@@ -50,8 +50,8 @@ const electionCycleText = computed(() => {
     const seconds = timeScaleSeconds.value * 5
     if (seconds < 60) return t('c_setup.step0_cosmic_address.cycle_seconds', { n: seconds })
     if (seconds < 3600) return t('c_setup.step0_cosmic_address.cycle_minutes', { n: Math.round(seconds / 60) })
-    if (seconds < 86400) return t('c_setup.step0_cosmic_address.cycle_hours', { n: Math.round(seconds / 3600) })
-    if (seconds < 604800) return t('c_setup.step0_cosmic_address.cycle_days', { n: Math.round(seconds / 86400) })
+    if (seconds < 86400) return t('c_setup.step0_cosmic_address.cycle_hours_n', { n: Math.round(seconds / 3600) }, Math.round(seconds / 3600))
+    if (seconds < 604800) return t('c_setup.step0_cosmic_address.cycle_days_n', { n: Math.round(seconds / 86400) }, Math.round(seconds / 86400))
     return t('c_setup.step0_cosmic_address.cycle_years', { n: (seconds / 31536000).toFixed(1) })
 })
 

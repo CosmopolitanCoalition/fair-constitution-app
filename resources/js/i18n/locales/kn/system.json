@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "ಅಮಾನ್ಯ ಸ್ಥಿತ್ಯಂತರಗಳನ್ನು ಕಮಿಟ್ ಮಾಡುವ ಮೊದಲೇ ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ; ಸಂಪೂರ್ಣ ಟ್ಯಾಂಪರ್-ಎವಿಡೆಂಟ್ ಇತಿಹಾಸ · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "ಇತ್ತೀಚಿನ ನಮೂದುಗಳು",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "ಹೊಸತಾದವು ಮೊದಲು · UTC ಆಗಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ, UTC ಆಗಿ ತೋರಿಸಲಾಗಿದೆ.",
-  "system_auditchain.page_of_entr": "ಪುಟ {current_page} of {last_page} · {total} ನಮೂದು{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "ಎಲ್ಲಾ {count} ಲಿಂಕ್ ಹ್ಯಾಶ್‌ಗಳನ್ನು ಹೆಡ್ ವಿರುದ್ಧ ಮರುಲೆಕ್ಕಾಚಾರ ಮಾಡುತ್ತದೆ.",
   "system_auditchain.rejections_are_appended_too": "ತಿರಸ್ಕಾರಗಳನ್ನು ಸಹ ಸೇರಿಸಲಾಗುತ್ತದೆ",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "ಚೈನ್ ಖಾಲಿಯಾಗಿದೆ — ಇನ್ನೂ ಯಾವುದೇ ಫೈಲಿಂಗ್‌ಗಳಿಲ್ಲ.",

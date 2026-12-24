@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "بازشماری معکوس یک جایگزین تعیین می‌کند. هیئت مدیره انتخابات تأیید می‌کند، برنده با سوگند در کرسی می‌نشیند (F-LEG-001) و تناسب کمیته‌ها مجدداً بررسی می‌شود.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "کرسی‌های خالی پر شده توسط بازشماری معکوس برگه‌های رأی قبلی · Art. II §5 · موتور بازشماری معکوس — مقاوم",
   "elections_vacancycountback.vacancy_declaration": "اعلام کرسی خالی {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ماشین وضعیت کرسی خالی",
-  "elections_vacancycountback.winner_found": "برنده یافت شد{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ماشین وضعیت کرسی خالی"
 }

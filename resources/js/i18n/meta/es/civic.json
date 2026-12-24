@@ -141,11 +141,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "civic_home.residency_verified_you_are_associated_at_n": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The last token is the plural ending \"s\", which gave \"nivels\"; \"capa\" takes it correctly."
-  },
   "civic_home.say_where_you_live": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -386,10 +381,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "civic_matrixcommons.no_messages_yet": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "civic_matrixcommons.post_to_the_live_commons": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -406,10 +397,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "civic_matrixcommons.this_jurisdiction_has_no_live_room_yet_it_": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "civic_matrixcommons.you_have_no_residency_association_yet_conf": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -423,10 +410,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "civic_myrecord.append_only_hash_chained_shown_in_your_tim": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_myrecord.association_record_entr": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -511,10 +494,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "civic_myrecord.page_of_entr": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "civic_myrecord.participation_is_public_ballot_choices_are": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -537,10 +516,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "civic_myrecord.records_are_translated_per_your_selection": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_myrecord.right_now_ballot_cast_on_your_record_your_": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1171,11 +1146,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "civic_residency.qualifying_ping_day_recorded_inside_this_b": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"días con señal registrado\" had a wrong number, and \"qualifying\" was missing."
-  },
   "civic_residency.record_ping": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1189,10 +1159,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "civic_residency.residency_verified_all_associations_rights": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_residency.residency_verified_you_are_associated_with": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

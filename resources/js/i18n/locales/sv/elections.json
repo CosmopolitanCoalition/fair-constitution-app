@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Återräkningen ger en ersättare. Valstyrelsen intygar, vinnaren tillträder sin plats genom ed (F-LEG-001), och utskottens proportionalitet kontrolleras på nytt.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Lediga platser fylls genom återräkning av tidigare valsedlar · Art. II §5 · återräkningsmotor — härdad",
   "elections_vacancycountback.vacancy_declaration": "Deklaration om ledig plats {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Tillståndsmaskin för ledig plats",
-  "elections_vacancycountback.winner_found": "Vinnare hittad{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Tillståndsmaskin för ledig plats"
 }

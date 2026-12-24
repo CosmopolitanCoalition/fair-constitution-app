@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "CLK-13 न्यूनतम से कम {n} कर्मचारी",
   "department_card.codet_parity": "समानता",
   "department_card.codet_parity_cite": "{n} कर्मचारी · कर्मचारी सीटें मालिक की सीटों के बराबर · CLK-14",
-  "department_card.codet_scaling": "{n} कर्मचारी सीट{s} · स्केलिंग",
   "department_card.codet_scaling_cite": "CLK-13 न्यूनतम से अधिक {n} कर्मचारी",
   "department_card.oversees": "निगरानी करता है:",
   "department_card.report_due_soon": "रिपोर्ट {date} तक देय है",

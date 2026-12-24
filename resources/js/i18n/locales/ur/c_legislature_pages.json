@@ -247,7 +247,6 @@
   "districts.confirm_activate": "کیا \"{name}\" کو سرکاری تقسیم کے طور پر فعال کیا جائے؟",
   "districts.confirm_delete_drawn": "کیا بنایا گیا حلقہ {name} حذف کیا جائے؟ اس کا رقبہ باقیات میں واپس چلا جائے گا۔",
   "districts.confirm_disband": "تخلیہ کی تصدیق کریں",
-  "districts.confirm_undo": "کیا {label} واپس لیا جائے؟ اس سے {n} حلقہ{plural} حذف ہو جائے گا۔",
   "districts.constitutional_contiguity": "آئینی تسلسل",
   "districts.constitutional_flags": "آئینی جھنڈے",
   "districts.contig_no": "✗ غیر مسلسل",

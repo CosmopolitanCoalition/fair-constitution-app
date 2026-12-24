@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "अन्यथा संग्रहीत",
   "else_certified_c2735a3c": "अन्यथा प्रमाणित",
   "else_failed_5cab959c": "अन्यथा विफल",
-  "else_proceeds_8da2ed76": "अन्यथा → आगे बढ़ें",
   "emergency_powers_judicial_review_0ed7af58": "आपातकालीन शक्ति न्यायिक समीक्षा",
   "emergency_powers_lifecycle_504dddf3": "आपातकालीन शक्ति जीवनचक्र",
   "emergency_powers_review_initiated_ee0c0ca9": "आपातकालीन शक्ति समीक्षा शुरू की गई",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "पथ A — विधायिका समय सीमा के भीतर संशोधित/हटाती है",
   "path_a_modify_remove_offending_law_withi_7201664a": "पथ A: समय सीमा के भीतर आपत्तिजनक कानून को संशोधित/हटाएं",
   "path_b_supermajority_override_within_vet_40015fd2": "पथ B: वीटो अवधि के भीतर विशेष बहुमत ओवरराइड",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "पथ B — वीटो अवधि के भीतर विशेष बहुमत ओवरराइड",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "पथ C: अवधि समाप्त होने तक कुछ नहीं होता → न्यायपालिका सीधे अपना उपचार लागू करती है",
   "path_c_window_closes_without_action_6683a8eb": "पथ C — बिना किसी कार्रवाई के अवधि समाप्त",
   "peer_discovery_border_settlement_a223500b": "पियर डिस्कवरी और सीमा-निपटान",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "पूरी विधायिका प्रति समिति अध्यक्ष + वैकल्पिक(ों) को वोट देती है",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "विजेता → R-10 नियुक्त, राजनीतिक रूप से तटस्थ, केवल टाई होने पर वोट देता है",
   "winners_accept_seats_oath_4b311537": "विजेता सीट / शपथ स्वीकार करते हैं",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "वापस लिया गया → पूल/मतपत्र से हटाया गया",
   "worker_elected_board_seats_added_on_unif_d2e01182": "समान पैमाने पर समानता के लिए कार्यकर्ता-निर्वाचित बोर्ड सीटें जोड़ी गईं; संरचना परिवर्तन पर संयुक्त अध्यक्ष चुनाव शुरू",
   "worker_elected_seats_via_stv_2c01733e": "STV के माध्यम से कार्यकर्ता-निर्वाचित सीटें",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "कार्यकर्ता संख्या न्यूनतम (100) / इंटरपोलेशन बिंदु / समानता अधिकतम (2000) को पार करती है"

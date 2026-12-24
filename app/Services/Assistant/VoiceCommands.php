@@ -921,6 +921,10 @@ class VoiceCommands
         $at = Cache::get('jarvis:mail:'.$uid);
         // The message is looked up again with its owner, so a place in the list never reaches another person's mail.
         $m = $at ? DB::table('mail_messages')->where('id', $at['id'])->where('user_id', $uid)->whereNull('deleted_at')->first() : null;
+        // "Contesta" answers the phone and a letter in Spanish. With no letter read to the person, the words of the phone go on to the call.
+        if (! $m && $reply === '' && $this->lex()->is('call_answer', $t)) {
+            return null;
+        }
         if (! $m) {
             return __('Say read my mail first.');
         }

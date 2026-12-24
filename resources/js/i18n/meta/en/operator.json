@@ -6,13 +6,6 @@
     "line": 303,
     "status": "source"
   },
-  "operator_console.active_operator_on_the_board": {
-    "source_hash": "5570596da8eb3a690a808c21e61050eb8dccd9fcb6fb4b6354c38748ad19fad8",
-    "shape": "template",
-    "file": "Pages/Operator/Console.vue",
-    "line": 386,
-    "status": "source"
-  },
   "operator_console.acts_under_a_peer_s_own_zone_every_co_affe": {
     "source_hash": "29ab1220709f4115b70644b3a36bcdb6530eda2d5803e33a3744686d3c32617d",
     "shape": "attr:title",
@@ -39,13 +32,6 @@
     "shape": "template",
     "file": "Pages/Operator/Console.vue",
     "line": 435,
-    "status": "source"
-  },
-  "operator_console.co_affected_peer_must_consent_unanimity": {
-    "source_hash": "877318ec40c74c1a7480b581f66a78589c2173e41772a4cc76e38288ca5d26e8",
-    "shape": "template",
-    "file": "Pages/Operator/Console.vue",
-    "line": 391,
     "status": "source"
   },
   "operator_console.each_open_proposal_shows_its_meters_kind_b": {
@@ -109,13 +95,6 @@
     "shape": "template",
     "file": "Pages/Operator/Console.vue",
     "line": 363,
-    "status": "source"
-  },
-  "operator_console.node_readiness_readiness_checks": {
-    "source_hash": "b6da8ab1e81f493c49e45a6d6c9e56af3abceb5cd324e112f700011f00547b30",
-    "shape": "template",
-    "file": "Pages/Operator/Console.vue",
-    "line": 203,
     "status": "source"
   },
   "operator_console.not_in_play": {
@@ -405,13 +384,6 @@
     "line": 62,
     "status": "source"
   },
-  "operator_home.peers_sync_at_a_glance_trusted_of_peer_las": {
-    "source_hash": "f8c617ab1b914d864817944615064717e35e7719ef1ccafa748814d94217befc",
-    "shape": "template",
-    "file": "Pages/Operator/Home.vue",
-    "line": 181,
-    "status": "source"
-  },
   "operator_home.places_in_the_record": {
     "source_hash": "36425586ea2377aeb5afcb623cf4e620f4ef2ec183a985aab995760f5b872824",
     "shape": "attr:label",
@@ -508,13 +480,6 @@
     "shape": "template",
     "file": "Pages/Operator/Home.vue",
     "line": 166,
-    "status": "source"
-  },
-  "operator_home.this_node_holds_the_home_copy_of_place_aut": {
-    "source_hash": "df26af05d1dd73017d622fec384e046a3a67253677dfdefb5b4ca7217673a802",
-    "shape": "template",
-    "file": "Pages/Operator/Home.vue",
-    "line": 229,
     "status": "source"
   },
   "operator_home.versions_upgrades": {
@@ -1411,13 +1376,6 @@
     "shape": "template",
     "file": "Pages/Operator/Roles.vue",
     "line": 569,
-    "status": "source"
-  },
-  "operator_roles.off_the_constitutional_plane_running_a_nod": {
-    "source_hash": "42d176cf69fcc61f3b770ce5a5639fe6e7468ed9c362f093bab1d82ffe26bf4d",
-    "shape": "template",
-    "file": "Pages/Operator/Roles.vue",
-    "line": 228,
     "status": "source"
   },
   "operator_roles.on_this_box": {

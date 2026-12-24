@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "иначе — архивировано",
   "else_certified_c2735a3c": "иначе — сертифицировано",
   "else_failed_5cab959c": "иначе — отклонено",
-  "else_proceeds_8da2ed76": "иначе → переход к следующему этапу",
   "emergency_powers_judicial_review_0ed7af58": "Судебный пересмотр чрезвычайных полномочий",
   "emergency_powers_lifecycle_504dddf3": "Жизненный цикл чрезвычайных полномочий",
   "emergency_powers_review_initiated_ee0c0ca9": "Инициирован пересмотр чрезвычайных полномочий",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ПУТЬ А — законодательный орган изменяет/удаляет в установленный срок",
   "path_a_modify_remove_offending_law_withi_7201664a": "ПУТЬ А: изменить/удалить нарушающий закон в установленный срок",
   "path_b_supermajority_override_within_vet_40015fd2": "ПУТЬ Б: преодоление вето квалифицированным большинством в срок вето",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ПУТЬ Б — преодоление вето квалифицированным большинством в срок вето",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ПУТЬ В: ни одно из действий не совершено до закрытия срока → судебная власть применяет судебное исправление напрямую",
   "path_c_window_closes_without_action_6683a8eb": "ПУТЬ В — срок закрыт без действий",
   "peer_discovery_border_settlement_a223500b": "Поиск равных и пограничное соглашение",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Весь законодательный орган выбирает председателя + заместителя(ей) по комитету",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "победитель → R-10 занимает место, политически нейтрален, голосует только при равенстве голосов",
   "winners_accept_seats_oath_4b311537": "Победители принимают места / приносят присягу",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "отозван → удален из пула/бюллетеня",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Места в правлении, выбираемые работниками, добавляются по единой шкале до достижения паритета; выборы совместного председателя инициируются при изменении состава",
   "worker_elected_seats_via_stv_2c01733e": "Места, выбираемые работниками, через STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Численность работников превышает минимум (100) / точки интерполяции / максимум паритета (2000)"

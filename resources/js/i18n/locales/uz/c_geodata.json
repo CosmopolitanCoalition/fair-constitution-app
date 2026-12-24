@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Hali hech qanday tuzatishlar qo'llanilmagan.",
   "geodata_geodataflagqueue.prune": "Kesib tashlash...",
   "geodata_geodataflagqueue.repairs_log": "Tuzatishlar jurnali",
-  "geodata_geodataflagqueue.scan_running": "Skanerlash ishlamoqda{scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} ta {statusFilter} belgilaridan eng jiddiy {length} tasi ko'rsatilmoqda — kategoriya bo'yicha filtrlang yoki navbatni kamaytirib, sahifani yangilang.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Ushbu belgini boricha qabul qilish: holat ma'lumotlarda qoladi, ko'rib chiqilgan va maqbul deb qayd etiladi. Hech qanday qatorlar o'zgarmaydi.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskad — uning ostidagi butun quyi daraxtni ham o'chiradi. Busiz, hali faol farzandlari bor qatorni kesib tashlash rad etiladi.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Tavsiya etilgan ota elementlar",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Faol farzandlar yig'indisi. Bevosita farzandlarning aholi sonini hisoblaydi.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} omon qolgan birlashtirib yuborildi",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Tasdiqlash uchun slugni yozing{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Nima uchun ushbu tuzatish?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop rastr jami. Mamlakatning aholi rastrini (butun ISO jami) hisoblaydi."
 }

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Bu ekran üçün qısa bələdçi.",
   "ui.after_this": "→ bundan sonra: {step}",
   "ui.all_tracks": "Bütün yollar",
-  "ui.also_part_many": "Həmçinin {count} digər proseslərinin hissəsidir",
-  "ui.also_part_one": "Həmçinin {count} digər prosesinin hissəsidir",
   "ui.back_to_learn": "Öyrən",
   "ui.before_this": "← bundan əvvəl: {step}",
   "ui.check_heading": "Başa düşülməsini yoxlayın",

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Attivare \"{name}\" come ripartizione ufficiale?",
   "districts.confirm_delete_drawn": "Eliminare il collegio tracciato {name}? La sua area tornerà al residuo.",
   "districts.confirm_disband": "Conferma scioglimento",
-  "districts.confirm_undo": "Annulla {label}? Questo elimina {n} collegio{plural}.",
   "districts.constitutional_contiguity": "Contiguità costituzionale",
   "districts.constitutional_flags": "Indicatori costituzionali",
   "districts.contig_no": "✗ Non contig",

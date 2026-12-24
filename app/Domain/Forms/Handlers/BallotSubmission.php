@@ -203,9 +203,7 @@ class BallotSubmission implements FormHandler
         // voter's id, so a candidacy id here would keep a part of the voter's ranking.
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
-                count($unknown) === 1
-                    ? __('Rankings may only reference finalist or validated (write-in) candidacies of this race; :count entry does not.', ['count' => count($unknown)])
-                    : __('Rankings may only reference finalist or validated (write-in) candidacies of this race; :count entries do not.', ['count' => count($unknown)]),
+                trans_choice('{1} Rankings may only reference finalist or validated (write-in) candidacies of this race; :count entry does not.|[2,*] Rankings may only reference finalist or validated (write-in) candidacies of this race; :count entries do not.', count($unknown), ['count' => count($unknown)]),
                 'CGA Forms Catalog (F-IND-007)'
             );
         }

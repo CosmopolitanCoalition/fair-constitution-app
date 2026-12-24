@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} работници под минимумот од CLK-13",
   "department_card.codet_parity": "паритет",
   "department_card.codet_parity_cite": "{n} работници · местата за работници се еднакви со местата за сопственици · CLK-14",
-  "department_card.codet_scaling": "{n} работничко место{s} · скалирање",
   "department_card.codet_scaling_cite": "{n} работници над минимумот од CLK-13",
   "department_card.oversees": "надгледа:",
   "department_card.report_due_soon": "извештај до {date}",

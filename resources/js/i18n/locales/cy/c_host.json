@@ -1,8 +1,6 @@
 {
   "about_after": "argymhellion gorchymyn, yr un cyffredinion a chyflwr honeglau y mae'r bwrdd rolau yn gweithredu arnynt, a'r un tair mesur consens llywodraethu pob grant a diwygyn gallu. Awdurdodaeth yma yw ffaith am le—pa nod sy'n dal copi cartref awdurdodaeth—nid gradd nod.",
   "about_before": "Mae'r consol hwn yn wyneb darllen dros wasanaethau mesg y nod—yr unlyg a'r",
-  "active_operator_many": "operatoriaid actif ar y bwrdd.",
-  "active_operator_one": "operator actif ar y bwrdd.",
   "advanced": "Hefydol",
   "applies_now": "Yn gweithredu nawr",
   "capability_summary": "Statws gallu",
@@ -11,9 +9,7 @@
   "channels_heading": "Y naw honnegl gallu",
   "cli_gloss": "Mae popeth ar y consol hwn hefyd yn gorchymyn. Dyma ferbau'r plan operator y mae'r consol yn eu lapio.",
   "cli_heading": "Hysbysion CLI",
-  "coaffected_peer_many": "rhaid i gymryd co-effectid consensu (unanimedd).",
   "coaffected_peer_none": "Dim cymryd co-effectid — mae Mesur C yn pasio'n awtomatig.",
-  "coaffected_peer_one": "rhaid i gymryd co-effectid consensu (unanimedd).",
   "col.channel": "Honnegl",
   "col.consent": "Consens",
   "col.state": "Cyflwr",

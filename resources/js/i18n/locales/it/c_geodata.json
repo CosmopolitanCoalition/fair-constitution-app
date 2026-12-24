@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Nessun ripristino ancora applicato.",
   "geodata_geodataflagqueue.prune": "Potatura…",
   "geodata_geodataflagqueue.repairs_log": "Registro ripristini",
-  "geodata_geodataflagqueue.scan_running": "Scansione in corso{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Mostrate le {length} più gravi di {flagsTotal} segnalazioni {statusFilter} — filtra per categoria, oppure svuota la coda e aggiorna.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Accetta questa segnalazione così com'è: la condizione resta nei dati, registrata come revisionata e accettabile. Nessuna riga viene modificata.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Cascata — elimina anche l'intero sottalbero sottostante. Senza questa opzione, la potatura di una riga che ha ancora figli attivi viene rifiutata.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Genitori suggeriti",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Somma dei figli attivi Somma le popolazioni dei figli diretti.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} sopravvissuto accorpato",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Digita lo slug per confermare{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Perché questo ripristino?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Totale raster WorldPop Somma il raster della popolazione del paese (totale ISO completo)."
 }

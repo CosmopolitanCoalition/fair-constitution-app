@@ -1,8 +1,6 @@
 {
   "about_after": "la commande affiche les mêmes rôles et états de canaux sur lesquels le conseil d'administration agit, ainsi que les trois compteurs de consentement qui régissent chaque octroi et mise à niveau de capacité. L'autorité désigne ici un fait lié à un lieu — quel nœud détient la copie principale d'une collectivité — et jamais un rang de nœud.",
   "about_before": "Cette console est l'interface de lecture des services de maillage du nœud — les mêmes portes que",
-  "active_operator_many": "opérateurs actifs du conseil d'administration.",
-  "active_operator_one": "opérateur actif du conseil d'administration.",
   "advanced": "Avancé",
   "applies_now": "S'applique maintenant",
   "capability_summary": "État de la capacité",
@@ -11,9 +9,7 @@
   "channels_heading": "Les neuf canaux de capacité",
   "cli_gloss": "Tout élément de cette console est également une commande. Ce sont les verbes du plan opérateur encapsulés par la console.",
   "cli_heading": "Indices CLI",
-  "coaffected_peer_many": "les pairs co-affectés doivent consentir (unanimité).",
   "coaffected_peer_none": "Aucun pair co-affecté — le Compteur C est validé automatiquement.",
-  "coaffected_peer_one": "le pair co-affecté doit consentir (unanimité).",
   "col.channel": "Canal",
   "col.consent": "Consentement",
   "col.state": "État",

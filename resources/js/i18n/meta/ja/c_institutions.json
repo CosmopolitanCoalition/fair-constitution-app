@@ -2890,10 +2890,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "election_detail.seats_across": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "election_detail.seats_in_district": {
     "status": "machine",
     "provider": "ollama"
@@ -2931,10 +2927,6 @@
     "provider": "ollama"
   },
   "executive_home.advisory_heading": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "executive_home.all_departments": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3250,10 +3242,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "judiciary_home.judges_on_bench": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "judiciary_home.lifecycle_before": {
     "status": "machine",
     "provider": "ollama"
@@ -3287,10 +3275,6 @@
     "provider": "ollama"
   },
   "judiciary_home.nomination_heading": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "judiciary_home.nomination_intro": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3523,14 +3507,6 @@
     "provider": "ollama"
   },
   "org_detail.agent_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_detail.application_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_detail.application_other": {
     "status": "machine",
     "provider": "ollama"
   },

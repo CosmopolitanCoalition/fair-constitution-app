@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Активирај го „{name}“ како официјална распредеба?",
   "districts.confirm_delete_drawn": "Избриши ја нацртаната изборна единица {name}? Нејзината површина се враќа во остатокот.",
   "districts.confirm_disband": "Потврди распуштање",
-  "districts.confirm_undo": "Поништи {label}? Ова ја брише {n} изборна единица{plural}.",
   "districts.constitutional_contiguity": "Уставна поврзаност",
   "districts.constitutional_flags": "Уставни ознаки",
   "districts.contig_no": "✗ Неповрзано",

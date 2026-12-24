@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Voice;
 
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantService;
+use App\Services\Flows\Spoken\SpokenLexicon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -21,16 +22,16 @@ use Illuminate\Support\Facades\DB;
  */
 class ApprovalWindow
 {
-    private const YES = '/^(yes|yes please|yeah|yep|sure|ok|okay|do it|yes do it|go ahead|approve|approved|approve it|allow it|yes approve it)$/';
-
-    private const NO = '/^(no|no thanks|nope|dont|do not|dont do it|do not do it|cancel|cancel it|stop|reject|rejected|reject it|deny|deny it|decline|no reject it)$/';
-
-    /** Work row W-0917: true for a plain spoken yes, false for a plain no, null for any other words. */
+    /**
+     * Work row W-0917: true for a plain spoken yes, false for a plain no, null for any other words.
+     * The words are the lists window_yes and window_no of the person's language, whole entries only.
+     */
     public static function yesNo(string $text): ?bool
     {
-        $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]+/', '', strtolower(str_replace("'", '', $text)))));
+        $lex = CommandWords::current();
+        $t = SpokenLexicon::plain($text);
 
-        return preg_match(self::YES, $t) === 1 ? true : (preg_match(self::NO, $t) === 1 ? false : null);
+        return $lex->is('window_yes', $t) ? true : ($lex->is('window_no', $t) ? false : null);
     }
 
     /** The seconds a person has to answer after the question ends. From the settings, kept between 3 and 30. */
@@ -77,9 +78,9 @@ class ApprovalWindow
         if ($w === null) {
             return null;
         }
-        $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]+/', '', strtolower(str_replace("'", '', $text)))));
-        $yes = (bool) preg_match(self::YES, $t);
-        if (! $yes && ! preg_match(self::NO, $t)) {
+        $t = SpokenLexicon::plain($text);
+        $yes = self::yesNo($text);
+        if ($yes === null) {
             return null;
         }
         // Lane sec-injection (W-0657): a yes that repeats words the assistant is still saying is its own voice. It is not an answer.

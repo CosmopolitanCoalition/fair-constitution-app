@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "እስካሁን የተተገበረ ጥገና የለም።",
   "geodata_geodataflagqueue.prune": "ቅልጥፍናን መጨመር (Prune)…",
   "geodata_geodataflagqueue.repairs_log": "የጥገናዎች መዝገብ",
-  "geodata_geodataflagqueue.scan_running": "ፍተሻ እየተከናወነ ነው{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "ከ {flagsTotal} {statusFilter} ባንዲራዎች መካከል {length} በጣም ከባድ የሆኑት ይታያሉ — በዘርፍ ይለዩ፣ ወይም ዝርዝሩን አጠናቅቀው ያድሱ።",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "ይህንን ባንዲራ እንዳለ ይቀበሉ፡ ሁኔታው በመረጃው ውስጥ ይቆያል፣ እንደተገመገመ እና ተቀባይነት እንዳለው ይመዘገባል። ምንም ረድፍ አይቀየርም።",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "ተከታታይ (Cascade) — ከሥሩ ያሉትን ሙሉ ንዑስ ክፍሎችም ያጥፋ። ይህ ካልሆነ፣ አሁንም ንቁ ልጆች ያሉት ረድፍን ማጥፋት አይቻልም።",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "የሚመከሩ ወላጆች",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "የንቁ ንዑስ ክፍሎች ድምር የቀጥታ ንዑስ ክፍሎችን የሕዝብ ብዛት ይደምራል።",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} የተረፈው ተቀላቅሎ ጠፍቷል",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "ለማረጋገጥ ስሉጉን ይጻፉ{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "ይህ ጥገና ለምን አስፈለገ?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "የWorldPop ራስተር ድምር የሀገሪቱን የሕዝብ ብዛት ራስተር (ጠቅላላ-ISO ድምር) ይደምራል።"
 }

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "annars arkiverat",
   "else_certified_c2735a3c": "annars fastställt",
   "else_failed_5cab959c": "annars misslyckat",
-  "else_proceeds_8da2ed76": "annars → fortsätter",
   "emergency_powers_judicial_review_0ed7af58": "Rättslig prövning av nödbefogenheter",
   "emergency_powers_lifecycle_504dddf3": "Nödbefogenheters livscykel",
   "emergency_powers_review_initiated_ee0c0ca9": "Prövning av nödbefogenheter initierad",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "VÄG A — lagstiftande församling ändrar/tar bort inom tidsramen",
   "path_a_modify_remove_offending_law_withi_7201664a": "VÄG A: ändra/ta bort den felaktiga lagen inom tidsramen",
   "path_b_supermajority_override_within_vet_40015fd2": "VÄG B: upphävande av veto med kvalificerad majoritet inom vetofrist",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "VÄG B — upphävande av veto med kvalificerad majoritet inom vetofrist",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "VÄG C: inget av ovanstående sker innan fristen går ut → dömande makt tillämpar rättsmedel direkt",
   "path_c_window_closes_without_action_6683a8eb": "VÄG C — fristen går ut utan åtgärd",
   "peer_discovery_border_settlement_a223500b": "Sökning av jämlikar & gränsuppgörelse",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Hela lagstiftande församling röstar om ordförande + ersättare per utskott",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "vinnare → R-10 tillträder, politiskt neutral, röstar endast vid oavgjorda resultat",
   "winners_accept_seats_oath_4b311537": "Vinnare accepterar platser / ed",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "återkallad → borttagen från pool/valsedel",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Arbetarvalda styrelseplatser läggs till enligt enhetlig skala för paritet; gemensamt val av ordförande utlöses vid ändring av sammansättning",
   "worker_elected_seats_via_stv_2c01733e": "Arbetarvalda platser via STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Antal arbetare överstiger minimum (100) / interpolationspunkter / paritetsmaximum (2000)"

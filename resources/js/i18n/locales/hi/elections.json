@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "काउंटबैक एक प्रतिस्थापन देता है। चुनाव बोर्ड प्रमाणित करता है, विजेता को शपथ (F-LEG-001) द्वारा सीट दी जाती है, और समिति आनुपातिकता की फिर से जांच की जाती है।",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "पिछले मतपत्रों के काउंटबैक द्वारा भरी गई रिक्तियां · Art. II §5 · काउंटबैक इंजन — हार्डनड",
   "elections_vacancycountback.vacancy_declaration": "रिक्ति घोषणा {value}",
-  "elections_vacancycountback.vacancy_state_machine": "रिक्ति स्टेट मशीन",
-  "elections_vacancycountback.winner_found": "विजेता मिल गया{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "रिक्ति स्टेट मशीन"
 }

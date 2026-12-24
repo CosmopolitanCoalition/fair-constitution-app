@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporsionalitas komite dipariksa deui sanggeus diuk · WF-LEG-13",
   "countback.rerun_cite": "Ngajalankeun deui surat sora saméméhna kalayan anggota nu kosong dicopot · Art. II §5 · universal — tanpa filter faksi · STV kalayan kuota Droop — kaku",
   "countback.rerun_source_body": "Mesin nyopot anggota nu kosong sarta neruskeun itungan ti preferensi pamilih salajengna. Ngajalankeun deui ieu sipatna universal — unggal surat sora saméméhna diitung, tanpa filter faksi di mana waé dina prosedurna.",
-  "countback.rerun_source_lead": "Sumber ngajalankeun deui: {label} saméméhna — {total} surat sora sah, {seats} {seatWord}, kuota Droop",
   "countback.rerun_title": "Ngajalankeun deui",
   "countback.resigned": "resign",
   "countback.running": "Ngitung deui keur jalan",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Jadwalkeun pamilihan husus",
   "countback.scheduling": "Nyajadwalkeun…",
   "countback.scheduling_gated": "Nyajadwalkeun muka ngan lamun ngitung deui béak.",
-  "countback.seat_one": "korsi",
-  "countback.seat_other": "korsi",
   "countback.special_date_hint": "Waktu pikeun korsi kosong ieu: {opens} ka {closes} (mimitian pangtelatna {latest} — waktu urutan {days}-poé kudu asup). Mesin nolak tanggal di luar waktu ieu.",
   "countback.special_date_label": "Tanggal pamilihan husus (waktu urutan muka)",
   "countback.special_scheduled": "Pamilihan husus dijadwalkeun — waktu urutan muka {when} (status: {status}). Urutan di handap nyaring tanggal dina waktu ieu.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Waktu ranking geus tutup sarta mesin itungan nu diprotiékasi keur ngitung deui unggal surat sora. Ieu kaca bakal terus diperbaharui nepi ka catetan kaluar.",
   "results.tab_running_title": "Tabulasi — itungan instan keur lumangsung.",
   "results.title": "Hasil — {race}",
-  "results.write_in_note_one": "{names} diasupkeun salaku write-in sarta ditabulasi sarua — transfer ngalir terus kawas nu séjénna.",
-  "results.write_in_note_other": "{names} diasupkeun salaku write-ins sarta ditabulasi sarua — transfer ngalir terus kawas nu séjénna.",
   "results.write_in_tag": "write-in"
 }

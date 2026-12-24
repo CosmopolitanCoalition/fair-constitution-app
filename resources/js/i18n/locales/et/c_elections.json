@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Komisjoni proportsionsust kontrolliti pärast kohaleistumist · WF-LEG-13",
   "countback.rerun_cite": "Eelteiste hääletussedelite uuesti läbikäik ilma vabanenud liikmeks · Art. II §5 · universaalne — ilma fraktsioonifiltriga · STV Droopi kvoodiga — kinnitatud",
   "countback.rerun_source_body": "Süsteem eemaldab vabanenud liikme ja jätkab loendamist valijate järgmiste eelistuste alusel. Läbikäik on universaalne — iga eelnev hääletussedel loetakse, ilma et protseduuri kisi kohas oleks fraktsioonifiltrit.",
-  "countback.rerun_source_lead": "Läbikäigu allikas: eelnevad {label} — {total} kehtvat hääletussedelit, {seats} {seatWord}, Droopi kvoot",
   "countback.rerun_title": "Uuesti läbikäik",
   "countback.resigned": "lahkunud",
   "countback.running": "Tagasilugemine käigu",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Planeeri erivalimised",
   "countback.scheduling": "Planeerimisel…",
   "countback.scheduling_gated": "Planeerimine avaneb ainult juhul, kui tagasilugemine ammendub.",
-  "countback.seat_one": "koht",
-  "countback.seat_other": "kohad",
   "countback.special_date_hint": "Aken selle vaba koha jaoks: {opens} kuni {closes} (hilimine algus {latest} — {days}-päevane reitingaken peab mahuma sisse). Süsteem tõlgib kuupäevad väljaspool akent ära.",
   "countback.special_date_label": "Erivalimiste kuupäev (reitingaken avaneb)",
   "countback.special_scheduled": "Erivalimised planeeritud — reitingaken avaneb {when} (staatus: {status}). Allpool olev järjestus täpsustab kuupäevi akna sees.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Edastatud tähtaeg on läbi ja kaitstud loendusmootor arvutab kõik hääletussedelid uuesti. See lehekk refreshib end kuni registri kinnitamiseni.",
   "results.tab_running_title": "Tabuleerimine — toimub kiirlugemine.",
   "results.title": "Tulemused — {race}",
-  "results.write_in_note_one": "{names} sisestati kirjalikuna ja tabuleeriti samamoodi — edastamised liiguvad edasi nagu kõik teised.",
-  "results.write_in_note_other": "{names} sisestati kirjalikuna ja tabuleeriti samamoodi — edastamised liiguvad edasi nagu kõik teised.",
   "results.write_in_tag": "kirjalik kandidaat"
 }

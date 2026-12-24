@@ -115,8 +115,6 @@
   "ui.about_fallback": "এই স্ক্রিনের একটি দ্রুত নির্দেশিকা।",
   "ui.after_this": "→ এর পরে: {step}",
   "ui.all_tracks": "সবগুলো ট্র্যাক",
-  "ui.also_part_many": "এছাড়াও {count} এর অন্যান্য প্রক্রিয়ার অংশ",
-  "ui.also_part_one": "এছাড়াও {count} এর অন্য প্রক্রিয়ার অংশ",
   "ui.back_to_learn": "শিখুন",
   "ui.before_this": "← এর আগে: {step}",
   "ui.check_heading": "আপনার বোঝাপড়া যাচাই করুন",

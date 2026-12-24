@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "inklawse arkivjat",
   "else_certified_c2735a3c": "inklawse ċertifikat",
   "else_failed_5cab959c": "inklawse fallut",
-  "else_proceeds_8da2ed76": "inklawse → proċedi",
   "emergency_powers_judicial_review_0ed7af58": "Reviżjoni Ġudizjarja tas-Setgħat ta' Emerġenza",
   "emergency_powers_lifecycle_504dddf3": "Ċiklu ta' Vita tas-Setgħat ta' Emerġenza",
   "emergency_powers_review_initiated_ee0c0ca9": "Reviżjoni tas-setgħat ta' emerġenza bdiet",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "TRIĊĊA A — leġiżlatura timodifika/tneħħi fi żmien il-perjodu",
   "path_a_modify_remove_offending_law_withi_7201664a": "TRIĊĊA A: imodifika/tneħħi liġi offenziva fi żmien il-perjodu",
   "path_b_supermajority_override_within_vet_40015fd2": "TRIĊĊA B: tħassir tal-veto b'maġġoranza kwalifikata fi żmien il-perjodu tal-veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "TRIĊĊYA B — tħassir tal-veto b'maġġoranza kwalifikata fi żmien il-perjodu tal-veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "TRIĊĊA C: xejn ma jseħħ qabel it-tmiem tal-perjodu → ġudikatura tapplika r-rimedju tagħha direttament",
   "path_c_window_closes_without_action_6683a8eb": "TRIĊĊA C — il-perjodu jintemm mingħajr azzjoni",
   "peer_discovery_border_settlement_a223500b": "Skoperta ta' Pari u Ftehim tal-Fruntiera",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Leġiżlatura kollha tivvota għall-chairperson + alternativi għal kull kumitat",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "rebaħ → R-10 imimma f'siġġu, newtrali politikament, jivvota biss f'każ ta' pingieq",
   "winners_accept_seats_oath_4b311537": "Ir-rebaħa jaċċettaw is-siġġijiet / taħliifa",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "irtirat → imneħħi mill-pool/karta tal-vot",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Siġġijiet tal-bord elettil mill-ħaddiema żżideti b'skala uniformi għall-parità; elezzjoni konġunta għall-chair ttrijġerata meta tinbidel il-kompożizzjoni",
   "worker_elected_seats_via_stv_2c01733e": "Siġġijiet elettil mill-ħaddiema permezz ta' STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Il-numru tal-ħaddiema jgħaddi l-minimu (100) / punti ta' interpolazzjoni / massimu tal-parità (2000)"

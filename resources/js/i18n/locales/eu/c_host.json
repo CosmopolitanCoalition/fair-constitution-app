@@ -1,8 +1,6 @@
 {
   "about_after": "komandoak inprimatzen ditu, administrazio-kontseiluak kudeatzen dituen rola eta kanal egoerak, eta gaitasun bakoitzaren ematea eta eguneratzea gobernatzen duten hiru adospen-neurriak. Hemen, aginteak beti leku baten inguruko datua esan nahi du —zein nodoak duen jurisdikzioaren kopia nagusia—, inoiz ez nodoen maila bat.",
   "about_before": "Konsola honek nodoaren sare-zerbitzuen irakurren azaldua eskaintzen du —berdinak dira",
-  "active_operator_many": "administrazio-kontseiluko operatore aktiboak.",
-  "active_operator_one": "administrazio-kontseiluko operatore aktibo bat.",
   "advanced": "Aurreratua",
   "applies_now": "Orain aplikatzen da",
   "capability_summary": "Gaitasunaren egoera",
@@ -11,9 +9,7 @@
   "channels_heading": "Bederatzi gaitasun-kanalak",
   "cli_gloss": "Konsola honetako guztia komandoa ere bada. Konsolak biltzen dituen operatore-planeko verboak dira.",
   "cli_heading": "CLI aholkuak",
-  "coaffected_peer_many": "eragintutako kideek ados egon behar dute (unanimitatea).",
   "coaffected_peer_none": "Ez da eragintutako kideik —C-neurriak automatikoki onartzen da.",
-  "coaffected_peer_one": "eragintutako kideak ados egon behar du (unanimitatea).",
   "col.channel": "Kanalak",
   "col.consent": "Adospen",
   "col.state": "Egoera",

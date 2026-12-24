@@ -254,7 +254,6 @@
   "districts.confirm_activate": "Activate \"{name}\" as the official apportionment?",
   "districts.confirm_delete_drawn": "Delete drawn district {name}? Its area returns to the remainder.",
   "districts.confirm_disband": "Confirm disband",
-  "districts.confirm_undo": "Undo {label}? This deletes {n} district{plural}.",
   "districts.confirm_undo_n": "Undo {label}? This deletes {n} district. | Undo {label}? This deletes {n} districts.",
   "districts.constitutional_contiguity": "Constitutional Contiguity",
   "districts.constitutional_flags": "Constitutional Flags",

@@ -1325,9 +1325,5 @@
   "elections_vacancycountback.vacancy_state_machine": {
     "status": "machine",
     "provider": "ollama"
-  },
-  "elections_vacancycountback.winner_found": {
-    "status": "machine",
-    "provider": "ollama"
   }
 }

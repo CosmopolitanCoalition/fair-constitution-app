@@ -115,8 +115,6 @@
   "ui.about_fallback": "Një udhëzues i shpejtë për këtë ekran.",
   "ui.after_this": "→ pas kësaj: {step}",
   "ui.all_tracks": "Të gjitha gjurmët",
-  "ui.also_part_many": "Gjithashtu pjesë e proceseve të tjera të {count}",
-  "ui.also_part_one": "Gjithashtu pjesë e procesit tjetër të {count}",
   "ui.back_to_learn": "Mëso",
   "ui.before_this": "← përpara kësaj: {step}",
   "ui.check_heading": "Kontrolloni kuptimin tuaj",

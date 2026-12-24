@@ -82,6 +82,18 @@ final class SpokenLexicon
     /** @var list<array{0: string, 1: string}> [anchored pattern, kind] */
     private array $marks = [];
 
+    /**
+     * The words the room voice loop answers by itself, with no request to the node: the lists
+     * spoken_words_loop_<kind> of c_flow. dictate_end is read at the end of a sentence. Served as "loop".
+     */
+    public const LOOP_WORDS = ['cancel', 'learn', 'dictate', 'dictate_end', 'time', 'date'];
+
+    /** The steps of a live workout that need no wake word: the lists SpokenWorkout reads, in c_spoken. Served as "loop", "workout". */
+    private const WORKOUT = ['workout_done', 'workout_next', 'workout_pause', 'workout_resume'];
+
+    /** @var array<string, string> kind => anchored pattern of the words of the loop itself */
+    private array $loop = [];
+
     /** @var list<array{0: string, 1: string}> [anchored pattern, kind], in the order they are tried */
     private array $page = [];
 
@@ -164,6 +176,15 @@ final class SpokenLexicon
                     $this->marks[] = ['^'.$p.'$', $kind];
                 }
             }
+        }
+        $workout = array_map(fn ($list) => $words->raw($this->locale, 'spoken_words_'.$list, 'c_spoken') ?? $words->raw('en', 'spoken_words_'.$list, 'c_spoken') ?? '', self::WORKOUT);
+        $loop = ['workout' => implode(';', $workout)];
+        foreach (self::LOOP_WORDS as $kind) {
+            $loop[$kind] = (string) ($words->raw($this->locale, 'spoken_words_loop_'.$kind) ?? $words->raw('en', 'spoken_words_loop_'.$kind) ?? '');
+        }
+        foreach ($loop as $kind => $text) {
+            $entries = array_values(array_filter(array_map(fn ($e) => self::compile($e, false), self::entries($text))));
+            $this->loop[$kind] = $entries === [] ? '^(?!)$' : '^(?:'.implode('|', $entries).')$';
         }
         $this->joins = array_values(array_filter(array_map([self::class, 'plain'], self::entries($read('page_to')))));
         usort($this->joins, fn ($a, $b) => strlen($b) <=> strlen($a));
@@ -383,6 +404,7 @@ final class SpokenLexicon
             'acts' => array_map(fn ($flow) => [$this->acts[$flow], $flow], array_values(self::ACTS)),
             // Lane V1 (W-0973, W-0962): the words for the page in front, and the words of a ballot.
             'page' => $this->page, 'ballot' => $this->ballot,
+            'loop' => $this->loop,
         ];
     }
 

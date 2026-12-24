@@ -8,16 +8,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "active_operator_many": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "the board is the body of operators, not a display board"
-  },
-  "active_operator_one": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "the board is the body of operators, not a display board"
-  },
   "advanced": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -51,19 +41,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "coaffected_peer_many": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "a number stands before this text, so the article is wrong"
-  },
   "coaffected_peer_none": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "coaffected_peer_one": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "a number stands before this text, so the article is wrong"
   },
   "col.channel": {
     "status": "machine",
@@ -435,5 +415,13 @@
   "versioning": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "active_operator_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "coaffected_peer_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   }
 }

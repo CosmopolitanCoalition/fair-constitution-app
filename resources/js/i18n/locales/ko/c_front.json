@@ -38,8 +38,6 @@
   "landing.land_note": "어느 쪽이든 이 링크가 가리키는 곳으로 바로 이동합니다. 목적지는 이미 기억되어 있습니다.",
   "landing.log_in": "로그인",
   "landing.look_around": "먼저 둘러보기",
-  "landing.member_many": "{n}명의 멤버",
-  "landing.member_one": "멤버 1명",
   "landing.open_intro_after": "이미 열려 있습니다. 시청하는 데 계정이 필요하지 않습니다.",
   "landing.open_intro_before": "들어가서 확인해 보세요 —",
   "landing.private_pill": "비공개 방 — 초대 전용",

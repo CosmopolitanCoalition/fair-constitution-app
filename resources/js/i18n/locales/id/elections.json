@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Penghitungan ulang menghasilkan pengganti. Dewan pemilihan mensertifikasi, pemenang menduduki kursi melalui sumpah (F-LEG-001), dan proporsionalitas komite diperiksa kembali.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Kursi kosong diisi melalui penghitungan ulang surat suara sebelumnya · Art. II §5 · mesin penghitungan ulang — diperkuat",
   "elections_vacancycountback.vacancy_declaration": "Deklarasi kursi kosong {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Mesin status kursi kosong",
-  "elections_vacancycountback.winner_found": "Pemenang ditemukan{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Mesin status kursi kosong"
 }

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktifkan \"{name}\" sebagai pembagian resmi?",
   "districts.confirm_delete_drawn": "Hapus daerah pemilihan {name} yang telah dibuat? Luasnya akan kembali ke sisa.",
   "districts.confirm_disband": "Konfirmasi pembubaran",
-  "districts.confirm_undo": "Urungkan {label}? Ini akan menghapus {n} daerah pemilihan{plural}.",
   "districts.constitutional_contiguity": "Kesinambungan Konstitusional",
   "districts.constitutional_flags": "Bendera Konstitusional",
   "districts.contig_no": "✗ Tidak bersambung",

@@ -340,7 +340,7 @@ class AssistantTools
             ->orderBy('starts_at')->limit($days > 14 ? 60 : 25)->get(['id', 'calendar_id', 'title', 'starts_at', 'location']);
         $lockKinds = ['id' => 'event', 'calendar_id' => 'calendar'];
         if ($rows->isEmpty()) {
-            return ['text' => $this->lockLine($days === 1 ? __('Nothing is on your calendar today.') : __('Nothing is on your calendar for the next :days days.', ['days' => $days]), $lockKinds), 'data' => ['events' => []]];
+            return ['text' => $this->lockLine(trans_choice('{1} Nothing is on your calendar today.|[2,*] Nothing is on your calendar for the next :days days.', $days, ['days' => $days]), $lockKinds), 'data' => ['events' => []]];
         }
         $lines = $rows->map(fn ($e) => '- '.SpokenTime::date(Carbon::parse((string) $e->starts_at), 'D j M H:i').'  '.$e->title.($e->location ? " ({$e->location})" : ''));
 

@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Hääletuse lõpp",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Delegeeritud komisjonil ei ole oma ametiaega: iga liikme ametiaeg ON tema seadusandliku koha ametiaeg (ESM-16). Amet ei kesta kauem kui saal, kes selle delegeeris.",
   "executive_home.act_fixed_committee_size": "otsusega määratud komisjoni suurus",
-  "executive_home.all_department": "Kõik {total} osakond{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Valitud täitevvõim toimib koos seadusandlike valimiste olekuga — mõlemad valimised jagavad ühe kalendri ja ühtegi ei saa vaadata ega viivitada.",
   "executive_home.chamber_record": "saali register →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Konversioon vastu võetud ükskõiksalme saali kvalifitseeritud enamusega",

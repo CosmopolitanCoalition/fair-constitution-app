@@ -247,7 +247,6 @@
   "districts.confirm_activate": "ایا \"{name}\" د رسمي ویشت دتوب په توګه فعال کړئ؟",
   "districts.confirm_delete_drawn": "ایا رسم شوې ټاکنیزه حوزه {name} حذف کړئ؟ د هغې مساحت بېرته پاتې برخې ته ځي.",
   "districts.confirm_disband": "د ختمولو تایید",
-  "districts.confirm_undo": "ایا {label} بېرته وګرځوئ؟ دا به {n} حوزه {plural} حذف کړي.",
   "districts.constitutional_contiguity": "د اساسي قانون پر بنسټ تړاو",
   "districts.constitutional_flags": "د اساسي قانون نښې",
   "districts.contig_no": "✗ نا-تړاو",

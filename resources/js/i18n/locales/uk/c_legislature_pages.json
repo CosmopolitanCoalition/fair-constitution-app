@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Активувати «{name}» як офіційний розподіл?",
   "districts.confirm_delete_drawn": "Видалити накреслений округ {name}? Його площа повернеться до залишку.",
   "districts.confirm_disband": "Підтвердити розпуск",
-  "districts.confirm_undo": "Скасувати {label}? Це видалить {n} округ{plural}.",
   "districts.constitutional_contiguity": "Конституційна суміжність",
   "districts.constitutional_flags": "Конституційні позначки",
   "districts.contig_no": "✗ Несуміжний",

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Pakartotinis skaičiavimas nustatyto pakaitalą. Rinkimų valdyba patvirtina, nugalėtojas užima vietą prisiekęs (F-LEG-001), ir vėl tikrinama komitetų proporcingumas.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Laisvos vietos užpildomos pakartotiniu ankstesnių balsavimo biuletenių skaičiavimu · Art. II §5 · pakartotinio skaičiavimo sistema — patvirtinta",
   "elections_vacancycountback.vacancy_declaration": "Laisvos vietos deklaravimas {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Laisvos vietos būsenos mašina",
-  "elections_vacancycountback.winner_found": "Nugalėtojas rastas{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Laisvos vietos būsenos mašina"
 }

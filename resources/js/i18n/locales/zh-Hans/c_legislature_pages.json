@@ -247,7 +247,6 @@
   "districts.confirm_activate": "将“{name}”激活为正式的席位分配方案？",
   "districts.confirm_delete_drawn": "删除已划定的选区 {name}？其面积将返回至剩余部分。",
   "districts.confirm_disband": "确认解散",
-  "districts.confirm_undo": "撤销 {label}？这将删除 {n} 个选区{plural}。",
   "districts.constitutional_contiguity": "宪法连通性",
   "districts.constitutional_flags": "宪法标记",
   "districts.contig_no": "✗ 不连通",

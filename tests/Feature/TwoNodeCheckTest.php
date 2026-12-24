@@ -266,7 +266,9 @@ class TwoNodeCheckTest extends TestCase
         $this->assertStringContainsString('The retry delivered them', collect($view['latest']['steps'])->firstWhere('step', 'delivery_retry')['detail']);
         // The stored result is said in the language of the person who reads it, not of the one who ran the check.
         $catalogue = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
-        \Illuminate\Support\Facades\Lang::setLoaded(['*' => ['*' => ['es' => array_map(fn (string $t) => '<'.$t.'>', $catalogue)]]]);
+        \Illuminate\Support\Facades\Lang::setLoaded(['*' => ['*' => ['es' => array_map(
+            // A text with plural forms is marked in each form, after its count.
+            fn (string $t) => implode('|', array_map(fn (string $f) => (string) preg_replace('/^(\{\d+\} |\[\d+,\*\] )?(.*)$/s', '$1<$2>', $f), preg_match('/^\{\d+\} /', $t) ? explode('|', $t) : [$t])), $catalogue)]]]);
         app()->setLocale('es');
         try {
             $read = app(TwoNodeCheck::class)->view();

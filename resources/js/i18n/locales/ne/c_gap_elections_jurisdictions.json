@@ -6,8 +6,6 @@
   "home.act_self_governing": "स्व-शासित",
   "home.all_places": "सबै ठाउँहरू",
   "home.at_a_glance": "एकै नजरमा",
-  "home.contains_many": "यसमा {n} साना ठाउँहरू छन्।",
-  "home.contains_one": "यसमा {n} सानो ठाउँ छ।",
   "home.courts": "अदालतहरू",
   "home.districts": "निर्वाचन क्षेत्रहरू",
   "home.districts_drawn": "निर्वाचन क्षेत्रहरू निर्धारण गरिएको, सिटहरू अझै भरिएका छैनन्",

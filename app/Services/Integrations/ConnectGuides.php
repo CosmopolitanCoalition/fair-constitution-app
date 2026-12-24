@@ -2,6 +2,7 @@
 
 namespace App\Services\Integrations;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Organizations\OrgKeyServices;
 use App\Services\Payments\Providers\PaymentProviders;
 use App\Support\Words;
@@ -30,76 +31,6 @@ final class ConnectGuides
         'texts' => ['my_numbers' => ['method' => 'GET', 'path' => '/IncomingPhoneNumbers.json?PageSize=100', 'params' => []]],
         'cloudflare' => ['my_domains' => ['method' => 'GET', 'path' => '/zones?per_page=50', 'params' => []]],
         'home_assistant' => ['players' => ['method' => 'GET', 'path' => '/api/states', 'params' => [], 'starts' => 'media_player.']],
-    ];
-
-    /**
-     * What a person says to open the guide of a service: "connect my <words>". The name of the service
-     * always works too. ConnectGuidesTest holds that every service has words of its own.
-     */
-    private const SPOKEN = [
-        'facebook' => ['facebook page', 'facebook pages', 'facebook'],
-        'facebook_key' => ['facebook live', 'facebook live key', 'facebook stream key'],
-        'instagram' => ['instagram', 'instagram account'],
-        'threads' => ['threads', 'threads account'],
-        'whatsapp' => ['whatsapp', 'whatsapp business', 'whatsapp number'],
-        'youtube' => ['youtube', 'youtube account', 'youtube channel'],
-        'youtube_key' => ['youtube live', 'youtube live key', 'youtube stream key'],
-        'twitch' => ['twitch', 'twitch account', 'twitch channel'],
-        'twitch_key' => ['twitch stream key', 'twitch key'],
-        'tiktok' => ['tiktok', 'tik tok', 'tiktok account'],
-        'rtmp' => ['stream target', 'stream server', 'tiktok live'],
-        'restream' => ['restream', 'restream account'],
-        'x' => ['x account', 'twitter', 'twitter account'],
-        'linkedin' => ['linkedin', 'linked in', 'linkedin account', 'linkedin page'],
-        'reddit' => ['reddit', 'reddit account'],
-        'mastodon' => ['mastodon', 'mastodon account'],
-        'bluesky' => ['bluesky', 'blue sky', 'bluesky account'],
-        'pinterest' => ['pinterest', 'pinterest account'],
-        'telegram' => ['telegram', 'telegram bot'],
-        'discord' => ['discord', 'discord account'],
-        'discord_bot' => ['discord bot', 'discord server'],
-        'discord_hook' => ['discord webhook', 'discord channel'],
-        'google' => ['google', 'google account', 'google calendar', 'gmail'],
-        'microsoft' => ['microsoft', 'microsoft account', 'outlook', 'outlook account'],
-        'microsoft_app' => ['microsoft app'],
-        'search_console' => ['search console', 'google search console'],
-        'site_analytics' => ['site analytics', 'google analytics'],
-        'texts' => ['twilio', 'twilio number', 'twilio account', 'text messages'],
-        'phone' => ['softphone', 'phone service'],
-        'model' => ['assistant model', 'cloud model'],
-        'local_model' => ['ollama', 'local model'],
-        'speech_to_text' => ['speech to text', 'speech to text account'],
-        'translation' => ['deepl', 'translation account'],
-        'home_assistant' => ['home assistant'],
-        'zabbix' => ['zabbix'],
-        'unifi' => ['unifi', 'unifi network'],
-        'snmp' => ['snmp', 'network device'],
-        'cloudflare' => ['cloudflare'],
-        'n8n' => ['n8n', 'n 8 n'],
-        'geocoder' => ['address lookup'],
-        'media' => ['media library', 'media folder'],
-        'tmdb' => ['tmdb', 'film details'],
-        'hue' => ['hue', 'philips hue', 'hue bridge'],
-        'sonos' => ['sonos', 'sonos speaker'],
-        'roku' => ['roku'],
-        'kodi' => ['kodi'],
-        'obs' => ['obs', 'obs studio'],
-        'denon' => ['denon'],
-        'lg_webos' => ['lg tv', 'lg television'],
-        'musiccast' => ['musiccast', 'music cast'],
-        'shelly' => ['shelly'],
-        'tasmota' => ['tasmota'],
-        'wled' => ['wled'],
-        'upnp_renderer' => ['network speaker', 'upnp speaker'],
-        'http_basic' => ['web service with a password'],
-        'http_header' => ['web service with a key'],
-        // The guides of a page of their own: payments and the mailboxes.
-        'stripe' => ['stripe', 'stripe account'],
-        'paypal' => ['paypal', 'pay pal', 'paypal account'],
-        'mail_imap' => ['mailbox', 'email account', 'mail account', 'mailbox for reading'],
-        'mail_smtp' => ['mailbox for sending', 'outgoing mail'],
-        // Only an organization has this one (OrgKeyServices). ConnectGuideDesk::spoken finds the organization.
-        'mastodon_token' => ['mastodon token', 'mastodon access token', 'mastodon key'],
     ];
 
     /** @var array<string, ?array<string, mixed>> the files as they are written, read once */
@@ -349,27 +280,39 @@ final class ConnectGuides
 
     // ── The words that open a guide ──────────────────────────────────────────────────────────
 
-    /** @return array<string, list<string>> the words of each service, without "connect my" */
+    /**
+     * What a person says for each service, without "connect my": the table connect_services of the catalogue
+     * c_spoken in the language of the request. ConnectGuidesTest holds that every service has words of its own.
+     *
+     * @return array<string, list<string>>
+     */
     public static function spoken(): array
     {
-        return self::SPOKEN;
+        $out = [];
+        foreach (CommandWords::current()->table('connect_services') as $words => $id) {
+            $out[$id][] = (string) $words;
+        }
+
+        return $out;
     }
 
     /** The service a person asks to connect ("connect my facebook page"), or null when the words ask for something else. */
     public static function asked(string $words): ?string
     {
-        $t = self::plain($words);
-        if (! preg_match('/^(?:(?:please|can you|could you|would you|help me|help me to|i want to|i would like to) )*(?:connect|link|set up|hook up|sign in to|add) (?:me )?(?:to )?(?:(?:my|our|the|a|an) )?(.+?)(?: (?:please|for me|to statecraft|to this box))?$/', $t, $m)) {
+        $lex = CommandWords::current();
+        $t = $lex->withoutTail('connect_tail', $lex->withoutLead('connect_lead', self::plain($words), true));
+        $name = $lex->name('connect_ask', $t);
+        if ($name === null) {
             return null;
         }
-        foreach (self::SPOKEN as $id => $names) {
-            if (in_array($m[1], $names, true)) {
-                return $id;
-            }
+        // The English names are the names of brands, so they are read in every language.
+        $id = $lex->value('connect_services', $name) ?? CommandWords::for('en')->value('connect_services', $name);
+        if ($id !== null) {
+            return $id;
         }
-        foreach (array_keys(self::SPOKEN) as $id) {
+        foreach (array_unique(CommandWords::for('en')->table('connect_services')) as $id) {
             // The name as the page shows it, in the language of the person.
-            if (self::plain(self::nameOf($id)) === $m[1]) {
+            if (self::plain(self::nameOf($id)) === $name) {
                 return $id;
             }
         }
@@ -379,7 +322,7 @@ final class ConnectGuides
 
     /**
      * The service and the owner a person names: "connect Stripe for Riverside Choir". The owner is the plain text after the
-     * last "for" or "of" that leaves the name of a service, or "" when the words name no owner.
+     * last "for" or "of" (list connect_for) that leaves the name of a service, or "" when the words name no owner.
      *
      * @return array{0: string, 1: string}|null
      */
@@ -389,7 +332,8 @@ final class ConnectGuides
             return [$service, ''];
         }
         // The words and the word between them take turns in this list: words, " for ", words.
-        $all = preg_split('/( (?:for|of) )/', (string) preg_replace('/ please$/', '', self::plain($words)), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        $lex = CommandWords::current();
+        $all = preg_split('/( '.$lex->part('connect_for').' )/u', $lex->withoutTail('connect_tail', self::plain($words)), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
         for ($i = intdiv(count($all), 2); $i > 0; $i--) {
             if (($service = self::asked(implode('', array_slice($all, 0, 2 * $i - 1)))) !== null) {
                 return [$service, implode('', array_slice($all, 2 * $i))];

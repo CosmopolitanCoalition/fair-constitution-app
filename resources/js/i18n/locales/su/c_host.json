@@ -1,8 +1,6 @@
 {
   "about_after": "paréntah print, peran sareng status saluran anu sarua anu diatur ku déwan peran, sareng tilu méter kasapukan anu sarua anu ngatur unggal hibah sareng upgrade kapabilitas. Wewenang di dieu salawasna hartina fakta ngeunaan tempat — node mana anu nyepeng salinan utama yurisdiksi — lain pangkat node.",
   "about_before": "Konsol ieu mangrupakeun permukaan baca pikeun layanan mesh node — gerbang anu sarua anu",
-  "active_operator_many": "operator aktif dina déwan.",
-  "active_operator_one": "operator aktif dina déwan.",
   "advanced": "Advanced",
   "applies_now": "Berlaku ayeuna",
   "capability_summary": "Status kapabilitas",
@@ -11,9 +9,7 @@
   "channels_heading": "Salapan saluran kapabilitas",
   "cli_gloss": "Sagala nu aya dina konsol ieu ogé mangrupakeun paréntah. Ieu mangrupakeun kata kerja operator-plane anu dibungkus ku konsol.",
   "cli_heading": "Petunjuk CLI",
-  "coaffected_peer_many": "rekan anu kabaud kudu satuju (unanimitas).",
   "coaffected_peer_none": "Teu aya rekan anu kabaud — Méter C otomatis lulus.",
-  "coaffected_peer_one": "rekan anu kabaud kudu satuju (unanimitas).",
   "col.channel": "Saluran",
   "col.consent": "Kasapukan",
   "col.state": "Status",

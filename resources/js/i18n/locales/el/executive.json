@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Λήξη θητείας",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Μια εξουσιοδοτημένη επιτροπή δεν έχει δική της θητεία: η θητεία κάθε μέλους ΕΙΝΑΙ η θητεία της νομοθετικής του έδρας (ESM-16). Το αξίωμα δεν επιβιώνει ποτέ από την αίθουσα που το εξουσιοδότησε.",
   "executive_home.act_fixed_committee_size": "μέγεθος επιτροπής καθορισμένο από πράξη",
-  "executive_home.all_department": "Όλα τα τμήματα {total}{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Ένας εκλεγμένος εκτελεστικός αρχων λαμβάνει διεξαγωγή ταυτόχρονα με τις νομοθετικές εκλογές — οι δύο εκλογές μοιράζονται το ίδιο χρονικό πλαίσιο και καμία δεν μπορεί να παραλειφθεί ή να καθυστερήσει.",
   "executive_home.chamber_record": "αρχείο αίθουσας →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Η μετατροπή υιοθετήθηκε μόνο με ενισχυμένη πλειοψηφία της αίθουσας",

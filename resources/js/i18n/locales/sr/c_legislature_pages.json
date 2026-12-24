@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Активирај \"{name}\" као званичну расподелу?",
   "districts.confirm_delete_drawn": "Обриши исцртану изборну јединицу {name}? Њена површина се враћа у остатак.",
   "districts.confirm_disband": "Потврди распад",
-  "districts.confirm_undo": "Поништи {label}? Ово брише {n} изборну јединицу{plural}.",
   "districts.constitutional_contiguity": "Уставна суседност",
   "districts.constitutional_flags": "Уставне ознаке",
   "districts.contig_no": "✗ Несуседно",

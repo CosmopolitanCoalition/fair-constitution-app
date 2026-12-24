@@ -115,8 +115,6 @@
   "ui.about_fallback": "આ સ્ક્રીન માટેની ઝડપી માર્ગદર્શિકા.",
   "ui.after_this": "→ આ પછી: {step}",
   "ui.all_tracks": "તમામ ટ્રેક",
-  "ui.also_part_many": "{count} ની અન્ય પ્રક્રિયાઓનો પણ ભાગ છે",
-  "ui.also_part_one": "{count} ની અન્ય પ્રક્રિયાનો પણ ભાગ છે",
   "ui.back_to_learn": "શીખો",
   "ui.before_this": "← આ પહેલાં: {step}",
   "ui.check_heading": "તમારી સમજ તપાસો",

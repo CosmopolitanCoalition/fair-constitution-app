@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporzjonalità tal-kumitat ri-ċċekkata wara l-ħtima · WF-LEG-13",
   "countback.rerun_cite": "Ri-run ta' karti tal-vot preċedenti bit-tneħħija tal-membru vakanti · Art. II §5 · universali — mingħajr filtrar ta' fazzjoni · STV b'kwota Droop — rigid",
   "countback.rerun_source_body": "Il-mottur jittneħħi l-membru vakanti u jkompli l-għadd mill-preferenzi li jġu għad dewra tal-votanti. Ir-ri-run huwa universali — kull karta tal-vot preċedenti tkun inkluża, mingħajr filtrar ta' fazzjoni f'ebda parti tal-proċedura.",
-  "countback.rerun_source_lead": "Sors tar-ri-run: l-{label} preċedenti — {total} karti tal-vot validi, {seats} {seatWord}, kwota Droop",
   "countback.rerun_title": "Ir-ri-run",
   "countback.resigned": "riżinja",
   "countback.running": "Għadd mill-ġdid qed jgħaġġel",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Ippjana elezzjoni speċjali",
   "countback.scheduling": "Qed jippjana…",
   "countback.scheduling_gated": "Il-ppjanar jiftaħ biss jekk l-għadd mill-ġdid jisir esaurit.",
-  "countback.seat_one": "siġġu",
-  "countback.seat_other": "siġġijiet",
   "countback.special_date_hint": "lejla għal dan il-post vakanti: min {opens} sa {closes} (l-aktar tard bidu {latest} — il-lejla rankata ta' {days} jiem irid tkun imdaħla). Il-mottur jirrifjutta dati barra mill-lejla.",
   "countback.special_date_label": "Data tal-elezzjoni speċjali (tiftaħ il-lejla rankata)",
   "countback.special_scheduled": "Elezzjoni speċjali ppjanata — tiftaħ il-lejla rankata {when} (statu: {status}). L-ordni hawn taħt iðaffina d-dati ġewwa l-lejla.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Il-perjodu tal-klasifikazzjoni għalaq u l-mottur tal-għadd protett qed jerunja mill-ġdid kull karta tal-vot. Din il-paġna tikkalibra ruħha sakemm il-rekord jasal.",
   "results.tab_running_title": "Tabulazzjoni — għadd immedjat għaddej.",
   "results.title": "Riżultati — {race}",
-  "results.write_in_note_one": "{names} daħal bħala write-in u ġie tabulat l-istess — it-trasferimenti jkomplu bħal kull ħaġa oħra.",
-  "results.write_in_note_other": "{names} daħlu bħala write-ins u ġew tabulati l-istess — it-trasferimenti jkomplu bħal kull ħaġa oħra.",
   "results.write_in_tag": "write-in"
 }

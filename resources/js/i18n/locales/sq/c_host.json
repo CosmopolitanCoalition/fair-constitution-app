@@ -1,8 +1,6 @@
 {
   "about_after": "komanda printon, të njëjtat gjendje të roleve dhe kanaleve mbi të cilat vepron bordi, dhe të njëjtat tre matës pëlqimi që rregullojnë çdo dhënie dhe përmirësim të kapacitetit. Autoriteti këtu do të thotë gjithmonë një fakt rreth një vendi — cili nyjë mban kopjen kryesore të një juridiksioni — kurrë një rang i nyjës.",
   "about_before": "Kjo konsolë është sipërfaqja e leximit mbi shërbimet e rrjetit të nyjës — të njëjtat porta që",
-  "active_operator_many": "operatorët aktivë në bord.",
-  "active_operator_one": "operator aktiv në bord.",
   "advanced": "Avancuar",
   "applies_now": "Zbatohet tani",
   "capability_summary": "Statusi i kapacitetit",
@@ -11,9 +9,7 @@
   "channels_heading": "Nëntë kanalet e kapacitetit",
   "cli_gloss": "Çdo gjë në këtë konsolë është gjithashtu një komandë. Këto janë foljet e planit të operatorit që konsola përmban.",
   "cli_heading": "Këshilla CLI",
-  "coaffected_peer_many": "krajtë e prekura bashkërisht duhet të pëlqejnë (unanimitet).",
   "coaffected_peer_none": "Nuk ka krajtë të prekura bashkërisht — Matësi C kalon automatikisht.",
-  "coaffected_peer_one": "krajti i prekur bashkërisht duhet të pëlqejë (unanimitet).",
   "col.channel": "Kanal",
   "col.consent": "Pëlqimi",
   "col.state": "Gjendja",

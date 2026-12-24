@@ -294,12 +294,21 @@ A reply that cannot be used splits the chunk. A pair that gets no usable reply a
 ## 9. After a run
 
 1. `node scripts/i18n/check.mjs --locale es`: the gate for one language, pages and server text. Without `--locale` it reads every language and writes `coverage.json`.
-2. `node scripts/i18n/awaiting.mjs`: writes the list of waiting texts again. The new translations leave the list.
+2. `node scripts/i18n/awaiting.mjs`: writes the list of waiting texts again. The new translations leave the list. A language that lacks no text enters the part `finished` of the list, by name.
+   - The part `finished` names what a finished language lacks since its pass: new English text, by key.
+   - The follow-up run takes exactly those texts, and texts whose English changed: `python scripts/i18n/plan_run.py export --locale es --out <folder>`, without `--force`.
+   - `node scripts/i18n/drop_orphans.mjs` deletes translations whose English text no longer exists. Run it after English text was removed or renamed.
 3. `node scripts/i18n/installer_text.mjs`: writes the texts of the installers (`scripts/install/setup_text.<code>.env`) from the translated `c_installer` catalogue. An installer runs before the app, so it cannot read a catalogue.
 4. `node --experimental-vm-modules --test tests/js/i18n*.test.mjs`.
 5. `npm run build`. The interface shows the new text after a build and an update of the box.
 6. Look at the buttons of `reports/button.txt` on a phone.
 7. Commit the catalogues, `meta/`, `source/`, `awaiting_translation.json`, `coverage.json` and `scripts/install/` together.
+
+### Plurals in English text
+
+- A text with a count is one text with its forms. On a page: `{n} seat | {n} seats`, called with `t('ns.key_n', { n }, n)`. On the server: `{1} :count seat|[2,*] :count seats`, called with `trans_choice(text, count)` or `StoredText::choice(text, count)`. Use `[0,*]` when the count can be 0.
+- A text with two counts is two texts, or a sentence without a plural.
+- `tests/js/i18nPlurals.test.mjs` finds a plural that is built from pieces.
 
 ## 10. The checks of a text
 

@@ -999,11 +999,6 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "districts.confirm_undo": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "districts.constitutional_contiguity": {
     "status": "machine",
     "reason": "provider returned nothing",

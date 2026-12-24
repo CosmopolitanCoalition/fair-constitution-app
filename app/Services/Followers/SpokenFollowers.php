@@ -3,6 +3,7 @@
 namespace App\Services\Followers;
 
 use App\Models\User;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Integrations\Integrations;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\Organizations\OrgAssets;
@@ -34,7 +35,8 @@ class SpokenFollowers
     {
         $words = ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', (string) ($args['text'] ?? '')))).' ';
         $service = $this->service($words);
-        $mine = preg_match('/ (i|me|my) /u', $words) === 1 && preg_match('/ (we|us|our) /u', $words) !== 1;
+        $lex = CommandWords::current();
+        $mine = $lex->holds('followers_me', trim($words)) && ! $lex->holds('followers_us', trim($words));
 
         $people = $mine ? [] : $this->organizations($userId, $words);
         $owners = $people;
@@ -127,7 +129,7 @@ class SpokenFollowers
             }
         }
 
-        return preg_match('/ (on x|twitter) /u', $words) === 1 ? 'x' : (str_contains($words, ' you tube ') ? 'youtube' : (str_contains($words, ' tik tok ') ? 'tiktok' : null));
+        return CommandWords::current()->heldValue('followers_services', trim($words));
     }
 
     private function nameOf(string $service): string

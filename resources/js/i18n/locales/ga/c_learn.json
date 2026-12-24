@@ -115,8 +115,6 @@
   "ui.about_fallback": "Treoir ghoirid don scáileán seo.",
   "ui.after_this": "→ tar éis seo: {step}",
   "ui.all_tracks": "Gach ród",
-  "ui.also_part_many": "Cuid de phróiseasanna eile {count} freisin",
-  "ui.also_part_one": "Cuid de phróiseas eile {count} freisin",
   "ui.back_to_learn": "Foghlaim",
   "ui.before_this": "← roimh seo: {step}",
   "ui.check_heading": "Seiceáil do thuiscint",

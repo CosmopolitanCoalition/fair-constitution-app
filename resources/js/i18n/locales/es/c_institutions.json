@@ -726,7 +726,6 @@
   "election_detail.schedule_caption": "Calendario electoral y etapa actual",
   "election_detail.schedule_title": "Calendario",
   "election_detail.scheduling_order": "Orden de programación",
-  "election_detail.seats_across": "escaños en los {n} distritos",
   "election_detail.seats_in_district": "escaños en su distrito",
   "election_detail.seats_one": "escaños",
   "election_detail.subdivided_note": "Esta cámara está subdividida:",
@@ -737,7 +736,6 @@
   "executive_home.act_fixed_size": "tamaño del comité fijado por ley",
   "executive_home.advisory_gloss": "Entra en funciones, por orden de preferencia, si el cargo queda vacante: la sucesión la decide el recuento popular, no un nombramiento (exclusión secuencial · Art. III §3).",
   "executive_home.advisory_heading": "Consultivo",
-  "executive_home.all_departments": "Todos: {count} departamento{s} →",
   "executive_home.all_departments_n": "{count} departamento → | Todos los {count} departamentos →",
   "executive_home.chamber_record": "registro de la cámara →",
   "executive_home.chamber_super_eyebrow": "La mayoría cualificada de la cámara",
@@ -817,7 +815,6 @@
   "judiciary_home.enacted_at": "promulgada {at}",
   "judiciary_home.filed_by_member": "presentado por un miembro de la asamblea legislativa de origen (R-09)",
   "judiciary_home.intro": "Un tribunal independiente que sirve a esta jurisdicción y a sus jurisdicciones constituyentes. Se crea por un acto de mayoría cualificada de la asamblea legislativa; los jueces son nominados por las jurisdicciones constituyentes en igual número (o por el comité judicial como alternativa) y confirmados mediante votación de ratificación. El tribunal nombrado es el tipo predeterminado: convertirlo en un tribunal electo requiere dos mayorías cualificadas separadas.",
-  "judiciary_home.judges_on_bench": "{count} integrante{s} del tribunal",
   "judiciary_home.judges_on_bench_n": "{count} juez en el tribunal | {count} jueces en el tribunal",
   "judiciary_home.lifecycle_before": "Un registro del Poder judicial por cada jurisdicción con asamblea legislativa: el mismo registro evoluciona a lo largo de su ciclo de vida (Art. IV §1 a §3). No hay una entidad por caso detrás de esta pantalla; los casos se encuentran en el",
   "judiciary_home.lifecycle_eyebrow": "Ciclo de vida del Poder judicial · ESM-18",
@@ -829,7 +826,6 @@
   "judiciary_home.no_creation": "No consta ningún acto de creación: este Poder judicial es un marcador constitucional. La asamblea legislativa crea el tribunal por un acto de mayoría cualificada y deriva el modo de nominación de la estructura de jurisdicciones constituyentes (Art. IV §1 a §2).",
   "judiciary_home.nomination_cite": "Las jurisdicciones constituyentes nominan en igual número; el comité judicial como alternativa · Art. IV §2",
   "judiciary_home.nomination_heading": "Nominación",
-  "judiciary_home.nomination_intro": "{count} escaño{s} de este tribunal. Nominación: {mode}.",
   "judiciary_home.nomination_intro_after": "Es obligatorio el mismo número de cada jurisdicción constituyente; si una jurisdicción constituyente declina, el comité judicial de la asamblea legislativa aporta la nominación en su lugar.",
   "judiciary_home.nomination_intro_n": "{count} escaño de este tribunal. Nominación: {mode}. | {count} escaños de este tribunal. Nominación: {mode}.",
   "judiciary_home.other_courts": "Otros tribunales de este lugar",
@@ -933,8 +929,6 @@
   "org_detail.active_delegations": "Delegaciones activas",
   "org_detail.agent_gloss": "Transfiera la representación a cualquier persona registrada. La transferencia es inmediata y unilateral: la persona pasa a ser representante al instante y usted pierde la gestión de esta organización.",
   "org_detail.agent_title": "Representante (agente)",
-  "org_detail.application_one": "solicitud",
-  "org_detail.application_other": "solicitudes",
   "org_detail.applied_at": "· solicitó {at}",
   "org_detail.apply_join_gloss": "Solicite unirse a esta organización. La membresía comienza cuando se acepta su solicitud conforme a sus estatutos.",
   "org_detail.apply_membership": "Solicitar membresía",
@@ -1249,5 +1243,6 @@
   "transfers_conversions.transfer_title": "Transferencia mutua: se requieren ambos consentimientos",
   "transfers_conversions.transfers_caption": "Transferencias de propiedad",
   "transfers_conversions.unknown_org": "organización desconocida",
-  "transfers_conversions.yours_on_it": "· el suyo está incluido"
+  "transfers_conversions.yours_on_it": "· el suyo está incluido",
+  "election_detail.seats_across_n": "escaños en el {n} distrito | escaños en los {n} distritos"
 }

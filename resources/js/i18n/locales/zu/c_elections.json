@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Ukulingana kwamaikomiti kuhlolwe kabusha emva kokuhlala esihlalweni · WF-LEG-13",
   "countback.rerun_cite": "Ukuphinda ukubala amaphepha okuvota angaphambilini kukhishwe ilungu elishiyile · Art. II §5 · okuhleliwe konke — akukho kuhlungwa kwamaqembu · STV nekhwota le-Droop — eqinile",
   "countback.rerun_source_body": "Umsizi ususa ilungu elishiyile futhi uqhubeka nokubala kusuka ezinkethweni ezilandelayo zabavoti. Ukuphinda ukubala kwenziwa kubo bonke — wonke amaphepha okuvota angaphambilani abalwa, ngaphandle kokuhlungwa kwamaqembu kunoma kuphi enhlelweni.",
-  "countback.rerun_source_lead": "Umthombo wokuphinda ukubala: {label} yangaphambilini — amaphepha okuvota ay {total} avumelekile, {seats} {seatWord}, ikhwota le-Droop",
   "countback.rerun_title": "Ukuphinda ukubala",
   "countback.resigned": "usule isikhundla",
   "countback.running": "Ukubala kabusha kuyaqhubeka",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Hlela ukhetho olukhethekile",
   "countback.scheduling": "Kuhlelwa…",
   "countback.scheduling_gated": "Ukuhlela kuvuleka kuphela uma ukubala kabusha kuphela.",
-  "countback.seat_one": "isihlalo",
-  "countback.seat_other": "izihlalo",
   "countback.special_date_hint": "Isikhathi salesi sihlalo esingenamuntu: {opens} kuya ku {closes} (ukuqala okugcina {latest} — isikhathi sokuhlela sezinsuku {days} kumele sibe ngaphakathi). Umsizi uyenqaba izinsuku ezingaphakathi kwesikhathi.",
   "countback.special_date_label": "Usuku lokukhetho olukhethekile (isikhathi sokuhlela sivuleka)",
   "countback.special_scheduled": "Ukukhetho olukhethekile kuhleliwe — isikhathi sokuhlela sivuleka {when} (isimo: {status}). Uhlelo olungezansi lucacisa izinsuku ngaphakathi kwesikhathi.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Isikhathi sokuhlela sesivalekile futhi injini yokubala evikelekile ibala kabusha iphepha lokuvota lonke. Le khasi lizizivuselela kuze kube yilapho irekhodi lifika.",
   "results.tab_running_title": "Ukuhlanganisa imiphumela — ukubala okusheshayo kuyaqhubeka.",
   "results.title": "Imiphumela — {race}",
-  "results.write_in_note_one": "{names} ifakwe njengokubhala phansi futhi ibalwe ngendlela efanayo — ukudlulisela kuyaqhubeka njengokunye.",
-  "results.write_in_note_other": "{names} kufakiwe njengokubhala phansi futhi kubalwe ngendlela efanayo — ukudlulisela kuyaqhubeka njengokunye.",
   "results.write_in_tag": "ukubhala phansi"
 }

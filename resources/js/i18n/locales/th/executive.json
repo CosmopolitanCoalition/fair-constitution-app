@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "สิ้นสุดวาระ",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "คณะกรรมาธิการที่ได้รับมอบอำนาจไม่มีวาระเป็นของตนเอง: วาระของสมาชิกแต่ละคนคือวาระของที่นั่งในสภานิติบัญญัติของพวกเขา (ESM-16) ตำแหน่งนี้จะไม่มีอายุยืนยาวกว่าสภาที่มอบอำนาจให้",
   "executive_home.act_fixed_committee_size": "ขนาดคณะกรรมาธิการที่กำหนดโดยมติ",
-  "executive_home.all_department": "ทุกหน่วยงาน {total} {departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "ฝ่ายบริหารที่มาจากการเลือกตั้งจะดำเนินไปพร้อมกับการเลือกตั้งสภานิติบัญญัติ — ทั้งสองการเลือกตั้งใช้กำหนดการเดียวกัน และไม่สามารถข้ามหรือเลื่อนการเลือกตั้งใดๆ ได้",
   "executive_home.chamber_record": "บันทึกของสภา →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "การเปลี่ยนผ่านได้รับการยอมรับด้วยเสียงข้างมากพิเศษของสภาเพียงอย่างเดียว",

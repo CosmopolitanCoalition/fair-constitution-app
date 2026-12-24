@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Henüz onarım uygulanmadı.",
   "geodata_geodataflagqueue.prune": "Budama…",
   "geodata_geodataflagqueue.repairs_log": "Onarım günlüğü",
-  "geodata_geodataflagqueue.scan_running": "Tarama çalışıyor{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} işaretinden en ciddi {length} tanesi gösteriliyor — kategoriye göre filtreleyin veya sırayı eritip yenileyin.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Bu işareti olduğu gibi kabul et: durum veride kalır, incelenmiş ve kabul edilebilir olarak kaydedilir. Hiçbir satır değişmez.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kademeli — altındaki tüm alt ağacı da sil. Bu olmadan, hala aktif çocukları olan bir satırı budamak reddedilir.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Önerilen üst birimler",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Aktif çocukların toplamı Doğrudan çocukların nüfuslarını toplar.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} hayatta kalan birleştirilerek kaldırıldı",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Onaylamak için kısa adı yazın{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Bu onarım neden gerekli?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop raster toplamı Ülkenin nüfus rasterını (tüm ISO toplamı) toplar."
 }

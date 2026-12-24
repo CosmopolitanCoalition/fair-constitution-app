@@ -155,14 +155,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "landing.member_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "landing.member_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "landing.open_intro_after": {
     "status": "machine",
     "provider": "ollama"

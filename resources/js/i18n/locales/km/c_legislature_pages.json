@@ -247,7 +247,6 @@
   "districts.confirm_activate": "ធ្វើឱ្យ \"{name}\" ក្លាយជាការបែងចែកអាសនៈផ្លូវការ?",
   "districts.confirm_delete_drawn": "លុបមណ្ឌលបោះឆ្នោត {name} ដែលបានគូសឬទេ? ផ្ទៃក្រឡារបស់វានឹងត្រឡប់ទៅជាផ្នែកដែលនៅសល់វិញ។",
   "districts.confirm_disband": "បញ្ជាក់ការរំសាយ",
-  "districts.confirm_undo": "ត្រឡប់ {label} វិញឬទេ? វានឹងលុបមណ្ឌលបោះឆ្នោត {n}{plural}។",
   "districts.constitutional_contiguity": "ភាពជាប់គ្នាខាងរដ្ឋធម្មនុញ្ញ",
   "districts.constitutional_flags": "ទង់សញ្ញារដ្ឋធម្មនុញ្ញ",
   "districts.contig_no": "✗ មិនជាប់គ្នា",

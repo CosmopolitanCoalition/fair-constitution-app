@@ -115,8 +115,6 @@
   "ui.about_fallback": "Bu ekran için hızlı bir kılavuz.",
   "ui.after_this": "→ bundan sonra: {step}",
   "ui.all_tracks": "Tüm yollar",
-  "ui.also_part_many": "Ayrıca {count} diğer süreçlerinin parçası",
-  "ui.also_part_one": "Ayrıca {count} diğer sürecin parçası",
   "ui.back_to_learn": "Öğren",
   "ui.before_this": "← bundan önce: {step}",
   "ui.check_heading": "Anlayışınızı kontrol edin",

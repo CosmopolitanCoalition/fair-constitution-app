@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Край на мандата",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Делегираната комисия няма собствен мандат: мандатът на всеки член Е мандатът на неговото място в законодателния орган (ESM-16). Службата никога не надживява камарата, която я е делегирала.",
   "executive_home.act_fixed_committee_size": "фиксиран размер на комисията чрез акт",
-  "executive_home.all_department": "Всички {total} отдел{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Избраната изпълнителна власт работи синхронно със законодателните избори — двете избори споделят един часовник и нито един не може да бъде пропуснат или забавен.",
   "executive_home.chamber_record": "регистър на камарата →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Конверсията е приета само с квалифицирано мнозинство в камарата",

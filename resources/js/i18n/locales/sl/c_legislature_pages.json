@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktiviraj \"{name}\" kot urbočno razporejanje?",
   "districts.confirm_delete_drawn": "Izbriši narisan okraj {name}? Njegova površina se vrne v ostanek.",
   "districts.confirm_disband": "Potrdi razpust",
-  "districts.confirm_undo": "Razveljavi {label}? To izbriše {n} okraj{plural}.",
   "districts.constitutional_contiguity": "Ustavna povezanost",
   "districts.constitutional_flags": "Ustavne zastavice",
   "districts.contig_no": "✗ Nepovezan",

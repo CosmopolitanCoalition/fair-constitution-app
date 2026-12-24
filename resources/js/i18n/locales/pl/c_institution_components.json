@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} pracowników poniżej minimum CLK-13",
   "department_card.codet_parity": "parytet",
   "department_card.codet_parity_cite": "{n} pracowników · mandaty pracowników równe mandatom właścicieli · CLK-14",
-  "department_card.codet_scaling": "{n} mandat{s} pracownika · skalowanie",
   "department_card.codet_scaling_cite": "{n} pracowników powyżej minimum CLK-13",
   "department_card.oversees": "nadzoruje:",
   "department_card.report_due_soon": "termin raportu {date}",

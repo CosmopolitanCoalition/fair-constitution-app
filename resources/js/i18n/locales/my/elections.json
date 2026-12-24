@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "ပြန်လည်ရေတွက်ခြင်းမှ အစားထိုးမည့်သူတစ်ဦး ထွက်ပေါ်လာသည်။ ရွေးကောက်ပွဲဘုတ်အဖွဲ့က အတည်ပြုပြီး၊ အနိုင်ရရှိသူကို ကျမ်းသစ္စာကျိန်ဆိုစေကာ နေရာ F-LEG-001 တွင် ခန့်အပ်ပြီး၊ ကော်မတီအချိုးအစားကို ပြန်လည်စစ်ဆေးသည်။",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "ယခင်မဲလက်မှတ်များကို ပြန်လည်ရေတွက်ခြင်းဖြင့် လစ်လပ်နေရာများကို ဖြည့်ဆည်းခြင်း · Art. II §5 · ပြန်လည်ရေတွက်ခြင်းစနစ် — ခိုင်မာသည်",
   "elections_vacancycountback.vacancy_declaration": "လစ်လပ်နေရာ ကြေညာချက် {value}",
-  "elections_vacancycountback.vacancy_state_machine": "လစ်လပ်နေရာ အခြေအနေထိန်းချုပ်စနစ်",
-  "elections_vacancycountback.winner_found": "အနိုင်ရရှိသူကို တွေ့ရှိသည်{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "လစ်လပ်နေရာ အခြေအနေထိန်းချုပ်စနစ်"
 }

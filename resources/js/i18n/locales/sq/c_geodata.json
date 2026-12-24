@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Nuk është aplikuar asnjë riparim ende.",
   "geodata_geodataflagqueue.prune": "Prunë…",
   "geodata_geodataflagqueue.repairs_log": "Regjistri i riparimeve",
-  "geodata_geodataflagqueue.scan_running": "Skanimi po kryhet{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Po shfaqen {length} më të rëndësishmet nga {flagsTotal} shenja {statusFilter} — filtroni sipas kategorisë, ose punoni radhën dhe rifreskoni.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Prano këtë shenjë ashtu siç është: kushti mbetet në të dhëna, i regjistruar si i rishikuar dhe i pranueshëm. Asnjë rresht nuk ndryshon.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskadë — fshini gjithashtu të gjithë nëntruren nën të. Pa këtë, prunimi i një rreshti që ka ende fëmijë aktivë refuzohet.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Prindërit e sugjeruar",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Shuma e fëmijëve aktivë. Mbledh popullsitë e fëmijëve të drejtpërdrejtë.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} mbijetues i bashkuar",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Shkruani slug-un për të konfirmuar{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Pse ky riparim?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Totali i rasterit WorldPop. Mbledh rasterin e popullsisë së vendit (totali i të gjithë ISO)."
 }

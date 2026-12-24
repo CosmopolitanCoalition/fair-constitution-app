@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "وإلا يتم الأرشفة",
   "else_certified_c2735a3c": "وإلا يتم الاعتماد",
   "else_failed_5cab959c": "وإلا تعتبر فاشلة",
-  "else_proceeds_8da2ed76": "وإلا ← يتم المتابعة",
   "emergency_powers_judicial_review_0ed7af58": "المراجعة القضائية لسلطة الطوارئ",
   "emergency_powers_lifecycle_504dddf3": "دورة حياة سلطة الطوارئ",
   "emergency_powers_review_initiated_ee0c0ca9": "بدء مراجعة سلطة الطوارئ",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "المسار أ — تقوم الهيئة التشريعية بالتعديل/الإزالة ضمن المهلة",
   "path_a_modify_remove_offending_law_withi_7201664a": "المسار أ: تعديل/إزالة القانون المخالف ضمن المهلة",
   "path_b_supermajority_override_within_vet_40015fd2": "المسار ب: تجاوز النقض بأغلبية عظمى ضمن مهلة النقض",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "المسار ب — تجاوز النقض بأغلبية عظمى ضمن مهلة النقض",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "المسار ج: في حال عدم حدوث أي منهما عند إغلاق المهلة ← تطبق السلطة القضائية التصحيح القضائي مباشرة",
   "path_c_window_closes_without_action_6683a8eb": "المسار ج — تُغلق المهلة دون اتخاذ إجراء",
   "peer_discovery_border_settlement_a223500b": "اكتشاف النظراء وتسوية الحدود",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "الهيئة التشريعية بأكملها تنتخب رئيس المجلس + البدلاء لكل لجنة",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "الفائز ← يتم تنصيب R-10، محايد سياسياً، يصوت فقط في حالات التعادل",
   "winners_accept_seats_oath_4b311537": "الفائزون يقبلون المقاعد / القسم",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "مسحوب ← مُزال من المجموعة/بطاقة الاقتراع",
   "worker_elected_board_seats_added_on_unif_d2e01182": "تُضاف مقاعد مجلس الإدارة المنتخبين من العمال بمقياس موحد لتحقيق التكافؤ؛ يتم تفعيل انتخاب رئيس مشترك عند تغيير التكوين",
   "worker_elected_seats_via_stv_2c01733e": "مقاعد منتخبين من العمال عبر نظام الصوت الواحد القابل للنقل (STV)",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "عدد العمال يتجاوز الحد الأدنى (100) / نقاط الاستكمال / الحد الأقصى للتكافؤ (2000)"

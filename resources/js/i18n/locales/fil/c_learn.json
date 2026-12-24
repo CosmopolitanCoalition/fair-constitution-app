@@ -115,8 +115,6 @@
   "ui.about_fallback": "Isang mabilis na gabay sa screen na ito.",
   "ui.after_this": "→ pagkatapos nito: {step}",
   "ui.all_tracks": "Lahat ng track",
-  "ui.also_part_many": "Bahagi rin ng ibang mga proseso ng {count}",
-  "ui.also_part_one": "Bahagi rin ng ibang proseso ng {count}",
   "ui.back_to_learn": "Alamin",
   "ui.before_this": "← bago ito: {step}",
   "ui.check_heading": "Suriin ang iyong pag-unawa",

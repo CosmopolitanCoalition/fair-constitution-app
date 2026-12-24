@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "anders argiveer",
   "else_certified_c2735a3c": "anders gesertifiseer",
   "else_failed_5cab959c": "anders misluk",
-  "else_proceeds_8da2ed76": "anders → gaan voort",
   "emergency_powers_judicial_review_0ed7af58": "Regsheriening van Noodbevoegdhede",
   "emergency_powers_lifecycle_504dddf3": "Lewesiklus van Noodbevoegdhede",
   "emergency_powers_review_initiated_ee0c0ca9": "Heriening van noodbevoegdhede begin",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "PAD A — wetgewer wysig/verwyder binne tydraamwerk",
   "path_a_modify_remove_offending_law_withi_7201664a": "PAD A: wysig/verwyder oortredende wet binne tydraamwerk",
   "path_b_supermajority_override_within_vet_40015fd2": "PAD B: supermeerderheid oorstemming van die veto binne vetotydperk",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "PAD B — supermeerderheid oorstemming van die veto binne vetotydperk",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "PAD C: niks gebeur teen sluiting van tydperk nie → regbank pas sy regsmiddel direk toe",
   "path_c_window_closes_without_action_6683a8eb": "PAD C — tydperk sluit sonder aksie",
   "peer_discovery_border_settlement_a223500b": "Gelykstaande Ontdekking & Grensskikking",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Hele wetgewer stem vir voorsitter + plaasvervanger(s) per komitee",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "winner → R-10 in setel, politiek neutraal, stem slegs by gelykaardigheid",
   "winners_accept_seats_oath_4b311537": "Winners aanvaar setels / eed",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "teruggetrek → verwyder uit poel/stembrief",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Werker-verkiesde raadsetels bygevoeg op eenvormige skaal tot pariteit; gesamentlike voorsitterverkiesing geaktiveer by samestellingverandering",
   "worker_elected_seats_via_stv_2c01733e": "Werker-verkiesde setels via STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Werker-getal oorskry minimum (100) / interpolasiepunte / pariteit maksimum (2000)"

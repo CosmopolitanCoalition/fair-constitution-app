@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Tranżizzjonijiet invalidi rrifjutati pre-commit; storja sħiħa li turi t-tampering · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Dakli l-aktar ġodwa",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "L-aktar ġodwa l-ewwel · maħżun bħala UTC, mostra bħala UTC.",
-  "system_auditchain.page_of_entr": "Paġna {current_page} ta' {last_page} · {total} entr{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Tikalkola mill-ġdid kolla hash ta' link {count} kontra r-ras.",
   "system_auditchain.rejections_are_appended_too": "Ir-rifjutijiet huma appresi wkoll",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Il-katina hija vojta — xejn ma qed jiġi filed għadu.",

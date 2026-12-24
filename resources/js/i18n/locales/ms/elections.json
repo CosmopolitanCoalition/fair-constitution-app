@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Kiraan semula menghasilkan pengganti. Lembaga pilihan raya mengesahkan, pemenang mengangkat sumpah (F-LEG-001), dan perkadaran jawatankuasa disemak semula.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Kekosongan diisi melalui kiraan semula kertas undi terdahulu · Art. II §5 · enjin kiraan semula — diperkukuh",
   "elections_vacancycountback.vacancy_declaration": "Pengisytiharan kekosongan {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Mesin keadaan kekosongan",
-  "elections_vacancycountback.winner_found": "Pemenang ditemui{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Mesin keadaan kekosongan"
 }

@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} lucrători sub minimul de CLK-13",
   "department_card.codet_parity": "paritate",
   "department_card.codet_parity_cite": "{n} lucrători · locurile pentru lucrători sunt egale cu locurile pentru proprietari · CLK-14",
-  "department_card.codet_scaling": "{n} loc pentru lucrători{s} · scalare",
   "department_card.codet_scaling_cite": "{n} lucrători peste minimul de CLK-13",
   "department_card.oversees": "supraveghează:",
   "department_card.report_due_soon": "raport scadent {date}",

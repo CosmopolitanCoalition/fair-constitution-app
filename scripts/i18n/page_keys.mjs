@@ -349,6 +349,8 @@ export function missingIn(path, source, keys) {
     const guide = GUIDE.test(path.replaceAll('\\', '/'));
     const misses = new Map();
     const seen = { literal: 0, built: 0, written: 0, guide: 0 };
+    const asks = []; // every key form the file asks for, as its fixed parts
+    const ask = (parts) => asks.push([typeof parts[0] === 'string' ? parts[0] : '', parts.length > 1 ? (typeof parts.at(-1) === 'string' ? parts.at(-1) : '') : null]);
     const miss = (kind, key, node) => misses.set(kind + key, { kind, key, line: node.loc?.start.line ?? 0 });
     const spaces = guide ? [...new Set(list.filter((k) => /^c_flow(_|\.)/.test(k)).map((k) => k.split('.')[0] + '.'))] : [];
     const like = (parts) => list.some((k) => {
@@ -368,6 +370,7 @@ export function missingIn(path, source, keys) {
             for (const parts of calls) {
                 if (guide && typeof parts[0] === 'string' && parts[0] !== '' && !parts[0].includes('.')) {
                     seen.guide++;
+                    for (const ns of spaces) ask([ns + parts[0], ...parts.slice(1)]);
                     const shape = parts.map((p) => (typeof p === 'string' ? p : '*')).join('');
                     if (!spaces.some((ns) => (parts.length === 1 ? has.has(ns + parts[0]) : like([ns + parts[0], ...parts.slice(1)])))) miss('guide', shape, n);
                     continue;
@@ -375,11 +378,13 @@ export function missingIn(path, source, keys) {
                 if (parts.length === 1 && typeof parts[0] === 'string') {
                     if (!KEY.test(parts[0])) continue; // the same name used for something else
                     seen.literal++;
+                    ask(parts);
                     if (!has.has(parts[0])) miss('literal', parts[0], n);
                     continue;
                 }
                 if (typeof parts[0] !== 'string' || !parts[0].includes('.')) continue; // no namespace: the caller gives the whole key
                 seen.built++;
+                ask(parts);
                 const shape = parts.map((p) => (typeof p === 'string' ? p : '*')).join('');
                 if (!NUMBERS.has(shape) && !like(parts)) miss('built', shape, n);
             }
@@ -388,10 +393,57 @@ export function missingIn(path, source, keys) {
             const text = n.type === 'StringLiteral' ? n.value : n.type === 'TemplateElement' ? n.value.cooked : null;
             if (text === null || inKey.has(n) || !WRITTEN.test(text)) return;
             seen.written++;
+            asks.push([text, has.has(text) ? null : '']);
             if (!has.has(text) && !list.some((k) => k.startsWith(text))) miss('written', text, n);
         });
     }
-    return { misses: [...misses.values()], seen };
+    return { misses: [...misses.values()], seen, asks };
+}
+
+/* The namespaces that code reads by the short key. */
+const SHORT = /^c_(flow|installer|installedapp|spoken)/;
+
+/**
+ * Tells for a key "<namespace>.<key>" whether any code can read it: a call of a page, a text of the
+ * form "<namespace>.<key>" anywhere in the code (PHP, Python, shell and the scripts too), or a built
+ * key with that start and end. The guided flows, the installer and the voice lists are read by their
+ * short key, so there the short key counts too, also as a common word: in doubt the answer is yes.
+ */
+export function readTest(keys = englishKeys()) {
+    const asks = sourceFiles().flatMap((path) => missingIn(path, readFileSync(path, 'utf8'), keys).asks);
+    const exact = new Set(asks.filter(([, end]) => end === null).map(([start]) => start));
+    const built = [...new Map(asks.filter(([, end]) => end !== null).map((a) => [a.join('\0'), a])).values()];
+    const words = new Set();
+    const begun = new Set();
+    const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        if (/^(node_modules|vendor|locales|meta|source|glossary|__pycache__|\..*)$/.test(e.name)) return [];
+        const path = join(dir, e.name);
+        return e.isDirectory() ? files(path) : /\.(vue|m?js|php|py|sh|ps1|ya?ml|md)$/.test(e.name) ? [path] : [];
+    });
+    for (const dir of ['app', 'bootstrap', 'config', 'database', 'device-control', 'docker', 'host-admin', 'kiosk', 'media-tools', 'resources', 'routes', 'scripts', 'services', 'voice-assistant']) {
+        if (!existsSync(join(ROOT, dir))) continue;
+        for (const path of files(join(ROOT, dir))) {
+            for (const m of readFileSync(path, 'utf8').matchAll(/[A-Za-z_][\w·-]*(?:\.[\w·-]+)*[.]?/g)) {
+                words.add(m[0].replace(/\.$/, ''));
+                // The scripts write texts, so a name they build is not a page that reads it.
+                if (dir !== 'scripts' && /[_.-]$/.test(m[0])) begun.add(m[0]);
+            }
+        }
+    }
+    // 'c_node.owner.' . $id for the whole key, 'leg_t_' . $id for the short one.
+    const starts = new Set([...begun].filter((w) => /^c_[a-z0-9_]+\../.test(w)));
+    const shorts = new Set([...begun].filter((w) => /^[a-z][\w-]{2,}[_.-]$/i.test(w)));
+    const startOf = (text, set) => [...text].some((c, i) => /[_.-]/.test(c) && set.has(text.slice(0, i + 1)));
+    return (key) => {
+        const tail = SHORT.test(key) ? key.slice(key.indexOf('.') + 1) : null;
+        return exact.has(key) || words.has(key) || startOf(key, starts) || (tail !== null && (words.has(tail) || startOf(tail, shorts)))
+            || built.some(([a, b]) => {
+                if (key.length < a.length + b.length || !key.startsWith(a) || !key.endsWith(b)) return false;
+                // A helper such as text = (key) => t('c_host.' + key) asks for nothing by itself: a text must name the rest.
+                const rest = key.slice(a.length, key.length - b.length);
+                return !/^\w+\.(\w+\.)*$/.test(a) || words.has(rest) || startOf(rest, shorts);
+            });
+    };
 }
 
 export function scan(keys = englishKeys()) {

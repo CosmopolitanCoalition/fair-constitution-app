@@ -1,8 +1,6 @@
 {
   "about_after": "käsk trükib samad rolli- ja kanalite seisundid, millele juhatus tegutseb, ning samad kolm nõusolekumõõtikut, mis juhivad iga võimekuse andmist ja uuendamist. Võim tähendab siin alati fakti kohta — milline sõlm hoiab jurisdiktsiooni põhikoopi —, mitte sõlme auastust.",
   "about_before": "See konsool on sõlme võrguteenuste lugemisliides — samad väravad, mida",
-  "active_operator_many": "juhatuse aktiivsed operaatorid.",
-  "active_operator_one": "juhatuse aktiivne operaator.",
   "advanced": "Täpsem",
   "applies_now": "Rakendub kohe",
   "capability_summary": "Võimekuse seisund",
@@ -11,9 +9,7 @@
   "channels_heading": "Kõik üheksa võimekuse kanalit",
   "cli_gloss": "Kõik selles konsoolis on samuti käsud. Need on operaatoritasandi tegevused, millega konsool neid ümbritseb.",
   "cli_heading": "CLI vihjed",
-  "coaffected_peer_many": "kaasmöjutatud peerid peavad nõustuma (üksmeelte).",
   "coaffected_peer_none": "Kaasmöjutatud peereid ei ole — mõõtik C läbib automaatselt.",
-  "coaffected_peer_one": "kaasmöjutatud peer peab nõustuma (üksmeelte).",
   "col.channel": "Kanal",
   "col.consent": "Nõusolek",
   "col.state": "Seisund",

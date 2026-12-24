@@ -1,8 +1,6 @@
 {
   "about_after": "o comando imprime os mesmos estados de função e canal sobre os quais o painel de funções atua, e os mesmos três medidores de consentimento que regem cada concessão e atualização de capacidade. Autoridade aqui significa sempre um fato sobre um lugar — qual nó detém a cópia principal de uma jurisdição — nunca um ranking de nó.",
   "about_before": "Este console é a superfície de leitura sobre os serviços de malha do nó — os mesmos portões que os",
-  "active_operator_many": "operadores ativos no conselho de administração.",
-  "active_operator_one": "operador ativo no conselho de administração.",
   "advanced": "Avançado",
   "applies_now": "Aplica-se agora",
   "capability_summary": "Status da capacidade",
@@ -11,9 +9,7 @@
   "channels_heading": "Os nove canais de capacidade",
   "cli_gloss": "Tudo neste console é também um comando. Estes são os verbos do plano do operador que o console envolve.",
   "cli_heading": "Dicas de CLI",
-  "coaffected_peer_many": "pares coafetados devem consentir (unanimidade).",
   "coaffected_peer_none": "Sem pares coafetados — o Medidor C é aprovado automaticamente.",
-  "coaffected_peer_one": "par coafetado deve consentir (unanimidade).",
   "col.channel": "Canal",
   "col.consent": "Consentimento",
   "col.state": "Estado",

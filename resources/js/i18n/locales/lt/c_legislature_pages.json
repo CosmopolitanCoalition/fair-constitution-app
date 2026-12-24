@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktyvinti „{name}“ kaip oficialų paskirstymą?",
   "districts.confirm_delete_drawn": "Ištrinti nubrėžtą apygardą {name}? Jos plotas grįš į likutį.",
   "districts.confirm_disband": "Patvirtinti paleidimą",
-  "districts.confirm_undo": "Atšaukti {label}? Bus ištrinta {n} apygarda{plural}.",
   "districts.constitutional_contiguity": "Konstitucinis sąsiurkumas",
   "districts.constitutional_flags": "Konstitucinės žymės",
   "districts.contig_no": "✗ Nesąsiurk.",

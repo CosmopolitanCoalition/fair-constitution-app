@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "არავალი გადასვლები უარყოფილია ჩაწერამდე; სრული, ჩაურევლობის მტკიცებულებით ისტორია · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "უახლესი ჩანაწერები",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "უახლესი პირველი · შენახულია UTC-თი, ნაჩვენებია UTC-თი.",
-  "system_auditchain.page_of_entr": "გვერდი {current_page} {last_page}-დან · {total} ჩანაწერ{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "ხელახლა ითვლის ყველა {count} რგოლის ჰეშს თავთან შედარებით.",
   "system_auditchain.rejections_are_appended_too": "უარყოფებიც დამატებით იწერება",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "ჯაჭვი ცარიელია — ჩანაწერები ჯერ არ არის.",

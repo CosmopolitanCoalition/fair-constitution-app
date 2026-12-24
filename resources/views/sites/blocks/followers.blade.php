@@ -8,7 +8,11 @@
     <ul class="site-support">
         @foreach ($b['rows'] as $row)
             <li><strong>{{ $row['service_name'] }}</strong>
-                <span>{{ \App\Support\ReaderLanguage::number($row['count']) }} {{ ['members' => __('members'), 'subscribers' => __('subscribers')][$row['noun']] ?? __('followers') }}</span>
+                <span>{{ match ($row['noun']) {
+                    'members' => trans_choice('{1} :count member|[0,*] :count members', (int) $row['count'], ['count' => \App\Support\ReaderLanguage::number($row['count'])]),
+                    'subscribers' => trans_choice('{1} :count subscriber|[0,*] :count subscribers', (int) $row['count'], ['count' => \App\Support\ReaderLanguage::number($row['count'])]),
+                    default => trans_choice('{1} :count follower|[0,*] :count followers', (int) $row['count'], ['count' => \App\Support\ReaderLanguage::number($row['count'])]),
+                } }}</span>
             </li>
         @endforeach
     </ul>

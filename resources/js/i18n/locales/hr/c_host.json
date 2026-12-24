@@ -1,8 +1,6 @@
 {
   "about_after": "komanda ispisuje iste uloge i stanja kanala na koje upravni odbor djeluje, te ista tri mjera pristanka koji upravljaju svakim dodjeljivanjem i nadogradnjom sposobnosti. Ovlasti ovdje uvijek znače činjenicu o mjestu — koji čvor drži domaću kopiju jurisdikcije — nikada rang čvora.",
   "about_before": "Ova konzola je površina za čitanje mrežnih usluga čvora — isti pristupni putevi koje",
-  "active_operator_many": "aktivni operateri u upravnom odboru.",
-  "active_operator_one": "aktivni operater u upravnom odboru.",
   "advanced": "Napredno",
   "applies_now": "Primjenjuje se sada",
   "capability_summary": "Status sposobnosti",
@@ -11,9 +9,7 @@
   "channels_heading": "Devet kanala sposobnosti",
   "cli_gloss": "Sve na ovoj konzoli je također komanda. To su glagoli razine operatera koje konzola obuhvaća.",
   "cli_heading": "CLI napomene",
-  "coaffected_peer_many": "zajednički pogođeni ravnici moraju pristati (jednoglasno).",
   "coaffected_peer_none": "Nema zajednički pogođenih ravnika — Mjerilo C automatski prolazi.",
-  "coaffected_peer_one": "zajednički pogođeni ravnici moraju pristati (jednoglasno).",
   "col.channel": "Kanal",
   "col.consent": "Pristanak",
   "col.state": "Stanje",

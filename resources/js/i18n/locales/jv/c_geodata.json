@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Durung ana pemulihan sing diterapake.",
   "geodata_geodataflagqueue.prune": "Prune…",
   "geodata_geodataflagqueue.repairs_log": "Log pemulihan",
-  "geodata_geodataflagqueue.scan_running": "Scan mlaku{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Nuduhake {length} sing paling parah saka {flagsTotal} {statusFilter} flag — saring miturut kategori, utawa rampungake antrian banjur refresh.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Trima flag iki apa anane: kahanan tetep ana ing data, dicathet minangka wis direview lan bisa ditrimo. Ora ana baris sing owah.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Cascade — uga hapus kabeh subtree ing ngisore. Tanpa iki, pruning baris sing isih duwe anak bakal ditolak.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Saran induk",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Jumlah anak sing aktif. Ngitung jumlah populasi anak langsung.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} survivor digabungake",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Ketik slug kanggo konfirmasi{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Kenapa pemulihan iki?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Total raster WorldPop. Ngitung jumlah raster populasi negara (total ISO lengkap)."
 }

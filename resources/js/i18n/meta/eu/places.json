@@ -317,10 +317,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "messages.people": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "messages.tagline": {
     "status": "machine",
     "provider": "ollama"

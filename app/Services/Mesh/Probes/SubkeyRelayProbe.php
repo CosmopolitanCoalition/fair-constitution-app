@@ -59,8 +59,6 @@ class SubkeyRelayProbe implements TwoNodeProbe
             return ['ok' => false, 'skipped' => true, 'detail' => StoredText::of('No live model key is shared between this node and the other node, so there are no counts to read.')];
         }
 
-        return ['ok' => false, 'skipped' => true, 'detail' => StoredText::of($issued === 1
-            ? 'This node shares 1 live model key with the other node and holds :received from it. The subkey lane has no signed call that reads the counts without a model call, so the step sent nothing and spent no tokens.'
-            : 'This node shares :issued live model keys with the other node and holds :received from it. The subkey lane has no signed call that reads the counts without a model call, so the step sent nothing and spent no tokens.', ['issued' => $issued, 'received' => $received])];
+        return ['ok' => false, 'skipped' => true, 'detail' => StoredText::choice('{1} This node shares :count live model key with the other node and holds :received from it. The subkey lane has no signed call that reads the counts without a model call, so the step sent nothing and spent no tokens.|[0,*] This node shares :count live model keys with the other node and holds :received from it. The subkey lane has no signed call that reads the counts without a model call, so the step sent nothing and spent no tokens.', $issued, ['received' => $received])];
     }
 }

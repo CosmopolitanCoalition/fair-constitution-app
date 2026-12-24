@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "инаку архивирано",
   "else_certified_c2735a3c": "инаку сертифицирано",
   "else_failed_5cab959c": "инаку неуспешно",
-  "else_proceeds_8da2ed76": "инаку → продолжува",
   "emergency_powers_judicial_review_0ed7af58": "Судски преглед на вонредните овластувања",
   "emergency_powers_lifecycle_504dddf3": "Животен циклус на вонредните овластувања",
   "emergency_powers_review_initiated_ee0c0ca9": "Иницииран преглед на вонредните овластувања",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ПАТИКИНА А — законодавното тело измени/отстрани во временската рамка",
   "path_a_modify_remove_offending_law_withi_7201664a": "ПАТИКИНА А: измени/отстрани го противзаконскиот закон во временската рамка",
   "path_b_supermajority_override_within_vet_40015fd2": "ПАТИКИНА Б: надгласување на ветото од квалификувано мнозинство во рокот за вето",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ПАТИКИНА Б — надгласување на ветото од квалификувано мнозинство во рокот за вето",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ПАТИКИНА В: ништо од ова не се случи до затворањето на рокот → судската власт директно применува судска поправка",
   "path_c_window_closes_without_action_6683a8eb": "ПАТИКИНА В — рокот се затвора без акција",
   "peer_discovery_border_settlement_a223500b": "Откривање на партнери и гранична спогодба",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Целото законодавно тело гласа за претседавач + заменици по комисија",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "победник → R-10 зазема место, политички неутрален, гласа само при нерешено",
   "winners_accept_seats_oath_4b311537": "Победниците ги прифаќаат местата / заклетва",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "повлечено → отстрането од групата/гласачкото ливче",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Местата во управниот одбор избрани од работниците се додаваат според униформна скала до паритет; се активира заеднички избор за претседавач при промена на составот",
   "worker_elected_seats_via_stv_2c01733e": "Места избрани од работниците преку STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Бројот на работници го надминува минимумот (100) / интерполациони точки / паритетниот максимум (2000)"

@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "任期終了",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "委任された委員会自体に任期はありません。各メンバーの任期は、その立法府の議席の任期と同一です (ESM-16)。その職は、それを委任した議場よりも長く存続することはありません。",
   "executive_home.act_fixed_committee_size": "議決で固定された委員会規模",
-  "executive_home.all_department": "すべての {total} 部門 {departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "選出された行政府は立法府の選挙と同期して運営されます。2つの選挙は1つの時計を共有し、どちらもスキップまたは遅延させることはできません。",
   "executive_home.chamber_record": "議場記録 →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "議場の特別多数のみで転換が採択されました",

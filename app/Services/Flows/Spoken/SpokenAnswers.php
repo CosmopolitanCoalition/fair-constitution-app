@@ -407,30 +407,10 @@ final class SpokenAnswers
         if (preg_match('/^(\d{1,2})(\d{2})$/', $t, $m)) {
             return FlowClock::of((int) $m[1], (int) $m[2], $half);
         }
-        // "half past seven", "quarter to eight", "ten past nine", "twenty minutes to six".
-        if (preg_match('/^(.+?)(?: '.$w->part('time_minutes').')? ('.$w->part('time_past').'|'.$w->part('time_to').') (.+)$/u', $t, $m)) {
-            $isHalf = $w->is('time_half', $m[1]);
-            $past = $w->is('time_past', $m[2]);
-            $min = match (true) {
-                $isHalf => 30,
-                $w->is('time_quarter', $m[1]) => 15,
-                default => self::clockNumber(explode(' ', $m[1])),
-            };
-            $h = self::clockNumber(explode(' ', $m[3]));
-            if ($min === null || $h === null || $min < 1 || $min > 59 || ($isHalf && ! $past)) {
-                return null;
-            }
-            if ($past) {
-                return FlowClock::of($h, $min, $half);
-            }
-            $h = $h - 1;
-            if ($h === 0 && $half !== '') {
-                $h = 12;
-            } elseif ($h < 0) {
-                $h = 23;
-            }
+        if (($said = self::besideHour($t)) !== null) {
+            [$h, $min] = $said;
 
-            return FlowClock::of($h, 60 - $min, $half);
+            return FlowClock::of($h === 0 && $half !== '' ? 12 : $h, $min, $half);
         }
         // Words: the hour, then the minutes. The longest hour that leaves good minutes ("twenty one fifteen" is 21:15).
         $words = explode(' ', $t);
@@ -440,6 +420,36 @@ final class SpokenAnswers
             $min = $rest === [] ? 0 : self::clockNumber($rest, true);
             if ($h !== null && $min !== null && $h <= 23) {
                 return FlowClock::of($h, $min, $half);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The hour and the minutes of a time said beside a whole hour, or null: "half past seven", "quarter to eight",
+     * "ten past nine", "twenty minutes to six", "siete y media", "ocho menos cuarto". Each language puts the hour and
+     * the minutes in its own order, in the lists time_after_hour and time_before_hour. TimerWords reads it for an alarm.
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    public static function besideHour(string $t): ?array
+    {
+        $w = self::lists();
+        foreach (['time_after_hour' => true, 'time_before_hour' => false] as $list => $after) {
+            foreach ($w->matches($list, $t) as $m) {
+                $isHalf = $w->is('time_half', $m['minutes']);
+                $min = match (true) {
+                    $isHalf => 30,
+                    $w->is('time_quarter', $m['minutes']) => 15,
+                    default => self::clockNumber(explode(' ', $m['minutes'])),
+                };
+                $h = self::clockNumber(explode(' ', $m['hour']));
+                if ($min === null || $h === null || $h > 23 || $min < 1 || $min > 59 || ($isHalf && ! $after)) {
+                    continue;
+                }
+
+                return $after ? [$h, $min] : [$h === 0 ? 23 : $h - 1, 60 - $min];
             }
         }
 
@@ -459,6 +469,10 @@ final class SpokenAnswers
             $n = self::clockNumber([$words[1]]);
 
             return $n !== null && $n <= 9 ? $n : null;
+        }
+        // A number of several words that stands in the list as a whole: "treinta y cinco".
+        if (count($words) > 1 && ($n = $lists->number('time_numbers', implode(' ', $words))) !== null) {
+            return $n;
         }
         if (count($words) === 1) {
             $w = $words[0];

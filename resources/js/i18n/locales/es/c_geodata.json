@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Todavía no se han aplicado reparaciones.",
   "geodata_geodataflagqueue.prune": "Podar…",
   "geodata_geodataflagqueue.repairs_log": "Registro de reparaciones",
-  "geodata_geodataflagqueue.scan_running": "Análisis en curso{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Se muestran las {length} más graves de {flagsTotal} alertas {statusFilter}. Filtre por categoría, o resuelva la cola y actualice.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Aceptar esta alerta tal como está: la condición permanece en los datos, registrada como revisada y aceptable. No cambia ninguna fila.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "En cascada: elimina también todo el subárbol que cuelga de ella Sin esto, se rechaza podar una fila que todavía tiene hijos activos.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Superiores sugeridas",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Suma de hijos activos Suma las poblaciones de los hijos directos.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} superviviente absorbida",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Escriba el identificador para confirmar{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "¿Por qué esta reparación?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Total del ráster de WorldPop Suma el ráster de población del país (total de todo el código ISO)."
 }

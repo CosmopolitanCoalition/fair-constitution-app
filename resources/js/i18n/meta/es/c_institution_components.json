@@ -845,11 +845,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "department_card.codet_scaling": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The plural marker stood after the wrong word and gave \"trabajadoress\"."
-  },
   "department_card.codet_scaling_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

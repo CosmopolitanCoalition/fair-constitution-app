@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "ድጋሚ ቆጠራው ተተኪን ይሰጣል። የምርጫ ቦርድ ያረጋግጣል፣ አሸናፊው በቃለ መሃላ መቀመጫውን ይረከባል (F-LEG-001)፣ እና የኮሚቴ ተመጣጣኝነት በድጋሚ ይረጋገጣል።",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "በቀድሞ የድምፅ መስጫ ወረቀቶች ድጋሚ ቆጠራ የተሞሉ ክፍት መቀመጫዎች · Art. II §5 · የድጋሚ ቆጠራ ሞተር — የተጠናከረ",
   "elections_vacancycountback.vacancy_declaration": "ክፍት መቀመጫ ማስታወቂያ {value}",
-  "elections_vacancycountback.vacancy_state_machine": "የክፍት መቀመጫ ሁኔታ ማሽን",
-  "elections_vacancycountback.winner_found": "አሸናፊ ተገኝቷል{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "የክፍት መቀመጫ ሁኔታ ማሽን"
 }

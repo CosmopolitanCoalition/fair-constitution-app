@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporzionalità commissione ricontrollata dopo l'insediamento · WF-LEG-13",
   "countback.rerun_cite": "Riesecuzione di schede precedenti con il membro vacante rimosso · Art. II §5 · universale — senza filtraggio per fazione · STV con quota Droop — consolidato",
   "countback.rerun_source_body": "Il sistema elimina il membro vacante e continua il conteggio dalle preferenze successive degli elettori. La riesecuzione è universale: ogni scheda precedente conta, senza filtraggio per fazione in nessuna parte della procedura.",
-  "countback.rerun_source_lead": "Fonte riesecuzione: precedente {label} — {total} schede valide, {seats} {seatWord}, quota Droop",
   "countback.rerun_title": "La riesecuzione",
   "countback.resigned": "dimissionario",
   "countback.running": "Riconteggio retroattivo in corso",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Programma elezione speciale",
   "countback.scheduling": "Programmazione in corso…",
   "countback.scheduling_gated": "La programmazione si apre solo se il riconteggio retroattivo si esaurisce.",
-  "countback.seat_one": "seggio",
-  "countback.seat_other": "seggi",
   "countback.special_date_hint": "Finestra per questa vacanza: da {opens} a {closes} (inizio massimo {latest} — la finestra graduata di {days} giorni deve rientrare). Il sistema rifiuta date fuori dalla finestra.",
   "countback.special_date_label": "Data elezione speciale (apertura finestra graduata)",
   "countback.special_scheduled": "Elezione speciale programmata — la finestra graduata apre il {when} (stato: {status}). L'ordine seguente definisce le date all'interno della finestra.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Il termine per la classifica è scaduto e il motore di conteggio protetto sta riesaminando ogni scheda elettorale. Questa pagina si aggiorna finché il record non viene registrato.",
   "results.tab_running_title": "Tabulazione — conteggio istantaneo in corso.",
   "results.title": "Risultati — {race}",
-  "results.write_in_note_one": "{names} inserito come candidato esterno ed è stato tabulato in modo identico — i trasferimenti proseguono come per ogni altro.",
-  "results.write_in_note_other": "{names} inseriti come candidati esterni e sono stati tabulati in modo identico — i trasferimenti proseguono come per ogni altro.",
   "results.write_in_tag": "candidato esterno"
 }

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "L-għadd mill-ġdid jipproduċi sostitut. Il-bord tal-elezzjoni ċertifika, ir-rebaħ isir detentur tas-siġġu permezz ta' taħlifa (F-LEG-001), u l-proporzjonalità tal-kumitat tkun imverifikata mill-ġdid.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Postijiet vakanti imlajta permezz ta' għadd mill-ġdid ta' karti tal-vot preċedenti · Art. II §5 · mottur ta' għadd mill-ġdid — imsaħħa",
   "elections_vacancycountback.vacancy_declaration": "Dikjarazzjoni ta' post vakanti {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Makina tal-istat ta' post vakanti",
-  "elections_vacancycountback.winner_found": "Rebaħ sabtu{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Makina tal-istat ta' post vakanti"
 }

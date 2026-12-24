@@ -650,11 +650,21 @@ def word_list_error(text: str) -> str | None:
     return None
 
 
-def qa_word_list(source: str, out: str | None) -> str | None:
+# The tables of numbers a person says inside a longer sentence. English makes "twenty five" of two rows. Another
+# language writes one word ("veinticinco") or a word between ("treinta y cinco"), so its table may hold more numbers.
+NUMBER_TABLES = {"spoken_words_length_ones", "spoken_words_length_tens", "spoken_words_length_units",
+                 "spoken_words_time_numbers", "spoken_words_command_numbers"}
+# "{name}timer": a place that touches a word may be empty.
+_GLUED_PLACE = re.compile(r"\{[A-Za-z_]+\}(?=[^\s;])|(?<=[^\s;])\{[A-Za-z_]+\}")
+
+
+def qa_word_list(source: str, out: str | None, key: str | None = None) -> str | None:
     """
     The check of a translated word list. The form must read. The places and the
     table values of the English list must all be there, and no other. The count
     of entries is free: a language says a thing in its own count of ways.
+    Two more things are free: a table of NUMBER_TABLES may hold more whole
+    numbers, and an entry may leave out a place that touches a word in English.
     """
     if out is None:
         return "provider returned nothing"
@@ -673,17 +683,22 @@ def qa_word_list(source: str, out: str | None) -> str | None:
             return None if all("=" in e for e in out_e if "=" in e) and _values(src_e) == _values(out_e) else "word list table values altered"
         if any("=" not in e for e in out_e):
             return "word list table row lost its value"
-        if _values(src_e) != _values(out_e):
+        more = _values(out_e) - _values(src_e)
+        if _values(src_e) - _values(out_e) or (more and not (
+                str(key).rsplit(".", 1)[-1] in NUMBER_TABLES and all(re.fullmatch(r"\d{1,4}", v) for v in more))):
             return "word list table values altered"
     elif any("=" in e for e in out_e):
         return "word list gained a table row"
     places = lambda entries: {tuple(sorted(_LIST_PLACE.findall(e))) for e in entries}  # noqa: E731
-    if places(src_e) - {()} != places(out_e) - {()}:
+    # The entries of English, and the same entries with an empty place where the place touches a word.
+    want = places(src_e)
+    free = want | places([_GLUED_PLACE.sub("", e) for e in src_e])
+    if (want - {()}) - places(out_e) or (places(out_e) - {()}) - free:
         return "placeholder mismatch"
-    if (() in places(src_e)) != (() in places(out_e)) and () not in places(src_e):
+    if () in places(out_e) and () not in free:
         return "word list entry lost its placeholder"
     # A short English command has many spoken forms elsewhere: Spanish says it with tú, with usted and with the infinitive.
-    if len(_measure(out)) > max(400, len(_measure(source)) * 12):
+    if len(_measure(out)) > max(900, len(_measure(source)) * 12):
         return "implausible length"
     return None
 
@@ -1361,7 +1376,7 @@ def qa(source: str, out: str | None, script: str = "Latn", key: str | None = Non
     server = ns == LANG_NS
     where = {"server": server, "locale": locale, "family": family, "place": place}
     if is_word_list(key):
-        reason = qa_word_list(source, out)
+        reason = qa_word_list(source, out, key)
         return reason or text_checks.refuse(source, out, word_list=True, **where)
     if out is None:
         return "provider returned nothing"
@@ -1797,6 +1812,13 @@ def self_test() -> int:
           qa(en_table, "correo=buzón; tareas=tasks; cuarenta=40", "Latn", "spoken_words_nav_pages") == "word list table values altered")
     check("a table list with a lost value is caught",
           qa(en_table, "correo=inbox; cuarenta=40", "Latn", "spoken_words_nav_pages") == "word list table values altered")
+    check("word list: a table of numbers may hold more numbers, and no word",
+          qa("twenty=20; thirty=30", "veinte=20; veinticinco=25; treinta=30", "Latn", "spoken_words_length_tens") is None
+          and qa("one=1; two=2", "uno=1; dos=2; tres=3", "Latn", "spoken_words_approve_numbers") == "word list table values altered"
+          and qa("twenty=20; thirty=30", "veinte=20; mil=x; treinta=30", "Latn", "spoken_words_length_tens") == "word list table values altered")
+    check("word list: a place that touches a word may be left out",
+          qa("pause [the] {name}timer", "pausa el temporizador; pausa el temporizador de {name}", "Latn", "spoken_words_timer_pause") is None
+          and qa("pause {name}", "pausa; pausa {name}", "Latn", "spoken_words_thing_pause") is not None)
     check("a table row with no value is caught",
           qa(en_table, "correo; tareas=tasks; cuarenta=40", "Latn", "spoken_words_nav_pages") is not None)
     check("a marker left in a word list is caught",

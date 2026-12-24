@@ -31,38 +31,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "education_auth_operator_login.learn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "education_auth_operator_login.s1_detail": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "education_auth_operator_login.s1_do": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "education_auth_operator_login.s2_detail": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "education_auth_operator_login.s2_do": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "education_auth_operator_login.s3_detail": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "education_auth_operator_login.s3_do": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "education_auth_operator_login.why": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "education_auth_register.learn": {
     "status": "machine",
     "provider": "ollama"

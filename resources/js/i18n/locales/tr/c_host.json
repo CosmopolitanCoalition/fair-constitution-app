@@ -1,8 +1,6 @@
 {
   "about_after": "komut çıktıları, aynı rol ve kanal durumları, yönetim kurulunun işlem yaptığı roller ve her yetenek verme ve yükseltmesini yöneten aynı üç onay ölçeri. Buradaki yetki her zaman bir yerle ilgili bir gerçektir — hangi düğümün bir yetki alanının ana kopyasını tuttuğu — asla bir düğüm rütbesi değildir.",
   "about_before": "Bu konsol, düğümün ağ servisleri üzerindeki okuma yüzeyidir — aynı kapılar",
-  "active_operator_many": "yönetim kurulundaki aktif operatörler.",
-  "active_operator_one": "yönetim kurulundaki aktif operatör.",
   "advanced": "Gelişmiş",
   "applies_now": "Şimdi uygulanır",
   "capability_summary": "Yetenek durumu",
@@ -11,9 +9,7 @@
   "channels_heading": "Dokuz yetenek kanalı",
   "cli_gloss": "Bu konsoldaki her şey aynı zamanda bir komuttur. Bunlar, konsolun sarmaladığı operatör düzlemi fiilleridir.",
   "cli_heading": "CLI ipuçları",
-  "coaffected_peer_many": "etkilenen eşlerin onay vermesi gerekir (oybirliği).",
   "coaffected_peer_none": "Etkilenen eş yok — Ölçer C otomatik geçer.",
-  "coaffected_peer_one": "etkilenen eş onay vermelidir (oybirliği).",
   "col.channel": "Kanal",
   "col.consent": "Onay",
   "col.state": "Durum",

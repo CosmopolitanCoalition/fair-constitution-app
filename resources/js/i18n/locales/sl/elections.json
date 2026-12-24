@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Naknadno preštevanje prinese nadomestnika. Volilni odbor potrdi, zmagovalec prevzame sedež s prisego (F-LEG-001) in se ponovno preveri proporcionalnost odborov.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Prosti sedeži zapolnjeni z naknadnim preštevanjem prejšnjih glasovnic · Art. II §5 · iskalnik za naknadno preštevanje — zaščiten",
   "elections_vacancycountback.vacancy_declaration": "Krajitev prostega sedeža {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Stroj stanja prostih sedežev",
-  "elections_vacancycountback.winner_found": "Zmagovalec najden{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Stroj stanja prostih sedežev"
 }

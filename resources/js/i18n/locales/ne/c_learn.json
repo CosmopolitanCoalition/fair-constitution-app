@@ -115,8 +115,6 @@
   "ui.about_fallback": "यस स्क्रिनको लागि एक छोटो निर्देशिका।",
   "ui.after_this": "→ यसपछि: {step}",
   "ui.all_tracks": "सबै ट्र्याकहरू",
-  "ui.also_part_many": "{count} का अन्य प्रक्रियाहरूको पनि हिस्सा",
-  "ui.also_part_one": "{count} को अन्य प्रक्रियाको पनि हिस्सा",
   "ui.back_to_learn": "सिक्नुहोस्",
   "ui.before_this": "← यसभन्दा अघि: {step}",
   "ui.check_heading": "तपाईंको बुझाइ जाँच गर्नुहोस्",

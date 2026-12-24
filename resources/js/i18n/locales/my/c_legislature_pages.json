@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" ကို တရားဝင်ခွဲဝေမှုအဖြစ် သတ်မှတ်မည်လား?",
   "districts.confirm_delete_drawn": "ဆွဲထားသော မဲဆန္ဒနယ် {name} ကို ဖျက်မည်လား? ၎င်း၏ဧရိယာသည် အကြွင်းအကျန်သို့ ပြန်ရောက်သွားမည်ဖြစ်သည်။",
   "districts.confirm_disband": "ဖျက်သိမ်းရန် အတည်ပြုပါ",
-  "districts.confirm_undo": "{label} ကို ပြန်ပြင်မည်လား? ဤသည်သည် မဲဆန္ဒနယ် {n}{plural} ကို ဖျက်ပစ်မည်ဖြစ်သည်။",
   "districts.constitutional_contiguity": "ဖွဲ့စည်းပုံအခြေခံဥပဒေဆိုင်ရာ ဆက်စပ်မှု",
   "districts.constitutional_flags": "ဖွဲ့စည်းပုံအခြေခံဥပဒေဆိုင်ရာ အချက်ပြမှုများ",
   "districts.contig_no": "✗ မဆက်စပ်",

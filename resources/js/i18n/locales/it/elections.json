@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Il riconteggio retroattivo produce un sostituto. Il consiglio di amministrazione elettorale certifica, il vincitore entra in carica con giuramento (F-LEG-001) e la proporzionalità della commissione viene ricontrollata.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Seggi vacanti colmati tramite riconteggio retroattivo di schede precedenti · Art. II §5 · motore di riconteggio retroattivo — blindato",
   "elections_vacancycountback.vacancy_declaration": "Dichiarazione di seggio vacante {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Macchina a stati del seggio vacante",
-  "elections_vacancycountback.winner_found": "Vincitore trovato{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Macchina a stati del seggio vacante"
 }

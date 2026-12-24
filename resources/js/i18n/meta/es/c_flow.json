@@ -1045,6 +1045,30 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_words_loop_cancel": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_loop_date": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_loop_dictate": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_loop_dictate_end": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_loop_learn": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_loop_time": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "spoken_words_loose": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1135,7 +1159,7 @@
   },
   "spoken_words_start_practice": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_start_real": {
     "status": "machine",

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Activer « {name} » comme répartition officielle ?",
   "districts.confirm_delete_drawn": "Supprimer la circonscription tracée {name} ? Sa surface retourne au reste.",
   "districts.confirm_disband": "Confirmer la dissolution",
-  "districts.confirm_undo": "Annuler {label} ? Cela supprime {n} circonscription{plural}.",
   "districts.constitutional_contiguity": "Contiguïté constitutionnelle",
   "districts.constitutional_flags": "Indicateurs constitutionnels",
   "districts.contig_no": "✗ Non contigu",

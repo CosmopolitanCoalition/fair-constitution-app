@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "තවමත් අලුත්වැඩියාවන් යොදා නැත.",
   "geodata_geodataflagqueue.prune": "කප්පාදු කරන්න...",
   "geodata_geodataflagqueue.repairs_log": "අලුත්වැඩියා ලොගය",
-  "geodata_geodataflagqueue.scan_running": "පරීක්ෂාව ක්‍රියාත්මක වෙමින් පවතී{scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} සලකුණු වලින් වඩාත්ම බරපතල {length} සලකුණු පෙන්වයි — ප්‍රවර්ගය අනුව පෙරීමට හෝ පෝලිම අවසන් කර නැවත පූරණය කරන්න.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "මෙම සලකුණ එලෙසම පිළිගන්න: තත්ත්වය දත්තවල පවතිනු ඇත, එය සමාලෝචනය කළ සහ පිළිගත හැකි ලෙස වාර්තා වේ. කිසිදු පේළියක් වෙනස් නොවේ.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "කස්කේඩ් — මෙයට යටත් සම්පූර්ණ උප-ගසද මකා දමන්න. මෙය නොමැතිව, තවමත් සක්‍රිය දරුවන් සිටින පේළියක් කප්පාදු කිරීම ප්‍රතික්ෂේප වේ.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "යෝජිත මව් ආයතන",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "සක්‍රිය දරුවන්ගේ එකතුව සෘජු දරුවන්ගේ ජනගහනය එකතු කරයි.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} ඉතිරි වූවෙකු ඒකාබද්ධ කර ඉවත් කරන ලදී",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "තහවුරු කිරීමට slug එක ටයිප් කරන්න{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "මෙම අලුත්වැඩියාව කරන්නේ ඇයි?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop රැස්ටර් එකතුව රටේ ජනගහන රැස්ටරය (සම්පූර්ණ ISO එකතුව) එකතු කරයි."
 }

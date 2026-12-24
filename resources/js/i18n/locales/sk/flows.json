@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "inak archivované",
   "else_certified_c2735a3c": "inak potvrdené",
   "else_failed_5cab959c": "inak zlyhalo",
-  "else_proceeds_8da2ed76": "inak → pokračuje",
   "emergency_powers_judicial_review_0ed7af58": "Súdna kontrola núdzových právomocí",
   "emergency_powers_lifecycle_504dddf3": "Životný cyklus núdzových právomocí",
   "emergency_powers_review_initiated_ee0c0ca9": "Kontrola núdzových právomocí zištaná",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "CESTA A — zákonodarný zbor upraví/odstráni v lehote",
   "path_a_modify_remove_offending_law_withi_7201664a": "CESTA A: upraviť/odstrániť problematický zákon v lehote",
   "path_b_supermajority_override_within_vet_40015fd2": "CESTA B: prehlasovanie veta kvalifikovanou väčšinou v lehote na veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "CESTA B — prehlasovanie veta kvalifikovanou väčšinou v lehote na veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "CESTA C: žiadne z nich nenastalo do konca lehoty → súdna moc aplikuje svoju súdnu nápravu priamo",
   "path_c_window_closes_without_action_6683a8eb": "CESTA C — lehota uplynuje bez konania",
   "peer_discovery_border_settlement_a223500b": "Vyhľadávanie peerov a hraničné urovnanie",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Celý zákonodarný zbor volí predsedu + zástupcov pre každý výbor",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "víťaz → R-10 obsadí kreslo, politicky neutrálny, hlasuje len pri rovnosti hlasov",
   "winners_accept_seats_oath_4b311537": "Víťazi prijímajú kreslá / prísahu",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "stiahnutý → odstránený z poolu/hlasovacieho lístka",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Kreslá správnej rady zvolené pracovníkmi pridané podľa jednotnej škály k parite; voľby spoločného predsedu spuštané pri zmene zloženia",
   "worker_elected_seats_via_stv_2c01733e": "Kreslá zvolené pracovníkmi prostredníctvom STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Počet pracovníkov prekročil minimum (100) / interpolačné body / maximum parity (2000)"

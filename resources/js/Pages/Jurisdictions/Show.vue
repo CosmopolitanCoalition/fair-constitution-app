@@ -150,7 +150,7 @@
                             <span class="font-mono text-gray-400">{{ review.parent_assigned_via }}</span>
                         </div>
                         <div v-if="directChildOrphans > 0" class="text-[11px] text-amber-400 mt-1">
-                            {{ directChildOrphans === 1 ? t('c_jurisdictions.show.orphans_one', { count: directChildOrphans }) : t('c_jurisdictions.show.orphans_many', { count: directChildOrphans }) }}
+                            {{ t('c_jurisdictions.show.orphans_n', { count: directChildOrphans }, directChildOrphans) }}
                         </div>
                     </div>
 
@@ -164,7 +164,7 @@
                         <a :href="planetSlug ? `/jurisdictions/${planetSlug}/map` : '/jurisdictions'"
                            class="inline-block px-2 py-0.5 rounded text-xs bg-amber-900 text-amber-200 border border-amber-700
                                   hover:bg-amber-800 transition-colors">
-                            {{ relatedOpenFlagCount === 1 ? t('c_jurisdictions.show.flags_one', { count: relatedOpenFlagCount }) : t('c_jurisdictions.show.flags_many', { count: relatedOpenFlagCount }) }}
+                            {{ t('c_jurisdictions.show.flags_n', { count: relatedOpenFlagCount }, relatedOpenFlagCount) }}
                         </a>
                     </div>
 
@@ -545,7 +545,7 @@
                 <label class="flex items-start gap-2 text-gray-200 text-xs">
                     <input type="checkbox" v-model="ackChecked" class="mt-0.5" />
                     <span>
-                        {{ ackOpenTotal === 1 ? t('c_jurisdictions.show.ack_one', { count: ackOpenTotal }) : t('c_jurisdictions.show.ack_many', { count: ackOpenTotal }) }}
+                        {{ t('c_jurisdictions.show.ack_n', { count: ackOpenTotal }, ackOpenTotal) }}
                     </span>
                 </label>
                 <div v-if="acceptError" class="text-xs text-red-400">{{ acceptError }}</div>

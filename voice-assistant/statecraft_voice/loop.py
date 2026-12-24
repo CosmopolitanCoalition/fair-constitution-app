@@ -216,7 +216,7 @@ def clean(text):
     ("yeah", "okay", "two") is kept (flows.short_answer). Outside a flow the rule is as before."""
     t = HEYJ.sub("", (text or "").strip()).strip()
     words = re.findall(r"\w+", t.lower())
-    if not words or (JUNK.match(t) and not flows.short_answer(t)):
+    if not words or ((JUNK.match(t) or flows.noise(t)) and not flows.short_answer(t)):
         return ""
     if len(words) >= 4 and len(set(words)) <= 2:   # "Thank you Thank you ..." on silence
         return ""
@@ -518,6 +518,14 @@ DICTATE = re.compile(r"^(start dictating|start dictation|take dictation|take a d
 DICTATE_END = re.compile(r"[\s,.]*\b(stop listening|end dictation|stop dictating|stop dictation|end the ramble|end ramble)\b[\s.!]*$", re.I)
 
 
+def dictated(text):
+    """The words of one phrase without the words that end the dictation, and whether they were said."""
+    if DICTATE_END.search(text):
+        return DICTATE_END.sub("", text).strip(), True
+    rest = flows.loop_end("dictate_end", text)
+    return (text.strip(), False) if rest is None else (rest, True)
+
+
 def dictate(mic):
     """Each pause is written down. A stop phrase or two long quiets end it. The text becomes a scratch note."""
     cue("dictation_start", lines.line("dictate_start"))
@@ -538,8 +546,8 @@ def dictate(mic):
                 break
             continue
         silent = 0
-        end = DICTATE_END.search(text)
-        words.append(DICTATE_END.sub("", text).strip())
+        rest, end = dictated(text)
+        words.append(rest)
         if end:
             break
     full = " ".join(w for w in words if w).strip()
@@ -557,8 +565,20 @@ def dictate(mic):
 
 
 # ---------------------------------------------------------------- route
-def local_intent(norm):
+def cancels(norm, text):
+    """The words only stop the speech: a word of the list of the person's language, or in English one word heard nearly right."""
+    if CANCEL.match(norm) or flows.loop_word("cancel", text):
+        return True
+    # The near words are English. "Siguiente" is near "quiet", so another language is read from its list only.
+    return flows.english() and len(norm.split()) == 1 and norm not in KEEP and bool(difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))
+
+
+def local_intent(norm, text=""):
     """Exact commands that need no model. Returns a spoken reply or None."""
+    if flows.loop_word("time", text):
+        return lines.time_line()
+    if flows.loop_word("date", text):
+        return lines.date_line()
     if re.fullmatch(r"(what )?(time is it|is the time|s the time)( now)?|what time is it|tell me the time|the time", norm):
         return lines.time_line()
     if re.fullmatch(r"(what )?(is today|s today|day is it|is the date|s the date)|what day is it|what is the date|todays date|the date", norm):
@@ -680,7 +700,7 @@ def turn(mic, first, window=0):
     # are written nowhere on this box, and they go to the flow address only.
     in_flow = not window and not dictating and flows.takes(text)
     secret = in_flow and flows.hides(text)   # lane V1: "rank Maria first" outside a flow is a part of a ballot's order
-    if not window and not dictating and not in_flow and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
+    if not window and not dictating and not in_flow and cancels(norm, text):
         log("cancel word: nothing sent")
         audio.stop_speech()
         publish("idle")
@@ -702,10 +722,10 @@ def turn(mic, first, window=0):
     else:
         log("transcript: %s" % " ".join(text.split()))   # one line, for the room proof
         publish("thinking", text)
-    if not window and not dictating and not in_flow and DICTATE.match(norm):
+    if not window and not dictating and not in_flow and (DICTATE.match(norm) or flows.loop_word("dictate", text)):
         dictate(mic)
         return done
-    if not window and not dictating and not in_flow and LEARN.match(norm):
+    if not window and not dictating and not in_flow and (LEARN.match(norm) or flows.loop_word("learn", text)):
         learn_voice(mic)
         return done
     if window or in_flow:   # the wait for a yes or no, or a step of a flow: nobody is asked who speaks, the session is the same
@@ -720,7 +740,7 @@ def turn(mic, first, window=0):
             log("flow answer took %.1f s" % (time.time() - t_rt))
             return answer_out(ans, "" if secret else text, done)
         # The node passed: the words were not for a flow. The assistant answers them.
-    reply = None if (window or dictating) else local_intent(norm)
+    reply = None if (window or dictating) else local_intent(norm, text)
     ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False, "confirm": None}
     if reply is None:
         t_rt = time.time()

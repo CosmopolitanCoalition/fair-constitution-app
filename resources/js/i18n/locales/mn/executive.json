@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Хугацаа дуусах",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Төлөөлөлийн хороо нь өөрийн гэсэн хугацаагүй: гишүүн бүрийн хугацаа нь тэдний хууль тогтоох байгууллагын суудлын хугацаа юм (ESM-16). Тушаал нь түүнийг томилсон танхимаас илүү хугацаагаар оршин үл үлдэнэ.",
   "executive_home.act_fixed_committee_size": "Шийдвэрээр тогтоосон хорооны хэмжээ",
-  "executive_home.all_department": "Бүх {total} хэлтс{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Сонгоられた гүйцэтгэх засаглал нь хууль тогтоох байгууллагын сонгуультай зэрэгцэн явагдана — хоёр сонгууль нь нэг хугацааг хуваалцах бөгөөд аль алийг нь алгасах эсвэл хойшлуулах боломжгүй.",
   "executive_home.chamber_record": "танхимын бүртгэл →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Шилжилтийг зөвхөн танхимын тусгай олонхиор хүлээн зөвшөөрсөн",

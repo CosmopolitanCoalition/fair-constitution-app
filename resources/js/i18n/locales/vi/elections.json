@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Việc kiểm phiếu lại tìm ra người thay thế. Hội đồng bầu cử chứng nhận, người chiến thắng nhậm chức bằng lời thề (F-LEG-001), và tỷ lệ ủy ban được kiểm tra lại.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Ghế trống được lấp đầy bằng cách kiểm phiếu lại các lá phiếu trước đó · Art. II §5 · công cụ kiểm phiếu lại — đã được tăng cường",
   "elections_vacancycountback.vacancy_declaration": "Tuyên bố ghế trống {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Máy trạng thái ghế trống",
-  "elections_vacancycountback.winner_found": "Đã tìm thấy người chiến thắng{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Máy trạng thái ghế trống"
 }

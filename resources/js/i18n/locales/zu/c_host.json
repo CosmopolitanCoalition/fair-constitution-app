@@ -1,8 +1,6 @@
 {
   "about_after": "imiyalelo eyiphrintayo, isimo sephuzu ne-channel efanayo lapho ibhodi yama-role isebenza khona, kanye nezilingisi zokuvuma ezintathu ezilawula zonke izipho nokuthuthukiswa kwamandla. Igunya lapha kusho njalo iqiniso mayelana nendawo — ukuthi iyiphi i-node ephethe ikhophi yesibuko yendawo yegunya — hhayi isigaba se-node.",
   "about_before": "Le konsoli iyindawo yokufunda izinsizakalo ze-mesh ze-node — iminyango efanayo ne-",
-  "active_operator_many": "abasebenzi abasebenza ebhodi.",
-  "active_operator_one": "umsebenzi osebenza ebhodi.",
   "advanced": "Okuthuthukisiwe",
   "applies_now": "Kusebenza manje",
   "capability_summary": "Isimo samandla",
@@ -11,9 +9,7 @@
   "channels_heading": "Ama-channel amandla ayisishiyagalolunye",
   "cli_gloss": "Konke kule konsoli kuyiyalo imiyalelo. Lezi yizenzo ze-operator-plane ezifakwe ekonsoleni.",
   "cli_heading": "Izincomo ze-CLI",
-  "coaffected_peer_many": "ontanga abathintekayo kumele bavume (ukuvumelana ngokuphelele).",
   "coaffected_peer_none": "Alikho ontanga abathintekayo — ISilingisi C siyadlula ngokuzenzakalela.",
-  "coaffected_peer_one": "ontanga abathintekayo kumele bavume (ukuvumelana ngokuphelele).",
   "col.channel": "I-Channel",
   "col.consent": "Ukuvuma",
   "col.state": "Isimo",

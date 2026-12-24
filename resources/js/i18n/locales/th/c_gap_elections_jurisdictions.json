@@ -6,8 +6,6 @@
   "home.act_self_governing": "ปกครองตนเอง",
   "home.all_places": "ทุกสถานที่",
   "home.at_a_glance": "สรุปภาพรวม",
-  "home.contains_many": "ประกอบด้วยสถานที่ย่อย {n} แห่ง",
-  "home.contains_one": "ประกอบด้วยสถานที่ย่อย {n} แห่ง",
   "home.courts": "ศาล",
   "home.districts": "เขตเลือกตั้ง",
   "home.districts_drawn": "กำหนดเขตเลือกตั้งแล้ว แต่ยังไม่มีผู้ดำรงตำแหน่ง",

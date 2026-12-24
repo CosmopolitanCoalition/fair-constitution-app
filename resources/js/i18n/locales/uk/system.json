@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Недійсні переходи відхиляються до підтвердження; повна історія з доказом цілісності · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Останні записи",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Спочатку нові · зберігається як UTC, відображається як UTC.",
-  "system_auditchain.page_of_entr": "Сторінка {current_page} з {last_page} · {total} запис{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Переобчислює всі хеші ланцюгів {count} відносно голови.",
   "system_auditchain.rejections_are_appended_too": "Відмови також додаються в кінець",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Ланцюг порожній — записів ще немає.",

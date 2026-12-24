@@ -115,8 +115,6 @@
   "ui.about_fallback": "Guida rapida għal din l-iskrin.",
   "ui.after_this": "→ wara dan: {step}",
   "ui.all_tracks": "collagen tracks",
-  "ui.also_part_many": "Kif ukoll parti minn proċessi oħra ta' {count}",
-  "ui.also_part_one": "Kif ukoll parti minn proċess ieħor ta' {count}",
   "ui.back_to_learn": "Tgħallem",
   "ui.before_this": "← qabel dan: {step}",
   "ui.check_heading": "Iċċekkja l-ifhim tiegħek",

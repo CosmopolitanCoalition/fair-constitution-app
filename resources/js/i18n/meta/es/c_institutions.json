@@ -2958,10 +2958,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "election_detail.seats_across": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "election_detail.seats_in_district": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2999,10 +2995,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "executive_home.advisory_heading": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "executive_home.all_departments": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3326,11 +3318,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The constituents are places, and \"consent vote\" had lost its name."
   },
-  "judiciary_home.judges_on_bench": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"juez{s}\" shows the misspelled word \"juezs\"."
-  },
   "judiciary_home.judges_on_bench_n": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3374,11 +3361,6 @@
   "judiciary_home.nomination_heading": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "judiciary_home.nomination_intro": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The verb was wrong for one seat and \"por {mode}\" does not fit the inserted phrases."
   },
   "judiciary_home.nomination_intro_after": {
     "status": "machine",
@@ -3793,14 +3775,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "org_detail.agent_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_detail.application_one": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_detail.application_other": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -5069,5 +5043,9 @@
   "transfers_conversions.yours_on_it": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "election_detail.seats_across_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   }
 }

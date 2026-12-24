@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "ການນັບຄືນໄດ້ຜູ້ມາປ່ຽນແທນ. ຄະນະບໍລິຫານການເລືອກຕັ້ງຮັບຮອງ, ຜູ້ຊະນະເຂົ້າຮັບຕຳແໜ່ງດ້ວຍການສາບານ (F-LEG-001), ແລະ ກວດສອບສັດສ່ວນຂອງຄະນະກຳມະການຄືນໃໝ່.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "ບ່ອນນັ່ງຫວ່າງທີ່ຖືກຕື່ມເຕັມດ້ວຍການນັບຄືນຂອງບັດເລືອກຕັ້ງກ່ອນໜ້ານີ້ · Art. II §5 · ລະບົບການນັບຄືນ — ເສດຖີຍ",
   "elections_vacancycountback.vacancy_declaration": "ການປະກາດບ່ອນນັ່ງຫວ່າງ {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ລະບົບຈັດການສະຖານະບ່ອນນັ່ງຫວ່າງ",
-  "elections_vacancycountback.winner_found": "ພົບຜູ້ຊະນະແລ້ວ{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ລະບົບຈັດການສະຖານະບ່ອນນັ່ງຫວ່າງ"
 }

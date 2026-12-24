@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "હજુ સુધી કોઈ સમારકામ લાગુ કરવામાં આવ્યું નથી.",
   "geodata_geodataflagqueue.prune": "કાપણી કરો…",
   "geodata_geodataflagqueue.repairs_log": "સમારકામ લોગ",
-  "geodata_geodataflagqueue.scan_running": "સ્કેન ચાલુ છે{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} ફ્લેગ્સમાંથી {length} સૌથી ગંભીર બતાવી રહ્યા છે — શ્રેણી દ્વારા ફિલ્ટર કરો, અથવા કતાર પૂર્ણ કરો અને રિફ્રેશ કરો.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "આ ફ્લેગને તે જ રીતે સ્વીકારો: સ્થિતિ ડેટામાં રહેશે, જે સમીક્ષિત અને સ્વીકાર્ય તરીકે નોંધવામાં આવશે. કોઈ રો બદલાશે નહીં.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "કેસ્કેડ — તેની નીચેના આખા સબટ્રીને પણ કાઢી નાખો. આના વિના, હજુ પણ સક્રિય ચાઇલ્ડ ધરાવતી રોની કાપણી નકારવામાં આવશે.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "સૂચવેલા પેરેન્ટ",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "સક્રિય ચાઇલ્ડનો સરવાળો સીધા ચાઇલ્ડની વસ્તીનો સરવાળો કરે છે.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} બચી ગયેલું વિલીન કરવામાં આવ્યું",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "પુષ્ટિ કરવા માટે સ્લગ ટાઈપ કરો{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "આ સમારકામ શા માટે?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop રાસ્ટર કુલ દેશના વસ્તી રાસ્ટરનો સરવાળો કરે છે (સમગ્ર-ISO કુલ)."
 }

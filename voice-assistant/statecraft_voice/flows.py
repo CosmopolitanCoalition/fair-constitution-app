@@ -116,6 +116,8 @@ def compile_words(served):
         "yes": _re(served.get("yes")), "no": _re(served.get("no")), "act_yes": _re(served.get("act_yes")),
         "noise": _re(served.get("noise")), "number": _re(served.get("number")),
         "lead": _re(served.get("lead")), "tail": _re(served.get("tail")),
+        # The words the loop answers by itself: cancel, learn, dictate, dictate_end, time, date, workout.
+        "loop": {k: p for k, p in ((k, _re(v)) for k, v in (served.get("loop") if isinstance(served.get("loop"), dict) else {}).items()) if p is not None},
         "say": {k: str(v) for k, v in (served.get("say") or {}).items() if isinstance(v, str)},
     }
 
@@ -164,6 +166,34 @@ def lexicon(now=None, get=None):
     if WORDS["w"] is None or now - WORDS["t"] >= float(settings().get("flow_names_ttl_s", 600)):
         _refresh(now, get)
     return WORDS["w"]
+
+
+def loop_word(kind, text, w=None):
+    """True when the words are a whole entry of a list the loop reads by itself, in the person's language."""
+    w = w if w is not None else WORDS["w"]
+    p = ((w or {}).get("loop") or {}).get(kind)
+    return bool(p and (p.match(plain(text)) or p.match(norm(text, w))))
+
+
+def loop_end(kind, text, w=None):
+    """The words before an entry of the list said at the end, or None when no entry stands there."""
+    parts = (text or "").split()
+    for n in range(min(8, len(parts)), 0, -1):
+        if loop_word(kind, " ".join(parts[-n:]), w):
+            return " ".join(parts[:-n]).rstrip(" ,.;:")
+    return None
+
+
+def english(w=None):
+    """True when the person speaks English to this box, or the node has not said a language yet."""
+    w = w if w is not None else WORDS["w"]
+    return str((w or {}).get("language") or "en").split("-")[0].split("_")[0].lower() == "en"
+
+
+def noise(text, w=None):
+    """True for a word that is only a sound of speech in the person's language ("eh", "gracias")."""
+    w = w if w is not None else WORDS["w"]
+    return _is(w, "noise", plain(text))
 
 
 def _is(w, kind, t):

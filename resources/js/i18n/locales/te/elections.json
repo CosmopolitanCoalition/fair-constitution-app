@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "తిరిగి లెక్కింపు ఒక ప్రతిస్థాపనను ఇస్తుంది. ఎన్నికల బోర్డు ధృవీకరిస్తుంది, విజేత ప్రమాణ స్వీకారం (F-LEG-001) ద్వారా స్థానంలో నియమితులవుతారు, మరియు కమిటీ ప్రాపొర్షనాలిటీ తిరిగి తనిఖీ చేయబడుతుంది.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "మునుపటి బ్యాలెట్ల తిరిగి లెక్కింపు ద్వారా భర్తీ చేయబడిన ఖాళీ స్థానాలు · Art. II §5 · తిరిగి లెక్కింపు ఇంజిన్ — హార్డెన్డ్",
   "elections_vacancycountback.vacancy_declaration": "ఖాళీ స్థానం ప్రకటన {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ఖాళీ స్థాన స్థితి యంత్రం",
-  "elections_vacancycountback.winner_found": "విజేత కనుగొనబడింది{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ఖాళీ స్థాన స్థితి యంత్రం"
 }

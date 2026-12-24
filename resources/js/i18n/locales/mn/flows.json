@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "бусад тохиолдолд архивлана",
   "else_certified_c2735a3c": "бусад тохиолдолд баталгаажуулна",
   "else_failed_5cab959c": "бусад тохиолдолд бүтэлгүйтсэн",
-  "else_proceeds_8da2ed76": "бусад тохиолдолд → үргэлжлүүлнэ",
   "emergency_powers_judicial_review_0ed7af58": "Онц байдлын эрх мэдлийн шүүхийн хяналт",
   "emergency_powers_lifecycle_504dddf3": "Онц байдлын эрх мэдлийн мөчлөг",
   "emergency_powers_review_initiated_ee0c0ca9": "Онц байдлын эрх мэдлийн хяналт эхэлсэн",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ЗАМ А — хууль тогтоох байгууллага хугацаандаа өөрчилнө/хасна",
   "path_a_modify_remove_offending_law_withi_7201664a": "ЗАМ А: хугацаандаа зөрчилтэй хуулийг өөрчлөх/хасах",
   "path_b_supermajority_override_within_vet_40015fd2": "ЗАМ Б: хориг тавих хугацаанд тусгай олонхиор хоригийг давах",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ЗАМ Б — хориг тавих хугацаанд тусгай олонхиор хоригийг давах",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ЗАМ В: хугацаа дуусах хүртэл аль нь ч болохгүй бол → шүүх засаглал шүүхийн залруулгыг шууд хэрэгжүүлнэ",
   "path_c_window_closes_without_action_6683a8eb": "ЗАМ В — ямар нэгэн арга хэмжээ авалгүйгээр хугацаа дуусна",
   "peer_discovery_border_settlement_a223500b": "Илэрхийлэл ба хилийн тохиролцоо",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Хууль тогтоох байгууллагын бүх гишүүд хороо бүрийн дарга + орлогч(ууд)-ыг сонгоно",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "ялагч → R-10 суудалд суух, улс төрийн хараат бус, зөвхөн тэнцүү оноотой үед санал өгнө",
   "winners_accept_seats_oath_4b311537": "Ялагчид суудлаа хүлээн авна / тангараг өгнө",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "татгасан → сан/саналын хуудаснаас хассан",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Ажилчдын сонгосон удирдах зөвлөлийн суудал тэнцвэржүүлэх нэгдсэн хэмжээгээр нэмэгдэнэ; бүрэлдэхүүн өөрчлөгдөхөд хамтын дүргийн даргын сонгууль эхлэнэ",
   "worker_elected_seats_via_stv_2c01733e": "STV-ээр сонгогдох ажилчдын суудал",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Ажилчдын тоо доод хэмжээг (100) давсан / интерполяцийн цэгүүд / тэнцвэржүүлэх дээд хэмжээ (2000)"

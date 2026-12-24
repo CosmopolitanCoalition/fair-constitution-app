@@ -74,7 +74,7 @@ onMounted(load);
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ r.title }}</span>
                         <span class="frame-row-s">
-                            {{ r.memberCount === 1 ? t('places.messages.just_you', 'Just you') : t('places.messages.people', { count: r.memberCount }) }}
+                            {{ r.memberCount === 1 ? t('places.messages.just_you', 'Just you') : t('places.messages.people_n', { count: r.memberCount }, r.memberCount ?? 0) }}
                             · {{ r.is_owner ? t('places.messages.you_own', 'you own this') : t('places.messages.member', 'member') }}
                         </span>
                         <span class="frame-row-s dmx-preview">{{ r.preview || t('places.messages.no_messages', 'No messages yet') }}</span>

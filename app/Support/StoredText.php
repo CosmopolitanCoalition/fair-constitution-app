@@ -27,6 +27,17 @@ final class StoredText
         return self::OPEN.json_encode($values === [] ? [$text] : [$text, $values], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE).self::CLOSE;
     }
 
+    /**
+     * A sentence whose words change with a number: '{1} :count row is left.|[2,*] :count rows are left.'.
+     * read() picks the form by the rules of the language of the reader, as trans_choice() does.
+     *
+     * @param array<string, string|int|float> $values
+     */
+    public static function choice(string $text, int $count, array $values = []): string
+    {
+        return self::OPEN.json_encode([$text, $values + ['count' => $count], $count], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE).self::CLOSE;
+    }
+
     /** The text for a reader: in the language of the app now, or in the named one. */
     public static function read(?string $stored, ?string $locale = null): string
     {
@@ -36,7 +47,7 @@ final class StoredText
                 return '';
             }
             $values = array_map(fn ($v) => is_string($v) ? self::read($v, $locale) : $v, array_filter((array) ($kept[1] ?? []), 'is_scalar'));
-            $line = __($kept[0], $values, $locale);
+            $line = is_int($kept[2] ?? null) ? trans_choice($kept[0], $kept[2], $values, $locale) : __($kept[0], $values, $locale);
 
             return is_string($line) ? $line : $kept[0];
         }, (string) $stored);

@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} munkavállaló a CLK-13 minimum alatt",
   "department_card.codet_parity": "paritás",
   "department_card.codet_parity_cite": "{n} munkavállaló · a munkavállalói mandátumok száma megegyezik a tulajdonosi mandátumokkal · CLK-14",
-  "department_card.codet_scaling": "{n} munkavállalói mandátum{s} · skálázás",
   "department_card.codet_scaling_cite": "{n} munkavállaló a CLK-13 minimum felett",
   "department_card.oversees": "felügyelete:",
   "department_card.report_due_soon": "jelentés határideje {date}",

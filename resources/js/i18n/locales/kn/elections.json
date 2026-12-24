@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "ಮರುಎಣಿಕೆಯು ಬದಲಿಯನ್ನು ನೀಡುತ್ತದೆ. ಚುನಾವಣಾ ಮಂಡಳಿಯು ಪ್ರಮಾಣೀಕರಿಸುತ್ತದೆ, ವಿಜೇತರು ಪ್ರಮಾಣ ವಚನದ ಮೂಲಕ ಸ್ಥಾನ F-LEG-001 ಪಡೆಯುತ್ತಾರೆ ಮತ್ತು ಸಮಿತಿಯ ಅನುಪಾತವನ್ನು ಮರು-ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "ಹಿಂದಿನ ಮತಪತ್ರಗಳ ಮರುಎಣಿಕೆಯ ಮೂಲಕ ತುಂಬಲಾದ ಖಾಲಿ ಸ್ಥಾನಗಳು · Art. II §5 · ಮರುಎಣಿಕೆ ಎಂಜಿನ್ — ಬಲಪಡಿಸಲಾಗಿದೆ",
   "elections_vacancycountback.vacancy_declaration": "ಖಾಲಿ ಸ್ಥಾನದ ಘೋಷಣೆ {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ಖಾಲಿ ಸ್ಥಾನದ ಸ್ಟೇಟ್ ಮಷೀನ್",
-  "elections_vacancycountback.winner_found": "ವಿಜೇತರು ಪತ್ತೆಯಾಗಿದ್ದಾರೆ{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ಖಾಲಿ ಸ್ಥಾನದ ಸ್ಟೇಟ್ ಮಷೀನ್"
 }

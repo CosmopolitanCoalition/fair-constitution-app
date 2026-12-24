@@ -728,10 +728,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "countback.rerun_source_lead": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "countback.rerun_title": {
     "status": "machine",
     "provider": "ollama"
@@ -757,14 +753,6 @@
     "provider": "ollama"
   },
   "countback.scheduling_gated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.seat_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.seat_other": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1614,14 +1602,6 @@
     "provider": "ollama"
   },
   "results.title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.write_in_note_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.write_in_note_other": {
     "status": "machine",
     "provider": "ollama"
   },

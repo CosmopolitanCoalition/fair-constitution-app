@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcjonalność komisji ponownie zweryfikowana po objęciu mandatu · WF-LEG-13",
   "countback.rerun_cite": "Ponowne przeliczenie poprzednich kart po usunięciu członka, którego mandat został zwolniony · Art. II §5 · uniwersalne — bez filtrowania frakcji · STV z kwotą Droopa — utwardzone",
   "countback.rerun_source_body": "Silnik usuwa członka, którego mandat został zwolniony, i kontynuuje liczenie od kolejnych preferencji wyborców. Ponowne przeliczenie jest uniwersalne — każda poprzednia karta do głosowania jest liczona, bez filtrowania frakcji na żadnym etapie procedury.",
-  "countback.rerun_source_lead": "Źródło ponownego przeliczenia: poprzednie {label} — {total} ważnych kart do głosowania, {seats} {seatWord}, kwota Droopa",
   "countback.rerun_title": "Ponowne przeliczenie",
   "countback.resigned": "zrezygnował",
   "countback.running": "Trwa ponowne liczenie",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Zaplanuj wybory nadzwyczajne",
   "countback.scheduling": "Planowanie…",
   "countback.scheduling_gated": "Planowanie otwiera się tylko wtedy, gdy ponowne liczenie wyczerpie karty.",
-  "countback.seat_one": "mandat",
-  "countback.seat_other": "mandaty",
   "countback.special_date_hint": "Termin dla tego wakatu: od {opens} do {closes} (najpóźniejszy start {latest} — {days}-dniowy termin rankingowy musi zmieścić się w tym przedziale). Silnik odrzuca daty spoza tego terminu.",
   "countback.special_date_label": "Data wyborów nadzwyczajnych (otwarcie terminu rankingowego)",
   "countback.special_scheduled": "Wybory nadzwyczajne zaplanowane — termin rankingowy otwiera się {when} (status: {status}). Poniższa kolejność doprecyzowuje daty wewnątrz terminu.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Termin rankingowy został zamknięty, a chroniony system liczenia ponownie przetwarza każdą kartę do głosowania. Ta strona odświeża się do momentu pojawienia się rejestru.",
   "results.tab_running_title": "Tabulacja — trwa natychmiastowe liczenie.",
   "results.title": "Wyniki — {race}",
-  "results.write_in_note_one": "{names} wpisano jako kandydat spoza listy i ztabulowano identycznie — przekazania głosów przebiegają jak w każdym innym przypadku.",
-  "results.write_in_note_other": "{names} wpisano jako kandydaci spoza listy i ztabulowano identycznie — przekazania głosów przebiegają jak w każdym innym przypadku.",
   "results.write_in_tag": "wpis z listy"
 }

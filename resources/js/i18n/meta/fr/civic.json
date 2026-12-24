@@ -139,10 +139,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "civic_home.residency_verified_you_are_associated_at_n": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "civic_home.say_where_you_live": {
     "status": "machine",
     "provider": "ollama"
@@ -381,10 +377,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "civic_matrixcommons.no_messages_yet": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "civic_matrixcommons.post_to_the_live_commons": {
     "status": "machine",
     "provider": "ollama"
@@ -401,10 +393,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "civic_matrixcommons.this_jurisdiction_has_no_live_room_yet_it_": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "civic_matrixcommons.you_have_no_residency_association_yet_conf": {
     "status": "machine",
     "provider": "ollama"
@@ -418,10 +406,6 @@
     "provider": "ollama"
   },
   "civic_myrecord.append_only_hash_chained_shown_in_your_tim": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "civic_myrecord.association_record_entr": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -505,10 +489,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "civic_myrecord.page_of_entr": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "civic_myrecord.participation_is_public_ballot_choices_are": {
     "status": "machine",
     "provider": "ollama"
@@ -530,10 +510,6 @@
     "provider": "ollama"
   },
   "civic_myrecord.records_are_translated_per_your_selection": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "civic_myrecord.right_now_ballot_cast_on_your_record_your_": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1161,11 +1137,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "civic_residency.qualifying_ping_day_recorded_inside_this_b": {
-    "status": "review",
-    "provider": "ollama",
-    "reason": "sentence count fell 2 -> 1"
-  },
   "civic_residency.record_ping": {
     "status": "machine",
     "provider": "ollama"
@@ -1179,10 +1150,6 @@
     "provider": "ollama"
   },
   "civic_residency.residency_verified_all_associations_rights": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "civic_residency.residency_verified_you_are_associated_with": {
     "status": "machine",
     "provider": "ollama"
   },

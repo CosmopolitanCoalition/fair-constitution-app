@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Ogiltiga övergångar avvisas före commit; fullständig manipulationssäker historik · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Senaste poster",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Nyast först · lagras som UTC, visas som UTC.",
-  "system_auditchain.page_of_entr": "Sida {current_page} av {last_page} · {total} post{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Beräknar om alla {count} länkhashar mot huvudet.",
   "system_auditchain.rejections_are_appended_too": "Avvisningar läggs också till",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Kedjan är tom — inga inlämningar än.",

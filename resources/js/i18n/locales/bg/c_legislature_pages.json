@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Активиране на „{name}“ като официално разпределение?",
   "districts.confirm_delete_drawn": "Изтриване на начертан район {name}? Площта му се връща към остатъка.",
   "districts.confirm_disband": "Потвърди разпускане",
-  "districts.confirm_undo": "Отмяна на {label}? Това изтрива {n} район{plural}.",
   "districts.constitutional_contiguity": "Конституционна свързаност",
   "districts.constitutional_flags": "Конституционни флагове",
   "districts.contig_no": "✗ Несвързан",

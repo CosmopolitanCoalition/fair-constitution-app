@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Transisi tidak valid ditolak sebelum commit; riwayat lengkap yang terbukti tidak dimanipulasi · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Entri terbaru",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Terbaru pertama · disimpan sebagai UTC, ditampilkan sebagai UTC.",
-  "system_auditchain.page_of_entr": "Halaman {current_page} dari {last_page} · {total} entri{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Menghitung ulang semua hash tautan {count} terhadap kepala rantai.",
   "system_auditchain.rejections_are_appended_too": "Penolakan juga ditambahkan",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Rantai kosong — belum ada pengajuan.",

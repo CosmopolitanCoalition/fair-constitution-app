@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "әйтпесе мұрағатталды",
   "else_certified_c2735a3c": "әйтпесе расталды",
   "else_failed_5cab959c": "әйтпесе сәтсіз аяқталды",
-  "else_proceeds_8da2ed76": "әйтпесе → жалғасады",
   "emergency_powers_judicial_review_0ed7af58": "Төтенше өкілеттіктерді соттық қайта қарау",
   "emergency_powers_lifecycle_504dddf3": "Төтенше өкілеттіктердің өмірлік циклі",
   "emergency_powers_review_initiated_ee0c0ca9": "Төтенше өкілеттіктерді қайта қарау басталды",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "А ЖОЛЫ — заң шығарушы орган мерзімі ішінде өзгертеді/жояды",
   "path_a_modify_remove_offending_law_withi_7201664a": "А ЖОЛЫ: мерзімі ішінде заң бұзушы заңды өзгерту/жою",
   "path_b_supermajority_override_within_vet_40015fd2": "Б ЖОЛЫ: вето мерзімі ішінде білікті көпшілікпен ветоны еңсеру",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "Б ЖОЛЫ — вето мерзімі ішінде білікті көпшілікпен ветоны еңсеру",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "С ЖОЛЫ: мерзім аяқталғанша ештеңе болмады → сот билігі өз түзетуін тікелей қолданады",
   "path_c_window_closes_without_action_6683a8eb": "С ЖОЛЫ — мерзім әрекетсіз жабылады",
   "peer_discovery_border_settlement_a223500b": "Тең құрдастарды іздеу және шекара келісімі",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Бүкіл заң шығарушы орган әр комитет бойынша төраға мен алмастырушы(ларды) сайлайды",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "жеңімпаз → R-10 орынға отырады, саяси бейтарап, тек дауыстар тең болғанда ғана дауыс береді",
   "winners_accept_seats_oath_4b311537": "Жеңімпаздар орынды қабылдайды / ант береді",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "кері қайтарылды → пулдан/сайлау бюллетенінен алынды",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Жұмысшылар сайлаған басқарма орындары теңдікке жету үшін бірізді шкала бойынша қосылады; құрам өзгергенде бірлескен төраға сайлауы басталады",
   "worker_elected_seats_via_stv_2c01733e": "STV арқылы жұмысшылар сайлаған орындар",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Жұмысшылар саны minimum (100) / интерполяция нүктелері / parity max (2000) мәндерінен асады"

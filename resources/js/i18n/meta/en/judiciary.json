@@ -1063,13 +1063,6 @@
     "line": 230,
     "status": "source"
   },
-  "judiciary_home.judge_on_the_bench": {
-    "source_hash": "5f5c91b6937717172a62bc86898ad9f05edafbb78d5eb894035c2f99dbfdf5c8",
-    "shape": "template",
-    "file": "Pages/Judiciary/Home.vue",
-    "line": 157,
-    "status": "source"
-  },
   "judiciary_home.judicial_nomination_consent_vote_one_per_n": {
     "source_hash": "090bdaa3434c0ff34c48a70368517764239d462d6baae995f644f6e1337064c0",
     "shape": "template",
@@ -1215,13 +1208,6 @@
     "shape": "template",
     "file": "Pages/Judiciary/Home.vue",
     "line": 190,
-    "status": "source"
-  },
-  "judiciary_home.this_court_s_seat_were_nominated_by_equal_": {
-    "source_hash": "484cb5ad2d91e8e8311965e3e65187a3ff1baba4081ca6b3d3005d238fb69a18",
-    "shape": "template",
-    "file": "Pages/Judiciary/Home.vue",
-    "line": 214,
     "status": "source"
   },
   "judiciary_jurorview.art_ii_8_is_the_constitution_s_list_of_act": {

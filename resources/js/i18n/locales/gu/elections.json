@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "પુનઃગણતરીથી બદલીનો ઉમેદવાર મળે છે. ચૂંટણી બોર્ડ પ્રમાણિત કરે છે, વિજેતા શપથ (F-LEG-001) દ્વારા બેઠક પર બિરાજમાન થાય છે, અને સમિતિ પ્રમાણસરતા ફરીથી તપાસવામાં આવે છે.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "અગાઉના મતપત્રોની પુનઃગણતરી દ્વારા ખાલી બેઠકો ભરવામાં આવી · Art. II §5 · પુનઃગણતરી એન્જિન — હાર્ડન્ડ",
   "elections_vacancycountback.vacancy_declaration": "ખાલી બેઠકની જાહેરાત {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ખાલી બેઠક સ્ટેટ મશીન",
-  "elections_vacancycountback.winner_found": "વિજેતા મળ્યો{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ખાલી બેઠક સ્ટેટ મશીન"
 }

@@ -34,13 +34,6 @@
     "line": 225,
     "status": "source"
   },
-  "setup_eventtoasts.events_ewi": {
-    "source_hash": "f3142568f16f2cdf13a9cb6fba21a97f0696e5a658a9332a30e6cb69f47e951c",
-    "shape": "template",
-    "file": "Components/Setup/EventToasts.vue",
-    "line": 160,
-    "status": "source"
-  },
   "setup_eventtoasts.no_events_yet": {
     "source_hash": "80c652c4eeecf7a1ad0ba8f6fdabb39a23c31906e1882cc8580002e6e0c74c14",
     "shape": "template",
@@ -468,13 +461,6 @@
     "line": 66,
     "status": "source"
   },
-  "setup_reviewissuessection.the_etl_surfaced_no_potential_issue_across": {
-    "source_hash": "c67948bcf511b7d9263a89dd0372585e500d854918b3093ecae4b54d64b3ff13",
-    "shape": "template",
-    "file": "Components/Setup/ReviewIssuesSection.vue",
-    "line": 256,
-    "status": "source"
-  },
   "setup_reviewissuessection.top_countries": {
     "source_hash": "3fe1a453f6a2ebf728818decb24675a2d379afb0821f85e215a41595ce3920c8",
     "shape": "template",
@@ -657,25 +643,11 @@
     "line": 478,
     "status": "source"
   },
-  "setup_stackedprogressbars.currently": {
-    "source_hash": "22ec340c01bf46534e64ec5f9c05b07078a240b1e757ea4443a71bb48859b34a",
-    "shape": "template",
-    "file": "Components/Setup/StackedProgressBars.vue",
-    "line": 583,
-    "status": "source"
-  },
   "setup_stackedprogressbars.elapsed_eta_done": {
     "source_hash": "827e76c79e8d8ff937c7532bb2d1c3b0586c3ff809488c15dc2d376a1d1cb813",
     "shape": "template",
     "file": "Components/Setup/StackedProgressBars.vue",
     "line": 521,
-    "status": "source"
-  },
-  "setup_stackedprogressbars.of": {
-    "source_hash": "8dc67f9912db0fcf8bf11d756b66fca236f2b6e88704e9c028e82ea4a6530394",
-    "shape": "template",
-    "file": "Components/Setup/StackedProgressBars.vue",
-    "line": 434,
     "status": "source"
   },
   "setup_stackedprogressbars.queuedelapsed_eta_donewaiting": {

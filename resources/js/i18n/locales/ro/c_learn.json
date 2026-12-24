@@ -115,8 +115,6 @@
   "ui.about_fallback": "Un ghid rapid pentru acest ecran.",
   "ui.after_this": "→ după aceasta: {step}",
   "ui.all_tracks": "Toate fluxurile",
-  "ui.also_part_many": "Face parte și din alte procese {count}",
-  "ui.also_part_one": "Face parte și din alt proces {count}",
   "ui.back_to_learn": "Află mai multe",
   "ui.before_this": "← înainte de aceasta: {step}",
   "ui.check_heading": "Verifică înțelegerea",

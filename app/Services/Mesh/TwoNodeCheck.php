@@ -282,9 +282,7 @@ class TwoNodeCheck
         }
         $kinds = $links->pluck('kind')->map(fn ($k) => (string) $k)->unique()->values()->all();
 
-        return $this->ok(StoredText::of($links->count() === 1
-            ? 'This node trusts the other node and holds 1 active link to it (:kinds).'
-            : 'This node trusts the other node and holds :count active links to it (:kinds).', ['count' => $links->count(), 'kinds' => implode(', ', $kinds)]));
+        return $this->ok(StoredText::choice('{1} This node trusts the other node and holds :count active link to it (:kinds).|[2,*] This node trusts the other node and holds :count active links to it (:kinds).', $links->count(), ['kinds' => implode(', ', $kinds)]));
     }
 
     private function fingerprint(FederationPeer $peer): array
@@ -344,14 +342,9 @@ class TwoNodeCheck
 
     private function documentWords(int $count, string $name): string
     {
-        $values = ['count' => $count] + ($name !== '' ? ['name' => $name] : []);
-
-        return match (true) {
-            $name === '' && $count === 1 => StoredText::of('The signed document was read and checked. It offers 1 kind of data.', $values),
-            $name === '' => StoredText::of('The signed document was read and checked. It offers :count kinds of data.', $values),
-            $count === 1 => StoredText::of('The signed document was read and checked. It offers 1 kind of data, under the name :name.', $values),
-            default => StoredText::of('The signed document was read and checked. It offers :count kinds of data, under the name :name.', $values),
-        };
+        return $name === ''
+            ? StoredText::choice('{1} The signed document was read and checked. It offers :count kind of data.|[0,*] The signed document was read and checked. It offers :count kinds of data.', $count)
+            : StoredText::choice('{1} The signed document was read and checked. It offers :count kind of data, under the name :name.|[0,*] The signed document was read and checked. It offers :count kinds of data, under the name :name.', $count, ['name' => $name]);
     }
 
     private function capabilityRead(FederationPeer $peer): array
@@ -369,9 +362,7 @@ class TwoNodeCheck
         }
         $count = is_array($read['data']['communities'] ?? null) ? count($read['data']['communities']) : 0;
 
-        return $this->ok(StoredText::of($count === 1
-            ? 'The other node answered a signed read. Its answer lists 1 community.'
-            : 'The other node answered a signed read. Its answer lists :count communities.', ['count' => $count]));
+        return $this->ok(StoredText::choice('{1} The other node answered a signed read. Its answer lists :count community.|[0,*] The other node answered a signed read. Its answer lists :count communities.', $count));
     }
 
     private function ledgerGrant(string $runId, FederationPeer $peer, User $by): array
@@ -451,9 +442,7 @@ class TwoNodeCheck
         }
         $owed = $this->owedCount($grantId);
         if ($owed === 0) {
-            return $this->ok(StoredText::of($total === 1
-                ? '1 signed entry reached the other node on the first send. No retry was needed.'
-                : ':count signed entries reached the other node on the first send. No retry was needed.', ['count' => $total]));
+            return $this->ok(StoredText::choice('{1} :count signed entry reached the other node on the first send. No retry was needed.|[0,*] :count signed entries reached the other node on the first send. No retry was needed.', $total));
         }
         app(ConsentLedger::class)->deliverOwed((string) $peer->server_id);
         $refused = $this->refusedNote($grantId);
@@ -465,9 +454,7 @@ class TwoNodeCheck
             return $this->ok(StoredText::of(':count of :total signed entries did not arrive on the first send. The retry delivered them.', ['count' => $owed, 'total' => $total]));
         }
 
-        return $this->fault(StoredText::of($left === 1
-            ? '1 signed entry did not reach the other node after a retry. It stays owed, and consent:resend sends it later.'
-            : ':count signed entries did not reach the other node after a retry. They stay owed, and consent:resend sends them later.', ['count' => $left]));
+        return $this->fault(StoredText::choice('{1} :count signed entry did not reach the other node after a retry. It stays owed, and consent:resend sends it later.|[2,*] :count signed entries did not reach the other node after a retry. They stay owed, and consent:resend sends them later.', $left));
     }
 
     private function sealedCopy(string $runId, FederationPeer $peer, User $by): array
@@ -574,15 +561,13 @@ class TwoNodeCheck
             }
         }
         if ($left !== []) {
-            return $this->fault(StoredText::of(count($left) === 1 ? '1 test row is left.' : ':count test rows are left.', ['count' => count($left)]).' '.implode(' ', array_unique($left)));
+            return $this->fault(StoredText::choice('{1} :count test row is left.|[2,*] :count test rows are left.', count($left)).' '.implode(' ', array_unique($left)));
         }
         if ($rows->isEmpty()) {
             return $this->ok(StoredText::of('The run made no test rows.'));
         }
 
-        return $this->ok(StoredText::of($rows->count() === 1
-            ? '1 test row removed. The signed entries of a test grant stay in the ledger chain as history.'
-            : ':count test rows removed. The signed entries of a test grant stay in the ledger chain as history.', ['count' => $rows->count()]));
+        return $this->ok(StoredText::choice('{1} :count test row removed. The signed entries of a test grant stay in the ledger chain as history.|[2,*] :count test rows removed. The signed entries of a test grant stay in the ledger chain as history.', $rows->count()));
     }
 
     /** Removes test rows that earlier runs left. Returns how many were removed now. */

@@ -115,8 +115,6 @@
   "ui.about_fallback": "מדריך מהיר למסך זה.",
   "ui.after_this": "→ אחרי זה: {step}",
   "ui.all_tracks": "כל המסלולים",
-  "ui.also_part_many": "גם חלק מתהליכים אחרים של {count}",
-  "ui.also_part_one": "גם חלק מתהליך אחר של {count}",
   "ui.back_to_learn": "למידה",
   "ui.before_this": "← לפני זה: {step}",
   "ui.check_heading": "בדוק את הבנתך",

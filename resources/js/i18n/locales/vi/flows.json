@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "nếu không thì lưu trữ",
   "else_certified_c2735a3c": "nếu không thì chứng thực",
   "else_failed_5cab959c": "nếu không thì thất bại",
-  "else_proceeds_8da2ed76": "nếu không thì → tiếp tục",
   "emergency_powers_judicial_review_0ed7af58": "Xem xét Tư pháp về Quyền hạn Khẩn cấp",
   "emergency_powers_lifecycle_504dddf3": "Vòng đời Quyền hạn Khẩn cấp",
   "emergency_powers_review_initiated_ee0c0ca9": "Xem xét quyền hạn khẩn cấp được khởi động",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "LỘ TRÌNH A — cơ quan lập pháp sửa đổi/loại bỏ trong thời hạn",
   "path_a_modify_remove_offending_law_withi_7201664a": "LỘ TRÌNH A: sửa đổi/loại bỏ luật vi phạm trong thời hạn",
   "path_b_supermajority_override_within_vet_40015fd2": "LỘ TRÌNH B: đa số đặc biệt bác bỏ phủ quyết trong thời hạn phủ quyết",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "LỘ TRÌNH B — đa số đặc biệt bác bỏ phủ quyết trong thời hạn phủ quyết",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "LỘ TRÌNH C: không có điều nào xảy ra khi hết thời hạn → cơ quan tư pháp áp dụng biện pháp khắc phục trực tiếp",
   "path_c_window_closes_without_action_6683a8eb": "LỘ TRÌNH C — hết thời hạn mà không có hành động",
   "peer_discovery_border_settlement_a223500b": "Khám phá Đồng cấp & Thỏa thuận Biên giới",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Toàn bộ cơ quan lập pháp bầu chủ tịch + (các) người dự phòng cho mỗi ủy ban",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "người thắng → R-10 nhậm chức, trung lập về chính trị, chỉ bỏ phiếu khi hòa",
   "winners_accept_seats_oath_4b311537": "Người thắng cuộc chấp nhận ghế / tuyên thệ",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "rút lui → xóa khỏi danh sách/lá phiếu",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Các ghế hội đồng quản trị do công nhân bầu được thêm theo tỷ lệ đồng nhất để đạt sự bình đẳng; bầu chọn chủ tịch chung được kích hoạt khi thay đổi thành phần",
   "worker_elected_seats_via_stv_2c01733e": "Các ghế do công nhân bầu thông qua STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Số lượng công nhân vượt mức tối thiểu (100) / điểm nội suy / mức bình đẳng tối đa (2000)"

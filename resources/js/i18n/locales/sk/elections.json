@@ -328,6 +328,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Spätné sčítanie určilo náhradu. Voľba správnej rady to certifikuje, víťaz je zavedený do kresla prísahou (F-LEG-001) a znova sa kontroluje proporcionalita výborov.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Uvoľnené kreslá vyplnené spätným sčítaním predchádzajúcich hlasovacích lístkov · Art. II §5 · systém spätného sčítania — zabezpečený",
   "elections_vacancycountback.vacancy_declaration": "Vyhlásenie uvoľneného kresla {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Stavový automat uvoľneného kresla",
-  "elections_vacancycountback.winner_found": "Víťaz nájdený{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Stavový automat uvoľneného kresla"
 }

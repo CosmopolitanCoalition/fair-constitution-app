@@ -180,7 +180,6 @@
   "countback.prop_recheck": "배치 후 위원회 비례성 재검토 완료 · WF-LEG-13",
   "countback.rerun_cite": "공석 의원을 제외한 이전 투표용지 재실행 · Art. II §5 · 보편적 — 정파 필터링 없음 · 드룹 쿼터 적용 STV — 강화됨",
   "countback.rerun_source_body": "엔진이 공석 의원을 제외하고 유권자의 다음 선호도부터 집계를 계속합니다. 재실행은 보편적이며, 절차 어디에서도 정파 필터링 없이 모든 이전 투표용지가 집계됩니다.",
-  "countback.rerun_source_lead": "재실행 소스: 이전 {label} — 유효 투표용지 {total}표, {seats} {seatWord}, 드룹 쿼터",
   "countback.rerun_title": "재실행",
   "countback.resigned": "사임함",
   "countback.running": "재집계 실행 중",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "보궐 선거 일정 예약",
   "countback.scheduling": "예약 중…",
   "countback.scheduling_gated": "재집계가 소진된 경우에만 예약이 가능합니다.",
-  "countback.seat_one": "의석",
-  "countback.seat_other": "의석들",
   "countback.special_date_hint": "이 공석의 기간: {opens} ~ {closes} (최종 시작일 {latest} — {days}일의 순위 지정 기간이 이 안에 포함되어야 함). 엔진은 기간 외의 날짜를 거부합니다.",
   "countback.special_date_label": "보궐 선거 날짜 (순위 지정 기간 개시)",
   "countback.special_scheduled": "보궐 선거 예약됨 — 순위 지정 기간 {when}에 개시 (상태: {status}). 아래 순서는 기간 내의 날짜를 세분화합니다.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "순위 선택 기간이 종료되어 보호된 집계 엔진이 모든 투표용지를 다시 계산하고 있습니다. 기록이 확정될 때까지 이 페이지가 자동으로 새로고침됩니다.",
   "results.tab_running_title": "집계 중 — 즉시 집계가 진행 중입니다.",
   "results.title": "결과 — {race}",
-  "results.write_in_note_one": "{names}이(가) 기입 후보자로 입력되어 동일하게 집계되었습니다. 이전 표는 다른 후보와 동일하게 전달됩니다.",
-  "results.write_in_note_other": "{names}이(가) 기입 후보자로 입력되어 동일하게 집계되었습니다. 이전 표는 다른 후보와 동일하게 전달됩니다.",
   "results.write_in_tag": "기입 후보"
 }

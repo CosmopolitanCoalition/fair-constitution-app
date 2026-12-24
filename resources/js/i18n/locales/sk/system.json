@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Neplatné prechody sú odmietnuté pred potvrdením; kompletná história s detekciou manipulácie · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Najnovšie záznamy",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Najnovšie najprv · uložené ako UTC, zobrazené ako UTC.",
-  "system_auditchain.page_of_entr": "Strana {current_page} z {last_page} · {total} záznam{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Prepočíta všetky hashe článkov {count} voči hlave.",
   "system_auditchain.rejections_are_appended_too": "Odmietnutia sú tiež pridané na koniec",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Reťazec je prázdny — zatiaľ žiadne podania.",

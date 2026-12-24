@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "ఇంకా ఎటువంటి మరమ్మత్తులు అన్వయించబడలేదు.",
   "geodata_geodataflagqueue.prune": "ప్రూన్ (తొలగించు)…",
   "geodata_geodataflagqueue.repairs_log": "మరమ్మత్తుల లాగ్",
-  "geodata_geodataflagqueue.scan_running": "స్కాన్ నడుస్తోంది{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} ఫ్లాగ్‌లలో అత్యంత తీవ్రమైన {length} ఫ్లాగ్‌లు కనిపిస్తున్నాయి — కేటగిరీ ద్వారా ఫిల్టర్ చేయండి, లేదా క్యూను పూర్తి చేసి రిఫ్రెష్ చేయండి.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "ఈ ఫ్లాగ్‌ను ఉన్నది ఉన్నట్లుగా అంగీకరించండి: కండిషన్ డేటాలో ఉంటుంది, సమీక్షించబడింది మరియు అంగీకారం అని రికార్డ్ అవుతుంది. ఏ వరుసలు మారవు.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "కాస్కేడ్ — దీని కింద ఉన్న మొత్తం సబ్ ట్రీని కూడా తొలగించండి. ఇది లేకపోతే, ఇంకా చైల్డ్ వరుసలు ఉన్న వరుసను ప్రూన్ చేయడం నిరాకరించబడుతుంది.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "సూచించిన పేరెంట్లు",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "లైవ్ చైల్డ్స్ మొత్తం ప్రత్యక్ష చైల్డ్స్ జనాభాను కూడుతుంది.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} సర్వైవర్ విలీనం చేయబడింది",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "ధృవీకరించడానికి స్లగ్‌ను టైప్ చేయండి{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "ఈ మరమ్మత్తు ఎందుకు?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop రాస్టర్ మొత్తం దేశపు జనాభా రాస్టర్‌ను (మొత్తం ISO మొత్తం) కూడుతుంది."
 }

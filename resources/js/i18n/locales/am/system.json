@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "የማይረቡ ሽግግሮች ከመመዝገባቸው በፊት ውድቅ ይደረጋሉ፤ ሙሉ እና ለውጥ የማይቻል ታሪክ · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "የቅርብ ጊዜ መዝገቦች",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "አዳዲስ ቅድሚያ ይሰጣቸዋል · በUTC ተቀምጠው በUTC ይታያሉ።",
-  "system_auditchain.page_of_entr": "ገጽ {current_page} ከ {last_page} · {total} መዝ{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "ሁሉንም የ {count} ትስስር ሃሾች ከራሱ ጋር በድጋሚ ያሰላል።",
   "system_auditchain.rejections_are_appended_too": "ውድቅ የተደረጉትም ተጨምረው ይቀመጣሉ",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "ሰንሰለቱ ባዶ ነው — እስካሁን ምንም ፋይሊንግ የለም።",

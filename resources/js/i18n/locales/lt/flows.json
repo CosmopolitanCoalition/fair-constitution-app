@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "kitaip archyvuojama",
   "else_certified_c2735a3c": "kitaip patvirtinta",
   "else_failed_5cab959c": "kitaip nepavyko",
-  "else_proceeds_8da2ed76": "kitaip → tęsia",
   "emergency_powers_judicial_review_0ed7af58": "Nepaprastųjų įgaliojimų teismų peržiūra",
   "emergency_powers_lifecycle_504dddf3": "Nepaprastųjų įgaliojimų ciklai",
   "emergency_powers_review_initiated_ee0c0ca9": "Nepaprastųjų įgaliojimų peržiūra pradėta",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "A KELIAS — įstatymų leidžiamoji institucija pakeičia/pašalina per nustatytą laiką",
   "path_a_modify_remove_offending_law_withi_7201664a": "A KELIAS: pakeisti/pašalinti pažeidžiantį įstatymą per nustatytą laiką",
   "path_b_supermajority_override_within_vet_40015fd2": "B KELIAS: kvalifikuota dauguma įveikia veto per veto terminą",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "B KELIAS — kvalifikuota dauguma įveikia veto per veto terminą",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "C KELIAS: nė vienas veiksmas neįvyksta iki termino pabaigos → teisminė valdžia tiesiogiai taiko teisminį ištaisymą",
   "path_c_window_closes_without_action_6683a8eb": "C KELIAS — terminas baigiasi be veiksmų",
   "peer_discovery_border_settlement_a223500b": "Bendrapeer paieška ir sienos susitarimas",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Visa įstatymų leidžiamoji institucija renka pirmininką ir pavadalą (-us) kiekvienam komitetui",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "nugalėtojas → R-10 įieina į pareigas, politiškai neutralus, balsuoja tik lygių balsų atveju",
   "winners_accept_seats_oath_4b311537": "Laimėtojai užima vietas / prisiekia",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "atitraukta → pašalinta iš kandidatų sąrašo/balsavimo biuletenio",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Darbininkų renkamos valdybos vietos pridedamos vieninga skala iki paritetumo; bendras pirmininko rinkimai inicijuojami pakeičiant sudėtį",
   "worker_elected_seats_via_stv_2c01733e": "Darbininkų renkamos vietos pagal STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Darbininkų skaičius pasiekia minimumą (100) / interpoliacijos taškus / paritetumo maksimumą (2000)"

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Qayta sanash natijasida almashtiruvchi topildi. Saylov boshqaruvi tasdiqlaydi, g'olib qasamyod bilan o'ringa o'tiradi (F-LEG-001) va qo'mita proporsionalligi qayta tekshiriladi.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Avvalgi saylov byulletenlarini qayta sanash orqali to'ldirilgan bo'sh o'rinlar · Art. II §5 · qayta sanash tizimi — mustahkamlandi",
   "elections_vacancycountback.vacancy_declaration": "Bo'sh o'rin deklaratsiyasi {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Bo'sh o'rin holatlari mashinasi",
-  "elections_vacancycountback.winner_found": "G'olib topildi{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Bo'sh o'rin holatlari mashinasi"
 }

@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalidade da comisión revisada tras a toma de posesión · WF-LEG-13",
   "countback.rerun_cite": "Repetición de papeletas anteriores sen o membro vacante · Art. II §5 · universal — sen filtrado de facción · STV con quota de Droop — reforzado",
   "countback.rerun_source_body": "O motor elimina ao membro vacante e continúa o recuento a partir das seguintes preferencias dos electores. A repetición é universal: cada papeleta anterior conta, sen filtrado de facción en ningunha parte do procedemento.",
-  "countback.rerun_source_lead": "Orixe da repetición: a {label} anterior — {total} papeletas válidas, {seats} {seatWord}, quota de Droop",
   "countback.rerun_title": "A repetición",
   "countback.resigned": "dimitiu",
   "countback.running": "Reconto retroactivo en curso",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Programar elección especial",
   "countback.scheduling": "Programando…",
   "countback.scheduling_gated": "A programación abre só se o reconto retroactivo se esgota.",
-  "countback.seat_one": "escano",
-  "countback.seat_other": "escanos",
   "countback.special_date_hint": "Prazo para esta vacante: de {opens} a {closes} (inicio máis tardío {latest} — o prazo ordenado de {days} días debe caber dentro). O motor rexeita datas fóra do prazo.",
   "countback.special_date_label": "Data da elección especial (abre o prazo ordenado)",
   "countback.special_scheduled": "Elección especial programada — o prazo ordenado abre o {when} (estado: {status}). A orde a continuación refina as datas dentro do prazo.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "O prazo de clasificación pechou e o motor de recuento protexido está a procesar de novo cada papeleta. Esta páxina actualízase ata que o rexistro estea listo.",
   "results.tab_running_title": "Tabulando — recunto instantáneo en curso.",
   "results.title": "Resultados — {race}",
-  "results.write_in_note_one": "{names} introducido como candidato escribido e tabulado de forma idéntica — as transferencias flúen como calquera outra.",
-  "results.write_in_note_other": "{names} introducidos como candidatos escribidos e tabulados de forma idéntica — as transferencias flúen como calquera outra.",
   "results.write_in_tag": "candidato escribido"
 }

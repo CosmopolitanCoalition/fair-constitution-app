@@ -1,8 +1,6 @@
 {
   "about_after": "kommandoen udskriver de samme roller og kanalstatusser, som bestyrelsen handler på, og de samme tre samtykkemålere, der styrer enhver tildeling og opgradering af kapabiliteter. Autoritet her betyder altid et faktum om et sted — hvilken node der holder en jurisdiktions hjemmekopi — aldrig en node-rang.",
   "about_before": "Denne konsol er læsefladen for nodens mesh-tjenester — de samme porte som",
-  "active_operator_many": "aktive operatører i bestyrelsen.",
-  "active_operator_one": "aktiv operatør i bestyrelsen.",
   "advanced": "Avanceret",
   "applies_now": "Gælder nu",
   "capability_summary": "Kapabilitetsstatus",
@@ -11,9 +9,7 @@
   "channels_heading": "De ni kapabilitetskanaler",
   "cli_gloss": "Alt på denne konsol er også en kommando. Dette er operatør-planens verber, som konsollen indkapsler.",
   "cli_heading": "CLI-hints",
-  "coaffected_peer_many": "medpåvirkede peers skal give samtykke (enstemmighed).",
   "coaffected_peer_none": "Ingen medpåvirkede peers — Måler C godkendes automatisk.",
-  "coaffected_peer_one": "medpåvirket peer skal give samtykke (enstemmighed).",
   "col.channel": "Kanal",
   "col.consent": "Samtykke",
   "col.state": "Status",

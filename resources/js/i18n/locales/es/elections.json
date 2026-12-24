@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "El recuento retroactivo da un reemplazo. La junta directiva electoral certifica, el ganador ocupa el escaño mediante juramento (F-LEG-001) y se vuelve a comprobar la proporcionalidad de los comités.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vacantes cubiertas por recuento retroactivo de las papeletas anteriores · Art. II §5 · motor de recuento retroactivo, protegido",
   "elections_vacancycountback.vacancy_declaration": "Declaración de vacante {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Máquina de estados de vacante",
-  "elections_vacancycountback.winner_found": "Ganador encontrado{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Máquina de estados de vacante"
 }

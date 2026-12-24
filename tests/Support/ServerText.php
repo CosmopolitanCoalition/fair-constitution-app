@@ -636,11 +636,11 @@ final class ServerText
         return array_values(array_unique($out, SORT_REGULAR));
     }
 
-    /** Is this the translation call: __(), trans_choice(), or App\Support\StoredText::of(), which makes the call for each reader? */
+    /** Is this the translation call: __(), trans_choice(), or App\Support\StoredText::of() and choice(), which makes the call for each reader? */
     private function isCall(Node $n): bool
     {
         return ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && in_array($n->name->getLast(), ['__', 'trans_choice'], true))
-            || ($n instanceof Expr\StaticCall && $n->class instanceof Node\Name && $n->class->getLast() === 'StoredText' && $n->name instanceof Node\Identifier && $n->name->name === 'of');
+            || ($n instanceof Expr\StaticCall && $n->class instanceof Node\Name && $n->class->getLast() === 'StoredText' && $n->name instanceof Node\Identifier && in_array($n->name->name, ['of', 'choice'], true));
     }
 
     /**

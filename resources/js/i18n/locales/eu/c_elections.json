@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Batzordeen proportzionaltasuna berrizteko kontrolatua eserlekuan sartu ondoren · WF-LEG-13",
   "countback.rerun_cite": "Lehengo boto-txartelen berrerakarrera, eserlekua utzi duen kidea kenduta · Art. II §5 · unibertsala — frakzio-iragazketarik gabe · STV Droop kuotarekin — hardenatua",
   "countback.rerun_source_body": "Motorrak eserlekua utzi duen kidea ezabatzen du eta zenbaketa botelarren hurrengo preferentziekin jarraitzen du. Berrerakarrera unibertsala da — lehengo boto-txartel guztiak kontatzen dira, prozeduran inolako frakzio-iragazketarik gabe.",
-  "countback.rerun_source_lead": "Berrerakerrari iturria: lehengo {label} — {total} boto-txartel baliak, {seats} {seatWord}, Droop kuota",
   "countback.rerun_title": "Berrerakarrera",
   "countback.resigned": "dimisionatua",
   "countback.running": "Atzeranzko zenbaketa exekutatzen",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Hauteskunde berezia planifikatu",
   "countback.scheduling": "Planifikatzen...",
   "countback.scheduling_gated": "Planifikazioa soilik irekitzen da atzeranzko zenbaketa agotzen bada.",
-  "countback.seat_one": "eserlekua",
-  "countback.seat_other": "eserlekuak",
   "countback.special_date_hint": "Hutsune honen epea: {opens}tik {closes}ra (hasiera beranduenagoa {latest} — {days}-eguneko sailkatu-epea barruan egon behar du). Motorrak epea kanpoko datak baztertzen ditu.",
   "countback.special_date_label": "Hauteskunde bereziaren data (sailkatu-epea irekitzen da)",
   "countback.special_scheduled": "Hauteskunde berezia planifikatua — sailkatu-epea {when}an irekitzen da (egoera: {status}). Goizko ordena duten datak sailkatu-epearen barruan zehazten dituzte.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "sailkatu-epea amaieratu da eta babestutako zenaketa-motorrak boto-txartel guztiak berriz zenatzen ari da. Orrialde honek automatikoki eguneratuko da erregistroa iritsi arte.",
   "results.tab_running_title": "Tabulatzen — berehalako zenaketa martxan.",
   "results.title": "Emaitzak — {race}",
-  "results.write_in_note_one": "{names} eskuz idatzitako boto gisa sartu da eta modu berdin egineko zenatu da — transferentziak beste guztien bezala jarraitzen dute.",
-  "results.write_in_note_other": "{names} eskuz idatzitako boto gisa sartu dira eta modu berdin egineko zenatu dira — transferentziak beste guztien bezala jarraitzen dute.",
   "results.write_in_tag": "eskuz idatzitakoa"
 }
