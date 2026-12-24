@@ -53,9 +53,21 @@ return [
     // Empty = one twentieth of the disk that holds the baseline folder (BaselineFetch::reserveBytes).
     'free_reserve_bytes' => env('CGA_BASELINE_FREE_RESERVE_BYTES'),
 
+    // The answer of the installer (W-0793): "hold" = this box holds the map data and the communities
+    // of Earth, and gets missing files by itself in the background. "leave_out" = the installer left
+    // them out (a light install may), and the box gets them when the owner asks. Empty = an older
+    // box: nothing starts by itself until the owner switches it on (Tools to add, Map data).
+    'map_data' => env('CGA_MAP_DATA'),
+
+    // What other boxes may download here when the owner allows it (/map-bundle). The speed of one
+    // download and of all downloads together, in bytes each second.
+    'public_rate_bytes' => (int) env('CGA_BASELINE_PUBLIC_RATE_BYTES', 8 * 1024 * 1024),
+    'public_total_bytes' => (int) env('CGA_BASELINE_PUBLIC_TOTAL_BYTES', 32 * 1024 * 1024),
+
     // W-0779: the address of a published community data bundle (a folder that holds BUNDLE.json,
     // MANIFEST.tsv, baseline_spec.tsv and the files, written by `php artisan baseline:publish`).
     // https only. A fresh box with no linked box downloads from it. Empty = no published bundle.
+    // An address saved on the page (Tools to add, Map data) wins over this one.
     'bundle_url' => env('CGA_BASELINE_BUNDLE_URL'),
 
     // W-0779: the sha256 of the manifest of that bundle. When set, a bundle with another manifest

@@ -14,7 +14,9 @@
 #               too little memory for the full install gets the light install (light_lib.sh says
 #               which, the same rule as get-started.sh)
 #   4 code      the Statecraft code, with its libraries and its built interface
-#   5 baseline  the map baseline files go to the baseline folder of the app
+#   5 baseline  the map baseline files go to the baseline folder of the app. A small stick (the line
+#               BASELINE=0 of usb.conf) carries none: steps 5 and 7 say so and the app downloads
+#               them in the background when the box has a network (CGA_MAP_DATA=hold)
 #   6 start     get-started.sh starts every part (no code update, no interface build, no question)
 #   7 map       the base loads: the communities and the map data. The load program checks every
 #               row count against the manifest; a count that differs stops the run (exit 4)
@@ -51,6 +53,7 @@ APP_DIR=/srv/statecraft/app
 SUDO_MODE=firstboot
 LIGHT_VERSION=""
 BOARD=""
+BASELINE=1
 if [ -f "$PAYLOAD/usb.conf" ]; then
   while IFS='=' read -r key value; do
     value="$(printf '%s' "$value" | tr -d '\r')"
@@ -59,6 +62,7 @@ if [ -f "$PAYLOAD/usb.conf" ]; then
       APP_DIR)   [[ $value =~ ^/[A-Za-z0-9._/-]{1,200}$ && $value != *..* ]] && APP_DIR="$value" ;;
       SUDO_MODE) [[ $value == keep || $value == firstboot ]] && SUDO_MODE="$value" ;;
       LIGHT_VERSION) [[ $value =~ ^usb-[0-9a-f]{4,40}$ ]] && LIGHT_VERSION="$value" ;;
+      BASELINE)  [[ $value == 0 ]] && BASELINE=0 ;;
       BOARD)     [[ $value == pi ]] && BOARD="$value" ;;
     esac
   done < "$PAYLOAD/usb.conf"
@@ -197,6 +201,10 @@ if ! done_mark libraries; then
 fi
 
 # -- 5 baseline ---------------------------------------------------------------------------------
+if [ "$BASELINE" = 0 ] && ! done_mark baseline; then
+  say "[5/$STEPS] $(txt S0_1_usb_map_data_later "This stick carries no map data. The box downloads it in the background when it has a network.") ($(elapsed))"
+  mark baseline; mark map
+fi
 if ! done_mark baseline; then
   say "[5/$STEPS] $(txt S0_1_usb_putting_map_baseline_files "Putting the map baseline files in the baseline folder of the app") ($(elapsed))"
   mkdir -p "$APP/storage/app/baseline"

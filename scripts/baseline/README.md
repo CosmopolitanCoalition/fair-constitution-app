@@ -101,4 +101,23 @@ download runs in pages with a byte cursor, the same as a fetch from a linked nod
 file is checked against the manifest, and the spec must equal this repository's own. The load and the map
 acceptance are the same as above.
 
-Not built: a relay of the files through the box's own node when the box is not linked to the holder.
+## Any box offers the files, and a box gets them by itself (W-0779, W-0793)
+
+The page Tools to add (`/node/bundles`) has the card "Map data and communities of Earth".
+
+- **The offer.** The owner switches on "Other boxes may download these files". The box checks every file
+  (`PublishBaselineJob`), writes `BUNDLE.json` and answers `GET /map-bundle/<file>` with no sign-in. Only the
+  names of the manifest answer. nginx sends the bytes (`X-Accel-Redirect`, location `/_map_bundle/`), with byte
+  ranges and a speed limit for each download (`CGA_BASELINE_PUBLIC_RATE_BYTES`). All downloads together stay
+  under `CGA_BASELINE_PUBLIC_TOTAL_BYTES`; above it the answer is 429 with `Retry-After`.
+- **The address.** The card holds the address of the bundle and its check number. A saved address wins over
+  `CGA_BASELINE_BUNDLE_URL`.
+- **The background download.** `CGA_MAP_DATA` in `.env` is written by the installer: `hold` gets missing files
+  without a question, `leave_out` (a light install) waits until the owner asks. Every five minutes
+  `MapFilesKeeper` looks for what is missing. It asks the linked trusted boxes, then the address, then the
+  first boxes of this software (`cga.federation_bootstrap_urls`), then other public boxes. A box that is not
+  trusted gives files only when its list has a sha256 this box trusts already. A source that fails waits ten
+  minutes, then longer, up to one day. A download that stopped goes on from the bytes on disk, also from
+  another box. A file that no longer matches the list is downloaded again alone.
+- A stop by the owner holds until the owner asks again. During the first setup only the files arrive; the load
+  starts after the setup, or when the owner asks.

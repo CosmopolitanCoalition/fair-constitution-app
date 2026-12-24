@@ -325,7 +325,8 @@ class MapSourcesTest extends TestCase
         $this->assertSame([['server_id' => $far, 'url' => 'https://far.example.test']], $nodes['Fir']['serve_from']);
 
         // This node now names Oak to a node that asks it.
-        $this->assertSame([['server_id' => $oak['server_id'], 'url' => $oak['url']]], app(MapSources::class)->serve()['serve_from']);
+        // W-0793: with the sha256 of Oak's list, so the asking node can take the same files from any box.
+        $this->assertSame([['server_id' => $oak['server_id'], 'url' => $oak['url'], 'manifest_sha256' => str_repeat('c', 64)]], app(MapSources::class)->serve()['serve_from']);
         $this->assertFalse(app(MapSources::class)->serve()['baseline_files']);
 
         // The page state carries the baseline state. Nothing was fetched.

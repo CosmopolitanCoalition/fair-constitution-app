@@ -75,6 +75,8 @@ class AssistantPermissionsTest extends TestCase
         'bkp_act',
         // Work row W-1111.
         'cdw_change',
+        // Rows W-0779, W-0793.
+        'mbd_status', 'mbd_get', 'mbd_stop',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests.

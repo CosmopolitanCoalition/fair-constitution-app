@@ -62,6 +62,8 @@ class AssistantTools
         'bkp_act',
         // Work row W-1111: ask for a change of the code of this box, and hear where it stands.
         'cdw_change',
+        // Rows W-0779, W-0793.
+        'mbd_status', 'mbd_get', 'mbd_stop',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests. An act runs only after its approval card.
@@ -275,6 +277,8 @@ class AssistantTools
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
             // Rows W-0511, W-0513: a backup now, its plan, a restore test, and the backup drive.
             'bkp_act' => app(\App\Services\Backup\SpokenBackups::class)->run($userId, $args),
+            // Rows W-0779, W-0793: the map data and the communities of Earth. The get and the stop ran through an approval first.
+            'mbd_status', 'mbd_get', 'mbd_stop' => app(\App\Services\Node\MapDataTools::class)->run($userId, $permit->toolId),
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

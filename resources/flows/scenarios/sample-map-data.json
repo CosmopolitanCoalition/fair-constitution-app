@@ -1,0 +1,25 @@
+{
+    "id": "sample-map-data",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "get-the-files",
+            "answers": {
+                "do": {
+                    "value": "get"
+                }
+            }
+        },
+        {
+            "name": "share-the-files",
+            "answers": {
+                "do": {
+                    "value": "share"
+                }
+            }
+        }
+    ]
+}

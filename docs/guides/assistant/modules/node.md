@@ -41,6 +41,34 @@ Health of this box and outside accounts.
 - Approval: It asks you first. It acts only after you approve the card.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "Back up the whole database", "Back up the database", "Back up the messages", "Back up the files", "Copy the whole database", "Turn off the database backup", "Stop the database backup", "Test the backup", "Test the backups", "Test the restore", "Test a restore", "Run a restore test", "Unplug the backup drive", "Get the backup drive ready to unplug", "Let the backup drive go", "Use the backup drive again".
+### Map data status (`mbd_status`)
+
+- What it does: Say whether this box holds the map and the communities of Earth, and how far a download is.
+- Reads: The state of the map data files of this box and of their download.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Do we have the map data", "Is the map of Earth here", "Is the map data here", "How far is the map data", "Map data status".
+- State: Built.
+
+### Get the map data (`mbd_get`)
+
+- What it does: Ask this box to download the map and the communities of Earth from another box, in the background. Only the owner of the box.
+- Reads: The state of the map data files of this box.
+- Writes: The request for the files. The download starts after your approval.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Get the map data now", "Download the map of Earth", "Download the map data", "Start the map data download".
+- State: Built.
+
+### Stop the map data download (`mbd_stop`)
+
+- What it does: Stop the download of the map data. The part that is here stays. Only the owner of the box.
+- Reads: The state of the map data files of this box.
+- Writes: The stop of the download.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Stop the map data download", "Stop downloading the map", "Halt the map data".
 - State: Built.
 
 ### Server status (`server_status`)

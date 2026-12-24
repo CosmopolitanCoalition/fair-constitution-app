@@ -21,7 +21,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['add-person', 'back-up-box', 'join-mesh', 'leave-mesh', 'connect-account', 'voice-setup'];
+const FLOWS = ['add-person', 'back-up-box', 'join-mesh', 'leave-mesh', 'map-data', 'connect-account', 'voice-setup'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_box.')).map(([k, v]) => [k.slice(11), v]));
 
@@ -41,6 +41,7 @@ function reply(service, mode) {
         case 'voice.voices': return { service, status: 'read', mine: null, items: [
             { id: 'en_US-lessac-high', name: 'American English, woman, very clear', about: 'us_woman_clear', mine: false },
             { id: 'en_GB-alan-medium', name: 'British English, man', about: 'gb_man', mine: false }] };
+        case 'mapdata.state': return { service, status: 'read', can: true, page: '/node/bundles', words: 'This box does not hold the map data yet.' };
         case 'voice.wake': return { service, status: 'read', words: 'On a speaker of this box, say the wake word first.' };
         default: throw new Error('no shape for ' + service);
     }
@@ -110,6 +111,7 @@ const ALL = {
     'back-up-box': { second: { value: 'now' }, often: { value: 'weekly' }, plan: { status: 'accepted' }, make: { status: 'accepted' }, verify: { status: 'accepted' } },
     'join-mesh': { allow: { status: 'accepted' }, side: { value: 'ask' }, digits: { id: 'req-1' }, match: { value: 'same' } },
     'leave-mesh': { box: { box: 'Sample box' }, end: { status: 'refused' } },
+    'map-data': { do: { value: 'get' }, get: { status: 'accepted' }, share: { status: 'accepted' } },
     'connect-account': { which: { value: 'microsoft' }, test: { status: 'accepted' } },
     'voice-setup': { how: { value: 'voice' }, length: { value: 'short' } },
 };

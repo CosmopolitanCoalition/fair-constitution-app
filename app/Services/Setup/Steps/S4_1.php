@@ -244,6 +244,9 @@ class S4_1 extends BaseStepPage
         $fetch = app(BaselineFetch::class);
         $running = $fetch->running();
         if ($running !== null) {
+            // W-0793: a run that brings the files only now loads them too, because the owner asked for the data.
+            $fetch->loadAfter();
+
             return (string) $running['id'];
         }
         $result = $fetch->start($user, $serverId ?? $this->downloadSource($user));

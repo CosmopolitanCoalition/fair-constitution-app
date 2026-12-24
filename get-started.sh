@@ -25,6 +25,9 @@
 #   ./get-started.sh --light        (the light install for a small board: prebuilt image and interface, nothing built)
 #   ./get-started.sh --full         (the full install, even on a small host)
 #   ./get-started.sh --dry-run      (print the install choice and every step and download of the light install; change nothing)
+#   ./get-started.sh --yes          (ask nothing, also at a terminal: every question gets its default answer)
+#   ./get-started.sh --no-map-data  (a light install only: leave out the map data and the communities of Earth;
+#                                    get them later in the app. --map-data takes them again. Every full install holds them)
 #   ./get-started.sh --lang=es      (the language of these lines; the first run also asks for it)
 #   ./get-started.sh --no-host-units    (do NOT install the two optional host services this run)
 #   ./get-started.sh --print-host-units (print the two optional host services and exit; change nothing)
@@ -63,6 +66,8 @@ HOST_UNITS=""
 INSTALL_KIND=""; DRY_RUN=0
 SHOW_MEM=0
 SETUP_LANG=""
+ASSUME_YES="${CGA_YES:-0}"
+MAP_DATA="${CGA_MAP_DATA:-}"
 for a in "$@"; do
   case "$a" in
     --reconfigure) RECONFIGURE=1 ;;
@@ -77,6 +82,9 @@ for a in "$@"; do
     --dry-run)     DRY_RUN=1 ;;            # light-install lane
     --no-host-units)    NO_HOST_UNITS=1 ;;  # setup flow W-0771
     --print-host-units) HOST_UNITS=print ;; # setup flow W-0771
+    --yes|-y)      ASSUME_YES=1 ;;          # W-0793: no question at a terminal
+    --map-data)    MAP_DATA=hold ;;         # W-0793
+    --no-map-data) MAP_DATA=leave_out ;;    # W-0793
     --lang=*)      SETUP_LANG="${a#--lang=}" ;; # the language of these lines, such as --lang=es
     --show-memory) SHOW_MEM=1 ;;            # setup flow wave V2: print the memory plan, change nothing
   esac
@@ -182,7 +190,8 @@ choose_language() {
 # has_tty: the terminal can be opened for reading and for writing. /dev/tty exists on a box
 # with no terminal too (nohup, a service, stdin from /dev/null), and opening it fails there
 # with "No such device or address". The test opens it in a subshell, so the failure prints nothing.
-has_tty() { ( : < /dev/tty ) 2>/dev/null && ( : > /dev/tty ) 2>/dev/null; }
+# With --yes (or CGA_YES=1) the terminal is not asked, as in automation.
+has_tty() { [ "${ASSUME_YES:-0}" != "1" ] && ( : < /dev/tty ) 2>/dev/null && ( : > /dev/tty ) 2>/dev/null; }
 ask() {
   local prompt="$1" default="${2:-}" ans=""
   if has_tty; then
@@ -282,7 +291,7 @@ if [ "$DRY_RUN" = "1" ]; then
   kind="$(choose_install_kind)"
   if [ "$kind" = "light" ]; then
     say "$(txt S0_1_run_computer_gets_light_install "This computer gets the light install. The dry run of it follows. Nothing is changed.")"
-    CGA_INSTALL_MODE=light bash scripts/install/light-install.sh --dry-run || exit $?
+    CGA_MAP_DATA="$MAP_DATA" CGA_INSTALL_MODE=light bash scripts/install/light-install.sh --dry-run || exit $?
     if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
       say "  $(txt S0_1_run_dry_run_would_ask "[dry run] would ask to install the two optional services. See them with:  ./get-started.sh --print-host-units")"
     fi
@@ -343,6 +352,32 @@ configure_map_data() {
     fi
   done
   say "      $(txt S0_1_map_app "Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources.")"
+}
+
+# THE MAP DATA AND THE COMMUNITIES OF EARTH (W-0793, operator ruling 2026-12-24): every install holds
+# them. The app reads CGA_MAP_DATA: hold = the box gets missing files in the background, from the
+# boxes it is linked with or from any public box, and no page waits for them; leave_out = nothing
+# starts until the owner asks on the page Tools to add. Only a light install may leave them out.
+# choose_map_data KIND (light or full): writes the choice. A first install writes hold before
+# anything else can stop the run. It asks no question: a light install leaves the data out with
+# --no-map-data (or CGA_MAP_DATA=leave_out), and the owner can also choose later in the app.
+# A box that was installed before this setting keeps its state until a flag names a choice.
+MAP_DATA_CHANGED=0
+choose_map_data() {
+  local kind="$1" have want
+  have="$(get_env CGA_MAP_DATA | sed 's/#.*//' | tr -d '[:space:]')"
+  case "$MAP_DATA" in hold|leave_out) want="$MAP_DATA" ;; *) want="$have" ;; esac
+  if [ "$kind" != "light" ] && [ "$want" = "leave_out" ]; then
+    want=hold
+    say "      $(txt S0_1_map_data_full "A full install always holds the map data and the communities of Earth.")"
+  fi
+  [ -n "$want" ] || return 0
+  if [ "$want" != "$have" ]; then set_env CGA_MAP_DATA "$want"; MAP_DATA_CHANGED=1; fi
+  if [ "$want" = "leave_out" ]; then
+    say "      $(txt S0_1_map_data_out "The map data and the communities of Earth are left out. To get them later, open Tools to add in the app.")"
+  else
+    say "      $(txt S0_1_map_data_hold "This box holds the map data and the communities of Earth. Missing files download in the background.")"
+  fi
 }
 
 # THE BOOT UNIT (operator order 2026-09-19: the cloud boxes resize themselves;
@@ -1547,6 +1582,7 @@ FIRST_RUN=0
 if [ ! -f .env ]; then
   FIRST_RUN=1
   cp .env.example .env
+  set_env CGA_MAP_DATA hold   # every install holds the map data (a light one may leave it out: choose_map_data)
   say "$(txt S0_1_step3 "[3/5] Created your settings file (.env) from the defaults.")"
   # ARM computers (Raspberry Pi, Apple Silicon): the default database image is
   # Intel-only - switch to the multi-arch build of the same Postgres 17 + PostGIS 3.5.
@@ -2193,6 +2229,7 @@ if [ "$(choose_install_kind)" = "light" ]; then
   set_env CGA_INSTALL_PROFILE light
   say "$(txt S0_1_step4_light "[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.")"
   configure_map_data "$FIRST_RUN"
+  choose_map_data light
   record_archive_identity
   memory_control_check ask
   bash scripts/install/light-install.sh || exit $?
@@ -2228,6 +2265,7 @@ fi
 
 say "$(txt S0_1_step4 "[4/5] Configuring...")"
 configure_map_data "$FIRST_RUN"
+choose_map_data full
 record_archive_identity
 memory_control_check ask
 configure_host_memory
@@ -2477,7 +2515,7 @@ fi
 if [ "${REDERIVE:-0}" = "1" ] || [ "${MEM_PLAN_CHANGED:-0}" = "1" ] || [ "$UPDATED" = "1" ] || [ "$FIRST_RUN" = "1" ] || [ "$JUST_DOWNLOADED" = "1" ]; then
   bake_config || true
   docker compose restart horizon scheduler >/dev/null 2>&1 || true
-elif [ "$LAN_CHANGED" = "1" ]; then
+elif [ "$LAN_CHANGED" = "1" ] || [ "$MAP_DATA_CHANGED" = "1" ]; then
   bake_config || true
 fi
 

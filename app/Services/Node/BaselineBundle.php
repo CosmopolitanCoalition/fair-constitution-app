@@ -17,7 +17,11 @@ use Illuminate\Support\Facades\Http;
  * files and the measured bytes. The folder is then copied as it is to any web host that answers
  * byte ranges (a plain static host). No person data is in the folder: the spec names map tables only.
  *
- * A fresh box with no linked box downloads the bundle from that address (CGA_BASELINE_BUNDLE_URL).
+ * A box can also offer its own checked folder to every box, at <its address>/map-bundle
+ * (MapBundleShare). The owner switches that on.
+ *
+ * A fresh box with no linked box downloads the bundle from an address: the one saved on the page
+ * (MapBundleSettings), else CGA_BASELINE_BUNDLE_URL. MapFilesKeeper names other addresses too.
  * Trust: the manifest must have the sha256 of CGA_BASELINE_BUNDLE_SHA256 when that is set, else the
  * sha256 that BUNDLE.json names; every file must have the sha256 of its manifest line; the spec must
  * equal this repository's own spec (BaselineFiles::checkSpec), so the load builds its commands only
@@ -36,11 +40,28 @@ class BaselineBundle
     /** How long the page keeps the measured size of the bundle, in seconds. */
     private const DESCRIBE_SECONDS = 3600;
 
+    /** How long a host that did not answer is left alone by the page, in seconds. */
+    private const SILENT_SECONDS = 120;
+
+    /** A host may send this box on to another address, but only over https. */
+    private const REDIRECTS = ['allow_redirects' => ['max' => 3, 'protocols' => ['https']]];
+
+    private static function timeout(): int
+    {
+        return max(5, (int) config('cga.baseline.page_timeout_seconds', 120));
+    }
+
     /** The address of the published bundle (a folder, no slash at the end), or null when none is set or it is not https. */
     public static function url(): ?string
     {
-        $url = rtrim(trim((string) config('cga.baseline.bundle_url', '')), '/');
-        if ($url === '' || ! str_starts_with(strtolower($url), 'https://') || filter_var($url, FILTER_VALIDATE_URL) === false) {
+        return self::cleanUrl(MapBundleSettings::savedUrl() ?? (string) config('cga.baseline.bundle_url', ''));
+    }
+
+    /** The address of a folder as this class reads it, or null when it is not an https address. */
+    public static function cleanUrl(string $url): ?string
+    {
+        $url = rtrim(trim($url), '/');
+        if ($url === '' || strlen($url) > 300 || parse_url($url, PHP_URL_USER) !== null || parse_url($url, PHP_URL_QUERY) !== null || ! str_starts_with(strtolower($url), 'https://') || filter_var($url, FILTER_VALIDATE_URL) === false) {
             return null;
         }
 
@@ -56,7 +77,9 @@ class BaselineBundle
     /** The pinned sha256 of the manifest, or null. */
     public static function pin(): ?string
     {
-        $pin = strtolower(trim((string) config('cga.baseline.bundle_manifest_sha256', '')));
+        // The pin belongs to its address: an address saved on the page has the pin saved with it.
+        $saved = MapBundleSettings::savedUrl() !== null ? (string) (MapBundleSettings::row()->manifest_sha256 ?? '') : null;
+        $pin = strtolower(trim($saved ?? (string) config('cga.baseline.bundle_manifest_sha256', '')));
 
         return preg_match('/^[0-9a-f]{64}$/', $pin) === 1 ? $pin : null;
     }
@@ -66,9 +89,10 @@ class BaselineBundle
      * manifest line, measures the bytes on disk, and writes BUNDLE.json. Null with a reason when
      * the folder holds no complete baseline or a file differs from its manifest line.
      *
+     * @param  (callable(int, int): bool)|null  $progress  told after each file (done, total); false ends the check
      * @return array{ok: bool, reason: string|null, bundle: array<string, mixed>|null, file: string|null}
      */
-    public function publish(): array
+    public function publish(?callable $progress = null): array
     {
         $files = app(BaselineFiles::class);
         $manifest = $files->manifest();
@@ -81,7 +105,7 @@ class BaselineBundle
             return ['ok' => false, 'reason' => 'no_spec', 'bundle' => null, 'file' => null];
         }
         $bytes = 0;
-        foreach ($manifest['parsed']['files'] as $file) {
+        foreach ($manifest['parsed']['files'] as $index => $file) {
             $path = BaselineFiles::outDir().'/'.$file['name'];
             clearstatcache(true, $path);
             if (! is_file($path) || filesize($path) !== $file['bytes']) {
@@ -91,6 +115,9 @@ class BaselineBundle
                 return ['ok' => false, 'reason' => 'checksum', 'bundle' => null, 'file' => $file['name']];
             }
             $bytes += (int) filesize($path);
+            if ($progress !== null && ! $progress($index + 1, count($manifest['parsed']['files']))) {
+                return ['ok' => false, 'reason' => 'replaced', 'bundle' => null, 'file' => null];
+            }
         }
         $bundle = [
             'protocol' => self::PROTOCOL,
@@ -112,23 +139,34 @@ class BaselineBundle
      * The measured size of the published bundle, as BUNDLE.json states it, for the page. Kept for
      * an hour. Null when no address is set, the host does not answer, or the pin does not match.
      *
+     * @param  string|null  $url  another address than the one set, for example a public node
+     * @param  string|null  $expect  the sha256 the manifest must have; null for the pin of the set address
      * @return array{url: string, bytes: int, files: int, manifest_sha256: string, commit: string|null}|null
      */
-    public function describe(): ?array
+    public function describe(?string $url = null, ?string $expect = null, bool $fresh = false): ?array
     {
-        $url = self::url();
+        $expect = $url === null ? self::pin() : $expect;
+        $url ??= self::url();
         if ($url === null) {
             return null;
         }
-        $key = 'baseline-bundle:'.hash('sha256', $url.'|'.(self::pin() ?? ''));
-        $cached = Cache::get($key);
+        $key = 'baseline-bundle:'.hash('sha256', $url.'|'.($expect ?? ''));
+        $cached = $fresh ? null : Cache::get($key);
         if (is_array($cached)) {
             return $cached;
         }
-        $bundle = $this->descriptor($url);
-        if ($bundle === null) {
+        // A host that did not answer is not asked again by every read of the page: the card reads
+        // its state every few seconds, and each question to a silent host holds a worker.
+        if (! $fresh && Cache::has($key.':silent')) {
             return null;
         }
+        $bundle = $this->descriptor($url, $expect, min(15, self::timeout()));
+        if ($bundle === null) {
+            Cache::put($key.':silent', true, self::SILENT_SECONDS);
+
+            return null;
+        }
+        Cache::forget($key.':silent');
         $out = ['url' => $url, 'bytes' => $bundle['bytes'], 'files' => $bundle['files'], 'manifest_sha256' => $bundle['manifest_sha256'], 'commit' => $bundle['commit']];
         Cache::put($key, $out, self::DESCRIBE_SECONDS);
 
@@ -139,20 +177,23 @@ class BaselineBundle
      * The checked list of the bundle: the manifest, its sha256 and this repository's spec. The same
      * shape as the list of a linked node. Null when any check fails.
      *
+     * @param  string|null  $url  another address than the one set
+     * @param  string|null  $expect  the sha256 the manifest must have; null for the pin of the set address
      * @return array{manifest: string, manifest_sha256: string, spec: string, parsed: array{files: list<array<string, mixed>>, commit: string|null, snapshot: string|null}}|null
      */
-    public function listing(): ?array
+    public function listing(?string $url = null, ?string $expect = null): ?array
     {
-        $url = self::url();
+        $expect = $url === null ? self::pin() : $expect;
+        $url ??= self::url();
         if ($url === null) {
             return null;
         }
-        $bundle = $this->descriptor($url);
+        $bundle = $this->descriptor($url, $expect, self::timeout());
         if ($bundle === null) {
             return null;
         }
-        $manifest = $this->text($url.'/'.BaselineFiles::MANIFEST);
-        $spec = $this->text($url.'/'.BaselineFiles::SPEC);
+        $manifest = $this->text($url.'/'.BaselineFiles::MANIFEST, self::timeout());
+        $spec = $this->text($url.'/'.BaselineFiles::SPEC, self::timeout());
         if ($manifest === null || $spec === null) {
             return null;
         }
@@ -176,11 +217,11 @@ class BaselineBundle
      * Asks the host for one byte range of one file of the manifest. The answer is the streamed
      * response; the caller reads at most the page and checks the total.
      */
-    public function page(string $name, int $offset, int $len, int $timeout): Response
+    public function page(string $name, int $offset, int $len, int $timeout, ?string $url = null): Response
     {
-        return Http::timeout($timeout)->withOptions(['stream' => true])
+        return Http::timeout($timeout)->withOptions(['stream' => true] + self::REDIRECTS)
             ->withHeaders(['Range' => 'bytes='.$offset.'-'.($offset + max(1, $len) - 1)])
-            ->get(self::url().'/'.rawurlencode($name));
+            ->get(($url ?? self::url()).'/'.rawurlencode($name));
     }
 
     /**
@@ -199,16 +240,15 @@ class BaselineBundle
     }
 
     /** @return array{manifest_sha256: string, files: int, bytes: int, commit: string|null}|null */
-    private function descriptor(string $url): ?array
+    private function descriptor(string $url, ?string $pin, int $timeout): ?array
     {
-        $text = $this->text($url.'/'.self::DESCRIPTOR);
+        $text = $this->text($url.'/'.self::DESCRIPTOR, $timeout);
         $doc = $text === null ? null : json_decode($text, true);
         if (! is_array($doc) || ($doc['protocol'] ?? null) !== self::PROTOCOL
             || ! is_string($doc['manifest_sha256'] ?? null) || preg_match('/^[0-9a-f]{64}$/', $doc['manifest_sha256']) !== 1
             || ! is_int($doc['files'] ?? null) || $doc['files'] < 1 || ! is_int($doc['bytes'] ?? null) || $doc['bytes'] < 1) {
             return null;
         }
-        $pin = self::pin();
         if ($pin !== null && ! hash_equals($pin, $doc['manifest_sha256'])) {
             return null;
         }
@@ -218,18 +258,19 @@ class BaselineBundle
     }
 
     /** A small text file of the bundle, or null. */
-    private function text(string $url): ?string
+    private function text(string $url, int $timeout): ?string
     {
+        // The host can be any public box, so the answer is read up to the largest size and no further.
         try {
-            $response = Http::timeout(max(5, (int) config('cga.baseline.page_timeout_seconds', 120)))->get($url);
+            $response = Http::timeout($timeout)->withOptions(['stream' => true] + self::REDIRECTS)->get($url);
         } catch (\Throwable) {
             return null;
         }
         if (! $response->successful()) {
             return null;
         }
-        $body = $response->body();
+        $body = BaselineFetch::readAtMost($response, self::MAX_TEXT + 1);
 
-        return $body === '' || strlen($body) > self::MAX_TEXT ? null : $body;
+        return $body === null || $body === '' || strlen($body) > self::MAX_TEXT ? null : $body;
     }
 }

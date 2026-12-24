@@ -28,6 +28,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 // Lane bundle-check (W-0747): the check before an install or a removal.
 import BundleCheck from '@/Components/Node/BundleCheck.vue';
+// W-0779, W-0793: the map data and the communities of Earth.
+import MapDataCard from '@/Components/Node/MapDataCard.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const lf = useLocaleFormat(); // dates and numbers in the app language
@@ -348,6 +350,9 @@ async function checkProgram(p) {
 
         <!-- Lane bundle-check (W-0747): the check before an install or a removal. -->
         <BundleCheck :programs="programs" :sets="sets" />
+
+        <!-- W-0779, W-0793: the map data and the communities of Earth: held, downloaded, offered to other boxes. -->
+        <MapDataCard />
 
         <div class="frame-grid">
             <FrameCard :title="t('c_personal.bnd_programs')" mark="box" space="box">

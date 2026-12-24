@@ -48,7 +48,7 @@ class FlowBoxTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['add-person', 'back-up-box', 'connect-account', 'join-mesh', 'leave-mesh', 'voice-setup'];
+    public const WALKS = ['add-person', 'back-up-box', 'connect-account', 'join-mesh', 'leave-mesh', 'map-data', 'voice-setup'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -57,6 +57,7 @@ class FlowBoxTest extends TestCase
         '2026_12_14_170000_create_backup_delivery_tables', '2027_02_02_130000_create_backup_plans', '2026_12_15_110000_household_relationship_roles_and_link_invites',
         '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_100000_create_item_audiences',
         '2026_12_25_150000_create_node_connections', '2026_12_27_100000_create_relationship_roles',
+        '2027_01_09_120000_create_baseline_fetches', '2027_01_23_200000_baseline_fetches_source_url', '2027_02_02_110000_create_map_bundle_settings',
     ];
 
     protected function setUp(): void
@@ -553,6 +554,7 @@ class FlowBoxTest extends TestCase
             'connect-account' => ['stops at handover', 'stops at handover'],
             'join-mesh' => ['finishes', 'finishes', 'finishes'],
             'leave-mesh' => ['finishes', 'finishes'],
+            'map-data' => ['finishes', 'finishes'],
             'voice-setup' => ['finishes', 'finishes'],
         ], $ends);
     }

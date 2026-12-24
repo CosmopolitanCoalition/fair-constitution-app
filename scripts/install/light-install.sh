@@ -20,6 +20,9 @@
 #   CGA_HOST_MB        the host memory in MB (default: measured)
 #   CGA_DOCKER_ROOT    the folder Docker keeps its data in (default: measured)
 #   CGA_DISK_SOURCE    the disk that holds that folder, such as /dev/mmcblk0p2 (default: measured)
+#   CGA_MAP_DATA       hold (default on a first install): the map data and the communities of Earth
+#                      download in the background after the start. leave_out: nothing downloads until
+#                      the owner asks in the app. get-started.sh asks and writes the choice (W-0793)
 #   CGA_NO_ZRAM=1      do not install compressed memory swap on an SD card
 #   CGA_OFFLINE=1      this box has no network (the USB stick, W-0813): the release files are read
 #                      from CGA_RELEASE_BASE (a file:// address), the images are already loaded,
@@ -173,9 +176,16 @@ if [ "$DRY" != "1" ] && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION
     || fail "$(txt S0_1_light_no_release_could_read "No release could be read from {ADDRESS}. Nothing was changed. Set CGA_VERSION, or run:  ./get-started.sh --full" '{ADDRESS}' "$_rel")"
 fi
 step "$(txt S0_1_light_step_settings "Write the light settings to .env.")"
+NEW_ENV=0
 if [ ! -f "$ENV_FILE" ]; then
   act "$(txt S0_1_light_act_create_env_from_the "Create .env from the defaults")" cp "$APP_DIR/.env.example" "$ENV_FILE"
+  NEW_ENV=1
 fi
+# The map data and the communities of Earth (W-0793): a named choice is written; a first install with
+# no choice holds them; an installed box keeps its setting.
+MAP_DATA="${CGA_MAP_DATA:-}"
+case "$MAP_DATA" in hold|leave_out) ;; *) MAP_DATA=""; [ "$NEW_ENV" != "1" ] || MAP_DATA=hold ;; esac
+[ -z "$MAP_DATA" ] || set_env CGA_MAP_DATA "$MAP_DATA"
 set_env COMPOSE_FILE docker-compose.light.yml
 set_env COMPOSE_PROFILES light
 set_env CGA_INSTALL_PROFILE light

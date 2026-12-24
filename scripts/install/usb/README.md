@@ -89,6 +89,10 @@ The image is `dist/usb/statecraft-usb.iso`, with its sha256 beside it. `--dry-ru
 step and changes nothing. The settings are at the top of `build-usb.sh`. A second run goes on after
 the last finished unit.
 
+A small stick with no map files: set `CGA_USB_BASELINE=0`. The first start then skips the load, says so, and the
+box downloads the map data and the communities of Earth in the background when it has a network
+(`scripts/baseline/README.md`). Without this setting the stick carries them.
+
 The image holds the tracked code of the current commit, `vendor/`, `public/build/`, the container
 images a fresh box needs (`docker compose config --images` with the settings of `.env.example`), the Debian packages and the map baseline files. It never
 holds `.env` or anything under `storage/app` except the map baseline, which has no person data.

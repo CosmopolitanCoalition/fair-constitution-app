@@ -9,6 +9,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import Btn from '@/Components/Ui/Btn.vue';
+import { hostOf } from '@/lib/hostOf.js';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const lf = useLocaleFormat(); // dates and numbers in the app language
@@ -176,7 +177,7 @@ const tableRows = r => Object.entries(r.tables || {});
 
             <div v-if="baseline && baseline.state !== 'absent'" class="msr-request" role="status" aria-live="polite" data-testid="mapserve-row">
                 <p>
-                    <strong>{{ t(`c_mapserve.state_${baseline.state}`, { node: baseline.source_node?.name || '' }) }}</strong>
+                    <strong>{{ t(`c_mapserve.state_${baseline.state}`, { node: baseline.source_node?.name || hostOf(baseline.source_url || '') }) }}</strong>
                     <template v-if="baseline.state === 'fetching' || baseline.state === 'listed'">
                         <br><small class="muted">{{ t('c_mapserve.progress', { done: baseline.files_done, total: baseline.files_total, mb: mb(baseline.bytes_done), mbTotal: mb(baseline.bytes_total) }) }}</small>
                         <template v-if="baseline.eta_seconds"><br><small class="muted">{{ eta(baseline.eta_seconds) }}</small></template>

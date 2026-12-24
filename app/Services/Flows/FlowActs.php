@@ -190,6 +190,10 @@ class FlowActs
         'bundle.first' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
         'bundle.second' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
         'bundle.check' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],
+        // Rows W-0779, W-0793: the map data and the communities of Earth.
+        'mapdata.state' => ['writes' => false, 'fields' => [], 'class' => Box\MapDataGuide::class],
+        'mapdata.get' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],
+        'mapdata.share' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],
         // Rows W-1106, W-1107, W-0750, W-0543, W-0606: the guides whose one missing part is a key or a sign-in of the person.
         'keys.orgs' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],
         'keys.bot' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],

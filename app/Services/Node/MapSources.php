@@ -122,7 +122,38 @@ class MapSources
                 'manifest_sha256' => $data['manifest_sha256'],
                 'commit' => $data['commit'],
                 'serve_from' => $data['serve_from'],
+                'public_bundle' => ($data['public_bundle'] ?? false) === true,
             ];
+        }
+        $this->rememberHolders($out);
+
+        return $out;
+    }
+
+    /**
+     * W-0793: the answers of the nodes this box trusts and is linked to, for the background fetch.
+     * No person asks here, so every active link of the box counts (BaselineFetch::isLinked).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function linkedToBox(): array
+    {
+        $out = [];
+        $fetch = app(BaselineFetch::class);
+        try {
+            $peers = FederationPeer::query()->orderByDesc('last_heartbeat_at')->limit(100)->get()->filter(fn (FederationPeer $p) => $p->isTrusted());
+        } catch (\Throwable) {
+            return [];
+        }
+        foreach ($peers as $peer) {
+            $id = strtolower((string) $peer->server_id);
+            if (count($out) >= NodeCapability::MAX_NODES || ! $fetch->isLinked(null, $id)) {
+                continue;
+            }
+            $read = $this->remote->read($id, 'map_data');
+            $answer = $read['ok'] && is_array($read['data']) ? self::cleanAnswer($read['data']) : null;
+            $out[] = ['server_id' => $id, 'name' => (string) $peer->name, 'state' => $answer === null ? 'silent' : 'holds']
+                + ($answer ?? ['baseline_files' => false, 'manifest_sha256' => null, 'serve_from' => []]);
         }
         $this->rememberHolders($out);
 
@@ -155,7 +186,9 @@ class MapSources
                 $url = '';
             }
             if ($url !== '') {
-                $holders[$id] = ['server_id' => $id, 'url' => mb_substr($url, 0, 255)];
+                // W-0793: the sha256 of its list, and whether any box may download there without a link.
+                $holders[$id] = ['server_id' => $id, 'url' => mb_substr($url, 0, 255), 'manifest_sha256' => $node['manifest_sha256'] ?? null,
+                    'public_bundle' => ($node['public_bundle'] ?? false) === true];
             }
         }
         Cache::put(self::HOLDERS_CACHE_KEY, array_slice($holders, 0, self::MAX_SERVE_FROM, true), self::HOLDERS_CACHE_SECONDS);
@@ -219,6 +252,7 @@ class MapSources
                 'manifest_sha256' => $baseline['manifest_sha256'] ?? null,
                 'commit' => $baseline['commit'] ?? null,
                 'serve_from' => is_array($holders) ? array_values($holders) : [],
+                'public_bundle' => app(MapBundleShare::class)->open(),
             ]);
         });
     }
@@ -245,7 +279,10 @@ class MapSources
             if (! Str::isUuid($id) || strlen($url) > 255 || preg_match('#^https?://[^\s<>"\']+$#i', $url) !== 1) {
                 continue;
             }
-            $serveFrom[] = ['server_id' => $id, 'url' => $url];
+            $theirs = $holder['manifest_sha256'] ?? null;
+            $serveFrom[] = ['server_id' => $id, 'url' => $url]
+                + (is_string($theirs) && preg_match('/^[0-9a-f]{64}$/', $theirs) === 1 ? ['manifest_sha256' => $theirs] : [])
+                + (($holder['public_bundle'] ?? false) === true ? ['public_bundle' => true] : []);
         }
 
         return [
@@ -257,7 +294,7 @@ class MapSources
             'manifest_sha256' => is_string($sha) && preg_match('/^[0-9a-f]{64}$/', $sha) === 1 ? $sha : null,
             'commit' => is_string($commit) && preg_match('/^[0-9a-f]{7,40}$/', $commit) === 1 ? $commit : null,
             'serve_from' => $serveFrom,
-        ];
+        ] + (($data['public_bundle'] ?? false) === true ? ['public_bundle' => true] : []);
     }
 
     /** True when a country row exists. One bounded EXISTS on the indexed adm_level column. */

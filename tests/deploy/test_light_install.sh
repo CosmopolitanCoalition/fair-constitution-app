@@ -169,6 +169,17 @@ assert_absent "no build command" "$WS/docker.log" " build"
 assert_absent "no interface build" "$WS/docker.log" "npm"
 assert_contains "the plain words say why" "$WS/out.log" "This computer gets the light install"
 assert_contains "an existing database password is kept" "$WS/.env" "DB_PASSWORD=test"
+# W-0793: a first install holds the map data; a named choice leaves it out; a later run keeps it.
+light() { ( cd "$WS" && env "$@" PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" CGA_HOST_MB=1024 CGA_VERSION=9.9.9 \
+  CGA_RELEASE_BASE="$(file_url "$REL")" CGA_DISK_SOURCE=/dev/sda1 bash scripts/install/light-install.sh > "$WS/out.log" 2>&1 ); }
+assert_eq "a first light install holds the map data" "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=hold"
+light CGA_MAP_DATA=leave_out
+assert_eq "a named choice leaves the map data out" "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=leave_out"
+light CGA_MAP_DATA=
+assert_eq "a later run keeps the choice" "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=leave_out"
+sed -i.bak '/^CGA_MAP_DATA=/d' "$WS/.env" && rm -f "$WS/.env.bak"
+light CGA_MAP_DATA=
+assert_absent "a box installed before this setting starts no download by itself" "$WS/.env" "CGA_MAP_DATA="
 rm -rf "$WS" "$REL"
 
 echo "(5b) a first install from the real .env.example chooses a database password"

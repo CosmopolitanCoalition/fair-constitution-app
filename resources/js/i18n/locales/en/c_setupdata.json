@@ -91,6 +91,7 @@
   "dl_state_listed": "Ready to start",
   "dl_state_fetching": "Downloading",
   "dl_state_fetched": "Downloaded",
+  "dl_state_kept": "Downloaded",
   "dl_state_loading": "Loading into the box",
   "dl_state_loaded": "Done",
   "dl_state_failed": "Stopped by a problem",
