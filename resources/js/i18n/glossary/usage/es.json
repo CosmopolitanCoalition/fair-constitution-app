@@ -1,0 +1,42 @@
+{
+  "address": "Use usted, never tú or vosotros. Use words that readers in Latin America and in Spain both know.",
+  "app_words": {
+    "box": "equipo",
+    "computer": "equipo",
+    "device": "dispositivo",
+    "node": "nodo",
+    "peer": "nodo par",
+    "link": "enlace",
+    "household": "hogar",
+    "chamber": "cámara",
+    "guide": "guía",
+    "key": "clave",
+    "sign in": "iniciar sesión",
+    "settings": "ajustes",
+    "endorse": "respaldar",
+    "endorsement": "respaldo",
+    "hearing": "audiencia",
+    "docket": "expediente",
+    "stream": "transmisión",
+    "file (submit)": "presentar",
+    "back": "volver",
+    "save": "guardar",
+    "constituent jurisdiction": "jurisdicción constituyente",
+    "representative": "representante",
+    "act (law)": "ley",
+    "act (by a person)": "acto or acción",
+    "relay": "retransmisor",
+    "vault": "bóveda",
+    "library (films)": "videoteca",
+    "share (stock)": "acción"
+  },
+  "rules": [
+    "Inside a sentence write a settled term with a small first letter, except names of institutions (\"el Poder judicial\").",
+    "A \"constituent\" that means a place is \"jurisdicción constituyente\".",
+    "Use a neutral form when a name or a number stands beside a word with gender (\"Nada ahora\", not \"Ninguno ahora\")."
+  ],
+  "voice": [
+    "People speak to an assistant with tú, with usted and with the infinitive. Give all three for each command: \"(abre|abra|abrir) [mis|los] mensajes\", \"pon|ponga|poner\".",
+    "Cover the words of Latin America and of Spain (\"computadora|ordenador\", \"celular|móvil\")."
+  ]
+}

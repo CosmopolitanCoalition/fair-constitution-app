@@ -81,12 +81,16 @@ END = "END"
 ANSWER_TOKENS = 8000
 CLOSED = {"accepted", "kept", "stale"}     # states with nothing left to ask
 
-# The form of address. A language without a row takes the general rule.
-REGISTER = {
-    "es": "Use usted, never tú or vosotros. Use words that readers in Latin America and in Spain both know.",
-}
+# What a translator of one language must know: the form of address, one settled word for each word of the app,
+# rules of writing, and how people talk to an assistant. A language without a file takes the general rule.
+USAGE = tc.I18N / "glossary" / "usage"
 REGISTER_GENERAL = ("Use the polite form of address that public services of this language use for an adult "
                     "reader, and use the same form everywhere.")
+
+
+def usage(locale: str) -> dict:
+    path = USAGE / f"{locale}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
 # ─── The folder ───────────────────────────────────────────────────────────────
@@ -304,12 +308,20 @@ def instructions(locale: str, reg: dict, second: bool) -> str:
                           f"{server} forms with a bar between them and no {{1}} or [2,*]")
                        + (f". The order is: {text_checks.SERVER_ORDER[locale]}." if locale in text_checks.SERVER_ORDER
                           else f". The order is the plural order of {name}." * (server > 1)))
+    known = usage(locale)
+    listed = lambda key: "\n".join(f"- {r}" for r in known.get(key, []))  # noqa: E731
+    notes = "".join([
+        "\nWords of the app, always the same word for the same thing:\n"
+        + "\n".join(f"- {en} = {word}" for en, word in known["app_words"].items()) + "\n" if known.get("app_words") else "",
+        f"\nRules of {name}:\n{listed('rules')}\n" if known.get("rules") else "",
+        f"\nOnly for word lists (what a person says to the voice assistant):\n{listed('voice')}\n" if known.get("voice") else "",
+    ])
     common = f"""## Language
 
-{REGISTER.get(locale, REGISTER_GENERAL)}
+{known.get("address", REGISTER_GENERAL)}
 Plain, exact, short sentences. No official or legal tone. Correct spelling, accents and punctuation of {name}.
 """ + ("The language is written from right to left. Write natural text and do not reverse markers.\n"
-       if reg[locale].get("dir") == "rtl" else "") + f"""
+       if reg[locale].get("dir") == "rtl" else "") + notes + f"""
 Add nothing: no explanation, no note, no word the English does not say. Leave nothing out.
 Translate the meaning, not word for word. Leave no English word when {name} has one.
 Do not translate names of products and people, file names, commands, addresses and codes.
@@ -781,6 +793,9 @@ def self_test() -> int:
     def check(label: str, ok, detail="") -> None:
         cases.append((label, bool(ok), str(detail)))
 
+    for path in sorted(USAGE.glob("*.json")):
+        known = usage(path.stem)
+        check(f"usage of {path.stem} is whole", known.get("address") and known.get("app_words") and known.get("voice"))
     ids = {"1aa", "2bb", "3cc"}
     good = "1aa Uno\n2bb Dos\n3cc Tres\nEND\n".encode()
     check("a whole file reads", parse(good, ids) == ({"1aa": "Uno", "2bb": "Dos", "3cc": "Tres"}, {}, [], True))
