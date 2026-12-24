@@ -4,7 +4,7 @@ namespace App\Services\Flows\Spoken;
 
 use App\Models\User;
 use App\Services\Assistant\Approvals;
-use App\Services\Integrations\ConnectGuides;
+use App\Services\Integrations\ConnectGuideDesk;
 use App\Services\Flows\FlowRegistry;
 use Illuminate\Support\Facades\Schema;
 
@@ -64,9 +64,9 @@ final class TypedGuides
         }
 
         // Lane guide-core: "connect my Facebook page" opens the guide of that service. An open guide keeps the words.
-        if ($before === null && ($service = ConnectGuides::asked($message)) !== null) {
-            return ['text' => ConnectGuides::openLine($service), 'mode' => 'command', 'tool' => self::TOOL, 'denied' => null, 'guide' => null,
-                'open' => ConnectGuides::href($service), 'page' => ['title' => $this->say('typed_open_guide'), 'link' => ConnectGuides::href($service)]];
+        if ($before === null && ($connect = app(ConnectGuideDesk::class)->spoken($uid, $message)) !== null) {
+            return ['text' => $connect['text'], 'mode' => 'command', 'tool' => self::TOOL, 'denied' => null, 'guide' => null]
+                + ($connect['href'] === null ? [] : ['open' => $connect['href'], 'page' => ['title' => $this->say('typed_open_guide'), 'link' => $connect['href']]]);
         }
 
         $out = $this->spoken->turn($user, $message, $guide);

@@ -982,6 +982,7 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     $srp = \App\Http\Controllers\Personal\SetupRecipesController::class;
     Route::post('/services/{provider}/setup/check', [$srp, 'serviceCheck'])->middleware('throttle:12,1,jv-srp-service-check')->name('connections.services.setup.check');
     Route::get('/setup/{recipe}', [$srp, 'nodePage'])->where('recipe', '[a-z_]+')->name('connections.setup.node');
+    Route::put('/setup/{recipe}', [$srp, 'saveMailbox'])->whereIn('recipe', ['mail_imap', 'mail_smtp'])->middleware('throttle:20,1,jv-srp-mailbox')->name('connections.setup.mailbox.save');
     Route::post('/setup/{recipe}/check', [$srp, 'nodeCheck'])->where('recipe', '[a-z_]+')->middleware('throttle:6,1,jv-srp-node-check')->name('connections.setup.node.check');
 });
 // W-0527: the help document of an outside service people connect (docs/guides/setup).
@@ -1011,6 +1012,7 @@ Route::middleware('auth')->prefix('connections/payments')->group(function () {
     Route::post('/handles', [$pc, 'addHandle'])->middleware('throttle:30,1,jv-pay-handle')->name('connections.payments.handles.add');
     Route::post('/handles/{handle}/audience', [$pc, 'handleAudience'])->whereUuid('handle')->middleware('throttle:30,1,jv-pay-handle-aud')->name('connections.payments.handles.audience');
     Route::delete('/handles/{handle}', [$pc, 'removeHandle'])->whereUuid('handle')->name('connections.payments.handles.remove');
+    Route::get('/{provider}/setup', [$pc, 'guide'])->whereIn('provider', ['stripe', 'paypal'])->name('connections.payments.setup');
     Route::put('/accounts/{provider}', [$pc, 'saveAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-account')->name('connections.payments.accounts.save');
     Route::post('/accounts/{provider}/check', [$pc, 'checkAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-check')->name('connections.payments.accounts.check');
     Route::delete('/accounts/{account}', [$pc, 'removeAccount'])->whereUuid('account')->name('connections.payments.accounts.remove');

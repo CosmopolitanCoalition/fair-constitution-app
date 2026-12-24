@@ -27,14 +27,21 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 
 ### A provider step
 
-`{ "text": "...", "link": "https://..." or null, "link_label": "..." or null, "copy": ... or null }`
+`{ "text": "...", "link": "https://..." or null, "link_label": "..." or null, "copy": ... or null, "save": [...] }`
 
 - One instruction for each step.
 - `link` opens in a new tab. Use the exact page of the provider. A link needs a `link_label`.
 - `copy` gives the person a Copy button. The value is one of these words, or a literal text to copy:
   - `redirect_uri`: the return address of this box for the service. A service with a sign-in needs one step with it.
-  - `webhook_url`: the address the provider sends messages to. Only `texts` has one now. When the box has no address yet, the page says so.
+  - `webhook_url`: the address the provider sends messages to. `texts`, `stripe` and `paypal` have one. When the box has no address yet, the page says so.
   - `scopes`: the permissions of the sign-in, as the connector file has them.
+
+- `save` splits the guide in two parts. Leave it out when the person brings all values back at one time.
+  - Put it on the step that sends the person back to Statecraft. Its value is the list of the fields that the person saves there. Example: `"save": ["key"]`.
+  - The page then shows: the steps up to this one, the box of each named field, the steps after it, and the boxes of the other fields.
+  - Use it when the provider needs a value that this box makes at the save. The step with that value comes after the split.
+  - One guide has one split at most. Steps and fields must come after it.
+  - The page of the service must be able to save a part of the fields. Now `PaymentAccounts` can.
 
 ### A field
 
@@ -70,6 +77,6 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 - Every text is English. Short sentences. One idea in each. No long dash.
 - After a change run `php scripts/i18n/server_text.php --write`, then `node scripts/i18n/awaiting.mjs`.
 - No key, no real id and no name of a person in a file.
-- A new service also needs its spoken words in `ConnectGuides::SPOKEN`.
+- A new service also needs its spoken words in `ConnectGuides::SPOKEN`. A key service of an organization needs them too.
 - A guide of a thing with a page of its own (`stripe`, `paypal`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
 - Take the service out of `ConnectGuidesTest::OWED` when its file is there.

@@ -4,13 +4,17 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Integrations\ConnectGuideDesk;
+use App\Services\Integrations\ConnectGuides;
 use App\Services\Integrations\Integrations;
 use App\Services\Integrations\SetupCheck;
 use App\Services\Integrations\SetupRecipes;
+use App\Support\CredentialTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 /**
@@ -37,6 +41,9 @@ class SetupRecipesController extends Controller
     public function nodePage(Request $request, string $recipe)
     {
         abort_unless(SetupRecipes::node($recipe) !== null, 404);
+        // A mailbox has the same guide as the connected services. ?mailbox= names the stored password it works on.
+        $kept = $request->query('mailbox');
+        $kept = is_string($kept) && Str::isUuid($kept) ? $kept : null;
 
         return Inertia::render('Personal/ServiceSetup', [
             'family' => 'node',
@@ -45,6 +52,7 @@ class SetupRecipesController extends Controller
             'secrets' => [],
             'operator' => (bool) $request->user()->is_operator,
             'mailboxes' => $this->mailboxes((string) $request->user()->id, $recipe),
+            'guide' => app(ConnectGuideDesk::class)->forMailbox($request->user(), $recipe, $kept),
         ]);
     }
 
@@ -53,7 +61,53 @@ class SetupRecipesController extends Controller
         abort_unless(SetupRecipes::node($recipe) !== null, 404);
         $d = $request->validate(['secret_id' => 'nullable|string|max:40']);
 
-        return response()->json($check->node((string) $request->user()->id, (bool) $request->user()->is_operator, $recipe, $d));
+        $r = $check->node((string) $request->user()->id, (bool) $request->user()->is_operator, $recipe, $d);
+        if (! $r['ok'] && ($guide = ConnectGuides::find($recipe)) !== null) {
+            $r['fix'] = ConnectGuides::fix($guide, $r['message']);
+        }
+
+        return response()->json($r);
+    }
+
+    /**
+     * The values step of a mailbox guide. The password goes into the person's vault with the server, the port and the user
+     * name, by the one form that stores a credential (ConnectionsController::storeSecret). With "secret_id" the values of
+     * that stored password change. The password is needed again when the server changes, so it never goes to a new address.
+     */
+    public function saveMailbox(Request $request, string $recipe, CredentialAccess $access): JsonResponse
+    {
+        $d = $request->validate(['config' => 'present|array|max:12', 'secret_id' => 'nullable|uuid', 'secret_value' => 'nullable|string|max:1000']);
+        $type = CredentialTypes::find(ConnectGuideDesk::MAILBOXES[$recipe]);
+        $details = CredentialTypes::details($type, $d['config']);
+        abort_if(is_string($details), 422, is_string($details) ? $details : '');
+        abort_if(isset($details['port']) && (! ctype_digit($details['port']) || (int) $details['port'] < 1 || (int) $details['port'] > 65535), 422, __('The port must be a number from 1 to 65535.'));
+        $uid = (string) $request->user()->id;
+        $row = empty($d['secret_id']) ? null : DB::table('user_secrets')->where('id', $d['secret_id'])->where('user_id', $uid)->where('credential_type', $type['id'])->first();
+        $row = $row !== null && $access->manages($uid, $row) ? $row : null;
+        $value = trim((string) ($d['secret_value'] ?? ''));
+        $old = $row === null ? [] : (json_decode((string) ($row->details ?? ''), true) ?: []);
+        $name = $row !== null ? (string) $row->name : self::mailboxName($details['username'], $type['id']);
+        if ($value === '') {
+            abort_if($row === null || strcasecmp((string) ($old['host'] ?? ''), $details['host']) !== 0, 422, __('Enter the password. A new mail server needs it again.'));
+            DB::table('user_secrets')->where('id', $row->id)->update(['details' => json_encode($details), 'updated_at' => now()]);
+            $access->log($row, $uid, 'replace', 'ok');
+        } else {
+            $request->merge(['name' => $name, 'provider' => null, 'type' => $type['id'], 'details' => $details, 'value' => $value, 'organization_id' => null]);
+            app(ConnectionsController::class)->storeSecret($request, $access);
+        }
+        $id = (string) DB::table('user_secrets')->where('user_id', $uid)->where('name', $name)->value('id');
+        // The name this page gave follows a corrected user name. A name the person chose stays.
+        $new = self::mailboxName($details['username'], $type['id']);
+        if ($name !== $new && $name === self::mailboxName((string) ($old['username'] ?? ''), $type['id']) && ! DB::table('user_secrets')->where('user_id', $uid)->where('name', $new)->exists()) {
+            DB::table('user_secrets')->where('id', $id)->update(['name' => $new]);
+        }
+
+        return response()->json(['id' => $id]);
+    }
+
+    private static function mailboxName(string $user, string $type): string
+    {
+        return mb_substr($user, 0, 70).' · '.strtoupper($type);
     }
 
     /**

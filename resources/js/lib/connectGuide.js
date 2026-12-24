@@ -12,17 +12,33 @@
      test       one button and a plain answer
      done       what the person can do now
 
+   A guide in two parts (a "save" on a provider step) has provider-2 and values-2 after the values: the box
+   makes an address at the first save, and the provider needs that address.
+
+   guide.kind says where the values go: nothing for a connected service, 'payments' for a payment provider of
+   one holder, 'mailbox' for a stored mailbox password.
+
    The place is kept by its id, so the person comes back to the same step after the sign-in or on
    another day. No key is ever kept. */
 
+const PART_2 = '-2';
+/** An account of an organization has a name, its uses and its own addresses. Payments of an organization do not. */
+export const isOrgAccount = (guide) => guide.owner?.type === 'organization' && guide.kind !== 'payments';
+/** The fields and the provider steps of one part. */
+export const partOf = (rows, step) => (rows || []).filter((r) => !!r.after === !!step?.after);
+const secondSaved = (guide) => (guide.fields || []).every((f) => !f.after || f.kept || !!f.value);
+
 /** The steps of this guide, in order. `owners` is the number of owners the person can choose from. */
 export function guideSteps(guide, owners = 0) {
-    const org = guide.owner?.type === 'organization';
+    const org = isOrgAccount(guide);
+    const later = (rows) => (rows || []).some((r) => r.after);
     return [
-        !org && !guide.saved && owners > 1 && { id: 'owner' },
+        (guide.owner?.type || 'user') === 'user' && !guide.saved && owners > 1 && { id: 'owner' },
         (guide.need?.length || guide.note) && { id: 'need' },
         guide.provider_steps?.length && { id: 'provider' },
         (guide.fields?.length || org) && { id: 'values' },
+        later(guide.provider_steps) && { id: `provider${PART_2}`, after: true },
+        later(guide.fields) && { id: `values${PART_2}`, after: true },
         org && guide.uses?.offered?.length > 1 && { id: 'uses' },
         guide.sign_in && { id: 'sign_in' },
         ...(guide.choose || []).map((c) => ({ id: `choose-${c.at}`, choice: c })),
@@ -34,6 +50,7 @@ export function guideSteps(guide, owners = 0) {
 /** Is this step finished? `ticks` are the ids of the steps the person passed on this device. */
 export function stepDone(step, guide, ticks = []) {
     const ticked = ticks.includes(step.id);
+    if (step.after) return (ticked && step.kind === 'provider') || (!!guide.saved && secondSaved(guide));
     switch (step.kind) {
         case 'owner': case 'need': case 'provider': return ticked || !!guide.saved;
         case 'values': return !!guide.saved;
@@ -45,10 +62,12 @@ export function stepDone(step, guide, ticks = []) {
     }
 }
 
-/** What must come before this step: '' (it can open), 'save' or 'sign_in'. */
+/** What must come before this step: '' (it can open), 'save', 'save_2' (the second part) or 'sign_in'. */
 export function stepWaits(step, guide) {
+    if (step.after) return guide.saved ? '' : 'save';
     if (!['uses', 'sign_in', 'choose', 'test', 'done'].includes(step.kind)) return '';
     if (!guide.saved) return 'save';
+    if (!secondSaved(guide)) return 'save_2';
     return guide.sign_in && !guide.signed_in && ['choose', 'test', 'done'].includes(step.kind) ? 'sign_in' : '';
 }
 
@@ -95,37 +114,61 @@ export function forgetPlace(guide) {
     for (const s of [local, tab]) { try { s().removeItem(guideKey(guide)); } catch { /* no store */ } }
 }
 
-/** What to send to save the values. A setting the person chooses later keeps the value it has. */
-export function saveBody(guide, values, name = '') {
+/** Who owns the payments, as each call of the payments page names it. */
+const holder = (guide) => ({ owner_type: guide.owner.type, owner_id: guide.owner.id });
+
+/** What to send to save the values. A setting the person chooses later keeps the value it has. `secretId` is a stored key the person picked. */
+export function saveBody(guide, values, name = '', { step = null, secretId = guide.secret_id } = {}) {
+    if (guide.kind === 'payments') {
+        return { ...holder(guide), ...Object.fromEntries(partOf(guide.fields, step).map((f) => [f.key, String(values[f.key] ?? '').trim() || null])) };
+    }
     const plain = Object.fromEntries((guide.fields || []).filter((f) => !f.secret).map((f) => [f.key, String(values[f.key] ?? '').trim()]));
     const secret = String(values.secret ?? '').trim();
-    if (guide.owner?.type === 'organization') {
+    if (isOrgAccount(guide)) {
         return { ...(guide.account ? {} : { service: guide.service }), name: name.trim(), config: plain, client_secret: secret || null };
     }
     const chosen = Object.fromEntries((guide.choose || []).filter((c) => c.saves && c.value).map((c) => [c.field, c.value]));
-    return { config: { ...chosen, ...plain }, secret_id: guide.secret_id || null, secret_value: secret || null };
+    return { config: { ...chosen, ...plain }, secret_id: secretId || null, secret_value: secret || null };
 }
 
 /** What to send to keep one choice. The other settings and the key stay. An organization also keeps the name of the thing, for its list of accounts. */
 export function choiceBody(guide, field, value, name = '') {
-    if (guide.owner?.type === 'organization') return { config: { [field]: value }, names: { [field]: name } };
+    if (isOrgAccount(guide)) return { config: { [field]: value }, names: { [field]: name } };
     const now = Object.fromEntries((guide.fields || []).filter((f) => !f.secret).map((f) => [f.key, f.value]));
     const others = Object.fromEntries((guide.choose || []).filter((c) => c.saves && c.value).map((c) => [c.field, c.value]));
     return { config: { ...now, ...others, [field]: value }, secret_id: guide.secret_id || null };
 }
 
-/** The fields that are empty and must be filled in. */
-export const missing = (guide, values) => (guide.fields || []).filter((f) => f.required && !f.kept && String(values[f.key] ?? '').trim() === '').map((f) => f.key);
+/** The fields of this step that are empty and must be filled in. A stored key the person picked fills the box of the key. */
+export const missing = (guide, values, { step = null, secretId = '' } = {}) => partOf(guide.fields, step).filter((f) => f.required && !f.kept && !(f.key === 'secret' && secretId) && String(values[f.key] ?? '').trim() === '').map((f) => f.key);
 
 /** The addresses of a guide: save, sign in, test and lists. */
 export function guideUrls(guide) {
-    if (guide.owner?.type === 'organization') {
+    if (guide.kind === 'payments') {
+        const one = `/connections/payments/accounts/${guide.service}`;
+        return { save: one, method: 'PUT', test: `${one}/check` };
+    }
+    if (guide.kind === 'mailbox') {
+        const one = `/connections/setup/${guide.service}`;
+        return { save: one, method: 'PUT', test: `${one}/check` };
+    }
+    if (isOrgAccount(guide)) {
         const all = `/organizations/${guide.owner.id}/accounts`, one = guide.account ? `${all}/${guide.account.id}` : '';
         return { save: one || all, method: one ? 'PATCH' : 'POST', signIn: one && `${one}/connect?from=guide`, test: one && `${one}/check`, choices: one && `${one}/choices` };
     }
     const one = `/connections/services/${guide.service}`;
     return { save: one, method: 'PUT', signIn: `${one}/oauth/start`, test: `${one}/setup/check`, choices: `${one}/setup/choices` };
 }
+
+/** What the test sends. */
+export const testBody = (guide) => (guide.kind === 'payments' ? { ...holder(guide), guide: true } : guide.kind === 'mailbox' ? { secret_id: guide.secret_id } : {});
+
+/** The words of a good test: the sentence of the guide, or the answer itself when it says more. '' for the plain sentence of the page. */
+export const goodWords = (guide, r) => (r.reason === 'no_test' || (guide.kind === 'payments' && !r.fix) ? r.message : guide.test_ok || '');
+
+/** The page of a guide with the account or the stored password that a save made. */
+export const accountPage = (guide, id) => (guide.kind === 'mailbox' ? `/connections/setup/${guide.service}?mailbox=${id}`
+    : `/connections/services/${guide.service}/setup?owner=organization&id=${guide.owner.id}&account=${id}`);
 
 /** The address of the lists for one choice, with the choices before it. */
 export function choicesUrl(guide, choice, picks) {

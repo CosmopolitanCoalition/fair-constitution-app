@@ -118,6 +118,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <button v-if="view.can_use && a.connected && a.testable" type="button" class="btn btn--secondary" :disabled="busy" @click="check(a)">{{ t('c_personal.oac_check') }}</button>
                         <button v-if="view.can_manage && a.kind !== 'key'" type="button" class="btn btn--secondary" :disabled="busy" @click="signIn(a)">{{ a.connected ? t('c_personal.oac_sign_in_again') : t('c_personal.oac_sign_in') }}</button>
                         <Link v-if="view.can_manage && a.guide" class="btn btn--secondary" :href="`${a.guide}&at=${a.connected ? 'choose' : 'values'}`">{{ t('c_connectguide.org_settings') }}</Link>
+                        <Link v-if="view.can_manage && a.connected && a.service_id === 'discord_bot'" class="btn btn--secondary" :href="`/organizations/mine#discord-roles-${organizationId}`">{{ t('c_connectguide.org_discord_roles') }}</Link>
                         <span v-if="a.kind === 'key'" class="muted">{{ t('c_personal.poj_key_kept') }}</span>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="toggleLog(a)">{{ logs[a.id] ? t('c_personal.oac_hide_log') : t('c_personal.oac_show_log') }}</button>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(a)">{{ t('c_personal.oac_remove') }}</button>

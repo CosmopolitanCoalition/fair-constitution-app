@@ -40,7 +40,10 @@
       "text": "Go back to Statecraft and save the secret key. Then Statecraft makes the webhook address for the next steps.",
       "link": null,
       "link_label": null,
-      "copy": null
+      "copy": null,
+      "save": [
+        "key"
+      ]
     },
     {
       "text": "Open the webhooks page in the same sandbox. Click Create an event destination.",

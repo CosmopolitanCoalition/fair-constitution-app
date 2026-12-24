@@ -34,7 +34,12 @@
       "text": "Go back to Statecraft. Choose the mode Sandbox and save the two values. Then Statecraft makes the webhook address for the next steps.",
       "link": null,
       "link_label": null,
-      "copy": null
+      "copy": null,
+      "save": [
+        "client_id",
+        "mode",
+        "key"
+      ]
     },
     {
       "text": "Open the same app again and go down to its webhooks. Click Add Webhooks. The button can also say Add Webhook.",

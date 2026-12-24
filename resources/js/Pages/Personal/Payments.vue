@@ -9,7 +9,7 @@ import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow fo
  * are the agent of, or the community when they run the node. For that holder they add payment
  * handles and choose who sees each one, connect their own payment provider, define pay buttons, and
  * read the payment reports. Money goes from the payer straight to the holder's own provider account.
- * The key fields are plain text fields. A key is sent once and is never shown again.
+ * The keys are entered in the guided setup of the provider. No key is ever sent to this page.
  *
  * Setup flow S8.4a, person step P10 (W-0787): with the prop `setup` this page is the part 'money',
  * one page with four cards: get paid in the outside world (the payment handles below), the
@@ -31,8 +31,6 @@ import Icon from '@/Components/Ui/Icon.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import QrCode from '@/Components/Sharing/QrCode.vue';
-import CopyValue from '@/Components/Wizard/CopyValue.vue';
-import SecretInput from '@/Components/Wizard/SecretInput.vue';
 
 const props = defineProps({
     holders: Array,
@@ -81,9 +79,8 @@ async function pick() {
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.pay_failed'));
         state.value = j;
-        // Another holder has its own audiences and its own provider forms.
+        // Another holder has its own audiences and its own provider accounts.
         handle.value = { kind: handle.value.kind, label: '', value: '', audience: j.audiences[0] };
-        forms.value = {};
         checked.value = {};
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
@@ -113,15 +110,8 @@ const accountOf = id => (state.value.accounts || []).find(a => a.provider === id
 const payState = p => (!accountOf(p.id) ? 'none' : accountOf(p.id).signing_set ? 'ok' : 'needs');
 const PAY_WORD = { ok: 'c_boxspace.pay_state_ok', needs: 'c_boxspace.pay_state_needs', none: 'c_boxspace.pay_state_none' };
 const payLook = p => ({ ok: ['check', 'ok'], needs: ['alert-triangle', 'warn'], none: ['minus', 'muted'] })[payState(p)];
-const forms = ref({});
-const formOf = p => (forms.value[p.id] ??= { key: '', signing: '', client_id: accountOf(p.id)?.client_id || '', mode: accountOf(p.id)?.mode || (p.modes[0] || ''), payer_names: !!accountOf(p.id)?.payer_names });
-async function saveAccount(p) {
-    const f = formOf(p);
-    if (await call(`/accounts/${p.id}`, 'PUT', { key: f.key || null, signing: f.signing || null, client_id: f.client_id || null, mode: f.mode || null, payer_names: f.payer_names }, t('c_personal.pay_account_saved'))) {
-        forms.value[p.id] = { ...f, key: '', signing: '' };
-        checked.value = { ...checked.value, [p.id]: null }; // another key needs another check
-    }
-}
+const guideOf = p => `/connections/payments/${p.id}/setup?${new URLSearchParams(owner())}`;
+const savePayerNames = (p, on) => call(`/accounts/${p.id}`, 'PUT', { payer_names: on }, t('c_personal.pay_saved'));
 /* One read call to the provider with the stored key. The answer is one plain sentence. */
 const checked = ref({});
 async function checkAccount(p) {
@@ -259,8 +249,8 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
             </div>
         </template>
 
-        <!-- The payment providers (lane R5): one wizard each. Open the provider's dashboard, enter the
-             key, give the provider the notice address and its events, then enter the signing value. -->
+        <!-- The payment providers: the state of each one. The steps are in the guided setup of the provider
+             (ConnectGuide.vue), the same one that every other service has. -->
         <section v-if="!inSetup" class="wz" aria-labelledby="pay-providers">
             <h2 id="pay-providers" class="settings-tiles-title">{{ t('c_personal.pay_providers_title') }}</h2>
             <p>{{ t('c_personal.pay_providers_body') }}</p>
@@ -275,61 +265,14 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                     <dt>{{ t('c_boxspace.pay_key_ends') }}</dt><dd>{{ accountOf(p.id).key_hint || t('c_boxspace.pay_key_none') }}</dd>
                     <dt>{{ t('c_boxspace.pay_notices') }}</dt><dd>{{ !accountOf(p.id).signing_set ? t('c_personal.pay_signing_missing') : accountOf(p.id).notice_at ? t('c_personal.pay_notices_last', { when: day(accountOf(p.id).notice_at) }) : t('c_personal.pay_notices_none') }}</dd>
                 </dl>
-                <ol class="wz-steps-plain">
-                    <li>
-                        <h4>{{ t('c_boxspace.pay_s1_t', { name: p.name }) }}</h4>
-                        <p>{{ t(`c_personal.pay_how_${p.id}`) }}</p>
-                        <div class="wz-links">
-                            <a v-if="p.console" class="btn btn--secondary" :href="p.console" target="_blank" rel="noopener noreferrer"><Icon name="external-link" size="sm" />{{ t('c_boxspace.wz_console', { name: p.name }) }}</a>
-                            <a v-if="p.help" class="btn btn--ghost" :href="p.help" target="_blank" rel="noopener noreferrer"><Icon name="book-open" size="sm" />{{ t('c_personal.srp_guide') }}</a>
-                        </div>
-                    </li>
-                    <li>
-                        <h4>{{ t('c_boxspace.pay_s2_t') }}</h4>
-                        <form class="wz-form" @submit.prevent="saveAccount(p)">
-                            <Field v-if="p.client_id" :label="t('c_personal.pay_client_id')">
-                                <template #control="{ id }"><input :id="id" v-model="formOf(p).client_id" class="field-input" autocomplete="off" spellcheck="false"></template>
-                            </Field>
-                            <Field v-if="p.modes.length" :label="t('c_personal.pay_mode')">
-                                <template #control="{ id }">
-                                    <select :id="id" v-model="formOf(p).mode" class="field-input">
-                                        <option v-for="m in p.modes" :key="m" :value="m">{{ t(`c_personal.pay_mode_${m}`) }}</option>
-                                    </select>
-                                </template>
-                            </Field>
-                            <SecretInput v-model="formOf(p).key" :label="t(`c_personal.pay_key_${p.id}`)" :hint="accountOf(p.id) ? t('c_personal.pay_key_keep') : null" :name="`pay-key-${p.id}`" />
-                            <CheckboxField v-model="formOf(p).payer_names">{{ t('c_personal.pay_payer_names') }}</CheckboxField>
-                            <div class="wz-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ accountOf(p.id) ? t('c_personal.pay_account_update') : t('c_personal.pay_account_connect') }}</Btn></div>
-                        </form>
-                    </li>
-                    <li>
-                        <h4>{{ t('c_boxspace.pay_s3_t', { name: p.name }) }}</h4>
-                        <template v-if="accountOf(p.id)">
-                            <CopyValue :label="t('c_boxspace.pay_notice_address')" :value="accountOf(p.id).notice_url" :hint="t('c_personal.pay_notice_address')" />
-                            <!-- One event on each line: the search of the provider takes one name at a time. -->
-                            <CopyValue v-for="(e, i) in p.events || []" :key="e" :label="t('c_boxspace.pay_events')" :value="e" :hint="i === 0 ? t('c_boxspace.pay_events_b') : ''" />
-                        </template>
-                        <p v-else class="frame-row-s">{{ t('c_boxspace.pay_s3_first') }}</p>
-                    </li>
-                    <li>
-                        <h4>{{ t('c_boxspace.pay_s4_t') }}</h4>
-                        <form v-if="accountOf(p.id)" class="wz-form" @submit.prevent="saveAccount(p)">
-                            <SecretInput v-model="formOf(p).signing" :label="t(`c_personal.pay_signing_${p.id}`)" :hint="accountOf(p.id)?.signing_set ? t('c_personal.pay_key_keep') : null" :name="`pay-sign-${p.id}`" />
-                            <div class="wz-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pay_account_update') }}</Btn></div>
-                        </form>
-                        <p v-else class="frame-row-s">{{ t('c_boxspace.pay_s3_first') }}</p>
-                    </li>
-                    <li v-if="accountOf(p.id)">
-                        <h4>{{ t('c_personal.pay_check_t') }}</h4>
-                        <p>{{ t('c_personal.pay_check_b') }}</p>
-                        <div class="wz-actions"><Btn variant="secondary" :disabled="busy" @click="checkAccount(p)">{{ t('c_personal.pay_check') }}</Btn></div>
-                        <p v-if="checked[p.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !checked[p.id].ok }">{{ checked[p.id].message }}</p>
-                    </li>
-                </ol>
+                <CheckboxField v-if="accountOf(p.id)" :model-value="!!accountOf(p.id).payer_names" :disabled="busy" @update:model-value="v => savePayerNames(p, v)">{{ t('c_personal.pay_payer_names') }}</CheckboxField>
+                <p v-if="checked[p.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !checked[p.id].ok }">{{ checked[p.id].message }}</p>
                 <p v-if="accountOf(p.id)?.running" class="settings-notice">{{ t('c_zq_connect.pay_running', { n: accountOf(p.id).running }) }}</p>
-                <div v-if="accountOf(p.id)" class="wz-actions">
+                <div class="wz-actions">
+                    <Link class="btn" :class="payState(p) === 'ok' ? 'btn--secondary' : 'btn--primary'" :href="guideOf(p)">{{ t('c_personal.srp_start') }}<span class="visually-hidden"> {{ p.name }}</span></Link>
+                    <Btn v-if="accountOf(p.id)" variant="secondary" :disabled="busy" @click="checkAccount(p)">{{ t('c_personal.pay_check') }}</Btn>
                     <span class="wz-grow"></span>
-                    <Btn variant="danger" :disabled="busy" @click="removeAccount(accountOf(p.id))">{{ t('c_boxspace.wz_disconnect') }}</Btn>
+                    <Btn v-if="accountOf(p.id)" variant="danger" :disabled="busy" @click="removeAccount(accountOf(p.id))">{{ t('c_boxspace.wz_disconnect') }}</Btn>
                 </div>
             </section>
         </section>
