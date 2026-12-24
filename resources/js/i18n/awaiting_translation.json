@@ -747,6 +747,7 @@
       "zu"
     ],
     "page_texts": 23296,
+    "root_texts": 11,
     "server_texts": 8259,
     "groups": [
       {
@@ -1406,6 +1407,11 @@
             "message_new.household_none"
           ]
         },
+        "root": [
+          "demo.session_notice_body",
+          "demo.session_notice_dismiss",
+          "demo.session_notice_title"
+        ],
         "server": [
           "\n:value on the Finish setting up list.",
           "   :label: yes :yes, no :no, abstain :abstain. Needed :required_yes yes of :serving serving.",
@@ -9711,6 +9717,7 @@
             "G9_sees"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -9793,6 +9800,7 @@
             "S5_3_sees"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10402,6 +10410,7 @@
             "walk_title"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10428,6 +10437,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "% of jurisdiction population"
         ]
@@ -10448,6 +10458,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "No executive office in your association chain yet."
         ]
@@ -10464,6 +10475,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Candidacy registered, awaiting board validation (residency is the only check)."
         ]
@@ -10479,9 +10491,31 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Investigation :code is now investigating."
         ]
+      },
+      {
+        "languages": [
+          "ar",
+          "es",
+          "hi",
+          "zh-Hans"
+        ],
+        "namespaces": [],
+        "keys": {},
+        "root": [
+          "nav.commons",
+          "nav.federation",
+          "nav.halls",
+          "nav.liveHalls",
+          "nav.liveSquare",
+          "nav.operatorOps",
+          "nav.publicSquare",
+          "nav.rooms"
+        ],
+        "server": []
       },
       {
         "languages": [
@@ -10492,6 +10526,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4)."
         ]
@@ -10504,6 +10539,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Quorum NOT met: compel attendance, then re-count or adjourn & reschedule."
         ]
@@ -10519,6 +10555,7 @@
             "federation_syncprogress.records_pagesimporting_the_foundation_into"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10554,6 +10591,7 @@
             "legislature_districts.trimmed_to_s_boundary"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10570,6 +10608,7 @@
             "legislature_emergencypowers.e_g_evacuation_orders_shelter_requisition_"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10597,6 +10636,7 @@
             "message_new.name_placeholder"
           ]
         },
+        "root": [],
         "server": [
           "The superseded rule does not belong to this department."
         ]
@@ -10638,6 +10678,7 @@
             "support_report.conduct_and_legal_reports_are_routed_for_r"
           ]
         },
+        "root": [],
         "server": [
           "Unknown F-EXE-004 action [:action].",
           "Unknown F-EXE-005 action [:action].",
@@ -10657,6 +10698,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Signature audit complete: :valid of :checked valid (:pct%): :verdict",
           "a leaf place; represented in :parent",
@@ -10737,6 +10779,7 @@
             "organizations_codetermination.available_to"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10745,6 +10788,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "severity-scaled · Art. IV §4"
         ]
@@ -10755,6 +10799,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Case accepted: severity classified and the panel seated with conflict screening (Art. IV §4). Recused judges are excluded and the draw re-runs.",
           "Case dismissed. The public record names the reason (Art. IV §4).",
@@ -10769,6 +10814,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Chain verified: every link recomputed through head #:head in :ms ms."
         ]
@@ -10783,6 +10829,7 @@
             "translation_review.machine_refused"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10795,6 +10842,7 @@
             "civic_myrecord.one_verified_residency_associations_at_eve"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10807,6 +10855,7 @@
             "executive_home.elected_committee_pr_stv_winners_with_equa"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10815,6 +10864,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "This filing requires standing on the election's board.",
           "This filing requires standing on the petition jurisdiction's board."
@@ -10830,6 +10880,7 @@
             "elections_boardconsole.rounds_seats"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10838,6 +10889,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Worker registration filed (Art. III §6). Activates on the organization's countersign; headcount feeds the co-determination scale."
         ]
@@ -10852,6 +10904,7 @@
             "budget.step.0.label"
           ]
         },
+        "root": [],
         "server": []
       },
       {
@@ -10860,6 +10913,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           "Delegation filed: supermajority floor vote open. On adoption the question queues to the next jurisdiction-wide ballot; the threshold is derived from the act type, never editable (Art. II §6)."
         ]
@@ -10870,6 +10924,7 @@
         ],
         "namespaces": [],
         "keys": {},
+        "root": [],
         "server": [
           ":key value :value is not permitted; allowed: :allowed.",
           ":time · shown in :tz · stored as UTC",
@@ -10919,6 +10974,7 @@
             "setup_step2_mapdata.the_etl_reads_from_the_container_path_whic"
           ]
         },
+        "root": [],
         "server": [
           "CSAM matched by hash, or a specific court order naming the material."
         ]
