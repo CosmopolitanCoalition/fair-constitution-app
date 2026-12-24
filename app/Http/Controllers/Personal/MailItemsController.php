@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Mailboxes\MailDrafts;
 use App\Services\Mailboxes\MailFiles;
-use App\Services\Outside\OutsideThreads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,9 +20,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class MailItemsController extends Controller
 {
-    /** The states of a draft that the person may still change. A mail that is approved is on its way. */
-    private const OPEN = ['draft', 'pending', 'rejected'];
-
     /** Changes a draft. A mail that waited for a yes waits again as a draft that the person puts forward. */
     public function updateDraft(Request $request, string $id): JsonResponse
     {
@@ -33,21 +29,14 @@ class MailItemsController extends Controller
         ]);
         $uid = (string) $request->user()->id;
         $draft = $this->draft($uid, $id);
+        $drafts = app(MailDrafts::class);
         // The mail of a conversation stays the mail of that person, so its address is not changed here.
-        $linked = $this->linked($uid, $id);
-        if ($linked !== null) {
-            abort_if(array_map('mb_strtolower', $d['to_addresses']) !== array_map('mb_strtolower', json_decode((string) $draft->to_addresses, true) ?: []), 422,
+        if ($drafts->linked($uid, $id) !== null) {
+            abort_if(array_map('mb_strtolower', array_values($d['to_addresses'])) !== array_map('mb_strtolower', json_decode((string) $draft->to_addresses, true) ?: []), 422,
                 __('This mail belongs to a conversation. Write a new mail to reach another address.'));
         }
-        // The state is part of the update: a yes that was given a moment ago wins.
-        $n = DB::table('mail_drafts')->where('id', $id)->where('user_id', $uid)->whereIn('status', self::OPEN)->update([
-            'to_addresses' => json_encode(array_values($d['to_addresses'])), 'subject' => $d['subject'], 'body' => $d['body'],
-            'account' => ($d['account'] ?? null) ?: $draft->account, 'status' => $linked !== null ? 'pending' : 'draft', 'approved_at' => null, 'updated_at' => now(),
-        ]);
-        abort_unless($n === 1, 409, self::late());
-        if ($linked !== null) {
-            DB::table('outside_messages')->where('id', $linked)->where('user_id', $uid)->update(['body' => $d['body'], 'subject' => $d['subject'], 'status' => 'pending', 'error' => null, 'updated_at' => now()]);
-        }
+        abort_unless($drafts->change($uid, $id, ['to_addresses' => json_encode(array_values($d['to_addresses'])), 'subject' => $d['subject'], 'body' => $d['body'],
+            'account' => ($d['account'] ?? null) ?: $draft->account]), 409, self::late());
 
         return response()->json(['data' => DB::table('mail_drafts')->where('id', $id)->first()]);
     }
@@ -56,10 +45,7 @@ class MailItemsController extends Controller
     {
         $uid = (string) $request->user()->id;
         $this->draft($uid, $id);
-        if (($linked = $this->linked($uid, $id)) !== null) {
-            app(OutsideThreads::class)->discard($uid, $linked);
-        }
-        abort_unless(DB::table('mail_drafts')->where('id', $id)->where('user_id', $uid)->whereIn('status', self::OPEN)->delete() === 1, 409, self::late());
+        abort_unless(app(MailDrafts::class)->delete($uid, $id), 409, self::late());
 
         return response()->noContent();
     }
@@ -103,17 +89,9 @@ class MailItemsController extends Controller
     {
         $draft = Str::isUuid($id) ? DB::table('mail_drafts')->where('id', $id)->where('user_id', $uid)->first() : null;
         abort_unless($draft !== null, 404);
-        abort_unless(in_array($draft->status, self::OPEN, true), 409, self::late());
+        abort_unless(in_array($draft->status, MailDrafts::OPEN, true), 409, self::late());
 
         return $draft;
-    }
-
-    /** The message of a conversation that this draft sends, or null. */
-    private function linked(string $uid, string $draftId): ?string
-    {
-        $id = Schema::hasTable('outside_messages') ? DB::table('outside_messages')->where('mail_draft_id', $draftId)->where('user_id', $uid)->value('id') : null;
-
-        return $id === null ? null : (string) $id;
     }
 
     private static function late(): string

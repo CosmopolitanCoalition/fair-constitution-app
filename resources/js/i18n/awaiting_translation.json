@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 51,
+      "texts": 65,
       "namespaces": [],
       "keys": {
         "c_personal.json": [
@@ -27,6 +27,7 @@
           "mail_search",
           "mail_search_clear",
           "mail_search_go",
+          "mal_say_drafts",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -44,27 +45,42 @@
           "ph_hidden",
           "ph_in",
           "ph_out"
+        ],
+        "c_spoken.json": [
+          "spoken_words_lists_mail_files",
+          "spoken_words_lists_mail_older",
+          "spoken_words_mail_draft_change",
+          "spoken_words_mail_draft_delete",
+          "spoken_words_mail_draft_read"
         ]
       },
       "root": [],
       "server": [
+        "Delete your mail to :to about :subject for good? Say yes or no.",
         "Missed call",
         "New mail",
         "New text message",
         "New voicemail",
         "Someone left you a voicemail.",
         "The mailbox does not hold this mail any more.",
+        "This mail belongs to a conversation. Change it on the mail page.",
         "This mail belongs to a conversation. Write a new mail to reach another address.",
         "This mail is already on its way. It cannot be changed any more.",
         "This mail is too large to open here. Open it in your mail program.",
         "This mailbox is not connected any more, so its files cannot be opened here.",
         "You have a new mail.",
         "You have a new text message.",
-        "You missed a call."
+        "You have no mail draft that waits for you.",
+        "You missed a call.",
+        "Your mail draft is changed. It is sent only after you approve it on the screen.",
+        "Your mail draft is deleted.",
+        "Your mail draft stays as it is.",
+        "Your mail to :to about :subject says: :words",
+        "Your mail to :to about :subject would say: :words. Say yes or no."
       ]
     },
     "fr": {
-      "texts": 51,
+      "texts": 65,
       "namespaces": [],
       "keys": {
         "c_personal.json": [
@@ -89,6 +105,7 @@
           "mail_search",
           "mail_search_clear",
           "mail_search_go",
+          "mal_say_drafts",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -106,27 +123,42 @@
           "ph_hidden",
           "ph_in",
           "ph_out"
+        ],
+        "c_spoken.json": [
+          "spoken_words_lists_mail_files",
+          "spoken_words_lists_mail_older",
+          "spoken_words_mail_draft_change",
+          "spoken_words_mail_draft_delete",
+          "spoken_words_mail_draft_read"
         ]
       },
       "root": [],
       "server": [
+        "Delete your mail to :to about :subject for good? Say yes or no.",
         "Missed call",
         "New mail",
         "New text message",
         "New voicemail",
         "Someone left you a voicemail.",
         "The mailbox does not hold this mail any more.",
+        "This mail belongs to a conversation. Change it on the mail page.",
         "This mail belongs to a conversation. Write a new mail to reach another address.",
         "This mail is already on its way. It cannot be changed any more.",
         "This mail is too large to open here. Open it in your mail program.",
         "This mailbox is not connected any more, so its files cannot be opened here.",
         "You have a new mail.",
         "You have a new text message.",
-        "You missed a call."
+        "You have no mail draft that waits for you.",
+        "You missed a call.",
+        "Your mail draft is changed. It is sent only after you approve it on the screen.",
+        "Your mail draft is deleted.",
+        "Your mail draft stays as it is.",
+        "Your mail to :to about :subject says: :words",
+        "Your mail to :to about :subject would say: :words. Say yes or no."
       ]
     },
     "it": {
-      "texts": 51,
+      "texts": 65,
       "namespaces": [],
       "keys": {
         "c_personal.json": [
@@ -151,6 +183,7 @@
           "mail_search",
           "mail_search_clear",
           "mail_search_go",
+          "mal_say_drafts",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -168,27 +201,42 @@
           "ph_hidden",
           "ph_in",
           "ph_out"
+        ],
+        "c_spoken.json": [
+          "spoken_words_lists_mail_files",
+          "spoken_words_lists_mail_older",
+          "spoken_words_mail_draft_change",
+          "spoken_words_mail_draft_delete",
+          "spoken_words_mail_draft_read"
         ]
       },
       "root": [],
       "server": [
+        "Delete your mail to :to about :subject for good? Say yes or no.",
         "Missed call",
         "New mail",
         "New text message",
         "New voicemail",
         "Someone left you a voicemail.",
         "The mailbox does not hold this mail any more.",
+        "This mail belongs to a conversation. Change it on the mail page.",
         "This mail belongs to a conversation. Write a new mail to reach another address.",
         "This mail is already on its way. It cannot be changed any more.",
         "This mail is too large to open here. Open it in your mail program.",
         "This mailbox is not connected any more, so its files cannot be opened here.",
         "You have a new mail.",
         "You have a new text message.",
-        "You missed a call."
+        "You have no mail draft that waits for you.",
+        "You missed a call.",
+        "Your mail draft is changed. It is sent only after you approve it on the screen.",
+        "Your mail draft is deleted.",
+        "Your mail draft stays as it is.",
+        "Your mail to :to about :subject says: :words",
+        "Your mail to :to about :subject would say: :words. Say yes or no."
       ]
     },
     "pt": {
-      "texts": 51,
+      "texts": 65,
       "namespaces": [],
       "keys": {
         "c_personal.json": [
@@ -213,6 +261,7 @@
           "mail_search",
           "mail_search_clear",
           "mail_search_go",
+          "mal_say_drafts",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -230,23 +279,38 @@
           "ph_hidden",
           "ph_in",
           "ph_out"
+        ],
+        "c_spoken.json": [
+          "spoken_words_lists_mail_files",
+          "spoken_words_lists_mail_older",
+          "spoken_words_mail_draft_change",
+          "spoken_words_mail_draft_delete",
+          "spoken_words_mail_draft_read"
         ]
       },
       "root": [],
       "server": [
+        "Delete your mail to :to about :subject for good? Say yes or no.",
         "Missed call",
         "New mail",
         "New text message",
         "New voicemail",
         "Someone left you a voicemail.",
         "The mailbox does not hold this mail any more.",
+        "This mail belongs to a conversation. Change it on the mail page.",
         "This mail belongs to a conversation. Write a new mail to reach another address.",
         "This mail is already on its way. It cannot be changed any more.",
         "This mail is too large to open here. Open it in your mail program.",
         "This mailbox is not connected any more, so its files cannot be opened here.",
         "You have a new mail.",
         "You have a new text message.",
-        "You missed a call."
+        "You have no mail draft that waits for you.",
+        "You missed a call.",
+        "Your mail draft is changed. It is sent only after you approve it on the screen.",
+        "Your mail draft is deleted.",
+        "Your mail draft stays as it is.",
+        "Your mail to :to about :subject says: :words",
+        "Your mail to :to about :subject would say: :words. Say yes or no."
       ]
     }
   },
@@ -324,9 +388,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25186,
+    "page_texts": 25192,
     "root_texts": 3,
-    "server_texts": 13208,
+    "server_texts": 13216,
     "groups": [
       {
         "languages": "all",
@@ -3460,6 +3524,7 @@
           "Delegated executive, a department with a governor, executive orders, a 100-worker co-determination org, a CGC.",
           "Delegated scope",
           "Delete the text in \"Redirect URI\". Copy this return address and paste it there.",
+          "Delete your mail to :to about :subject for good? Say yes or no.",
           "Deleted",
           "Deliberation order: the case is submitted",
           "Deliberation order: the case is submitted. The court sets a time for the jury: the jurors vote by :date",
@@ -10850,6 +10915,7 @@
           "This link is not yours.",
           "This link is used or has ended. Ask the head of the household for a new one.",
           "This link was already used.",
+          "This mail belongs to a conversation. Change it on the mail page.",
           "This mail belongs to a conversation. Write a new mail to reach another address.",
           "This mail is already on its way. It cannot be changed any more.",
           "This mail is too large to open here. Open it in your mail program.",
@@ -12126,6 +12192,7 @@
           "You have no content projects yet. Make one on the Content page.",
           "You have no device with that name. Your devices: :names.",
           "You have no key with the permission assistant:alexa.",
+          "You have no mail draft that waits for you.",
           "You have no mail.",
           "You have no membership card in that organization.",
           "You have no new texts.",
@@ -12362,7 +12429,12 @@
           "Your list is full. Remove a word first.",
           "Your locked area is closed here. Open it on your own device to use what is in it.",
           "Your mail address",
+          "Your mail draft is changed. It is sent only after you approve it on the screen.",
+          "Your mail draft is deleted.",
+          "Your mail draft stays as it is.",
           "Your mail to :name is approved. It goes out from your outgoing mail.",
+          "Your mail to :to about :subject says: :words",
+          "Your mail to :to about :subject would say: :words. Say yes or no.",
           "Your main box",
           "Your media files are never touched. The folder setting and the device connections stay.",
           "Your media folder is not connected. Connect it under Connected services.",

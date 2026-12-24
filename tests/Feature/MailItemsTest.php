@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
+use App\Services\Assistant\CommandTurn;
+use App\Services\Assistant\VoiceCommands;
 use App\Services\Integrations\MailServerCheck;
 use App\Services\Mailboxes\ImapReader;
 use App\Services\NodeMail\MimeReader;
@@ -231,5 +233,88 @@ class MailItemsTest extends TestCase
         $this->assertSame('a long name.pdf', $name("filename*1*=%20name.pdf; filename*0*=UTF-8''a%20long"));
         $this->assertSame('one two.pdf', $name('filename*0="one "; filename*1="two.pdf"'));
         $this->assertSame('100%25.pdf', $name('filename="100%25.pdf"'));
+    }
+
+    public function test_a_later_mail_that_carries_the_same_id_never_gives_its_files(): void
+    {
+        $this->server->put(3, $this->files('one'));
+        $this->server->put(4, $this->files(''));
+        $this->connect();
+        [$one, $placed] = [DB::table('mail_messages')->where('external_id', 'one@far.example.test')->first(), DB::table('mail_messages')->where('external_id', 'uid:7:4')->first()];
+        // The sender writes the id of a mail. A stranger copies one, and sends one that only contains it.
+        $bad = fn (string $id) => str_replace(['PDF-BYTES', base64_encode('PDF-BYTES')], ['', base64_encode('BAD-BYTES')], $this->files($id));
+        $this->server->put(5, $bad('one'));
+        $this->server->put(6, $bad('and-one'));
+        $this->assertSame('PDF-BYTES', $this->get("/connections/mail/{$one->id}/files/1")->assertOk()->streamedContent());
+        // The true one is deleted at the provider. The copy with the longer id is not taken for it.
+        unset($this->server->inbox[3], $this->server->inbox[5]);
+        $this->getJson("/connections/mail/{$one->id}/files/1")->assertStatus(422)->assertJsonPath('message', 'The mailbox does not hold this mail any more.');
+        // An id that looks like a place in the mailbox names no other mail.
+        $this->assertSame('PDF-BYTES', $this->get("/connections/mail/{$placed->id}/files/1")->assertOk()->streamedContent());
+        DB::table('mail_messages')->where('id', $placed->id)->update(['external_id' => 'uid:7:6']);
+        $this->getJson("/connections/mail/{$placed->id}/files/1")->assertStatus(422);
+    }
+
+    public function test_the_place_of_an_older_page_is_a_time_and_a_whole_id(): void
+    {
+        // PostgreSQL refuses a text that is no id, so it must not reach the query.
+        $this->getJson('/workspace/api/mail/messages?before=17.'.str_repeat('-', 36))->assertStatus(422);
+        $this->getJson('/workspace/api/mail/messages?before=17.'.Str::uuid())->assertOk();
+    }
+
+    public function test_a_draft_is_read_changed_and_deleted_by_spoken_and_typed_words_after_a_yes(): void
+    {
+        $uid = (string) $this->u->id;
+        $say = fn (string $words) => app(VoiceCommands::class)->handle($uid, $words);
+        $this->assertSame('You have no mail draft that waits for you.', $say('delete my mail draft'));
+        $put = function (string $to, string $body, string $status = 'pending', int $ago = 0) use ($uid): string {
+            DB::table('mail_drafts')->insert(['id' => $id = (string) Str::uuid(), 'user_id' => $uid, 'to_addresses' => json_encode([$to]), 'subject' => 'Plans', 'body' => $body, 'status' => $status, 'created_at' => now(), 'updated_at' => now()->subMinutes($ago)]);
+
+            return $id;
+        };
+        $id = $put('sam@far.example.test', 'Old words');
+        $put('jo@far.example.test', 'Sent words', 'approved');
+        $of = fn () => (array) DB::table('mail_drafts')->where('id', $id)->first(['body', 'status']);
+        $this->assertSame('Your mail to sam@far.example.test about Plans says: Old words', $say('Read my mail draft'));
+
+        // A no and a missing yes change nothing.
+        $this->assertStringContainsString('would say: I will come at 5 p.m. Say yes or no.', (string) $say('Change my mail draft to I will come at 5 p.m.'));
+        $this->assertSame('Old words', $of()['body']);
+        $this->assertSame('Your mail draft stays as it is.', $say('no'));
+        $say('Change my mail draft to I will come at 5 p.m.');
+        $this->assertStringContainsString('approve it on the screen', (string) $say('yes'));
+        $this->assertSame(['body' => 'I will come at 5 p.m.', 'status' => 'draft'], $of());
+
+        // The mail of the other person is approved a moment before the yes: it stays.
+        $say('delete my email draft');
+        DB::table('mail_drafts')->where('id', $id)->update(['status' => 'approved']);
+        $this->assertSame('This mail is already on its way. It cannot be changed any more.', $say('yes'));
+        DB::table('mail_drafts')->where('id', $id)->update(['status' => 'draft']);
+
+        // Typed in the drawer it is the same command.
+        $typed = fn (string $words) => app(CommandTurn::class)->typed($uid, $words)['text'] ?? null;
+        $this->assertSame('Delete your mail to sam@far.example.test about Plans for good? Say yes or no.', $typed('Delete my mail draft'));
+        $this->assertSame('Your mail draft is deleted.', $typed('yes'));
+        $this->assertSame(0, DB::table('mail_drafts')->where('id', $id)->count());
+        $this->assertSame(1, DB::table('mail_drafts')->count());
+    }
+
+    public function test_the_draft_of_a_conversation_is_not_changed_by_voice_and_the_screen_words_reach_the_mail_page(): void
+    {
+        $this->connect();
+        $uid = (string) $this->u->id;
+        $say = fn (string $words) => app(VoiceCommands::class)->handle($uid, $words);
+        $thread = app(OutsideThreads::class)->open($uid, 'email', 'sam@far.example.test');
+        $this->postJson("/outside/threads/{$thread->id}/reply", ['body' => 'First words'])->assertOk();
+        $this->assertSame('This mail belongs to a conversation. Change it on the mail page.', $say('change my mail draft to other words'));
+        $this->assertSame('First words', DB::table('mail_drafts')->value('body'));
+        $say('delete my mail draft');
+        $say('yes');
+        $this->assertSame([0, 'rejected'], [DB::table('mail_drafts')->count(), DB::table('outside_messages')->where('direction', 'out')->value('status')]);
+
+        foreach (['show older mail' => 'older', 'show me the files of this mail' => 'files', 'open the attachments in this email' => 'files'] as $words => $act) {
+            $this->assertSame('', $say($words), $words);
+            $this->assertSame(['list', '/workspace/inbox|'.$act], [VoiceCommands::screenAct($uid)['act'], VoiceCommands::screenAct($uid)['arg']], $words);
+        }
     }
 }

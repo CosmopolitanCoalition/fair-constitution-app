@@ -720,6 +720,7 @@
   "pbr_ended_by_call": "It stopped sending",
   "mal_say_mail": "Get my new mail. Read my mail. Read the next one. Read it again. Mark it read. Flag it. Reply saying I will be there at noon.",
   "mal_say_reply": "Reply, then say your reply. Read it back. Send it, which puts it in your approval list. Cancel.",
+  "mal_say_drafts": "Show older mail. Show the files of this mail. Read my mail draft. Change my mail draft to I will come on Monday. Delete my mail draft.",
   "mal_say_people": "What is Ann's number. What is Ann's email. What is on tomorrow.",
   "gst_title": "Who is using this display?",
   "gst_intro": "Pick your name, then unlock with your display PIN or your passkey. Pick Screen guest for a visitor.",

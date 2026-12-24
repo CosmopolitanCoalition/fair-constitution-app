@@ -151,6 +151,8 @@ class VoiceCommands
         $steps = [
             'mail' => fn () => $this->mail($uid, $t, $raw),
             'confirm' => fn () => $this->confirm($uid, $t),
+            // W-0568: "read my mail draft", "change my mail draft to ..." and "delete my mail draft", each change after a yes.
+            'drafts' => fn () => app(SpokenDrafts::class)->handle($uid, $t, $raw),
             'questions' => fn () => $this->questions($uid, $t, $raw),
             // Lane workout-mode (W-0629): "done", "next" and "pause" act on the speaker's live workout first. With none they go on.
             'workout' => fn () => \App\Services\Workouts\SpokenWorkout::act($t) !== null ? app(\App\Services\Workouts\SpokenWorkout::class)->handle($uid, $t) : null,
@@ -561,6 +563,13 @@ class VoiceCommands
             if ($lex->is('lists_mail_'.$filter, $t)) {
                 return $send('/workspace/inbox', 'filter:'.$filter);
             }
+        }
+        // W-0568: the next older page of the list, and the files of the mail that is open.
+        if ($lex->is('lists_mail_older', $t)) {
+            return $send('/workspace/inbox', 'older');
+        }
+        if ($lex->is('lists_mail_files', $t)) {
+            return $send('/workspace/inbox', 'files');
         }
         foreach (['backlog', 'idea', 'scratch', 'decision', 'guide', 'all'] as $section) {
             if ($lex->is('lists_notes_'.$section, $t)) {
