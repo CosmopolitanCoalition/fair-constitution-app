@@ -41,6 +41,18 @@ Health of this box and outside accounts.
 - Approval: It asks you first. It acts only after you approve the card.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "Back up the whole database", "Back up the database", "Back up the messages", "Back up the files", "Copy the whole database", "Turn off the database backup", "Stop the database backup", "Test the backup", "Test the backups", "Test the restore", "Test a restore", "Run a restore test", "Unplug the backup drive", "Get the backup drive ready to unplug", "Let the backup drive go", "Use the backup drive again".
+- State: Built.
+
+### Connections to offer (`cnl_connections`)
+
+- What it does: Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.
+- Reads: The names of your connected services and your answers for the others. No key.
+- Writes: Your answer for one connection, and one task with the reminder.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "What is connected", "Which accounts are connected", "What are my connections", "List my connections", "What did I put off", "Which connections did I put off".
+- State: Built.
+
 ### Map data status (`mbd_status`)
 
 - What it does: Say whether this box holds the map and the communities of Earth, and how far a download is.
@@ -69,6 +81,8 @@ Health of this box and outside accounts.
 - Approval: It makes a change that you can undo.
 - Smallest device level: S2 (a device that speaks and shows what the owner shares).
 - Words that start it: "Stop the map data download", "Stop downloading the map", "Halt the map data".
+- State: Built.
+
 ### Mail line and names at home (`nbx_status`)
 
 - What it does: Say how the mail line of this box and its names at home stood at the last test.

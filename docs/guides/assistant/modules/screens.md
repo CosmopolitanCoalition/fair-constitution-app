@@ -78,6 +78,24 @@ Opens a page on this screen or on one of your paired screens.
 - Smallest device level: S2 (a device that speaks and shows what the owner shares).
 - State: Built.
 
+### USB drives of the display (`box_drives`)
+
+- What it does: Say which USB drives are plugged in at this display, open one on the screen, or eject one so that it is safe to pull out. Give the action and, with more than one drive, its name.
+- Reads: The names of the USB drives in this display box.
+- Writes: Which drive is open or ejected. Nothing on a drive.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- State: Built.
+
+### Bluetooth of the display (`box_bluetooth`)
+
+- What it does: List the Bluetooth devices of this display, connect or disconnect a paired speaker, headset or game controller, or open the pairing screen for a new one. Give the action, and the name or the kind of the device.
+- Reads: The names of the Bluetooth devices this display box knows.
+- Writes: Which paired device is connected. A new device is paired on the screen by a person.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- State: Built.
+
 ## Limits
 
 1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.
