@@ -1,6 +1,6 @@
 {{-- Lane sites (W-0748): one public page of a site. Every value an owner wrote is printed with {{ }}. --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ data_get(config('locales.locales'), str_replace('_', '-', app()->getLocale()).'.dir', 'ltr') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
