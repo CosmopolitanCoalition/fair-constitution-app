@@ -17,6 +17,10 @@ class ChangeLabGuard
         'app/Services/Admin/', 'app/Http/Controllers/Node/ChangeLabController.php', 'app/Jobs/Admin/',
         'config/change_lab.php', 'resources/js/Pages/Node/ChangeLab.vue',
         'database/migrations/2027_01_03_190000_create_change_lab_tables.php', 'tests/Feature/ChangeLabTest.php',
+        // Code changes by several agents (W-1111).
+        'app/Http/Controllers/Node/CodeWorkController.php', 'app/Http/Controllers/Federation/CodeOfferController.php',
+        'resources/js/Pages/Node/CodeWork.vue', 'database/migrations/2027_02_02_100000_create_code_work_tables.php',
+        'tests/Feature/CodeWorkTest.php', 'device-control/host_lab.py',
         // The approval and the audit code.
         'app/Services/Assistant/Approvals.php', 'app/Services/Assistant/AssistantAccess.php', 'app/Services/Assistant/Permit.php',
         'app/Services/Assistant/Brain/', 'app/Http/Controllers/Personal/OverlayController.php',

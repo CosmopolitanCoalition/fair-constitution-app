@@ -417,7 +417,9 @@ class ChangeLab
     /** True while a change is on its way into or out of the live tree. */
     public function busy(): bool
     {
-        return DB::table('change_lab_proposals')->whereIn('status', self::BUSY)->exists();
+        // W-1111: a change request that joins or rolls back changes the live tree too.
+        return DB::table('change_lab_proposals')->whereIn('status', self::BUSY)->exists()
+            || (Schema::hasTable('code_changes') && DB::table('code_changes')->whereIn('status', ['joining', 'rolling_back'])->exists());
     }
 
     /** Closes a proposal in a final state with the words for the page, and records the step. */

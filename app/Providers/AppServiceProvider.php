@@ -84,6 +84,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\App\Services\Media\Decks\DeckPdfWriter::class, \App\Services\Media\Decks\BuiltInDeckPdf::class);
         // Lane improve-lab (W-0553, W-0564) - the one way the change lab reaches host-admin/box_admin.py. Tests bind a fake here.
         $this->app->bindIf(\App\Services\Admin\Lab\BoxAdmin::class, \App\Services\Admin\Lab\HostBoxAdmin::class);
+        // W-1111: the working copies of the change requests, through the same program.
+        $this->app->bindIf(\App\Services\Admin\Code\CodeBox::class, \App\Services\Admin\Code\HostCodeBox::class);
     }
 
     /**
