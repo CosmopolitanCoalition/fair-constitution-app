@@ -101,6 +101,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 \App\Http\Middleware\ScopeSharedDisplay::class,
                 // A screen paired with the car layout opens its short set of pages only (W-0549).
                 \App\Http\Middleware\KeepCarLayout::class,
+                // W-1108: a phone signed in by the code on a screen reaches the guide of its one connection only.
+                \App\Http\Middleware\KeepPhoneStep::class,
                 \App\Http\Middleware\HandleInertiaRequests::class,
                 // Setup lock — pins every web navigation to the wizard until
                 // setup_completed_at is set (allow-listing the setup/operator/auth

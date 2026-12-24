@@ -58,6 +58,8 @@ class AssistantTools
         'bkp_status',
         // Lane follower-counts.
         'flc_followers',
+        // Work row W-1108.
+        'cnl_connections',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -244,6 +246,8 @@ class AssistantTools
             'contacts' => $this->contacts($userId, (string) ($args['query'] ?? '')),
             'journal' => $this->journal($userId, (string) ($args['action'] ?? 'add'), (string) ($args['section'] ?? 'note'), (string) ($args['body'] ?? ''), $permit->households),
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
+            // Work row W-1108: the list of connections, and the answer later or no for one of them.
+            'cnl_connections' => app(\App\Services\Integrations\SpokenConnections::class)->tool($userId, $args),
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],

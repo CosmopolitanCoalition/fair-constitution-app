@@ -48,7 +48,7 @@ const factsOf = (run) => ({ variant: run.variant, mode: 'real', signed_in: run.s
 const DATA = {
     language: { locales: [{ code: 'en', name: 'English' }, { code: 'fr', name: 'Français' }], current: 'en' },
     voice: { voices: [], speeds: [{ key: 'slower', tempo: 0.85 }, { key: 'normal', tempo: 1 }], box_voice: '', mine: null },
-    accounts: { signed_in: true, services: [], payments: null, model_keys: null, all_services: null, keys_page: null },
+    accounts: { signed_in: true, list: { owner: { type: 'user', id: 'u1', label: 'Sample person' }, groups: [{ id: 'accounts', items: [{ id: 'google', name: 'Google account', does: 'Calendar and mail.', state: 'open', remind_at: null, href: '/connections/services/google/setup?from=first-start', first: true }] }], counts: { connected: 0, later: 0, no: 0, open: 1 } }, owners: [], whens: ['tonight', 'tomorrow', 'weekend', 'week', 'date'], offer: null, payments: null, model_keys: null, all_services: null, keys_page: null },
     people: { signed_in: true, household: { id: 'h1', name: 'Sample home', members: [], link_invites: [], my_role: 'owner' }, organizations: [], uses: ['household'] },
     community: { places: [], community_on: false, may_switch: true, open: [] },
 };

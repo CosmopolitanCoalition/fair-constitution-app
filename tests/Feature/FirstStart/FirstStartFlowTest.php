@@ -155,11 +155,15 @@ class FirstStartFlowTest extends TestCase
 
         $owner = $this->person('owner@example.test', true);
         $data = $this->actingAs($owner)->fsData('accounts')->assertOk()->assertJsonPath('signed_in', true)->json();
-        $this->assertNotEmpty($data['services']);
-        foreach ($data['services'] as $s) {
-            $this->assertMatchesRegularExpression('#^/connections/services/[a-z0-9_]+/setup\?from=first-start$#', $s['href']);
-            $this->assertFalse($s['connected']);
+        // Work row W-1108: the step offers every connection of the one list, in groups, each with its guide and the way back.
+        $items = array_merge([], ...array_column($data['list']['groups'], 'items'));
+        $mine = array_column(array_filter(\App\Services\Integrations\ConnectionList::all(), fn ($c) => in_array('user', $c['owners'], true)), 'id');
+        $this->assertEqualsCanonicalizing($mine, array_column($items, 'id'));
+        foreach ($items as $s) {
+            $this->assertMatchesRegularExpression('#^/connections/(services/[a-z0-9_]+/setup|setup/mail_[a-z]+|payments/[a-z]+/setup)\?from=first-start$#', $s['href']);
+            $this->assertSame('open', $s['state']);
         }
+        $this->assertSame('/connections/offer?from=first-start', $data['offer']);
         $this->assertSame('/assistant-keys?from=first-start', $data['model_keys']);
         $this->assertSame('/connections/payments?from=first-start', $data['payments']);
         $this->fsAnswer('accounts', ['opened' => 'model_keys'])->assertOk()->assertJsonPath('answers.accounts.opened', 'model_keys');

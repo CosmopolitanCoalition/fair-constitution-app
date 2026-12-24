@@ -127,6 +127,8 @@ const PAGE_ROWS = [
     { id: 'settings-memory', label: 'Memory', icon: 'file-text', href: '/settings/memory', area: 'settings', labelKey: 'c_personal.set_nav_memory' },
     { id: 'workspace-security', label: 'Sign-in security', icon: 'lock', href: '/connections/security', area: 'settings' },
     { id: 'workspace-services', label: 'Connected services', icon: 'gear', href: '/connections/services', area: 'settings' },
+    // Work row W-1108: every outside service with a guide, with what is connected, put off and refused.
+    { id: 'settings-connection-offer', label: 'Connections to offer', icon: 'link', href: '/connections/offer', area: 'settings', labelKey: 'c_connlist.title' },
     // Lane pay-connections (W-0750): payment handles, the owner's own payment provider, pay buttons and reports.
     { id: 'workspace-payments', label: 'Payments', icon: 'globe', href: '/connections/payments', area: 'settings', labelKey: 'c_personal.pay_title' },
     { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections', area: 'settings' },
@@ -452,6 +454,7 @@ const SETTINGS_MENU = [
     ['memory', 'settings-memory', 'set_nav_memory'],
     ['security', 'workspace-security', 'set_nav_security'],
     ['services', 'workspace-services', 'set_nav_services'],
+    ['connection-offer', 'settings-connection-offer', 'cnl_nav'],
     ['keys', 'workspace-connections', 'set_nav_keys'],
     ['assistant-keys', 'assistant-keys', 'aks_nav'],
     ['interfaces', 'settings-interfaces', 'ifc_nav'],

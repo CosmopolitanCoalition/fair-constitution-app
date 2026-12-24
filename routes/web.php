@@ -1003,6 +1003,24 @@ Route::middleware('auth')->prefix('connections')->group(function () {
 });
 // W-0527: the help document of an outside service people connect (docs/guides/setup).
 Route::middleware('auth')->get('/help/setup/{service}', [\App\Http\Controllers\Personal\SetupHelpController::class, 'show'])->where('service', '[a-z_]+')->name('help.setup');
+// Work row W-1108: every connection of the one list (ConnectionList) with what is connected, put off and refused; the answer "later" or "no"; the code that opens one step on a phone. Taking an answer back and taking the code away have no tight throttle (escape hatch).
+Route::middleware('auth')->prefix('connections')->group(function () {
+    $cof = \App\Http\Controllers\Personal\ConnectionOfferController::class;
+    Route::get('/offer', [$cof, 'show'])->name('connections.offer');
+    Route::get('/offer/data', [$cof, 'read'])->middleware('throttle:120,1,cnl-read')->name('connections.offer.data');
+    Route::put('/offer/{service}', [$cof, 'choose'])->where('service', '[a-z][a-z0-9_]{0,23}')->middleware('throttle:120,1,cnl-choose')->name('connections.offer.choose');
+    Route::post('/phone', [$cof, 'phone'])->middleware('throttle:12,1,cnl-phone')->name('connections.phone');
+    Route::get('/phone/{step}', [$cof, 'phoneState'])->whereUuid('step')->middleware('throttle:120,1,cnl-phone-state')->name('connections.phone.state');
+    Route::delete('/phone/{step}', [$cof, 'phoneClose'])->whereUuid('step')->name('connections.phone.close');
+});
+// Work row W-1108: the phone side. The link of the code lasts ten minutes and works one time; it signs the phone in for that one step (KeepPhoneStep).
+Route::prefix('phone-step')->group(function () {
+    $pst = \App\Http\Controllers\Auth\PhoneStepController::class;
+    Route::get('/', [$pst, 'show'])->name('phone-step');
+    Route::get('/over', [$pst, 'over'])->name('phone-step.over');
+    Route::post('/leave', [$pst, 'leave'])->name('phone-step.leave');
+    Route::get('/{link}', [$pst, 'enter'])->where('link', '[A-Za-z0-9]{48}')->middleware('throttle:20,1,cnl-phone-enter')->name('phone-step.enter');
+});
 // Lane connections-scopes (W-0509): every outside service with its owner, scopes, uses and last use; stop has no throttle (escape hatch).
 Route::middleware('auth')->prefix('connections')->group(function () {
     $cns = \App\Http\Controllers\Personal\ServiceScopesController::class;

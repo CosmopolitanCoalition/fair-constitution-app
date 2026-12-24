@@ -71,6 +71,8 @@ class AssistantPermissionsTest extends TestCase
         'bkp_status',
         // Lane follower-counts.
         'flc_followers',
+        // Work row W-1108.
+        'cnl_connections',
     ];
 
     protected function setUp(): void

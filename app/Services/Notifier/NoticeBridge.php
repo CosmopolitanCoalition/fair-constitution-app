@@ -132,6 +132,20 @@ class NoticeBridge
             return true;
         }
 
+        // Work row W-1108: the reminder of a connection that was put off. It is told on the screens, in the room and on
+        // the phone, and it opens the guide of the connection. A connection that is made by now is not told.
+        $connection = rescue(fn () => app(\App\Services\Integrations\ConnectionChoices::class)->reminder((string) $task->id), null, false);
+        if ($connection !== null) {
+            if ($connection['skip']) {
+                return true;
+            }
+
+            return $this->notifier->toPerson($uid, 'tasks', 2, fn () => \App\Services\Integrations\ConnectionChoices::words($connection['service'])[0], fn () => \App\Services\Integrations\ConnectionChoices::words($connection['service'])[1], $key, [
+                'channels' => ['screen', 'speech', 'push'], 'open' => $connection['open'],
+                'push' => ['category' => 'reminders', 'event' => 'task:'.$task->id.':'.$task->remind_at, 'context' => ['task_id' => (string) $task->id], 'expires_seconds' => 3600],
+            ]) !== null;
+        }
+
         return $this->notifier->toPerson($uid, 'tasks', 2, fn () => __('Reminder'), Str::limit((string) ($task->title ?? ''), 120), $key, [
             'channels' => ['push'], 'open' => \App\Services\Notifications\AppNotificationService::taskPath((string) $task->id), // W-0919
             'push' => ['category' => 'reminders', 'event' => 'task:'.$task->id.':'.$task->remind_at, 'context' => ['task_id' => (string) $task->id], 'expires_seconds' => 3600],

@@ -35,6 +35,8 @@ class VoiceCommands
         'notes' => '/workspace/notes', 'tasks' => '/workspace/tasks', 'health' => '/node/health',
         'devices' => '/workspace/devices', 'questions' => '/workspace/questions', 'routines' => '/workspace/routines',
         'services' => '/connections/services',
+        // Work row W-1108: the list of every connection with a guide.
+        'offer' => '/connections/offer',
         // Lane timers (W-0623).
         'timers' => '/workspace/timers',
     ];
@@ -158,6 +160,9 @@ class VoiceCommands
             'watches' => fn () => app(\App\Services\Watches\SpokenWatches::class)->handle($uid, $t, $this->tz),
             // Lane timers (W-0623): timer and alarm commands come next, so "stop" silences a ringing timer before it reaches the player.
             'timers' => fn () => app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz),
+            // Work row W-1108: "what is connected", "remind me tomorrow to connect Telegram", "do not offer Telegram again". It
+            // stands before the tasks, so a reminder that names a connection and a day is the reminder of that connection.
+            'connections' => fn () => app(\App\Services\Integrations\SpokenConnections::class)->handle($uid, $raw),
             // Spoken tasks, routines by name, and text messages. Each lives in its own class.
             'tasks' => fn () => app(SpokenTasks::class)->handle($uid, $t, $this->tz),
             'routines' => fn () => app(SpokenRoutines::class)->handle($uid, $t, $this->tz),
