@@ -42,7 +42,7 @@ class FlowKeysTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['discord-roles', 'first-broadcast', 'second-account', 'site-search', 'take-payments'];
+    public const WALKS = ['discord-roles', 'first-broadcast', 'second-account', 'site-search', 'take-payments', 'toolkit-printing'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -218,6 +218,7 @@ class FlowKeysTest extends TestCase
             'second-account' => ['stops at second', 'stops at second'],
             'site-search' => ['stops at mark'],
             'take-payments' => ['stops at provider', 'stops at provider', 'stops at provider', 'stops at provider'],
+            'toolkit-printing' => ['stops at account'],
         ], $ends);
     }
 
@@ -225,11 +226,11 @@ class FlowKeysTest extends TestCase
     {
         $flows = app(SpokenFlows::class)->spokenFlows();
         foreach (['link levels to Discord roles' => 'discord-roles', 'set up the search figures' => 'site-search', 'take payments' => 'take-payments', 'set up donations' => 'take-payments',
-            'broadcast my room' => 'first-broadcast', 'add a second account' => 'second-account'] as $phrase => $id) {
+            'broadcast my room' => 'first-broadcast', 'add a second account' => 'second-account', 'set up toolkit printing' => 'toolkit-printing'] as $phrase => $id) {
             $this->assertSame(['one', [$id]], SpokenIntents::resolve($phrase, $flows, app(SpokenWords::class)), $phrase);
         }
         $this->actingAs($this->person('Ann'));
-        foreach (['organizations.discord-roles' => 'discord-roles', 'sites.search' => 'site-search', 'connections.payments' => 'take-payments', 'broadcasts.send' => 'first-broadcast', 'connections.services' => 'second-account'] as $surface => $id) {
+        foreach (['organizations.discord-roles' => 'discord-roles', 'sites.search' => 'site-search', 'connections.payments' => 'take-payments', 'broadcasts.send' => 'first-broadcast', 'connections.services' => 'second-account', 'sites.toolkits' => 'toolkit-printing'] as $surface => $id) {
             $this->assertContains($id, array_column($this->getJson('/api/flows?surface='.$surface)->assertOk()->json('flows') ?? [], 'id'), $surface);
         }
     }

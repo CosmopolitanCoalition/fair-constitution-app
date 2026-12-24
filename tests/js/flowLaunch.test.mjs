@@ -166,6 +166,9 @@ test('every launch surface of a flow file is placed on a page', () => {
     assert.match(read('resources/js/Pages/Personal/SiteEditor.vue'), /<SearchServicesCard v-if/);
     assert.match(read('resources/js/Pages/Organizations/Mine.vue'), /<DiscordRoles v-if/);
     pages.push(read('resources/js/Components/Sites/SearchServicesCard.vue'), read('resources/js/Components/Organizations/DiscordRoles.vue'));
+    // W-1050: the print card of the page Toolkits.
+    assert.match(read('resources/js/Pages/Personal/Toolkits.vue'), /<ToolkitPrintCard v-if/);
+    pages.push(read('resources/js/Components/Sites/ToolkitPrintCard.vue'));
     const src = pages.join('\n');
     // The lesson page places learn.<track> for every track (Pages/Learn/Lesson.vue).
     assert.match(src, /<FlowLaunchCards :surface="'learn\.' \+ String\(track\.key\)/);

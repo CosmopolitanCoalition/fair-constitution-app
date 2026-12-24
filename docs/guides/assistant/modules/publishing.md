@@ -63,6 +63,26 @@ Builds a deck, drafts outside posts, sets the time of a draft and reads your pos
 - Words that start it: "How many followers", "How many people follow", "How many subscribers", "How many Discord members", "How many members on Discord", "How many members do we have on", "What is our reach", "Our reach", "My reach", "Follower count".
 - State: Built.
 
+### Toolkit requests (`tkr_queue`)
+
+- What it does: Say how many toolkit requests of the sites you edit wait for an answer, are approved and are on their way, and the place and the day of the next ones.
+- Reads: The toolkit requests of the sites you edit: the counts, the places and the days. No name and no address.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Toolkit requests", "Show the toolkit requests", "How many toolkit requests", "Who asked for a toolkit", "My toolkit requests".
+- State: Built.
+
+### Work on a toolkit request (`tkr_act`)
+
+- What it does: Approve or refuse one toolkit request, order the toolkit from the print service of the site, or mark it as sent or received. Give the action, and in which the name or the place of the person, or nothing for the next one. A card shows the person, the place and, for an order, if it is a real order that costs money. Nothing happens before you approve the card.
+- Reads: The toolkit requests of the sites you edit.
+- Writes: The state of one request, or one order at the print service of the site, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Approve the toolkit", "Approve the next toolkit", "Refuse the toolkit", "Refuse the next toolkit", "Order the toolkit", "Order the next toolkit", "Mark the toolkit as sent", "Mark the next toolkit as sent", "Mark the toolkit as received", "Mark the next toolkit as received".
+- State: Built.
+
 ## Limits
 
 1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.

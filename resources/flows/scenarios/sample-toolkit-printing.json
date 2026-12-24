@@ -1,0 +1,21 @@
+{
+    "id": "sample-toolkit-printing",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "the-test-order-arrives",
+            "answers": {
+                "site": {
+                    "id": "sample",
+                    "name": "Sample garden club"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

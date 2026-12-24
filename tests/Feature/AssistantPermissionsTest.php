@@ -71,6 +71,8 @@ class AssistantPermissionsTest extends TestCase
         'bkp_status',
         // Lane follower-counts.
         'flc_followers',
+        // W-1050: the toolkit requests.
+        'tkr_queue', 'tkr_act',
     ];
 
     protected function setUp(): void
