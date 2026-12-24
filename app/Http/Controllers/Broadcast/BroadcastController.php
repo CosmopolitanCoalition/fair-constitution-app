@@ -24,6 +24,10 @@ class BroadcastController extends Controller
         $inRoom = $this->broadcasts->mayRead($r->user(), $room, is_string($jurisdiction) ? $jurisdiction : null);
         $live = DB::table('room_broadcasts')->where('status', '!=', 'ended')
             ->where(fn ($q) => $q->where('user_id', $uid)->when($inRoom, fn ($w) => $w->orWhere('room', $room)))->orderBy('started_at')->get();
+        // Work row W-0545, between two boxes: a room on another box (away), and the people of other boxes in a room of this box.
+        $cohosts = app(\App\Services\Broadcast\Cohosts::class);
+        $away = $room !== '' ? $cohosts->awayView($r->user(), $room) : null;
+        $fromOthers = $away !== null ? $away['live'] : ($inRoom ? $cohosts->liveIn($room, $r->user()) : []);
 
         return response()->json([
             'ready' => Broadcasts::ready(),
@@ -32,9 +36,11 @@ class BroadcastController extends Controller
             'in_room' => $inRoom,
             'host' => $this->broadcasts->hosts($r->user(), $room),
             // Work row W-0545: the person sees their own refusal. The host sees whom the host refused.
-            'refused' => $this->broadcasts->refused($uid, $room),
+            'refused' => $this->broadcasts->refused($uid, $room) || ($away['state'] ?? '') === 'refused',
             'refusals' => $this->broadcasts->refusals($r->user(), $room),
-            'live' => $live->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['can_end' => $this->broadcasts->mayEnd($r->user(), $b) !== null])->values(),
+            'away' => $away === null ? null : ['id' => $away['id'], 'box' => $away['box'], 'state' => $away['state']],
+            'asks' => $cohosts->asks($r->user(), $room),
+            'live' => $live->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['can_end' => $this->broadcasts->mayEnd($r->user(), $b) !== null])->concat($fromOthers)->values(),
         ]);
     }
 
