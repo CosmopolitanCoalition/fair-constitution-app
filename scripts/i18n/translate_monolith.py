@@ -11,6 +11,11 @@ i18n/index.js. A locale absent from that base renders English chrome even when
 its page catalogs are fully translated. es/ar/hi/zh-Hans shipped their base dict
 at Phase F; fr/pt (enabled in the v3 Wave-4 pass) had none.
 
+SINCE WAVE R THE MASS RUN COVERS THIS FILE. scripts/i18n/run_catalogues.json
+joins en.json to translate_catalog.py and translate_run.py as the catalogue
+`_root`, so one run command translates it with every other catalogue. This
+script stays for a single local pass of the root dictionary alone.
+
 This translates en.json's leaves into <code>.json for a target locale, reusing
 translate_catalog's provider, token masking, and QA rails VERBATIM (one rail,
 both surfaces — a citation or placeholder refused in a namespace is refused

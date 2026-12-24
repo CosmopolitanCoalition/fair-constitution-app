@@ -203,7 +203,8 @@ class TranslationCoverageController extends Controller
 
         $active = array_values(array_filter(
             $workers,
-            fn (array $w): bool => ! $w['stale'] && ($w['state'] ?? '') !== 'done',
+            fn (array $w): bool => ! $w['stale']
+                && ! in_array($w['state'] ?? '', ['done', 'failed', 'halted'], true),
         ));
 
         // Rate is summed across LIVE workers only: a finished worker's average
