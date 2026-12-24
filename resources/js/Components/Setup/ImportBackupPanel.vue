@@ -1,4 +1,5 @@
 <script setup>
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onMounted, ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
@@ -49,10 +50,10 @@ function csrf() {
 
 function formatBytes(n) {
     if (!n || n < 0) return ''
-    if (n < 1024)             return `${n} B`
-    if (n < 1024 * 1024)      return `${(n / 1024).toFixed(1)} KB`
-    if (n < 1024 ** 3)        return `${(n / 1024 / 1024).toFixed(1)} MB`
-    return `${(n / 1024 ** 3).toFixed(2)} GB`
+    if (n < 1024)             return sizeIn(n, 'B')
+    if (n < 1024 * 1024)      return sizeIn((n / 1024).toFixed(1), 'KB')
+    if (n < 1024 ** 3)        return sizeIn((n / 1024 / 1024).toFixed(1), 'MB')
+    return sizeIn((n / 1024 ** 3).toFixed(2), 'GB')
 }
 
 function formatFile(f) {

@@ -122,7 +122,7 @@ async function loadLayers(id) {
             headers: { 'Accept': 'application/json' },
         })
         if (myLoad !== activeLoadId) return
-        if (!geoRes.ok) throw new Error(`polygon HTTP ${geoRes.status}`)
+        if (!geoRes.ok) throw new Error(t('c_setup_components.mini_map.err_polygon', { status: geoRes.status }))
         const geo = await geoRes.json()
         if (myLoad !== activeLoadId) return
 
@@ -167,7 +167,7 @@ async function loadLayers(id) {
             markLoaded()
             return
         }
-        if (!rastRes.ok) throw new Error(`raster HTTP ${rastRes.status}`)
+        if (!rastRes.ok) throw new Error(t('c_setup_components.mini_map.err_raster', { status: rastRes.status }))
 
         const blob = await rastRes.blob()
         if (myLoad !== activeLoadId) { return }

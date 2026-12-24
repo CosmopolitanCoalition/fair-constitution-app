@@ -59,10 +59,10 @@ async function assume() {
             body: JSON.stringify({ jurisdiction: place.value.trim(), role: role.value }),
         });
         if (r.status === 404 && !(await r.clone().json().catch(() => null))) {
-            throw new Error('route not available in this build');
+            throw new Error(t('c_shell_components.dev_clock_controls.err_no_route', 'route not available in this build'));
         }
         const data = await r.json();
-        if (!r.ok) throw new Error(data?.error || `assume failed (${r.status})`);
+        if (!r.ok) throw new Error(data?.error || t('c_shell_components.dev_assume.err_status', { status: r.status }));
 
         note.value = t('c_shell_components.dev_assume.becoming', { name: data.user.name, how: data.how, role: data.role, place: data.jurisdiction.name });
         /* Identity changed server-side already — full load, never a partial. */

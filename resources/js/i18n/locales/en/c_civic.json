@@ -91,6 +91,7 @@
   "home.thing": "thing",
   "home.things": "things",
   "home.verified_associated": "Residency verified. You are associated at {count} nesting level{plural}.",
+  "home.verified_associated_n": "Residency verified. You are associated at {count} nesting level. | Residency verified. You are associated at {count} nesting levels.",
   "home.voting_locked": "Voting: unlocks on residency verification",
   "home.voting_unlocked": "Voting unlocked",
   "identity_verification.about": "WF-CIV-01 identity step, Phase A scope: the manual attestation-request stub only. Per-jurisdiction external ID bridges (encrypted yes/no document match, nothing stored) arrive with federation in Phase F; an officer recording the verified flag is later-phase machinery.",
@@ -497,6 +498,7 @@
   "residency.about": "WF-CIV-02 residency establishment: declaration, check-in monitoring, threshold, verification, and the association sweep all land on this surface. Entity machines: Residency Claim ({machine}) and Individual (R-02 → R-03).",
   "residency.attr_boundaries": "Boundaries",
   "residency.belong_count": "You belong to {count} place{plural} at once, and you can vote and stand for office in every one of them:",
+  "residency.belong_count_n": "You belong to {count} place, and you can vote and stand for office in it: | You belong to {count} places at once, and you can vote and stand for office in every one of them:",
   "residency.change_home": "Change my home",
   "residency.change_restart": "Changing your home starts the check-in days again inside the new place.",
   "residency.check_in_here": "Check in from here",
@@ -618,5 +620,6 @@
   "residency.vouch_take_back": "Take back my vouch",
   "residency.ver_declared": "A home is confirmed at once when you declare it. Nobody verifies a resident on this box yet.",
   "residency.seen_by_verified": "Who can see a home that waits: verified residents of the same place see the name of the person, the name of the place and the number of vouchers on this page. They do not see the address or the point on the map. When the home is confirmed, it leaves their list.",
-  "residency.seen_by_nobody": "Who can see a home that waits: only you. This page shows it to no other resident."
+  "residency.seen_by_nobody": "Who can see a home that waits: only you. This page shows it to no other resident.",
+  "home.page_title_count_n": "Home: {count} thing happening now | Home: {count} things happening now"
 }

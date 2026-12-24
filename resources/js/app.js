@@ -12,6 +12,7 @@ import RootTvKeyboard from '@/Components/Display/RootTvKeyboard.vue';
 import { i18n, loadLocale } from '@/i18n/index.js';
 import { startAppearance, syncAppearance } from '@/composables/useAppearance.js';
 import { showStartFailure } from '@/lib/startFailure.js';
+import { setTranslator } from '@/lib/say.js';
 
 /* The catalogs are fetched, not bundled (see i18n/index.js). Load English (the
    fallback) and the page's locale BEFORE the first paint so a French reader
@@ -26,6 +27,9 @@ function initialLocaleFromPage() {
         return null;
     }
 }
+
+// Modules that are not components read their words through lib/say.js.
+setTranslator((...args) => i18n.global.t(...args));
 
 const bootLocale = initialLocaleFromPage();
 registerAppWorker();

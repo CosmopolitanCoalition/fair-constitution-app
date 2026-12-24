@@ -587,7 +587,7 @@ function contractStatusBadge(contract) {
 
             <details class="frame-card org-disclosure">
                 <summary>{{ t('c_institutions.org_detail.org_status_title', 'Organization status') }}</summary>
-                <StateStrip :states="machine" :current="organization.status" />
+                <StateStrip machine="organization" :states="machine" :current="organization.status" />
                 <p class="org-muted">{{ t('c_orgspace.about_record') }}</p>
             </details>
         </template>
@@ -735,7 +735,7 @@ function contractStatusBadge(contract) {
                             <span class="frame-row-s">
                                 <template v-if="job.rate">{{ job.currency }}{{ fmtRate(job.rate) }}</template>
                                 <template v-else>{{ t('c_institutions.org_detail.unpaid', 'Unpaid / by agreement') }}</template>
-                                {{ t('c_institutions.org_detail.job_applications', { count: job.applications, label: job.applications === 1 ? t('c_institutions.org_detail.application_one', 'application') : t('c_institutions.org_detail.application_other', 'applications') }) }}
+                                {{ t('c_institutions.org_detail.job_applications_n', { count: job.applications }, job.applications) }}
                             </span>
                         </span>
                         <span class="frame-row-end"><Link :href="`/economy/requests/${job.id}`" class="btn btn--ghost btn--sm">{{ t('c_institutions.org_detail.review_apply', 'Review & apply') }}</Link></span>

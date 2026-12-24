@@ -417,8 +417,7 @@ const statusTone = computed(() => {
                         class="mt-4 rounded border border-amber-500/40 bg-amber-500/5 p-3"
                     >
                         <h3 class="text-xs font-semibold uppercase tracking-wide text-amber-300">
-                            {{ t('c_operator_pages.sim_console.over_bound_title', 'Over the Type B bound') }}: {{ fmt(rails.over_bound.count) }}
-                            {{ rails.over_bound.count === 1 ? t('c_operator_pages.sim_console.chamber', 'chamber') : t('c_operator_pages.sim_console.chambers', 'chambers') }}
+                            {{ t('c_operator_pages.sim_console.over_bound_n', { n: fmt(rails.over_bound.count) }, rails.over_bound.count) }}
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">
                             {{ t('c_operator_pages.sim_console.over_bound_body_before', 'Art. V §3 binds the Type B chamber to the Type A total. These exceed it: the seat ladder floors at two seats per constituent and cannot go lower, and the next step, grouping constituent jurisdictions into shared panels, is not built. A chamber marked') }}
@@ -455,8 +454,7 @@ const statusTone = computed(() => {
                         class="mt-4 rounded border border-rose-500/40 bg-rose-500/5 p-3"
                     >
                         <h3 class="text-xs font-semibold uppercase tracking-wide text-rose-300">
-                            {{ t('c_operator_pages.sim_console.seat_gap_title', 'Seats that cannot be filled') }}: {{ fmt(rails.seat_gap.count) }}
-                            {{ rails.seat_gap.count === 1 ? t('c_operator_pages.sim_console.chamber', 'chamber') : t('c_operator_pages.sim_console.chambers', 'chambers') }}
+                            {{ t('c_operator_pages.sim_console.seat_gap_n', { n: fmt(rails.seat_gap.count) }, rails.seat_gap.count) }}
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">
                             {{ t('c_operator_pages.sim_console.seat_gap_body', 'The cube-root law fixes how many seats a chamber has; its districts must sum to exactly that. Where they do not, the difference is seats the constitution declares and no election can fill. Every count lands short, permanently. This is a defect in the district plan, and only redrawing it repairs it.') }}

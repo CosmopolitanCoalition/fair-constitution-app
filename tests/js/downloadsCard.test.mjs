@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { compileScript, parse } from '@vue/compiler-sfc';
+import * as FileSize from '../../resources/js/lib/fileSize.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
@@ -103,6 +104,7 @@ async function loadCard() {
     await mod.link((name) => {
         const values = name === 'vue' ? Vue
             : name === 'vue-i18n' ? { useI18n: () => ({ t: tStub }) }
+            : name === '@/lib/fileSize.js' ? FileSize
             : name === '@/lib/csrf' ? { csrfFetch: async () => ({ ok: true }) }
             : { default: {} };
         return new vm.SyntheticModule(Object.keys(values), function () {

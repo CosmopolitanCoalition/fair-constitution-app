@@ -74,15 +74,15 @@ async function cast() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
         });
-        if (r.status === 404) throw new Error('route not available in this build');
+        if (r.status === 404) throw new Error(t('c_shell_components.dev_clock_controls.err_no_route', 'route not available in this build'));
         const data = await r.json();
-        if (!r.ok) throw new Error(data?.error || `cast failed (${r.status})`);
+        if (!r.ok) throw new Error(data?.error || t('c_shell_components.dev_chamber_cast.err_status', { status: r.status }));
 
         outcome.value = data;
         emit('refresh');
         router.reload({ preserveScroll: true });
     } catch (e) {
-        error.value = e?.message || 'Could not cast.';
+        error.value = e?.message || t('c_shell_components.dev_chamber_cast.err_cast', 'Could not cast.');
     } finally {
         busy.value = false;
     }

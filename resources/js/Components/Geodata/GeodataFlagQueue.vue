@@ -516,7 +516,7 @@ async function fetchFlags() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            flagsError.value = data.error || `Could not load flags (HTTP ${res.status}).`
+            flagsError.value = data.error || t('c_shell_components.geodata_flag_queue.err_flags', { status: res.status })
             return
         }
         flags.value = Array.isArray(data.flags) ? data.flags : []
@@ -588,7 +588,7 @@ async function runScan() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            scanError.value = data.error || `Scan failed to start (HTTP ${res.status}).`
+            scanError.value = data.error || t('c_shell_components.geodata_flag_queue.err_scan', { status: res.status })
             return
         }
         // Mark running optimistically so the button disables before the
@@ -614,7 +614,7 @@ async function fetchRepairs() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            repairsError.value = data.error || `Could not load repairs (HTTP ${res.status}).`
+            repairsError.value = data.error || t('c_shell_components.geodata_flag_queue.err_repairs', { status: res.status })
             return
         }
         repairs.value = Array.isArray(data.repairs) ? data.repairs : []
@@ -643,7 +643,7 @@ async function revertRepair(repair) {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            revertError.value = data.error || `Revert failed (HTTP ${res.status}).`
+            revertError.value = data.error || t('c_shell_components.geodata_flag_queue.err_revert', { status: res.status })
             revertErrorId.value = repair.id
             return
         }

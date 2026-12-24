@@ -91,7 +91,7 @@ const etaText = computed(() => {
     const s = deck.value?.eta_seconds;
     if (s === null || s === undefined) return noneWord();
     if (s < 90) return `${s}s`;
-    if (s < 5400) return `${Math.round(s / 60)} min`;
+    if (s < 5400) return t('c_pagewords.minutes_short', { n: Math.round(s / 60) });
     return `${(s / 3600).toFixed(1)} h`;
 });
 
@@ -106,7 +106,7 @@ async function pollDeck() {
             credentials: 'same-origin',
             headers: { Accept: 'application/json' },
         });
-        if (!res.ok) { deckError.value = `progress unavailable (HTTP ${res.status})`; return; }
+        if (!res.ok) { deckError.value = t('c_system.translations.progress_unavailable', { status: res.status }); return; }
         deckError.value = '';
         deck.value = await res.json();
         /* Coverage is recomputed by the gate, not by this page, so it only

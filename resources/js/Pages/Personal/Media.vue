@@ -36,7 +36,7 @@ async function load(p = '') {
         // folders-books lane (W-0605): the same request carries the library the list shows.
         const lib = `&library=${encodeURIComponent(library.value)}`;
         const r = await fetch((labelId.value ? `/workspace/media/browse?label_id=${encodeURIComponent(labelId.value)}` : `/workspace/media/browse?path=${encodeURIComponent(p)}`) + lib, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `Request failed (${r.status})`);
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || t('c_pagewords.request_failed', { status: r.status }));
         const out = await r.json();
         path.value = out.path; items.value = out.items; error.value = '';
     } catch (e) { error.value = e.message; }

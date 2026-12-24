@@ -79,10 +79,7 @@ const feedRecord = computed(() => props.feed?.record ?? []);
 const total = computed(() => props.feed?.total ?? 0);
 const pageTitle = computed(() =>
     total.value > 0
-        ? t('c_civic.home.page_title_count', {
-            count: total.value,
-            unit: total.value === 1 ? t('c_civic.home.thing', 'thing') : t('c_civic.home.things', 'things'),
-        })
+        ? t('c_civic.home.page_title_count_n', { count: total.value }, total.value)
         : t('c_civic.home.page_title', 'Home'),
 );
 
@@ -239,7 +236,7 @@ const recordKind = (k) => (RECORD_KIND[k] ? RECORD_KIND[k]() : t('c_system.publi
                     {{ t('c_civic.home.qualifying_days', { done: claim.qualifying_days, threshold: claim.threshold }) }}
                 </ThresholdMeter>
                 <p v-else class="ra-gap">
-                    {{ t('c_civic.home.verified_associated', { count: associations.length, plural: associations.length === 1 ? '' : 's' }) }}
+                    {{ t('c_civic.home.verified_associated_n', { count: associations.length }, associations.length) }}
                 </p>
             </template>
         </FrameCard>

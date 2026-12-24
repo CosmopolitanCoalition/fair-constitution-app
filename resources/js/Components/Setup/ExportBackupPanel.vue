@@ -1,5 +1,6 @@
 <script setup>import { noneWord } from '@/lib/emptyValue.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { rateIn, sizeIn } from '@/lib/fileSize.js';
 const localeFmt = useLocaleFormat();
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -41,10 +42,10 @@ function csrf() {
 
 function formatBytes(n) {
     if (!n || n < 0) return ''
-    if (n < 1024)             return `${n} B`
-    if (n < 1024 * 1024)      return `${(n / 1024).toFixed(1)} KB`
-    if (n < 1024 ** 3)        return `${(n / 1024 / 1024).toFixed(1)} MB`
-    return `${(n / 1024 ** 3).toFixed(2)} GB`
+    if (n < 1024)             return sizeIn(n, 'B')
+    if (n < 1024 * 1024)      return sizeIn((n / 1024).toFixed(1), 'KB')
+    if (n < 1024 ** 3)        return sizeIn((n / 1024 / 1024).toFixed(1), 'MB')
+    return sizeIn((n / 1024 ** 3).toFixed(2), 'GB')
 }
 
 function formatRelative(iso) {
@@ -53,9 +54,9 @@ function formatRelative(iso) {
     if (Number.isNaN(d.getTime())) return iso
     const sec = Math.round((Date.now() - d.getTime()) / 1000)
     if (sec < 0)        return localeFmt.time(d)
-    if (sec < 60)       return `${sec}s ago`
-    if (sec < 3600)     return `${Math.floor(sec / 60)}m ago`
-    if (sec < 86400)    return `${Math.floor(sec / 3600)}h ago`
+    if (sec < 60)       return t('c_pagewords.seconds_ago', { n: sec })
+    if (sec < 3600)     return t('c_pagewords.minutes_ago', { n: Math.floor(sec / 60) })
+    if (sec < 86400)    return t('c_pagewords.hours_ago', { n: Math.floor(sec / 3600) })
     return localeFmt.dateTime(d)
 }
 
@@ -69,10 +70,10 @@ function formatEta(seconds) {
 }
 function formatThroughput(bps) {
     if (!bps || bps <= 0) return ''
-    if (bps < 1024)             return `${bps} B/s`
-    if (bps < 1024 * 1024)      return `${(bps / 1024).toFixed(0)} KB/s`
-    if (bps < 1024 ** 3)        return `${(bps / 1024 / 1024).toFixed(1)} MB/s`
-    return `${(bps / 1024 ** 3).toFixed(2)} GB/s`
+    if (bps < 1024)             return rateIn(bps, 'B')
+    if (bps < 1024 * 1024)      return rateIn((bps / 1024).toFixed(0), 'KB')
+    if (bps < 1024 ** 3)        return rateIn((bps / 1024 / 1024).toFixed(1), 'MB')
+    return rateIn((bps / 1024 ** 3).toFixed(2), 'GB')
 }
 function exportPercent(e) {
     const p = e.progress
@@ -123,7 +124,7 @@ async function startExport() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok || !data.ok) {
-            exportError.value = data.error || `export start failed (HTTP ${res.status})`
+            exportError.value = data.error || t('c_setup_components.export_backup_panel.err_start', { status: res.status })
             return
         }
         // Keep polling for ~30s even if the listing comes back empty —

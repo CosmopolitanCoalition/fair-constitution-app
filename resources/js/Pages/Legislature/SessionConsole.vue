@@ -375,7 +375,7 @@ function adjourn() {
 
         <!-- ============================================ CLK-02 due ====== -->
         <Banner v-if="dueBanner" :tone="dueBanner.days_left <= 14 ? 'warning' : 'info'" role="status">
-            {{ t('c_legislature_workspace.session_console.due_banner', { days: dueBanner.days_left, unit: dueBanner.days_left === 1 ? t('c_legislature_workspace.session_console.day', 'day') : t('c_legislature_workspace.session_console.days', 'days'), due: dueBanner.due_at }, 'Session due in {days} {unit} (by {due}). Discretion can never produce "no session"; the scheduler compels it.') }}
+            {{ t('c_legislature_workspace.session_console.due_banner_n', { days: dueBanner.days_left, due: dueBanner.due_at }, dueBanner.days_left) }}
         </Banner>
 
         <!-- ================================== speaker balloting ========= -->

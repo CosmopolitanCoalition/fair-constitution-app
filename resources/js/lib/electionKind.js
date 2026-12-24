@@ -1,3 +1,5 @@
+import { say } from './say.js';
+
 /* Election kinds in plain words — mirrors Election::kindLabel() (PHP). Never show the raw enum. */
 const LABELS = {
     general: 'general election',
@@ -11,13 +13,13 @@ const LABELS = {
 };
 
 /*
- * Pass the vue-i18n `t` to localize. Without it the English label is
- * returned, so a caller that has not yet wired i18n keeps working. Keys are
- * literal so the wiring pin can resolve them.
+ * A component may pass its vue-i18n `t`. Without it lib/say.js reads the same
+ * keys. Keys are literal so the wiring pin can resolve them.
  */
 export function electionKindLabel(kind, t) {
-    const fallback = LABELS[kind] ?? `${String(kind ?? '').replace(/_/g, ' ')} election`;
-    if (typeof t !== 'function' || !LABELS[kind]) return fallback;
+    if (typeof t !== 'function') t = say;
+    const fallback = LABELS[kind] ?? say('c_pagewords.election_of_kind', '{kind} election', { kind: String(kind ?? '').replace(/_/g, ' ') });
+    if (!LABELS[kind]) return fallback;
     const localized = {
         general: t('c_gap_legislature.election_kind.general', 'general election'),
         special: t('c_gap_legislature.election_kind.special', 'special election'),

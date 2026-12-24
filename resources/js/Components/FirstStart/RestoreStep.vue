@@ -20,6 +20,7 @@
  *          back   when the person goes back to the start point
  * Keys:    arrow keys, Home and End move the choice in each list; every control is a large button.
  */
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf'
@@ -71,7 +72,7 @@ function size(bytes) {
     let n = Number(bytes) || 0
     let i = 0
     while (n >= 1024 && i < units.length - 1) { n /= 1024; i++ }
-    return `${n.toFixed(i ? 1 : 0)} ${units[i]}`
+    return sizeIn(n.toFixed(i ? 1 : 0), units[i])
 }
 
 async function call(method, path, body, isForm = false) {

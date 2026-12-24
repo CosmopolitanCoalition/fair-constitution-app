@@ -24,7 +24,10 @@ const page = usePage();
 const { t } = useI18n();
 const selected = computed(() => new URL(page.url, 'http://localhost').searchParams.get('role'));
 const role = computed(() => CIVIC_ROLES.find(r => r.id === selected.value) ?? CIVIC_ROLES[0]);
-const guide = computed(() => ROOM_GUIDES[role.value.room] ?? {});
+const guide = computed(() => {
+    const g = ROOM_GUIDES[role.value.room] ?? {};
+    return { ...g, roster: (g.roster ?? []).map((seat) => ({ ...seat, display_name: t(seat.display_key, seat.display_name) })) };
+});
 const text = (key, fallback) => t('c_explore.' + key, fallback);
 const roleTitle = r => text(r.id + '.title', r.title);
 function selectRole(id) {

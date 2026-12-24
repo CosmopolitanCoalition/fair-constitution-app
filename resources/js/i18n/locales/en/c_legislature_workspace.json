@@ -333,5 +333,7 @@
   "threshold_note": "These thresholds use the current serving membership and this legislature’s settings. Individual votes retain their recorded thresholds.",
   "thresholds": "Seats and decision thresholds",
   "type_a": "Type A · population representation",
-  "type_b": "Type B · equal constituent representation"
+  "type_b": "Type B · equal constituent representation",
+  "session_console.due_banner_n": "Session due in {days} day (by {due}). Discretion can never produce \"no session\"; the scheduler compels it. | Session due in {days} days (by {due}). Discretion can never produce \"no session\"; the scheduler compels it.",
+  "show.district_maps_n": "district map | district maps"
 }

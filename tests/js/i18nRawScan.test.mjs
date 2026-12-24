@@ -56,15 +56,8 @@ const USERTEXT_ATTRS = new Set([
 // Dev-bar / dev-ops surfaces the vue rules exempt: dev-only chrome and the
 // geodata / simulation ops tooling, never player-facing product copy.
 const DEV_EXEMPT = [
+    // Routes of a developer build only (routes/web.php registers them for local use).
     /(^|\/)Pages\/Dev\//,
-    /(^|\/)Pages\/Geodata\//,
-    /(^|\/)Components\/Geodata\//,
-    /(^|\/)Components\/Shell\/DevPersonaSwitcher\.vue$/,
-    /(^|\/)Components\/ShellV2\/Dev[A-Za-z]*\.vue$/,
-    /(^|\/)Demo\/SimConsole/,
-    // The world-repair controls of the simulation console (24994ae7): sim ops tooling, shown on
-    // Demo/SimConsole and the Step 5 simulation page only.
-    /(^|\/)Components\/Progress\/SimRepairControls\.vue$/,
 ];
 
 const HAS_LETTER = /[A-Za-z]/;

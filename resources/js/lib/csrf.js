@@ -1,3 +1,5 @@
+import { say } from './say.js'
+
 // Robust CSRF header for raw fetch() calls in the setup wizard.
 //
 // Laravel refreshes the XSRF-TOKEN cookie on EVERY response, so it stays valid across the session
@@ -21,8 +23,8 @@ export function csrfHeaders() {
 // The 419 response itself carries a NEW XSRF cookie, so a single retry with
 // re-read headers succeeds; a second 419 means the session is truly gone, and
 // callers get an honest, human error instead of "token mismatch".
-// Pass `t` (vue-i18n) to localize the honest 419 error; without it the English
-// default text is used verbatim.
+// The 419 error is in the language of the page. A component may pass its own `t`; without it
+// lib/say.js reads the same key.
 export async function csrfFetch(url, options = {}, t = null) {
     const attempt = () => fetch(url, {
         credentials: 'same-origin',
@@ -38,9 +40,7 @@ export async function csrfFetch(url, options = {}, t = null) {
     if (res.status === 419) {
         res = await attempt()
         if (res.status === 419) {
-            const message = t
-                ? t('c_gap_elections_jurisdictions.csrf.session_refreshed', 'Your session refreshed mid-step. Reload the page and try again. Nothing was lost.')
-                : 'Your session refreshed mid-step. Reload the page and try again. Nothing was lost.'
+            const message = (t ?? say)('c_gap_elections_jurisdictions.csrf.session_refreshed', 'Your session refreshed mid-step. Reload the page and try again. Nothing was lost.')
             throw new Error(message)
         }
     }

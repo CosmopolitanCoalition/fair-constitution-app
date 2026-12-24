@@ -50,7 +50,7 @@ async function fetchChildren(parentId) {
     const res = await fetch(`/api/cosmic-addresses/${parentId}/children`, {
         headers: { 'Accept': 'application/json' },
     })
-    if (!res.ok) throw new Error(`children fetch failed (${res.status})`)
+    if (!res.ok) throw new Error(t('c_shell_components.cosmic_address_picker.err_children', { status: res.status }))
     const data = await res.json()
     return data.children ?? []
 }
@@ -62,7 +62,7 @@ async function loadDefaultPath() {
         const res = await fetch('/api/cosmic-addresses/default-path', {
             headers: { 'Accept': 'application/json' },
         })
-        if (!res.ok) throw new Error(`default-path failed (${res.status})`)
+        if (!res.ok) throw new Error(t('c_shell_components.cosmic_address_picker.err_path', { status: res.status }))
         const data = await res.json()
         const path = data.path ?? []
 

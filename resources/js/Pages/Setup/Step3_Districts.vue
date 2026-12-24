@@ -326,9 +326,9 @@ function barTiming(key, done, total) {
     const complete = total != null && done >= total
     const endT = complete ? b.t : Date.now()
     const elapsed = fmtEta(Math.round((endT - a.t) / 1000))
-    let out = ` · ${localeFmt.number(Math.round(perMin))}/min · ${elapsed} elapsed`
+    let out = t('c_setup.step3_districts.bar_rate', { rate: localeFmt.number(Math.round(perMin)), elapsed })
     if (total && done < total && perMin > 0) {
-        out += ` · ~${fmtEta(Math.round((total - done) / perMin * 60))} left`
+        out += t('c_setup.step3_districts.bar_left', { eta: fmtEta(Math.round((total - done) / perMin * 60)) })
     }
     return out
 }

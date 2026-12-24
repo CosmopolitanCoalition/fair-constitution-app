@@ -103,16 +103,18 @@ const families = computed(() =>
 /** Render default_value as "{value} {unit}"; null value = derived/per-case. */
 function defaultOf(clock) {
     const dv = clock.default_value ?? {};
-    const unit = String(dv.unit ?? '').replaceAll('_', ' ');
+    // The unit is a code of the clock registry. Number and unit are one text (c_system.clocks.unit_<code>).
+    const unit = String(dv.unit ?? '');
+    const withUnit = (n) => (unit ? t('c_system.clocks.unit_' + unit, { n }, `${n} ${unit.replaceAll('_', ' ')}`) : String(n));
     if (dv.value === null || dv.value === undefined) return null;
     if (typeof dv.value === 'object') {
         // CLK-04 carries a {min_days, max_days} window.
         if (dv.value.min_days !== undefined && dv.value.max_days !== undefined) {
-            return `${dv.value.min_days} to ${dv.value.max_days} ${unit}`.trim();
+            return withUnit(t('c_system.clocks.value_range', { min: dv.value.min_days, max: dv.value.max_days }));
         }
         return JSON.stringify(dv.value);
     }
-    return `${dv.value} ${unit}`.trim();
+    return withUnit(dv.value);
 }
 
 function liveOf(clock) {
@@ -190,7 +192,7 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
                             <span class="frame-row-t">{{ t('c_system.clocks.' + row.id, row.name) }}</span>
                             <span class="frame-row-s">
                                 {{ typeWord(row.type) }} ·
-                                <template v-if="defaultOf(row)"><span data-no-i18n>{{ defaultOf(row) }}</span></template>
+                                <template v-if="defaultOf(row)"><span>{{ defaultOf(row) }}</span></template>
                                 <template v-else>{{ t('c_system.clocks.default_derived', 'derived: see the workflow it fires') }}</template>
                                 <template v-if="firesWord(row.fires_workflow)"> · {{ t('c_civic_frame.rc_ck_starts', { name: firesWord(row.fires_workflow) }) }}</template>
                             </span>

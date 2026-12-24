@@ -13,6 +13,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { h } from 'vue';
+import * as Say from '../../resources/js/lib/say.js';
 import { mountCivic } from './lib/civicMount.mjs';
 import { settle } from './lib/sfcMount.mjs';
 import { BALLOT_ACT, marksFromVoice, rankedFromVoice, readBallotAct } from '../../resources/js/lib/ballotVoice.js';
@@ -76,7 +77,7 @@ async function drawer(reply) {
     const context = vm.createContext({ window, document, console });
     const mod = new vm.SourceTextModule(source, { context, identifier: 'useAssistant.js' });
     await mod.link((spec) => (spec === '../lib/pollBackoff.js' ? new vm.SourceTextModule(backoff, { context, identifier: 'pollBackoff.js' })
-        : new vm.SyntheticModule(Object.keys(Vue), function () { for (const [k, v] of Object.entries(Vue)) this.setExport(k, v); }, { context })));
+        : (([values]) => new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context }))([spec === '../lib/say.js' ? Say : Vue])));
     await mod.evaluate();
     return { api: mod.namespace.useAssistant(), posts, events, store };
 }
