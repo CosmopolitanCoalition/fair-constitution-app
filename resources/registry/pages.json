@@ -107,6 +107,7 @@
     {"id":"node-kind","href":"/node/kind","label":"Box kind and main box","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["box kind and main box","node kind","kind"]},
     {"id":"node-update","href":"/node/update","label":"Update","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["update","node update"]},
     {"id":"node-change-lab","href":"/node/lab/changes","label":"Change lab","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["change lab","node change lab"]},
+    {"id":"node-code-work","href":"/node/code","label":"Code changes","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["code changes","code change page","coding agents"]},
     {"id":"node-reach","href":"/node/reach","label":"Reach from outside","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["reach from outside","node reach"]},
     {"id":"node-zone","href":"/node/zone","label":"Names of this box","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["names of this box","node zone","zone"]},
     {"id":"display-picker","href":"/display","label":"Who is using this display","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["person picker","picker","switch person","who is using this display","display picker"]},

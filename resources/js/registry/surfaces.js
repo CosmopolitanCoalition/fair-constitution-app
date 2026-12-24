@@ -190,6 +190,7 @@ const PAGE_ROWS = [
     { id: 'node-kind', label: 'Box kind and main box', icon: 'sliders', href: '/node/kind', area: 'mynode', labelKey: 'c_personal.sat_nav' },
     { id: 'node-update', label: 'Update', icon: 'sliders', href: '/node/update', area: 'mynode', labelKey: 'c_personal.nup_nav' },
     { id: 'node-change-lab', label: 'Change lab', icon: 'sliders', href: '/node/lab/changes', area: 'mynode', labelKey: 'c_personal.lab_nav' },
+    { id: 'node-code-work', label: 'Code changes', icon: 'sliders', href: '/node/code', area: 'mynode', labelKey: 'c_personal.cdw_title' },
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
     /* ---- Screens and broadcasts */

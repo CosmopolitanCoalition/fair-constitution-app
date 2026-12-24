@@ -317,7 +317,7 @@ test('each menu is made from the rows', () => {
         assert.equal(new Set(list).size, list.length);
     }
     // The node page routes have a row (four merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 19); // lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 20); // lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind; work row W-1111 added /node/code
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
