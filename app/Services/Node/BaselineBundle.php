@@ -40,6 +40,9 @@ class BaselineBundle
     /** How long the page keeps the measured size of the bundle, in seconds. */
     private const DESCRIBE_SECONDS = 3600;
 
+    /** How long a host that did not answer is left alone by the page, in seconds. */
+    private const SILENT_SECONDS = 120;
+
     /** A host may send this box on to another address, but only over https. */
     private const REDIRECTS = ['allow_redirects' => ['max' => 3, 'protocols' => ['https']]];
 
@@ -152,10 +155,18 @@ class BaselineBundle
         if (is_array($cached)) {
             return $cached;
         }
-        $bundle = $this->descriptor($url, $expect, min(15, self::timeout()));
-        if ($bundle === null) {
+        // A host that did not answer is not asked again by every read of the page: the card reads
+        // its state every few seconds, and each question to a silent host holds a worker.
+        if (! $fresh && Cache::has($key.':silent')) {
             return null;
         }
+        $bundle = $this->descriptor($url, $expect, min(15, self::timeout()));
+        if ($bundle === null) {
+            Cache::put($key.':silent', true, self::SILENT_SECONDS);
+
+            return null;
+        }
+        Cache::forget($key.':silent');
         $out = ['url' => $url, 'bytes' => $bundle['bytes'], 'files' => $bundle['files'], 'manifest_sha256' => $bundle['manifest_sha256'], 'commit' => $bundle['commit']];
         Cache::put($key, $out, self::DESCRIBE_SECONDS);
 

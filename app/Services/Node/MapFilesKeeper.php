@@ -10,6 +10,7 @@ use App\Services\Satellite\NodeKind;
 use App\Services\Setup\Steps\S3_4;
 use App\Services\Setup\Steps\S4_1;
 use App\Support\RunsInFlight;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -49,6 +50,9 @@ class MapFilesKeeper
 
     /** A disk that was too full is looked at again after this many seconds. */
     private const SPACE_WAIT = 21600;
+
+    /** The address the newest run of this class was started from, after its list was checked. */
+    private const STARTED_FROM = 'map-files-keeper:started-from';
 
     /** Errors of a run that another source can mend. */
     private const SOURCE_ERRORS = ['unreachable', 'page_refused', 'page_invalid', 'bad_checksum', 'list_failed', 'bundle_failed', 'bundle_changed', 'not_trusted', 'manifest_missing', 'step_failed'];
@@ -211,6 +215,11 @@ class MapFilesKeeper
      */
     public function knows(string $url): bool
     {
+        // The address the newest run started from, after its list was checked. A node that a
+        // linked node named is in no list of this box, so its run ended at the first step.
+        if (Cache::get(self::STARTED_FROM) === $url) {
+            return true;
+        }
         foreach ([...$this->frontDoors(), ...$this->others([])] as $source) {
             if ($source['url'] === $url) {
                 return true;
@@ -382,6 +391,7 @@ class MapFilesKeeper
                 continue;
             }
             $trusted ??= $found['manifest_sha256'];
+            Cache::forever(self::STARTED_FROM, $source['url']);
             $result = $this->fetch->start(null, '', true, $source['url'], $found['manifest_sha256'], $filesOnly);
             if ($result['ok']) {
                 return null;

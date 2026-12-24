@@ -360,13 +360,14 @@ class MapFilesKeeperTest extends TestCase
         app(BaselineBundle::class)->publish();
         MapBundleSettings::save(['share_public' => true]);
         config(['cga.baseline.public_total_bytes' => 100]); // 6000 bytes a minute
-        $ask = fn () => $this->get('/map-bundle/01_jurisdictions.copy.zst', ['Range' => 'bytes=0-4999']);
-        $ask()->assertStatus(206);
-        $ask()->assertStatus(206);
-        $busy = $ask()->assertStatus(429);
+        // Each request comes from another box: one address has its own, smaller budget (the test below).
+        $ask = fn (int $box) => $this->call('GET', '/map-bundle/01_jurisdictions.copy.zst', [], [], [], ['HTTP_RANGE' => 'bytes=0-4999', 'REMOTE_ADDR' => '198.51.100.'.$box]);
+        $ask(1)->assertStatus(206);
+        $ask(2)->assertStatus(206);
+        $busy = $ask(3)->assertStatus(429);
         $this->assertGreaterThan(0, (int) $busy->headers->get('Retry-After'));
         $this->travel(61)->seconds();
-        $ask()->assertStatus(206);
+        $ask(3)->assertStatus(206);
     }
 
     public function test_a_damaged_file_closes_the_offer_and_only_that_file_is_downloaded_again(): void
@@ -534,6 +535,71 @@ class MapFilesKeeperTest extends TestCase
         MapBundleSettings::save(['sources' => null, 'bundle_url' => self::DOOR.'/map-bundle', 'manifest_sha256' => str_repeat('a', 64)]);
         $this->assertSame('no_source', app(MapFilesKeeper::class)->look());
         $this->assertSame(0, DB::table('baseline_fetches')->count());
+    }
+
+    public function test_a_box_that_a_linked_box_named_is_a_source_to_the_end_of_the_run(): void
+    {
+        Queue::fake();
+        $this->makeFiles();
+        $this->publicBox(self::OTHER);
+        $this->network();
+        config(['cga.baseline.map_data' => 'hold', 'cga.federation_bootstrap_urls' => []]);
+        // A linked box holds no files itself. Its signed answer names a public box that does, with
+        // the sha256 of the list. This box has no row for that public box.
+        $sources = \Mockery::mock(\App\Services\Node\MapSources::class)->makePartial();
+        $sources->shouldReceive('linkedToBox')->andReturn([[
+            'server_id' => (string) Str::uuid(), 'name' => 'Linked', 'state' => 'holds', 'baseline_files' => false, 'manifest_sha256' => null,
+            'serve_from' => [['server_id' => (string) Str::uuid(), 'url' => self::OTHER, 'manifest_sha256' => hash('sha256', $this->manifest()), 'public_bundle' => true]],
+        ]]);
+        $this->app->instance(\App\Services\Node\MapSources::class, $sources);
+        $this->assertSame(0, DB::table('federation_peers')->count());
+
+        $this->assertNull(app(MapFilesKeeper::class)->look());
+        $run = $this->latest();
+        $this->assertSame(self::OTHER.'/map-bundle', $run->source_url);
+        $done = $this->runSteps((string) $run->id);
+        $this->assertSame([BaselineFetch::FETCHED, null], [$done['state'], $done['error']], 'the run was not ended as "the address changed"');
+        // An address nobody checked stays unknown.
+        $this->assertFalse(app(MapFilesKeeper::class)->knows('https://stranger.example.org/map-bundle'));
+    }
+
+    public function test_one_address_cannot_use_up_the_minute_of_every_other_box(): void
+    {
+        $this->makeFiles();
+        $this->writeBaseline($this->dir.'/out');
+        app(BaselineBundle::class)->publish();
+        MapBundleSettings::save(['share_public' => true]);
+        config(['cga.baseline.public_total_bytes' => 400, 'cga.baseline.public_rate_bytes' => 65536]); // 24000 bytes a minute for all
+        $ask = fn (string $from) => $this->call('GET', '/map-bundle/01_jurisdictions.copy.zst', [], [], [], ['HTTP_RANGE' => 'bytes=0-5999', 'REMOTE_ADDR' => $from]);
+        // One address takes half of the minute, and no more.
+        $ask('198.51.100.7')->assertStatus(206);
+        $ask('198.51.100.7')->assertStatus(206);
+        $ask('198.51.100.7')->assertStatus(429);
+        // Another box still downloads in the same minute.
+        $ask('198.51.100.8')->assertStatus(206);
+        $ask('198.51.100.8')->assertStatus(206);
+        $ask('198.51.100.8')->assertStatus(429);
+        // Now the minute of all is used up.
+        $ask('198.51.100.9')->assertStatus(429);
+    }
+
+    public function test_the_page_does_not_ask_a_silent_address_again_at_every_read(): void
+    {
+        $this->makeFiles();
+        $this->network();
+        MapBundleSettings::save(['bundle_url' => self::DOOR.'/map-bundle']);
+        $owner = $this->person('owner@example.org', true);
+        $this->actingAs($owner)->getJson('/node/map-data/data')->assertOk()->assertJsonPath('choices.found', null);
+        $this->actingAs($owner)->getJson('/node/map-data/data')->assertOk();
+        $this->actingAs($owner)->getJson('/node/map-data/data')->assertOk();
+        $this->assertCount(1, $this->asked, 'three reads of the card, one question to the silent host');
+        // The search of the box itself and the save of the owner always ask.
+        $this->assertNull(app(BaselineBundle::class)->describe(null, null, true));
+        $this->assertCount(2, $this->asked);
+        // When the host answers, the page shows the size again after the wait.
+        $this->publicBox(self::DOOR);
+        $this->travel(121)->seconds();
+        $this->actingAs($owner)->getJson('/node/map-data/data')->assertJsonPath('choices.found.files', count($this->files));
     }
 
     public function test_a_busy_source_is_waited_for_and_the_run_goes_on(): void

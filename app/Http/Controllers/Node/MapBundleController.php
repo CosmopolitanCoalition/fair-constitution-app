@@ -19,8 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
  * name is "not found". A download can stop and go on (byte ranges).
  *
  * Limits: the speed of one download, a budget of bytes for each minute for all downloads together
- * (then 429 with the seconds to wait, which BaselineFetch honours), and 600 requests a minute from
- * one address (bootstrap/app.php).
+ * (then 429 with the seconds to wait, which BaselineFetch honours), a budget for one address of
+ * twice the speed of one download and at most half of the budget for all, so one address cannot
+ * use up the minute of everybody, and 600 requests a minute from one address (bootstrap/app.php).
  */
 class MapBundleController extends Controller
 {
@@ -50,7 +51,7 @@ class MapBundleController extends Controller
         }
         $want = $range === null ? $entry['bytes'] : $range[1] - $range[0] + 1;
         // One download uses at most one minute of its own speed from the budget of this minute.
-        if (! $request->isMethod('HEAD') && ! $this->spend(min($want, $rate * 60))) {
+        if (! $request->isMethod('HEAD') && ! $this->spend(min($want, $rate * 60), $rate, (string) $request->ip())) {
             return response('', 429, ['Retry-After' => (string) (60 - now()->second)]);
         }
 
@@ -91,19 +92,28 @@ class MapBundleController extends Controller
         return $from >= $size || $to < $from ? false : [$from, $to];
     }
 
-    /** Takes bytes from the budget of this minute. False when the budget is used up. */
-    private function spend(int $bytes): bool
+    /**
+     * Takes bytes from the budget of this minute: the one of all downloads, and the one of this
+     * address. False when either is used up. A request is counted when it is accepted, not when its
+     * bytes are sent, so without the second budget a few requests of one address closed the minute
+     * for every other box.
+     */
+    private function spend(int $bytes, int $rate, string $address): bool
     {
         $total = (int) config('cga.baseline.public_total_bytes') * 60;
         if ($total <= 0) {
             return true;
         }
-        $key = self::BUDGET_KEY.now()->format('YmdHi');
-        Cache::add($key, 0, 120);
-        if ((int) Cache::get($key, 0) >= $total) {
+        $minute = now()->format('YmdHi');
+        $all = self::BUDGET_KEY.$minute;
+        $one = self::BUDGET_KEY.$minute.':'.substr(hash('sha256', $address), 0, 24);
+        Cache::add($all, 0, 120);
+        Cache::add($one, 0, 120);
+        if ((int) Cache::get($all, 0) >= $total || (int) Cache::get($one, 0) >= min(intdiv($total, 2), $rate * 120)) {
             return false;
         }
-        Cache::increment($key, $bytes);
+        Cache::increment($all, $bytes);
+        Cache::increment($one, $bytes);
 
         return true;
     }
