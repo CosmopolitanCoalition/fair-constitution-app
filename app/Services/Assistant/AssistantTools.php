@@ -56,6 +56,8 @@ class AssistantTools
         'flw_guide',
         // Work row W-0920.
         'bkp_status',
+        // Lane follower-counts.
+        'flc_followers',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -289,6 +291,8 @@ class AssistantTools
             'chn_send' => app(\App\Services\Outside\ChannelSend::class)->run($userId, $args),
             // Work row W-0867: start or go on with a guide from the person's words (TypedGuides).
             'flw_guide' => $this->guide($userId, $args),
+            // Lane follower-counts: the kept numbers of followers of the person's organizations or own connections.
+            'flc_followers' => app(\App\Services\Followers\SpokenFollowers::class)->tool($userId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

@@ -211,13 +211,12 @@ class VoiceCommands
 
     private function connect(string $uid, string $raw): ?string
     {
-        $service = \App\Services\Integrations\ConnectGuides::asked($raw);
-        if ($service === null) {
-            return null;
+        $guide = app(\App\Services\Integrations\ConnectGuideDesk::class)->spoken($uid, $raw);
+        if ($guide !== null && $guide['href'] !== null) {
+            $this->screen($uid, 'nav', $guide['href']);
         }
-        $this->screen($uid, 'nav', \App\Services\Integrations\ConnectGuides::href($service));
 
-        return \App\Services\Integrations\ConnectGuides::openLine($service);
+        return $guide['text'] ?? null;
     }
 
     private function navigate(string $uid, string $t): ?string

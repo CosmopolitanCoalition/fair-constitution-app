@@ -1318,7 +1318,7 @@ The pages of Statecraft are described one time, in ["Where things are in Statecr
 | Telegram bot | Yes | Yes | 2 |
 | Mastodon | Yes | Yes, with the access token | 3 |
 | Discord bot | Yes | Yes, also roles | 4 |
-| LinkedIn | Yes, only on a personal profile | Yes, but on the profile of the officer | 5 |
+| LinkedIn | Yes, on a personal profile or on a Page | Yes, on a Page or on the profile of the officer. LinkedIn must approve the app for a Page | 5 |
 | X | Yes, X charges money | Yes | 6 |
 | Reddit | Yes, Reddit must approve first | Yes | 7 |
 | Pinterest | No, reads only | Yes, reads only | Not needed now |
@@ -1416,7 +1416,18 @@ https://demo.worldofstatecraft.org/connections/services/x/oauth/callback
 
 #### 1. What it gives you
 
-The box reads your LinkedIn profile and publishes posts **on your personal profile**. Work rows: W-0643, W-0641. It cannot post on a LinkedIn company page: the code always posts as the person who signed in.
+The box publishes posts on your personal profile, or on a LinkedIn Page you manage. Work rows: W-0643, W-0641. The guide asks first: "Where do your posts go on LinkedIn?" The two answers need two different apps at LinkedIn.
+
+**For a Page** (read at Microsoft Learn on 2026-12-24):
+
+- The app needs the product "Community Management API". It gives `w_organization_social` and `rw_organization_admin`. List: https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access
+- Request it only with a new app that has no other product. LinkedIn checks the request. What it checks: https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review
+- A super admin of the Page verifies the app: tab "Settings", "Verify", "Generate URL", "Copy URL". Help: https://www.linkedin.com/help/linkedin/answer/a1665329
+- The first tier (Development) gives 500 calls a day for an app and 100 for a person, for 12 months. Then ask for the Standard tier.
+- Until LinkedIn approves the request, the sign-in for a Page does not work. Connect one more account for your profile to post now.
+- Not confirmed: the words on the button beside the product, and the time LinkedIn takes.
+
+Parts 2 to 5 below are for a personal profile.
 
 #### 2. What you need before you start
 
@@ -1470,7 +1481,7 @@ Help: https://learn.microsoft.com/en-us/linkedin/shared/authentication/authoriza
 8. Press "Add and sign in". LinkedIn opens. Sign in with the account of the organization and allow the access.
 9. You come back to the Overview of the organization and read "The account is connected for the organization." Press "Accounts and payments" again to see the account. If the sign-in did not finish, the account shows "Not signed in yet": press "Sign in to the account" under it.
 
-**Attention.** Posts of this account go out on the personal profile of the officer who signs in, not on the page of the organization.
+**Attention.** With the answer "My own profile", posts go out on the personal profile of the officer who signs in. With "A LinkedIn Page", they go out on the Page. The page "Outside posts" says which one, beside the button "Approve".
 
 #### 6. The return address
 
@@ -2262,19 +2273,18 @@ Do not copy the key that starts with `pk_`. Statecraft refuses it.
    - for you: the card with your name. Its small text is **Payments come to you.**
    - for an organization: the card with the name of the organization. Its small text is **Payments come to the organization.**
    - The card **Payments for** is not there when you manage only your own payments.
-3. Go down, past the card **Payment handles**, to the heading **Payment provider**. Below it is the card **Stripe**.
-4. The card has four numbered steps. Step 1, **Open your Stripe dashboard**, has the button **Open the Stripe console**. It opens the page of part A, step 5.
-5. Look at step 2 of the card, **Enter the key and save**.
-6. In **Secret key**, paste the `sk_test_` key yourself. The assistant never reads it.
-7. The checkbox **Keep the payer's name when the provider sends it** is your choice.
-8. Press **Connect**. The top of the page says **The payment provider is saved.**
-9. The top of the card now shows the mark **Needs the signing value** and the line **Mode: Test**. This is correct at this point.
+3. Go down, past the card **Payment handles**, to the heading **Payment provider**. On the card **Stripe**, press **Guided setup**.
+4. The guide has one thing on each step. **Do these steps at Stripe** has the steps of part A, each with its link.
+5. The next step is **Enter the values**. In **Secret key**, paste the `sk_test_` key yourself. The assistant never reads it.
+6. Press **Save and go on**.
+
+You can also say "connect my Stripe" to the assistant. The guide keeps your place when you leave and come back.
 
 #### 1.6 Part C. Copy the webhook address from Statecraft
 
-1. Stay on the **Stripe** card. Look at step 3, **Give Stripe the notice address**.
-2. Copy the value of **Notice address (webhook address)**. It has the form `https://demo.worldofstatecraft.org/pay/notice/` and then 48 letters and digits. Do not give it to other people.
-3. Below it, **Events to send** shows the four events of part D, one on each line, each with its own **Copy** button.
+1. The step **Now do these steps at Stripe** opens after the save. It has the steps of part D.
+2. Copy the webhook address there. It has the form `https://demo.worldofstatecraft.org/pay/notice/` and then 48 letters and digits. Do not give it to other people.
+3. Each of the four events of part D has its own **Copy** button.
 
 #### 1.7 Part D. At Stripe: add the webhook
 
@@ -2296,21 +2306,20 @@ Stripe help: https://docs.stripe.com/webhooks (part "Create an event destination
 
 #### 1.8 Part E. In Statecraft: save the signing secret
 
-1. Go back to https://demo.worldofstatecraft.org/connections/payments
-2. Choose the same card under **Payments for** again. After a reload the page starts with your own name.
-3. On the **Stripe** card, look at step 4, **Enter the signing value and save**.
-4. In **Signing secret**, paste the `whsec_` value yourself. The assistant never reads it.
-5. Press **Save changes**.
-6. The mark at the top of the card changes to **Both values are saved**. It does not mean that Stripe accepted them.
-7. In the step **Test the key**, press **Test the key now**. Success is **Stripe accepted the key.** and then a line about the payment notices. Part F tests the notices.
+1. Go back to the tab of the guide. Press **I did these steps**.
+2. In **Signing secret**, paste the `whsec_` value yourself. The assistant never reads it.
+3. Press **Save and go on**.
+4. The step **Test the connection** opens. Press **Test now**. It says that Stripe accepts the key, and what to do next. Part F tests the notices.
+
+On the Payments page, the card **Stripe** then shows **Both values are saved**. The checkbox **Keep the payer's name when the provider sends it** is on that card. It is your choice.
 
 #### 1.9 The values
 
 | Value | Secret? | Where at Stripe | Where in Statecraft |
 |---|---|---|---|
-| Secret key `sk_test_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/apikeys | Stripe card, step 2, field **Secret key** |
-| Webhook address | Keep it private | You paste it in **Endpoint URL** | Stripe card, step 3, **Notice address (webhook address)** |
-| Signing secret `whsec_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/webhooks , open the webhook, **Reveal secret** | Stripe card, step 4, field **Signing secret** |
+| Secret key `sk_test_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/apikeys | Guide, **Enter the values**, field **Secret key** |
+| Webhook address | Keep it private | You paste it in **Endpoint URL** | Guide, **Now do these steps at Stripe** |
+| Signing secret `whsec_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/webhooks , open the webhook, **Reveal secret** | Guide, **Enter the last value**, field **Signing secret** |
 
 #### 1.10 Part F. Check that it works
 
@@ -2332,10 +2341,10 @@ You can also use the guide. Press **Set up payments step by step** near the top 
 
 | Message | Where | Fix |
 |---|---|---|
-| **A Stripe key starts with sk_ or rk_, then test_ or live_.** | Top of the Payments page, after **Connect** | You pasted a different value. Copy the secret key, not the `pk_` key. |
-| **A Stripe signing secret starts with whsec_.** | Top of the Payments page, after **Save changes** | Copy the value under **Reveal secret** of the webhook. |
+| **A Stripe key starts with sk_ or rk_, then test_ or live_.** | The guide, after **Save and go on** | You pasted a different value. Copy the secret key, not the `pk_` key. |
+| **A Stripe signing secret starts with whsec_.** | The guide, after **Save and go on** | Copy the value under **Reveal secret** of the webhook. |
 | **Add the signing secret, or the box cannot read the provider's payment notices.** | Stripe card, line **Payment notices** | Do parts D and E. |
-| **Stripe refused the request. The owner can check the key.** | The pay page, after **Continue to Stripe** | The key is wrong, ended, or has too few rights. Copy it again and save it in step 2 of the card. |
+| **Stripe refused the request. The owner can check the key.** | The pay page, after **Continue to Stripe** | The key is wrong, ended, or has too few rights. Copy it again and save it in the guide, step **Enter the values**. |
 | **Thank you. The payment was sent to the provider. The owner gets a report when the provider confirms it.** | The pay page, after the payment | Stripe did not confirm the payment yet. Look at **Payment reports** after a minute. |
 | Stripe shows the code 400 in **Event deliveries** | Stripe | The signing secret is missing or belongs to a different webhook. Do part D, step 9 and part E again. |
 | Stripe shows the code 404 in **Event deliveries** | Stripe | The address is wrong or the provider was disconnected. Copy the address of part C again. |
@@ -2352,7 +2361,7 @@ Stripe help: https://docs.stripe.com/keys (part "Create a secret key").
 5. On the screen **Name and review your key**, type a name. Click **Create key**.
 6. Copy the key. A key with limited permissions starts with `rk_live_`. In live mode Stripe shows it one time only.
 7. Make a new webhook in live mode (part D). It has its own signing secret.
-8. In Statecraft, paste the new key in step 2 and the new signing secret in step 4 of the Stripe card. Press **Save changes** each time. The line **Mode** changes to **Live**.
+8. In Statecraft, open the guide of Stripe again. Paste the new key at **Enter the values** and the new signing secret at **Enter the last value**. On the Payments page the line **Mode** changes to **Live**.
 
 Do not press **Disconnect** for this change. After **Disconnect** the pay buttons stop working.
 
@@ -2390,13 +2399,13 @@ PayPal help: https://developer.paypal.com/api/rest/
 
 1. Open https://demo.worldofstatecraft.org/connections/payments
 2. In the card **Payments for**, choose yourself or the organization (see 1.5, step 2).
-3. Go down to the heading **Payment provider**, then to the card **PayPal**. It is below the card **Stripe**.
-4. Look at step 2 of the card, **Enter the key and save**. The fields are in this order.
+3. Go down to the heading **Payment provider**, then to the card **PayPal**. Press **Guided setup**.
+4. Go to the step **Enter the values**. The fields are in this order.
 5. In **Client ID**, paste the client ID.
 6. In **Mode**, choose **Sandbox**.
 7. In **Client secret**, paste the secret yourself. The assistant never reads it.
-8. Press **Connect**. The top of the page says **The payment provider is saved.**
-9. In step 3 of the card, **Give PayPal the notice address**, copy **Notice address (webhook address)**. Below it, **Events to send** shows the two events of part C, one on each line.
+8. Press **Save and go on**.
+9. The step **Now do these steps at PayPal** opens. Copy the webhook address there. The two events of part C each have a **Copy** button.
 
 #### 2.5 Part C. At PayPal: add the webhook
 
@@ -2414,18 +2423,18 @@ PayPal help: https://www.paypal.com/us/cshelp/article/what-are-webhooks-and-how-
 
 #### 2.6 Part D. In Statecraft: save the webhook ID
 
-1. On the Payments page, choose the same owner under **Payments for** again.
-2. On the **PayPal** card, look at step 4, **Enter the signing value and save**. Paste the ID in **Webhook ID**.
-3. Press **Save changes**. The mark at the top of the card changes to **Both values are saved**.
+1. Go back to the tab of the guide. Press **I did these steps**.
+2. Paste the ID in **Webhook ID**. Press **Save and go on**.
+3. At **Test the connection**, press **Test now**.
 
 #### 2.7 The values
 
 | Value | Secret? | Where at PayPal | Where in Statecraft |
 |---|---|---|---|
-| Client ID | No | The page of the app | PayPal card, step 2, **Client ID** |
-| Client secret | Yes. Paste it yourself; the assistant never reads it. | The page of the app | PayPal card, step 2, **Client secret** |
-| Webhook address | Keep it private | You paste it when you add the webhook | PayPal card, step 3 |
-| Webhook ID | Statecraft keeps it sealed. Paste it yourself. | The webhook in the app (place not confirmed) | PayPal card, step 4, **Webhook ID** |
+| Client ID | No | The page of the app | Guide, **Enter the values**, **Client ID** |
+| Client secret | Yes. Paste it yourself; the assistant never reads it. | The page of the app | Guide, **Enter the values**, **Client secret** |
+| Webhook address | Keep it private | You paste it when you add the webhook | Guide, **Now do these steps at PayPal** |
+| Webhook ID | Statecraft keeps it sealed. Paste it yourself. | The webhook in the app (place not confirmed) | Guide, **Enter the last value**, **Webhook ID** |
 
 #### 2.8 Check that it works
 
@@ -3382,17 +3391,15 @@ Open its help pages. Search for "IMAP". Copy the IMAP server, the SMTP server an
 
 **(a) For you: store the credential first (B)**
 
-1. Open https://demo.worldofstatecraft.org/connections#add-secret . The page title is **Keys and vault**. The form has the heading **Save secret**, at the end of the card **Stored credentials**.
-2. Fill in **Name**. At **Kind of credential**, choose **Mailbox, reading (IMAP)**.
-3. Fill in **Host name or address**, **Port** (can be empty), **User name** and **Password**. Tap **Save secret**.
-4. For sending, do it again with **Mailbox, sending (SMTP)**.
-5. Open https://demo.worldofstatecraft.org/connections/setup/mail_imap (for sending: https://demo.worldofstatecraft.org/connections/setup/mail_smtp ). This page has no step **Who will own it**.
-6. Go to the step **Check the connection**. At **Stored mailbox credential**, choose it. Tap **Check**. If the page was open before you stored the credential, load the page again first.
-7. Go back to **Your mailboxes** (step 1 of A). At **How do you sign in?**, choose **With a stored credential**. Fill in **Mail address**. Choose **Credential for reading** and **Credential for sending**. Tap **Connect**.
+1. Open https://demo.worldofstatecraft.org/connections/setup/mail_imap (for sending: https://demo.worldofstatecraft.org/connections/setup/mail_smtp ). You can also say "connect my mailbox".
+2. The guide shows the steps at your mail provider. Then it asks for **IMAP server** (or **SMTP server**), **Port**, **User name** and **App password**. Press **Save and go on**. The password goes into your vault. A mailbox you stored before is in the fold **Or use a mailbox you stored before**.
+3. At **Test the connection**, press **Test now**.
+4. For sending, do it again with the second address.
+5. Go back to **Your mailboxes** (step 1 of A). At **How do you sign in?**, choose **With a stored credential**. Fill in **Mail address**. Choose **Credential for reading** and **Credential for sending**. Tap **Connect**.
 
 **(b) For an organization**
 
-The organization page has no mailbox form. In B, after step 3 and before **Save secret**, choose the organization at **Owner**. That box shows only when you manage an organization. The organization then owns the password. The mailbox itself stands on your own **Inbox** page.
+The organization page has no mailbox form. Open https://demo.worldofstatecraft.org/connections#add-secret . Choose the kind **Mailbox, reading (IMAP)**. Before you tap **Save secret**, choose the organization at **Owner**. That box shows only when you manage an organization. The organization then owns the password. The mailbox itself stands on your own **Inbox** page.
 
 **The mail server of this box (C)**
 
@@ -4373,6 +4380,7 @@ Three entries are repaired with a statement, not with a new function: B10 (Whats
 - Where: `app/Services/Publishing/Platforms/LinkedInAdapter.php:57`.
 - Meets: The post goes out as urn:li:person of the officer who signed in, so on a personal profile. No page says this.
 - Repair: Say it in the LinkedIn text of the organization form and in the setup text, until posting to a company page exists.
+- State: repaired. The guide asks for a Page or a profile, and each post names its destination before the approval.
 
 **B17. The section is named Accounts and payments, but payments are not connected there.**
 - Where: `resources/js/i18n/locales/en/c_orgspace.json:4` (sec_accounts); `resources/js/Pages/Organizations/OrgDetail.vue:808-821`.

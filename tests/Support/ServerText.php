@@ -294,6 +294,8 @@ final class ServerText
         foreach (glob($root.'/resources/connectors/*.json') ?: [] as $file) {
             $t = (array) json_decode((string) file_get_contents($file), true);
             array_push($out, $t['name'] ?? '', $t['does'] ?? '', $t['secret'] ?? '', ...array_column($t['fields'] ?? [], 'label'));
+            $f = $t['followers'] ?? []; // lane follower-counts
+            array_push($out, $f['note'] ?? '', $f['permission'] ?? '', $f['target']['label'] ?? '', $f['target']['where'] ?? '', $f['public']['label'] ?? '', $f['public']['where'] ?? '');
             foreach ($t['actions'] ?? [] as $action) {
                 array_push($out, $action['name'] ?? '', ...array_column($action['params'] ?? [], 'label'));
             }

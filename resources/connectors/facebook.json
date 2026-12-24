@@ -19,6 +19,15 @@
   ],
   "api": "https://graph.facebook.com/v21.0",
   "ping": "/{page_id|me}?fields=id,name",
+  "followers": {
+    "noun": "followers",
+    "needs": [
+      "page_id"
+    ],
+    "path": "/{page_id}?fields=followers_count",
+    "count": "followers_count",
+    "scope": "pages_read_engagement"
+  },
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",

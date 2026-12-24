@@ -107,9 +107,11 @@ class ProviderAccounts
             }
         }
         $config = [];
+        // A thing the person chooses by name (the Page) belongs to the other account. A copy would send posts of the new account there.
+        $chosen = array_column(ConnectGuides::find($service)['choose'] ?? [], 'field');
         foreach ($source ? (json_decode((string) $source->config, true) ?: []) : [] as $k => $v) {
             // Keys the node set itself start with "_": the stored sign-in of the other account and its name. They are not copied.
-            if (! str_starts_with((string) $k, '_')) {
+            if (! str_starts_with((string) $k, '_') && ! in_array($k, $chosen, true)) {
                 $config[$k] = $v;
             }
         }

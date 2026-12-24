@@ -14,6 +14,19 @@
   ],
   "api": "https://api.twitch.tv/helix",
   "ping": "/users",
+  "followers": {
+    "noun": "followers",
+    "steps": [
+      {
+        "path": "/users",
+        "take": {
+          "broadcaster_id": "data.0.id"
+        }
+      }
+    ],
+    "path": "/channels/followers?broadcaster_id={broadcaster_id}&first=1",
+    "count": "total"
+  },
   "headers": {
     "Client-Id": "{client_id}"
   },
@@ -21,7 +34,15 @@
     "authorize": "https://id.twitch.tv/oauth2/authorize",
     "token": "https://id.twitch.tv/oauth2/token",
     "scopes": "user:read:email channel:read:stream_key channel:manage:broadcast user:write:chat",
-    "pkce": false
+    "pkce": false,
+    "who": {
+      "path": "/users",
+      "id": "data.0.id",
+      "name": [
+        "data.0.login"
+      ],
+      "twin": false
+    }
   },
   "actions": [
     {

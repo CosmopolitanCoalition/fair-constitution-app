@@ -40,6 +40,9 @@ class ServiceScopes
         'Calendars.Read' => 'Read your calendar',
         'Contacts.Read' => 'Read your contacts',
         'Mail.Read' => 'Read your mail',
+        'w_member_social' => 'Publish posts on your LinkedIn profile',
+        'w_organization_social' => 'Publish posts on a LinkedIn Page you manage',
+        'rw_organization_admin' => 'Read which LinkedIn Pages you manage',
         'openid' => 'Know who you are',
         'email' => 'Read your email address',
         'profile' => 'Read your name and picture',
@@ -302,7 +305,8 @@ class ServiceScopes
             $details = json_decode((string) $token->details, true);
             $given = is_array($details) ? trim((string) ($details['scope'] ?? '')) : '';
         }
-        $asked = trim((string) ($p['oauth']['scopes'] ?? ($p['auth']['scope'] ?? '')));
+        $mode = isset($p['oauth']['modes']) ? OAuthAccounts::mode((string) $p['id'], $config) : null;
+        $asked = trim((string) ($p['oauth']['modes'][$mode]['scopes'] ?? $p['oauth']['scopes'] ?? ($p['auth']['scope'] ?? '')));
         $list = $given !== '' ? $given : ConnectorTemplates::fill($asked, $config);
         if (trim($list) === '') {
             return ['kind' => 'unknown', 'items' => []];

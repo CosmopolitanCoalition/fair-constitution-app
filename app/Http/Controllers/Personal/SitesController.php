@@ -419,6 +419,7 @@ class SitesController extends Controller
             // W-1046: the donation buttons of the owner, for the donation block.
             'gift_buttons' => array_values(array_map(fn (array $b) => ['id' => $b['id'], 'name' => $b['name'], 'currency' => $b['currency']], array_filter(
                 app(\App\Services\Payments\PaymentButtons::class)->forOwner((string) $site->owner_type, (string) $site->owner_id), fn (array $b) => $b['kind'] === 'gift'))),
+            'follower_accounts' => \App\Services\Sites\Blocks\FollowersBlock::shown((string) $site->owner_type, (string) $site->owner_id), // lane follower-counts
             'edge' => app(\App\Services\Sites\SiteEdgeCache::class)->view($user, $site),
             'toolkit' => app(\App\Services\Sites\SiteToolkits::class)->view($site), // W-1050
             'search_services' => app(\App\Services\Sites\SiteSearchServices::class)->view($user, $site), // W-1107

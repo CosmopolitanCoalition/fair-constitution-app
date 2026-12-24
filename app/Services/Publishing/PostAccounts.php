@@ -39,14 +39,27 @@ class PostAccounts
     public function __construct(private readonly PlatformRules $rules, private readonly CredentialAccess $access) {}
 
     /**
-     * The accounts of the owner that the queue can post to.
+     * The accounts of the owner that the queue can post to. "goes_to" says in one sentence where a post of the
+     * account goes. A post can name the place itself (a community, a chat): destination() reads that too.
      *
-     * @return list<array{kind: string, ref: string, platform: string, label: string}>
+     * @return list<array{kind: string, ref: string, platform: string, label: string, goes_to: string}>
      */
     public function choices(string $ownerType, string $ownerId): array
     {
+        return array_map(fn (array $a) => array_intersect_key($a, ['kind' => 1, 'ref' => 1, 'platform' => 1, 'label' => 1]) + ['goes_to' => PostDestinations::say($a)], $this->accounts($ownerType, $ownerId));
+    }
+
+    /**
+     * Lane linkedin-page: the same accounts with what a destination is made from. The settings are plain, but this
+     * list stays on the server.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function accounts(string $ownerType, string $ownerId): array
+    {
         $platforms = $this->rules->platforms();
         $out = [];
+        $me = $ownerType === 'user' && Str::isUuid($ownerId) ? User::query()->find($ownerId) : null;
         if ($ownerType === 'user' && Str::isUuid($ownerId) && Schema::hasTable('user_integrations')) {
             foreach (DB::table('user_integrations')->where('user_id', $ownerId)->where('enabled', true)->orderBy('provider')->limit(self::LIMIT)->get(['provider', 'config']) as $row) {
                 // Lane platform-posts (W-0643): a Discord bot or webhook posts to Discord.
@@ -57,7 +70,9 @@ class PostAccounts
                 $config = json_decode((string) $row->config, true);
                 $label = is_array($config) && is_string($config['_label'] ?? null) && trim($config['_label']) !== '' ? trim($config['_label']) : null;
                 $out[] = ['kind' => 'connection', 'ref' => (string) $row->provider, 'platform' => $platform,
-                    'label' => $label !== null ? $label.' · '.$this->rules->name($platform) : $this->rules->name($platform)];
+                    'label' => $label !== null ? $label.' · '.$this->rules->name($platform) : $this->rules->name($platform),
+                    'service' => Integrations::base((string) $row->provider), 'name' => $label ?? $this->rules->name($platform),
+                    'config' => is_array($config) ? $config : [], 'person' => (string) ($me?->display_name ?: $me?->name)];
             }
         }
         // Lane post-org-join: the organization accounts of OrgAccounts, listed by their own id. Their sealed rows are not listed again below.
@@ -65,7 +80,8 @@ class PostAccounts
             foreach (app(OrgAccounts::class)->listed($ownerId) as $acc) {
                 $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf(Integrations::base($acc['provider']));
                 if (in_array($platform, $platforms, true)) {
-                    $out[] = ['kind' => self::ORG_ACCOUNT, 'ref' => $acc['id'], 'platform' => $platform, 'label' => $acc['name'].' · '.$this->rules->name($platform)];
+                    $out[] = ['kind' => self::ORG_ACCOUNT, 'ref' => $acc['id'], 'platform' => $platform, 'label' => $acc['name'].' · '.$this->rules->name($platform),
+                        'service' => Integrations::base($acc['provider']), 'name' => $acc['name'], 'config' => $acc['config'], 'person' => $acc['person']];
                 }
             }
         }
@@ -74,11 +90,13 @@ class PostAccounts
                 ->whereNotIn('kind', [CredentialAccess::ASSET_KIND, CredentialAccess::ORG_ACCOUNT_KIND])->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'provider']);
             foreach ($rows as $row) {
                 // Lane platform-posts (W-0643): a Discord bot or webhook posts to Discord.
-                $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf(Integrations::base((string) ($row->provider ?? '')));
+                $service = Integrations::base((string) ($row->provider ?? ''));
+                $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf($service);
                 if (! in_array($platform, $platforms, true)) {
                     continue;
                 }
-                $out[] = ['kind' => 'credential', 'ref' => (string) $row->id, 'platform' => $platform, 'label' => (string) $row->name.' · '.$this->rules->name($platform)];
+                $out[] = ['kind' => 'credential', 'ref' => (string) $row->id, 'platform' => $platform, 'label' => (string) $row->name.' · '.$this->rules->name($platform),
+                    'service' => $platform === 'discord' ? $service : $platform, 'name' => (string) $row->name, 'config' => [], 'person' => ''];
             }
         }
 
@@ -91,13 +109,26 @@ class PostAccounts
         if ($kind === null || $ref === null) {
             return null;
         }
-        foreach ($this->choices($ownerType, $ownerId) as $choice) {
-            if ($choice['kind'] === $kind && $choice['ref'] === $ref) {
-                return $choice;
+
+        return self::pick($this->accounts($ownerType, $ownerId), $kind, $ref);
+    }
+
+    /** One account out of a list that was read already. */
+    public static function pick(array $accounts, ?string $kind, ?string $ref): ?array
+    {
+        foreach ($accounts as $a) {
+            if ($a['kind'] === $kind && $a['ref'] === $ref) {
+                return $a;
             }
         }
 
         return null;
+    }
+
+    /** What an approval holds: the post, and the place its account sends it to. */
+    public static function approvalHash(PostDraft $draft, ?array $account): string
+    {
+        return hash('sha256', $draft->hash().'|'.($account === null ? '' : PostDestinations::mark($account)));
     }
 
     /**

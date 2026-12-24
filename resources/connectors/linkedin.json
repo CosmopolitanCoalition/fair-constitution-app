@@ -2,7 +2,7 @@
   "id": "linkedin",
   "name": "LinkedIn",
   "group": "social",
-  "does": "Your LinkedIn profile: read it and publish posts on it. It cannot post on a company page.",
+  "does": "Publish posts on your LinkedIn profile, or on a LinkedIn Page you manage. LinkedIn must approve the app for a Page first.",
   "docs": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
   "secret": "Client secret of your LinkedIn app",
   "fields": [
@@ -10,15 +10,68 @@
       "key": "client_id",
       "label": "Client ID of your app",
       "required": true
+    },
+    {
+      "key": "post_as",
+      "label": "Post as: profile or page (empty means profile)",
+      "required": false
+    },
+    {
+      "key": "page_id",
+      "label": "Number of the LinkedIn Page (only to post as a Page)",
+      "form": "digits",
+      "required": false
     }
   ],
   "api": "https://api.linkedin.com",
   "ping": "/v2/userinfo",
+  "followers": {
+    "noun": "followers",
+    "path": "/rest/networkSizes/urn:li:organization:{target}?edgeType=COMPANY_FOLLOWED_BY_MEMBER",
+    "count": "firstDegreeSize",
+    "scope": "rw_organization_admin",
+    "sign_in": "rw_organization_admin",
+    "headers": {
+      "LinkedIn-Version": "{linkedin_version}",
+      "X-Restli-Protocol-Version": "2.0.0"
+    },
+    "permission": "LinkedIn gives this number only to an app with the product Community Management API. In the LinkedIn developer portal, open Products and request it. LinkedIn must approve it. Use a second LinkedIn app for this, connected as a second account. An account that is signed in for the count cannot post.",
+    "permission_link": "https://www.linkedin.com/developers/apps",
+    "target": {
+      "label": "ID of the LinkedIn Page",
+      "setting": "page_id",
+      "where": "Open your Page as its administrator. The number in the web address after /company/ is the ID.",
+      "digits": true
+    }
+  },
   "oauth": {
     "authorize": "https://www.linkedin.com/oauth/v2/authorization",
     "token": "https://www.linkedin.com/oauth/v2/accessToken",
     "scopes": "openid profile w_member_social",
-    "pkce": false
+    "pkce": false,
+    "who": {
+      "path": "/v2/userinfo",
+      "id": "sub",
+      "name": [
+        "name"
+      ],
+      "twin": false
+    },
+    "modes": {
+      "field": "post_as",
+      "first": "profile",
+      "implied_by": "page_id",
+      "implies": "page",
+      "page": {
+        "scopes": "w_organization_social rw_organization_admin",
+        "ping": "/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=1",
+        "who": null,
+        "headers": {
+          "LinkedIn-Version": "{linkedin_version}",
+          "X-Restli-Protocol-Version": "2.0.0"
+        }
+      }
+    }
   },
   "actions": [
     {
@@ -27,6 +80,27 @@
       "method": "GET",
       "path": "/v2/userinfo",
       "params": []
+    },
+    {
+      "id": "my_pages",
+      "name": "Pages you manage",
+      "method": "GET",
+      "path": "/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=100",
+      "starts": "urn:li:organization:",
+      "params": []
+    },
+    {
+      "id": "page",
+      "name": "About a Page",
+      "method": "GET",
+      "path": "/rest/organizations/{page_id}",
+      "params": [
+        {
+          "key": "page_id",
+          "label": "Number of the Page",
+          "required": true
+        }
+      ]
     }
   ]
 }

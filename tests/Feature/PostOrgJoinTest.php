@@ -11,6 +11,7 @@ use App\Services\Organizations\OrgAccounts;
 use App\Services\Publishing\FakePlatformAdapter;
 use App\Services\Publishing\PlatformAdapters;
 use App\Services\Publishing\PostCredential;
+use App\Services\Publishing\PostDestinations;
 use App\Services\Publishing\PostDraft;
 use App\Services\Publishing\PostResult;
 use App\Services\Publishing\PostSender;
@@ -217,6 +218,54 @@ class PostOrgJoinTest extends TestCase
         $log = $this->actingAs($agent)->getJson("/organizations/$org/accounts/$account/log")->assertOk();
         $this->assertTrue(collect($log->json('entries'))->contains(fn ($e) => $e['use'] === 'post' && $e['who'] === 'Pub' && $e['outcome'] === 'ok'));
         $this->assertStringNotContainsString('hook-secret-for-tests', $log->getContent());
+    }
+
+    public function test_an_officer_reads_where_a_linkedin_post_goes_and_an_approval_ends_when_the_place_changes(): void
+    {
+        $this->travelTo(now()->startOfMinute());
+        $linkedin = new FakePlatformAdapter('linkedin');
+        $this->app->instance(PlatformAdapters::class, (new PlatformAdapters)->with($linkedin));
+        $agent = $this->person('agent@example.test');
+        $org = $this->organization($agent);
+        $account = (string) $this->actingAs($agent)->postJson("/organizations/$org/accounts", ['service' => 'linkedin', 'name' => 'Choir', 'config' => ['client_id' => 'app-1'], 'client_secret' => 'made-up'])->assertCreated()->json('id');
+        // The account as a sign-in leaves it. No provider is called.
+        DB::table('user_secrets')->where('id', $this->credentialOf($account))->update(CredentialVault::seal('organization', $org, $this->credentialOf($account),
+            json_encode(['client_secret' => 'made-up', 'access_token' => 'made-up-token', 'expires_at' => now()->addYear()->timestamp])));
+        $set = fn (array $config) => DB::table('org_accounts')->where('id', $account)->update(['connected_at' => now(), 'connected_by' => $agent->id, 'config' => json_encode(['client_id' => 'app-1'] + $config)]);
+        $post = fn () => (string) $this->postJson('/workspace/posts', ['owner' => $org, 'platform' => 'linkedin', 'account_kind' => 'org_account', 'account_ref' => $account,
+            'body' => 'Choir practice.', 'publish_at' => now()->addHour()->utc()->format('Y-m-d\TH:i:s\Z')])->assertOk()->json('id');
+        $shown = fn (string $id) => collect($this->getJson('/workspace/posts/data?owner='.$org)->assertOk()->json('queue.posts'))->firstWhere('id', $id)['goes_to'];
+
+        // The screen says it goes to the profile of the officer, before the approval.
+        $set([]);
+        $id = $post();
+        $profile = 'This goes out on the personal profile of Agent, not on a Page.';
+        $this->assertSame($profile, $shown($id));
+        $list = $this->getJson('/workspace/posts/data?owner='.$org);
+        $this->assertSame($profile, collect($list->json('queue.accounts'))->firstWhere('ref', $account)['goes_to']);
+        $this->assertStringNotContainsString('app-1', $list->getContent(), 'the settings stay on the server');
+
+        // Another officer chose a Page after this page was read: the old sentence approves nothing.
+        $set(['post_as' => 'page', 'page_id' => '42', '_names' => ['page_id' => 'River Choir']]);
+        $this->postJson("/workspace/posts/$id/approve", ['goes_to' => $profile])->assertStatus(422);
+        $this->assertNull($this->postRow($id)->approved_by);
+        $this->assertSame('This goes out on the LinkedIn Page River Choir.', $shown($id));
+        $this->postJson("/workspace/posts/$id/approve", ['goes_to' => $shown($id)])->assertOk();
+
+        // The account goes to another Page before the time: the post does not go.
+        $set(['post_as' => 'page', 'page_id' => '43']);
+        $this->travelTo(now()->addHours(2));
+        $this->sendDue();
+        $this->assertSame(0, $linkedin->calls);
+        $this->assertNull($this->postRow($id)->approved_by);
+        $this->postJson("/workspace/posts/$id/approve")->assertOk();
+        $this->sendDue();
+        $this->assertSame([1, 'sent'], [$linkedin->calls, $this->postRow($id)->state]);
+
+        // A Page account with no Page cannot be approved.
+        $set(['post_as' => 'page']);
+        $open = $post();
+        $this->assertContains(PostDestinations::NO_LINKEDIN_PAGE, $this->postJson("/workspace/posts/$open/approve")->assertStatus(422)->json('problems'));
     }
 
     public function test_a_use_the_organization_switched_off_is_refused_before_approval_and_again_in_the_sender(): void

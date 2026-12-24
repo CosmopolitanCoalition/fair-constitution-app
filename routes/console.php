@@ -407,6 +407,9 @@ Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runI
 // W-1104: the repeat payments of ended memberships a provider has not ended yet. None open means one small indexed read.
 Schedule::command('payments:subscriptions-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
+// Lane follower-counts: each connected account one time a day, a bounded number per run. Nothing due means three small reads.
+Schedule::command('followers:read')->hourlyAt(35)->withoutOverlapping(50)->runInBackground()->onOneServer();
+
 // The translations board reads every language catalogue for its matrix. On a slow disk the first read takes
 // minutes, so the scheduler keeps the kept rows warm: a row is read again only when its files changed.
 Schedule::call(function (): void {

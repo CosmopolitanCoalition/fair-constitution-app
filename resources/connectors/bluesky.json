@@ -19,6 +19,16 @@
   ],
   "api": "{base_url|https://bsky.social}/xrpc",
   "ping": "/com.atproto.server.getSession",
+  "followers": {
+    "noun": "followers",
+    "own": "{handle}",
+    "public": {
+      "label": "Handle on Bluesky",
+      "where": "Example: name.bsky.social",
+      "url": "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={name}",
+      "count": "followersCount"
+    }
+  },
   "auth": {
     "type": "login",
     "path": "/com.atproto.server.createSession",

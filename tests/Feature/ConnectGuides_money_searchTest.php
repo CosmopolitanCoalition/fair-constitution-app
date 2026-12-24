@@ -123,7 +123,7 @@ class ConnectGuides_money_searchTest extends TestCase
                 $this->assertNotEmpty($g[$part], "$id $part");
             }
             foreach ($g['provider_steps'] as $i => $s) {
-                $this->assertSame(['text', 'link', 'link_label', 'copy'], array_keys($s), "$id step $i");
+                $this->assertSame(['text', 'link', 'link_label', 'copy'], array_values(array_diff(array_keys($s), ['save'])), "$id step $i");
                 $this->assertSame($s['link'] === null, $s['link_label'] === null, "$id step $i: a link has a button text, and only then.");
             }
             $this->assertEqualsCanonicalizing($this->formFields($id), array_merge(array_keys($g['fields']), array_column($g['choose'], 'field')), "$id: the guide names each field of the form one time, and no other field.");
@@ -139,6 +139,14 @@ class ConnectGuides_money_searchTest extends TestCase
             foreach ($g['test']['errors'] as $e) {
                 $this->assertSame(['match', 'say'], array_keys($e), $id);
                 $this->assertNotSame('', trim($e['match']), $id);
+            }
+            // A payment guide has two parts: the box makes the webhook address at the first save. No other guide here has them.
+            $split = array_values(array_filter($g['provider_steps'], fn ($s) => isset($s['save'])));
+            $form = collect(PaymentProviders::forms())->firstWhere('id', $id);
+            $this->assertCount($form === null ? 0 : 1, $split, $id);
+            if ($form !== null) {
+                $this->assertStringStartsWith('Go back to Statecraft', $split[0]['text'], $id);
+                $this->assertSame(['signing'], array_values(array_diff(array_keys($g['fields']), $split[0]['save'])), $id);
             }
             $this->assertSame(['offered', 'note'], array_keys($g['organization']), $id);
             $this->assertIsBool($g['organization']['offered'], $id);
@@ -265,6 +273,56 @@ class ConnectGuides_money_searchTest extends TestCase
         $check = fn () => $this->postJson('/connections/payments/accounts/paypal/check', $mine)->assertOk()->json();
         $this->assertTrue($check()['ok']);
         $this->assertSame(['ok' => false, 'message' => 'PayPal refused the app details. The answer of PayPal is 401.'], $check());
+    }
+
+    public function test_the_guided_setup_of_a_payment_provider_has_two_parts_and_never_shows_a_key(): void
+    {
+        $this->withoutVite();
+        $mine = ['owner_type' => 'user', 'owner_id' => (string) $this->u->id];
+        $guide = fn (string $p, array $owner = []) => $this->actingAs($this->u)->get("/connections/payments/$p/setup".($owner === [] ? '' : '?'.http_build_query($owner)))->assertOk()->viewData('page')['props'];
+        $page = $guide('stripe');
+        $g = $page['guide'];
+        $this->assertSame(['payments', false, false], [$g['kind'], $g['saved'], $g['tested']]);
+        $this->assertSame([['key', false, true], ['signing', true, true]], array_map(fn ($f) => [$f['key'], $f['after'], $f['secret']], $g['fields']));
+        $copy = array_values(array_filter($g['provider_steps'], fn ($s) => $s['copies'] && $s['copy'] === null));
+        $this->assertCount(1, $copy, 'the webhook address is not made yet');
+        $this->assertTrue($copy[0]['after']);
+        $this->assertSame(['me'], array_column($page['owners'], 'type'));
+        $this->assertSame([], $guide('stripe', $mine)['owners'], 'a holder in the address is not asked again');
+
+        // The first save makes the address. The second part saves the signing value alone.
+        $refused = $this->putJson('/connections/payments/accounts/stripe', $mine + ['key' => 'pk_test_madeup0000'])->assertStatus(422)->json();
+        $this->assertStringContainsString('not the key that starts with pk_', $refused['fix']);
+        $this->putJson('/connections/payments/accounts/stripe', $mine + ['key' => self::KEY])->assertOk();
+        $g = $guide('stripe')['guide'];
+        $address = array_values(array_filter($g['provider_steps'], fn ($s) => str_contains((string) $s['copy'], '/pay/notice/')));
+        $this->assertCount(1, $address);
+        $this->assertStringEndsWith((string) DB::table('payment_accounts')->value('notice_token'), $address[0]['copy']);
+        $this->assertSame([true, false], array_column($g['fields'], 'kept'));
+        $this->putJson('/connections/payments/accounts/stripe', $mine + ['signing' => self::SIGNING])->assertOk();
+        $g = $guide('stripe')['guide'];
+        $this->assertSame([true, true], array_column($g['fields'], 'kept'));
+        $this->assertStringNotContainsString(self::KEY, json_encode($g));
+        $this->assertStringNotContainsString(self::SIGNING, json_encode($g));
+
+        // The test of the guide also says what to do next.
+        Http::fake([StripeProvider::API.'/*' => Http::response(['object' => 'list', 'data' => []])]);
+        $out = $this->postJson('/connections/payments/accounts/stripe/check', $mine + ['guide' => true])->assertOk()->json();
+        $this->assertTrue($out['ok']);
+        $this->assertStringContainsString('Make a test payment', $out['fix']);
+
+        // PayPal: the mode is a choice, and the part after it keeps the first values.
+        $f = collect($guide('paypal')['guide']['fields'])->keyBy('key');
+        $this->assertContains('sandbox', $f['mode']['options']);
+        $this->assertSame([false, false, false, true], [$f['client_id']['after'], $f['mode']['after'], $f['key']['after'], $f['signing']['after']]);
+        $this->putJson('/connections/payments/accounts/paypal', $mine + ['client_id' => str_repeat('A', 30), 'key' => str_repeat('B', 30), 'mode' => 'sandbox'])->assertOk();
+        $this->putJson('/connections/payments/accounts/paypal', $mine + ['signing' => 'MADEUP0000WEBHOOK'])->assertOk();
+        $f = collect($guide('paypal')['guide']['fields'])->keyBy('key');
+        $this->assertSame([str_repeat('A', 30), 'sandbox', true], [$f['client_id']['value'], $f['mode']['value'], $f['signing']['kept']]);
+
+        // Nobody opens the guide of a holder that is not theirs.
+        $this->actingAs($this->person('eve@example.test'))->get('/connections/payments/stripe/setup?'.http_build_query($mine))->assertForbidden();
+        $this->get('/connections/payments/other/setup')->assertNotFound();
     }
 
     /** Fault F6: a payment report alone does not prove that the notices arrive. A signed notice does. */
