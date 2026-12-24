@@ -32,9 +32,13 @@ import RoomRulesPanel from '@/Components/Messages/RoomRulesPanel.vue';
 import CarSayIt from '@/Components/Ui/CarSayIt.vue'; // lane F29-W3: "Say it" in a car, through the frame's voice button
 import ConversationCall from '@/Components/Messages/ConversationCall.vue'; // W-0548: the running call, inside its conversation
 import RoomsList from '@/Components/Messages/RoomsList.vue'; // W-0579: the private rooms, once a page of their own
+// W-0547, W-0548: people who have no node: their conversation opens here, and a new one begins here.
+import OutsideThread from '@/Components/Outside/OutsideThread.vue';
+import OutsideStart from '@/Components/Outside/OutsideStart.vue';
+import { outsideKind } from '@/lib/outsideAddress.js';
 import { usePage } from '@inertiajs/vue3';
 
-const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String, created_room: String });
+const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String, outside: String, created_room: String });
 // W-0579: the one-time status line of the rooms (a room was made, a room was left) is shown here now.
 const flashStatus = computed(() => usePage().props.flash?.status ?? null);
 const { t } = useI18n();
@@ -82,6 +86,7 @@ const previewOf = r => {
     return `${who}: ${r.preview.text}`;
 };
 
+const refusal = ref(''); // the state the server gave with its last refusal
 async function api(path, method = 'GET', data = null, form = null) {
     error.value = '';
     try {
@@ -90,6 +95,7 @@ async function api(path, method = 'GET', data = null, form = null) {
         else if (data) { options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(data); }
         const r = await csrfFetch(`/messages${path}`, options);
         const j = await r.json().catch(() => ({}));
+        refusal.value = r.ok ? '' : j.state || '';
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         return j;
     } catch (e) { error.value = e.message; return null; }
@@ -115,15 +121,25 @@ function show(j) {
 }
 async function openRow(id) {
     const j = await act(() => api(`/${id}`));
-    if (j) show(j);
+    if (j) { outsideId.value = ''; show(j); }
     toOpen();
 }
+/* W-0547: one list. Texts, mail and calls from outside stand between the other conversations, newest first. */
+const listed = computed(() => [...rows.value, ...other.value].sort((a, b) => (b.at_ms || 0) - (a.at_ms || 0)));
+// W-0547: a conversation by email or telephone opens beside the list, as every other one does.
+const outsideId = ref('');
+const outsideNew = ref({ open: false, address: '' });
+const outsideRow = o => (String(o.key || '').startsWith('outside:') ? o.key.slice(8) : '');
+function openOutside(id) { current.value = null; messages.value = []; outsideId.value = id; toOpen(); }
+function outsideStarted(j) { outsideNew.value = { open: false, address: '' }; address.value = ''; error.value = ''; if (j.thread) openOutside(j.thread.id); reloadList(); }
+function outsideChanged() { const row = other.value.find(o => outsideRow(o) === outsideId.value); if (row) row.unread = 0; }
 // W-0548: on a phone the open conversation takes the page. It starts at the top of the screen, and one button goes back to the list.
 const openCard = ref(null);
 const toOpen = () => nextTick(() => {
-    if (openCard.value && window.matchMedia('(max-width: 63.99rem)').matches) openCard.value.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const card = openCard.value?.$el || openCard.value;
+    if (card && window.matchMedia('(max-width: 63.99rem)').matches) card.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
-function toList() { current.value = null; messages.value = []; nextTick(() => document.getElementById('dmx-list')?.scrollIntoView({ block: 'center', behavior: 'instant' })); }
+function toList() { current.value = null; outsideId.value = ''; messages.value = []; nextTick(() => document.getElementById('dmx-list')?.scrollIntoView({ block: 'center', behavior: 'instant' })); }
 async function olderMessages() {
     const j = await api(`/${current.value.id}?before=${earlier.value}`);
     if (j) { messages.value.unshift(...j.messages); earlier.value = j.next_before; }
@@ -155,12 +171,16 @@ async function markRead() {
 }
 
 async function start() {
-    const j = await act(() => api('', 'POST', { address: address.value }));
-    if (j) { address.value = ''; show(j); toOpen(); reloadList(); }
+    const typed = address.value.trim();
+    // A telephone number is never an address of the mesh. A mail address can be one, so the mesh is asked first.
+    if (outsideKind(typed) === 'telephone') { outsideNew.value = { open: true, address: typed }; return; }
+    const j = await act(() => api('', 'POST', { address: typed }));
+    if (j) { address.value = ''; outsideId.value = ''; show(j); toOpen(); reloadList(); return; }
+    if (outsideKind(typed) === 'email' && refusal.value === 'unknown') { outsideNew.value = { open: true, address: typed }; error.value = ''; notice.value = t('c_personal.dmx_not_here_mail'); }
 }
 async function startWith(person) {
     const j = await act(() => api('', 'POST', { user_id: person.id }));
-    if (j) { show(j); toOpen(); reloadList(); }
+    if (j) { outsideId.value = ''; show(j); toOpen(); reloadList(); }
 }
 async function startGroup() {
     const g = group.value;
@@ -169,7 +189,7 @@ async function startGroup() {
     else if (g.source === 'circle') data.circle_id = g.circle_id;
     else data.addresses = g.addresses.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
     const j = await act(() => api('', 'POST', data));
-    if (j) { group.value = { open: false, title: '', source: 'addresses', household_id: '', circle_id: '', addresses: '' }; show(j); reloadList(); }
+    if (j) { group.value = { open: false, title: '', source: 'addresses', household_id: '', circle_id: '', addresses: '' }; outsideId.value = ''; show(j); reloadList(); }
 }
 function pickFile(e) {
     const f = e.target.files?.[0] || null;
@@ -256,6 +276,7 @@ const ringing = computed(() => (current.value && !current.value.blocked_by_me
 
 onMounted(() => {
     if (props.open) openRow(props.open);
+    else if (props.outside) openOutside(props.outside);
     timer = setInterval(refresh, 10000);
 });
 onBeforeUnmount(() => clearInterval(timer));
@@ -273,7 +294,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
         </div>
 
-        <div class="dmx-layout" :class="{ 'dmx-layout--open': current }">
+        <div class="dmx-layout" :class="{ 'dmx-layout--open': current || outsideId }">
             <div class="dmx-side">
                 <section class="frame-card" aria-labelledby="dmx-list">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="dmx-list">{{ t('c_personal.dmx_list') }}</h2></div>
@@ -281,8 +302,8 @@ onBeforeUnmount(() => clearInterval(timer));
                         <a href="#dmx-new" class="btn btn--ghost btn--sm car-hide">{{ t('c_personal.dmx_new') }}</a>
                     </EmptyState>
                     <ul v-else class="frame-list">
-                        <li v-for="r in rows" :key="r.id">
-                            <Btn variant="row" class="frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
+                        <li v-for="r in listed" :key="r.key || r.id">
+                            <Btn v-if="!r.href" variant="row" class="frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
                                 <span class="avatar" aria-hidden="true"><Icon v-if="r.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(r.title || '?') }}</template></span>
                                 <span class="frame-row-main">
                                     <span class="frame-row-t">{{ r.title || t('c_personal.dmx_no_name') }}</span>
@@ -294,17 +315,26 @@ onBeforeUnmount(() => clearInterval(timer));
                                     <span v-if="r.muted" class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.dmx_muted') }}</span>
                                 </span>
                             </Btn>
-                        </li>
-                        <li v-for="o in other" :key="o.key">
-                            <a class="frame-row dmx-row" :href="o.href">
-                                <span class="avatar" aria-hidden="true">{{ initialsOf(o.title || '?') }}</span>
+                            <Btn v-else-if="outsideRow(r)" variant="row" class="frame-row dmx-row" :aria-current="outsideId === outsideRow(r) ? 'true' : undefined" @click="openOutside(outsideRow(r))">
+                                <span class="avatar" aria-hidden="true">{{ initialsOf(r.title || '?') }}</span>
                                 <span class="frame-row-main">
-                                    <span class="frame-row-t">{{ o.title }}</span>
-                                    <span class="frame-row-s dmx-preview">{{ o.preview }}</span>
+                                    <span class="frame-row-t">{{ r.title }}</span>
+                                    <span class="frame-row-s dmx-preview">{{ r.preview }}</span>
                                 </span>
                                 <span class="frame-row-end">
-                                    <span class="frame-chip"><Icon name="external-link" size="sm" />{{ o.channel }}</span>
-                                    <span v-if="o.unread" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: o.unread }) }}</span>
+                                    <span class="frame-chip"><Icon :name="r.kind === 'telephone' ? 'phone' : 'mail'" size="sm" />{{ r.channel }}</span>
+                                    <span v-if="r.unread" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: r.unread }) }}</span>
+                                </span>
+                            </Btn>
+                            <a v-else class="frame-row dmx-row" :href="r.href">
+                                <span class="avatar" aria-hidden="true">{{ initialsOf(r.title || '?') }}</span>
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ r.title }}</span>
+                                    <span class="frame-row-s dmx-preview">{{ r.preview }}</span>
+                                </span>
+                                <span class="frame-row-end">
+                                    <span class="frame-chip"><Icon name="external-link" size="sm" />{{ r.channel }}</span>
+                                    <span v-if="r.unread" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: r.unread }) }}</span>
                                 </span>
                             </a>
                         </li>
@@ -331,8 +361,13 @@ onBeforeUnmount(() => clearInterval(timer));
                         <div class="me-seg">
                             <Btn type="submit" variant="primary" :disabled="busy || !address.trim()">{{ t('c_personal.dmx_start') }}</Btn>
                             <Btn variant="secondary" :aria-expanded="group.open" @click="group.open = !group.open"><Icon name="users" size="sm" />{{ t('c_personal.dmx_group_new') }}</Btn>
+                            <Btn variant="secondary" :aria-expanded="outsideNew.open" @click="outsideNew = { open: !outsideNew.open, address: '' }"><Icon name="phone" size="sm" />{{ t('c_personal.dmx_outside_new') }}</Btn>
                         </div>
                     </form>
+                    <div v-if="outsideNew.open" class="dmx-group-form">
+                        <p class="muted">{{ t('c_personal.dmx_outside_note') }} <a href="/outside">{{ t('c_personal.olc_title') }}</a></p>
+                        <OutsideStart :address="outsideNew.address" @started="outsideStarted" />
+                    </div>
                     <form v-if="group.open" class="me-form dmx-group-form" @submit.prevent="startGroup">
                         <Field :label="t('c_personal.dmx_group_from')">
                             <template #control="{ id }"><select :id="id" class="select" v-model="group.source">
@@ -358,7 +393,8 @@ onBeforeUnmount(() => clearInterval(timer));
                 </section>
             </div>
 
-            <section v-if="current" ref="openCard" class="frame-card dmx-open" aria-labelledby="dmx-open">
+            <OutsideThread v-if="outsideId" :id="outsideId" ref="openCard" back class="dmx-outside" @back="toList" @changed="outsideChanged" />
+            <section v-else-if="current" ref="openCard" class="frame-card dmx-open" aria-labelledby="dmx-open">
                 <Btn variant="ghost" size="sm" class="dmx-back" @click="toList"><Icon name="arrow-left" size="sm" />{{ t('c_personal.dmx_all') }}</Btn>
                 <div class="frame-card-head">
                     <span class="avatar" aria-hidden="true"><Icon v-if="current.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(current.title || '?') }}</template></span>

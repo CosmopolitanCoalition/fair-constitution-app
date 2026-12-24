@@ -411,18 +411,13 @@ class VoiceCommands
         if (! $this->integrations->load($uid, 'phone') && $line->ready($uid)) {
             return $line->refusal($uid) ?? $line->call($uid, (string) $c['name'], (string) $c['number'])[1];
         }
-        $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($this->integrations->load($uid, 'phone')['config']['sip_domain'] ?? ''));
-        $client = $this->integrations->client($uid, 'phone');
-        if (! $client || $domain === '') {
-            return __('The phone is not fully set up.');
-        }
-        try {
-            $ok = $client->post('/dial', ['uri' => 'sip:'.ltrim((string) preg_replace('/[^0-9+]/', '', $c['number']), '+').'@'.$domain])->successful();
-        } catch (\Throwable) {
-            return __('The phone service did not answer.');
-        }
 
-        return $ok ? __('Calling :name.', ['name' => $c['name']]) : __('The phone service refused the call.');
+        return match (app(\App\Services\Outside\Softphone::class)->dial($uid, (string) $c['number'], (string) $c['name'])) {
+            'ok' => __('Calling :name.', ['name' => $c['name']]),
+            'setup' => __('The phone is not fully set up.'),
+            'silent' => __('The phone service did not answer.'),
+            default => __('The phone service refused the call.'),
+        };
     }
 
     /** The television and the lights, through the person's own Home Assistant. Locks are never touched by voice. */

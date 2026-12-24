@@ -229,7 +229,8 @@ test('the phone page: moving hides the number field and the pad, parked brings t
         stubs: {
             '@/Components/Me/MePage.vue': pass, '@/Components/Ui/Btn.vue': btn, '@/Components/Ui/Icon.vue': none, '@/Components/Ui/Field.vue': field,
             '@/Components/Frame/EmptyState.vue': none,
-            '@/lib/workspaceApi': { wapi: async () => ({ state: 'ready' }) },
+            '@/lib/workspaceApi': { wapi: async () => ({ state: 'ready' }), parseTs: v => new Date(v) },
+            '@/lib/csrf': { csrfFetch: async () => ({ ok: true, json: async () => ({ calls: [] }) }) }, // W-0548: the recent calls
         },
         globals: w.globals,
     });

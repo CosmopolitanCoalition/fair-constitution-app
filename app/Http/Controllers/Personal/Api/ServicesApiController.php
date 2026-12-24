@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Personal\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\Integrations\Integrations;
+use App\Services\Outside\PhoneLine;
+use App\Services\Outside\Softphone;
 use Illuminate\Http\Request;
 
 /**
@@ -134,6 +136,10 @@ class ServicesApiController extends Controller
 
     public function phoneStatus(Request $r)
     {
+        // W-0548: with no softphone the person's own number places the call. It rings their own phone first, so there is no line state here.
+        if ($this->byNumber((string) $r->user()->id)) {
+            return ['state' => 'own number', 'by_number' => true, 'peer' => '', 'muted' => false, 'held' => false];
+        }
         $res = $this->client($r, 'phone')->get('/status');
         abort_unless($res->successful(), 502, __('The softphone service did not answer.'));
 
@@ -145,13 +151,26 @@ class ServicesApiController extends Controller
     public function dial(Request $r)
     {
         $d = $r->validate(['number' => ['required', 'string', 'regex:/^\+?[0-9]{3,16}$/']]);
-        $cfg = $this->integrations->load((string) $r->user()->id, 'phone');
-        $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($cfg['config']['sip_domain'] ?? ''));
-        abort_if($domain === '', 409, __('Set the SIP domain under Connected services.'));
-        $res = $this->client($r, 'phone')->post('/dial', ['uri' => 'sip:'.ltrim($d['number'], '+').'@'.$domain]);
-        abort_unless($res->successful(), 502, __('The softphone service refused the call.'));
+        $uid = (string) $r->user()->id;
+        if ($this->byNumber($uid)) {
+            [$placed, $say] = app(PhoneLine::class)->call($uid, $d['number'], $d['number']);
+            abort_unless($placed, 422, $say);
 
-        return $res->json() ?: ['ok' => true];
+            return ['ok' => true, 'said' => $say];
+        }
+        $phone = app(Softphone::class);
+        abort_unless($phone->connected($uid), 409, __('This service is not connected. Connect it under Connected services.'));
+        $state = $phone->dial($uid, $d['number']);
+        abort_if($state === 'setup', 409, __('Set the SIP domain under Connected services.'));
+        abort_unless($state === 'ok', 502, $state === 'silent' ? __('The softphone service did not answer.') : __('The softphone service refused the call.'));
+
+        return ['ok' => true];
+    }
+
+    /** True when no softphone is connected and the person has a telephone number of their own on this box. */
+    private function byNumber(string $uid): bool
+    {
+        return ! app(Softphone::class)->connected($uid) && app(PhoneLine::class)->ready($uid);
     }
 
     public function phoneAction(Request $r, string $action)

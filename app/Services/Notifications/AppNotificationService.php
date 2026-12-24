@@ -342,6 +342,10 @@ class AppNotificationService
         if ($delivery->category === 'messages' && isset($context['dm_message_id'])) {
             return app(\App\Services\Messages\MessageNotice::class)->payload($delivery, $device, $context);
         }
+        // W-0547: a text, a mail or a missed call of a person who has no node is worded by OutsideNotice.
+        if ($delivery->category === 'messages' && isset($context['outside_message_id'])) {
+            return app(\App\Services\Outside\OutsideNotice::class)->payload($delivery, $device, $context);
+        }
         if ($delivery->category === 'messages' && isset($context['path'])) {
             return ['title' => __('World of Statecraft'), 'body' => __('You have a new message.'),
                 'url' => self::localPath($context['path'], '/civic/rooms'), 'tag' => 'wos-'.$delivery->event_key];

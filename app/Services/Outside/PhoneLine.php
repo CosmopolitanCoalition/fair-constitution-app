@@ -72,6 +72,10 @@ class PhoneLine
             return [false, $asked];
         }
 
+        if ($asked->status === 'placed') {
+            return [true, __('Calling :name.', ['name' => $name])];
+        }
+
         return $asked->status === 'calling' ? [true, __('Calling :name. Your own phone rings first. Answer it to be joined.', ['name' => $name])]
             : [false, (string) $asked->body !== '' ? (string) $asked->body : __('The call could not be placed.')];
     }

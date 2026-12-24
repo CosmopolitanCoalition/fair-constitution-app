@@ -21,6 +21,8 @@ use Illuminate\Support\Str;
  *   timer or alarm ring   P1, the phone. The display rings it itself. A person who turned "ring during
  *                         quiet hours" off gets it as a P2, held by quiet hours.
  *   new message           P2, the phone
+ *   text, mail or missed
+ *   call from outside     P2, the phone
  *   incoming call         P1, the phone
  *   task reminder         P2, the phone
  *   civic clock reminder  P2, the phone
@@ -81,6 +83,23 @@ class NoticeBridge
             'channels' => ['push'],
             'push' => ['category' => 'messages', 'event' => 'dm:'.$messageId,
                 'context' => ['path' => '/messages?open='.$conversationId, 'dm_conversation_id' => $conversationId, 'dm_message_id' => $messageId]],
+        ]) !== null;
+    }
+
+    /** W-0547: a text, a mail, a missed call or a voicemail of a person who has no node. Each one is raised once. */
+    public function outside(string $uid, string $threadId, string $messageId, string $again = ''): bool
+    {
+        if (! $this->on()) {
+            return false;
+        }
+        $key = \App\Services\Outside\OutsideNotice::event($messageId, $again);
+        if ($this->seen($uid, $key)) {
+            return true;
+        }
+
+        return $this->notifier->toPerson($uid, 'messages', 2, fn () => __('New message'), '', $key, [
+            'channels' => ['push'],
+            'push' => ['category' => 'messages', 'event' => $key, 'context' => \App\Services\Outside\OutsideNotice::context($threadId, $messageId)],
         ]) !== null;
     }
 

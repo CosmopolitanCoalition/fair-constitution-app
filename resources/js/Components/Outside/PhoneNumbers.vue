@@ -215,7 +215,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                     <span class="settings-pill">{{ t(`c_personal.twl_call_${k.status}`) }}</span>
                     <span v-if="k.route" class="muted"> {{ t(`c_personal.twl_action_${k.route}`) }}</span>
                     <p v-if="k.voicemail"><audio controls preload="none" :src="`/outside/phone/voicemail/${k.id}`" :aria-label="t('c_personal.twl_voicemail_play')"></audio></p>
-                    <p v-if="k.thread_id"><a :href="`/outside?open=${k.thread_id}`">{{ t('c_personal.twl_open_thread') }}</a></p>
+                    <p v-if="k.thread_id"><a :href="`/messages?outside=${k.thread_id}`">{{ t('c_personal.twl_open_thread') }}</a></p>
                 </li>
             </ul>
         </section>
