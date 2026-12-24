@@ -9,9 +9,11 @@
  *
  * Run it after new server code joins, then read the diff. It changes only what the test
  * tests/Unit/ServerFixedTextTest.php refuses, and a second run changes nothing. It starts no
- * translation. The rules and the allowed cases are in tests/Support/ServerText.php.
+ * translation. The rules and the allowed cases are in tests/Support/ServerText.php. The text of data
+ * (the exercise library, the routine templates, the router list) is listed by tests/Support/DataTexts.php.
  */
 
+use Tests\Support\DataTexts;
 use Tests\Support\ServerText;
 
 require __DIR__.'/../../vendor/autoload.php';
@@ -43,7 +45,7 @@ foreach (ServerText::files($root) as $path => $file) {
         }
     }
 }
-foreach (array_merge(ServerText::viewTexts($root), ServerText::connectorTexts($root)) as $text) {
+foreach (array_merge(ServerText::viewTexts($root), ServerText::connectorTexts($root), array_keys(DataTexts::all($root))) as $text) {
     if (! isset($catalogue[$text])) {
         $new[$text] = ServerText::english($text);
     }
