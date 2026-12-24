@@ -130,7 +130,7 @@ echo "(4) the image"
 B="$T/build"; export STUB_LOG="$B/log"; mkdir -p "$B/src/scripts/install" "$B/src/scripts/baseline" "$B/src/public/build" "$B/src/vendor" "$B/src/storage/app/secret" "$B/base"
 cp -R "$USB" "$B/src/scripts/install/usb"
 cp "$REPO/scripts/baseline/load_baseline.sh" "$B/src/scripts/baseline/"
-cp "$REPO/scripts/install/light_lib.sh" "$B/src/scripts/install/"
+cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$REPO/scripts/install/light_lib.sh" "$B/src/scripts/install/"
 mkdir -p "$B/src/scripts/release" && cp "$REPO/scripts/release/build-local.sh" "$B/src/scripts/release/"
 printf '01\tjurisdictions\t"id", "name"\tselect 1\n02\tlegislatures\t"id"\tselect 1\n' > "$B/base/baseline_spec.tsv"
 cp "$B/base/baseline_spec.tsv" "$B/src/scripts/baseline/baseline_spec.tsv"
@@ -193,7 +193,7 @@ assert_contains "the dry run prints the image step" "$B/out.txt" "[dry run] \$ x
 build env "$GOOD_ISO" CGA_USB_ACCOUNT=box CGA_USB_HOSTNAME=kitchen; rc=$?
 assert_eq "a good run ends well" "$rc" "0"
 S="$B/stage/statecraft"
-for f in preseed.cfg pick-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list usb.conf PAYLOAD.sha256 \
+for f in preseed.cfg pick-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list usb.conf setup_txt.sh setup_text.env PAYLOAD.sha256 \
   code/statecraft-code.tar.gz images/images.list debs/Packages baseline/out/MANIFEST.tsv baseline/out/baseline_spec.tsv baseline/out/01_jurisdictions.copy.zst; do
   assert_file "the stick holds $f" "$S/$f"
 done

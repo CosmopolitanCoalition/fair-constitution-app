@@ -68,63 +68,45 @@ say() { printf '%s\n' "$*"; }
 step() { say "[$(( $(date +%s) - T0 ))s] $*"; }
 note() { say "      $*"; }
 not_done() { NOT_DONE="$NOT_DONE
-  - $*"; note "Not done: $*"; }
+  - $*"; note "$(txt S0_1_room_not_done "Not done: {WORDS}" '{WORDS}' "$*")"; }
 later() { LATER="$LATER
   - $*"; }
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 APP_DIR="${ROOM_APP_DIR:-$(cd "$HERE/../.." && pwd)}"
 
-# txt KEY "fallback" [{NAME} value ...]: the line KEY of setup_text.env, or the fallback when the
-# file or the line is absent. The fallback is the same text as the line in the file.
-TEXT_FILE="$HERE/setup_text.env"
-fill_in() {
-  _fi_rest="$1"; _fi_out=""
-  while :; do
-    case "$_fi_rest" in *"$2"*) ;; *) break ;; esac
-    _fi_out="$_fi_out${_fi_rest%%"$2"*}$3"
-    _fi_rest="${_fi_rest#*"$2"}"
-  done
-  printf '%s' "$_fi_out$_fi_rest"
-}
-txt() {
-  _tx_text="$2"
-  if [ -f "$TEXT_FILE" ]; then
-    _tx_line=$(grep -m1 -E "^$1=" "$TEXT_FILE" 2>/dev/null | tr -d '\r')
-    [ -z "$_tx_line" ] || _tx_text="${_tx_line#*=}"
-  fi
-  shift 2
-  while [ $# -ge 2 ]; do _tx_text=$(fill_in "$_tx_text" "$1" "$2"); shift 2; done
-  printf '%s' "$_tx_text"
-}
+# The words (txt KEY "fallback"), in the language of this box: scripts/install/setup_txt.sh.
+SETUP_TXT_DIR="$HERE"; SETUP_TXT_ENV="$APP_DIR/.env"
+# shellcheck source=scripts/install/setup_txt.sh
+. "$HERE/setup_txt.sh"
 VOICE_DIR="$APP_DIR/voice-assistant"
 RUNTIME_ROOT="${ROOM_RUNTIME_ROOT:-/run/user}"
 SND_DIR="${ROOM_SND_DIR:-/dev/snd}"
 KIOSK_CONF="${ROOM_KIOSK_CONF:-/etc/statecraft-kiosk/kiosk.conf}"
 INSTALL_PACKAGES="${ROOM_INSTALL_PACKAGES:-yes}"
 
-[ -f "$VOICE_DIR/requirements.txt" ] || { say "room-headless: no voice-assistant folder at $VOICE_DIR. Run this script from the code folder."; exit 2; }
+[ -f "$VOICE_DIR/requirements.txt" ] || { say "room-headless: $(txt S0_1_room_no_voice_assistant_folder "no voice-assistant folder at {VOICE_DIR}. Run this script from the code folder." '{VOICE_DIR}' "$VOICE_DIR")"; exit 2; }
 
 # ---------------------------------------------------------------- where speech runs
 # box: on this box (whisper, whisper-live and piper in Docker). node: on the node this box is paired to.
 SPEECH="${ROOM_SPEECH:-box}"
-case "$SPEECH" in box|node) ;; *) say "room-headless: ROOM_SPEECH must be box or node. It is: $SPEECH"; exit 2 ;; esac
+case "$SPEECH" in box|node) ;; *) say "room-headless: $(txt S0_1_room_room_speech_must_box "ROOM_SPEECH must be box or node. It is: {SPEECH}" '{SPEECH}' "$SPEECH")"; exit 2 ;; esac
 REQ_FILE="$VOICE_DIR/requirements.txt"
 VOICE_MODE=full
 NODE_URL=""
 if [ "$SPEECH" = node ]; then
   REQ_FILE="$VOICE_DIR/requirements-satellite.txt"
   VOICE_MODE=satellite
-  [ -f "$REQ_FILE" ] || { say "room-headless: $REQ_FILE is absent. Update the code folder."; exit 2; }
+  [ -f "$REQ_FILE" ] || { say "room-headless: $(txt S0_1_room_absent_update_code_folder "{REQ_FILE} is absent. Update the code folder." '{REQ_FILE}' "$REQ_FILE")"; exit 2; }
   NODE_URL="${ROOM_NODE_URL:-}"
   if [ -z "$NODE_URL" ]; then
-    [ -r "$KIOSK_CONF" ] || { say "room-headless: ROOM_SPEECH=node reads the node address from $KIOSK_CONF, and that file is absent. Set up the screen first (sudo sh $APP_DIR/scripts/install-kiosk-display.sh), or set ROOM_NODE_URL."; exit 2; }
+    [ -r "$KIOSK_CONF" ] || { say "room-headless: $(txt S0_1_room_room_speech_node_reads "ROOM_SPEECH=node reads the node address from {KIOSK_CONF}, and that file is absent. Set up the screen first (sudo sh {APP_DIR}/scripts/install-kiosk-display.sh), or set ROOM_NODE_URL." '{KIOSK_CONF}' "$KIOSK_CONF" '{APP_DIR}' "$APP_DIR")"; exit 2; }
     # The same reading as install-kiosk-display.sh: the file is read as text and never run.
     NODE_URL=$(sed -n 's/^[[:space:]]*NODE_URL[[:space:]]*=[[:space:]]*//p' "$KIOSK_CONF" | tail -n 1 | tr -d '\r' | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
-    [ -n "$NODE_URL" ] || { say "room-headless: NODE_URL is not set in $KIOSK_CONF. Set it, or set ROOM_NODE_URL."; exit 2; }
+    [ -n "$NODE_URL" ] || { say "room-headless: $(txt S0_1_room_node_url_not_set "NODE_URL is not set in {KIOSK_CONF}. Set it, or set ROOM_NODE_URL." '{KIOSK_CONF}' "$KIOSK_CONF")"; exit 2; }
   fi
   NODE_URL="${NODE_URL%/}"
-  printf '%s' "$NODE_URL" | grep -Eq '^https?://[A-Za-z0-9._-]+(:[0-9]+)?$' || { say "room-headless: the node address must look like https://node.example or http://192.0.2.10:8080, with no path. It is: $NODE_URL"; exit 2; }
+  printf '%s' "$NODE_URL" | grep -Eq '^https?://[A-Za-z0-9._-]+(:[0-9]+)?$' || { say "room-headless: $(txt S0_1_room_node_address_must_look "the node address must look like https://node.example or http://192.0.2.10:8080, with no path. It is: {NODE_URL}" '{NODE_URL}' "$NODE_URL")"; exit 2; }
 fi
 
 # ---------------------------------------------------------------- the room account
@@ -137,20 +119,20 @@ elif [ "$MY_UID" = 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; t
 else
   USER_NAME="$ME"
 fi
-printf '%s' "$USER_NAME" | grep -Eq '^[a-z_][a-z0-9_-]{0,30}$' || { say "room-headless: not a valid account name: $USER_NAME"; exit 2; }
-[ "$USER_NAME" != root ] || { say "room-headless: the room account cannot be root. Set ROOM_USER to the account that runs the voice and the screen."; exit 2; }
-USER_UID=$(id -u "$USER_NAME" 2>/dev/null) || { say "room-headless: there is no account $USER_NAME on this box."; exit 2; }
+printf '%s' "$USER_NAME" | grep -Eq '^[a-z_][a-z0-9_-]{0,30}$' || { say "room-headless: $(txt S0_1_room_not_valid_account_name "not a valid account name: {USER_NAME}" '{USER_NAME}' "$USER_NAME")"; exit 2; }
+[ "$USER_NAME" != root ] || { say "room-headless: $(txt S0_1_room_room_account_cannot_root "the room account cannot be root. Set ROOM_USER to the account that runs the voice and the screen.")"; exit 2; }
+USER_UID=$(id -u "$USER_NAME" 2>/dev/null) || { say "room-headless: $(txt S0_1_room_there_no_account_on "there is no account {USER_NAME} on this box." '{USER_NAME}' "$USER_NAME")"; exit 2; }
 HOME_DIR=""
 if command -v getent >/dev/null 2>&1; then HOME_DIR=$(getent passwd "$USER_NAME" | cut -d: -f6); fi
 if [ -z "$HOME_DIR" ] && [ "$USER_NAME" = "$ME" ]; then HOME_DIR="$HOME"; fi
-[ -n "$HOME_DIR" ] && [ -d "$HOME_DIR" ] || { say "room-headless: the home folder of $USER_NAME is not found."; exit 2; }
+[ -n "$HOME_DIR" ] && [ -d "$HOME_DIR" ] || { say "room-headless: $(txt S0_1_room_home_folder_not_found "the home folder of {USER_NAME} is not found." '{USER_NAME}' "$USER_NAME")"; exit 2; }
 RUNTIME="$RUNTIME_ROOT/$USER_UID"
 VENV="${ROOM_VENV:-$HOME_DIR/statecraft-voice/venv}"
 UNIT_DIR="$HOME_DIR/.config/systemd/user"
 KEY_FILE="$HOME_DIR/.config/statecraft-voice/api_key"
 
 if [ "$USER_NAME" != "$ME" ] && [ "$MY_UID" != 0 ]; then
-  say "room-headless: run this as $USER_NAME, or as root with ROOM_USER=$USER_NAME."
+  say "room-headless: $(txt S0_1_room_run_as_or_as "run this as {USER_NAME}, or as root with ROOM_USER={USER_NAME}." '{USER_NAME}' "$USER_NAME")"
   exit 2
 fi
 
@@ -170,23 +152,23 @@ as_root() {
   fi
 }
 
-say "Room voice for the account $USER_NAME (home $HOME_DIR), code folder $APP_DIR."
-[ "$SPEECH" != node ] || say "Speech to text and speech output run on the node at $NODE_URL. This box runs the wake word, the microphone and the speaker."
+say "$(txt S0_1_room_room_voice_for_account "Room voice for the account {USER_NAME} (home {HOME_DIR}), code folder {APP_DIR}." '{USER_NAME}' "$USER_NAME" '{HOME_DIR}' "$HOME_DIR" '{APP_DIR}' "$APP_DIR")"
+[ "$SPEECH" != node ] || say "$(txt S0_1_room_speech_text_and_speech "Speech to text and speech output run on the node at {NODE_URL}. This box runs the wake word, the microphone and the speaker." '{NODE_URL}' "$NODE_URL")"
 if [ "${ROOM_YES:-0}" != 1 ]; then
   # /dev/tty exists with no terminal too (nohup, a service), and opening it fails there. The
   # test opens it in a subshell, so a box with no terminal prints no error.
   if ( : < /dev/tty ) 2>/dev/null && ( : > /dev/tty ) 2>/dev/null; then
-    printf 'Set up the room voice for %s on this box? [Y/n] ' "$USER_NAME" > /dev/tty
+    printf '%s ' "$(txt S0_1_room_ask "Set up the room voice for {USER} on this box? [Y/n]" '{USER}' "$USER_NAME")" > /dev/tty
     read -r answer < /dev/tty || answer=n
-    case "$answer" in ""|y|Y|yes|Yes) ;; *) say "Nothing was changed."; exit 0 ;; esac
+    case "$answer" in ""|y|Y|yes|Yes) ;; *) say "$(txt S0_1_room_nothing_was_changed "Nothing was changed.")"; exit 0 ;; esac
   else
-    say "No terminal to ask. With no terminal the answer is no, so nothing was changed. Run again with ROOM_YES=1 to set up without a question."
+    say "$(txt S0_1_room_no_terminal_ask_with "No terminal to ask. With no terminal the answer is no, so nothing was changed. Run again with ROOM_YES=1 to set up without a question.")"
     exit 2
   fi
 fi
 
 # ---------------------------------------------------------------- 1. programs
-step "1. Programs"
+step "$(txt S0_1_room_1_programs "1. Programs")"
 missing_pkgs=""
 need() { command -v "$1" >/dev/null 2>&1 || missing_pkgs="$missing_pkgs $2"; }
 need python3 python3
@@ -200,49 +182,49 @@ need pw-dump pipewire-bin
 if command -v python3 >/dev/null 2>&1 && ! python3 -c "import venv, ensurepip" >/dev/null 2>&1; then missing_pkgs="$missing_pkgs python3-venv"; fi
 missing_pkgs=$(printf '%s\n' $missing_pkgs | sort -u | tr '\n' ' ' | sed 's/ *$//')
 if [ -z "$missing_pkgs" ]; then
-  note "All programs are there."
+  note "$(txt S0_1_room_all_programs_there "All programs are there.")"
 elif [ "$INSTALL_PACKAGES" = yes ] && command -v apt-get >/dev/null 2>&1; then
   # Another package program can hold the package lock (the daily update of the box, or a
   # second install). apt-get waits for it: ROOM_APT_LOCK_SECONDS, default 300. A box that
   # updates itself holds the lock for some minutes at most; a longer wait is set by the variable.
   apt_wait="${ROOM_APT_LOCK_SECONDS:-300}"
   case "$apt_wait" in ''|*[!0-9]*) apt_wait=300 ;; esac
-  note "Installing: $missing_pkgs (waits at most $apt_wait seconds when another package program runs)"
+  note "$(txt S0_1_room_installing_waits_at_most "Installing: {PACKAGES} (waits at most {SECONDS} seconds when another package program runs)" '{PACKAGES}' "$missing_pkgs" '{SECONDS}' "$apt_wait")"
   apt_log=$(mktemp 2>/dev/null || echo "/tmp/room-headless-apt.$$")
   # shellcheck disable=SC2086
   if as_root env DEBIAN_FRONTEND=noninteractive apt-get -o "DPkg::Lock::Timeout=$apt_wait" install -y $missing_pkgs >"$apt_log" 2>&1; then
-    note "Installed."
+    note "$(txt S0_1_room_installed "Installed.")"
   else
     # The real words of apt-get: its error lines, or its last lines when it gave no error line.
     apt_err=$(grep -E '^(E|W):' "$apt_log" 2>/dev/null | head -n 8)
     [ -n "$apt_err" ] || apt_err=$(tail -n 8 "$apt_log" 2>/dev/null)
-    note "apt-get said:"
+    note "$(txt S0_1_room_apt_get_said "apt-get said:")"
     printf '%s\n' "$apt_err" | while IFS= read -r line; do [ -n "$line" ] && note "  $line"; done
     case "$apt_err" in
       *"Could not get lock"*|*"Unable to acquire"*|*"is held by process"*)
-        not_done "the programs $missing_pkgs could not be installed: another package program held the package lock for more than $apt_wait seconds. Wait until it ends, then install them: sudo apt-get install $missing_pkgs" ;;
+        not_done "$(txt S0_1_room_programs_could_not_installed "the programs {PACKAGES} could not be installed: another package program held the package lock for more than {SECONDS} seconds. Wait until it ends, then install them: sudo apt-get install {PACKAGES}" '{PACKAGES}' "$missing_pkgs" '{SECONDS}' "$apt_wait")" ;;
       *)
-        not_done "the programs $missing_pkgs could not be installed. apt-get said why in the lines above. Install them: sudo apt-get install $missing_pkgs" ;;
+        not_done "$(txt S0_1_room_programs_could_not_installed_apt "the programs {PACKAGES} could not be installed. apt-get said why in the lines above. Install them: sudo apt-get install {PACKAGES}" '{PACKAGES}' "$missing_pkgs")" ;;
     esac
   fi
   rm -f "$apt_log"
 else
-  not_done "these programs are absent: $missing_pkgs. Install them with the package program of this box."
+  not_done "$(txt S0_1_room_these_programs_absent_install "these programs are absent: {PACKAGES}. Install them with the package program of this box." '{PACKAGES}' "$missing_pkgs")"
 fi
 
 # ---------------------------------------------------------------- 2. linger
-step "2. Services of $USER_NAME run with nobody signed in (linger)"
+step "$(txt S0_1_room_2_services_run_with "2. Services of {USER_NAME} run with nobody signed in (linger)" '{USER_NAME}' "$USER_NAME")"
 linger=$(loginctl show-user "$USER_NAME" --property=Linger --value 2>/dev/null || true)
 if [ "$linger" = yes ]; then
-  note "Linger is already on."
+  note "$(txt S0_1_room_linger_already_on "Linger is already on.")"
 elif as_root loginctl enable-linger "$USER_NAME"; then
-  note "Linger is on."
+  note "$(txt S0_1_room_linger_on "Linger is on.")"
 else
-  not_done "linger could not be turned on. Run: sudo loginctl enable-linger $USER_NAME"
+  not_done "$(txt S0_1_room_linger_could_not_turned "linger could not be turned on. Run: sudo loginctl enable-linger {USER_NAME}" '{USER_NAME}' "$USER_NAME")"
 fi
 i=0
 while [ ! -d "$RUNTIME" ] && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
-[ -d "$RUNTIME" ] || not_done "the session of $USER_NAME did not start ($RUNTIME is absent). Restart the box, then run this script again."
+[ -d "$RUNTIME" ] || not_done "$(txt S0_1_room_session_did_not_start "the session of {USER_NAME} did not start ({RUNTIME} is absent). Restart the box, then run this script again." '{USER_NAME}' "$USER_NAME" '{RUNTIME}' "$RUNTIME")"
 
 # ---------------------------------------------------------------- the realtime service (rtkit)
 # Each sound program asks rtkit for realtime priority when it starts, and waits up to 25 seconds for
@@ -269,14 +251,14 @@ LimitNOFILE=50"
   if [ -z "$rtkit_exec" ]; then
     :
   elif [ "$(cat "$RTKIT_FILE" 2>/dev/null)" = "$rtkit_text" ]; then
-    note "The realtime service of the sound is set for a box with containers."
+    note "$(txt S0_1_room_realtime_service_sound_set "The realtime service of the sound is set for a box with containers.")"
   elif as_root mkdir -p "$RTKIT_DIR" \
     && as_root sh -c 'printf "%s\n" "$1" > "$2" && chmod 644 "$2"' _ "$rtkit_text" "$RTKIT_FILE" \
     && as_root systemctl daemon-reload && as_root systemctl reset-failed rtkit-daemon.service \
     && as_root systemctl restart rtkit-daemon.service; then
-    note "The realtime service of the sound (rtkit) is set for a box with containers and started."
+    note "$(txt S0_1_room_realtime_service_sound_rtkit "The realtime service of the sound (rtkit) is set for a box with containers and started.")"
   else
-    not_done "the realtime service of the sound (rtkit) did not start, so a sound command can wait up to 25 seconds. Look at: sudo systemctl status rtkit-daemon.service"
+    not_done "$(txt S0_1_room_realtime_service_sound_rtkit_did "the realtime service of the sound (rtkit) did not start, so a sound command can wait up to 25 seconds. Look at: sudo systemctl status rtkit-daemon.service")"
   fi
 fi
 
@@ -381,7 +363,7 @@ settle() {
 }
 
 # ---------------------------------------------------------------- 3. sound session
-step "3. Sound session of $USER_NAME (PipeWire, pipewire-pulse, WirePlumber)"
+step "$(txt S0_1_room_3_sound_session_pipewire "3. Sound session of {USER_NAME} (PipeWire, pipewire-pulse, WirePlumber)" '{USER_NAME}' "$USER_NAME")"
 for u in pipewire.socket pipewire-pulse.socket wireplumber.service; do
   run_unit "$u"
 done
@@ -630,7 +612,7 @@ sound_output() {
 }
 
 # ---------------------------------------------------------------- 4. microphone and speaker
-step "4. Microphone, speaker and sound output"
+step "$(txt S0_1_room_4_microphone_speaker_and "4. Microphone, speaker and sound output")"
 mic_found=""; speaker_found=""
 for f in "$SND_DIR"/pcmC*D*c; do [ -e "$f" ] && mic_found="$f"; done
 for f in "$SND_DIR"/pcmC*D*p; do [ -e "$f" ] && speaker_found="$f"; done
@@ -641,54 +623,54 @@ if [ -n "${ROOM_MIC:-}" ]; then
   if command -v pw-dump >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1 && read_sound; then
     if sound_helper sources "$SOUND_DUMP" | tr -d '\r' | grep -Fxq "$ROOM_MIC"; then
       mic_found="$ROOM_MIC"
-      note "The microphone $ROOM_MIC is there."
+      note "$(txt S0_1_room_microphone_there "The microphone {ROOM_MIC} is there." '{ROOM_MIC}' "$ROOM_MIC")"
     else
       mic_found=""
-      not_done "the microphone $ROOM_MIC is not in the sound session. Plug it in, or check the name: wpctl status"
+      not_done "$(txt S0_1_room_microphone_not_in_sound "the microphone {ROOM_MIC} is not in the sound session. Plug it in, or check the name: wpctl status" '{ROOM_MIC}' "$ROOM_MIC")"
     fi
   elif command -v pactl >/dev/null 2>&1; then
     if as_user env PULSE_SERVER="unix:$RUNTIME/pulse/native" pactl list short sources 2>/dev/null | cut -f2 | grep -Fxq "$ROOM_MIC"; then
       # A Bluetooth or network microphone has no capture device in the sound device folder. The sound session is enough.
       mic_found="$ROOM_MIC"
-      note "The microphone $ROOM_MIC is there."
+      note "$(txt S0_1_room_microphone_there "The microphone {ROOM_MIC} is there." '{ROOM_MIC}' "$ROOM_MIC")"
     else
       mic_found=""
-      not_done "the microphone $ROOM_MIC is not in the sound session. Plug it in, or check the name: pactl list short sources"
+      not_done "$(txt S0_1_room_microphone_not_in_sound_session "the microphone {ROOM_MIC} is not in the sound session. Plug it in, or check the name: pactl list short sources" '{ROOM_MIC}' "$ROOM_MIC")"
     fi
   else
-    note "pw-dump and pactl are absent, so the name $ROOM_MIC is not checked. A sound input device is checked instead."
+    note "$(txt S0_1_room_pw_dump_and_pactl "pw-dump and pactl are absent, so the name {ROOM_MIC} is not checked. A sound input device is checked instead." '{ROOM_MIC}' "$ROOM_MIC")"
   fi
 fi
 if [ -z "$mic_found" ]; then
-  case "$NOT_DONE" in *"the microphone"*) ;; *) not_done "no microphone found in $SND_DIR. Plug in a USB microphone, then run this script again." ;; esac
+  case "$NOT_DONE" in *"the microphone"*) ;; *) not_done "$(txt S0_1_room_no_microphone_found_in "no microphone found in {SND_DIR}. Plug in a USB microphone, then run this script again." '{SND_DIR}' "$SND_DIR")" ;; esac
 else
-  note "A microphone is there."
+  note "$(txt S0_1_room_microphone_there_2 "A microphone is there.")"
 fi
-if [ -z "$speaker_found" ]; then not_done "no speaker found in $SND_DIR. Connect the TV or a speaker, then run this script again."
-else note "A speaker is there."
+if [ -z "$speaker_found" ]; then not_done "$(txt S0_1_room_no_speaker_found_in "no speaker found in {SND_DIR}. Connect the TV or a speaker, then run this script again." '{SND_DIR}' "$SND_DIR")"
+else note "$(txt S0_1_room_speaker_there "A speaker is there.")"
 fi
 sound_output
 rm -f "$SOUND_DUMP" "$SOUND_DUMP.plan"
 
 # ---------------------------------------------------------------- 5. Python environment
-step "5. Python environment of the voice loop ($VENV)"
+step "$(txt S0_1_room_5_python_environment_voice "5. Python environment of the voice loop ({VENV})" '{VENV}' "$VENV")"
 # With ROOM_SPEECH=node the requirements are requirements-satellite.txt: the wake word package only.
 req_sum=$(cksum < "$REQ_FILE" | cut -d' ' -f1-2)
 stamp="$VENV/.statecraft-requirements"
 if [ -x "$VENV/bin/python" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$req_sum" ]; then
-  note "Already made, with the current requirements."
+  note "$(txt S0_1_room_already_made_with_current "Already made, with the current requirements.")"
 elif ! command -v python3 >/dev/null 2>&1; then
-  not_done "the Python environment was not made: python3 is absent."
+  not_done "$(txt S0_1_room_python_environment_was_not "the Python environment was not made: python3 is absent.")"
 elif as_user python3 -m venv "$VENV" \
      && as_user "$VENV/bin/pip" install --no-cache-dir -q -r "$REQ_FILE" \
      && printf '%s\n' "$req_sum" | as_user sh -c 'cat > "$1"' _ "$stamp"; then
-  note "Made, and the requirements are installed ($(basename "$REQ_FILE"))."
+  note "$(txt S0_1_room_made_and_requirements_installed "Made, and the requirements are installed ({FILE})." '{FILE}' "$(basename "$REQ_FILE")")"
 else
-  not_done "the Python environment could not be made. Run as $USER_NAME: python3 -m venv $VENV && $VENV/bin/pip install -r $REQ_FILE"
+  not_done "$(txt S0_1_room_python_environment_could_not "the Python environment could not be made. Run as {USER_NAME}: python3 -m venv {VENV} && {VENV}/bin/pip install -r {REQ_FILE}" '{USER_NAME}' "$USER_NAME" '{VENV}' "$VENV" '{REQ_FILE}' "$REQ_FILE")"
 fi
 
 # ---------------------------------------------------------------- 6. user services
-step "6. Voice and device control services of $USER_NAME"
+step "$(txt S0_1_room_6_voice_and_device "6. Voice and device control services of {USER_NAME}" '{USER_NAME}' "$USER_NAME")"
 # fill: the text of a unit with the paths of this box in place of the paths in the code folder.
 fill() {
   sed -e "s#%h/statecraft-voice/venv#$VENV#g" -e "s#%h/statecraft-voice/app#$APP_DIR#g" -e "s#%h#$HOME_DIR#g" "$1"
@@ -699,19 +681,19 @@ changed=0; CHANGED_UNITS=""
 write_text() {
   _wt_text="$4"
   if [ -f "$1" ] && [ "$(cat "$1")" = "$_wt_text" ]; then
-    note "$2 is up to date."
+    note "$(txt S0_1_room_up_date "{NAME} is up to date." '{NAME}' "$2")"
     return 0
   fi
   if as_user mkdir -p "$(dirname "$1")" && printf '%s\n' "$_wt_text" | as_user sh -c 'cat > "$1"' _ "$1"; then
-    note "$2 written: $1"
+    note "$(txt S0_1_room_written "{NAME} written: {NAME_2}" '{NAME}' "$2" '{NAME_2}' "$1")"
     changed=1; CHANGED_UNITS="$CHANGED_UNITS $3"
   else
-    not_done "$2 could not be written to $(dirname "$1")."
+    not_done "$(txt S0_1_room_could_not_written "{NAME} could not be written to {FOLDER}." '{NAME}' "$2" '{FOLDER}' "$(dirname "$1")")"
     return 1
   fi
 }
 write_unit() {
-  [ -f "$1" ] || { not_done "the unit $1 is absent in the code folder."; return 1; }
+  [ -f "$1" ] || { not_done "$(txt S0_1_room_unit_absent_in_code "the unit {NAME} is absent in the code folder." '{NAME}' "$1")"; return 1; }
   write_text "$UNIT_DIR/$(basename "$1")" "$(basename "$1")" "$(basename "$1")" "# Written by scripts/install/room-headless.sh for $USER_NAME. Run the script again after a move of the code folder.
 $(fill "$1")"
 }
@@ -750,7 +732,7 @@ if [ "$voice_ok" = 1 ] && [ "$SPEECH" = node ]; then
   if settings_text=$(python3 -c "$SETTINGS_PY" "$SETTINGS_FILE" "$NODE_URL" "$VOICE_MODE" 2>/dev/null | tr -d '\r') && [ -n "$settings_text" ]; then
     write_text "$SETTINGS_FILE" "settings.json (mode satellite, node $NODE_URL)" statecraft-voice.service "$settings_text" || voice_ok=0
   else
-    not_done "the voice settings could not be made: python3 did not run. Set \"mode\": \"satellite\" and \"api_url\": \"$NODE_URL/api/v1/assistant/voice\" in $SETTINGS_FILE"
+    not_done "$(txt S0_1_room_voice_settings_could_not "the voice settings could not be made: python3 did not run. Set \"mode\": \"satellite\" and \"api_url\": \"{NODE_URL}/api/v1/assistant/voice\" in {SETTINGS_FILE}" '{NODE_URL}' "$NODE_URL" '{SETTINGS_FILE}' "$SETTINGS_FILE")"
     voice_ok=0
   fi
 fi
@@ -782,15 +764,15 @@ if [ "$voice_ok" = 1 ]; then
            || not_done "$(txt S0_1_room_unit_no_enable "{UNIT} could not be turned on. Run as {USER}: systemctl --user enable --now {UNIT}" '{UNIT}' statecraft-voice.service '{USER}' "$USER_NAME")" ;;
     esac
     note "$(txt S0_1_room_voice_waits "statecraft-voice.service is turned on. It starts when the box is paired.")"
-    later "pair the voice with a person: cd $VOICE_DIR && $VENV/bin/python -m statecraft_voice.pair \"Living room\". Type the code on the node under Settings, Apps and devices, and allow Voice. Then: systemctl --user start statecraft-voice"
+    later "$(txt S0_1_room_pair_voice_with_person "pair the voice with a person: cd {VOICE_DIR} && {VENV}/bin/python -m statecraft_voice.pair \"Living room\". Type the code on the node under Settings, Apps and devices, and allow Voice. Then: systemctl --user start statecraft-voice" '{VOICE_DIR}' "$VOICE_DIR" '{VENV}' "$VENV")"
     # A screen paired in its browser keeps its key in the browser, where the voice loop cannot read it.
-    [ "$SPEECH" != node ] || later "the voice needs its own pairing, also when the screen of this box is paired: the code above asks the node at $NODE_URL"
+    [ "$SPEECH" != node ] || later "$(txt S0_1_room_voice_needs_its_own "the voice needs its own pairing, also when the screen of this box is paired: the code above asks the node at {NODE_URL}" '{NODE_URL}' "$NODE_URL")"
   fi
 fi
 settle
 
 # ---------------------------------------------------------------- 7. speech services
-step "7. Speech to text and speech output (docker-compose.voice-assistant.yml)"
+step "$(txt S0_1_room_7_speech_text_and "7. Speech to text and speech output (docker-compose.voice-assistant.yml)")"
 ENV_FILE="$APP_DIR/.env"
 # NODE_PY URL: the status of one call to the node with no key: a number, or "none" when the node did not answer.
 NODE_PY='import sys, urllib.request, urllib.error
@@ -805,23 +787,23 @@ except Exception:
 if [ "$SPEECH" = node ]; then
   # No speech service and no change to .env on this box. The node does speech to text and speech output
   # behind its own calls (/api/v1/assistant/satellite), which take only the key of a paired voice device.
-  note "No speech service is installed on this box: the node at $NODE_URL does speech to text and speech output."
+  note "$(txt S0_1_room_no_speech_service_installed "No speech service is installed on this box: the node at {NODE_URL} does speech to text and speech output." '{NODE_URL}' "$NODE_URL")"
   node_status=$(python3 -c "$NODE_PY" "$NODE_URL/api/v1/assistant/satellite/hello" 2>/dev/null | tr -d '\r')
   case "$node_status" in
-    401|403) note "The node answers its voice calls and asks for the key of a paired device." ;;
-    200) note "The node answers its voice calls." ;;
-    404) not_done "the node at $NODE_URL has no voice calls for a small box (answer 404). Update the node." ;;
-    none|"") not_done "the node at $NODE_URL did not answer. Check that the node runs and that this box reaches it, then run this script again." ;;
-    *) not_done "the node at $NODE_URL answered $node_status to its voice call. Check the node." ;;
+    401|403) note "$(txt S0_1_room_node_answers_its_voice "The node answers its voice calls and asks for the key of a paired device.")" ;;
+    200) note "$(txt S0_1_room_node_answers_its_voice_calls "The node answers its voice calls.")" ;;
+    404) not_done "$(txt S0_1_room_node_at_has_no "the node at {NODE_URL} has no voice calls for a small box (answer 404). Update the node." '{NODE_URL}' "$NODE_URL")" ;;
+    none|"") not_done "$(txt S0_1_room_node_at_did_not "the node at {NODE_URL} did not answer. Check that the node runs and that this box reaches it, then run this script again." '{NODE_URL}' "$NODE_URL")" ;;
+    *) not_done "$(txt S0_1_room_node_at_answered_its "the node at {NODE_URL} answered {STATUS} to its voice call. Check the node." '{NODE_URL}' "$NODE_URL" '{STATUS}' "$node_status")" ;;
   esac
 elif [ "${ROOM_NO_DOCKER:-0}" = 1 ]; then
-  note "Skipped (ROOM_NO_DOCKER=1)."
+  note "$(txt S0_1_room_skipped_room_no_docker "Skipped (ROOM_NO_DOCKER=1).")"
 elif [ ! -f "$ENV_FILE" ]; then
-  not_done "there is no .env in $APP_DIR. Run ./get-started.sh first."
+  not_done "$(txt S0_1_room_there_no_env_in "there is no .env in {APP_DIR}. Run ./get-started.sh first." '{APP_DIR}' "$APP_DIR")"
 else
   cfile=$(grep -E '^[[:space:]]*COMPOSE_FILE=' "$ENV_FILE" | tail -n 1 | cut -d= -f2- | tr -d '"' | tr -d "'" | tr -d '\r')
   case ":$cfile:" in
-    *:docker-compose.voice-assistant.yml:*) note "COMPOSE_FILE already holds docker-compose.voice-assistant.yml." ;;
+    *:docker-compose.voice-assistant.yml:*) note "$(txt S0_1_room_compose_file_already_holds "COMPOSE_FILE already holds docker-compose.voice-assistant.yml.")" ;;
     *)
       if [ -z "$cfile" ]; then
         cfile="docker-compose.yml"
@@ -832,9 +814,9 @@ else
       awk -v v="$cfile" 'BEGIN{d=0} /^[[:space:]]*COMPOSE_FILE=/ {if(!d){print "COMPOSE_FILE="v; d=1}; next} {print} END{if(!d) print "COMPOSE_FILE="v}' "$ENV_FILE" > "$tmp"
       # The file is written in place, so its owner and its mode stay as they are.
       if { [ -w "$ENV_FILE" ] && cat "$tmp" > "$ENV_FILE"; } || as_root sh -c 'cat "$1" > "$2"' _ "$tmp" "$ENV_FILE"; then
-        note "COMPOSE_FILE is now $cfile"
+        note "$(txt S0_1_room_compose_file_now "COMPOSE_FILE is now {LIST}" '{LIST}' "$cfile")"
       else
-        not_done "COMPOSE_FILE in $ENV_FILE could not be changed. Set it to: $cfile"
+        not_done "$(txt S0_1_room_compose_file_in_could "COMPOSE_FILE in {ENV_FILE} could not be changed. Set it to: {LIST}" '{ENV_FILE}' "$ENV_FILE" '{LIST}' "$cfile")"
       fi
       rm -f "$tmp"
       ;;
@@ -847,18 +829,18 @@ else
     absent=""
     for s in whisper whisper-live piper; do case " $running " in *" $s "*) ;; *) absent="$absent $s" ;; esac; done
     if [ -z "$absent" ]; then
-      note "whisper, whisper-live and piper run."
+      note "$(txt S0_1_room_whisper_whisper_live_and "whisper, whisper-live and piper run.")"
     # shellcheck disable=SC2086
     elif dc up -d $absent >/dev/null 2>&1; then
-      note "Started:$absent. The models download once, on the first start."
+      note "$(txt S0_1_room_started_models_download_once "Started:{PARTS}. The models download once, on the first start." '{PARTS}' "$absent")"
     else
-      not_done "could not start$absent. Run in $APP_DIR: docker compose up -d$absent"
+      not_done "$(txt S0_1_room_could_not_start_run "could not start{PARTS}. Run in {APP_DIR}: docker compose up -d{PARTS}" '{PARTS}' "$absent" '{APP_DIR}' "$APP_DIR")"
     fi
   fi
 fi
 
 # ---------------------------------------------------------------- 8. assistant model
-step "8. Assistant model"
+step "$(txt S0_1_room_8_assistant_model "8. Assistant model")"
 # Only whether each value is set is read. No value is printed or kept.
 has_value() {
   [ -f "$ENV_FILE" ] || return 1
@@ -868,39 +850,39 @@ has_value() {
 # ASSISTANT_ENDPOINT and ASSISTANT_MODEL in .env. The key is not needed (a local model server has none).
 # This check reads .env only. It cannot see a model saved in the app.
 if [ "$SPEECH" = node ]; then
-  note "The node answers each request, so the assistant model is the one set on the node."
+  note "$(txt S0_1_room_node_answers_each_request "The node answers each request, so the assistant model is the one set on the node.")"
 elif has_value ASSISTANT_ENDPOINT && has_value ASSISTANT_MODEL; then
-  note "A model is set in .env, so the assistant answers with it. A model saved on the node settings page is used first."
+  note "$(txt S0_1_room_model_set_in_env "A model is set in .env, so the assistant answers with it. A model saved on the node settings page is used first.")"
 else
-  note "No model is set in .env (ASSISTANT_ENDPOINT and ASSISTANT_MODEL). This check cannot see a model saved on the node settings page. With no model in either place, the assistant answers by phrase only."
+  note "$(txt S0_1_room_no_model_set_in "No model is set in .env (ASSISTANT_ENDPOINT and ASSISTANT_MODEL). This check cannot see a model saved on the node settings page. With no model in either place, the assistant answers by phrase only.")"
 fi
 
 # ---------------------------------------------------------------- 9. the screen
-step "9. Screen and sound in one session"
+step "$(txt S0_1_room_9_screen_and_sound "9. Screen and sound in one session")"
 if [ -r "$KIOSK_CONF" ]; then
   kuser=$(sed -n 's/^[[:space:]]*KIOSK_USER[[:space:]]*=[[:space:]]*//p' "$KIOSK_CONF" | tail -n 1 | tr -d '\r"'"'"' ')
   [ -n "$kuser" ] || kuser=statecraft-kiosk
   if [ "$kuser" = "$USER_NAME" ]; then
-    note "The screen runs as $USER_NAME, so the screen and the voice share one sound session."
+    note "$(txt S0_1_room_screen_runs_as_so "The screen runs as {USER_NAME}, so the screen and the voice share one sound session." '{USER_NAME}' "$USER_NAME")"
   else
-    not_done "the screen runs as $kuser, not as $USER_NAME, so its sound is in another session. Set KIOSK_USER=$USER_NAME in $KIOSK_CONF, then run: sudo sh $APP_DIR/scripts/install-kiosk-display.sh"
+    not_done "$(txt S0_1_room_screen_runs_as_not "the screen runs as {SCREEN_USER}, not as {USER_NAME}, so its sound is in another session. Set KIOSK_USER={USER_NAME} in {KIOSK_CONF}, then run: sudo sh {APP_DIR}/scripts/install-kiosk-display.sh" '{SCREEN_USER}' "$kuser" '{USER_NAME}' "$USER_NAME" '{KIOSK_CONF}' "$KIOSK_CONF" '{APP_DIR}' "$APP_DIR")"
   fi
 else
-  later "the screen: run  sudo KIOSK_YES=1 KIOSK_USER=$USER_NAME sh $APP_DIR/scripts/install-kiosk-display.sh  (it writes the screen settings from this box and asks nothing), then restart the box"
+  later "$(txt S0_1_room_screen_run_sudo_kiosk "the screen: run  sudo KIOSK_YES=1 KIOSK_USER={USER_NAME} sh {APP_DIR}/scripts/install-kiosk-display.sh  (it writes the screen settings from this box and asks nothing), then restart the box" '{USER_NAME}' "$USER_NAME" '{APP_DIR}' "$APP_DIR")"
 fi
 
 # ---------------------------------------------------------------- the end
 say ""
-step "Finished."
+step "$(txt S0_1_room_finished "Finished.")"
 if [ -n "$LATER" ]; then
-  say "Steps for a person:$LATER"
+  say "$(txt S0_1_room_steps_for_person "Steps for a person:{STEPS}" '{STEPS}' "$LATER")"
 fi
-say "Check it: note the time (date '+%Y-%m-%d %H:%M:%S'), say the wake word and one request, then run:"
+say "$(txt S0_1_room_check_note_time_date "Check it: note the time (date '+%Y-%m-%d %H:%M:%S'), say the wake word and one request, then run:")"
 say "  sh $APP_DIR/scripts/ops/room_proof.sh --user $USER_NAME --since '<that time>'"
 say "$(txt S0_1_room_proof_feed "Or let the box say the wake phrase itself, with no person in the room:  sh {APP_DIR}/scripts/ops/room_proof.sh --feed --user {USER}" '{APP_DIR}' "$APP_DIR" '{USER}' "$USER_NAME")"
 if [ -n "$NOT_DONE" ]; then
-  say "Could not do:$NOT_DONE"
+  say "$(txt S0_1_room_could_not_do "Could not do:{STEPS}" '{STEPS}' "$NOT_DONE")"
   exit 1
 fi
-say "Every step is done."
+say "$(txt S0_1_room_every_step_done "Every step is done.")"
 exit 0

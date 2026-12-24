@@ -39,6 +39,13 @@ mkdir -p "$STATE"
 LOG="$STATE/firstboot.log"
 T0=$(date +%s)
 
+# The words of this script ride with it: setup_txt.sh and the setup_text files, in the language the
+# maker of the stick chose (the line CGA_SETUP_LANG of usb.conf; none = English).
+SETUP_TXT_DIR="$PAYLOAD"; SETUP_TXT_ENV="$PAYLOAD/usb.conf"
+# shellcheck source=scripts/install/setup_txt.sh
+if [ -f "$PAYLOAD/setup_txt.sh" ]; then . "$PAYLOAD/setup_txt.sh"; else _txt_lang=""; txt() { printf '%s' "$2"; }; fi
+[ -z "$_txt_lang" ] || export CGA_SETUP_LANG="$_txt_lang"
+
 ACCOUNT=statecraft
 APP_DIR=/srv/statecraft/app
 SUDO_MODE=firstboot
@@ -66,14 +73,14 @@ say() {
   printf '%s\n' "$line" >> "$LOG"
   printf '%s\n' "$line"
 }
-elapsed() { echo "$(( ($(date +%s) - T0) / 60 )) min"; }
+elapsed() { txt S0_1_minutes "{N} min" '{N}' "$(( ($(date +%s) - T0) / 60 ))"; }
 # A stop line stays on the first screen: the login line that follows prints this file.
 ISSUE="$ROOT/etc/issue.d/statecraft.issue"
 rm -f "$ISSUE" 2>/dev/null
-stop_screen() { mkdir -p "$ROOT/etc/issue.d" && printf '\nStatecraft stopped: %s\n%s\n\n' "$1" "$2" > "$ISSUE"; }
+stop_screen() { mkdir -p "$ROOT/etc/issue.d" && printf '\n%s\n%s\n\n' "$(txt S0_1_stopped_screen "Statecraft stopped: {REASON}" '{REASON}' "$1")" "$2" > "$ISSUE"; }
 stop() {
-  local next="The box runs this again at its next start and goes on after the last finished step. The log: $LOG"
-  say "STOPPED: $2"; say "$next"; stop_screen "$2" "$next"; exit "$1"
+  local next; next="$(txt S0_1_usb_next_start "The box runs this again at its next start and goes on after the last finished step. The log: {LOG}" '{LOG}' "$LOG")"
+  say "$(txt S0_1_stopped "STOPPED: {REASON}" '{REASON}' "$2")"; say "$next"; stop_screen "$2" "$next"; exit "$1"
 }
 done_mark() { [ -f "$STATE/$1.done" ]; }
 mark() { : > "$STATE/$1.done"; }
@@ -88,8 +95,8 @@ apt_local() {
 sudo_off() { [ "$SUDO_MODE" = keep ] || rm -f "$SUDOERS"; }
 trap sudo_off EXIT
 
-if [ -f "$STATE/done" ]; then say "The first start of this box is finished. Nothing to do."; exit 0; fi
-[ -d "$PAYLOAD" ] || stop 2 "the files of the stick are not at $PAYLOAD"
+if [ -f "$STATE/done" ]; then say "$(txt S0_1_usb_first_start_box_finished "The first start of this box is finished. Nothing to do.")"; exit 0; fi
+[ -d "$PAYLOAD" ] || stop 2 "$(txt S0_1_usb_files_stick_not_at "the files of the stick are not at {FOLDER}" '{FOLDER}' "$PAYLOAD")"
 
 # The install kind: full, or light on a PC with too little memory for the full set. It is chosen one
 # time and kept. A stick with no light install gives the full install, which says so when it does
@@ -102,45 +109,45 @@ elif [ -n "$LIGHT_VERSION" ] && [ -f "$PAYLOAD/light_lib.sh" ]; then
 fi
 [ "$KIND" = light ] || KIND=full
 printf '%s\n' "$KIND" > "$STATE/kind"
-if [ "$KIND" = light ]; then say "This PC gets the light install: your own tools and your household. The full install needs more memory."; fi
+if [ "$KIND" = light ]; then say "$(txt S0_1_usb_pc_gets_light_install "This PC gets the light install: your own tools and your household. The full install needs more memory.")"; fi
 # wanted FILE: does this install kind start an image of this file? The third column of images.list
 # says full, light or both. A list with two columns (an older stick) is for the full install.
 wanted() { awk -F'\t' -v f="$1" -v k="$KIND" '$1 == f { s = ($3 == "" ? "full" : $3); if (s == k || s == "both") y = 1 } END { exit !y }' "$PAYLOAD/images/images.list"; }
 
 # -- 1 check ------------------------------------------------------------------------------------
 if ! done_mark check; then
-  [ -f "$PAYLOAD/PAYLOAD.sha256" ] || stop 5 "the checksum list PAYLOAD.sha256 is missing"
+  [ -f "$PAYLOAD/PAYLOAD.sha256" ] || stop 5 "$(txt S0_1_usb_checksum_list_payload_sha256 "the checksum list PAYLOAD.sha256 is missing")"
   total=$(grep -c . "$PAYLOAD/PAYLOAD.sha256")
-  say "[1/$STEPS] Checking the $total files of the stick"
+  say "[1/$STEPS] $(txt S0_1_usb_checking_files_stick "Checking the {TOTAL} files of the stick" '{TOTAL}' "$total")"
   n=0
   while read -r want name <&3; do
     [ -n "$want" ] || continue
     name="${name#\*}"
     n=$((n + 1))
-    case "$name" in /*|*..*) stop 5 "a file name of the checksum list is not plain: file $n" ;; esac
-    [ -f "$PAYLOAD/$name" ] || stop 5 "a file of the stick is missing: $name"
+    case "$name" in /*|*..*) stop 5 "$(txt S0_1_usb_file_name_checksum_list "a file name of the checksum list is not plain: file {N}" '{N}' "$n")" ;; esac
+    [ -f "$PAYLOAD/$name" ] || stop 5 "$(txt S0_1_usb_file_stick_missing "a file of the stick is missing: {NAME}" '{NAME}' "$name")"
     got=$(sha256sum "$PAYLOAD/$name" | cut -d' ' -f1)
-    [ "$got" = "$want" ] || stop 5 "a file of the stick changed: $name"
-    say "[1/$STEPS] checked $n of $total: $name ($(elapsed))"
+    [ "$got" = "$want" ] || stop 5 "$(txt S0_1_usb_file_stick_changed "a file of the stick changed: {NAME}" '{NAME}' "$name")"
+    say "[1/$STEPS] $(txt S0_1_usb_checked "checked {N} of {TOTAL}: {NAME}" '{N}' "$n" '{TOTAL}' "$total" '{NAME}' "$name") ($(elapsed))"
   done 3< "$PAYLOAD/PAYLOAD.sha256"
   mark check
 fi
 
 # -- 2 packages ---------------------------------------------------------------------------------
 if ! done_mark packages; then
-  say "[2/$STEPS] Installing the programs of the stick (Docker and the screen programs). No network is used. ($(elapsed))"
+  say "[2/$STEPS] $(txt S0_1_usb_installing_programs_stick_docker "Installing the programs of the stick (Docker and the screen programs). No network is used.") ($(elapsed))"
   mkdir -p "$(dirname "$APT_LIST")"
   printf 'deb [trusted=yes] file:%s ./\n' "/opt/statecraft-usb/debs" > "$APT_LIST"
   pkgs=$(grep -Ev '^[[:space:]]*(#|$)' "$PAYLOAD/packages.list" | tr -d '\r' | tr '\n' ' ')
-  apt_local update || stop 3 "the package list of the stick could not be read"
+  apt_local update || stop 3 "$(txt S0_1_usb_package_list_stick_could "the package list of the stick could not be read")"
   # A PC that lost its power in the middle of this step has packages that are half set up, and the
   # package program refuses every install until they are finished (virtual PC, 2026-12-22).
   dpkg --force-confdef --force-confold --configure -a >> "$LOG" 2>&1 || true
   apt_local install -y --no-install-recommends --fix-broken >> "$LOG" 2>&1 || true
   # shellcheck disable=SC2086
-  apt_local install -y --no-install-recommends $pkgs || stop 3 "the programs of the stick could not be installed"
-  systemctl enable --now docker || stop 3 "Docker did not start"
-  usermod -aG docker "$ACCOUNT" || stop 3 "the account $ACCOUNT could not join the docker group"
+  apt_local install -y --no-install-recommends $pkgs || stop 3 "$(txt S0_1_usb_programs_stick_could_not "the programs of the stick could not be installed")"
+  systemctl enable --now docker || stop 3 "$(txt S0_1_usb_docker_did_not_start "Docker did not start")"
+  usermod -aG docker "$ACCOUNT" || stop 3 "$(txt S0_1_usb_account_could_not_join "the account {ACCOUNT} could not join the docker group" '{ACCOUNT}' "$ACCOUNT")"
   mark packages
 fi
 
@@ -156,8 +163,8 @@ if ! done_mark images; then
     wanted "$b" || { rm -f "$f"; continue; }
     n=$((n + 1))
     if done_mark "image-$b"; then continue; fi
-    say "[3/$STEPS] Loading container image $n of $total: $b ($(elapsed))"
-    docker load -i "$f" >> "$LOG" 2>&1 || stop 3 "the container image $b could not be loaded"
+    say "[3/$STEPS] $(txt S0_1_usb_loading_container_image "Loading container image {N} of {TOTAL}: {FILE}" '{N}' "$n" '{TOTAL}' "$total" '{FILE}' "$b") ($(elapsed))"
+    docker load -i "$f" >> "$LOG" 2>&1 || stop 3 "$(txt S0_1_usb_container_image_could_not "the container image {FILE} could not be loaded" '{FILE}' "$b")"
     mark "image-$b"
     rm -f "$f"
   done
@@ -166,10 +173,10 @@ fi
 
 # -- 4 code -------------------------------------------------------------------------------------
 if ! done_mark code; then
-  say "[4/$STEPS] Putting the Statecraft code in $APP_DIR ($(elapsed))"
+  say "[4/$STEPS] $(txt S0_1_usb_putting_statecraft_code_in "Putting the Statecraft code in {APP_DIR}" '{APP_DIR}' "$APP_DIR") ($(elapsed))"
   mkdir -p "$APP"
-  tar -xzf "$PAYLOAD/code/statecraft-code.tar.gz" -C "$APP" || stop 3 "the code could not be unpacked"
-  chown -R "$ACCOUNT:$ACCOUNT" "$APP" || stop 3 "the code folder could not be given to $ACCOUNT"
+  tar -xzf "$PAYLOAD/code/statecraft-code.tar.gz" -C "$APP" || stop 3 "$(txt S0_1_usb_code_could_not_unpacked "the code could not be unpacked")"
+  chown -R "$ACCOUNT:$ACCOUNT" "$APP" || stop 3 "$(txt S0_1_usb_code_folder_could_not "the code folder could not be given to {ACCOUNT}" '{ACCOUNT}' "$ACCOUNT")"
   mark code
 fi
 
@@ -183,7 +190,7 @@ if ! done_mark libraries; then
     if [ -n "$tool" ]; then
       docker volume create --label "com.docker.compose.project=$project" --label com.docker.compose.volume=vendor "${project}_vendor" >> "$LOG" 2>&1 \
         && docker run --rm --network none --entrypoint sh -v "${project}_vendor:/to" -v "$APP/vendor:/from:ro" "$tool" -c 'cp -a /from/. /to/' >> "$LOG" 2>&1 \
-        || stop 3 "the libraries could not be put in their volume"
+        || stop 3 "$(txt S0_1_usb_libraries_could_not_put "the libraries could not be put in their volume")"
     fi
   fi
   mark libraries
@@ -191,14 +198,14 @@ fi
 
 # -- 5 baseline ---------------------------------------------------------------------------------
 if ! done_mark baseline; then
-  say "[5/$STEPS] Putting the map baseline files in the baseline folder of the app ($(elapsed))"
+  say "[5/$STEPS] $(txt S0_1_usb_putting_map_baseline_files "Putting the map baseline files in the baseline folder of the app") ($(elapsed))"
   mkdir -p "$APP/storage/app/baseline"
   if [ -d "$PAYLOAD/baseline/out" ]; then
-    [ ! -e "$APP/storage/app/baseline/out" ] || stop 3 "the baseline folder of the app already holds files"
-    mv "$PAYLOAD/baseline/out" "$APP/storage/app/baseline/out" || stop 3 "the map baseline files could not be moved"
+    [ ! -e "$APP/storage/app/baseline/out" ] || stop 3 "$(txt S0_1_usb_baseline_folder_app_already "the baseline folder of the app already holds files")"
+    mv "$PAYLOAD/baseline/out" "$APP/storage/app/baseline/out" || stop 3 "$(txt S0_1_usb_map_baseline_files_could "the map baseline files could not be moved")"
   fi
-  [ -f "$APP/storage/app/baseline/out/MANIFEST.tsv" ] || stop 3 "the map baseline has no manifest"
-  chown -R "$ACCOUNT:$ACCOUNT" "$APP/storage/app/baseline" || stop 3 "the baseline folder could not be given to $ACCOUNT"
+  [ -f "$APP/storage/app/baseline/out/MANIFEST.tsv" ] || stop 3 "$(txt S0_1_usb_map_baseline_has_no "the map baseline has no manifest")"
+  chown -R "$ACCOUNT:$ACCOUNT" "$APP/storage/app/baseline" || stop 3 "$(txt S0_1_usb_baseline_folder_could_not "the baseline folder could not be given to {ACCOUNT}" '{ACCOUNT}' "$ACCOUNT")"
   mark baseline
 fi
 
@@ -209,13 +216,13 @@ chmod 440 "$SUDOERS"
 
 # -- 6 start ------------------------------------------------------------------------------------
 if ! done_mark start; then
-  say "[6/$STEPS] Starting every part of Statecraft (the first start of the containers takes some minutes) ($(elapsed))"
+  say "[6/$STEPS] $(txt S0_1_usb_starting_every_part_statecraft "Starting every part of Statecraft (the first start of the containers takes some minutes)") ($(elapsed))"
   # The room voice needs programs of the network, so it waits for a run of get-started.sh with a
   # network. The screen opens in step 8, after the base is loaded.
   light=()
   [ "$KIND" != light ] || light=("CGA_OFFLINE=1" "CGA_VERSION=$LIGHT_VERSION" "CGA_RELEASE_BASE=file:///opt/statecraft-usb/release")
   as_account env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no ${light[@]+"${light[@]}"} bash get-started.sh --no-pull "--$KIND" >> "$LOG" 2>&1 \
-    || stop 3 "Statecraft did not start. The lines of get-started.sh are in the log"
+    || stop 3 "$(txt S0_1_usb_statecraft_did_not_start "Statecraft did not start. The lines of get-started.sh are in the log")"
   mark start
 fi
 
@@ -228,11 +235,11 @@ if ! done_mark map; then
   # After a power cut this step runs while the app still starts. It waits until the app gives an answer.
   waited=0
   while [ -z "$state" ] && [ "$waited" -lt 20 ]; do
-    [ "$waited" != 0 ] || say "[7/$STEPS] Waiting for Statecraft to start ($(elapsed))"
+    [ "$waited" != 0 ] || say "[7/$STEPS] $(txt S0_1_usb_waiting_for_statecraft_start "Waiting for Statecraft to start") ($(elapsed))"
     waited=$((waited + 1)); sleep "$POLL"; state="$(load_state)"
   done
   if [ "$state" != loaded ] && [ "$state" != loading ]; then
-    say "[7/$STEPS] Loading the base: the communities and the map data, $tables tables ($(elapsed))"
+    say "[7/$STEPS] $(txt S0_1_usb_loading_base_communities_and "Loading the base: the communities and the map data, {COUNT} tables" '{COUNT}' "$tables") ($(elapsed))"
     # After a power cut the database can start later than the app. The app then says that nothing runs, and
     # a moment later that the load of before the cut is there (virtual PC, 2026-12-23). So a refusal is
     # not the end: a load that goes on is followed, and the question is asked again for a while.
@@ -240,7 +247,7 @@ if ! done_mark map; then
     until as_account docker compose exec -T app php artisan baseline:fetch >> "$LOG" 2>&1; do
       state="$(load_state)"
       if [ "$state" = loaded ] || [ "$state" = loading ]; then break; fi
-      tries=$((tries + 1)); [ "$tries" -lt 10 ] || stop 4 "the load of the base did not start"
+      tries=$((tries + 1)); [ "$tries" -lt 10 ] || stop 4 "$(txt S0_1_usb_load_base_did_not "the load of the base did not start")"
       sleep "$POLL"
     done
   fi
@@ -249,45 +256,46 @@ if ! done_mark map; then
     state="$(load_state)"
     loaded=$(find "$marks" -maxdepth 1 -name '*.loaded' 2>/dev/null | wc -l | tr -d ' ')
     if [ "$loaded" != "$last" ] || [ "$state" = loaded ] || [ "$state" = failed ]; then
-      say "[7/$STEPS] base: $loaded of $tables tables loaded, state ${state:-unknown} ($(elapsed))"
+      say "[7/$STEPS] $(txt S0_1_usb_base_tables_loaded_state "base: {LOADED} of {COUNT} tables loaded, state {STATE}" '{LOADED}' "$loaded" '{COUNT}' "$tables" '{STATE}' "${state:-$(txt S0_1_usb_state_unknown "unknown")}") ($(elapsed))"
       last="$loaded"
     fi
     case "$state" in
       loaded) break ;;
-      failed) stop 4 "the load of the base failed. The lines of the load are in $APP_DIR/storage/app/baseline/load.log" ;;
+      failed) stop 4 "$(txt S0_1_usb_load_base_failed_lines "the load of the base failed. The lines of the load are in {APP_DIR}/storage/app/baseline/load.log" '{APP_DIR}' "$APP_DIR")" ;;
     esac
     sleep "$POLL"
   done
   # The load program wrote each table with the count of the manifest and the count it loaded.
-  [ -f "$marks/counts.tsv" ] || stop 4 "the load left no list of row counts"
+  [ -f "$marks/counts.tsv" ] || stop 4 "$(txt S0_1_usb_load_left_no_list "the load left no list of row counts")"
   differ=$(awk -F'\t' '$2 != $3 { n++ } END { print n + 0 }' "$marks/counts.tsv")
   checked=$(grep -c . "$marks/counts.tsv")
-  [ "$differ" = 0 ] || stop 4 "$differ tables hold a row count that differs from the manifest"
-  say "[7/$STEPS] base loaded: $checked tables, every row count equals the manifest ($(elapsed))"
+  [ "$differ" = 0 ] || stop 4 "$(txt S0_1_usb_tables_hold_row_count "{COUNT} tables hold a row count that differs from the manifest" '{COUNT}' "$differ")"
+  say "[7/$STEPS] $(txt S0_1_usb_base_loaded_tables_every "base loaded: {COUNT} tables, every row count equals the manifest" '{COUNT}' "$checked") ($(elapsed))"
   mark map
 fi
 
 # -- 8 screen -----------------------------------------------------------------------------------
 if ! done_mark screen; then
-  say "[8/$STEPS] Setting up the screen of the box ($(elapsed))"
-  KIOSK_YES=1 KIOSK_USER="$ACCOUNT" sh "$APP/scripts/install-kiosk-display.sh" >> "$LOG" 2>&1 || stop 3 "the screen could not be set up"
+  say "[8/$STEPS] $(txt S0_1_usb_setting_up_screen_box "Setting up the screen of the box") ($(elapsed))"
+  KIOSK_YES=1 KIOSK_USER="$ACCOUNT" sh "$APP/scripts/install-kiosk-display.sh" >> "$LOG" 2>&1 || stop 3 "$(txt S0_1_usb_screen_could_not_set "the screen could not be set up")"
   mark screen
 fi
 
 # -- 9 finish -----------------------------------------------------------------------------------
-say "[9/$STEPS] Finishing ($(elapsed))"
+say "[9/$STEPS] $(txt S0_1_usb_finishing "Finishing") ($(elapsed))"
 rm -f "$APT_LIST"
 if [ "$BOARD" = pi ]; then
   # Raspberry Pi OS has its own network service (DHCP on a cable) and its own package sources.
-  say "[9/$STEPS] The network and the package sources of Raspberry Pi OS stay as they are."
+  say "[9/$STEPS] $(txt S0_1_usb_network_and_package_sources "The network and the package sources of Raspberry Pi OS stay as they are.")"
 else
   mkdir -p "$ROOT/etc/systemd/network" "$ROOT/etc/apt"
   printf '[Match]\nName=en* eth*\n\n[Network]\nDHCP=yes\n' > "$ROOT/etc/systemd/network/80-statecraft-dhcp.network"
-  systemctl enable --now systemd-networkd >> "$LOG" 2>&1 || say "The network service did not start. Plug in a network cable and restart the box."
+  systemctl enable --now systemd-networkd >> "$LOG" 2>&1 || say "$(txt S0_1_usb_network_service_did_not "The network service did not start. Plug in a network cable and restart the box.")"
   printf 'deb http://deb.debian.org/debian trixie main non-free-firmware\ndeb http://deb.debian.org/debian trixie-updates main non-free-firmware\ndeb http://security.debian.org/debian-security trixie-security main non-free-firmware\n' > "$ROOT/etc/apt/sources.list"
 fi
 : > "$STATE/done"
 systemctl disable statecraft-firstboot.service >> "$LOG" 2>&1 || true
+ready="$(txt S0_1_usb_box_ready_screen_shows "This box is ready. The screen shows Statecraft.") ($(elapsed))"
 rm -rf "$PAYLOAD"
-say "This box is ready. The screen shows Statecraft. ($(elapsed))"
+say "$ready"
 exit 0

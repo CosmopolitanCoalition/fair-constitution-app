@@ -70,7 +70,7 @@ B="$T/build"; export STUB_LOG="$B/log"
 mkdir -p "$B/src/scripts/install" "$B/src/scripts/baseline" "$B/src/scripts/release" "$B/src/public/build" "$B/src/public/i18n" "$B/src/vendor" \
   "$B/src/storage/app/secret" "$B/src/kiosk" "$B/src/voice-assistant" "$B/src/device-control" "$B/base"
 cp -R "$USB" "$B/src/scripts/install/usb"; cp -R "$PI" "$B/src/scripts/install/pi"
-cp "$REPO/scripts/install/light_lib.sh" "$REPO/scripts/install/room-headless.sh" "$B/src/scripts/install/"
+cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$REPO/scripts/install/light_lib.sh" "$REPO/scripts/install/room-headless.sh" "$B/src/scripts/install/"
 cp "$REPO/scripts/baseline/load_baseline.sh" "$B/src/scripts/baseline/"
 cp "$REPO/scripts/release/build-local.sh" "$B/src/scripts/release/"
 cp "$REPO/scripts/install-kiosk-display.sh" "$REPO/scripts/kiosk-display.conf.example" "$B/src/scripts/"
@@ -168,7 +168,7 @@ assert_eq "a good run for the pi5 set ends well" "$rc" "0"
 [ "$rc" = 0 ] || tail -n 5 "$B/out.txt" >&2
 S5="$B/s5/statecraft"
 cp "$B/log" "$B/log.first"; cp "$B/out.txt" "$B/out.first"
-for f in firstboot.sh statecraft-firstboot.service packages.list usb.conf light_lib.sh PAYLOAD.sha256 code/statecraft-code.tar.gz images/images.list debs/Packages baseline/out/MANIFEST.tsv; do
+for f in firstboot.sh statecraft-firstboot.service packages.list usb.conf light_lib.sh setup_txt.sh setup_text.env PAYLOAD.sha256 code/statecraft-code.tar.gz images/images.list debs/Packages baseline/out/MANIFEST.tsv; do
   assert_file "the pi5 card holds $f" "$S5/$f"
 done
 assert_contains "the card is marked as a Raspberry Pi card" "$S5/usb.conf" "BOARD=pi"
@@ -244,7 +244,7 @@ build env "$GOOD" STUB_CARD="$C3" CGA_PI_SET=pi3 CGA_PI_STAGE="$B/s3" CGA_PI_OUT
 assert_eq "a good run for the pi3 set ends well" "$rc" "0"
 [ "$rc" = 0 ] || tail -n 5 "$B/out.txt" >&2
 S3="$B/s3/statecraft"
-for f in firstboot.sh statecraft-firstboot.service packages.list usb.conf PAYLOAD.sha256 code/statecraft-code.tar.gz debs/Packages wheels/pymicro_wakeword-2.5.0-py3-none-any.whl; do
+for f in firstboot.sh statecraft-firstboot.service packages.list usb.conf setup_txt.sh setup_text.env PAYLOAD.sha256 code/statecraft-code.tar.gz debs/Packages wheels/pymicro_wakeword-2.5.0-py3-none-any.whl; do
   assert_file "the pi3 card holds $f" "$S3/$f"
 done
 cmp -s "$S3/firstboot.sh" "$PI/firstboot-satellite.sh" && pass "the first start of the pi3 card is the satellite one" || fail "the first start of the pi3 card is not firstboot-satellite.sh"

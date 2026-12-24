@@ -25,6 +25,7 @@
 #   ./get-started.sh --light        (the light install for a small board: prebuilt image and interface, nothing built)
 #   ./get-started.sh --full         (the full install, even on a small host)
 #   ./get-started.sh --dry-run      (print the install choice and every step and download of the light install; change nothing)
+#   ./get-started.sh --lang=es      (the language of these lines; the first run also asks for it)
 #   ./get-started.sh --no-host-units    (do NOT install the two optional host services this run)
 #   ./get-started.sh --print-host-units (print the two optional host services and exit; change nothing)
 #
@@ -61,6 +62,7 @@ NO_HOST_UNITS="${CGA_NO_HOST_UNITS:-0}"
 HOST_UNITS=""
 INSTALL_KIND=""; DRY_RUN=0
 SHOW_MEM=0
+SETUP_LANG=""
 for a in "$@"; do
   case "$a" in
     --reconfigure) RECONFIGURE=1 ;;
@@ -75,6 +77,7 @@ for a in "$@"; do
     --dry-run)     DRY_RUN=1 ;;            # light-install lane
     --no-host-units)    NO_HOST_UNITS=1 ;;  # setup flow W-0771
     --print-host-units) HOST_UNITS=print ;; # setup flow W-0771
+    --lang=*)      SETUP_LANG="${a#--lang=}" ;; # the language of these lines, such as --lang=es
     --show-memory) SHOW_MEM=1 ;;            # setup flow wave V2: print the memory plan, change nothing
   esac
 done
@@ -89,10 +92,30 @@ fail() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 # filled in from the variables of the same names.
 # The file is read once into TXT_CACHE (txt_load, again after the code folder is found), so a line
 # costs no extra program start.
+# The language of the lines: --lang=<code>, CGA_SETUP_LANG (the shell or .env), or the answer of the
+# first run (choose_language). The lines of setup_text.<code>.env go in front of the English lines, so
+# a line with no translation is printed in English.
 TXT_CACHE=""
+SETUP_LANG="${SETUP_LANG:-${CGA_SETUP_LANG:-}}"
 txt_load() {
-  local f="${APP_DIR:-.}/scripts/install/setup_text.env"
-  if [ -f "$f" ]; then TXT_CACHE=$'\n'"$(tr -d '\r' < "$f")"$'\n'; fi
+  local dir="${APP_DIR:-.}/scripts/install" own=""
+  [ -f "$dir/setup_text.env" ] || return 0
+  if [ -z "$SETUP_LANG" ] && [ -f "${APP_DIR:-.}/.env" ]; then
+    SETUP_LANG="$(sed -n 's/^CGA_SETUP_LANG=\([A-Za-z-]*\).*/\1/p' "${APP_DIR:-.}/.env" | tail -n 1)"
+  fi
+  case "$SETUP_LANG" in
+    ""|en|*[!A-Za-z-]*) ;;
+    *) if lang_shown "$dir/setup_text.$SETUP_LANG.env"; then own="$(tr -d '\r' < "$dir/setup_text.$SETUP_LANG.env")"; fi
+       export CGA_SETUP_LANG="$SETUP_LANG" ;;
+  esac
+  TXT_CACHE=$'\n'"$own"$'\n'"$(tr -d '\r' < "$dir/setup_text.env")"$'\n'
+  return 0
+}
+# lang_shown FILE: the text file is there and this terminal can draw it. The plain console of Linux
+# (no desktop) draws only a part of the letters: a file that says "# console=no" is not used there.
+lang_shown() {
+  [ -f "$1" ] || return 1
+  if [ "${TERM:-}" = linux ] && grep -q '^# console=no' "$1"; then return 1; fi
   return 0
 }
 txt() {
@@ -127,6 +150,29 @@ fill_in() {
   printf '%s' "$REPLY"
 }
 txt_load
+# choose_language: the first question of a first install, asked when the code folder holds the lines in
+# more than one language. The language of this computer is offered first; Enter takes it. With no
+# terminal nothing is asked: the language of the computer is used when it has a file, else English.
+choose_language() {
+  local dir="${APP_DIR:-.}/scripts/install" f code offer="en" list="en English" locale ans
+  if [ -n "$SETUP_LANG" ] || [ -f "${APP_DIR:-.}/.env" ]; then return 0; fi
+  if [ "$BOOT" = "1" ] || [ -n "$BOOT_UNIT" ] || [ -n "$HOST_UNITS" ]; then return 0; fi
+  locale="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"; locale="${locale%%.*}"
+  for f in "$dir"/setup_text.*.env; do
+    lang_shown "$f" || continue
+    code="${f##*/setup_text.}"; code="${code%.env}"
+    list="$list, $code $(sed -n 's/^# name=//p' "$f" | tr -d '\r' | head -n 1)"
+    case "$locale" in "$code"|"$code"_*) offer="$code" ;; zh_CN|zh_SG) [ "$code" != zh-Hans ] || offer="$code" ;; esac
+  done
+  [ "$list" != "en English" ] || return 0
+  SETUP_LANG="$offer"; txt_load
+  if has_tty; then
+    say "$(txt S0_1_language_list "Languages: {LIST}" '{LIST}' "$list")"
+    ans="$(ask "$(txt S0_1_language_ask "Type the code of your language, or press Enter for {CODE}:" '{CODE}' "$offer") " "$offer")"
+    if [ "$ans" = en ] || { case "$ans" in *[!A-Za-z-]*) false ;; esac && lang_shown "$dir/setup_text.$ans.env"; }; then SETUP_LANG="$ans"; txt_load
+    else say "$(txt S0_1_language_unknown "There are no lines in {CODE}. The language stays {OFFER}." '{CODE}' "$ans" '{OFFER}' "$offer")"; fi
+  fi
+}
 
 # Read a line from the TERMINAL (not stdin, which can be a pipe). Echoes $2
 # default when there's no tty (automation). Usage:
@@ -230,17 +276,17 @@ choose_install_kind() {
 # The dry run: the code folder must be here. It prints the choice and, for the
 # light install, every step and download. It changes nothing.
 if [ "$DRY_RUN" = "1" ]; then
-  [ -f docker-compose.yml ] && [ -f scripts/install/light-install.sh ] || fail "Run the dry run from inside the code folder."
+  [ -f docker-compose.yml ] && [ -f scripts/install/light-install.sh ] || fail "$(txt S0_1_run_run_dry_run_from "Run the dry run from inside the code folder.")"
   kind="$(choose_install_kind)"
   if [ "$kind" = "light" ]; then
-    say "This computer gets the light install. The dry run of it follows. Nothing is changed."
+    say "$(txt S0_1_run_computer_gets_light_install "This computer gets the light install. The dry run of it follows. Nothing is changed.")"
     CGA_INSTALL_MODE=light bash scripts/install/light-install.sh --dry-run || exit $?
     if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
-      say "  [dry run] would ask to install the two optional services. See them with:  ./get-started.sh --print-host-units"
+      say "  $(txt S0_1_run_dry_run_would_ask "[dry run] would ask to install the two optional services. See them with:  ./get-started.sh --print-host-units")"
     fi
     exit 0
   fi
-  say "This computer gets the full install. The dry run covers the light install only; run with --light --dry-run to see it."
+  say "$(txt S0_1_run_computer_gets_full_install "This computer gets the full install. The dry run covers the light install only; run with --light --dry-run to see it.")"
   exit 0
 fi
 
@@ -279,7 +325,7 @@ configure_map_data() {
   if [ -n "${CGA_ARCHIVE_PATH:-}" ]; then
     set_env ARCHIVE_PATH "$CGA_ARCHIVE_PATH"
     set_env PROTOMAPS_DIR "$CGA_ARCHIVE_PATH/protomaps_pmtiles"
-    say "      Map-data folder set from CGA_ARCHIVE_PATH: $CGA_ARCHIVE_PATH"
+    say "      $(txt S0_1_map_env "Map-data folder set from CGA_ARCHIVE_PATH: {PATH}" '{PATH}' "$CGA_ARCHIVE_PATH")"
     return
   fi
 
@@ -290,11 +336,11 @@ configure_map_data() {
     if [ -d "$candidate/geoBoundaries_repo" ] || [ -d "$candidate/worldpop_100m_latest" ]; then
       set_env ARCHIVE_PATH "$candidate"
       set_env PROTOMAPS_DIR "$candidate/protomaps_pmtiles"
-      say "      Found map-data files in $candidate. The app reads them from there."
+      say "      $(txt S0_1_map_found "Found map-data files in {PATH}. The app reads them from there." '{PATH}' "$candidate")"
       return
     fi
   done
-  say "      Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources."
+  say "      $(txt S0_1_map_app "Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources.")"
 }
 
 # THE BOOT UNIT (operator order 2026-09-19: the cloud boxes resize themselves;
@@ -360,7 +406,7 @@ device_unit_text() {
 if [ "$BOOT_UNIT" = "print" ] || [ "$HOST_UNITS" = "print" ]; then
   if [ -f docker-compose.yml ]; then APP_DIR="$(pwd)"
   elif [ -f "$HOME/fair-constitution-app/docker-compose.yml" ]; then APP_DIR="$HOME/fair-constitution-app"
-  else fail "Run this from inside the code folder. Nothing was changed."
+  else fail "$(txt S0_1_run_run_from_inside_code "Run this from inside the code folder. Nothing was changed.")"
   fi
   if [ "$BOOT_UNIT" = "print" ]; then
     boot_unit_text
@@ -1326,7 +1372,7 @@ VOICE_EOF
     fi
   done
   set_env DERIVED_KEYS "$ledger"
-  [ "$wrote" -eq 1 ] && say "      Memory sized from this host (${total_mb} MB RAM, ${cores} cores): budget ${budget_mb}m (${budget_pct}%), profile ${profile}, postgres ${pg_mb}m."
+  [ "$wrote" -eq 1 ] && say "      $(txt S0_1_run_memory_sized_from_host "Memory sized from this host ({HOST} MB RAM, {CORES} cores): budget {BUDGET}m ({PCT}%), profile {PROFILE}, postgres {PG}m." '{HOST}' "${total_mb}" '{CORES}' "${cores}" '{BUDGET}' "${budget_mb}" '{PCT}' "${budget_pct}" '{PROFILE}' "${profile}" '{PG}' "${pg_mb}")"
   print_memory_table
 
   # earlyoom (operator ruling 2026-09-01, the second belt): on Linux hosts
@@ -1356,7 +1402,7 @@ install_docker_apt() {
   system_change_ok "$(txt S0_0_question "Docker is not installed. Install it now from this system's own package source (docker.io, docker-compose, docker-buildx, git, curl, openssl, python3)?")" || return 1
   local SUDO=""
   if [ "$(id -u)" != "0" ]; then
-    command -v sudo >/dev/null 2>&1 || { say "      sudo is missing. Run this once as root, or install sudo."; return 1; }
+    command -v sudo >/dev/null 2>&1 || { say "      $(txt S0_1_run_sudo_missing_run_once "sudo is missing. Run this once as root, or install sudo.")"; return 1; }
     SUDO="sudo"
   fi
   say "      $(txt S0_0_installing "Installing Docker from the system package source (a few minutes)...")"
@@ -1382,7 +1428,7 @@ reexec_in_docker_group() {
   getent group docker | cut -d: -f4 | tr ',' '\n' | grep -qx "$(id -un)" || return 0
   local q="" a
   for a in "$@"; do q="$q $(printf '%q' "$a")"; done
-  say "      Starting again inside the docker group..."
+  say "      $(txt S0_1_run_starting_again_inside_docker "Starting again inside the docker group...")"
   CGA_REEXEC=1 exec sg docker -c "CGA_REEXEC=1 bash $(printf '%q' "$0")$q"
 }
 if ! command -v docker >/dev/null 2>&1 && [ "$SHOW_MEM" != "1" ]; then
@@ -1396,13 +1442,12 @@ $(txt S0_0_guide "How to install Docker: https://github.com/CosmopolitanCoalitio
 $(txt S0_0_guide_again "Run this script again when Docker is installed.")"
 
 docker info >/dev/null 2>&1 || fail "$(txt S0_0_not_running "Docker is installed but not running (or your user lacks permission).")
-- Docker Desktop: open it and wait until it says \"Engine running\".
-- Linux:  sudo systemctl start docker
-  (and if you just ran usermod, log out and back in first).
+- $(txt S0_0_start_desktop "Docker Desktop: open it and wait until it says \"Engine running\".")
+- $(txt S0_0_start_linux "Linux:  sudo systemctl start docker   (and if you just ran usermod, log out and back in first).")
 $(txt S0_0_again "Then run this again.")"
 
 docker compose version >/dev/null 2>&1 || fail "$(txt S0_0_no_compose "Docker Compose v2 is missing.")
-On Debian / Ubuntu / Raspberry Pi OS:  sudo apt install -y docker-compose-plugin
+$(txt S0_0_compose_apt "On Debian / Ubuntu / Raspberry Pi OS:  sudo apt install -y docker-compose-plugin")
 $(txt S0_0_guide "How to install Docker: https://github.com/CosmopolitanCoalition/fair-constitution-app/blob/main/docs/guides/install/docker.md")
 $(txt S0_0_again "Then run this again.")"
 
@@ -1422,7 +1467,7 @@ else
   else
     JUST_DOWNLOADED=1
     say "$(txt S0_1_step2_zip "[2/5] Downloading the app to {APP_DIR} (no git found - using a ZIP) ...")"
-    command -v unzip >/dev/null 2>&1 || fail "Need either git or unzip installed. Easiest:  sudo apt install -y git   then run this again."
+    command -v unzip >/dev/null 2>&1 || fail "$(txt S0_1_run_need_either_git_or "Need either git or unzip installed. Easiest:  sudo apt install -y git   then run this again.")"
     tmp="$(mktemp -d)"
     curl -fsSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.zip" -o "$tmp/app.zip"
     unzip -q "$tmp/app.zip" -d "$tmp"
@@ -1432,6 +1477,7 @@ else
 fi
 cd "$APP_DIR"
 txt_load
+if [ "$SHOW_MEM" != "1" ]; then choose_language; fi
 
 # --show-memory (setup flow wave V2): measure this computer, read the facts of the database, and
 # print the memory plan as one table. Nothing is written, nothing is pulled, nothing starts.
@@ -1465,31 +1511,31 @@ if [ "$NO_PULL" != "1" ] && [ -f .env ] && grep -qE '^CGA_NO_PULL=[[:space:]]*(1
   NO_PULL=1
 fi
 if [ "$REDERIVE_ONLY" = "1" ]; then
-  say "      Update check skipped (--rederive never changes the code)."
+  say "      $(txt S0_1_run_update_check_skipped_rederive "Update check skipped (--rederive never changes the code).")"
 elif [ "$BOOT" = "1" ] || [ -n "$BOOT_UNIT" ] || [ -n "$HOST_UNITS" ]; then
-  say "      Update check skipped (the boot check never changes the code)."
+  say "      $(txt S0_1_run_update_check_skipped_boot "Update check skipped (the boot check never changes the code).")"
 elif [ "$NO_PULL" = "1" ]; then
-  say "      Update check skipped (--no-pull / CGA_NO_PULL=1). This box gets new code only when you update it by hand."
+  say "      $(txt S0_1_run_update_check_skipped_no "Update check skipped (--no-pull / CGA_NO_PULL=1). This box gets new code only when you update it by hand.")"
 elif [ "$JUST_DOWNLOADED" != "1" ] && command -v git >/dev/null 2>&1; then
   if [ ! -d .git ]; then
-    say "      Connecting this install to the update channel (one-time)..."
+    say "      $(txt S0_1_update_connect "Connecting this install to the update channel (one-time)...")"
     git init -q \
       && git remote add origin "https://github.com/$REPO.git" \
       && git fetch --depth 1 -q origin "$BRANCH" \
       && git checkout -f -q -B "$BRANCH" "origin/$BRANCH" \
       && UPDATED=1 \
-      || say "      Could not connect to the update channel (offline?) - continuing with the current code."
+      || say "      $(txt S0_1_run_could_not_connect_update "Could not connect to the update channel (offline?) - continuing with the current code.")"
   else
     before="$(git rev-parse HEAD 2>/dev/null || true)"
-    say "      Checking for updates..."
+    say "      $(txt S0_1_update_check "Checking for updates...")"
     if git pull --ff-only -q origin "$BRANCH" 2>/dev/null; then
       after="$(git rev-parse HEAD 2>/dev/null || true)"
       if [ -n "$after" ] && [ "$before" != "$after" ]; then
         UPDATED=1
-        say "      Update downloaded - it will be applied after the app starts."
+        say "      $(txt S0_1_update_downloaded "Update downloaded - it will be applied after the app starts.")"
       fi
     else
-      say "      Could not check for updates (offline?) - continuing with the current code."
+      say "      $(txt S0_1_run_could_not_check_for "Could not check for updates (offline?) - continuing with the current code.")"
     fi
   fi
 fi
@@ -1505,22 +1551,27 @@ if [ ! -f .env ]; then
   arch="$(uname -m)"
   if [ "$arch" = "aarch64" ] || [ "$arch" = "arm64" ]; then
     echo "POSTGIS_IMAGE=imresamu/postgis:17-3.5" >> .env
-    say "      ARM computer detected - selected the ARM-compatible database image."
+    say "      $(txt S0_1_run_arm_computer_detected_selected "ARM computer detected - selected the ARM-compatible database image.")"
   fi
 else
   say "$(txt S0_1_step3_keep "[3/5] Keeping your existing settings file (.env).")"
 fi
+# The language of these lines is kept for the next runs, the boot check and the screen of this box.
+case "$SETUP_LANG" in
+  ""|*[!A-Za-z-]*) ;;
+  *) [ "$(get_env CGA_SETUP_LANG)" = "$SETUP_LANG" ] || set_env CGA_SETUP_LANG "$SETUP_LANG" ;;
+esac
 # A blank setting gets a value chosen on this box (setup flow item 5, W-0770). A value that
 # is already set is never changed: the database password is fixed when the database is
 # first made, and the app key encrypts stored secrets.
 env_blank() { [ -z "$(get_env "$1" | sed 's/#.*//' | tr -d '[:space:]')" ]; }
 if env_blank DB_PASSWORD; then
   set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
-  say "      Chose a random database password (DB_PASSWORD in .env)."
+  say "      $(txt S0_1_db_password "Chose a random database password (DB_PASSWORD in .env).")"
 fi
 if env_blank APP_KEY; then
   set_env APP_KEY "base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
-  say "      Made this node's own app key (APP_KEY in .env)."
+  say "      $(txt S0_1_app_key "Made this node's own app key (APP_KEY in .env).")"
 fi
 
 # The addresses of the setup page (setup flow item 5, W-0770): this machine, and the one another
@@ -1568,7 +1619,7 @@ bake_config() {
 # A plain run of this script re-measures a light box and applies its own caps.
 if { [ "$REDERIVE_ONLY" = "1" ] || [ "$BOOT" = "1" ]; } && [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
   [ "$BOOT" = "1" ] && recreate_unlimited_parts
-  say "This box is a light install. Run ./get-started.sh to measure it again and apply the light sizes."
+  say "$(txt S0_1_run_box_light_install_run "This box is a light install. Run ./get-started.sh to measure it again and apply the light sizes.")"
   memory_control_check say
   exit 0
 fi
@@ -1585,7 +1636,7 @@ if [ "$REDERIVE_ONLY" = "1" ]; then
   say "  $(txt S0_1_rederive_up "docker compose up -d   (run it when the box is not busy. It starts the changed parts again.)")"
   say "  docker compose exec -T app php artisan config:cache"
   say "  docker compose restart horizon scheduler"
-  say "  Rebuilding the config cache is required: old cached worker counts survive container recreation."
+  say "  $(txt S0_1_run_rebuilding_config_cache_required "Rebuilding the config cache is required: old cached worker counts survive container recreation.")"
   exit 0
 fi
 
@@ -2020,15 +2071,15 @@ LIMITS_EOF
 # service the operator stopped stays stopped), the config cache is re-baked
 # and Horizon restarts so the lane pools take the new widths.
 if [ "$BOOT" = "1" ]; then
-  [ "$FIRST_RUN" != "1" ] || fail "--boot is for an installed box. Run ./get-started.sh once first."
-  say "Boot check: measuring the host..."
+  [ "$FIRST_RUN" != "1" ] || fail "$(txt S0_1_run_boot_for_installed_box "--boot is for an installed box. Run ./get-started.sh once first.")"
+  say "$(txt S0_1_run_boot_check_measuring_host "Boot check: measuring the host...")"
   configure_host_memory
   memory_control_check say
   # The restart that switched the memory control on is this boot: the parts made while it was
   # off get their limits now.
   recreate_unlimited_parts
   if [ "${REDERIVE:-0}" != "1" ] && [ "${MEM_PLAN_CHANGED:-0}" != "1" ] && [ "$LAN_CHANGED" != "1" ]; then
-    say "Host unchanged: nothing to re-derive."
+    say "$(txt S0_1_run_host_unchanged_nothing_re "Host unchanged: nothing to re-derive.")"
     exit 0
   fi
   # Docker starts the restart-policy containers while it comes up: wait for
@@ -2044,7 +2095,7 @@ if [ "$BOOT" = "1" ]; then
   svcs="$(docker compose ps --services --status running --status restarting 2>/dev/null | tr '\n' ' ')"
   # Only the home network address changed: build the config cache again. The services keep running.
   if [ "${REDERIVE:-0}" != "1" ] && [ "${MEM_PLAN_CHANGED:-0}" != "1" ]; then
-    say "Host unchanged. The home network address is new: $(lan_env CGA_LAN_URL)"
+    say "$(txt S0_1_run_host_unchanged_home_network "Host unchanged. The home network address is new: {NEW_URL}" '{NEW_URL}' "$(lan_env CGA_LAN_URL)")"
     case " $svcs " in
       *" app "*)
         i=0
@@ -2052,26 +2103,26 @@ if [ "$BOOT" = "1" ]; then
           if docker compose exec -T app php -v >/dev/null 2>&1; then break; fi
           i=$((i+1)); sleep 5
         done
-        bake_config || say "  config:cache did not run. The next run of ./get-started.sh does it."
+        bake_config || say "  $(txt S0_1_run_config_cache_did_not "config:cache did not run. The next run of ./get-started.sh does it.")"
         ;;
-      *) say "  The app is not running. The next run of ./get-started.sh builds the config cache." ;;
+      *) say "  $(txt S0_1_run_app_not_running_next "The app is not running. The next run of ./get-started.sh builds the config cache.")" ;;
     esac
-    say "Boot check done."
+    say "$(txt S0_1_run_boot_check_done "Boot check done.")"
     exit 0
   fi
   if [ -z "${svcs// /}" ]; then
-    say "Host changed and .env is re-derived. No service is running, so nothing was recreated."
+    say "$(txt S0_1_run_host_changed_and_env "Host changed and .env is re-derived. No service is running, so nothing was recreated.")"
     exit 0
   fi
   if [ "${REDERIVE:-0}" = "1" ]; then
-    say "Host changed: recreating the running services with the re-derived sizes: $svcs"
+    say "$(txt S0_1_run_host_changed_recreating_running "Host changed: recreating the running services with the re-derived sizes: {PARTS}" '{PARTS}' "$svcs")"
   else
-    say "The memory plan changed: recreating the running services with the new sizes: $svcs"
+    say "$(txt S0_1_run_memory_plan_changed_recreating "The memory plan changed: recreating the running services with the new sizes: {PARTS}" '{PARTS}' "$svcs")"
   fi
   LOOP_T0=$(date +%s)
   LOOP_BEFORE="$(loop_snapshot)"
   # shellcheck disable=SC2086
-  docker compose up -d $svcs || fail "The recreate failed. .env already holds the re-derived sizes; run:  docker compose up -d"
+  docker compose up -d $svcs || fail "$(txt S0_1_run_recreate_failed_env_already "The recreate failed. .env already holds the re-derived sizes; run:  docker compose up -d")"
   case " $svcs " in
     *" app "*)
       i=0
@@ -2079,7 +2130,7 @@ if [ "$BOOT" = "1" ]; then
         if docker compose exec -T app php -v >/dev/null 2>&1; then break; fi
         i=$((i+1)); sleep 5
       done
-      bake_config || say "  config:cache did not run; run it once the app is up."
+      bake_config || say "  $(txt S0_1_run_config_cache_did_not_run "config:cache did not run; run it once the app is up.")"
       docker compose restart horizon scheduler >/dev/null 2>&1 || true
       ;;
   esac
@@ -2087,12 +2138,12 @@ if [ "$BOOT" = "1" ]; then
   # ID: a part that was made again counts from zero, and a part that was not keeps its count.
   if ! check_restart_loops "$LOOP_BEFORE" "$LOOP_T0"; then
     say "$(txt S0_1_loop_summary "One or more parts do not stay up. The lines above name each part and the reason.")"
-    say "Boot check done."
+    say "$(txt S0_1_run_boot_check_done "Boot check done.")"
     exit 3
   fi
   check_clock || true
   check_limits || true
-  say "Boot check done."
+  say "$(txt S0_1_run_boot_check_done "Boot check done.")"
   exit 0
 fi
 
@@ -2123,8 +2174,8 @@ light_source() {
   fi
   [ "$rel_code" = "404" ] || return 0
   if [ -z "$have" ] && [ -z "$INSTALL_KIND" ] && ( set_env() { :; }; MEM_DRY=1; configure_host_memory ) >/dev/null 2>&1; then
-    say "      This computer is below the full set's planned memory, and no prebuilt release is published yet."
-    say "      It gets the full install, built here. The first start takes longer."
+    say "      $(txt S0_1_no_release "This computer is below the full set's planned memory, and no prebuilt release is published yet.")"
+    say "      $(txt S0_1_full_here "It gets the full install, built here. The first start takes longer.")"
     INSTALL_KIND=full
     return 0
   fi
@@ -2162,7 +2213,7 @@ if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
   # too small for the full install keeps its light install as it is. The check runs in a
   # subshell that writes nothing to .env.
   ( set_env() { :; }; MEM_DRY=1; configure_host_memory ) || exit 1
-  say "      This box was a light install. It changes to the full install now."
+  say "      $(txt S0_1_run_box_was_light_install "This box was a light install. It changes to the full install now.")"
   docker compose rm -sf worker >/dev/null 2>&1 || true
   for k in COMPOSE_FILE COMPOSE_PROFILES CGA_MEM_PROFILE CGA_ENGINE_PUMPS CGA_CLOCKS_FROZEN REDIS_QUEUE_HOST CGA_RELEASE_DIR CGA_APP_IMAGE; do
     if grep -qE "^[[:space:]]*$k=" .env 2>/dev/null; then
@@ -2188,7 +2239,7 @@ configure_host_memory
 # a failed build stops the script loudly.
 build_interface() {
   case ",$(get_env COMPOSE_PROFILES)," in
-    *",dev,"*) say "  Developer profile: the Vite dev server serves the interface (no build)."; return 0;;
+    *",dev,"*) say "  $(txt S0_1_dev_profile "Developer profile: the Vite dev server serves the interface (no build).")"; return 0;;
   esac
   # The USB installer (W-0813): the stick carries the built interface and the box has no network
   # at its first run, so no build runs. CGA_INTERFACE_PREBUILT=1 with no built interface builds.
@@ -2221,7 +2272,7 @@ build_interface() {
   # public/build. The files of the build before stay reachable, for the pages that are still
   # open. A failed build changes nothing in public/build.
   run_interface_build() {
-    say "  Building the interface (memory cap ${build_mb}m, node heap ${heap_mb}m)..."
+    say "  $(txt S0_1_build "Building the interface (memory cap {CAP}m, node heap {HEAP}m)..." '{CAP}' "${build_mb}" '{HEAP}' "${heap_mb}")"
     MEM_VITE="${build_mb}m" docker compose run --rm --no-deps -e NODE_OPTIONS="--max-old-space-size=${heap_mb}" vite sh docker/vite/build-swap.sh
   }
   interface_caps
@@ -2231,7 +2282,7 @@ build_interface() {
     say "  $(txt S0_1_build_swapped "The new interface is in place. The pages kept the old interface until the build was complete.")"
     return 0
   fi
-  say "  The interface build did not finish. The workers stop for one more try with more memory."
+  say "  $(txt S0_1_build_retry "The interface build did not finish. The workers stop for one more try with more memory.")"
   [ -f public/build/manifest.json ] && say "  $(txt S0_1_build_kept "The interface that was in use stays in place. The pages keep working with it.")"
   docker compose stop horizon scheduler etl >/dev/null 2>&1 || true
   interface_caps
@@ -2244,7 +2295,7 @@ build_interface() {
   fi
   docker compose start horizon scheduler etl >/dev/null 2>&1 || true
   [ -f public/build/manifest.json ] && say "  $(txt S0_1_build_kept "The interface that was in use stays in place. The pages keep working with it.")"
-  fail "The interface build failed under a ${build_mb}m cap. Nothing else changed. Fix, then run:  MEM_VITE=${build_mb}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=${heap_mb} vite sh docker/vite/build-swap.sh"
+  fail "$(txt S0_1_run_interface_build_failed_under "The interface build failed under a {CAP}m cap. Nothing else changed. Fix, then run:  MEM_VITE={CAP}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size={HEAP} vite sh docker/vite/build-swap.sh" '{CAP}' "${build_mb}" '{HEAP}' "${heap_mb}")"
 }
 
 # The chat, sign-in and call services read five config files that hold secrets, so the code
@@ -2255,13 +2306,13 @@ build_interface() {
 seed_node_config() {
   local f
   for f in docker/livekit/livekit.yaml docker/matrix/appservice/registration.yaml docker/matrix/conf.d/10-cga.yaml docker/matrix/conf.d/20-mas.yaml docker/matrix/mas/config.yaml; do
-    if [ -d "$f" ]; then rmdir "$f" 2>/dev/null || sudo -n rmdir "$f" 2>/dev/null || say "      $f is a folder and could not be removed. Remove it, then run this again."; fi
+    if [ -d "$f" ]; then rmdir "$f" 2>/dev/null || sudo -n rmdir "$f" 2>/dev/null || say "      $(txt S0_1_run_folder_and_could_not "{FILE} is a folder and could not be removed. Remove it, then run this again." '{FILE}' "$f")"; fi
   done
   [ -f scripts/ops/seed_node_config.py ] || return 0
   if command -v python3 >/dev/null 2>&1 && command -v openssl >/dev/null 2>&1; then
-    python3 scripts/ops/seed_node_config.py --root . | tee .seed_node_config.out | sed 's/^/      /' || say "      The chat config files were not made. Chat and calls stay off until:  python3 scripts/ops/seed_node_config.py"
+    python3 scripts/ops/seed_node_config.py --root . | tee .seed_node_config.out | sed 's/^/      /' || say "      $(txt S0_1_run_chat_config_files_were "The chat config files were not made. Chat and calls stay off until:  python3 scripts/ops/seed_node_config.py")"
   else
-    say "      python3 or openssl is missing. Chat and calls stay off until both are installed and this runs again."
+    say "      $(txt S0_1_run_python3_or_openssl_missing "python3 or openssl is missing. Chat and calls stay off until both are installed and this runs again.")"
   fi
 }
 seed_node_config
@@ -2275,12 +2326,12 @@ say "$(txt S0_1_step5 "[5/5] Starting the app. The FIRST run downloads and build
 if ! docker compose up -d; then
   # A first boot occasionally trips over itself (a container loses a race and
   # restarts) - re-issuing the same command resumes and finishes the job.
-  say "The first start reported a problem - giving it one more push (this is usually enough)..."
+  say "$(txt S0_1_start_retry "The first start reported a problem - giving it one more push (this is usually enough)...")"
   sleep 20
-  docker compose up -d || fail "The app containers had trouble starting. This script is safe to run again and resumes where it left off - try that first. If it keeps failing, run:  docker compose logs app --tail 50   in this folder and report what it says."
+  docker compose up -d || fail "$(txt S0_1_run_app_containers_had_trouble "The app containers had trouble starting. This script is safe to run again and resumes where it left off - try that first. If it keeps failing, run:  docker compose logs app --tail 50   in this folder and report what it says.")"
 fi
 if [ "$SEEDED_CONFIG" = "1" ] && docker compose ps -a --services 2>/dev/null | grep -qx matrix; then
-  docker compose up -d --force-recreate matrix mas >/dev/null 2>&1 || say "  The chat services did not start. The rest of the app is not affected."
+  docker compose up -d --force-recreate matrix mas >/dev/null 2>&1 || say "  $(txt S0_1_run_chat_services_did_not "The chat services did not start. The rest of the app is not affected.")"
 fi
 recreate_unlimited_parts
 build_interface
@@ -2299,7 +2350,7 @@ elif [ "$(docker compose exec -T postgres psql -U "$(get_env DB_USERNAME)" -d "$
 fi
 if [ "$NEED_SCHEMA" = "1" ]; then
   FIRST_RUN=1
-  say "Loading the database schema (waits for the first-boot dependency install)..."
+  say "$(txt S0_1_schema "Loading the database schema (waits for the first-boot dependency install)...")"
   i=0
   while [ "$i" -lt 240 ]; do
     if docker compose exec -T app test -f vendor/.installed-hash >/dev/null 2>&1; then break; fi
@@ -2307,14 +2358,14 @@ if [ "$NEED_SCHEMA" = "1" ]; then
   done
   if ! docker compose exec -T app php artisan migrate --force; then
     sleep 15
-    docker compose exec -T app php artisan migrate --force || say "  Schema load failed - run:  docker compose exec app php artisan migrate --force   once the app is up."
+    docker compose exec -T app php artisan migrate --force || say "  $(txt S0_1_run_schema_load_failed_run "Schema load failed - run:  docker compose exec app php artisan migrate --force   once the app is up.")"
   fi
   # A new node needs its clock registry (the scheduler reads it) and its own identity for
   # links to other nodes. Both commands change nothing on a node that already has them.
-  say "Setting up the clocks and this node's identity..."
+  say "$(txt S0_1_run_setting_up_clocks_and "Setting up the clocks and this node's identity...")"
   bake_config || true
-  docker compose exec -T app php artisan db:seed --class=ClockRegistrySeeder --force >/dev/null 2>&1 || say "  The clock registry was not seeded - run:  docker compose exec app php artisan db:seed --class=ClockRegistrySeeder --force"
-  docker compose exec -T app php artisan federation:init >/dev/null 2>&1 || say "  The node identity was not made - run:  docker compose exec app php artisan federation:init"
+  docker compose exec -T app php artisan db:seed --class=ClockRegistrySeeder --force >/dev/null 2>&1 || say "  $(txt S0_1_run_clock_registry_was_not "The clock registry was not seeded - run:  docker compose exec app php artisan db:seed --class=ClockRegistrySeeder --force")"
+  docker compose exec -T app php artisan federation:init >/dev/null 2>&1 || say "  $(txt S0_1_run_node_identity_was_not "The node identity was not made - run:  docker compose exec app php artisan federation:init")"
   docker compose up -d matrix mas >/dev/null 2>&1 || true
 fi
 
@@ -2388,7 +2439,7 @@ if [ "${NEED_SCHEMA:-0}" != "1" ] && [ "$UPDATED" != "1" ]; then
     else
       say "$(txt S0_1_db_apply "Applying {COUNT} new database changes..." '{COUNT}' "$PENDING")"
     fi
-    docker compose exec -T app php artisan migrate --force || say "  Migration failed - run:  docker compose exec app php artisan migrate --force   once the app is up."
+    docker compose exec -T app php artisan migrate --force || say "  $(txt S0_1_run_migration_failed_run_docker "Migration failed - run:  docker compose exec app php artisan migrate --force   once the app is up.")"
     verify_db_changes || true
     docker compose restart horizon scheduler >/dev/null 2>&1 || true
   fi
@@ -2397,16 +2448,16 @@ fi
 # Apply a downloaded update inside the running app: database migrations, a
 # fresh interface build, and a worker restart so queued jobs load the new code.
 if [ "$UPDATED" = "1" ]; then
-  say "Applying the update (database changes + interface build)..."
+  say "$(txt S0_1_update_apply "Applying the update (database changes + interface build)...")"
   if ! docker compose exec -T app php artisan migrate --force; then
     # The database container can still be waking up right after `up -d`.
     sleep 15
-    docker compose exec -T app php artisan migrate --force || say "  Migration failed - run:  docker compose exec app php artisan migrate --force   once the app is up."
+    docker compose exec -T app php artisan migrate --force || say "  $(txt S0_1_run_migration_failed_run_docker "Migration failed - run:  docker compose exec app php artisan migrate --force   once the app is up.")"
   fi
   verify_db_changes || true
   build_interface
   docker compose restart app horizon scheduler || true
-  say "Update applied."
+  say "$(txt S0_1_update_applied "Update applied.")"
 fi
 
 # RE-BAKE THE CONFIG CACHE + RESTART THE WORKERS whenever the derived sizing may
@@ -2447,7 +2498,7 @@ LOOP_BEFORE="$(loop_snapshot)"
 
 if ! command -v curl >/dev/null 2>&1; then
   check_restart_loops "$LOOP_BEFORE" "$LOOP_T0" || true
-  say "Started. Open $URL in your browser once the first build finishes (10-30 minutes)."
+  say "$(txt S0_1_run_started_open_in_your "Started. Open {URL} in your browser once the first build finishes (10-30 minutes)." '{URL}' "$URL")"
   [ -n "$LAN_URL" ] && say "$(txt S0_1_lan "From another device on this network: {LAN_URL}")"
   exit 0
 fi

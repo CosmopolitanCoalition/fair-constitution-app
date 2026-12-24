@@ -50,6 +50,11 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${CGA_PI_SRC:-$(cd "$HERE/../../.." && pwd)}"
+
+# The words of this script (scripts/install/setup_text*.env), in the language CGA_SETUP_LANG.
+SETUP_TXT_DIR="$HERE/.."; SETUP_TXT_ENV="$REPO/.env"
+# shellcheck source=scripts/install/setup_txt.sh
+. "$HERE/../setup_txt.sh"
 DRY=0
 for a in "$@"; do case "$a" in --dry-run) DRY=1 ;; esac; done
 
@@ -71,31 +76,31 @@ STEPS=6
 T0=$(date +%s)
 
 say() { printf '%s\n' "$*"; }
-step() { say "[$1/$STEPS] $2 ($(( ($(date +%s) - T0) / 60 )) min)"; }
+step() { say "[$1/$STEPS] $2 ($(txt S0_1_minutes "{N} min" '{N}' "$(( ($(date +%s) - T0) / 60 ))"))"; }
 die() { printf 'build-pi: %s\n' "$2" >&2; exit "$1"; }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
-[[ $SET == pi5 || $SET == pi3 ]] || die 2 "CGA_PI_SET is pi5 or pi3"
-[[ $ACCOUNT =~ ^[a-z][a-z0-9-]{0,30}$ ]] || die 2 "CGA_PI_ACCOUNT is not a plain account name"
-[[ $HOSTNAME_BOX =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die 2 "CGA_PI_HOSTNAME is not a plain host name"
-[[ $SPARE_MB =~ ^[0-9]{1,6}$ ]] || die 2 "CGA_PI_SPARE_MB is a number of MB"
-[[ $TOOL_IMAGE =~ ^[A-Za-z0-9._/:@-]{1,200}$ ]] || die 2 "CGA_PI_TOOL_IMAGE is not a plain image name"
-[[ -z $NODE_URL || $NODE_URL =~ ^https?://[A-Za-z0-9._-]+(:[0-9]+)?$ ]] || die 2 "CGA_PI_NODE_URL must look like http://192.0.2.10:8080, with no path"
-[[ $SET == pi3 || -z $NODE_URL ]] || die 2 "CGA_PI_NODE_URL is for the pi3 set only: a Pi 5 is its own node"
+[[ $SET == pi5 || $SET == pi3 ]] || die 2 "$(txt S0_1_card_cga_pi_set_pi5 "CGA_PI_SET is pi5 or pi3")"
+[[ $ACCOUNT =~ ^[a-z][a-z0-9-]{0,30}$ ]] || die 2 "$(txt S0_1_card_cga_pi_account_not "CGA_PI_ACCOUNT is not a plain account name")"
+[[ $HOSTNAME_BOX =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die 2 "$(txt S0_1_card_cga_pi_hostname_not "CGA_PI_HOSTNAME is not a plain host name")"
+[[ $SPARE_MB =~ ^[0-9]{1,6}$ ]] || die 2 "$(txt S0_1_card_cga_pi_spare_mb "CGA_PI_SPARE_MB is a number of MB")"
+[[ $TOOL_IMAGE =~ ^[A-Za-z0-9._/:@-]{1,200}$ ]] || die 2 "$(txt S0_1_card_cga_pi_tool_image "CGA_PI_TOOL_IMAGE is not a plain image name")"
+[[ -z $NODE_URL || $NODE_URL =~ ^https?://[A-Za-z0-9._-]+(:[0-9]+)?$ ]] || die 2 "$(txt S0_1_card_cga_pi_node_url "CGA_PI_NODE_URL must look like http://192.0.2.10:8080, with no path")"
+[[ $SET == pi3 || -z $NODE_URL ]] || die 2 "$(txt S0_1_card_cga_pi_node_url_for "CGA_PI_NODE_URL is for the pi3 set only: a Pi 5 is its own node")"
 
 # -- 1. the programs and the Raspberry Pi OS image ----------------------------------------------
-step 1 "Checking the programs and the Raspberry Pi OS image"
-[ "$HOST_ARCH" = arm64 ] || die 2 "this box is not an arm64 box. The packages of the card are read with the programs of the Raspberry Pi OS image itself, so the image is made on an arm64 box (a Raspberry Pi 5)"
-[ -n "$OS_IMG" ] || die 2 "set CGA_PI_OS_IMAGE to the Raspberry Pi OS Lite (64-bit) image"
-[[ $OS_SHA =~ ^[0-9a-f]{64}$ ]] || die 2 "set CGA_PI_OS_SHA256 to the sha256 of the Raspberry Pi OS image (64 hex digits, from the .sha256 file on raspberrypi.com)"
+step 1 "$(txt S0_1_card_checking_programs_and_raspberry "Checking the programs and the Raspberry Pi OS image")"
+[ "$HOST_ARCH" = arm64 ] || die 2 "$(txt S0_1_card_box_not_arm64_box "this box is not an arm64 box. The packages of the card are read with the programs of the Raspberry Pi OS image itself, so the image is made on an arm64 box (a Raspberry Pi 5)")"
+[ -n "$OS_IMG" ] || die 2 "$(txt S0_1_card_set_cga_pi_os "set CGA_PI_OS_IMAGE to the Raspberry Pi OS Lite (64-bit) image")"
+[[ $OS_SHA =~ ^[0-9a-f]{64}$ ]] || die 2 "$(txt S0_1_card_set_cga_pi_os_sha256 "set CGA_PI_OS_SHA256 to the sha256 of the Raspberry Pi OS image (64 hex digits, from the .sha256 file on raspberrypi.com)")"
 for tool in docker git tar sha256sum; do
-  command -v "$tool" >/dev/null 2>&1 || die 2 "the program $tool is missing"
+  command -v "$tool" >/dev/null 2>&1 || die 2 "$(txt S0_1_stick_program_missing "the program {TOOL} is missing" '{TOOL}' "$tool")"
 done
 for f in pi-image.sh firstboot-satellite.sh packages-satellite.list; do
-  [ -f "$HERE/$f" ] || die 2 "the file $f is missing beside this script"
+  [ -f "$HERE/$f" ] || die 2 "$(txt S0_1_stick_file_missing_beside_script "the file {FILE} is missing beside this script" '{FILE}' "$f")"
 done
-[ -f "$OS_IMG" ] || die 2 "no Raspberry Pi OS image at $OS_IMG"
-[ "$(sha "$OS_IMG")" = "$OS_SHA" ] || die 3 "the Raspberry Pi OS image differs from CGA_PI_OS_SHA256: refused"
+[ -f "$OS_IMG" ] || die 2 "$(txt S0_1_card_no_raspberry_pi_os "no Raspberry Pi OS image at {PATH}" '{PATH}' "$OS_IMG")"
+[ "$(sha "$OS_IMG")" = "$OS_SHA" ] || die 3 "$(txt S0_1_card_raspberry_pi_os_image "the Raspberry Pi OS image differs from CGA_PI_OS_SHA256: refused")"
 
 # tool MODE [docker options...]: one mode of pi-image.sh in a container. The loop devices and the
 # mounts of the image work need a privileged container; nothing of this box is mounted but the
@@ -103,29 +108,32 @@ done
 tool() {
   local mode="$1"; shift
   if [ "$DRY" = 1 ]; then say "[dry run] \$ docker run --rm --privileged $* $TOOL_IMAGE bash /pi/pi-image.sh $mode"; return 0; fi
-  docker run --rm --privileged -v "$STAGE/files:/pi:ro" "$@" "$TOOL_IMAGE" bash /pi/pi-image.sh "$mode"
+  docker run --rm --privileged -e "CGA_SETUP_LANG=$_txt_lang" -v "$STAGE/files:/pi:ro" "$@" "$TOOL_IMAGE" bash /pi/pi-image.sh "$mode"
 }
 if [ "$DRY" != 1 ]; then
-  mkdir -p "$STAGE/files" "$STAGE/marks" "$STAGE/work" || die 2 "the work folder $STAGE could not be made"
+  mkdir -p "$STAGE/files" "$STAGE/marks" "$STAGE/work" || die 2 "$(txt S0_1_card_work_folder_could_not "the work folder {FOLDER} could not be made" '{FOLDER}' "$STAGE")"
   for f in pi-image.sh firstboot-satellite.sh packages-satellite.list; do tr -d '\r' < "$HERE/$f" > "$STAGE/files/$f"; done
-  tr -d '\r' < "$HERE/../usb/packages.list" > "$STAGE/files/packages.list" || die 2 "the file packages.list of the stick is missing"
-  tr -d '\r' < "$HERE/../usb/statecraft-firstboot.service" > "$STAGE/files/statecraft-firstboot.service" || die 2 "the service file of the first start is missing"
-  tr -d '\r' < "$HERE/../light_lib.sh" > "$STAGE/files/light_lib.sh" || die 2 "the file light_lib.sh is missing"
+  tr -d '\r' < "$HERE/../usb/packages.list" > "$STAGE/files/packages.list" || die 2 "$(txt S0_1_card_file_packages_list_stick "the file packages.list of the stick is missing")"
+  tr -d '\r' < "$HERE/../usb/statecraft-firstboot.service" > "$STAGE/files/statecraft-firstboot.service" || die 2 "$(txt S0_1_card_service_file_first_start "the service file of the first start is missing")"
+  for f in setup_txt.sh setup_text.env; do tr -d '\r' < "$HERE/../$f" > "$STAGE/files/$f" || die 2 "$(txt S0_1_card_file_missing "the file {FILE} is missing" '{FILE}' "$f")"; done
+  # The card speaks one language: CGA_SETUP_LANG of this run, else English.
+  [ -z "$_txt_own" ] || tr -d '\r' < "$_txt_own" > "$STAGE/files/$(basename "$_txt_own")"
+  tr -d '\r' < "$HERE/../light_lib.sh" > "$STAGE/files/light_lib.sh" || die 2 "$(txt S0_1_stick_file_light_lib_sh "the file light_lib.sh is missing")"
 fi
 
 # -- 2. the Raspberry Pi OS image, unpacked -----------------------------------------------------
-step 2 "Unpacking the Raspberry Pi OS image"
+step 2 "$(txt S0_1_card_unpacking_raspberry_pi_os "Unpacking the Raspberry Pi OS image")"
 BASE="$STAGE/work/base.img"
 if [ "$DRY" = 1 ]; then
-  say "[dry run] the Raspberry Pi OS image would be unpacked to $BASE"
+  say "$(txt S0_1_card_dry_run_raspberry_pi "[dry run] the Raspberry Pi OS image would be unpacked to {PATH}" '{PATH}' "$BASE")"
 elif [ -f "$BASE" ] && [ "$(cat "$STAGE/marks/base.from" 2>/dev/null)" = "$OS_SHA" ]; then
-  say "      Already unpacked."
+  say "      $(txt S0_1_card_already_unpacked "Already unpacked.")"
 else
   rm -f "$BASE" "$STAGE/marks/base.from"
   case "$OS_IMG" in
-    *.xz) command -v xz >/dev/null 2>&1 || die 2 "the program xz is missing"
-          xz -dc "$OS_IMG" > "$BASE.part" || die 8 "the Raspberry Pi OS image could not be unpacked" ;;
-    *)    cp "$OS_IMG" "$BASE.part" || die 8 "the Raspberry Pi OS image could not be copied" ;;
+    *.xz) command -v xz >/dev/null 2>&1 || die 2 "$(txt S0_1_card_program_xz_missing "the program xz is missing")"
+          xz -dc "$OS_IMG" > "$BASE.part" || die 8 "$(txt S0_1_card_raspberry_pi_os_image_could "the Raspberry Pi OS image could not be unpacked")" ;;
+    *)    cp "$OS_IMG" "$BASE.part" || die 8 "$(txt S0_1_card_raspberry_pi_os_image_could_not "the Raspberry Pi OS image could not be copied")" ;;
   esac
   mv -f "$BASE.part" "$BASE" && printf '%s\n' "$OS_SHA" > "$STAGE/marks/base.from"
 fi
@@ -133,21 +141,21 @@ fi
 # -- 3. the Debian packages ---------------------------------------------------------------------
 # They are read with the package program of the Raspberry Pi OS image itself, from the sources that
 # image names, so every package fits the system on the card. The image file is not changed.
-step 3 "Collecting the packages the Pi installs with no network"
+step 3 "$(txt S0_1_card_collecting_packages_pi_installs "Collecting the packages the Pi installs with no network")"
 case "$SET" in pi3) LIST=packages-satellite.list ;; *) LIST=packages.list ;; esac
 DEBS="$STAGE/debs"
 LIST_SUM="$( [ "$DRY" = 1 ] || { cat "$STAGE/files/$LIST"; echo "$OS_SHA"; } | sha256sum | cut -d' ' -f1)"
 if [ "$DRY" != 1 ] && [ -f "$DEBS/Packages" ] && [ "$(cat "$STAGE/marks/debs.from" 2>/dev/null)" = "$LIST_SUM" ]; then
-  say "      Already collected: $(find "$DEBS" -name '*.deb' | wc -l | tr -d ' ') packages."
+  say "      $(txt S0_1_card_already_collected_packages "Already collected: {VALUE} packages." '{VALUE}' "$(find "$DEBS" -name '*.deb' | wc -l | tr -d ' ')")"
 else
   [ "$DRY" = 1 ] || { rm -rf "$DEBS"; mkdir -p "$DEBS"; }
-  tool debs -e "PI_LIST=$LIST" -v "$STAGE/work:/work:ro" -v "$DEBS:/out" || die 8 "the packages could not be collected"
-  [ "$DRY" = 1 ] || { [ -s "$DEBS/Packages" ] || die 8 "the package list of the card is empty"; printf '%s\n' "$LIST_SUM" > "$STAGE/marks/debs.from"; }
+  tool debs -e "PI_LIST=$LIST" -v "$STAGE/work:/work:ro" -v "$DEBS:/out" || die 8 "$(txt S0_1_card_packages_could_not_collected "the packages could not be collected")"
+  [ "$DRY" = 1 ] || { [ -s "$DEBS/Packages" ] || die 8 "$(txt S0_1_card_package_list_card_empty "the package list of the card is empty")"; printf '%s\n' "$LIST_SUM" > "$STAGE/marks/debs.from"; }
 fi
 
 # -- 4. the files of the card -------------------------------------------------------------------
-step 4 "Writing the Statecraft files of the card (set $SET)"
-COMMIT="$(cd "$REPO" && git rev-parse HEAD 2>/dev/null)" || die 2 "the code folder is not a git folder"
+step 4 "$(txt S0_1_card_writing_statecraft_files_card "Writing the Statecraft files of the card (set {SET})" '{SET}' "$SET")"
+COMMIT="$(cd "$REPO" && git rev-parse HEAD 2>/dev/null)" || die 2 "$(txt S0_1_card_code_folder_not_git "the code folder is not a git folder")"
 if [ "$SET" = pi5 ]; then
   # The same files as the USB stick, made by the same program.
   args=(); [ "$DRY" != 1 ] || args=(--dry-run)
@@ -155,64 +163,66 @@ if [ "$SET" = pi5 ]; then
     CGA_USB_ACCOUNT="$ACCOUNT" CGA_USB_HOSTNAME="$HOSTNAME_BOX" CGA_USB_LIVE=0 \
     bash "$HERE/../usb/build-usb.sh" ${args[@]+"${args[@]}"} | sed 's/^/      /'
   rc=${PIPESTATUS[0]}
-  [ "$rc" = 0 ] || die "$rc" "the files of the card could not be made (build-usb.sh, exit $rc)"
+  [ "$rc" = 0 ] || die "$rc" "$(txt S0_1_card_files_not_made "the files of the card could not be made (build-usb.sh, exit {CODE})" '{CODE}' "$rc")"
 elif [ "$DRY" = 1 ]; then
-  say "[dry run] the files of the screen and the voice satellite would be written under $P"
+  say "$(txt S0_1_card_dry_run_files_screen "[dry run] the files of the screen and the voice satellite would be written under {FOLDER}" '{FOLDER}' "$P")"
 else
   mkdir -p "$P/code" "$P/debs" "$P/wheels"
   cp "$STAGE/files/firstboot-satellite.sh" "$P/firstboot.sh"
   cp "$STAGE/files/statecraft-firstboot.service" "$STAGE/files/packages-satellite.list" "$P/"
   cp "$STAGE/files/packages-satellite.list" "$P/packages.list"
+  cp "$STAGE/files/setup_txt.sh" "$STAGE"/files/setup_text*.env "$P/"
   printf 'ACCOUNT=%s\nAPP_DIR=/srv/statecraft/app\nHOSTNAME=%s\nBOARD=pi\nSET=pi3\nVERSION=pi-%s\n' "$ACCOUNT" "$HOSTNAME_BOX" "${COMMIT:0:12}" > "$P/usb.conf"
+  [ -z "$_txt_own" ] || printf 'CGA_SETUP_LANG=%s\n' "$_txt_lang" >> "$P/usb.conf"
   # The code: only the folders the screen and the voice satellite read. No library, no interface.
   if [ ! -f "$STAGE/marks/code-$COMMIT.done" ]; then
     ( cd "$REPO" && git archive --format=tar.gz HEAD scripts/install scripts/install-kiosk-display.sh scripts/kiosk-display.conf.example kiosk voice-assistant device-control ) > "$P/code/statecraft-code.tar.gz.part" \
-      && mv -f "$P/code/statecraft-code.tar.gz.part" "$P/code/statecraft-code.tar.gz" || die 4 "the code could not be read (git archive)"
+      && mv -f "$P/code/statecraft-code.tar.gz.part" "$P/code/statecraft-code.tar.gz" || die 4 "$(txt S0_1_card_code_could_not_read "the code could not be read (git archive)")"
     : > "$STAGE/marks/code-$COMMIT.done"
   fi
-  rm -rf "$P/debs"; cp -R "$DEBS" "$P/debs" || die 8 "the packages could not be copied"
+  rm -rf "$P/debs"; cp -R "$DEBS" "$P/debs" || die 8 "$(txt S0_1_card_packages_could_not_copied "the packages could not be copied")"
   # The Python packages of the wake word, as files: the Pi installs them with no network.
   REQ_SUM="$(sha "$REPO/voice-assistant/requirements-satellite.txt")"
   if [ "$(cat "$STAGE/marks/wheels.from" 2>/dev/null)" != "$REQ_SUM" ]; then
     rm -rf "$STAGE/wheels"; mkdir -p "$STAGE/wheels"
     tr -d '\r' < "$REPO/voice-assistant/requirements-satellite.txt" > "$STAGE/files/requirements-satellite.txt"
-    tool wheels -v "$STAGE/wheels:/out" || die 8 "the Python packages of the wake word could not be collected"
+    tool wheels -v "$STAGE/wheels:/out" || die 8 "$(txt S0_1_card_python_packages_wake_word "the Python packages of the wake word could not be collected")"
     printf '%s\n' "$REQ_SUM" > "$STAGE/marks/wheels.from"
   fi
-  rm -rf "$P/wheels"; cp -R "$STAGE/wheels" "$P/wheels" || die 8 "the Python packages could not be copied"
+  rm -rf "$P/wheels"; cp -R "$STAGE/wheels" "$P/wheels" || die 8 "$(txt S0_1_pi_python_packages_could_not "the Python packages could not be copied")"
   ( cd "$P" && find . -type f ! -name PAYLOAD.sha256 | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do
       printf '%s  %s\n' "$(sha "$f")" "$f"
     done ) > "$STAGE/PAYLOAD.sha256.new" && mv -f "$STAGE/PAYLOAD.sha256.new" "$P/PAYLOAD.sha256"
 fi
 if [ "$DRY" != 1 ]; then
-  ( cd "$P" && sha256sum -c --quiet PAYLOAD.sha256 ) >/dev/null 2>&1 || die 8 "a file of the card differs from its checksum list"
+  ( cd "$P" && sha256sum -c --quiet PAYLOAD.sha256 ) >/dev/null 2>&1 || die 8 "$(txt S0_1_card_file_card_differs_from "a file of the card differs from its checksum list")"
 fi
 
 # -- 5. the card image --------------------------------------------------------------------------
-step 5 "Writing the card image: the files go into the Raspberry Pi OS image"
+step 5 "$(txt S0_1_card_writing_card_image_files "Writing the card image: the files go into the Raspberry Pi OS image")"
 if [ "$DRY" != 1 ]; then
   mkdir -p "$(dirname "$OUT")" "$STAGE/out"
   rm -f "$OUT" "$OUT.sha256" "$OUT.xz" "$OUT.xz.sha256"
-  cp --sparse=always "$BASE" "$STAGE/out/card.img" || die 8 "the image could not be copied"
+  cp --sparse=always "$BASE" "$STAGE/out/card.img" || die 8 "$(txt S0_1_card_image_could_not_copied "the image could not be copied")"
 fi
 tool build -e "PI_SET=$SET" -e "PI_ACCOUNT=$ACCOUNT" -e "PI_HOSTNAME=$HOSTNAME_BOX" -e "PI_SPARE_MB=$SPARE_MB" -e "PI_NODE_URL=$NODE_URL" \
-  -e "PI_VERSION=${COMMIT:0:12}" -v "$STAGE/out:/work" -v "$P:/payload:ro" || die 8 "the card image could not be made"
+  -e "PI_VERSION=${COMMIT:0:12}" -v "$STAGE/out:/work" -v "$P:/payload:ro" || die 8 "$(txt S0_1_card_card_image_could_not "the card image could not be made")"
 
 # -- 6. the check and the checksum --------------------------------------------------------------
-step 6 "Checking the finished image and writing its sha256"
-tool check -e "PI_SET=$SET" -e "PI_ACCOUNT=$ACCOUNT" -e "PI_HOSTNAME=$HOSTNAME_BOX" -v "$STAGE/out:/work:ro" || die 9 "the finished image failed its check: it is not given out"
+step 6 "$(txt S0_1_card_checking_finished_image_and "Checking the finished image and writing its sha256")"
+tool check -e "PI_SET=$SET" -e "PI_ACCOUNT=$ACCOUNT" -e "PI_HOSTNAME=$HOSTNAME_BOX" -v "$STAGE/out:/work:ro" || die 9 "$(txt S0_1_card_finished_image_failed_its "the finished image failed its check: it is not given out")"
 if [ "$DRY" = 1 ]; then
-  say "[dry run] the image would be written to $OUT"
+  say "$(txt S0_1_card_dry_run_image_would "[dry run] the image would be written to {PATH}" '{PATH}' "$OUT")"
   exit 0
 fi
-mv -f "$STAGE/out/card.img" "$OUT" || die 8 "the image could not be moved to $OUT"
+mv -f "$STAGE/out/card.img" "$OUT" || die 8 "$(txt S0_1_card_image_could_not_moved "the image could not be moved to {PATH}" '{PATH}' "$OUT")"
 ( cd "$(dirname "$OUT")" && printf '%s  %s\n' "$(sha "$(basename "$OUT")")" "$(basename "$OUT")" > "$(basename "$OUT").sha256" )
 if [ "${CGA_PI_COMPRESS:-0}" = 1 ]; then
-  command -v xz >/dev/null 2>&1 || die 2 "the program xz is missing (CGA_PI_COMPRESS=1)"
-  xz -T0 -3 -k -f "$OUT" || die 8 "the image could not be compressed"
+  command -v xz >/dev/null 2>&1 || die 2 "$(txt S0_1_card_program_xz_missing_cga "the program xz is missing (CGA_PI_COMPRESS=1)")"
+  xz -T0 -3 -k -f "$OUT" || die 8 "$(txt S0_1_card_image_could_not_compressed "the image could not be compressed")"
   ( cd "$(dirname "$OUT")" && printf '%s  %s\n' "$(sha "$(basename "$OUT").xz")" "$(basename "$OUT").xz" > "$(basename "$OUT").xz.sha256" )
 fi
-say "The image is at $OUT ($(( $(wc -c < "$OUT") / 1048576 )) MB). Its sha256 is in $OUT.sha256."
-say "Write it to a card of 16 GB or more (set pi3: 8 GB or more) with Raspberry Pi Imager: Choose OS, Use custom, this file. Change no setting of the Imager."
-[ "$SET" != pi3 ] || say "Set pi3: write the address of the node in the file statecraft-node.txt on the card, then put the card in the Pi."
+say "$(txt S0_1_card_image_at_mb_its "The image is at {PATH} ({SIZE_MB} MB). Its sha256 is in {PATH}.sha256." '{PATH}' "$OUT" '{SIZE_MB}' "$(( $(wc -c < "$OUT") / 1048576 ))")"
+say "$(txt S0_1_card_write_card_16_gb "Write it to a card of 16 GB or more (set pi3: 8 GB or more) with Raspberry Pi Imager: Choose OS, Use custom, this file. Change no setting of the Imager.")"
+[ "$SET" != pi3 ] || say "$(txt S0_1_card_set_pi3_write_address "Set pi3: write the address of the node in the file statecraft-node.txt on the card, then put the card in the Pi.")"
 exit 0
