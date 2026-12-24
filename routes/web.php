@@ -932,6 +932,9 @@ Route::middleware('auth')->prefix('outside/phone')->group(function () {
     Route::post('/numbers/{id}/routes', [$pn, 'routes'])->whereUuid('id')->middleware('throttle:30,1,twl-routes')->name('outside.phone.routes');
     // W-0622: "check" reads the number at Twilio. "connect" sets the addresses of this box on it.
     Route::post('/numbers/{id}/{act}', [$pn, 'provider'])->whereUuid('id')->whereIn('act', ['check', 'connect'])->middleware('throttle:20,1,twl-provider')->name('outside.phone.provider');
+    // The phone assistant of a number (W-0622): its settings, and the words of one call for the owner only.
+    Route::post('/numbers/{id}/assistant', [$pn, 'assistant'])->whereUuid('id')->middleware('throttle:30,1,twl-assistant')->name('outside.phone.assistant');
+    Route::get('/calls/{id}/words', [$pn, 'words'])->whereUuid('id')->middleware('throttle:60,1,twl-words')->name('outside.phone.words');
     Route::get('/voicemail/{id}', [$pn, 'voicemail'])->whereUuid('id')->middleware('throttle:60,1,twl-voicemail')->name('outside.phone.voicemail');
 });
 

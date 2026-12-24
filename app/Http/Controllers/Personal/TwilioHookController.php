@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Personal;
 use App\Support\ReaderLanguage;
 use App\Http\Controllers\Controller;
 use App\Services\Outside\OutsideThreads;
+use App\Services\Outside\PhoneAttendant;
 use App\Services\Outside\TwilioChannel;
 use App\Services\Outside\TwilioVoice;
 use Illuminate\Http\Request;
@@ -43,6 +44,11 @@ class TwilioHookController extends Controller
             'assistant' => $voice->assistantTurn($channel, (string) $call, $fields),
             // Work row W-0677: the key a caller pressed in the spoken menu.
             'menu' => $voice->menuKey($channel, (string) $call, $fields),
+            // The phone assistant: the language key, each thing the caller says, the end of a transfer and the end of a sound stream.
+            'attendant-lang' => app(PhoneAttendant::class)->language($channel, (string) $call, $fields),
+            'attendant' => app(PhoneAttendant::class)->turn($channel, (string) $call, $fields),
+            'attendant-transfer' => app(PhoneAttendant::class)->transferDone($channel, (string) $call, $fields),
+            'attendant-stream' => app(PhoneAttendant::class)->streamDone($channel, (string) $call, $fields),
             default => null,
         };
         abort_if($xml === null, 404);

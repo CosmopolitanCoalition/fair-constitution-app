@@ -21,10 +21,13 @@ use Illuminate\Support\Str;
  *
  * Work row W-0677: the rule "menu" answers with a short spoken menu (TwilioVoice): key 1 rings the
  * owner's devices, key 2 or no key goes to voicemail. With no device to ring it is voicemail.
+ *
+ * The rule "attendant" sends the caller to the phone assistant of the number (PhoneAttendant). While
+ * the phone assistant of the number is switched off the rule is passed over, and the next rule is used.
  */
 class TelephoneRoutes
 {
-    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant', 'menu'];
+    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant', 'menu', PhoneAttendant::ACTION];
 
     /** The most rules one number holds. */
     public const MAX = 10;
@@ -160,6 +163,10 @@ class TelephoneRoutes
             if ((string) $rule->action === 'assistant' && ($caller === null || $caller === '' || ! hash_equals((string) $rule->target, $caller))) {
                 continue;
             }
+            // The phone assistant answers only while it is switched on for this number.
+            if ((string) $rule->action === PhoneAttendant::ACTION && ! app(PhoneAttendant::class)->ready($channel)) {
+                continue;
+            }
             if (self::matches($rule, $day, $minute)) {
                 return self::plan((string) $rule->action, $rule->target, $cfg['ring'], (int) $rule->ring_seconds, (bool) $rule->voicemail_after, (string) $rule->id);
             }
@@ -207,7 +214,7 @@ class TelephoneRoutes
             'forward', 'pbx', 'assistant' => $target ? [(string) $target] : [],
             default => [],
         };
-        if ($targets === []) {
+        if ($targets === [] && $action !== PhoneAttendant::ACTION) {
             $action = 'voicemail';
         }
 
