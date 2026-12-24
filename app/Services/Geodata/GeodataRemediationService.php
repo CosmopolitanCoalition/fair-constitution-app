@@ -57,7 +57,7 @@ class GeodataRemediationService
             $newParent = $this->liveRowBySlug($newParentSlug);
 
             if ($target->id === $newParent->id) {
-                throw new \InvalidArgumentException('A jurisdiction cannot be its own parent.');
+                throw new \InvalidArgumentException(__('A jurisdiction cannot be its own parent.'));
             }
             if ($target->parent_id === $newParent->id) {
                 throw new \InvalidArgumentException("[{$targetSlug}] is already parented to [{$newParentSlug}].");
@@ -65,7 +65,7 @@ class GeodataRemediationService
             // Cycle guard: the new parent must not sit anywhere below the target.
             if (in_array($target->id, $this->ancestorIds($newParent->id), true)) {
                 throw new \InvalidArgumentException(
-                    "Reparenting [{$targetSlug}] under [{$newParentSlug}] would create a cycle — the new parent is a descendant of the target."
+                    __('Reparenting [:target_slug] under [:new_parent_slug] would create a cycle — the new parent is a descendant of the target.', ['target_slug' => $targetSlug, 'new_parent_slug' => $newParentSlug])
                 );
             }
 
@@ -132,7 +132,7 @@ class GeodataRemediationService
             throw new \InvalidArgumentException('synthesizeAnchor needs at least one child slug.');
         }
         if (trim($name) === '') {
-            throw new \InvalidArgumentException('The anchor needs a name.');
+            throw new \InvalidArgumentException(__('The anchor needs a name.'));
         }
 
         return DB::transaction(function () use ($flag, $parentSlug, $name, $childSlugs, $note, $actorId) {
@@ -164,7 +164,7 @@ class GeodataRemediationService
             }
             if (count($isos) !== 1) {
                 throw new \InvalidArgumentException(
-                    'The children must share a single iso_code (got: ' . (implode(', ', array_keys($isos)) ?: 'none') . ') — the anchor inherits it.'
+                    __('The children must share a single iso_code (got: :value) — the anchor inherits it.', ['value' => (implode(', ', array_keys($isos)) ?: 'none')])
                 );
             }
             $iso      = array_key_first($isos);
@@ -199,7 +199,7 @@ class GeodataRemediationService
                 WHERE u.geom IS NOT NULL
             ", [...$childSlugs, $id, $name, $slug, $iso, $admLevel, $parent->id]);
             if (! $inserted) {
-                throw new \InvalidArgumentException('The children carry no geometry — cannot synthesize an anchor from them.');
+                throw new \InvalidArgumentException(__('The children carry no geometry — cannot synthesize an anchor from them.'));
             }
 
             // Mirror the ETL's 1:1 constitutional_settings creation
@@ -261,7 +261,7 @@ class GeodataRemediationService
             throw new \InvalidArgumentException('mergeChain needs at least two slugs (topmost first).');
         }
         if (count($chainSlugs) !== count(array_unique($chainSlugs))) {
-            throw new \InvalidArgumentException('The chain contains a duplicate slug.');
+            throw new \InvalidArgumentException(__('The chain contains a duplicate slug.'));
         }
 
         return DB::transaction(function () use ($flag, $chainSlugs, $note, $actorId) {
@@ -415,7 +415,7 @@ class GeodataRemediationService
     public function recomputePopulation(?GeodataFlag $flag, string $targetSlug, string $method, ?string $note, ?string $actorId): GeodataRepair
     {
         if (! in_array($method, ['children_sum', 'raster_total'], true)) {
-            throw new \InvalidArgumentException("Unknown recompute method [{$method}] — use children_sum or raster_total.");
+            throw new \InvalidArgumentException(__('Unknown recompute method [:method] — use children_sum or raster_total.', ['method' => $method]));
         }
 
         return DB::transaction(function () use ($flag, $targetSlug, $method, $note, $actorId) {
@@ -451,7 +451,7 @@ class GeodataRemediationService
     public function acceptFlag(GeodataFlag $flag, ?string $note, ?string $actorId): GeodataFlag
     {
         if ($flag->status !== 'open') {
-            throw new \InvalidArgumentException("Flag [{$flag->id}] is {$flag->status} — only open flags can be accepted.");
+            throw new \InvalidArgumentException(__('Flag [:flag_id] is :status — only open flags can be accepted.', ['flag_id' => $flag->id, 'status' => $flag->status]));
         }
 
         return DB::transaction(function () use ($flag, $note, $actorId) {
@@ -556,7 +556,7 @@ class GeodataRemediationService
                     ->whereIn('status', ['queued', 'sizing', 'mapping'])
                     ->exists();
                 if ($active) {
-                    throw new \InvalidArgumentException('Resplit requires the autoscale run to be halted first.');
+                    throw new \InvalidArgumentException(__('Resplit requires the autoscale run to be halted first.'));
                 }
             }
 
@@ -729,7 +729,7 @@ class GeodataRemediationService
     public function revert(GeodataRepair $repair, ?string $actorId): GeodataRepair
     {
         if ($repair->reverted_at !== null) {
-            throw new \InvalidArgumentException("Repair [{$repair->id}] was already reverted.");
+            throw new \InvalidArgumentException(__('Repair [:repair_id] was already reverted.', ['repair_id' => $repair->id]));
         }
 
         return DB::transaction(function () use ($repair, $actorId) {
@@ -753,7 +753,7 @@ class GeodataRemediationService
                         $oldLive = DB::table('jurisdictions')->where('id', $params['old_parent_id'])->whereNull('deleted_at')->exists();
                         if (! $oldLive) {
                             throw new \InvalidArgumentException(
-                                "The original parent of [{$repair->target_slug}] is no longer live — reverting would strand it under a deleted row."
+                                __('The original parent of [:target_slug] is no longer live — reverting would strand it under a deleted row.', ['target_slug' => $repair->target_slug])
                             );
                         }
                     }
@@ -785,7 +785,7 @@ class GeodataRemediationService
                             ->whereNull('deleted_at')->count();
                         if ($restored > 0) {
                             throw new \InvalidArgumentException(
-                                'Some pruned rows were since restored by another action — the prune is no longer cleanly revertible.'
+                                __('Some pruned rows were since restored by another action — the prune is no longer cleanly revertible.')
                             );
                         }
                     }
@@ -799,14 +799,14 @@ class GeodataRemediationService
                         ->count();
                     if ($notMerged > 0) {
                         throw new \InvalidArgumentException(
-                            'The merged members no longer carry this merge\'s state — a later change touched them; revert it first.'
+                            __('The merged members no longer carry this merge\'s state — a later change touched them; revert it first.')
                         );
                     }
                     foreach ($params['moved_children'] ?? [] as $child) {
                         $cur = DB::table('jurisdictions')->where('id', $child['id'])->value('parent_id');
                         if ($cur !== $params['survivor_id']) {
                             throw new \InvalidArgumentException(
-                                "Moved child [{$child['slug']}] was re-parented again after the merge — revert that change first."
+                                __('Moved child [:slug] was re-parented again after the merge — revert that change first.', ['slug' => $child['slug']])
                             );
                         }
                     }
@@ -840,20 +840,20 @@ class GeodataRemediationService
                     // back-compat for the original single created_id shape.
                     $ids = array_values((array) ($params['created_ids'] ?? array_filter([$params['created_id'] ?? null])));
                     if ($ids === []) {
-                        throw new \InvalidArgumentException('This synthesis recorded no created ids — nothing to revert.');
+                        throw new \InvalidArgumentException(__('This synthesis recorded no created ids — nothing to revert.'));
                     }
                     $live = DB::table('jurisdictions')
                         ->whereIn('id', $ids)->whereNull('deleted_at')->count();
                     if ($live === 0) {
                         throw new \InvalidArgumentException(
-                            "The synthesized remainder of [{$repair->target_slug}] is no longer live — nothing to revert."
+                            __('The synthesized remainder of [:target_slug] is no longer live — nothing to revert.', ['target_slug' => $repair->target_slug])
                         );
                     }
                     $hasChildren = DB::table('jurisdictions')
                         ->whereIn('parent_id', $ids)->whereNull('deleted_at')->exists();
                     if ($hasChildren) {
                         throw new \InvalidArgumentException(
-                            'A synthesized remainder has since acquired children — reverting would strand them.'
+                            __('A synthesized remainder has since acquired children — reverting would strand them.')
                         );
                     }
                     DB::table('jurisdictions')->whereIn('id', $ids)->update([
@@ -862,7 +862,7 @@ class GeodataRemediationService
                     break;
 
                 default:
-                    throw new \InvalidArgumentException("Repair action [{$repair->action}] is not revertible.");
+                    throw new \InvalidArgumentException(__('Repair action [:action] is not revertible.', ['action' => $repair->action]));
             }
 
             // Reopen the flag this repair resolved (never an operator-ACCEPTED
@@ -947,7 +947,7 @@ class GeodataRemediationService
             // accepted or already-resolved flag's resolution would erase the
             // operator's earlier judgment.
             throw new \InvalidArgumentException(
-                "Flag [{$flag->id}] is {$flag->status} — only open flags can be resolved by a repair."
+                __('Flag [:flag_id] is :status — only open flags can be resolved by a repair.', ['flag_id' => $flag->id, 'status' => $flag->status])
             );
         }
 
@@ -991,7 +991,7 @@ class GeodataRemediationService
     {
         $row = DB::table('jurisdictions')->where('slug', $slug)->whereNull('deleted_at')->first();
         if (! $row) {
-            throw new \InvalidArgumentException("Unknown or deleted jurisdiction slug [{$slug}].");
+            throw new \InvalidArgumentException(__('Unknown or deleted jurisdiction slug [:slug].', ['slug' => $slug]));
         }
 
         return $row;
@@ -1011,7 +1011,7 @@ class GeodataRemediationService
 
         $missing = array_values(array_diff($slugs, $rows->keys()->all()));
         if ($missing !== []) {
-            throw new \InvalidArgumentException('Unknown or deleted jurisdiction slug(s): ' . implode(', ', $missing) . '.');
+            throw new \InvalidArgumentException(__('Unknown or deleted jurisdiction slug(s): :missing.', ['missing' => implode(', ', $missing)]));
         }
 
         return $rows->values()->all();

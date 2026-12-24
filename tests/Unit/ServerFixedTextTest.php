@@ -3,6 +3,8 @@
 namespace Tests\Unit;
 
 use App\Http\Middleware\SetLocale;
+use App\Support\MarkedText;
+use App\Support\StoredText;
 use App\Support\Words;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Lang;
@@ -37,8 +39,16 @@ class ServerFixedTextTest extends TestCase
         'app/Services/Assistant/ToolCatalog.php#TOOLS' => 'app/Services/Assistant/ToolCatalog.php',
         'app/Services/Assistant/TurnRedactor.php#BALLOT' => 'app/Services/Assistant/OneConversation.php',
         'app/Services/Publishing/Platforms/MetaErrors.php#CODES' => 'app/Services/Publishing/Platforms/MetaErrors.php',
+        'app/Support/MarkedText.php#TEMPLATES' => 'app/Support/MarkedText.php',
         'app/Services/Workouts/ExerciseCatalogue.php#ROWS' => 'app/Services/Workouts/ExerciseLibrary.php',
     ];
+
+    /**
+     * Files whose exact text ConstitutionalVersionService marks. A sentence that stands bare in one
+     * of them is in App\Support\MarkedText, and the place that shows it asks that class.
+     */
+    private const MARKED = ['app/Domain/Counting/', 'app/Services/VoteCountingService.php', 'app/Services/ConstitutionalValidator.php', 'app/Services/DistrictingService.php',
+        'app/Services/ElectionLifecycleService.php', 'app/Services/ApprovalService.php', 'app/Services/Organizations/CoDeterminationService.php'];
 
     /** Views no route shows. */
     private const VIEWS_LEFT_OUT = ['welcome.blade.php' => 'The sample page of the framework.'];
@@ -132,6 +142,86 @@ class ServerFixedTextTest extends TestCase
             }
         }
         $this->assertSame([], $wrong, "Run: php scripts/i18n/server_text.php --write\n".implode("\n", array_slice($wrong, 0, 60)));
+    }
+
+    /** A refusal is always for a person: no ConstitutionalViolation holds a literal outside the call. */
+    public function test_every_refusal_of_a_rule_goes_through_the_call(): void
+    {
+        $tool = new ServerText;
+        $this->assertSame(['You have :count of :value.', 'No place.'], array_column($tool->bareRefusals(
+            '<?php class A { function f($n, $m) { throw $n ? new ConstitutionalViolation("You have {$n} of {$m[0]}.", "x") : new ConstitutionalViolation($n ? __("Fine.") : "No place."); } }'), 'text'));
+
+        $plain = fn (string $t): string => (string) preg_replace('/:[a-z_]+/', ':x', $t);
+        $marked = array_map($plain, MarkedText::TEMPLATES);
+        $open = [];
+        $seen = 0;
+        foreach (ServerText::files(base_path()) as $path => $file) {
+            if (str_starts_with($path, 'app/Console/')) {
+                continue;
+            }
+            $code = (string) file_get_contents($file);
+            $seen += substr_count($code, 'new ConstitutionalViolation(');
+            if (! preg_match('/ConstitutionalViolation|TrainingRequired/', $code)) {
+                continue;
+            }
+            $isMarked = array_filter(self::MARKED, fn (string $m) => str_starts_with($path, $m)) !== [];
+            foreach ($tool->bareRefusals($code) as $r) {
+                if (! $isMarked || ! in_array($plain($r['text']), $marked, true)) {
+                    $open[] = $path.':'.$r['line'].'  '.$r['text'];
+                }
+            }
+        }
+        $this->assertGreaterThan(1000, $seen);
+        $this->assertSame([], $open, "Put the sentence into __(), with :name for each value. A marked file: add it to MarkedText::TEMPLATES.\n".implode("\n", $open));
+    }
+
+    /** The list of MarkedText holds the sentences the marked files write now, and each one is said in the language of the reader. */
+    public function test_the_refusals_of_the_marked_files_are_known_and_translated(): void
+    {
+        $sources = [];
+        foreach (ServerText::files(base_path()) as $path => $file) {
+            if (array_filter(self::MARKED, fn (string $m) => str_starts_with($path, $m)) !== []) {
+                $code = (string) file_get_contents($file);
+                $sources[$path] = (string) preg_replace('/[\'"]\s*\.\s*[\'"]/', '', $code);
+            }
+        }
+        foreach (MarkedText::TEMPLATES as $template) {
+            $parts = array_filter(array_map('trim', preg_split('/:[a-z_]+/', $template)), fn ($p) => strlen($p) > 1);
+            $this->assertNotEmpty(array_filter($sources, fn (string $code) => array_filter($parts, fn (string $p) => ! str_contains($code, $p)) === []), $template);
+        }
+        $this->inSpanish(['Race seat count :seats is not a lawful race — a race elects at least one seat.' => 'Una carrera de :seats puestos no es legal.'], function () {
+            $this->assertSame('Una carrera de 0 puestos no es legal.', MarkedText::of('Race seat count 0 is not a lawful race — a race elects at least one seat.'));
+            $this->assertSame('Another text.', MarkedText::of('Another text.'));
+        });
+    }
+
+    public function test_a_stored_sentence_is_read_in_the_language_of_the_reader(): void
+    {
+        $why = StoredText::of('The answer is too old.');
+        $stored = StoredText::of('The other node answered with code :status.', ['status' => 403]).' '.$why.' x'.StoredText::of('Error: :error', ['error' => $why]);
+        $this->assertSame('The other node answered with code 403. The answer is too old. xError: The answer is too old.', StoredText::read($stored));
+        $this->inSpanish(['The answer is too old.' => 'La respuesta es antigua.', 'Error: :error' => 'Fallo: :error'], function () use ($stored) {
+            $this->assertSame('The other node answered with code 403. La respuesta es antigua. xFallo: La respuesta es antigua.', StoredText::read($stored));
+            $this->assertStringEndsWith('The answer is too old.', StoredText::read($stored, 'en'));
+        });
+        $this->assertSame('A row of before.', StoredText::read('A row of before.'));
+        $this->assertSame('', StoredText::read(null));
+        $this->assertSame('The answer', StoredText::fit($why, 10));
+        $this->assertSame($why, StoredText::fit($why, 600));
+    }
+
+    /** @param array<string, string> $lines */
+    private function inSpanish(array $lines, callable $do): void
+    {
+        // Set in memory and not in a file: the entries of lang/es.json would win over a file.
+        Lang::setLoaded(['*' => ['*' => ['es' => $lines, 'en' => []]]]);
+        app()->setLocale('es');
+        try {
+            $do();
+        } finally {
+            app()->setLocale('en');
+            Lang::setLoaded([]);
+        }
     }
 
     /** PHP allows no call in a constant, so the code that reads the constant makes the call. */

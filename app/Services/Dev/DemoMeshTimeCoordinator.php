@@ -134,11 +134,7 @@ class DemoMeshTimeCoordinator
             return null;
         }
 
-        return sprintf(
-            'This node is not the demo-mesh time coordinator. Advance time on the coordinator (%s); '
-            .'its advance replays here automatically. Assert skew tolerance to advance this node independently.',
-            $this->coordinatorLabel(),
-        );
+        return __('This node is not the demo-mesh time coordinator. Advance time on the coordinator (:coordinator_label); its advance replays here automatically. Assert skew tolerance to advance this node independently.', ['coordinator_label' => $this->coordinatorLabel()]);
     }
 
     // ──────────────────────────────────────────────────────────────────────
@@ -421,8 +417,7 @@ class DemoMeshTimeCoordinator
     {
         if (! Schema::hasColumn('instance_settings', 'time_coordinator_server_id')) {
             throw new \RuntimeException(
-                'Demo-mesh time coordination is not available on this instance — the '
-                .'2026_07_29_180000_demo_mesh_time_coordination migration has not been applied.'
+                __('Demo-mesh time coordination is not available on this instance — the 2026_07_29_180000_demo_mesh_time_coordination migration has not been applied.')
             );
         }
     }

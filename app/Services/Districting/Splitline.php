@@ -32,12 +32,11 @@ class Splitline
     public static function seatSplit(int $S, int $floor, int $ceiling): array
     {
         if ($floor < 1 || $ceiling < $floor) {
-            throw new InvalidArgumentException("Invalid seat band [{$floor}, {$ceiling}].");
+            throw new InvalidArgumentException(__('Invalid seat band [:floor, :ceiling].', ['floor' => $floor, 'ceiling' => $ceiling]));
         }
         if ($S < $floor) {
             throw new InvalidArgumentException(
-                "Seat budget {$S} is below the floor {$floor} — a forced sub-floor "
-                .'is resolved by merge-up (Art. V §3), not by splitline.'
+                __('Seat budget :value is below the floor :floor — a forced sub-floor is resolved by merge-up (Art. V §3), not by splitline.', ['value' => $S, 'floor' => $floor])
             );
         }
         if ($S <= $ceiling) {
@@ -51,7 +50,7 @@ class Splitline
         if ($a < $floor) {
             // Only possible when ceiling < 2*floor − 1 (a band too tight to split S).
             throw new InvalidArgumentException(
-                "Seat band [{$floor}, {$ceiling}] cannot subdivide a budget of {$S}."
+                __('Seat band [:floor, :ceiling] cannot subdivide a budget of :value.', ['floor' => $floor, 'ceiling' => $ceiling, 'value' => $S])
             );
         }
 

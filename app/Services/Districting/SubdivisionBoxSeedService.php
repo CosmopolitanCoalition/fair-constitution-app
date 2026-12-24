@@ -33,7 +33,7 @@ final class SubdivisionBoxSeedService
     {
         $pixels = $this->raster->gridWithFallback($scopeId, $year);
         if (count($pixels) < 2) {
-            throw new RuntimeException('No population raster pixels for this scope — load the WorldPop raster first.');
+            throw new RuntimeException(__('No population raster pixels for this scope — load the WorldPop raster first.'));
         }
         $S = (int) $ctx['budget'];
         $floor = (int) $ctx['floor'];
@@ -45,7 +45,7 @@ final class SubdivisionBoxSeedService
             $total += $p[2];
         }
         if ($total <= 0.0) {
-            throw new RuntimeException('The population raster holds no people inside this scope.');
+            throw new RuntimeException(__('The population raster holds no people inside this scope.'));
         }
         $quota = $total / max($S, 1);
 
@@ -55,7 +55,7 @@ final class SubdivisionBoxSeedService
             [$scopeId]
         );
         if ($env === null) {
-            throw new RuntimeException('The scope has no geometry.');
+            throw new RuntimeException(__('The scope has no geometry.'));
         }
         $pad = 0.001;
         $bounds = [(float) $env->x0 - $pad, (float) $env->y0 - $pad, (float) $env->x1 + $pad, (float) $env->y1 + $pad];
@@ -85,7 +85,7 @@ final class SubdivisionBoxSeedService
                 ['x0' => $x0, 'y0' => $y0, 'x1' => $x1, 'y1' => $y1, 'scope' => $scopeId]
             );
             if ($row === null || $row->gj === null) {
-                throw new RuntimeException("Box piece {$i} holds population but clips to no land — the raster and the border disagree here; cut it by hand.");
+                throw new RuntimeException(__('Box piece :count holds population but clips to no land — the raster and the border disagree here; cut it by hand.', ['count' => $i]));
             }
             $seats = (int) $leaf['seats'];
             $districts[] = [
@@ -172,7 +172,7 @@ final class SubdivisionBoxSeedService
         }
         if ($best === null) {
             throw new RuntimeException(
-                'The population is too concentrated for this seat budget — a single raster cell holds more than one district; cut it by hand.'
+                __('The population is too concentrated for this seat budget — a single raster cell holds more than one district; cut it by hand.')
             );
         }
         $axis = $best['axis'];

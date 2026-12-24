@@ -59,17 +59,18 @@ final class ServerText
      */
     public const ALLOWED = [
         '#^app/Console/#' => 'The command line of the box. It speaks English to the person who runs the box.',
-        '#^app/(Services/(Autoscale|Geodata|Districting)/|Services/(DistrictingService|InitialDistrictMapService|MapDataExportService|MapDataImportService)\.php|Support/(Autoscale\w*|WorldBuildVerifier)\.php|Jobs/(Autoscale|Geodata))#' => 'The map and seat engines. Their progress lines and faults go to the build pages of the box operator, which the page scan leaves out too (tests/js/i18nRawScan.test.mjs).',
-        '#^app/Domain/(Counting|Ballots)/#' => 'The counting core and the ballot box. A refusal here is a fault of the code or the store.',
-        '#^app/(Services/(Demo|Dev)/|Http/Controllers/Dev/|Jobs/Sim|Support/SimWorldCounters)#' => 'The simulation and the developer tools of a demo box.',
+        '#^app/(Services/Autoscale/(?!AutoscaleRunControl)|Services/Geodata/(?!GeodataRemediationService)|Services/Districting/LeafGiantResolver\.php|Services/InitialDistrictMapService\.php|Support/(Autoscale\w*|WorldBuildVerifier)\.php|Jobs/(Autoscale|Geodata))#' => 'The lanes of the map build. They write these lines into the rows of the build (a reason, a finding, a progress line) with no reader and no language, and later lanes read the rows. The answers to a button and the refusals of a map page are in the call.',
+        '#^app/Services/DistrictingService\.php#' => 'A hardened file with a marked text, as below. The refusals that a map page shows enter the call there, through App\\Support\\MarkedText (LegislatureController). The other lines are progress lines of the build.',
+        '#^app/Domain/Counting/#' => 'The counting core, a hardened surface with a marked text. The rounds a person reads are worded by App\\Http\\Presenters\\StvRoundPresenter, not here.',
+        '#^app/Domain/Ballots/(BallotCrypto\.php|BallotBox\.php\#(participantKeyset|decryptReferendumForCount|opened|openingKey)$)#' => 'Faults of a key, a stored row or a caller. The forms check a ballot before it comes here, and the fault stops a count, not a voter.',
+        '#^app/(Services/Demo/|Services/Dev/RoleUsers\.php|Jobs/Sim|Support/SimWorldCounters)#' => 'The simulation. Its console pages are left out of the page scan too (tests/js/i18nRawScan.test.mjs), and its lines are stored on the rows of the run. RoleUsers writes made-up records.',
         '#^app/Services/Flows/(FlowValidator\.php|Practice/)#' => 'The checker of the guide files and the practice worlds: made-up example records and messages for the writer of a guide.',
-        '#^app/Services/VoteCountingService\.php#' => 'The counting engine. A refusal here is a fault of the caller.',
-        '#^app/Services/(ElectionLifecycleService|ApprovalService|ConstitutionalValidator|Organizations/CoDeterminationService)\.php#' => 'The hardened files. ConstitutionalVersionService marks their exact text, and boxes compare the mark, so this work does not change them. The refusals of the validator are in the call already; the two of the approval service enter it where they are shown (bootstrap/app.php, BallotTools).',
+        '#^app/Services/(VoteCountingService|ElectionLifecycleService|ApprovalService|ConstitutionalValidator|Organizations/CoDeterminationService)\.php#' => 'The hardened files. ConstitutionalVersionService marks their exact text, and boxes compare the mark, so this work does not change them. The refusals of the validator are in the call already; the others stand in App\\Support\\MarkedText and enter the call where they are shown (bootstrap/app.php, BallotTools).',
         '#/SubforumReconciler\.php\#gatherLiveObjects$#' => 'The names of stored rooms. The reconciler compares them with the names it makes, so they keep one language.',
         '#^app/Services/Federation/Copy/MeshCopyRestore\.php\#(NO_KEY|WAITS)$#' => 'Marks stored on a copied row. The restore finds its rows by the mark in a query, so the mark is the same for every reader and every run.',
         '#^app/Services/Media/Details/MediaDetails\.php\#NO_PICTURE$#' => 'A mark stored on a row. The picture step finds its rows by the mark in a query, so the mark is the same for every reader and every run.',
         '#^app/Services/Credentials/Domains/LocalTestIssuer\.php\#NAME$#' => 'The name written into a test certificate and stored as its issuer. A certificate holds one name.',
-        '#^app/Services/Mesh/(TwoNodeRows|TwoNodeCheck)\.php#' => 'The report of the two-box check, a file for a developer.',
+        '#^app/Services/Mesh/TwoNodeCheck\.php\#exportFor$#' => 'The block for the work list. The program docs/plans/ui/tools/apply_work_changes.py reads it, and the work list is in English. The page shows the same results in the language of the reader beside it.',
         '#^app/Services/Assistant/ModuleDocs\.php#' => 'Writes the documents under docs/, which are in English.',
         '#^(config/(cga/education|constitution/vote_types)\.php|app/Services/Flows/Offers/OfferFacts\.php\#NO_PLACE|app/Services/Flows/Offers/OfferRules\.php\#NO_GUIDE|app/Services/DataReviewService\.php\#DECISION_VALUES)#' => 'Notes beside a rule, for the reader of the code or of the command line. No page shows them.',
         '#^app/Services/Node/TemplateOrganizations\.php\#ORGS$#' => 'The stored record of an organization: its own words.',
@@ -93,6 +94,23 @@ final class ServerText
 
     /** Data files outside config/: a script writes them, so their text is read like the text of a config file. */
     private const DATA_FILES = ['app/Services/Assistant/Forms/derived_fields.php'];
+
+    /**
+     * Tables of short words that a person reads, as "path#CONSTANT". A short word looks like a code
+     * to the scan, so the table is named here, and each of its texts needs an English entry.
+     */
+    public const WORD_TABLES = [
+        'app/Support/SettingLabels.php#NAMES', 'app/Support/StatusWords.php#WORDS', 'app/Support/MarkedText.php#TEMPLATES',
+        'app/Services/Assistant/Community/MyCases.php#STEPS', 'app/Services/Assistant/Community/MyCases.php#PARTIES',
+        'app/Services/Flows/FlowRefusal.php#PLAIN',
+        'app/Services/Mesh/TwoNodeCheck.php#LABELS', 'app/Services/Mesh/TwoNodeRows.php#ROWS',
+    ];
+
+    /** Config files whose "name" is a name a person reads. In other config files it names a queue, a store or a key. */
+    private const NAMED_CONFIG = ['config/constitution/powers.php'];
+
+    /** The path of the file in hand, for the two lists above. */
+    private string $path = '';
 
     /** Is this place on the list of allowed cases? */
     public static function allowed(string $path, string $fn): bool
@@ -131,7 +149,13 @@ final class ServerText
     public function findings(string $path, string $code): array
     {
         $out = [];
-        foreach ($this->scan($code) as $f) {
+        $this->path = $path;
+        try {
+            $found = $this->scan($code);
+        } finally {
+            $this->path = '';
+        }
+        foreach ($found as $f) {
             if (str_starts_with($path, 'config/') || in_array($path, self::DATA_FILES, true)) {
                 $f['kind'] = 'static';
             }
@@ -225,13 +249,13 @@ final class ServerText
         return array_values(array_unique(array_filter($out, fn ($t) => is_string($t) && preg_match('/^[^a-z]*[A-Z]|\s/', $t))));
     }
 
-    /** Every text that __() or trans_choice() names in the code. @return list<string> */
+    /** Every text that __(), trans_choice() or StoredText::of() names in the code. @return list<string> */
     public function named(string $code): array
     {
         $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
         $out = [];
-        foreach ((new NodeFinder)->findInstanceOf($tree, Expr\FuncCall::class) as $call) {
-            if (! $call->name instanceof Node\Name || ! in_array($call->name->getLast(), ['__', 'trans_choice'], true) || ! isset($call->args[0]) || ! $call->args[0] instanceof Node\Arg) {
+        foreach ((new NodeFinder)->find($tree, fn (Node $n) => $this->isCall($n)) as $call) {
+            if (! isset($call->args[0]) || ! $call->args[0] instanceof Node\Arg) {
                 continue;
             }
             foreach ($this->branches($call->args[0]->value) as $text) {
@@ -240,6 +264,67 @@ final class ServerText
         }
 
         return array_values(array_unique($out));
+    }
+
+    /** Is this the translation call: __(), trans_choice(), or App\Support\StoredText::of(), which makes the call for each reader? */
+    private function isCall(Node $n): bool
+    {
+        return ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && in_array($n->name->getLast(), ['__', 'trans_choice'], true))
+            || ($n instanceof Expr\StaticCall && $n->class instanceof Node\Name && $n->class->getLast() === 'StoredText' && $n->name instanceof Node\Identifier && $n->name->name === 'of');
+    }
+
+    /**
+     * The refusals of a file whose text has no way into the catalogue: a ConstitutionalViolation (or
+     * a class of its kind) made with a literal outside the call. A text that comes from a variable or
+     * from another exception is worded, and checked, where it is made.
+     *
+     * @return list<array{line: int, text: string}>
+     */
+    public function bareRefusals(string $code): array
+    {
+        $this->code = $code;
+        $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
+        $tree = (new NodeTraverser(new ParentConnectingVisitor))->traverse($tree);
+        $finder = new NodeFinder;
+        $kinds = ['ConstitutionalViolation', 'TrainingRequired', 'DoubleVoteException'];
+        $extends = $finder->findFirst($tree, fn (Node $n) => $n instanceof Node\Stmt\Class_ && $n->extends !== null && in_array($n->extends->getLast(), $kinds, true)) !== null;
+        $out = [];
+        foreach ($finder->find($tree, fn (Node $n) => ($n instanceof Expr\New_ && $n->class instanceof Node\Name && in_array($n->class->getLast(), $kinds, true))
+            || ($extends && $n instanceof Expr\StaticCall && $n->class instanceof Node\Name && $n->class->toString() === 'parent' && $n->name instanceof Node\Identifier && $n->name->name === '__construct')) as $new) {
+            $first = $new->args[0] ?? null;
+            if (! $first instanceof Node\Arg || ($new instanceof Expr\New_ && $new->class->getLast() === 'DoubleVoteException')) {
+                continue;
+            }
+            foreach ($this->literals($first->value) as $text) {
+                $out[] = ['line' => $new->getStartLine(), 'text' => $text];
+            }
+        }
+
+        return $out;
+    }
+
+    /** The texts with a word of two letters or more that stand outside the call, with :name for a value. @return list<string> */
+    private function literals(Node $n): array
+    {
+        if ($this->isCall($n) || $n instanceof Expr\Closure || $n instanceof Expr\ArrowFunction) {
+            return [];
+        }
+        if ($n instanceof Scalar\String_ || $n instanceof Scalar\InterpolatedString || $n instanceof BinaryOp\Concat || $this->isSprintf($n)) {
+            $parts = $this->isSprintf($n) ? ($this->sprintfParts($n) ?? [$n]) : ($this->parts($n) ?? [$n]);
+            $words = array_filter($parts, fn ($p) => is_string($p) && preg_match('/[A-Za-z]{2,}/', $p));
+            if ($words !== []) {
+                return [trim((string) $this->template($n)[0]) ?: implode(' ', $words)];
+            }
+
+            return array_merge([], ...array_map(fn ($p) => $p instanceof Node && $p !== $n ? $this->literals($p) : [], $parts));
+        }
+
+        return match (true) {
+            $n instanceof Expr\Ternary => [...($n->if ? $this->literals($n->if) : []), ...$this->literals($n->else)],
+            $n instanceof BinaryOp\Coalesce => [...$this->literals($n->left), ...$this->literals($n->right)],
+            $n instanceof Expr\Match_ => array_merge([], ...array_map(fn ($a) => $this->literals($a->body), $n->arms)),
+            default => [],
+        };
     }
 
     /** @return list<string> the texts an argument can be: 'a', $x ? 'a' : 'b', $x ?? 'a' */
@@ -275,7 +360,7 @@ final class ServerText
         $template = $node instanceof Scalar\String_ || $node instanceof Scalar\InterpolatedString || $node instanceof BinaryOp\Concat || $this->isSprintf($node);
         if ($template) {
             [$text, $values, $before, $after] = $this->template($node);
-            if ($text !== null && ! $this->silent($node) && $this->forAPerson($text, $node)) {
+            if ($text !== null && ! $this->silent($node) && ($this->forAPerson($text, $node) || $this->inWordTable($node, $text))) {
                 $static = $this->isStatic($node);
                 $this->found[] = [
                     'line' => $node->getStartLine(),
@@ -290,7 +375,7 @@ final class ServerText
                 return;
             }
         }
-        if ($node instanceof Expr\FuncCall && $node->name instanceof Node\Name && in_array($node->name->getLast(), ['__', 'trans_choice'], true)) {
+        if ($this->isCall($node)) {
             // The text itself is in the call. Its values may hold more text.
             foreach (array_slice($node->args, 1) as $arg) {
                 $this->visit($arg);
@@ -541,6 +626,16 @@ final class ServerText
             && preg_match('/[a-z]{2,}/', (string) $bare) && preg_match('/^["\'“(]?([A-Z]|:[a-z])/', $t) && $this->isLabelPlace($node);
     }
 
+    /** A text of a table of short words (WORD_TABLES). An id and a name of a step in it are codes. */
+    private function inWordTable(Node $node, string $text): bool
+    {
+        if ($this->path === '' || ! $this->isStatic($node) || ! in_array($this->path.'#'.$this->ownerOf($node), self::WORD_TABLES, true)) {
+            return false;
+        }
+
+        return preg_match('/[a-z]{2,}/', $text) === 1 && ! preg_match('/^\S*[_\/@]\S*$/', $text) && ! str_starts_with($text, 'Art.');
+    }
+
     private function isLabelPlace(Node $node): bool
     {
         $child = $node;
@@ -552,7 +647,7 @@ final class ServerText
         if ($p instanceof Node\ArrayItem) {
             // Under "name" running code also stores the names of records. In a constant it is the name of a part of the product.
             return $p->value === $child && $p->key instanceof Scalar\String_
-                && (in_array($p->key->value, self::LABEL_KEYS, true) || ($p->key->value === 'name' && $this->isStatic($node)));
+                && (in_array($p->key->value, self::LABEL_KEYS, true) || ($p->key->value === 'name' && ($this->isStatic($node) || in_array($this->path, self::NAMED_CONFIG, true))));
         }
         if ($p instanceof Node\Arg) {
             $call = $p->getAttribute('parent');

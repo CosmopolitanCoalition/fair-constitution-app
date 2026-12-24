@@ -80,7 +80,7 @@ class ScenarioController extends Controller
         $def = ScenarioPresetService::presets()[$preset] ?? null;
 
         if ($def === null) {
-            return response()->json(['error' => 'Unknown preset.'], 404);
+            return response()->json(['error' => __('Unknown preset.')], 404);
         }
 
         [$ok, $whyNot] = $this->scenarios->probe($preset);
@@ -94,7 +94,7 @@ class ScenarioController extends Controller
         // atomic claim; the job releases it in finally.
         if (! Cache::add(ScenarioPresetService::LOCK_KEY, $preset, ScenarioPresetService::LOCK_TTL_SECONDS)) {
             return response()->json([
-                'error' => 'A scenario is already running ('.$this->scenarios->running().') — one at a time, the seeders share the world.',
+                'error' => __('A scenario is already running (:running) — one at a time, the seeders share the world.', ['running' => $this->scenarios->running()]),
             ], 409);
         }
 
