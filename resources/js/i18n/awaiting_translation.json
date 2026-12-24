@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 152,
+      "texts": 151,
       "namespaces": [],
       "keys": {
         "c_flow_box.json": [
@@ -57,7 +57,6 @@
           "walk_map_data__share_the_files"
         ],
         "c_installer.json": [
-          "S0_1_map_data_ask",
           "S0_1_map_data_full",
           "S0_1_map_data_hold",
           "S0_1_map_data_out",
@@ -177,7 +176,7 @@
       ]
     },
     "fr": {
-      "texts": 152,
+      "texts": 151,
       "namespaces": [],
       "keys": {
         "c_flow_box.json": [
@@ -232,7 +231,6 @@
           "walk_map_data__share_the_files"
         ],
         "c_installer.json": [
-          "S0_1_map_data_ask",
           "S0_1_map_data_full",
           "S0_1_map_data_hold",
           "S0_1_map_data_out",
@@ -352,7 +350,7 @@
       ]
     },
     "it": {
-      "texts": 152,
+      "texts": 151,
       "namespaces": [],
       "keys": {
         "c_flow_box.json": [
@@ -407,7 +405,6 @@
           "walk_map_data__share_the_files"
         ],
         "c_installer.json": [
-          "S0_1_map_data_ask",
           "S0_1_map_data_full",
           "S0_1_map_data_hold",
           "S0_1_map_data_out",
@@ -527,7 +524,7 @@
       ]
     },
     "pt": {
-      "texts": 152,
+      "texts": 151,
       "namespaces": [],
       "keys": {
         "c_flow_box.json": [
@@ -582,7 +579,6 @@
           "walk_map_data__share_the_files"
         ],
         "c_installer.json": [
-          "S0_1_map_data_ask",
           "S0_1_map_data_full",
           "S0_1_map_data_hold",
           "S0_1_map_data_out",
@@ -776,7 +772,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25271,
+    "page_texts": 25270,
     "root_texts": 3,
     "server_texts": 13226,
     "groups": [

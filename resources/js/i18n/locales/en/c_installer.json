@@ -119,7 +119,6 @@
   "S0_1_map_env": "Map-data folder set from CGA_ARCHIVE_PATH: {PATH}",
   "S0_1_map_found": "Found map-data files in {PATH}. The app reads them from there.",
   "S0_1_map_app": "Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources.",
-  "S0_1_map_data_ask": "Keep the map data and the communities of Earth on this box? They download in the background. [Y/n]",
   "S0_1_map_data_full": "A full install always holds the map data and the communities of Earth.",
   "S0_1_map_data_out": "The map data and the communities of Earth are left out. To get them later, open Tools to add in the app.",
   "S0_1_map_data_hold": "This box holds the map data and the communities of Earth. Missing files download in the background.",

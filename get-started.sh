@@ -359,19 +359,15 @@ configure_map_data() {
 # boxes it is linked with or from any public box, and no page waits for them; leave_out = nothing
 # starts until the owner asks on the page Tools to add. Only a light install may leave them out.
 # choose_map_data KIND (light or full): writes the choice. A first install writes hold before
-# anything else can stop the run. The light install asks one question at a terminal; Enter = hold.
+# anything else can stop the run. It asks no question: a light install leaves the data out with
+# --no-map-data (or CGA_MAP_DATA=leave_out), and the owner can also choose later in the app.
 # A box that was installed before this setting keeps its state until a flag names a choice.
 MAP_DATA_CHANGED=0
 choose_map_data() {
-  local kind="$1" have want ans
+  local kind="$1" have want
   have="$(get_env CGA_MAP_DATA | sed 's/#.*//' | tr -d '[:space:]')"
   case "$MAP_DATA" in hold|leave_out) want="$MAP_DATA" ;; *) want="$have" ;; esac
-  if [ "$kind" = "light" ]; then
-    if [ "$FIRST_RUN" = "1" ] && [ -z "$MAP_DATA" ] && has_tty; then
-      ans="$(ask "$(txt S0_1_map_data_ask "Keep the map data and the communities of Earth on this box? They download in the background. [Y/n]") " yes)"
-      case "$ans" in [Nn]*) want=leave_out ;; *) want=hold ;; esac
-    fi
-  elif [ "$want" = "leave_out" ]; then
+  if [ "$kind" != "light" ] && [ "$want" = "leave_out" ]; then
     want=hold
     say "      $(txt S0_1_map_data_full "A full install always holds the map data and the communities of Earth.")"
   fi
@@ -1586,7 +1582,7 @@ FIRST_RUN=0
 if [ ! -f .env ]; then
   FIRST_RUN=1
   cp .env.example .env
-  set_env CGA_MAP_DATA hold   # every install holds the map data (choose_map_data asks on a light one)
+  set_env CGA_MAP_DATA hold   # every install holds the map data (a light one may leave it out: choose_map_data)
   say "$(txt S0_1_step3 "[3/5] Created your settings file (.env) from the defaults.")"
   # ARM computers (Raspberry Pi, Apple Silicon): the default database image is
   # Intel-only - switch to the multi-arch build of the same Postgres 17 + PostGIS 3.5.
