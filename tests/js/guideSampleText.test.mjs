@@ -45,9 +45,13 @@ test('no guide code holds the name of a sample thing outside the translation cal
     const leftOut = ['app/Services/Flows/Practice/PracticeProver.php', 'app/Services/Flows/Practice/Worlds/SampleOffices.php'];
     const files = (dir) => fs.readdirSync(root(dir), { withFileTypes: true })
         .flatMap((e) => (e.isDirectory() ? files(dir + '/' + e.name) : e.name.endsWith('.php') ? [dir + '/' + e.name] : []));
-    const bare = (code) => code.split('\n').filter((l) => !/^\s*(\*|\/\/|\/\*)/.test(l) && !/LogicException/.test(l))
-        .flatMap((l) => [...l.matchAll(/(?<!__\()(['"])(A sample|Sample) [a-z{$]/g)].map(() => l.trim()));
+    // A text literal that holds the word "sample" among other words, wherever the word stands ("Second sample box").
+    // A fault of the code (LogicException), a fault of a guide file ($fault) and the text no sign-in matches are no text for a person.
+    const bare = (code) => code.split('\n').filter((l) => !/^\s*(\*|\/\/|\/\*)/.test(l) && !/LogicException|\$fault\(|const NO_SIGN_IN/.test(l))
+        .flatMap((l) => [...l.matchAll(/(?<!__\()'((?:[^'\\]|\\.)*)'|(?<!__\()"((?:[^"\\]|\\.)*)"/g)]
+            .filter((m) => /\bsample\b/i.test(m[1] ?? m[2]) && /[A-Za-z] [A-Za-z]/.test(m[1] ?? m[2])).map(() => l.trim()));
     assert.equal(bare("$x = 'Sample town';\n$y = __('Sample town');\n// 'Sample town'").length, 1, 'the check finds what it must find');
+    assert.equal(bare("$x = ['name' => 'Second sample box', 'id' => 'sample-right'];\n$y = __('Second sample box');").length, 1, 'the word may stand anywhere in the text');
     const all = [...files('app/Services/Flows'), ...files('app/Services/Setup')].filter((f) => !leftOut.includes(f));
     assert.ok(all.length > 130);
     assert.deepEqual(all.flatMap((f) => bare(read(f)).map((l) => f + '  ' + l)), []);

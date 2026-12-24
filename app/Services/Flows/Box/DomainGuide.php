@@ -287,7 +287,7 @@ final class DomainGuide
     {
         if (Rehearsal::open()) {
             return [['id' => self::SAMPLE_ID, 'name' => self::SAMPLE_NAME, 'state' => 'verified', 'can_manage' => true, 'certificates' => [],
-                'boxes' => [['id' => 'sample-right', 'server_id' => self::SAMPLE_HOST, 'name' => 'Second sample box', 'expires_at' => null]]]];
+                'boxes' => [['id' => 'sample-right', 'server_id' => self::SAMPLE_HOST, 'name' => __('Second sample box'), 'expires_at' => null]]]];
         }
 
         return array_values(array_filter($this->domains->list($holder->user), fn ($d) => $d['can_manage']));
