@@ -336,6 +336,8 @@ if ($Rederive) {
 $firstRun = -not (Test-Path '.env')
 if ($firstRun) {
     Copy-Item '.env.example' '.env'
+    # W-0793: every full install holds the map data and the communities of Earth.
+    Set-EnvValue 'CGA_MAP_DATA' 'hold'
     Say (Txt 'S0_1_step3' '[3/5] Created your settings file (.env) from the defaults.')
 } else {
     Say (Txt 'S0_1_step3_keep' '[3/5] Keeping your existing settings file (.env).')

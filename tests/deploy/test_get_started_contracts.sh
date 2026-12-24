@@ -42,6 +42,7 @@
 #   (13) the addresses       — every run writes CGA_LAN_URL=http://<lan-ip>:<port> (no path) to .env,
 #                              fills a blank DB_PASSWORD and APP_KEY, keeps a set one.
 #   (14) --print-host-units  — prints the program runner and the device control units; installs nothing.
+#   (17) the map data        — a first install writes CGA_MAP_DATA=hold; only a light install leaves it out.
 #   (15) --no-host-units     — accepted; the full host unit cases are tests/deploy/test_host_units.sh.
 #
 # Run from the repo:  bash tests/deploy/test_get_started_contracts.sh
@@ -187,6 +188,36 @@ sed -i.bak '/^CGA_MEM_PROFILE=/d' "$WS/.env" && rm -f "$WS/.env.bak"
 RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_FACTS="map_rows=0" -- --rederive)"
 assert_contains "map source files and no map select geodata" "$WS/.env" "CGA_MEM_PROFILE=geodata"
 rm -rf "$WS"
+
+echo "== (17) the map data and the communities of Earth (W-0793) =="
+WS="$(make_workspace 16384 serving)"; rm -f "$WS/.env"
+RC="$(run_case "$WS" -- --no-pull --full)"
+assert_eq       "a first full install holds the map data" "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=hold"
+assert_contains "it says so"                  "$WS/out.log" "This box holds the map data and the communities of Earth."
+rm -f "$WS/.env"
+RC="$(run_case "$WS" -- --no-pull --full --no-map-data)"
+assert_eq       "a full install never leaves it out" "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=hold"
+assert_contains "it says why"                 "$WS/out.log" "A full install always holds the map data"
+rm -rf "$WS"
+WS="$(make_workspace 16384 serving)"
+RC="$(run_case "$WS" -- --no-pull)"
+assert_absent   "an installed box keeps its state" "$WS/.env" "CGA_MAP_DATA="
+rm -rf "$WS"
+WS="$(make_workspace 1024 light)"; rm -f "$WS/.env"
+cat > "$WS/scripts/install/light-install.sh" <<'LIGHT'
+echo light-install ran
+LIGHT
+RC="$(run_case "$WS" CGA_VERSION=9.9.9 -- --no-pull --light --no-host-units)"
+assert_eq       "a first light install with no terminal holds it" "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=hold"
+RC="$(run_case "$WS" CGA_VERSION=9.9.9 -- --no-pull --light --no-map-data --no-host-units)"
+assert_eq       "--no-map-data leaves it out"  "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=leave_out"
+assert_contains "it names the place to get it later" "$WS/out.log" "open Tools to add in the app"
+RC="$(run_case "$WS" CGA_VERSION=9.9.9 -- --no-pull --no-host-units)"
+assert_eq       "the next run keeps the choice" "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=leave_out"
+RC="$(run_case "$WS" CGA_VERSION=9.9.9 -- --no-pull --map-data --no-host-units)"
+assert_eq       "--map-data takes it again"    "$(grep '^CGA_MAP_DATA=' "$WS/.env")" "CGA_MAP_DATA=hold"
+rm -rf "$WS"
+( eval "$(sed -n '/^has_tty() {/p' "$SCRIPT")"; ASSUME_YES=1; ! has_tty ) && pass "--yes asks nothing, also at a terminal" || fail "--yes asks nothing, also at a terminal"
 
 echo "== (3) --no-pull never pulls =="
 WS="$(make_workspace 16384 serving)"

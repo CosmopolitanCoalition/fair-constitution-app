@@ -245,6 +245,13 @@ assert_eq "an image for an arm64 PC is made" "$rc" "0"
 assert_contains "the arm64 image starts the arm64 installer" "$B/arm/boot/grub.cfg" "linux /install.a64/vmlinuz"
 assert_contains "the arm64 image is written by xorriso" "$B/log" "-outdev $B/arm-out/usb.iso"
 grep -F -- "-outdev $B/arm-out/usb.iso" "$B/log" | grep -q isolinux && fail "the arm64 image has a BIOS menu" || pass "the arm64 image has no BIOS menu"
+: > "$B/log"
+build env "$GOOD_ISO" CGA_USB_BASELINE=0 CGA_BASELINE_OUT="$B/no-such-folder" CGA_USB_STAGE="$B/small" CGA_USB_OUT="$B/small-out/usb.iso"; rc=$?
+assert_eq "a small stick with no map files is made on a box that holds none" "$rc" "0"
+assert_contains "it says that the box downloads the map data" "$B/out.txt" "The box downloads it in the background when it has a network."
+assert_no_path "the small stick carries no map file" "$B/small/statecraft/baseline"
+assert_contains "the first start of the small stick knows it" "$B/small/statecraft/usb.conf" "BASELINE=0"
+assert_absent "a stick with the map files has no such line" "$S/usb.conf" "BASELINE="
 mkdir -p "$B/novendor"; mv "$B/src/vendor" "$B/novendor/"
 stub "$B/dbin" docker 'case "$*" in "exec fc_app test -f /var/www/html/vendor/autoload.php") exit 0;; "exec fc_app tar -C /var/www/html -cf - vendor") tar -C "$STUB_NOVENDOR" -cf - vendor; exit 0;; esac
 exec "$STUB_REAL_DOCKER" "$@"'
@@ -359,6 +366,17 @@ assert_contains "the cache image is loaded on a light PC too" "$F/log" "03-redis
 assert_absent "the images of the full install are not loaded on a light PC" "$F/log" "01-fc_app_local.tar"
 assert_absent "a light PC gets no library volume" "$F/log" "docker volume create"
 assert_contains "the light install reads the release on the stick, with no network" "$F/log" "CGA_OFFLINE=1 CGA_VERSION=$V CGA_RELEASE_BASE=file:///opt/statecraft-usb/release bash get-started.sh --no-pull --light"
+
+new_box small
+cp "$B/small/statecraft/usb.conf" "$F/root/opt/statecraft-usb/usb.conf"
+rm -rf "$F/root/opt/statecraft-usb/baseline"
+( cd "$F/root/opt/statecraft-usb" && find . -type f ! -name PAYLOAD.sha256 | sed 's|^\./||' | while IFS= read -r f; do printf '%s  %s\n' "$(sha "$f")" "$f"; done > PAYLOAD.sha256 )
+first env; rc=$?
+assert_eq "a first start from a small stick ends well" "$rc" "0"
+assert_contains "the person reads that the map data comes later" "$F/out.txt" "[5/9] This stick carries no map data."
+assert_absent "no load is asked for files that are not here" "$F/log" "baseline:fetch"
+assert_contains "Statecraft starts" "$F/log" "get-started.sh --no-pull"
+assert_contains "the screen is set up" "$F/log" "kiosk KIOSK_YES=1"
 
 new_box counts
 first env STUB_COUNT=1; rc=$?

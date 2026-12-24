@@ -33,11 +33,14 @@ class CleanInstallTest extends TestCase
     {
         $text = (string) file_get_contents(base_path('get-started.sh'));
 
-        // Two places ask. system_change_ok: a yes or no for a change of the system. choose_language: the
+        // Three places ask. system_change_ok: a yes or no for a change of the system. choose_language: the
         // language of the lines, on a first install that has them in more than one language.
+        // choose_map_data (W-0793): a light install at a terminal may leave the map data out.
         preg_match_all('/\$\(ask "/', $text, $asks);
-        $this->assertCount(2, $asks[0]);
+        $this->assertCount(3, $asks[0]);
         $this->assertSame(1, substr_count($text, '$(ask "$(txt S0_1_language_ask "'));
+        $this->assertSame(1, preg_match('/^choose_map_data\(\) \{.*?^\}/ms', $text, $map));
+        $this->assertStringContainsString("if [ \"\$kind\" = \"light\" ]; then\n    if [ \"\$FIRST_RUN\" = \"1\" ] && [ -z \"\$MAP_DATA\" ] && has_tty; then\n      ans=\"\$(ask \"\$(txt S0_1_map_data_ask", $map[0]);
         $this->assertStringContainsString('ans="$(ask "$1 [Y/n] " "${CGA_SYSTEM_CHANGES:-yes}")"', $text);
 
         // And no text a person reads there names a size or a kind to choose.

@@ -43,7 +43,9 @@ The app needs two things: Docker Engine and Docker Compose version 2.
 
 ### Debian, Ubuntu and Raspberry Pi OS
 
-The install script does this for you when you answer Y. To do it by hand:
+The install script does this for you when you answer Y. With `bash get-started.sh --yes` it asks nothing and
+takes the default answer of every question. A light install may leave out the map data with `--no-map-data`; you
+can get it later in the app, on the page Tools to add. To install Docker by hand:
 
 ```
 sudo apt-get update

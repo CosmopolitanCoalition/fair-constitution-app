@@ -19,6 +19,8 @@
 #                           Required. A file that differs is refused.
 #   CGA_BASELINE_OUT        the folder of the map baseline files and MANIFEST.tsv
 #                           (default storage/app/baseline/out)
+#   CGA_USB_BASELINE        1 (default): the stick carries the map baseline. 0: a small stick with no
+#                           map files; the box downloads them in the background when it has a network
 #   CGA_USB_OUT             the image to write (default dist/usb/statecraft-usb.iso)
 #   CGA_USB_STAGE           the work folder (default dist/usb/stage). A finished unit is kept:
 #                           a second run goes on after the last finished unit.
@@ -86,6 +88,8 @@ APP_CONTAINER="${CGA_USB_APP_CONTAINER:-fc_app}"
 LIGHT="${CGA_USB_LIGHT:-1}"
 PAYLOAD_ONLY="${CGA_USB_PAYLOAD_ONLY:-0}"
 BOARD="${CGA_USB_BOARD:-}"
+WITH_BASELINE=1
+[ "${CGA_USB_BASELINE:-1}" != 0 ] || WITH_BASELINE=0
 DEB_IMAGE="${CGA_USB_DEBIAN_IMAGE:-debian:13}"
 P="$STAGE/statecraft"
 STEPS=7
@@ -153,8 +157,13 @@ libs_tar() { if [ "$LIBS" = folder ]; then ( cd "$REPO" && tar -cf - vendor ); e
 
 # -- 3. the map baseline ------------------------------------------------------------------------
 step 3 "$(txt S0_1_stick_checking_every_map_baseline "Checking every map baseline file against its manifest")"
-[ -f "$BASE_OUT/MANIFEST.tsv" ] || die 5 "$(txt S0_1_stick_no_map_baseline_manifest "no map baseline manifest at {FOLDER}" '{FOLDER}' "$BASE_OUT")"
-if [ "$DRY" = 1 ]; then
+if [ "$WITH_BASELINE" = 0 ]; then
+  say "      $(txt S0_1_stick_map_data_left_out "The map data is left out (CGA_USB_BASELINE=0). The box downloads it in the background when it has a network.")"
+elif [ ! -f "$BASE_OUT/MANIFEST.tsv" ]; then
+  die 5 "$(txt S0_1_stick_no_map_baseline_manifest "no map baseline manifest at {FOLDER}" '{FOLDER}' "$BASE_OUT")"
+fi
+if [ "$WITH_BASELINE" = 0 ]; then :
+elif [ "$DRY" = 1 ]; then
   say "[dry run] \$ CHECK_ONLY=1 OUT=$BASE_OUT bash scripts/baseline/load_baseline.sh"
 else
   mkdir -p "$STAGE/check"
@@ -168,7 +177,8 @@ fi
 
 # -- 4. the files of the stick ------------------------------------------------------------------
 step 4 "$(txt S0_1_stick_writing_answer_file_install "Writing the answer file, the install scripts, the code and the map baseline")"
-run mkdir -p "$P/code" "$P/images" "$P/debs" "$P/baseline/out" "$STAGE/marks"
+run mkdir -p "$P/code" "$P/images" "$P/debs" "$STAGE/marks"
+if [ "$WITH_BASELINE" = 1 ]; then run mkdir -p "$P/baseline/out"; else run rm -rf "$P/baseline"; fi
 COMMIT="$(cd "$REPO" && git rev-parse HEAD)"
 VERSION="usb-${COMMIT:0:12}"
 LIGHT_IMAGE="${CGA_USB_LIGHT_IMAGE:-statecraft-app:$VERSION}"
@@ -186,6 +196,7 @@ if [ "$DRY" != 1 ]; then
   [ -z "$_txt_own" ] || tr -d '\r' < "$_txt_own" > "$P/$(basename "$_txt_own")"
   tr -d '\r' < "$HERE/../light_lib.sh" > "$P/light_lib.sh" || die 4 "$(txt S0_1_stick_file_light_lib_sh "the file light_lib.sh is missing")"
   printf 'ACCOUNT=%s\nAPP_DIR=%s\nSUDO_MODE=%s\nHOSTNAME=%s\n' "$ACCOUNT" "$APP_DIR_BOX" "$SUDO_MODE" "$HOSTNAME_BOX" > "$P/usb.conf"
+  [ "$WITH_BASELINE" = 1 ] || printf 'BASELINE=0\n' >> "$P/usb.conf"
   [ "$LIGHT" != 1 ] || printf 'LIGHT_VERSION=%s\n' "$VERSION" >> "$P/usb.conf"
   [ -z "$_txt_own" ] || printf 'CGA_SETUP_LANG=%s\n' "$_txt_lang" >> "$P/usb.conf"
   [ -z "$BOARD" ] || printf 'BOARD=%s\n' "$BOARD" >> "$P/usb.conf"
@@ -222,9 +233,9 @@ if [ "$DRY" != 1 ]; then
     rm -rf "$STAGE/code-tree"
   fi
   # The map baseline: one unit for each file; a file that is here with the same size is kept.
-  n=0; total=$(find "$BASE_OUT" -maxdepth 1 -type f | wc -l | tr -d ' ')
+  n=0; total=$(find "$BASE_OUT" -maxdepth 1 -type f 2>/dev/null | wc -l | tr -d ' ')
   for f in "$BASE_OUT"/*; do
-    [ -f "$f" ] || continue
+    [ "$WITH_BASELINE" = 1 ] && [ -f "$f" ] || continue
     n=$((n + 1)); b=$(basename "$f")
     if [ -f "$P/baseline/out/$b" ] && [ "$(wc -c < "$f")" = "$(wc -c < "$P/baseline/out/$b")" ]; then continue; fi
     cp "$f" "$P/baseline/out/$b.part" && mv -f "$P/baseline/out/$b.part" "$P/baseline/out/$b" || die 5 "$(txt S0_1_stick_map_baseline_file_could "the map baseline file {FILE} could not be copied" '{FILE}' "$b")"
