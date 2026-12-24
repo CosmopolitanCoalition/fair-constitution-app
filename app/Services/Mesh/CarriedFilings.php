@@ -2,6 +2,7 @@
 
 namespace App\Services\Mesh;
 
+use App\Support\ReaderLanguage;
 use App\Domain\Forms\FormRegistry;
 use App\Models\FederationPeer;
 use App\Models\User;
@@ -308,6 +309,13 @@ class CarriedFilings
 
     /** The notice to the person: a message in the inbox of their workspace, and a notifier signal. */
     private function tellRefused(object $row): void
+    {
+        // Lane reader-language: the answer of the other node comes in outside a request of the person.
+        // The notice is written in the language of the person who filed.
+        ReaderLanguage::as((string) $row->user_id, fn () => $this->tellRefusedIn($row));
+    }
+
+    private function tellRefusedIn(object $row): void
     {
         $node = (string) ($row->peer_name ?: $row->peer_server_id);
         $place = (string) ($row->place_name ?: 'the place');
