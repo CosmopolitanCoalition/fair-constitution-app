@@ -110,6 +110,13 @@ class MailFiles
         }
         $r = $this->imap->one($open['host'], $open['port'], $open['user'], $open['password'], (string) $mail->external_id);
 
-        return $r['ok'] ? $this->mime->read($r['raw'])['files'] : $r['message'];
+        if (! $r['ok']) {
+            return $r['message'];
+        }
+        $read = $this->mime->read($r['raw']);
+
+        // The id of a mail is the sender's text, and a search also finds an id that only contains it. The files of
+        // another mail are never given under the name of this one.
+        return ($read['message_id'] ?? (string) $mail->external_id) === (string) $mail->external_id ? $read['files'] : __('The mailbox does not hold this mail any more.');
     }
 }

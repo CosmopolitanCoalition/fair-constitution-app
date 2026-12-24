@@ -73,7 +73,7 @@ class OutsideNotice
         $thread = DB::table('outside_threads')->where('id', $threadId)->first(['channel_kind', 'contact_id']);
 
         return $thread !== null && ($thread->channel_kind !== 'email' || $thread->contact_id !== null
-            || DB::table('outside_messages')->where('thread_id', $threadId)->where('direction', 'out')->exists());
+            || DB::table('outside_messages')->where('thread_id', $threadId)->where('direction', 'out')->whereIn('status', ['approved', 'sent'])->exists());
     }
 
     public static function event(string $messageId, string $again = ''): string

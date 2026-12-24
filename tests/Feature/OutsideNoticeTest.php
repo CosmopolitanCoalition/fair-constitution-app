@@ -269,9 +269,18 @@ class OutsideNoticeTest extends TestCase
         $this->assertCount(0, $this->sender->sent);
         $this->mailIn($a, 'news@shop.example.test', 'Sale', now());
         $this->assertCount(0, $this->sender->sent, 'A newsletter does not ring.');
+        // An answer that was held and never sent does not make a stranger known. One that was sent does.
+        $thread = (string) Str::uuid();
+        DB::table('outside_threads')->insert(['id' => $thread, 'user_id' => $a->id, 'channel_kind' => 'email', 'address' => 'news@shop.example.test', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('outside_messages')->insert(['id' => (string) Str::uuid(), 'thread_id' => $thread, 'user_id' => $a->id, 'direction' => 'out', 'kind' => 'message', 'body' => 'Stop', 'status' => 'rejected', 'created_at' => now(), 'updated_at' => now()]);
+        $this->mailIn($a, 'news@shop.example.test', 'Sale 2', now());
+        $this->assertCount(0, $this->sender->sent);
         $this->mailIn($a, 'sam@far.example.test', 'Lunch', now());
         $this->assertCount(1, $this->sender->sent);
         $this->assertSame(['Sam Far', 'Lunch'], [$this->sender->sent[0]['title'], $this->sender->sent[0]['body']]);
+        DB::table('outside_messages')->where('thread_id', $thread)->where('direction', 'out')->update(['status' => 'sent']);
+        $this->mailIn($a, 'news@shop.example.test', 'Answer', now());
+        $this->assertCount(2, $this->sender->sent);
     }
 
     public function test_a_call_goes_through_the_own_number_or_the_softphone_from_every_place(): void

@@ -160,7 +160,9 @@ class ImapReader
                 $uid = 0;
                 foreach ($lines as $l) {
                     if (preg_match('/^\* SEARCH((?: \d+)+)/i', $l['text'], $m)) {
-                        $uid = max($uid, ...array_map('intval', explode(' ', trim($m[1]))));
+                        // The first one that came was copied. A later mail that carries the same id is another mail.
+                        $found = array_map('intval', explode(' ', trim($m[1])));
+                        $uid = min($uid === 0 ? PHP_INT_MAX : $uid, ...$found);
                     }
                 }
                 if (! $ok) {

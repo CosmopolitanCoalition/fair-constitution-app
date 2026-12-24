@@ -19,7 +19,7 @@ class MailApiController extends Controller
     public function messages(Request $r)
     {
         $d = $r->validate(['unread' => 'nullable|boolean', 'flagged' => 'nullable|boolean', 'account' => 'nullable|string|max:80', 'limit' => 'nullable|integer|min:1|max:200',
-            'q' => 'nullable|string|max:120', 'before' => ['nullable', 'string', 'max:80', 'regex:/^\d{1,18}\.[0-9a-fA-F-]{36}$/D']]);
+            'q' => 'nullable|string|max:120', 'before' => ['nullable', 'string', 'max:80', 'regex:/^-?\d{1,11}\.[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/D']]);
         $limit = (int) ($d['limit'] ?? 50);
         $words = array_slice(preg_split('/\s+/u', mb_strtolower(trim((string) ($d['q'] ?? ''))), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 6);
         $q = DB::table('mail_messages')->where('user_id', $r->user()->id)->whereNull('deleted_at')
