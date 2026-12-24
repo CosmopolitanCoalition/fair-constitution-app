@@ -220,6 +220,7 @@
   "session_console.your_ranking": "Your ranking",
   "session_intro": "Follow attendance, the agenda, motions and votes. Session minutes remain available after adjournment.",
   "session_sections": "Session sections",
+  "sessions": "Session archive",
   "settings": "Settings register",
   "settings_page.about": "A setting change is a bill whose enactment writes the constitutional_settings record (WF-LEG-14 wraps the ordinary WF-LEG-06 bill flow). Hardened-layer changes have only one door: constitutional amendment (WF-SYS-05).",
   "settings_page.bounds_allowed": "allowed: {list}",

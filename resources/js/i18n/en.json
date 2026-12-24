@@ -114,7 +114,10 @@
         "rtl": "RTL flip",
         "pseudo": "Pseudo-locale",
         "openFlow": "Open this screen’s flow",
-        "reset": "Reset"
+        "reset": "Reset",
+        "session_notice_title": "Demo world",
+        "session_notice_body": "Every change you make here is real for this session only. It is reversed when you sign out or when the session ends.",
+        "session_notice_dismiss": "Dismiss"
     },
     "common": {
         "timezoneHint": "Shown in your timezone (UTC−5 · America/New_York). Stored values are UTC.",

@@ -27,11 +27,17 @@
    Usage:
      node scripts/i18n/extract_flows.mjs                 # report only
      node scripts/i18n/extract_flows.mjs --write         # + en/flows.json + meta/flows.json
+     node scripts/i18n/extract_flows.mjs --check         # exit 1 when en/flows.json is not current
+
+   --write also MOVES existing translations. When only the punctuation of a text
+   changed, its key changes but the catalogued English (the old entry) can equal
+   the new text. Each language file then keeps its translation under the new key.
+   No translation is written, changed or removed by the move.
      node scripts/i18n/extract_flows.mjs --wave PATH     # write the lane-6 wave doc
      node scripts/i18n/extract_flows.mjs --json PATH     # machine-readable dump
    ============================================================================ */
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -87,6 +93,48 @@ export function flowsKey(rawText) {
     return `${slugify(s)}_${sha(s).slice(0, 8)}`;
 }
 
+/** The English catalogue file that the current flows.js makes: key -> escaped text, sorted by key. */
+export async function flowsCatalogue() {
+    const { byText } = await collect();
+    return Object.fromEntries([...byText.values()].sort((a, b) => a.key.localeCompare(b.key)).map((e) => [e.key, esc(e.text)]));
+}
+
+/** Old key -> new key, for each new key whose English text an old, retired key already holds. */
+export function movedKeys(oldCatalogue, newCatalogue) {
+    const retired = new Map(Object.entries(oldCatalogue).filter(([k]) => !(k in newCatalogue)).map(([k, v]) => [v, k]));
+    return new Map(Object.entries(newCatalogue)
+        .filter(([k, v]) => !(k in oldCatalogue) && retired.has(v))
+        .map(([k, v]) => [retired.get(v), k]));
+}
+
+/** The same object with the moved keys renamed, in key order. An entry under the new key stays. */
+export function renameKeys(catalogue, moves) {
+    const out = {};
+    for (const [k, v] of Object.entries(catalogue)) {
+        const to = moves.get(k);
+        if (to === undefined) out[k] = v;
+        else if (!(to in catalogue)) out[to] = v;
+    }
+    return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function moveTranslations(moves) {
+    let files = 0;
+    if (moves.size === 0) return files;
+    for (const base of ['locales', 'meta']) {
+        const dir = join(ROOT, 'resources', 'js', 'i18n', base);
+        for (const code of readdirSync(dir).filter((c) => c !== 'en')) {
+            const path = join(dir, code, 'flows.json');
+            if (!existsSync(path)) continue;
+            const before = JSON.parse(readFileSync(path, 'utf8'));
+            if (![...moves.keys()].some((k) => k in before)) continue;
+            writeFileSync(path, JSON.stringify(renameKeys(before, moves), null, 2) + '\n');
+            files++;
+        }
+    }
+    return files;
+}
+
 function collect() {
     return import(pathToFileURL(FLOWS_JS).href).then((mod) => {
         const F = mod.FLOWS_BY_SURFACE || {};
@@ -117,11 +165,15 @@ function collect() {
 }
 
 /* ── Main ────────────────────────────────────────────────────────────────── */
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
+
+async function main() {
 const argv  = process.argv.slice(2);
 const opt   = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
 const WRITE = argv.includes('--write');
 const WAVEP = opt('--wave');
 const JSONP = opt('--json');
+const CHECK = argv.includes('--check');
 
 const { byText, fieldCounts } = await collect();
 const entries = [...byText.values()].sort((a, b) => a.key.localeCompare(b.key));
@@ -151,6 +203,15 @@ if (collisions.length) {
     process.exit(1);
 }
 
+if (CHECK) {
+    const current = readFileSync(OUT_LOC, 'utf8').replace(/\r\n/g, '\n');
+    if (current !== JSON.stringify(await flowsCatalogue(), null, 2) + '\n') {
+        console.error('\nen/flows.json is not current. Run: node scripts/i18n/extract_flows.mjs --write');
+        process.exit(1);
+    }
+    console.log('\nen/flows.json is current.');
+}
+
 if (JSONP) {
     writeFileSync(JSONP, JSON.stringify({ count: entries.length, fieldCounts, entries }, null, 2));
     console.log(`\njson  -> ${JSONP}`);
@@ -168,6 +229,9 @@ if (WRITE) {
             status: 'source',
         };
     }
+    const moves = movedKeys(existsSync(OUT_LOC) ? JSON.parse(readFileSync(OUT_LOC, 'utf8')) : {}, cat);
+    const movedFiles = moveTranslations(moves);
+    console.log(`\nmoved   -> ${moves.size} keys in ${movedFiles} language files`);
     mkdirSync(dirname(OUT_LOC), { recursive: true });
     mkdirSync(dirname(OUT_META), { recursive: true });
     writeFileSync(OUT_LOC, JSON.stringify(cat, null, 2) + '\n');
@@ -213,4 +277,5 @@ if (WAVEP) {
     mkdirSync(dirname(WAVEP), { recursive: true });
     writeFileSync(WAVEP, lines.join('\n'));
     console.log(`\nwave  -> ${WAVEP}`);
+}
 }

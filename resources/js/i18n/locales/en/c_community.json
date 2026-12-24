@@ -17,5 +17,6 @@
     "person_picker.chosen": "Chosen",
     "person_picker.remove": "Remove {name}",
     "person_picker.remove_short": "Remove",
-    "person_picker.change": "Change"
+    "person_picker.change": "Change",
+    "live_rooms": "Live rooms"
 }

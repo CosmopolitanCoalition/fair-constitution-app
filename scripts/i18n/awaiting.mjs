@@ -18,7 +18,9 @@
    The second part (all) covers every other language of the registry and the server
    text too (W-0983). It is the full order for the later pass. Each group names the
    languages that lack the same text: whole namespaces, single keys, and the server
-   sentences of lang/en.json that lang/<code>.json does not hold.
+   sentences of lang/en.json that lang/<code>.json does not hold, and the keys of the
+   root dictionary (resources/js/i18n/en.json: app, header, nav, footer, demo, common)
+   that resources/js/i18n/<code>.json does not hold.
 
    Usage:
      node scripts/i18n/awaiting.mjs           # write the list after adding English text
@@ -53,6 +55,12 @@ export function targetLanguages() {
     return [...src.matchAll(/\{ code: "([\w-]+)".*?target: (true|false)/g)].filter((m) => m[2] === 'true' && m[1] !== 'en').map((m) => m[1]).sort();
 }
 
+/** The keys of the root dictionary of the browser, resources/js/i18n/<code>.json. */
+const rootKeys = (code) => {
+    const path = join(ROOT, 'resources', 'js', 'i18n', `${code}.json`);
+    return existsSync(path) ? leafKeys(JSON.parse(readFileSync(path, 'utf8'))) : [];
+};
+
 const serverKeys = (code) => {
     const path = join(LANG, `${code}.json`);
     return existsSync(path) ? Object.keys(JSON.parse(readFileSync(path, 'utf8'))) : [];
@@ -64,7 +72,7 @@ export function computeAll() {
     const groups = new Map();
     const group = (lacking) => {
         const id = lacking.join(',');
-        if (!groups.has(id)) groups.set(id, { languages: lacking.length === languages.length ? 'all' : lacking, namespaces: [], keys: {}, server: [] });
+        if (!groups.has(id)) groups.set(id, { languages: lacking.length === languages.length ? 'all' : lacking, namespaces: [], keys: {}, root: [], server: [] });
         return groups.get(id);
     };
     let texts = 0;
@@ -83,12 +91,15 @@ export function computeAll() {
     }
     const rows = missing(serverKeys('en'), languages.map((code) => new Set(serverKeys(code))));
     for (const [key, lacking] of rows) group(lacking).server.push(key);
+    const rootRows = missing(rootKeys('en'), languages.map((code) => new Set(rootKeys(code))));
+    for (const [key, lacking] of rootRows) group(lacking).root.push(key);
     const order = [...groups.entries()].sort(([a, x], [b, y]) => (y.languages === 'all' ? 999 : y.languages.length) - (x.languages === 'all' ? 999 : x.languages.length) || (a < b ? -1 : 1));
     for (const [, g] of order) {
         for (const list of Object.values(g.keys)) list.sort();
+        g.root.sort();
         g.server.sort();
     }
-    return { languages, page_texts: texts, server_texts: rows.length, groups: order.map(([, g]) => g) };
+    return { languages, page_texts: texts, root_texts: rootRows.length, server_texts: rows.length, groups: order.map(([, g]) => g) };
 }
 
 /** The English text that no translation pass has reached yet, by namespace file. */
@@ -126,6 +137,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const list = JSON.parse(text);
         const n = Object.values(list.keys).reduce((a, k) => a + k.length, 0);
         console.log(`Wrote ${list.namespaces.length} namespaces and ${n} keys to resources/js/i18n/awaiting_translation.json`);
-        console.log(`In all ${list.all.languages.length} languages: ${list.all.page_texts} page texts and ${list.all.server_texts} server texts wait.`);
+        console.log(`In all ${list.all.languages.length} languages: ${list.all.page_texts} page texts, ${list.all.root_texts} texts of the root dictionary and ${list.all.server_texts} server texts wait.`);
     }
 }
