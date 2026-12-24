@@ -446,7 +446,8 @@ class AppNotificationService
         }
 
         // Work row W-0919: the notice opens the task itself (Tasks.vue opens the row the address names).
-        return ['title' => __('Reminder'), 'body' => Str::limit((string) $task->title, 120), 'url' => self::taskPath($id),
+        // Work row W-1108: the reminder of a connection that was put off opens the guide of that connection.
+        return ['title' => __('Reminder'), 'body' => Str::limit((string) $task->title, 120), 'url' => \App\Services\Integrations\ConnectionChoices::linkOfTask($id) ?? self::taskPath($id),
             'tag' => 'wos-'.$delivery->event_key, 'kind' => 'reminder'];
     }
 

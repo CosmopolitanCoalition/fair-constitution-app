@@ -77,6 +77,8 @@ class AssistantPermissionsTest extends TestCase
         'flc_followers',
         // W-1050: the toolkit requests.
         'tkr_queue', 'tkr_act',
+        // Work row W-1108.
+        'cnl_connections',
     ];
 
     protected function setUp(): void

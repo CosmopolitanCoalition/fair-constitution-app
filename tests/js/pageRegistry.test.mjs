@@ -81,6 +81,8 @@ const NOT_PAGES = new Set([
     '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
     // W-0666 (one sign-in): the old operator sign-in address. It sends a guest to /login and a signed-in person to /operator.
     '/operator/login',
+    // Work row W-1108: the step a phone opens by the code on a screen. A page with no shell and no menu, reached only by that one-time link.
+    '/phone-step', '/phone-step/over',
     // Work row W-0545: the person's own personal room. The address makes the room on the first open and sends the person to its page.
     '/civic/rooms/mine',
     // Merged pages. The old address sends the person to the page that now does the job.
@@ -323,8 +325,7 @@ test('each menu is made from the rows', () => {
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    // W-1050: Toolkits makes one more.
-    assert.equal(SETTINGS_NAV.length, 56); // fleet 16 added mail; fleet 17 added six
+    assert.equal(SETTINGS_NAV.length, 57); // fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 9);
 });
 

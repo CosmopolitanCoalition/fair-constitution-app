@@ -120,7 +120,7 @@
   "spoken_words_command_lead": "please; can you; could you; would you",
   "spoken_words_command_tail": "please; for me",
   "spoken_words_room_tail": "please; for me; now",
-  "spoken_words_nav_pages": "home=home; phone=phone; receptionist=receptionist; calendar=calendar; (texts|messages)=texts; contacts=contacts; (mail|email|inbox)=inbox; (jarvis|chats)=jarvis; voice=voice; (workflows|pipelines)=pipelines; (media|videos)=media; music=music; notes=notes; tasks=tasks; (system|health)=health; devices=devices; questions=questions; routines=routines; (settings|services)=services; (timers|alarms)=timers",
+  "spoken_words_nav_pages": "home=home; phone=phone; receptionist=receptionist; calendar=calendar; (texts|messages)=texts; contacts=contacts; (mail|email|inbox)=inbox; (jarvis|chats)=jarvis; voice=voice; (workflows|pipelines)=pipelines; (media|videos)=media; music=music; notes=notes; tasks=tasks; (system|health)=health; devices=devices; questions=questions; routines=routines; (settings|services)=services; (timers|alarms)=timers; (connections to offer|the connections to offer|connection list|the connection list|things to connect)=offer",
   "spoken_words_command_numbers": "zero=0; one=1; two=2; three=3; four=4; five=5; six=6; seven=7; eight=8; nine=9; ten=10; fifteen=15; twenty=20; twenty five=25; thirty=30; forty=40; fifty=50; sixty=60; seventy=70; seventy five=75; eighty=80; ninety=90; (hundred|one hundred)=100",
   "spoken_words_nav_back": "[go] back",
   "spoken_words_nav_open": "(show|open|go to|switch to|bring up|take me to) [me] [my|the] {name} [page|tab|screen]",
@@ -744,5 +744,11 @@
   "spoken_words_names_voice_setup": "set up my voice assistant; set up the voice; voice setup; change the assistant voice",
   "spoken_words_names_vote_referendum": "referendum; vote on a referendum; referendum vote",
   "spoken_words_names_witness_testimony": "witness; speak as a witness; testimony; a witness statement",
-  "spoken_words_names_worker_representation": "worker representation; worker seats; workers on the board"
+  "spoken_words_names_worker_representation": "worker representation; worker seats; workers on the board",
+  "spoken_words_tool_cnl_connections": "What is connected; Which accounts are connected; What are my connections; List my connections; What did I put off; Which connections did I put off",
+  "spoken_words_connections_list": "what is connected; what is connected here; which accounts are connected; which services are connected; what are my connections; (list|show|read) [me] my connections; what did i put off; which connections did i put off",
+  "spoken_words_connections_later": "remind me {day} to (connect|set up|link) [my|our|the] {name}; remind me to (connect|set up|link) [my|our|the] {name} {day}; (connect|set up|link) [my|our|the] {name} {day}; ask me {day} about [my|our|the] {name}; ask me about [my|our|the] {name} {day}",
+  "spoken_words_connections_days": "(tonight|this evening|later today)=tonight; (tomorrow|tomorrow morning)=tomorrow; (at the weekend|on the weekend|this weekend|on saturday)=weekend; (next week|in a week|in one week)=week",
+  "spoken_words_connections_no": "(do not|dont|never) (offer|suggest|show) [me] [my|our|the] {name} [again|any more|anymore]; (do not|dont|never) ask [me] about [my|our|the] {name} [again|any more|anymore]; i do not want [to connect] [my|our|the] {name}; i dont want [to connect] [my|our|the] {name}",
+  "spoken_words_connections_again": "(offer|suggest|show) [me] [my|our|the] {name} again; ask [me] about [my|our|the] {name} again"
 }

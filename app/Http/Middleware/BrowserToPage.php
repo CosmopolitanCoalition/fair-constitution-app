@@ -29,6 +29,7 @@ class BrowserToPage
         '/connections/mailboxes' => '/workspace/inbox',
         '/connections/scopes' => '/connections/services',
         '/connections/services/list' => '/connections/services',
+        '/connections/phone' => '/connections/offer',
         '/node/links' => '/settings/sharing?part=links',
         '/node/connect' => '/settings/sharing?part=links',
         '/node/offers' => '/settings/sharing',

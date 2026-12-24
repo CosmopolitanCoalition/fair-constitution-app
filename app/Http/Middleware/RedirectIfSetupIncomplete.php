@@ -52,6 +52,8 @@ class RedirectIfSetupIncomplete
         'node', 'settings', 'workspace',
         // Lane S1: the first start comes before the setup path.
         'first-start',
+        // Work row W-1108: the link of the code that opens one connection step on a phone, and the page of that step.
+        'phone-step',
         // Public read surfaces (operator ruling 2026-09-10).
         'simworld', 'building', 'economy', 'executives', 'departments', 'committees',
         'learn', 'support', 'videos', 'launchpad', 'tour', 'atlas', 'coverage', 'coverage-ops', 'system',
@@ -61,8 +63,10 @@ class RedirectIfSetupIncomplete
     /**
      * PAGE prefixes reachable during setup for a signed-in person only. The first run offers
      * 'Add a passkey now' on the account page, and that link opens the security page.
+     * Work row W-1108: the first start offers every connection, so the list of the connections and the
+     * guide of each one open for a signed-in person while the box is still being set up.
      */
-    private const ALLOW_SIGNED_IN = ['connections/security'];
+    private const ALLOW_SIGNED_IN = ['connections/security', 'connections/offer', 'connections/services', 'connections/setup', 'connections/payments'];
 
     public function handle(Request $request, Closure $next): Response
     {

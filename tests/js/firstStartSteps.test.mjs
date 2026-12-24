@@ -172,7 +172,7 @@ test('the keys built from values exist', () => {
     for (const id of ['dark', 'light', 'device']) assert.ok(catalogue['react_theme_' + id], id);
     for (const id of ['normal', 'large', 'largest']) assert.ok(catalogue['size_' + id], id);
     for (const id of ['quieter', 'normal', 'louder']) assert.ok(catalogue['volume_' + id], id);
-    for (const id of ['assistant', 'accounts', 'messages', 'home', 'web', 'other']) assert.ok(catalogue['accounts_group_' + id], id);
+    // Work row W-1108: the groups of the connections are the groups of the one list (c_connlist), read by tests/js/connectionOffers.test.mjs.
     for (const id of ['trad', 'coop', 'esop', 'civic']) assert.ok(catalogue['org_shape_' + id] && catalogue['org_shape_' + id + '_d'], id);
     for (const id of ['adult', 'child', 'guest']) assert.ok(catalogue['people_role_' + id], id);
     for (const id of ['active', 'invited', 'left']) assert.ok(catalogue['people_status_' + id], id);

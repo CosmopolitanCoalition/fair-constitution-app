@@ -525,6 +525,8 @@ class AssistantService
             // W-1050: the act and the request are read from the person's own words.
             'tkr_queue' => [],
             'tkr_act' => \App\Services\Sites\Toolkit\ToolkitTools::words($message),
+            // Work row W-1108: the connection, the day and the answer are read from the person's own words.
+            'cnl_connections' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -1143,6 +1145,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
             // W-1050.
             'tkr_act' => ['action' => ['type' => 'string', 'enum' => array_keys(\App\Services\Sites\Toolkit\ToolkitTools::ACTIONS)], 'which' => ['type' => 'string', 'description' => 'The name or the place of the person who asked, as the person said it. Leave out for the next request']],
+            // Work row W-1108.
+            'cnl_connections' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: what is connected, remind me tomorrow to connect Telegram, do not offer Telegram again, offer Telegram again']],
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],

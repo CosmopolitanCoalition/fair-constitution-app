@@ -79,6 +79,8 @@ export const PAGE_LEARN = {
     'workspace-security': { controls: ['c_personal.sec_turn_on', 'c_personal.sec_pk_add', 'c_personal.gst_pin_title'], go: ['workspace-connections', 'settings-locked-area'] },
     'workspace-services': { controls: ['c_personal.svc_find', 'c_personal.srp_start', 'c_personal.svc_test'], go: ['workspace-connections', 'settings-interfaces'] },
     'workspace-payments': { controls: ['c_personal.pay_holder', 'c_personal.pay_handle_add', 'c_personal.pay_providers_title'], go: ['workspace-connections'] },
+    // Work row W-1108.
+    'settings-connection-offer': { controls: ['c_connlist.now', 'c_connlist.later', 'c_connlist.phone'], go: ['workspace-services', 'workspace-connections'] },
     'workspace-connections': { controls: ['c_personal.create_key', 'c_personal.save_secret', 'c_personal.cred_stop'], go: ['workspace-services', 'workspace-security'] },
     'assistant-keys': { controls: ['c_personal.aks_save_order', 'c_personal.aks_stop_using', 'c_personal.aks_share_title'], go: ['settings-tools', 'node-assistant-start'] },
     'settings-interfaces': { controls: ['c_personal.ifc_pair_approve', 'c_personal.ifc_install_button', 'c_personal.ifc_key_create'], go: ['settings-notifications', 'device-pair'], guide: 'assistant-app' },
