@@ -402,7 +402,7 @@ final class FlowTour
      */
     public function script(array $def, ?string $name = null): array
     {
-        $walk = $this->walk($def, $name) ?? [];
+        $walk = Scenarios::walkWords($this->walk($def, $name) ?? []); // the sample answers in the language of the viewer
         $checks = [];
         foreach ((array) ($def['steps'] ?? []) as $s) {
             if (($s['kind'] ?? null) === 'check') {

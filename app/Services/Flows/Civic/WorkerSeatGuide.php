@@ -208,7 +208,7 @@ final class WorkerSeatGuide
         }
         $now = now();
         $id = (string) Str::uuid();
-        DB::table('users')->insert(['id' => $id, 'name' => 'Sample new worker', 'email' => 'practice-'.$id.'@practice.invalid',
+        DB::table('users')->insert(['id' => $id, 'name' => __('Sample new worker'), 'email' => 'practice-'.$id.'@practice.invalid',
             'password' => Scenarios::NO_SIGN_IN, 'created_at' => $now, 'updated_at' => $now]
             + (\Illuminate\Support\Facades\Schema::hasColumn('users', 'terms_accepted_at') ? ['terms_accepted_at' => $now] : []));
         DB::table('org_workers')->insert(['id' => (string) Str::uuid(), 'employer_type' => OrgWorker::EMPLOYER_ORGANIZATIONS, 'employer_id' => (string) $o->id,

@@ -83,7 +83,7 @@ class S3_4 extends BaseStepPage
     {
         return [
             'choice' => null,
-            'linked' => [['server_id' => '00000000-0000-4000-8000-000000000001', 'name' => 'Home box']],
+            'linked' => [['server_id' => '00000000-0000-4000-8000-000000000001', 'name' => __('Home box')]],
             'room' => 'yes',
             'recommended' => 'host',
         ];

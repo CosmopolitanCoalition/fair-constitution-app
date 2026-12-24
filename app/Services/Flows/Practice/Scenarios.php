@@ -7,6 +7,7 @@ use App\Services\Assistant\SpokenTasks;
 use App\Services\Flows\FlowActs;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\FlowRegistry;
+use App\Support\Words;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -34,6 +35,12 @@ use Illuminate\Support\Str;
  *   subject the subject of a practice run (lane GF3-A): { key: "world.<as>.<key>" }. An act payload
  *           reads it as facts.subject.<key>; a read service takes it whole. A real run's subject is
  *           its subject_ref (FlowActs::subject).
+ *
+ * THE WORDS. A scenario file is written in English. The names, titles and statements a person reads
+ * or hears (the cast, the names of the world, the fixed values of a move, the sample answers of a
+ * proof walk) go through the translation call when the scenario is played: play() and walkWords().
+ * Each one stands in lang/en.json; `node scripts/i18n/extract_flows.mjs --guides --write` adds a new
+ * one. get() gives the file as it is written, for the checker.
  *
  * The pilot flows (next lane) add builders for an election, a bill on a floor and a case.
  */
@@ -116,6 +123,13 @@ final class Scenarios
     /** The `with` keys that name cast members: one name, or a list of names. */
     public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate', 'client', 'board'];
 
+    /**
+     * The keys of a sample answer or a fixed value that are no words of a language: an id, a code, an
+     * address, a name in a domain, a time as the clock reads it, a citation.
+     * Twin: NO_WORDS in scripts/i18n/extract_flows.mjs.
+     */
+    public const NO_WORDS = ['id', 'code', 'email', 'alias', 'host', 'address', 'zone', 'time', 'citation'];
+
     /** The password text of a sample person: no hash of any password, so no sign-in can match it. */
     public const NO_SIGN_IN = '!practice: a sample person does not sign in';
 
@@ -148,6 +162,87 @@ final class Scenarios
         }
 
         return $this->all[$id] ?? null;
+    }
+
+    /** A scenario as a person plays it: its words in the language of the reader. Null: no such scenario. */
+    public function play(string $id): ?array
+    {
+        $s = $this->get($id);
+
+        return $s === null ? null : self::inWords($s, fn (string $text): string => Words::of($text));
+    }
+
+    /** One proof walk with its sample answers in the language of the reader (the script of the tour). */
+    public static function walkWords(array $walk): array
+    {
+        return self::inWords(['prove' => [$walk]], fn (string $text): string => Words::of($text))['prove'][0];
+    }
+
+    /**
+     * The words of a scenario that a person reads or hears, as the file writes them: each one needs an
+     * entry in lang/en.json.
+     *
+     * @return list<string>
+     */
+    public static function texts(array $s): array
+    {
+        $out = [];
+        self::inWords($s, function (string $text) use (&$out): string {
+            // The same rule as App\Support\Words: a code is no text.
+            if (preg_match('/^[^a-z]*[A-Z]|\s/', $text)) {
+                $out[$text] = true;
+            }
+
+            return $text;
+        });
+
+        return array_map('strval', array_keys($out));
+    }
+
+    /**
+     * The one list of the places in a scenario that hold words for a person, each passed to $word.
+     *
+     * @param  \Closure(string): string  $word
+     */
+    private static function inWords(array $s, \Closure $word): array
+    {
+        $values = function (array $map) use (&$values, $word): array {
+            foreach ($map as $k => $v) {
+                if (is_array($v)) {
+                    $map[$k] = $values($v);
+                } elseif (is_string($v) && ! in_array($k, self::NO_WORDS, true)) {
+                    $map[$k] = $word($v);
+                }
+            }
+
+            return $map;
+        };
+        foreach ((array) ($s['cast'] ?? []) as $i => $c) {
+            if (is_string($c['name'] ?? null)) {
+                $s['cast'][$i]['name'] = $word($c['name']);
+            }
+        }
+        foreach ((array) ($s['world'] ?? []) as $i => $thing) {
+            foreach (self::BUILDERS[$thing['make'] ?? '']['names'] ?? [] as $k) {
+                if (is_string($thing['with'][$k] ?? null)) {
+                    $s['world'][$i]['with'][$k] = $word($thing['with'][$k]);
+                }
+            }
+        }
+        foreach ((array) ($s['moves'] ?? []) as $i => $mv) {
+            if (is_array($mv['act']['fixed'] ?? null)) {
+                $s['moves'][$i]['act']['fixed'] = $values($mv['act']['fixed']);
+            }
+        }
+        foreach ((array) ($s['prove'] ?? []) as $i => $walk) {
+            foreach (is_array($walk['answers'] ?? null) ? $walk['answers'] : [] as $step => $answer) {
+                if (is_array($answer)) {
+                    $s['prove'][$i]['answers'][$step] = $values($answer);
+                }
+            }
+        }
+
+        return $s;
     }
 
     /**
@@ -394,7 +489,7 @@ final class Scenarios
         if ($for === null) {
             return [];
         }
-        $title = (string) ($with['title'] ?? 'Sample task');
+        $title = (string) ($with['title'] ?? __('Sample task'));
         $day = in_array($with['day'] ?? null, ['today', 'tomorrow'], true) ? ' '.$with['day'] : '';
         $tz = (string) ($for->timezone ?? 'UTC') ?: 'UTC';
         app(SpokenTasks::class)->add((string) $for->getKey(), $title.$day, $tz);

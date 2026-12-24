@@ -35,6 +35,8 @@
    No translation is written, changed or removed by the move.
      node scripts/i18n/extract_flows.mjs --wave PATH     # write the lane-6 wave doc
      node scripts/i18n/extract_flows.mjs --json PATH     # machine-readable dump
+     node scripts/i18n/extract_flows.mjs --guides        # the guide texts with no entry; exit 1 when there is one
+     node scripts/i18n/extract_flows.mjs --guides --write  # adds them to lang/en.json
    ============================================================================ */
 
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -164,11 +166,75 @@ function collect() {
     });
 }
 
+/* ── The guide files ─────────────────────────────────────────────────────── */
+const FLOWS_DIR = join(ROOT, 'resources', 'flows');
+/* The guide code, and the steps of the first start (the first guide a person meets). */
+const GUIDE_CODE = [join(ROOT, 'app', 'Services', 'Flows'), join(ROOT, 'app', 'Services', 'Setup', 'Steps')];
+const LANG_EN = join(ROOT, 'lang', 'en.json');
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const jsonIn = (dir) => readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => [f, readJson(join(dir, f))]);
+
+/* Keys whose value is no word of a language. Twin: Practice\\Scenarios::NO_WORDS. */
+export const NO_WORDS = ['id', 'code', 'email', 'alias', 'host', 'address', 'zone', 'time', 'citation'];
+/* The rule of App\\Support\\Words: a code (calendar.read, not_ready) is no text. */
+const isText = (v) => typeof v === 'string' && /^[^a-z]*[A-Z]|\s/.test(v);
+
+function valuesOf(v, key = null) {
+    if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => valuesOf(x, k));
+    return isText(v) && !NO_WORDS.includes(key) ? [v] : [];
+}
+
+/** The words of a scenario a person reads or hears. The keys of a thing of the world that hold a name: any text but the clock time `at`. */
+export function scenarioTexts(s) {
+    return [
+        ...(s.cast || []).map((c) => c.name),
+        ...(s.world || []).flatMap((w) => Object.entries(w.with || {}).filter(([k]) => k !== 'at').map(([, v]) => v)),
+        ...(s.moves || []).flatMap((m) => valuesOf(m.act?.fixed || {})),
+        ...(s.prove || []).flatMap((w) => Object.values(w.answers || {}).flatMap((a) => valuesOf(a))),
+    ].filter(isText);
+}
+
+/** Every text the guide code names in __(), as the code writes it. */
+function codeTexts(dir) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const path = join(dir, e.name);
+        if (e.isDirectory()) return codeTexts(path);
+        if (!e.name.endsWith('.php')) return [];
+        return [...readFileSync(path, 'utf8').matchAll(/(?<![A-Za-z0-9_])__\('((?:[^'\\]|\\.)*)'\s*[,)]/g)].map((m) => m[1].replace(/\\(['\\])/g, '$1'));
+    });
+}
+
+/** The guide texts that need an entry in lang/en.json, each once. */
+export function guideTexts() {
+    return [...new Set([
+        ...jsonIn(join(FLOWS_DIR, 'scenarios')).flatMap(([, s]) => scenarioTexts(s)),
+        ...jsonIn(FLOWS_DIR).flatMap(([, d]) => (d.steps || []).flatMap((s) => valuesOf(s.act?.fixed || {}))),
+        ...Object.values(readJson(join(FLOWS_DIR, 'founding', 'articles.json')).articles),
+        ...GUIDE_CODE.flatMap(codeTexts),
+    ])].filter((t) => t.trim() !== '');
+}
+
+/** Adds the missing entries to lang/en.json, in the order and the form scripts/i18n/server_text.php writes. */
+function runGuides(write) {
+    const have = readJson(LANG_EN);
+    const texts = guideTexts();
+    const missing = texts.filter((t) => !Object.hasOwn(have, t));
+    if (write && missing.length) {
+        const all = [...Object.entries(have), ...missing.map((t) => [t, t])]
+            .sort(([a], [b]) => Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8')));
+        writeFileSync(LANG_EN, '{\n' + all.map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
+    }
+    for (const t of write ? [] : missing) console.log(t);
+    console.log(`${texts.length} guide texts, ${missing.length} English entries ${write ? 'added' : 'missing'}.`);
+    return write || missing.length === 0 ? 0 : 1;
+}
+
 /* ── Main ────────────────────────────────────────────────────────────────── */
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
 
 async function main() {
 const argv  = process.argv.slice(2);
+if (argv.includes('--guides')) process.exit(runGuides(argv.includes('--write')));
 const opt   = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
 const WRITE = argv.includes('--write');
 const WAVEP = opt('--wave');

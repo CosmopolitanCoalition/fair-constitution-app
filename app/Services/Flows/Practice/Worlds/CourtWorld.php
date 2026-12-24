@@ -41,9 +41,9 @@ final class CourtWorld
             return [];
         }
         $now = now();
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         $court = (string) Str::uuid();
-        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => (string) ($with['court'] ?? 'Sample court'),
+        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => (string) ($with['court'] ?? __('Sample court')),
             'type' => 'appointed', 'min_judges' => self::SEATS, 'judge_count' => self::SEATS, 'term_years' => 10, 'status' => 'appointed',
             'created_at' => $now, 'updated_at' => $now]);
 
@@ -89,10 +89,10 @@ final class CourtWorld
 
         $case = (string) Str::uuid();
         $panel = (string) Str::uuid();
-        $title = (string) ($with['title'] ?? 'Sample case');
+        $title = (string) ($with['title'] ?? __('Sample case'));
         $filed = ($with['stage'] ?? null) === 'filed';
         DB::table('cases')->insert(['id' => $case, 'docket_no' => 'case-sample-'.Str::lower(Str::random(6)), 'judiciary_id' => $court, 'jurisdiction_id' => $place,
-            'kind' => CourtCase::KIND_CIVIL, 'title' => $title, 'statement_of_claim' => 'Sample claim of a sample case. It has no effect.',
+            'kind' => CourtCase::KIND_CIVIL, 'title' => $title, 'statement_of_claim' => __('Sample claim of a sample case. It has no effect.'),
             'claimed_severity' => 'minor', 'court_severity' => $filed ? null : 'minor', 'filed_via_form' => $advocate !== null ? 'F-ADV-001' : 'F-IND-017',
             'filed_by_user_id' => $advocateUser !== null ? (string) $advocateUser->getKey() : null, 'advocate_id' => $advocate,
             'status' => $filed ? CourtCase::STATUS_FILED : CourtCase::STATUS_PANELED, 'accepted_at' => $filed ? null : $now,

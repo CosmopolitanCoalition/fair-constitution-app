@@ -45,7 +45,7 @@ foreach (ServerText::files($root) as $path => $file) {
         }
     }
 }
-foreach (array_merge(ServerText::viewTexts($root), ServerText::connectorTexts($root), ServerText::guideTexts($root), array_keys(DataTexts::all($root))) as $text) {
+foreach (array_merge(ServerText::viewTexts($root), ServerText::connectorTexts($root), ServerText::connectGuideTexts($root), ServerText::guideTexts($root), array_keys(DataTexts::all($root))) as $text) {
     if (! isset($catalogue[$text])) {
         $new[$text] = ServerText::english($text);
     }

@@ -78,7 +78,7 @@ class CommitteePreferencesFlowTest extends TestCase
         $this->assertTrue($oath['practice']);
         $this->assertTrue($walk['reads']['training']['passed'], json_encode($walk['reads']['training']));
         $this->assertContains('cp_split', $this->keys($chamber));
-        $this->assertSame(MoreWorlds::COMMITTEES, array_column($walk['reads']['rank']['items'], 'name'));
+        $this->assertSame(MoreWorlds::committeeNames(), array_column($walk['reads']['rank']['items'], 'name'));
         $act = $walk['acts']['file'];
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame('F-LEG-010', $act['form']);

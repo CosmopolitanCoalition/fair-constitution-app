@@ -61,13 +61,13 @@ final class ExoWorlds
     private function executive(User $holder, array $cast, array $names, array $with): array
     {
         $now = now();
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         $legislature = $this->legislature($place, 5);
         // The law's id is stable for the person (as CitizenWorlds keys its elections): the basis the
         // person picks on one request names the same law when the world is built again for the act.
         $law = Uuid::uuid5(Uuid::NAMESPACE_URL, 'statecraft-practice:exo-executive:'.$holder->getKey().':law')->toString();
         DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature,
-            'act_number' => 'Act '.$now->year.'-1', 'title' => (string) ($with['law'] ?? 'Sample public works act'), 'kind' => 'ordinary',
+            'act_number' => 'Act '.$now->year.'-1', 'title' => (string) ($with['law'] ?? __('Sample public works act')), 'kind' => 'ordinary',
             'scale' => json_encode([$place]), 'origin' => 'bill', 'status' => 'in_force', 'current_version_no' => 1,
             'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         $executive = (string) Str::uuid();
@@ -93,7 +93,7 @@ final class ExoWorlds
     private function count(User $holder, array $cast, array $with): array
     {
         $now = now();
-        $place = SampleOffices::place((string) ($with['place'] ?? 'Sample town'));
+        $place = SampleOffices::place((string) ($with['place'] ?? __('Sample town')));
         $person = fn (string $ref): ?User => $ref === 'holder' ? $holder : ($cast[$ref]['user'] ?? null);
         $candidates = array_values(array_filter((array) ($with['candidates'] ?? []), fn ($n) => is_string($n) && isset($cast[$n])));
         $voters = array_keys(array_filter((array) ($with['ballots'] ?? []), fn ($o, $n) => is_string($n) && isset($cast[$n]), ARRAY_FILTER_USE_BOTH));
@@ -181,7 +181,7 @@ final class ExoWorlds
 
     private function town(User $holder): array
     {
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         $this->resident($holder, $place);
 
         return ['id' => $place, 'jurisdiction_id' => $place];
@@ -190,7 +190,7 @@ final class ExoWorlds
     private function chamber(User $holder, array $cast, array $names): array
     {
         $now = now();
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         $legislature = $this->legislature($place, 1 + count($names));
         $members = [];
         foreach (['holder' => $holder] + array_combine($names, array_map(fn ($n) => $cast[$n]['user'], $names)) as $key => $user) {

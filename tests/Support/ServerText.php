@@ -62,7 +62,9 @@ final class ServerText
         '#^app/(Services/(Autoscale|Geodata|Districting)/|Services/(DistrictingService|InitialDistrictMapService|MapDataExportService|MapDataImportService)\.php|Support/(Autoscale\w*|WorldBuildVerifier)\.php|Jobs/(Autoscale|Geodata))#' => 'The map and seat engines. Their progress lines and faults go to the build pages of the box operator, which the page scan leaves out too (tests/js/i18nRawScan.test.mjs).',
         '#^app/Domain/(Counting|Ballots)/#' => 'The counting core and the ballot box. A refusal here is a fault of the code or the store.',
         '#^app/(Services/(Demo|Dev)/|Http/Controllers/Dev/|Jobs/Sim|Support/SimWorldCounters)#' => 'The simulation and the developer tools of a demo box.',
-        '#^app/Services/Flows/(FlowValidator\.php|Practice/)#' => 'The checker of the guide files and the practice worlds: made-up example records and messages for the writer of a guide.',
+        '#^app/Services/Flows/(FlowValidator\.php|Practice/(PracticeProver\.php|RehearsalScan\.php|Proof/))#' => 'The checkers of the guide files and of practice: messages for the writer of a guide and for the command line.',
+        '#^app/Services/Flows/Practice/Scenarios\.php\#validate$#' => 'The faults of a scenario file, for the writer of a guide.',
+        '#^app/Services/Flows/Practice/Worlds/SampleOffices\.php\#trained$#' => 'A note in an audit entry of a rehearsal. The entry is rolled back with the run; no page shows it.',
         '#^app/Services/VoteCountingService\.php#' => 'The counting engine. A refusal here is a fault of the caller.',
         '#^app/Services/(ElectionLifecycleService|ApprovalService|ConstitutionalValidator|Organizations/CoDeterminationService)\.php#' => 'The hardened files. ConstitutionalVersionService marks their exact text, and boxes compare the mark, so this work does not change them. The refusals of the validator are in the call already; the two of the approval service enter it where they are shown (bootstrap/app.php, BallotTools).',
         '#/SubforumReconciler\.php\#gatherLiveObjects$#' => 'The names of stored rooms. The reconciler compares them with the names it makes, so they keep one language.',
@@ -226,9 +228,38 @@ final class ServerText
     }
 
     /** Lane guide-core: every text of the guides that connect a service (resources/guides/connect). @return list<string> */
-    public static function guideTexts(string $root): array
+    public static function connectGuideTexts(string $root): array
     {
         return \App\Services\Integrations\ConnectGuides::texts($root);
+    }
+
+    /**
+     * The texts of the guide files that a person reads and that stand in no page catalogue: the words of
+     * the practice scenarios (Scenarios::play puts them through the call), the fixed values of a flow's
+     * acts (FlowActs::payload) and the names of the founding text (FlowCitations). The words of the
+     * founding text itself (founding/text.txt) are not here. `node scripts/i18n/extract_flows.mjs
+     * --guides` reads the same ones. @return list<string>
+     */
+    public static function guideTexts(string $root): array
+    {
+        $read = fn (string $file): array => (array) json_decode((string) file_get_contents($file), true);
+        $out = [];
+        foreach (glob($root.'/resources/flows/scenarios/*.json') ?: [] as $file) {
+            array_push($out, ...\App\Services\Flows\Practice\Scenarios::texts($read($file)));
+        }
+        foreach (glob($root.'/resources/flows/*.json') ?: [] as $file) {
+            foreach ($read($file)['steps'] ?? [] as $step) {
+                foreach ((array) ($step['act']['fixed'] ?? []) as $value) {
+                    // The same rule as App\Support\Words: a code is no text.
+                    if (is_string($value) && preg_match('/^[^a-z]*[A-Z]|\s/', $value)) {
+                        $out[] = $value;
+                    }
+                }
+            }
+        }
+        array_push($out, ...array_values((array) ($read($root.'/resources/flows/founding/articles.json')['articles'] ?? [])));
+
+        return array_values(array_unique($out));
     }
 
     /** Every text that __() or trans_choice() names in the code. @return list<string> */
@@ -525,6 +556,10 @@ final class ServerText
         // SQL, patterns, markup, paths and addresses.
         if (preg_match('/^(AND|OR) .*(= \?|IS NULL|IN \()|\{\"|\"\s*::|\b(SELECT|INSERT INTO|UPDATE|DELETE FROM|CREATE (TEMP|TABLE|INDEX)|ALTER TABLE|COALESCE|EXISTS|WHERE|JOIN)\b|::(jsonb|uuid|int|text)|\(\?[:<!=]|<\?|<\/?[a-z]+[^>]*>|\\\\[bdsw]/', $t)) {
             return false;
+        }
+        // The name of a made-up person, place or thing of practice ("Sample town"): a person reads it wherever it stands.
+        if (preg_match('/^Sample [a-z]/', $t)) {
+            return true;
         }
         $bare = preg_replace('/(?<![A-Za-z0-9])(:[a-z][a-z0-9_]*)+/', '', $t);
         // A citation names a law or a form. It is the same in every language.

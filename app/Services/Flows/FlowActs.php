@@ -10,6 +10,7 @@ use App\Services\Assistant\SpokenTasks;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Flows\Practice\RehearsalScan;
 use App\Services\Flows\Practice\Scenarios;
+use App\Support\Words;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -600,7 +601,7 @@ class FlowActs
         $answers = FlowRuns::decode($row->answers);
 
         return ['row' => $row, 'holder' => $holder,
-            'scenario' => is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null,
+            'scenario' => is_string($def['practice'] ?? null) ? app(Scenarios::class)->play($def['practice']) : null,
             'acts' => FlowRuns::currentActs($row), 'facts' => $facts, 'stamp' => null,
             'path' => FlowPath::path($def, $answers, $facts), 'answers' => $this->onPath($def, $answers, $facts)];
     }
@@ -743,7 +744,7 @@ class FlowActs
 
             return preg_match(self::SUBJECT, $ref, $m) || preg_match(self::NAMED, $ref, $m) ? ['kind' => $m[1], 'id' => strtolower($m[2])] : [];
         }
-        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
+        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->play($def['practice']) : null;
         $out = [];
         foreach ((array) ($scenario['subject'] ?? []) as $k => $ref) {
             $v = $world === null ? null : self::dig((string) $ref, ['world' => $world['world']]);
@@ -853,7 +854,7 @@ class FlowActs
     {
         $world = ['cast' => [], 'world' => []];
         $this->replayFaults = 0;
-        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
+        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->play($def['practice']) : null;
         if ($scenario !== null) {
             $world = app(Scenarios::class)->build($scenario, $holder);
         }
@@ -911,7 +912,7 @@ class FlowActs
      */
     private function moves(array $def, object $row, FlowHolder $holder, string $after, array $world): array
     {
-        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->get($def['practice']) : null;
+        $scenario = is_string($def['practice'] ?? null) ? app(Scenarios::class)->play($def['practice']) : null;
         $out = [];
         $answers = $this->onPath($def, FlowRuns::decode($row->answers), FlowRuns::facts($row, $holder));
         $scope = ['answers' => $answers, 'world' => $world['world'],
@@ -975,7 +976,8 @@ class FlowActs
             $out[$k] = $v;
         }
 
-        return array_merge($out, (array) ($act['fixed'] ?? []));
+        // A fixed value a person reads (the sample cause of a practice act) is in the language of the reader. A code stays.
+        return array_merge($out, Words::of((array) ($act['fixed'] ?? [])));
     }
 
     /**

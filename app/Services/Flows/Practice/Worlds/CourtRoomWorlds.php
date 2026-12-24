@@ -48,7 +48,7 @@ final class CourtRoomWorlds
             return [];
         }
         $judges = array_values(array_filter((array) ($with['judges'] ?? []), fn ($n) => is_string($n) && isset($cast[$n])));
-        $court = ['title' => $with['title'] ?? 'Sample case', 'court' => $with['court'] ?? 'Sample court'];
+        $court = ['title' => $with['title'] ?? __('Sample case'), 'court' => $with['court'] ?? __('Sample court')];
 
         if ($make === 'heard-case') {
             $world = app(CourtWorld::class)->build($person, $cast, $court + ['judges' => $judges]);
@@ -81,7 +81,7 @@ final class CourtRoomWorlds
         app(CaseService::class)->advanceToHearing($row);
         app(CaseFilingService::class)->docket($row->refresh(), [
             'filing_form' => 'F-JDG-011', 'filing_kind' => CaseFiling::KIND_ORDER, 'filed_by_user_id' => (string) $by->getKey(),
-            'filed_by_role' => 'R-19', 'title' => 'Hearing order: arguments open', 'enforce_attach_window' => false,
+            'filed_by_role' => 'R-19', 'title' => __('Hearing order: arguments open'), 'enforce_attach_window' => false,
         ]);
     }
 
@@ -146,7 +146,7 @@ final class CourtRoomWorlds
         $size = (int) $world['panel_size'];
         $cases->recordVerdict(CourtCase::query()->findOrFail($case), [
             'decided_by' => Verdict::BY_PANEL, 'outcome' => Verdict::OUTCOME_LIABLE, 'panel_vote_for' => $size, 'panel_vote_against' => 0,
-            'summary' => 'Sample finding. The sample fence stands on the neighbour\'s land. The respondent pays for a new fence.',
+            'summary' => __('Sample finding. The sample fence stands on the neighbour\'s land. The respondent pays for a new fence.'),
         ]);
 
         return $world;

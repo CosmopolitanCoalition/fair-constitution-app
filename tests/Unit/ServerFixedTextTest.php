@@ -100,6 +100,10 @@ class ServerFixedTextTest extends TestCase
             "throw new \\LogicException('This path is never taken here.');", "\$this->records->publish('The act is law now.');"] as $body) {
             $this->assertSame([], $fixed($body), $body);
         }
+        // The name of a sample thing of practice is text for a person wherever it stands.
+        $this->assertSame(['Sample town'], $fixed("return \$this->place(\$n, 'Sample town');"));
+        $this->assertSame(['Sample worker :count of the shop'], $fixed("return ['name' => 'Sample worker '.\$n.' of the shop'];"));
+        $this->assertSame([], $fixed("return \$this->place(\$n, __('Sample town'));"));
         $static = $tool->scan("<?php class A { const NO = 'Only the owner does this.'; }");
         $this->assertSame(['static', 'NO'], [$static[0]['kind'], $static[0]['fn']]);
     }
@@ -132,6 +136,20 @@ class ServerFixedTextTest extends TestCase
             }
         }
         $this->assertSame([], $wrong, "Run: php scripts/i18n/server_text.php --write\n".implode("\n", array_slice($wrong, 0, 60)));
+    }
+
+    /** The practice worlds are read by the scan, and the words of the guide files have their entries. */
+    public function test_the_words_of_the_guide_files_and_practice_worlds_are_covered(): void
+    {
+        foreach (array_keys(ServerText::files(base_path())) as $path) {
+            if (str_starts_with($path, 'app/Services/Flows/Practice/Worlds/')) {
+                $this->assertFalse(ServerText::allowed($path, 'build'), $path);
+            }
+        }
+        $catalogue = $this->catalogue();
+        foreach (ServerText::guideTexts(base_path()) as $text) {
+            $this->assertTrue(CatalogueValue::fits($text, $catalogue[$text] ?? null), $text);
+        }
     }
 
     /** PHP allows no call in a constant, so the code that reads the constant makes the call. */
@@ -189,7 +207,7 @@ class ServerFixedTextTest extends TestCase
         }
 
         // Lane guide-core: every text of every guide file that connects a service.
-        $guides = ServerText::guideTexts(base_path());
+        $guides = ServerText::connectGuideTexts(base_path());
         $this->assertGreaterThan(15, count($guides));
         foreach ($guides as $text) {
             $this->assertTrue(CatalogueValue::fits($text, $catalogue[$text] ?? null), $text);
