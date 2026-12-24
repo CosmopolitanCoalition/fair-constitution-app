@@ -54,7 +54,8 @@ class MailboxOut
         try {
             $draft = DB::table('mail_drafts')->where('id', $draft->id)->where('status', 'approved')->first();
 
-            return $draft === null ? 'failed' : $this->deliver($draft);
+            // Lane reader-language: the clock sends the mail. The reason of a failure is in the language of its owner.
+            return $draft === null ? 'failed' : \App\Support\ReaderLanguage::as((string) $draft->user_id, fn () => $this->deliver($draft));
         } finally {
             $lock->release();
         }

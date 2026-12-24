@@ -208,6 +208,13 @@ class MediaWorker
         $row = DB::table(self::TABLE)->where('id', $jobId)->first();
         $claim = (int) $row->attempts;
 
+        // Lane reader-language: a queue worker runs the step. The words of a failure are in the language of the person who started the job.
+        return \App\Support\ReaderLanguage::as($row->created_by, fn () => $this->stepClaimed($row, $claim, $jobId));
+    }
+
+    /** The job is claimed: one step runs. */
+    private function stepClaimed(object $row, int $claim, string $jobId): string
+    {
         $kind = MediaJobKinds::make((string) $row->kind);
         if ($kind === null) {
             return $this->fail($row, $claim, __('This kind of work is not known on this box.'));

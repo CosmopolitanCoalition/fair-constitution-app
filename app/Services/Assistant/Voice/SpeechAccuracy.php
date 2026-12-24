@@ -106,7 +106,14 @@ class SpeechAccuracy
             $want = self::words($p['text']);
             try {
                 $a = WavFile::read($path);
-                $heard = $stt->transcribe($a['pcm'], $a['rate'], $a['width'], $a['channels']);
+                // Lane reader-language: the phrases are in the language of the voice setting, not in the language of the operator who measures.
+                $named = config('assistant.voice.named_language');
+                config(['assistant.voice.named_language' => (string) config('assistant.voice.language', 'en')]);
+                try {
+                    $heard = $stt->transcribe($a['pcm'], $a['rate'], $a['width'], $a['channels']);
+                } finally {
+                    config(['assistant.voice.named_language' => $named]);
+                }
                 $row = ['id' => $p['id'], 'expected' => $p['text'], 'heard' => mb_substr($heard, 0, 300), 'words' => count($want), 'errors' => self::errors($want, self::words($heard)), 'failed' => false];
             } catch (\Throwable $e) {
                 $row = ['id' => $p['id'], 'expected' => $p['text'], 'heard' => '', 'words' => count($want), 'errors' => count($want), 'failed' => true, 'why' => mb_substr($e->getMessage(), 0, 200)];

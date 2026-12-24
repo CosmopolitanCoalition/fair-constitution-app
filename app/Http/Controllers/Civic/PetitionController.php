@@ -189,7 +189,7 @@ class PetitionController extends Controller
                     'still_above' => (bool) ($petition->audit_result['passed'] ?? false),
                 ],
                 'board_name'   => __(':place election board', ['place' => $petition->jurisdiction?->name ?? __('The')]),
-                'completed_at' => $auditRecord?->published_at?->toDayDateTimeString(),
+                'completed_at' => $auditRecord?->published_at !== null ? \App\Support\ReaderLanguage::date($auditRecord->published_at, 'D, M j, Y g:i A') : null,
                 'record_href'  => $auditRecord?->audit_seq !== null
                     ? '/system/audit-chain?seq=' . (int) $auditRecord->audit_seq
                     : null,

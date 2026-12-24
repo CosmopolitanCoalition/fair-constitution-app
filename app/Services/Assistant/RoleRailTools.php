@@ -31,7 +31,7 @@ class RoleRailTools
         $lines = [];
         foreach ($rows as $r) {
             $place = trim((string) ($r->place ?? '')) !== '' ? (string) $r->place : 'a legislature';
-            $ends = $r->term_ends_on !== null ? date('j M Y', strtotime((string) $r->term_ends_on)) : null;
+            $ends = $r->term_ends_on !== null ? \App\Support\ReaderLanguage::date((string) $r->term_ends_on, 'j M Y') : null;
             $seats[] = ['place' => $place, 'seat_type' => strtolower(trim((string) $r->seat_type)), 'status' => (string) $r->status, 'term_ends_on' => $r->term_ends_on];
             $lines[] = '- '.$place.($ends !== null ? ', term ends '.$ends : '').($r->status === 'elected' ? ' (elected, not seated yet)' : '');
         }

@@ -163,9 +163,9 @@ class SpokenTimers
         $local = $at->copy()->setTimezone($tz);
         $day = $local->isSameDay(now($tz)) ? 'today' : 'tomorrow';
         // Lane wi-voice-state-card: the screen shows a card of the new alarm, with Open and Undo.
-        app(\App\Services\Assistant\TurnResult::class)->made('alarm', (string) ($r['id'] ?? ''), (trim($name) !== '' ? ucfirst(trim($name)).', ' : '').$local->format('g:i A').' '.$day, 'Alarms');
+        app(\App\Services\Assistant\TurnResult::class)->made('alarm', (string) ($r['id'] ?? ''), (trim($name) !== '' ? ucfirst(trim($name)).', ' : '').\App\Support\ReaderLanguage::date($local, 'g:i A').' '.$day, 'Alarms');
 
-        return __('Alarm set for :date :day.', ['date' => $local->format('g:i A'), 'day' => $day]);
+        return __('Alarm set for :date :day.', ['date' => \App\Support\ReaderLanguage::date($local, 'g:i A'), 'day' => $day]);
     }
 
     /** The time left on one named timer, or on every active timer of the person. */

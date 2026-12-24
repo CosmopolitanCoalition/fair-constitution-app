@@ -33,9 +33,15 @@ class WyomingSpeech implements Synthesizer, Transcriber
     /**
      * The language sent to speech to text: the language in use (of the person who speaks) when the
      * engine hears it, else the VOICE_LANGUAGE setting of the box. The setting is the fallback only.
+     * A recording whose language is known (a meeting, the English test phrases) names it in the setting
+     * assistant.voice.named_language for the time of the call. That name wins over the language of the process.
      */
     public static function hearingLanguage(?string $locale = null): string
     {
+        $named = $locale === null ? trim((string) config('assistant.voice.named_language', '')) : '';
+        if ($named !== '') {
+            return $named;
+        }
         $code = ReaderLanguage::speechCode($locale);
         $code = ['nb' => 'no', 'nn' => 'no', 'fil' => 'tl'][$code] ?? $code;
 

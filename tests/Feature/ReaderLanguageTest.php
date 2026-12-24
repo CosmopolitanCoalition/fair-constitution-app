@@ -57,6 +57,8 @@ class ReaderLanguageTest extends TestCase
         ':day at :time' => ':day a las :time',
         'And :count more.' => 'Y :count más.',
         'Goodbye.' => 'Adiós.',
+        'Its end time passed.' => 'Pasó su hora de fin.',
+        'Nothing else is on your calendar today.' => 'No hay nada más en su calendario hoy.',
     ];
 
     private string $langDir = '';
@@ -313,6 +315,66 @@ class ReaderLanguageTest extends TestCase
         Mail::assertSent(NewArticleMail::class, fn (NewArticleMail $m) => $m->locale === 'es');
     }
 
+    // ── Work the clock and the queue do for one person ───────────────────────────────────────
+
+    public function test_a_routine_the_clock_starts_speaks_the_language_of_its_person(): void
+    {
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_15_160000_create_routines'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $words = [];
+        foreach ([$this->person('ann@example.test'), $this->person('ben@example.test', 'es')] as $u) {
+            $id = app(\App\Services\Routines\Routines::class)->save((string) $u->id, null, ['name' => 'Morning', 'steps' => [['kind' => 'events']]]);
+            $id ??= (string) DB::table('routines')->where('user_id', $u->id)->value('id');
+            $words[] = app(\App\Services\Routines\Routines::class)->run((string) $u->id, (string) DB::table('routines')->where('user_id', $u->id)->value('id'), 'schedule');
+        }
+        $this->assertSame(['Nothing else is on your calendar today.', 'No hay nada más en su calendario hoy.'], $words);
+        $this->assertSame('en', app()->getLocale(), 'the clock keeps its own language');
+    }
+
+    public function test_the_reason_a_watch_ended_is_kept_in_the_language_of_its_owner(): void
+    {
+        Schema::dropIfExists('person_watches');
+        (require base_path('database/migrations/2027_01_02_150000_create_person_watches.php'))->up();
+        \App\Services\Watches\Watches::reset();
+        foreach (['ann@example.test' => 'en', 'ben@example.test' => 'es'] as $email => $locale) {
+            $u = $this->person($email, $locale);
+            DB::table('person_watches')->insert(['id' => $id = (string) Str::uuid(), 'user_id' => $u->id, 'name' => 'WAN', 'source_kind' => 'timer', 'source_ref' => 'x',
+                'condition' => 'above', 'status' => 'active', 'ends_at' => now()->subMinute(), 'created_at' => now(), 'updated_at' => now()]);
+            app(\App\Services\Watches\Watches::class)->check(DB::table('person_watches')->find($id));
+            $this->assertSame($locale === 'es' ? 'Pasó su hora de fin.' : 'Its end time passed.', DB::table('person_watches')->where('id', $id)->value('ended_reason'));
+        }
+    }
+
+    public function test_pin_work_done_later_for_one_person_is_worded_in_their_language(): void
+    {
+        foreach ([
+            'app/Services/Routines/Routines.php' => ['ReaderLanguage::as($userId, fn () => $this->runIn(', 'ReaderLanguage::as((string) $run->user_id, fn () => $this->resume('],
+            'app/Services/Watches/Watches.php' => ['ReaderLanguage::as((string) $w->user_id, fn () => $this->checkIn('],
+            'app/Services/Outside/TwilioVoice.php' => ['ReaderLanguage::as((string) $call->user_id, fn () => $seconds ? __(\'Voicemail'],
+            'app/Services/Mailboxes/MailboxOut.php' => ['ReaderLanguage::as((string) $draft->user_id, fn () => $this->deliver('],
+            'app/Services/Broadcast/BroadcastSchedules.php' => ['ReaderLanguage::as((string) $s->user_id, fn () => $this->attemptStart('],
+            'app/Services/Publishing/PostSender.php' => ['ReaderLanguage::as((string) $row->approved_by, fn () => $this->sendClaimed(', 'ReaderLanguage::as($approvedBy, '],
+            'app/Services/Media/Worker/MediaWorker.php' => ['ReaderLanguage::as($row->created_by, fn () => $this->stepClaimed('],
+        ] as $path => $marks) {
+            foreach ($marks as $mark) {
+                $this->assertStringContainsString($mark, (string) file_get_contents(base_path($path)), $path);
+            }
+        }
+    }
+
+    public function test_a_browser_session_keeps_the_language_it_already_has(): void
+    {
+        // The account names a language this box does not serve. The person picked Spanish for this session (SetLocale).
+        $odd = $this->person('odd@example.test', 'xx-none');
+        app()->setLocale('es');
+        $request = \Illuminate\Http\Request::create('/api/ping');
+        $request->setLaravelSession(app('session')->driver('array'));
+        $request->setUserResolver(fn () => $odd);
+        $seen = (new \App\Http\Middleware\AuthenticateApiKey)->handle($request, fn () => response(app()->getLocale()), 'calendar:read');
+        $this->assertSame('es', $seen->getContent());
+    }
+
     // ── Voice channels, speech and the model ────────────────────────────────────────────────
 
     public function test_twilio_speaks_and_hears_the_language_of_the_owner_of_the_number(): void
@@ -339,6 +401,66 @@ class ReaderLanguageTest extends TestCase
         config(['assistant.voice.language' => 'de']);
         $this->assertSame('de', WyomingSpeech::hearingLanguage('xx'));
         $this->assertSame('es', ReaderLanguage::in('es', fn () => WyomingSpeech::hearingLanguage()), 'the person wins over the setting');
+    }
+
+    public function test_a_recording_with_a_known_language_is_heard_in_it_whatever_the_process_speaks(): void
+    {
+        // A queue worker of an English box reads the audio of a German meeting. The language of the meeting wins.
+        config(['assistant.voice.language' => 'en', 'assistant.voice.named_language' => 'de']);
+        $this->assertSame('de', WyomingSpeech::hearingLanguage());
+        $this->assertSame('de', ReaderLanguage::in('es', fn () => WyomingSpeech::hearingLanguage()));
+        config(['assistant.voice.named_language' => null]);
+
+        $heard = [];
+        $stt = new class($heard) implements \App\Services\Assistant\Voice\Transcriber
+        {
+            public function __construct(private array &$heard) {}
+
+            public function name(): string
+            {
+                return 'test';
+            }
+
+            public function transcribe(string $pcm, int $rate, int $width, int $channels): string
+            {
+                $this->heard[] = WyomingSpeech::hearingLanguage();
+
+                return 'words';
+            }
+        };
+        app()->instance(\App\Services\Assistant\Voice\Transcriber::class, $stt);
+        $hear = new \ReflectionMethod(\App\Services\Transcripts\MeetingTranscripts::class, 'hear');
+        $file = base_path('voice-assistant/sounds/error.wav');
+        $meeting = fn (string $spoken) => (object) ['spoken_language' => $spoken, 'means' => 'built_in', 'is_private' => false];
+        $transcripts = app(\App\Services\Transcripts\MeetingTranscripts::class);
+        $this->assertSame('de', $hear->invoke($transcripts, $meeting('de'), $file)[1]);
+        config(['assistant.voice.language' => 'fr']);
+        $this->assertSame('fr', $hear->invoke($transcripts, $meeting('auto'), $file)[1], 'no named language: the setting of the box, as before');
+        $this->assertSame(['de', 'fr'], $heard, 'the engine is told the same language as the line records');
+        $this->assertNull(config('assistant.voice.named_language'), 'the name is for that one call');
+    }
+
+    public function test_the_streaming_caption_engine_hears_english_speakers_only(): void
+    {
+        config(['assistant.voice.language' => 'en', 'assistant.voice.live_port' => 10300]);
+        $engine = fn (string $name) => new class($name) implements \App\Services\Assistant\Voice\Transcriber
+        {
+            public function __construct(private string $n) {}
+
+            public function name(): string
+            {
+                return $this->n;
+            }
+
+            public function transcribe(string $pcm, int $rate, int $width, int $channels): string
+            {
+                return $this->n;
+            }
+        };
+        $speech = new \App\Services\Assistant\Voice\CaptionSpeech($engine('live'), $engine('exact'));
+        $this->assertSame('live', $speech->transcribe('x', 16000, 2, 1));
+        $this->assertSame('exact', ReaderLanguage::in('es', fn () => $speech->transcribe('x', 16000, 2, 1)));
+        $this->assertStringContainsString("ReaderLanguage::as(\$piece['speaker_id'] ?? null", (string) file_get_contents(base_path('app/Services/Transcripts/LiveCaptions.php')));
     }
 
     public function test_the_prompt_line_names_the_answer_language_of_the_person_in_english(): void
@@ -403,11 +525,17 @@ class ReaderLanguageTest extends TestCase
             if (str_starts_with($path, 'app/Console/') || $path === 'app/Support/ReaderLanguage.php' || isset(self::DATE_FORMATS_ALLOWED[$path])) {
                 continue;
             }
-            preg_match_all("/->format\(\s*'((?:[^'\\\\]|\\\\.)*)'/", $code, $m);
+            // The PHP date() call and the long forms of Carbon write English names as well.
+            foreach (['toDayDateTimeString', 'toFormattedDateString', 'toFormattedDayDateString'] as $long) {
+                if (str_contains($code, $long.'(')) {
+                    $found[] = $path.': '.$long.'()';
+                }
+            }
+            preg_match_all("/(?:->format|(?<![\w>:\$])date)\(\s*'((?:[^'\\\\]|\\\\.)*)'/", $code, $m);
             foreach ($m[1] as $format) {
                 $bare = (string) preg_replace('/\\\\./', '', $format);
                 // An HTTP or mail date header is English by its standard.
-                if (preg_match('/[DlMF]/', $bare) && ! str_starts_with($bare, 'D, d M Y')) {
+                if (preg_match('/[DlMFAa]/', $bare) && ! str_starts_with($bare, 'D, d M Y')) {
                     $found[] = $path.": format('".$format."')";
                 }
             }
@@ -494,7 +622,7 @@ class ReaderLanguageTest extends TestCase
     {
         // The room loop, a satellite, Alexa and every other key route pass this middleware.
         $key = (string) file_get_contents(base_path('app/Http/Middleware/AuthenticateApiKey.php'));
-        $this->assertSame(2, substr_count($key, 'ReaderLanguage::useFor('), 'the key path and the session path both set the language');
+        $this->assertSame(1, substr_count($key, 'ReaderLanguage::useFor('), 'the key path sets the language; a browser session has it from SetLocale');
         $this->assertLessThan(strpos($key, 'return $next($request);', strpos($key, "attributes->set('api_key_id'")), strpos($key, 'ReaderLanguage::useFor($user)'));
 
         // The phone: the spoken menu, the call assistant and a text reply.

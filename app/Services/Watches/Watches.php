@@ -5,6 +5,7 @@ namespace App\Services\Watches;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Notifier\Notifier;
 use App\Services\Timers\TimerWords;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -133,7 +134,7 @@ class Watches
             $what .= ', every time';
         }
         if ($w->ends_at !== null) {
-            $what .= ', until '.Carbon::parse((string) $w->ends_at)->setTimezone($tz)->format('g:i A');
+            $what .= ', until '.ReaderLanguage::date(Carbon::parse((string) $w->ends_at)->setTimezone($tz), 'g:i A');
         }
         if ((int) $w->priority === 1) {
             $what .= ', as urgent';
@@ -200,6 +201,12 @@ class Watches
      * Returns false when the service behind the source did not answer, true otherwise.
      */
     public function check(object $w, ?array $read = null): bool
+    {
+        // Lane reader-language: the clock checks a watch. The reason a watch ended is kept in the language of its owner.
+        return ReaderLanguage::as((string) $w->user_id, fn () => $this->checkIn($w, $read));
+    }
+
+    private function checkIn(object $w, ?array $read): bool
     {
         if ($w->ends_at !== null && now()->greaterThanOrEqualTo(Carbon::parse((string) $w->ends_at))) {
             $this->end($w, 'expired', __('Its end time passed.'));

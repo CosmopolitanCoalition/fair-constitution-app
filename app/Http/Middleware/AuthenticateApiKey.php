@@ -14,8 +14,7 @@ class AuthenticateApiKey
         // A signed-in browser session (the workspace screens) acts as its own user with every scope.
         // Any bearer header is still checked as a key, so a key can never borrow a session.
         if (! $request->bearerToken() && $request->hasSession() && $request->user()) {
-            \App\Support\ReaderLanguage::useFor($request->user());
-
+            // SetLocale of the web group already set the language of this session, a choice of the session included.
             return $next($request);
         }
         // Lane sec-signin (W-0655): wrong keys are counted per address and recorded. A key of a closed or

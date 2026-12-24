@@ -581,7 +581,7 @@ class VoiceCommands
             if ($rows->isEmpty()) {
                 return __('Nothing is on your calendar tomorrow.');
             }
-            $said = $rows->map(fn ($e) => $e->title.' at '.\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz)->format('g:i A'))->implode(', ');
+            $said = $rows->map(fn ($e) => $e->title.' at '.\App\Support\ReaderLanguage::date(\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz), 'g:i A'))->implode(', ');
 
             return __('Tomorrow you have :count :value: :said.', ['count' => $rows->count(), 'value' => Str::plural('thing', $rows->count()), 'said' => $said]);
         }

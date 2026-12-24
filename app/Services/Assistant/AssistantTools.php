@@ -199,8 +199,8 @@ class AssistantTools
         }
 
         return ['text' => match ($toolId) {
-            'agenda' => __("The shared calendar:\n:list", ['list' => $rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''))->implode("\n")]),
-            'tasks' => __("Open shared tasks:\n:list", ['list' => $rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n")]),
+            'agenda' => __("The shared calendar:\n:list", ['list' => $rows->map(fn ($e) => '- '.ReaderLanguage::date((string) $e->starts_at, 'D j M H:i').'  '.$e->title.($e->location ? " ({$e->location})" : ''))->implode("\n")]),
+            'tasks' => __("Open shared tasks:\n:list", ['list' => $rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.ReaderLanguage::date((string) $t->due_at, 'j M').')' : ''))->implode("\n")]),
             default => __("Shared notes:\n:list", ['list' => $rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n")]),
         }, 'data' => []];
     }
@@ -337,7 +337,7 @@ class AssistantTools
         if ($rows->isEmpty()) {
             return ['text' => $this->lockLine($days === 1 ? __('Nothing is on your calendar today.') : __('Nothing is on your calendar for the next :days days.', ['days' => $days]), $lockKinds), 'data' => ['events' => []]];
         }
-        $lines = $rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''));
+        $lines = $rows->map(fn ($e) => '- '.ReaderLanguage::date((string) $e->starts_at, 'D j M H:i').'  '.$e->title.($e->location ? " ({$e->location})" : ''));
 
         return ['text' => $this->lockLine("Your calendar:\n".$lines->implode("\n"), $lockKinds, $rows), 'data' => ['events' => $rows->all()]];
     }
@@ -388,7 +388,7 @@ class AssistantTools
             return ['text' => $this->lockLine(__('You have no open tasks.'), $lockKinds), 'data' => ['tasks' => []]];
         }
 
-        return ['text' => $this->lockLine("Your open tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"), $lockKinds, $rows), 'data' => ['tasks' => $rows->all()]];
+        return ['text' => $this->lockLine("Your open tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.ReaderLanguage::date((string) $t->due_at, 'j M').')' : ''))->implode("\n"), $lockKinds, $rows), 'data' => ['tasks' => $rows->all()]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
