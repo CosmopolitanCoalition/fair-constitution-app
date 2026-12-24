@@ -26,6 +26,7 @@ Dates on this page are git dates: the last commit that changed the file.
 | [`architecture/VOICE_SPEAKER_METHODS.md`](architecture/VOICE_SPEAKER_METHODS.md) | Research with numbers: four speaker recognition methods measured on a Raspberry Pi 5, the one named, its thresholds, and a changing phrase against a recording (W-0976). | 2026-12-23 |
 | [`architecture/SITE_PLUGIN_FUNCTIONS_MAP.md`](architecture/SITE_PLUGIN_FUNCTIONS_MAP.md) | Each shortcode of the helper plugin and each site operation of the WordPress plugins mapped to the node, with the functions not built (W-1051, W-1053). | 2026-12-20 |
 | [`architecture/CIVIC_DATA_COMPARISON.md`](architecture/CIVIC_DATA_COMPARISON.md) | The civic data plugin of the Coalition site compared with the places and representatives of the node, with what is missing (W-1052). | 2026-12-22 |
+| [`architecture/CODE_AGENTS_DECISION.md`](architecture/CODE_AGENTS_DECISION.md) | Research and decisions: several coding agents and developers on one node, with a working copy and a branch for each change, claims, reviews, the join queue and the offer to linked boxes (W-1111). | 2026-12-24 |
 | [`../resources/js/lib/ownerGuide.js`](../resources/js/lib/ownerGuide.js) | The guide for a new node owner (W-0616). It is a page in the app, not a document: Learn & help, then "Guide for a new node owner" (`/learn?guide=new-owner`). The first-run page links to it. The text is in `resources/js/i18n/locales/en/c_personal.json` under `ogd_`. | 2026-12-13 |
 
 ## 2. The single list of work
