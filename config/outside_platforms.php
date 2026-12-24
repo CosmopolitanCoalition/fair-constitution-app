@@ -27,5 +27,5 @@ return [
     'file_link_minutes' => (int) env('OUTSIDE_PLATFORMS_FILE_LINK_MINUTES', 60),
     // The version of the LinkedIn interface the sender asks for (year and month). LinkedIn retires a
     // version about one year after it starts. Env OUTSIDE_PLATFORMS_LINKEDIN_VERSION.
-    'linkedin_version' => (string) env('OUTSIDE_PLATFORMS_LINKEDIN_VERSION', '202506'),
+    'linkedin_version' => (string) env('OUTSIDE_PLATFORMS_LINKEDIN_VERSION', ''),
 ];

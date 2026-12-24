@@ -243,7 +243,7 @@ class OrgAccounts
         if ($live->where('provider', $service)->count() >= self::PER_SERVICE) {
             return ['ok' => false, 'code' => 422, 'message' => __('This organization has the largest number of accounts of this service.')];
         }
-        if ($live->contains(fn ($r) => mb_strtolower((string) $r->name) === mb_strtolower($name))) {
+        if ($live->contains(fn ($r) => (string) $r->provider === $service && mb_strtolower((string) $r->name) === mb_strtolower($name))) { // one name can stand on several services
             return ['ok' => false, 'code' => 422, 'message' => __('The organization already has an account with that name. Use a different name.')];
         }
 
@@ -389,7 +389,7 @@ class OrgAccounts
             if ($name === '') {
                 return ['ok' => false, 'code' => 422, 'message' => __('Give the account a name.')];
             }
-            $taken = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->where('id', '!=', $row->id)
+            $taken = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->where('id', '!=', $row->id)->where('provider', $row->provider)
                 ->limit(self::PER_ORGANIZATION)->pluck('name')->contains(fn ($n) => mb_strtolower((string) $n) === mb_strtolower($name));
             if ($taken) {
                 return ['ok' => false, 'code' => 422, 'message' => __('The organization already has an account with that name. Use a different name.')];
@@ -727,7 +727,7 @@ class OrgAccounts
         if ($live->where('provider', $provider)->count() >= self::PER_SERVICE) {
             return ['ok' => false, 'code' => 422, 'message' => __('This organization has the largest number of accounts of this service.')];
         }
-        if ($live->contains(fn ($r) => mb_strtolower((string) $r->name) === mb_strtolower($name))) {
+        if ($live->contains(fn ($r) => (string) $r->provider === $service && mb_strtolower((string) $r->name) === mb_strtolower($name))) { // one name can stand on several services
             return ['ok' => false, 'code' => 422, 'message' => __('The organization already has an account with that name. Use a different name.')];
         }
         $clean['_auth'] = 'key';

@@ -22,7 +22,7 @@
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",
-    "scopes": "pages_show_list,pages_read_engagement,pages_manage_posts,publish_video",
+    "scopes": "business_management,pages_show_list,pages_read_engagement,pages_manage_posts,publish_video",
     "pkce": false,
     "exchange": {
       "url": "https://graph.facebook.com/v21.0/oauth/access_token",

@@ -158,7 +158,7 @@ class OrgAccountsTest extends TestCase
         $this->assertStringStartsWith('https://login.microsoftonline.com/contoso.example/oauth2/v2.0/authorize?', (string) $to);
         parse_str((string) parse_url((string) $to, PHP_URL_QUERY), $q);
         $this->assertStringEndsWith('/connections/services/microsoft/oauth/callback', $q['redirect_uri'], 'the same return address as a person\'s own connection');
-        $this->get('/connections/services/microsoft/oauth/callback?code=org-code&state='.$q['state'])->assertRedirect("/organizations/$org");
+        $this->get('/connections/services/microsoft/oauth/callback?code=org-code&state='.$q['state'])->assertRedirect("/organizations/$org?section=accounts");
 
         return $id;
     }

@@ -172,6 +172,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <legend>{{ t('c_personal.oac_uses_legend') }}</legend>
                         <label v-for="u in view.uses" :key="u.key"><input v-model="form.uses" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
                     </fieldset>
+                    <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
                     <button class="btn btn--primary" :disabled="busy">{{ service.kind === 'key' ? t('c_personal.poj_add_key_account') : t('c_personal.oac_add_and_sign_in') }}</button>
                 </template>
             </form>
