@@ -80,6 +80,28 @@ test('the system controls show the title, the folder and the art, and the state 
     assert.equal(sessionTitle({ path: 'a/b/c.d.mkv' }), 'c.d');
 });
 
+test('the headset buttons act on the player that started last, and go back when it leaves', () => {
+    const nav = fakeNavigator();
+    const calls = [];
+    const films = wireMediaSession(nav, { pause: () => calls.push('film') });
+    const music = wireMediaSession(nav, { pause: () => calls.push('music') });
+    nav.handlers.pause();
+    films.take();
+    nav.handlers.pause();
+    assert.deepEqual([films.holds(), music.holds()], [true, false]);
+    music.take();
+    music();
+    nav.handlers.pause();
+    assert.deepEqual(calls, ['music', 'film', 'film']);
+    films();
+    assert.deepEqual(Object.keys(nav.handlers), []);
+    const vue = readFileSync(new URL('../../resources/js/Components/Music/MusicPlayer.vue', import.meta.url), 'utf8');
+    assert.match(vue, /@play="onPlay" @pause="onPause"/);
+    assert.match(vue, /unwire\.take\(\); else unwire = wireMediaSession\(navigator, hands\)/);
+    assert.match(vue, /MediaPlay: start, MediaPause:/);
+    assert.match(readFileSync(new URL('../../resources/js/Components/Jarvis/Player.vue', import.meta.url), 'utf8').split('function onPlay() {')[1].split('\n}')[0], /unwireSession\.take\?\.\(\);/);
+});
+
 test('the player wires the media session and reads a video from its copy when it needs one', () => {
     const vue = readFileSync(new URL('../../resources/js/Components/Jarvis/Player.vue', import.meta.url), 'utf8');
     assert.match(vue, /wireMediaSession\(navigator, \{ play: resume, pause, stop: closePlayer, previous: \(\) => stepItem\(-1\), next: \(\) => stepItem\(1\), seekBy: seek, seekTo \}\)/);

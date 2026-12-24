@@ -14,13 +14,26 @@ export const SESSION_ACTIONS = ['play', 'pause', 'stop', 'previoustrack', 'nextt
 /** Seconds a seek button moves when the browser gives no offset. */
 export const SEEK_STEP = 10;
 
+/* Lane display (W-0730): the players of one page share one media session. The player that started last holds it. */
+const HOLDERS = new WeakMap();
+
+/** Gives the buttons to the last holder in the list, or to nobody. */
+function apply(ms) {
+    const map = (HOLDERS.get(ms) || []).at(-1) || {};
+    for (const action of SESSION_ACTIONS) {
+        try { ms.setActionHandler(action, map[action] || null); } catch { /* this browser does not know the action */ }
+    }
+}
+
 /**
- * Sets one handler for each action. Returns a function that clears them again.
+ * Sets one handler for each action. Returns a function that clears them again; a player that held the
+ * buttons before gets them back. The returned function has take(), for the moment this player starts
+ * to play, and holds(), which is true while the buttons act on this player.
  * handlers: { play, pause, stop, previous, next, seekBy(seconds), seekTo(seconds) }.
  */
 export function wireMediaSession(nav, handlers) {
     const ms = nav?.mediaSession;
-    if (!ms || typeof ms.setActionHandler !== 'function') return () => {};
+    if (!ms || typeof ms.setActionHandler !== 'function') return Object.assign(() => {}, { take() {}, holds: () => true });
     const map = {
         play: () => handlers.play?.(),
         pause: () => handlers.pause?.(),
@@ -31,15 +44,10 @@ export function wireMediaSession(nav, handlers) {
         seekforward: d => handlers.seekBy?.(Number(d?.seekOffset) || SEEK_STEP),
         seekto: d => { if (Number.isFinite(Number(d?.seekTime))) handlers.seekTo?.(Number(d.seekTime)); },
     };
-    const set = [];
-    for (const action of SESSION_ACTIONS) {
-        try { ms.setActionHandler(action, map[action]); set.push(action); } catch { /* this browser does not know the action */ }
-    }
-    return () => {
-        for (const action of set) {
-            try { ms.setActionHandler(action, null); } catch { /* nothing to clear */ }
-        }
-    };
+    const others = () => (HOLDERS.get(ms) || []).filter(h => h !== map);
+    const take = () => { HOLDERS.set(ms, [...others(), map]); apply(ms); };
+    take();
+    return Object.assign(() => { HOLDERS.set(ms, others()); apply(ms); }, { take, holds: () => (HOLDERS.get(ms) || []).at(-1) === map });
 }
 
 /** The title of an item: its name without the file ending. */
@@ -65,7 +73,7 @@ export function showOnSession(nav, Meta, item, artSrc) {
     }
     if (typeof Meta !== 'function') return;
     const artwork = item.art && typeof artSrc === 'function' ? [{ src: artSrc(item.art) }] : [];
-    try { ms.metadata = new Meta({ title: sessionTitle(item), artist: '', album: sessionFolder(item), artwork }); } catch { /* the controls show no title */ }
+    try { ms.metadata = new Meta({ title: item.title || sessionTitle(item), artist: item.artist || '', album: item.album || sessionFolder(item), artwork }); } catch { /* the controls show no title */ }
 }
 
 /** Tells the system controls whether the player plays or stands still. */
