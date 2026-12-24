@@ -80,7 +80,9 @@ class SecurityHiddenInstructionsTest extends TestCase
         'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance', 'rtn_new_laws',
         'mus_find', 'ctl_status', 'ptl_queue', 'nvc_problems', 'nvc_graph', 'nvc_ap',
         // Work row W-0920: the backup status, read from the backup folders and the backup record.
-        'bkp_status'];
+        'bkp_status',
+        // Lane follower-counts: the kept numbers of followers, from this box's own tables.
+        'flc_followers'];
 
     /**
      * The tables a turn may change when the model only read: the card, the record of a refusal, the

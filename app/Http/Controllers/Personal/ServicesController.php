@@ -26,6 +26,7 @@ class ServicesController extends Controller
         $saved = DB::table('user_integrations')->where('user_id', $uid)->orderBy('created_at')->get();
         $accounts = app(\App\Services\Integrations\OAuthAccounts::class);
         $cards = [];
+        $followers = array_column(app(\App\Services\Followers\FollowerCounts::class)->of('user', (string) $uid, true)['rows'], null, 'id'); // lane follower-counts
         foreach (array_merge(Integrations::catalog(), \App\Services\Integrations\ConnectorTemplates::all()) as $p) {
             $p += ['group' => self::BUILT_IN_GROUPS[$p['id']] ?? 'home', 'actions' => []];
             // A call marked "internal" serves the node only (a step that returns a token). The card does not offer it.
@@ -38,7 +39,7 @@ class ServicesController extends Controller
             foreach (array_unique(array_merge([$p['id']], $rows->keys()->all())) as $key) {
                 $r = $rows->get($key);
                 $config = $r ? (json_decode((string) $r->config, true) ?: []) : [];
-                $cards[] = $p + ['key' => $key, 'label' => $config['_label'] ?? null, 'saved' => $r ? [
+                $cards[] = $p + ['followers' => $r ? ($followers[(string) $r->id] ?? null) : null, 'key' => $key, 'label' => $config['_label'] ?? null, 'saved' => $r ? [
                     'account_connected' => isset($p['oauth']) && $accounts->connected($config),
                     'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
                     'last_status' => $r->last_status, 'last_message' => $r->last_message, 'last_checked_at' => $r->last_checked_at,
@@ -69,7 +70,7 @@ class ServicesController extends Controller
         $saved = $r ? [
             'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
             'last_message' => $r->last_message, 'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected($config),
-            'enabled' => (bool) $r->enabled, 'last_checked_at' => $r->last_checked_at, 'label' => is_string($config['_label'] ?? null) ? $config['_label'] : null,
+            'refused' => \App\Services\Integrations\ChoiceAnswers::refused($config), 'enabled' => (bool) $r->enabled, 'last_checked_at' => $r->last_checked_at, 'label' => is_string($config['_label'] ?? null) ? $config['_label'] : null,
         ] : null;
 
         return Inertia::render('Personal/ServiceSetup', [
@@ -205,7 +206,7 @@ class ServicesController extends Controller
         abort_unless(Integrations::validKey($provider), 404);
         $p = Integrations::provider($provider);
         $uid = (string) $request->user()->id;
-        $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'draft' => 'nullable|boolean', 'secret_value' => 'nullable|string|max:8000']);
+        $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'names' => 'nullable|array|max:12', 'names.*' => 'nullable|string|max:300', 'draft' => 'nullable|boolean', 'secret_value' => 'nullable|string|max:8000']);
         if (! empty($d['draft'])) {
             // A further account of a service starts as an empty card with its name. The person fills it in next.
             abort_if(DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists(), 422, __('Use a different short name.'));
@@ -221,9 +222,13 @@ class ServicesController extends Controller
             abort_if($f['required'] && $v === '', 422, __(':label is required.', ['label' => $f['label']]));
             if ($v !== '') {
                 abort_if(in_array($f['key'], ['base_url', 'endpoint'], true) && ! Integrations::safeUrl($v), 422, __('That address is not allowed.'));
+                $why = \App\Services\Organizations\OrgKeyServices::formProblem($f['form'] ?? null, $v, (string) $f['label']);
+                abort_if($why !== null, 422, (string) $why);
                 $config[$f['key']] = mb_substr($v, 0, 300);
             }
         }
+        $config = \App\Services\Integrations\OAuthAccounts::fitMode($provider, $config);
+        abort_if(is_string($config), 422, is_string($config) ? $config : '');
         $secretId = $d['secret_id'] ?? null;
         if ($p['secret'] !== null && trim((string) ($d['secret_value'] ?? '')) !== '') {
             // The person pasted the key on the service's own card. It goes into their vault under the service's name, and this card uses it.
@@ -240,7 +245,18 @@ class ServicesController extends Controller
         $now = now();
         $old = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->value('config');
         // Keys the node set itself (they start with "_", for example the stored account tokens) stay when settings are saved.
-        $config += array_filter(json_decode((string) $old, true) ?: [], fn ($k) => str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+        $before = json_decode((string) $old, true) ?: [];
+        $config += array_filter($before, fn ($k) => str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+        // The name of a chosen thing (the Page), so a post can say where it goes.
+        $config['_names'] = OrgAccounts::chosenNames($config, $before, $d['names'] ?? []);
+        if ($config['_names'] === []) {
+            unset($config['_names']);
+        }
+        if (isset($p['oauth']['modes']) && $before !== [] && \App\Services\Integrations\OAuthAccounts::mode($provider, $config) !== \App\Services\Integrations\OAuthAccounts::mode($provider, $before)) {
+            // Another way to use the account (a Page in place of a profile) asks for other permissions, so the old sign-in ends.
+            app(\App\Services\Integrations\OAuthAccounts::class)->forget($uid, $before);
+            unset($config['_token_id'], $config['_account'], $config['_account_id']);
+        }
         if (isset($d['label']) && trim($d['label']) !== '') {
             $config['_label'] = trim($d['label']);
         }

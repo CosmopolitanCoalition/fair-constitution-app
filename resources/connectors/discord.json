@@ -14,6 +14,27 @@
   ],
   "api": "https://discord.com/api/v10",
   "ping": "/users/@me",
+  "followers": {
+    "noun": "members",
+    "path": "/users/@me/guilds?with_counts=true&limit=200",
+    "list": {
+      "id": "id",
+      "name": "name",
+      "count": "approximate_member_count"
+    },
+    "scope": "guilds",
+    "target": {
+      "label": "Discord server to count",
+      "where": "Type the name of the server as Discord shows it, or its server ID."
+    },
+    "note": "Discord gives a number that can be a little off.",
+    "public": {
+      "label": "Invite link of the Discord server",
+      "where": "In Discord, open the server and press Invite people. Set the invite to never expire. Copy the link.",
+      "url": "https://discord.com/api/v10/invites/{name}?with_counts=true",
+      "count": "approximate_member_count"
+    }
+  },
   "oauth": {
     "authorize": "https://discord.com/oauth2/authorize",
     "token": "https://discord.com/api/oauth2/token",

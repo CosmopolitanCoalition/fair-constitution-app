@@ -16,7 +16,7 @@ const localeFmt = useLocaleFormat();
  * composition_valid / nextStepAt are ENGINE SNAPSHOTS from rows — nothing
  * here recomputes the co-determination scale.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -34,6 +34,7 @@ import OwnershipPanel from '@/Components/Organizations/OwnershipPanel.vue';
 import JoinLevels from '@/Components/Organizations/JoinLevels.vue'; // Wave W (W-1099): the levels and their cost, beside the button to join
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
+import ReachSection from '@/Components/Followers/ReachSection.vue'; // lane follower-counts
 import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vue'; // lane org-accounts (W-0641)
 import OrgCredentialGrantsSection from '@/Components/Organizations/OrgCredentialGrantsSection.vue'; // household-rules lane (W-0720)
 import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
@@ -162,6 +163,10 @@ function decide(requestId, decision) {
 /* F-ORG-002 withdraw / re-endorse (operator ruling 2026-09-13 — an
  * organization may withdraw and re-endorse at any time while the candidacy
  * stands). Per-row busy tracking, with error/success feedback. */
+const accountChanges = ref(0); // lane follower-counts: the reach is read again after a change of the accounts
+const accountsReady = ref(false); // the list of accounts is on the page, so the blocks below it can come
+const reachReady = ref(false); // the same for the numbers of followers, which stand above the pay buttons
+watch([section, () => props.organization.id], () => { accountsReady.value = false; reachReady.value = false; });
 const endorseBusyId = ref(null);
 const endorseNotice = ref('');
 const endorseError = ref('');
@@ -807,14 +812,22 @@ function contractStatusBadge(contract) {
         <!-- ======================================================= ACCOUNTS AND PAYMENTS -->
         <template v-if="section === 'accounts'">
             <EmptyState v-if="!page.props.auth?.user" icon="lock" :title="t('c_orgspace.members_signin')" :body="t('c_orgspace.accounts_signin_body')" />
-            <!-- Lane org-assets (W-0603): the calendars, task lists, notes, files and media libraries the organization owns. -->
-            <OrgAssetsSection v-if="page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
+            <!-- The accounts stand first. The blocks below come when the list of accounts has its place, so nothing above or
+                 under a button moves it while a person reaches for it. The block that grows most is the last one. -->
             <!-- Lane org-accounts (W-0641): outside accounts connected in the name of the organization. -->
-            <OrgAccountsSection v-if="page.props.auth?.user" :key="'accounts-' + organization.id" :organization-id="organization.id" />
-            <!-- household-rules lane (W-0720): the agent and holders of the credentials task grant use of the organization's credentials. -->
-            <OrgCredentialGrantsSection v-if="page.props.auth?.user" :key="'cred-grants-' + organization.id" :organization-id="organization.id" />
-            <!-- Lane pay-connections (W-0750): the organization's payment handles and pay buttons this viewer may see. Signed-out visitors see the public ones. -->
-            <SupportHandles :key="'pay-' + organization.id" owner-type="organization" :owner-id="organization.id" />
+            <OrgAccountsSection v-if="page.props.auth?.user" :key="'accounts-' + organization.id" :organization-id="organization.id" @changed="accountChanges++" @ready="accountsReady = true" />
+            <template v-if="accountsReady || !page.props.auth?.user">
+                <!-- Lane follower-counts: the number of followers of each account, and the total. -->
+                <ReachSection v-if="page.props.auth?.user" :key="'reach-' + organization.id" :organization-id="organization.id" :changes="accountChanges" @ready="reachReady = true" />
+            </template>
+            <template v-if="reachReady || !page.props.auth?.user">
+                <!-- Lane pay-connections (W-0750): the organization's payment handles and pay buttons this viewer may see. Signed-out visitors see the public ones. -->
+                <SupportHandles :key="'pay-' + organization.id" owner-type="organization" :owner-id="organization.id" />
+                <!-- household-rules lane (W-0720): the agent and holders of the credentials task grant use of the organization's credentials. -->
+                <OrgCredentialGrantsSection v-if="page.props.auth?.user" :key="'cred-grants-' + organization.id" :organization-id="organization.id" />
+                <!-- Lane org-assets (W-0603): the calendars, task lists, notes, files and media libraries the organization owns. -->
+                <OrgAssetsSection v-if="page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
+            </template>
             <p class="org-muted"><Link href="/keys?owner=organization">{{ t('c_orgspace.all_keys') }}</Link></p>
         </template>
 

@@ -16,6 +16,7 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 | Part | What it is |
 |---|---|
 | `service` | The service id. It is the same as the file name. |
+| `ask` | Only for a service that is used in two ways. The first question. See below. |
 | `need` | A list of texts. What the person must have before the start. |
 | `provider_steps` | A list of steps at the provider, in order. |
 | `fields` | One entry for each value the person brings back. The key is the field key of the connector, or `secret` for its key. |
@@ -25,16 +26,33 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 | `done_links` | A list of links in this app. |
 | `organization` | `offered`: true or false. `note`: what is different for an organization, or null. |
 
+### The first question (`ask`)
+
+`{ "field": "post_as", "prompt": "...", "options": [{ "value": "page", "label": "...", "text": "...", "need": [...], "done": [...] }] }`
+
+- Use it when the answer changes the app or the permissions. `linkedin.json` is the example.
+- `field` is a setting of the service. The values are the ways in `oauth.modes` of the connector file. The first option is the way with no `modes` entry. `oauth.modes.first` names it. Any other word is refused at the save.
+- `need` and `done` of the option stand before the common texts.
+- A provider step or a choice with `"for": "page"` shows only for that answer.
+- Another answer later means another app. The guide then asks for the values and the sign-in again.
+
 ### A provider step
 
-`{ "text": "...", "link": "https://..." or null, "link_label": "..." or null, "copy": ... or null }`
+`{ "text": "...", "link": "https://..." or null, "link_label": "..." or null, "copy": ... or null, "save": [...] }`
 
 - One instruction for each step.
 - `link` opens in a new tab. Use the exact page of the provider. A link needs a `link_label`.
 - `copy` gives the person a Copy button. The value is one of these words, or a literal text to copy:
   - `redirect_uri`: the return address of this box for the service. A service with a sign-in needs one step with it.
-  - `webhook_url`: the address the provider sends messages to. Only `texts` has one now. When the box has no address yet, the page says so.
+  - `webhook_url`: the address the provider sends messages to. `texts`, `stripe` and `paypal` have one. When the box has no address yet, the page says so.
   - `scopes`: the permissions of the sign-in, as the connector file has them.
+
+- `save` splits the guide in two parts. Leave it out when the person brings all values back at one time.
+  - Put it on the step that sends the person back to Statecraft. Its value is the list of the fields that the person saves there. Example: `"save": ["key"]`.
+  - The page then shows: the steps up to this one, the box of each named field, the steps after it, and the boxes of the other fields.
+  - Use it when the provider needs a value that this box makes at the save. The step with that value comes after the split.
+  - One guide has one split at most. Steps and fields must come after it.
+  - The page of the service must be able to save a part of the fields. Now `PaymentAccounts` can.
 
 ### A field
 
@@ -51,6 +69,7 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 
 - `field` is the setting that keeps the chosen id. A field that is no setting is kept for the next choices only. Example: the server of a Discord channel.
 - `action` is a GET action of the connector file. An action marked `internal` is refused. The built-in services have these actions: `texts` has `my_numbers`, `cloudflare` has `my_domains`, `home_assistant` has `players`.
+- `names` reads the name of each thing with one more call, for a list that holds only numbers: `{ "action": "page", "param": "page_id", "name": "localizedName" }`. `cut` keeps the part after the last colon. `a|b` in `id` reads the first path that is there.
 - `id` and `name` are paths in the answer of the service. Points separate the parts. `*` walks a list. Example: `data.*.id`. For a list at the top, use `*.id`.
 - A parameter of the action is filled from the settings and from the choices before it, by the same key.
 - `fallback_where` says where the provider shows the id. The person can type it there when the list does not work.
@@ -70,6 +89,6 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 - Every text is English. Short sentences. One idea in each. No long dash.
 - After a change run `php scripts/i18n/server_text.php --write`, then `node scripts/i18n/awaiting.mjs`.
 - No key, no real id and no name of a person in a file.
-- A new service also needs its spoken words in `ConnectGuides::SPOKEN`.
+- A new service also needs its spoken words in `ConnectGuides::SPOKEN`. A key service of an organization needs them too.
 - A guide of a thing with a page of its own (`stripe`, `paypal`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
 - Take the service out of `ConnectGuidesTest::OWED` when its file is there.

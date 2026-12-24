@@ -153,8 +153,9 @@ class OutsidePosts
                 ->orderBy('publish_at')->orderBy('created_at')->limit(self::LIMIT)->get();
             $names = $this->names($rows->pluck('approved_by')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
             $canApprove = $this->mayApprove($user, $type, $id);
+            $accounts = $this->accounts->accounts($type, $id);
             foreach ($rows as $row) {
-                $posts[] = $this->view($row, $canApprove, $names);
+                $posts[] = $this->view($row, $canApprove, $names, $accounts);
             }
         }
 
@@ -191,8 +192,21 @@ class OutsidePosts
         return $out;
     }
 
+    /**
+     * Where a post goes, in one sentence for the page and for the assistant. Null when its account is gone.
+     *
+     * @param  list<array<string, mixed>>|null  $accounts  the accounts of the owner (PostAccounts::accounts), when they are read already
+     */
+    public function goesTo(object $row, ?array $accounts = null): ?string
+    {
+        $d = PostDraft::fromRow($row);
+        $account = PostAccounts::pick($accounts ?? $this->accounts->accounts($d->ownerType, $d->ownerId), $d->accountKind, $d->accountRef);
+
+        return $account === null ? null : PostDestinations::say($account, $d->fields);
+    }
+
     /** One post as the page shows it. */
-    public function view(object $row, bool $canApprove, array $names = []): array
+    public function view(object $row, bool $canApprove, array $names = [], ?array $accounts = null): array
     {
         $d = PostDraft::fromRow($row);
         $problems = json_decode((string) ($row->problems ?? ''), true);
@@ -200,7 +214,7 @@ class OutsidePosts
 
         return [
             'id' => (string) $row->id, 'platform' => $d->platform, 'platform_name' => $this->rules->name($d->platform),
-            'account_kind' => $d->accountKind, 'account_ref' => $d->accountRef,
+            'account_kind' => $d->accountKind, 'account_ref' => $d->accountRef, 'goes_to' => $this->goesTo($row, $accounts),
             'body' => $d->text, 'fields' => (object) $d->fields,
             'attachments' => array_map(fn (array $f) => [
                 'source' => $f['source'] ?? null, 'path' => $f['path'] ?? null, 'item_id' => $f['item_id'] ?? null, 'project_id' => $f['project_id'] ?? null,
@@ -249,6 +263,8 @@ class OutsidePosts
             $out[] = $d->accountRef === null ? __('Choose the account to post to.') : __('The account of this post is no longer connected.');
         } elseif ($account['platform'] !== $d->platform) {
             $out[] = __('The account is not a :name account.', ['name' => $this->rules->name($d->platform)]);
+        } elseif (($unset = PostDestinations::problem($account)) !== null) {
+            $out[] = $unset;
         } elseif ($d->accountKind === PostAccounts::ORG_ACCOUNT) {
             // Lane post-org-join: a use the organization switched off for this account stops the post here already.
             $why = app(OrgAccounts::class)->useProblem($d->ownerId, (string) $d->accountRef, PostAccounts::usesFor($d));
@@ -414,11 +430,12 @@ class OutsidePosts
 
     /**
      * Approves one post. Only the person, or an officer of the organization, approves. A post with a
-     * problem cannot be approved, and every problem is named.
+     * problem cannot be approved, and every problem is named. $seen is the destination the person read on the
+     * page: when the account sends the post to another place now, nothing is approved.
      *
      * @return array<string, mixed>
      */
-    public function approve(User $user, string $id): array
+    public function approve(User $user, string $id, ?string $seen = null): array
     {
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)
@@ -432,6 +449,10 @@ class OutsidePosts
             return ['ok' => false, 'status' => 422, 'message' => __('This post cannot be approved in its present state.')];
         }
         $draft = PostDraft::fromRow($row);
+        $account = $this->accounts->find($draft->ownerType, $draft->ownerId, $draft->accountKind, $draft->accountRef);
+        if ($seen !== null && $account !== null && $seen !== PostDestinations::say($account, $draft->fields)) {
+            return ['ok' => false, 'status' => 422, 'message' => __('The place this post goes to changed. Read it again, then approve.')];
+        }
         $problems = $this->problems($draft);
         if ($problems !== []) {
             $this->keepProblems((string) $row->id, $problems);
@@ -440,7 +461,7 @@ class OutsidePosts
         }
         $done = DB::table(self::TABLE)->where('id', $row->id)->whereIn('state', ['draft', 'waiting', 'failed'])->where('updated_at', $row->updated_at)->update([
             'state' => 'approved', 'problems' => json_encode([]), 'approved_by' => (string) $user->getKey(), 'approved_at' => now(),
-            'approved_hash' => $draft->hash(), 'attempts' => 0, 'next_attempt_at' => null, 'lease_until' => null, 'failure' => null, 'updated_at' => now(),
+            'approved_hash' => PostAccounts::approvalHash($draft, $account), 'attempts' => 0, 'next_attempt_at' => null, 'lease_until' => null, 'failure' => null, 'updated_at' => now(),
         ]);
         if ($done === 0) {
             return ['ok' => false, 'status' => 422, 'message' => __('The post changed while you approved it. Look at it again.')];

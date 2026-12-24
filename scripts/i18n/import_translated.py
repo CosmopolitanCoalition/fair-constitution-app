@@ -51,21 +51,17 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import text_checks  # noqa: E402
 import translate_catalog as tc  # noqa: E402
 from export_master import read_registry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_I18N = ROOT / "resources" / "js" / "i18n"
-
-_LITERAL = re.compile(r"\{'[^']*'\}")
-_INTERP = re.compile(r"\{\s*[A-Za-z_$][\w$]*\s*\}|\{\s*\d+\s*\}")
-_DANGLING_LINK = re.compile(r"@[.:]\s*(?![\w(])")
 
 
 def _norm(s: str) -> str:
@@ -74,27 +70,18 @@ def _norm(s: str) -> str:
 
 def compiles_vue_i18n(text: str) -> bool:
     """
-    A Python approximation of the vue-i18n message compiler's structural gate.
-
-    The authoritative compile is check.mjs C5 (@intlify/message-compiler), which
-    the operator runs after an import. This catches the failures a translation
-    can introduce on this side: a stray or empty brace, or a dangling @: link.
-    Placeholder parity is already enforced by qa(), so valid interpolations are
-    intact; what remains to test is that no BROKEN brace slipped in.
+    The vue-i18n grammar on this side (text_checks.compile_reason, which qa()
+    runs too). The authoritative compile is check.mjs C5, which the operator
+    runs after an import.
     """
-    stripped = _LITERAL.sub("", text)
-    stripped = _INTERP.sub("", stripped)
-    if "{" in stripped or "}" in stripped:
-        return False
-    if _DANGLING_LINK.search(text):
-        return False
-    return True
+    return text_checks.compile_reason(text) is None
 
 
 UNCHANGED = "unchanged"  # not a rejection: the value is still the English source
 
 
-def _validate(key: str, value: str, en: dict, meta: dict, script: str) -> str | None:
+def _validate(key: str, value: str, en: dict, meta: dict, script: str,
+              where: dict | None = None) -> str | None:
     """Return a rejection reason, UNCHANGED for a value still in English, or None when admissible."""
     if key not in en:
         return "key not in the English namespace"
@@ -104,12 +91,7 @@ def _validate(key: str, value: str, en: dict, meta: dict, script: str) -> str | 
         return UNCHANGED
     if meta.get(key, {}).get("status") in tc.PROTECTED_STATUS:
         return f"locked or human-reviewed ({meta[key]['status']})"
-    reason = tc.qa(en[key], value, script, key)
-    if reason:
-        return reason
-    if not compiles_vue_i18n(value):
-        return "vue-i18n cannot compile"
-    return None
+    return tc.qa(en[key], value, script, key, **(where or {}))
 
 
 def _ordered_dump(path: Path, en: dict, target: dict) -> None:
@@ -155,6 +137,7 @@ def identify(path: Path, payload, force_locale: str | None) -> tuple[str | None,
 def import_files(paths: list[Path], locales_dir: Path, meta_dir: Path, registry_js: Path,
                  force_locale: str | None, dry_run: bool, lang_dir: Path | None = None) -> dict:
     reg = read_registry(registry_js)
+    families = tc.registry()
     totals = {"accepted": 0, "rejected": 0, "unchanged": 0, "files": 0, "rejections": []}
 
     # One file per (locale, namespace): each catalog is read and written once.
@@ -185,8 +168,9 @@ def import_files(paths: list[Path], locales_dir: Path, meta_dir: Path, registry_
 
         accepted = 0
         unchanged = 0
+        written: dict[str, tuple[str, str]] = {}
         for key, value in strings.items():
-            reason = _validate(key, value, en, meta, script)
+            reason = _validate(key, value, en, meta, script, tc.where(ns, locale, families, key))
             if reason is UNCHANGED:
                 unchanged += 1
                 totals["unchanged"] += 1
@@ -195,7 +179,8 @@ def import_files(paths: list[Path], locales_dir: Path, meta_dir: Path, registry_
                 totals["rejected"] += 1
                 totals["rejections"].append((locale, ns, key, reason))
                 continue
-            target[key] = value.strip()
+            target[key] = tc.restore(en[key], value, [])   # the blanks at the edges are the English ones
+            written[key] = (en[key], target[key])
             meta.setdefault(key, {})
             meta[key].update({"status": "machine", "provider": "ai-first-pass",
                               "source": path.name})
@@ -207,6 +192,7 @@ def import_files(paths: list[Path], locales_dir: Path, meta_dir: Path, registry_
         if accepted and not dry_run:
             _ordered_dump(tgt_path, en, target)
             _meta_dump(meta_path, meta)
+            tc.mark_source(ns, locale, written, locales_dir.parent / "source")
 
     return totals
 

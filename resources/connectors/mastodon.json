@@ -19,11 +19,32 @@
   ],
   "api": "{base_url}/api/v1",
   "ping": "/accounts/verify_credentials",
+  "followers": {
+    "noun": "followers",
+    "path": "/accounts/verify_credentials",
+    "who": "id",
+    "count": "followers_count",
+    "scope": "read:accounts",
+    "public": {
+      "label": "Name on Mastodon",
+      "where": "The full name with its server. Example: @name@mastodon.social",
+      "url": "https://{server}/api/v1/accounts/lookup?acct={name}",
+      "count": "followers_count"
+    }
+  },
   "oauth": {
     "authorize": "{base_url}/oauth/authorize",
     "token": "{base_url}/oauth/token",
     "scopes": "read:accounts write:statuses write:media",
-    "pkce": false
+    "pkce": false,
+    "who": {
+      "path": "/accounts/verify_credentials",
+      "id": "id",
+      "name": [
+        "acct"
+      ],
+      "twin": false
+    }
   },
   "actions": [
     {

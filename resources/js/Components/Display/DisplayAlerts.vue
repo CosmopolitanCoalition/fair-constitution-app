@@ -75,7 +75,11 @@ const levelName = a => t(`c_personal.scp_level_${['info', 'warning', 'urgent'].i
     <TimerStrip />
     <div v-if="view.banners.length" class="dal-banners">
         <div v-for="a in view.banners" :key="a.id" class="dal-banner" :class="`dal-${a.level}`" :role="a.level === 'info' ? 'status' : 'alert'">
-            <p class="dal-text"><strong>{{ levelName(a) }}.</strong> {{ a.title }}<template v-if="a.body"> <span class="dal-body">{{ a.body }}</span></template></p>
+            <!-- The title and the text are two lines, so they never run together. -->
+            <div class="dal-text">
+                <p><strong>{{ levelName(a) }}.</strong> {{ a.title }}</p>
+                <p v-if="a.body" class="dal-body">{{ a.body }}</p>
+            </div>
             <button type="button" class="dal-btn" @click="dismiss(a)">{{ t('c_personal.scp_alert_dismiss') }}</button>
         </div>
         <p v-if="view.waiting" class="dal-more">{{ t('c_personal.scp_alert_more', { n: view.waiting }) }}</p>
@@ -93,7 +97,8 @@ const levelName = a => t(`c_personal.scp_level_${['info', 'warning', 'urgent'].i
 .dal-banners { display: grid; gap: 0.35rem; padding: 0.4rem 0.75rem; }
 .dal-banner { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.9rem; border-radius: 0.75rem; border: 2px solid var(--gov-border-strong, currentColor);
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); font-size: 1.05rem; }
-.dal-text { margin: 0; flex: 1; }
+.dal-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dal-text p { margin: 0; }
 .dal-body { opacity: 0.85; }
 .dal-warning { border-style: dashed; }
 .dal-urgent { border-width: 4px; }

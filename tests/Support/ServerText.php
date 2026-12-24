@@ -294,6 +294,8 @@ final class ServerText
         foreach (glob($root.'/resources/connectors/*.json') ?: [] as $file) {
             $t = (array) json_decode((string) file_get_contents($file), true);
             array_push($out, $t['name'] ?? '', $t['does'] ?? '', $t['secret'] ?? '', ...array_column($t['fields'] ?? [], 'label'));
+            $f = $t['followers'] ?? []; // lane follower-counts
+            array_push($out, $f['note'] ?? '', $f['permission'] ?? '', $f['target']['label'] ?? '', $f['target']['where'] ?? '', $f['public']['label'] ?? '', $f['public']['where'] ?? '');
             foreach ($t['actions'] ?? [] as $action) {
                 array_push($out, $action['name'] ?? '', ...array_column($action['params'] ?? [], 'label'));
             }
@@ -597,9 +599,10 @@ final class ServerText
     /**
      * @param  array<string, Node\Stmt\ClassMethod>  $methods
      * @param  array<string, true>  $seen
+     * @param  ?string  $key  only the item of an array under this key is read: $state['name']
      * @return list<array{int, string}> the words an expression can give, outside the call
      */
-    private function englishIn(?Node $e, ?Node $in, array $methods, array &$seen): array
+    private function englishIn(?Node $e, ?Node $in, array $methods, array &$seen, ?string $key = null): array
     {
         $next = [];
         $name = $e instanceof Expr\FuncCall && $e->name instanceof Node\Name ? $e->name->getLast()
@@ -621,9 +624,12 @@ final class ServerText
         } elseif ($e instanceof Expr\Cast\String_ || $e instanceof Expr\ArrowFunction) {
             $next = [$e->expr];
         } elseif ($e instanceof Expr\Array_) {
-            $next = array_map(fn ($i) => $i?->value, $e->items);
+            $named = array_filter($e->items, fn ($i) => $i?->key instanceof Scalar\String_ && $i->key->value === $key);
+            $next = array_map(fn ($i) => $i?->value, $key !== null && $named !== [] ? $named : $e->items);
+            $key = null;
         } elseif ($e instanceof Expr\ArrayDimFetch) {
             $next = [$e->var];
+            $key = $e->dim instanceof Scalar\String_ ? $e->dim->value : null;
         } elseif ($e instanceof Expr\FuncCall && in_array($name, self::DATA_CALLS, true)) {
             $next = array_map(fn ($a) => $a instanceof Node\Arg ? $a->value : null, $e->args);
         } elseif (isset($methods[$name]) && ! isset($seen[$name]) && (($e instanceof Expr\MethodCall && $e->var instanceof Expr\Variable && $e->var->name === 'this')
@@ -639,7 +645,7 @@ final class ServerText
         }
         $out = [];
         foreach ($next as $n) {
-            array_push($out, ...$this->englishIn($n, $in, $methods, $seen));
+            array_push($out, ...$this->englishIn($n, $in, $methods, $seen, $key));
         }
 
         return $out;

@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Http;
  *  - a redirect is followed only to the same host over https, at most three times;
  *  - at most a bounded number of bytes is read. A longer page is refused, not cut.
  *
- * It answers ['ok' => true, 'body' => text] or ['ok' => false, 'reason' => word].
+ * It answers ['ok' => true, 'body' => text] or ['ok' => false, 'reason' => word]. A page that
+ * answered with a refusal also gives its 'status'.
  */
 class ProofFetcher
 {
@@ -36,7 +37,7 @@ class ProofFetcher
         return max(1024, (int) config('profile_card.proof_max_bytes', 262144));
     }
 
-    /** @return array{ok: bool, body?: string, reason?: string} */
+    /** @return array{ok: bool, body?: string, reason?: string, status?: int} */
     public function fetch(string $url): array
     {
         $host = null;
@@ -101,7 +102,7 @@ class ProofFetcher
                 continue;
             }
             if ($status < 200 || $status >= 300) {
-                return ['ok' => false, 'reason' => 'not_found'];
+                return ['ok' => false, 'reason' => 'not_found', 'status' => $status];
             }
             $length = (int) $response->header('Content-Length');
             if ($length > self::maxBytes()) {

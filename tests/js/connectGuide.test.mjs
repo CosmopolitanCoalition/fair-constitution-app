@@ -92,7 +92,7 @@ test('the page: one heading, every outside link in a new tab, no password box, n
     for (const [link] of vue.matchAll(/<a [^>]*:href="(?:s|f|step\.choice)\.[a-z_]+"[^>]*>/g)) assert.match(link, /target="_blank" rel="noopener noreferrer"/);
     assert.ok(!/type="password"/.test(vue + section));
     const words = JSON.parse(readFileSync(new URL('../../resources/js/i18n/locales/en/c_connectguide.json', import.meta.url), 'utf8'));
-    const used = new Set([...(vue + section).matchAll(/c_connectguide\.([a-z_]+)'/g)].map((m) => m[1]));
+    const used = new Set([...(vue + section).matchAll(/c_connectguide\.([a-z0-9_]+)'/g)].map((m) => m[1]));
     for (const k of used) assert.ok(k in words, k);
     for (const k of ['owner', 'need', 'provider', 'values', 'uses', 'sign_in', 'choose', 'test', 'done']) assert.ok(`s_${k}` in words, k);
     for (const k of Object.keys(words)) assert.ok(used.has(k) || /^(s_|h_|wait_)/.test(k), `${k} is used by no page`);
@@ -112,7 +112,7 @@ const facebook = (more = {}) => guide({
     test_ok: FILE.test.ok, done: FILE.done, done_links: FILE.done_links, does: 'Pages.', ...more,
 });
 
-async function page(g, answers, search = '') {
+async function page(g, answers, search = '', more = {}) {
     const { h, reactive } = await import('vue');
     const { createLoader, mount, settle } = await import('./lib/sfcMount.mjs');
     const calls = [], props = reactive({ guide: g });
@@ -124,7 +124,7 @@ async function page(g, answers, search = '') {
         },
         globals: { window: { location: { search } }, localStorage, sessionStorage, URLSearchParams, navigator: {} },
     });
-    const m = mount(await loader.load('resources/js/Components/Connect/ConnectGuide.vue'), () => ({ guide: props.guide }));
+    const m = mount(await loader.load('resources/js/Components/Connect/ConnectGuide.vue'), () => ({ guide: props.guide, ...more }));
     await settle();
     const press = async (words) => {
         const b = m.find((n) => (n.tag === 'button' && !(n.props.class || '').includes('wz-step')) && deep(n).includes(words))[0];
@@ -162,7 +162,7 @@ test('after the sign-in the person picks a Page by its name, tests it and reads 
         : url.endsWith('/check') ? { body: ok ? { ok: true, message: '' } : { ok: false, message: 'The provider answered with 400.', said: 'No permission.', fix: 'Sign in again.' } } : { http: 204, body: null }));
     assert.match(w.m.text(), /Which Page does Statecraft use for posts and live video\?.*River Page/);
     await w.submit();
-    assert.deepEqual(w.calls.find((c) => c[0] === 'PUT')[2], { config: { client_id: '555', page_id: '1001' }, secret_id: 's1' });
+    assert.deepEqual(w.calls.find((c) => c[0] === 'PUT')[2], { config: { client_id: '555', page_id: '1001' }, secret_id: 's1', names: { page_id: 'River Page' } });
     assert.match(w.m.text(), /Test the connection/);
     await w.press('Test now');
     assert.match(w.m.text(), /Facebook Pages said: No permission\..*What to do:.*Sign in again\./);
@@ -209,12 +209,176 @@ test('an empty list says what to do, a failed sign-in is told as one, and a key 
     assert.deepEqual([...w.m.errors, ...again.m.errors, ...open.m.errors], []);
 });
 
+const twoParts = (more = {}) => guide({
+    kind: 'payments', service: 'stripe', name: 'Stripe', sign_in: false, choose: [], test_ok: 'Stripe accepts the key.', done: ['People can pay you.'], done_links: [],
+    provider_steps: [{ text: 'Copy the secret key.' }, { text: 'Go back to Statecraft.' }, { text: 'Paste the address.', copies: true, copy: null, after: true }],
+    fields: [{ key: 'key', label: 'Secret key', required: true, value: '', secret: true, kept: false }, { key: 'signing', label: 'Signing secret', required: true, value: '', secret: true, kept: false, after: true }], ...more,
+});
+
+test('a guide in two parts: the address comes after the first save, and the test waits for the second one', () => {
+    const g = twoParts(), at = (x, id) => cg.stepWaits(cg.guideSteps(x, 1).find((s) => s.id === id), x);
+    assert.deepEqual(ids(g), ['need', 'provider', 'values', 'provider-2', 'values-2', 'test', 'done']);
+    assert.deepEqual([at(g, 'provider-2'), at(g, 'test')], ['save', 'save']);
+    const half = twoParts({ saved: true, fields: g.fields.map((f) => ({ ...f, kept: !f.after })) });
+    assert.deepEqual([at(half, 'provider-2'), at(half, 'values-2'), at(half, 'test'), at(half, 'done')], ['', '', 'save_2', 'save_2']);
+    assert.equal(cg.guideSteps(half, 1)[cg.resumeAt(cg.guideSteps(half, 1), half, { ticks: ['need', 'provider'] })].id, 'provider-2', 'the person comes back to the second part');
+    const step = cg.guideSteps(half, 1).find((s) => s.id === 'values-2');
+    assert.deepEqual(cg.missing(half, {}, { step }), ['signing']);
+    assert.deepEqual(cg.saveBody(half, { signing: ' made-up ' }, '', { step }), { owner_type: 'user', owner_id: 'u1', signing: 'made-up' });
+    assert.deepEqual([cg.guideUrls(g).save, cg.testBody(g)], ['/connections/payments/accounts/stripe', { owner_type: 'user', owner_id: 'u1', guide: true }]);
+    const choir = twoParts({ owner: { type: 'organization', id: 'o1', label: 'Choir' } });
+    assert.equal(cg.isOrgAccount(choir), false, 'payments of an organization have no account name and no uses');
+    assert.equal(cg.saveBody(choir, { key: 'x' }).owner_type, 'organization');
+});
+
+test('the person saves the key, copies the address, saves the last value and tests', async (t) => {
+    globalThis.document = { activeElement: null }; // Vue asks which box has the focus when a typed value changes
+    t.after(() => { delete globalThis.document; });
+    cg.keepPlace(twoParts(), 'values', ['need', 'provider']);
+    let good = true;
+    const w = await page(twoParts(), (url) => ({ body: url.endsWith('/check') ? (good ? { ok: true, message: 'Accepted. No notice yet.', fix: 'Make a test payment.' } : { ok: false, message: 'Refused.', fix: 'Copy the key again.' }) : {} }));
+    assert.match(w.m.text(), /Enter the values.*Secret key/);
+    assert.ok(!w.m.text().includes('Signing secret'));
+    const type = async (words) => { w.m.find((n) => n.tag === 'input')[0].props.onInput?.({ target: { value: words } }); w.m.find((n) => n.tag === 'input')[0].props['onUpdate:modelValue']?.(words); await w.settle(); };
+    await type('sk_test_madeup0000');
+    const first = w.submit();
+    const g = twoParts();
+    w.props.guide = { ...g, saved: true, provider_steps: g.provider_steps.map((s) => (s.copies ? { ...s, copy: 'https://box.example.org/pay/notice/x' } : s)), fields: g.fields.map((f) => ({ ...f, kept: !f.after })) };
+    await first;
+    assert.deepEqual(w.calls[0], ['PUT', '/connections/payments/accounts/stripe', { owner_type: 'user', owner_id: 'u1', key: 'sk_test_madeup0000' }]);
+    assert.match(w.m.text(), /Now do these steps at Stripe.*https:\/\/box\.example\.org\/pay\/notice\/x/);
+    assert.ok(!w.m.text().includes('Copy the secret key.'), 'the steps of the first part are done');
+    await w.press('I did these steps');
+    await type('made-up-signing');
+    const second = w.submit();
+    w.props.guide = { ...w.props.guide, fields: w.props.guide.fields.map((f) => ({ ...f, kept: true })) };
+    await second;
+    assert.deepEqual(w.calls.filter((c) => c[0] === 'PUT')[1][2], { owner_type: 'user', owner_id: 'u1', signing: 'made-up-signing' });
+    await w.press('Test now');
+    assert.match(w.m.text(), /Stripe accepts the key\..*What to do:.*Make a test payment/);
+    assert.ok(cg.keptPlace(w.props.guide).ticks.includes('test'));
+    good = false;
+    await w.press('Test now');
+    assert.match(w.m.text(), /It does not work yet\..*What to do:.*Copy the key again/);
+    assert.ok(!cg.keptPlace(w.props.guide).ticks.includes('test'), 'a refused test is not marked as done');
+    assert.deepEqual(w.m.errors, []);
+});
+
+test('a person uses a key they stored before; an organization and payments do not get the list', async () => {
+    const secrets = [{ id: 's7', name: 'My old key' }];
+    cg.keepPlace(facebook(), 'values', ['need', 'provider']);
+    const w = await page(facebook(), () => ({ http: 204, body: null }), '', { secrets });
+    assert.match(w.m.text(), /Or use a key you stored before.*My old key/);
+    const list = w.m.find((n) => n.tag === 'select')[0];
+    list.props['onUpdate:modelValue']('s7');
+    await w.settle();
+    await w.submit();
+    assert.deepEqual(w.calls[0][2], { config: { client_id: '555' }, secret_id: 's7', secret_value: null });
+    const o = org(), g = facebook({ owner: o.owner, uses: o.uses });
+    cg.keepPlace(g, 'values', []);
+    assert.ok(!(await page(g, () => ({ body: {} }), '', { secrets })).m.text().includes('My old key'));
+    cg.keepPlace(twoParts(), 'values', []);
+    assert.ok(!(await page(twoParts(), () => ({ body: {} }), '', { secrets })).m.text().includes('My old key'));
+    assert.deepEqual(w.m.errors, []);
+});
+
+test('a mailbox: the save opens the page of the stored password, and the device remembers it until the end', async () => {
+    const box = (more = {}) => guide({ kind: 'mailbox', service: 'mail_imap', name: 'your mail provider', sign_in: false, choose: [], done: [], done_links: [],
+        fields: [{ key: 'host', label: 'Mail server', required: true, value: 'mail.example.test' }, { key: 'secret', label: 'Password', required: true, value: '', secret: true, kept: false }], ...more });
+    const secrets = [{ id: 'm1', name: 'a@example.test' }];
+    cg.keepPlace(box(), 'values', ['need', 'provider']);
+    const w = await page(box(), () => ({ body: { id: 'm1' } }), '', { secrets });
+    assert.match(w.m.text(), /Or use a mailbox you stored before/);
+    w.m.find((n) => n.tag === 'select')[0].props['onUpdate:modelValue']('m1');
+    await w.settle();
+    await w.press('Use this one');
+    assert.deepEqual(w.calls, [['VISIT', '/connections/setup/mail_imap?mailbox=m1']]);
+    const again = await page(box(), () => ({ body: {} }), '', { secrets });
+    assert.deepEqual(again.calls, [['VISIT', '/connections/setup/mail_imap?mailbox=m1']], 'the person comes back to the same mailbox');
+    assert.deepEqual(cg.testBody(box({ secret_id: 'm1' })), { secret_id: 'm1' });
+    assert.deepEqual([...w.m.errors, ...again.m.errors], []);
+});
+
+test('the pages around the guide: payments open it, the bot opens its roles, a stream key is not sent to a check', () => {
+    const read = (p) => readFileSync(new URL(`../../resources/js/${p}`, import.meta.url), 'utf8');
+    const pay = read('Pages/Personal/Payments.vue');
+    assert.match(pay, /`\/connections\/payments\/\$\{p\.id\}\/setup\?/);
+    assert.ok(!/SecretInput|signing: /.test(pay), 'the keys are entered in the guide only');
+    assert.match(pay, /css\/cga\/box-space\.css/, 'the cards of the page keep their look');
+    assert.match(section, /a\.connected && a\.service_id === 'discord_bot'.*#discord-roles-\$\{organizationId\}/);
+    assert.match(read('Components/Organizations/DiscordRoles.vue'), /foldId = `discord-roles-\$\{props\.organization\.id\}`/);
+    assert.match(read('Pages/Personal/Services.vue'), /p\.reach === 'stream' \? 'svc_saved_stream' : p\.reach \? 'cns_svc_saved'/);
+});
+
+/* ---- A service that is used in two ways: LinkedIn, the own profile or a Page. */
+const LI = JSON.parse(readFileSync(new URL('../../resources/guides/connect/linkedin.json', import.meta.url), 'utf8'));
+const linkedin = (more = {}) => guide({
+    service: 'linkedin', name: 'LinkedIn', ask: { ...LI.ask, value: 'profile' }, need: LI.need,
+    provider_steps: LI.provider_steps.map((s) => ({ ...s, copies: !!s.copy, copy: s.copy ? 'https://box.example.org/back' : null })),
+    fields: [{ key: 'client_id', ...LI.fields.client_id, required: true, value: more.saved ? 'old' : '', secret: false, kept: false }, { key: 'secret', ...LI.fields.secret, required: true, value: '', secret: true, kept: !!more.saved }],
+    choose: [{ at: 0, field: 'page_id', for: 'page', prompt: LI.choose[0].prompt, fallback_where: LI.choose[0].fallback_where, value: '', saves: true, needs: [] }],
+    test_ok: LI.test.ok, done: LI.done, done_links: LI.done_links, does: 'Posts.', secret_id: more.saved ? 's1' : null, ...more,
+});
+
+test('the first question decides the steps, and another answer later starts the values again', () => {
+    const own = cg.answered(linkedin(), {}), pg = cg.answered(linkedin(), { post_as: 'page' });
+    assert.deepEqual(ids(own), ['ask', 'need', 'provider', 'values', 'sign_in', 'test', 'done']);
+    assert.deepEqual(ids(pg), ['ask', 'need', 'provider', 'values', 'sign_in', 'choose-0', 'test', 'done']);
+    assert.ok(!JSON.stringify(own.provider_steps).includes('Community Management API'));
+    assert.ok(!JSON.stringify(pg.provider_steps).includes('Share on LinkedIn'), 'the two apps are not mixed');
+    assert.deepEqual(cg.saveBody(pg, { client_id: '7', secret: 'made-up' }).config, { post_as: 'page', client_id: '7' });
+
+    const g = linkedin({ saved: true, signed_in: true, tested: true });
+    assert.equal(cg.answered(g, {}).signed_in, true);
+    const moved = cg.answered(g, { post_as: 'page' });
+    assert.deepEqual([moved.saved, moved.signed_in, moved.tested, moved.fields[0].value, moved.fields[1].kept], [false, false, false, '', false]);
+    assert.deepEqual(cg.missing(moved, { client_id: '', secret: '' }), ['client_id', 'secret']);
+});
+
+test('the person chooses a LinkedIn Page first, reads the steps for a Page, and the answer is saved with the values', async () => {
+    const { m, press, submit, calls } = await page(linkedin(), () => ({ http: 204, body: null }));
+    assert.deepEqual(m.errors, []);
+    assert.match(m.text(), /Where do your posts go on LinkedIn\?.*My own profile.*A LinkedIn Page/);
+    const radio = m.find((n) => n.tag === 'input' && n.props.value === 'page')[0];
+    (radio.props['onUpdate:modelValue'] || radio.props.onChange)('page');
+    await submit();
+    assert.match(m.text(), /Until LinkedIn says yes/);
+    await press('Next');
+    assert.match(m.text(), /Community Management API/);
+    assert.ok(!m.text().includes('Share on LinkedIn'));
+    await press('I did these steps');
+    assert.equal(calls.length, 0);
+    assert.deepEqual(m.errors, []);
+});
+
+test('a change of the answer clears the values of the other app, and the way back brings the saved ones', async () => {
+    const { m, press, submit } = await page(linkedin({ saved: true }), () => ({ http: 204, body: null }));
+    const choose = async (way) => {
+        const radio = m.find((n) => n.tag === 'input' && n.props.value === way)[0];
+        (radio.props['onUpdate:modelValue'] || radio.props.onChange)(way);
+        await submit();
+    };
+    const go = async (label) => { m.find((n) => n.tag === 'button' && deep(n).includes(label))[0].props.onClick(); await new Promise((r) => setTimeout(r, 5)); };
+    const shown = () => cg.keptDraft(linkedin()).client_id;
+    await go('Where posts go');
+    await choose('page');
+    await press('Next'); await press('I did these steps');
+    assert.equal(shown(), '');
+    await go('Where posts go');
+    await choose('profile');
+    await go('Bring the values back');
+    assert.equal(shown(), 'old');
+    assert.deepEqual(m.errors, []);
+});
+
 async function whole(path, props, body, search = '') {
     const { h } = await import('vue');
     const { createLoader, mount, settle } = await import('./lib/sfcMount.mjs');
     const slots = (tag) => ({ default: { setup: (p, { slots: s }) => () => h(tag, [s.intro?.(), s.default?.()]) } });
     const loader = createLoader({
         stubs: {
+            '@/Components/Sharing/WhoCanSee.vue': slots('i'), '@/Components/Flows/FlowStart.vue': slots('i'),
+            '@/composables/useSetupSubmit': { useSetupSubmit: () => ({ error: { value: '' }, busy: { value: false }, send() {} }) },
             '@inertiajs/vue3': { Link: { props: ['href'], setup: (p, { slots: s }) => () => h('a', { href: p.href }, s.default?.()) }, usePage: () => ({ props: {} }), router: { reload() {}, visit() {} } },
             '@/lib/csrf': { csrfFetch: async () => ({ ok: true, status: 200, json: async () => body }) },
             '@/lib/workspaceApi': { parseTs: (v) => v }, '@/Components/Me/MePage.vue': slots('main'), '@/Components/Frame/FrameCard.vue': slots('section'),
@@ -245,9 +409,36 @@ test('the section of the organization: a list of services that opens guides, the
     assert.ok(m.find((n) => n.tag === 'a' && n.props.href === account.guide + '&at=choose').length);
     assert.ok(m.find((n) => n.props.href === view.payments_href).length);
     assert.ok(!m.text().includes('555') && m.text().includes('1001'), 'the chosen Page is shown and the app id is not');
+    // The test of an account can read its name: the list is read again, and the place of a post shows one time.
+    Object.assign(account, { goes_to: 'This goes out on the Facebook Page 1001.' });
+    view.ok = true;
+    await m.find((n) => n.tag === 'button' && deep(n).includes('Test the account'))[0].props.onClick();
+    await settle();
+    assert.equal(m.text().split('Page 1001').length - 1, 1);
     await m.find((n) => n.tag === 'button' && deep(n).includes('Connect an account'))[0].props.onClick();
     await settle();
     assert.ok(m.find((n) => n.tag === 'a' && n.props.href === '/connections/services/facebook/setup?owner=organization&id=o1').length);
     assert.match(m.text(), /WhatsApp is not in this list/);
     assert.deepEqual(m.errors, []);
+});
+
+test('the setup page shows the guide of a payment provider and of a mailbox, and not the old steps', async () => {
+    const pay = await whole('resources/js/Pages/Personal/ServiceSetup.vue', { family: 'service', recipe: 'stripe', provider: null, guide: twoParts({ owner: { type: 'household', id: 'h1', label: 'Our home' } }) });
+    assert.deepEqual(pay.m.errors, []);
+    assert.match(pay.m.text(), /For Our home.*What you need before you start/);
+    const box = guide({ kind: 'mailbox', service: 'mail_imap', name: 'your mail provider', sign_in: false, choose: [], done: [], done_links: [], fields: [{ key: 'host', label: 'IMAP server', required: true, value: '' }, { key: 'secret', label: 'App password', required: true, value: '', secret: true }] });
+    const mail = await whole('resources/js/Pages/Personal/ServiceSetup.vue', { family: 'node', recipe: 'mail_imap', guide: box, mailboxes: [{ id: 'm1', name: 'Mine' }] });
+    assert.deepEqual(mail.m.errors, []);
+    assert.match(mail.m.text(), /What you need before you start/);
+    assert.equal(mail.m.find((n) => (n.props.class || '').includes?.('wz-layout')).length, 1, 'one list of steps');
+});
+
+test('the payments page shows each provider with its state and opens the guide for the chosen holder', async () => {
+    const provider = { id: 'stripe', name: 'Stripe', modes: [], events: [] };
+    const view = { holder: { type: 'organization', id: 'o1', label: 'Choir' }, audiences: ['public'], kinds: ['payment_link'], handles: [], buttons: [], reports: [], providers: [provider, { ...provider, id: 'paypal', name: 'PayPal' }],
+        accounts: [{ id: 'p1', provider: 'stripe', mode: 'test', key_hint: '0000', signing_set: false, notice_url: 'https://box.example.org/pay/notice/x', payer_names: false, running: 0 }] };
+    const { m } = await whole('resources/js/Pages/Personal/Payments.vue', { holders: [view.holder], view });
+    assert.deepEqual(m.errors, []);
+    for (const p of ['stripe', 'paypal']) assert.ok(m.find((n) => n.tag === 'a' && n.props.href === `/connections/payments/${p}/setup?owner_type=organization&owner_id=o1`).length, p);
+    assert.equal(m.find((n) => n.tag === 'button' && deep(n).includes('Test the key now')).length, 1, 'only a connected provider has a test');
 });

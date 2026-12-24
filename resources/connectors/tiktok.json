@@ -14,12 +14,30 @@
   ],
   "api": "https://open.tiktokapis.com/v2",
   "ping": "/user/info/?fields=open_id,display_name",
+  "followers": {
+    "noun": "followers",
+    "path": "/user/info/?fields=open_id,follower_count",
+    "who": "data.user.open_id",
+    "count": "data.user.follower_count",
+    "scope": "user.info.stats",
+    "sign_in": "user.info.basic,user.info.stats,video.upload,video.publish",
+    "permission": "Open your app at TikTok. In Scopes, add user.info.stats and press Apply changes. Then sign in again here.",
+    "permission_link": "https://developers.tiktok.com/apps/"
+  },
   "oauth": {
     "authorize": "https://www.tiktok.com/v2/auth/authorize/",
     "token": "https://open.tiktokapis.com/v2/oauth/token/",
     "scopes": "user.info.basic,video.upload,video.publish",
     "pkce": false,
-    "client_id_param": "client_key"
+    "client_id_param": "client_key",
+    "who": {
+      "path": "/user/info/?fields=open_id,display_name",
+      "id": "data.user.open_id",
+      "name": [
+        "data.user.display_name"
+      ],
+      "twin": false
+    }
   },
   "actions": [
     {

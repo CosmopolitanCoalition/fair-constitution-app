@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Services\Auth\OidcClient;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Followers\FollowerCounts;
+use App\Services\Integrations\ChoiceAnswers;
 use App\Services\Integrations\ConnectGuides;
 use App\Services\Integrations\ConnectorTemplates;
 use App\Services\Integrations\Integrations;
@@ -61,6 +63,8 @@ class OrgAccounts
 
     /** Lane guide-core: the sign-in services a post of an organization can go out through. Each has a sender in Publishing/Platforms. */
     private const POSTS = ['facebook', 'instagram', 'threads', 'x', 'linkedin', 'reddit', 'mastodon', 'tiktok', 'twitch', 'youtube'];
+
+    private const CANNOT = 'This kind of account cannot do ":use".';
 
     private const RENEW_BEFORE_SECONDS = 120;
 
@@ -145,7 +149,7 @@ class OrgAccounts
             'google', 'microsoft' => __('At this time an organization can only sign in and test this account. Nothing is copied from it.'),
             'discord', 'pinterest' => __('This account is only read. It cannot post.'),
             'tiktok' => __('For a live stream, use Stream target (RTMP).'),
-            'linkedin' => __('A post goes out on the profile of the officer who signs in. It does not go out on a company page.'),
+            'linkedin' => __('A post goes out on a LinkedIn Page, or on the profile of the officer who signs in. The guide asks which one.'),
             'discord_bot' => __('To give the Discord roles of member levels, switch on "Give and take roles".'),
             'rtmp', 'youtube_key', 'twitch_key', 'facebook_key' => __('The stream key is tested when a broadcast uses it.'),
             default => null,
@@ -229,6 +233,7 @@ class OrgAccounts
         $manage = $this->mayManage($by, $organizationId);
         $rows = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
             ->orderBy('created_at')->limit(self::PER_ORGANIZATION)->get();
+        $followers = array_column(app(FollowerCounts::class)->of('organization', $organizationId, $manage)['rows'], null, 'id'); // lane follower-counts
         $names = $this->names($rows->pluck('connected_by')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
 
         return [
@@ -239,7 +244,7 @@ class OrgAccounts
             'uses' => array_map(fn ($u) => ['key' => $u, 'label' => self::useLabel($u)], self::USES),
             'services' => $manage ? self::services() : [],
             'groups' => $manage ? array_intersect_key(ConnectorTemplates::groups(), ['accounts' => 1, 'social' => 1, 'messaging' => 1]) + ['live' => __('Live stream with a key')] : [],
-            'accounts' => $rows->map(fn ($r) => $this->present($r, $names, $manage))->values()->all(),
+            'accounts' => $rows->map(fn ($r) => ['followers' => $followers[(string) $r->id] ?? null] + $this->present($r, $names, $manage))->values()->all(),
         ];
     }
 
@@ -257,7 +262,7 @@ class OrgAccounts
 
         return DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->whereNotNull('connected_at')
             ->orderBy('name')->limit(self::PER_ORGANIZATION)->get()
-            ->filter(fn ($r) => in_array($use, self::decodeUses($r->uses), true))
+            ->filter(fn ($r) => in_array($use, self::doableUses($r), true))
             ->map(fn ($r) => [
                 'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
                 'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? OrgKeyServices::nameOf((string) $r->provider) ?? $r->provider),
@@ -298,8 +303,16 @@ class OrgAccounts
                 return ['ok' => false, 'code' => 422, 'message' => __('Fill in: :field.', ['field' => ($f['label'] ?? $key)])];
             }
             if ($value !== '') {
+                $why = OrgKeyServices::formProblem($f['form'] ?? null, $value, (string) ($f['label'] ?? $key));
+                if ($why !== null) {
+                    return ['ok' => false, 'code' => 422, 'message' => $why];
+                }
                 $clean[$key] = mb_substr($value, 0, 300);
             }
+        }
+        $clean = OAuthAccounts::fitMode($service, $clean);
+        if (is_string($clean)) {
+            return ['ok' => false, 'code' => 422, 'message' => $clean];
         }
         if (OAuthAccounts::spec($service, $clean) === null) {
             return ['ok' => false, 'code' => 422, 'message' => __('The settings do not make a safe sign-in address.')];
@@ -371,7 +384,8 @@ class OrgAccounts
         ]);
         $query = ($spec['extra'] ?? []) + [
             'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'],
-            'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider), 'scope' => $spec['scopes'], 'state' => $state,
+            'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider), 'state' => $state,
+            'scope' => FollowerCounts::scopes((string) $row->provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'org_account_id', (string) $row->id),
         ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []);
 
         return ['ok' => true, 'url' => $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query($query)];
@@ -436,8 +450,13 @@ class OrgAccounts
         // Lane guide-core: the short first token of Meta is changed for the long one, as on the path of a person.
         $answer = LongLivedTokens::exchange($spec, $config, $sealed['client_secret'] ?? null, (array) $r->json());
         $this->reseal($cred, ['client_secret' => $sealed['client_secret'] ?? null] + $oauth->payload($answer, null));
-        DB::table('org_accounts')->where('id', $row->id)->update(['connected_by' => (string) $by->id, 'connected_at' => now(), 'updated_at' => now()]);
+        // The service says which account signed in, so a post can name the place it goes to.
+        $who = OAuthAccounts::whoIs($spec, (string) ($answer['access_token'] ?? ''), $config);
+        $marks = array_filter(['_account_id' => $who['id'] ?? null, '_account' => $who['name'] ?? null], fn ($v) => $v !== null);
+        DB::table('org_accounts')->where('id', $row->id)->update(['connected_by' => (string) $by->id, 'connected_at' => now(), 'updated_at' => now(),
+            'config' => json_encode($marks + self::noAccount($config))]);
         $this->note((string) $row->credential_id, $by, 'sign_in', 'ok');
+        FollowerCounts::signedIn('org_account_id', (string) $row->id, $by); // lane follower-counts
 
         return null;
     }
@@ -560,6 +579,10 @@ class OrgAccounts
 
             return ['config' => $clean, 'seal' => $secret === '' ? null : ['secret' => $secret], 'again' => false];
         }
+        $clean = OAuthAccounts::fitMode((string) $row->provider, $clean);
+        if (is_string($clean)) {
+            return $clean;
+        }
         $spec = OAuthAccounts::spec((string) $row->provider, $clean);
         if ($spec === null) {
             return __('The settings do not make a safe sign-in address.');
@@ -569,11 +592,27 @@ class OrgAccounts
         if ($moved && $secret === '' && (string) ($sealed['client_secret'] ?? '') !== '') {
             return __('The address changed. Enter the key again.');
         }
-        $again = $moved || ($clean['client_id'] ?? null) !== ($old['client_id'] ?? null);
+        // Another way to use the account (a Page in place of a profile) asks for other permissions, so it needs a new sign-in.
+        $again = $moved || ($clean['client_id'] ?? null) !== ($old['client_id'] ?? null) || $spec['scopes'] !== $before['scopes'];
+        $clean = $again ? self::noAccount($clean) : $clean;
         $clientSecret = $secret !== '' ? $secret : ($sealed['client_secret'] ?? null);
 
         return ['config' => $clean, 'again' => $again, 'seal' => $again ? ['client_secret' => $clientSecret]
             : ($secret === '' ? null : ['client_secret' => $clientSecret] + $sealed)];
+    }
+
+    /** The settings without the account that signed in. */
+    private static function noAccount(array $config): array
+    {
+        return array_diff_key($config, ['_account' => 1, '_account_id' => 1]);
+    }
+
+    /** The test of an account reads its name, when the box does not have it yet, and what the service says about the chosen Page. */
+    private function keepAnswer(object $row, ?array $spec, string $ping, Response $r): void
+    {
+        $config = self::config($row);
+        $name = $r->successful() && empty($config['_account']) && ($spec['who']['path'] ?? null) === $ping ? OAuthAccounts::nameIn($spec, $r) : null;
+        ChoiceAnswers::keep('org_accounts', (string) $row->id, $config, $ping, $r, $name);
     }
 
     /**
@@ -581,7 +620,7 @@ class OrgAccounts
      *
      * @return array<string, string>
      */
-    private static function chosenNames(array $new, array $old, array $names): array
+    public static function chosenNames(array $new, array $old, array $names): array
     {
         $out = [];
         foreach (self::plainSettings($new) as $k => $v) {
@@ -734,6 +773,13 @@ class OrgAccounts
         if ($open === null) {
             return null;
         }
+
+        return self::signedIn($open);
+    }
+
+    /** The client of a signed-in account. @param  array{config: array<string, mixed>, spec: ?array, token: string}  $open */
+    private static function signedIn(array $open): PendingRequest
+    {
         ['config' => $config, 'spec' => $spec, 'token' => $token] = $open;
         $req = Http::timeout(15)->acceptJson()->baseUrl($spec['api'])->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft').' node');
         foreach ($spec['headers'] ?? [] as $header => $value) {
@@ -741,6 +787,21 @@ class OrgAccounts
         }
 
         return $req;
+    }
+
+    /**
+     * Lane follower-counts: the client that reads an account for its number of followers. $by is the officer who
+     * asked, or null for the daily step of this box, which the use log names "This box". The use "read" must be on.
+     * An account added with an access token reads with that token.
+     */
+    public function reader(string $accountId, ?User $by, ?array &$refusal = null): ?PendingRequest
+    {
+        $open = $this->gate($accountId, $by, ['read'], $refusal, 'followers');
+        if ($open === null) {
+            return null;
+        }
+
+        return $open['spec'] === null ? $this->keyClient($open['row']) : self::signedIn($open);
     }
 
     /**
@@ -766,14 +827,17 @@ class OrgAccounts
             return ['ok' => false, 'code' => (int) ($no['code'] ?? 403), 'message' => (string) ($no['message'] ?? 'Refused.')];
         }
         $config = self::config($row);
-        $ping = (string) (OAuthAccounts::spec((string) $row->provider, $config)['ping'] ?? '/');
+        $spec = OAuthAccounts::spec((string) $row->provider, $config);
+        $ping = (string) ($spec['ping'] ?? '/');
         try {
             $r = $client->get(ConnectorTemplates::fill($ping, $config));
         } catch (\Throwable) {
             return ['ok' => false, 'code' => 200, 'message' => __('The service did not answer.')];
         }
 
-        return self::answered($r, self::serviceOf($row), []);
+        $this->keepAnswer($row, $spec, $ping, $r);
+
+        return self::answered($r, self::serviceOf($row), ProviderWords::keysOf($client));
     }
 
     /** Lane guide-core: the test of an account with a key. The service is read once with the key. A stream key has no such address. */
@@ -793,6 +857,7 @@ class OrgAccounts
             return ['ok' => false, 'code' => 200, 'message' => __('The service did not answer.')];
         }
         $this->note((string) $row->credential_id, $by, 'test', $r->successful() ? 'ok' : 'refused');
+        $this->keepAnswer($row, $p['oauth'] ?? null, (string) ($p['oauth']['ping'] ?? ''), $r);
 
         return self::answered($r, self::serviceOf($row), [$secret]);
     }
@@ -871,8 +936,11 @@ class OrgAccounts
         if ($row->connected_at === null) {
             return __('The account is not signed in yet. An officer connects it on the organization page.');
         }
-        $allowed = self::decodeUses($row->uses);
+        $allowed = self::doableUses($row);
         foreach ($uses as $use) {
+            if (! in_array($use, self::usesOf(self::serviceOf($row)), true)) {
+                return __(self::CANNOT, ['use' => self::useLabel($use)]);
+            }
             if (! in_array($use, $allowed, true)) {
                 return __('The organization has switched off ":use" for this account. An officer changes that on the organization page.', ['use' => self::useLabel($use)]);
             }
@@ -882,10 +950,10 @@ class OrgAccounts
     }
 
     /**
-     * The live, connected accounts of one organization: id, name and service. No secret. The post queue
-     * lists them for an organization's draft.
+     * The live, connected accounts of one organization: id, name, service, the plain settings and who signed in.
+     * No secret. The post queue lists them for an organization's draft and says where a post goes.
      *
-     * @return list<array{id: string, name: string, provider: string}>
+     * @return list<array{id: string, name: string, provider: string, config: array<string, mixed>, person: string}>
      */
     public function listed(string $organizationId): array
     {
@@ -893,9 +961,12 @@ class OrgAccounts
             return [];
         }
 
-        return DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->whereNotNull('connected_at')
-            ->orderBy('name')->limit(self::PER_ORGANIZATION)->get(['id', 'name', 'provider'])
-            ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'provider' => (string) $r->provider])->values()->all();
+        $rows = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->whereNotNull('connected_at')
+            ->orderBy('name')->limit(self::PER_ORGANIZATION)->get(['id', 'name', 'provider', 'config', 'connected_by']);
+        $names = $this->names($rows->pluck('connected_by')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
+
+        return $rows->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'provider' => (string) $r->provider,
+            'config' => self::config($r), 'person' => $names[(string) $r->connected_by] ?? ''])->values()->all();
     }
 
     /** Was this account added with a key or a bot token, and not with a sign-in? */
@@ -912,7 +983,7 @@ class OrgAccounts
      * @param  list<string>  $uses
      * @return array{row: object, config: array<string, mixed>, spec: ?array, token: string}|null
      */
-    private function gate(string $accountId, User $by, array $uses, ?array &$refusal, ?string $detail = null): ?array
+    private function gate(string $accountId, ?User $by, array $uses, ?array &$refusal, ?string $detail = null): ?array
     {
         $refusal = null;
         $uses = array_values(array_unique(array_map('strval', $uses)));
@@ -936,11 +1007,15 @@ class OrgAccounts
                 return $refuse(422, __('That use is not known.'), __('Unknown use.'), $use);
             }
         }
-        if (! $this->mayUseAccounts($by, (string) $row->organization_id)) {
+        // Null is this box itself (reader(), for the daily number). It only reads, and only what the organization allows.
+        if ($by === null ? $uses !== ['read'] || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
             return $refuse(403, __('Only an officer or a staff member of the organization uses its accounts.'), __('Not an officer or staff member.'), $uses[0]);
         }
-        $allowed = self::decodeUses($row->uses);
+        $allowed = self::doableUses($row);
         foreach ($uses as $use) {
+            if (! in_array($use, self::usesOf(self::serviceOf($row)), true)) {
+                return $refuse(403, __(self::CANNOT, ['use' => self::useLabel($use)]), __('This account cannot do this.'), $use);
+            }
             if (! in_array($use, $allowed, true)) {
                 return $refuse(403, __('The organization has not allowed this account for ":use". An officer changes that on the organization page.', ['use' => self::useLabel($use)]), __('Use is off.'), $use);
             }
@@ -1144,9 +1219,9 @@ class OrgAccounts
     }
 
     /** One line in the use log. The log is credential_uses, the same log every owned credential has. */
-    private function note(string $credentialId, User $by, string $use, string $outcome, ?string $detail = null): void
+    private function note(string $credentialId, ?User $by, string $use, string $outcome, ?string $detail = null): void
     {
-        $this->access->log((object) ['id' => $credentialId], (string) $by->id, $use, $outcome, null, $detail);
+        $this->access->log((object) ['id' => $credentialId], $by === null ? null : (string) $by->id, $use, $outcome, null, $detail);
     }
 
     /** @return array<string, mixed> */
@@ -1161,6 +1236,17 @@ class OrgAccounts
         $list = is_string($uses) ? (json_decode($uses, true) ?: []) : (array) $uses;
 
         return array_values(array_intersect(self::USES, array_map('strval', $list)));
+    }
+
+    /**
+     * The uses that are on and that this kind of account can do. An account from before the box knew the uses of
+     * each service has every use on.
+     *
+     * @return list<string>
+     */
+    private static function doableUses(object $row): array
+    {
+        return array_values(array_intersect(self::decodeUses($row->uses), self::usesOf(self::serviceOf($row))));
     }
 
     /** @return list<string> */
@@ -1181,13 +1267,16 @@ class OrgAccounts
         return [
             'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
             'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? OrgKeyServices::nameOf((string) $r->provider) ?? $r->provider),
-            'uses' => self::decodeUses($r->uses), 'connected' => $r->connected_at !== null, 'connected_at' => $r->connected_at,
+            'uses' => self::doableUses($r), 'connected' => $r->connected_at !== null, 'connected_at' => $r->connected_at,
             'connected_by' => $r->connected_by ? ($names[(string) $r->connected_by] ?? __('Person')) : null,
             'kind' => self::isKeyAccount($r) ? 'key' : 'oauth', // lane post-org-join
             // Lane guide-core: what this service can do, its note, and whether the Test button can read it.
-            'service_id' => $service, 'uses_offered' => array_values(array_unique(array_merge(self::usesOf($service), self::decodeUses($r->uses)))),
+            'service_id' => $service, 'uses_offered' => self::usesOf($service),
+            // Where a post of this account goes, in the same words as the outside posts page.
+            'goes_to' => $r->connected_at !== null && in_array('post', self::usesOf($service), true)
+                ? \App\Services\Publishing\PostDestinations::say(['service' => Integrations::base((string) $r->provider), 'name' => (string) $r->name, 'config' => self::config($r), 'person' => $names[(string) $r->connected_by] ?? '']) : null,
             'note' => self::noteOf($service), 'testable' => ! self::isKeyAccount($r) || ! in_array('stream', self::usesOf($service), true),
-        ] + ($officer ? ['settings' => (object) self::plainSettings(self::config($r)), 'names' => (object) (self::config($r)['_names'] ?? []), 'guide' => self::guideHref($service, (string) $r->organization_id, (string) $r->id)] : []);
+        ] + ($officer ? ['settings' => (object) self::plainSettings(self::config($r)), 'names' => (object) (self::config($r)['_names'] ?? []), 'refused' => ChoiceAnswers::refused(self::config($r)), 'guide' => self::guideHref($service, (string) $r->organization_id, (string) $r->id)] : []);
     }
 
     /**

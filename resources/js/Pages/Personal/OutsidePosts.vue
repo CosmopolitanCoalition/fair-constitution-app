@@ -35,6 +35,11 @@ const ownerChoices = computed(() => (props.owners || []).map(o => ({ value: o.ow
 const accounts = computed(() => queue.value.accounts || []);
 const platforms = computed(() => queue.value.platforms || []);
 const chosenAccount = computed(() => accounts.value.find(a => `${a.kind}:${a.ref}` === form.value.account) || null);
+/** Where the post in the editor goes: the saved post names its own community or chat, while its account and its fields are unchanged. */
+const savedGoes = computed(() => {
+    const p = (queue.value.posts || []).find(x => x.id === editing.value);
+    return p && `${p.account_kind}:${p.account_ref}` === form.value.account && JSON.stringify(p.fields || {}) === JSON.stringify(form.value.fields) ? p.goes_to : '';
+});
 const platform = computed(() => platforms.value.find(p => p.key === chosenAccount.value?.platform) || null);
 const rules = computed(() => platform.value?.rules || null);
 const textLeft = computed(() => opqTextLeft(form.value.body, rules.value, form.value.attachments.length));
@@ -129,14 +134,20 @@ async function check() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 
+const refusedAt = ref(null); // the post whose button was refused: its row says why, because the top of the page can be out of sight
 async function act(p, what) {
-    busy.value = true; error.value = ''; notice.value = ''; problems.value = [];
+    busy.value = true; refusedAt.value = null; error.value = ''; notice.value = ''; problems.value = [];
     try {
-        await call(`/workspace/posts/${p.id}/${what}`, 'POST', {});
+        await call(`/workspace/posts/${p.id}/${what}`, 'POST', what === 'approve' && p.goes_to ? { goes_to: p.goes_to } : {});
         notice.value = t(`c_personal.opq_done_${what}`);
         if (editing.value === p.id) startNew();
         await load();
-    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+    } catch (e) {
+        // The post, or the place it goes to, can have changed. The person reads it as it is now, beside the reason.
+        await load();
+        error.value = e.message;
+        refusedAt.value = p.id;
+    } finally { busy.value = false; }
 }
 
 async function loadItems() {
@@ -268,6 +279,7 @@ async function resetRules(p) {
                             </select>
                         </template>
                     </Field>
+                    <p v-if="chosenAccount?.goes_to">{{ savedGoes || chosenAccount.goes_to }}</p>
                     <p v-if="platform && !platform.has_sender" class="muted">{{ t('c_personal.opq_no_sender', { name: platform.name }) }}</p>
                     <Field :label="t('c_personal.opq_time')" :hint="t('c_personal.opq_time_hint')">
                         <template #control="{ id, describedBy }">
@@ -322,9 +334,11 @@ async function resetRules(p) {
                             <span class="frame-row-t">{{ accountLabel(p) }}</span>
                             <span class="frame-row-s">{{ timeText(p.publish_at) }}<template v-if="p.attachments.length"> · {{ t('c_personal.opq_file_count', { n: p.attachments.length }) }}</template></span>
                             <span class="me-prose">{{ p.body }}</span>
+                            <strong v-if="p.goes_to && !['sent', 'cancelled'].includes(p.state)" :id="`opq-to-${p.id}`" class="opq-goes">{{ p.goes_to }}</strong>
                             <span v-if="p.approved_at" class="frame-row-s">{{ t('c_personal.opq_approved_by', { name: p.approved_by_name || t('c_personal.opq_someone'), time: timeText(p.approved_at) }) }}</span>
                             <a v-if="p.state === 'sent' && p.outside_url" :href="p.outside_url" rel="noopener noreferrer" target="_blank">{{ t('c_personal.opq_sent_view') }}</a>
                             <span v-if="p.failure" class="field-error">{{ p.failure }}</span>
+                            <span v-if="error && refusedAt === p.id" class="field-error">{{ error }}</span>
                             <ul v-if="p.problems.length && p.state !== 'approved'" class="field-error opq-problems">
                                 <li v-for="(x, i) in p.problems" :key="i">{{ x }}</li>
                             </ul>
@@ -334,7 +348,7 @@ async function resetRules(p) {
                             <span class="frame-chip" :class="stateChip(p.state)"><Icon :name="stateIcon(p.state)" size="sm" />{{ t(`c_personal.opq_state_${p.state}`) }}</span>
                             <Btn v-if="p.can_edit" variant="ghost" size="sm" :disabled="busy" @click="startEdit(p)">{{ t('c_personal.opq_edit') }}</Btn>
                             <Btn v-if="p.state === 'draft' && !queue.can_approve" variant="secondary" size="sm" :disabled="busy" @click="act(p, 'ask')">{{ t('c_personal.opq_ask') }}</Btn>
-                            <Btn v-if="p.can_approve" variant="primary" size="sm" :disabled="busy" @click="act(p, 'approve')">{{ t('c_personal.opq_approve') }}</Btn>
+                            <Btn v-if="p.can_approve" variant="primary" size="sm" :disabled="busy" :aria-describedby="p.goes_to ? `opq-to-${p.id}` : undefined" @click="act(p, 'approve')">{{ t('c_personal.opq_approve') }}</Btn>
                             <Btn v-if="p.can_edit" variant="ghost" size="sm" :disabled="busy" @click="act(p, 'cancel')">{{ t('c_personal.opq_cancel') }}</Btn>
                         </span>
                     </li>
@@ -405,6 +419,7 @@ async function resetRules(p) {
 .opq-problems { margin: 0; }
 .opq-problems ul, ul.opq-problems { margin: 0; padding-inline-start: var(--space-5); }
 .opq-day h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-base); }
+.opq-goes { overflow-wrap: anywhere; }
 .opq-post { flex-wrap: wrap; align-items: flex-start; }
 .opq-post .frame-row-main { flex: 1 1 18rem; gap: var(--space-1); }
 .opq-rule-form { margin-block-start: var(--space-3); }

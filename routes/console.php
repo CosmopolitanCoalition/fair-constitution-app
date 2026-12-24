@@ -407,6 +407,9 @@ Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runI
 // W-1104: the repeat payments of ended memberships a provider has not ended yet. None open means one small indexed read.
 Schedule::command('payments:subscriptions-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
+// Lane follower-counts: each connected account one time a day, a bounded number per run. Nothing due means three small reads.
+Schedule::command('followers:read')->hourlyAt(35)->withoutOverlapping(50)->runInBackground()->onOneServer();
+
 // The translations board reads every language catalogue for its matrix. On a slow disk the first read takes
 // minutes, so the scheduler keeps the kept rows warm: a row is read again only when its files changed.
 Schedule::call(function (): void {
@@ -417,6 +420,9 @@ Schedule::call(function (): void {
         app(\App\Services\TranslationReviewService::class)->matrix($some);
     }
 })->name('translations-matrix-warm')->everyThirtyMinutes()->withoutOverlapping(30)->onOneServer();
+
+// A folder of a person or an organization that a worker made as root goes back to the account of the website.
+Schedule::call(fn () => \App\Support\PrivateFilesOwner::giveBack())->name('private-files-owner')->everyFiveMinutes()->withoutOverlapping(5);
 
 // THE CLOCK: every entry above gets the presence guard. Keep this the last line of the file.
 \App\Support\Clock\ClockGuard::apply(app(\Illuminate\Console\Scheduling\Schedule::class));

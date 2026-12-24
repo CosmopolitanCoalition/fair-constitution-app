@@ -12,6 +12,7 @@ import SortTh from '@/Components/Ui/SortTh.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import FollowerLine from '@/Components/Followers/FollowerLine.vue'; // lane follower-counts
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -21,6 +22,7 @@ import { parseTs } from '@/lib/workspaceApi';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
+const emit = defineEmits(['changed', 'ready']); // changed: an account came, went or changed. ready: the list has its place on the page
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const base = `/organizations/${props.organizationId}/accounts`;
@@ -34,7 +36,8 @@ const groups = computed(() => serviceGroups(view.value?.services || [], view.val
 const guideOf = s => `/connections/services/${s.id}/setup?owner=organization&id=${props.organizationId}`;
 const offered = a => (view.value?.uses || []).filter(u => a.uses_offered.includes(u.key));
 // The plain settings an officer sees at the account: the chosen Page, the server. The app id is in the guide.
-const settingsOf = a => Object.entries(a.settings || {}).filter(([k, v]) => k !== 'client_id' && v).map(([k, v]) => a.names?.[k] || v);
+const settingsOf = a => Object.entries(a.settings || {}).filter(([k, v]) => !['client_id', 'post_as'].includes(k) && v).map(([k, v]) => a.names?.[k] || v)
+    .filter(v => !(a.goes_to || '').includes(v)); // the sentence of the destination names it already
 const useLabel = key => t(`c_personal.oac_use_${key}`);
 const when = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const json = (method, data) => ({ method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
@@ -53,9 +56,13 @@ async function call(path, options, done) {
         if (!r.ok && path === '' && options.method === 'GET') { closed.value = true; return null; }
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         take(j);
+        if (options.method !== 'GET') emit('changed');
         if (done) notice.value = done;
         return j;
-    } catch (e) { error.value = e.message; return null; } finally { busy.value = false; loaded.value = true; }
+    } catch (e) { error.value = e.message; return null; } finally {
+        busy.value = false;
+        if (!loaded.value) { loaded.value = true; emit('ready'); }
+    }
 }
 
 function signIn(a) { window.location.assign(`${base}/${a.id}/connect`); }
@@ -71,6 +78,11 @@ async function check(a) {
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         results[a.id] = j;
+        // The test can read the name of the account, so the place of a post is read again.
+        if (j.ok) {
+            const again = await csrfFetch(base, { method: 'GET', headers: { Accept: 'application/json' } });
+            if (again.ok) take(await again.json().catch(() => null));
+        }
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 async function toggleLog(a) {
@@ -108,6 +120,8 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <template v-else>{{ t('c_personal.oac_nothing_allowed') }}</template>
                     </p>
                     <p v-if="settingsOf(a).length" class="muted">{{ t('c_connectguide.org_chosen', { what: settingsOf(a).join(', ') }) }}</p>
+                    <p v-if="a.goes_to">{{ a.goes_to }}</p>
+                    <FollowerLine v-if="a.followers" :row="a.followers" />
                     <p v-if="a.note" class="muted">{{ a.note }}</p>
                     <div v-if="results[a.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !results[a.id].ok }">
                         <p>{{ results[a.id].ok ? t('c_personal.oac_check_ok', { name: a.name }) : t('c_personal.oac_check_failed', { name: a.name, why: results[a.id].message || '' }) }}</p>
@@ -118,6 +132,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <button v-if="view.can_use && a.connected && a.testable" type="button" class="btn btn--secondary" :disabled="busy" @click="check(a)">{{ t('c_personal.oac_check') }}</button>
                         <button v-if="view.can_manage && a.kind !== 'key'" type="button" class="btn btn--secondary" :disabled="busy" @click="signIn(a)">{{ a.connected ? t('c_personal.oac_sign_in_again') : t('c_personal.oac_sign_in') }}</button>
                         <Link v-if="view.can_manage && a.guide" class="btn btn--secondary" :href="`${a.guide}&at=${a.connected ? 'choose' : 'values'}`">{{ t('c_connectguide.org_settings') }}</Link>
+                        <Link v-if="view.can_manage && a.connected && a.service_id === 'discord_bot'" class="btn btn--secondary" :href="`/organizations/mine#discord-roles-${organizationId}`">{{ t('c_connectguide.org_discord_roles') }}</Link>
                         <span v-if="a.kind === 'key'" class="muted">{{ t('c_personal.poj_key_kept') }}</span>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="toggleLog(a)">{{ logs[a.id] ? t('c_personal.oac_hide_log') : t('c_personal.oac_show_log') }}</button>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(a)">{{ t('c_personal.oac_remove') }}</button>

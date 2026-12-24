@@ -82,7 +82,8 @@ class TikTokAdapter extends HttpPlatformAdapter
         $word = strtolower(trim((string) ($draft->fields['privacy'] ?? ''))) ?: 'private';
         $privacy = self::PRIVACY[$word] ?? 'SELF_ONLY';
 
-        $r = $this->authed($credential, $token, fn (string $t) => $this->client()->withToken($t)->asJson()->post(self::API['base'].self::API['creator'], []));
+        // The body is an empty object. An empty PHP array would go out as a list, and TikTok refuses a list.
+        $r = $this->authed($credential, $token, fn (string $t) => $this->client()->withToken($t)->withBody('{}', 'application/json')->post(self::API['base'].self::API['creator']));
         if ($this->refused($r)) {
             return $this->failure($r);
         }

@@ -212,6 +212,7 @@ class ServerFixedTextTest extends TestCase
         $say = fn (string $body) => array_column($tool->insideValues('app/A.php', '<?php class A { function f($n, $x) { '.$body.' } private function long($s) { return $s.\' \'.($s === 1 ? \'hour\' : \'hours\'); } }'), 'text');
         $this->assertSame(['hour', 'hours'], $say("return __('It takes :time.', ['time' => \$this->long(\$n)]);"));
         $this->assertSame(['the other node'], $say("\$name = \$x ?: 'the other node'; return __('Sent to :name.', ['name' => \$name]);"));
+        $this->assertSame(['no name'], $say("\$s = ['code' => 'on_hold', 'name' => 'no name']; return __('It is :name.', ['name' => \$s['name']]);"));
         $this->assertSame([' and '], $say("return __('It mixes :list.', ['list' => implode(' and ', \$x)]);"));
         $this->assertSame([', restore has '], $say('return __(":a rows:b.", ["a" => $n, "b" => $n ? ", restore has $x" : ""]);'));
         $this->assertSame([], $say("\$name = \$x ?: __('the other node'); return __('Sent to :name.', ['name' => \$name]);"));

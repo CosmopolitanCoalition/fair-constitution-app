@@ -93,7 +93,9 @@ class OutsidePostsController extends Controller
     {
         DisplaySession::refuseGuestWrite($r);
 
-        return $this->answer($this->posts->approve($r->user(), $id));
+        $d = $r->validate(['goes_to' => ['nullable', 'string', 'max:1000']]);
+
+        return $this->answer($this->posts->approve($r->user(), $id, $d['goes_to'] ?? null));
     }
 
     public function cancel(Request $r, string $id): JsonResponse

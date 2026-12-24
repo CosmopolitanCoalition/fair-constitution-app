@@ -19,6 +19,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FollowerLine from '@/Components/Followers/FollowerLine.vue'; // lane follower-counts
+import ReachSection from '@/Components/Followers/ReachSection.vue'; // lane follower-counts
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
@@ -139,11 +141,13 @@ async function run(id, action) {
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = ''; }
 }
 const refresh = () => router.reload({ only: ['providers', 'secrets'] });
+/* What comes after a save. A stream key has no test: the first broadcast tests it. A thing the browser or the box reads by itself has no check step here. */
+const afterSave = p => (p.oauth ? 'svc_saved_next_sign_in' : p.reach === 'stream' ? 'svc_saved_stream' : p.reach ? 'cns_svc_saved' : 'svc_saved_next_test');
 const save = p => run(p.key, async () => {
     const f = form(p);
     await call(`/${p.key}`, 'PUT', { config: f.config, secret_id: f.secret_id || null, secret_value: f.secret_value || null, label: f.label || null });
     f.secret_value = '';
-    notice.value = p.oauth ? t('c_personal.svc_saved_next_sign_in') : t('c_personal.svc_saved_next_test');
+    notice.value = t(`c_personal.${afterSave(p)}`);
     router.reload({ only: ['providers', 'secrets'], onSuccess: () => { const fresh = props.providers.find(x => x.key === p.key); if (fresh) forms[p.key] = blank(fresh); } });
 });
 const test = p => run(p.key, async () => { const r = await call(`/${p.key}/test`, 'POST'); notice.value = `${p.name}: ${r.message}`; refresh(); });
@@ -270,6 +274,7 @@ function addAnother(p) {
             <p v-if="notice" role="status" class="frame-chip frame-chip--ok svc-note"><Icon name="check" size="sm" />{{ notice }}</p>
             <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
             <p v-if="p.saved?.last_status && p.saved.last_status !== 'ok'" class="frame-chip frame-chip--warn svc-note"><Icon name="alert-triangle" size="sm" />{{ p.saved.last_message || t('c_personal.svc_state_problem') }}</p>
+            <FollowerLine v-if="p.followers" :row="p.followers" />
             <div v-if="RECIPES[p.id] && !rehearsal" class="frame-card-foot"><a class="btn btn--primary" :href="`/connections/services/${p.key}/setup`"><Icon name="list-checks" size="sm" />{{ t('c_personal.srp_start') }}</a></div>
 
             <ol class="svc-steps">
@@ -426,6 +431,8 @@ function addAnother(p) {
                 </a></li>
             </ul>
         </section>
+        <!-- Lane follower-counts: the person's own numbers, when an account that counts followers is connected. -->
+        <ReachSection v-if="!inStep && (providers || []).some((p) => p.followers)" />
         <!-- Setup flow: the step goes on. The cards save on their own forms. -->
         <div v-if="inStep && setup" class="frame-card-foot">
             <a v-if="setup.back_url" class="btn btn--secondary" :href="setup.back_url"><Icon name="arrow-left" size="sm" />{{ t('c_setupconnect.back') }}</a>
