@@ -1,0 +1,10 @@
+{
+  "file_private": "Presentar en privado ante esta instancia",
+  "github_notice": "Los informes de software se pueden abrir en GitHub para los desarrolladores. Allí revisará y enviará la incidencia con una cuenta de GitHub. Las incidencias de GitHub pueden ser públicas: incluya solo detalles del software, no mensajes privados, contraseñas ni información personal.",
+  "guest_edit": "Puede escribir su informe abajo. Para enviarlo en privado a esta instancia, inicie sesión con el botón de abajo; su borrador volverá con usted.",
+  "long_report": "Copie estos detalles antes de abrir GitHub",
+  "long_report_hint": "Este informe es demasiado largo para un enlace precargado. Seleccione y copie todos estos detalles y péguelos en la descripción de la incidencia de GitHub. Su informe completo se conserva aquí.",
+  "open_github": "Abrir incidencia en GitHub",
+  "sign_in_private": "Iniciar sesión para presentar en privado",
+  "storage_unavailable": "Su navegador no pudo conservar este borrador para el inicio de sesión. Copie su informe antes de usar el enlace para iniciar sesión en la parte superior de la página."
+}

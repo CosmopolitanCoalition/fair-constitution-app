@@ -1,30 +1,82 @@
 {
   "association_scope": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "governance": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "live_halls": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "live_rooms": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "live_square": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "messages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.change": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.chosen": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.more": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.placeholder": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.remove": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.remove_short": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.results": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "person_picker.searching": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

@@ -1,214 +1,234 @@
 {
   "browse_places": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "chair.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "chair.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "choose_place": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "choose_role": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "demo_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "display_checks": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "election-board.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "election-board.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "forming": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "host_controls": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "impersonating": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "impersonating_really": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "instant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "judge.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "judge.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "learn_role": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "legislator.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "legislator.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.bills": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.board": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.chamber": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "link.chamber-room": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "link.committee-rooms": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.committees": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.court": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "link.court-rooms": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.districts": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.docket": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.election": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.halls": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.market": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.operator": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.operator-roles": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.organizations": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.place": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.places": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.rooms": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.session": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "link.sessions": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.speaker": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "link.wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "operator.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "operator.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "perspective_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "place_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "place_prompt": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "resident.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "resident.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "room_guide_examples": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "room_heading": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "room_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "speaker.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "speaker.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "worker.description": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "worker.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

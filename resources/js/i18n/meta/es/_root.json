@@ -1,0 +1,458 @@
+{
+  "app.name": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "app.skip": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "common.asImplemented": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "common.hardened": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "common.notifications.empty": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "common.timezoneHint": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.bicameral": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.challenge": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.countbackFailed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.election": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.electionApproval": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.electionCertifying": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.electionRanked": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.emergency": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.jurisdiction": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.locale": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.openFlow": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.persona": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.pseudo": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.quorumFails": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.reset": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.restoration": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.role": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.rtl": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.scenario": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.session_notice_body": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.session_notice_dismiss": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.session_notice_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.unionDrill": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "footer.accessibility": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "footer.audit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.jurisdiction": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.language": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.notifications": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.persona": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.search": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.searchHint": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.accessibility": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.advocateConsole": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.amendments": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.auditChain": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.bills": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.boardConsole": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.candidacy": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.caseDocket": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.challenges": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.chamber": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.civicHome": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.clocks": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.coDetermination": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.committees": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.commons": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.countback": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.court": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.coverage": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.departmentReporting": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.departments": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.designContract": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.dev": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.electionBoard": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.electionDetail": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.elections": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.electoralKit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.emergencyPowers": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.executive": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.executiveActions": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.executiveHome": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.executiveOrgKit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.federation": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.halls": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.home": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.judiciaryHome": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.judiciaryKit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.judiciaryPublic": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.jurisdictionBrowser": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.jurisdictions": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.jurorView": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.launchpad": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.learn": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.ledger": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.legislature": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.legislatureKit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.legislatures": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.liveHalls": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.liveSquare": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.menu": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.myRecord": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.openBallot": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.operatorOps": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.orgRegistry": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.organizations": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.oversight": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.petitions": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.phase": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.planned": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.publicDocket": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.publicRecords": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.publicSquare": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.rankedBallot": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.referendums": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.relocation": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.requires": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.results": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.rooms": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.session": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.settings": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.setupWizard": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.speakerTools": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.stage": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.styleguide": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.system": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.termSync": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.transfers": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  }
+}

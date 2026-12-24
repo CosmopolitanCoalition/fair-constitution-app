@@ -1,18 +1,18 @@
 {
   "ui_citationline.as_implemented": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "ui_formchip.catalog": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "ui_lawdiff.law_text_changes": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "ui_plannedbanner.planned_a_preview": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

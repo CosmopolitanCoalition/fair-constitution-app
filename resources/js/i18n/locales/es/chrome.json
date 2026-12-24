@@ -1,8 +1,8 @@
 {
   "appshell.log_in": "Iniciar sesión",
   "appshell.log_out": "Cerrar sesión",
-  "appshell.pseudo_en_xa": "Seudónimo (en-XA)",
-  "appshell.roles_derived": "Roles (derivados): {roles}",
-  "appshell.these_proceedings_are_public_record_art_ii": "Estos procedimientos son registro público (Art. II §2). Regístrese para participar: hable, vote y postúlese a un cargo una vez confirmada su residencia.",
-  "appshell.you_re_viewing_as_a_guest": "Está viendo como invitado"
+  "appshell.pseudo_en_xa": "Seudo (en-XA)",
+  "appshell.roles_derived": "Funciones (derivadas): {roles}",
+  "appshell.these_proceedings_are_public_record_art_ii": "Estas actuaciones son registro público (Art. II §2). Regístrese para participar: hablar, votar y presentarse a un cargo cuando se confirme su residencia.",
+  "appshell.you_re_viewing_as_a_guest": "Está mirando como invitado"
 }

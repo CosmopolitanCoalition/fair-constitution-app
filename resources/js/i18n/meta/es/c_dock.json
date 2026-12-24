@@ -1,0 +1,166 @@
+{
+  "back": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "call_default": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "call_region": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "camera_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "camera_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "close": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "connecting": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "dismiss": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "empty_thread": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "enable_audio": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "expand": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "follow_public": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "leave": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lost": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "message": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "messages": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "minimize": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "mute": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "new_message": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "no_messages": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "no_public": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "offline": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "open_page": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "people": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "placeholder": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "public": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reconnecting": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "region": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "rejoin": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "return": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "send": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "share_again": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "share_lost": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "share_screen": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "stop_share": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "unfollow": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "unmute": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "unread": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "video_hide": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "video_show": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  }
+}

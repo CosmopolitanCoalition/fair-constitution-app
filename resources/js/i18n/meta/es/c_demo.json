@@ -1,314 +1,314 @@
 {
-  "demo_label_made_up": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_made_up_body": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_legislature": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_districts": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_members": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_executive": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_court": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_organizations": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_activity": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_seats": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_district": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_district_count": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_residents": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_judges": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_more": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_days_ago_today": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_days_ago": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_days_ago_one": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_people": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_notes": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_home": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_title_home_none": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_band_made_up": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_chamber": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_chamber_one": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_district_seats": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_label_member_district": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_open_place": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_home_real_legislature": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_home_no_place": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_home_load_place": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_note_made_up": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_note_population_not_measured": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_note_chamber_below_band": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_head": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_finance": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_health": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_education": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_transport": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_environment": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_housing": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_justice": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_role_minister_culture": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_type_cooperative": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_type_nonprofit": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_type_business": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_type_party": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_type_common_good": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_type_school": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_name_cooperative": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_name_nonprofit": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_name_business": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_name_party": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_name_common_good": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_org_name_school": {
-    "status": "machine",
-    "provider": "claude"
-  },
   "demo_activity_bill_introduced": {
     "status": "machine",
-    "provider": "claude"
-  },
-  "demo_activity_vote_held": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_activity_member_seated": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_activity_order_issued": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_activity_ruling_issued": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_activity_org_registered": {
-    "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "demo_activity_meeting_held": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_activity_member_seated": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_activity_order_issued": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_activity_org_registered": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "demo_activity_petition_opened": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_title_departments": {
+  "demo_activity_ruling_issued": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_dept_finance": {
+  "demo_activity_vote_held": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_dept_health": {
+  "demo_days_ago": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_dept_education": {
+  "demo_days_ago_one": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_dept_transport": {
+  "demo_days_ago_today": {
     "status": "machine",
-    "provider": "claude"
-  },
-  "demo_dept_environment": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_dept_housing": {
-    "status": "machine",
-    "provider": "claude"
-  },
-  "demo_dept_justice": {
-    "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "demo_dept_culture": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_show_all": {
+  "demo_dept_education": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_show_fewer": {
+  "demo_dept_environment": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_detail_title_legislature": {
+  "demo_dept_finance": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_detail_title_executive": {
+  "demo_dept_health": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
   },
-  "demo_detail_title_court": {
+  "demo_dept_housing": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_dept_justice": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_dept_transport": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "demo_detail_lede": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_detail_title_court": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_detail_title_executive": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_detail_title_legislature": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_home_load_place": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_home_no_place": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_home_real_legislature": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_band_made_up": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_chamber": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_chamber_one": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_district": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_district_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_district_seats": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_judges": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_made_up": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_made_up_body": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_member_district": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_residents": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_label_seats": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_more": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_note_chamber_below_band": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_note_made_up": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_note_population_not_measured": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_open_place": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_name_business": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_name_common_good": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_name_cooperative": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_name_nonprofit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_name_party": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_name_school": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_type_business": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_type_common_good": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_type_cooperative": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_type_nonprofit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_type_party": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_org_type_school": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_head": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_culture": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_education": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_environment": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_finance": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_health": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_housing": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_justice": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_role_minister_transport": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_show_all": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_show_fewer": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_activity": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_court": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_departments": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_districts": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_executive": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_home": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_home_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_legislature": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_members": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_notes": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_organizations": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo_title_people": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

@@ -682,7 +682,8 @@ def qa_word_list(source: str, out: str | None) -> str | None:
         return "placeholder mismatch"
     if (() in places(src_e)) != (() in places(out_e)) and () not in places(src_e):
         return "word list entry lost its placeholder"
-    if len(_measure(out)) > max(120, len(_measure(source)) * 6):
+    # A short English command has many spoken forms elsewhere: Spanish says it with tú, with usted and with the infinitive.
+    if len(_measure(out)) > max(400, len(_measure(source)) * 12):
         return "implausible length"
     return None
 

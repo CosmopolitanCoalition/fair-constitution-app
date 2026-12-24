@@ -1,0 +1,19 @@
+{
+  "board_seat": "Escaño en la junta directiva",
+  "cite_finalist_cutoff": "CLK-21 · corte de finalistas",
+  "cite_finalist_cutoff_art": "CLK-21 · corte de finalistas · Art. II §2",
+  "cite_reg_closed": "CLK-18 · se cierra en el corte de finalistas · se vuelve a abrir cuando se certifican los resultados",
+  "cite_reg_open": "CLK-18 · abierto desde que se certificaron los últimos resultados",
+  "codet_below_first": "0 (por debajo del primer escaño de trabajadores)",
+  "codet_owner_seats": "escaños de propietarios",
+  "codet_w_means": "W es el número de trabajadores. La fórmula se aplica a partir de {min} trabajadores.",
+  "codet_worker_seats": "escaños de trabajadores",
+  "holder_organization": "Organización",
+  "holder_person": "Persona",
+  "holder_place": "Lugar",
+  "none": "Ninguno",
+  "not_counted": "No se cuenta",
+  "not_set": "Sin definir",
+  "profile_short": "Perfil …{ref}",
+  "structure_chip": "Estructura: {name}"
+}
