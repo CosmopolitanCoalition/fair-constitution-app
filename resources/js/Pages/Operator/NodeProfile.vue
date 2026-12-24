@@ -62,13 +62,13 @@ const save = () => form.post('/operator/node', { preserveScroll: true });
 
             <section v-for="k in kits" :key="k.id" class="app-setting-card" :aria-labelledby="'kit-' + k.id">
                 <h2 :id="'kit-' + k.id">{{ t('c_host.node.kit.' + k.id, KIT_TEXT[k.id][0]) }}</h2>
-                <p>{{ t('c_host.node.kit.' + k.id + '.note', KIT_TEXT[k.id][1]) }}</p>
+                <p>{{ t('c_host.node.kit_note.' + k.id, KIT_TEXT[k.id][1]) }}</p>
                 <CheckboxField :model-value="isOn(k.id)" :disabled="k.locked" @change="toggle(k.id)">{{ k.locked ? t('c_host.node.always', 'Always on') : t('c_host.node.runs', 'This box runs this kit') }}</CheckboxField>
                 <template v-if="isOn(k.id)">
                     <Field v-if="k.id === 'community'" :label="t('c_host.node.mode', 'Community mode')">
                         <template #control="{ id }"><select :id="id" class="select" v-model="form.scopes.community.mode">
-                            <option value="simulation">{{ t('c_host.node.mode.simulation', 'Simulation') }}</option>
-                            <option value="real">{{ t('c_host.node.mode.real', 'Real community') }}</option>
+                            <option value="simulation">{{ t('c_host.node.mode_simulation', 'Simulation') }}</option>
+                            <option value="real">{{ t('c_host.node.mode_real', 'Real community') }}</option>
                         </select></template>
                     </Field>
                     <Field :label="t('c_host.node.scope', 'Scope')">
