@@ -26,6 +26,14 @@
     "extra": {
       "access_type": "offline",
       "prompt": "consent select_account"
+    },
+    "who": {
+      "path": "/channels?part=snippet&mine=true",
+      "id": "items.0.id",
+      "name": [
+        "items.0.snippet.title"
+      ],
+      "twin": false
     }
   },
   "actions": [

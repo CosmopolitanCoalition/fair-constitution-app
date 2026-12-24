@@ -22,6 +22,14 @@
     "token_auth": "basic",
     "extra": {
       "duration": "permanent"
+    },
+    "who": {
+      "path": "/api/v1/me",
+      "id": "id",
+      "name": [
+        "name"
+      ],
+      "twin": false
     }
   },
   "actions": [

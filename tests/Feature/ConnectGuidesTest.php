@@ -12,6 +12,7 @@ use App\Services\Integrations\Integrations;
 use App\Services\Integrations\SetupRecipes;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\Organizations\OrgKeyServices;
+use App\Services\Publishing\PostDestinations;
 use App\Support\CredentialVault;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request as OutRequest;
@@ -321,6 +322,97 @@ class ConnectGuidesTest extends TestCase
         $r = $this->postJson('/connections/services/facebook/setup/check')->assertOk()->assertJsonPath('ok', false);
         $this->assertStringContainsString('Error validating access token', (string) $r->json('said'));
         $this->assertStringContainsString('sign in to Facebook again', (string) $r->json('fix'));
+    }
+
+    /** A fake LinkedIn: the token, the person, and the Pages as numbers with one call for each name. */
+    private function fakeLinkedIn(int $nameStatus = 200): void
+    {
+        Http::fake(function (OutRequest $r) use ($nameStatus) {
+            $url = $r->url();
+
+            return match (true) {
+                str_contains($url, '/oauth/v2/accessToken') => Http::response(['access_token' => 'li-token', 'expires_in' => 5184000]),
+                str_contains($url, '/v2/userinfo') => Http::response(['sub' => 'abc', 'name' => 'Ann Lee']),
+                str_contains($url, '/rest/organizationAcls') => Http::response(['elements' => [['organizationTarget' => 'urn:li:organization:42'], ['organizationTarget' => 'urn:li:organization:43']]]),
+                str_contains($url, '/rest/organizations/') => $nameStatus !== 200 ? Http::response(['message' => 'no'], $nameStatus)
+                    : Http::response(['localizedName' => str_ends_with($url, '42') ? 'River Choir' : 'Hall']),
+                default => Http::response('', 404),
+            };
+        });
+    }
+
+    /** Signs in to LinkedIn for an organization account. Returns the permissions that were asked for. */
+    private function signInLinkedIn(string $org, string $id): string
+    {
+        $to = (string) $this->get("/organizations/$org/accounts/$id/connect?from=guide")->assertRedirect()->headers->get('Location');
+        parse_str((string) parse_url($to, PHP_URL_QUERY), $q);
+        $this->get('/connections/services/linkedin/oauth/callback?code=good&state='.$q['state'])->assertRedirect();
+
+        return (string) $q['scope'];
+    }
+
+    public function test_an_officer_moves_a_linkedin_account_from_a_profile_to_a_page_and_picks_the_page_by_its_name(): void
+    {
+        $this->fakeLinkedIn();
+        $agent = $this->person('agent@example.test');
+        $org = $this->organization($agent);
+        $this->actingAs($agent);
+        $id = (string) $this->postJson("/organizations/$org/accounts", ['service' => 'linkedin', 'name' => 'Choir', 'config' => ['client_id' => 'app-1', 'post_as' => 'profile'], 'client_secret' => self::SECRET])->assertCreated()->json('id');
+        $this->assertSame('openid profile w_member_social', $this->signInLinkedIn($org, $id));
+        $goes = fn () => collect($this->getJson("/organizations/$org/accounts")->json('accounts'))->firstWhere('id', $id)['goes_to'];
+        $this->assertSame('This goes out on the personal profile of Ann Lee, not on a Page.', $goes());
+
+        $at = "/connections/services/linkedin/setup?owner=organization&id=$org&account=$id";
+        $g = $this->get($at)->assertOk()->viewData('page')['props']['guide'];
+        $this->assertSame('profile', $g['ask']['value']);
+        $this->assertNotContains('post_as', array_column($g['fields'], 'key'), 'the first question asks for it');
+        $this->assertSame('page', $g['choose'][0]['for']);
+
+        // A Page needs another app, so the old sign-in ends.
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['client_id' => 'app-2', 'post_as' => 'page'], 'client_secret' => self::SECRET.'-2'])->assertOk()->assertJsonPath('sign_in', true);
+        $this->assertNull(DB::table('org_accounts')->where('id', $id)->value('connected_at'));
+        $this->assertArrayNotHasKey('_account', json_decode((string) DB::table('org_accounts')->where('id', $id)->value('config'), true));
+        $this->assertSame('w_organization_social rw_organization_admin', $this->signInLinkedIn($org, $id));
+        $this->assertSame(PostDestinations::NO_LINKEDIN_PAGE, $goes());
+
+        $this->getJson("/organizations/$org/accounts/$id/choices?choice=0")->assertOk()->assertJsonPath('items', [['id' => '42', 'name' => 'River Choir'], ['id' => '43', 'name' => 'Hall']]);
+        Http::assertSent(fn (OutRequest $r) => str_contains($r->url(), '/rest/organizationAcls') && $r->hasHeader('LinkedIn-Version') && ! str_contains($r->header('LinkedIn-Version')[0], '{'));
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['page_id' => '42'], 'names' => ['page_id' => 'River Choir']])->assertOk();
+        $this->assertNotNull(DB::table('org_accounts')->where('id', $id)->value('connected_at'), 'the choice of a Page needs no new sign-in');
+        $this->assertSame('This goes out on the LinkedIn Page River Choir.', $goes());
+        $this->assertSame('page', $this->get($at)->viewData('page')['props']['guide']['ask']['value']);
+    }
+
+    public function test_a_page_with_no_name_keeps_its_number_and_a_person_moves_to_a_page_too(): void
+    {
+        $this->fakeLinkedIn(429);
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->putJson('/connections/services/linkedin', ['config' => ['client_id' => 'app-1', 'post_as' => 'profile'], 'secret_value' => self::SECRET])->assertNoContent();
+        $signIn = function () {
+            parse_str((string) parse_url((string) $this->get('/connections/services/linkedin/oauth/start')->assertRedirect()->headers->get('Location'), PHP_URL_QUERY), $q);
+            $this->get('/connections/services/linkedin/oauth/callback?code=good&state='.$q['state'])->assertRedirect();
+        };
+        $kept = fn () => json_decode((string) DB::table('user_integrations')->where('provider', 'linkedin')->value('config'), true);
+        $signIn();
+        $this->assertSame('Ann Lee', $kept()['_account']);
+
+        $this->putJson('/connections/services/linkedin', ['config' => ['client_id' => 'app-2', 'post_as' => 'page'], 'secret_value' => self::SECRET])->assertNoContent();
+        $this->assertSame([], array_intersect_key($kept(), ['_account' => 1, '_token_id' => 1]));
+        $signIn();
+        $this->getJson('/connections/services/linkedin/setup/choices?choice=0')->assertOk()->assertJsonPath('items', [['id' => '42', 'name' => '42'], ['id' => '43', 'name' => '43']]);
+        $this->assertCount(1, Http::recorded(fn (OutRequest $r) => str_contains($r->url(), '/rest/organizations/')), 'the first refusal ends the calls for names');
+        $this->putJson('/connections/services/linkedin', ['config' => ['client_id' => 'app-2', 'post_as' => 'page', 'page_id' => '42'], 'secret_id' => DB::table('user_integrations')->where('provider', 'linkedin')->value('secret_id'), 'names' => ['page_id' => 'River Choir']])->assertNoContent();
+        $this->assertSame([['page_id' => 'River Choir'], true], [$kept()['_names'], isset($kept()['_token_id'])]);
+    }
+
+    public function test_the_check_of_a_first_question_names_its_faults(): void
+    {
+        $g = json_decode((string) file_get_contents(ConnectGuides::dir().'/linkedin.json'), true);
+        $g['ask']['field'] = 'nothing';
+        $g['provider_steps'][0]['for'] = 'team';
+        $said = implode("\n", ConnectGuides::problems('linkedin', $g, ['client_id', 'secret', 'post_as', 'page_id'], true));
+        $this->assertStringContainsString('ask needs a setting', $said);
+        $this->assertStringContainsString('provider_steps 0 is for an option', $said);
     }
 
     // ── The faults of the organization accounts ───────────────────────────────────────────────

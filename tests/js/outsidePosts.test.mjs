@@ -48,3 +48,9 @@ test('every key the page uses is in the English file', () => {
     for (const k of ['ask', 'approve', 'cancel']) used.add(`opq_done_${k}`);
     for (const key of used) assert.ok(typeof en[key] === 'string' && en[key].length > 0, `missing ${key}`);
 });
+
+test('the place a post goes to stands before the button that approves it, and the approval sends it back', () => {
+    assert.ok(page.indexOf('{{ p.goes_to }}') > 0 && page.indexOf('{{ p.goes_to }}') < page.indexOf("act(p, 'approve')\""));
+    assert.match(page, /what === 'approve' && p\.goes_to \? \{ goes_to: p\.goes_to \}/);
+    assert.match(page, /chosenAccount\.goes_to/);
+});

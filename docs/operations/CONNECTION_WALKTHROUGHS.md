@@ -1318,7 +1318,7 @@ The pages of Statecraft are described one time, in ["Where things are in Statecr
 | Telegram bot | Yes | Yes | 2 |
 | Mastodon | Yes | Yes, with the access token | 3 |
 | Discord bot | Yes | Yes, also roles | 4 |
-| LinkedIn | Yes, only on a personal profile | Yes, but on the profile of the officer | 5 |
+| LinkedIn | Yes, on a personal profile or on a Page | Yes, on a Page or on the profile of the officer. LinkedIn must approve the app for a Page | 5 |
 | X | Yes, X charges money | Yes | 6 |
 | Reddit | Yes, Reddit must approve first | Yes | 7 |
 | Pinterest | No, reads only | Yes, reads only | Not needed now |
@@ -1416,7 +1416,18 @@ https://demo.worldofstatecraft.org/connections/services/x/oauth/callback
 
 #### 1. What it gives you
 
-The box reads your LinkedIn profile and publishes posts **on your personal profile**. Work rows: W-0643, W-0641. It cannot post on a LinkedIn company page: the code always posts as the person who signed in.
+The box publishes posts on your personal profile, or on a LinkedIn Page you manage. Work rows: W-0643, W-0641. The guide asks first: "Where do your posts go on LinkedIn?" The two answers need two different apps at LinkedIn.
+
+**For a Page** (read at Microsoft Learn on 2026-12-24):
+
+- The app needs the product "Community Management API". It gives `w_organization_social` and `rw_organization_admin`. List: https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access
+- Request it only with a new app that has no other product. LinkedIn checks the request. What it checks: https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review
+- A super admin of the Page verifies the app: tab "Settings", "Verify", "Generate URL", "Copy URL". Help: https://www.linkedin.com/help/linkedin/answer/a1665329
+- The first tier (Development) gives 500 calls a day for an app and 100 for a person, for 12 months. Then ask for the Standard tier.
+- Until LinkedIn approves the request, the sign-in for a Page does not work. Connect one more account for your profile to post now.
+- Not confirmed: the words on the button beside the product, and the time LinkedIn takes.
+
+Parts 2 to 5 below are for a personal profile.
 
 #### 2. What you need before you start
 
@@ -1470,7 +1481,7 @@ Help: https://learn.microsoft.com/en-us/linkedin/shared/authentication/authoriza
 8. Press "Add and sign in". LinkedIn opens. Sign in with the account of the organization and allow the access.
 9. You come back to the Overview of the organization and read "The account is connected for the organization." Press "Accounts and payments" again to see the account. If the sign-in did not finish, the account shows "Not signed in yet": press "Sign in to the account" under it.
 
-**Attention.** Posts of this account go out on the personal profile of the officer who signs in, not on the page of the organization.
+**Attention.** With the answer "My own profile", posts go out on the personal profile of the officer who signs in. With "A LinkedIn Page", they go out on the Page. The page "Outside posts" says which one, beside the button "Approve".
 
 #### 6. The return address
 
@@ -4373,6 +4384,7 @@ Three entries are repaired with a statement, not with a new function: B10 (Whats
 - Where: `app/Services/Publishing/Platforms/LinkedInAdapter.php:57`.
 - Meets: The post goes out as urn:li:person of the officer who signed in, so on a personal profile. No page says this.
 - Repair: Say it in the LinkedIn text of the organization form and in the setup text, until posting to a company page exists.
+- State: repaired. The guide asks for a Page or a profile, and each post names its destination before the approval.
 
 **B17. The section is named Accounts and payments, but payments are not connected there.**
 - Where: `resources/js/i18n/locales/en/c_orgspace.json:4` (sec_accounts); `resources/js/Pages/Organizations/OrgDetail.vue:808-821`.

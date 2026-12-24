@@ -141,12 +141,18 @@ final class ConnectGuides
     /** Every part of a guide, with an empty value for a part the file leaves out. */
     private static function whole(array $g): array
     {
+        $ask = is_array($g['ask'] ?? null) ? $g['ask'] + ['field' => '', 'prompt' => '', 'options' => []] : null;
+        if ($ask !== null) {
+            $ask['options'] = array_map(fn ($o) => (array) $o + ['value' => '', 'label' => '', 'text' => null, 'need' => [], 'done' => []], array_values((array) $ask['options']));
+        }
+
         return [
             'service' => (string) $g['service'],
+            'ask' => $ask,
             'need' => array_values((array) ($g['need'] ?? [])),
-            'provider_steps' => array_map(fn ($s) => (array) $s + ['text' => '', 'link' => null, 'link_label' => null, 'copy' => null], array_values((array) ($g['provider_steps'] ?? []))),
+            'provider_steps' => array_map(fn ($s) => (array) $s + ['text' => '', 'link' => null, 'link_label' => null, 'copy' => null, 'for' => null], array_values((array) ($g['provider_steps'] ?? []))),
             'fields' => array_map(fn ($f) => (array) $f + ['label' => null, 'where' => null, 'link' => null], (array) ($g['fields'] ?? [])),
-            'choose' => array_map(fn ($c) => (array) $c + ['field' => '', 'action' => '', 'id' => '', 'name' => '', 'prompt' => '', 'fallback_where' => null, 'fallback_link' => null, 'optional' => false, 'only' => null], array_values((array) ($g['choose'] ?? []))),
+            'choose' => array_map(fn ($c) => (array) $c + ['field' => '', 'action' => '', 'id' => '', 'name' => '', 'prompt' => '', 'fallback_where' => null, 'fallback_link' => null, 'optional' => false, 'only' => null, 'for' => null, 'cut' => false, 'names' => null], array_values((array) ($g['choose'] ?? []))),
             'test' => (array) ($g['test'] ?? []) + ['ok' => null, 'errors' => []],
             'done' => array_values((array) ($g['done'] ?? [])),
             'done_links' => array_values((array) ($g['done_links'] ?? [])),
@@ -163,6 +169,10 @@ final class ConnectGuides
 
             return $row;
         }, $rows);
+        if ($g['ask'] !== null) {
+            $g['ask']['prompt'] = Words::of($g['ask']['prompt']);
+            $g['ask']['options'] = array_map(fn ($o) => ['need' => Words::of($o['need']), 'done' => Words::of($o['done'])] + $o, $say($g['ask']['options'], ['label', 'text']));
+        }
         $g['need'] = Words::of($g['need']);
         $g['provider_steps'] = $say($g['provider_steps'], ['text', 'link_label']);
         $g['fields'] = $say($g['fields'], ['label', 'where']);
@@ -192,6 +202,10 @@ final class ConnectGuides
             }
             $g = self::whole($g);
             array_push($out, ...$g['need'], ...$g['done']);
+            foreach ($g['ask']['options'] ?? [] as $o) {
+                array_push($out, $o['label'], $o['text'], ...$o['need'], ...$o['done']);
+            }
+            $out[] = $g['ask']['prompt'] ?? null;
             foreach ([[$g['provider_steps'], ['text', 'link_label']], [$g['fields'], ['label', 'where']], [$g['choose'], ['prompt', 'fallback_where']],
                 [(array) $g['test']['errors'], ['say']], [$g['done_links'], ['text']], [[$g['test']], ['ok']], [[$g['organization']], ['note']]] as [$rows, $keys]) {
                 foreach ($rows as $row) {
@@ -371,7 +385,7 @@ final class ConnectGuides
         if (($g['service'] ?? null) !== $id) {
             $bad[] = 'service must be '.$id;
         }
-        foreach (array_diff(array_keys($g), ['service', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization']) as $k) {
+        foreach (array_diff(array_keys($g), ['service', 'ask', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization']) as $k) {
             $bad[] = 'unknown part '.$k;
         }
         $text = fn ($v) => is_string($v) && trim($v) !== '' && ! str_contains($v, "\u{2014}");
@@ -379,6 +393,24 @@ final class ConnectGuides
         foreach (['need', 'done'] as $part) {
             if (! is_array($g[$part] ?? null) || $g[$part] === [] || array_filter($g[$part], fn ($v) => ! $text($v)) !== []) {
                 $bad[] = $part.' needs at least one text, with no long dash';
+            }
+        }
+        $ways = array_column((array) ($g['ask']['options'] ?? []), 'value');
+        if (isset($g['ask'])) {
+            if (! in_array($g['ask']['field'] ?? null, $fields, true) || ! $text($g['ask']['prompt'] ?? null) || count($ways) < 2 || count(array_unique($ways)) !== count($ways)) {
+                $bad[] = 'ask needs a setting of the service, a question and two or more different options';
+            }
+            foreach ((array) ($g['ask']['options'] ?? []) as $i => $o) {
+                if (! $text($o['label'] ?? null) || array_filter(array_merge([$o['text'] ?? 'x'], $o['need'] ?? [], $o['done'] ?? []), fn ($v) => ! $text($v)) !== []) {
+                    $bad[] = "option $i of ask needs a name, and texts with no long dash";
+                }
+            }
+        }
+        foreach (['provider_steps', 'choose'] as $part) {
+            foreach ((array) ($g[$part] ?? []) as $i => $s) {
+                if (isset($s['for']) && ! in_array($s['for'], $ways, true)) {
+                    $bad[] = "$part $i is for an option that ask does not have";
+                }
             }
         }
         $copies = [];
@@ -400,7 +432,7 @@ final class ConnectGuides
         if ($signIn && ! in_array('redirect_uri', $copies, true)) {
             $bad[] = 'a service with a sign-in needs a provider step that copies redirect_uri';
         }
-        $chosen = array_column((array) ($g['choose'] ?? []), 'field');
+        $chosen = array_merge(array_column((array) ($g['choose'] ?? []), 'field'), isset($g['ask']['field']) ? [$g['ask']['field']] : []);
         foreach ((array) ($g['fields'] ?? []) as $key => $f) {
             if (! in_array($key, $fields, true)) {
                 $bad[] = "the service has no field $key";
@@ -418,6 +450,9 @@ final class ConnectGuides
             }
             if (($c['id'] ?? '') === '' || ($c['name'] ?? '') === '') {
                 $bad[] = "choice $i needs the paths of the id and the name";
+            }
+            if (isset($c['names']) && self::listCall($id, (string) ($c['names']['action'] ?? '')) === null) {
+                $bad[] = "choice $i names no call for the names: ".($c['names']['action'] ?? '');
             }
             if (self::listCall($id, (string) ($c['action'] ?? '')) === null) {
                 $bad[] = "choice $i names no list call of the service: ".($c['action'] ?? '');

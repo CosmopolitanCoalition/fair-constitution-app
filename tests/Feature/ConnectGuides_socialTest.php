@@ -39,7 +39,8 @@ class ConnectGuides_socialTest extends TestCase
     private function texts(array $g): array
     {
         return array_values(array_filter([
-            ...$g['need'], ...array_column($g['provider_steps'], 'text'), ...array_column($g['provider_steps'], 'link_label'),
+            ...$g['need'], $g['ask']['prompt'] ?? null, ...collect($g['ask']['options'] ?? [])->flatMap(fn ($o) => [$o['label'], $o['text'], ...$o['need'], ...$o['done']])->all(),
+            ...array_column($g['provider_steps'], 'text'), ...array_column($g['provider_steps'], 'link_label'),
             ...array_column($g['fields'], 'label'), ...array_column($g['fields'], 'where'),
             ...array_column($g['choose'], 'prompt'), ...array_column($g['choose'], 'fallback_where'),
             $g['test']['ok'], ...array_column($g['test']['errors'], 'say'),
@@ -51,20 +52,20 @@ class ConnectGuides_socialTest extends TestCase
     {
         foreach (self::SERVICES as $id) {
             $g = $this->guide($id);
-            $this->assertSame(self::PARTS, array_keys($g), $id);
+            $this->assertSame(self::PARTS, array_values(array_diff(array_keys($g), ['ask'])), $id); // "ask" is there only for a service used in two ways
             $this->assertSame($id, $g['service']);
             foreach (['need', 'provider_steps', 'fields', 'done', 'done_links'] as $part) {
                 $this->assertNotEmpty($g[$part], "$id.$part");
             }
             foreach ($g['provider_steps'] as $i => $s) {
-                $this->assertSame(['text', 'link', 'link_label', 'copy'], array_keys($s), "$id step $i");
+                $this->assertSame(['text', 'link', 'link_label', 'copy'], array_values(array_diff(array_keys($s), isset($g['ask']) ? ['for'] : [])), "$id step $i");
                 $this->assertSame($s['link'] === null, $s['link_label'] === null, "$id step $i: a link has a button text, and only a link has one.");
             }
             foreach ($g['fields'] as $key => $f) {
                 $this->assertSame(['label', 'where', 'link'], array_keys($f), "$id.$key");
             }
             foreach ($g['choose'] as $c) {
-                $this->assertSame(['field', 'action', 'id', 'name', 'prompt', 'fallback_where', 'fallback_link'], array_values(array_diff(array_keys($c), ['optional', 'only'])), $id);
+                $this->assertSame(['field', 'action', 'id', 'name', 'prompt', 'fallback_where', 'fallback_link'], array_values(array_diff(array_keys($c), ['optional', 'only'], isset($g['ask']) ? ['for', 'cut', 'names'] : [])), $id);
             }
             $this->assertSame(['ok', 'errors'], array_keys($g['test']), $id);
             $this->assertNotEmpty($g['test']['errors'], $id);
@@ -89,7 +90,7 @@ class ConnectGuides_socialTest extends TestCase
             $known = array_column($s['fields'], 'key');
             // A choice that is no setting of the service is there for the next list: the server of a channel.
             $needed = collect($s['actions'])->whereIn('id', array_column($g['choose'], 'action'))->flatMap(fn ($a) => array_column($a['params'], 'key'))->all();
-            $named = array_diff(array_merge(array_diff(array_keys($g['fields']), ['secret']), array_column($g['choose'], 'field')), array_diff($needed, $known));
+            $named = array_diff(array_merge(array_diff(array_keys($g['fields']), ['secret']), array_column($g['choose'], 'field'), isset($g['ask']) ? [$g['ask']['field']] : []), array_diff($needed, $known));
             $this->assertEqualsCanonicalizing($known, $named, "$id: each value of the service is brought back or chosen, one time.");
             $this->assertSame($s['secret'] !== null, isset($g['fields']['secret']), "$id.secret");
             foreach ($g['choose'] as $c) {

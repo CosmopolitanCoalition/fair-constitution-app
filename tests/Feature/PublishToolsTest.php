@@ -533,14 +533,29 @@ class PublishToolsTest extends TestCase
         $this->assertNull($said['denied']);
         $lines = explode("\n", (string) $said['text']);
         $this->assertCount(2, $lines);
-        $this->assertSame('- Your X post "Second post" is a draft for Wed 2 Jan 2030 at 09:00 (UTC) and needs your approval.', $lines[0]);
-        $this->assertSame('- Your Mastodon post "First post" is a draft with no time yet.', $lines[1]);
+        $this->assertSame('- Your X post "Second post" is a draft for Wed 2 Jan 2030 at 09:00 (UTC) and needs your approval. This goes out on the X account that Ann signed in with. Test the account one time to see its name here.', $lines[0]);
+        $this->assertSame('- Your Mastodon post "First post" is a draft with no time yet. This goes out on the Mastodon account that Ann signed in with. Test the account one time to see its name here.', $lines[1]);
         $this->assertSame(0, $this->cards($ann));
         $this->assertSame(2, DB::table('outside_posts')->where('state', 'draft')->count());
         $this->nothingSent();
     }
 
     // ── What is refused ──────────────────────────────────────────────────────────────────────
+
+    public function test_the_voice_says_that_a_linkedin_post_goes_to_a_profile_or_to_a_page(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->connect($ann, 'linkedin');
+        $this->draft($ann, 'linkedin', 'Hello');
+        $this->assertStringContainsString('This goes out on the personal profile of Ann, not on a Page.', (string) $this->says($ann, 'What is in my post queue')['text']);
+
+        DB::table('user_integrations')->where('provider', 'linkedin')->update(['config' => json_encode(['post_as' => 'page', 'page_id' => '42', '_names' => ['page_id' => 'River Choir']])]);
+        $this->assertStringContainsString('This goes out on the LinkedIn Page River Choir.', (string) $this->says($ann, 'What is in my post queue')['text']);
+        // The card that sets the time says it too.
+        $said = $this->ask($ann, 'ptl_schedule', ['platform' => 'LinkedIn', 'time' => '2030-01-02 09:00']);
+        $this->assertStringContainsString('goes_to: This goes out on the LinkedIn Page River Choir.', (string) $said['approval']['detail']);
+        $this->nothingSent();
+    }
 
     public function test_a_project_or_a_post_of_another_person_is_not_found(): void
     {

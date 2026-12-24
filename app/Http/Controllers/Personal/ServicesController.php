@@ -205,7 +205,7 @@ class ServicesController extends Controller
         abort_unless(Integrations::validKey($provider), 404);
         $p = Integrations::provider($provider);
         $uid = (string) $request->user()->id;
-        $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'draft' => 'nullable|boolean', 'secret_value' => 'nullable|string|max:8000']);
+        $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'names' => 'nullable|array|max:12', 'names.*' => 'nullable|string|max:300', 'draft' => 'nullable|boolean', 'secret_value' => 'nullable|string|max:8000']);
         if (! empty($d['draft'])) {
             // A further account of a service starts as an empty card with its name. The person fills it in next.
             abort_if(DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists(), 422, __('Use a different short name.'));
@@ -240,7 +240,18 @@ class ServicesController extends Controller
         $now = now();
         $old = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->value('config');
         // Keys the node set itself (they start with "_", for example the stored account tokens) stay when settings are saved.
-        $config += array_filter(json_decode((string) $old, true) ?: [], fn ($k) => str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+        $before = json_decode((string) $old, true) ?: [];
+        $config += array_filter($before, fn ($k) => str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+        // The name of a chosen thing (the Page), so a post can say where it goes.
+        $config['_names'] = OrgAccounts::chosenNames($config, $before, $d['names'] ?? []);
+        if ($config['_names'] === []) {
+            unset($config['_names']);
+        }
+        if (isset($p['oauth']['modes']) && $before !== [] && \App\Services\Integrations\OAuthAccounts::mode($provider, $config) !== \App\Services\Integrations\OAuthAccounts::mode($provider, $before)) {
+            // Another way to use the account (a Page in place of a profile) asks for other permissions, so the old sign-in ends.
+            app(\App\Services\Integrations\OAuthAccounts::class)->forget($uid, $before);
+            unset($config['_token_id'], $config['_account'], $config['_account_id']);
+        }
         if (isset($d['label']) && trim($d['label']) !== '') {
             $config['_label'] = trim($d['label']);
         }

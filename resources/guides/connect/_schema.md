@@ -16,6 +16,7 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 | Part | What it is |
 |---|---|
 | `service` | The service id. It is the same as the file name. |
+| `ask` | Only for a service that is used in two ways. The first question. See below. |
 | `need` | A list of texts. What the person must have before the start. |
 | `provider_steps` | A list of steps at the provider, in order. |
 | `fields` | One entry for each value the person brings back. The key is the field key of the connector, or `secret` for its key. |
@@ -24,6 +25,16 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 | `done` | A list of texts. What the person can do now. |
 | `done_links` | A list of links in this app. |
 | `organization` | `offered`: true or false. `note`: what is different for an organization, or null. |
+
+### The first question (`ask`)
+
+`{ "field": "post_as", "prompt": "...", "options": [{ "value": "page", "label": "...", "text": "...", "need": [...], "done": [...] }] }`
+
+- Use it when the answer changes the app or the permissions. `linkedin.json` is the example.
+- `field` is a setting of the service. The values are the ways in `oauth.modes` of the connector file. The first option is the way with no `modes` entry.
+- `need` and `done` of the option stand before the common texts.
+- A provider step or a choice with `"for": "page"` shows only for that answer.
+- Another answer later means another app. The guide then asks for the values and the sign-in again.
 
 ### A provider step
 
@@ -51,6 +62,7 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 
 - `field` is the setting that keeps the chosen id. A field that is no setting is kept for the next choices only. Example: the server of a Discord channel.
 - `action` is a GET action of the connector file. An action marked `internal` is refused. The built-in services have these actions: `texts` has `my_numbers`, `cloudflare` has `my_domains`, `home_assistant` has `players`.
+- `names` reads the name of each thing with one more call, for a list that holds only numbers: `{ "action": "page", "param": "page_id", "name": "localizedName" }`. `cut` keeps the part after the last colon. `a|b` in `id` reads the first path that is there.
 - `id` and `name` are paths in the answer of the service. Points separate the parts. `*` walks a list. Example: `data.*.id`. For a list at the top, use `*.id`.
 - A parameter of the action is filled from the settings and from the choices before it, by the same key.
 - `fallback_where` says where the provider shows the id. The person can type it there when the list does not work.

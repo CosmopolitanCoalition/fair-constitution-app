@@ -21,6 +21,9 @@ final class ConnectGuideDesk
     /** What a page asks when a provider gives many things. */
     private const MOST = 200;
 
+    /** The most names read one by one, for a provider whose list holds only numbers (LinkedIn). */
+    private const NAMED = 20;
+
     public function __construct(private readonly Integrations $integrations, private readonly OrgAccounts $accounts) {}
 
     /**
@@ -94,10 +97,10 @@ final class ConnectGuideDesk
         $names = collect($p['fields'] ?? [])->keyBy('key');
         $fields = [];
         $choose = $this->shownChoices($g, $names->keys()->all());
-        $picked = array_column($choose, 'field');
+        $picked = array_merge(array_column($choose, 'field'), $g['ask'] === null ? [] : [$g['ask']['field']]);
         foreach ($names as $key => $f) {
             if (in_array($key, $picked, true) && empty($f['required'])) {
-                continue; // the choose step asks for it, by name
+                continue; // the choose step asks for it, by name, or the first question asks for it
             }
             $fields[] = self::field((string) $key, $g['fields'][$key] ?? [], (string) ($f['label'] ?? $key), (bool) ($f['required'] ?? false))
                 + ['value' => (string) ($have['config'][$key] ?? ''), 'placeholder' => $f['placeholder'] ?? null, 'secret' => false, 'kept' => false];
@@ -110,9 +113,11 @@ final class ConnectGuideDesk
         return [
             'service' => $service, 'name' => (string) $p['name'], 'does' => (string) ($p['does'] ?? ''), 'file' => $file,
             'note' => $have['copy_user'] === null ? ($g['organization']['note'] ?? OrgAccounts::noteOf($service)) : null,
+            // The first question of a service that can be used in two ways. The page keeps the steps of the answer.
+            'ask' => $g['ask'] === null ? null : $g['ask'] + ['value' => OAuthAccounts::mode($service, $have['config']) ?? (string) ($g['ask']['options'][0]['value'] ?? '')],
             'need' => $g['need'],
             'provider_steps' => array_map(fn ($s) => [
-                'text' => $s['text'], 'link' => $s['link'], 'link_label' => $s['link_label'], 'copies' => $s['copy'] !== null,
+                'text' => $s['text'], 'link' => $s['link'], 'link_label' => $s['link_label'], 'copies' => $s['copy'] !== null, 'for' => $s['for'] ?? null,
                 'copy' => in_array($s['copy'], ConnectGuides::COPY, true) ? $copy[$s['copy']] : $s['copy'],
             ], $g['provider_steps']),
             'fields' => $fields,
@@ -144,7 +149,7 @@ final class ConnectGuideDesk
             }
             $needs = array_map(fn ($p) => (string) $p['key'], ConnectGuides::listCall((string) $g['service'], (string) $c['action'])['params'] ?? []);
             array_push($needed, ...$needs);
-            array_unshift($out, ['at' => $i, 'field' => $c['field'], 'prompt' => $c['prompt'], 'fallback_where' => $c['fallback_where'], 'fallback_link' => $c['fallback_link'], 'optional' => (bool) $c['optional'], 'needs' => $needs]);
+            array_unshift($out, ['at' => $i, 'field' => $c['field'], 'prompt' => $c['prompt'], 'fallback_where' => $c['fallback_where'], 'fallback_link' => $c['fallback_link'], 'optional' => (bool) $c['optional'], 'for' => $c['for'], 'needs' => $needs]);
         }
 
         return $out;
@@ -166,7 +171,7 @@ final class ConnectGuideDesk
             }
         }
 
-        return ['service' => $offer['id'], 'need' => [], 'provider_steps' => $steps, 'fields' => [], 'choose' => [], 'test' => ['ok' => null, 'errors' => []],
+        return ['service' => $offer['id'], 'ask' => null, 'need' => [], 'provider_steps' => $steps, 'fields' => [], 'choose' => [], 'test' => ['ok' => null, 'errors' => []],
             'done' => [], 'done_links' => [], 'organization' => ['offered' => true, 'note' => null]];
     }
 
@@ -243,6 +248,41 @@ final class ConnectGuideDesk
             return ['ok' => false, 'items' => [], 'message' => __('The service answered with :status.', ['status' => $r->status()]), 'said' => $said, 'fix' => ConnectGuides::fix($g, $said, $r->status())];
         }
 
-        return ['ok' => true, 'items' => ConnectGuides::pick($r->json(), (string) $choice['id'], (string) $choice['name'], (string) ($action['starts'] ?? ''), self::MOST, $choice['only']), 'message' => null];
+        $items = [];
+        // A provider can write the same id under one of two names. "a|b" reads the first that is there.
+        foreach (explode('|', (string) $choice['id']) as $path) {
+            $items = $items !== [] ? $items : ConnectGuides::pick($r->json(), $path, (string) $choice['name'], (string) ($action['starts'] ?? ''), self::MOST, $choice['only']);
+        }
+        if ($choice['cut']) {
+            // "urn:li:organization:123" is the number 123.
+            $short = fn (string $v) => substr($v, (int) strrpos(':'.$v, ':'));
+            $items = array_map(fn ($i) => ['id' => $short($i['id']), 'name' => $short($i['name'])], $items);
+        }
+
+        return ['ok' => true, 'items' => $choice['names'] === null ? $items : $this->named($g, $choice['names'], $items, $config, $client), 'message' => null];
+    }
+
+    /**
+     * The names of things whose list holds only numbers, one call for each. It stops at the first refusal, and a
+     * thing with no name keeps its number.
+     *
+     * @param  array{action: string, param: string, name: string}  $names
+     * @param  list<array{id: string, name: string}>  $items
+     * @return list<array{id: string, name: string}>
+     */
+    private function named(array $g, array $names, array $items, array $config, PendingRequest $client): array
+    {
+        $service = ['actions' => [['id' => $names['action']] + (array) ConnectGuides::listCall((string) $g['service'], $names['action'])]];
+        foreach (array_slice($items, 0, self::NAMED, true) as $at => $item) {
+            $call = ConnectorTemplates::call($service, $names['action'], $config, [$names['param'] => $item['id']]);
+            $r = is_array($call) ? rescue(fn () => ConnectorTemplates::send($client, $call), null, false) : null;
+            if ($r === null || ! $r->successful()) {
+                break;
+            }
+            $name = $r->json($names['name']);
+            $items[$at]['name'] = is_string($name) && trim($name) !== '' ? mb_substr(trim($name), 0, 200) : $item['name'];
+        }
+
+        return $items;
     }
 }

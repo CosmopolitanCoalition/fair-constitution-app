@@ -19,7 +19,7 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
-import { choiceBody, choicesUrl, forgetPlace, guideSteps, guideUrls, keepDraft, keepPlace, keptDraft, keptPlace, missing, openChoices, resumeAt, saveBody, stepDone, stepWaits } from '@/lib/connectGuide.js';
+import { answered, choiceBody, choicesUrl, forgetPlace, guideSteps, guideUrls, keepDraft, keepPlace, keptDraft, keptPlace, missing, openChoices, resumeAt, saveBody, stepDone, stepWaits } from '@/lib/connectGuide.js';
 import '../../../css/cga/box-space.css';
 
 const props = defineProps({
@@ -31,24 +31,28 @@ const props = defineProps({
 });
 const { t, te } = useI18n({ useScope: 'global' });
 const page = usePage();
-const name = computed(() => props.guide.name);
-const isOrg = props.guide.owner.type === 'organization';
+const kept = keptPlace(props.guide);
+const picks = reactive({ ...kept.picks }); // the choices a later list needs (the server of a channel), and an answer that is not saved yet
+const pickNames = {}; // their names, for the name of the thing that is saved
+/** The guide for the answer the person gave to its first question. */
+const g = computed(() => answered(props.guide, picks));
+const name = computed(() => g.value.name);
+const isOrg = g.value.owner.type === 'organization';
 
 const able = computed(() => props.owners.filter((o) => o.available));
 const owner = ref('');
-const steps = computed(() => guideSteps(props.guide, able.value.length));
-const kept = keptPlace(props.guide);
-const picks = reactive({ ...kept.picks }); // the choices a later list needs (the server of a channel)
+const steps = computed(() => guideSteps(g.value, able.value.length));
 const ticks = ref(kept.ticks);
 const asked = typeof window === 'undefined' ? '' : new URLSearchParams(window.location?.search || '').get('at') || '';
-const signInFix = props.guide.sign_in_fix || '';
-const refused = ref(!!props.guide.sign_in_failed); // the sign-in the person just came back from did not work
-const at = ref(resumeAt(steps.value, props.guide, { asked: refused.value ? 'sign_in' : asked, kept: kept.step, ticks: ticks.value }));
+const signInFix = g.value.sign_in_fix || '';
+const refused = ref(!!g.value.sign_in_failed); // the sign-in the person just came back from did not work
+const at = ref(resumeAt(steps.value, g.value, { asked: refused.value ? 'sign_in' : asked, kept: kept.step, ticks: ticks.value }));
 const step = computed(() => steps.value[Math.min(at.value, steps.value.length - 1)]);
-const waits = computed(() => stepWaits(step.value, props.guide));
-const bar = computed(() => steps.value.map((s) => ({ label: s.kind === 'choose' ? s.choice.prompt : t(`c_connectguide.s_${s.kind}`, { name: name.value }), done: stepDone(s, props.guide, ticks.value) })));
+const waits = computed(() => stepWaits(step.value, g.value));
+const bar = computed(() => steps.value.map((s) => ({ label: s.kind === 'choose' ? s.choice.prompt : t(`c_connectguide.s_${s.kind}`, { name: name.value }), done: stepDone(s, g.value, ticks.value) })));
 const title = computed(() => {
     if (step.value.kind === 'choose') return step.value.choice.prompt;
+    if (step.value.kind === 'ask') return g.value.ask.prompt;
     if (step.value.kind === 'done' && waits.value) return t('c_connectguide.h_done_not', { name: name.value });
     return t(`c_connectguide.h_${step.value.kind}`, { name: name.value });
 });
@@ -68,9 +72,20 @@ async function go(i) {
     heading.value?.focus?.();
 }
 const goTo = (id) => go(steps.value.findIndex((s) => s.id === id || s.kind === id));
-const remember = () => keepPlace(props.guide, step.value.id, ticks.value, picks);
+const remember = () => keepPlace(g.value, step.value.id, ticks.value, picks);
 function tick(id = step.value.id) { if (!ticks.value.includes(id)) ticks.value = [...ticks.value, id]; }
 function next() { tick(); go(at.value + 1); }
+
+/* ---- The first question. Another answer than the saved one needs another app, so the values start empty. */
+const answerTo = ref(picks[props.guide.ask?.field] || (props.guide.saved ? props.guide.ask?.value : '') || '');
+function useAnswer() {
+    picks[props.guide.ask.field] = answerTo.value;
+    if (g.value.moved) {
+        ticks.value = ticks.value.filter((id) => id === 'owner');
+        for (const f of g.value.fields) values[f.key] = '';
+    }
+    next();
+}
 
 /* ---- Calls. */
 async function call(path, method, data) {
@@ -85,27 +100,28 @@ async function run(action) {
 }
 const reload = () => new Promise((ok) => router.reload({ only: ['guide', 'provider', 'secrets', 'account', 'owners'], onFinish: ok }));
 /** A new account of an organization has an id now. The address of the page names it, so a reload finds it. */
-const openAccount = (id) => new Promise((ok) => router.visit(`/connections/services/${props.guide.service}/setup?owner=organization&id=${props.guide.owner.id}&account=${id}`,
+const openAccount = (id) => new Promise((ok) => router.visit(`/connections/services/${g.value.service}/setup?owner=organization&id=${g.value.owner.id}&account=${id}`,
     { replace: true, preserveState: true, preserveScroll: true, onFinish: ok }));
 
 /* ---- The values. */
-const draft = keptDraft(props.guide);
-const values = reactive(Object.fromEntries(props.guide.fields.map((f) => [f.key, f.secret ? '' : (draft[f.key] ?? f.value ?? '')])));
-const accountName = ref(draft._name ?? props.guide.account?.name ?? (isOrg ? name.value : ''));
+const draft = keptDraft(g.value);
+const values = reactive(Object.fromEntries(g.value.fields.map((f) => [f.key, f.secret ? '' : (draft[f.key] ?? f.value ?? '')])));
+const accountName = ref(draft._name ?? g.value.account?.name ?? (isOrg ? name.value : ''));
 const lacks = ref([]);
-watch([values, accountName], () => keepDraft(props.guide, { ...values, _name: accountName.value }));
-const hint = (f) => f.where || (te(`c_personal.srp_${props.guide.service}_f_${f.key}`) ? t(`c_personal.srp_${props.guide.service}_f_${f.key}`) : t('c_connectguide.where_none', { name: name.value }));
+watch([values, accountName], () => keepDraft(g.value, { ...values, _name: accountName.value }));
+const hint = (f) => f.where || (te(`c_personal.srp_${g.value.service}_f_${f.key}`) ? t(`c_personal.srp_${g.value.service}_f_${f.key}`) : t('c_connectguide.where_none', { name: name.value }));
 const nameLacks = computed(() => lacks.value.includes('_name'));
 const save = () => {
-    lacks.value = [...(isOrg && !accountName.value.trim() ? ['_name'] : []), ...missing(props.guide, values)];
+    lacks.value = [...(isOrg && !accountName.value.trim() ? ['_name'] : []), ...missing(g.value, values)];
     if (lacks.value.length) { nextTick(() => heading.value?.closest?.('.cg-step')?.querySelector('[aria-invalid="true"]')?.focus()); return; }
     run(async () => {
-        const urls = guideUrls(props.guide), before = props.guide;
-        const j = await call(urls.save, urls.method, saveBody(props.guide, values, accountName.value));
+        const urls = guideUrls(g.value), before = g.value;
+        const j = await call(urls.save, urls.method, saveBody(g.value, values, accountName.value));
         if ('secret' in values) values.secret = '';
         await nextTick(); // the box is empty and its draft is written; now the draft goes
         forgetPlace(before);
         await (isOrg && !before.account ? openAccount(j.id) : reload());
+        if (before.ask) delete picks[before.ask.field]; // it is saved now
         tick('need'); tick('provider');
         await go(steps.value.findIndex((s) => s.id === 'values') + 1);
         notice.value = j.sign_in ? t('c_connectguide.saved_sign_in') : t('c_connectguide.saved');
@@ -113,8 +129,8 @@ const save = () => {
 };
 
 /* ---- What an organization allows. */
-const uses = ref([...(props.guide.uses?.on || [])]);
-const saveUses = () => run(async () => { await call(guideUrls(props.guide).save, 'PATCH', { uses: uses.value }); await reload(); next(); });
+const uses = ref([...(g.value.uses?.on || [])]);
+const saveUses = () => run(async () => { await call(guideUrls(g.value).save, 'PATCH', { uses: uses.value }); await reload(); next(); });
 
 /* ---- One choice from a list the provider gives. */
 const list = reactive({ state: '', items: [], message: '', said: '', fix: '', find: '', other: false });
@@ -124,7 +140,7 @@ async function readList() {
     Object.assign(list, { state: 'loading', items: [], message: '', said: '', fix: '', find: '', other: false });
     picked.value = c.value || picks[c.field] || ''; typed.value = '';
     try {
-        const j = await call(choicesUrl(props.guide, c, picks), 'GET');
+        const j = await call(choicesUrl(g.value, c, picks), 'GET');
         if (step.value.choice !== c) return;
         Object.assign(list, { state: j.ok ? 'ready' : 'failed', items: j.items || [], message: j.message || '', said: j.said || '', fix: j.fix || '' });
         if (!picked.value && list.items.length === 1) picked.value = list.items[0].id;
@@ -141,8 +157,10 @@ const answer = computed(() => typed.value.trim() || picked.value);
 const useChoice = () => run(async () => {
     const c = step.value.choice;
     picks[c.field] = answer.value;
-    const label = list.items.find((i) => i.id === answer.value)?.name || '';
-    if (c.saves) { await call(guideUrls(props.guide).save, isOrg ? 'PATCH' : 'PUT', choiceBody(props.guide, c.field, answer.value, label)); await reload(); }
+    pickNames[c.field] = list.items.find((i) => i.id === answer.value)?.name || '';
+    // The channel "news" of the server "Choir" is kept as "Choir, news".
+    const label = pickNames[c.field] && [...(c.needs || []).map((k) => pickNames[k]), pickNames[c.field]].filter(Boolean).join(', ');
+    if (c.saves) { await call(guideUrls(g.value).save, isOrg ? 'PATCH' : 'PUT', choiceBody(g.value, c.field, answer.value, label)); await reload(); }
     next();
 });
 
@@ -150,27 +168,27 @@ const useChoice = () => run(async () => {
 const result = ref(null);
 const test = () => run(async () => {
     result.value = null;
-    result.value = await call(guideUrls(props.guide).test, 'POST', {});
+    result.value = await call(guideUrls(g.value).test, 'POST', {});
     if (result.value.ok) { tick('test'); remember(); }
     if (!isOrg) await reload();
 });
-const notChosen = computed(() => openChoices(props.guide));
+const notChosen = computed(() => openChoices(g.value));
 
 function enter() {
     result.value = null;
     if (step.value.kind === 'choose' && !waits.value) readList();
 }
 const ownerHere = computed(() => able.value.find((o) => `${o.type}:${o.id || ''}` === owner.value && !o.href));
-const signInFailed = computed(() => flash.value !== '' && (refused.value || !props.guide.signed_in));
+const signInFailed = computed(() => flash.value !== '' && (refused.value || !g.value.signed_in));
 onMounted(enter);
 </script>
 
 <template>
     <div class="cg">
-        <p v-if="isOrg" class="cg-owner"><Icon name="building" size="sm" />{{ t('c_connectguide.for_owner', { name: guide.owner.label }) }}</p>
+        <p v-if="isOrg" class="cg-owner"><Icon name="building" size="sm" />{{ t('c_connectguide.for_owner', { name: g.owner.label }) }}</p>
         <div v-if="flash" class="wz-msg" :class="signInFailed ? 'wz-msg--bad' : 'wz-msg--ok'" role="status">
             <Icon :name="signInFailed ? 'alert-triangle' : 'check'" size="sm" />
-            <div class="wz-msg-body"><p>{{ flash }}</p><p v-if="signInFailed && guide.saved"><strong>{{ t('c_connectguide.fix') }}</strong> {{ signInFix || t('c_connectguide.sign_in_failed_do') }}</p></div>
+            <div class="wz-msg-body"><p>{{ flash }}</p><p v-if="signInFailed && g.saved"><strong>{{ t('c_connectguide.fix') }}</strong> {{ signInFix || t('c_connectguide.sign_in_failed_do') }}</p></div>
         </div>
         <div class="wz-layout">
             <WizardSteps :steps="bar" :at="at" :label="t('c_connectguide.steps_label', { name })" @go="go" />
@@ -190,17 +208,26 @@ onMounted(enter);
                     <div class="wz-actions"><Btn variant="primary" :disabled="!ownerHere" @click="next">{{ t('c_connectguide.next') }}</Btn></div>
                 </template>
 
+                <!-- One question first: its answer decides every step after it. -->
+                <form v-else-if="step.kind === 'ask'" class="wz-form" @submit.prevent="useAnswer">
+                    <fieldset class="cg-choices" aria-labelledby="cg-h">
+                        <label v-for="o in g.ask.options" :key="o.value" class="cg-choice"><input v-model="answerTo" type="radio" name="cg-ask" :value="o.value"><span class="cg-option"><strong>{{ o.label }}</strong><span v-if="o.text">{{ o.text }}</span></span></label>
+                    </fieldset>
+                    <p v-if="props.guide.saved && answerTo && answerTo !== props.guide.ask.value" class="cg-note"><Icon name="info" size="sm" /><span>{{ t('c_connectguide.ask_moved', { name }) }}</span></p>
+                    <div class="wz-actions"><Btn type="submit" variant="primary" :disabled="!answerTo">{{ t('c_connectguide.next') }}</Btn></div>
+                </form>
+
                 <template v-else-if="step.kind === 'need'">
-                    <ul v-if="guide.need.length" class="cg-list"><li v-for="(n, i) in guide.need" :key="i">{{ n }}</li></ul>
+                    <ul v-if="g.need.length" class="cg-list"><li v-for="(n, i) in g.need" :key="i">{{ n }}</li></ul>
                     <p v-else>{{ t('c_connectguide.need_none', { name }) }}</p>
-                    <p v-if="guide.note" class="cg-note"><Icon name="info" size="sm" /><span>{{ guide.note }}</span></p>
+                    <p v-if="g.note" class="cg-note"><Icon name="info" size="sm" /><span>{{ g.note }}</span></p>
                     <div class="wz-actions"><Btn variant="primary" @click="next">{{ t('c_connectguide.next') }}</Btn></div>
                 </template>
 
                 <template v-else-if="step.kind === 'provider'">
                     <p>{{ t('c_connectguide.provider_b') }}</p>
                     <ol class="wz-steps-plain cg-provider">
-                        <li v-for="(s, i) in guide.provider_steps" :key="i">
+                        <li v-for="(s, i) in g.provider_steps" :key="i">
                             <p>{{ s.text }}</p>
                             <a v-if="s.link" class="btn btn--secondary" :href="s.link" target="_blank" rel="noopener noreferrer">{{ s.link_label }}<Icon name="external-link" size="sm" /><span class="visually-hidden">{{ t('c_connectguide.new_tab') }}</span></a>
                             <CopyValue v-if="s.copy" :label="t('c_connectguide.copy_label')" :value="s.copy" />
@@ -216,7 +243,7 @@ onMounted(enter);
                     <Field v-if="isOrg" :label="t('c_connectguide.account_name')" :hint="t('c_connectguide.account_name_where')" :error="nameLacks ? t('c_connectguide.missing') : null" required>
                         <template #control="{ id, invalid, describedBy }"><input :id="id" v-model="accountName" class="field-input" type="text" maxlength="60" autocomplete="off" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></template>
                     </Field>
-                    <div v-for="f in guide.fields" :key="f.key" class="cg-field">
+                    <div v-for="f in g.fields" :key="f.key" class="cg-field">
                         <SecretInput v-if="f.secret" v-model="values.secret" :label="f.label" :required="f.required && !f.kept" :placeholder="f.kept ? t('c_connectguide.key_kept') : ''"
                                      :hint="t('c_connectguide.key_hidden')" :error="lacks.includes(f.key) ? t('c_connectguide.missing') : null" />
                         <Field v-else :label="f.label" :hint="f.required ? null : t('c_connectguide.optional')" :error="lacks.includes(f.key) ? t('c_connectguide.missing') : null" :required="f.required">
@@ -232,18 +259,18 @@ onMounted(enter);
 
                 <form v-else-if="step.kind === 'uses'" class="wz-form" @submit.prevent="saveUses">
                     <fieldset class="cg-choices" aria-labelledby="cg-h">
-                        <CheckboxField v-for="u in guide.uses.offered" :key="u.key" :model-value="uses.includes(u.key)" @update:model-value="(on) => (uses = on ? [...uses, u.key] : uses.filter((x) => x !== u.key))">{{ u.label }}</CheckboxField>
+                        <CheckboxField v-for="u in g.uses.offered" :key="u.key" :model-value="uses.includes(u.key)" @update:model-value="(on) => (uses = on ? [...uses, u.key] : uses.filter((x) => x !== u.key))">{{ u.label }}</CheckboxField>
                     </fieldset>
                     <div class="wz-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_connectguide.save') }}</Btn></div>
                 </form>
 
                 <template v-else-if="step.kind === 'sign_in'">
-                    <p v-if="guide.signed_in" class="cg-note"><Icon name="check" size="sm" /><span>{{ t('c_connectguide.signed_in') }}</span></p>
+                    <p v-if="g.signed_in" class="cg-note"><Icon name="check" size="sm" /><span>{{ t('c_connectguide.signed_in') }}</span></p>
                     <p>{{ t('c_connectguide.sign_in_b', { name }) }}</p>
                     <p class="cg-note"><Icon name="info" size="sm" /><span>{{ t('c_connectguide.sign_in_error', { name }) }}</span></p>
                     <div class="wz-actions">
-                        <a class="btn" :class="guide.signed_in ? 'btn--secondary' : 'btn--primary'" :href="guideUrls(guide).signIn">{{ t('c_connectguide.sign_in_do', { name }) }}</a>
-                        <Btn v-if="guide.signed_in" variant="primary" @click="next">{{ t('c_connectguide.next') }}</Btn>
+                        <a class="btn" :class="g.signed_in ? 'btn--secondary' : 'btn--primary'" :href="guideUrls(g).signIn">{{ t('c_connectguide.sign_in_do', { name }) }}</a>
+                        <Btn v-if="g.signed_in" variant="primary" @click="next">{{ t('c_connectguide.next') }}</Btn>
                         <Btn variant="ghost" @click="goTo('values')">{{ t('c_connectguide.go_values') }}</Btn>
                     </div>
                 </template>
@@ -259,7 +286,7 @@ onMounted(enter);
                             <p v-if="list.fix"><strong>{{ t('c_connectguide.fix') }}</strong> {{ list.fix }}</p>
                         </div>
                     </div>
-                    <p v-else-if="!list.items.length" role="status">{{ t('c_connectguide.list_empty', { name }) }} {{ t(guide.sign_in ? 'c_connectguide.list_empty_sign_in' : 'c_connectguide.list_empty_type') }}</p>
+                    <p v-else-if="!list.items.length" role="status">{{ t('c_connectguide.list_empty', { name }) }} {{ t(g.sign_in ? 'c_connectguide.list_empty_sign_in' : 'c_connectguide.list_empty_type') }}</p>
                     <template v-else>
                         <Field v-if="list.items.length > 10" :label="t('c_connectguide.find')"><template #control="{ id }"><input :id="id" v-model="list.find" class="field-input" type="search" autocomplete="off"></template></Field>
                         <fieldset class="cg-choices" aria-labelledby="cg-h">
@@ -277,7 +304,7 @@ onMounted(enter);
                     <div class="wz-actions">
                         <Btn type="submit" variant="primary" :disabled="busy || !answer">{{ t('c_connectguide.use_choice') }}</Btn>
                         <Btn v-if="list.state !== 'loading'" variant="secondary" :disabled="busy" @click="readList">{{ t('c_connectguide.read_again') }}</Btn>
-                        <Btn v-if="guide.sign_in && list.state !== 'loading' && !list.items.length" variant="secondary" :disabled="busy" @click="goTo('sign_in')">{{ t('c_connectguide.go_sign_in') }}</Btn>
+                        <Btn v-if="g.sign_in && list.state !== 'loading' && !list.items.length" variant="secondary" :disabled="busy" @click="goTo('sign_in')">{{ t('c_connectguide.go_sign_in') }}</Btn>
                         <Btn variant="ghost" :disabled="busy" @click="next">{{ t('c_connectguide.choose_later') }}</Btn>
                     </div>
                 </form>
@@ -292,7 +319,7 @@ onMounted(enter);
                         <p v-if="busy">{{ t('c_connectguide.testing') }}</p>
                         <div v-else-if="result" class="wz-msg" :class="result.ok ? 'wz-msg--ok' : 'wz-msg--bad'">
                             <Icon :name="result.ok ? 'check' : 'alert-triangle'" size="sm" />
-                            <div v-if="result.ok" class="wz-msg-body"><p>{{ result.reason === 'no_test' ? result.message : guide.test_ok || t('c_connectguide.test_ok', { name }) }}</p></div>
+                            <div v-if="result.ok" class="wz-msg-body"><p>{{ result.reason === 'no_test' ? result.message : g.test_ok || t('c_connectguide.test_ok', { name }) }}</p></div>
                             <div v-else class="wz-msg-body">
                                 <p>{{ t('c_connectguide.test_failed') }} {{ result.message }}</p>
                                 <p v-if="result.said">{{ t('c_connectguide.said', { name, said: result.said }) }}</p>
@@ -302,7 +329,7 @@ onMounted(enter);
                     </div>
                     <div class="wz-actions">
                         <Btn :variant="result?.ok ? 'secondary' : 'primary'" :disabled="busy" @click="test">{{ t('c_connectguide.test_do') }}</Btn>
-                        <Btn v-if="result && !result.ok && guide.sign_in" variant="secondary" :disabled="busy" @click="goTo('sign_in')">{{ t('c_connectguide.go_sign_in') }}</Btn>
+                        <Btn v-if="result && !result.ok && g.sign_in" variant="secondary" :disabled="busy" @click="goTo('sign_in')">{{ t('c_connectguide.go_sign_in') }}</Btn>
                         <Btn v-if="result && !result.ok" variant="secondary" :disabled="busy" @click="goTo('values')">{{ t('c_connectguide.go_values') }}</Btn>
                         <Btn :variant="result?.ok ? 'primary' : 'ghost'" :disabled="busy" @click="go(at + 1)">{{ t('c_connectguide.next') }}</Btn>
                     </div>
@@ -313,15 +340,15 @@ onMounted(enter);
                         <Icon name="alert-triangle" size="sm" />
                         <div class="wz-msg-body"><p>{{ t('c_connectguide.open_choice', { what: c.prompt }) }}</p><Btn variant="secondary" size="sm" @click="goTo(`choose-${c.at}`)">{{ t('c_connectguide.go_choose') }}</Btn></div>
                     </div>
-                    <template v-if="guide.done.length">
+                    <template v-if="g.done.length">
                         <p>{{ t('c_connectguide.done_b') }}</p>
-                        <ul class="cg-list"><li v-for="(d, i) in guide.done" :key="i">{{ d }}</li></ul>
+                        <ul class="cg-list"><li v-for="(d, i) in g.done" :key="i">{{ d }}</li></ul>
                     </template>
-                    <p v-else>{{ guide.does }}</p>
+                    <p v-else>{{ g.does }}</p>
                     <div class="wz-actions">
                         <a v-if="back" class="btn btn--primary" :href="back">{{ t('c_connectguide.back_guide') }}</a>
-                        <a v-for="l in guide.done_links" :key="l.href" class="btn btn--secondary" :href="l.href">{{ l.text }}</a>
-                        <a v-if="isOrg" class="btn btn--secondary" :href="`/organizations/${guide.owner.id}?section=accounts`">{{ t('c_connectguide.to_accounts') }}</a>
+                        <a v-for="l in g.done_links" :key="l.href" class="btn btn--secondary" :href="l.href">{{ l.text }}</a>
+                        <a v-if="isOrg" class="btn btn--secondary" :href="`/organizations/${g.owner.id}?section=accounts`">{{ t('c_connectguide.to_accounts') }}</a>
                         <a v-else class="btn btn--secondary" href="/keys">{{ t('c_connectguide.to_keys') }}</a>
                     </div>
                 </template>
@@ -349,6 +376,7 @@ onMounted(enter);
 .cg-choices { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: var(--space-2); }
 .cg-choice { display: flex; gap: var(--space-3); align-items: center; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); cursor: pointer; overflow-wrap: anywhere; }
 .cg-choice:has(input:checked) { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
+.cg-option { display: grid; gap: var(--space-1); min-inline-size: 0; }
 .cg-other > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
 :deep(.btn), :deep(.field-input) { min-block-size: var(--frame-target, 2.75rem); }
 :deep(.field-input) { inline-size: 100%; font-size: var(--text-lg); }

@@ -3,6 +3,7 @@
    One guide serves a person and an organization (App\Services\Integrations\ConnectGuideDesk). It is a
    row of full steps with one thing in each:
      owner      who will own it (only when there is a choice)
+     ask        the one question that decides the steps after it (LinkedIn: the own profile, or a Page)
      need       what the person must have
      provider   the numbered steps at the provider
      values     the values the person brings back; saving happens here
@@ -15,11 +16,29 @@
    The place is kept by its id, so the person comes back to the same step after the sign-in or on
    another day. No key is ever kept. */
 
+/**
+ * The guide for one answer to its first question. A step, a choice or a text that is for another answer goes.
+ * Another answer than the saved one means another app at the provider: the values and the sign-in start again (`moved`).
+ */
+export function answered(guide, picks = {}) {
+    const q = guide.ask;
+    if (!q) return guide;
+    const option = q.options.find((o) => o.value === (picks[q.field] || q.value)) || q.options[0];
+    const mine = (x) => !x.for || x.for === option.value;
+    const moved = !!guide.saved && option.value !== q.value;
+    return {
+        ...guide, ask: { ...q, answer: option.value },
+        need: [...option.need, ...guide.need], provider_steps: guide.provider_steps.filter(mine), choose: guide.choose.filter(mine), done: [...option.done, ...guide.done],
+        ...(moved ? { moved, saved: false, signed_in: false, tested: false, fields: guide.fields.map((f) => ({ ...f, value: '', kept: false })) } : {}),
+    };
+}
+
 /** The steps of this guide, in order. `owners` is the number of owners the person can choose from. */
 export function guideSteps(guide, owners = 0) {
     const org = guide.owner?.type === 'organization';
     return [
-        !org && !guide.saved && owners > 1 && { id: 'owner' },
+        !org && !guide.saved && !guide.moved && owners > 1 && { id: 'owner' },
+        guide.ask && { id: 'ask' },
         (guide.need?.length || guide.note) && { id: 'need' },
         guide.provider_steps?.length && { id: 'provider' },
         (guide.fields?.length || org) && { id: 'values' },
@@ -35,7 +54,7 @@ export function guideSteps(guide, owners = 0) {
 export function stepDone(step, guide, ticks = []) {
     const ticked = ticks.includes(step.id);
     switch (step.kind) {
-        case 'owner': case 'need': case 'provider': return ticked || !!guide.saved;
+        case 'owner': case 'ask': case 'need': case 'provider': return ticked || !!guide.saved;
         case 'values': return !!guide.saved;
         case 'uses': return ticked || (!!guide.saved && !!guide.signed_in);
         case 'sign_in': return !!guide.signed_in;
@@ -65,7 +84,8 @@ export function firstOpen(steps, guide, ticks = []) {
 export function resumeAt(steps, guide, { asked = '', kept = '', ticks = [] } = {}) {
     const place = (id) => steps.findIndex((s) => s.id === id || (id === 'choose' && s.kind === 'choose'));
     const open = (i) => i >= 0 && stepWaits(steps[i], guide) === '';
-    const want = asked === 'choose' && place(asked) < 0 ? 'values' : asked; // a service with nothing to choose has its settings in the values
+    // A service with nothing to choose has its settings in its first question, or else in the values.
+    const want = asked === 'choose' && place(asked) < 0 ? (place('ask') < 0 ? 'values' : 'ask') : asked;
     if (want && open(place(want))) return place(want);
     const at = place(kept);
     if (!kept || !open(at)) return firstOpen(steps, guide, ticks);
@@ -95,9 +115,12 @@ export function forgetPlace(guide) {
     for (const s of [local, tab]) { try { s().removeItem(guideKey(guide)); } catch { /* no store */ } }
 }
 
+/** The answer to the first question, as a setting. */
+const askedBody = (guide) => (guide.ask ? { [guide.ask.field]: guide.ask.answer ?? guide.ask.value } : {});
+
 /** What to send to save the values. A setting the person chooses later keeps the value it has. */
 export function saveBody(guide, values, name = '') {
-    const plain = Object.fromEntries((guide.fields || []).filter((f) => !f.secret).map((f) => [f.key, String(values[f.key] ?? '').trim()]));
+    const plain = { ...askedBody(guide), ...Object.fromEntries((guide.fields || []).filter((f) => !f.secret).map((f) => [f.key, String(values[f.key] ?? '').trim()])) };
     const secret = String(values.secret ?? '').trim();
     if (guide.owner?.type === 'organization') {
         return { ...(guide.account ? {} : { service: guide.service }), name: name.trim(), config: plain, client_secret: secret || null };
@@ -106,12 +129,12 @@ export function saveBody(guide, values, name = '') {
     return { config: { ...chosen, ...plain }, secret_id: guide.secret_id || null, secret_value: secret || null };
 }
 
-/** What to send to keep one choice. The other settings and the key stay. An organization also keeps the name of the thing, for its list of accounts. */
+/** What to send to keep one choice. The other settings and the key stay. The name of the thing is kept too, so a post can say where it goes. */
 export function choiceBody(guide, field, value, name = '') {
     if (guide.owner?.type === 'organization') return { config: { [field]: value }, names: { [field]: name } };
     const now = Object.fromEntries((guide.fields || []).filter((f) => !f.secret).map((f) => [f.key, f.value]));
     const others = Object.fromEntries((guide.choose || []).filter((c) => c.saves && c.value).map((c) => [c.field, c.value]));
-    return { config: { ...now, ...others, [field]: value }, secret_id: guide.secret_id || null };
+    return { config: { ...askedBody(guide), ...now, ...others, [field]: value }, secret_id: guide.secret_id || null, ...(name ? { names: { [field]: name } } : {}) };
 }
 
 /** The fields that are empty and must be filled in. */

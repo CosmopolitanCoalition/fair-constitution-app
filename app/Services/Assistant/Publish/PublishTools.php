@@ -63,7 +63,7 @@ class PublishTools
     private const VALUES = [
         self::DECK => ['project', 'new_project', 'source', 'note_id', 'concept', 'made_by', 'sending'],
         self::DRAFTS => ['project', 'accounts', 'written_by', 'uses', 'sending'],
-        self::SCHEDULE => ['platform', 'post', 'account', 'owner', 'time', 'time_zone', 'post_id', 'sending'],
+        self::SCHEDULE => ['platform', 'post', 'account', 'goes_to', 'owner', 'time', 'time_zone', 'post_id', 'sending'],
         self::QUEUE => [],
     ];
 
@@ -598,6 +598,9 @@ class PublishTools
             $out['post'] = self::snippet((string) ($row->body ?? ''));
             $account = $this->accounts->find((string) $row->owner_type, (string) $row->owner_id, $row->account_kind !== null ? (string) $row->account_kind : null, $row->account_ref !== null ? (string) $row->account_ref : null);
             $out['account'] = $account !== null ? (string) $account['label'] : 'not connected';
+            if ($account !== null) {
+                $out['goes_to'] = (string) $this->posts->goesTo($row, [$account]);
+            }
             $out['owner'] = (string) $row->owner_type === 'user' ? 'you' : $this->orgName((string) $row->owner_id);
             $out['post_id'] = (string) $row->id;
         }
@@ -709,6 +712,7 @@ class PublishTools
         $orgNames = $this->orgNames($rows->where('owner_type', 'organization')->pluck('owner_id')->map(fn ($v) => (string) $v)->unique()->values()->all());
         $lines = [];
         $data = [];
+        $accounts = [];
         foreach ($rows as $r) {
             $mine = (string) $r->owner_type === 'user';
             $whose = $mine ? 'Your '.$this->rules->name((string) $r->platform).' post' : 'The '.$this->rules->name((string) $r->platform).' post of '.($orgNames[(string) $r->owner_id] ?? 'an organization');
@@ -723,7 +727,11 @@ class PublishTools
                 'failed' => 'did not go: '.rtrim((string) ($r->failure ?? 'no reason was kept'), '.'),
                 default => 'is in the queue',
             };
-            $lines[] = '- '.$whose.' "'.self::snippet((string) ($r->body ?? '')).'" '.$what.'.';
+            // Before an approval the person hears where the post goes, in the words of the page.
+            $owner = $r->owner_type.':'.$r->owner_id;
+            $accounts[$owner] ??= $this->accounts->accounts((string) $r->owner_type, (string) $r->owner_id);
+            $goes = $this->posts->goesTo($r, $accounts[$owner]);
+            $lines[] = '- '.$whose.' "'.self::snippet((string) ($r->body ?? '')).'" '.$what.'.'.($goes !== null ? ' '.$goes : '');
             $data[] = ['id' => (string) $r->id, 'platform' => (string) $r->platform, 'state' => (string) $r->state, 'publish_at' => $at?->utc()->format('Y-m-d\TH:i:s\Z')];
         }
         $text = implode("\n", $lines);

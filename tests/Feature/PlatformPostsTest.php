@@ -17,6 +17,7 @@ use App\Services\Publishing\Platforms\LinkedInAdapter;
 use App\Services\Publishing\Platforms\PostFileLinks;
 use App\Services\Publishing\PostAccounts;
 use App\Services\Publishing\PostCredential;
+use App\Services\Publishing\PostDestinations;
 use App\Services\Publishing\PostDraft;
 use App\Services\Publishing\PostResult;
 use App\Services\Publishing\PostSender;
@@ -474,6 +475,98 @@ class PlatformPostsTest extends TestCase
         Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.linkedin.com/rest/posts' && $this->bearer($r, 'tok-old') && $r->hasHeader('X-Restli-Protocol-Version', '2.0.0')
             && $r['author'] === 'urn:li:person:abc123' && $r['commentary'] === LinkedInAdapter::escape('Join us (all welcome)') && $r['content']['media']['id'] === 'urn:li:image:I1');
         $this->assertSame('Join us \\(all welcome\\)', LinkedInAdapter::escape('Join us (all welcome)'));
+    }
+
+    public function test_linkedin_posts_as_the_page_and_every_upload_names_the_page(): void
+    {
+        file_put_contents($this->media.DIRECTORY_SEPARATOR.'two.png', 'second-picture');
+        Http::fake([
+            'https://api.linkedin.com/rest/images?action=initializeUpload' => Http::response(['value' => ['uploadUrl' => 'https://www.linkedin.com/dms-uploads/one', 'image' => 'urn:li:image:I1']]),
+            'https://api.linkedin.com/rest/documents?action=initializeUpload' => Http::response(['value' => ['uploadUrl' => 'https://www.linkedin.com/dms-uploads/doc', 'document' => 'urn:li:document:D1']]),
+            'https://api.linkedin.com/rest/videos?action=initializeUpload' => Http::response(['value' => ['video' => 'urn:li:video:V1', 'uploadToken' => '',
+                'uploadInstructions' => [['uploadUrl' => 'https://www.linkedin.com/dms-uploads/vid', 'firstByte' => 0, 'lastByte' => 999]]]]),
+            'https://api.linkedin.com/rest/videos?action=finalizeUpload' => Http::response('', 200),
+            'https://api.linkedin.com/rest/videos/*' => Http::response(['status' => 'AVAILABLE']),
+            'https://www.linkedin.com/dms-uploads/*' => Http::response('', 201, ['etag' => 'tag-1']),
+            'https://api.linkedin.com/rest/posts' => Http::response('', 201, ['x-restli-id' => 'urn:li:share:10']),
+        ]);
+        foreach ([[], ['photo.png'], ['photo.png', 'two.png'], ['notes.pdf'], ['clip.mp4']] as $names) {
+            $c = new PostCredential('linkedin', 'user', $this->ann->id, $this->ann->id, 'connection', 'linkedin', null, []);
+            if ($names === []) {
+                $c = $this->signedIn('linkedin', ['post_as' => 'page', 'page_id' => '42']);
+                $page = $c;
+            }
+            $result = $this->sender('linkedin')->send($this->postDraft('linkedin', 'Hello', array_map($this->file(...), $names)), $page);
+            $this->assertTrue($result->sent, implode(',', $names).': '.$result->failure);
+            $this->assertSame('https://www.linkedin.com/feed/update/urn:li:share:10', $result->url);
+        }
+        $owners = $authors = [];
+        foreach (Http::recorded() as [$r]) {
+            if (str_ends_with($r->url(), 'initializeUpload')) {
+                $owners[] = $r['initializeUploadRequest']['owner'];
+            } elseif (str_ends_with($r->url(), '/rest/posts')) {
+                $authors[] = $r['author'];
+            }
+        }
+        $this->assertSame(array_fill(0, 5, 'urn:li:organization:42'), $authors);
+        $this->assertSame(array_fill(0, 5, 'urn:li:organization:42'), $owners);
+        Http::assertNotSent(fn (OutRequest $r) => str_contains($r->url(), '/userinfo'));
+    }
+
+    public function test_linkedin_with_no_page_chosen_sends_nothing_and_a_refusal_names_the_reason(): void
+    {
+        Http::fake(['https://api.linkedin.com/rest/posts' => Http::response(['message' => 'Not enough permissions', 'status' => 403], 403)]);
+        $c = $this->signedIn('linkedin', ['post_as' => 'page']);
+        $result = $this->sender('linkedin')->send($this->postDraft('linkedin', 'Hello'), $c);
+        $this->assertFalse($result->sent);
+        $this->assertSame(PostDestinations::NO_LINKEDIN_PAGE, $result->failure);
+        Http::assertNothingSent();
+
+        $c = new PostCredential('linkedin', 'user', $this->ann->id, $this->ann->id, 'connection', 'linkedin', null, ['post_as' => 'page', 'page_id' => '42'] + $c->config);
+        $result = $this->sender('linkedin')->send($this->postDraft('linkedin', 'Hello'), $c);
+        $this->assertFalse($result->sent);
+        $this->assertStringContainsString('must be an admin of the Page', (string) $result->failure);
+        $this->assertNoSecret($result, 'tok-old');
+    }
+
+    public function test_the_sign_in_asks_for_the_page_rights_only_when_the_account_posts_as_a_page(): void
+    {
+        $scopes = fn (array $c) => OAuthAccounts::spec('linkedin', $c + ['client_id' => 'c'])['scopes'];
+        $this->assertSame('openid profile w_member_social', $scopes([]));
+        $this->assertSame('openid profile w_member_social', $scopes(['post_as' => 'profile', 'page_id' => '42']));
+        $this->assertSame('w_organization_social rw_organization_admin', $scopes(['post_as' => 'page']));
+        $this->assertSame('w_organization_social rw_organization_admin', $scopes(['page_id' => '42']));
+    }
+
+    public function test_each_platform_says_where_a_post_goes(): void
+    {
+        $say = fn (string $service, array $config, array $fields = [], string $person = 'Ann') => PostDestinations::say(['service' => $service, 'name' => 'Main', 'config' => $config, 'person' => $person], $fields);
+        foreach ([
+            ['This goes out on the personal profile of Ann Lee, not on a Page.', 'linkedin', ['_account' => 'Ann Lee']],
+            ['This goes out on the personal profile of Ann, not on a Page.', 'linkedin', []],
+            [PostDestinations::NO_LINKEDIN_PAGE, 'linkedin', ['post_as' => 'page']],
+            ['This goes out on the LinkedIn Page River Choir.', 'linkedin', ['page_id' => '42', '_names' => ['page_id' => 'River Choir']]],
+            ['This goes out on the LinkedIn Page with the number 42.', 'linkedin', ['page_id' => '42']],
+            ['This goes out on the Facebook Page River Page.', 'facebook', ['page_id' => '1', '_names' => ['page_id' => 'River Page']]],
+            [PostDestinations::NO_FACEBOOK_PAGE, 'facebook', []],
+            ['This goes out on the Instagram account choir.', 'instagram', ['ig_user_id' => '9', '_names' => ['ig_user_id' => 'choir']]],
+            ['No Instagram account is chosen. This goes out on the first Instagram account that is linked to your Facebook Pages.', 'instagram', []],
+            ['This goes out on the YouTube channel Choir TV.', 'youtube', ['_account' => 'Choir TV']],
+            ['This goes out on the TikTok account Choir.', 'tiktok', ['_account' => 'Choir']],
+            ['This goes out on the X account choir.', 'x', ['_account' => 'choir']],
+            ['This goes out on the Threads account choir.', 'threads', ['_account' => 'choir']],
+            ['This goes out on the Mastodon account choir. The server is social.example.test.', 'mastodon', ['_account' => 'choir', 'base_url' => 'https://social.example.test']],
+            ['This goes out on the Bluesky account choir.example.test.', 'bluesky', ['handle' => 'choir.example.test']],
+            ['This goes out in the Twitch chat of choir.', 'twitch', ['_account' => 'choir']],
+            ['This goes out in the Discord channel Choir, news.', 'discord_bot', ['channel_id' => '7', '_names' => ['channel_id' => 'Choir, news']]],
+            ['This goes out in the one Discord channel of the webhook "Main".', 'discord_hook', []],
+            ['This goes out in the Reddit community that the post names. It names none yet. It uses the Reddit account "Main".', 'reddit', []],
+        ] as [$sentence, $service, $config]) {
+            $this->assertSame($sentence, $say($service, $config), $service);
+        }
+        $this->assertSame('This goes out in the Reddit community r/choirs. It uses the Reddit account ann.', $say('reddit', ['_account' => 'ann'], ['subreddit' => 'r/choirs']));
+        $this->assertSame('This goes out in the Telegram channel or chat @choir.', $say('telegram', [], ['chat' => '@choir']));
+        $this->assertSame('This goes out in the Discord channel with the number 8.', $say('discord_bot', ['channel_id' => '7'], ['channel' => '8']));
     }
 
     public function test_tiktok_sends_a_video_in_pieces_and_waits_for_the_post(): void
