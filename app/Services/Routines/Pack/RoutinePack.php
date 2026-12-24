@@ -163,6 +163,28 @@ class RoutinePack
         return $file;
     }
 
+    /**
+     * The defaults of the placeholders of one template. A default that is a word (the name of a device)
+     * is in the language of the person, the same as the rest of the template. A number or a time stays.
+     *
+     * @return array<string, string>
+     */
+    public static function defaults(string $id): array
+    {
+        return array_map(fn ($v) => is_string($v) && preg_match('/\p{L}/u', $v) === 1 ? self::say($v) : $v, self::TEMPLATES[$id] ?? []);
+    }
+
+    /** @return list<string> the defaults of all templates that are words: text a person reads in the form */
+    public static function defaultTexts(): array
+    {
+        $out = [];
+        foreach (self::TEMPLATES as $defaults) {
+            array_push($out, ...array_filter(array_values($defaults), fn ($v) => is_string($v) && preg_match('/\p{L}/u', $v) === 1));
+        }
+
+        return array_values(array_unique($out));
+    }
+
     private static function say(string $text): string
     {
         $line = $text === '' ? '' : __($text);
@@ -186,6 +208,7 @@ class RoutinePack
                 continue;
             }
             $file = self::worded($file);
+            $defaults = self::defaults($id);
             $out[] = [
                 'id' => $id, 'needs' => isset(self::NEEDS[$id], $open[self::NEEDS[$id]]) ? self::NEEDS[$id] : null,
                 'name' => (string) ($file['name'] ?? $id), 'phrase' => $file['phrase'] ?? null,
@@ -371,7 +394,7 @@ class RoutinePack
         if ($file === null) {
             return null;
         }
-        $fills = self::checkFills(Placeholders::keys($file), $values, self::TEMPLATES[$id]);
+        $fills = self::checkFills(Placeholders::keys($file), $values, self::defaults($id));
         if (is_string($fills)) {
             return $fills;
         }

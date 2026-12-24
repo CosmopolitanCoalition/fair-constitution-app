@@ -57,6 +57,9 @@ final class DataTexts
             array_push($out, ...RoutinePack::texts(json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR)));
         }
 
+        // The default of a placeholder that is a word (the name of a device) is shown first in the form.
+        array_push($out, ...RoutinePack::defaultTexts());
+
         return $out;
     }
 

@@ -54,7 +54,7 @@ class DataTextTest extends TestCase
         $catalogue = $this->catalogue();
         $tables = DataTexts::tables(base_path());
         // Each reader finds its table: a changed file shape must not read as "nothing to translate".
-        foreach (['exercise library' => 250, 'routine templates' => 110, 'router list' => 30, 'install check' => 40, 'powers' => 34, 'bundles' => 50, 'assistant tools' => 250, 'place menu' => 34] as $table => $least) {
+        foreach (['exercise library' => 250, 'routine templates' => 113, 'router list' => 30, 'install check' => 40, 'powers' => 34, 'bundles' => 50, 'assistant tools' => 250, 'place menu' => 34] as $table => $least) {
             $this->assertGreaterThanOrEqual($least, count(array_unique($tables[$table])), $table);
         }
         $this->assertContains('Powers', $tables['place menu']);
@@ -102,6 +102,20 @@ class DataTextTest extends TestCase
         }
         $this->assertSame(['On', 'xx Off'], RoutinePack::worded((array) RoutinePack::file('device_switch'))['steps'][0]['choices']);
         $this->assertSame('Louder', RoutinePack::worded((array) RoutinePack::file('sound_remote'))['steps'][0]['choices'][4], 'Two choices that read the same keep their English.');
+        // The default of a placeholder that is a word (the name of a device) reads in the same language, in
+        // the form and in a routine made with no value. A time and a number stay as they are.
+        $this->assertSame(['device' => 'xx front door'], RoutinePack::defaults('door_watch'));
+        $this->assertSame(['minutes' => '10', 'minutes_2' => '5'], RoutinePack::defaults('timer_chain'));
+        $this->assertSame(['time' => '07:00'], RoutinePack::defaults('morning_brief'));
+        $this->assertSame(['front door', 'lamp', 'television'], RoutinePack::defaultTexts());
+        $this->assertStringContainsString('xx front door', RoutinePack::filled('door_watch')['steps'][0]['args']['text']);
+        $shown = array_column(app(RoutinePack::class)->list(), null, 'id');
+        $this->assertSame('xx lamp', $shown['device_switch']['fills'][0]['default']);
+        $this->assertSame('07:00', $shown['morning_brief']['fills'][0]['default']);
+        foreach ($shown as $id => $row) {
+            $this->assertXx(array_merge([$row['name']], array_filter([$row['phrase']]), array_column($row['steps'], 'label'),
+                array_filter(array_column($row['fills'], 'default'), fn ($d) => preg_match('/\p{L}/u', $d) === 1)), 'A text of '.$id.' in the list');
+        }
         // The list reads the file through worded(), the file itself stays English.
         $this->assertSame('Morning brief', RoutinePack::file('morning_brief')['name']);
     }
