@@ -36,6 +36,11 @@ Route::middleware('api.key:calendar:write')->group(function () {
 Route::middleware('api.key:tasks:read')->group(function () {
     Route::get('/projects', [TasksApiController::class, 'projects']);
     Route::get('/tasks', [TasksApiController::class, 'index']);
+    // W-1109: a list of work. One list with its counts, the whole list as a file, one task with its history. {id} of a task is its id, or its number with ?project_id=.
+    Route::get('/projects/{id}', [TasksApiController::class, 'project'])->whereUuid('id');
+    Route::get('/projects/{id}/export', [TasksApiController::class, 'export'])->whereUuid('id');
+    Route::get('/tasks/{id}', [TasksApiController::class, 'show']);
+    Route::get('/tasks/{id}/history', [TasksApiController::class, 'history']);
 });
 Route::middleware('api.key:tasks:write')->group(function () {
     Route::post('/projects', [TasksApiController::class, 'createProject']);
@@ -43,6 +48,10 @@ Route::middleware('api.key:tasks:write')->group(function () {
     Route::patch('/tasks/{id}', [TasksApiController::class, 'update']);
     Route::delete('/tasks/{id}', [TasksApiController::class, 'destroy']);
     Route::post('/tasks/sync', [TasksApiController::class, 'sync']);
+    // W-1109: change a list, and bring a file of work in (a check first, then the write).
+    Route::patch('/projects/{id}', [TasksApiController::class, 'updateProject'])->whereUuid('id');
+    Route::post('/projects/import', [TasksApiController::class, 'import']);
+    Route::post('/projects/{id}/import', [TasksApiController::class, 'import'])->whereUuid('id');
 });
 
 Route::middleware('api.key:notes:read')->get('/notes', [NotesApiController::class, 'index']);
