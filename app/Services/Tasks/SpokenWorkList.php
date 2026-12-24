@@ -39,7 +39,7 @@ class SpokenWorkList
     public function __construct(private readonly TaskBook $book, private readonly AssistantAccess $access) {}
 
     /** What to say back, or null when the words are about no task of a list. $t is lower case with no punctuation. */
-    public function handle(string $uid, string $t, string $surface = 'voice'): ?string
+    public function handle(string $uid, string $t, string $surface = 'voice', bool $changeChecked = false): ?string
     {
         if (! TaskBook::ready()) {
             return null;
@@ -50,7 +50,7 @@ class SpokenWorkList
             // A number alone is a task only when the word "task" was said: "set 2 to 50" is about something else.
             $task = ctype_digit(self::bare($change[0])) && ! $lex->holds('task_words', $t) ? null : $this->task($uid, $change[0], true);
 
-            return $task === null ? null : ($this->refused($uid, self::CHANGE, $surface) ?? $this->change($uid, $task, $change[1]));
+            return $task === null ? null : ($this->refused($uid, self::CHANGE, $surface, $changeChecked) ?? $this->change($uid, $task, $change[1]));
         }
         if (($m = $lex->match('wl_show', $t)) !== null) {
             $task = $this->task($uid, $m['name'], false);
@@ -85,7 +85,9 @@ class SpokenWorkList
         }
         $value = fn (string $k) => is_scalar($args[$k] ?? null) && trim((string) $args[$k]) !== '' ? trim((string) $args[$k]) : null;
         if ($value('text') !== null) {
-            return $say($this->handle($uid, CommandWords::norm((string) $value('text')), 'assistant'));
+            // Words that change a task run only when the call is the change tool, or the person allows that tool too:
+            // a call of the read tool never writes on the permission to read.
+            return $say($this->handle($uid, CommandWords::norm((string) $value('text')), 'assistant', $tool === self::CHANGE));
         }
         $list = $value('list') !== null ? $this->listNamed($uid, CommandWords::norm((string) $value('list'))) : null;
         if ($value('list') !== null && $list === null) {
@@ -368,9 +370,12 @@ class SpokenWorkList
             'done' => __('Done'), 'moot' => __('Not needed')][$key] ?? CodeWords::of($key, true);
     }
 
-    private function refused(string $uid, string $tool, string $surface): ?string
+    private function refused(string $uid, string $tool, string $surface, bool $checked = false): ?string
     {
-        // A brain's call has passed the check already (AssistantService). The spoken path asks here.
-        return $surface !== 'voice' || $this->access->call($uid, $tool, 'voice')['allowed'] ? null : __('The assistant may not use your tasks. You can change that under This box.');
+        // A brain's call has passed the check of the tool it called (AssistantService). The spoken path asks here,
+        // and so does a change that came in through the call of the read tool.
+        $asked = $surface !== 'voice' && ($tool === self::READ || $checked);
+
+        return $asked || $this->access->call($uid, $tool, $surface)['allowed'] ? null : __('The assistant may not use your tasks. You can change that under This box.');
     }
 }

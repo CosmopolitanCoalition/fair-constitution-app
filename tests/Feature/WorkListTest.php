@@ -450,4 +450,61 @@ class WorkListTest extends TestCase
         $this->assertSame('List: A to B.', WorkListFile::sentence([['f' => 'list', 'from' => 'A', 'to' => 'B']]));
         $this->assertSame(['agent', 'assistant'], [TaskActor::assistant('x')->kind, TaskActor::assistant('x')->name]);
     }
+
+    /** Review of W-1109: the read tool of the assistant never writes on the permission to read. */
+    public function test_words_that_change_a_task_do_nothing_through_the_read_tool_when_the_change_tool_is_off(): void
+    {
+        (require base_path('database/migrations/2026_11_04_200000_create_node_choices_table.php'))->up();
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->bring($this->sample(), null, ['name' => 'House plan']);
+        app(\App\Services\Node\NodeChoices::class)->put($ann->id, 'tools', ['off' => ['tsk_change' => true]]);
+        $tool = fn (string $id, array $args) => app(SpokenWorkList::class)->tool((string) $ann->id, $id, $args)['text'];
+
+        $this->assertStringContainsString('may not use your tasks', $tool('tsk_list', ['text' => 'set task W-0010 to done']));
+        $this->assertSame(['open', 1], [DB::table('personal_tasks')->where('number', 'W-0010')->value('status'), DB::table('task_history')->count() - 3]);
+        // Reading goes on, and the spoken words are refused in the same way.
+        $this->assertStringStartsWith('W-0010: Row W-0010.', $tool('tsk_list', ['text' => 'status of task W-0010']));
+        $this->assertStringContainsString('may not use your tasks', app(SpokenTasks::class)->handle((string) $ann->id, SpokenTasks::words('Set task W-0010 to done'), 'UTC'));
+
+        // With the change tool allowed again, the same words change the task.
+        app(\App\Services\Node\NodeChoices::class)->put($ann->id, 'tools', ['off' => []]);
+        $this->assertStringContainsString('Status: Done.', $tool('tsk_list', ['text' => 'set task W-0010 to done']));
+    }
+
+    /** Review of W-1109: a task that was brought in and then moved away does not stop the next import of its list. */
+    public function test_a_file_comes_in_again_after_one_of_its_tasks_moved_to_another_list(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $list = $this->actingAs($ann)->bring($this->sample(), null, ['name' => 'House plan'])['project_id'];
+        $other = $this->postJson('/workspace/api/projects', ['name' => 'Later', 'number_prefix' => 'L-'])->json('data.id');
+        $moved = (string) DB::table('personal_tasks')->where('number', 'W-0012')->value('id');
+        $this->patchJson("/workspace/api/tasks/$moved", ['project_id' => $other])->assertOk()->assertJsonPath('data.number', 'L-1');
+
+        $again = $this->bring($this->sample(), $list);
+        $this->assertSame([1, 3], [$again['counts']['new'], $again['counts']['same']]);
+        $new = DB::table('personal_tasks')->where('project_id', $list)->where('number', 'W-0012')->first();
+        $this->assertNotSame($moved, (string) $new->id);
+        $this->assertSame(['L-1', $other], [DB::table('personal_tasks')->where('id', $moved)->value('number'), DB::table('personal_tasks')->where('id', $moved)->value('project_id')]);
+        $this->assertSame(4, $this->bring($this->sample(), $list)['counts']['same']);
+    }
+
+    /** Review of W-1109: a task that moves into the list of one person belongs to that person, and a number is one number in any case of letters. */
+    public function test_a_task_moved_to_a_personal_list_belongs_to_its_owner_and_a_number_is_taken_in_any_case(): void
+    {
+        [$ann, $ben] = [$this->person('ann@example.test'), $this->person('ben@example.test')];
+        $home = (string) Str::uuid();
+        DB::table('households')->insert(['id' => $home, 'name' => 'Home', 'created_by' => $ann->id, 'created_at' => now(), 'updated_at' => now()]);
+        foreach ([$ann, $ben] as $u) {
+            DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $home, 'user_id' => $u->id, 'role' => 'adult', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $shared = $this->actingAs($ann)->postJson('/workspace/api/projects', ['name' => 'Chores', 'household_id' => $home])->json('data.id');
+        $task = $this->postJson('/workspace/api/tasks', ['title' => 'Sweep', 'project_id' => $shared])->json('data.id');
+        $own = $this->actingAs($ben)->postJson('/workspace/api/projects', ['name' => 'Ben only', 'number_prefix' => 'B-'])->json('data.id');
+        $this->patchJson("/workspace/api/tasks/$task", ['project_id' => $own])->assertOk()->assertJsonPath('data.user_id', (string) $ben->id);
+        $this->assertSame(['Sweep'], array_column($this->getJson("/workspace/api/tasks?project_id=$own&page=1")->json('data'), 'title'));
+        $this->actingAs($ann)->getJson("/workspace/api/tasks/$task")->assertNotFound();
+        $this->assertSame([], array_column($this->getJson('/workspace/api/tasks')->json('data'), 'list'));
+
+        $this->actingAs($ben)->postJson('/workspace/api/tasks', ['title' => 'Twice', 'project_id' => $own, 'number' => 'b-1'])->assertStatus(422);
+    }
 }

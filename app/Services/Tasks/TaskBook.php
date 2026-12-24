@@ -533,7 +533,8 @@ class TaskBook
             return $set;
         }
         $number = trim((string) ($d['number'] ?? ''));
-        if ($number !== '' && ($list === null || DB::table('personal_tasks')->where('project_id', $list->id)->where('number', $number)->exists())) {
+        // Upper and lower case are one number, as find() and the import read it.
+        if ($number !== '' && ($list === null || DB::table('personal_tasks')->where('project_id', $list->id)->whereRaw('lower(number) = ?', [mb_strtolower($number)])->exists())) {
             return $list === null ? __('A task needs a list to have a number.') : __('The list already has a task with that number.');
         }
         $waits = $set['depends_on'] ?? [];
@@ -599,8 +600,12 @@ class TaskBook
             }
             if ($moved) {
                 // A task that goes to another list belongs to the owner of that list, and takes a number of that list.
-                $set += ['number' => null, 'position' => null, 'import_hash' => null,
-                    'user_id' => ($list->organization_id ?? null) !== null ? null : ($now->user_id ?? (string) $user->getKey())];
+                // A list of one person holds only tasks of that person: nobody else keeps a task in it, or reads its name.
+                $set += ['number' => null, 'position' => null, 'import_hash' => null, 'user_id' => match (true) {
+                    ($list->organization_id ?? null) !== null => null,
+                    $list !== null && $list->household_id === null => (string) $list->user_id,
+                    default => $now->user_id ?? (string) $user->getKey(),
+                }];
             }
             $changed = array_filter($set, fn ($v, $k) => (string) ($now->{$k} ?? '') !== (string) ($v ?? ''), ARRAY_FILTER_USE_BOTH);
             if ($changed !== []) {

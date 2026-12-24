@@ -165,6 +165,17 @@ class WorkListFile
         foreach ($rows as $key => $row) {
             $ids[$key] = $row['task'] !== null ? (string) $row['task']->id : (string) Uuid::uuid5((string) $list->id, $key);
         }
+        // The id made from the list and the number can be taken: a task that was brought in here and then moved to
+        // another list keeps it. The new task of that number then gets an id of its own.
+        $new = array_keys(array_filter($rows, fn ($r) => $r['task'] === null));
+        foreach (array_chunk($new, 500) as $part) {
+            $taken = DB::table('personal_tasks')->whereIn('id', array_map(fn ($key) => $ids[$key], $part))->pluck('id')->map(fn ($v) => (string) $v)->flip();
+            foreach ($part as $key) {
+                if (isset($taken[$ids[$key]])) {
+                    $ids[$key] = (string) Str::uuid();
+                }
+            }
+        }
         foreach (DB::table('personal_tasks')->where('project_id', $list->id)->whereNull('deleted_at')->whereNotNull('number')->get(['id', 'number']) as $t) {
             $ids[mb_strtolower((string) $t->number)] ??= (string) $t->id;
         }
