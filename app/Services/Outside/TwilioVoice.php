@@ -27,6 +27,10 @@ use Illuminate\Support\Str;
  * (SpokenDoor), as the owner. Nothing of the call is recorded. The words go to the conversation of
  * the owner like every spoken turn.
  *
+ * The rule "the phone assistant answers" sends every caller to PhoneAttendant: the assistant of the
+ * person, or the receptionist of the organization that owns the number. A caller there is a stranger
+ * and never reaches the owner's own assistant.
+ *
  * A voicemail is fetched from Twilio, stored on the private disk under the owner's id, and then
  * deleted at Twilio. Only the owner reads it. Every method here runs after the request signature
  * was checked.
@@ -163,6 +167,10 @@ class TwilioVoice
 
         if ($route['action'] === 'menu') {
             return $this->menu($channel, $call);
+        }
+        if ($route['action'] === PhoneAttendant::ACTION) {
+            // The phone assistant of the person, or the receptionist of the organization, answers the caller.
+            return app(PhoneAttendant::class)->answer($channel, $call, $card);
         }
 
         return $this->dial($channel, $call, self::rounds($route['targets'])[0] ?? [], $route['ring_seconds']);
@@ -448,6 +456,10 @@ class TwilioVoice
             if (in_array($call->status, ['ringing', 'recording'], true)) {
                 $this->mark($call, 'missed', __('Missed call.'));
             }
+            if ((string) $call->route_action === PhoneAttendant::ACTION) {
+                // A call the phone assistant answered is closed, and its summary is written for the owner.
+                app(PhoneAttendant::class)->ended($call, $duration);
+            }
         }
 
         return self::twiml();
@@ -527,7 +539,7 @@ class TwilioVoice
         return self::twiml('<Dial timeout="'.max(5, min(60, $seconds)).'" action="'.self::x(TwilioChannel::hook($channel, 'dial', (string) $call->id)).'">'.$nouns.'</Dial>');
     }
 
-    private function voicemail(object $channel, object $call): string
+    public function voicemail(object $channel, object $call): string
     {
         $cfg = TwilioChannel::config($channel);
         $this->mark($call, 'recording', __('Incoming call. The caller may leave a voicemail.'));
@@ -541,7 +553,7 @@ class TwilioVoice
     }
 
     /** Sets the state of a call and of its row on the thread. A missed call or a voicemail counts as unread. */
-    private function mark(object $call, string $status, string $body, bool $unread = false): void
+    public function mark(object $call, string $status, string $body, bool $unread = false): void
     {
         DB::table('telephone_calls')->where('id', $call->id)->update(['status' => $status, 'updated_at' => now()]);
         if (! $call->message_id) {

@@ -1,0 +1,19 @@
+# The stream bridge of the phone assistant (W-0622). System service of a box whose phone assistant
+# hears and speaks with the speech services of the box. Put the folders of this box in place of @APP@
+# and @VENV@. The web server of the box passes its wss address on to PHONE_STREAM_PORT, and the box
+# setting PHONE_STREAM_URL names that wss address. Without both, a call is answered in turns.
+[Unit]
+Description=Statecraft phone assistant stream bridge
+After=network-online.target
+
+[Service]
+WorkingDirectory=@APP@
+Environment=PHONE_STREAM_BIND=127.0.0.1
+Environment=PHONE_STREAM_PORT=8766
+Environment=PHONE_STREAM_NODE=http://127.0.0.1:8080
+ExecStart=@VENV@/bin/python -u -m statecraft_voice.phone_stream
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

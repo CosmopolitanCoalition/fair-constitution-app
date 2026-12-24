@@ -181,6 +181,8 @@ const READERS = [
     ['app/Services/Music/MusicTools.php', 0],
     ['app/Services/Music/Playlists.php', 0],
     ['app/Services/Outside/PhoneLine.php', 0],
+    ['app/Services/Outside/PhoneAttendant.php', 0], // W-0622: the goodbye of a caller
+    ['app/Services/Outside/SpokenPhoneAssistant.php', 0], // W-0622: on and off of the phone assistant
     ['app/Services/Routines/Routines.php', 0],
     ['app/Services/Timers/SpokenTimers.php', 0],
     ['app/Services/Timers/TimerWords.php', 0],

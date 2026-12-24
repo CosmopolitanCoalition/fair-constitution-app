@@ -33,6 +33,26 @@ Calls and text messages.
 - Words that start it: "Call", "Dial", "Phone".
 - State: Built.
 
+### Calls the phone assistant answered (`pha_calls`)
+
+- What it does: Say what the callers wanted that your phone assistant answered: when each call came, how it ended and its summary.
+- Reads: The summaries and the messages of the calls your phone assistant answered.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "What did callers say", "What did my callers say", "What did the callers want", "Who called", "Who called the phone assistant", "Did anyone call", "Read my phone messages", "Phone messages".
+- State: Built.
+
+### Switch the phone assistant (`pha_switch`)
+
+- What it does: Switch the phone assistant of your telephone numbers on or off. Give state on or off, or the person's words in text. On also adds the rule that sends callers to it.
+- Reads: Your telephone numbers and their rules for calls.
+- Writes: The switch of your phone assistant, and one rule for calls when you switch it on.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Turn on the phone assistant", "Turn off the phone assistant", "Switch on the phone assistant", "Switch off the phone assistant", "Turn the phone assistant on", "Turn the phone assistant off", "Start the phone assistant", "Stop the phone assistant", "Let the phone assistant answer my calls".
+- State: Built.
+
 ### Send on a messaging channel (`chn_send`)
 
 - What it does: Send one text through your own Telegram bot or WhatsApp Business number. Give the channel (telegram or whatsapp), the receiver and the full text. It is sent only after you approve it.

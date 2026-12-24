@@ -45,6 +45,12 @@ return [
     | The shared default; per-domain tokens may override it in cga.broker.domains. Lives
     | ONLY on the broker box (.env), NEVER federates, NEVER appears in a grant or response.
     */
+    // The phone assistant (W-0622): the wss address of the stream bridge of this box (voice-assistant, phone stream),
+    // as the telephone provider reaches it. Empty on a box with no bridge: the provider then hears and speaks.
+    'phone_stream' => [
+        'url' => env('PHONE_STREAM_URL'),
+    ],
+
     // The room device service on the box (volume, microphone, camera). Set on a box with a local display.
     'device' => [
         'url' => env('DEVICE_CONTROL_URL'),

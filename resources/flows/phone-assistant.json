@@ -1,0 +1,223 @@
+{
+    "id": "phone-assistant",
+    "version": 1,
+    "title": "pha_title",
+    "spoken_names": [
+        "set up the phone assistant",
+        "set up my phone assistant",
+        "phone assistant setup",
+        "let the assistant answer my phone",
+        "answer my calls with the assistant"
+    ],
+    "keywords": [
+        "phone",
+        "telephone",
+        "call",
+        "caller",
+        "receptionist",
+        "answer",
+        "message",
+        "voicemail"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-phone-assistant",
+    "learn": "pha_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "outside.phone",
+            "label": "pha_launch"
+        }
+    ],
+    "done": "/outside",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "pha_what_h",
+            "lede": "pha_what_lede",
+            "say": "pha_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "strangers",
+            "kind": "info",
+            "chapter": "what",
+            "title": "pha_strangers_h",
+            "lede": "pha_strangers_lede",
+            "say": "pha_strangers_say",
+            "handsFree": true
+        },
+        {
+            "id": "number",
+            "kind": "info",
+            "chapter": "connect",
+            "title": "pha_number_h",
+            "lede": "pha_number_lede",
+            "say": "pha_number_say",
+            "read": {
+                "service": "phone.number"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "allow",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "pha_allow_h",
+            "lede": "pha_allow_lede",
+            "say": "pha_allow_say",
+            "options": [
+                {
+                    "value": "message",
+                    "label": "pha_allow_message",
+                    "desc": "pha_allow_message_d"
+                },
+                {
+                    "value": "book",
+                    "label": "pha_allow_book",
+                    "desc": "pha_allow_book_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.allow.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "keep",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "pha_keep_h",
+            "lede": "pha_keep_lede",
+            "say": "pha_keep_say",
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "pha_keep_yes",
+                    "desc": "pha_keep_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "pha_keep_no",
+                    "desc": "pha_keep_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.keep.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "on",
+            "kind": "act",
+            "chapter": "test",
+            "title": "pha_on_h",
+            "lede": "pha_on_lede",
+            "say": "pha_on_say",
+            "act": {
+                "service": "phone.on",
+                "label": "pha_on_button",
+                "payload": {
+                    "allow": "answers.allow.value",
+                    "keep": "answers.keep.value"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "pha_works_h",
+            "lede": "pha_works_lede",
+            "say": "pha_works_say",
+            "when": {
+                "eq": [
+                    "answers.on.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "pha_not_yet_h",
+            "lede": "pha_not_yet_lede",
+            "say": "pha_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.on.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "pha_check_h",
+            "lede": "pha_check_lede",
+            "say": "pha_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "private",
+                    "q": "pha_check_private_q",
+                    "answer": "never",
+                    "options": [
+                        {
+                            "value": "never",
+                            "label": "pha_check_private_never"
+                        },
+                        {
+                            "value": "asks",
+                            "label": "pha_check_private_asks"
+                        }
+                    ]
+                },
+                {
+                    "id": "words",
+                    "q": "pha_check_words_q",
+                    "answer": "told",
+                    "options": [
+                        {
+                            "value": "told",
+                            "label": "pha_check_words_told"
+                        },
+                        {
+                            "value": "silent",
+                            "label": "pha_check_words_silent"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

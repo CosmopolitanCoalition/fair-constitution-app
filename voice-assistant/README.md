@@ -216,3 +216,22 @@ on the same machine. The answer is played by ffplay while it speaks. None of thi
 
 The devices page marks the board as a voice satellite, with its room and the time it was last seen. Remove it there.
 A Raspberry Pi 5 with Whisper and Piper keeps running in full mode, as before.
+
+## The stream bridge of the phone assistant (W-0622)
+
+The phone assistant answers a telephone call for a person or an organization. It has two ways to hear and speak.
+
+- In turns. The telephone provider hears and speaks. This needs nothing from this folder and works on every box.
+- On a stream. The provider sends the sound of the call to the box, and the speech services of the box hear and speak. This needs the bridge `statecraft_voice/phone_stream.py`.
+
+The bridge uses the Python standard library only. It keeps no sound.
+
+1. Start the bridge on the box: `docker compose --profile phone up -d phone_stream`. The web server of the box passes the address `/phone-stream` on to it. No port is opened.
+2. Set `PHONE_STREAM_URL=wss://<the outside address of the box>/phone-stream` in the settings file of the box.
+3. On the page People outside the mesh, part Phone numbers, open the phone assistant of the number and choose "This box hears and speaks".
+
+The bridge posts each piece of sound only to the node address it was started with (`PHONE_STREAM_NODE`, default `http://127.0.0.1:8080`). The node checks the one-call mark on every piece. When the bridge or a speech service does not answer, the call goes on in turns.
+
+On a box where the bridge runs outside Docker, start `python -m statecraft_voice.phone_stream` or fill in the system service file `statecraft-phone-stream.service`. Then pass a `wss://` address on to it in the web server (`PHONE_STREAM_BIND`, `PHONE_STREAM_PORT`, default `127.0.0.1:8766`).
+
+Test, with a pretend provider and a pretend node on this machine: `python -m unittest tests.test_phone_stream`.

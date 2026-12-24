@@ -21,10 +21,13 @@ use Illuminate\Support\Str;
  *
  * Work row W-0677: the rule "menu" answers with a short spoken menu (TwilioVoice): key 1 rings the
  * owner's devices, key 2 or no key goes to voicemail. With no device to ring it is voicemail.
+ *
+ * The rule "attendant" sends the caller to the phone assistant of the number (PhoneAttendant). While
+ * the phone assistant of the number is switched off the rule is passed over, and the next rule is used.
  */
 class TelephoneRoutes
 {
-    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant', 'menu'];
+    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant', 'menu', PhoneAttendant::ACTION];
 
     /** The most rules one number holds. */
     public const MAX = 10;
@@ -135,6 +138,21 @@ class TelephoneRoutes
     }
 
     /**
+     * Puts the rule "the phone assistant answers" before the other rules of a number. The rule for the
+     * owner's own call stays before it: that rule names one caller, and it asks for the PIN. A number that
+     * holds ten rules already gets a plain sentence, and no rule of the owner is dropped.
+     *
+     * @return list<array<string, mixed>>|string
+     */
+    public function addAttendant(string $uid, object $channel): array|string
+    {
+        $rules = collect($this->list($channel))->reject(fn ($r) => $r['action'] === PhoneAttendant::ACTION);
+        [$own, $rest] = $rules->partition(fn ($r) => $r['action'] === 'assistant');
+
+        return $this->save($uid, $channel, [...$own->values()->all(), ['action' => PhoneAttendant::ACTION], ...$rest->values()->all()]);
+    }
+
+    /**
      * What to do with a call that arrives now.
      *
      * @return array{action: string, targets: list<string>, ring_seconds: int, voicemail_after: bool, rule_id: ?string}
@@ -158,6 +176,10 @@ class TelephoneRoutes
         foreach ($rules as $rule) {
             // The assistant answers only the one caller its rule names. Every other caller goes on to the next rule.
             if ((string) $rule->action === 'assistant' && ($caller === null || $caller === '' || ! hash_equals((string) $rule->target, $caller))) {
+                continue;
+            }
+            // The phone assistant answers only while it is switched on for this number.
+            if ((string) $rule->action === PhoneAttendant::ACTION && ! app(PhoneAttendant::class)->ready($channel)) {
                 continue;
             }
             if (self::matches($rule, $day, $minute)) {
@@ -207,7 +229,7 @@ class TelephoneRoutes
             'forward', 'pbx', 'assistant' => $target ? [(string) $target] : [],
             default => [],
         };
-        if ($targets === []) {
+        if ($targets === [] && $action !== PhoneAttendant::ACTION) {
             $action = 'voicemail';
         }
 

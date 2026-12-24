@@ -3,7 +3,8 @@
  * Phone numbers, a part of the page People outside the mesh (lane twilio-calls, W-0622).
  * A person's Twilio numbers: the stored credential each one uses, the devices it rings, the rules
  * for an incoming call, the addresses to paste into Twilio, and the recent incoming calls with
- * their voicemail. A credential is chosen by its name. Its secret is never here. A cost is never
+ * their voicemail. Each number has a phone assistant (PhoneAssistant, W-0622); a call it answered shows
+ * its summary, the message and, for the owner, the words. A credential is chosen by its name. Its secret is never here. A cost is never
  * shown here: Twilio shows it in the account. It tells the page when a number changed.
  */
 import { ref } from 'vue';
@@ -15,6 +16,8 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 import Icon from '@/Components/Ui/Icon.vue';
+import PhoneAssistant from '@/Components/Outside/PhoneAssistant.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 
 const props = defineProps({ phone: { type: Object, default: () => ({}) } });
 const emit = defineEmits(['changed']);
@@ -52,7 +55,7 @@ const ask = (n, act) => send(`/numbers/${n.id}/${act}`, 'POST', null).then(j => 
 const PARTS = ['sms', 'voice', 'status'];
 const addRing = () => { if (form.value.ring.length < 5) form.value.ring.push(''); };
 const blankRule = () => ({ action: 'devices', target: '', days: [], starts: '', ends: '', ring_seconds: 20, voicemail_after: true, enabled: true });
-const openRules = n => { rulesFor.value = n; rules.value = (n.rules || []).map(r => ({ ...r, target: r.target || '', starts: r.starts || '', ends: r.ends || '', days: [...r.days] })); };
+const openRules = n => { assistantFor.value = null; rulesFor.value = n; rules.value = (n.rules || []).map(r => ({ ...r, target: r.target || '', starts: r.starts || '', ends: r.ends || '', days: [...r.days] })); };
 const addRule = () => { if (rules.value.length < 10) rules.value.push(blankRule()); };
 const dropRule = i => rules.value.splice(i, 1);
 const moveRule = (i, by) => { const j = i + by; if (j < 0 || j >= rules.value.length) return; const r = rules.value.splice(i, 1)[0]; rules.value.splice(j, 0, r); };
@@ -60,6 +63,25 @@ const toggleDay = (r, d) => { r.days = r.days.includes(d) ? r.days.filter(x => x
 const saveRules = () => send(`/numbers/${rulesFor.value.id}/routes`, 'POST', { rules: rules.value }, t('c_personal.twl_rules_saved')).then(j => {
     if (j) rulesFor.value = (j.numbers || []).find(n => n.id === rulesFor.value.id) || null;
 });
+// W-0622: the phone assistant of one number, and the words of one call it answered.
+const assistantFor = ref(null);
+const openAssistant = n => { assistantFor.value = n; rulesFor.value = null; };
+const fresh = j => { if (j && assistantFor.value) assistantFor.value = (j.numbers || []).find(n => n.id === assistantFor.value.id) || null; };
+const saveAssistant = data => send(`/numbers/${assistantFor.value.id}/assistant`, 'POST', data, t('c_personal.pha_saved')).then(fresh);
+// Puts the rule "the phone assistant answers" before the other rules of the number. The rule for the owner's own
+// call stays first: it names one caller. With ten rules already, the box says so and drops none.
+const addAssistantRule = () => {
+    const n = assistantFor.value;
+    const first = { action: 'attendant', target: '', days: [], starts: '', ends: '', ring_seconds: 20, voicemail_after: true, enabled: true };
+    const others = (n.rules || []).filter(r => r.action !== 'attendant');
+    return send(`/numbers/${n.id}/routes`, 'POST', { rules: [...others.filter(r => r.action === 'assistant'), first, ...others.filter(r => r.action !== 'assistant')] }, t('c_personal.pha_rule_added')).then(fresh);
+};
+const words = ref({}); // call id => the lines of the call
+const readWords = async k => {
+    if (words.value[k.id]) { const rest = { ...words.value }; delete rest[k.id]; words.value = rest; return; }
+    const j = await send(`/calls/${k.id}/words`, 'GET', null);
+    if (j?.lines) words.value = { ...words.value, [k.id]: j.lines };
+};
 const when = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getTime()) ? localeFmt.dateTime(d) : ''; };
 const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
 </script>
@@ -70,6 +92,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
         <p v-if="state.numbers.length" class="muted">{{ t('c_personal.twl_say') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <FlowStart v-if="state.numbers.length" surface="outside.phone" flow="phone-assistant" variant="secondary" :label="t('c_flow_keys.pha_launch')" />
 
         <section class="twl-part" aria-labelledby="twl-numbers">
             <h4 id="twl-numbers">{{ t('c_personal.twl_numbers') }}</h4>
@@ -83,11 +106,13 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                             <span v-if="!n.enabled" class="settings-pill">{{ t('c_personal.twl_off') }}</span>
                         </span>
                         <span class="cluster">
+                            <Btn variant="secondary" :disabled="busy" @click="openAssistant(n)">{{ t('c_personal.pha_open') }}</Btn>
                             <Btn variant="secondary" :disabled="busy" @click="openRules(n)">{{ t('c_personal.twl_rules') }}</Btn>
                             <Btn variant="secondary" :disabled="busy" @click="edit(n)">{{ t('c_personal.twl_change') }}</Btn>
                             <Btn variant="ghost" :disabled="busy" @click="remove(n)">{{ t('c_personal.twl_remove') }}</Btn>
                         </span>
                     </div>
+                    <p v-if="n.assistant?.enabled" class="muted">{{ n.assistant.route ? t('c_personal.pha_state_on') : t('c_personal.pha_state_no_rule') }}</p>
                     <p v-if="n.credential" class="muted">{{ t('c_personal.twl_uses', { name: n.credential, account: n.account }) }}</p>
                     <p class="muted">{{ n.ring.length ? t('c_personal.twl_rings', { list: n.ring.join(', ') }) : t('c_personal.twl_rings_none') }}</p>
                     <div class="cluster">
@@ -118,6 +143,8 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                 </li>
             </ul>
         </section>
+
+        <PhoneAssistant v-if="assistantFor" :number="assistantFor" :busy="busy" @save="saveAssistant" @rule="addAssistantRule" @close="assistantFor = null" />
 
         <section v-if="rulesFor" class="twl-part" aria-labelledby="twl-rules">
             <h4 id="twl-rules">{{ t('c_personal.twl_rules_for', { number: rulesFor.number }) }}</h4>
@@ -151,10 +178,11 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                         </Field>
                     </div>
                     <p class="muted">{{ t('c_personal.twl_hours_note') }}</p>
-                    <Field v-if="r.action !== 'voicemail' && r.action !== 'assistant'" :label="t('c_personal.twl_f_ring_seconds')">
+                    <p v-if="r.action === 'attendant'" class="muted">{{ t('c_personal.pha_rule_note') }}</p>
+                    <Field v-if="!['voicemail', 'assistant', 'attendant'].includes(r.action)" :label="t('c_personal.twl_f_ring_seconds')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model.number="r.ring_seconds" type="number" min="5" max="60"></template>
                     </Field>
-                    <CheckboxField v-if="r.action !== 'voicemail' && r.action !== 'assistant'" v-model="r.voicemail_after">{{ t('c_personal.twl_f_voicemail_after') }}</CheckboxField>
+                    <CheckboxField v-if="!['voicemail', 'assistant', 'attendant'].includes(r.action)" v-model="r.voicemail_after">{{ t('c_personal.twl_f_voicemail_after') }}</CheckboxField>
                     <CheckboxField v-model="r.enabled">{{ t('c_personal.twl_f_enabled') }}</CheckboxField>
                     <div class="cluster">
                         <Btn variant="ghost" :disabled="i === 0" @click="moveRule(i, -1)">{{ t('c_personal.twl_up') }}</Btn>
@@ -214,6 +242,14 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                     <span><strong>{{ k.name || k.remote || t('c_personal.twl_hidden') }}</strong> <span class="muted">{{ t('c_personal.twl_to', { number: numberOf(k.number_id) }) }} · {{ when(k.at) }}</span></span>
                     <span class="settings-pill">{{ t(`c_personal.twl_call_${k.status}`) }}</span>
                     <span v-if="k.route" class="muted"> {{ t(`c_personal.twl_action_${k.route}`) }}</span>
+                    <div v-if="k.assistant" class="twl-kept">
+                        <p><span class="settings-pill">{{ t(`c_personal.pha_outcome_${k.assistant.outcome || 'open'}`) }}</span> <span v-if="k.assistant.cost" class="muted">{{ t('c_personal.pha_cost', { cost: k.assistant.cost }) }}</span></p>
+                        <p v-if="k.assistant.summary">{{ k.assistant.summary }}</p>
+                        <Btn v-if="k.assistant.has_words" variant="ghost" :disabled="busy" :aria-expanded="words[k.id] ? 'true' : 'false'" @click="readWords(k)">{{ words[k.id] ? t('c_personal.pha_words_hide') : t('c_personal.pha_words_read') }}</Btn>
+                        <ol v-if="words[k.id]" class="settings-list">
+                            <li v-for="(line, i) in words[k.id]" :key="i"><strong>{{ line.who === 'caller' ? t('c_personal.pha_who_caller') : t('c_personal.pha_who_assistant') }}</strong> {{ line.text }}</li>
+                        </ol>
+                    </div>
                     <p v-if="k.voicemail"><audio controls preload="none" :src="`/outside/phone/voicemail/${k.id}`" :aria-label="t('c_personal.twl_voicemail_play')"></audio></p>
                     <p v-if="k.thread_id"><a :href="`/messages?outside=${k.thread_id}`">{{ t('c_personal.twl_open_thread') }}</a></p>
                 </li>
@@ -224,4 +260,5 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
 
 <style scoped>
 .twl-part { margin-block-start: 1rem; }
+.twl-kept { margin-block: 0.5rem; }
 </style>

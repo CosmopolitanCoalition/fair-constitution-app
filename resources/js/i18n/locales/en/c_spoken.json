@@ -766,5 +766,11 @@
   "spoken_words_wl_me": "me; myself",
   "spoken_words_wl_nobody": "nobody; no one; none",
   "spoken_words_keywords_work_list": "plan; sections; numbers; blocked",
-  "spoken_words_names_work_list": "make a task list; a task list; a work list; a numbered list"
+  "spoken_words_names_work_list": "make a task list; a task list; a work list; a numbered list",
+  "spoken_words_tool_pha_calls": "What did callers say; What did my callers say; What did the callers want; Who called; Who called the phone assistant; Did anyone call; Read my phone messages; Phone messages",
+  "spoken_words_tool_pha_switch": "Turn on the phone assistant; Turn off the phone assistant; Switch on the phone assistant; Switch off the phone assistant; Turn the phone assistant on; Turn the phone assistant off; Start the phone assistant; Stop the phone assistant; Let the phone assistant answer my calls",
+  "spoken_words_pha_on": "turn on; switch on; turn the phone assistant on; start; answer my calls; take my calls",
+  "spoken_words_pha_off": "turn off; switch off; turn the phone assistant off; stop",
+  "spoken_words_keywords_phone_assistant": "phone; telephone; call; caller; receptionist; answer; message; voicemail",
+  "spoken_words_names_phone_assistant": "set up the phone assistant; set up my phone assistant; phone assistant setup; let the assistant answer my phone; answer my calls with the assistant"
 }

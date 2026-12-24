@@ -84,7 +84,9 @@ class SecurityHiddenInstructionsTest extends TestCase
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue',
         // W-1109: the tasks of the person's lists, from this box's own tables.
-        'tsk_list'];
+        'tsk_list',
+        // The phone assistant (W-0622): the kept summaries of the calls it answered, from this box's own tables.
+        'pha_calls'];
 
     /**
      * The tables a turn may change when the model only read: the card, the record of a refusal, the
