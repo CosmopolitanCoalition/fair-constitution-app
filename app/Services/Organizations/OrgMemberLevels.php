@@ -549,7 +549,7 @@ class OrgMemberLevels
             throw new SiteRefused(__('This box is not ready for membership levels yet.'));
         }
         if (! $this->mayManage($by, $orgId)) {
-            throw new SiteRefused(__('You do not manage the members of that organization.'));
+            throw new SiteRefused(__('You do not manage the members of that organization.'), 403);
         }
     }
 }
