@@ -1,0 +1,50 @@
+{
+  "app.name": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "app.skip": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.pseudo": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.rtl": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.session_notice_body": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.session_notice_dismiss": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "demo.session_notice_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "footer.audit": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.language": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "header.persona": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "nav.home": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  }
+}

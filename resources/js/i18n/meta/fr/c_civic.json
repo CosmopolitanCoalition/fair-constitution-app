@@ -1,1294 +1,1470 @@
 {
   "directory.boards_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.choose_another": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.lede": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.more_rooms": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.nav_kinds": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.nav_location": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.nav_pages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.no_rooms": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.open_room": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.place_overview": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.previous_rooms": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.private_messages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.tab_boards": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.tab_chambers": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.tab_committees": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.tab_courts": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "directory.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.about": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.append_only_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.declare_residency": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.deliberation": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.file_as_testimony": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.intro_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.intro_before": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.intro_testimony": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.jurisdiction": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.opened_by": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.post_to_halls": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.sealed_as_testimony": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.statement_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "halls.title_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.calendar_lede": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.calendar_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.candidacy_unlocked": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.closes": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.closing_now": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.countdown": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "home.feed_loading": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.galleries_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.live_here": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.my_record_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.nothing_live": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.open_my_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.open_public_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.open_residency": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.opening_now": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.opens": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.page_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "home.page_title_count_n": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.qualifying_days": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.qualifying_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.record_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.residency": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.rights_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.say_where": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.stat_associations": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.stat_ballots_cast": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.stat_record_entries": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "home.verified_associated_n": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "home.voting_unlocked": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.auto_check_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.banner_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.banner_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.declare_link": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.identity_verified": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.intro_link": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.label_identity_verified": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.label_jurisdictionally_associated": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.label_registered": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.label_residency_declared": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.page_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.pending_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.request_again": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.request_appointment": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.where_you_are": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.all_journeys": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.check_record": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.checked": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.complete": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.done": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.earn_default": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.earned": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.earns_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.flagship": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.from_record": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.go_there": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.intro_flow": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.medal_joins": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.medal_never": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.not_live": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.on_profile": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.open_flow": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.practice_flow": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.progress_aria": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.progress_yours": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.read_without_account": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.retired": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.see_achievements": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.sign_in_save": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.steps_done": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.steps_frozen": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.your_achievements": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "journey.your_part_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.achievements": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.achievements_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.candidacy_not_separate": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.display_name": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.earned": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.interface_language": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.languages_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "my_record.made_by_command_line": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.newer": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.no_residency": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.no_statement": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.older": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.open_election": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.open_wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.page_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.record_entries_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "my_record.reps_chamber_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "my_record.reps_chamber_link": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.reps_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.resident_of": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.revisit_journey": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.roles_held": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.save_settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.stat_ballots_cast": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.stat_qualifying_days": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.stat_record_entries": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_achievements": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_candidacy": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_office": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_overview": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_representatives": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tab_wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.tablist_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.timezone_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.wallet_gloss": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.wallet_private": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.your_profile": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petition_detail.law_text_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petition_detail.on_ballot_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petition_detail.sign_this": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petition_detail.signatures": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petitions.law_text_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petitions.open_petitions": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petitions.sign": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petitions.title_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "petitions.title_placeholder": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.add_leave_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.all_messages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.back_to_messages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.channel_not_up": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.conversation": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.head_locked": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.in_this_room": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.invite_friend": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.just_you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.leave": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.locked_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.locked_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.make_organization": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.member": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.message_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.message_placeholder": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "private_room.no_messages_offline": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "private_room.no_messages_yet": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "private_room.people_n": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.send": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.about": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.declare_residency": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.jurisdiction": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.no_threads": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.no_viewpoint_removal": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.opened_by": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.post_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.post_to_square": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.recent_threads": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.standards_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.title_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.title_placeholder": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.why_the_line": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.activating_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.capped_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.count_hidden_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.estimate_lags": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.estimate_year": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.gates_a": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.gates_b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.gates_start": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.gauge_banner": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.gov_start_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.hidden": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.meter_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.no_estimate": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.over_time": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.over_time_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.page_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.place_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.residents_needed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.still_to_go": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.the_planet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.threshold_disabled": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.threshold_enabled": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.threshold_met": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.unmeasurable_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.verified_of": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.verified_so_far": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "reach.waking_up": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.another_jurisdiction": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.away_banner_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.away_meter": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.away_meter_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.away_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.detection_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.grace_meter": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.grace_meter_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.grace_running": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.held_offices_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.held_offices_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.im_moving": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.im_travelling": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.label_active": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.label_declared": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.label_ping_monitoring": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.label_superseded": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.label_threshold_met": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.label_verified": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.lifecycle_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.move_in_progress": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.new_claim_meter": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.new_claim_meter_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.no_move": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.no_office": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.seat_vacates": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.step1_action": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.step2_outcome": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.step3_action": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.title_default": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.title_moved": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.travel_or_move": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.travel_or_move_aria": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.travel_or_move_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.your_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.zero_gap_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.address_check": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.address_checking": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.address_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.address_label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.address_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.address_privacy": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.attr_boundaries": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.belong_count_n": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.change_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.change_restart": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.check_in_here": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.checked_in": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.checkin_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.checkin_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.choose_first": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.claim_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.confirm_belong": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.confirm_h2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.confirm_my_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.confirming": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.consent_instant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.consent_monitored": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.days_checked_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.days_checked_meter": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.days_value": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.declare_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.declare_my_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.declared_instant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.declared_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.dev_summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.dev_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.enter_coords": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.eyebrow_confirmed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.eyebrow_last": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.eyebrow_one_step": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.eyebrow_step1": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.eyebrow_step2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.filing_refused": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.finding_point": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.finding_you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.grant_already": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.grant_failed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.grant_instantly": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.grant_network": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.grant_ok": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.granting": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.home_is_in": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.how_works_summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.in_parent": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.instant_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.instant_value": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.keep_current": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.latitude": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.locate_not_found": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.locked_h2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.longitude": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.map_click": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.map_of": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.matching_places": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.monitored_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.moved": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.no_change_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.no_geo_coords": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.no_geo_map": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.no_tiles": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.or_click_map": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.picked_point": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.place_name": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.place_name_hint": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.place_name_placeholder": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.privacy_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.privacy_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.record_checkin": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.recording": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.saving": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.search_by_name": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.searching": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.seen_by_nobody": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.seen_by_verified": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.selected_place": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.server_unreachable": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.sim_failed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.sim_network": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.sim_ok": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.simulate_30": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.simulating": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.sits_inside": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.tick_box": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.use_location": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_at_once": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_by_first_start": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_by_owner": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_by_owner_named": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_by_proof": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_by_vouch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_confirmed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_declared": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_how_nobody": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_how_owner": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_how_owner_or_vouch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_right": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_vouchers": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.ver_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.verified_h2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.vouch_button": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.vouch_intro": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.vouch_take_back": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.vouch_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.where_live": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.where_live_now": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.wrong_place": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.yes_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.your_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

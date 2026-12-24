@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Ancora nessuno in questa cerchia. Aggiungi una persona con il suo indirizzo email.",
+  "cpo_empty_body": "Scrivi un post qui sopra e scegli chi lo legge. Qui compaiono anche i post delle persone e dei gruppi a cui appartieni.",
+  "cpo_empty_sources_body": "Scegli Tutte le fonti, o un'altra fonte, per vedere più post.",
+  "lpo_following_none_body": "Apri un articolo di un autore che ti piace e premi Segui sulla sua pagina. I suoi nuovi articoli compariranno qui.",
+  "lpo_none_body": "Inizia un articolo con un titolo. Resta una bozza che leggi solo tu finché non lo pubblichi.",
+  "lpo_not_ready_t": "Gli articoli non sono pronti",
+  "mdc_empty_uses": "Lascia vuoto per usare {n}.",
+  "mdc_held_none_body": "Un computer compare qui dopo aver scaricato un'immagine o un video di uno dei tuoi post.",
+  "olc_channels_none_b": "Aggiungi qui sotto un account di posta o un servizio telefonico. Poi i messaggi di persone fuori dalla rete mesh arrivano qui.",
+  "olc_channels_none_t": "Ancora nessun canale",
+  "olc_no_account_b": "Collega un account di posta in Servizi. Poi aggiungilo qui come canale.",
+  "olc_none_t": "Ancora nessuna discussione",
+  "opq_add": "Aggiungi",
+  "opq_no_posts_body": "Scrivi un post qui sopra e salvalo. Attende qui la sua approvazione e la sua ora.",
+  "share_none_body": "Una conversazione inizia quando scrivi a una persona o a una stanza in Messaggi.",
+  "sit_analytics_none_t": "Nessuna statistica collegata",
+  "sit_no_pictures_b": "Aggiungi un'immagine qui sotto. Poi un blocco immagine può mostrarla.",
+  "sit_no_pictures_t": "Ancora nessuna immagine",
+  "sites_no_owner_b": "Non hai un profilo, un nucleo domestico o un'organizzazione che possa avere un sito qui.",
+  "sites_no_owner_t": "Nessun sito da creare",
+  "sites_not_ready_t": "I siti non sono pronti"
+}

@@ -1,15 +1,17 @@
 {
   "app_footer.accessibility": "Accessibilité",
-  "app_footer.instance_line": "Instance : {host} · faisant autorité pour {authoritativeFor}",
+  "app_footer.instance_line": "Instance : {host} · fait autorité pour {authoritativeFor}",
   "app_footer.report_issue": "Signaler un problème",
   "app_footer.verified": "vérifié",
   "app_shell.settings": "Paramètres",
-  "app_shell_v2.guest_after": "— exprimez-vous, votez et présentez-vous aux élections une fois votre résidence confirmée.",
-  "app_shell_v2.guest_public": "Ces procédures font partie des Dossiers publics (Art. II §2).",
+  "app_shell_v2.guest_after": ": prenez la parole, votez et portez-vous candidat une fois votre résidence confirmée.",
+  "app_shell_v2.guest_public": "Ces débats relèvent du registre public (Art. II §2).",
   "app_shell_v2.guest_signup": "S'inscrire pour participer",
   "app_shell_v2.guest_title": "Vous consultez en tant qu'invité",
   "app_shell_v2.log_in": "Se connecter",
   "app_shell_v2.log_out": "Se déconnecter",
-  "app_shell_v2.register": "S'enregistrer",
+  "app_shell_v2.paired_screen": "{device}, un écran : {node}",
+  "app_shell_v2.paired_screen_room": "{device} dans {room}, un écran : {node}",
+  "app_shell_v2.register": "S'inscrire",
   "app_shell_v2.settings": "Paramètres"
 }

@@ -1,8 +1,10 @@
 {
-  "dismiss": "Ignorer",
-  "failed": "La requête n'a pas pu être traitée. Veuillez réessayer.",
+  "dismiss": "Fermer",
+  "failed": "La demande n'a pas pu aboutir. Veuillez réessayer.",
+  "go_back": "Retour",
+  "home": "Accueil",
   "loading": "Chargement…",
-  "refresh": "Actualiser pour réessayer",
+  "refresh": "Actualisez pour réessayer",
   "slow": "Chargement toujours en cours…",
   "start_failed": "La page n'a pas pu être ouverte."
 }

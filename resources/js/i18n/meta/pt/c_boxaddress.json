@@ -1,18 +1,18 @@
 {
   "note_lan": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "note_localhost_only": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "qr_label": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "qr_summary": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

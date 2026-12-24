@@ -1,0 +1,10 @@
+{
+  "file_private": "Déposer en privé auprès de cette instance",
+  "github_notice": "Les signalements logiciels peuvent être ouverts sur GitHub pour les développeurs. Vous y relirez et enverrez le ticket avec un compte GitHub. Les tickets GitHub peuvent être publics : n'y mettez que des détails sur le logiciel, pas de messages privés, de mots de passe ni de données personnelles.",
+  "guest_edit": "Vous pouvez rédiger votre signalement ci-dessous. Pour l'envoyer en privé à cette instance, connectez-vous avec le bouton ci-dessous ; vous retrouverez votre brouillon.",
+  "long_report": "Copiez ces détails avant d'ouvrir GitHub",
+  "long_report_hint": "Ce signalement est trop long pour un lien prérempli. Sélectionnez et copiez tous ces détails, puis collez-les dans la description du ticket GitHub. Votre signalement complet est conservé ici.",
+  "open_github": "Ouvrir un ticket sur GitHub",
+  "sign_in_private": "Se connecter pour déposer en privé",
+  "storage_unavailable": "Votre navigateur n'a pas pu conserver ce brouillon pour la connexion. Copiez votre signalement avant d'utiliser le lien de connexion en haut de la page."
+}

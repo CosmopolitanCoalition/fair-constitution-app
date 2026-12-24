@@ -1,0 +1,10 @@
+{
+  "file_private": "Apresentar em privado a esta instância",
+  "github_notice": "Relatos sobre o software podem ser abertos no GitHub para os desenvolvedores. Lá, a revisão e o envio da issue são feitos com uma conta do GitHub. As issues do GitHub podem ser públicas: inclua só detalhes do software, sem mensagens privadas, senhas ou informações pessoais.",
+  "guest_edit": "Pode escrever seu relato abaixo. Para enviar em privado a esta instância, entre usando o botão abaixo; seu rascunho voltará junto.",
+  "long_report": "Copie estes detalhes antes de abrir o GitHub",
+  "long_report_hint": "Este relato é longo demais para um link preenchido. Selecione e copie todos estes detalhes e cole na descrição da issue do GitHub. Seu relato completo fica guardado aqui.",
+  "open_github": "Abrir issue no GitHub",
+  "sign_in_private": "Entrar para apresentar em privado",
+  "storage_unavailable": "O navegador não conseguiu guardar este rascunho para depois de entrar. Copie seu relato antes de usar o link Entrar no topo da página."
+}

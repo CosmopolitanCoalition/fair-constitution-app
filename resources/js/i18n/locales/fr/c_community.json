@@ -1,7 +1,20 @@
 {
-  "association_scope": "Affichage des discussions de vos associations de résidence.",
+  "association_scope": "Affichage des discussions liées à vos lieux de résidence.",
   "governance": "Discussions sur la gouvernance",
+  "live_rooms": "Salles en direct",
   "messages": "Messages",
+  "person_picker.change": "Modifier",
+  "person_picker.chosen": "Choisi",
+  "person_picker.count": "Personnes trouvées : {count}",
+  "person_picker.failed": "La recherche n'a pas abouti. Réessayez.",
+  "person_picker.label": "Trouver une personne",
+  "person_picker.more": "D'autres personnes correspondent. Saisissez une plus grande partie du nom.",
+  "person_picker.none": "Aucune personne trouvée",
+  "person_picker.placeholder": "Saisissez un nom",
+  "person_picker.remove": "Retirer {name}",
+  "person_picker.remove_short": "Retirer",
+  "person_picker.results": "Personnes trouvées",
+  "person_picker.searching": "Recherche…",
   "public": "Discussions publiques",
   "title": "Communauté"
 }

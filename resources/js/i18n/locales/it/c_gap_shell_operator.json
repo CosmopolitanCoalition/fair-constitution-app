@@ -4,12 +4,14 @@
   "app_footer.report_issue": "Segnala un problema",
   "app_footer.verified": "verificato",
   "app_shell.settings": "Impostazioni",
-  "app_shell_v2.guest_after": "— parla, vota e candidati a una carica una volta confermata la tua residenza.",
-  "app_shell_v2.guest_public": "Questi procedimenti sono un registro pubblico (Art. II §2).",
+  "app_shell_v2.guest_after": ": prendi la parola, vota e candidati a una carica quando la tua residenza è confermata.",
+  "app_shell_v2.guest_public": "Questi lavori sono un registro pubblico (Art. II §2).",
   "app_shell_v2.guest_signup": "Iscriviti per partecipare",
-  "app_shell_v2.guest_title": "Stai visualizzando come ospite",
+  "app_shell_v2.guest_title": "Stai guardando come ospite",
   "app_shell_v2.log_in": "Accedi",
   "app_shell_v2.log_out": "Esci",
+  "app_shell_v2.paired_screen": "{device}, una schermata di {node}",
+  "app_shell_v2.paired_screen_room": "{device} in {room}, una schermata di {node}",
   "app_shell_v2.register": "Registrati",
   "app_shell_v2.settings": "Impostazioni"
 }

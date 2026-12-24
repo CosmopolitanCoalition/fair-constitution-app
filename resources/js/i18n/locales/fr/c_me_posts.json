@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Personne n'est encore dans ce cercle. Ajoutez une personne par son adresse e-mail.",
+  "cpo_empty_body": "Écrivez une publication ci-dessus et choisissez qui la lit. Les publications des personnes et des groupes dont vous faites partie s'affichent aussi ici.",
+  "cpo_empty_sources_body": "Choisissez Toutes les sources, ou une autre source, pour voir plus de publications.",
+  "lpo_following_none_body": "Ouvrez l'article d'un auteur que vous aimez et appuyez sur Suivre sur sa page. Ses nouveaux articles s'affichent ensuite ici.",
+  "lpo_none_body": "Commencez un article par un titre. Il reste un brouillon que vous seul lisez tant que vous ne le publiez pas.",
+  "lpo_not_ready_t": "Les articles ne sont pas prêts",
+  "mdc_empty_uses": "Laissez vide pour utiliser {n}.",
+  "mdc_held_none_body": "Un boîtier s'affiche ici après avoir récupéré une image ou une vidéo d'une de vos publications.",
+  "olc_channels_none_b": "Ajoutez ci-dessous un compte e-mail ou un service téléphonique. Les messages des personnes hors du réseau de nœuds arrivent alors ici.",
+  "olc_channels_none_t": "Aucun canal pour l'instant",
+  "olc_no_account_b": "Associez un compte e-mail dans Services. Puis ajoutez-le ici comme canal.",
+  "olc_none_t": "Aucun fil pour l'instant",
+  "opq_add": "Ajouter",
+  "opq_no_posts_body": "Écrivez une publication ci-dessus et enregistrez-la. Elle attend ici son approbation et son heure.",
+  "share_none_body": "Une conversation commence quand vous écrivez à une personne ou à un salon dans Messages.",
+  "sit_analytics_none_t": "Aucun outil d'analyse associé",
+  "sit_no_pictures_b": "Ajoutez une image ci-dessous. Un bloc image pourra ensuite l'afficher.",
+  "sit_no_pictures_t": "Aucune image pour l'instant",
+  "sites_no_owner_b": "Vous n'avez aucun profil, foyer ou organisation pouvant avoir un site ici.",
+  "sites_no_owner_t": "Aucun site à créer",
+  "sites_not_ready_t": "Les sites ne sont pas prêts"
+}

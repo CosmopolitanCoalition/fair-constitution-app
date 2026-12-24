@@ -7,6 +7,27 @@
       "keys": {},
       "root": [],
       "server": []
+    },
+    "fr": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "it": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "pt": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
     }
   },
   "waiting": {
@@ -29,7 +50,6 @@
       "fa",
       "fi",
       "fil",
-      "fr",
       "ga",
       "gl",
       "gu",
@@ -40,7 +60,6 @@
       "hy",
       "id",
       "is",
-      "it",
       "ja",
       "jv",
       "ka",
@@ -63,7 +82,6 @@
       "no",
       "pl",
       "ps",
-      "pt",
       "ro",
       "ru",
       "si",
@@ -14046,7 +14064,6 @@
           "hy",
           "id",
           "is",
-          "it",
           "ja",
           "jv",
           "ka",
@@ -14128,7 +14145,6 @@
           "hy",
           "id",
           "is",
-          "it",
           "ja",
           "jv",
           "ka",
@@ -14211,7 +14227,6 @@
           "hy",
           "id",
           "is",
-          "it",
           "ja",
           "jv",
           "ka",
@@ -14893,7 +14908,6 @@
       {
         "languages": [
           "am",
-          "fr",
           "zh-Hans"
         ],
         "namespaces": [],

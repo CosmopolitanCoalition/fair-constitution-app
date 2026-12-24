@@ -1,0 +1,18 @@
+{
+  "back_home": "Vai alla home",
+  "back_to": "Torna a {name}",
+  "broken_body": "La colpa è del computer, non tua.",
+  "broken_title": "Qualcosa è andato storto in questo computer",
+  "busy_body": "La colpa è del computer, non tua. Tornerà presto.",
+  "busy_title": "Questo computer è occupato o in aggiornamento",
+  "closed_body": "Puoi vedere che esiste, ma non puoi aprirla.",
+  "closed_title": "Questa pagina ti è chiusa",
+  "closed_who": "Possono aprirla solo le persone a cui è destinata: per esempio il proprietario di questo computer, un membro del nucleo domestico o dell'organizzazione a cui appartiene, o chi ricopre una carica. Chiedi a una di loro di aggiungerti.",
+  "go_back": "Indietro",
+  "missing_body": "Forse l'indirizzo è vecchio o contiene un errore di battitura.",
+  "missing_next": "Torna alla home di questo spazio e apri la pagina dal suo menu.",
+  "missing_title": "Questa pagina non è qui",
+  "sign_in": "Accedi",
+  "try_again": "Riprova",
+  "try_again_note": "Riprova tra un minuto. Se continua a succedere, dillo al proprietario di questo computer."
+}

@@ -1,0 +1,19 @@
+{
+  "board_seat": "Siège au conseil",
+  "cite_finalist_cutoff": "CLK-21 · date limite des finalistes",
+  "cite_finalist_cutoff_art": "CLK-21 · date limite des finalistes · Art. II §2",
+  "cite_reg_closed": "CLK-18 · ferme à la date limite des finalistes · rouvre à la certification des résultats",
+  "cite_reg_open": "CLK-18 · ouvert depuis la certification des derniers résultats",
+  "codet_below_first": "0 (sous le premier siège de travailleur)",
+  "codet_owner_seats": "sièges des propriétaires",
+  "codet_w_means": "W est le nombre de travailleurs. La formule s'applique à partir de ce nombre de travailleurs : {min}.",
+  "codet_worker_seats": "sièges des travailleurs",
+  "holder_organization": "Organisation",
+  "holder_person": "Personne",
+  "holder_place": "Lieu",
+  "none": "Aucun",
+  "not_counted": "Non compté",
+  "not_set": "Non défini",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Structure : {name}"
+}

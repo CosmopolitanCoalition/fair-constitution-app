@@ -1,0 +1,182 @@
+{
+  "eta_hours": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "eta_minutes": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "fetch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "fetch_referred": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "file": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "link_first": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "load_progress": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "progress": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_accept_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_already_here": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_bad_checksum": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_bundle_changed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_bundle_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_busy": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_disk": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_link_first": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_list_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_load_checksum": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_load_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_manifest_missing": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_no_files": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_no_space": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_not_accepted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_not_linked": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_not_operator": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_not_ready": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_not_trusted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_other": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_page_invalid": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_page_refused": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_silent": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_step_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_stopped": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "reason_unreachable": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "resume": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "resumed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "started": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "state_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "state_fetched": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "state_fetching": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "state_listed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "state_loaded": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "state_loading": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "stop": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "stopped": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  }
+}

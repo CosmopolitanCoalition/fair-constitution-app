@@ -1,7 +1,20 @@
 {
-  "association_scope": "Exibindo discussões das suas associações de residência.",
+  "association_scope": "Mostrando discussões das associações a que a sua residência dá acesso.",
   "governance": "Discussões de governança",
+  "live_rooms": "Salas ao vivo",
   "messages": "Mensagens",
+  "person_picker.change": "Mudar",
+  "person_picker.chosen": "Escolhidos",
+  "person_picker.count": "{count} pessoas encontradas",
+  "person_picker.failed": "A busca não carregou. Tente novamente.",
+  "person_picker.label": "Encontrar uma pessoa",
+  "person_picker.more": "Há mais pessoas que correspondem. Digite mais do nome.",
+  "person_picker.none": "Nenhuma pessoa encontrada",
+  "person_picker.placeholder": "Digite um nome",
+  "person_picker.remove": "Remover {name}",
+  "person_picker.remove_short": "Remover",
+  "person_picker.results": "Pessoas encontradas",
+  "person_picker.searching": "Buscando…",
   "public": "Discussões públicas",
   "title": "Comunidade"
 }

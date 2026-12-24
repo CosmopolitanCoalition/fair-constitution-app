@@ -5,17 +5,20 @@
     },
     "header": {
         "language": "Lingua",
-        "persona": "Persona e ruolo attivi"
+        "persona": "Profilo attivo e ruolo"
     },
     "nav": {
         "home": "Home"
     },
     "footer": {
-        "audit": "Audit #{n} · concatenato"
+        "audit": "Audit n. {n} · concatenato"
     },
     "demo": {
-        "label": "Controlli mockup — solo demo, non parte dell'applicazione",
+        "label": "Controlli del mockup: solo per la demo, non fanno parte dell'applicazione",
         "rtl": "Inversione RTL",
-        "pseudo": "Pseudo-località"
+        "pseudo": "Pseudo-lingua",
+        "session_notice_title": "Mondo demo",
+        "session_notice_body": "Ogni modifica che fai qui è reale solo per questa sessione. Viene annullata quando esci o quando la sessione termina.",
+        "session_notice_dismiss": "Ignora"
     }
 }

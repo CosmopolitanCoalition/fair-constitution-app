@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Ainda não há ninguém neste círculo. Adicione uma pessoa pelo endereço de e-mail.",
+  "cpo_empty_body": "Escreva uma publicação acima e escolha quem a lê. Publicações das pessoas e dos grupos de que você faz parte também aparecem aqui.",
+  "cpo_empty_sources_body": "Escolha Todas as fontes, ou outra fonte, para ver mais publicações.",
+  "lpo_following_none_body": "Abra um artigo de um autor de que você gosta e pressione Seguir na página dele. Os novos artigos dele aparecem aqui.",
+  "lpo_none_body": "Comece um artigo com um título. Ele continua como rascunho que só você lê até ser publicado.",
+  "lpo_not_ready_t": "Os artigos não estão prontos",
+  "mdc_empty_uses": "Deixe em branco para usar {n}.",
+  "mdc_held_none_body": "Um equipamento aparece aqui depois de buscar uma imagem ou um vídeo de uma das suas publicações.",
+  "olc_channels_none_b": "Adicione abaixo uma conta de e-mail ou um serviço de telefone. Depois, as mensagens de pessoas de fora da malha chegam aqui.",
+  "olc_channels_none_t": "Ainda não há canais",
+  "olc_no_account_b": "Conecte uma conta de e-mail em Serviços. Depois adicione-a aqui como canal.",
+  "olc_none_t": "Ainda não há tópicos",
+  "opq_add": "Adicionar",
+  "opq_no_posts_body": "Escreva uma publicação acima e salve. Ela aguarda aqui a aprovação e o horário.",
+  "share_none_body": "Uma conversa começa quando você escreve para uma pessoa ou uma sala em Mensagens.",
+  "sit_analytics_none_t": "Nenhuma análise conectada",
+  "sit_no_pictures_b": "Adicione uma imagem abaixo. Depois um bloco de imagem pode mostrá-la.",
+  "sit_no_pictures_t": "Ainda não há imagens",
+  "sites_no_owner_b": "Você não tem perfil, casa ou organização que possa ter um site aqui.",
+  "sites_no_owner_t": "Nenhum site para criar",
+  "sites_not_ready_t": "Os sites não estão prontos"
+}

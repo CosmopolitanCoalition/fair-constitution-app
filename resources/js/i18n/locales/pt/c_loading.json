@@ -1,8 +1,10 @@
 {
-  "dismiss": "Descartar",
-  "failed": "A solicitação não pôde ser concluída. Tente novamente.",
+  "dismiss": "Dispensar",
+  "failed": "Não foi possível concluir o pedido. Tente novamente.",
+  "go_back": "Voltar",
+  "home": "Início",
   "loading": "Carregando…",
   "refresh": "Atualize para tentar novamente",
   "slow": "Ainda carregando…",
-  "start_failed": "A página não pôde ser aberta."
+  "start_failed": "Não foi possível abrir a página."
 }

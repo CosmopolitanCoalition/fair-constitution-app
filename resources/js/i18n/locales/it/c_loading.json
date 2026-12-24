@@ -1,8 +1,10 @@
 {
   "dismiss": "Chiudi",
   "failed": "Impossibile completare la richiesta. Riprova.",
+  "go_back": "Torna indietro",
+  "home": "Home",
   "loading": "Caricamento…",
   "refresh": "Aggiorna per riprovare",
-  "slow": "Caricamento in corso…",
+  "slow": "Caricamento ancora in corso…",
   "start_failed": "Impossibile aprire la pagina."
 }

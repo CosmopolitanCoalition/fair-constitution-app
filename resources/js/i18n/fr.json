@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Aller au contenu principal"
-  },
-  "header": {
-    "language": "Langue",
-    "persona": "Persona et rôle actifs"
-  },
-  "nav": {
-    "home": "Accueil"
-  },
-  "footer": {
-    "audit": "Audit #{n} · chaîné"
-  },
-  "demo": {
-    "label": "Commandes de maquette — démo uniquement, hors application",
-    "rtl": "Inversion RTL",
-    "pseudo": "Pseudo-locale"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Aller au contenu principal"
+    },
+    "header": {
+        "language": "Langue",
+        "persona": "Profil et rôle actifs"
+    },
+    "nav": {
+        "home": "Accueil"
+    },
+    "footer": {
+        "audit": "Audit n° {n} · chaîné"
+    },
+    "demo": {
+        "label": "Commandes de maquette : pour la démonstration seulement, hors de l'application",
+        "rtl": "Inversion droite-gauche",
+        "pseudo": "Pseudo-langue",
+        "session_notice_title": "Monde de démonstration",
+        "session_notice_body": "Chaque modification faite ici est réelle pour cette session seulement. Elle est annulée à la déconnexion ou à la fin de la session.",
+        "session_notice_dismiss": "Fermer"
+    }
 }

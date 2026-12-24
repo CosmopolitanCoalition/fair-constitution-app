@@ -1,0 +1,18 @@
+{
+  "back_home": "Ir para a página inicial",
+  "back_to": "Voltar para {name}",
+  "broken_body": "A falha é do equipamento, não sua.",
+  "broken_title": "Algo deu errado neste equipamento",
+  "busy_body": "A falha é do equipamento, não sua. Ele volta em breve.",
+  "busy_title": "Este equipamento está ocupado ou sendo atualizado",
+  "closed_body": "Dá para ver que ela existe, mas não é possível abri-la.",
+  "closed_title": "Esta página está fechada para você",
+  "closed_who": "Só as pessoas a quem se destina podem abri-la: por exemplo, o dono deste equipamento, um membro da casa ou organização a que pertence, ou o titular de um cargo. Peça a uma delas para adicionar você.",
+  "go_back": "Voltar",
+  "missing_body": "O endereço pode ser antigo ou ter um erro de digitação.",
+  "missing_next": "Volte ao início deste espaço e abra a página pelo menu.",
+  "missing_title": "Esta página não está aqui",
+  "sign_in": "Entrar",
+  "try_again": "Tentar novamente",
+  "try_again_note": "Tente novamente em um minuto. Se continuar, avise o dono deste equipamento."
+}

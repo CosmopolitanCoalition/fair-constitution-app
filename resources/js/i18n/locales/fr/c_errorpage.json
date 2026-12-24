@@ -1,0 +1,18 @@
+{
+  "back_home": "Aller à l'accueil",
+  "back_to": "Retour à {name}",
+  "broken_body": "La faute vient du boîtier, pas de vous.",
+  "broken_title": "Un problème est survenu sur ce boîtier",
+  "busy_body": "La faute vient du boîtier, pas de vous. Il sera bientôt de retour.",
+  "busy_title": "Ce boîtier est occupé ou en cours de mise à jour",
+  "closed_body": "Vous pouvez voir qu'elle existe, mais vous ne pouvez pas l'ouvrir.",
+  "closed_title": "Cette page vous est fermée",
+  "closed_who": "Seules les personnes concernées peuvent l'ouvrir : par exemple le propriétaire de ce boîtier, un membre du foyer ou de l'organisation dont elle dépend, ou le titulaire d'une fonction. Demandez à l'une d'elles de vous ajouter.",
+  "go_back": "Retour",
+  "missing_body": "L'adresse est peut-être ancienne ou contient une faute de frappe.",
+  "missing_next": "Revenez à l'accueil de cet espace et ouvrez la page depuis son menu.",
+  "missing_title": "Cette page n'est pas ici",
+  "sign_in": "Se connecter",
+  "try_again": "Réessayer",
+  "try_again_note": "Réessayez dans une minute. Si cela continue, prévenez le propriétaire de ce boîtier."
+}

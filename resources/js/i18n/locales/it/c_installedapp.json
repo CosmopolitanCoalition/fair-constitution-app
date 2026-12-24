@@ -1,0 +1,22 @@
+{
+  "app_description": "I tuoi messaggi, chiamate, calendario, attività e note, e la vita civica delle tue comunità.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Questo dispositivo ora non è connesso al tuo computer. L'app si riapre da sola quando torna la connessione.",
+  "offline_home": "Home",
+  "offline_private": "Questo dispositivo non conserva una copia delle tue pagine private. Nulla di ciò che fai qui viene salvato finché non torna la connessione.",
+  "offline_retry": "Riprova",
+  "offline_state": "Questo dispositivo è offline.",
+  "offline_title": "Serve una connessione",
+  "offline_trying": "Nuovo tentativo in corso.",
+  "offline_where": "Dove andare quando sei connesso:",
+  "push_not_now": "Non ora",
+  "push_open_call": "Apri la chiamata",
+  "push_update": "Hai un aggiornamento. Apri l'app per vederlo.",
+  "shortcut_calendar": "Calendario",
+  "shortcut_messages": "Messaggi e chiamate",
+  "shortcut_messages_short": "Messaggi",
+  "shortcut_notes": "Note",
+  "shortcut_notifications": "Notifiche",
+  "shortcut_tasks": "Attività"
+}
