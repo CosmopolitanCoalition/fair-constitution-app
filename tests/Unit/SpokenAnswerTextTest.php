@@ -38,19 +38,11 @@ class SpokenAnswerTextTest extends TestCase
         'Assistant/Brain/BridgeAgentProcess.php' => ['run' => 'a line of the log of the program'],
         'Assistant/Brain/BrainRoster.php' => ['brains' => 'the words a person says for a brain: recognition'],
         'Assistant/Content/ContentTools.php' => ['exactProject' => 'the key of a field'],
-        'Assistant/Forms/FormTools.php' => ['actOn' => 'a pattern that recognises a command'],
         'Assistant/Modes/ModeBook.php' => ['clean' => 'the words that end dictation: recognition'],
-        'Assistant/SpokenTasks.php' => ['addTitle' => 'patterns that recognise a command'],
-        'Assistant/ThisItem.php' => ['intent' => 'patterns that recognise a command'],
         'Assistant/Voice/CaptionSpeech.php' => ['name' => 'the internal name of a speech program'],
         'Assistant/Voice/WyomingSpeech.php' => ['name' => 'the internal name of a speech program'],
-        'Assistant/VoiceCommands.php' => ['questions' => 'a command the class gives itself again', 'fileReply' => 'the reply mark of a mail subject, the same in every language'],
-        'Display/DisplayActs.php' => ['layoutOf' => 'words that recognise a command'],
+        'Assistant/VoiceCommands.php' => ['fileReply' => 'the reply mark of a mail subject, the same in every language'],
         'Display/DisplayAlerts.php' => ['queueFor' => 'the name of a database table'],
-        'Display/SpokenUndo.php' => ['mode' => 'commands that are run again to undo an action', 'room' => 'commands that are run again to undo an action', 'home' => 'commands that are run again to undo an action'],
-        'Timers/SpokenTimers.php' => ['startWords' => 'a pattern that recognises a command'],
-        'Watches/SpokenWatches.php' => ['handle' => 'a command given back to the command reader'],
-        'Watches/WatchWords.php' => ['threshold' => 'patterns that recognise a command'],
     ];
 
     public function test_no_answer_is_built_from_fixed_english(): void
@@ -143,7 +135,6 @@ class SpokenAnswerTextTest extends TestCase
             'raw' => ['FormFields::FORMS' => 'FormFields::fields sends each label through the call', 'FormFields::HINTS' => 'FormFields::fields sends each label through the call'],
             'refusal' => ['FormFields::FORMS' => 'reads the names of the fields'],
         ],
-        'Assistant/Modes/ModeVoice.php' => ['marks' => ['ModeVoice::SPOKEN_MARKS' => 'the words a person says for a mark: recognition']],
         'Assistant/ModuleDocs.php' => [
             'modules' => ['ToolCatalog::TOOLKITS' => 'writes the English documents in docs/guides'],
             'document' => ['ModuleDocs::KIT_WORDS' => 'writes the English documents in docs/guides', 'ModuleDocs::SURFACE_GUIDES' => 'writes the English documents in docs/guides',
@@ -156,11 +147,9 @@ class SpokenAnswerTextTest extends TestCase
         'Assistant/PersonalActs.php' => [
             'settingPlan' => ['PersonalActs::SETTINGS' => 'each name goes through the call in the same line'],
             'change' => ['PersonalActs::SETTINGS' => 'reads the kind and the field of a setting'],
-            'settingKey' => ['PersonalActs::SETTING_WORDS' => 'the words a person says for a setting: recognition'],
             'settingValue' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
             'valueHelp' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
         ],
-        'Assistant/SetupGuide.php' => ['asks' => ['SetupGuide::PHRASES' => 'the words that start the guide: recognition']],
         'Assistant/ThisItem.php' => ['sheet' => ['ThisItem::WORDS' => 'the kind of the item in the words for the model']],
         'Assistant/ToolCatalog.php' => [
             'all' => ['ToolCatalog::TOOLS' => 'the method sends the names through App\Support\Words'],
@@ -169,11 +158,7 @@ class SpokenAnswerTextTest extends TestCase
             'personOff' => ['ToolCatalog::TOOLS' => 'reads the ids of the tools'],
             'listing' => ['ToolCatalog::TOOLKITS' => 'the method sends the names through App\Support\Words'],
         ],
-        'Assistant/Voice/PersonalRoomVoice.php' => ['choice' => ['PersonalRoomVoice::BOX_WORDS' => 'the words a person says for this box: recognition']],
-        'Assistant/VoiceCommands.php' => ['number' => ['VoiceCommands::NUMBERS' => 'words that recognise a number']],
         'Display/BoxCopies.php' => ['start' => ['BoxCopies::FOLDER' => 'the name of a folder on the disk']],
-        'Display/DisplayActs.php' => ['layoutWord' => ['DisplayActs::LAYOUT_WORDS' => 'the words a person says for a layout: recognition'], 'layoutOf' => ['DisplayActs::LAYOUT_WORDS' => 'the words a person says for a layout: recognition']],
-        'Display/Launcher.php' => ['pages' => ['Launcher::PAGES' => 'reads the address and the group of a page'], 'spoken' => ['Launcher::PAGES' => 'the words a person says for a page: recognition']],
         'Flows/Spoken/SpokenLexicon.php' => ['__construct' => ['VoiceFailures::SENTENCES' => 'reads the codes; VoiceFailures::sentence sends the text through the call']],
         'Routines/Pack/RoutinePack.php' => [
             'list' => ['RoutinePack::TEMPLATES' => 'reads the ids of the templates'],
@@ -183,7 +168,6 @@ class SpokenAnswerTextTest extends TestCase
         ],
         'Routines/RoutineTools.php' => ['cleanArgs' => ['RoutineTools::ARGS' => 'the method sends each label through the call']],
         'Routines/Steps/ToolStep.php' => ['clean' => ['RoutineTools::ARGS' => 'reads the names and the types of the values']],
-        'Watches/WatchWords.php' => ['device' => ['WatchWords::VERBS' => 'the words a person says for a state: recognition']],
         'Workouts/ExerciseCatalogue.php' => ['all' => ['ExerciseCatalogue::ROWS' => 'the rows of the exercise list, kept as data'], 'names' => ['ExerciseCatalogue::ROWS' => 'the English names that a name of the person is compared with']],
     ];
 
