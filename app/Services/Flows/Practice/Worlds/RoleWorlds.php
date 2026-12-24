@@ -103,7 +103,7 @@ final class RoleWorlds
             }
             $law = $key('law');
             $title = __('Sample act: residents need a permit to speak in the town square');
-            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => 'Act '.$now->year.'-1',
+            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => __('Act :number', ['number' => $now->year.'-1']),
                 'title' => $title, 'kind' => 'ordinary', 'scale' => json_encode([$place]), 'origin' => 'bill', 'status' => 'in_force',
                 'current_version_no' => 1, 'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
             $text = __('Sample text of a sample law. A resident asks the town for a permit before speaking in the town square. It has no effect.');
@@ -258,7 +258,7 @@ final class RoleWorlds
         $this->legislature($legislature, $place, 5);
         $executive = $this->executive($place, $legislature, $key);
         $law = $key('charter');
-        DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => 'Act '.$now->year.'-1',
+        DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => __('Act :number', ['number' => $now->year.'-1']),
             'title' => __('Sample charter of the sample parks department'), 'kind' => 'charter', 'scale' => json_encode([$place]), 'origin' => 'bill',
             'status' => 'in_force', 'current_version_no' => 1, 'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         $department = $key('department');

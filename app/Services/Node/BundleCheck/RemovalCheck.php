@@ -55,7 +55,7 @@ class RemovalCheck
             $parts = [];
             $places = [];
             foreach (BundlePrograms::forBundle($subjectId) as $programId) {
-                $parts[] = 'the program '.BundlePrograms::PROGRAMS[$programId]['name'].' stops when the bundle is blocked for the whole box';
+                $parts[] = __('the program :name stops when the bundle is blocked for the whole box', ['name' => BundlePrograms::PROGRAMS[$programId]['name']]);
                 $places = array_merge($places, array_map('strval', BundlePrograms::PROGRAMS[$programId]['folders']));
             }
             $keeps = (string) $bundle['keeps'];

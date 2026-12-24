@@ -83,12 +83,12 @@ class MapDataImportService
         $manifestPath = "{$inner}/manifest.json";
         if (! is_file($manifestPath)) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('manifest.json missing from tarball.');
+            throw new \RuntimeException(__('manifest.json missing from tarball.'));
         }
         $manifest = json_decode((string) file_get_contents($manifestPath), true);
         if (! is_array($manifest)) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('manifest.json is not valid JSON.');
+            throw new \RuntimeException(__('manifest.json is not valid JSON.'));
         }
 
         // ── Compatibility check: refuse imports older than the local
@@ -104,7 +104,7 @@ class MapDataImportService
         $dumpPath = "{$inner}/data.dump";
         if (! is_file($dumpPath)) {
             $this->rmTree($stageDir);
-            throw new \RuntimeException('data.dump missing from tarball.');
+            throw new \RuntimeException(__('data.dump missing from tarball.'));
         }
 
         // ── Resolve effective table set ────────────────────────────────────

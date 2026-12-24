@@ -36,6 +36,15 @@ class TurnRedactor
             '$1$2'.$mark, $text);
         // A value that follows a common word used as a name for a secret: "PIN is 1234", "token: x".
         $text = (string) preg_replace('/\b(pin|token|secret|key|code)\b(\s*(?:is|was|:|=)\s*)'.$value.'/iu', '$1$2'.$mark, $text);
+        // The same two rules in the words of the person's language. The English rules above run in every language.
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        if ($lex->locale !== 'en') {
+            $edge = '(?![\p{L}\p{M}\p{N}])';
+            $part = fn (string $list): string => '(?<![\p{L}\p{M}\p{N}])('.str_replace(' ', '\s+', $lex->part($list)).')'.$edge;
+            $is = '(?:'.str_replace(' ', '\s+', $lex->part('secret_is')).$edge.'|:|=)';
+            $text = (string) preg_replace('/'.$part('secret_names').'(\s*'.$is.'?\s*)'.$value.'/iu', '$1$2'.$mark, $text);
+            $text = (string) preg_replace('/'.$part('secret_names_common').'(\s*'.$is.'\s*)'.$value.'/iu', '$1$2'.$mark, $text);
+        }
         $text = (string) preg_replace('/\b(bearer)(\s+)[A-Za-z0-9._~+\/\-]{8,}=*/i', '$1$2'.$mark, $text);
         // Key shapes with a known start, and long runs of letters and digits that read as a key or a token.
         $text = (string) preg_replace('/\b(sk|pk|rk|ghp|gho|ghs|xox[abprs]|AKIA|AIza|ya29)[-_][A-Za-z0-9_\-]{8,}/', $mark, $text);
@@ -53,7 +62,8 @@ class TurnRedactor
             return true;
         }
 
-        return (bool) preg_match('/\brank(?:ing|ed|s)?\b.{0,200}\b(first|second|third|1st|2nd|3rd|number (?:one|two|three|\d)|#?\d)\b/isu', $said)
+        return self::ballotWords($said)
+            || (bool) preg_match('/\brank(?:ing|ed|s)?\b.{0,200}\b(first|second|third|1st|2nd|3rd|number (?:one|two|three|\d)|#?\d)\b/isu', $said)
             || (bool) preg_match('/\b(first|second|third|1st|2nd|3rd|top|last) (choice|preference|pick)\b/iu', $said)
             || (bool) preg_match('/\b(i|we|i\'ll|i will) vote(?:d)? for\b/iu', $said)
             || (bool) preg_match('/\b(my|cast (?:my|a)|mark (?:my|the)) ballot\b.{0,200}\b(first|second|third|1st|2nd|3rd|\d)\b/isu', $said)
@@ -64,6 +74,23 @@ class TurnRedactor
             || (bool) preg_match('/\b(cast|rank|mark|vote for) (my|a|the) (?:board )?chair\b/iu', $said)
             // Ruling 2026-12-19 (`voice-ballot-kinds`): a yes or a no said with the word referendum is a ballot choice.
             || (bool) preg_match('/\breferendum\b.{0,80}\b(yes|no)\b|\b(yes|no)\b.{0,80}\breferendum\b/isu', $said);
+    }
+
+    /**
+     * True when the words of the person's language state a ballot choice. This only adds to the English
+     * patterns of isBallot(), which run in every language: when in doubt the turn is not kept.
+     */
+    private static function ballotWords(string $said): bool
+    {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        if ($lex->locale === 'en') {
+            return false;
+        }
+        $t = \App\Services\Assistant\Voice\CommandWords::norm(str_replace('’', "'", $said));
+
+        return $lex->holds('ballot_words', $t)
+            || ($lex->holds('ballot_rank_words', $t) && $lex->holds('ballot_place_words', $t))
+            || ($lex->holds('ballot_question_words', $t) && ($lex->holds('ballot_yes_no', $t)));
     }
 
     /**

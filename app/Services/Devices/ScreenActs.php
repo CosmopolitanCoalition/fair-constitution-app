@@ -72,10 +72,10 @@ class ScreenActs
     public const SESSION_KEY = 'sts_screen';
 
     /** Words that mean the screen the person asks from. */
-    private const HERE = ['here', 'this screen', 'this device', 'this display', 'this one', 'this tv', 'this phone', 'this'];
+    private const HERE = 'screen_here';
 
-    /** Words that mean a kind of screen and not its name. An empty list means every paired screen. */
-    private const KIND_WORDS = ['tv' => ['tv'], 'television' => ['tv'], 'telly' => ['tv'], 'phone' => ['phone'], 'screen' => [], 'display' => [], 'monitor' => []];
+    /** Words that mean a kind of screen and not its name. The kind "any" means every paired screen. */
+    private const KIND_WORDS = 'screen_kinds';
 
     /** Pages whose words a guest assistant answers by reading what the household shares. */
     private const GUEST_READ_ANSWERS = ['workspace-tasks', 'workspace-calendar', 'workspace-notes'];
@@ -138,7 +138,7 @@ class ScreenActs
         }
         $device = is_scalar($args['device'] ?? null) ? self::deviceWord((string) $args['device']) : '';
 
-        return $device === '' || in_array($device, self::HERE, true)
+        return $device === '' || \App\Services\Assistant\Voice\CommandWords::current()->isEither(self::HERE, $device)
             ? $this->here($userId, $page, $request)
             : $this->onDevice($userId, $page, $device);
     }
@@ -155,7 +155,7 @@ class ScreenActs
      */
     public function guestAnswer(string $said): ?array
     {
-        $norm = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($said))));
+        $norm = trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', mb_strtolower($said))));
         $words = self::words($norm);
         $page = isset($words['page']) && ! isset($words['device']) ? ScreenPages::find($words['page']) : null;
         if ($page === null || in_array($page['id'], self::GUEST_READ_ANSWERS, true)) {
@@ -181,15 +181,14 @@ class ScreenActs
         if (($query = self::searchWords($norm)) !== null) {
             return ['page' => self::SEARCH_PAGE, 'query' => $query];
         }
-        if (preg_match('/\b(?:take me to|navigate to|switch to|show|open|put|go to|bring up|display)(?: me)?(?: up)? (.+)$/', $norm, $m) !== 1) {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $rest = $lex->match('page_open', $norm, anywhere: true)['name'] ?? null;
+        if ($rest === null) {
             return [];
         }
-        $rest = trim($m[1]);
-        if (preg_match('/^(.+?) (?:on|onto) (.+)$/', $rest, $s) === 1) {
-            return ['page' => trim($s[1]), 'device' => trim($s[2])];
-        }
+        $s = $lex->match('page_on_device', $rest);
 
-        return ['page' => $rest];
+        return $s === null ? ['page' => $rest] : ['page' => $s['name'], 'device' => $s['device']];
     }
 
     /**
@@ -198,10 +197,7 @@ class ScreenActs
      */
     public static function searchWords(string $norm): ?string
     {
-        if (preg_match('/^(?:please )?(?:search|look) for (.+)$/', trim($norm), $m) !== 1) {
-            return null;
-        }
-        $query = mb_substr(trim($m[1]), 0, 80);
+        $query = mb_substr(\App\Services\Assistant\Voice\CommandWords::current()->match('page_search', trim($norm))['name'] ?? '', 0, 80);
 
         return mb_strlen($query) >= 2 ? $query : null;
     }
@@ -613,9 +609,9 @@ class ScreenActs
             return $name !== '' && (str_contains($name, $said) || str_contains($said, $name));
         }));
         $kind = [];
-        if (isset(self::KIND_WORDS[$said])) {
-            $kinds = self::KIND_WORDS[$said];
-            $kind = array_values(array_filter($screens, fn ($d) => $kinds === [] || in_array($d['kind'], $kinds, true)));
+        $of = \App\Services\Assistant\Voice\CommandWords::current()->value(self::KIND_WORDS, $said) ?? \App\Services\Assistant\Voice\CommandWords::for('en')->value(self::KIND_WORDS, $said);
+        if ($of !== null) {
+            $kind = array_values(array_filter($screens, fn ($d) => $of === 'any' || $d['kind'] === $of));
         }
         foreach ([$exact, $part, $kind] as $found) {
             if ($found !== []) {
@@ -646,9 +642,9 @@ class ScreenActs
     /** The name of a screen as a person says it: lower case, no "the" or "my" in front. */
     private static function deviceWord(string $said): string
     {
-        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N} ]+/u', ' ', mb_strtolower($said))));
+        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower($said))));
 
-        return trim((string) preg_replace('/^(?:the|my|our) /', '', $s));
+        return \App\Services\Assistant\Voice\CommandWords::current()->withoutLead('the_my_our', $s);
     }
 
     /** @param list<array{id: string, name: string, kind: string, own: bool}> $screens */

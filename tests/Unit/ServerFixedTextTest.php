@@ -219,7 +219,7 @@ class ServerFixedTextTest extends TestCase
         $catalogue = $this->catalogue();
         $texts = ServerText::dataTexts(base_path());
         $this->assertGreaterThan(200, count($texts));
-        foreach (['filed', 'under appeal', 'Push-up', 'chest, shoulders, triceps', 'none', 'general election', 'General election', 'Declaration of war', 'the people backup', 'did not finish'] as $text) {
+        foreach (['filed', 'Push-up', 'chest, shoulders, triceps', 'none', 'general election', 'General election', 'Declaration of war', 'the people backup', 'did not finish'] as $text) {
             $this->assertContains($text, $texts);
         }
         $missing = array_values(array_filter($texts, fn ($t) => ! CatalogueValue::fits($t, $catalogue[$t] ?? null)));

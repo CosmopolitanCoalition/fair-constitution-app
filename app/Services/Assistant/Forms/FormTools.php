@@ -272,17 +272,20 @@ class FormTools
             $args['form_id'] = 'F-'.strtoupper($m[1]).'-'.$m[2];
         }
         // Lane N1: "endorse a candidate" and "take back my endorsement" name their forms without an id.
-        if (! isset($args['form_id']) && preg_match('/\bendors/', $norm)) {
-            $args['form_id'] = preg_match('/\b(take back|withdraw|remove|undo)\b/', $norm) ? 'F-IND-026' : 'F-IND-025';
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        if (! isset($args['form_id']) && $lex->holds('form_endorse', $norm)) {
+            $args['form_id'] = $lex->holds('form_take_back', $norm) ? 'F-IND-026' : 'F-IND-025';
             // Work row W-0700: the words name what is endorsed when it is not a candidate.
-            if (preg_match('/\b(bill|law|referendum|petition|chamber vote|floor vote)\b/', $norm, $m) && ! preg_match('/\bcandida/', $norm)) {
-                $args['values'] = ['subject_type' => str_ends_with($m[1], ' vote') ? 'chamber_vote' : $m[1]];
+            if (($subject = $lex->heldValue('form_subjects', $norm)) !== null && ! $lex->holds('form_candidate', $norm)) {
+                $args['values'] = ['subject_type' => $subject];
             }
         }
-        foreach (['organization' => 'organization', 'community' => 'community', 'court' => 'court'] as $word => $place) {
-            if (str_contains($norm, $word)) {
-                $args['place'] = $place;
-                break;
+        foreach (['organization', 'community', 'court'] as $place) {
+            foreach ($lex->wordsFor('form_places', $place) as $word) {
+                if (str_contains($norm, (string) $word)) {
+                    $args['place'] = $place;
+                    break 2;
+                }
             }
         }
 
@@ -317,56 +320,59 @@ class FormTools
             return null;
         }
         $said = trim((string) preg_replace('/\s+/', ' ', rtrim(trim($message), '.!?')));
-        $norm = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($said))));
-        $norm = (string) preg_replace('/^please /', '', $norm);
-        $one = fn (string $word): string => '(?:this|it|this one|this '.$word.')';
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $norm = $lex->withoutLead('form_lead', \App\Services\Assistant\Voice\CommandWords::norm($said));
+        // The words that mean the item in front, by its kind ("this", "it", "this bill"). A race reads the words of an election.
+        $this_ = ['this' => 'form_this_'.($kind === 'race' ? 'election' : $kind)];
         // Work row W-0700: a public endorsement of the bill or the petition in front. The words of support keep their letters.
         if (in_array($kind, self::ENDORSED_IN_FRONT, true)) {
-            if (preg_match('/^(?:please\s+)?endorse\s+(?:this(?:\s+one|\s+'.$kind.')?|it)(?:\s*[,:]?\s*because\s+(.+))?$/iu', $said, $m)) {
-                return ['form_id' => 'F-IND-025', 'values' => ['subject_type' => $kind] + (trim((string) ($m[1] ?? '')) !== '' ? ['statement' => trim((string) $m[1])] : [])];
+            if (($m = $lex->match('form_endorse_this', $said, $this_, raw: true)) !== null) {
+                return ['form_id' => 'F-IND-025', 'values' => ['subject_type' => $kind] + (($m['value'] ?? '') !== '' ? ['statement' => $m['value']] : [])];
             }
-            if (preg_match('/^(?:take back|withdraw|remove) my endorsement(?: (?:of|from|on) '.$one($kind).')?$/', $norm)) {
+            if ($lex->match('form_endorse_back', $norm, $this_) !== null) {
                 return ['form_id' => 'F-IND-026', 'values' => ['subject_type' => $kind]];
             }
         }
         switch ($kind) {
             case 'petition':
-                if (preg_match('/^sign '.$one('petition').'$/', $norm)) {
+                if ($lex->match('form_sign', $norm, $this_) !== null) {
                     return ['form_id' => 'F-IND-010', 'values' => []];
                 }
-                if (preg_match('/^(?:take back|withdraw|remove) my signature(?: (?:on|from) '.$one('petition').')?$/', $norm)) {
+                if ($lex->match('form_sign_back', $norm, $this_) !== null) {
                     return ['form_id' => 'F-IND-010', 'values' => ['revoke' => true]];
                 }
 
                 return null;
             case 'organization':
-                return preg_match('/^(?:join|apply to join|ask to join) '.$one('organi[sz]ation').'$/', $norm)
+                return $lex->match('form_join', $norm, $this_) !== null
                     ? ['form_id' => 'F-IND-013', 'values' => []] : null;
             case 'election':
             case 'race':
                 // The person confirms the residency in their own words. Without those words the tool asks for them.
-                if (preg_match('/^(?:(i live here) )?(?:register me as a candidate|make me a candidate|i want to be a candidate|i want to run)(?: (?:in|for) '.$one('(?:election|race)').'| here)?( i live here)?$/', $norm, $m)) {
-                    return ['form_id' => 'F-IND-011', 'values' => (($m[1] ?? '') !== '' || ($m[2] ?? '') !== '') ? ['residency_attested' => true] : []];
+                $bare = $lex->withoutTail('form_live_here', $lex->withoutLead('form_live_here', $norm));
+                if ($lex->match('form_run', $bare, $this_) !== null) {
+                    return ['form_id' => 'F-IND-011', 'values' => $bare !== $norm ? ['residency_attested' => true] : []];
                 }
 
                 return null;
             case 'case':
                 // The grounds keep the person's own letters and signs.
-                if (preg_match('/^(?:please\s+)?appeal\s+(?:this(?:\s+one|\s+court\s+case|\s+case)?|it)(?:\s*[,:]?\s*(?:because|on\s+the\s+grounds\s+that|the\s+grounds\s+are(?:\s+that)?)\s+(.+))?$/iu', $said, $m)) {
-                    return ['form_id' => 'F-IND-027', 'values' => trim((string) ($m[1] ?? '')) !== '' ? ['grounds' => trim((string) $m[1])] : []];
+                if (($m = $lex->match('form_appeal', $said, $this_, raw: true)) !== null) {
+                    return ['form_id' => 'F-IND-027', 'values' => ($m['value'] ?? '') !== '' ? ['grounds' => $m['value']] : []];
                 }
 
                 return null;
             case 'place':
                 // The consent to the location check is given in the person's own words. Without them the tool asks for it.
-                if (preg_match('/^declare my residency (?:here|in '.$one('(?:place|community)').')( (?:and )?i agree to the location check)?$/', $norm, $m)) {
-                    return ['form_id' => 'F-IND-003', 'values' => ($m[1] ?? '') !== '' ? ['ping_consent' => true] : []];
+                $bare = $lex->withoutTail('form_location_consent', $norm);
+                if ($lex->match('form_reside', $bare, $this_) !== null) {
+                    return ['form_id' => 'F-IND-003', 'values' => $bare !== $norm ? ['ping_consent' => true] : []];
                 }
 
                 return null;
             case 'bill':
-                if (preg_match('/^(read|move past|object to moving past) the next reading of '.$one('bill').'$/', $norm, $m)) {
-                    return ['form_id' => 'F-LEG-052', 'values' => ['action' => ['read' => 'read', 'move past' => 'pass', 'object to moving past' => 'object'][$m[1]]]];
+                if (($m = $lex->match('form_reading', $norm, $this_ + ['act' => 'form_reading_acts'])) !== null) {
+                    return ['form_id' => 'F-LEG-052', 'values' => ['action' => $lex->value('form_reading_acts', $m['act'])]];
                 }
 
                 return null;
@@ -627,12 +633,13 @@ class FormTools
                 if (is_bool($value)) {
                     return [true, $value];
                 }
-                $word = is_scalar($value) ? strtolower(trim((string) $value)) : '';
-                if (in_array($word, ['yes', 'true', '1', 'on', 'i agree', 'agree'], true)) {
+                $word = is_scalar($value) ? mb_strtolower(trim((string) $value)) : '';
+                $lex = \App\Services\Assistant\Voice\CommandWords::current();
+                if ($lex->isEither('form_yes', $word)) {
                     return [true, true];
                 }
 
-                return in_array($word, ['no', 'false', '0', 'off'], true) ? [true, false] : [false, null];
+                return $lex->isEither('form_no', $word) ? [true, false] : [false, null];
             case 'list':
                 $items = is_array($value) ? $value : (is_string($value) ? explode(',', $value) : []);
                 $out = [];
@@ -702,7 +709,7 @@ class FormTools
     private static function hint(array $f): string
     {
         return match (true) {
-            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], 'strlen'))))]),
+            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], fn ($c) => (string) $c !== ''))))]),
             $f['type'] === 'boolean' => '. '.__('Say yes or no.'),
             $f['type'] === 'number' => '. '.__('Say a number.'),
             $f['source'] === 'in_front' => '. '.__('Open its page and ask again, so I can see which one you mean.'),

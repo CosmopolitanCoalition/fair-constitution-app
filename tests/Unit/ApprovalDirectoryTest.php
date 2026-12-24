@@ -46,6 +46,7 @@ final class ApprovalDirectoryTest extends TestCase
             $t->string('id')->primary();
             $t->string('name');
             $t->string('display_name')->nullable();
+            $t->string('email')->default('person@example.org');
             $t->softDeletes();
         });
         $schema->create('social_profiles', function (Blueprint $t) {

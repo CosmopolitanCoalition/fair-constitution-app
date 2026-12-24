@@ -411,7 +411,7 @@ class PageVoice
      */
     public function find(array $controls, string $name, array $kinds, bool $exact = false): array
     {
-        $name = trim((string) preg_replace('/^(?:the|my|a|an) /u', '', SpokenLexicon::plain($name)));
+        $name = \App\Services\Assistant\Voice\CommandWords::current()->withoutLead('control_article', SpokenLexicon::plain($name));
         if ($name === '') {
             return ['none', []];
         }

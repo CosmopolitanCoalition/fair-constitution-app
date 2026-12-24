@@ -556,16 +556,18 @@ class NodeMeasure
     {
         $parts = [];
         if ($row['memory_bytes'] !== null) {
-            $parts[] = self::size((int) $row['memory_bytes']).($row['memory_kind'] === 'configured' ? ' memory set aside in its settings' : ' memory in use');
+            $parts[] = $row['memory_kind'] === 'configured'
+                ? __(':size memory set aside in its settings', ['size' => self::size((int) $row['memory_bytes'])])
+                : __(':size memory in use', ['size' => self::size((int) $row['memory_bytes'])]);
         }
         if ($row['processes'] !== null) {
-            $parts[] = $row['processes'].' processes';
+            $parts[] = trans_choice('{1} :count process|[0,*] :count processes', (int) $row['processes']);
         }
         if ($row['disk_bytes'] !== null) {
-            $parts[] = self::size((int) $row['disk_bytes']).' on disk';
+            $parts[] = __(':size on disk', ['size' => self::size((int) $row['disk_bytes'])]);
         }
 
-        return $row['service'].': '.($parts === [] ? 'nothing could be read' : implode(', ', $parts)).'.';
+        return $row['service'].': '.($parts === [] ? __('nothing could be read') : implode(', ', $parts)).'.';
     }
 
     /** A whole number from a one-line system file, or null. */
@@ -597,6 +599,6 @@ class NodeMeasure
             }
         }
 
-        return $bytes.' bytes';
+        return __(':count bytes', ['count' => $bytes]);
     }
 }

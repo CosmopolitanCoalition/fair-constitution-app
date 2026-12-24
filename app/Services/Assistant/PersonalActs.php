@@ -40,6 +40,9 @@ use Illuminate\Support\Facades\Schema;
  */
 class PersonalActs
 {
+    /** The start of a pattern whose words may stand after other words. */
+    private const START = '/(?<![\p{L}\p{M}\p{N}_])';
+
     /** The tools this class answers for. */
     public const TOOLS = ['pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device'];
 
@@ -62,15 +65,6 @@ class PersonalActs
         'quiet hours start' => ['kind' => 'clock', 'field' => 'quiet_from'],
         'quiet hours end' => ['kind' => 'clock', 'field' => 'quiet_until'],
         'captions' => ['kind' => 'captions', 'field' => 'captionsOn'],
-    ];
-
-    /** Other words a person may use for a setting in the list. */
-    private const SETTING_WORDS = [
-        'timezone' => 'time zone', 'colour theme' => 'theme', 'color theme' => 'theme', 'look' => 'theme',
-        'messages notifications' => 'message notifications', 'calls notifications' => 'call notifications',
-        'reminders' => 'reminder notifications', 'reminders notifications' => 'reminder notifications',
-        'quiet time' => 'quiet hours', 'quiet hours from' => 'quiet hours start', 'quiet hours until' => 'quiet hours end',
-        'subtitles' => 'captions',
     ];
 
     /** The roles a head can invite a person with. */
@@ -110,7 +104,7 @@ class PersonalActs
     private function inviteWords(string $userId, string $message): array
     {
         $email = preg_match('/[^\s<>,;:]+@[^\s<>,;:]+\.[^\s<>,;:]+/u', $message, $m) ? rtrim($m[0], '.') : '';
-        $role = preg_match('/\bas\s+an?\s+(adult|child|guest)\b/iu', $message, $r) ? strtolower($r[1]) : 'adult';
+        $role = \App\Services\Assistant\Voice\CommandWords::current()->heldValue('personal_roles', \App\Services\Assistant\Voice\CommandWords::norm($message)) ?? 'adult';
         $mine = $this->headed($userId);
         $household = count($mine) === 1 ? (string) $mine[0]['label'] : '';
         if ($household === '') {
@@ -128,9 +122,10 @@ class PersonalActs
     {
         $to = '';
         $text = '';
-        if (preg_match('/\b(?:send\s+a\s+message\s+to|message\s+to)\s+(.+?)\s*(?::|,?\s+saying\s+|,?\s+that\s+says\s+)\s*(.+)$/isu', $message, $m)) {
+        $lead = self::START.self::part('personal_message').'\s+';
+        if (preg_match($lead.'(.+?)\s*(?::|,?\s+'.self::part('personal_message_says').'\s+)\s*(.+)$/isu', $message, $m)) {
             [$to, $text] = [trim($m[1]), trim($m[2])];
-        } elseif (preg_match('/\b(?:send\s+a\s+message\s+to|message\s+to)\s+(.+)$/isu', $message, $m)) {
+        } elseif (preg_match($lead.'(.+)$/isu', $message, $m)) {
             $to = trim($m[1], " \t\n\r.");
         }
         $me = $to !== '' ? User::query()->find($userId) : null;
@@ -147,7 +142,7 @@ class PersonalActs
     {
         $audience = '';
         $text = '';
-        if (preg_match('/\b(?:write\s+a\s+post|post)\b\s*(?:(?:to|for)\s+)?(.*?)\s*(?::|\s+saying\s+)\s*(.+)$/isu', $message, $m)) {
+        if (preg_match(self::START.self::part('personal_post').'(?![\p{L}\p{M}\p{N}_])\s*(?:'.self::part('personal_post_to').'\s+)?(.*?)\s*(?::|\s+'.self::part('personal_post_says').'\s+)\s*(.+)$/isu', $message, $m)) {
             [$audience, $text] = [trim($m[1]), trim($m[2])];
         }
         if ($audience !== '' && Schema::hasTable('feed_posts')) {
@@ -160,11 +155,12 @@ class PersonalActs
     /** @return array{setting: string, value: string} */
     private function settingWords(string $message): array
     {
-        if (! preg_match('/\b(?:set|change)\s+my\s+(.+?)\s+to\s+(.+)$/isu', $message, $m)) {
+        $m = \App\Services\Assistant\Voice\CommandWords::current()->match('personal_setting', $message, raw: true, anywhere: true);
+        if ($m === null) {
             return ['setting' => '', 'value' => ''];
         }
-        $raw = trim($m[1]);
-        $value = trim($m[2], " \t\n\r.");
+        $raw = $m['name'];
+        $value = trim($m['value'], " \t\n\r.");
         $key = self::settingKey($raw);
         if ($key === null) {
             return ['setting' => $raw, 'value' => $value];
@@ -176,14 +172,13 @@ class PersonalActs
     /** @return array<string, mixed> device, action, and level when a level is set */
     private function deviceWords(string $userId, string $message): array
     {
-        $plain = trim(self::plain($message), ' .!?');
+        $plain = self::plain((string) preg_replace('/(?<=\d)[,;:]/', ' ', trim($message, " \t\n\r.!?,:;")));
         $out = ['device' => '', 'action' => ''];
-        if (preg_match('/\bset\s+the\s+level\s+of\s+(?:the\s+|my\s+)?(.+?)\s+to\s+(\d{1,6})\b/u', $plain, $m)) {
-            $out = ['device' => trim($m[1]), 'action' => 'level', 'level' => (int) $m[2]];
-        } elseif (preg_match('/\b(?:turn|switch)\s+(on|off)\s+(?:the\s+|my\s+)?(.+)$/u', $plain, $m)) {
-            $out = ['device' => trim($m[2]), 'action' => $m[1]];
-        } elseif (preg_match('/\b(?:turn|switch)\s+(?:the\s+|my\s+)?(.+?)\s+(on|off)$/u', $plain, $m)) {
-            $out = ['device' => trim($m[1]), 'action' => $m[2]];
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        if (($m = $lex->match('personal_level', $plain, ['level' => [null, '\d{1,6}(?![\p{L}\p{N}_])']], anywhere: true)) !== null) {
+            $out = ['device' => $m['name'], 'action' => 'level', 'level' => (int) $m['level']];
+        } elseif (($m = $lex->match('personal_switch', $plain, ['way' => 'personal_ways'], anywhere: true)) !== null) {
+            $out = ['device' => $m['name'], 'action' => (string) $lex->value('personal_ways', $m['way'])];
         }
         if ($out['device'] !== '') {
             $one = self::pick($this->deviceRows($userId), (string) $out['device'])['one'];
@@ -615,11 +610,12 @@ class PersonalActs
     /** The full name of the audience the words mean, or the words as given when they fit no audience or more than one. */
     private function audienceLabel(string $userId, string $raw): string
     {
-        $want = self::plain((string) preg_replace('/^(?:my|the)\s+/iu', '', trim($raw)));
-        if (in_array($want, ['me', 'only me', 'myself', 'just me'], true)) {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $want = $lex->withoutLead('setting_article', self::plain($raw));
+        if ($lex->isEither('personal_only_me', $want)) {
             return __('Only me');
         }
-        if (in_array($want, ['public', 'everyone', 'everybody', 'anyone'], true)) {
+        if ($lex->isEither('personal_everyone', $want)) {
             return __('Public');
         }
         $rows = $this->audienceRows($userId);
@@ -660,32 +656,32 @@ class PersonalActs
     /** The name in the list that the given words mean, or null when the setting is not in the list. */
     public static function settingKey(string $given): ?string
     {
-        $want = self::plain((string) preg_replace('/^(?:my|the)\s+/iu', '', trim($given)));
-        $want = str_replace('_', ' ', $want);
-        if (isset(self::SETTINGS[$want])) {
-            return $want;
-        }
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $want = str_replace('_', ' ', $lex->withoutLead('setting_article', self::plain($given)));
+        // The names of the settings are words of the box: a model gives them in English in every language.
+        $key = $lex->value('setting_names', $want) ?? \App\Services\Assistant\Voice\CommandWords::for('en')->value('setting_names', $want);
 
-        return self::SETTING_WORDS[$want] ?? null;
+        return isset(self::SETTINGS[$key ?? '']) ? $key : null;
     }
 
     /** The value in the form the card shows and the service takes, or null when the value does not fit the setting. */
     public static function settingValue(string $key, string $given): ?string
     {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
         $want = self::plain(trim($given, " \t\n\r."));
         if ($want === '') {
             return null;
         }
         switch (self::SETTINGS[$key]['kind']) {
             case 'theme':
-                $want = in_array($want, ['follow the device', 'the device', 'automatic', 'auto', 'system'], true) ? ThemeChoice::DEVICE : $want;
+                $want = $lex->value('setting_themes', $want) ?? \App\Services\Assistant\Voice\CommandWords::for('en')->value('setting_themes', $want) ?? $want;
 
                 return in_array($want, ThemeChoice::OPTIONS, true) ? $want : null;
             case 'switch':
             case 'captions':
                 return match (true) {
-                    in_array($want, ['on', 'yes', 'true', '1'], true) => 'on',
-                    in_array($want, ['off', 'no', 'false', '0'], true) => 'off',
+                    $lex->isEither('setting_on', $want) => 'on',
+                    $lex->isEither('setting_off', $want) => 'off',
                     default => null,
                 };
             case 'clock':
@@ -743,6 +739,12 @@ class PersonalActs
     // ── Names ────────────────────────────────────────────────────────────────────────────────
 
     /** Lower case, one space between words. Two names are the same name when this gives the same text. */
+    /** The words of a list for a pattern over typed words, where any space may stand between two words. */
+    private static function part(string $list): string
+    {
+        return str_replace(' ', '\s+', \App\Services\Assistant\Voice\CommandWords::current()->part($list));
+    }
+
     private static function plain(string $s): string
     {
         return trim((string) preg_replace('/\s+/u', ' ', mb_strtolower($s)));

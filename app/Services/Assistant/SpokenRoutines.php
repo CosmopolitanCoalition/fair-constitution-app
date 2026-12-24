@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Routines\Routines;
 use Illuminate\Database\QueryException;
 
@@ -16,17 +17,19 @@ class SpokenRoutines
     /** What to say back, or null when the words do not ask for a routine by name. $t is lower case with no punctuation. */
     public function handle(string $uid, string $t, string $tz): ?string
     {
-        if (preg_match('/^(?:what are|list|read|read me|tell me) my routines$|^what routines do i have$/', $t)) {
+        $lex = CommandWords::current();
+        if ($lex->is('routine_list', $t)) {
             $names = $this->routines->names($uid);
 
             return $names === [] ? __('You have no routines. You can make one on the Routines page.') : __('Your routines are: :names.', ['names' => implode(', ', $names)]);
         }
-        if (! preg_match('/^(?:run|start|do|play|begin) (?:my |the )?(.+?) routine$/', $t, $m) && ! preg_match('/^(?:run|start|begin) (?:my |the )?routine (.+)$/', $t, $m)) {
+        $name = $lex->name('routine_run', $t);
+        if ($name === null) {
             return null;
         }
-        $r = $this->routines->byName($uid, $m[1]);
+        $r = $this->routines->byName($uid, $name);
         if (! $r) {
-            return __('You have no routine called :value. You can make one on the Routines page.', ['value' => $m[1]]);
+            return __('You have no routine called :value. You can make one on the Routines page.', ['value' => $name]);
         }
 
         return $this->routines->run($uid, (string) $r->id, 'voice', $tz) ?? __('That routine is gone.');

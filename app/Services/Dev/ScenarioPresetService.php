@@ -132,14 +132,14 @@ class ScenarioPresetService
     public static function unbacked(): array
     {
         return [
-            'emergency' => 'the emergency-powers engine exists; no seeder puts a live emergency on a world',
-            'quorumFails' => 'peg-quorum voting exists; nothing seeds a quorum-failing vote',
-            'countbackFailed' => 'vacancy:declare reaches the branch, but exhaustion is not guaranteed',
-            'restoration' => 'RestorationService exists; no seeder',
-            'unionDrill' => 'UnionService exists; no seeder',
-            'liveSession' => 'no mid-session room state exists anywhere',
-            'groupForming' => 'informal orgs exist only as a type; no formation seeder',
-            'tradeTalk' => 'no trade-talk artifacts exist',
+            'emergency' => __('the emergency-powers engine exists; no seeder puts a live emergency on a world'),
+            'quorumFails' => __('peg-quorum voting exists; nothing seeds a quorum-failing vote'),
+            'countbackFailed' => __('vacancy:declare reaches the branch, but exhaustion is not guaranteed'),
+            'restoration' => __('RestorationService exists; no seeder'),
+            'unionDrill' => __('UnionService exists; no seeder'),
+            'liveSession' => __('no mid-session room state exists anywhere'),
+            'groupForming' => __('informal orgs exist only as a type; no formation seeder'),
+            'tradeTalk' => __('no trade-talk artifacts exist'),
         ];
     }
 

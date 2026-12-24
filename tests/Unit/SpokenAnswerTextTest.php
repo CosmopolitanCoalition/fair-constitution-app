@@ -176,6 +176,7 @@ class SpokenAnswerTextTest extends TestCase
         'Display/Launcher.php' => ['pages' => ['Launcher::PAGES' => 'reads the address and the group of a page'], 'spoken' => ['Launcher::PAGES' => 'the words a person says for a page: recognition']],
         'Flows/Spoken/SpokenLexicon.php' => ['__construct' => ['VoiceFailures::SENTENCES' => 'reads the codes; VoiceFailures::sentence sends the text through the call']],
         'Routines/Pack/RoutinePack.php' => [
+            'list' => ['RoutinePack::TEMPLATES' => 'reads the ids of the templates'],
             'defaults' => ['RoutinePack::TEMPLATES' => 'the method sends each value that is a word through the call'],
             'defaultTexts' => ['RoutinePack::TEMPLATES' => 'gives the English words to the scan that keeps their entries'],
             'check' => ['RoutineTools::ARGS' => 'reads the type of a value'],

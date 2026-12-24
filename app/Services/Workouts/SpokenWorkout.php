@@ -2,6 +2,8 @@
 
 namespace App\Services\Workouts;
 
+use App\Services\Assistant\Voice\CommandWords;
+
 /**
  * Lane workout-mode (W-0629): the spoken words of a live workout.
  *
@@ -28,9 +30,13 @@ class SpokenWorkout
     public function handle(string $uid, string $t): ?string
     {
         $act = self::act($t);
-        if ($act === null) {
-            return null;
-        }
+
+        return $act === null ? null : $this->step($uid, $act);
+    }
+
+    /** Runs one step of the speaker's own live workout. Null when there is none, or the step does not fit it now. */
+    private function step(string $uid, string $act): ?string
+    {
         $row = $this->live->liveRow($uid);
         if ($row === null) {
             return null;
@@ -68,13 +74,10 @@ class SpokenWorkout
      */
     public function wakeless(string $uid, string $words): ?string
     {
-        $t = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $words)))));
-        $t = self::SOUNDS_LIKE[$t] ?? $t;
-        if ($t === '' || ! in_array(self::act($t), self::WAKELESS, true)) {
-            return null;
-        }
+        $t = CommandWords::norm($words);
+        $act = self::act($t) ?? self::SOUNDS_LIKE[$t] ?? null;
 
-        return $this->handle($uid, $t);
+        return in_array($act, self::WAKELESS, true) ? $this->step($uid, $act) : null;
     }
 
     /** True while this person has a live workout. The room voice loop asks, so it knows when to hear the workout words. */
@@ -86,16 +89,17 @@ class SpokenWorkout
     /** The workout step these words name, or null. */
     public static function act(string $t): ?string
     {
-        $t = trim((string) preg_replace('/^(?:hey |ok |okay )/', '', trim($t)));
+        $lex = CommandWords::current();
+        $t = $lex->withoutLead('timer_hey', trim($t));
 
         return match (true) {
-            (bool) preg_match('/^(?:done|set done|im done|i am done|finished|finished (?:the |that |this )?set|done with (?:the |that |this )?set)$/', $t) => 'done',
-            (bool) preg_match('/^(?:go|start|begin|start (?:the |this |that )?(?:set|step|exercise|interval|timer))$/', $t) => 'start',
-            (bool) preg_match('/^(?:next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise)$/', $t) => 'next',
-            (bool) preg_match('/^(?:pause|pause (?:the |my )?workout)$/', $t) => 'pause',
-            (bool) preg_match('/^(?:resume|continue|unpause|go on|(?:resume|continue) (?:the |my )?workout)$/', $t) => 'resume',
-            (bool) preg_match('/^(?:previous exercise|back one exercise|go back one exercise)$/', $t) => 'back',
-            (bool) preg_match('/^(?:end|finish|stop) (?:the |my )?workout$/', $t) => 'end',
+            $lex->is('workout_done', $t) => 'done',
+            $lex->is('workout_start', $t) => 'start',
+            $lex->is('workout_next', $t) => 'next',
+            $lex->is('workout_pause', $t) => 'pause',
+            $lex->is('workout_resume', $t) => 'resume',
+            $lex->is('workout_back', $t) => 'back',
+            $lex->is('workout_end', $t) => 'end',
             default => null,
         };
     }

@@ -46,11 +46,9 @@ class Launcher
         ['id' => 'display', 'path' => '/workspace?part=display', 'group' => 'system', 'glyph' => '▤'],
         // Lane layouts-undo (W-0734): the screens page, with its layouts of tiles.
         ['id' => 'screens', 'path' => '/display/screens', 'group' => 'system', 'glyph' => '▦'],
-        // Lane voice-join: the Machines and network page and the display box page, with the words that open them by voice.
-        ['id' => 'machines', 'path' => '/machines', 'group' => 'system', 'glyph' => '▤', 'toolkit' => 'network',
-            'spoken' => ['machines', 'machines and network', 'machine and network', 'machines and networks', 'network page', 'monitoring', 'network map', 'map of the network', 'network topology', 'topology']],
-        ['id' => 'box', 'path' => '/display/box', 'group' => 'system', 'glyph' => '⏏',
-            'spoken' => ['display box', 'box', 'the box', 'box settings', 'display box settings']],
+        // Lane voice-join: the Machines and network page and the display box page, opened by voice with the words of the list launcher_words.
+        ['id' => 'machines', 'path' => '/machines', 'group' => 'system', 'glyph' => '▤', 'toolkit' => 'network'],
+        ['id' => 'box', 'path' => '/display/box', 'group' => 'system', 'glyph' => '⏏'],
     ];
 
     /** @var array<string, bool> route answers of this request, by path */
@@ -119,13 +117,10 @@ class Launcher
      */
     public function spoken(string $words): ?string
     {
-        $w = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', mb_strtolower($words))));
-        $w = trim((string) preg_replace('/^(?:the|my|our) /', '', $w));
-        if ($w === '') {
-            return null;
-        }
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $id = $lex->value('launcher_words', $lex->withoutLead('the_my_our', \App\Services\Assistant\Voice\CommandWords::norm($words)));
         foreach (self::PAGES as $p) {
-            if (in_array($w, $p['spoken'] ?? [], true)) {
+            if ($p['id'] === $id) {
                 return in_array($p['path'], array_column($this->pages(), 'href'), true) ? $p['path'] : null;
             }
         }

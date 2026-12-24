@@ -31,7 +31,7 @@ class MusicRooms
     private const QUEUES = 'music_queues';
 
     /** Words that mean the display the person is at. */
-    public const SCREEN_WORDS = ['here', 'screen', 'this screen', 'display', 'this display'];
+    public const SCREEN_WORDS = 'media_here';
 
     /** The most tracks one play sends to a speaker. */
     private const SPEAKER_QUEUE = 25;
@@ -150,7 +150,7 @@ class MusicRooms
     public function place(string $viewerId, string $spoken): ?array
     {
         $said = ConnectorSpeakerOutput::clean($spoken);
-        if ($said === '' || in_array($said, self::SCREEN_WORDS, true) || in_array(strtolower(trim($spoken)), self::SCREEN_WORDS, true)) {
+        if ($said === '' || \App\Services\Assistant\Voice\CommandWords::current()->isEither(self::SCREEN_WORDS, $said)) {
             return $this->screen($viewerId);
         }
         $best = null;

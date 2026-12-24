@@ -179,14 +179,15 @@ class Approvals
      */
     public function spoken(string $uid, string $text, string $keyId = ''): ?string
     {
-        $t = trim((string) preg_replace('/[^a-z0-9 ]+/', '', strtolower($text)));
+        $t = trim((string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', '', mb_strtolower($text)));
+        $lex = Voice\CommandWords::current();
         $a = $this->pending($uid)->first();
         if ($a) {
             // Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a high risk request is confirmed by voice
             // after its read-back (Voice\SpokenConfirmation). A clear yes after the read-back is an answer to it too.
             $confirm = app(Voice\SpokenConfirmation::class);
             $read = $a->risk === 'high' && $confirm->wasRead($uid, (string) $a->id, $keyId);
-            if (preg_match('/^(yes )?(i )?(approve|approved|approve it|approve that|allow it|authorize)$/', $t) || ($read && Voice\SpokenConfirmation::clearYes($t))) {
+            if ($lex->is('approve_yes', $t) || ($read && Voice\SpokenConfirmation::clearYes($t))) {
                 // Lane sec-injection (W-0657): words the assistant is still saying are its own voice. They decide nothing.
                 if (Voice\OwnSpeech::echoes($uid, $t)) {
                     return __('I heard my own voice, so nothing was decided. Answer again when I have finished speaking.');
@@ -209,17 +210,17 @@ class Approvals
 
                 return __('Approved.');
             }
-            if (preg_match('/^(no )?(reject|rejected|reject it|reject that|deny|deny it|decline)$/', $t) || ($read && $t === 'no')) {
+            if ($lex->is('approve_no', $t) || ($read && $lex->is('approve_plain_no', $t))) {
                 $confirm->forget($uid);
                 $this->decide($uid, $a->id, false, 'voice');
 
                 return __('Rejected.');
             }
         }
-        if (preg_match('/^(?:option|answer|number) (one|two|to|three|four|five|six|[1-6])$/', $t, $m)) {
+        if (($m = $lex->match('approve_option', $t, ['number' => ['approve_numbers', '[1-6]']])) !== null) {
             $q = DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')
                 ->where('created_at', '>', now()->subMinutes(Cache::has('jarvis:ask:'.$uid) ? 525600 : 30))->orderByDesc('created_at')->first();
-            $n = ['one' => 1, 'two' => 2, 'to' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6][$m[1]] ?? (int) $m[1];
+            $n = $lex->number('approve_numbers', $m['number']) ?? (int) $m['number'];
             $options = $q ? (json_decode($q->options ?? 'null', true) ?: []) : [];
             if (! isset($options[$n - 1])) {
                 return null;

@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows\Spoken;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\FlowClock;
 
 /**
@@ -11,7 +12,9 @@ use App\Services\Flows\FlowClock;
  * thing. An answer that fits nothing, or more than one thing, says so, and the runner asks again
  * in plain words. The control words, yes, no and the number words are the lists of the person's
  * language (SpokenLexicon). Option labels and names are matched in any language. The words of a
- * time of day, a day, and the small words around an option or a ranking are English only.
+ * time of day, a day, a letter said alone and the small words around an option or a ranking are
+ * lists of the person's language too (wave R: CommandWords, keys spoken_words_* of c_spoken). A
+ * language with no list of its own reads the English list.
  */
 final class SpokenAnswers
 {
@@ -21,18 +24,24 @@ final class SpokenAnswers
      * c_flow). A language with no list of its own reads the English list, and digits always count.
      */
 
-    /** What speech to text writes for a letter said alone, for names that differ by a letter ("Sample candidate B"). */
-    private const LETTERS = ['ay' => 'a', 'eh' => 'a', 'bee' => 'b', 'be' => 'b', 'see' => 'c', 'sea' => 'c', 'cee' => 'c', 'dee' => 'd', 'ee' => 'e',
-        'eff' => 'f', 'ef' => 'f', 'gee' => 'g'];
+    /*
+     * Wave R: the other words of an answer are lists of the catalogue c_spoken (CommandWords), read
+     * in the person's language:
+     *   answer_letters       what speech to text writes for a letter said alone ("bee=b"), for names
+     *                        that differ by a letter ("Sample candidate B")
+     *   answer_small         words that carry no choice
+     *   answer_order_small   words around the names of a spoken order that are not names
+     *   answer_number_lead, answer_number_before, answer_number_after   the words around a number
+     *   answer_last, answer_not, answer_and   "the last one", "not", and the words between two choices
+     *   day_today, day_tomorrow   a day
+     *   time_*               a time of day; time_numbers is the table of its number words, 0 to 59
+     */
 
-    /** Words that carry no choice. */
-    private const SMALL = ['the', 'a', 'an', 'of', 'to', 'is', 'are', 'it', 'its', 'i', 'my', 'me', 'please', 'in', 'on', 'and', 'or', 'that', 'this',
-        'with', 'be', 'option', 'number', 'choice', 'answer', 'choose', 'pick', 'want', 'take', 'say', 'would', 'like', 'will', 'go', 'one'];
-
-    /** Words around the names of a spoken order that are not names. */
-    private const ORDER_WORDS = ['i', 'rank', 'my', 'order', 'is', 'then', 'and', 'next', 'after', 'that', 'choice', 'number', 'put', 'vote', 'for', 'the',
-        'last', 'finally', 'lastly', 'would', 'like', 'want', 'to', 'please', 'um', 'uh', 'at', 'top', 'comes', 'followed', 'by', 'in', 'place', 'pick', 'as',
-        'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'only', 'just', 'with', 'start', 'be', 'will', 'it', 'on'];
+    /** The word lists of the language of this turn. */
+    private static function lists(): CommandWords
+    {
+        return CommandWords::current();
+    }
 
     /** The said words in lower case with no marks: letters of any language, digits and single spaces. */
     public static function norm(string $said): string
@@ -71,10 +80,11 @@ final class SpokenAnswers
     public static function number(string $said): ?int
     {
         $t = self::norm($said);
-        $t = trim((string) preg_replace('/^(i (choose|pick|want|take|say) )?((the|option|number|choice|answer) )*/', '', $t));
+        $w = self::lists();
+        $t = trim((string) preg_replace('/^(?:'.$w->part('answer_number_lead').' )?(?:'.$w->part('answer_number_before').' )*/u', '', $t));
         // "The second one": a last "one" after another word is not the number.
         if (str_contains($t, ' ')) {
-            $t = trim((string) preg_replace('/ (one|option|choice|answer)$/', '', $t));
+            $t = trim((string) preg_replace('/ '.$w->part('answer_number_after').'$/u', '', $t));
         }
         if (preg_match('/^\d{1,3}$/', $t)) {
             return (int) $t;
@@ -102,7 +112,7 @@ final class SpokenAnswers
         if ($t === '' || $count === 0) {
             return ['none', []];
         }
-        if (preg_match('/^(the )?last( one| option| choice)?$/', $t)) {
+        if (self::lists()->is('answer_last', $t)) {
             return ['one', [$count - 1]];
         }
         $n = self::number($said);
@@ -142,7 +152,8 @@ final class SpokenAnswers
         // The words. A "not" that no label holds turns the answer round: ask again.
         $words = self::words($t);
         $sets = array_map(fn ($l) => self::words($l, false), $norms);
-        if (in_array('not', explode(' ', $t), true) && array_filter($sets, fn ($s) => in_array('not', $s, true)) === []) {
+        $not = self::lists()->words('answer_not');
+        if (array_intersect($not, explode(' ', $t)) !== [] && array_filter($sets, fn ($s) => array_intersect($not, $s) !== []) === []) {
             return ['none', []];
         }
         if ($words === []) {
@@ -178,7 +189,7 @@ final class SpokenAnswers
      */
     public static function options(string $said, array $labels, array $values = []): array
     {
-        $parts = array_values(array_filter(array_map('trim', preg_split('/\s*(?:,|;|\band\b|\bplus\b|\bthen\b)\s*/iu', $said) ?: [])));
+        $parts = array_values(array_filter(array_map('trim', preg_split('/\s*(?:,|;|\b'.self::lists()->part('answer_and').'\b)\s*/iu', $said) ?: [])));
         if (count($parts) < 2) {
             return self::option($said, $labels, $values);
         }
@@ -255,6 +266,8 @@ final class SpokenAnswers
                 $order[] = $i;
             }
         };
+        $lists = self::lists();
+        $orderWords = $lists->words('answer_order_small');
         $n = count($tokens);
         for ($i = 0; $i < $n; $i++) {
             $w = $tokens[$i];
@@ -273,11 +286,11 @@ final class SpokenAnswers
                 continue;
             }
             $who = $owners($w);
-            if ($who === [] && isset(self::LETTERS[$w]) && count($owners(self::LETTERS[$w])) === 1) {
+            if ($who === [] && ($letter = $lists->value('answer_letters', $w)) !== null && count($owners($letter)) === 1) {
                 // A letter said alone is written as a word ("bee" for B).
-                $who = $owners(self::LETTERS[$w]);
+                $who = $owners($letter);
             }
-            if ($who === [] && ! in_array($w, $common, true) && ! in_array($w, self::ORDER_WORDS, true) && SpokenLexicon::current()->cardinal($w) === null && ! ctype_digit($w)) {
+            if ($who === [] && ! in_array($w, $common, true) && ! in_array($w, $orderWords, true) && SpokenLexicon::current()->cardinal($w) === null && ! ctype_digit($w)) {
                 $who = $near($w);
             }
             if (count($who) > 1 && $i + 1 < $n) {
@@ -314,7 +327,7 @@ final class SpokenAnswers
 
                 continue;
             }
-            if (in_array($w, self::ORDER_WORDS, true)) {
+            if (in_array($w, $orderWords, true)) {
                 continue;
             }
             $unknown[] = $w;
@@ -343,10 +356,10 @@ final class SpokenAnswers
         } catch (\Throwable) {
             $now = now();
         }
-        if ($t === 'today') {
+        if (self::lists()->is('day_today', $t)) {
             return $now->toDateString();
         }
-        if ($t === 'tomorrow') {
+        if (self::lists()->is('day_tomorrow', $t)) {
             return $now->addDay()->toDateString();
         }
         if (preg_match('/^(\d{4}) (\d{2}) (\d{2})$/', $t, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
@@ -356,11 +369,6 @@ final class SpokenAnswers
         return null;
     }
 
-    /** Number words of a time of day, 0 to 59. */
-    private const CLOCK = ['zero' => 0, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9,
-        'ten' => 10, 'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14, 'fifteen' => 15, 'sixteen' => 16, 'seventeen' => 17,
-        'eighteen' => 18, 'nineteen' => 19, 'twenty' => 20, 'thirty' => 30, 'forty' => 40, 'fourty' => 40, 'fifty' => 50];
-
     /**
      * A time said for a time field, as HH:MM on a 24 hour clock, or null. "Seven thirty", "7:30 pm",
      * "nine in the morning", "half past seven", "quarter to eight", "twenty one fifteen", "noon".
@@ -369,22 +377,30 @@ final class SpokenAnswers
      */
     public static function time(string $said): ?string
     {
-        $t = (string) preg_replace('/^(at|its|it is|about|around|say|make it) /', '', self::norm($said));
-        if (in_array($t, ['noon', 'midday', 'twelve noon', '12 noon'], true)) {
+        $w = self::lists();
+        $t = (string) preg_replace('/^'.$w->part('time_lead').' /u', '', self::norm($said));
+        if ($w->is('time_noon', $t)) {
             return '12:00';
         }
-        if ($t === 'midnight') {
+        if ($w->is('time_midnight', $t)) {
             return '00:00';
         }
         // "9am" and "730pm" are one word after norm.
-        $t = trim((string) preg_replace('/^(\d{1,4})(am|pm)$/', '$1 $2', $t));
+        $one = fn (string $list) => array_values(array_filter($w->words($list), fn ($x) => ! str_contains($x, ' ')));
+        foreach (['time_am', 'time_pm'] as $list) {
+            if ($one($list) !== [] && preg_match('/^(\d{1,4})('.implode('|', array_map(fn ($x) => preg_quote($x, '/'), $one($list))).')$/u', $t, $m)) {
+                $t = $m[1].' '.$m[2];
+                break;
+            }
+        }
+        $t = trim($t);
         $half = '';
-        if (preg_match('/^(.+?) (am|a m|in the morning|this morning)$/', $t, $m)) {
+        if (preg_match('/^(.+?) '.$w->part('time_am').'$/u', $t, $m)) {
             [$half, $t] = ['am', $m[1]];
-        } elseif (preg_match('/^(.+?) (pm|p m|in the afternoon|this afternoon|in the evening|this evening|at night|tonight)$/', $t, $m)) {
+        } elseif (preg_match('/^(.+?) '.$w->part('time_pm').'$/u', $t, $m)) {
             [$half, $t] = ['pm', $m[1]];
         }
-        $t = trim((string) preg_replace('/ (o ?clock|oclock|hours|sharp)$/', '', $t));
+        $t = trim((string) preg_replace('/ '.$w->part('time_oclock').'$/u', '', $t));
         if (preg_match('/^(\d{1,2})(?: (\d{2}))?(?: 00)?$/', $t, $m)) {
             return FlowClock::of((int) $m[1], isset($m[2]) ? (int) $m[2] : 0, $half);
         }
@@ -392,16 +408,19 @@ final class SpokenAnswers
             return FlowClock::of((int) $m[1], (int) $m[2], $half);
         }
         // "half past seven", "quarter to eight", "ten past nine", "twenty minutes to six".
-        if (preg_match('/^(.+?)(?: minutes?)? (past|after|to|before|till) (.+)$/', $t, $m)) {
-            $min = match ($m[1]) {
-                'half' => 30, 'quarter', 'a quarter' => 15,
+        if (preg_match('/^(.+?)(?: '.$w->part('time_minutes').')? ('.$w->part('time_past').'|'.$w->part('time_to').') (.+)$/u', $t, $m)) {
+            $isHalf = $w->is('time_half', $m[1]);
+            $past = $w->is('time_past', $m[2]);
+            $min = match (true) {
+                $isHalf => 30,
+                $w->is('time_quarter', $m[1]) => 15,
                 default => self::clockNumber(explode(' ', $m[1])),
             };
             $h = self::clockNumber(explode(' ', $m[3]));
-            if ($min === null || $h === null || $min < 1 || $min > 59 || ($m[1] === 'half' && in_array($m[2], ['to', 'before', 'till'], true))) {
+            if ($min === null || $h === null || $min < 1 || $min > 59 || ($isHalf && ! $past)) {
                 return null;
             }
-            if (in_array($m[2], ['past', 'after'], true)) {
+            if ($past) {
                 return FlowClock::of($h, $min, $half);
             }
             $h = $h - 1;
@@ -435,7 +454,8 @@ final class SpokenAnswers
      */
     private static function clockNumber(array $words, bool $minutes = false): ?int
     {
-        if ($minutes && count($words) === 2 && in_array($words[0], ['oh', 'o', 'zero'], true)) {
+        $lists = self::lists();
+        if ($minutes && count($words) === 2 && $lists->is('time_oh', $words[0])) {
             $n = self::clockNumber([$words[1]]);
 
             return $n !== null && $n <= 9 ? $n : null;
@@ -446,12 +466,12 @@ final class SpokenAnswers
                 return (int) $w <= 59 ? (int) $w : null;
             }
 
-            return self::CLOCK[$w] ?? null;
+            return $lists->number('time_numbers', $w);
         }
-        if (count($words) === 2 && in_array(self::CLOCK[$words[0]] ?? null, [20, 30, 40, 50], true)) {
-            $unit = self::CLOCK[$words[1]] ?? (preg_match('/^\d$/', $words[1]) ? (int) $words[1] : null);
+        if (count($words) === 2 && in_array($tens = $lists->number('time_numbers', $words[0]), [20, 30, 40, 50], true)) {
+            $unit = $lists->number('time_numbers', $words[1]) ?? (preg_match('/^\d$/', $words[1]) ? (int) $words[1] : null);
 
-            return $unit !== null && $unit >= 1 && $unit <= 9 ? self::CLOCK[$words[0]] + $unit : null;
+            return $unit !== null && $unit >= 1 && $unit <= 9 ? $tens + $unit : null;
         }
 
         return null;
@@ -465,8 +485,9 @@ final class SpokenAnswers
     private static function words(string $norm, bool $dropSmall = true): array
     {
         $out = [];
+        $small = $dropSmall ? self::lists()->words('answer_small') : [];
         foreach (explode(' ', $norm) as $w) {
-            if ($w === '' || ($dropSmall && in_array($w, self::SMALL, true))) {
+            if ($w === '' || ($dropSmall && in_array($w, $small, true))) {
                 continue;
             }
             $out[] = mb_strlen($w) > 3 && str_ends_with($w, 's') && ! str_ends_with($w, 'ss') ? mb_substr($w, 0, -1) : $w;

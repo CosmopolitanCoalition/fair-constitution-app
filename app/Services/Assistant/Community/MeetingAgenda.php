@@ -108,7 +108,7 @@ final class MeetingAgenda
             ->orderBy('name')->limit(self::COMMITTEE_CAP)->get(['id', 'name']);
         $committees = $find($name);
         // "the finance committee" also finds a committee named "Finance".
-        if ($committees->isEmpty() && ($short = trim((string) preg_replace('/\s*committee$/i', '', $name))) !== '' && $short !== $name) {
+        if ($committees->isEmpty() && ($short = trim((string) preg_replace('/\s*'.\App\Services\Assistant\Voice\CommandWords::current()->part('body_committee').'$/iu', '', $name))) !== '' && $short !== $name) {
             $committees = $find($short);
         }
         if ($committees->isEmpty()) {
@@ -204,9 +204,9 @@ final class MeetingAgenda
     /** The body the person named, without the small words around it. Empty for "my legislature". */
     public static function named(string $body): string
     {
-        $body = trim(preg_replace('/\s+/', ' ', $body) ?? '');
-        $body = trim((string) preg_replace('/^((of|for|at|in|on|the|my|our|next|meeting|session|agenda)\s+)+/i', '', $body.' '));
-        if (in_array(mb_strtolower($body), ['', 'legislature', 'chamber', 'council', 'parliament', 'assembly'], true)) {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $body = $lex->afterSmall('body_name_lead', $body);
+        if ($body === '' || $lex->isEither('body_name_none', mb_strtolower($body))) {
             return '';
         }
 

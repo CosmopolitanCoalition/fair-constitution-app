@@ -318,7 +318,7 @@ class CarriedFilings
     private function tellRefusedIn(object $row): void
     {
         $node = (string) ($row->peer_name ?: $row->peer_server_id);
-        $place = (string) ($row->place_name ?: 'the place');
+        $place = (string) ($row->place_name ?: __('the place'));
         $reason = self::reasonText($row->reason_code);
         $subject = mb_substr(__('Your filing was refused by :node', ['node' => $node]), 0, 400);
         $text = __('Your filing :form_id for :place was carried to :node. That node refused it. The reason: :reason:value Your reference: :reference.', ['form_id' => $row->form_id, 'place' => $place, 'node' => $node, 'reason' => $reason, 'value' => ($row->citation ? ' '.__('The rule it named: :citation.', ['citation' => $row->citation]) : ''), 'reference' => $row->reference]);

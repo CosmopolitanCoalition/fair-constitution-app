@@ -38,8 +38,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class SpokenConfirmation
 {
-    /** The closed list of words that confirm a filing. */
-    public const CLEAR_YES = '/^(yes|yes i do|yes do it|yes file it|yes i confirm|i confirm|confirm|i approve|approve|approve it|yes approve it)$/';
+    /** The closed list of words that confirm a filing, in the language of the person (CommandWords). */
+    public const CLEAR_YES = 'approve_clear_yes';
 
     /** The most characters of a read-back. A longer card is approved on a screen. */
     public const MAX_CHARS = 3000;
@@ -70,7 +70,7 @@ class SpokenConfirmation
     /** True for a clear yes of the closed list. $t is in lower case with no marks. */
     public static function clearYes(string $t): bool
     {
-        return preg_match(self::CLEAR_YES, trim($t)) === 1;
+        return CommandWords::current()->is(self::CLEAR_YES, trim($t));
     }
 
     /**

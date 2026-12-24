@@ -156,12 +156,12 @@ class BrainRoster
     /** The key of the brain the words name, or null when the person has no such brain. */
     public function find(string $userId, string $words): ?string
     {
-        $w = self::norm(preg_replace('/^(?:the|my|our) /', '', self::norm($words)) ?? '');
+        $w = \App\Services\Assistant\Voice\CommandWords::current()->withoutLead('the_my_our', self::norm($words));
         if ($w === '') {
             return null;
         }
         foreach ($this->brains($userId) as $b) {
-            if (in_array($w, $b['words'], true) || self::norm($b['name']) === $w || self::norm((string) preg_replace('/^the /', '', $b['name'])) === $w) {
+            if (in_array($w, $b['words'], true) || self::norm($b['name']) === $w || \App\Services\Assistant\Voice\CommandWords::current()->withoutLead('the_my_our', self::norm($b['name'])) === $w) {
                 return $b['key'];
             }
         }
@@ -415,7 +415,7 @@ class BrainRoster
     /** Lower case, letters and digits only, single spaces. */
     public static function norm(string $s): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($s))));
+        return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', mb_strtolower($s))));
     }
 
     /** @return array<string, object> the person's saved brain rows by brain key */

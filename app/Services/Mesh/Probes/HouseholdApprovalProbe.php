@@ -110,7 +110,7 @@ class HouseholdApprovalProbe implements TwoNodeProbe
                 : 'The other node took a signed household message for the adult member :clean and gave a valid answer. :open proposals of the household are open here.', ['clean' => $this->clean((string) $member->name), 'open' => $open]));
         }
         if ($status >= 200 && $status < 300) {
-            return $this->fault(StoredText::of('The other node said it holds a proposal that does not exist (its state: :value). Its household records do not match this node.', ['value' => ($this->clean($state) ?: 'none')]));
+            return $this->fault(StoredText::of('The other node said it holds a proposal that does not exist (its state: :value). Its household records do not match this node.', ['value' => ($this->clean($state) ?: StoredText::of('none'))]));
         }
         if ($state === 'not_ready') {
             return $this->fault(StoredText::of('The other node is not ready for households across nodes yet. It needs its database update.'));

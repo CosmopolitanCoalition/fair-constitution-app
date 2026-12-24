@@ -578,7 +578,10 @@ WORD_LIST_RULES = (
     "keep \"=[0]\" on the right, and keep one row at least for every marker. Give "
     "more rows with the same marker when the language has more words for it.\n"
     "6. An entry of one word stays an entry of spoken words. Never answer with an "
-    "explanation.\n"
+    "explanation. When every English entry confirms an act (\"i confirm; yes i do\"), "
+    "give only words that confirm just as clearly. A placeholder that touches a word "
+    "(\"{name}timer\") may be empty: keep it so, or write the word alone as one more "
+    "entry.\n"
 )
 
 
@@ -2134,6 +2137,7 @@ def main() -> int:
                 as_list = is_word_list(key)
                 if as_list and not provider.reads_word_lists:
                     total_skip += 1
+                    ns_row["review"] += 1
                     meta.setdefault(key, {}).update(
                         {"status": "review", "provider": provider.name,
                          "reason": "word list: needs a provider that reads instructions (ollama or claude)"})

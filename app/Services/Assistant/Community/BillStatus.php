@@ -84,9 +84,9 @@ final class BillStatus
     /** The name the person gave, without the small words around it. Empty when they named no bill. */
     public static function named(string $query): string
     {
-        $query = trim(preg_replace('/\s+/', ' ', $query) ?? '');
-        $query = trim((string) preg_replace('/^((of|for|on|about|the|a|an|bill|bills|named|called)\s+)+/i', '', $query.' '));
-        if (in_array(mb_strtolower($query), ['', 'in my legislature', 'my legislature', 'my bills', 'all', 'status'], true)) {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $query = $lex->afterSmall('bill_name_lead', $query);
+        if ($query === '' || $lex->isEither('bill_name_none', mb_strtolower($query))) {
             return '';
         }
 

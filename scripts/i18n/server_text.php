@@ -22,6 +22,9 @@ use Tests\Support\ServerText;
 
 require __DIR__.'/../../vendor/autoload.php';
 
+// Some lists of words are built by a call of __(). The keys are the English texts, so an empty translator gives them back.
+Illuminate\Container\Container::getInstance()->instance('translator', new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader, 'en'));
+
 $root = realpath(__DIR__.'/../..');
 $write = in_array('--write', $argv, true);
 $tool = new ServerText;

@@ -40,7 +40,7 @@ class SpokenLayouts
             return null;
         }
         // "Back" alone returns to the earlier layout only soon after a layout change. Otherwise it goes back a page, as before.
-        if (preg_match('/^(?:go )?back$/', $t)) {
+        if (\App\Services\Assistant\Voice\CommandWords::current()->is('nav_back', $t)) {
             $since = $this->acts->sinceLayoutChange($userId);
 
             return $since !== null && $since <= UndoActions::window() ? ($this->acts->back($userId) ?? '') : null;

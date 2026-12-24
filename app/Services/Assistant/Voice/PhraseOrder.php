@@ -4,7 +4,6 @@ namespace App\Services\Assistant\Voice;
 
 use App\Services\Assistant\PersonalActs;
 use App\Services\Assistant\ToolCatalog;
-use App\Services\Watches\WatchWords;
 
 /**
  * Lane voice-join - the rules that keep one handler from taking words that belong to another.
@@ -19,9 +18,6 @@ use App\Services\Watches\WatchWords;
  */
 class PhraseOrder
 {
-    /** Lead words that ask for a signal and nothing else. "Tell me" and "let me know" can also start a question. */
-    private const WATCH_ONLY_LEADS = '(?:alert me|notify me|warn me|ping me|signal me)';
-
     /**
      * True when the words start with one of the command words, as a whole word.
      *
@@ -29,7 +25,7 @@ class PhraseOrder
      */
     public static function startsCommand(string $norm, array $commands): bool
     {
-        $norm = trim((string) preg_replace('/^(?:please|can you|could you|would you) /', '', trim($norm)));
+        $norm = CommandWords::current()->withoutLead('command_lead', trim($norm));
         foreach ($commands as $c) {
             if ($norm === $c || str_starts_with($norm, $c.' ')) {
                 return true;
@@ -74,18 +70,19 @@ class PhraseOrder
      */
     public static function clearlyAsksForWatch(string $t): bool
     {
-        $t = trim((string) preg_replace('/^(?:urgently|quickly|right away) /', '', trim($t)));
-        $lead = WatchWords::LEAD;
-        if (preg_match('/^'.self::WATCH_ONLY_LEADS.'( |$)/', $t)
-            || preg_match('/^'.$lead.'(?: \w+)? (?:whenever|each time|every time) /', $t)
-            || preg_match('/ (?:every time|each time|whenever it happens)$/', $t)) {
+        $lex = CommandWords::current();
+        $t = $lex->withoutLead('watch_hurry', trim($t));
+        // "Tell me" and "let me know" can also start a question. The words of watch_lead_only ask for a signal and nothing else.
+        if ($lex->starts('watch_lead_only', $t) || \App\Services\Watches\WatchWords::everyTime($t) || $lex->withoutTail('watch_every_end', $t) !== $t) {
             return true;
         }
-        if (! preg_match('/^'.$lead.'(?: (?:urgently|right away|at once|quietly))?(?: (?:when|if|once|as soon as|whether))? ?(.*)$/', $t, $m)) {
+        $rest = $lex->after('watch_lead', $t)['rest'] ?? null;
+        if ($rest === null) {
             return false;
         }
+        $rest = $lex->after('watch_loud_words', $rest)['rest'] ?? $rest;
 
-        return ! self::indirectQuestion(trim($m[1]));
+        return ! self::indirectQuestion($lex->after('watch_when_words', $rest)['rest'] ?? $rest);
     }
 
     /** True for the rest of a sentence that is a question put in other words, not a condition to watch. */
@@ -95,8 +92,8 @@ class PhraseOrder
             return false;
         }
 
-        return (bool) preg_match('/^(?:what|who|whom|whose|why|how|which|where)\b/', $rest)
-            || (bool) preg_match('/^(?:it|there|i|we|you|they|he|she) (?:will|would|is|are|was|were|should|can|could|do|does|did|need|needs|have|has|might|may)\b/', $rest)
-            || (bool) preg_match('/ (?:is|are|was|were|be|do|does|did)$/', $rest);
+        $lex = CommandWords::current();
+
+        return $lex->starts('question_words', $rest) || $lex->starts('question_subject', $rest) || $lex->withoutTail('question_ends', $rest) !== $rest;
     }
 }

@@ -67,7 +67,7 @@ final class ExoWorlds
         // person picks on one request names the same law when the world is built again for the act.
         $law = Uuid::uuid5(Uuid::NAMESPACE_URL, 'statecraft-practice:exo-executive:'.$holder->getKey().':law')->toString();
         DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature,
-            'act_number' => 'Act '.$now->year.'-1', 'title' => (string) ($with['law'] ?? __('Sample public works act')), 'kind' => 'ordinary',
+            'act_number' => __('Act :number', ['number' => $now->year.'-1']), 'title' => (string) ($with['law'] ?? __('Sample public works act')), 'kind' => 'ordinary',
             'scale' => json_encode([$place]), 'origin' => 'bill', 'status' => 'in_force', 'current_version_no' => 1,
             'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         $executive = (string) Str::uuid();

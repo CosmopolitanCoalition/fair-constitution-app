@@ -140,7 +140,10 @@ test('it works with the on-screen keyboard of a TV', () => {
 
 test('a spoken "search for" opens the search page with the words', async () => {
     const acts = await read('app/Services/Devices/ScreenActs.php');
-    assert.match(acts, /preg_match\('\/\^\(\?:please \)\?\(\?:search\|look\) for \(\.\+\)\$\/', trim\(\$norm\), \$m\)/);
+    assert.match(acts, /match\('page_search', trim\(\$norm\)\)\['name'\]/);
+    // The words are a list of the person's language (CommandWords). English says "search for" and "look for".
+    const words = JSON.parse(await read('resources/js/i18n/locales/en/c_spoken.json'));
+    assert.equal(words.spoken_words_page_search, '[please] (search|look) for {name}');
     assert.match(acts, /return \['page' => self::SEARCH_PAGE, 'query' => \$query\];/);
     assert.match(acts, /\$page\['href'\] \.= '\?q='\.rawurlencode\(\$query\);/);
     const router = await read('app/Services/Assistant/AssistantService.php');
