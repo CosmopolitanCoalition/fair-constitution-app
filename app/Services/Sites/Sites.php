@@ -44,12 +44,17 @@ class Sites
     /** Page names the address of a site uses for other things. */
     private const RESERVED_PAGES = ['files'];
 
-    public const MAX_PAGES = 20;
+    /** The most pictures the editor gets at a time. The others come by a search or by "show more". */
+    public const FILES_SHOWN = 200;
 
-    public const MAX_FILES = 200;
+    /** The most old addresses the editor gets at a time. */
+    public const REDIRECTS_SHOWN = 200;
 
     /** The most pictures the media list of a published site holds. */
     private const MAX_MEDIA = 60;
+
+    /** No picture named yet: the share pictures of the pages, then the pictures of their blocks. */
+    private const NAMES_NONE = ['share' => [], 'blocks' => []];
 
     /** The picture types a site keeps, by the first bytes of the file. */
     private const SIGNATURES = [
@@ -145,10 +150,12 @@ class Sites
     /** Everything the editor shows for one site. */
     public function view(User $by, object $site): array
     {
-        $pages = $this->pages($site);
+        // W-1037: a large site sends its pages without their blocks. The editor asks for the one it opens.
+        $large = $this->isLarge($site);
+        $pages = $this->pages($site, ! $large);
         $files = $this->files($site);
-        $draft = $this->build($site, $pages, $files);
         $published = json_decode((string) ($site->published ?? ''), true);
+        $changed = $site->published_at !== null && ($large ? $this->changedSince($site) : $published !== $this->build($site, $pages, $files));
 
         return [
             'id' => (string) $site->id,
@@ -163,13 +170,9 @@ class Sites
             'owner' => ['type' => (string) $site->owner_type, 'label' => $this->owners->label((string) $site->owner_type, (string) $site->owner_id)],
             'published' => $site->published_at !== null,
             'published_at' => $site->published_at === null ? null : (string) $site->published_at,
-            'changed' => $site->published_at !== null && $published !== $draft,
-            'pages' => $pages->map(fn ($p) => [
-                'id' => (string) $p->id, 'slug' => (string) $p->slug, 'title' => (string) $p->title,
-                'blocks' => json_decode((string) $p->blocks, true) ?: [],
-                'seo' => SiteSearch::ofPage($p), // W-1035
-                'members_only' => isset($p->members_only) && $p->members_only !== null ? (string) $p->members_only : '', // W-1045
-            ])->values()->all(),
+            'changed' => $changed,
+            'large' => $large,
+            'pages' => $pages->map(fn ($p) => $this->pageView($p, ! $large))->values()->all(),
             // W-1045: who may see a page: everyone, the members of the organization, or the members of a level.
             'members_ready' => self::membersReady() && (string) $site->owner_type === 'organization',
             'levels' => (string) $site->owner_type === 'organization' ? app(\App\Services\Organizations\OrgMemberLevels::class)->levels((string) $site->owner_id) : [],
@@ -178,16 +181,94 @@ class Sites
             'search_hidden' => (bool) ($site->search_hidden ?? false),
             'search_ready' => SiteSearch::ready(),
             'page_kinds' => SiteSearch::KINDS,
-            'redirects' => app(SiteRedirects::class)->list((string) $site->id),
-            'files' => $files->map(fn ($f) => [
-                'id' => (string) $f->id, 'name' => (string) $f->name, 'bytes' => (int) $f->bytes, 'in_media' => (bool) $f->in_media,
-                'url' => '/settings/sites/'.$site->id.'/preview/files/'.$f->id,
-            ])->values()->all(),
+            'redirects' => app(SiteRedirects::class)->list((string) $site->id, self::REDIRECTS_SHOWN),
+            'redirects_total' => app(SiteRedirects::class)->count((string) $site->id),
+            'files' => $files->take(self::FILES_SHOWN)->map(fn ($f) => $this->fileView($site, $f))->values()->all(),
+            'files_total' => $files->count(),
             'kinds' => $this->blocks->kinds(),
             'themes' => self::THEMES,
             'accents' => array_keys(self::ACCENTS),
-            'limits' => ['pages' => self::MAX_PAGES, 'blocks' => SiteBlocks::MAX_BLOCKS, 'files' => self::MAX_FILES, 'picture_max_mb' => PostMedia::limits()['picture_max_mb']],
+            'limits' => ['blocks' => SiteBlocks::MAX_BLOCKS, 'picture_max_mb' => PostMedia::limits()['picture_max_mb']],
         ];
+    }
+
+    /** One page as the editor shows it. */
+    private function pageView(object $p, bool $withBlocks = true): array
+    {
+        return [
+            'id' => (string) $p->id, 'slug' => (string) $p->slug, 'title' => (string) $p->title,
+            'blocks' => $withBlocks ? (json_decode((string) $p->blocks, true) ?: []) : null,
+            'seo' => SiteSearch::ofPage($p), // W-1035
+            'members_only' => isset($p->members_only) && $p->members_only !== null ? (string) $p->members_only : '', // W-1045
+        ];
+    }
+
+    private function fileView(object $site, object $f): array
+    {
+        return [
+            'id' => (string) $f->id, 'name' => (string) $f->name, 'bytes' => (int) $f->bytes, 'in_media' => (bool) $f->in_media,
+            'url' => '/settings/sites/'.$site->id.'/preview/files/'.$f->id,
+        ];
+    }
+
+    /** W-1037: one page with its blocks, and the pictures the page names, for the editor of a large site. */
+    public function onePage(object $site, string $pageId): array
+    {
+        $page = $this->page($site, $pageId);
+        $view = $this->pageView($page);
+        $named = $this->blocks->filesOf($view['blocks']);
+        if ($view['seo']['share'] !== '') {
+            $named[] = $view['seo']['share'];
+        }
+        $files = $named === [] ? collect() : DB::table('site_files')->where('site_id', $site->id)->whereIn('id', array_values(array_unique($named)))
+            ->get(['id', 'name', 'bytes', 'in_media']);
+
+        return ['page' => $view, 'files' => $files->map(fn ($f) => $this->fileView($site, $f))->values()->all()];
+    }
+
+    /**
+     * W-1037: the pictures or the old addresses of a site whose name holds these letters, one part at a
+     * time. "from" is the number of rows the editor has already.
+     *
+     * @return array{rows: list<array<string, mixed>>, more: bool}
+     */
+    public function findRows(object $site, string $what, string $q, int $from): array
+    {
+        $from = max(0, $from);
+        if ($what === 'redirects') {
+            $rows = app(SiteRedirects::class)->list((string) $site->id, self::REDIRECTS_SHOWN + 1, $q, $from);
+
+            return ['rows' => array_slice($rows, 0, self::REDIRECTS_SHOWN), 'more' => count($rows) > self::REDIRECTS_SHOWN];
+        }
+        $query = DB::table('site_files')->where('site_id', $site->id)->orderBy('created_at')->orderBy('id');
+        if (trim($q) !== '') {
+            $query->whereRaw("lower(name) like ? escape '!'", [self::like($q)]);
+        }
+        $rows = $query->offset($from)->limit(self::FILES_SHOWN + 1)->get(['id', 'name', 'bytes', 'in_media'])->map(fn ($f) => $this->fileView($site, $f))->values()->all();
+
+        return ['rows' => array_slice($rows, 0, self::FILES_SHOWN), 'more' => count($rows) > self::FILES_SHOWN];
+    }
+
+    /** The words of a search as a "holds these letters" pattern, with its marks escaped by "!". */
+    public static function like(string $q): string
+    {
+        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim(mb_substr($q, 0, 120)))).'%';
+    }
+
+    /** W-1037: more pages than one published copy holds. */
+    public function isLarge(object $site): bool
+    {
+        return PublishedPages::ready() && DB::table('site_pages')->where('site_id', $site->id)->count() > PublishedPages::INLINE;
+    }
+
+    /** Did the site, a page or a picture change after the last publish? For a large site, by the dates. */
+    private function changedSince(object $site): bool
+    {
+        $at = (string) $site->published_at;
+
+        return (string) $site->updated_at > $at
+            || DB::table('site_pages')->where('site_id', $site->id)->where('updated_at', '>', $at)->exists()
+            || DB::table('site_files')->where('site_id', $site->id)->where('updated_at', '>', $at)->exists();
     }
 
     /** Changes the title, the short description, the theme, the accent or the name in the address. */
@@ -207,7 +288,7 @@ class Sites
             'theme' => $theme, 'accent' => $accent, 'updated_at' => now(),
         ];
         // W-1035: the share card picture and the search engine choice.
-        $update += SiteSearch::cleanSite($d, $this->files($site)->pluck('id')->map(fn ($v) => (string) $v)->all());
+        $update += SiteSearch::cleanSite($d, $this->fileIds($site));
         if (isset($d['slug']) && $d['slug'] !== $site->slug) {
             $update['slug'] = $this->siteSlug((string) $d['slug']);
         }
@@ -218,12 +299,9 @@ class Sites
         }
     }
 
-    /** Adds a page at the end of the site and of its menu. Returns the id of the page. */
-    public function addPage(User $by, object $site, string $title, ?string $slug): string
+    /** Adds a page at the end of the site and, when asked, of its menu. Returns the id of the page. */
+    public function addPage(User $by, object $site, string $title, ?string $slug, bool $inMenu = true): string
     {
-        if (DB::table('site_pages')->where('site_id', $site->id)->count() >= self::MAX_PAGES) {
-            throw new SiteRefused(__('A site holds up to :max_pages pages.', ['max_pages' => self::MAX_PAGES]));
-        }
         $title = $this->title($title, __('Write a title for the page.'));
         if ($slug === null || trim($slug) === '') {
             // The editor sends only the title. The name in the address is made from it and is always free.
@@ -240,9 +318,11 @@ class Sites
             'id' => $id, 'site_id' => $site->id, 'slug' => $slug, 'title' => $title, 'blocks' => json_encode([]),
             'position' => $position, 'created_at' => now(), 'updated_at' => now(),
         ]);
-        $menu = $this->menuIds($site);
-        $menu[] = $id;
-        DB::table('sites')->where('id', $site->id)->update(['menu' => json_encode($menu), 'updated_at' => now()]);
+        if ($inMenu) {
+            $menu = $this->menuIds($site);
+            $menu[] = $id;
+            DB::table('sites')->where('id', $site->id)->update(['menu' => json_encode($menu), 'updated_at' => now()]);
+        }
 
         return $id;
     }
@@ -261,8 +341,12 @@ class Sites
             : (json_decode((string) $page->blocks, true) ?: []);
         DB::table('site_pages')->where('id', $page->id)->update([
             'title' => $title, 'slug' => $slug, 'blocks' => json_encode($blocks), 'updated_at' => now(),
-        ] + SiteSearch::cleanPage($d, $this->files($site)->pluck('id')->map(fn ($v) => (string) $v)->all()) // W-1035
+        ] + SiteSearch::cleanPage($d, $this->fileIds($site)) // W-1035
           + $this->membersOnly($site, $d)); // W-1045
+        if ($slug !== (string) $page->slug) {
+            // W-1037: a visitor with the old address of the page goes to its new one after the next publish.
+            app(SiteRedirects::class)->renamed((string) $site->id, (string) $page->slug, $slug);
+        }
     }
 
     /** Removes a page. The last page stays. The front page moves to the first page of the menu. */
@@ -305,10 +389,17 @@ class Sites
     /** Copies the draft into the published copy. From now on a visitor reads this copy. */
     public function publish(User $by, object $site): void
     {
-        DB::table('sites')->where('id', $site->id)->update([
-            'published' => json_encode($this->build($site, $this->pages($site), $this->files($site))),
-            'published_at' => now(), 'updated_at' => now(),
-        ]);
+        $before = PublishedPages::version(json_decode((string) ($site->published ?? ''), true) ?: null);
+        $version = null;
+        if ($this->isLarge($site)) {
+            $version = (string) Str::uuid();
+            $copy = $this->storeLarge($site, $version);
+        } else {
+            $copy = $this->build($site, $this->pages($site), $this->files($site));
+        }
+        $now = now();
+        DB::table('sites')->where('id', $site->id)->update(['published' => json_encode($copy), 'published_at' => $now, 'updated_at' => $now]);
+        app(PublishedPages::class)->keepOnly((string) $site->id, array_values(array_filter([$version, $before])));
         // W-1034: the old addresses the owner kept go live with the site.
         app(SiteRedirects::class)->publishAll((string) $site->id);
         // W-1053: the edge cache of the owner drops its copies of the pages. A failure never stops the publish.
@@ -317,24 +408,78 @@ class Sites
         }
     }
 
+    /** W-1037: writes the pages of a large site in chunks and answers the short copy that names them. */
+    private function storeLarge(object $site, string $version): array
+    {
+        $store = app(PublishedPages::class);
+        $outline = [];
+        $named = self::NAMES_NONE;
+        $rows = $this->pages($site, false);
+        foreach ($rows->pluck('id')->chunk(PublishedPages::CHUNK) as $ids) {
+            $part = [];
+            $full = $this->pageQuery($site, true)->whereIn('id', $ids->all())->get()->keyBy('id');
+            foreach ($ids as $id) {
+                if (isset($full[$id])) {
+                    $page = $this->pageCopy($full[$id], $named);
+                    $part[(string) $full[$id]->slug] = $page;
+                    $outline[(string) $full[$id]->slug] = PublishedPages::outline($page);
+                }
+            }
+            $store->write((string) $site->id, $version, $part);
+        }
+        $copy = $this->assemble($site, $rows, $outline, $named, $this->files($site));
+        $copy['sizes'] = array_intersect_key($copy['sizes'], array_flip($copy['files']));
+
+        return ['stored' => $version] + $copy;
+    }
+
+    /** The draft for the editor's preview. A large site reads the blocks of the one page that is shown. */
+    public function previewCopy(object $site, ?string $slug): array
+    {
+        if (! $this->isLarge($site)) {
+            return $this->build($site, $this->pages($site), $this->files($site));
+        }
+        $rows = $this->pages($site, false);
+        $files = $this->files($site);
+        $none = self::NAMES_NONE;
+        $out = [];
+        foreach ($rows as $p) {
+            $out[(string) $p->slug] = $this->pageCopy($p, $none);
+        }
+        $copy = $this->assemble($site, $rows, $out, ['share' => [], 'blocks' => $files->pluck('id', 'id')->all()], $files);
+        $open = $slug ?? $copy['front'];
+        $row = $this->pageQuery($site, true)->where('slug', $open)->first();
+        if ($row !== null) {
+            $copy['pages'][$open] = $this->pageCopy($row, $none);
+        }
+
+        return $copy;
+    }
+
     /** Takes the site off the web at once. The draft stays. */
     public function unpublish(User $by, object $site): void
     {
         DB::table('sites')->where('id', $site->id)->update(['published' => null, 'published_at' => null, 'updated_at' => now()]);
+        app(PublishedPages::class)->keepOnly((string) $site->id, []);
     }
 
     /** Removes the site with its pages, pictures and host names. */
     public function remove(User $by, object $site): void
     {
-        $files = DB::table('site_files')->where('site_id', $site->id)->limit(self::MAX_FILES * 2)->pluck('path')->all();
+        $files = DB::table('site_files')->where('site_id', $site->id)->pluck('path')->all();
         $hosts = DB::table('site_hosts')->where('site_id', $site->id)->pluck('host')->all();
         DB::transaction(function () use ($site) {
             DB::table('site_hosts')->where('site_id', $site->id)->delete();
             DB::table('site_files')->where('site_id', $site->id)->delete();
             DB::table('site_pages')->where('site_id', $site->id)->delete();
+            app(PublishedPages::class)->keepOnly((string) $site->id, []); // W-1037
+            if (app(SiteRedirects::class)->ready()) {
+                DB::table('site_redirects')->where('site_id', $site->id)->delete();
+            }
             // Wave V: the form entries and the rules of events leave with the site.
             app(SiteForms::class)->removeAll((string) $site->id);
             app(SiteToolkits::class)->removeAll((string) $site->id); // W-1050
+            app(Move\SiteMoves::class)->forgetSite((string) $site->id); // W-1037
             if (SiteEvents::rulesReady()) {
                 DB::table('site_event_rules')->where('site_id', $site->id)->delete();
             }
@@ -350,12 +495,9 @@ class Sites
         }
     }
 
-    /** Keeps one picture for the site. The type is read from the name and from the first bytes. */
-    public function upload(User $by, object $site, UploadedFile $file, bool $inMedia): string
+    /** Keeps one picture for the site. The type is read from the name and from the first bytes. A moved site keeps the ids of its pictures ($keepId). */
+    public function upload(User $by, object $site, UploadedFile $file, bool $inMedia, ?string $keepId = null): string
     {
-        if (DB::table('site_files')->where('site_id', $site->id)->count() >= self::MAX_FILES) {
-            throw new SiteRefused(__('A site keeps up to :max_files pictures. Remove one first.', ['max_files' => self::MAX_FILES]));
-        }
         $name = HouseholdFiles::safeName((string) $file->getClientOriginalName());
         $type = PostMedia::typeOf($name);
         if ($type === null || $type[0] !== 'picture') {
@@ -372,11 +514,12 @@ class Sites
         if ($mime === null || $mime !== $type[1]) {
             throw new SiteRefused(__('This file is not the picture its name says.'));
         }
+        $this->needRoom($bytes);
         $sha = hash_file('sha256', (string) $real);
         if (! is_string($sha)) {
             throw new SiteRefused(__('The picture could not be read. Try again.'));
         }
-        $id = (string) Str::uuid();
+        $id = $keepId ?? (string) Str::uuid();
         $stored = $file->storeAs('sites/'.$site->id, $id, ['disk' => $this->disk()]);
         if (! is_string($stored) || $stored === '') {
             throw new SiteRefused(__('The picture could not be saved. Try again.'));
@@ -399,6 +542,22 @@ class Sites
         return $id;
     }
 
+    /** W-1037: a site has no fixed number of pictures. The free space of the disk is the limit. */
+    public function needRoom(int $bytes): void
+    {
+        $disk = Storage::disk($this->disk());
+        if (config('filesystems.disks.'.$this->disk().'.driver') !== 'local') {
+            return;
+        }
+        $folder = $disk->path('');
+        while (! is_dir($folder) && dirname($folder) !== $folder) {
+            $folder = dirname($folder);
+        }
+        if (! \App\Services\Import\FileCopy::fits($folder, $bytes)) {
+            throw new SiteNoRoom(__('The disk of this box has no room for more files. Free some space, then try again.'));
+        }
+    }
+
     /** Shows or hides a picture in the media list of the site. */
     public function setInMedia(User $by, object $site, string $fileId, bool $inMedia): void
     {
@@ -411,6 +570,7 @@ class Sites
     {
         $file = $this->file($site, $fileId);
         DB::table('site_files')->where('id', $file->id)->delete();
+        DB::table('sites')->where('id', $site->id)->update(['updated_at' => now()]);
         Storage::disk($this->disk())->delete((string) $file->path);
         app(SitePictureSizes::class)->remove($this->disk(), (string) $file->path, $file->widths ?? null); // W-1102: its smaller copies
     }
@@ -432,21 +592,46 @@ class Sites
      */
     public function build(object $site, $pages, $files): array
     {
-        $byId = [];
         $out = [];
-        $named = [];
+        $named = self::NAMES_NONE;
         foreach ($pages as $p) {
+            $out[(string) $p->slug] = $this->pageCopy($p, $named);
+        }
+
+        return $this->assemble($site, $pages, $out, $named, $files);
+    }
+
+    /** One page of the copy. The pictures it names are added to $named. */
+    private function pageCopy(object $p, array &$named): array
+    {
+        $page = ['title' => (string) $p->title, 'blocks' => json_decode((string) ($p->blocks ?? ''), true) ?: []];
+        if (isset($p->members_only) && $p->members_only !== null) {
+            $page['members'] = (string) $p->members_only; // W-1045: for members only
+        }
+        if (SiteSearch::ready()) {
+            $page['seo'] = SiteSearch::ofPage($p); // W-1035
+            if ($page['seo']['share'] !== '') {
+                $named['share'][$page['seo']['share']] = true;
+            }
+        }
+        foreach ($this->blocks->filesOf($page['blocks']) as $id) {
+            $named['blocks'][$id] = true;
+        }
+
+        return $page;
+    }
+
+    /**
+     * The copy around its pages.
+     *
+     * @param  array<string, array<string, mixed>>  $out  slug => page
+     * @param  array{share: array<string, mixed>, blocks: array<string, mixed>}  $named  the pictures the pages name, by their ids
+     */
+    private function assemble(object $site, $rows, array $out, array $named, $files): array
+    {
+        $byId = [];
+        foreach ($rows as $p) {
             $byId[(string) $p->id] = $p;
-            $out[(string) $p->slug] = ['title' => (string) $p->title, 'blocks' => json_decode((string) $p->blocks, true) ?: []];
-            if (isset($p->members_only) && $p->members_only !== null) {
-                $out[(string) $p->slug]['members'] = (string) $p->members_only; // W-1045: for members only
-            }
-            if (SiteSearch::ready()) {
-                $out[(string) $p->slug]['seo'] = SiteSearch::ofPage($p); // W-1035
-                if ($out[(string) $p->slug]['seo']['share'] !== '') {
-                    $named[] = $out[(string) $p->slug]['seo']['share'];
-                }
-            }
         }
         $menu = [];
         foreach ($this->menuIds($site) as $id) {
@@ -456,14 +641,7 @@ class Sites
         }
         $front = isset($byId[(string) $site->front_page_id]) ? (string) $byId[(string) $site->front_page_id]->slug : (string) (array_key_first($out) ?? '');
         $have = $files->pluck('id')->map(fn ($v) => (string) $v)->all();
-        if (! empty($site->share_file_id)) {
-            $named[] = (string) $site->share_file_id;
-        }
-        foreach ($out as $page) {
-            foreach ($this->blocks->filesOf($page['blocks']) as $id) {
-                $named[] = $id;
-            }
-        }
+        $named = array_merge(array_keys($named['share']), ! empty($site->share_file_id) ? [(string) $site->share_file_id] : [], array_keys($named['blocks']));
         $media = $files->where('in_media', true)->take(self::MAX_MEDIA)
             ->map(fn ($f) => ['id' => (string) $f->id, 'name' => (string) $f->name])->values()->all();
 
@@ -487,18 +665,29 @@ class Sites
         ] : []) + (SiteSearchServices::ready() ? SiteSearchServices::copyOf($site) : []); // W-1107: the marks of the search services
     }
 
-    /** The pages of a site in order. */
-    public function pages(object $site)
+    /** The pages of a site in order. A large site reads them without their blocks. */
+    public function pages(object $site, bool $withBlocks = true)
     {
-        return DB::table('site_pages')->where('site_id', $site->id)->orderBy('position')->orderBy('created_at')
-            ->limit(self::MAX_PAGES * 2)->get(array_merge(['id', 'slug', 'title', 'blocks', 'position'], SiteSearch::pageColumns(), self::membersReady() ? ['members_only'] : []));
+        return $this->pageQuery($site, $withBlocks)->orderBy('position')->orderBy('created_at')->get();
+    }
+
+    private function pageQuery(object $site, bool $withBlocks): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('site_pages')->where('site_id', $site->id)->select(array_merge($withBlocks ? ['id', 'slug', 'title', 'blocks', 'position'] : ['id', 'slug', 'title', 'position'],
+            SiteSearch::pageColumns(), self::membersReady() ? ['members_only'] : []));
     }
 
     /** The pictures of a site, oldest first. */
     public function files(object $site)
     {
         return DB::table('site_files')->where('site_id', $site->id)->orderBy('created_at')->orderBy('id')
-            ->limit(self::MAX_FILES)->get(array_merge(['id', 'name', 'mime', 'bytes', 'in_media', 'path'], SitePictureSizes::ready() ? ['width', 'widths'] : []));
+            ->get(array_merge(['id', 'name', 'mime', 'bytes', 'in_media', 'path'], SitePictureSizes::ready() ? ['width', 'widths'] : []));
+    }
+
+    /** @return list<string> the ids of the pictures of a site */
+    public function fileIds(object $site): array
+    {
+        return DB::table('site_files')->where('site_id', $site->id)->pluck('id')->map(fn ($v) => (string) $v)->all();
     }
 
     public function disk(): string
@@ -512,7 +701,7 @@ class Sites
         return new SiteContext(
             (string) $site->id, (string) $site->owner_type, (string) $site->owner_id, '',
             DB::table('site_pages')->where('site_id', $site->id)->pluck('slug')->map(fn ($v) => (string) $v)->all(),
-            $this->files($site)->pluck('id')->map(fn ($v) => (string) $v)->all(),
+            $this->fileIds($site),
         );
     }
 
@@ -570,7 +759,8 @@ class Sites
         }
         $taken = DB::table('site_pages')->where('site_id', $site->id)->pluck('slug')->map(fn ($v) => (string) $v)->all();
         $slug = $base;
-        for ($i = 2; in_array($slug, $taken, true) || in_array($slug, self::RESERVED_PAGES, true); $i++) {
+        $taken = array_flip($taken);
+        for ($i = 2; isset($taken[$slug]) || in_array($slug, self::RESERVED_PAGES, true); $i++) {
             $slug = $base.'-'.$i;
         }
 

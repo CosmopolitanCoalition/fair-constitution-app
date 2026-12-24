@@ -21,7 +21,19 @@ class SitePublicController extends Controller
     {
         $site = $this->public->bySlug($slug);
 
-        return $site === null ? $this->public->missing() : $this->public->page($site, null, Sites::address($slug), $request->user() === null);
+        if ($site === null) {
+            return $this->public->missing();
+        }
+        // W-1037: a WordPress address by number (?p=12, ?page_id=3) works here as on the owner's own host name.
+        $query = $request->getQueryString();
+        if ($query !== null && \App\Services\Sites\SiteRedirects::normalize('/?'.$query) !== null) {
+            $old = $this->public->oldAddress($site, '/', $query, Sites::address($slug));
+            if ($old->getStatusCode() === 301) {
+                return $old;
+            }
+        }
+
+        return $this->public->page($site, null, Sites::address($slug), $request->user() === null);
     }
 
     public function page(Request $request, string $slug, string $page): Response

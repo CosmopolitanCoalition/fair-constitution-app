@@ -23,12 +23,16 @@ use Illuminate\Support\Str;
  *   2. POST /settings/sites/imports/{id}/media up to 20 files of the media folder at a time, each
  *                                              with its path inside the folder.
  *   3. POST /settings/sites/imports/{id}/run   starts the import on the queue.
- * GET /settings/sites/imports/{id} answers the progress and the report. Nothing is published.
+ * GET /settings/sites/imports/{id} answers the progress and the report, and .../lines more lines
+ * of a long report. Nothing is published.
  */
 class SiteImportsController extends Controller
 {
     /** Files per media request. */
     private const PER_REQUEST = 20;
+
+    /** The most names of media files one answer lists. The page sends the whole folder of a larger site. */
+    private const MAX_NAMES = 200000;
 
     public function start(Request $request): JsonResponse
     {
@@ -89,7 +93,9 @@ class SiteImportsController extends Controller
     public function run(Request $request, string $id): JsonResponse
     {
         $row = $this->row($request, $id);
-        if (in_array((string) $row->state, ['uploading', 'failed', 'queued'], true)) {
+        // A run that wrote nothing for a long time was stopped with the box. It goes on from its next item.
+        $stale = (string) $row->state === 'running' && (string) $row->updated_at < now()->subSeconds(1800 + (int) config('sites.run_seconds', 300))->format('Y-m-d H:i:s');
+        if ($stale || in_array((string) $row->state, ['uploading', 'failed', 'queued'], true)) {
             DB::table('site_imports')->where('id', $row->id)->update(['state' => 'queued', 'message' => null, 'updated_at' => now()]);
             RunSiteImport::dispatch((string) $row->id);
         }
@@ -104,6 +110,16 @@ class SiteImportsController extends Controller
         abort_if($view === null, 404);
 
         return response()->json($view);
+    }
+
+    /** W-1037: more lines of one list of a long report. */
+    public function lines(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['list' => 'required|string|in:items,media_not_mapped,events', 'from' => 'required|integer|min:0|max:10000000']);
+        $out = app(WordPressImport::class)->lines($request->user(), $id, $d['list'], (int) $d['from']);
+        abort_if($out === null, 404);
+
+        return response()->json($out);
     }
 
     private function row(Request $request, string $id): object
@@ -141,7 +157,7 @@ class SiteImportsController extends Controller
             foreach (app(WxrReader::class)->items($path) as $item) {
                 if ($item['type'] === 'attachment' && $item['attachment_url'] !== '') {
                     $out[] = WordPressImport::pictureKey($item['attachment_url']);
-                    if (count($out) >= 20000) {
+                    if (count($out) >= self::MAX_NAMES) {
                         break;
                     }
                 }
