@@ -320,7 +320,7 @@ class OrgAccounts
         }
         $request->session()->forget(self::SESSION_KEY);
         $organizationId = (string) ($flow['organization'] ?? '');
-        $back = redirect('/organizations/'.$organizationId);
+        $back = redirect('/organizations/'.$organizationId.'?section=accounts');
         if (Integrations::base($provider) !== Integrations::base((string) ($flow['provider'] ?? '')) || time() - (int) ($flow['at'] ?? 0) > 600) {
             return $back->with('status', __('The sign-in at the provider did not match this request. Start again.'));
         }
