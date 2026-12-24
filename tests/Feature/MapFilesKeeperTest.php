@@ -726,6 +726,19 @@ class MapFilesKeeperTest extends TestCase
         $this->assertNull(MapBundleSettings::row());
     }
 
+    public function test_the_guide_is_offered_to_the_owner_of_a_box_with_no_map(): void
+    {
+        $def = app(\App\Services\Flows\FlowRegistry::class)->get('map-data');
+        $this->assertSame([['kind' => 'empty', 'value' => 'map-data', 'reason' => 'md_offer_empty']], \App\Services\Flows\Offers\OfferRules::of($def), 'the rule of the guide is one the offers know');
+        $owner = $this->person('owner@example.org', true);
+        $other = $this->person('other@example.org');
+        $this->assertTrue(app(\App\Services\Flows\Offers\OfferFacts::class)->isEmpty((string) $owner->id, 'map-data'));
+        $this->assertFalse(app(\App\Services\Flows\Offers\OfferFacts::class)->isEmpty((string) $other->id, 'map-data'), 'only the owner gets the files');
+        $this->loadAMap();
+        $this->app->forgetInstance(\App\Services\Flows\Offers\OfferFacts::class);
+        $this->assertFalse($this->app->make(\App\Services\Flows\Offers\OfferFacts::class)->isEmpty((string) $owner->id, 'map-data'), 'a box with a map needs no offer');
+    }
+
     public function test_the_words_of_the_assistant_and_the_scheduler_line(): void
     {
         Queue::fake();

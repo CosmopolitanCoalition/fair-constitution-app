@@ -43,6 +43,7 @@ final class OfferRules
         'residency' => 'no place of residence declared',
         'box-people' => 'the owner is the only person on the box',
         'backup' => 'the owner, and no backup of the people yet',
+        'map-data' => 'the owner, and the box does not hold the map of Earth yet',
         'box-link' => 'the owner, and no link to another box',
         'account' => 'no outside account connected',
         'voice' => 'no choice of how the assistant answers',
