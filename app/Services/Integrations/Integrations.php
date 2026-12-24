@@ -274,6 +274,10 @@ class Integrations
                 }
                 // A connector may name a setting here ("/{page_id|me}"), so a wrong Page ID does not pass.
                 $r = $client->get(ConnectorTemplates::fill((string) $oauth['ping'], $cfg));
+                // An account from before the box kept its name: the test reads it, so a post can say where it goes.
+                if ($r->successful() && empty($cfg['_account']) && ($oauth['who']['path'] ?? null) === $oauth['ping'] && ($name = OAuthAccounts::nameIn($oauth, $r)) !== null) {
+                    DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->update(['config' => json_encode($cfg + ['_account' => $name])]);
+                }
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The account answered.') : __('The provider answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
             }

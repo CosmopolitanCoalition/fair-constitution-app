@@ -162,7 +162,7 @@ test('after the sign-in the person picks a Page by its name, tests it and reads 
         : url.endsWith('/check') ? { body: ok ? { ok: true, message: '' } : { ok: false, message: 'The provider answered with 400.', said: 'No permission.', fix: 'Sign in again.' } } : { http: 204, body: null }));
     assert.match(w.m.text(), /Which Page does Statecraft use for posts and live video\?.*River Page/);
     await w.submit();
-    assert.deepEqual(w.calls.find((c) => c[0] === 'PUT')[2], { config: { client_id: '555', page_id: '1001' }, secret_id: 's1' });
+    assert.deepEqual(w.calls.find((c) => c[0] === 'PUT')[2], { config: { client_id: '555', page_id: '1001' }, secret_id: 's1', names: { page_id: 'River Page' } });
     assert.match(w.m.text(), /Test the connection/);
     await w.press('Test now');
     assert.match(w.m.text(), /Facebook Pages said: No permission\..*What to do:.*Sign in again\./);
@@ -310,6 +310,67 @@ test('the pages around the guide: payments open it, the bot opens its roles, a s
     assert.match(read('Pages/Personal/Services.vue'), /p\.reach === 'stream' \? 'svc_saved_stream' : p\.reach \? 'cns_svc_saved'/);
 });
 
+/* ---- A service that is used in two ways: LinkedIn, the own profile or a Page. */
+const LI = JSON.parse(readFileSync(new URL('../../resources/guides/connect/linkedin.json', import.meta.url), 'utf8'));
+const linkedin = (more = {}) => guide({
+    service: 'linkedin', name: 'LinkedIn', ask: { ...LI.ask, value: 'profile' }, need: LI.need,
+    provider_steps: LI.provider_steps.map((s) => ({ ...s, copies: !!s.copy, copy: s.copy ? 'https://box.example.org/back' : null })),
+    fields: [{ key: 'client_id', ...LI.fields.client_id, required: true, value: more.saved ? 'old' : '', secret: false, kept: false }, { key: 'secret', ...LI.fields.secret, required: true, value: '', secret: true, kept: !!more.saved }],
+    choose: [{ at: 0, field: 'page_id', for: 'page', prompt: LI.choose[0].prompt, fallback_where: LI.choose[0].fallback_where, value: '', saves: true, needs: [] }],
+    test_ok: LI.test.ok, done: LI.done, done_links: LI.done_links, does: 'Posts.', secret_id: more.saved ? 's1' : null, ...more,
+});
+
+test('the first question decides the steps, and another answer later starts the values again', () => {
+    const own = cg.answered(linkedin(), {}), pg = cg.answered(linkedin(), { post_as: 'page' });
+    assert.deepEqual(ids(own), ['ask', 'need', 'provider', 'values', 'sign_in', 'test', 'done']);
+    assert.deepEqual(ids(pg), ['ask', 'need', 'provider', 'values', 'sign_in', 'choose-0', 'test', 'done']);
+    assert.ok(!JSON.stringify(own.provider_steps).includes('Community Management API'));
+    assert.ok(!JSON.stringify(pg.provider_steps).includes('Share on LinkedIn'), 'the two apps are not mixed');
+    assert.deepEqual(cg.saveBody(pg, { client_id: '7', secret: 'made-up' }).config, { post_as: 'page', client_id: '7' });
+
+    const g = linkedin({ saved: true, signed_in: true, tested: true });
+    assert.equal(cg.answered(g, {}).signed_in, true);
+    const moved = cg.answered(g, { post_as: 'page' });
+    assert.deepEqual([moved.saved, moved.signed_in, moved.tested, moved.fields[0].value, moved.fields[1].kept], [false, false, false, '', false]);
+    assert.deepEqual(cg.missing(moved, { client_id: '', secret: '' }), ['client_id', 'secret']);
+});
+
+test('the person chooses a LinkedIn Page first, reads the steps for a Page, and the answer is saved with the values', async () => {
+    const { m, press, submit, calls } = await page(linkedin(), () => ({ http: 204, body: null }));
+    assert.deepEqual(m.errors, []);
+    assert.match(m.text(), /Where do your posts go on LinkedIn\?.*My own profile.*A LinkedIn Page/);
+    const radio = m.find((n) => n.tag === 'input' && n.props.value === 'page')[0];
+    (radio.props['onUpdate:modelValue'] || radio.props.onChange)('page');
+    await submit();
+    assert.match(m.text(), /Until LinkedIn says yes/);
+    await press('Next');
+    assert.match(m.text(), /Community Management API/);
+    assert.ok(!m.text().includes('Share on LinkedIn'));
+    await press('I did these steps');
+    assert.equal(calls.length, 0);
+    assert.deepEqual(m.errors, []);
+});
+
+test('a change of the answer clears the values of the other app, and the way back brings the saved ones', async () => {
+    const { m, press, submit } = await page(linkedin({ saved: true }), () => ({ http: 204, body: null }));
+    const choose = async (way) => {
+        const radio = m.find((n) => n.tag === 'input' && n.props.value === way)[0];
+        (radio.props['onUpdate:modelValue'] || radio.props.onChange)(way);
+        await submit();
+    };
+    const go = async (label) => { m.find((n) => n.tag === 'button' && deep(n).includes(label))[0].props.onClick(); await new Promise((r) => setTimeout(r, 5)); };
+    const shown = () => cg.keptDraft(linkedin()).client_id;
+    await go('Where posts go');
+    await choose('page');
+    await press('Next'); await press('I did these steps');
+    assert.equal(shown(), '');
+    await go('Where posts go');
+    await choose('profile');
+    await go('Bring the values back');
+    assert.equal(shown(), 'old');
+    assert.deepEqual(m.errors, []);
+});
+
 async function whole(path, props, body, search = '') {
     const { h } = await import('vue');
     const { createLoader, mount, settle } = await import('./lib/sfcMount.mjs');
@@ -348,6 +409,12 @@ test('the section of the organization: a list of services that opens guides, the
     assert.ok(m.find((n) => n.tag === 'a' && n.props.href === account.guide + '&at=choose').length);
     assert.ok(m.find((n) => n.props.href === view.payments_href).length);
     assert.ok(!m.text().includes('555') && m.text().includes('1001'), 'the chosen Page is shown and the app id is not');
+    // The test of an account can read its name: the list is read again, and the place of a post shows one time.
+    Object.assign(account, { goes_to: 'This goes out on the Facebook Page 1001.' });
+    view.ok = true;
+    await m.find((n) => n.tag === 'button' && deep(n).includes('Test the account'))[0].props.onClick();
+    await settle();
+    assert.equal(m.text().split('Page 1001').length - 1, 1);
     await m.find((n) => n.tag === 'button' && deep(n).includes('Connect an account'))[0].props.onClick();
     await settle();
     assert.ok(m.find((n) => n.tag === 'a' && n.props.href === '/connections/services/facebook/setup?owner=organization&id=o1').length);

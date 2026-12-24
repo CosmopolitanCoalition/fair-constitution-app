@@ -784,7 +784,9 @@
                     "kind": "fields",
                     "fields": [
                         "client_id",
-                        "secret"
+                        "secret",
+                        "post_as",
+                        "page_id"
                     ]
                 },
                 {

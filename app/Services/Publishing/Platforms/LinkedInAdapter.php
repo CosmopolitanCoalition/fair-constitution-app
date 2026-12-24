@@ -2,21 +2,27 @@
 
 namespace App\Services\Publishing\Platforms;
 
+use App\Services\Integrations\OAuthAccounts;
 use App\Services\Publishing\PostCredential;
+use App\Services\Publishing\PostDestinations;
 use App\Services\Publishing\PostDraft;
 use App\Services\Publishing\PostResult;
 use Illuminate\Http\Client\Response;
 
 /**
- * Lane platform-posts (W-0643). Posts to the LinkedIn profile of the person who signed in.
+ * Lane platform-posts (W-0643). Posts to the LinkedIn profile of the person who signed in,
+ * or to a LinkedIn Page that person manages.
  *
- * The author is the person of the token ("sub" of the user information). Pictures and a document
+ * The author is the Page of the setting "page_id" when the account posts as a Page (OAuthAccounts::mode).
+ * Else it is the person of the token ("sub" of the user information). An account that posts as a Page and
+ * has no Page yet sends nothing: a post for a Page never goes to a profile. Pictures and a document
  * go up in one piece each. A video goes up in the pieces LinkedIn names, and is then finished with
  * the tag of each piece. The post carries one file, several pictures, or none.
  *
- * The sign-in asks only for "w_member_social" (with "openid profile" to know the author). Posting
- * as an organization's LinkedIn Page needs a wider permission that LinkedIn gives only to approved
- * apps, so it is not asked for.
+ * The sign-in for a profile asks for "openid profile w_member_social". The sign-in for a Page asks for
+ * "w_organization_social rw_organization_admin". LinkedIn gives these only with its product "Community
+ * Management API", to an app that has no other product, after a review. So a profile and a Page have
+ * two different apps, and an app is never asked for a permission it does not have (connectors/linkedin.json).
  *
  * The version of the interface is the setting outside_platforms.linkedin_version. LinkedIn retires
  * a version about one year after it starts.
@@ -49,12 +55,10 @@ class LinkedInAdapter extends HttpPlatformAdapter
         if ($token instanceof PostResult) {
             return $token;
         }
-        $r = $this->authed($credential, $token, fn (string $t) => $this->client()->withToken($t)->get(self::API['base'].self::API['me']));
-        $sub = $r->json('sub');
-        if (! $r->successful() || ! is_string($sub) || $sub === '') {
-            return $r->successful() ? PostResult::failed(__('LinkedIn did not say who the account is. Sign in again on the connections page.'), false) : $this->failure($r);
+        $author = $this->author($credential, $token);
+        if ($author instanceof PostResult) {
+            return $author;
         }
-        $author = 'urn:li:person:'.$sub;
 
         $urns = [];
         $document = null;
@@ -89,6 +93,28 @@ class LinkedInAdapter extends HttpPlatformAdapter
         $id = $id !== '' ? $id : $r->json('id');
 
         return is_string($id) && $id !== '' ? PostResult::sent($id, self::API['post_url'].$id) : $this->noId();
+    }
+
+    /** Who the post is from: the chosen Page, or the person who signed in. */
+    private function author(PostCredential $credential, string &$token): string|PostResult
+    {
+        if ($this->asPage()) {
+            $page = preg_replace('/[^0-9]/', '', (string) ($this->settings['page_id'] ?? ''));
+
+            return $page === '' ? PostResult::failed(__(PostDestinations::NO_LINKEDIN_PAGE), false) : 'urn:li:organization:'.$page;
+        }
+        $r = $this->authed($credential, $token, fn (string $t) => $this->client()->withToken($t)->get(self::API['base'].self::API['me']));
+        $sub = $r->json('sub');
+        if (! $r->successful() || ! is_string($sub) || $sub === '') {
+            return $r->successful() ? PostResult::failed(__('LinkedIn did not say who the account is. Sign in again on the connections page.'), false) : $this->failure($r);
+        }
+
+        return 'urn:li:person:'.$sub;
+    }
+
+    private function asPage(): bool
+    {
+        return OAuthAccounts::mode('linkedin', $this->settings) === 'page';
     }
 
     /** One file. Returns the name LinkedIn gave it (a urn). */
@@ -146,9 +172,15 @@ class LinkedInAdapter extends HttpPlatformAdapter
     private function rest(string $token): \Illuminate\Http\Client\PendingRequest
     {
         return $this->client()->withToken($token)->withHeaders([
-            'LinkedIn-Version' => (string) (config('outside_platforms.linkedin_version') ?: now()->subMonthNoOverflow()->format('Ym')),
+            'LinkedIn-Version' => self::version(),
             'X-Restli-Protocol-Version' => '2.0.0',
         ]);
+    }
+
+    /** The version of the interface: the setting of the box, or else the last month. */
+    public static function version(): string
+    {
+        return (string) (config('outside_platforms.linkedin_version') ?: now()->subMonthNoOverflow()->format('Ym'));
     }
 
     /** LinkedIn reads some signs in the text as markup. A backslash before each makes it plain text. */
@@ -165,6 +197,9 @@ class LinkedInAdapter extends HttpPlatformAdapter
         }
         if ((int) $r->json('serviceErrorCode') === 65601 || str_contains($said, 'expired')) {
             return [__('LinkedIn no longer accepts the sign-in of this account. Sign in again on the connections page.'), false];
+        }
+        if ($r->status() === 403 && $this->asPage()) {
+            return [__('LinkedIn does not let this account post on the Page. The person who signed in must be an admin of the Page, and LinkedIn must have approved the app for Pages.'), false];
         }
 
         return null;

@@ -97,8 +97,10 @@ class PostSender
 
         // The approval must still match the post, and the approver must still be allowed.
         $approver = User::query()->find($approverId);
-        if (! hash_equals((string) $row->approved_hash, $draft->hash())) {
-            return $this->removeApproval($row, __('The post changed after it was approved. It needs a new approval.'));
+        $account = $this->accounts->find($draft->ownerType, $draft->ownerId, $draft->accountKind, $draft->accountRef);
+        // An approval from before the place was part of it holds the post alone.
+        if (! hash_equals((string) $row->approved_hash, PostAccounts::approvalHash($draft, $account)) && ! hash_equals((string) $row->approved_hash, $draft->hash())) {
+            return $this->removeApproval($row, $account === null ? __('The account of this post is no longer connected.') : __('The post, or the place it goes to, changed after it was approved. It needs a new approval.'));
         }
         if ($approver === null || ! $this->posts->mayApprove($approver, (string) $row->owner_type, (string) $row->owner_id)) {
             // Lane post-org-join: the send fails, the approval goes, and nothing is tried again until someone approves again.

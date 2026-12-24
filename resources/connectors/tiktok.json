@@ -19,7 +19,15 @@
     "token": "https://open.tiktokapis.com/v2/oauth/token/",
     "scopes": "user.info.basic,video.upload,video.publish",
     "pkce": false,
-    "client_id_param": "client_key"
+    "client_id_param": "client_key",
+    "who": {
+      "path": "/user/info/?fields=open_id,display_name",
+      "id": "data.user.open_id",
+      "name": [
+        "data.user.display_name"
+      ],
+      "twin": false
+    }
   },
   "actions": [
     {

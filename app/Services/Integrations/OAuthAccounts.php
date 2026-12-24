@@ -35,6 +35,8 @@ class OAuthAccounts
         if (! $o) {
             return null;
         }
+        // One service can sign in for two things that need different apps (LinkedIn: the own profile, or a Page).
+        $o = ($o['modes'][self::mode($provider, $config) ?? ''] ?? []) + $o;
         $config['tenant'] = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($config['tenant'] ?? '')) ?: 'common';
         $out = $o;
         foreach (['authorize', 'token', 'api'] as $k) {
@@ -45,7 +47,50 @@ class OAuthAccounts
             }
         }
 
+        // LinkedIn reads its version from a header, and the version follows the calendar.
+        $out['headers'] = array_map(fn ($v) => str_replace('{linkedin_version}', \App\Services\Publishing\Platforms\LinkedInAdapter::version(), (string) $v), $out['headers'] ?? []);
+
         return $out;
+    }
+
+    /**
+     * The way an account of a service is used, when the service has more than one ("modes" of its connector
+     * file), or null for the first way. A chosen thing (the Page) with no written way means its way.
+     */
+    public static function mode(string $provider, array $config): ?string
+    {
+        $modes = Integrations::provider($provider)['oauth']['modes'] ?? null;
+        if (! is_array($modes)) {
+            return null;
+        }
+        $set = strtolower(trim((string) ($config[$modes['field']] ?? '')));
+        if ($set === '' && trim((string) ($config[$modes['implied_by']] ?? '')) !== '') {
+            $set = (string) $modes['implies'];
+        }
+
+        return is_array($modes[$set] ?? null) ? $set : null;
+    }
+
+    /**
+     * The settings of a service with more than one way, made fit for the way they name. A thing that belongs to
+     * the other way (the Page of an account that posts on a profile) goes. A way that does not exist is refused in
+     * one sentence, so it never means a profile without a word.
+     *
+     * @return array<string, mixed>|string
+     */
+    public static function fitMode(string $provider, array $config): array|string
+    {
+        $p = Integrations::provider($provider);
+        $modes = $p['oauth']['modes'] ?? null;
+        if (! is_array($modes) || self::mode($provider, $config) !== null) {
+            return $config;
+        }
+        if (! in_array(strtolower(trim((string) ($config[$modes['field']] ?? ''))), ['', $modes['first']], true)) {
+            return __(':label is not one of the ways of this service.', ['label' => collect($p['fields'])->firstWhere('key', $modes['field'])['label'] ?? $modes['field']]);
+        }
+        unset($config[$modes['implied_by']]);
+
+        return $config;
     }
 
     public static function redirectUri(string $provider): string
@@ -108,10 +153,10 @@ class OAuthAccounts
         // Lane platform-posts (W-0643): a provider with a short first token (Meta) swaps it for a long one here.
         $answer = \App\Services\Publishing\Platforms\LongLivedTokens::exchange($spec, $c['config'], $c['secret'], (array) $r->json());
         // Work row W-0606: the provider says which account signed in. The same account is not stored a second time.
-        $who = self::whoIs($spec, (string) ($answer['access_token'] ?? ''));
-        $twin = $who === null ? null : $this->twinOf($userId, $provider, $who['id']);
+        $who = self::whoIs($spec, (string) ($answer['access_token'] ?? ''), $c['config']);
+        $twin = $who === null || ($spec['who']['twin'] ?? true) === false ? null : $this->twinOf($userId, $provider, $who['id']);
         if ($twin !== null) {
-            return __(':account is stored on this box already, under the name :name. Sign in again and pick a different account at the provider.', ['account' => $who['name'], 'name' => $twin]);
+            return __(':account is stored on this box already, under the name :name. Sign in again and pick a different account at the provider.', ['account' => $who['name'] ?? __('This account'), 'name' => $twin]);
         }
         $tokenId = $this->store($userId, $provider, $this->payload($answer, null));
         $config = $c['config'];
@@ -119,6 +164,7 @@ class OAuthAccounts
         if ($who !== null) {
             $config['_account_id'] = $who['id'];
             $config['_account'] = $who['name'];
+            $config = array_filter($config, fn ($v) => $v !== null);
         }
         $config['_token_id'] = $tokenId;
         DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->update(['config' => json_encode($config), 'last_status' => null, 'last_message' => null, 'updated_at' => now()]);
@@ -133,15 +179,16 @@ class OAuthAccounts
      * The account behind an access token: its number at the provider, and its address for the person to read.
      * Null when the service names no such call or gave no answer. A sign-in never fails because of that.
      *
-     * @return array{id: string, name: string}|null
+     * @return array{id: string, name: ?string}|null
      */
-    private static function whoIs(array $spec, string $token): ?array
+    public static function whoIs(array $spec, string $token, array $config = []): ?array
     {
         if (empty($spec['who']) || $token === '') {
             return null;
         }
         try {
-            $r = Http::timeout(10)->acceptJson()->withToken($token)->get($spec['api'].$spec['who']['path']);
+            $r = Http::timeout(10)->acceptJson()->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft').' node')
+                ->withHeaders(array_map(fn ($v) => ConnectorTemplates::fill((string) $v, $config), $spec['headers'] ?? []))->get($spec['api'].$spec['who']['path']);
         } catch (\Throwable) {
             return null;
         }
@@ -149,9 +196,16 @@ class OAuthAccounts
         if (! is_scalar($id) || (string) $id === '') {
             return null;
         }
-        $name = collect((array) $spec['who']['name'])->map(fn ($k) => $r->json($k))->first(fn ($v) => is_string($v) && $v !== '');
 
-        return ['id' => mb_substr((string) $id, 0, 200), 'name' => mb_substr((string) ($name ?? __('This account')), 0, 200)];
+        return ['id' => mb_substr((string) $id, 0, 200), 'name' => self::nameIn($spec, $r)];
+    }
+
+    /** The name of the account in an answer of the "who" call, or null. The test of an account reads the same answer. */
+    public static function nameIn(?array $spec, \Illuminate\Http\Client\Response $r): ?string
+    {
+        $name = collect((array) ($spec['who']['name'] ?? []))->map(fn ($k) => $r->json($k))->first(fn ($v) => is_string($v) && $v !== '');
+
+        return $name === null ? null : mb_substr($name, 0, 200);
     }
 
     /** The name of the person's other connection of this service that holds the same account, or null. */
@@ -170,12 +224,12 @@ class OAuthAccounts
                 // Stored before the box kept the number of the account: it is asked for one time.
                 $c = app(Integrations::class)->load($userId, (string) $row->provider);
                 $spec = $c ? self::spec((string) $row->provider, $c['config']) : null;
-                $who = $spec ? self::whoIs($spec, (string) $this->accessToken($userId, (string) $row->provider, $c['config'], $c['secret'])) : null;
+                $who = $spec ? self::whoIs($spec, (string) $this->accessToken($userId, (string) $row->provider, $c['config'], $c['secret']), $c['config']) : null;
                 if ($who === null) {
                     continue;
                 }
                 $known = $who['id'];
-                DB::table('user_integrations')->where('id', $row->id)->update(['config' => json_encode($config + ['_account_id' => $who['id'], '_account' => $who['name']])]);
+                DB::table('user_integrations')->where('id', $row->id)->update(['config' => json_encode($config + ['_account_id' => $who['id']] + array_filter(['_account' => $who['name']]))]);
             }
             if (hash_equals((string) $known, $accountId)) {
                 return (string) ($config['_label'] ?? Integrations::provider((string) $row->provider)['name'] ?? $row->provider);

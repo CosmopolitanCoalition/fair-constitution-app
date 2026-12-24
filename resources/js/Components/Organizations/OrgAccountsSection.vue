@@ -34,7 +34,8 @@ const groups = computed(() => serviceGroups(view.value?.services || [], view.val
 const guideOf = s => `/connections/services/${s.id}/setup?owner=organization&id=${props.organizationId}`;
 const offered = a => (view.value?.uses || []).filter(u => a.uses_offered.includes(u.key));
 // The plain settings an officer sees at the account: the chosen Page, the server. The app id is in the guide.
-const settingsOf = a => Object.entries(a.settings || {}).filter(([k, v]) => k !== 'client_id' && v).map(([k, v]) => a.names?.[k] || v);
+const settingsOf = a => Object.entries(a.settings || {}).filter(([k, v]) => !['client_id', 'post_as'].includes(k) && v).map(([k, v]) => a.names?.[k] || v)
+    .filter(v => !(a.goes_to || '').includes(v)); // the sentence of the destination names it already
 const useLabel = key => t(`c_personal.oac_use_${key}`);
 const when = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const json = (method, data) => ({ method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
@@ -71,6 +72,11 @@ async function check(a) {
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         results[a.id] = j;
+        // The test can read the name of the account, so the place of a post is read again.
+        if (j.ok) {
+            const again = await csrfFetch(base, { method: 'GET', headers: { Accept: 'application/json' } });
+            if (again.ok) take(await again.json().catch(() => null));
+        }
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 async function toggleLog(a) {
@@ -108,6 +114,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <template v-else>{{ t('c_personal.oac_nothing_allowed') }}</template>
                     </p>
                     <p v-if="settingsOf(a).length" class="muted">{{ t('c_connectguide.org_chosen', { what: settingsOf(a).join(', ') }) }}</p>
+                    <p v-if="a.goes_to">{{ a.goes_to }}</p>
                     <p v-if="a.note" class="muted">{{ a.note }}</p>
                     <div v-if="results[a.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !results[a.id].ok }">
                         <p>{{ results[a.id].ok ? t('c_personal.oac_check_ok', { name: a.name }) : t('c_personal.oac_check_failed', { name: a.name, why: results[a.id].message || '' }) }}</p>

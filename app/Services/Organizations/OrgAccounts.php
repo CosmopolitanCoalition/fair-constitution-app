@@ -145,7 +145,7 @@ class OrgAccounts
             'google', 'microsoft' => __('At this time an organization can only sign in and test this account. Nothing is copied from it.'),
             'discord', 'pinterest' => __('This account is only read. It cannot post.'),
             'tiktok' => __('For a live stream, use Stream target (RTMP).'),
-            'linkedin' => __('A post goes out on the profile of the officer who signs in. It does not go out on a company page.'),
+            'linkedin' => __('A post goes out on a LinkedIn Page, or on the profile of the officer who signs in. The guide asks which one.'),
             'discord_bot' => __('To give the Discord roles of member levels, switch on "Give and take roles".'),
             'rtmp', 'youtube_key', 'twitch_key', 'facebook_key' => __('The stream key is tested when a broadcast uses it.'),
             default => null,
@@ -298,8 +298,16 @@ class OrgAccounts
                 return ['ok' => false, 'code' => 422, 'message' => __('Fill in: :field.', ['field' => ($f['label'] ?? $key)])];
             }
             if ($value !== '') {
+                $why = OrgKeyServices::formProblem($f['form'] ?? null, $value, (string) ($f['label'] ?? $key));
+                if ($why !== null) {
+                    return ['ok' => false, 'code' => 422, 'message' => $why];
+                }
                 $clean[$key] = mb_substr($value, 0, 300);
             }
+        }
+        $clean = OAuthAccounts::fitMode($service, $clean);
+        if (is_string($clean)) {
+            return ['ok' => false, 'code' => 422, 'message' => $clean];
         }
         if (OAuthAccounts::spec($service, $clean) === null) {
             return ['ok' => false, 'code' => 422, 'message' => __('The settings do not make a safe sign-in address.')];
@@ -436,7 +444,11 @@ class OrgAccounts
         // Lane guide-core: the short first token of Meta is changed for the long one, as on the path of a person.
         $answer = LongLivedTokens::exchange($spec, $config, $sealed['client_secret'] ?? null, (array) $r->json());
         $this->reseal($cred, ['client_secret' => $sealed['client_secret'] ?? null] + $oauth->payload($answer, null));
-        DB::table('org_accounts')->where('id', $row->id)->update(['connected_by' => (string) $by->id, 'connected_at' => now(), 'updated_at' => now()]);
+        // The service says which account signed in, so a post can name the place it goes to.
+        $who = OAuthAccounts::whoIs($spec, (string) ($answer['access_token'] ?? ''), $config);
+        $marks = array_filter(['_account_id' => $who['id'] ?? null, '_account' => $who['name'] ?? null], fn ($v) => $v !== null);
+        DB::table('org_accounts')->where('id', $row->id)->update(['connected_by' => (string) $by->id, 'connected_at' => now(), 'updated_at' => now(),
+            'config' => json_encode($marks + self::noAccount($config))]);
         $this->note((string) $row->credential_id, $by, 'sign_in', 'ok');
 
         return null;
@@ -560,6 +572,10 @@ class OrgAccounts
 
             return ['config' => $clean, 'seal' => $secret === '' ? null : ['secret' => $secret], 'again' => false];
         }
+        $clean = OAuthAccounts::fitMode((string) $row->provider, $clean);
+        if (is_string($clean)) {
+            return $clean;
+        }
         $spec = OAuthAccounts::spec((string) $row->provider, $clean);
         if ($spec === null) {
             return __('The settings do not make a safe sign-in address.');
@@ -569,11 +585,29 @@ class OrgAccounts
         if ($moved && $secret === '' && (string) ($sealed['client_secret'] ?? '') !== '') {
             return __('The address changed. Enter the key again.');
         }
-        $again = $moved || ($clean['client_id'] ?? null) !== ($old['client_id'] ?? null);
+        // Another way to use the account (a Page in place of a profile) asks for other permissions, so it needs a new sign-in.
+        $again = $moved || ($clean['client_id'] ?? null) !== ($old['client_id'] ?? null) || $spec['scopes'] !== $before['scopes'];
+        $clean = $again ? self::noAccount($clean) : $clean;
         $clientSecret = $secret !== '' ? $secret : ($sealed['client_secret'] ?? null);
 
         return ['config' => $clean, 'again' => $again, 'seal' => $again ? ['client_secret' => $clientSecret]
             : ($secret === '' ? null : ['client_secret' => $clientSecret] + $sealed)];
+    }
+
+    /** The settings without the account that signed in. */
+    private static function noAccount(array $config): array
+    {
+        return array_diff_key($config, ['_account' => 1, '_account_id' => 1]);
+    }
+
+    /** The test of an account reads its name, when the box does not have it yet. */
+    private function keepName(object $row, ?array $spec, string $ping, Response $r): void
+    {
+        $config = self::config($row);
+        $name = $r->successful() && empty($config['_account']) && ($spec['who']['path'] ?? null) === $ping ? OAuthAccounts::nameIn($spec, $r) : null;
+        if ($name !== null) {
+            DB::table('org_accounts')->where('id', $row->id)->update(['config' => json_encode($config + ['_account' => $name])]);
+        }
     }
 
     /**
@@ -581,7 +615,7 @@ class OrgAccounts
      *
      * @return array<string, string>
      */
-    private static function chosenNames(array $new, array $old, array $names): array
+    public static function chosenNames(array $new, array $old, array $names): array
     {
         $out = [];
         foreach (self::plainSettings($new) as $k => $v) {
@@ -766,12 +800,15 @@ class OrgAccounts
             return ['ok' => false, 'code' => (int) ($no['code'] ?? 403), 'message' => (string) ($no['message'] ?? 'Refused.')];
         }
         $config = self::config($row);
-        $ping = (string) (OAuthAccounts::spec((string) $row->provider, $config)['ping'] ?? '/');
+        $spec = OAuthAccounts::spec((string) $row->provider, $config);
+        $ping = (string) ($spec['ping'] ?? '/');
         try {
             $r = $client->get(ConnectorTemplates::fill($ping, $config));
         } catch (\Throwable) {
             return ['ok' => false, 'code' => 200, 'message' => __('The service did not answer.')];
         }
+
+        $this->keepName($row, $spec, $ping, $r);
 
         return self::answered($r, self::serviceOf($row), []);
     }
@@ -793,6 +830,7 @@ class OrgAccounts
             return ['ok' => false, 'code' => 200, 'message' => __('The service did not answer.')];
         }
         $this->note((string) $row->credential_id, $by, 'test', $r->successful() ? 'ok' : 'refused');
+        $this->keepName($row, $p['oauth'] ?? null, (string) ($p['oauth']['ping'] ?? ''), $r);
 
         return self::answered($r, self::serviceOf($row), [$secret]);
     }
@@ -882,10 +920,10 @@ class OrgAccounts
     }
 
     /**
-     * The live, connected accounts of one organization: id, name and service. No secret. The post queue
-     * lists them for an organization's draft.
+     * The live, connected accounts of one organization: id, name, service, the plain settings and who signed in.
+     * No secret. The post queue lists them for an organization's draft and says where a post goes.
      *
-     * @return list<array{id: string, name: string, provider: string}>
+     * @return list<array{id: string, name: string, provider: string, config: array<string, mixed>, person: string}>
      */
     public function listed(string $organizationId): array
     {
@@ -893,9 +931,12 @@ class OrgAccounts
             return [];
         }
 
-        return DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->whereNotNull('connected_at')
-            ->orderBy('name')->limit(self::PER_ORGANIZATION)->get(['id', 'name', 'provider'])
-            ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'provider' => (string) $r->provider])->values()->all();
+        $rows = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->whereNotNull('connected_at')
+            ->orderBy('name')->limit(self::PER_ORGANIZATION)->get(['id', 'name', 'provider', 'config', 'connected_by']);
+        $names = $this->names($rows->pluck('connected_by')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
+
+        return $rows->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'provider' => (string) $r->provider,
+            'config' => self::config($r), 'person' => $names[(string) $r->connected_by] ?? ''])->values()->all();
     }
 
     /** Was this account added with a key or a bot token, and not with a sign-in? */
@@ -1186,6 +1227,9 @@ class OrgAccounts
             'kind' => self::isKeyAccount($r) ? 'key' : 'oauth', // lane post-org-join
             // Lane guide-core: what this service can do, its note, and whether the Test button can read it.
             'service_id' => $service, 'uses_offered' => array_values(array_unique(array_merge(self::usesOf($service), self::decodeUses($r->uses)))),
+            // Where a post of this account goes, in the same words as the outside posts page.
+            'goes_to' => $r->connected_at !== null && in_array('post', self::usesOf($service), true)
+                ? \App\Services\Publishing\PostDestinations::say(['service' => Integrations::base((string) $r->provider), 'name' => (string) $r->name, 'config' => self::config($r), 'person' => $names[(string) $r->connected_by] ?? '']) : null,
             'note' => self::noteOf($service), 'testable' => ! self::isKeyAccount($r) || ! in_array('stream', self::usesOf($service), true),
         ] + ($officer ? ['settings' => (object) self::plainSettings(self::config($r)), 'names' => (object) (self::config($r)['_names'] ?? []), 'guide' => self::guideHref($service, (string) $r->organization_id, (string) $r->id)] : []);
     }

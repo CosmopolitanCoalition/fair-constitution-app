@@ -24,6 +24,14 @@
       "grant_type": "th_exchange_token",
       "token_param": "access_token",
       "secret_param": "client_secret"
+    },
+    "who": {
+      "path": "/me?fields=id,username",
+      "id": "id",
+      "name": [
+        "username"
+      ],
+      "twin": false
     }
   },
   "actions": [
