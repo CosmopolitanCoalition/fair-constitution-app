@@ -418,5 +418,8 @@ Schedule::call(function (): void {
     }
 })->name('translations-matrix-warm')->everyThirtyMinutes()->withoutOverlapping(30)->onOneServer();
 
+// A folder of a person or an organization that a worker made as root goes back to the account of the website.
+Schedule::call(fn () => \App\Support\PrivateFilesOwner::giveBack())->name('private-files-owner')->everyFiveMinutes()->withoutOverlapping(5);
+
 // THE CLOCK: every entry above gets the presence guard. Keep this the last line of the file.
 \App\Support\Clock\ClockGuard::apply(app(\Illuminate\Console\Scheduling\Schedule::class));

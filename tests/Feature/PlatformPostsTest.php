@@ -489,6 +489,8 @@ class PlatformPostsTest extends TestCase
 
         $this->assertTrue($result->sent, (string) $result->failure);
         $this->assertSame('7301', $result->outsideId);
+        // TikTok refuses a list here ("The request parameter type is incorrect", seen live 2026-12-24): the body is an object.
+        Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), '/creator_info/query/') && $r->body() === '{}' && $r->hasHeader('Content-Type', 'application/json'));
         Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), '/video/init/') && $this->bearer($r, 'tok-old')
             && $r['post_info']['title'] === 'Behind the scenes' && $r['post_info']['privacy_level'] === 'PUBLIC_TO_EVERYONE'
             && $r['source_info']['video_size'] === 1000 && $r['source_info']['total_chunk_count'] === 1);
