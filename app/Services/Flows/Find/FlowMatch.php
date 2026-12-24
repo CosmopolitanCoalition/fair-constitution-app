@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows\Find;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\Spoken\SpokenAnswers;
 use App\Services\Flows\Spoken\SpokenWords;
 
@@ -85,11 +86,32 @@ final class FlowMatch
         foreach ((array) ($def['launch'] ?? []) as $l) {
             $list[] = $words->t($def, is_array($l) ? ($l['label'] ?? null) : null);
         }
-        foreach ((array) ($def['spoken_names'] ?? []) as $n) {
-            $list[] = (string) $n;
+        foreach (self::listed($id, $def, 'names', $words) as $n) {
+            $list[] = $n;
         }
 
         return array_values(array_unique(array_filter(array_map(fn ($n) => SpokenAnswers::norm((string) $n), $list))));
+    }
+
+    /**
+     * Wave R: a word list of a guide in the language of the request. $kind is "names" (the names a
+     * person says for the guide, `spoken_names` of its file) or "keywords" (the words the finder
+     * reads, `keywords` of its file). English reads the guide file. Another language reads its own
+     * list spoken_words_<kind>_<id> of the catalogue c_spoken (CommandWords) when it holds one, and
+     * the guide file when it does not. The English catalogue holds a copy of the lists of the guide
+     * files for the translation run (scripts/i18n/spoken_lists.mjs writes it).
+     *
+     * @return list<string>
+     */
+    public static function listed(string $id, array $def, string $kind, SpokenWords $words): array
+    {
+        $lists = CommandWords::for(null, $words);
+        $list = $kind.'_'.str_replace('-', '_', $id);
+        if ($lists->locale !== 'en' && $lists->owns($list)) {
+            return $lists->words($list);
+        }
+
+        return array_values(array_map('strval', (array) ($def[$kind === 'names' ? 'spoken_names' : 'keywords'] ?? [])));
     }
 
     /**
