@@ -11,7 +11,7 @@ migrate_to_work.py; since then rows are added to it directly, statuses change
 through apply_work_changes.py (work_overrides.json), and the grand plan
 (stages, fleets, blockers, merges) is applied by apply_work_plan.py
 (work_plan.json):
-  FOR YOU   rows of wave Z only, sorted by op_rank, grouped by op_group, with
+  FOR YOU   rows of section 2 only, sorted by op_rank, grouped by op_group, with
             op_step, a link from op_link and the address of the box, and op_ready.
   QA        rows of wave QA: quality checks. They are not open work.
   WORK      the sortable order of operations. Default. Done and moot hidden.
@@ -1098,9 +1098,21 @@ BLOCKERS = ('none', 'second_node', 'provider_account', 'device', 'operator_run')
 # desk built is a quality check. It carries wave 'QA', shows on the QA tab, and is not open work.
 QA_WAVE = 'QA'
 # The groups of the "For you" tab, in the order of ease for the operator (row field `op_group`).
-OP_GROUPS = [['first', 'First: the live room'], ['chair', 'From your chair'],
-             ['signin', 'Needs a sign-in at a provider'], ['getup', 'Needs you to get up'], ['later', 'Later']]
-DEFAULT_BOX = 'http://192.168.1.210:8080'
+OP_GROUPS = [['stripe', 'One Stripe sandbox key'], ['yes', 'Only a yes, no page to open'],
+             ['google', 'One Google client'], ['other', 'Other accounts']]
+DEFAULT_BOX = 'https://demo.worldofstatecraft.org'
+# Operator order 2026-12-24: the open rows stand in nine sections, in the order of the work from now to
+# go-live (row field `wave`). Section 2 is what he enters or answers: the "For you" tab.
+SECTIONS = [["1", "Last build wave: waits on nothing"],
+            ["2", "Your accounts, keys and yes answers"],
+            ["3", "Accessibility and internationalization, all surfaces"],
+            ["4", "Translation, all languages"],
+            ["5", "Release and installers"],
+            ["6", "Voyager fresh, then your own things"],
+            ["7", "Boxes 1 to 4 as one mesh"],
+            ["8", "Defiant, then the cloud box"],
+            ["9", "Other people and households, then go-live"]]
+OPERATOR_SECTION = '2'
 
 
 def is_open_work(it):
@@ -1692,7 +1704,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 <p style="margin:.2rem 0 .8rem">Pages kept with this list: <a href="rubric/setup_flow">Fresh node setup flow</a> · <a href="rubric/walk_list">Defiant walk list</a> · <a href="rubric/grand_plan">Grand plan</a></p>
 <p class="stamp">%%STAMP%% · click a column to sort · click a row for the detail · done and moot are hidden until you toggle them</p>
 <div class="tiles" id="tiles"></div>
-<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations, which is what the desk does next: first the fleets whose open rows need nothing from the operator, then the other fleets; inside a fleet the rows that need nothing come first. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
+<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. The open rows stand in nine sections, in the order of the work from now to go-live. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
 <div class="views" role="tablist">
   <button class="view-btn" role="tab" data-v="status" aria-selected="true">Status</button>
   <button class="view-btn" role="tab" data-v="foryou" aria-selected="false">For you</button>
@@ -1750,11 +1762,8 @@ function tile(lbl,num,sub){return `<div class="tile"><p class="lbl">${esc(lbl)}<
 function renderTiles(){
   const acts=items.filter(isAct);
   let h='';
-  const staged={};
-  (D.stages||[]).forEach(s=>{const n=acts.filter(it=>s.fleets.indexOf(it.phase)>=0).length;s.fleets.forEach(f=>staged[f]=1);const sb=acts.filter(it=>s.fleets.indexOf(it.phase)>=0&&(it.build==='built_operator'||it.build==='built_outside')).length;h+=tile(s.name,n,(sb?sb+' built and waiting · '+(n-sb)+' to build · ':'open items · ')+s.fleets[0]+(s.fleets.length>1?' to '+s.fleets[s.fleets.length-1]:''));});
-  const rest=acts.filter(it=>!staged[it.phase]).length;
-  if(D.stages&&D.stages.length){if(rest)h+=tile('No fleet yet',rest,'open items in older phases');}
-  else D.phases.filter(p=>p.id!=='done').forEach(p=>{const n=acts.filter(it=>it.phase===p.id).length;h+=tile(p.name,n,'open items');});
+  D.sections.forEach(s=>{h+=tile(s[0]+'. '+s[1],acts.filter(it=>it.wave===s[0]).length,'open rows');});
+  const late=acts.filter(it=>it.wave==='later').length;if(late)h+=tile('Put off',late,'deferred rows');
   const waits=acts.filter(it=>it.blocker&&it.blocker!=='none').length;
   h+=tile('Waiting on an outside part',waits,'second node, account, device or operator run');
   h+=tile('Awaiting GO',acts.filter(it=>it.status==='awaiting_go').length,'operator go');
@@ -1770,12 +1779,12 @@ function ctrlHTML(){
     const kinds=['all'].concat([...new Set(items.map(i=>i.kind))].sort());
     const stats=['all'].concat([...new Set(items.map(i=>i.status))].sort());
     const blks=['all'].concat([...new Set(items.filter(i=>showDone||isAct(i)).map(i=>i.blocker||''))].sort());
-    return sel('wave',flt.wave||'all',['all','X','Y','Z'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
+    return sel('wave',flt.wave||'all',['all'].concat(D.sections.map(s=>s[0])),v=>v+'. '+(D.sections.find(s=>s[0]===v)||['',''])[1])+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
   }
   if(view==='questions'){return `<button class="chip" id="qres" aria-pressed="${qShowResolved}">Show resolved</button>`;}
   return '';
 }
-const COLS=[['order','#'],['id','id'],['wave','wave'],['title','title'],['phase','phase'],['kind','kind'],['status','status'],['blocker','blocker'],['sources','sources']];
+const COLS=[['order','#'],['id','id'],['wave','section'],['title','title'],['phase','phase'],['kind','kind'],['status','status'],['blocker','blocker'],['sources','sources']];
 function cmp(a,b){
   let x,y;
   if(sortKey==='sources'){x=(a.sources[0]||{}).list||'';y=(b.sources[0]||{}).list||'';}
@@ -1890,15 +1899,15 @@ function workView(){
   return h;
 }
 // For you tab (operator order 2026-12-20): only the rows where an act of the operator blocks the desk
-// (wave Z), in the order of ease for him: op_rank ascending, rows with no rank last. Each link is
+// (section 2), in the order of ease for him: op_rank ascending, rows with no rank last. Each link is
 // the address of his box plus the path in op_link. The address is kept in this page.
-let BOX=D.defaultBox;try{BOX=localStorage.getItem('cga4box')||D.defaultBox;}catch(e){}
+let BOX=D.defaultBox;try{BOX=localStorage.getItem('cga4box2')||D.defaultBox;}catch(e){}
 const boxBase=()=>String(BOX||'').trim().replace(/\/+$/,'');
 const opLink=it=>{const p=String(it.op_link||'').trim();if(!p)return '<span class="stamp">no page yet</span>';const u=boxBase()+(p[0]==='/'?p:'/'+p);return `<a class="oplink" data-p="${esc(p[0]==='/'?p:'/'+p)}" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`;};
 const hit=it=>!q||(it.id+' '+it.title+' '+(it.op_step||'')+' '+(it.done_when||'')).toLowerCase().indexOf(q)>=0;
 function forYouView(){
   const rk=it=>typeof it.op_rank==='number'?it.op_rank:1e9;
-  const rows=items.filter(it=>it.wave==='Z'&&ACT.indexOf(it.status)>=0&&hit(it)).sort((a,b)=>rk(a)-rk(b)||(a.id<b.id?-1:1));
+  const rows=items.filter(it=>it.wave===D.operatorSection&&ACT.indexOf(it.status)>=0&&hit(it)).sort((a,b)=>rk(a)-rk(b)||(a.id<b.id?-1:1));
   const known={};D.opGroups.forEach(g=>known[g[0]]=1);
   let h=`<div class="qbar"><label class="flab">Address of your box <input type="text" id="boxaddr" value="${esc(BOX)}" style="min-width:18rem;font:inherit;padding:.25rem .5rem;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)"></label><span class="qhint">Each link below is this address plus the page of the row. The address is kept in this page.</span></div>`;
   h+=`<p class="stamp">${rows.length} rows wait for an act of yours · ${rows.filter(it=>it.op_ready===true).length} are ready now · easiest first</p>`;
@@ -2025,7 +2034,7 @@ function render(){
     return;}
   if(view==='status'){b.innerHTML=statusView();return;}
   if(view==='foryou'){b.innerHTML=forYouView();
-    const bx=document.getElementById('boxaddr');if(bx)bx.addEventListener('input',e=>{BOX=e.target.value;try{localStorage.setItem('cga4box',BOX);}catch(x){}b.querySelectorAll('a.oplink').forEach(a=>{const u=boxBase()+a.dataset.p;a.href=u;a.textContent=u;});});
+    const bx=document.getElementById('boxaddr');if(bx)bx.addEventListener('input',e=>{BOX=e.target.value;try{localStorage.setItem('cga4box2',BOX);}catch(x){}b.querySelectorAll('a.oplink').forEach(a=>{const u=boxBase()+a.dataset.p;a.href=u;a.textContent=u;});});
     return;}
   if(view==='qa'){b.innerHTML=qaView();return;}
   if(view==='work'){b.innerHTML=workView();
@@ -2119,7 +2128,7 @@ def build_html(work):
             'needs': load_needs(), 'futureFleets': FUTURE_FLEETS, 'accountSheet': ACCOUNT_SHEET,
             'deskOrder': work.get('desk_order') or {},
             'status': load_status(), 'fleetOf': fleet_of_rows(work),
-            'opGroups': OP_GROUPS, 'defaultBox': DEFAULT_BOX}
+            'opGroups': OP_GROUPS, 'sections': SECTIONS, 'operatorSection': OPERATOR_SECTION, 'defaultBox': DEFAULT_BOX}
     acts = [it for it in work.get('items', []) if is_open_work(it)]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
     stamp = ('As of %s · %s @ %s · %d open work items · %d open questions · one file'

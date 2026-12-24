@@ -1,33 +1,30 @@
 {
- "updated_at": "2026-12-24 06:30 Eastern",
+ "updated_at": "2026-12-24 13:00 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Translation: Spanish is done, the next languages are in preparation",
-  "what": "Spanish: every text translated and read a second time, on every box. Fleet control (W-0795) is closed. Now: the last wave R texts are joined and texts that no page uses are removed. Then Portuguese, French and Italian."
+  "name": "The plan to go-live, in nine sections",
+  "what": "Spanish, Portuguese, French and Italian are finished on every box. The open rows are sorted by what blocks them. The last build wave (section 1) waits for the approval of the operator. Section 2 is on the For you tab."
  },
  "last_closed": {
-  "name": "Wave S (reduced)",
-  "when": "2026-12-20 04:34 Eastern",
-  "result": "On GitHub main 69d465c0e. One full run of the joined lanes: PHP 2,729 tests, 0 failures, 0 errors. JS 1,802 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 1 database change in 2 seconds, six pages answer 200. Built: a way to verify a resident, a step to name the election board, the wave-close test set as a file. Repaired: a resident counter fault that wave R put on main. Finding: fleet F19 has only box walks left. Not seen in a browser (W-1088)."
+  "name": "Spanish, Portuguese, French and Italian; the last joins of wave R",
+  "when": "2026-12-24 11:00 Eastern",
+  "result": "On GitHub main 231c77d28 and on all four boxes. 486 PHP test files, 2,476 interface tests and 235 room box tests pass. Each language lacks nothing. Voice commands are tested with more than 380 sentences for each language. Repaired: elections can be certified again after a change of one number format, and a missing page answers in the language of the reader."
  },
  "next": [
   {
-   "name": "Wave X: the desk builds these: 1 rows open",
-   "what": "Every device and voice acts 1.",
+   "name": "Last build wave: waits on nothing: 13 rows",
+   "what": "The desk does these alone, after the approval.",
    "rows": [
-    "W-0743"
-   ]
-  },
-  {
-   "name": "Wave Y: the desk does these as the user on a box: 9 rows open",
-   "what": "First start, installers and websites 4. Your device 3. Your step or your ruling 1. Home, monitoring and single box 1.",
-   "rows": [
+    "W-0545",
+    "W-0547",
     "W-0548",
-    "W-0554",
+    "W-0568",
     "W-0670",
+    "W-0677",
     "W-0730",
-    "W-0779",
+    "W-0741",
+    "W-0743",
     "W-0793",
     "W-0813",
     "W-1025",
@@ -35,94 +32,127 @@
    ]
   },
   {
-   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 54 rows open",
-   "what": "",
+   "name": "Your accounts, keys and yes answers: 22 rows",
+   "what": "The operator enters each thing once on Demo or answers yes. The desk then tests and repairs what it unlocks.",
    "rows": [
-    "W-0489",
     "W-0498",
     "W-0501",
-    "W-0502",
+    "W-0539",
+    "W-0673",
+    "W-0824",
+    "W-0750",
+    "W-1046",
+    "W-1104",
+    "W-1105",
     "W-0511",
     "W-0513",
-    "W-0539",
+    "W-0554",
+    "W-0562",
     "W-0543",
-    "W-0545",
-    "W-0547",
-    "W-0549",
-    "W-0568",
-    "W-0606",
     "W-0622",
-    "W-0638",
+    "W-1106",
+    "W-0779",
+    "W-0976",
     "W-0643",
-    "W-0652",
-    "W-0653",
+    "W-0606",
+    "W-1107",
+    "W-1050"
+   ]
+  },
+  {
+   "name": "Accessibility and internationalization, all surfaces: 0 rows",
+   "what": "The standards of September 2026 again, for every page, guide and device added since. No row yet.",
+   "rows": []
+  },
+  {
+   "name": "Translation, all languages: 1 rows",
+   "what": "One first pass for the 71 languages that wait.",
+   "rows": [
+    "W-0983"
+   ]
+  },
+  {
+   "name": "Release and installers: 2 rows",
+   "what": "The operator plugs in the drives and cards. The desk writes them.",
+   "rows": [
+    "W-0815",
+    "W-0816"
+   ]
+  },
+  {
+   "name": "Voyager fresh, then your own things: 4 rows",
+   "what": "The operator installs Voyager and adds his own connections. His websites can move from here.",
+   "rows": [
     "W-0666",
     "W-0667",
-    "W-0673",
-    "W-0677",
-    "W-0741",
-    "W-0750",
-    "W-0757",
-    "W-0760",
+    "W-0818",
+    "W-1037"
+   ]
+  },
+  {
+   "name": "Boxes 1 to 4 as one mesh: 4 rows",
+   "what": "Voyager, Vinculum, Discovery and Enterprise.",
+   "rows": [
     "W-0803",
     "W-0806",
-    "W-0809",
-    "W-0815",
-    "W-0816",
-    "W-0818",
-    "W-0819",
     "W-0821",
-    "W-0824",
-    "W-0825",
-    "W-0826",
-    "W-0968",
-    "W-0970",
-    "W-0976",
-    "W-0983",
-    "W-1037",
+    "W-0549"
+   ]
+  },
+  {
+   "name": "Defiant, then the cloud box: 8 rows",
+   "what": "Defiant is wiped and installed, then the cloud box. New installs also make new internal keys.",
+   "rows": [
+    "W-0809",
+    "W-0489",
     "W-1038",
     "W-1039",
     "W-1040",
     "W-1041",
     "W-1042",
-    "W-1046",
-    "W-1050",
-    "W-1054",
-    "W-1104",
-    "W-1105",
-    "W-1106",
-    "W-1107"
+    "W-1054"
+   ]
+  },
+  {
+   "name": "Other people and households, then go-live: 6 rows",
+   "what": "Everything that needs a second person or household.",
+   "rows": [
+    "W-0652",
+    "W-0653",
+    "W-0757",
+    "W-0760",
+    "W-0819",
+    "W-0825"
    ]
   }
  ],
  "expect": [
-  "Now on every box: the owner of a box verifies its people; a verified resident vouches; first start verifies the first owner. A new unverified resident waits 30 days.",
-  "Until the reset: desk checks on the boxes, no new code waves.",
-  "4 questions are open: #q-chamber-size-few-residents (yours), #q-residency-who-verifies, #q-mesh-ballot-copy-hour, #q-mesh-copy-holder-can-read."
+  "The desk brings the plan of the last build wave to the operator.",
+  "The usage of this week runs to 100 percent today; then the operator resets it."
  ],
  "boxes": [
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "d622b9fe1",
+   "code": "231c77d28",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "d622b9fe1",
+   "code": "231c77d28",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "d622b9fe1",
+   "code": "231c77d28",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "d622b9fe1",
+   "code": "231c77d28",
    "page": "this file"
   },
   {
