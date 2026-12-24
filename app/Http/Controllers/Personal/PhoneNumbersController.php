@@ -61,6 +61,10 @@ class PhoneNumbersController extends Controller
         if (Schema::hasTable('phone_assistants')) {
             DB::table('phone_assistants')->where('channel_id', $id)->delete();
         }
+        // The kept words and summaries of the calls of this number go with it.
+        if (Schema::hasTable('phone_assistant_calls')) {
+            DB::table('phone_assistant_calls')->where('channel_id', $id)->delete();
+        }
         abort_unless(app(OutsideThreads::class)->removeChannel($uid, $id), 404);
 
         return response()->json($this->view($uid));

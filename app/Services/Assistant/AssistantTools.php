@@ -58,6 +58,8 @@ class AssistantTools
         'bkp_status',
         // Lane follower-counts.
         'flc_followers',
+        // The phone assistant (W-0622): what callers wanted, and its switch.
+        'pha_calls', 'pha_switch',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -293,6 +295,8 @@ class AssistantTools
             'flw_guide' => $this->guide($userId, $args),
             // Lane follower-counts: the kept numbers of followers of the person's organizations or own connections.
             'flc_followers' => app(\App\Services\Followers\SpokenFollowers::class)->tool($userId, $args),
+            // The phone assistant (W-0622): the calls it answered, and its switch for the person's own numbers.
+            'pha_calls', 'pha_switch' => app(\App\Services\Outside\SpokenPhoneAssistant::class)->tool($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

@@ -516,6 +516,8 @@ class AssistantService
             'wch_watches' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
+            // The phone assistant (W-0622): on or off is read from the person's own words.
+            'pha_switch' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -1118,6 +1120,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
+            // The phone assistant (W-0622).
+            'pha_switch' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],

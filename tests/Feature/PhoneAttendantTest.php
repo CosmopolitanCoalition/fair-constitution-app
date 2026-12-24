@@ -236,9 +236,12 @@ class PhoneAttendantTest extends TestCase
         $this->actingAs($b)->postJson("/outside/phone/numbers/{$channel->id}/assistant", ['enabled' => false])->assertNotFound();
         $this->assertTrue((bool) DB::table('phone_assistants')->value('enabled'));
 
-        // Removing the number removes its phone assistant.
+        // Removing the number removes its phone assistant and the kept records of its calls.
+        $this->ring($channel, '7');
+        $this->assertSame(1, DB::table('phone_assistant_calls')->count());
         $this->actingAs($a)->deleteJson("/outside/phone/numbers/{$channel->id}")->assertOk();
         $this->assertSame(0, DB::table('phone_assistants')->count());
+        $this->assertSame(0, DB::table('phone_assistant_calls')->count());
     }
 
     public function test_an_unsigned_call_is_refused_and_a_signed_call_hears_the_greeting_and_the_notice(): void
@@ -554,6 +557,81 @@ class PhoneAttendantTest extends TestCase
         [, $hidden] = $this->ring($channel, '2', null);
         $this->hook($channel, 'attendant', ['CallSid' => self::callSid('2'), 'SpeechResult' => 'Book me at ten.'], self::TOKEN, $hidden)->assertOk();
         $this->assertSame(1, DB::table('personal_events')->where('user_id', $a->id)->count());
+    }
+
+    public function test_the_owner_switches_the_phone_assistant_and_hears_what_callers_wanted_through_their_own_assistant(): void
+    {
+        $a = $this->user('ann@example.test');
+        $b = $this->user('ben@example.test');
+        $tools = app(\App\Services\Outside\SpokenPhoneAssistant::class);
+        foreach (\App\Services\Outside\SpokenPhoneAssistant::TOOLS as $id) {
+            $this->assertNotNull(\App\Services\Assistant\ToolCatalog::find($id), $id.' is in the tool catalog.');
+        }
+        $this->assertStringContainsString('no telephone number', $tools->tool((string) $a->id, 'pha_switch', ['state' => 'on'])['text']);
+        $channel = $this->number($a);
+        $this->assertStringContainsString('no call yet', $tools->tool((string) $a->id, 'pha_calls', [])['text']);
+
+        // "Turn on the phone assistant": it is switched on, and the rule that sends callers to it is added.
+        $said = $tools->tool((string) $a->id, 'pha_switch', ['text' => 'Turn on the phone assistant']);
+        $this->assertStringContainsString('The phone assistant is on.', $said['text']);
+        $this->assertTrue((bool) DB::table('phone_assistants')->where('channel_id', $channel->id)->value('enabled'));
+        $this->assertSame('attendant', DB::table('telephone_routes')->where('channel_id', $channel->id)->orderBy('position')->value('action'));
+
+        [, $callId] = $this->ring($channel);
+        $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'The parcel is at the gate.'], self::TOKEN, $callId)->assertOk();
+        $heard = $tools->tool((string) $a->id, 'pha_calls', []);
+        $this->assertStringContainsString('The phone assistant answered one call.', $heard['text']);
+        $this->assertStringContainsString('parcel', $heard['text']);
+        $this->assertStringNotContainsString('parcel', $tools->tool((string) $b->id, 'pha_calls', [])['text'], 'Another person hears nothing of these calls.');
+
+        // "Switch off the phone assistant": the next call follows the other rules.
+        $said = $tools->tool((string) $a->id, 'pha_switch', ['text' => 'switch off the phone assistant please']);
+        $this->assertStringContainsString('The phone assistant is off.', $said['text']);
+        [$res] = $this->ring($channel, '2');
+        $this->assertStringContainsString('<Record', (string) $res->getContent());
+        $this->assertStringContainsString('on or off', $tools->tool((string) $a->id, 'pha_switch', ['text' => 'the phone assistant'])['text']);
+    }
+
+    public function test_the_guide_reads_the_number_and_switches_the_phone_assistant_on_with_the_chosen_acts(): void
+    {
+        $a = $this->user('ann@example.test');
+        $guide = app(\App\Services\Flows\Box\PhoneGuide::class);
+        $holder = \App\Services\Flows\FlowHolder::person($a);
+        foreach (['phone.number' => false, 'phone.on' => true] as $service => $writes) {
+            $this->assertSame($writes, \App\Services\Flows\FlowActs::SERVICES[$service]['writes'] ?? null, $service);
+        }
+        $flow = json_decode((string) file_get_contents(resource_path('flows/phone-assistant.json')), true);
+        $this->assertSame(['phone.number', 'phone.on'], array_values(array_filter(array_map(fn ($s) => $s['read']['service'] ?? $s['act']['service'] ?? null, $flow['steps']))));
+
+        // No number yet: the read says where to add one, and the act refuses.
+        $read = $guide->run('phone.number', $holder, []);
+        $this->assertFalse($read['done']);
+        $this->assertStringContainsString('no telephone number', $read['words']);
+        $this->assertSame('refused', $guide->run('phone.on', $holder, ['allow' => 'message', 'keep' => 'yes'])['status']);
+
+        $channel = $this->number($a);
+        $this->assertTrue($guide->run('phone.number', $holder, [])['done']);
+        $done = $guide->run('phone.on', $holder, ['allow' => 'book', 'keep' => 'no']);
+        $this->assertSame('accepted', $done['status']);
+        $row = DB::table('phone_assistants')->where('channel_id', $channel->id)->first();
+        $this->assertTrue((bool) $row->enabled);
+        $this->assertFalse((bool) $row->keep_words);
+        $this->assertSame(['unknown' => ['message', 'book'], 'known' => ['message', 'book'], 'vip' => ['message', 'book']], json_decode((string) $row->acts, true));
+        $this->assertSame(['attendant'], DB::table('telephone_routes')->where('channel_id', $channel->id)->orderBy('position')->pluck('action')->all());
+
+        // A second run adds no second rule, and a call reaches the phone assistant.
+        $guide->run('phone.on', $holder, ['allow' => 'message', 'keep' => 'yes']);
+        $this->assertSame(1, DB::table('telephone_routes')->where('channel_id', $channel->id)->count());
+        [$res] = $this->ring($channel);
+        $this->assertStringContainsString('<Gather', (string) $res->getContent());
+
+        // Practice changes nothing: the number of another person stays as it is.
+        $b = $this->user('ben@example.test');
+        $other = $this->number($b, null, '+15550100002');
+        $practice = app(\App\Services\Flows\Practice\Rehearsal::class)->run(fn () => $guide->run('phone.on', \App\Services\Flows\FlowHolder::person($b), ['allow' => 'book', 'keep' => 'yes']))['value'];
+        $this->assertSame('accepted', $practice['status']);
+        $this->assertStringContainsString('Practice', $practice['words']);
+        $this->assertFalse(DB::table('phone_assistants')->where('channel_id', $other->id)->where('enabled', true)->exists());
     }
 
     public function test_the_box_hears_and_speaks_on_a_sound_stream_guarded_by_the_mark_of_the_call(): void

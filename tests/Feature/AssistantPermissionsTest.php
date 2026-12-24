@@ -71,6 +71,8 @@ class AssistantPermissionsTest extends TestCase
         'bkp_status',
         // Lane follower-counts.
         'flc_followers',
+        // The phone assistant (W-0622).
+        'pha_calls', 'pha_switch',
     ];
 
     protected function setUp(): void
