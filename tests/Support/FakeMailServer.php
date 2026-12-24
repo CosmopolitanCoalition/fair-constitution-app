@@ -74,8 +74,13 @@ class FakeMailServer
 
             return $out."{$tag} OK done\r\n";
         }
-        if (preg_match('/^UID FETCH (\d+) \(BODY\.PEEK\[\]<0\.\d+>\)$/', $command, $m)) {
-            $raw = $this->inbox[(int) $m[1]]['raw'];
+        if (preg_match('/^UID SEARCH HEADER Message-ID "([^"\\\\]+)"$/', $command, $m)) {
+            $found = array_keys(array_filter($this->inbox, fn ($mail) => preg_match('/^Message-ID:.*'.preg_quote($m[1], '/').'/mi', $mail['raw']) === 1));
+
+            return '* SEARCH'.($found === [] ? '' : ' '.implode(' ', $found))."\r\n{$tag} OK done\r\n";
+        }
+        if (preg_match('/^UID FETCH (\d+) \(BODY\.PEEK\[\]<0\.(\d+)>\)$/', $command, $m)) {
+            $raw = substr($this->inbox[(int) $m[1]]['raw'], 0, (int) $m[2]);
             $place = array_search((int) $m[1], $uids, true) + 1;
             if ($this->afterRead) {
                 ($this->afterRead)((int) $m[1]);

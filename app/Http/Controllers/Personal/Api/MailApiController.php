@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * Native unified inbox. n8n pushes messages in; statecraft holds counts, flags, due dates and drafts.
+ * Native unified inbox. The mail comes from the connected mailboxes and accounts; a program with a key can add more (sync).
+ * This box holds counts, flags, due dates and drafts.
  * Sending is gated: a key may draft and ask to send, but only the owner in a signed-in session approves
  * (ConnectionsController::approveDraft). A key with mail:send may then fetch approved drafts and mark them sent.
  */
@@ -17,17 +18,40 @@ class MailApiController extends Controller
 {
     public function messages(Request $r)
     {
-        $d = $r->validate(['unread' => 'nullable|boolean', 'flagged' => 'nullable|boolean', 'account' => 'nullable|string|max:80', 'limit' => 'nullable|integer|min:1|max:200']);
+        $d = $r->validate(['unread' => 'nullable|boolean', 'flagged' => 'nullable|boolean', 'account' => 'nullable|string|max:80', 'limit' => 'nullable|integer|min:1|max:200',
+            'q' => 'nullable|string|max:120', 'before' => ['nullable', 'string', 'max:80', 'regex:/^\d{1,18}\.[0-9a-fA-F-]{36}$/D']]);
+        $limit = (int) ($d['limit'] ?? 50);
+        $words = array_slice(preg_split('/\s+/u', mb_strtolower(trim((string) ($d['q'] ?? ''))), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 6);
         $q = DB::table('mail_messages')->where('user_id', $r->user()->id)->whereNull('deleted_at')
             ->when(array_key_exists('unread', $d) && $d['unread'], fn ($q) => $q->where('is_read', false))
             ->when(array_key_exists('flagged', $d) && $d['flagged'], fn ($q) => $q->where('is_flagged', true))
             ->when($d['account'] ?? null, fn ($q, $v) => $q->where('account', $v));
+        // W-0568: every word must stand in the sender, the subject or the text. The search reads all mail of this person, not only the newest page.
+        foreach ($words as $word) {
+            $like = '%'.addcslashes($word, '%_\\').'%';
+            $q->where(function ($w) use ($like) {
+                foreach (['from_name', 'from_email', 'subject', 'body', 'preview'] as $column) {
+                    $w->orWhereRaw("lower({$column}) like ? escape '\\'", [$like]);
+                }
+            });
+        }
+        if (($d['before'] ?? null) !== null) {
+            [$at, $id] = explode('.', $d['before']);
+            $at = \Carbon\CarbonImmutable::createFromTimestampUTC((int) $at);
+            $q->where(fn ($w) => $w->where('received_at', '<', $at)->orWhere(fn ($x) => $x->where('received_at', $at)->where('id', '<', strtolower($id))));
+        }
 
         // Lane labels-projects (W-0604): the label filter of this list. The owner rule above stays in the query.
         app(\App\Services\Labels\Labels::class)->narrow($q, (string) $r->user()->id, $r->query('label_id'), 'mail');
 
-        return ['data' => $q->orderByDesc('received_at')->limit($d['limit'] ?? 50)
-            ->get(['id', 'account', 'from_name', 'from_email', 'subject', 'preview', 'received_at', 'is_read', 'is_flagged', 'due_at'])];
+        $rows = $q->orderByDesc('received_at')->orderByDesc('id')->limit($limit + 1)
+            ->get(['id', 'account', 'from_name', 'from_email', 'subject', 'preview', 'received_at', 'is_read', 'is_flagged', 'due_at']);
+        $page = $rows->take($limit)->values();
+        $last = $page->last();
+
+        // "next" is the "before" value of the older page. It is null on the last one.
+        return ['data' => $page, 'next' => $rows->count() > $limit && $last !== null
+            ? \Carbon\CarbonImmutable::parse($last->received_at, 'UTC')->getTimestamp().'.'.$last->id : null];
     }
 
     public function show(Request $r, string $id)
