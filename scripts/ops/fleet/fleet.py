@@ -10,11 +10,18 @@ box: the state, the version (or the commit), the health and the elapsed time.
   python scripts/ops/fleet/fleet.py update --only example-one --fail-box example-one --fail-step migrate
   python scripts/ops/fleet/fleet.py update --only example-two --interface-from-desk
   python scripts/ops/fleet/fleet.py update --mode release --tag v2027.1.0
+  python scripts/ops/fleet/fleet.py update --proof
 
 The box list is an untracked file, by default scripts/ops/control/boxes.tsv. One box per line, four
 columns separated by tabs: name, ssh alias, app folder, branch. Lines that start with # are skipped.
 See boxes.example.tsv. Box addresses are never in this repository: the ssh alias is resolved by the
 desk's own ssh config, which also holds the key.
+
+A line whose ssh alias is the word "local" is this Windows machine itself, the box where the code is
+written (W-1025). Its app folder is a dot for this repository, or a Windows path such as
+D:/statecraft. No ssh is used: fleet.py runs box_five.ps1 on that folder beside the other boxes. That
+script never moves the code, so the branch column is not used. --proof also runs the practice
+proof on that box after its update.
 
 update (the default git mode) sends box_update.sh from this desk to each box over ssh and runs it in
 the box's app folder with "--to <branch>". The script asks nothing. A failed update leaves the box on
@@ -65,6 +72,8 @@ NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
 ALIAS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
 BRANCH = re.compile(r"^(?!-)(?!.*\.\.)[A-Za-z0-9._/-]{1,100}$")
 FOLDER = re.compile(r"^(~/|/)[A-Za-z0-9._/ -]{0,200}$")
+LOCAL = "local"     # the ssh alias that means: this machine, with box_five.ps1
+LOCAL_FOLDER = re.compile(r"^(\.|[A-Za-z]:[/\\][A-Za-z0-9._/\\ -]{0,200})$")
 TAG = re.compile(r"^v[0-9][0-9A-Za-z.-]{0,39}$")
 STEP = re.compile(r"^[a-z_]{1,40}$")
 GOOD_STATES = ("updated", "unchanged", "state")
@@ -106,7 +115,11 @@ def read_boxes(path):
                 raise BoxListError("Line %d: the name is not plain." % i)
             if not ALIAS.match(alias):
                 raise BoxListError("Line %d: the ssh alias is not plain. Use an alias from your ssh config, not an address with a user." % i)
-            if not FOLDER.match(folder) or ".." in folder.split("/"):
+            if alias == LOCAL:
+                if not LOCAL_FOLDER.match(folder) or ".." in re.split(r"[/\\]", folder):
+                    raise BoxListError("Line %d: the app folder of this machine is a dot (this repository) or a "
+                                       "plain Windows path such as D:/statecraft." % i)
+            elif not FOLDER.match(folder) or ".." in folder.split("/"):
                 raise BoxListError("Line %d: the app folder must be a plain absolute path or start with ~/." % i)
             if not BRANCH.match(branch):
                 raise BoxListError("Line %d: the branch is not plain." % i)
@@ -280,18 +293,57 @@ def ssh_base(config=None, exists=os.path.isfile):
 def ssh_runner(alias, command, stdin=b"", timeout=None, on_line=None):
     """The real runner. Standard error lines go to on_line as they come (box_update.sh writes its
     progress there). Returns (exit code, standard output, standard error)."""
+    return run_program(ssh_base() + [alias, command], stdin, timeout, on_line)
+
+
+BOX_FIVE = os.path.join(HERE, "box_five.ps1")
+
+
+def local_command(box, action, proof=False):
+    """The command of box_five.ps1 for a box of the list whose alias is "local"."""
+    folder = REPO if box["folder"] == "." else box["folder"]
+    return (["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", BOX_FIVE,
+             "-Action", action, "-Folder", os.path.normpath(folder), "-Box", box["name"]]
+            + (["-Proof"] if proof else []))
+
+
+def local_runner(command, timeout=None, on_line=None):
+    """Runs box_five.ps1 here. Its progress and its last JSON line come on standard output."""
+    return run_program(command, b"", timeout, on_line, emit_out=True)
+
+
+def box_local(runner, box, action, proof=False, timeout=None, on_line=None):
+    def show(text):   # box_five.ps1 writes its own name and time in front; fleet.py does that already
+        if on_line:
+            on_line(re.sub(r"^\[%s +[\d.,]+s\] " % re.escape(box["name"]), "", text))
+
+    rc, out, err = runner(local_command(box, action, proof), timeout, show)
+    r = from_script(box, rc, out, err, action)
+    r["kind"] = "local"
+    return r, out + err
+
+
+def stop_tree(p):
+    """Ends the program and, on Windows, the programs it started (docker, npm)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+    p.kill()
+
+
+def run_program(argv, stdin=b"", timeout=None, on_line=None, emit_out=False):
+    """Runs one program. on_line gets the lines of standard error as they come, and with emit_out also
+    the lines of standard output that are not JSON."""
     try:
-        p = subprocess.Popen(ssh_base() + [alias, command], stdin=subprocess.PIPE,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except OSError as e:
-        return 127, "", "ssh could not start: %s" % e
+        return 127, "", "%s could not start: %s" % (os.path.basename(argv[0]), e)
     out_parts, err_parts = [], []
 
     def pump(stream, parts, emit):
         for raw in iter(stream.readline, b""):
             text = raw.decode("utf-8", "replace")
             parts.append(text)
-            if emit and on_line:
+            if emit and on_line and not text.startswith("{"):
                 try:
                     on_line(text.rstrip("\r\n"))
                 except Exception:
@@ -306,7 +358,7 @@ def ssh_runner(alias, command, stdin=b"", timeout=None, on_line=None):
         except (OSError, ValueError):
             pass
 
-    threads = [threading.Thread(target=pump, args=(p.stdout, out_parts, False), daemon=True),
+    threads = [threading.Thread(target=pump, args=(p.stdout, out_parts, emit_out), daemon=True),
                threading.Thread(target=pump, args=(p.stderr, err_parts, True), daemon=True),
                threading.Thread(target=feed, daemon=True)]
     for t in threads:
@@ -316,7 +368,7 @@ def ssh_runner(alias, command, stdin=b"", timeout=None, on_line=None):
         p.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         timed_out = True
-        p.kill()
+        stop_tree(p)
         p.wait()
     for t in threads:
         t.join(5)
@@ -444,10 +496,16 @@ def line_for(r, seconds):
         pending = r.get("pending")
         if r.get("kind") == "satellite":
             text += "  helper box (%s)  tree %s  display %s" % (r.get("services") or "no room service", r.get("tree") or "?", r.get("display") or "?")
-        else:
+        elif r.get("kind") != "local":
             text += "  pending %s  tree %s  display %s" % ("?" if pending in (None, -1) else pending, r.get("tree") or "?", r.get("display") or "?")
             if r.get("interface") == "old":
                 text += "  interface OLDER THAN THE CODE (run update)"
+    if r.get("kind") == "local" and "parts" in r:
+        text += "  this machine: parts %s  sizes %s  image %s  interface %s  pending %s  proof %s" % (
+            r["parts"], r.get("sizes"), r.get("image"), r.get("interface"),
+            "?" if r.get("pending") in (None, -1) else r["pending"], r.get("proof"))
+        if r.get("off"):
+            text += "  OFF: " + str(r["off"])
     if r.get("state") == "rolled_back" and r.get("commit"):
         text += "  (kept %s)" % r["commit"][:12]
     if r.get("note"):
@@ -490,7 +548,7 @@ def flush(out):
         pass
 
 
-def main(argv=None, runner=None, out=None, script=None, sleep=time.sleep, desk_repo=None):
+def main(argv=None, runner=None, out=None, script=None, sleep=time.sleep, desk_repo=None, here_runner=None):
     out = out or sys.stdout
     p = argparse.ArgumentParser(prog="fleet.py", description="Read or update every box in the list.")
     p.add_argument("command", choices=["state", "update"])
@@ -509,6 +567,8 @@ def main(argv=None, runner=None, out=None, script=None, sleep=time.sleep, desk_r
                         % (default_box_timeout("update") // 3600, default_box_timeout("state") // 60))
     p.add_argument("--interface-from-desk", action="store_true",
                    help="send this machine's built interface (public/build) instead of building on the box")
+    p.add_argument("--proof", action="store_true",
+                   help="also run the practice proof on the box of this machine (the line with the alias local)")
     p.add_argument("--log-dir", default=DEFAULT_LOGS)
     p.add_argument("--json", action="store_true", help="print the JSON line of each box as well")
     try:
@@ -540,6 +600,14 @@ def main(argv=None, runner=None, out=None, script=None, sleep=time.sleep, desk_r
         return usage("The proof switch works with update in git mode and a plain step name.")
     if a.fail_box and a.fail_box not in {b["name"] for b in boxes}:
         return usage("--fail-box %s is not in the box list." % a.fail_box)
+    here = {b["name"] for b in boxes if b["alias"] == LOCAL}
+    if a.fail_box in here:
+        return usage("The proof switch works with a box over ssh. %s is this machine." % a.fail_box)
+    if a.mode == "release" and here:
+        return usage("--mode release works with boxes over ssh. Name them with --only (%s is this machine)."
+                     % ", ".join(sorted(here)))
+    if a.proof and (a.command != "update" or not here):
+        return usage("--proof needs the update command and a box with the alias local.")
     if a.interface_from_desk and (a.command != "update" or a.mode != "git"):
         return usage("--interface-from-desk works with update in git mode.")
 
@@ -558,6 +626,7 @@ def main(argv=None, runner=None, out=None, script=None, sleep=time.sleep, desk_r
         print("The interface built on this machine (commit %s, %d KB) goes to each box." % (commit[:12], len(archive) // 1024), file=out)
 
     runner = runner or ssh_runner
+    here_runner = here_runner or local_runner
     if script is None:
         with open(SCRIPT, "rb") as f:
             script = f.read().replace(b"\r\n", b"\n")
@@ -585,7 +654,9 @@ def main(argv=None, runner=None, out=None, script=None, sleep=time.sleep, desk_r
 
         say(name, t0, "started")
         try:
-            if a.command == "state":
+            if box["alias"] == LOCAL:
+                r, log = box_local(here_runner, box, a.command, a.proof, timeout, on_line)
+            elif a.command == "state":
                 r, log = box_state(runner, box, script, timeout, on_line)
             elif a.mode == "release":
                 r, log = box_release(runner, box, script, a.tag, a.poll_seconds, wait, sleep=sleep,

@@ -19,18 +19,26 @@ param(
 # resets a file. It makes the app that runs here match the code that is here:
 #
 #   docker      Docker Desktop answers (update: it is started when it is off)
-#   parts       the parts of the app run (update: docker compose up -d)
+#   sizes       the memory limits in .env were measured on this machine as it is now (update: the
+#               database starts and get-started.ps1 -Rederive measures again; a value set by hand stays)
 #   image       the image of the app is made from the build files of this code (update: it is built)
+#   parts       every part of the app runs (update: docker compose up -d)
 #   migrate     no database change is pending (update: php artisan migrate --force)
 #   interface   the built interface is not older than its source files (update: it is built)
 #   restart     update only: the app, the caches, horizon and the scheduler
-#   health      the web page /up answers, the database changes are applied, the interface is current
+#   health      the web page /up answers, every part runs, the database changes are applied, the
+#               interface is current
 #   proof       update with -Proof: the practice proof
 #
 # Progress lines go to the screen. The LAST line of standard output is one line of JSON, with the
-# same names as box_update.sh and four more:
-#   {"box","from","to","state","version","commit","healthy","seconds","step","pending","interface","image","proof"}
+# same names as box_update.sh and seven more:
+#   {"box","from","to","state","version","commit","healthy","seconds","step","pending","interface","image","proof","sizes","parts","off"}
 # state: state | updated | unchanged | failed. "commit" is the code version for the Status tab.
+# sizes: current | old (this machine changed after the last measurement) | missing | unknown.
+# parts: "8/8", the parts that run and the parts there are. off: the names of the parts that are off.
+# One update runs at a time in one app folder: a second one stops at the step lock.
+#
+# fleet.py runs this script for a line of the box list whose ssh alias is "local".
 # Exit code: 0 healthy (state, updated or unchanged); 1 not healthy or a failed step.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\ops\fleet\box_five.ps1
@@ -58,16 +66,42 @@ function Run {
     try { $program = $args[0]; $rest = @($args | Select-Object -Skip 1); $out = @(& $program @rest 2>&1 | ForEach-Object { "$_" }); return @{ rc = $LASTEXITCODE; out = $out } }
     catch { return @{ rc = 1; out = @($_.Exception.Message) } } finally { $ErrorActionPreference = $prev }
 }
-function Get-EnvPort {
-    $port = 8080
-    $file = Join-Path $Folder '.env'
-    if (Test-Path -LiteralPath $file) {
-        foreach ($l in [System.IO.File]::ReadAllLines($file)) { if ($l -match '^\s*NGINX_HOST_PORT\s*=\s*"?(?:[0-9.]+:)?(\d+)') { $port = [int]$Matches[1] } }
-    }
-    return $port
+$EnvFile = Join-Path $Folder '.env'
+function Get-EnvText { if (Test-Path -LiteralPath $EnvFile) { return ([System.IO.File]::ReadAllLines($EnvFile) -join "`n") }; return '' }
+function Get-Setting([string]$key) {
+    foreach ($l in ((Get-EnvText) -split "`n")) { if ($l -match ('^\s*' + [regex]::Escape($key) + '\s*=\s*"?([^"#\s]*)')) { return $Matches[1] } }
+    return ''
 }
+function Get-EnvPort { if ((Get-Setting 'NGINX_HOST_PORT') -match '(\d+)$') { return [int]$Matches[1] }; return 8080 }
+# Get-Sizes: the memory limits were measured with the memory and the cores Docker has now, or not.
+function Get-Sizes {
+    $r = Run docker info --format '{{.MemTotal}} {{.NCPU}}'
+    # Docker can write a warning beside its answer.
+    if ($r.rc -ne 0 -or -not (("" + ($r.out | Where-Object { $_ -match '^\d+ \d+$' } | Select-Object -Last 1)) -match '^(\d+) (\d+)$')) { return 'unknown' }
+    $mb = [string][math]::Floor([long]$Matches[1] / 1MB); $cores = $Matches[2]
+    $was = Get-Setting 'DERIVED_HOST_MB'
+    if ($was -eq '' -or (Get-Setting 'DERIVED_KEYS') -eq '') { return 'missing' }
+    if ($was -ne $mb -or (Get-Setting 'DERIVED_HOST_CORES') -ne $cores) { return 'old' }
+    return 'current'
+}
+# Get-Parts: @{ all; off }. The parts of the app of this box, and the ones that do not run. A part
+# the memory plan switched off (CGA_SCALE_<PART>=0) is no part of this box.
+function Get-Parts {
+    $a = Run docker compose config --services
+    $r = Run docker compose ps --services --status running
+    if ($a.rc -ne 0 -or $r.rc -ne 0) { return @{ all = @(); off = @() } }
+    $name = '^[a-z0-9][a-z0-9_-]*$'
+    $all = @($a.out | Where-Object { $_ -match $name -and (Get-Setting ('CGA_SCALE_' + $_.ToUpper())) -ne '0' } | Sort-Object)
+    $on = @($r.out | Where-Object { $_ -match $name })
+    return @{ all = $all; off = @($all | Where-Object { $on -notcontains $_ }) }
+}
+# Test-StaleLink: public/hot sends every page to the developer server. Without the profile "dev"
+# that server does not run, and the pages stay empty.
+$HotFile = Join-Path $Folder 'public\hot'
+function Test-StaleLink { return ((Test-Path -LiteralPath $HotFile) -and (",$(Get-Setting 'COMPOSE_PROFILES')," -notlike '*,dev,*')) }
 function Get-Commit { $r = Run git rev-parse HEAD; if ($r.rc -eq 0 -and $r.out.Count -gt 0) { return ("" + $r.out[0]).Trim() }; return '' }
-function Test-Docker { return ((Run docker info).rc -eq 0) }
+# "docker info" counts every image and took minutes on a busy laptop (2026-12-24). "docker version" asks the engine only.
+function Test-Docker { return ((Run docker version).rc -eq 0) }
 # Get-Pending: the number of database changes that are not applied, or -1 when it cannot be read.
 # A list that cannot be read is never "none".
 function Get-Pending {
@@ -78,6 +112,7 @@ function Get-Pending {
 }
 # Get-Interface: current | old | missing. Old: a source file of the interface is newer than the build.
 function Get-Interface {
+    if (Test-StaleLink) { return 'old' }
     $manifest = Join-Path $Folder 'public\build\manifest.json'
     if (-not (Test-Path -LiteralPath $manifest)) { return 'missing' }
     $built = (Get-Item -LiteralPath $manifest).LastWriteTimeUtc
@@ -123,7 +158,7 @@ function Get-Image {
 function Test-Up {
     $url = "http://localhost:$(Get-EnvPort)/up"
     if ($env:BOX_FIVE_UP_URL) { $url = $env:BOX_FIVE_UP_URL }
-    try { return ([int](Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 10).StatusCode -eq 200) } catch { return $false }
+    try { return ([int](Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 60).StatusCode -eq 200) } catch { return $false }
 }
 function Get-Version {
     $r = Run docker compose exec -T app php artisan node:version --json
@@ -132,13 +167,14 @@ function Get-Version {
     return ''
 }
 function Finish([string]$state, [string]$step, [string]$from, [string]$proof) {
-    $pending = -1; $up = $false; $version = ''; $image = 'unknown'
-    if (Test-Docker) { $pending = Get-Pending; $up = Test-Up; $version = Get-Version; $image = Get-Image }
+    $pending = -1; $up = $false; $version = ''; $image = 'unknown'; $sizes = 'unknown'; $parts = @{ all = @(); off = @() }
+    if (Test-Docker) { $pending = Get-Pending; $up = Test-Up; $version = Get-Version; $image = Get-Image; $sizes = Get-Sizes; $parts = Get-Parts }
     $interface = Get-Interface
-    $healthy = ($up -and $pending -eq 0 -and $interface -eq 'current' -and $image -ne 'old' -and $state -ne 'failed' -and $proof -ne 'failed')
+    $healthy = ($up -and $pending -eq 0 -and $interface -eq 'current' -and $image -ne 'old' -and $sizes -notin @('old', 'missing') -and $parts.all.Count -gt 0 -and $parts.off.Count -eq 0 -and $state -ne 'failed' -and $proof -ne 'failed')
     $commit = Get-Commit
     $o = [ordered]@{ box = $Box; from = $from; to = $commit; state = $state; version = $version; commit = $commit; healthy = $healthy
-        seconds = [int]((Get-Date) - $T0).TotalSeconds; step = $step; pending = $pending; interface = $interface; image = $image; proof = $proof }
+        seconds = [int]((Get-Date) - $T0).TotalSeconds; step = $step; pending = $pending; interface = $interface; image = $image; proof = $proof
+        sizes = $sizes; parts = ('{0}/{1}' -f ($parts.all.Count - $parts.off.Count), $parts.all.Count); off = ($parts.off -join ',') }
     Write-Output ($o | ConvertTo-Json -Compress)
     if ($healthy) { exit 0 }
     exit 1
@@ -152,10 +188,17 @@ if ($Action -eq 'state') {
 }
 
 $changed = $false
+# The lock ends with this process, also when the process is stopped.
+$lockFile = Join-Path $Folder 'storage\framework\cache\box-five.lock'
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $lockFile) | Out-Null
+try { $lock = [System.IO.File]::Open($lockFile, 'OpenOrCreate', 'ReadWrite', 'None') }
+catch { Fail 'lock' 'Another update of this app folder runs. Nothing was changed.' $from }
+if ((Get-EnvText) -eq '') { Fail 'settings' 'This app folder has no settings file (.env). Run get-started.ps1 one time.' $from }
 Say 'docker: checking that Docker Desktop answers'
 if (-not (Test-Docker)) {
-    $exe = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
-    if (Test-Path -LiteralPath $exe) { Say 'docker: starting Docker Desktop'; Start-Process -FilePath $exe | Out-Null }
+    foreach ($exe in @("$env:ProgramFiles\Docker\Docker\Docker Desktop.exe", "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe")) {
+        if (Test-Path -LiteralPath $exe) { Say 'docker: starting Docker Desktop'; Start-Process -FilePath $exe | Out-Null; break }
+    }
     $waited = 0
     while (-not (Test-Docker)) {
         if ($waited -ge $Wait) { Fail 'docker' 'Docker Desktop does not answer. Open Docker Desktop and wait until it says "Engine running".' $from }
@@ -163,6 +206,15 @@ if (-not (Test-Docker)) {
     }
     $changed = $true
 }
+Say ("sizes: the memory limits are {0}. Measuring this machine" -f (Get-Sizes))
+# The work of the box (serving, drawing maps) is a fact of its database, so the database runs first.
+$r = Run docker compose up -d --wait postgres
+if ($r.rc -ne 0) { Fail 'sizes' ('The database did not start: ' + ($r.out | Select-Object -Last 1)) $from }
+$before = Get-EnvText
+$r = Run (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Folder 'get-started.ps1') -Rederive
+if ($r.rc -ne 0) { Fail 'sizes' ('get-started.ps1 -Rederive failed: ' + ($r.out | Select-Object -Last 1)) $from }
+if ((Get-EnvText) -ne $before) { Say 'sizes: the settings file has new values'; $changed = $true }
+if ((Get-Sizes) -in @('old', 'missing')) { Fail 'sizes' 'The memory limits still do not fit this machine after the measurement.' $from }
 $image = Get-Image
 Say ("image: the image of the app is {0}" -f $image)
 if ($image -eq 'old') {
@@ -172,7 +224,9 @@ if ($image -eq 'old') {
     [System.IO.File]::WriteAllText($ImageStamp, (Get-ImagePrint))
     $changed = $true
 }
-Say 'parts: starting the parts of the app that are off'
+$off = (Get-Parts).off
+Say ("parts: starting the parts of the app that are off ({0})" -f $(if ($off.Count) { $off -join ', ' } else { 'none' }))
+if ($off.Count) { $changed = $true }
 $r = Run docker compose up -d
 if ($r.rc -ne 0) { Fail 'parts' ('docker compose up -d failed: ' + ($r.out | Select-Object -Last 1)) $from }
 $waited = 0
@@ -189,6 +243,7 @@ if ($pending -ne 0) {
     $pending = Get-Pending
     if ($pending -ne 0) { Fail 'migrate' 'Database changes are still pending after migrate.' $from }
 }
+if ((Test-StaleLink) -and -not $NoInterface) { Say 'interface: the link to the developer server is removed'; Remove-Item -LiteralPath $HotFile -Force; $changed = $true }
 $interface = Get-Interface
 Say ("interface: the built interface is {0}" -f $interface)
 if ($interface -ne 'current' -and -not $NoInterface) {
@@ -214,6 +269,15 @@ Say 'health: waiting for the web page'
 $waited = 0
 while (-not (Test-Up)) {
     if ($waited -ge $Wait) { Fail 'health' 'The web page /up does not answer.' $from }
+    Start-Sleep -Seconds $Pause; $waited += [Math]::Max(1, $Pause)
+}
+# A part that starts and stops again shows as off in one of two reads.
+$waited = 0; $good = 0
+while ($good -lt 2) {
+    $parts = Get-Parts
+    if ($parts.all.Count -gt 0 -and $parts.off.Count -eq 0) { $good++ } else { $good = 0 }
+    if ($good -ge 2) { break }
+    if ($waited -ge $Wait) { Fail 'health' ('Not every part runs. Off: ' + ($parts.off -join ', ')) $from }
     Start-Sleep -Seconds $Pause; $waited += [Math]::Max(1, $Pause)
 }
 $proofState = 'not run'
