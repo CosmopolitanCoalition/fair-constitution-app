@@ -129,6 +129,8 @@ const listed = computed(() => [...rows.value, ...other.value].sort((a, b) => (b.
 // W-0547: a conversation by email or telephone opens beside the list, as every other one does.
 const outsideId = ref('');
 const outsideNew = ref({ open: false, address: '' });
+const isOpen = r => (outsideRow(r) ? outsideId.value === outsideRow(r) : current.value?.id === r.id);
+const openAny = r => (outsideRow(r) ? openOutside(outsideRow(r)) : openRow(r.id));
 const outsideRow = o => (String(o.key || '').startsWith('outside:') ? o.key.slice(8) : '');
 function openOutside(id) { current.value = null; messages.value = []; outsideId.value = id; toOpen(); }
 function outsideStarted(j) { outsideNew.value = { open: false, address: '' }; address.value = ''; error.value = ''; if (j.thread) openOutside(j.thread.id); reloadList(); }
@@ -303,27 +305,18 @@ onBeforeUnmount(() => clearInterval(timer));
                     </EmptyState>
                     <ul v-else class="frame-list">
                         <li v-for="r in listed" :key="r.key || r.id">
-                            <Btn v-if="!r.href" variant="row" class="frame-row dmx-row" :aria-current="current?.id === r.id ? 'true' : undefined" :disabled="busy" @click="openRow(r.id)">
+                            <!-- W-0547: a person without a node is one more row of the same list. The row opens in place. -->
+                            <Btn v-if="!r.href || outsideRow(r)" variant="row" class="frame-row dmx-row" :aria-current="isOpen(r) ? 'true' : undefined" :disabled="busy" @click="openAny(r)">
                                 <span class="avatar" aria-hidden="true"><Icon v-if="r.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(r.title || '?') }}</template></span>
                                 <span class="frame-row-main">
                                     <span class="frame-row-t">{{ r.title || t('c_personal.dmx_no_name') }}</span>
-                                    <span class="frame-row-s dmx-preview">{{ previewOf(r) }}</span>
+                                    <span class="frame-row-s dmx-preview">{{ r.href ? r.preview : previewOf(r) }}</span>
                                 </span>
                                 <span class="frame-row-end">
+                                    <span v-if="r.href" class="frame-chip"><Icon :name="r.kind === 'telephone' ? 'phone' : 'mail'" size="sm" />{{ r.channel }}</span>
                                     <span v-if="r.kind === 'group'" class="frame-chip"><Icon name="users" size="sm" />{{ t('c_personal.dmx_group') }}</span>
                                     <span v-if="r.unread && !r.muted" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: r.unread }) }}</span>
                                     <span v-if="r.muted" class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.dmx_muted') }}</span>
-                                </span>
-                            </Btn>
-                            <Btn v-else-if="outsideRow(r)" variant="row" class="frame-row dmx-row" :aria-current="outsideId === outsideRow(r) ? 'true' : undefined" @click="openOutside(outsideRow(r))">
-                                <span class="avatar" aria-hidden="true">{{ initialsOf(r.title || '?') }}</span>
-                                <span class="frame-row-main">
-                                    <span class="frame-row-t">{{ r.title }}</span>
-                                    <span class="frame-row-s dmx-preview">{{ r.preview }}</span>
-                                </span>
-                                <span class="frame-row-end">
-                                    <span class="frame-chip"><Icon :name="r.kind === 'telephone' ? 'phone' : 'mail'" size="sm" />{{ r.channel }}</span>
-                                    <span v-if="r.unread" class="frame-chip frame-chip--info"><Icon name="bell" size="sm" />{{ t('c_personal.dmx_unread', { n: r.unread }) }}</span>
                                 </span>
                             </Btn>
                             <a v-else class="frame-row dmx-row" :href="r.href">
