@@ -29,8 +29,9 @@ return new class extends Migration
                 $t->unsignedBigInteger('count')->nullable();
                 $t->date('read_on')->nullable();
                 $t->date('tried_on')->nullable();
-                $t->string('status', 12)->nullable(); // ok | permission | target | hidden | limit | refused
-                $t->string('message', 400)->nullable();
+                $t->string('status', 12)->nullable(); // ok | permission | target | setting | hidden | limit | refused
+                $t->text('message')->nullable(); // the code of the reason, its value and the words of the service, as JSON
+                $t->string('counted', 40)->nullable(); // a mark of the account and the Page the number belongs to
                 $t->timestampsTz();
                 $t->unique(['owner_type', 'owner_id', 'provider', 'name']);
             });
@@ -41,6 +42,7 @@ return new class extends Migration
                 $t->foreignUuid('source_id')->constrained('follower_sources')->cascadeOnDelete();
                 $t->date('day');
                 $t->unsignedBigInteger('count');
+                $t->string('counted', 40)->nullable(); // the same mark. Two different accounts are never compared
                 $t->unique(['source_id', 'day']);
             });
         }

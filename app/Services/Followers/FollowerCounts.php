@@ -31,9 +31,11 @@ use Illuminate\Support\Str;
  *   permission  how to give that permission when the normal sign-in does not ask for it; sign_in: the
  *               permissions a sign-in asks for then. The normal sign-in stays as it is.
  *   hidden      the place that says that the owner hides the number; note: a sentence for the reader
+ *   who         the place of the account's own ID in the answer, so the numbers of two accounts are never compared
  *
  * One number per source per day. The box reads an account at most one time a day by itself. The number is
- * kept as the service gives it. A refusal is kept with its reason and the last good number stays.
+ * kept as the service gives it. A refusal is kept as a code with its values, so each reader sees it in their
+ * own language, and the last good number stays.
  */
 class FollowerCounts
 {
@@ -43,7 +45,7 @@ class FollowerCounts
     private const MOST = 60;
 
     /** The answers of a service that a page explains. The answer "ok" needs no words. */
-    private const OTHER_WORDS = ['permission', 'target', 'hidden', 'limit', 'refused'];
+    private const OTHER_WORDS = ['permission', 'target', 'setting', 'hidden', 'limit', 'refused'];
 
     public static function ready(): bool
     {
@@ -58,6 +60,9 @@ class FollowerCounts
         return is_array($part) ? Words::of($part, ['label', 'where', 'note', 'permission']) : null;
     }
 
+    /** The plain settings that decide which account or Page is counted. */
+    private const DECIDES = ['base_url', 'handle', 'page_id', 'ig_user_id'];
+
     /** @return list<string> the services that have a followers part */
     public static function providers(): array
     {
@@ -66,7 +71,7 @@ class FollowerCounts
 
     /**
      * The permissions a sign-in asks for. The larger set is asked for only when the person chose it for the
-     * number, or when this account gave its number that way before, so a normal app never meets it.
+     * number, or when this account gives its number that way now, so a normal app never meets it.
      */
     public static function scopes(string $provider, string $normal, bool $more, string $column, string $id): string
     {
@@ -75,7 +80,7 @@ class FollowerCounts
             return $normal;
         }
 
-        return $more || (self::ready() && DB::table('follower_sources')->where($column, $id)->whereNotNull('count')->exists()) ? $larger : $normal;
+        return $more || (self::ready() && DB::table('follower_sources')->where($column, $id)->whereNotNull('count')->where('status', '!=', 'permission')->exists()) ? $larger : $normal;
     }
 
     // ── The daily step ───────────────────────────────────────────────────────────────────────
@@ -122,10 +127,11 @@ class FollowerCounts
         $services = self::providers();
         $wait = fn ($q) => $q->where(fn ($w) => $w->whereNull('fs.tried_on')->orWhere('fs.tried_on', '<', $today))
             ->orderByRaw('fs.tried_on is not null')->orderBy('fs.tried_on')->limit($limit);
+        $stands = fn (string $column) => fn ($q) => $q->select(DB::raw(1))->from('organizations as o')->whereColumn('o.id', $column)->whereNull('o.deleted_at')->where('o.status', '!=', 'dissolved');
         $out = collect();
         if (Schema::hasTable('org_accounts')) {
             $out = $out->concat($wait(DB::table('org_accounts as a')->leftJoin('follower_sources as fs', 'fs.org_account_id', '=', 'a.id')
-                ->whereNull('a.removed_at')->whereNotNull('a.connected_at')->whereIn('a.provider', $services)->whereJsonContains('a.uses', 'read'))
+                ->whereNull('a.removed_at')->whereNotNull('a.connected_at')->whereIn('a.provider', $services)->whereJsonContains('a.uses', 'read')->whereExists($stands('a.organization_id')))
                 ->get(['a.id', 'a.organization_id', 'a.provider', 'fs.tried_on'])
                 ->map(fn ($r) => ['owner_type' => 'organization', 'owner_id' => (string) $r->organization_id, 'provider' => (string) $r->provider, 'org_account_id' => (string) $r->id, 'tried_on' => $r->tried_on]));
         }
@@ -140,18 +146,32 @@ class FollowerCounts
                 ->get(['c.id', 'c.user_id', 'c.provider', 'fs.tried_on'])
                 ->map(fn ($r) => ['owner_type' => 'user', 'owner_id' => (string) $r->user_id, 'provider' => (string) $r->provider, 'connection_id' => (string) $r->id, 'tried_on' => $r->tried_on]));
         }
-        $out = $out->concat($wait(DB::table('follower_sources as fs')->whereNotNull('fs.name'))->get(['fs.id', 'fs.provider', 'fs.tried_on'])
+        $out = $out->concat($wait(DB::table('follower_sources as fs')->whereNotNull('fs.name')->whereExists($stands('fs.owner_id')))->get(['fs.id', 'fs.provider', 'fs.tried_on'])
             ->map(fn ($r) => ['source' => (string) $r->id, 'provider' => (string) $r->provider, 'tried_on' => $r->tried_on]));
 
         return $out->sortBy(fn ($d) => (string) $d['tried_on'])->take($limit)->values()->all();
     }
 
-    /** Takes out what belonged to a connection that is gone, a bounded number per run. The numbers go with it. */
+    /**
+     * Takes out what belonged to a connection, an account or an organization that is gone, a bounded number
+     * per run. The numbers go with it.
+     */
     private function tidy(): void
     {
+        $gone = [];
         if (Schema::hasTable('user_integrations')) {
             $gone = DB::table('follower_sources as fs')->whereNotNull('fs.connection_id')
                 ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('user_integrations as c')->whereColumn('c.id', 'fs.connection_id'))->limit(200)->pluck('fs.id')->all();
+        }
+        if (Schema::hasTable('org_accounts')) {
+            array_push($gone, ...DB::table('follower_sources as fs')->whereNotNull('fs.org_account_id')
+                ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('org_accounts as a')->whereColumn('a.id', 'fs.org_account_id')->whereNull('a.removed_at'))->limit(200)->pluck('fs.id')->all());
+        }
+        if (Schema::hasTable('organizations')) {
+            array_push($gone, ...DB::table('follower_sources as fs')->where('fs.owner_type', 'organization')
+                ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('organizations as o')->whereColumn('o.id', 'fs.owner_id')->whereNull('o.deleted_at'))->limit(200)->pluck('fs.id')->all());
+        }
+        if ($gone !== []) {
             DB::table('follower_sources')->whereIn('id', $gone)->delete();
         }
     }
@@ -186,54 +206,108 @@ class FollowerCounts
     {
         // The day is written before the call. A run that stops here does not call the service again today.
         DB::table('follower_sources')->where('id', $source->id)->update(['tried_on' => self::today(), 'updated_at' => now()]);
+        $who = '';
         try {
-            $got = $this->ask($source, $by);
+            $got = $this->ask($source, $by, $who);
         } catch (\Throwable) {
-            $got = ['refused', __('The service did not answer.')];
+            $got = ['refused', 'no_answer'];
         }
+        $counted = self::settingsKey($this->configOf($source)).'.'.substr(sha1($who), 0, 16);
         if (is_int($got)) {
-            DB::transaction(function () use ($source, $got) {
-                DB::table('follower_counts')->upsert([['id' => (string) Str::uuid(), 'source_id' => (string) $source->id, 'day' => self::today(), 'count' => $got]], ['source_id', 'day'], ['count']);
-                DB::table('follower_sources')->where('id', $source->id)->update(['count' => $got, 'read_on' => self::today(), 'status' => 'ok', 'message' => null, 'updated_at' => now()]);
+            DB::transaction(function () use ($source, $got, $counted) {
+                DB::table('follower_counts')->upsert([['id' => (string) Str::uuid(), 'source_id' => (string) $source->id, 'day' => self::today(), 'count' => $got, 'counted' => $counted]], ['source_id', 'day'], ['count', 'counted']);
+                DB::table('follower_sources')->where('id', $source->id)->update(['count' => $got, 'counted' => $counted, 'read_on' => self::today(), 'status' => 'ok', 'message' => null, 'updated_at' => now()]);
             });
 
             return ['ok' => true, 'status' => 'ok', 'message' => null];
         }
-        [$status, $message] = $got;
-        DB::table('follower_sources')->where('id', $source->id)->update(['status' => $status, 'message' => mb_substr($message, 0, 400), 'updated_at' => now()]);
+        // The names of the servers an account sees belong to the person who signed in. They go to that page once and are not kept.
+        $keep = array_filter(['code' => $got[1], 'value' => $got[2] ?? null, 'said' => $got[3] ?? null], fn ($v) => $v !== null && $v !== '');
+        // A number the owner hides at the service is not shown here either.
+        $drop = $got[0] === 'hidden' ? ['count' => null, 'read_on' => null] : [];
+        DB::table('follower_sources')->where('id', $source->id)->update($drop + ['status' => $got[0], 'message' => json_encode($keep, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), 'updated_at' => now()]);
 
-        return ['ok' => false, 'status' => $status, 'message' => $message];
+        return ['ok' => false, 'status' => $got[0], 'message' => trim(self::words((string) $source->provider, $keep).(empty($got[4]) ? '' : ' '.__('This account sees: :names.', ['names' => $got[4]])))];
     }
 
-    /** @return int|array{0: string, 1: string} the number, or the status and one sentence */
-    private function ask(object $source, ?User $by): int|array
+    /** Was the number of this source read today, for the account and the Page it counts now? */
+    public function readToday(object $source): bool
     {
-        $part = self::part((string) $source->provider);
+        return $source->status === 'ok' && substr((string) $source->read_on, 0, 10) === self::today() && self::same($source, $this->configOf($source));
+    }
+
+    /**
+     * After a sign-in: a refusal of before is no longer true. A count that waited for this sign-in is read at once.
+     */
+    public static function signedIn(string $column, string $id, ?User $by = null): void
+    {
+        rescue(function () use ($column, $id, $by) {
+            $source = self::ready() ? DB::table('follower_sources')->where($column, $id)->first() : null;
+            if ($source === null || in_array($source->status, [null, 'ok', 'limit'], true)) {
+                return;
+            }
+            DB::table('follower_sources')->where('id', $source->id)->update(['tried_on' => null, 'status' => null, 'message' => null, 'updated_at' => now()]);
+            if ($source->status === 'permission') {
+                app(self::class)->read($source, $by);
+            }
+        }, null, false);
+    }
+
+    /** The plain settings of the account or the connection of a source. @return array<string, mixed> */
+    private function configOf(object $source): array
+    {
+        $config = $source->org_account_id !== null ? DB::table('org_accounts')->where('id', $source->org_account_id)->value('config')
+            : ($source->connection_id !== null ? DB::table('user_integrations')->where('id', $source->connection_id)->value('config') : null);
+
+        return json_decode((string) $config, true) ?: [];
+    }
+
+    /** What the settings say is counted. A chosen Page that changes gives another key. */
+    private static function settingsKey(array $config): string
+    {
+        return substr(sha1(implode('|', array_map(fn ($k) => trim((string) ($config[$k] ?? '')), self::DECIDES))), 0, 16);
+    }
+
+    /** Does the kept number belong to what the settings name now? */
+    private static function same(object $source, array $config): bool
+    {
+        return $source->counted === null || str_starts_with((string) $source->counted, self::settingsKey($config).'.');
+    }
+
+    /**
+     * @param  string  $who  receives what was counted: the address and the account's own ID
+     * @return int|array{0: string, 1: string, 2?: ?string, 3?: ?string, 4?: string} the number, or the status, the code of the sentence, its value, the words of the service, and the names the account sees
+     */
+    private function ask(object $source, ?User $by, string &$who): int|array
+    {
+        $provider = (string) $source->provider;
+        $part = self::part($provider);
         if ($part === null) {
-            return ['refused', __('This service gives no number of followers.')];
+            return ['refused', 'no_service'];
         }
         if ($source->name !== null) {
-            return $this->askPublic($part, (string) $source->name);
+            return $this->askPublic($part, $who = (string) $source->name);
         }
         [$client, $values, $why] = $this->open($source, $by);
-        if ($client === null && ! ($why === null && isset($part['own']))) {
-            return ['refused', $why ?? __('The account is not signed in.')];
+        if ($why !== null) {
+            return ['refused', $why];
         }
         if (isset($part['own'])) {
-            $name = ConnectorTemplates::fill((string) $part['own'], $values);
+            $name = self::publicName(Integrations::base($provider), ConnectorTemplates::fill((string) $part['own'], $values));
 
-            return $name === '' ? ['refused', __('The account has no public name yet.')] : $this->askPublic($part, $name);
+            return $name === null ? ['refused', 'no_name'] : $this->askPublic($part, $who = $name);
         }
         foreach ($part['needs'] ?? [] as $key) {
             if (trim((string) ($values[$key] ?? '')) === '') {
-                return ['refused', __('A setting of this account is empty: :field.', ['field' => $this->fieldName((string) $source->provider, $key)])];
+                return ['setting', 'setting', $key];
             }
         }
         $values['target'] = (string) $source->target;
         $values['linkedin_version'] = (string) (config('outside_platforms.linkedin_version') ?: now()->subMonthNoOverflow()->format('Ym'));
         if (isset($part['target']) && $values['target'] === '' && ! isset($part['list'])) {
-            return ['target', __('Say what to count: :what.', ['what' => $part['target']['label']])];
+            return ['target', 'target'];
         }
+        $hide = ProviderWords::keysOf($client);
         $client = $client->withHeaders(array_map(fn ($v) => ConnectorTemplates::fill((string) $v, $values), $part['headers'] ?? []));
         foreach ($part['steps'] ?? [] as $step) {
             if (isset($step['unless']) && trim((string) ($values[$step['unless']] ?? '')) !== '') {
@@ -241,61 +315,63 @@ class FollowerCounts
             }
             $r = $client->get(self::place((string) $step['path'], $values));
             if (! $r->successful()) {
-                return $this->refused($part, $r);
+                return $this->refused($part, $r, $hide);
             }
             foreach ($step['take'] as $key => $where) {
                 $found = data_get($r->json(), $where);
                 $found = is_array($found) ? collect($found)->first(fn ($v) => is_scalar($v) && (string) $v !== '') : $found;
                 if (! is_scalar($found) || (string) $found === '') {
-                    return ['refused', __('The service gave no account to count. Check that you signed in to the right account.')];
+                    return ['refused', 'wrong_account'];
                 }
                 $values[$key] = (string) $found;
             }
         }
-        $r = $client->get(self::place((string) $part['path'], $values));
+        $r = $client->get($path = self::place((string) $part['path'], $values));
         if (! $r->successful()) {
-            return $this->refused($part, $r);
+            return $this->refused($part, $r, $hide);
         }
+        $json = (array) $r->json();
         if (isset($part['list'])) {
-            return $this->pick($part, (array) $r->json(), $values['target']);
+            return $this->pick($part, $json, $values['target']);
         }
-        if (isset($part['hidden']) && data_get($r->json(), $part['hidden']) === true) {
-            return ['hidden', __('The owner of the account hides this number at the service. It is not kept here.')];
+        if (isset($part['hidden']) && data_get($json, $part['hidden']) === true) {
+            return ['hidden', 'hidden'];
         }
+        $id = isset($part['who']) ? data_get($json, $part['who']) : null;
+        $who = $path.'|'.(is_scalar($id) ? $id : '');
+        $first = Str::before((string) $part['count'], '.');
 
-        return self::number(data_get($r->json(), $part['count']));
+        return ($json[$first] ?? null) === [] ? ['refused', 'wrong_account'] : self::number(data_get($json, $part['count']));
     }
 
     /**
-     * The client of the account, its plain settings, and the reason when it does not open. The organization's own
-     * rules decide (OrgAccounts), or the uses a person gave the connection (ServiceUses: "Your own pages").
+     * The client of the account, its plain settings, and the code of the reason when it does not open. The
+     * organization's own rules decide (OrgAccounts), or the uses a person gave the connection (ServiceUses: "Your own pages").
      *
      * @return array{0: ?PendingRequest, 1: array<string, mixed>, 2: ?string}
      */
     private function open(object $source, ?User $by): array
     {
+        $config = $this->configOf($source);
         if ($source->org_account_id !== null) {
-            $accounts = app(OrgAccounts::class);
             $no = null;
-            $client = $accounts->reader((string) $source->org_account_id, $by, $no);
-            $config = json_decode((string) DB::table('org_accounts')->where('id', $source->org_account_id)->value('config'), true) ?: [];
+            $client = app(OrgAccounts::class)->reader((string) $source->org_account_id, $by, $no);
 
-            return [$client, $config, $client === null ? (string) ($no['message'] ?? __('The account is not signed in.')) : null];
+            return [$client, $config, $client !== null ? null : (($no['code'] ?? 0) === 403 ? 'use_off' : 'signed_out')];
         }
-        $row = DB::table('user_integrations')->where('id', $source->connection_id)->first();
+        $row = DB::table('user_integrations')->where('id', $source->connection_id)->first(['user_id', 'provider', 'enabled']);
         if ($row === null || ! $row->enabled) {
-            return [null, [], __('The connection is switched off.')];
+            return [null, [], 'switched_off'];
         }
-        $config = json_decode((string) $row->config, true) ?: [];
         if (! ServiceUses::allows($config, (string) $row->provider, ServiceUses::CONNECT)) {
-            return [null, [], __('The connection does not allow this use. Change it on the Connections page.')];
+            return [null, [], 'use_off_own'];
         }
         if (isset(self::part((string) $row->provider)['own'])) {
             return [null, $config, null]; // read in public: the key of the connection stays closed
         }
         $client = ServiceUses::within(ServiceUses::CONNECT, fn () => app(Integrations::class)->client((string) $row->user_id, (string) $row->provider, ServiceUses::CONNECT));
 
-        return [$client, $config, $client === null ? __('The account is not signed in. Sign in to it again.') : null];
+        return [$client, $config, $client === null ? 'signed_out' : null];
     }
 
     /** The number of a public name, with no account. ProofFetcher reads only public addresses over https. */
@@ -305,7 +381,11 @@ class FollowerCounts
         $url = self::place(str_replace('{server}', $server, (string) $part['public']['url']), ['name' => str_contains($part['public']['url'], '{server}') ? Str::beforeLast($name, '@') : $name]);
         $got = app(ProofFetcher::class)->fetch($url);
         if (! $got['ok']) {
-            return ['refused', $got['reason'] === 'not_found' ? __('The service gave no number for this name. Check the name.') : __('The service did not answer.')];
+            return match (true) {
+                ($got['status'] ?? 0) === 429 => ['limit', 'limit'],
+                in_array($got['status'] ?? 0, [400, 404, 410], true) => ['refused', 'not_found'],
+                default => ['refused', 'no_answer'],
+            };
         }
 
         return self::number(data_get(json_decode((string) $got['body'], true), $part['public']['count']));
@@ -316,42 +396,82 @@ class FollowerCounts
     {
         $list = $part['list'];
         $items = array_values(array_filter($items, 'is_array'));
-        if ($target === '' && count($items) !== 1) {
-            $names = implode(', ', array_slice(array_map(fn ($i) => (string) data_get($i, $list['name']), $items), 0, 8));
-
-            return ['target', trim(__('Say what to count: :what.', ['what' => $part['target']['label']]).' '.($names === '' ? '' : __('This account sees: :names.', ['names' => $names])))];
-        }
         foreach ($items as $i) {
-            if ($target === '' || (string) data_get($i, $list['id']) === $target || mb_strtolower((string) data_get($i, $list['name'])) === mb_strtolower($target)) {
+            if (($target === '' && count($items) === 1) || (string) data_get($i, $list['id']) === $target || ($target !== '' && mb_strtolower((string) data_get($i, $list['name'])) === mb_strtolower($target))) {
                 return self::number(data_get($i, $list['count']));
             }
         }
+        $names = implode(', ', array_slice(array_map(fn ($i) => (string) data_get($i, $list['name']), $items), 0, 12));
 
-        return ['target', __('This account does not see ":name". Check the name.', ['name' => $target])];
+        return $target === '' ? ['target', 'target', null, null, $names] : ['target', 'target_wrong', $target, null, $names];
     }
 
-    /** @return array{0: string, 1: string} */
-    private function refused(array $part, Response $r): array
+    /**
+     * A refusal of the service. Each provider says "too many calls" and "sign in again" in its own way.
+     *
+     * @param  list<string>  $hide
+     * @return array{0: string, 1: string, 2: ?string, 3: ?string}
+     */
+    private function refused(array $part, Response $r, array $hide): array
     {
-        $said = ProviderWords::of($r);
-        if ($r->status() === 429) {
-            return ['limit', ProviderWords::after(__('The service allows no more reads now. This box tries again tomorrow.'), $said)];
+        $said = ProviderWords::of($r, $hide);
+        $status = $r->status();
+        $body = $r->json();
+        $meta = data_get($body, 'error.code'); // Meta answers with 400 and a number of its own
+        $reasons = array_filter((array) data_get($body, 'error.errors.*.reason'), 'is_string'); // Google answers with 403 and a reason
+        if ($status === 429 || in_array($meta, [4, 17, 32, 613], true) || preg_grep('/quota|limitexceeded/i', $reasons)) {
+            return ['limit', 'limit', null, $said];
         }
-        if (in_array($r->status(), [401, 403], true) && isset($part['sign_in'])) {
-            return ['permission', ProviderWords::after(__('This count needs one more permission: :scope.', ['scope' => $part['scope']]), $said)];
+        if (isset($part['sign_in']) && ($status === 403 || ($status === 401 && str_contains(strtolower($r->body()), 'scope')))) {
+            return ['permission', 'permission', null, $said];
         }
-        if ($r->status() === 403 && isset($part['scope'])) {
-            return ['refused', ProviderWords::after(__('The service refused the number. It needs the permission :scope. Sign in to the account again and allow everything.', ['scope' => $part['scope']]), $said)];
+        if ($status === 401 || $meta === 190) {
+            return ['refused', 'signed_out', null, $said];
+        }
+        if (isset($part['scope']) && ($status === 403 || $meta === 10 || (is_int($meta) && $meta >= 200 && $meta < 300))) {
+            return ['refused', 'scope', null, $said];
         }
 
-        return ['refused', ProviderWords::after(__('The service refused the number.'), $said)];
+        return ['refused', 'refused', null, $said];
     }
 
     /** @return int|array{0: string, 1: string} */
     private static function number(mixed $value): int|array
     {
         return is_int($value) || (is_string($value) && ctype_digit($value)) || (is_float($value) && $value >= 0)
-            ? max(0, (int) $value) : ['refused', __('The service answered with no number.')];
+            ? max(0, (int) $value) : ['refused', 'no_number'];
+    }
+
+    /**
+     * The kept reason in the language of the reader.
+     *
+     * @param  array{code?: string, value?: string, said?: string}  $m
+     */
+    private static function words(string $provider, array $m): string
+    {
+        $part = self::part($provider) ?? [];
+        $value = (string) ($m['value'] ?? '');
+
+        return ProviderWords::after(match ($m['code'] ?? '') {
+            'no_service' => __('This service gives no number of followers.'),
+            'no_name' => __('The account has no public name yet.'),
+            'setting' => __('A setting of this account is empty: :field.', ['field' => self::fieldName($provider, $value)]),
+            'target' => __('One answer is missing: :what.', ['what' => $part['target']['label'] ?? '']),
+            'target_wrong' => __('This account does not see ":name". Check the name.', ['name' => $value]),
+            'wrong_account' => __('The service gave no account to count. Check that you signed in to the right account.'),
+            'hidden' => __('The owner of the account hides this number at the service. It is not kept here.'),
+            'no_number' => __('The service answered with no number.'),
+            'not_found' => __('The service gave no number for this name. Check the name.'),
+            'limit' => __('The service allows no more reads now. This box tries again tomorrow.'),
+            'permission' => __('This count needs one more permission: :scope.', ['scope' => $part['scope'] ?? '']),
+            'scope' => __('The service refused the number. It needs the permission :scope. Sign in to the account again and allow everything.', ['scope' => $part['scope'] ?? '']),
+            'signed_out' => __('The account is not signed in. Sign in to it again.'),
+            'use_off' => __('The use ":use" is off for this account.', ['use' => OrgAccounts::useLabel('read')]),
+            'use_off_own' => __('The connection does not allow this use. Change it on the Connections page.'),
+            'switched_off' => __('The connection is switched off.'),
+            'no_answer' => __('The service did not answer.'),
+            default => __('The service refused the number.'),
+        }, $m['said'] ?? null);
     }
 
     /** A path with its values. Each value is one part of the address and can add nothing else to it. */
@@ -360,7 +480,7 @@ class FollowerCounts
         return (string) preg_replace_callback('/\{([a-z_]+)\}/', fn ($m) => rawurlencode(trim((string) ($values[$m[1]] ?? ''))), $path);
     }
 
-    private function fieldName(string $provider, string $key): string
+    private static function fieldName(string $provider, string $key): string
     {
         foreach (Integrations::provider($provider)['fields'] ?? [] as $f) {
             if ($f['key'] === $key) {
@@ -448,17 +568,13 @@ class FollowerCounts
         $part = self::part((string) $source->provider);
         $set = ['updated_at' => now()];
         if ($target !== null && isset($part['target']) && $source->name === null) {
-            $target = trim($target);
-            if ($target !== '' && ! empty($part['target']['digits'])) {
-                $target = preg_match('/(\d{2,20})/', $target, $m) === 1 ? $m[1] : '';
-                if ($target === '') {
-                    return __('That is not a number. :where', ['where' => $part['target']['where']]);
-                }
+            $target = self::targetOf(Integrations::base((string) $source->provider), $part['target'], $target);
+            if ($target === null) {
+                return ! empty($part['target']['digits']) ? __('That is not a number. :where', ['where' => $part['target']['where']]) : __('That is not a name of this service. :example', ['example' => $part['target']['where']]);
             }
-            $target = (string) preg_replace('#^(https?://(www\.)?reddit\.com)?/?r/#i', '', $target);
             if ($target !== (string) $source->target) {
                 DB::table('follower_counts')->where('source_id', $source->id)->delete();
-                $set += ['target' => $target === '' ? null : mb_substr(rtrim($target, '/'), 0, 120), 'count' => null, 'read_on' => null, 'tried_on' => null, 'status' => null, 'message' => null];
+                $set += ['target' => $target === '' ? null : $target, 'count' => null, 'counted' => null, 'read_on' => null, 'tried_on' => null, 'status' => null, 'message' => null];
             }
         }
         if ($onSite !== null) {
@@ -467,6 +583,23 @@ class FollowerCounts
         DB::table('follower_sources')->where('id', $source->id)->update($set);
 
         return null;
+    }
+
+    /** What to count, out of what a person typed or pasted. An empty text means nothing is chosen. Null is not usable. */
+    private static function targetOf(string $service, array $target, string $given): ?string
+    {
+        $v = trim($given);
+        if ($v === '') {
+            return '';
+        }
+        if (! empty($target['digits'])) { // the ID, or the address of the Page with the ID in it. A digit in a name is not the ID.
+            return preg_match('#^(?:https?://.*/company/)?(\d{2,20})(?:[/?\#].*)?$#i', $v, $m) === 1 ? $m[1] : null;
+        }
+        if ($service === 'reddit') {
+            return preg_match('#^(?:(?:https?://)?(?:[a-z]+\.)?reddit\.com)?/?(?:r/)?([A-Za-z0-9_]{2,40})(?:[/?].*)?$#i', $v, $m) === 1 ? $m[1] : null;
+        }
+
+        return mb_substr($v, 0, 120);
     }
 
     public function stopFollowing(object $source): bool
@@ -478,6 +611,8 @@ class FollowerCounts
 
     /**
      * The rows of one owner with their newest number, its day and the change since 30 days, and the total.
+     *
+     * Only a person who manages the accounts gets the reason of a refusal: it can hold words about the account.
      *
      * @return array{rows: list<array<string, mixed>>, total: ?int, change: ?int, counted: int, waiting: int}
      */
@@ -493,7 +628,7 @@ class FollowerCounts
         $of = $mine->whereNotNull($column)->keyBy($column);
         $accounts = $org ? (Schema::hasTable('org_accounts') ? DB::table('org_accounts')->where('organization_id', $ownerId)->whereNull('removed_at')->orderBy('created_at')->limit(self::MOST)->get() : collect())
             : DB::table('user_integrations')->where('user_id', $ownerId)->where('enabled', true)->orderBy('provider')->limit(self::MOST)->get();
-        $before = $this->before($mine->pluck('read_on', 'id')->filter()->all());
+        $before = $this->before($mine->whereNotNull('read_on')->keyBy('id')->all());
         $rows = [];
         foreach ($accounts as $a) {
             $service = Integrations::base((string) $a->provider);
@@ -503,11 +638,13 @@ class FollowerCounts
                     'connected' => $org ? $a->connected_at !== null : (! isset(Integrations::provider($service)['oauth']) || app(OAuthAccounts::class)->connected($config)),
                     'allowed' => $org ? in_array('read', json_decode((string) $a->uses, true) ?: [], true) : ServiceUses::allows($config, (string) $a->provider, ServiceUses::CONNECT),
                     'sign_in' => $org ? '/organizations/'.$ownerId.'/accounts/'.$a->id.'/connect?more=followers' : '/connections/services/'.$a->provider.'/oauth/start?more=followers',
+                    'guide' => ($org ? OrgAccounts::guideHref(OrgAccounts::serviceOf($a), $ownerId, (string) $a->id).'&at=choose' : '/connections/services/'.$a->provider.'/setup?at=choose'),
+                    'same' => ! isset($of[$a->id]) || self::same($of[$a->id], $config),
                 ], $manage);
             }
         }
         foreach ($mine->whereNotNull('name') as $s) {
-            $rows[] = $this->row($s, (string) $s->id, (string) $s->provider, (string) $s->name, $before, ['connected' => true, 'allowed' => true, 'sign_in' => null], $manage);
+            $rows[] = $this->row($s, (string) $s->id, (string) $s->provider, (string) $s->name, $before, ['connected' => true, 'allowed' => true, 'sign_in' => null, 'guide' => null, 'same' => true], $manage);
         }
         $have = array_values(array_filter($rows, fn ($r) => $r['count'] !== null));
 
@@ -521,11 +658,14 @@ class FollowerCounts
     /**
      * The number of each source about 30 days before its newest one. A day with no number takes one up to a week older.
      *
-     * @param  array<string, string>  $days  the newest day by source id
+     * A number of another account or another Page is not compared.
+     *
+     * @param  array<string, object>  $sources  the sources with a number, by id
      * @return array<string, int>
      */
-    private function before(array $days): array
+    private function before(array $sources): array
     {
+        $days = array_map(fn ($s) => substr((string) $s->read_on, 0, 10), $sources);
         if ($days === []) {
             return [];
         }
@@ -535,7 +675,7 @@ class FollowerCounts
             ->orderByDesc('day')->limit(5000)->get() as $c) {
             $day = substr((string) $c->day, 0, 10);
             $id = (string) $c->source_id;
-            if (! isset($out[$id]) && $day <= $at($days[$id], 30) && $day >= $at($days[$id], 37)) {
+            if (! isset($out[$id]) && $c->counted === $sources[$id]->counted && $day <= $at($days[$id], 30) && $day >= $at($days[$id], 37)) {
                 $out[$id] = (int) $c->count;
             }
         }
@@ -547,6 +687,8 @@ class FollowerCounts
     private function row(?object $s, string $id, string $service, string $name, array $before, array $a, bool $manage): array
     {
         $part = self::part($service);
+        // Another Page was chosen after the last read: the kept number is not its number.
+        $s = $a['same'] ? $s : (object) (['count' => null, 'read_on' => null, 'status' => null, 'message' => null] + (array) $s);
         $count = $s?->count === null ? null : (int) $s->count;
         $status = $s?->status;
         $row = [
@@ -555,13 +697,14 @@ class FollowerCounts
             'change' => $count === null || ! isset($before[(string) $s->id]) ? null : $count - $before[(string) $s->id],
             'note' => $part['note'] ?? null, 'public' => $s !== null && $s->name !== null, 'on_site' => (bool) ($s->on_site ?? false),
             'connected' => $a['connected'], 'allowed' => $a['allowed'],
-            'status' => in_array($status, self::OTHER_WORDS, true) ? $status : null, 'message' => $status === 'ok' ? null : $s?->message,
+            'status' => in_array($status, self::OTHER_WORDS, true) ? $status : null, 'message' => ! $manage || $s?->message === null ? null : self::words($service, json_decode((string) $s->message, true) ?: []),
         ];
         if ($manage) {
             $row += [
-                'can_read' => $a['connected'] && $a['allowed'] && ($row['day'] !== self::today() || $status !== 'ok'),
+                'can_read' => $a['connected'] && $a['allowed'] && ($row['day'] !== self::today() || $status !== 'ok') && ! ($status === 'limit' && substr((string) $s->tried_on, 0, 10) === self::today()),
                 'target' => isset($part['target']) && ! $row['public'] ? ['value' => (string) ($s->target ?? ''), 'label' => $part['target']['label'], 'where' => $part['target']['where']] : null,
                 'permission' => $status === 'permission' && $a['sign_in'] !== null ? ['how' => $part['permission'] ?? '', 'link' => $part['permission_link'] ?? null, 'sign_in' => $a['sign_in']] : null,
+                'guide' => $status === 'setting' ? $a['guide'] : null,
             ];
         }
 

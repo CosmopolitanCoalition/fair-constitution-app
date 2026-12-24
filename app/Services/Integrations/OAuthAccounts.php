@@ -122,6 +122,7 @@ class OAuthAccounts
         }
         $config['_token_id'] = $tokenId;
         DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->update(['config' => json_encode($config), 'last_status' => null, 'last_message' => null, 'updated_at' => now()]);
+        \App\Services\Followers\FollowerCounts::signedIn('connection_id', (string) DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->value('id'));
 
         return null;
     }

@@ -147,7 +147,7 @@ class FollowerCountsTest extends TestCase
             '/channels/followers?broadcaster_id=77' => [['total' => 91, 'data' => []]],
             'api.twitch.tv/helix/users' => [['data' => [['id' => '77']]]],
             '/youtube/v3/channels' => [['items' => [['statistics' => ['subscriberCount' => '12300', 'hiddenSubscriberCount' => false]]]]],
-            '/user/info/?fields=follower_count' => [['data' => ['user' => ['follower_count' => 8]]]],
+            '/user/info/?fields=open_id,follower_count' => [['data' => ['user' => ['follower_count' => 8]]]],
             '/users/me?user.fields=public_metrics' => [['data' => ['public_metrics' => ['followers_count' => 0]]]],
             '/r/choirs/about' => [['data' => ['subscribers' => 444]]],
             '/accounts/verify_credentials' => [['followers_count' => 66]],
@@ -229,9 +229,11 @@ class FollowerCountsTest extends TestCase
         $this->assertStringNotContainsString('user.info.stats', $scope("/organizations/$org/accounts/$tik/connect"));
         $this->assertStringContainsString('user.info.stats', $scope($row['permission']['sign_in']));
 
-        // The person gave it: the number is read now, and the next normal sign-in keeps the permission.
-        $this->answers = ['/user/info/' => [['data' => ['user' => ['follower_count' => 900]]]]];
-        $this->postJson("/organizations/$org/reach/$tik/read")->assertOk()->assertJsonPath('read.ok', true);
+        // The person gave it: the number is read at the return, and the next normal sign-in keeps the permission.
+        $this->answers = ['/user/info/' => [['data' => ['user' => ['open_id' => 'made-up-id', 'follower_count' => 900]]]], '/oauth/token' => [['access_token' => 'made-up-second', 'expires_in' => 90000]]];
+        parse_str((string) parse_url($this->get($row['permission']['sign_in'])->headers->get('Location'), PHP_URL_QUERY), $q);
+        $this->get('/connections/services/tiktok/oauth/callback?code=made-up-code&state='.$q['state'])->assertRedirect("/organizations/$org?section=accounts");
+        $this->assertSame([900, null], [$this->rowOf($ann, $org, $tik)['count'], $this->rowOf($ann, $org, $tik)['status']]);
         $this->assertStringContainsString('user.info.stats', $scope("/organizations/$org/accounts/$tik/connect"));
 
         // A later refusal keeps the last good number.
@@ -240,6 +242,78 @@ class FollowerCountsTest extends TestCase
         app(FollowerCounts::class)->sweep(50);
         $row = $this->rowOf($ann, $org, $tik);
         $this->assertSame([900, 'refused'], [$row['count'], $row['status']]);
+    }
+
+    public function test_a_reason_is_in_the_language_of_the_reader_holds_no_key_and_only_an_officer_reads_it(): void
+    {
+        $ann = $this->person('Ann');
+        $ben = $this->person('Ben');
+        $org = $this->organization($ann);
+        $this->join($org, $ben);
+        $ig = $this->account($ann, $org, 'instagram', ['ig_user_id' => '178']);
+        $fb = $this->account($ann, $org, 'facebook');
+        $you = $this->account($ann, $org, 'youtube');
+        $dis = $this->account($ann, $org, 'discord');
+        $this->answers = [
+            '/178?fields' => [['error' => ['message' => 'Malformed access token made-up-access', 'code' => 190]], 400],
+            '/youtube/' => [['error' => ['code' => 403, 'message' => 'Quota exceeded', 'errors' => [['reason' => 'quotaExceeded']]]], 403],
+            '/users/@me/guilds' => [[['id' => '5', 'name' => 'Private Hall', 'approximate_member_count' => 2], ['id' => '6', 'name' => 'Other', 'approximate_member_count' => 3]]],
+        ];
+        $this->artisan('followers:read')->assertSuccessful();
+        $kept = (string) json_encode(DB::table('follower_sources')->get());
+        $this->assertStringNotContainsString('made-up-access', $kept);
+        $this->assertStringNotContainsString('Private Hall', $kept, 'the servers of a person are not kept');
+
+        $row = $this->rowOf($ann, $org, $ig);
+        $this->assertStringContainsString('Sign in to it again. The provider said: Malformed access token ***', $row['message']);
+        app('translator')->setLoaded(['*' => ['*' => ['es' => ['The account is not signed in. Sign in to it again.' => 'La cuenta no tiene sesion.']]]]);
+        app()->setLocale('es');
+        $this->assertStringStartsWith('La cuenta no tiene sesion.', collect(app(FollowerCounts::class)->of('organization', $org, true)['rows'])->firstWhere('id', $ig)['message']);
+        app()->setLocale('en');
+
+        // An empty Page ID opens the settings of the account. Too many calls: no second try on this day.
+        $row = $this->rowOf($ann, $org, $fb);
+        $this->assertSame('setting', $row['status']);
+        $this->assertStringContainsString("/connections/services/facebook/setup?owner=organization&id=$org&account=$fb&at=choose", $row['guide']);
+        $this->assertSame(['limit', false], [$this->rowOf($ann, $org, $you)['status'], $this->rowOf($ann, $org, $you)['can_read']]);
+
+        // The officer who asks sees the names once. A member sees no reason at all.
+        $this->assertStringContainsString('Private Hall', $this->patchJson("/organizations/$org/reach/$dis", ['target' => 'Wrong'])->assertOk()->json('read.message'));
+        foreach (["/organizations/$org/reach", "/organizations/$org/accounts"] as $url) {
+            $this->assertStringNotContainsString('Malformed', $this->actingAs($ben)->getJson($url)->assertOk()->getContent());
+        }
+        $this->assertStringNotContainsString('Malformed', app(SpokenFollowers::class)->tool((string) $ben->id, ['text' => 'how many followers do we have'])['text']);
+    }
+
+    public function test_two_pages_are_never_compared_and_a_pasted_address_gives_the_right_id(): void
+    {
+        $ann = $this->person('Ann');
+        $org = $this->organization($ann);
+        $fb = $this->account($ann, $org, 'facebook', ['page_id' => '1001']);
+        $set = fn (string $page) => DB::table('org_accounts')->where('id', $fb)->update(['config' => json_encode(['client_id' => 'made-up-app', 'page_id' => $page])]);
+        $this->answers = ['/1001?' => [['followers_count' => 9000]], '/2002?' => [['followers_count' => 10]]];
+        app(FollowerCounts::class)->sweep(50);
+        $set('2002');
+        $row = $this->rowOf($ann, $org, $fb);
+        $this->assertSame([null, true], [$row['count'], $row['can_read']]);
+        $this->postJson("/organizations/$org/reach/$fb/read")->assertOk()->assertJsonPath('rows.0.count', 10);
+        DB::table('follower_counts')->insert(['id' => (string) Str::uuid(), 'source_id' => DB::table('follower_sources')->value('id'), 'day' => now()->utc()->subDays(30)->toDateString(), 'count' => 8000, 'counted' => 'another.page']);
+        $this->assertNull($this->rowOf($ann, $org, $fb)['change']);
+
+        $in = $this->account($ann, $org, 'linkedin');
+        $this->patchJson("/organizations/$org/reach/$in", ['target' => 'https://www.linkedin.com/company/acme-2000/'])->assertStatus(422);
+        $this->patchJson("/organizations/$org/reach/$in", ['target' => 'https://www.linkedin.com/company/4567/admin/']);
+        $red = $this->account($ann, $org, 'reddit');
+        $this->patchJson("/organizations/$org/reach/$red", ['target' => 'https://old.reddit.com/r/choirs/comments/abc/hello/?x=1']);
+        $this->assertSame(['4567', 'choirs'], [DB::table('follower_sources')->where('provider', 'linkedin')->value('target'), DB::table('follower_sources')->where('provider', 'reddit')->value('target')]);
+
+        // An account that is removed takes its numbers with it, and an organization that is gone too.
+        DB::table('org_accounts')->where('id', $fb)->update(['removed_at' => now()]);
+        app(FollowerCounts::class)->sweep(50);
+        $this->assertSame(0, DB::table('follower_sources')->where('org_account_id', $fb)->count());
+        DB::table('organizations')->update(['deleted_at' => now()]);
+        app(FollowerCounts::class)->sweep(50);
+        $this->assertSame(0, DB::table('follower_sources')->count());
     }
 
     public function test_a_hidden_number_is_not_kept_and_too_many_calls_stop_that_service_for_the_run(): void
@@ -312,7 +386,7 @@ class FollowerCountsTest extends TestCase
         $this->assertSame([], $this->asked);
         $this->actingAs($ann)->getJson('/connections/reach')->assertOk()->assertJsonPath('rows.0.allowed', false)->assertJsonPath('total', null);
 
-        DB::table('user_integrations')->update(['config' => json_encode(['handle' => 'ann.bsky.social'])]);
+        DB::table('user_integrations')->update(['config' => json_encode(['handle' => '@ann.bsky.social'])]);
         $this->postJson("/connections/reach/$id/read")->assertOk()->assertJsonPath('total', 1500);
         $this->actingAs($this->person('Eve'))->postJson("/connections/reach/$id/read")->assertNotFound();
 

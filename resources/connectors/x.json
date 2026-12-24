@@ -18,6 +18,7 @@
   "followers": {
     "noun": "followers",
     "path": "/users/me?user.fields=public_metrics",
+    "who": "data.id",
     "count": "data.public_metrics.followers_count",
     "scope": "users.read",
     "note": "X can charge your app for each read. This box reads the number one time a day."

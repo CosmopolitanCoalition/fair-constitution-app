@@ -2,7 +2,9 @@
 
 namespace App\Services\Followers;
 
+use App\Models\User;
 use App\Services\Integrations\Integrations;
+use App\Services\Organizations\OrgAccounts;
 use App\Services\Organizations\OrgAssets;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +25,9 @@ class SpokenFollowers
 
     private const LINES = 12;
 
-    public function __construct(private readonly FollowerCounts $counts, private readonly OrgAssets $orgs) {}
+    private ?User $person = null;
+
+    public function __construct(private readonly FollowerCounts $counts, private readonly OrgAssets $orgs, private readonly OrgAccounts $accounts) {}
 
     /** @return array{text: string, data: array<string, mixed>} */
     public function tool(string $userId, array $args): array
@@ -37,6 +41,7 @@ class SpokenFollowers
         if ($mine || $people === []) {
             $owners[] = ['type' => 'user', 'id' => $userId, 'name' => null];
         }
+        $this->person = User::query()->find($userId);
         $found = $this->collect($owners, $service);
         if ($found === [] && ! $mine) {
             $found = $this->collect([['type' => 'user', 'id' => $userId, 'name' => null]], $service);
@@ -92,7 +97,8 @@ class SpokenFollowers
     {
         $out = [];
         foreach ($owners as $o) {
-            foreach ($this->counts->of($o['type'], $o['id'])['rows'] as $row) {
+            $manages = $o['type'] === 'user' || ($this->person !== null && $this->accounts->mayManage($this->person, $o['id']));
+            foreach ($this->counts->of($o['type'], $o['id'], $manages)['rows'] as $row) {
                 if ($service === null || $row['service'] === $service) {
                     $out[] = $row + ['owner' => $o['name'], 'href' => $o['type'] === 'organization' ? '/organizations/'.$o['id'].'?section=accounts' : self::PAGE];
                 }

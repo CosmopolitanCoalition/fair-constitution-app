@@ -16,7 +16,8 @@
   "ping": "/user/info/?fields=open_id,display_name",
   "followers": {
     "noun": "followers",
-    "path": "/user/info/?fields=follower_count",
+    "path": "/user/info/?fields=open_id,follower_count",
+    "who": "data.user.open_id",
     "count": "data.user.follower_count",
     "scope": "user.info.stats",
     "sign_in": "user.info.basic,user.info.stats,video.upload,video.publish",

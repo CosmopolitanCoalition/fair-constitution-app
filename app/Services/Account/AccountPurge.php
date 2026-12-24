@@ -121,6 +121,7 @@ class AccountPurge
             ['assistant_memory_settings', $own],
             ['media_library_items', $own],
             ['user_integrations', $own],
+            ['follower_sources', fn (Builder $q, string $uid) => $q->where('owner_type', 'user')->where('owner_id', $uid)], // the numbers go with it
             ['user_secrets', function (Builder $q, string $uid) {
                 $q->where('user_id', $uid);
                 if (Schema::hasColumn('user_secrets', 'owner_id')) {

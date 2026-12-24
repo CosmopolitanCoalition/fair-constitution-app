@@ -26,7 +26,7 @@ class ServicesController extends Controller
         $saved = DB::table('user_integrations')->where('user_id', $uid)->orderBy('created_at')->get();
         $accounts = app(\App\Services\Integrations\OAuthAccounts::class);
         $cards = [];
-        $followers = array_column(app(\App\Services\Followers\FollowerCounts::class)->of('user', (string) $uid)['rows'], null, 'id'); // lane follower-counts
+        $followers = array_column(app(\App\Services\Followers\FollowerCounts::class)->of('user', (string) $uid, true)['rows'], null, 'id'); // lane follower-counts
         foreach (array_merge(Integrations::catalog(), \App\Services\Integrations\ConnectorTemplates::all()) as $p) {
             $p += ['group' => self::BUILT_IN_GROUPS[$p['id']] ?? 'home', 'actions' => []];
             // A call marked "internal" serves the node only (a step that returns a token). The card does not offer it.

@@ -54,6 +54,15 @@ test('the officer sees the numbers, the total and what a count needs', async () 
     assert.deepEqual(m.errors, []);
 });
 
+test('a wrong name has its field at the open point, and an empty setting opens the guide', async () => {
+    const { m } = await mounted({ can_manage: true, counted: 0, waiting: 2, total: null, change: null, public_services: [], rows: [
+        row({ id: 'd1', service_name: 'Discord', count: null, day: null, change: null, status: 'target', message: 'This account does not see "Wrong".', can_read: true, target: { value: 'Wrong', label: 'Discord server to count', where: 'The name.' } }),
+        row({ id: 'f1', service_name: 'Facebook', count: null, day: null, change: null, status: 'setting', message: 'A setting is empty.', can_read: true, guide: '/connections/services/facebook/setup?at=choose' })] });
+    assert.deepEqual(m.errors, []);
+    assert.equal(m.find((n) => n.tag === 'input' && n.props.maxlength === '200').length, 1);
+    assert.equal(m.find((n) => n.tag === 'a' && n.props.href === '/connections/services/facebook/setup?at=choose').length, 1);
+});
+
 test('a member sees the numbers with no settings, and a person sees the own reach', async () => {
     const { m } = await mounted({ can_manage: false, counted: 1, waiting: 0, total: 5210, change: 12, public_services: [], rows: [row()] });
     assert.deepEqual([m.errors, m.find((n) => n.tag === 'button').length, m.find((n) => n.tag === 'details').length], [[], 0, 0]);

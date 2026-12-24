@@ -230,7 +230,7 @@ class OrgAccounts
         $manage = $this->mayManage($by, $organizationId);
         $rows = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
             ->orderBy('created_at')->limit(self::PER_ORGANIZATION)->get();
-        $followers = array_column(app(FollowerCounts::class)->of('organization', $organizationId)['rows'], null, 'id'); // lane follower-counts
+        $followers = array_column(app(FollowerCounts::class)->of('organization', $organizationId, $manage)['rows'], null, 'id'); // lane follower-counts
         $names = $this->names($rows->pluck('connected_by')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
 
         return [
@@ -441,6 +441,7 @@ class OrgAccounts
         $this->reseal($cred, ['client_secret' => $sealed['client_secret'] ?? null] + $oauth->payload($answer, null));
         DB::table('org_accounts')->where('id', $row->id)->update(['connected_by' => (string) $by->id, 'connected_at' => now(), 'updated_at' => now()]);
         $this->note((string) $row->credential_id, $by, 'sign_in', 'ok');
+        FollowerCounts::signedIn('org_account_id', (string) $row->id, $by); // lane follower-counts
 
         return null;
     }
@@ -798,7 +799,7 @@ class OrgAccounts
             return ['ok' => false, 'code' => 200, 'message' => __('The service did not answer.')];
         }
 
-        return self::answered($r, self::serviceOf($row), []);
+        return self::answered($r, self::serviceOf($row), ProviderWords::keysOf($client));
     }
 
     /** Lane guide-core: the test of an account with a key. The service is read once with the key. A stream key has no such address. */
@@ -962,7 +963,7 @@ class OrgAccounts
             }
         }
         // Null is this box itself (reader(), for the daily number). It only reads, and only what the organization allows.
-        if ($by === null ? $uses !== ['read'] : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
+        if ($by === null ? $uses !== ['read'] || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
             return $refuse(403, __('Only an officer or a staff member of the organization uses its accounts.'), __('Not an officer or staff member.'), $uses[0]);
         }
         $allowed = self::decodeUses($row->uses);

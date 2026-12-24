@@ -22,6 +22,7 @@
   "followers": {
     "noun": "subscribers",
     "path": "/channels?part=statistics&mine=true",
+    "who": "items.0.id",
     "count": "items.0.statistics.subscriberCount",
     "hidden": "items.0.statistics.hiddenSubscriberCount",
     "scope": "https://www.googleapis.com/auth/youtube.readonly",

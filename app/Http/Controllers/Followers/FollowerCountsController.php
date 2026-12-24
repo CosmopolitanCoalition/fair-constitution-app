@@ -31,7 +31,7 @@ class FollowerCountsController extends Controller
     public function read(Request $r): JsonResponse
     {
         $source = $this->source($r);
-        abort_if($source->status === 'ok' && substr((string) $source->read_on, 0, 10) === now()->utc()->toDateString(), 422, __('This number was read today. The next read is tomorrow.'));
+        abort_if($this->counts->readToday($source), 422, __('This number was read today. The next read is tomorrow.'));
 
         return $this->answer($r, self::organization($r), ['read' => $this->counts->read($source, $r->user())]);
     }

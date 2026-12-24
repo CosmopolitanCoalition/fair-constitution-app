@@ -4,7 +4,7 @@
  * Members read it. An officer (or the person) also gets the settings: what an account counts, a read now, the
  * permission a count needs, whether a site may show the number, and the public names an organization follows.
  */
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -14,7 +14,9 @@ import SortedRows from '@/Components/Ui/SortedRows.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-const props = defineProps({ organizationId: { type: String, default: '' } });
+const props = defineProps({ organizationId: { type: String, default: '' },
+    // It counts up when the list of accounts above changes. The numbers are read again then.
+    changes: { type: Number, default: 0 } });
 const { t } = useI18n();
 const fmt = useLocaleFormat();
 const ours = props.organizationId !== '';
@@ -30,6 +32,8 @@ const why = (r) => {
     if (!r.allowed) return t(ours ? 'c_followers.not_allowed' : 'c_followers.not_allowed_own');
     return r.message || (r.count === null ? t('c_followers.waits') : '');
 };
+// The field that says what to count stands at the open point while the answer is missing or wrong, else in the settings.
+const asks = (r) => !!r.target && (!r.target.value || r.status === 'target');
 const todo = computed(() => (view.value?.rows || []).filter((r) => why(r) !== ''));
 const picked = computed(() => (view.value?.public_services || []).find((s) => s.id === follow.service) || view.value?.public_services?.[0]);
 
@@ -56,6 +60,7 @@ async function followName() {
     if (await call('', 'POST', { service: picked.value.id, name: follow.name }, t('c_followers.followed'))) follow.name = '';
 }
 onMounted(() => call('', 'GET'));
+watch(() => props.changes, () => call('', 'GET'));
 </script>
 
 <template>
@@ -72,16 +77,16 @@ onMounted(() => call('', 'GET'));
                     <thead><tr><SortTh :sort="tableSort" col="service_name">{{ t('c_followers.col_account') }}</SortTh><SortTh :sort="tableSort" col="count">{{ t('c_followers.col_count') }}</SortTh><SortTh :sort="tableSort" col="change">{{ t('c_followers.col_change') }}</SortTh><SortTh :sort="tableSort" col="day">{{ t('c_followers.col_day') }}</SortTh></tr></thead>
                     <tbody>
                         <tr v-for="r in sortedRows" :key="r.id">
-                            <th scope="row">{{ r.service_name }}<span v-if="r.name" class="muted"> · {{ r.name }}</span></th>
+                            <th scope="row"><span>{{ r.service_name }}<span v-if="r.name" class="muted"> · {{ r.name }}</span></span></th>
                             <td :data-label="t('c_followers.col_count')">{{ r.count === null ? t('c_followers.no_number') : t(`c_followers.${r.noun}_n`, { n: fmt.number(r.count) }) }}</td>
-                            <td :data-label="t('c_followers.col_change')">{{ r.count === null ? '' : signed(r.change) }}</td>
-                            <td :data-label="t('c_followers.col_day')">{{ day(r.day) }}</td>
+                            <td :class="{ 'flc-empty': r.count === null }" :data-label="t('c_followers.col_change')">{{ r.count === null ? '' : signed(r.change) }}</td>
+                            <td :class="{ 'flc-empty': !r.day }" :data-label="t('c_followers.col_day')">{{ day(r.day) }}</td>
                         </tr>
                         <tr v-if="view.counted > 1" class="flc-total">
                             <th scope="row">{{ t('c_followers.total') }}</th>
                             <td :data-label="t('c_followers.col_count')"><strong>{{ fmt.number(view.total) }}</strong></td>
                             <td :data-label="t('c_followers.col_change')">{{ signed(view.change) }}</td>
-                            <td></td>
+                            <td class="flc-empty"></td>
                         </tr>
                     </tbody>
                 </table></SortedRows>
@@ -101,11 +106,12 @@ onMounted(() => call('', 'GET'));
                                 <a class="btn btn--primary" :href="r.permission.sign_in">{{ t('c_followers.permission_sign_in') }}</a>
                             </div>
                         </template>
-                        <form v-if="r.target && !r.target.value && r.connected && r.allowed" class="flc-form" @submit.prevent="saveTarget(r)">
+                        <div v-if="r.guide"><a class="btn btn--primary" :href="r.guide">{{ t('c_connectguide.org_settings') }}</a></div>
+                        <form v-if="asks(r) && r.connected && r.allowed" class="flc-form" @submit.prevent="saveTarget(r)">
                             <Field :label="r.target.label" :hint="r.target.where"><template #control="{ id, describedBy }"><input :id="id" v-model="targets[r.id]" :aria-describedby="describedBy" type="text" maxlength="200" required class="field-input" autocomplete="off" autocapitalize="off" spellcheck="false"></template></Field>
                             <div><button class="btn btn--primary" :disabled="busy" :aria-label="t('c_followers.save_name', { name: nameOf(r) })">{{ t('c_followers.save') }}</button></div>
                         </form>
-                        <div v-else-if="r.can_read"><button v-if="r.can_read" type="button" class="btn btn--secondary" :disabled="busy" :aria-label="t('c_followers.read_now_name', { name: nameOf(r) })" @click="readNow(r)">{{ t('c_followers.read_now') }}</button></div>
+                        <div v-else-if="r.can_read"><button type="button" class="btn btn--secondary" :disabled="busy" :aria-label="t('c_followers.read_now_name', { name: nameOf(r) })" @click="readNow(r)">{{ t('c_followers.read_now') }}</button></div>
                     </li>
                 </ul>
             </section>
@@ -114,7 +120,7 @@ onMounted(() => call('', 'GET'));
                 <summary>{{ t('c_followers.settings') }}</summary>
                 <fieldset v-for="r in view.rows" :key="r.id" class="flc-form">
                     <legend>{{ t('c_followers.settings_of', { name: nameOf(r) }) }}</legend>
-                    <form v-if="r.target && r.target.value" class="flc-form" @submit.prevent="saveTarget(r)">
+                    <form v-if="r.target && !asks(r)" class="flc-form" @submit.prevent="saveTarget(r)">
                         <Field :label="r.target.label" :hint="r.target.where"><template #control="{ id, describedBy }"><input :id="id" v-model="targets[r.id]" :aria-describedby="describedBy" type="text" maxlength="200" class="field-input" autocomplete="off" autocapitalize="off" spellcheck="false"></template></Field>
                         <div><button class="btn btn--secondary" :disabled="busy" :aria-label="t('c_followers.save_name', { name: nameOf(r) })">{{ t('c_followers.save') }}</button></div>
                     </form>
@@ -146,6 +152,10 @@ onMounted(() => call('', 'GET'));
 .flc-list > li, fieldset.flc-form { border: 1px solid var(--gov-border); border-radius: var(--radius-md); padding: var(--space-3, 0.75rem); display: grid; gap: var(--space-2, 0.5rem); margin: 0 0 var(--space-2, 0.5rem); }
 .flc-notes { margin: 0; padding-inline-start: 1.25rem; }
 .flc-total > * { border-block-start: 2px solid var(--gov-border-strong); }
-.flc-more > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
+.flc tbody th { text-transform: none; letter-spacing: normal; }
+/* The summary keeps its arrow, so a person sees that it opens. */
+.flc-more > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); padding-block: var(--space-2, 0.5rem); }
+/* On a phone a row is a card. An account with no number has no empty lines there. */
+@media (max-width: 40rem) { .flc td.flc-empty { display: none !important; } }
 :deep(.btn), :deep(input:not([type=checkbox])), :deep(select) { min-block-size: var(--frame-target, 2.75rem); }
 </style>
