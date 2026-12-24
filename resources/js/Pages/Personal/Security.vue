@@ -31,7 +31,7 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 // Lane sec-signin (W-0655): a plain name for each place a secret is tried, and for each outcome.
-const SSI_KINDS = ['password', 'operator_password', 'second_factor', 'second_factor_step', 'password_check', 'reset_link', 'passkey', 'api_key', 'app_password', 'pairing_code', 'display_pin', 'locked_area_pin', 'hook_secret', 'invite_code', 'oidc_client', 'kiosk_ticket'];
+const SSI_KINDS = ['password', 'operator_password', 'second_factor', 'second_factor_step', 'password_check', 'reset_link', 'passkey', 'api_key', 'app_password', 'pairing_code', 'display_pin', 'locked_area_pin', 'hook_secret', 'invite_code', 'oidc_client', 'kiosk_ticket', 'phone_step'];
 const ssiKind = k => (SSI_KINDS.includes(k) ? t(`c_personal.ssi_kind_${k}`) : t('c_me.sec_try_other'));
 const ssiOutcome = o => (['wrong', 'held', 'released'].includes(o) ? t(`c_personal.ssi_outcome_${o}`) : '');
 /* A date and time in the person's language. A value the browser cannot read shows nothing. */

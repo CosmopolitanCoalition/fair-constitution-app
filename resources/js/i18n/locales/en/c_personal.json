@@ -8917,6 +8917,7 @@
   "ssi_kind_invite_code": "Invite code",
   "ssi_kind_oidc_client": "Chat sign-in service",
   "ssi_kind_kiosk_ticket": "Screen sign-in link used again",
+  "ssi_kind_phone_step": "Phone code that does not work",
   "shn_title": "Refused messages",
   "shn_intro": "Messages from other nodes that this node did not accept. Each line names the node, the time and the reason. The same refusal in the same minute is counted on one line.",
   "shn_none": "No message from another node was refused.",

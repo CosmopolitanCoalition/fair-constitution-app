@@ -40,6 +40,10 @@ final class SpokenConnections
         }
         foreach (['again' => 'connections_again', 'no' => 'connections_no'] as $action => $list) {
             if (($name = $lex->name($list, $t)) !== null && ($service = self::named($name)) !== null) {
+                // "Show my phone again" takes an answer back only when there is one. Else the words are for something else.
+                if ($action === 'again' && ! $this->choices->answered($userId, 'user', $userId, $service)) {
+                    continue;
+                }
                 return $this->run($userId, $action, $service);
             }
         }

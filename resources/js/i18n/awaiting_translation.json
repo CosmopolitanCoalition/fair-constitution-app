@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 118,
+      "texts": 122,
       "namespaces": [
         "c_connlist.json"
       ],
@@ -20,7 +20,8 @@
           "lrn_settings_connection_offer_s2_detail",
           "lrn_settings_connection_offer_s2_do",
           "lrn_settings_connection_offer_s3_detail",
-          "lrn_settings_connection_offer_s3_do"
+          "lrn_settings_connection_offer_s3_do",
+          "ssi_kind_phone_step"
         ],
         "c_spoken.json": [
           "spoken_words_connections_again",
@@ -64,7 +65,7 @@
       ]
     },
     "fr": {
-      "texts": 118,
+      "texts": 122,
       "namespaces": [
         "c_connlist.json"
       ],
@@ -82,7 +83,8 @@
           "lrn_settings_connection_offer_s2_detail",
           "lrn_settings_connection_offer_s2_do",
           "lrn_settings_connection_offer_s3_detail",
-          "lrn_settings_connection_offer_s3_do"
+          "lrn_settings_connection_offer_s3_do",
+          "ssi_kind_phone_step"
         ],
         "c_spoken.json": [
           "spoken_words_connections_again",
@@ -126,7 +128,7 @@
       ]
     },
     "it": {
-      "texts": 118,
+      "texts": 122,
       "namespaces": [
         "c_connlist.json"
       ],
@@ -144,7 +146,8 @@
           "lrn_settings_connection_offer_s2_detail",
           "lrn_settings_connection_offer_s2_do",
           "lrn_settings_connection_offer_s3_detail",
-          "lrn_settings_connection_offer_s3_do"
+          "lrn_settings_connection_offer_s3_do",
+          "ssi_kind_phone_step"
         ],
         "c_spoken.json": [
           "spoken_words_connections_again",
@@ -188,7 +191,7 @@
       ]
     },
     "pt": {
-      "texts": 118,
+      "texts": 122,
       "namespaces": [
         "c_connlist.json"
       ],
@@ -206,7 +209,8 @@
           "lrn_settings_connection_offer_s2_detail",
           "lrn_settings_connection_offer_s2_do",
           "lrn_settings_connection_offer_s3_detail",
-          "lrn_settings_connection_offer_s3_do"
+          "lrn_settings_connection_offer_s3_do",
+          "ssi_kind_phone_step"
         ],
         "c_spoken.json": [
           "spoken_words_connections_again",
@@ -324,7 +328,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25231,
+    "page_texts": 25235,
     "root_texts": 3,
     "server_texts": 13223,
     "groups": [

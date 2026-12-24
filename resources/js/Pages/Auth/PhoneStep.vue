@@ -4,7 +4,8 @@
  * over by a code (App\Http\Controllers\Auth\PhoneStepController). Standalone, no shell: this phone is
  * signed in for the one step and reaches nothing else (Http\Middleware\KeepPhoneStep).
  *
- * state  open  the step waits: open the guide, or finish and sign out
+ * state  ask   the link of the code was opened: it says who is signed in here and for what; the person goes on
+ *        open  the step waits: open the guide, or finish and sign out
  *        done  the connection is saved; the screen goes on by itself
  *        used  the link was used before, or is too old
  *        over  the time of the step ran out
@@ -16,11 +17,12 @@ import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
 
-const props = defineProps({ state: { type: String, default: 'over' }, name: { type: String, default: null }, guide: { type: String, default: null } });
+const props = defineProps({ state: { type: String, default: 'over' }, name: { type: String, default: null }, guide: { type: String, default: null }, person: { type: String, default: null }, go: { type: String, default: null } });
 defineOptions({ layout: null });
 const { t } = useI18n();
 const form = useForm({});
 const leave = () => form.post('/phone-step/leave');
+const enter = () => form.post(props.go);
 const inStep = () => props.state === 'open' || props.state === 'done';
 // Only a path on this box opens.
 const safe = (p) => typeof p === 'string' && p.startsWith('/') && !p.startsWith('//');
@@ -32,8 +34,12 @@ const safe = (p) => typeof p === 'string' && p.startsWith('/') && !p.startsWith(
         <div class="stack">
             <header>
                 <h1>{{ t('c_connlist.ps_' + state + '_title', { name: name || '' }) }}</h1>
-                <p class="page-intro" role="status">{{ t('c_connlist.ps_' + state + '_body') }}</p>
+                <p class="page-intro" role="status">{{ t('c_connlist.ps_' + state + '_body', { person: person || '' }) }}</p>
             </header>
+            <Card v-if="state === 'ask' && safe(go)" as="section">
+                <Btn variant="primary" :disabled="form.processing" @click="enter">{{ t('c_connlist.ps_ask_btn') }}</Btn>
+                <p class="phone-step-note">{{ t('c_connlist.ps_scope') }}</p>
+            </Card>
             <Card v-if="inStep()" as="section">
                 <div class="cluster">
                     <a v-if="safe(guide)" class="btn" :class="state === 'open' ? 'btn--primary' : 'btn--secondary'" :href="guide">{{ t(state === 'open' ? 'c_connlist.ps_open_btn' : 'c_connlist.ps_again_btn') }}</a>

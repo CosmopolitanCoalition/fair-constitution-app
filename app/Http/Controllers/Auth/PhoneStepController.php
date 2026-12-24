@@ -16,7 +16,10 @@ use Inertia\Response;
 /**
  * Work row W-1108. The phone side of a connection step that a screen hands over by a code.
  *
- * enter()   the link of the code. It lasts ten minutes and works one time. The phone is signed in as
+ * ask()     the link of the code. It says who is signed in on this phone and for which connection, and
+ *           signs nobody in: a link that somebody else sent must not change the account of this phone
+ *           without a word, and a program that reads links ahead must not use the link up.
+ * enter()   the person goes on. The link lasts ten minutes and works one time. The phone is signed in as
  *           the person who asked for the code, for that ONE step (Http\Middleware\KeepPhoneStep), and
  *           the guide of the connection opens. A second factor is not asked: the person is signed in
  *           on the screen that shows the code, and the phone reaches nothing but this step.
@@ -27,6 +30,19 @@ class PhoneStepController extends Controller
 {
     public function __construct(private readonly PhoneSteps $steps) {}
 
+    public function ask(Request $request, string $link): Response
+    {
+        $step = $this->steps->waiting($link);
+        $user = $step === null ? null : User::query()->find($step->user_id);
+        if ($user === null) {
+            rescue(fn () => app(SecretTries::class)->record('phone_step', 'wrong', null, $request), null, false);
+
+            return $this->page($request, 'used');
+        }
+
+        return $this->page($request, 'ask', ['name' => ConnectionList::nameOf((string) $step->service), 'person' => (string) ($user->display_name ?: $user->name), 'go' => '/phone-step/'.$link]);
+    }
+
     public function enter(Request $request, string $link): RedirectResponse|Response
     {
         $step = $this->steps->enter($link);
@@ -36,8 +52,9 @@ class PhoneStepController extends Controller
 
             return $this->page($request, 'used');
         }
-        // A phone that was signed in as somebody else leaves that session first.
-        Auth::guard('web')->logout();
+        // A phone that was signed in as somebody else leaves that session first. Only this device: logout() would
+        // also end the kept sign-in ("remember me") of that person on every other device.
+        Auth::guard('web')->logoutCurrentDevice();
         $request->session()->invalidate();
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
@@ -70,7 +87,7 @@ class PhoneStepController extends Controller
         $step = PhoneSteps::ofSession($request);
         if ($step !== null) {
             $this->steps->close((string) $step['id'], (string) ($request->user()?->id ?? ''));
-            Auth::guard('web')->logout();
+            Auth::guard('web')->logoutCurrentDevice();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
         }
@@ -80,6 +97,6 @@ class PhoneStepController extends Controller
 
     private function page(Request $request, string $state, array $more = []): Response
     {
-        return Inertia::render('Auth/PhoneStep', $more + ['state' => $state, 'name' => null, 'guide' => null]);
+        return Inertia::render('Auth/PhoneStep', $more + ['state' => $state, 'name' => null, 'guide' => null, 'person' => null, 'go' => null]);
     }
 }

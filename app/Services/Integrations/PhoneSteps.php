@@ -4,6 +4,7 @@ namespace App\Services\Integrations;
 
 use App\Models\User;
 use App\Services\Node\BoxAddress;
+use App\Services\Organizations\OrgAccounts;
 use App\Services\Payments\Providers\PaymentProviders;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,8 @@ use Illuminate\Support\Str;
  * Work row W-1108. One connection step, opened on a phone by a code on the screen.
  *
  * A signed-in person asks for the step of one connection (start()). The answer is a link the screen
- * shows as a QR code. The link lasts LINK_MINUTES and works one time (enter()). Only its hash is kept.
+ * shows as a QR code. The link lasts LINK_MINUTES. Opening it shows who signs in and for what (waiting());
+ * the person goes on there, and that works one time (enter()). Only the hash of the link is kept.
  * The phone that opens it is signed in as that person for this ONE step: the session carries the step
  * (SESSION), and Http\Middleware\KeepPhoneStep lets it reach the guide of that connection and nothing
  * else, for SESSION_MINUTES at most. The key is typed on the phone and goes to the vault by the form of
@@ -45,6 +47,8 @@ final class PhoneSteps
      */
     public function start(User $by, string $ownerType, string $ownerId, string $service, ?Request $request = null): ?array
     {
+        // A second account ("telegram.work") is the connection of its service.
+        $service = (string) (ConnectionList::find($service)['id'] ?? '');
         if (! self::ready() || ! $this->list->may($by, $service, $ownerType, $ownerId) || in_array((string) $by->status, ['closed', 'deceased'], true)) {
             return null;
         }
@@ -64,6 +68,14 @@ final class PhoneSteps
         ]);
 
         return ['id' => $id, 'url' => BoxAddress::link('/phone-step/'.$link, $request), 'expires_in' => self::LINK_MINUTES * 60, 'note' => BoxAddress::note($request)];
+    }
+
+    /** The step of a link that still works, without using it. A reader ahead of the person (a link preview) changes nothing. */
+    public function waiting(string $link): ?object
+    {
+        return self::ready() && preg_match('/^[A-Za-z0-9]{48}$/D', $link) === 1
+            ? DB::table(self::TABLE)->where('link_hash', hash('sha256', $link))->whereNull('opened_at')->whereNull('closed_at')->where('expires_at', '>', now())->first()
+            : null;
     }
 
     /**
@@ -120,7 +132,9 @@ final class PhoneSteps
         $service = (string) $step['service'];
         $base = Integrations::base($service);
         if (in_array($service, PaymentProviders::IDS, true)) {
-            return $request->is("connections/payments/$service/setup", "connections/payments/accounts/$service", "connections/payments/accounts/$service/check");
+            return $request->is("connections/payments/$service/setup")
+                || ($request->is("connections/payments/accounts/$service", "connections/payments/accounts/$service/check")
+                    && $request->input('owner_type') === $step['owner_type'] && $request->input('owner_id') === $step['owner_id']);
         }
         if (isset(ConnectGuideDesk::MAILBOXES[$service])) {
             return $request->is("connections/setup/$service", "connections/setup/$service/*");
@@ -129,7 +143,9 @@ final class PhoneSteps
             $org = (string) $step['owner_id'];
 
             // The guide of an organization is the page of the service with the organization named in the address.
-            return $request->is("organizations/$org/accounts", "organizations/$org/accounts/*", "connections/services/$base/oauth/callback")
+            return $request->is("connections/services/$base/oauth/callback")
+                || ($request->is("organizations/$org/accounts") && ($request->isMethodSafe() || $request->input('service') === $service))
+                || ($request->is("organizations/$org/accounts/*") && self::accountIsOf($org, (string) $request->segment(4), $service))
                 || ($request->is("connections/services/$service/setup") && $request->query('owner') === 'organization' && $request->query('id') === $org);
         }
 
@@ -141,9 +157,18 @@ final class PhoneSteps
                 ...($base === 'home_assistant' ? ['connections/services/home_assistant/entities'] : []));
     }
 
+    /** Is this an account of that service at the organization? The other accounts of the organization stay out of the step. */
+    private static function accountIsOf(string $org, string $account, string $service): bool
+    {
+        $row = Str::isUuid($account) && Schema::hasTable('org_accounts')
+            ? DB::table('org_accounts')->where('id', $account)->where('organization_id', $org)->whereNull('removed_at')->first() : null;
+
+        return $row !== null && OrgAccounts::serviceOf($row) === $service;
+    }
+
     /**
      * What the screen learns of a step it started: did the phone open it, is the connection saved, is
-     * the link too old. The row is read by its id and its person.
+     * the step over (the link is too old, or the phone left or ran out of time with no connection). The row is read by its id and its person.
      *
      * @return array{opened: bool, connected: bool, expired: bool}|null
      */
@@ -159,7 +184,8 @@ final class PhoneSteps
         }
 
         return ['opened' => $row->opened_at !== null, 'connected' => $connected,
-            'expired' => ! $connected && $row->opened_at === null && now()->gte($row->expires_at)];
+            'expired' => ! $connected && ($row->closed_at !== null
+                || now()->gte($row->opened_at === null ? $row->expires_at : \Illuminate\Support\Carbon::parse((string) $row->opened_at)->addMinutes(self::SESSION_MINUTES)))];
     }
 
     /** The phone leaves its step, or the screen takes the code away. A link not used yet stops working. */

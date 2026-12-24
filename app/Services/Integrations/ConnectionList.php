@@ -8,7 +8,6 @@ use App\Services\Credentials\CredentialAccess;
 use App\Services\FirstStart\FirstStart;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\Organizations\OrgKeyServices;
-use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\Providers\PaymentProviders;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -56,6 +55,9 @@ final class ConnectionList
     /** The connections most people want. They show at once for a person who chose no help tile. */
     private const FIRST = ['google', 'microsoft', 'mail_imap', 'model', 'local_model', 'texts', 'telegram', 'youtube', 'facebook', 'home_assistant', 'media', 'stripe', 'paypal', 'cloudflare'];
 
+    /** @var array<string, list<array<string, mixed>>> the list in each language, built once: the parts are files of the box */
+    private static array $built = [];
+
     public function __construct(private readonly AssetOwners $assets, private readonly CredentialAccess $access, private readonly OrgAccounts $accounts) {}
 
     // ── The list itself ──────────────────────────────────────────────────────────────────────
@@ -66,6 +68,12 @@ final class ConnectionList
      * @return list<array{id: string, name: string, does: string, group: string, owners: list<string>, tiles: list<string>, owner_only: bool, quiet: bool}>
      */
     public static function all(): array
+    {
+        return self::$built[app()->getLocale()] ??= self::build();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function build(): array
     {
         $org = array_column(OrgAccounts::services(), null, 'id');
         $out = [];
@@ -205,22 +213,36 @@ final class ConnectionList
     public function may(User $by, string $id, string $type, string $ownerId): bool
     {
         $c = self::find($id);
-        if ($c === null || ! in_array($type, $c['owners'], true) || ($c['owner_only'] && ! FirstStart::isOwner($by))) {
-            return false;
-        }
-        if ($type === 'user') {
-            return $ownerId === (string) $by->id;
-        }
 
-        return in_array($id, PaymentProviders::IDS, true)
-            ? $this->assets->manages($by, $type, $ownerId, 'spending')
-            : $type === 'organization' && $this->accounts->mayManage($by, $ownerId);
+        return $c !== null && $this->rights($by, $type, $ownerId)($c);
+    }
+
+    /**
+     * The rule of may() for many connections of one owner. Each right is read one time, when a connection asks for it.
+     *
+     * @return \Closure(array<string, mixed>): bool
+     */
+    private function rights(User $by, string $type, string $ownerId): \Closure
+    {
+        $read = [];
+        $once = function (string $key, \Closure $ask) use (&$read): bool {
+            return $read[$key] ??= (bool) $ask();
+        };
+
+        return fn (array $c): bool => in_array($type, $c['owners'], true)
+            && (! $c['owner_only'] || $once('box', fn () => FirstStart::isOwner($by)))
+            && match (true) {
+                $type === 'user' => $ownerId === (string) $by->id,
+                in_array($c['id'], PaymentProviders::IDS, true) => $once('money', fn () => $this->assets->manages($by, $type, $ownerId, 'spending')),
+                default => $type === 'organization' && $once('accounts', fn () => $this->accounts->mayManage($by, $ownerId)),
+            };
     }
 
     // ── What an owner has ────────────────────────────────────────────────────────────────────
 
     /**
-     * The connections of the list that this owner has saved.
+     * The connections of the list that this owner has made. A service with a sign-in at the provider is made
+     * when that sign-in is done, not when its values are saved: until then the setup goes on and a reminder stays.
      *
      * @return list<string>
      */
@@ -229,8 +251,12 @@ final class ConnectionList
         $has = [];
         if ($type === 'user') {
             if (Schema::hasTable('user_integrations')) {
-                foreach (DB::table('user_integrations')->where('user_id', $ownerId)->limit(500)->pluck('provider') as $key) {
-                    $has[] = Integrations::base((string) $key);
+                foreach (DB::table('user_integrations')->where('user_id', $ownerId)->limit(500)->get(['provider', 'config']) as $row) {
+                    $id = Integrations::base((string) $row->provider);
+                    if (! in_array($id, $has, true) && (! isset(Integrations::provider($id)['oauth'])
+                        || app(OAuthAccounts::class)->connected((array) json_decode((string) $row->config, true)))) {
+                        $has[] = $id;
+                    }
                 }
             }
             if (Schema::hasTable('user_secrets') && Schema::hasColumn('user_secrets', 'credential_type')) {
@@ -244,15 +270,16 @@ final class ConnectionList
             }
         }
         if ($type === 'organization' && Schema::hasTable('org_accounts')) {
-            foreach (DB::table('org_accounts')->where('organization_id', $ownerId)->whereNull('removed_at')->limit(200)->get() as $row) {
+            foreach (DB::table('org_accounts')->where('organization_id', $ownerId)->whereNull('removed_at')->whereNotNull('connected_at')->limit(200)->get() as $row) {
                 $has[] = OrgAccounts::serviceOf($row);
             }
         }
-        foreach ((array) rescue(fn () => app(PaymentAccounts::class)->forOwner($type, $ownerId), [], false) as $a) {
-            $has[] = (string) $a['provider'];
+        // Only the names of the payment providers are read: a screen that waits for a phone asks this every few seconds.
+        if (Schema::hasTable('payment_accounts')) {
+            array_push($has, ...DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $ownerId)->limit(10)->pluck('provider')->all());
         }
 
-        return array_values(array_unique(array_intersect($has, self::ids())));
+        return array_values(array_unique(array_intersect($has, ConnectGuides::ids())));
     }
 
     /**
@@ -275,10 +302,11 @@ final class ConnectionList
         $choices->settle((string) $by->id, $type, $ownerId, $has);
         $chosen = $choices->of((string) $by->id, $type, $ownerId);
         $tiles = $type === 'user' ? SetupRecipes::tilesOf((string) $by->id) : [];
+        $may = $this->rights($by, $type, $ownerId);
         $groups = [];
         $counts = ['connected' => 0, 'later' => 0, 'no' => 0, 'open' => 0];
         foreach (self::all() as $c) {
-            if (! $this->may($by, $c['id'], $type, $ownerId)) {
+            if (! $may($c)) {
                 continue;
             }
             $row = $chosen[$c['id']] ?? null;

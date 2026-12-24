@@ -5,6 +5,7 @@ namespace App\Services\Integrations;
 use App\Models\User;
 use App\Services\Personal\ChangeFeed;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -31,6 +32,9 @@ final class ConnectionChoices
     /** The mark of a reminder task in personal_tasks.external_source. */
     public const SOURCE = 'connection';
 
+    /** The minutes the sweep of the tasks still raises a reminder after its time (AppNotificationService::prepareTaskReminders). */
+    private const RETRY_MINUTES = 30;
+
     public function __construct(private readonly ConnectionList $list) {}
 
     public static function ready(): bool
@@ -39,7 +43,9 @@ final class ConnectionChoices
     }
 
     /**
-     * The answers of one person for one owner, by the id of the connection.
+     * The answers of one person for one owner, by the id of the connection. A "later" stands until its
+     * reminder has come: when the time is over (RETRY_MINUTES after it), or when the person finished or
+     * removed the task, the connection is offered again.
      *
      * @return array<string, object>
      */
@@ -49,8 +55,13 @@ final class ConnectionChoices
             return [];
         }
 
-        return DB::table(self::TABLE)->where('user_id', $userId)->where('owner_type', $ownerType)->where('owner_id', $ownerId)
-            ->limit(200)->get()->keyBy('service')->all();
+        $rows = DB::table(self::TABLE)->where('user_id', $userId)->where('owner_type', $ownerType)->where('owner_id', $ownerId)->limit(200)->get();
+        $tasks = $rows->pluck('task_id')->filter()->all();
+        $open = $tasks === [] ? [] : array_flip(DB::table('personal_tasks')->whereIn('id', $tasks)->where('status', 'open')->whereNull('deleted_at')->pluck('id')->all());
+
+        return $rows->filter(fn ($r) => $r->choice !== 'later'
+            || (Carbon::parse((string) $r->remind_at)->gt(now()->subMinutes(self::RETRY_MINUTES)) && ($r->task_id === null || isset($open[$r->task_id]))))
+            ->keyBy('service')->all();
     }
 
     /**
@@ -143,6 +154,12 @@ final class ConnectionChoices
         });
 
         return ['ok' => true, 'message' => __(':name is not offered any more. You find it under Settings when you change your mind.', ['name' => ConnectionList::nameOf($service)])];
+    }
+
+    /** Did the person answer for this connection? An answer whose reminder is over counts too. */
+    public function answered(string $userId, string $ownerType, string $ownerId, string $service): bool
+    {
+        return self::ready() && DB::table(self::TABLE)->where('user_id', $userId)->where('owner_type', $ownerType)->where('owner_id', $ownerId)->where('service', $service)->exists();
     }
 
     /** The person takes an answer back. The connection is offered again, and a reminder of it ends. */

@@ -138,6 +138,16 @@ class ConnectionListTest extends TestCase
         DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'provider' => $service, 'config' => '{}', 'created_at' => now(), 'updated_at' => now()]);
     }
 
+    /** A service with a sign-in at the provider, with that sign-in done: a stored token stands behind it. */
+    private function signedInAt(User $u, string $service): void
+    {
+        DB::table('user_integrations')->where('user_id', $u->id)->where('provider', $service)->delete();
+        $this->connect($u, $service);
+        $token = (string) Str::uuid();
+        DB::table('user_secrets')->insert(['id' => $token, 'user_id' => $u->id, 'provider' => $service, 'name' => $service.' sign-in', 'kind' => 'oauth', 'ciphertext' => 'sealed', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('user_integrations')->where('user_id', $u->id)->where('provider', $service)->update(['config' => json_encode(['_token_id' => $token])]);
+    }
+
     /** @return list<array<string, mixed>> every item of a list, of all its groups */
     private static function items(array $list): array
     {
@@ -361,7 +371,7 @@ class ConnectionListTest extends TestCase
     public function test_the_settings_page_shows_what_is_connected_put_off_and_refused(): void
     {
         $ann = $this->person('ann@example.test');
-        $this->connect($ann, 'google');
+        $this->signedInAt($ann, 'google');
         $this->actingAs($ann)->putJson('/connections/offer/telegram', ['choice' => 'later', 'when' => 'tomorrow'])->assertOk();
         $this->putJson('/connections/offer/hue', ['choice' => 'no'])->assertOk();
 
@@ -428,7 +438,7 @@ class ConnectionListTest extends TestCase
         // The phone is another browser with no session.
         auth()->logout();
         $this->flushSession();
-        $this->get('/phone-step/'.$link)->assertRedirect('/connections/services/telegram/setup');
+        $this->post('/phone-step/'.$link)->assertRedirect('/connections/services/telegram/setup');
         $this->assertAuthenticatedAs($ann);
         $kept = session(PhoneSteps::SESSION);
         $this->assertSame('telegram', $kept['service']);
@@ -438,8 +448,10 @@ class ConnectionListTest extends TestCase
         // The link works one time.
         auth()->logout();
         $this->flushSession();
-        $this->get('/phone-step/'.$link)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Auth/PhoneStep')->where('state', 'used'));
-        $this->assertGuest();
+        foreach (['get', 'post'] as $method) {
+            $this->{$method}('/phone-step/'.$link)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Auth/PhoneStep')->where('state', 'used'));
+            $this->assertGuest();
+        }
 
         // The screen learns that the phone opened the step, and goes on when the connection is saved.
         $this->actingAs($ann);
@@ -465,10 +477,12 @@ class ConnectionListTest extends TestCase
 
         foreach ([Str::afterLast($taken['url'], '/'), $first, Str::random(48)] as $link) {
             $this->get('/phone-step/'.$link)->assertOk()->assertInertia(fn (Assert $page) => $page->where('state', 'used'));
+            $this->post('/phone-step/'.$link)->assertOk()->assertInertia(fn (Assert $page) => $page->where('state', 'used'));
             $this->assertGuest();
         }
         $this->travel(PhoneSteps::LINK_MINUTES + 1)->minutes();
         $this->get('/phone-step/'.$old)->assertOk()->assertInertia(fn (Assert $page) => $page->where('state', 'used'));
+        $this->post('/phone-step/'.$old)->assertOk()->assertInertia(fn (Assert $page) => $page->where('state', 'used'));
         $this->assertGuest();
         $this->get('/phone-step/not-a-link')->assertStatus(404);
     }
@@ -479,7 +493,7 @@ class ConnectionListTest extends TestCase
         $link = Str::afterLast($this->actingAs($ann)->postJson('/connections/phone', ['service' => 'telegram'])->json('url'), '/');
         auth()->logout();
         $this->flushSession();
-        $this->get('/phone-step/'.$link)->assertRedirect();
+        $this->post('/phone-step/'.$link)->assertRedirect();
         $step = session(PhoneSteps::SESSION);
 
         $allows = fn (string $method, string $uri) => PhoneSteps::allows(Request::create($uri, $method), $step);
@@ -517,7 +531,7 @@ class ConnectionListTest extends TestCase
         $step = $this->actingAs($ann)->postJson('/connections/phone', ['service' => 'mail_imap'])->json();
         auth()->logout();
         $this->flushSession();
-        $this->get('/phone-step/'.Str::afterLast($step['url'], '/'))->assertRedirect('/connections/setup/mail_imap');
+        $this->post('/phone-step/'.Str::afterLast($step['url'], '/'))->assertRedirect('/connections/setup/mail_imap');
         $this->assertTrue(PhoneSteps::allows(Request::create('/connections/setup/mail_imap', 'PUT'), session(PhoneSteps::SESSION)));
 
         $this->post('/phone-step/leave')->assertRedirect('/phone-step/over?left=1');
@@ -527,12 +541,158 @@ class ConnectionListTest extends TestCase
         $this->get('/phone-step/over?left=1')->assertOk()->assertInertia(fn (Assert $page) => $page->where('state', 'left'));
     }
 
+    public function test_a_link_says_who_signs_in_before_it_signs_in_and_a_reader_ahead_does_not_use_it_up(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bob = $this->person('bob@example.test');
+        $link = Str::afterLast($this->actingAs($ann)->postJson('/connections/phone', ['service' => 'telegram'])->json('url'), '/');
+        $this->flushSession();
+
+        // Bob opens the link on his phone, two times. He stays signed in as himself until he goes on.
+        $this->actingAs($bob);
+        foreach ([1, 2] as $ignored) {
+            $this->get('/phone-step/'.$link)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Auth/PhoneStep')->where('state', 'ask')
+                ->where('person', 'Ann')->where('name', 'Telegram bot')->where('go', '/phone-step/'.$link));
+            $this->assertAuthenticatedAs($bob);
+            $this->assertNull(session(PhoneSteps::SESSION));
+        }
+        $this->assertNull(DB::table('connection_phone_steps')->value('opened_at'));
+        $this->post('/phone-step/'.$link)->assertRedirect('/connections/services/telegram/setup');
+        $this->assertAuthenticatedAs($ann);
+    }
+
+    public function test_the_end_of_a_step_keeps_the_person_signed_in_on_the_other_devices(): void
+    {
+        $ann = $this->person('ann@example.test');
+        DB::table('users')->where('id', $ann->id)->update(['remember_token' => 'kept-on-the-screen']);
+        $open = function () use ($ann) {
+            $link = Str::afterLast($this->actingAs($ann->fresh())->postJson('/connections/phone', ['service' => 'telegram'])->json('url'), '/');
+            auth()->guard('web')->logoutCurrentDevice();
+            $this->flushSession();
+            $this->post('/phone-step/'.$link)->assertRedirect();
+        };
+        $open();
+        $this->post('/phone-step/leave')->assertRedirect('/phone-step/over?left=1');
+        $this->assertGuest();
+        $this->assertSame('kept-on-the-screen', DB::table('users')->where('id', $ann->id)->value('remember_token'), 'Leaving the step ends the phone only.');
+        $open();
+        $this->travel(PhoneSteps::SESSION_MINUTES + 1)->minutes();
+        $this->get('/connections/services/telegram/setup')->assertRedirect('/phone-step/over');
+        $this->assertGuest();
+        $this->assertSame('kept-on-the-screen', DB::table('users')->where('id', $ann->id)->value('remember_token'), 'The end of the time ends the phone only.');
+    }
+
+    public function test_the_screen_offers_a_new_code_when_the_phone_left_or_ran_out_of_time(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $steps = app(PhoneSteps::class);
+        $open = function (string $service) use ($ann, $steps) {
+            $step = $steps->start($ann, 'user', (string) $ann->id, $service);
+            $this->assertNotNull($steps->enter(Str::afterLast($step['url'], '/')));
+
+            return $step['id'];
+        };
+        $left = $open('telegram');
+        $this->assertFalse($steps->state($ann, $left)['expired']);
+        $steps->close($left, (string) $ann->id);
+        $this->assertTrue($steps->state($ann, $left)['expired'], 'The phone left with no connection.');
+        $slow = $open('hue');
+        $this->travel(PhoneSteps::LINK_MINUTES + 1)->minutes();
+        $this->assertFalse($steps->state($ann, $slow)['expired'], 'A phone at work has the time of its session.');
+        $this->travel(PhoneSteps::SESSION_MINUTES)->minutes();
+        $this->assertTrue($steps->state($ann, $slow)['expired']);
+    }
+
+    public function test_a_service_with_a_sign_in_is_connected_when_the_sign_in_is_done(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->putJson('/connections/offer/google', ['choice' => 'later', 'when' => 'tomorrow'])->assertOk();
+        $step = $this->postJson('/connections/phone', ['service' => 'google'])->assertOk()->json();
+        $this->assertNotNull(app(PhoneSteps::class)->enter(Str::afterLast($step['url'], '/')));
+
+        // The values are saved, the sign-in at the provider is still to come: the phone goes on and the reminder stays.
+        $this->connect($ann, 'google');
+        $this->assertSame(['opened' => true, 'connected' => false, 'expired' => false], $this->getJson('/connections/phone/'.$step['id'])->json());
+        $this->assertSame('later', self::item($this->getJson('/connections/offer/data')->json('list'), 'google')['state']);
+        $this->signedInAt($ann, 'google');
+        $this->assertTrue($this->getJson('/connections/phone/'.$step['id'])->json('connected'));
+        $this->assertSame('connected', self::item($this->getJson('/connections/offer/data')->json('list'), 'google')['state']);
+
+        // The same for an organization.
+        $org = $this->organization($ann);
+        $row = ['id' => (string) Str::uuid(), 'organization_id' => $org, 'provider' => 'facebook', 'name' => 'Page', 'config' => '{}', 'credential_id' => (string) Str::uuid(), 'created_by' => $ann->id, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('org_accounts')->insert($row);
+        $this->assertSame([], app(ConnectionList::class)->connected('organization', $org));
+        DB::table('org_accounts')->update(['connected_at' => now()]);
+        $this->assertSame(['facebook'], app(ConnectionList::class)->connected('organization', $org));
+    }
+
+    public function test_a_step_for_an_organization_or_for_payments_stays_with_its_own_account(): void
+    {
+        $org = (string) Str::uuid();
+        $ids = [];
+        foreach (['facebook', 'youtube'] as $service) {
+            $ids[$service] = (string) Str::uuid();
+            DB::table('org_accounts')->insert(['id' => $ids[$service], 'organization_id' => $org, 'provider' => $service, 'name' => $service, 'config' => '{}', 'credential_id' => (string) Str::uuid(), 'created_by' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $step = ['id' => 'x', 'service' => 'facebook', 'owner_type' => 'organization', 'owner_id' => $org, 'until' => 0];
+        $allows = fn (string $method, string $uri, array $body = [], ?array $of = null) => PhoneSteps::allows(Request::create($uri, $method, $body), $of ?? $step);
+        $this->assertTrue($allows('POST', "/organizations/$org/accounts", ['service' => 'facebook']));
+        $this->assertFalse($allows('POST', "/organizations/$org/accounts", ['service' => 'youtube']));
+        foreach ([['PATCH', ''], ['GET', '/connect'], ['POST', '/check'], ['GET', '/choices']] as [$method, $end]) {
+            $this->assertTrue($allows($method, "/organizations/$org/accounts/".$ids['facebook'].$end), $method.$end);
+            $this->assertFalse($allows($method, "/organizations/$org/accounts/".$ids['youtube'].$end), $method.$end.' of another account');
+        }
+        $this->assertFalse($allows('DELETE', "/organizations/$org/accounts/".$ids['facebook']));
+
+        $home = (string) Str::uuid();
+        $pay = ['service' => 'stripe', 'owner_type' => 'household', 'owner_id' => $home] + $step;
+        $this->assertTrue($allows('PUT', '/connections/payments/accounts/stripe', ['owner_type' => 'household', 'owner_id' => $home], $pay));
+        $this->assertFalse($allows('PUT', '/connections/payments/accounts/stripe', ['owner_type' => 'user', 'owner_id' => $home], $pay));
+        $this->assertFalse($allows('PUT', '/connections/payments/accounts/paypal', ['owner_type' => 'household', 'owner_id' => $home], $pay));
+    }
+
+    // ── A list that is quick, and answers that stay true ─────────────────────────────────────
+
+    public function test_the_list_is_built_one_time_and_reads_each_right_one_time(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $org = $this->organization($ann);
+        $list = app(ConnectionList::class);
+        $list->offered($ann, 'organization', $org);
+        DB::enableQueryLog();
+        $start = hrtime(true);
+        $got = $list->offered($ann, 'organization', $org);
+        $seconds = (hrtime(true) - $start) / 1e9;
+        $asked = count(DB::getQueryLog());
+        DB::disableQueryLog();
+        $this->assertGreaterThan(5, count(self::items($got)));
+        $this->assertLessThan(40, $asked, 'The rights are not read again for each connection.');
+        $this->assertLessThan(1.0, $seconds, 'The list is not built again for each connection.');
+        $this->assertSame(ConnectionList::find('hue')['name'], ConnectionList::nameOf('hue'));
+    }
+
+    public function test_a_connection_whose_reminder_is_over_is_offered_again(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $state = fn (string $id) => self::item($this->getJson('/connections/offer/data')->json('list'), $id)['state'];
+        $this->actingAs($ann)->putJson('/connections/offer/telegram', ['choice' => 'later', 'when' => 'tonight'])->assertOk();
+        $this->putJson('/connections/offer/hue', ['choice' => 'later', 'when' => 'week'])->assertOk();
+        $this->assertSame('later', $state('telegram'));
+        $this->travelTo(Carbon::parse('2027-02-01 19:31:00', 'UTC'));
+        $this->assertSame('open', $state('telegram'), 'The page does not name a reminder that is over.');
+        $this->assertSame('later', $state('hue'));
+        // The person removed the task of the reminder: no reminder comes, so the page promises none.
+        DB::table('personal_tasks')->where('external_id', 'like', '%:hue')->update(['deleted_at' => now()]);
+        $this->assertSame('open', $state('hue'));
+    }
+
     // ── By voice and by the assistant ────────────────────────────────────────────────────────
 
     public function test_the_same_acts_by_words_spoken_or_typed(): void
     {
         $ann = $this->person('ann@example.test');
-        $this->connect($ann, 'google');
+        $this->signedInAt($ann, 'google');
         $say = fn (string $words) => app(SpokenConnections::class)->handle((string) $ann->id, $words);
 
         $this->assertStringContainsString('Telegram', (string) $say('Remind me tomorrow to connect Telegram'));
@@ -553,7 +713,8 @@ class ConnectionListTest extends TestCase
         $this->assertSame(0, DB::table('connection_choices')->where('service', 'sonos')->count());
 
         // Words for something else go on to the next command.
-        foreach (['remind me tomorrow to connect the garden hose', 'remind me to call Ann tomorrow', 'do not offer my shoes again', 'connect my facebook page', 'what is the weather'] as $words) {
+        // "Show ... again" with no answer to take back is for something else, for example a page.
+        foreach (['show me the media again', 'remind me tomorrow to connect the garden hose', 'remind me to call Ann tomorrow', 'do not offer my shoes again', 'connect my facebook page', 'what is the weather'] as $words) {
             $this->assertNull($say($words), $words);
         }
         $this->assertSame(2, DB::table('connection_choices')->count());

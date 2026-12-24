@@ -1019,7 +1019,8 @@ Route::prefix('phone-step')->group(function () {
     Route::get('/', [$pst, 'show'])->name('phone-step');
     Route::get('/over', [$pst, 'over'])->name('phone-step.over');
     Route::post('/leave', [$pst, 'leave'])->name('phone-step.leave');
-    Route::get('/{link}', [$pst, 'enter'])->where('link', '[A-Za-z0-9]{48}')->middleware('throttle:20,1,cnl-phone-enter')->name('phone-step.enter');
+    Route::get('/{link}', [$pst, 'ask'])->where('link', '[A-Za-z0-9]{48}')->middleware('throttle:20,1,cnl-phone-ask')->name('phone-step.ask');
+    Route::post('/{link}', [$pst, 'enter'])->where('link', '[A-Za-z0-9]{48}')->middleware('throttle:20,1,cnl-phone-enter')->name('phone-step.enter');
 });
 // Lane connections-scopes (W-0509): every outside service with its owner, scopes, uses and last use; stop has no throttle (escape hatch).
 Route::middleware('auth')->prefix('connections')->group(function () {

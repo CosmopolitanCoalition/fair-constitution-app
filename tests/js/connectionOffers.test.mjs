@@ -75,7 +75,7 @@ test('every state has a word and a chip, and every group and every word for late
     for (const state of Object.keys(STATE_CHIPS)) assert.ok(WORDS['state_' + state], state);
     for (const g of ['accounts', 'assistant', 'messages', 'social', 'home', 'money', 'web']) assert.ok(WORDS['group_' + g], g);
     for (const when of WHENS.filter((x) => x !== 'date')) assert.ok(WORDS['when_' + when], when);
-    for (const state of ['open', 'done', 'used', 'over', 'left']) assert.ok(WORDS['ps_' + state + '_title'] && WORDS['ps_' + state + '_body'], 'the phone page: ' + state);
+    for (const state of ['ask', 'open', 'done', 'used', 'over', 'left']) assert.ok(WORDS['ps_' + state + '_title'] && WORDS['ps_' + state + '_body'], 'the phone page: ' + state);
     // The groups of the server and of the word list are the same.
     const php = read('app/Services/Integrations/ConnectionList.php');
     const groups = php.match(/public const GROUPS = \[([^\]]+)\]/)[1].match(/'([a-z]+)'/g).map((x) => x.slice(1, -1));
@@ -113,9 +113,9 @@ const GLOBALS = {
     clearInterval: (id) => { ticks[id - 1] = null; },
     URLSearchParams, structuredClone, TextEncoder,
 };
-async function mounted(list, props = {}) {
+async function mounted(list, props = {}, globals = {}) {
     const b = box(list);
-    const loader = createLoader({ stubs: { '@/lib/csrf': { csrfFetch: b.csrfFetch } }, globals: GLOBALS });
+    const loader = createLoader({ stubs: { '@/lib/csrf': { csrfFetch: b.csrfFetch } }, globals: { ...GLOBALS, ...globals } });
     const Offers = await loader.load('resources/js/Components/Connect/ConnectionOffers.vue');
     const m = mount(Offers, { list, owners: [list.owner], ...props });
     await settle();
@@ -200,6 +200,19 @@ test('the code for the phone shows, and the screen goes on by itself when the co
     m.unmount();
 });
 
+test('after an answer the keyboard goes on at the same connection', async () => {
+    const focused = [];
+    const body = {};
+    const at = (id) => ({ focus: () => focused.push(id), querySelector: () => ({ focus: () => focused.push(id + ' first') }) });
+    const { m } = await mounted(LIST(), {}, { document: { ...GLOBALS.document, body, activeElement: body, getElementById: at } });
+    await press(label(m, 'Do not offer GOOGLE'));
+    assert.equal(focused.at(-1), 'cnl-item-google first', 'the No button is gone: the first control of the connection');
+    await press(label(m, 'Remind me later about MICROSOFT') || label(m, 'Change the time of the reminder about TELEGRAM'));
+    await press(m.find((n) => n.tag === 'button' && n.children[0]?.text === WORDS.cancel)[0]);
+    assert.equal(focused.at(-1), 'cnl-lt-telegram', 'the button that opened the question');
+    m.unmount();
+});
+
 test('a code that is too old offers a new one', async () => {
     const { m, b } = await mounted(LIST());
     await press(label(m, 'Connect GOOGLE on my phone'));
@@ -235,6 +248,6 @@ test('the first start and the place in Settings draw the same list; no raw text 
     for (const k of parts.list.matchAll(/w\('([a-z_]+)'[,)]/g)) assert.ok(WORDS[k[1]] !== undefined, 'the list uses c_connlist.' + k[1]);
     // Every word of the list is used: by its key, or by a key built from a state, a group or a word for later.
     const all = Object.values(parts).join('\n') + read('resources/js/registry/surfaces.js') + read('resources/js/registry/pageLearn.js');
-    const built = /^(group_(accounts|assistant|messages|social|home|money|web)|state_(connected|later|no)|when_(tonight|tomorrow|weekend|week)|ps_(open|done|used|over|left)_(title|body))$/;
+    const built = /^(group_(accounts|assistant|messages|social|home|money|web)|state_(connected|later|no)|when_(tonight|tomorrow|weekend|week)|ps_(ask|open|done|used|over|left)_(title|body))$/;
     assert.deepEqual(Object.keys(WORDS).filter((k) => !built.test(k) && !all.includes("'" + k + "'") && !all.includes('c_connlist.' + k)), []);
 });

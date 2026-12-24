@@ -26,7 +26,7 @@ class KeepPhoneStep
         }
         if ((int) $step['until'] < now()->getTimestamp() || $request->user() === null) {
             app(PhoneSteps::class)->close((string) $step['id'], (string) ($request->user()?->id ?? ''));
-            Auth::guard('web')->logout();
+            Auth::guard('web')->logoutCurrentDevice(); // the person stays signed in on the other devices
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 

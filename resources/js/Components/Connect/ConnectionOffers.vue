@@ -86,12 +86,27 @@ async function load(next = owner.value) {
     if (j) took(j)
 }
 
+/* The button a person pressed can leave the page with its answer. Then the keyboard and the screen reader go on at the
+ * same connection: its button, else its first control, else its group. A person who is elsewhere by now is not moved. */
+async function keepPlace(id, button = '') {
+    const group = (list.value?.groups || []).find((g) => g.items.some((i) => i.id === id))?.id
+    await nextTick()
+    try {
+        const at = document.activeElement
+        if (at && at !== document.body) return
+        const row = document.getElementById('cnl-item-' + id)
+        ;((button && document.getElementById(button + id)) || row?.querySelector('a, button') || document.getElementById('cnl-group-' + group))?.focus()
+    } catch { /* no page: nothing to focus */ }
+}
+
 async function choose(item, body) {
     const j = await call('/connections/offer/' + item.id, 'PUT', { ...body, ...ownerQuery(owner.value) })
     if (!j) return
     took(j)
     laterFor.value = ''
+    keepPlace(item.id, body.choice === 'later' ? 'cnl-lt-' : '')
 }
+const laterClose = (item) => { laterFor.value = ''; keepPlace(item.id, 'cnl-lt-') }
 
 async function askLater(item) {
     laterFor.value = laterFor.value === item.id ? '' : item.id
@@ -109,7 +124,7 @@ async function phoneOpen(item) {
     const j = await call('/connections/phone', 'POST', { service: item.id, ...ownerQuery(owner.value) })
     if (!j?.url) return
     phoneFor.value = item.id
-    phone.value = { ...j, name: item.name, opened: false, expired: false }
+    phone.value = { ...j, service: item.id, name: item.name, opened: false, expired: false }
     timer = setInterval(phoneAsk, PHONE_POLL_SECONDS * 1000)
 }
 async function phoneAsk() {
@@ -118,7 +133,8 @@ async function phoneAsk() {
     let state = null
     try {
         const r = await csrfFetch('/connections/phone/' + step.id)
-        state = r.ok ? await r.json() : null
+        // A step the box does not know any more is over.
+        state = r.ok ? await r.json() : r.status === 404 ? { opened: false, connected: false, expired: true } : null
     } catch { /* the box did not answer: ask again at the next turn */ }
     if (!state || phone.value?.id !== step.id) return
     const next = phoneNext(state)
@@ -127,6 +143,7 @@ async function phoneAsk() {
         phoneStop()
         await load()
         said.value = w('phone_done', { name })
+        keepPlace(step.service)
     } else {
         phone.value = { ...step, opened: !!state.opened, expired: next === 'expired' }
         if (next === 'expired') clearInterval(timer)
@@ -178,12 +195,12 @@ const pickOwner = (e) => {
             <p v-if="!list.groups.length" class="cnl-msg">{{ w('empty') }}</p>
 
             <details v-for="(g, gi) in list.groups" :key="owner.id + g.id" class="cnl-group" :open="opened[g.id] ?? opensAtStart(g, gi)" :data-group="g.id" @toggle="opened[g.id] = $event.target.open">
-                <summary class="cnl-group-head">
+                <summary :id="'cnl-group-' + g.id" class="cnl-group-head">
                     <span class="cnl-group-t">{{ w('group_' + g.id) }}</span>
                     <span class="cnl-group-n">{{ w('group_count', groupCounts(g)) }}</span>
                 </summary>
                 <ul class="cnl-items">
-                    <li v-for="item in shownItems(g, !!whole[g.id])" :key="item.id" class="cnl-item" :data-service="item.id" :data-state="item.state">
+                    <li v-for="item in shownItems(g, !!whole[g.id])" :id="'cnl-item-' + item.id" :key="item.id" class="cnl-item" :data-service="item.id" :data-state="item.state">
                         <div class="cnl-row">
                             <div class="cnl-tx">
                                 <span class="cnl-name">{{ item.name }}</span>
@@ -200,8 +217,8 @@ const pickOwner = (e) => {
                                 </template>
                                 <template v-else>
                                     <a v-if="href(item)" :class="btn('primary')" :href="href(item)" :aria-label="w('now_for', { name: item.name })">{{ w('now') }}</a>
-                                    <button type="button" :class="btn()" :disabled="busy" :aria-expanded="phoneFor === item.id" :aria-label="w('phone_for', { name: item.name })" @click="phoneFor === item.id ? phoneClose() : phoneOpen(item)">{{ w('phone') }}</button>
-                                    <button type="button" :class="btn()" :disabled="busy" :aria-expanded="laterFor === item.id" :aria-controls="'cnl-later-' + item.id" :aria-label="w(item.state === 'later' ? 'time_for' : 'later_for', { name: item.name })" @click="askLater(item)">{{ w(item.state === 'later' ? 'change_time' : 'later') }}</button>
+                                    <button :id="'cnl-ph-' + item.id" type="button" :class="btn()" :disabled="busy" :aria-expanded="phoneFor === item.id" :aria-label="w('phone_for', { name: item.name })" @click="phoneFor === item.id ? phoneClose() : phoneOpen(item)">{{ w('phone') }}</button>
+                                    <button :id="'cnl-lt-' + item.id" type="button" :class="btn()" :disabled="busy" :aria-expanded="laterFor === item.id" :aria-controls="'cnl-later-' + item.id" :aria-label="w(item.state === 'later' ? 'time_for' : 'later_for', { name: item.name })" @click="askLater(item)">{{ w(item.state === 'later' ? 'change_time' : 'later') }}</button>
                                     <button v-if="item.state === 'later'" type="button" :class="btn('ghost')" :disabled="busy" :aria-label="w('again_for', { name: item.name })" @click="choose(item, { choice: 'clear' })">{{ w('again') }}</button>
                                     <button type="button" :class="btn('ghost')" :disabled="busy" :aria-label="w('no_for', { name: item.name })" @click="choose(item, { choice: 'no' })">{{ w('no') }}</button>
                                 </template>
@@ -219,7 +236,7 @@ const pickOwner = (e) => {
                                 <button type="button" :class="btn()" :disabled="busy || !day" @click="pickWhen(item, 'date')">{{ w('date_set') }}</button>
                             </div>
                             <p class="cnl-does">{{ w('later_note') }}</p>
-                            <div class="cnl-acts"><button type="button" :class="btn('ghost')" @click="laterFor = ''">{{ w('cancel') }}</button></div>
+                            <div class="cnl-acts"><button type="button" :class="btn('ghost')" @click="laterClose(item)">{{ w('cancel') }}</button></div>
                         </fieldset>
 
                         <section v-if="phoneFor === item.id && phone" class="cnl-panel" :aria-label="w('phone_title', { name: item.name })">
@@ -233,7 +250,7 @@ const pickOwner = (e) => {
                             <p v-else role="status">{{ w('phone_expired') }}</p>
                             <div class="cnl-acts">
                                 <button v-if="phone.expired" type="button" :class="btn('primary')" :disabled="busy" @click="phoneOpen(item)">{{ w('phone_new') }}</button>
-                                <button type="button" :class="btn('ghost')" @click="phoneClose()">{{ w('phone_close') }}</button>
+                                <button type="button" :class="btn('ghost')" @click="phoneClose(); keepPlace(item.id, 'cnl-ph-')">{{ w('phone_close') }}</button>
                             </div>
                         </section>
                     </li>
@@ -251,7 +268,8 @@ const pickOwner = (e) => {
 <style scoped>
 .cnl { display: grid; gap: var(--space-3); }
 .cnl-msg { margin: 0; color: var(--gov-fg-muted); }
-.cnl-msg:empty { display: none; }
+/* An empty message stays in the page: a screen reader says a change only of a part it already knows. */
+.cnl-msg:empty { block-size: 0; }
 .cnl-msg--bad { color: var(--status-danger-fg, var(--gov-fg)); font-weight: 600; }
 .cnl-sum { margin: 0; color: var(--gov-fg-muted); }
 .cnl-owner { display: grid; gap: var(--space-1); max-inline-size: 28rem; font-weight: 600; }
