@@ -37,9 +37,12 @@ branch. The verbs are the tree verbs with the id of the change request. They pri
   box_admin.py lab work-agent <id> --seconds N --bytes M    the coding agent works there (request on stdin)
   box_admin.py lab work-review <id> --seconds N --bytes M   an agent reads the change there; what it edits is put back
   box_admin.py lab work-progress <id>             the last lines the agent printed, and is it still running
+  box_admin.py lab work-stop <id>                 end the agent run of this change request now
   box_admin.py lab work-join <id> --hash <sha256> deploy the approved change (the diff on stdin), backup first
   box_admin.py lab work-close <id>                remove that working copy and its branch
   A joined change is undone with tree-rollback <id>.
+  The agent of a change request runs only in a contained place (the bubblewrap program). A box without it
+  refuses the run. The owner can allow a run that is not contained with "contain": false in lab.json.
 
 The agent program of the assistant (lane wb-agent). The device service (device-control/host_agent.py)
 runs it for the node's turns, in this account, with the owner's own sign-in to it.
@@ -55,12 +58,14 @@ Limit, stated plainly: a program already running as this user can get around any
 The checks stop mistakes, and stop an assistant that is only given this command. They are not a sandbox.
 Based on the admin mode and the lab of the Voyager assistant.
 """
+import base64
 import difflib
 import hashlib
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -307,6 +312,20 @@ TREE_NEVER = (
 WORK_BRANCH = re.compile(r"^change/[a-z0-9][a-z0-9-]{0,39}/[0-9a-f]{8}$")
 WORK = None   # the id of the change request a work verb acts on; None for the one working copy of the lab
 PROGRESS_B = 4000
+STREAM_B = 32 * 1024 * 1024   # the most an agent may print when it reports its work as one JSON event on each line
+PACKAGES = ("vendor", "node_modules")
+# What a coding agent program needs in its home folder: its own files to run (read only), and its own sign-in
+# and session files (it writes them). Every other part of the home folder is hidden from it.
+AGENT_PROGRAMS = (".local/bin", ".local/lib", ".local/share/claude", ".nvm", ".npm-global", ".volta", ".bun", ".cargo/bin")
+AGENT_HOMES = (".claude", ".codex")
+# Files in those folders that name commands the program runs. The agent may not write them: a line there would
+# run later outside the contained place. "" is a folder, any other value is the text of a new empty file.
+AGENT_FIXED = {".claude": {"settings.json": "{}", "CLAUDE.md": "\n", "hooks": "", "commands": "", "agents": "", "skills": "", "plugins": ""},
+               ".codex": {"config.toml": "\n", "AGENTS.md": "\n", "hooks": "", "skills": ""}}
+# Earlier work of the owner in those folders: the talks with the program can hold secrets. The agent finds them empty.
+AGENT_PAST = {".claude": ("projects", "file-history", "shell-snapshots", "history.jsonl"), ".codex": ("sessions", "history.jsonl")}
+# The folders of the box that are empty in the contained place. /run holds the docker socket and the session of the account.
+HIDDEN = ("/run", "/home", "/root", "/srv", "/mnt", "/media", "/var/tmp", "/var/backups")
 TREE_TEST = re.compile(r"^tests/[A-Za-z0-9_/]+Test\.php$")
 CHANGE_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -321,6 +340,11 @@ def tree_dir():
 def work_out():
     """The file that holds what the agent of this change request printed. The page reads its end while the agent works."""
     return os.path.join(STATE, "work", WORK + ".out")
+
+
+def work_pid():
+    """The file that holds the process number of the agent that works on this change request now."""
+    return os.path.join(STATE, "work", WORK + ".pid")
 
 
 def applied_dir():
@@ -484,7 +508,13 @@ def tree_open(branch=None, patch=None):
     if err:
         return emit(ok=False, error=err)
     # The checks need the installed packages. They are linked, never copied, and never part of a change.
-    if os.path.isdir(os.path.join(REPO, "vendor")) and not os.path.exists(os.path.join(tree, "vendor")):
+    # W-1111: a change request gets an empty folder in place of the link. The contained place puts the packages
+    # there. Behind a link, PHP would load the classes of the live code, and the tests would not test the change.
+    if WORK:
+        for d in PACKAGES:
+            if os.path.isdir(os.path.join(REPO, d)) and not os.path.lexists(os.path.join(tree, d)):
+                os.makedirs(os.path.join(tree, d))
+    elif os.path.isdir(os.path.join(REPO, "vendor")) and not os.path.exists(os.path.join(tree, "vendor")):
         try:
             os.symlink(os.path.join(REPO, "vendor"), os.path.join(tree, "vendor"))
         except OSError:
@@ -587,14 +617,21 @@ def tree_check(tests):
                 checks.append(php_text_check(name, read(full)))
             else:
                 checks.append({"name": name, "ok": None, "output": "Not run: there is no php program on this box."})
+    prefix = test_place(tree) if WORK and tests else None
     for t in tests:
         name = "test " + t
         if not os.path.isfile(os.path.join(tree, t)):
             checks.append({"name": name, "ok": False, "output": "This test file is not in the working copy."})
+        elif WORK:
+            # W-1111: a test is code of the change, and nobody has approved it yet. It runs in a closed place or not at all.
+            checks.append(check_one(name, prefix + ["vendor/bin/phpunit", "--no-progress", t], tree, CHECK_S) if prefix else
+                          {"name": name, "ok": None, "output": "Not run: this box has no closed place to run the tests of a change."})
         elif not has_php:
             checks.append({"name": name, "ok": None, "output": "Not run: there is no php program on this box."})
         else:
             checks.append(check_one(name, php() + ["vendor/bin/phpunit", t], tree, CHECK_S))
+    if prefix:
+        put_back(tree)   # the tests may have written files; the change stays as it was read
     ok = all(c["ok"] is not False for c in checks)
     record(kind="lab-tree", result="checked: " + ("passed" if ok else "failed"), hash=sha(text))
     return emit(ok=ok, checks=checks, hash=sha(text))
@@ -628,36 +665,197 @@ def agent_set(argv):
     return 0
 
 
-def contained(argv, tree, read_only=False):
-    """W-1111: the command that runs the agent in a contained place, or the plain command when this box has no
-    bubblewrap program. In the contained place every file of the box is read-only, the agent writes only in its
-    working copy and in the folders that hold its own sign-in, and the secrets of the node are not there: the
-    .env files and the storage folder of the live code, the state folder of this program, and the ssh and gpg keys
-    of the account. The network stays, because the agent talks to its own service. Returns (argv, True or False)."""
-    if lab_settings().get("contain") is False or not shutil.which("bwrap"):
+def put_back(tree):
+    """W-1111: the working copy is as tree_diff staged it: edits after that are undone and new files removed."""
+    git(["checkout-index", "-a", "-f"], tree)
+    git(["clean", "-fdq", "-e", "vendor", "-e", "node_modules"], tree)
+
+
+def test_place(tree):
+    """W-1111: the start of the command that runs php on the tests of a change in a closed place, or None. The place
+    is a throwaway container of the image the app runs on: no network, no environment file, no storage of the live code,
+    no docker socket. It sees the working copy and the installed packages. A box where PHP is installed uses bubblewrap."""
+    exe = app_exec()
+    if os.path.basename(exe[0]).startswith("docker") and shutil.which(exe[0]) and "exec" in exe:
+        image, packages = app_container(exe)
+        if image and packages:
+            return container_argv(exe[0], image, tree, packages)
+    if shutil.which(php()[0]) and shutil.which("bwrap") and os.path.isdir(os.path.join(REPO, "vendor")):
+        return contained(php(), tree, network=False)[0] + ["-d", "memory_limit=2G"]
+    return None
+
+
+def app_container(exe):
+    """(the image the app runs on, where its installed packages are): a volume of docker or a folder. (None, None) when the app does not run."""
+    def said(args):
+        try:
+            return subprocess.run(args, cwd=REPO, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+    at = exe.index("exec")
+    name = said(exe[:at] + ["ps", "-q", exe[-1]]).split() if "compose" in exe[:at] else [exe[-1]]
+    try:
+        d = json.loads(said([exe[0], "inspect", name[0]]))[0] if name else {}
+        image, mounts = d.get("Image") or "", d.get("Mounts") or []
+    except (ValueError, IndexError, AttributeError):
+        return None, None
+    if not re.match(r"^(sha256:)?[0-9a-f]{12,64}$", image):
+        return None, None
+    for m in mounts:
+        if str(m.get("Destination", "")).endswith("/vendor"):
+            return image, m.get("Name") if m.get("Type") == "volume" else m.get("Source")
+    folder = os.path.join(REPO, "vendor")
+    return image, folder if os.path.isfile(os.path.join(folder, "autoload.php")) else None
+
+
+def container_argv(docker, image, tree, packages):
+    w = [docker, "run", "--rm", "-i", "--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "512", "--memory", "3g",
+         "--entrypoint", "php", "-w", "/work", "-e", "HOME=/tmp", "-e", "APP_ENV=testing",
+         "-e", "APP_KEY=base64:" + base64.b64encode(b"a key for tests, it opens nothing"[:32]).decode()]
+    if hasattr(os, "getuid"):
+        w += ["--user", "%d:%d" % (os.getuid(), os.getgid())]
+    w += ["-v", tree + ":/work", "-v", packages + ":/work/vendor:ro"]
+    return w + [image, "-d", "memory_limit=2G"]
+
+
+def contained(argv, tree, read_only=False, home=None, network=True):
+    """W-1111: the command that runs a program in a contained place, or the plain command when this box has no
+    bubblewrap program. In the contained place the system is read-only and the home folder, the live code, the data
+    folders and the sockets of the box are not there: no environment file, no key, no docker socket. The program
+    writes in its working copy and in the folder of its own sign-in. "home" is an empty folder that takes the place
+    of the home folder. The network stays for an agent, because it talks to its own service. Returns (argv, True or False)."""
+    if not shutil.which("bwrap"):
         return argv, False
-    w = ["bwrap", "--die-with-parent", "--unshare-pid", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]
-    for d in (".claude", ".config", ".cache", ".local/share", ".codex", ".npm"):
-        full = os.path.join(HOME, d)
-        if os.path.isdir(full):
-            w += ["--bind", full, full]
-    for f in (".claude.json",):
-        full = os.path.join(HOME, f)
-        if os.path.isfile(full):
-            w += ["--bind", full, full]
-    # After the folders the agent may write: what it may not read. The working copy is bound again after the state folder is hidden.
-    w += ["--tmpfs", STATE, "--ro-bind" if read_only else "--bind", tree, tree]
-    for d in (os.path.join(HOME, ".ssh"), os.path.join(HOME, ".gnupg"), os.path.join(REPO, "storage"),
-              os.path.join(HOME, ".config", "statecraft-device"), os.path.join(HOME, ".config", "statecraft-voice")):
+    w = ["bwrap", "--die-with-parent", "--new-session", "--unshare-pid", "--unshare-ipc", "--unshare-uts"] + ([] if network else ["--unshare-net"])
+    w += ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]
+    for d in HIDDEN:
         if os.path.isdir(d):
             w += ["--tmpfs", d]
+    names = os.path.realpath("/etc/resolv.conf")
+    if names.startswith("/run/") and os.path.isfile(names):
+        w += ["--ro-bind", names, names]
+    empty = os.path.join(STATE, "empty")
+    os.makedirs(STATE, mode=0o700, exist_ok=True)
+    open(empty, "w").close()
+    w += ["--bind", home, HOME] if home else ["--tmpfs", HOME]
+    if home:
+        for d in AGENT_PROGRAMS:
+            full = os.path.join(HOME, *d.split("/"))
+            if os.path.isdir(full):
+                w += ["--ro-bind", full, full]
+        for d in AGENT_HOMES + tuple(agent_homes()):
+            full = os.path.join(HOME, *d.split("/"))
+            if not os.path.isdir(full):
+                continue
+            w += ["--bind", full, full]
+            for name, text in sorted(AGENT_FIXED.get(d, {}).items()):
+                part = os.path.join(full, name)
+                if not os.path.lexists(part):
+                    if text:
+                        with open(part, "w", encoding="utf-8") as f:
+                            f.write(text)
+                    else:
+                        os.makedirs(part)
+                w += ["--ro-bind", part, part]
+            for name in AGENT_PAST.get(d, ()):
+                part = os.path.join(full, name)
+                w += ["--tmpfs", part] if os.path.isdir(part) else ["--ro-bind", empty, part] if os.path.isfile(part) else []
+    program = shutil.which(argv[0])
+    for p in sorted({os.path.abspath(program), os.path.realpath(program)}) if program else []:
+        # A program that stands in a hidden folder is put back alone.
+        if any(p.startswith(d.rstrip("/") + "/") for d in HIDDEN + (HOME.replace(os.sep, "/"),)) and not any(p.startswith(os.path.join(HOME, *d.split("/")) + os.sep) for d in AGENT_PROGRAMS):
+            w += ["--ro-bind", p, p]
+    # The live code is hidden too. Git needs its history, and the checks need the installed packages.
+    w += ["--tmpfs", REPO]
+    for d in (".git",) + PACKAGES:
+        if os.path.exists(os.path.join(REPO, d)):
+            w += ["--ro-bind", os.path.join(REPO, d), os.path.join(REPO, d)]
     try:
-        names = sorted(n for n in os.listdir(REPO) if n.startswith(".env") and os.path.isfile(os.path.join(REPO, n)))
+        if re.search(r"(?i)://[^/\s]+@|extraheader|password|token", read(os.path.join(REPO, ".git", "config"))):
+            w += ["--ro-bind", empty, os.path.join(REPO, ".git", "config")]
     except OSError:
-        names = []
-    for n in names:
-        w += ["--ro-bind", "/dev/null", os.path.join(REPO, n)]
-    return w + ["--chdir", tree, "--"] + argv, True
+        pass
+    # The state folder of this program is hidden, and after that the working copy is put back. Its .git file says which
+    # repository it is: a program that could write it could make git run a command outside the contained place.
+    w += ["--tmpfs", STATE, "--ro-bind" if read_only else "--bind", tree, tree]
+    if not read_only:
+        w += ["--ro-bind", os.path.join(tree, ".git"), os.path.join(tree, ".git")]
+    for d in PACKAGES:
+        if os.path.isdir(os.path.join(REPO, d)) and os.path.isdir(os.path.join(tree, d)) and not os.path.islink(os.path.join(tree, d)):
+            w += ["--ro-bind", os.path.join(REPO, d), os.path.join(tree, d)]
+    return w + ["--setenv", "TMPDIR", "/tmp", "--chdir", tree, "--"] + argv, True
+
+
+def agent_homes():
+    """More folders of the home folder that the agent program of this box needs: "agent_homes" in lab.json. Never a key folder."""
+    v = lab_settings().get("agent_homes")
+    return [d for d in v if isinstance(d, str) and re.match(r"^\.[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$", d) and ".." not in d.split("/") and "//" not in d
+            and d.split("/")[0] not in (".ssh", ".gnupg", ".config", ".local") + AGENT_HOMES] if isinstance(v, list) else []
+
+
+def may_run_open():
+    """True when the owner allowed, at the box, an agent run that is not contained."""
+    return lab_settings().get("contain") is False
+
+
+def agent_flags(argv, review):
+    """W-1111: Claude Code with no person at the keyboard. It reports each step as one line of JSON, so that the page
+    can show its work, and it gets the tools it needs. A flag the owner set at the box stays as it is."""
+    name = os.path.splitext(os.path.basename(argv[0]))[0]
+    if name != "claude":
+        return argv
+    out = list(argv)
+    if "-p" not in out and "--print" not in out:
+        out.append("-p")
+    if "--output-format" not in out:
+        out += ["--output-format", "stream-json", "--verbose"]
+    if "--allowedTools" not in out and "--dangerously-skip-permissions" not in out:
+        out += ["--allowedTools", "Read,Glob,Grep,Bash(git diff:*),Bash(git status:*),Bash(git log:*)" + ("" if review else ",Edit,MultiEdit,Write")]
+    return out
+
+
+def agent_words(raw, live=False):
+    """The words in what an agent printed. An agent that reports its work as one JSON event on each line (Claude Code,
+    stream-json) gives its texts and, for the live view, the name of each step. Any other output is given back as it is."""
+    texts, result, found = [], None, False
+    for line in raw.splitlines():
+        if line.startswith("{"):
+            try:
+                d = json.loads(line)
+            except ValueError:
+                if '"type"' in line[:200]:
+                    continue   # an event that is still being written, or was cut
+                d = None
+            if isinstance(d, dict) and isinstance(d.get("type"), str):
+                found = True
+                if d["type"] == "result" and isinstance(d.get("result"), str):
+                    result = d["result"]
+                message = d.get("message") if d["type"] == "assistant" else None
+                parts = message.get("content") if isinstance(message, dict) else None
+                for c in parts if isinstance(parts, list) else []:
+                    if isinstance(c, dict) and c.get("type") == "text" and isinstance(c.get("text"), str):
+                        texts.append(c["text"])
+                    elif live and isinstance(c, dict) and c.get("type") == "tool_use":
+                        given = c.get("input") if isinstance(c.get("input"), dict) else {}
+                        what = next((given[k] for k in ("file_path", "path", "pattern", "command") if isinstance(given.get(k), str)), "")
+                        texts.append(("%s %s" % (str(c.get("name", ""))[:40], what.replace(tree_dir(), "").lstrip("/\\").replace("\n", " ")[:160])).strip())
+                continue
+        texts.append(line)
+    if not found:
+        return raw
+    if live or result is None:
+        return "\n".join(texts)
+    # The last message is the summary. The request lines of the earlier messages count too.
+    asked = [t for text in texts for t in text.splitlines() if t.strip().startswith("@@") and t not in result.splitlines()]
+    return "\n".join([result] + asked)
+
+
+def end_group(p):
+    """Ends the agent and every program it started."""
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (AttributeError, OSError):
+        p.kill()
 
 
 def tree_agent(seconds, nbytes, review=False):
@@ -669,6 +867,8 @@ def tree_agent(seconds, nbytes, review=False):
     tree = tree_dir()
     if not os.path.exists(os.path.join(tree, ".git")):
         return emit(ok=False, reason="no-tree", error="There is no working copy. Open one first.")
+    if WORK and not shutil.which("bwrap") and not may_run_open():
+        return emit(ok=False, reason="not-contained", error="This box cannot close the agent in. Install the bubblewrap program on the box.")
     seconds = max(AGENT_MIN_S, min(int(seconds), AGENT_MAX_S))
     nbytes = max(AGENT_MIN_B, min(int(nbytes), AGENT_MAX_B))
     request = sys.stdin.read(REQUEST_MAX)
@@ -682,13 +882,29 @@ def tree_agent(seconds, nbytes, review=False):
         if a.returncode:
             return emit(ok=False, reason="no-tree", error="git add failed: " + a.stderr.strip()[:300])
     out_path = work_out() if WORK else os.path.join(STATE, "agent-out-%d" % os.getpid())
-    run_argv, kept = contained(argv, tree, review) if WORK else (argv, False)
-    start, timed_out, cut = time.time(), False, False
+    run_argv, kept, home, raw_max = argv, False, None, nbytes
+    if WORK:
+        run_argv = agent_flags(argv, review)
+        raw_max = STREAM_B if "stream-json" in run_argv else nbytes
+        if not may_run_open():
+            # The program finds a home folder of its own, with a copy of its settings file. The copy goes away after the run.
+            home = os.path.join(STATE, "work", WORK + ".home")
+            shutil.rmtree(home, ignore_errors=True)
+            os.makedirs(home, mode=0o700)
+            if os.path.isfile(os.path.join(HOME, ".claude.json")):
+                shutil.copyfile(os.path.join(HOME, ".claude.json"), os.path.join(home, ".claude.json"))
+            run_argv, kept = contained(run_argv, tree, review, home)
+    start, timed_out, cut, p = time.time(), False, False, None
     with open(out_path, "wb") as out:
         try:
-            p = subprocess.Popen(run_argv, cwd=tree, stdin=subprocess.PIPE, stdout=out, stderr=subprocess.DEVNULL, env=env)
+            p = subprocess.Popen(run_argv, cwd=tree, stdin=subprocess.PIPE, stdout=out, stderr=subprocess.DEVNULL, env=env, start_new_session=True)
         except OSError as e:
+            if home:
+                shutil.rmtree(home, ignore_errors=True)
             return emit(ok=False, reason="did-not-start", error=str(e)[:300])
+        if WORK:
+            with open(work_pid(), "w", encoding="utf-8") as f:
+                f.write(str(p.pid))
         try:
             p.stdin.write(request.encode("utf-8"))
             p.stdin.close()
@@ -697,25 +913,34 @@ def tree_agent(seconds, nbytes, review=False):
         while p.poll() is None:
             if time.time() - start > seconds:
                 timed_out = True
-                p.kill()
+                end_group(p)
                 break
-            if os.path.getsize(out_path) > nbytes:
+            if os.path.getsize(out_path) > raw_max:
                 cut = True
-                p.kill()
+                end_group(p)
                 break
             time.sleep(0.2)
         p.wait()
     size = os.path.getsize(out_path)
     with open(out_path, "rb") as f:
-        data = f.read(nbytes)
+        text = f.read(raw_max).decode("utf-8", errors="replace")
+    cut = cut or size > raw_max
+    if WORK:
+        text = agent_words(text)
+        cut = cut or len(text) > nbytes
+        text = text[:nbytes]
+        try:
+            os.unlink(work_pid())
+        except OSError:
+            pass
+        if home:
+            shutil.rmtree(home, ignore_errors=True)
     if not WORK:
         os.unlink(out_path)
     if review:
-        git(["checkout-index", "-a", "-f"], tree)
-        git(["clean", "-fdq", "-e", "vendor", "-e", "node_modules"], tree)
-    cut = cut or size > nbytes
+        put_back(tree)
     record(kind="lab-agent", result="exit %s" % p.returncode, timed_out=timed_out, cut=cut, work=WORK, review=review, contained=kept)
-    return emit(ok=True, output=scrub(data.decode("utf-8", errors="replace")), timed_out=timed_out, cut=cut,
+    return emit(ok=True, output=scrub(text), timed_out=timed_out, cut=cut,
                 exit=p.returncode, seconds=int(time.time() - start), contained=kept)
 
 
@@ -727,7 +952,8 @@ def work_status():
     except OSError:
         open_ids = []
     return emit(ok=True, agent=argv is not None, agent_program=os.path.basename(argv[0]) if argv else None,
-                php=shutil.which(php()[0]) is not None, contained=contained(["true"], REPO)[1], open=open_ids[:200],
+                php=shutil.which(php()[0]) is not None, contained=shutil.which("bwrap") is not None and not may_run_open(),
+                runs=shutil.which("bwrap") is not None or may_run_open(), open=open_ids[:200],
                 base=git(["rev-parse", "HEAD"], REPO).stdout.strip() or None)
 
 
@@ -736,15 +962,32 @@ def work_progress():
     try:
         size = os.path.getsize(work_out())
         with open(work_out(), "rb") as f:
-            f.seek(max(0, size - PROGRESS_B))
-            data = f.read(PROGRESS_B)
+            back = PROGRESS_B * 128   # one event line can be long, so more is read than is shown
+            f.seek(max(0, size - back))
+            data = f.read(back)
         age = time.time() - os.path.getmtime(work_out())
     except OSError:
         return emit(ok=True, text="", bytes=0, quiet_seconds=None)
-    text = scrub(data.decode("utf-8", errors="replace"))
-    if size > PROGRESS_B and "\n" in text:
+    text = data.decode("utf-8", errors="replace")
+    if size > back and "\n" in text:
         text = text.split("\n", 1)[1]
+    text = scrub(agent_words(text, live=True))
+    if len(text) > PROGRESS_B:
+        text = text[-PROGRESS_B:].split("\n", 1)[-1]
     return emit(ok=True, text=text, bytes=size, quiet_seconds=int(age))
+
+
+def work_stop():
+    """W-1111: ends the agent run of this change request. The run then answers that the program ended with an error."""
+    try:
+        pid = int(read(work_pid()))
+        # The number is used only while it is still the agent this program started: the first of its own group.
+        if pid > 1 and os.getpgid(pid) == pid:
+            os.killpg(pid, signal.SIGKILL)
+    except (AttributeError, OSError, ValueError):
+        return emit(ok=True, stopped=False)
+    record(kind="lab-agent", result="stopped", work=WORK)
+    return emit(ok=True, stopped=True)
 
 
 def work_close():
@@ -757,10 +1000,12 @@ def work_close():
     git(["worktree", "prune"], REPO)
     if WORK_BRANCH.match(branch):
         git(["branch", "-D", branch], REPO)
-    try:
-        os.unlink(work_out())
-    except OSError:
-        pass
+    shutil.rmtree(os.path.join(STATE, "work", WORK + ".home"), ignore_errors=True)
+    for f in (work_out(), work_pid()):
+        try:
+            os.unlink(f)
+        except OSError:
+            pass
     record(kind="lab-tree", result="closed", work=WORK)
     return emit(ok=True)
 
@@ -1026,6 +1271,8 @@ def main(argv):
                 return tree_agent(int(rest[1]), int(rest[3]), verb == "work-review")
             if verb == "work-progress" and not rest:
                 return work_progress()
+            if verb == "work-stop" and not rest:
+                return work_stop()
             if verb == "work-join" and len(rest) == 2 and rest[0] == "--hash":
                 return tree_apply(argv[2], rest[1])
             if verb == "work-close" and not rest:

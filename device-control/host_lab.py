@@ -29,7 +29,7 @@ change request, named by its id. A step that changes the live code (tree-apply, 
 holds the one lock of the lab, as before, and no working copy is opened or checked while it runs. The
 other work verbs hold only their own change request, so two agents work at the same time in two working
 copies, and a second step on the same change request gets "busy".
-work-status and work-progress change nothing and always answer.
+work-status and work-progress change nothing and always answer. work-stop always runs too, because it ends a run.
 """
 import json
 import os
@@ -46,9 +46,9 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 TEST_FILE = re.compile(r"^tests/[A-Za-z0-9_/]+Test\.php$")
 DIGITS = re.compile(r"^[0-9]{1,7}$")
 
-VERBS = ("tree-status", "tree-open", "tree-diff", "tree-check", "tree-agent", "tree-apply", "tree-rollback", "work-status", "work-open", "work-take", "work-diff", "work-check", "work-agent", "work-review", "work-progress", "work-join", "work-close")
+VERBS = ("tree-status", "tree-open", "tree-diff", "tree-check", "tree-agent", "tree-apply", "tree-rollback", "work-status", "work-open", "work-take", "work-diff", "work-check", "work-agent", "work-review", "work-progress", "work-stop", "work-join", "work-close")
 BRANCH = re.compile(r"^change/[a-z0-9][a-z0-9-]{0,39}/[0-9a-f]{8}$")
-READS = ("tree-status", "work-status", "work-progress")   # they change nothing and never wait
+READS = ("tree-status", "work-status", "work-progress", "work-stop")   # they never wait: reads, and the step that ends an agent run
 DEPLOYS = ("tree-apply", "tree-rollback", "work-join")    # they change the live code: one at a time, and no other step beside them
 TESTS_MAX = 50
 SECONDS_MIN, SECONDS_MAX = 5, 7200
@@ -129,7 +129,7 @@ def arguments(verb, args):
     rest = args[1:]
     if verb in ("work-open", "work-take"):
         return list(args) if len(rest) == 1 and BRANCH.match(rest[0]) else None
-    if verb in ("work-diff", "work-progress", "work-close"):
+    if verb in ("work-diff", "work-progress", "work-stop", "work-close"):
         return list(args) if rest == [] else None
     if verb == "work-check":
         return list(args) if len(rest) <= TESTS_MAX and all(TEST_FILE.match(a) and ".." not in a for a in rest) else None

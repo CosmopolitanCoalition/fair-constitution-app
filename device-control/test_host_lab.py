@@ -140,7 +140,7 @@ class HandleTest(LabCase):
         branch = "change/builder/0b6a3f0e"
         for verb, args in (("work-status", []), ("work-open", [ID, branch]), ("work-take", [ID, branch]), ("work-diff", [ID]),
                            ("work-check", [ID, "tests/Feature/CodeWorkTest.php"]), ("work-agent", [ID, "--seconds", "600", "--bytes", "262144"]),
-                           ("work-review", [ID, "--seconds", "600", "--bytes", "262144"]), ("work-progress", [ID]),
+                           ("work-review", [ID, "--seconds", "600", "--bytes", "262144"]), ("work-progress", [ID]), ("work-stop", [ID]),
                            ("work-join", [ID, "--hash", HASH]), ("work-close", [ID])):
             code, out = host_lab.handle({"verb": verb, "args": args, "seconds": 30, "max_bytes": 65536})
             self.assertEqual(code, 200, (verb, out))
@@ -166,6 +166,8 @@ class HandleTest(LabCase):
             self.assertEqual(host_lab.handle({"verb": "work-diff", "args": [ID]})[1]["reason"], "busy")
             self.assertEqual(host_lab.handle({"verb": "work-join", "args": [ID, "--hash", HASH]})[1]["reason"], "busy")
             self.assertEqual(host_lab.handle({"verb": "work-progress", "args": [ID]})[0], 200)
+            # The step that ends the run never waits for the run.
+            self.assertEqual(host_lab.handle({"verb": "work-stop", "args": [ID]})[0], 200)
             self.assertEqual(host_lab.handle({"verb": "work-diff", "args": [other]})[0], 200)
             # The join of another change request does not wait for this agent.
             self.assertEqual(host_lab.handle({"verb": "work-join", "args": [other, "--hash", HASH]})[0], 200)
