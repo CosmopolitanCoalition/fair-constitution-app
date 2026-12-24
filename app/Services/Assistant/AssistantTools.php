@@ -58,6 +58,8 @@ class AssistantTools
         'bkp_status',
         // Lane follower-counts.
         'flc_followers',
+        // W-1037.
+        'sit_status', 'sit_move',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -118,6 +120,10 @@ class AssistantTools
         // Work row W-0915: mail, a text and a call check the person, the address or number, the words and the line before the card.
         if (in_array($toolId, CommsTools::TOOLS, true)) {
             return app(CommsTools::class)->missing($userId, $toolId, $args);
+        }
+        // W-1037: the site to move is one the person edits.
+        if (in_array($toolId, SiteTools::TOOLS, true)) {
+            return app(SiteTools::class)->missing($userId, $toolId, $args);
         }
         // Work row W-0677: the channel, the receiver, the words and the connection are checked before the card.
         if ($toolId === \App\Services\Outside\ChannelSend::TOOL) {
@@ -293,6 +299,8 @@ class AssistantTools
             'flw_guide' => $this->guide($userId, $args),
             // Lane follower-counts: the kept numbers of followers of the person's organizations or own connections.
             'flc_followers' => app(\App\Services\Followers\SpokenFollowers::class)->tool($userId, $args),
+            // W-1037: the state of the person's sites, or the file that moves one to another box (after approval).
+            'sit_status', 'sit_move' => app(SiteTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

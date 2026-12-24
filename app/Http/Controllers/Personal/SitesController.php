@@ -9,6 +9,7 @@ use App\Services\Sites\SiteHosts;
 use App\Services\Sites\SiteOwners;
 use App\Services\Sites\SitePublic;
 use App\Services\Sites\SiteRefused;
+use App\Services\Sites\Move\SiteMoves;
 use App\Services\Sites\Sites;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -413,12 +414,13 @@ class SitesController extends Controller
 
     private function listView(User $user): array
     {
-        return ['ready' => $this->sites->ready(), 'owners' => $this->sites->mine($user)];
+        return ['ready' => $this->sites->ready(), 'owners' => $this->sites->mine($user), 'move_ready' => SiteMoves::ready(), 'moves' => app(SiteMoves::class)->mine($user)];
     }
 
     private function editorView(User $user, object $site): array
     {
         return $this->sites->view($user, $site) + [
+            'move_ready' => SiteMoves::ready(),
             'hosts' => $this->hosts->list($site),
             'host_target' => $this->hosts->target(),
             'analytics' => $this->analytics->view($user, $site),

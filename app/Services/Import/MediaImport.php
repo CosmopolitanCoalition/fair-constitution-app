@@ -3,6 +3,7 @@
 namespace App\Services\Import;
 
 use App\Models\User;
+use App\Services\Household\HouseholdFiles;
 use App\Services\Import\Kinds\NotesImporter;
 use App\Services\Media\Worker\Kinds\ImportCopyJob;
 use App\Services\Media\Worker\MediaOwnerFolder;
@@ -71,7 +72,7 @@ class MediaImport
         $dest = 'Imported/'.NotesImporter::safePath(basename($src));
 
         if ($dry) {
-            return $this->dryRun($holder, $src, $root, $say) + ['run_id' => null, 'job_id' => null];
+            return $this->dryRun($holder, $src, $root, $say, $organizationId !== null) + ['run_id' => null, 'job_id' => null];
         }
 
         if ($fresh) {
@@ -180,7 +181,7 @@ class MediaImport
     }
 
     /** What a copy would do: the files, those brought in before, the bytes, and whether they fit. */
-    private function dryRun(string $userId, string $src, string $root, callable $say): array
+    private function dryRun(string $holder, string $src, string $root, callable $say, bool $org): array
     {
         $files = LocalSource::files($src, [], ImportRunner::maxFiles())['files'];
         $new = 0;
@@ -191,9 +192,9 @@ class MediaImport
         foreach ($files as $i => $rel) {
             $real = LocalSource::resolve($src, $rel);
             $key = $real !== null ? LocalSource::fileKey($rel, $real) : null;
-            if ($key === null) {
+            if ($key === null || ($org && HouseholdFiles::typeOf(basename($rel)) === null)) {
                 $refused++;
-            } elseif ($this->ledger->has($userId, 'media', $key)) {
+            } elseif ($this->ledger->has($holder, 'media', $key)) {
                 $before++;
             } else {
                 $new++;

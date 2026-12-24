@@ -301,4 +301,53 @@ class SiteMoveTest extends TestCase
         $this->assertSame(1, DB::table('sites')->where('owner_id', $newOrg)->count());
         @unlink($file);
     }
+
+    public function test_the_guide_says_how_far_the_move_is_on_each_box(): void
+    {
+        [$u, $org, $site] = $this->gardenSite();
+        $guide = fn (User $who, string $id, array $p = []) => app(\App\Services\Flows\Box\MoveGuide::class)->run($id, \App\Services\Flows\FlowHolder::person($who), $p);
+        $answers = ['answers' => ['site' => ['id' => $site['id']]]];
+        $this->assertFalse($guide($u, 'move.file', $answers)['done']);
+        $this->assertSame('refused', $guide($this->person('other@example.org'), 'move.pack', ['site_id' => $site['id']])['status']);
+        $this->assertSame('accepted', $guide($u, 'move.pack', ['site_id' => $site['id']])['status']);
+        $this->assertSame([true, '/settings/sites/'.$site['id'].'#sit-move'], [$guide($u, 'move.file', $answers)['done'], $guide($u, 'move.file', $answers)['page']]);
+        $bytes = (string) file_get_contents(SiteMoves::path((string) DB::table('site_moves')->value('id')));
+        $this->assertStringNotContainsString('"entries/', $bytes);
+
+        [$v, $newOrg] = $this->newBox($org, $site);
+        $this->assertFalse($guide($v, 'move.arrive')['done']);
+        $this->assertFalse($guide($v, 'move.keys')['done']);
+        $move = $this->bring($v, 'organization', $newOrg, $bytes);
+        $this->assertSame([true, 'The site "Garden Club" is here as a draft.'], [$guide($v, 'move.arrive')['done'], $guide($v, 'move.arrive')['words']]);
+        $this->assertStringContainsString('payment account Stripe', $guide($v, 'move.keys')['words']);
+        $this->assertStringContainsString('garden.example.org', $guide($v, 'move.names')['words']);
+        $this->assertFalse($guide($v, 'move.live')['done']);
+        $this->actingAs($v)->postJson("/settings/sites/{$move['site_id']}/publish")->assertOk();
+        $this->assertTrue($guide($v, 'move.live')['done']);
+        // The list page gives the report of the move, and the editor offers the move.
+        $this->assertSame($move['id'], $this->getJson('/settings/sites/list')->json('moves.0.id'));
+        $this->assertTrue($this->getJson("/settings/sites/{$move['site_id']}/data")->json('move_ready'));
+    }
+
+    public function test_the_assistant_says_how_far_a_move_is_and_packs_only_a_site_the_person_edits(): void
+    {
+        [$u, , $site] = $this->gardenSite();
+        $tools = app(\App\Services\Assistant\SiteTools::class);
+        $this->assertStringContainsString('"Garden Club" is a draft.', $tools->run($u->id, 'sit_status', [])['text']);
+        // The card shows the full name of the site, read from the words.
+        $args = $tools->prepared($u->id, 'sit_move', ['text' => 'Pack my site for another box']);
+        $this->assertSame(['site' => 'Garden Club'], $args);
+        $this->assertNull($tools->missing($u->id, 'sit_move', $args));
+        $this->assertStringContainsString('Garden Club', (string) $tools->missing($u->id, 'sit_move', ['site' => 'Some other site']));
+        $this->assertStringContainsString('now', $tools->run($u->id, 'sit_move', $args)['text']);
+        $this->assertSame('done', DB::table('site_moves')->value('state'));
+        $this->assertStringContainsString('ready to download', $tools->run($u->id, 'sit_status', [])['text']);
+        $other = $this->person('other@example.org');
+        $this->assertSame('You have no site on this box.', $tools->missing($other->id, 'sit_move', $args));
+        $this->assertSame('You have no site on this box.', $tools->run($other->id, 'sit_status', [])['text']);
+        $this->assertSame(1, DB::table('site_moves')->count());
+        // The tool that makes a file asks first, and both start by their words.
+        $this->assertTrue(collect(\App\Services\Assistant\ToolCatalog::all())->firstWhere('id', 'sit_move')['needs_approval']);
+        $this->assertContains('how are my sites', array_map('mb_strtolower', \App\Services\Assistant\ToolCatalog::phrases('sit_status')));
+    }
 }

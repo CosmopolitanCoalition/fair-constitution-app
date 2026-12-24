@@ -13,6 +13,7 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
+import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import StateChip from '@/Components/Node/StateChip.vue';
@@ -26,6 +27,8 @@ const state = ref(props.initial || {});
 const notice = ref(''), error = ref(''), busy = ref(false);
 
 const commands = computed(() => state.value.commands || []);
+const mediaOwner = ref('');
+const ownerLines = computed(() => (state.value.media_owners || []).find((o) => o.id === mediaOwner.value) || null);
 const runs = computed(() => state.value.runs || []);
 // The documented form of one line of a chat history file. It is data, so it is not a translated text.
 const chatExample = '{"conversation": "Trip", "role": "user", "text": "Where should we stay?", "at": "2025-03-01T10:00:00Z"}';
@@ -72,6 +75,19 @@ function stateWord(run) {
                 <li><CopyValue :label="t('c_personal.imp_try_first')" :value="c.dry_line" :copy-label="t('c_personal.imp_copy')" /></li>
                 <li><CopyValue :label="t('c_personal.imp_then')" :value="c.line" :copy-label="t('c_personal.imp_copy')" /></li>
             </ol>
+            <!-- W-1037: the same files with an organization as their owner. -->
+            <template v-if="c.kind === 'media' && (state.media_owners || []).length">
+                <h3>{{ t('c_zo_sites.io_title') }}</h3>
+                <p class="frame-row-s">{{ t('c_zo_sites.io_note') }}</p>
+                <Field id="imp-owner" :label="t('c_zo_sites.io_f_owner')"><template #control="{ id }"><select :id="id" v-model="mediaOwner" class="select">
+                    <option value="">{{ t('c_zo_sites.io_choose') }}</option>
+                    <option v-for="o in state.media_owners" :key="o.id" :value="o.id">{{ o.label }}</option>
+                </select></template></Field>
+                <ol v-if="ownerLines" class="wz-steps-plain">
+                    <li><CopyValue :label="t('c_personal.imp_try_first')" :value="ownerLines.dry_line" :copy-label="t('c_personal.imp_copy')" /></li>
+                    <li><CopyValue :label="t('c_personal.imp_then')" :value="ownerLines.line" :copy-label="t('c_personal.imp_copy')" /></li>
+                </ol>
+            </template>
         </FrameCard>
 
         <FrameCard :title="state.is_operator ? t('c_personal.imp_runs_all') : t('c_personal.imp_runs_mine')" mark="clock" space="box">
@@ -82,6 +98,7 @@ function stateWord(run) {
                         <span class="frame-row-t">{{ t(`c_personal.imp_kind_${run.kind}`) }}</span>
                         <span class="frame-row-s">{{ t('c_personal.imp_counts', { written: run.written, skipped: run.skipped, refused: run.refused }) }}</span>
                         <span class="frame-row-s">{{ when(run.started_at) }}<template v-if="state.is_operator && run.person"> · {{ run.person }}</template></span>
+                        <span v-if="run.organization" class="frame-row-s">{{ t('c_zo_sites.io_for', { name: run.organization }) }}</span>
                         <span class="frame-row-s">{{ run.source }}</span>
                         <span v-if="run.message" class="frame-row-s">{{ run.message }}</span>
                     </span>

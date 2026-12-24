@@ -516,6 +516,8 @@ class AssistantService
             'wch_watches' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
+            // W-1037.
+            'sit_status', 'sit_move' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -789,6 +791,10 @@ class AssistantService
         // Lane publish-tools (W-0647): the values are read from the words, the note or the project in front, so the card shows every value.
         if (in_array($toolId, Publish\PublishTools::TOOLS, true)) {
             $args = app(Publish\PublishTools::class)->prepared($userId, $toolId, $args, $this->screen);
+        }
+        // W-1037: the site is read from the words, so the card shows its full name.
+        if (in_array($toolId, SiteTools::TOOLS, true)) {
+            $args = app(SiteTools::class)->prepared($userId, $toolId, $args);
         }
         // Work row W-0915: a name is resolved to the contact and its address or number, so the card says where it goes.
         if (in_array($toolId, CommsTools::TOOLS, true)) {
@@ -1118,6 +1124,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
+            // W-1037.
+            'sit_move' => ['site' => ['type' => 'string', 'description' => 'The full name of the site. Leave out when the person has one site']],
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],

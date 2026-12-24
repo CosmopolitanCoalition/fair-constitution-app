@@ -159,7 +159,7 @@ class SiteMoves
                 ? app(SiteMoveOut::class)->work($id, $until, $progress)
                 : app(SiteMoveIn::class)->work($id, $by, $until, $progress);
         } catch (\Throwable $e) {
-            $words = $e instanceof SiteRefused || $e::class === \RuntimeException::class ? $e->getMessage() : __('The move stopped: :error', ['error' => $e->getMessage()]);
+            $words = $e instanceof SiteRefused || $e::class === \RuntimeException::class ? $e->getMessage() : __('The move stopped on an error. Start it again. It goes on from the last finished part.');
             DB::table('site_moves')->where('id', $id)->update(['state' => 'failed', 'message' => mb_substr($words, 0, 300), 'updated_at' => now()]);
             if (! $e instanceof SiteRefused) {
                 report($e);
