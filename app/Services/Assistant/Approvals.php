@@ -45,7 +45,7 @@ class Approvals
     /** Work row W-0916: the one signal of a new card. P2: a banner, one spoken line and the phone. */
     private function tell(string $uid, string $id, string $kind, ?string $tool): void
     {
-        $name = $tool !== null ? (string) (ToolCatalog::find($tool)['name'] ?? $tool) : (self::KIND_NAMES[$kind] ?? self::KIND_NAMES['action']);
+        $name = $tool !== null ? (string) (ToolCatalog::find($tool)['name'] ?? $tool) : __(self::KIND_NAMES[$kind] ?? self::KIND_NAMES['action']);
         app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'assistant', 2, __('A request waits for your approval'),
             __('Tool: :tool. Open the assistant to approve or reject it.', ['tool' => $name]), 'approval:'.$id,
             // The card waits on the phone too: the person's own P2 channels, and the phone. Quiet hours still apply.

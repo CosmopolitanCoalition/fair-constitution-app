@@ -283,7 +283,7 @@ class DisplayActs
                 }
                 $no = $this->setLayout($userId, $layout);
 
-                return self::say($no ?? __('The layout is now :names.', ['names' => ScreenLayouts::NAMES[$layout]]), ['layout' => $layout]);
+                return self::say($no ?? __('The layout is now :names.', ['names' => ScreenLayouts::name($layout)]), ['layout' => $layout]);
             case self::PLACE:
                 if ($tile === null) {
                     return self::say(__('Say which screen, from 1 to 8. For example: put the calendar on screen 2.'));

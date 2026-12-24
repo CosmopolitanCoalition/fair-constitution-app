@@ -819,13 +819,13 @@ class BallotTools
             return self::say(__('I did not find these names on this board: :missing. Say each name as it is on the board.', ['missing' => implode(', ', $missing)]));
         }
         if ($ids === []) {
-            return self::opens(self::BOARD_CHAIR, __('The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: :members.', ['organization' => $board['organization'], 'board_chair_public' => self::BOARD_CHAIR_PUBLIC, 'board_chair' => self::pageLine(self::BOARD_CHAIR), 'members' => implode(', ', array_slice(array_column($members, 'name'), 0, 12))]));
+            return self::opens(self::BOARD_CHAIR, __('The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: :members.', ['organization' => $board['organization'], 'board_chair_public' => __(self::BOARD_CHAIR_PUBLIC), 'board_chair' => self::pageLine(self::BOARD_CHAIR), 'members' => implode(', ', array_slice(array_column($members, 'name'), 0, 12))]));
         }
         $this->keep($userId, self::BOARD_CHAIR, __('Cast your board chair ballot: :organization', ['organization' => $board['organization']]),
             __('Your ranking is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows your ranking in order. Approve it there. A yes given here casts nothing.'),
             ['organization_id' => $board['organization_id'], 'board_id' => $board['board_id'], 'seat_id' => $board['seat_id'], 'vote_id' => $board['vote_id'], 'choices' => $ids]);
 
-        return self::opens(self::BOARD_CHAIR, __('Your board chair ballot card is ready. It shows your ranking in order. :board_chair_public Check it and approve it there. Nothing is cast until you approve.', ['board_chair_public' => self::BOARD_CHAIR_PUBLIC]).' '.self::pageLine(self::BOARD_CHAIR));
+        return self::opens(self::BOARD_CHAIR, __('Your board chair ballot card is ready. It shows your ranking in order. :board_chair_public Check it and approve it there. Nothing is cast until you approve.', ['board_chair_public' => __(self::BOARD_CHAIR_PUBLIC)]).' '.self::pageLine(self::BOARD_CHAIR));
     }
 
     /**

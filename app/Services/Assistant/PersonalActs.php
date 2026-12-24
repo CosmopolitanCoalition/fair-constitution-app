@@ -343,7 +343,7 @@ class PersonalActs
     private function settingPlan(array $args): array
     {
         $given = trim(self::str($args, 'setting'));
-        $only = __('I can change only these settings: :settings.', ['settings' => implode(', ', array_keys(self::SETTINGS))]);
+        $only = __('I can change only these settings: :settings.', ['settings' => implode(', ', array_map(fn ($name) => __($name), array_keys(self::SETTINGS)))]);
         if ($given === '') {
             return ['problem' => __('Which setting?').' '.$only];
         }
@@ -476,7 +476,8 @@ class PersonalActs
     {
         $kind = self::SETTINGS[$key]['kind'];
         $field = self::SETTINGS[$key]['field'];
-        $done = __('Changed :key to :value.', ['key' => $key, 'value' => $value]);
+        $said = in_array($kind, ['theme', 'switch', 'captions'], true) ? __($value) : $value;   // light, dark, device, on, off
+        $done = __('Changed :key to :value.', ['key' => __($key), 'value' => $said]);
 
         if ($kind === 'theme') {
             ThemeChoice::save($userId, $value);
@@ -491,7 +492,7 @@ class PersonalActs
             }
             $stored = $kind === 'language' ? (string) array_search($value, self::languages(), true) : $value;
             if ((string) $me->{$field} === $stored) {
-                return __('Your :key is already :value.', ['key' => $key, 'value' => $value]);
+                return __('Your :key is already :value.', ['key' => __($key), 'value' => $said]);
             }
             try {
                 app(ConstitutionalEngine::class)->file('F-IND-002', $me, [$field => $stored]);
@@ -716,7 +717,7 @@ class PersonalActs
     {
         return match (self::SETTINGS[$key]['kind']) {
             'theme' => __('Say the theme: light, dark or device. Device follows the device you use.'),
-            'switch', 'captions' => __('Say on or off for :key.', ['key' => $key]),
+            'switch', 'captions' => __('Say on or off for :key.', ['key' => __($key)]),
             'clock' => __('Say the time as hours and minutes. For example: 22:00.'),
             'language' => __('I do not know that language on this box. Say the name of a language in English, for example French.'),
             default => __('I do not know that time zone. Say it as a region and a city. For example: Europe/Paris.'),

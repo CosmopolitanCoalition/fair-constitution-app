@@ -41,7 +41,7 @@ class PackParity
         foreach ($rows as $row) {
             $r = $routines->get($row->routine_id);
             $steps = $r ? (json_decode((string) $r->steps, true) ?: []) : [];
-            $marked = count(array_filter(is_array($steps) ? $steps : [], fn ($s) => is_array($s) && ($s['label'] ?? null) === 'To fill in'));
+            $marked = count(array_filter(is_array($steps) ? $steps : [], fn ($s) => is_array($s) && in_array($s['label'] ?? null, ['To fill in', __('To fill in')], true)));
             $ran = $r !== null && in_array((string) $row->routine_id, $runs, true);
             $open = $r ? count(Placeholders::keys([$steps, (string) ($r->phrase ?? '')])) : 0;
             $out[] = [

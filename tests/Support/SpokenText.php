@@ -21,6 +21,9 @@ use PhpParser\ParserFactory;
  *   plural  Str::plural(), or 'timer' : 'timers'. Use trans_choice() with a whole sentence.
  *   date    format('g:i A'), format('D j M'). Use App\Support\SpokenTime, which reads the language.
  *
+ * rawReads() reads the other side of a constant: the code that takes its text. compares() finds a text
+ * that is compared with an English sentence.
+ *
  * Reads files only. Used by tests/Unit/SpokenAnswerTextTest.php.
  */
 final class SpokenText
@@ -201,6 +204,146 @@ final class SpokenText
     private function add(Node $n, string $fn, string $kind, string $text): void
     {
         $this->found[] = ['line' => $n->getStartLine(), 'fn' => $fn, 'kind' => $kind, 'text' => $text];
+    }
+
+    /**
+     * The text a class keeps in a constant, where PHP allows no call. scan() leaves a constant alone,
+     * so this reads the other side: each place where the code READS such a constant. A read is in
+     * order when it stands in the first argument of __() or trans_choice(), in App\Support\Words::of(),
+     * or where no text leaves it (isset, a comparison, in_array, a pattern, a count).
+     *
+     * @param  array<string, string>  $files  path => full path
+     * @return list<array{path: string, line: int, fn: string, const: string, text: string}> the other reads
+     */
+    public function rawReads(array $files): array
+    {
+        $parser = (new ParserFactory)->createForNewestSupportedVersion();
+        $trees = [];
+        $held = [];   // class => constant => the first text of it a person could be told
+        foreach ($files as $path => $file) {
+            $trees[$path] = (new NodeTraverser(new ParentConnectingVisitor))->traverse($parser->parse((string) file_get_contents($file)) ?? []);
+            $this->walk($trees[$path], function (Node $n) use (&$held) {
+                if (! $n instanceof Node\Const_ || ! $n->getAttribute('parent') instanceof Node\Stmt\ClassConst) {
+                    return;
+                }
+                $class = $n->getAttribute('parent')->getAttribute('parent');
+                $text = $this->firstSentence($n->value);
+                if ($text !== null && $class instanceof Node\Stmt\ClassLike && $class->name !== null) {
+                    $held[$class->name->name][$n->name->name] = $text;
+                }
+            });
+        }
+        $out = [];
+        foreach ($trees as $path => $tree) {
+            $this->walk($tree, function (Node $n) use (&$out, $held, $path) {
+                if (! $n instanceof Expr\ClassConstFetch || ! $n->class instanceof Node\Name || ! $n->name instanceof Node\Identifier) {
+                    return;
+                }
+                $class = $n->class->getLast();
+                $fn = '';
+                for ($p = $n->getAttribute('parent'); $p !== null; $p = $p->getAttribute('parent')) {
+                    if ($fn === '' && ($p instanceof Node\Stmt\ClassMethod || $p instanceof Node\Stmt\Function_)) {
+                        $fn = $p->name->name;
+                    }
+                    if (in_array($class, ['self', 'static'], true) && $p instanceof Node\Stmt\ClassLike && $p->name !== null) {
+                        $class = $p->name->name;
+                    }
+                }
+                $text = $held[$class][$n->name->name] ?? null;
+                if ($text !== null && $fn !== '' && ! $this->readInOrder($n)) {
+                    $out[] = ['path' => $path, 'line' => $n->getStartLine(), 'fn' => $fn, 'const' => $class.'::'.$n->name->name, 'text' => $text];
+                }
+            });
+        }
+
+        return $out;
+    }
+
+    /**
+     * The places where the code compares a text with an English sentence of the catalogue. The other
+     * side is said through the call, so in another language the two are never the same.
+     *
+     * @param  array<string, mixed>  $entries  lang/en.json
+     * @return list<array{line: int, fn: string, text: string}>
+     */
+    public function compares(string $code, array $entries): array
+    {
+        $out = [];
+        $tree = (new NodeTraverser(new ParentConnectingVisitor))->traverse((new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? []);
+        $this->walk($tree, function (Node $n) use (&$out, $entries) {
+            $sides = [];
+            if ($n instanceof BinaryOp\Identical || $n instanceof BinaryOp\NotIdentical || $n instanceof BinaryOp\Equal || $n instanceof BinaryOp\NotEqual) {
+                $sides = [$n->left, $n->right];
+            } elseif ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && in_array(strtolower($n->name->getLast()), ['str_contains', 'str_starts_with', 'str_ends_with'], true)) {
+                $sides = [$n->args[1]->value ?? null];
+            }
+            foreach ($sides as $side) {
+                // A sentence starts with a capital letter. The words of a command are compared in small letters.
+                if ($side instanceof Scalar\String_ && preg_match('/^[A-Z].* /', $side->value) && array_key_exists($side->value, $entries)) {
+                    $fn = '';
+                    for ($p = $n->getAttribute('parent'); $p !== null && $fn === ''; $p = $p->getAttribute('parent')) {
+                        $fn = $p instanceof Node\Stmt\ClassMethod || $p instanceof Node\Stmt\Function_ ? $p->name->name : '';
+                    }
+                    $out[] = ['line' => $n->getStartLine(), 'fn' => $fn, 'text' => $side->value];
+                }
+            }
+        });
+
+        return $out;
+    }
+
+    /** @param array<int, Node> $nodes */
+    private function walk(array $nodes, \Closure $each): void
+    {
+        foreach ($nodes as $n) {
+            $each($n);
+            foreach ($n->getSubNodeNames() as $name) {
+                $this->walk(array_values(array_filter(is_array($n->$name) ? $n->$name : [$n->$name], fn ($c) => $c instanceof Node)), $each);
+            }
+        }
+    }
+
+    /** The first text of a constant that reads as words for a person: two words or more, and no pattern, query or path. */
+    private function firstSentence(Node $value): ?string
+    {
+        $found = null;
+        $this->walk([$value], function (Node $n) use (&$found) {
+            if ($found === null && $n instanceof Scalar\String_ && preg_match('/[A-Za-z]{2,}[,;:]? [A-Za-z]{2,}/', $n->value)
+                && ! preg_match('~[|^$\\\\<>=_{}\[\]]|\(\?|^\s*/|/\s*$|\b(select|case when|order by) ~i', $n->value)) {
+                $found = $n->value;
+            }
+        });
+
+        return $found;
+    }
+
+    private function readInOrder(Node $n): bool
+    {
+        for ($child = $n, $p = $n->getAttribute('parent'); $p !== null; $child = $p, $p = $p->getAttribute('parent')) {
+            if ($p instanceof Node\Arg) {
+                continue;
+            }
+            if ($p instanceof Expr\FuncCall && $p->name instanceof Node\Name) {
+                $name = strtolower($p->name->getLast());
+                if ($name === '__' || $name === 'trans_choice') {
+                    return ($p->args[0] ?? null) === $child;
+                }
+                if (str_starts_with($name, 'preg_') || in_array($name, ['in_array', 'array_key_exists', 'count', 'array_search', 'str_contains', 'str_starts_with', 'str_ends_with'], true)) {
+                    return true;
+                }
+            }
+            if ($p instanceof Expr\StaticCall && $p->class instanceof Node\Name && $p->class->getLast() === 'Words' && $p->name instanceof Node\Identifier && $p->name->name === 'of') {
+                return true;
+            }
+            if ($p instanceof Expr\Isset_ || $p instanceof Expr\Empty_ || $p instanceof BinaryOp\Identical || $p instanceof BinaryOp\NotIdentical || $p instanceof BinaryOp\Equal || $p instanceof BinaryOp\NotEqual) {
+                return true;
+            }
+            if ($p instanceof Node\Stmt || $p instanceof Expr\Closure || $p instanceof Expr\ArrowFunction) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private function spoken(Node $n): bool

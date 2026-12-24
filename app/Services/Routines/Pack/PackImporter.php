@@ -220,7 +220,7 @@ class PackImporter
                 return ['id' => $saved['id'], 'name' => $name];
             }
             $last = $saved;
-            if ($saved !== 'You already have a routine with that name.') {
+            if ($saved !== __('You already have a routine with that name.')) {
                 break;
             }
         }

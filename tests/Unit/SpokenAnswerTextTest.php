@@ -3,12 +3,16 @@
 namespace Tests\Unit;
 
 use App\Models\Election;
+use App\Services\Assistant\Approvals;
 use App\Services\Assistant\Community\BillStatus;
 use App\Services\Assistant\Community\MyCases;
+use App\Services\Assistant\PersonalActs;
 use App\Services\Assistant\ThisItem;
+use App\Services\Display\ScreenLayouts;
 use App\Services\Timers\TimerWords;
 use App\Support\SpokenCodes;
 use App\Support\SpokenTime;
+use App\Support\ThemeChoice;
 use Illuminate\Support\Carbon;
 use ReflectionClass;
 use Tests\Support\ServerText;
@@ -118,6 +122,8 @@ class SpokenAnswerTextTest extends TestCase
         foreach ($of(ThisItem::class, 'STATES') as $states) {
             array_push($words, ...array_values($states));
         }
+        // Words a constant holds as names: the layouts of a screen, the kinds of an approval card, the settings and their values.
+        array_push($words, ...array_values(ScreenLayouts::NAMES), ...array_values(Approvals::KIND_NAMES), ...array_keys(PersonalActs::SETTINGS), ...ThemeChoice::OPTIONS, ...['on', 'off']);
         foreach ((new ReflectionClass(Election::class))->getConstants() as $name => $kind) {
             if (str_starts_with($name, 'KIND_') && is_string($kind)) {
                 $words[] = Election::kindLabel($kind);
@@ -126,6 +132,157 @@ class SpokenAnswerTextTest extends TestCase
         $this->assertGreaterThan(120, count($words));
         $entries = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
         $this->assertSame([], array_values(array_unique(array_filter($words, fn ($w) => ! array_key_exists($w, $entries)))));
+    }
+
+    /** path after app/Services/ => method => constant => why this read needs no call. */
+    private const RAW_READS = [
+        'Assistant/AssistantService.php' => ['toolSchemas' => ['PersonalActs::SETTINGS' => 'the list of names the model chooses from']],
+        'Assistant/BallotTools.php' => ['runBoardChair' => ['BallotTools::PAGES' => 'reads the address of the page, not its title']],
+        'Assistant/Brain/AgentQuestionBrain.php' => ['prompt' => ['AgentQuestionBrain::SPOKEN' => 'words for the model, not for a person']],
+        'Assistant/Content/ContentTools.php' => ['range' => ['ContentTools::NUMBER_WORDS' => 'words that recognise a number'], 'count' => ['ContentTools::NUMBER_WORDS' => 'words that recognise a number']],
+        'Assistant/Forms/FormFields.php' => [
+            'byHand' => ['FormFields::FORMS' => 'reads the ids of the forms'],
+            'raw' => ['FormFields::FORMS' => 'FormFields::fields sends each label through the call', 'FormFields::HINTS' => 'FormFields::fields sends each label through the call'],
+            'refusal' => ['FormFields::FORMS' => 'reads the names of the fields'],
+        ],
+        'Assistant/Modes/ModeVoice.php' => ['marks' => ['ModeVoice::SPOKEN_MARKS' => 'the words a person says for a mark: recognition']],
+        'Assistant/ModuleDocs.php' => [
+            'modules' => ['ToolCatalog::TOOLKITS' => 'writes the English documents in docs/guides'],
+            'document' => ['ModuleDocs::KIT_WORDS' => 'writes the English documents in docs/guides', 'ModuleDocs::SURFACE_GUIDES' => 'writes the English documents in docs/guides',
+                'ModuleDocs::CLASS_WORDS' => 'writes the English documents in docs/guides', 'ModuleDocs::LEVEL_WORDS' => 'writes the English documents in docs/guides',
+                'ModuleDocs::STATUS_WORDS' => 'writes the English documents in docs/guides'],
+            'index' => ['ModuleDocs::SURFACE_GUIDES' => 'writes the English documents in docs/guides'],
+        ],
+        'Assistant/NodeAssistant.php' => ['save' => ['NodeAssistant::SECRET_NAME' => 'the name a stored key is kept under']],
+        'Assistant/OneConversation.php' => ['blankLastUserTurn' => ['TurnRedactor::BALLOT' => 'the default of an argument; the method sends it through the call']],
+        'Assistant/PersonalActs.php' => [
+            'settingPlan' => ['PersonalActs::SETTINGS' => 'each name goes through the call in the same line'],
+            'change' => ['PersonalActs::SETTINGS' => 'reads the kind and the field of a setting'],
+            'settingKey' => ['PersonalActs::SETTING_WORDS' => 'the words a person says for a setting: recognition'],
+            'settingValue' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
+            'valueHelp' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
+        ],
+        'Assistant/SetupGuide.php' => ['asks' => ['SetupGuide::PHRASES' => 'the words that start the guide: recognition']],
+        'Assistant/ThisItem.php' => ['sheet' => ['ThisItem::WORDS' => 'the kind of the item in the words for the model']],
+        'Assistant/ToolCatalog.php' => [
+            'all' => ['ToolCatalog::TOOLS' => 'the method sends the names through App\Support\Words'],
+            'claimedBuilt' => ['ToolCatalog::TOOLS' => 'reads the ids of the tools'],
+            'legacyRows' => ['ToolCatalog::TOOLS' => 'the method sends the names through App\Support\Words'],
+            'personOff' => ['ToolCatalog::TOOLS' => 'reads the ids of the tools'],
+            'listing' => ['ToolCatalog::TOOLKITS' => 'the method sends the names through App\Support\Words'],
+        ],
+        'Assistant/Voice/PersonalRoomVoice.php' => ['choice' => ['PersonalRoomVoice::BOX_WORDS' => 'the words a person says for this box: recognition']],
+        'Assistant/VoiceCommands.php' => ['number' => ['VoiceCommands::NUMBERS' => 'words that recognise a number']],
+        'Display/BoxCopies.php' => ['start' => ['BoxCopies::FOLDER' => 'the name of a folder on the disk']],
+        'Display/DisplayActs.php' => ['layoutWord' => ['DisplayActs::LAYOUT_WORDS' => 'the words a person says for a layout: recognition'], 'layoutOf' => ['DisplayActs::LAYOUT_WORDS' => 'the words a person says for a layout: recognition']],
+        'Display/Launcher.php' => ['pages' => ['Launcher::PAGES' => 'reads the address and the group of a page'], 'spoken' => ['Launcher::PAGES' => 'the words a person says for a page: recognition']],
+        'Flows/Spoken/SpokenLexicon.php' => ['__construct' => ['VoiceFailures::SENTENCES' => 'reads the codes; VoiceFailures::sentence sends the text through the call']],
+        'Routines/Pack/RoutinePack.php' => [
+            'list' => ['RoutinePack::TEMPLATES' => 'the values a template starts with, which the person changes'],
+            'filled' => ['RoutinePack::TEMPLATES' => 'the values a template starts with, which the person changes'],
+            'check' => ['RoutineTools::ARGS' => 'reads the type of a value'],
+        ],
+        'Routines/RoutineTools.php' => ['cleanArgs' => ['RoutineTools::ARGS' => 'the method sends each label through the call']],
+        'Routines/Steps/ToolStep.php' => ['clean' => ['RoutineTools::ARGS' => 'reads the names and the types of the values']],
+        'Watches/WatchWords.php' => ['device' => ['WatchWords::VERBS' => 'the words a person says for a state: recognition']],
+        'Workouts/ExerciseCatalogue.php' => ['all' => ['ExerciseCatalogue::ROWS' => 'the rows of the exercise list, kept as data']],
+    ];
+
+    /**
+     * PHP allows no call in a constant, so the scan above leaves a constant alone. This test reads the
+     * other side: the code that takes a text out of a constant sends it through the call.
+     */
+    public function test_a_text_kept_in_a_constant_is_read_through_the_call(): void
+    {
+        $bad = [];
+        $used = [];
+        foreach ((new SpokenText)->rawReads(SpokenText::files(base_path())) as $r) {
+            $short = substr($r['path'], strlen('app/Services/'));
+            if (isset(self::RAW_READS[$short][$r['fn']][$r['const']])) {
+                $used[$short.':'.$r['fn'].' '.$r['const']] = true;
+
+                continue;
+            }
+            $bad[] = $r['path'].':'.$r['line'].' '.$r['const'].' holds "'.mb_substr($r['text'], 0, 60).'"';
+        }
+        $this->assertSame([], array_values(array_unique($bad)), "These lines take English out of a constant and do not send it through __() or App\\Support\\Words::of():\n".implode("\n", $bad));
+
+        $listed = [];
+        foreach (self::RAW_READS as $short => $methods) {
+            foreach ($methods as $fn => $constants) {
+                foreach (array_keys($constants) as $const) {
+                    $listed[] = $short.':'.$fn.' '.$const;
+                }
+            }
+        }
+        $this->assertSame([], array_values(array_diff($listed, array_keys($used))), 'A listed read finds nothing any more. Take it from the list.');
+    }
+
+    public function test_the_scan_of_constants_knows_a_read_through_the_call_from_a_raw_read(): void
+    {
+        $dir = sys_get_temp_dir().'/spoken_text_'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        $file = $dir.'/A.php';
+        file_put_contents($file, <<<'PHP'
+            <?php
+            class A {
+                const NAMES = ['split' => 'side by side'];
+                const CHANGED = 'It changed on another screen.';
+                const CODES = ['a' => 'not_ready'];
+                function good($k) { return __(self::NAMES[$k] ?? $k).__('It is :what.', ['what' => __(self::CHANGED)]).\App\Support\Words::of(self::NAMES).self::CODES[$k]; }
+                function test($k) { return isset(self::NAMES[$k]) && $k === self::CHANGED; }
+                function value($k) { return __('The layout is now :names.', ['names' => self::NAMES[$k]]); }
+                function plain() { return ['error' => self::CHANGED]; }
+            }
+            PHP);
+        try {
+            $found = array_map(fn ($r) => $r['fn'].' '.$r['const'], (new SpokenText)->rawReads(['app/Services/Assistant/A.php' => $file]));
+        } finally {
+            unlink($file);
+            rmdir($dir);
+        }
+        $this->assertSame(['value A::NAMES', 'plain A::CHANGED'], $found);
+    }
+
+    /** method => why the English comparison stays, by the path after app/Services/. */
+    private const COMPARES = [
+        'Assistant/OneConversation.php' => ['untitled' => 'a title made by a typed chat is English; the method reads the language of the person too'],
+    ];
+
+    /** An answer is said through the call, so a comparison with its English text is false in every other language. */
+    public function test_no_answer_is_compared_with_its_english_text(): void
+    {
+        $tool = new SpokenText;
+        $entries = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
+        $one = fn (string $body) => array_column($tool->compares('<?php class A { function f($saved, $t) { '.$body.' } }', $entries), 'text');
+        $this->assertSame(['You have no timers.'], $one("return \$saved !== 'You have no timers.';"));
+        $this->assertSame(['You have no timers.'], $one("return str_contains(\$t, 'You have no timers.');"));
+        $this->assertSame([], $one("return \$saved !== __('You have no timers.') && \$t === 'not_ready';"));
+
+        $bad = [];
+        $used = [];
+        foreach (SpokenText::files(base_path()) as $path => $file) {
+            $short = substr($path, strlen('app/Services/'));
+            foreach ($tool->compares((string) file_get_contents($file), $entries) as $f) {
+                if (isset(self::COMPARES[$short][$f['fn']])) {
+                    $used[$short.':'.$f['fn']] = true;
+
+                    continue;
+                }
+                $bad[] = $path.':'.$f['line'].' '.$f['text'];
+            }
+        }
+        $this->assertSame([], $bad, "These lines compare a text with an English sentence. Compare with __() of it:\n".implode("\n", $bad));
+        $this->assertSame(['Assistant/OneConversation.php:untitled'], array_keys($used));
+    }
+
+    public function test_a_word_from_a_constant_is_said_in_the_language_of_the_reader(): void
+    {
+        app('translator')->addLines(['*.side by side' => 'XX-SPLIT', '*.one screen' => 'XX-ONE', '*.eight screens' => 'XX-EIGHT'], 'xx');
+        $this->assertSame('side by side', ScreenLayouts::name('split'));
+        app()->setLocale('xx');
+        $this->assertSame('XX-SPLIT', ScreenLayouts::name('split'));
+        $this->assertSame('The XX-EIGHT layout does not fit this screen. Each part would be too small to read. This screen fits: XX-ONE.', ScreenLayouts::tooLarge('eight', 400, 300));
     }
 
     public function test_a_time_and_a_day_are_said_in_the_language_of_the_reader(): void
