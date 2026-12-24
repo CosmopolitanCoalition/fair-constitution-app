@@ -133,9 +133,50 @@ const READERS = [
     ['app/Services/Assistant/Voice/PersonalRoomVoice.php', 0],
     ['app/Services/Display/SpokenUndo.php', 1], // the answer "Volume N." of a command: an answer text, not a word a person says
     ['app/Services/Flows/Spoken/SpokenAnswers.php', 0],
-    ['app/Services/Flows/Find/FlowMatch.php', 2], // the English first words and the English ending -ing of a guide name: left for a later step
+    ['app/Services/Flows/Find/FlowMatch.php', 1], // the English ending -ing of a guide name: a rule of English grammar, not a word
+    // Class 5: the other files that read what a person says.
+    ['app/Services/Assistant/Approvals.php', 0],
+    ['app/Services/Assistant/AssistantService.php', 0],
+    ['app/Services/Assistant/Brain/BrainRoster.php', 0],
+    ['app/Services/Assistant/Brain/BrainSwitch.php', 0],
+    ['app/Services/Assistant/CommsTools.php', 0],
+    ['app/Services/Assistant/Community/BillStatus.php', 0],
+    ['app/Services/Assistant/Community/MeetingAgenda.php', 0],
+    ['app/Services/Assistant/Forms/FormTools.php', 1], // the parts of a form id (F-IND-010): a code
+    ['app/Services/Assistant/Memories.php', 0],
+    ['app/Services/Assistant/Modes/ModeBook.php', 0],
+    ['app/Services/Assistant/Modes/ModeVoice.php', 0],
+    ['app/Services/Assistant/Network/NetworkTools.php', 0],
+    ['app/Services/Assistant/PersonalActs.php', 1], // the range in the label of a device level: written by the box
+    ['app/Services/Assistant/ScreenContext.php', 0],
+    ['app/Services/Assistant/SpokenRoutines.php', 0],
+    ['app/Services/Assistant/SpokenTasks.php', 0],
+    ['app/Services/Assistant/SpokenTexts.php', 0],
+    ['app/Services/Assistant/ThisItem.php', 0],
+    ['app/Services/Assistant/Voice/PageVoice.php', 0],
+    ['app/Services/Assistant/Voice/PhraseOrder.php', 0],
+    ['app/Services/Assistant/Voice/SpokenConfirmation.php', 1], // the title of an approval card: written by the box
+    ['app/Services/Broadcast/SpokenRepeater.php', 0],
+    ['app/Services/Devices/ScreenActs.php', 0],
+    ['app/Services/Devices/ScreenPages.php', 1], // a line of the page registry file
+    ['app/Services/Display/DisplayActs.php', 0],
+    ['app/Services/Display/Launcher.php', 0],
+    ['app/Services/Display/ScreenLayouts.php', 2], // web addresses
+    ['app/Services/Display/SpokenLayouts.php', 0],
+    ['app/Services/Media/ConnectorSpeakerOutput.php', 0],
+    ['app/Services/Media/SoundTools.php', 0],
+    ['app/Services/Music/MusicRooms.php', 0],
+    ['app/Services/Music/MusicTools.php', 0],
+    ['app/Services/Outside/PhoneLine.php', 0],
+    ['app/Services/Routines/Routines.php', 0],
+    ['app/Services/Timers/SpokenTimers.php', 0],
+    ['app/Services/Timers/TimerWords.php', 0],
+    ['app/Services/Watches/SpokenWatches.php', 0],
+    ['app/Services/Watches/WatchSources.php', 0],
+    ['app/Services/Watches/WatchWords.php', 0],
+    ['app/Services/Workouts/SpokenWorkout.php', 0],
 ];
-const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns';
+const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns|isEither|match|matches|after|swap|heldValue|afterSmall';
 // Lists whose name the code builds from an id: 'tool_'.$id, the names and keywords of a guide, 'undo_'.$list.
 const BUILT = ['tool_', 'names_', 'keywords_', 'undo_'];
 
@@ -171,10 +212,14 @@ test('every list the code names is in the catalogue, every list of the catalogue
         all += src;
         for (const m of src.matchAll(new RegExp(`(?:\\$lex|\\$lists|\\$w|lex\\(\\)|lists\\(\\)|CommandWords::current\\(\\))->(?:${CALLS})\\(\\s*'([a-z0-9_]+)'`, 'g'))) named.add(m[1]);
         for (const m of src.matchAll(/->heard\([^,]+,\s*'([a-z0-9_]+)',\s*'([a-z0-9_]+)'\)/g)) { named.add(m[1]); named.add(m[2]); }
+        // The lists that fill a place: ->match('task_move', $t, ['day' => 'task_days']).
+        for (const line of src.split('\n').filter((l) => /->(match|matches|after)\(|_ = \['this' =>/.test(l))) {
+            for (const m of line.matchAll(/\['?[a-z]+' => '([a-z0-9_]+)'|, '[a-z]+' => '([a-z0-9_]+)'/g)) if ((m[1] ?? m[2]).includes('_')) named.add(m[1] ?? m[2]);
+        }
         const left = wordPatterns(src);
         assert.ok(left.length <= ceiling, `${file}: ${left.length} lines hold a command word in a pattern (${ceiling} allowed). Put the words in a list of c_spoken.json:\n${left.join('\n')}`);
     }
-    assert.ok(named.size >= 100, `the scan read ${named.size} list names`);
+    assert.ok(named.size >= 300, `the scan read ${named.size} list names`);
     // A name that ends with "_" is the first part of a name the code builds ('thing_'.$way).
     const built = [...BUILT, ...[...named].filter((n) => n.endsWith('_'))];
     for (const list of named) {

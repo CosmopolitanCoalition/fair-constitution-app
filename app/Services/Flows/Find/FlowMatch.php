@@ -21,9 +21,6 @@ use App\Services\Flows\Spoken\SpokenWords;
  */
 final class FlowMatch
 {
-    /** Words of a name that tell no flow from another. */
-    public const SMALL = ['a', 'an', 'the', 'my', 'your', 'to', 'in', 'of', 'for', 'and', 'with', 'how', 'it', 'on', 'by', 'sample', 'guide', 'practice', 'practise', 'lesson'];
-
     /**
      * The flows a said name fits.
      *
@@ -33,7 +30,7 @@ final class FlowMatch
      */
     public static function resolve(string $name, array $defs, SpokenWords $words, bool $exact = false): array
     {
-        $t = trim((string) preg_replace('/^(a|an|the|my|how to|to) /', '', SpokenAnswers::norm($name)));
+        $t = CommandWords::for(null, $words)->withoutLead('guide_lead', SpokenAnswers::norm($name));
         if ($t === '') {
             return ['none', []];
         }
@@ -123,8 +120,10 @@ final class FlowMatch
     public static function words(string $norm, bool $ing = false): array
     {
         $out = [];
+        // Words of a name that tell no flow from another, in the person's language and in English: the id of a flow is English.
+        $small = array_flip(array_merge(CommandWords::current()->words('guide_small'), CommandWords::for('en')->words('guide_small')));
         foreach (explode(' ', $norm) as $w) {
-            if ($w === '' || in_array($w, self::SMALL, true)) {
+            if ($w === '' || isset($small[$w])) {
                 continue;
             }
             if ($ing && preg_match('/^[a-z]{3,}ing$/', $w)) {

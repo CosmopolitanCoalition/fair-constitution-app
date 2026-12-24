@@ -261,9 +261,7 @@ class ModeBook
     /** Lower case words with single spaces, for matching what was said. */
     public static function words(string $s): string
     {
-        $s = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace(['_', "'"], [' ', ''], $s)))));
-
-        return trim((string) preg_replace('/^(the|my) /', '', $s));
+        return \App\Services\Assistant\Voice\CommandWords::current()->withoutLead('the_my', \App\Services\Assistant\Voice\CommandWords::norm($s));
     }
 
     /** @return list<string> short distinct phrases */

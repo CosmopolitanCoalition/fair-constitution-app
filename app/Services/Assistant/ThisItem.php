@@ -293,14 +293,14 @@ class ThisItem
     /** What the words ask about "this": "about", "acts" or "keep". Null when they are about something else. */
     public static function intent(string $message): ?string
     {
-        $norm = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($message))));
-        $kinds = '(?:election|race|bill|petition|case|court case|organi[sz]ation|place|jurisdiction|item)';
-        $this_ = '(?:this(?: one)?(?: '.$kinds.')?|the '.$kinds.' in front of me)';
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $norm = \App\Services\Assistant\Voice\CommandWords::norm(str_replace('’', "'", $message));
+        $this_ = ['this' => 'item_this'];
 
         return match (true) {
-            preg_match('/^(?:what is|whats|what s|tell me about|explain|describe|summari[sz]e) '.$this_.'(?: to me| in front of me)?$/', $norm) === 1 => 'about',
-            preg_match('/^what can i do (?:(?:with|on|about|for|to) '.$this_.'|here)$/', $norm) === 1 => 'acts',
-            preg_match('/^(?:(?:keep|save|bookmark) '.$this_.'(?: (?:to|in) my notes)?|add '.$this_.' to my notes)$/', $norm) === 1 => 'keep',
+            $lex->match('item_about', $norm, $this_) !== null => 'about',
+            $lex->match('item_acts', $norm, $this_) !== null => 'acts',
+            $lex->match('item_keep', $norm, $this_) !== null => 'keep',
             default => null,
         };
     }

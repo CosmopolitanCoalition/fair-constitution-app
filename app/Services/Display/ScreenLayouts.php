@@ -297,12 +297,12 @@ class ScreenLayouts
      */
     public function resolve(string $userId, string $words, bool $operator = false): array|string
     {
-        $w = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', mb_strtolower($words))));
-        $w = trim((string) preg_replace('/^(?:the|my|our) /', '', $w));
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $w = $lex->withoutLead('the_my_our', self::word($words));
         if ($w === '') {
             return __('Tell me what to put on the screen. For example: put the calendar on screen 2.');
         }
-        if (in_array($w, ['assistant', 'assistant panel', 'jarvis', 'chat', 'panel', 'the assistant'], true)) {
+        if ($lex->isEither('assistant_tile', $w)) {
             return self::assistantTile();
         }
         $connection = $this->connection($userId, $w);
@@ -312,7 +312,7 @@ class ScreenLayouts
         $page = ScreenPages::find($w);
         if ($page === null) {
             foreach (app(Launcher::class)->pages() as $p) {
-                if ($p['id'] === $w || $p['id'] === preg_replace('/ (page|tab|screen)$/', '', $w)) {
+                if ($p['id'] === $w || $p['id'] === $lex->withoutTail('page_noun', $w)) {
                     $page = ['href' => $p['href'], 'name' => ucfirst($p['id']), 'operator' => false, 'id' => $p['id']];
                     break;
                 }
@@ -460,7 +460,7 @@ class ScreenLayouts
 
     private static function word(string $s): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', mb_strtolower($s))));
+        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower($s))));
     }
 
     /**

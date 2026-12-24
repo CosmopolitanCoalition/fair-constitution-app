@@ -396,9 +396,9 @@ class NetworkTools
         // "Agent availability on Voyager": the words after the last "on" can name the machine.
         $name = $measure;
         $machine = [];
-        if (preg_match('/^(.+) on (.+)$/iu', $measure, $m) && self::nameWords($m[1]) !== []) {
-            $name = $m[1];
-            $machine = self::tokens($m[2]);
+        if (($m = CommandWords::current()->match('network_on', $measure, raw: true, greedy: true)) !== null && self::nameWords($m['name']) !== []) {
+            $name = $m['name'];
+            $machine = self::tokens($m['place']);
         }
         $found = [];
         $failed = null;

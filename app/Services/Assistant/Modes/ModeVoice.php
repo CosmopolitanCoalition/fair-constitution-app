@@ -16,10 +16,7 @@ namespace App\Services\Assistant\Modes;
 class ModeVoice
 {
     /** Spoken punctuation in a dictation, and what is typed for it. */
-    private const SPOKEN_MARKS = [
-        'new paragraph' => "\n\n", 'new line' => "\n", 'question mark' => '?', 'exclamation mark' => '!',
-        'full stop' => '.', 'period' => '.', 'comma' => ',',
-    ];
+    private const SPOKEN_MARKS = ['paragraph' => "\n\n", 'line' => "\n", 'question' => '?', 'exclamation' => '!', 'stop' => '.', 'comma' => ','];
 
     public function __construct(private readonly DisplayModes $modes) {}
 
@@ -148,8 +145,12 @@ class ModeVoice
     public static function marks(string $text): string
     {
         $text = trim($text);
-        foreach (self::SPOKEN_MARKS as $said => $mark) {
-            $text = (string) preg_replace('/[\s,]*\b'.str_replace(' ', '\s+', $said).'\b[\s,.]*/iu', $mark === "\n" || $mark === "\n\n" ? $mark : $mark.' ', $text);
+        // The words of a mark are the list mark_words of the person's language.
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        foreach (self::SPOKEN_MARKS as $code => $mark) {
+            foreach ($lex->wordsFor('mark_words', $code) as $said) {
+                $text = (string) preg_replace('/[\s,]*(?<![\p{L}\p{M}\p{N}_])'.str_replace(' ', '\s+', (string) $said).'(?![\p{L}\p{M}\p{N}_])[\s,.]*/iu', trim($mark) === '' ? $mark : $mark.' ', $text);
+            }
         }
 
         return trim((string) preg_replace('/[ \t]+/', ' ', $text));

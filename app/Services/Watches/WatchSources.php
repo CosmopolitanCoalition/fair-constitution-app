@@ -77,8 +77,8 @@ class WatchSources
     {
         $subject = (string) $spec['subject'];
         $host = null;
-        if (preg_match('/^(.+?) on (?:the )?(.+)$/', $subject, $m)) {
-            [$subject, $host] = [$m[1], $m[2]];
+        if (($m = \App\Services\Assistant\Voice\CommandWords::current()->match('watch_on_host', $subject)) !== null) {
+            [$subject, $host] = [$m['name'], $m['place']];
         }
         [$zabbix, $no, $hasZabbix] = $this->open($uid, 'zabbix');
         if ($no !== null) {

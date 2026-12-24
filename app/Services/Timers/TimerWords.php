@@ -130,10 +130,11 @@ class TimerWords
         $now = ($now ?? now())->copy()->setTimezone($tz);
         $lex = CommandWords::current();
         $said = trim($words);
-        // The words of the day come off first, so "tomorrow in the morning" keeps its half of the day.
-        $t = $lex->swap('day_tomorrow', $said);
-        $tomorrow = $t !== $said;
-        $t = $lex->swap('time_pm', $lex->swap('time_am', $lex->swap('day_today', $t), '#am'), '#pm');
+        // The half of the day comes off first: in Spanish "de la mañana" is "in the morning" and "mañana" is "tomorrow".
+        $half = $lex->swap('time_pm', $lex->swap('time_am', $said, '#am'), '#pm');
+        $t = $lex->swap('day_tomorrow', $half);
+        $tomorrow = $t !== $half;
+        $t = $lex->swap('day_today', $t);
         $t = $lex->swap('clock_oclock', $t);
         if ($t === '') {
             return null;

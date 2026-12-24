@@ -234,7 +234,7 @@ class DisplayActs
         if ($display === null) {
             return __('A mode belongs to a room screen. Choose it on the screen, or say it in the room.');
         }
-        $found = $this->book->named($userId, (string) preg_replace('/ mode$/', '', strtolower($name)));
+        $found = $this->book->named($userId, CommandWords::current()->withoutTail('mode_noun', mb_strtolower($name)));
         if ($found === null) {
             return DisplayModes::unknown($name, $this->book->forPerson($userId));
         }

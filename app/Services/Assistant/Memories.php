@@ -361,28 +361,30 @@ class Memories
      */
     public static function phrase(string $message): ?array
     {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
         $m = trim($message);
-        $p = '(?:please\s+|(?:can|could|would|will)\s+you\s+(?:please\s+)?)?';
-        $end = '[.!?\s]*$';
-        if (preg_match('/^(?:yes[,\s]+)?(?:please\s+)?(?:remember|keep)\s+(?:that|it|this)'.$end.'/iu', $m)) {
+        $norm = \App\Services\Assistant\Voice\CommandWords::norm(str_replace('’', "'", $m));
+        // The words to keep or to look for stay as they were typed, without the marks at the end.
+        $raw = (string) preg_replace('/[.!?\s]+$/u', '', $m);
+        if ($lex->is('memory_keep_it', $norm)) {
             return ['act' => 'confirm', 'rest' => ''];
         }
-        if (preg_match('/^(?:no[,\s]+)?(?:(?:do\s+not|don\'?t|don’t)\s+(?:remember|keep)|forget)\s+(?:that|this)'.$end.'/iu', $m)) {
+        if ($lex->is('memory_drop_it', $norm)) {
             return ['act' => 'decline', 'rest' => ''];
         }
-        if (preg_match('/^'.$p.'remember\s+(?:that|this)\s*[:,]?\s+(.+?)'.$end.'/isu', $m, $x)) {
+        if (($x = $lex->match('memory_remember', $raw, raw: true)) !== null) {
             // "Remember that film we saw? What was it called?" is a question, not a fact to keep.
             if (str_contains($m, '?')) {
                 return null;
             }
 
-            return ['act' => 'remember', 'rest' => trim($x[1])];
+            return ['act' => 'remember', 'rest' => $x['name']];
         }
-        if (preg_match('/^'.$p.'forget\s+(?:that|about|what\s+i\s+said\s+about)\s+(.+?)'.$end.'/isu', $m, $x)) {
-            return ['act' => 'forget', 'rest' => trim($x[1])];
+        if (($x = $lex->match('memory_forget', $raw, raw: true)) !== null) {
+            return ['act' => 'forget', 'rest' => $x['name']];
         }
-        if (preg_match('/^'.$p.'(?:tell\s+me\s+)?what\s+(?:do\s+)?you\s+(?:know|remember)(?:\s+about\s+(.+?))?'.$end.'/isu', $m, $x)) {
-            return ['act' => 'know', 'rest' => trim($x[1] ?? '')];
+        if (($x = $lex->match('memory_know', $raw, raw: true)) !== null) {
+            return ['act' => 'know', 'rest' => $x['name'] ?? ''];
         }
 
         return null;
@@ -430,7 +432,7 @@ class Memories
                     ->where('created_at', '>=', now()->subMinutes(self::ANSWER_MINUTES))->orderByDesc('created_at')->first();
                 if (! $last) {
                     // Lane context-memory (W-0558): "forget that" with nothing waiting forgets the memory kept last, within the same time.
-                    if (preg_match('/^(?:please\s+)?forget\s+(?:that|this)[.!?\s]*$/iu', trim($message))) {
+                    if (\App\Services\Assistant\Voice\CommandWords::current()->is('memory_forget_last', \App\Services\Assistant\Voice\CommandWords::norm($message))) {
                         if ($shared) {
                             return __(MemoryRules::SHARED);
                         }
@@ -481,7 +483,7 @@ class Memories
                 if (! $this->enabled($uid)) {
                     return $off;
                 }
-                $everything = $ask['rest'] === '' || preg_match('/^(me|myself|us)$/i', $ask['rest']) === 1;
+                $everything = $ask['rest'] === '' || \App\Services\Assistant\Voice\CommandWords::current()->is('memory_all', mb_strtolower($ask['rest']));
                 $found = $everything
                     ? array_slice(array_values(array_filter($this->all($uid, 'kept'), fn ($m) => $m['readable'])), 0, self::RECALL)
                     : array_values(array_filter($this->recall($uid, $ask['rest']), fn ($m) => ($m['match'] ?? 0) > 0));
@@ -499,13 +501,15 @@ class Memories
     /** A first guess of the kind, from plain words. The person can change it on the page. */
     public static function guessKind(string $text): string
     {
-        $t = ' '.mb_strtolower($text).' ';
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        // "My wife's birthday" names the person: the ending of the owner comes off.
+        $t = \App\Services\Assistant\Voice\CommandWords::norm((string) preg_replace("/'s(?![\\p{L}])/iu", ' ', str_replace('’', "'", $text)));
 
         return match (true) {
-            (bool) preg_match('/\b(every|always|usually|each)\s+(day|week|month|year|morning|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)/u', $t) => 'routine',
-            (bool) preg_match('/\b(i|we)\s+(really\s+)?(like|love|prefer|enjoy|hate|dislike|do\s+not\s+like|dont\s+like|don\'t\s+like)\b/u', $t) => 'preference',
-            (bool) preg_match('/\bmy\s+(wife|husband|partner|mother|father|mom|dad|mum|son|daughter|brother|sister|friend|boss|doctor|dentist|neighbou?r|grandmother|grandfather|aunt|uncle|cousin|child|children|teacher)\b/u', $t) => 'person',
-            (bool) preg_match('/\b(live[sd]?\s+(in|at|on)|address|is\s+located|is\s+parked|is\s+kept\s+(in|at))\b/u', $t) => 'place',
+            $lex->holds('memory_kind_routine', $t) => 'routine',
+            $lex->holds('memory_kind_preference', $t) => 'preference',
+            $lex->holds('memory_kind_person', $t) => 'person',
+            $lex->holds('memory_kind_place', $t) => 'place',
             default => 'fact',
         };
     }

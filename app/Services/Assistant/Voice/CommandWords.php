@@ -361,7 +361,7 @@ final class CommandWords
             $this->matchers[$id] = [];
             foreach ($this->entries($list) as $entry) {
                 if (! str_contains($entry, '=') && ($p = $this->places($entry, $slots, $raw, $greedy)) !== null) {
-                    $this->matchers[$id][] = '/'.($anywhere ? '(?<![\p{L}\p{M}\p{N}])' : '^').$p.($open ? '(?: (?<rest>.*))?' : '').'$/u'.($raw ? 'is' : '');
+                    $this->matchers[$id][] = '/'.($anywhere ? '(?<![\p{L}\p{M}\p{N}])' : ($raw ? '^[¿¡]*' : '^')).$p.($open ? '(?: (?<rest>.*))?' : '').'$/u'.($raw ? 'is' : '');
                 }
             }
         }
@@ -379,7 +379,7 @@ final class CommandWords
     private function places(string $entry, array $slots, bool $raw, bool $greedy): ?string
     {
         preg_match_all('/(\s*)(\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[a-z]+\}|[^\s()\[\]{}]+)/u', trim($entry), $tokens, PREG_SET_ORDER);
-        $word = fn (string $w): string => ! $raw ? $w : implode('\s+', array_map(
+        $word = fn (string $w): string => ! $raw ? $w : implode('(?:\s+|-)', array_map(
             fn ($one) => implode("['’]?", mb_str_split($one)), explode(' ', $w)));
         $out = '';
         $started = false;
@@ -503,6 +503,28 @@ final class CommandWords
         $v = $this->table($list)[$norm] ?? null;
 
         return $v !== null && preg_match('/^-?\d{1,9}$/', $v) ? (int) $v : null;
+    }
+
+    /** The value of the first row of a table whose words stand in the plain words, as whole words. */
+    public function heldValue(string $list, string $norm): ?string
+    {
+        $words = self::longest(array_map('strval', array_keys($this->table($list))));
+
+        return $words !== [] && preg_match('/(?<![\p{L}\p{M}\p{N}])(?:'.implode('|', $words).')(?![\p{L}\p{M}\p{N}])/u', $norm, $m) ? $this->value($list, $m[0]) : null;
+    }
+
+    /**
+     * The words after the small words at the start ("of the bill parks" is "parks"), with their
+     * letters kept. The small words are entries of one word, in this language or in English.
+     */
+    public function afterSmall(string $list, string $said): string
+    {
+        $words = array_values(array_filter(preg_split('/\s+/u', trim($said)) ?: [], fn ($w) => $w !== ''));
+        while ($words !== [] && $this->isEither($list, mb_strtolower($words[0]))) {
+            array_shift($words);
+        }
+
+        return implode(' ', $words);
     }
 
     /**

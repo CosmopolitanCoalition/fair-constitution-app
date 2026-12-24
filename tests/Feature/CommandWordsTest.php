@@ -24,6 +24,8 @@ use Tests\TestCase;
  *     time of day and of a day, the setup words
  *   - a temporary Spanish list is matched, and a list Spanish does not hold reads English
  *   - a guide answers to its Spanish names
+ *   - the commands of class 5 (tasks, texts, timers, watches, screens, music, memory, forms) match a
+ *     temporary Spanish list, and the ways of matching a list hold (match, matches, after, swap)
  *   - the sentence that takes an act back is read by the command list of the same language
  *
  * Reads catalogue files only. No database. No translation is made.
@@ -207,6 +209,131 @@ class CommandWordsTest extends TestCase
         $this->assertSame($task['spoken_names'], FlowMatch::listed('add-task', $task, 'names', $words));
         $this->assertSame($task['spoken_names'], CommandWords::for('en', $words)->words('names_add_task'));
         $this->assertSame($task['keywords'], CommandWords::for('en', $words)->words('keywords_add_task'));
+    }
+
+    public function test_the_ways_of_matching_a_list_with_named_places(): void
+    {
+        $this->spanish([
+            'thing_move' => 'mueve [la] {name} (a|al) {day}; {day} [para] {name}',
+            'thing_days' => 'hoy=today; (mañana|manana)=tomorrow',
+            'thing_say' => 'di a {name} que {value}; di {value}',
+            'thing_alarm' => 'quita [el] {name}temporizador',
+            'thing_am' => 'de la mañana; de la madrugada',
+        ]);
+        $es = CommandWords::current();
+        $day = ['day' => 'thing_days'];
+        $this->assertSame(['name' => 'compra', 'day' => 'mañana'], $es->match('thing_move', 'mueve la compra a mañana', $day));
+        $this->assertSame(['day' => 'hoy', 'name' => 'compra'], $es->match('thing_move', 'hoy para compra', $day), 'each language orders its places');
+        $this->assertNull($es->match('thing_move', 'mueve la compra a jueves', $day), 'a place with a table takes the words of the table only');
+        // Words as they were typed keep their letters and marks.
+        $this->assertSame(['name' => 'Ana', 'value' => 'Llego Tarde, 5 min'], $es->match('thing_say', 'Di a Ana, que: Llego Tarde, 5 min', raw: true));
+        $this->assertNull($es->match('thing_say', 'Di a Ana que llego'), 'plain words are lower case');
+        $this->assertSame([['name' => 'ana', 'value' => 'ya'], ['value' => 'a ana que ya']], $es->matches('thing_say', 'di a ana que ya'));
+        $this->assertSame(['value' => 'ya'], $es->match('thing_say', 'por favor di ya', anywhere: true));
+        $this->assertNull($es->match('thing_say', 'por favor di ya'));
+        // A place that touches a word may be empty.
+        $this->assertSame('', $es->match('thing_alarm', 'quita el temporizador')['name'] ?? '');
+        $this->assertNotNull($es->match('thing_alarm', 'quita el temporizador'));
+        $this->assertSame('pasta', $es->match('thing_alarm', 'quita el pasta temporizador')['name']);
+        // An entry at the start with the words after it, and an entry taken out or replaced.
+        $this->assertSame(['name' => 'a', 'day' => 'hoy', 'rest' => 'por favor'], $es->after('thing_move', 'mueve a a hoy por favor', $day));
+        $this->assertSame('7 #am hoy', $es->swap('thing_am', '7 de la mañana hoy', '#am'));
+        $this->assertSame('7', $es->swap('thing_am', '7 de la madrugada'));
+        $this->assertSame('tomorrow', $es->heldValue('thing_days', 'lo haré mañana por la tarde'));
+        $this->assertNull($es->heldValue('thing_days', 'mañanas'));
+    }
+
+    public function test_the_other_spoken_commands_match_a_temporary_spanish_list(): void
+    {
+        $this->spanish([
+            'timer_start' => '(pon|inicia) un temporizador de {length} [para] {name}; (pon|inicia) un temporizador de {length}',
+            'length_ones' => 'uno=1; dos=2; cinco=5; diez=10', 'length_tens' => 'veinte=20; treinta=30',
+            'length_units' => '(segundo|segundos)=1; (minuto|minutos)=60; (hora|horas)=3600',
+            'length_and' => 'y', 'length_and_half' => 'y media', 'length_a' => 'un; una', 'length_half_of' => 'media {unit}',
+            'time_am' => 'de la mañana', 'time_pm' => 'de la tarde; de la noche', 'day_tomorrow' => 'mañana', 'day_today' => 'hoy',
+            'watch_lead' => 'avísame; dime', 'watch_lead_only' => 'avísame',
+            'watch_when' => '{lead} (cuando|si) {rest}',
+            'watch_device' => '(el|la) {name} {verb}; {verb} (el|la) {name}',
+            'watch_verbs' => '(se abre|abre)=open; se cierra=closed; se enciende=on; se apaga=off; se bloquea=locked; se desbloquea=unlocked',
+            'watch_tail_hold' => '{name} durante [más de] {length}',
+            'watch_threshold' => '[la|el] {name} {way} [de] {amount}', 'watch_ways' => '(sube|pasa)=above; baja=below',
+            'watch_units' => '(por ciento)=%; (grado|grados)=degrees',
+            'task_add' => '(añade|agrega) una tarea {name}', 'task_title_day' => '{name} para {day}',
+            'task_days' => 'hoy=today; mañana=tomorrow', 'task_lead' => 'por favor', 'task_tail' => 'por favor; gracias',
+            'layout_set' => '[pon] pantalla {layout}', 'layout_words' => 'dividida=split; cuádruple=quad',
+            'tile_place' => 'pon {name} en [la] (pantalla|ventana) {tile}', 'tile_numbers' => 'uno=1; dos=2',
+            'brain_to' => 'cambia a [el|la] {name}', 'brain_carry' => 'y (sigue|continúa)',
+            'workout_done' => 'hecho; listo', 'workout_pause' => 'pausa',
+            'repeater_through' => 'envía mis transmisiones por {name}',
+            'memory_remember' => '(recuerda|acuérdate de) que {name}', 'memory_know' => 'qué sabes de {name}; qué sabes',
+            'memory_kind_person' => 'mi (esposa|marido|madre|padre)',
+            'item_this' => 'esto; esta (petición|ley)', 'item_about' => '(qué es|explica) {this}',
+            'page_open' => '(abre|muestra) [mi|el] {name}', 'page_words' => 'calendario=calendar; correo=mail',
+            'page_article' => 'mi; el; la', 'page_noun' => 'página',
+            'form_sign' => 'firma {this}', 'form_this_petition' => 'esto; esta petición',
+            'form_endorse_this' => 'apoyo {this} porque {value}; apoyo {this}', 'form_this_bill' => 'esto; esta ley',
+            'comms_mail' => '(envía|escribe) un correo a {name} (diciendo|que diga) {value}',
+            'mark_words' => 'nueva línea=line; coma=comma; punto=stop',
+            'setting_names' => 'tema=theme; idioma=language', 'setting_themes' => 'oscuro=dark; claro=light',
+            'approve_clear_yes' => 'sí confirmo; confirmo',
+            'mode_leave' => 'sal de este modo',
+        ]);
+        // Lengths of time, times of day and timers.
+        $timer = \App\Services\Timers\TimerWords::class;
+        $this->assertSame(600, $timer::duration('diez minutos'));
+        $this->assertSame(1500, $timer::duration('veinte cinco minutos'));
+        $this->assertSame(5400, $timer::duration('una hora y media'));
+        $this->assertSame(1800, $timer::duration('media hora'));
+        $this->assertNull($timer::duration('ten minutes'), 'Spanish holds its own words of a length');
+        $this->assertSame('07:00', $timer::clock('7 de la mañana', 'UTC')->format('H:i'));
+        $this->assertSame('19:00', $timer::clock('7 de la tarde', 'UTC')->format('H:i'));
+        $this->assertSame(now('UTC')->addDay()->format('Y-m-d').' 07:00', $timer::clock('mañana 7 de la mañana', 'UTC')->format('Y-m-d H:i'));
+        // Watches.
+        $watch = \App\Services\Watches\WatchWords::parse('avísame cuando la puerta se abre');
+        $this->assertSame(['puerta', 'device', 'open'], [$watch['subject'], $watch['kind'], $watch['state_word']]);
+        $watch = \App\Services\Watches\WatchWords::parse('dime si se cierra la ventana durante más de diez minutos');
+        $this->assertSame(['ventana', 'closed', 600], [$watch['subject'], $watch['state_word'], $watch['hold_seconds']]);
+        $watch = \App\Services\Watches\WatchWords::parse('avísame si la temperatura baja de 5 grados');
+        $this->assertSame(['temperatura', 'below', 5.0], [$watch['subject'], $watch['condition'], (float) $watch['threshold']]);
+        $this->assertNull(\App\Services\Watches\WatchWords::parse('tell me when the door opens'));
+        $this->assertTrue(\App\Services\Assistant\Voice\PhraseOrder::clearlyAsksForWatch('avísame cuando llueve'));
+        // Tasks, screens, the brain, a workout, a repeater.
+        $task = \App\Services\Assistant\SpokenTasks::addTitle('por favor añade una tarea comprar leche para mañana');
+        $this->assertStringContainsString('comprar leche', json_encode($task, JSON_UNESCAPED_UNICODE));
+        $acts = \App\Services\Display\DisplayActs::class;
+        $this->assertSame('split', $acts::layoutOf('dividida'));
+        $this->assertSame(['what' => 'el calendario', 'tile' => 2], $acts::words('pon el calendario en la pantalla dos')[1]);
+        $this->assertSame(['target' => 'claude', 'carry' => true], \App\Services\Assistant\Brain\BrainSwitch::parse('cambia a claude y sigue'));
+        $this->assertSame('done', \App\Services\Workouts\SpokenWorkout::act('listo'));
+        $this->assertSame(['through', 'la caja azul'], \App\Services\Broadcast\SpokenRepeater::parse('envía mis transmisiones por la caja azul'));
+        // Memory: the fact keeps its letters.
+        $memory = \App\Services\Assistant\Memories::class;
+        $this->assertSame(['act' => 'remember', 'rest' => 'Ana vive en Roma'], $memory::phrase('Recuerda que Ana vive en Roma.'));
+        $this->assertSame(['act' => 'know', 'rest' => 'Ana'], $memory::phrase('¿Qué sabes de Ana?'));
+        $this->assertSame('person', $memory::guessKind('Mi esposa es Ana'));
+        // The item in front, the pages, a form, a mail, dictated marks, a setting, a clear yes.
+        $this->assertSame('about', \App\Services\Assistant\ThisItem::intent('¿Qué es esta petición?'));
+        $this->assertSame(['page' => 'calendario'], \App\Services\Devices\ScreenActs::words('abre mi calendario'));
+        $this->assertSame('workspace-calendar', \App\Services\Devices\ScreenPages::find('mi calendario')['id'] ?? null);
+        $this->assertNotNull(\App\Services\Devices\ScreenPages::find('calendar'), 'the English names of the registry still find a page');
+        $forms = \App\Services\Assistant\Forms\FormTools::class;
+        $this->assertSame('F-IND-010', $forms::actOn('Firma esta petición', ['kind' => 'petition', 'id' => 'x'])['form_id'] ?? null);
+        $this->assertSame(['subject_type' => 'bill', 'statement' => 'Limpia el Río'], $forms::actOn('Apoyo esta ley porque Limpia el Río', ['kind' => 'bill', 'id' => 'x'])['values'] ?? null);
+        $this->assertSame(['to' => 'Ana', 'subject' => '', 'body' => 'Llego Tarde'], \App\Services\Assistant\CommsTools::words('draft_mail', 'Envía un correo a Ana diciendo Llego Tarde'));
+        $this->assertSame("hola, Ana\nadiós.", \App\Services\Assistant\Modes\ModeVoice::marks('hola coma Ana nueva línea adiós punto'));
+        $this->assertSame('theme', \App\Services\Assistant\PersonalActs::settingKey('Tema'));
+        $this->assertSame('theme', \App\Services\Assistant\PersonalActs::settingKey('theme'), 'a model names a setting in English');
+        $this->assertSame('dark', \App\Services\Assistant\PersonalActs::settingValue('theme', 'Oscuro'));
+        $this->assertTrue(\App\Services\Assistant\Voice\SpokenConfirmation::clearYes('sí confirmo'));
+        $this->assertFalse(\App\Services\Assistant\Voice\SpokenConfirmation::clearYes('tal vez'));
+    }
+
+    public function test_english_text_with_an_owner_ending_keeps_its_kind(): void
+    {
+        $this->assertSame('person', \App\Services\Assistant\Memories::guessKind("My wife's birthday is in May"));
+        $this->assertSame('preference', \App\Services\Assistant\Memories::guessKind("I don't like fish"));
+        $this->assertSame('routine', \App\Services\Assistant\Memories::guessKind('We run on each Monday morning'));
+        $this->assertSame('fact', \App\Services\Assistant\Memories::guessKind('The box is blue'));
     }
 
     public function test_the_sentence_that_takes_an_act_back_is_read_by_the_command_list_of_the_language(): void

@@ -190,7 +190,10 @@ WORD_LIST_RULES = (
     "keep \"=[0]\" on the right, and keep one row at least for every marker. Give "
     "more rows with the same marker when the language has more words for it.\n"
     "6. An entry of one word stays an entry of spoken words. Never answer with an "
-    "explanation.\n"
+    "explanation. When every English entry confirms an act (\"i confirm; yes i do\"), "
+    "give only words that confirm just as clearly. A placeholder that touches a word "
+    "(\"{name}timer\") may be empty: keep it so, or write the word alone as one more "
+    "entry.\n"
 )
 
 
