@@ -166,6 +166,9 @@ test('every launch surface of a flow file is placed on a page', () => {
     assert.match(read('resources/js/Pages/Personal/SiteEditor.vue'), /<SearchServicesCard v-if/);
     assert.match(read('resources/js/Pages/Organizations/Mine.vue'), /<DiscordRoles v-if/);
     pages.push(read('resources/js/Components/Sites/SearchServicesCard.vue'), read('resources/js/Components/Organizations/DiscordRoles.vue'));
+    // W-0501: the mail line of a box, on the page "Mail on this box".
+    assert.match(read('resources/js/Pages/Personal/NodeMail.vue'), /<MailLine v-if/);
+    pages.push(read('resources/js/Components/Mail/MailLine.vue'));
     const src = pages.join('\n');
     // The lesson page places learn.<track> for every track (Pages/Learn/Lesson.vue).
     assert.match(src, /<FlowLaunchCards :surface="'learn\.' \+ String\(track\.key\)/);

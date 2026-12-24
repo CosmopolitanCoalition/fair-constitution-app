@@ -1,6 +1,6 @@
 # Box certificates and the ports to open (W-0824, W-0673, W-0498, W-1037)
 
-Last changed 2026-12-23 (wave Q). The code is the authority. Each line names the file that holds the fact.
+Last changed 2026-12-24 (last build wave). The code is the authority. Each line names the file that holds the fact.
 
 ## 1. Which box holds what
 
@@ -37,13 +37,16 @@ Open a port only for the row that applies to the box.
 | 7882 | UDP | Router forward to the box | The internet | Calls with people outside the home. | `livekit` |
 | 51820 | UDP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
 | 8443 | TCP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
-| 25 | TCP | Router forward to the box | The internet | Only a box that receives mail. | `mail` |
+| 25 | TCP | Router forward to the box | The internet | Only a box that receives mail itself, or that carries the mail of a linked box. | `mail` |
+| 2465 (`MAIL_PATH_PORT`) | TCP | Router forward to both boxes | The other box of the pair | Mail between two linked boxes when port 25 of one is closed, with no relay tunnel. It opens only for a certificate the box knows. With a relay tunnel no forward is needed. | `mail` |
+| 2525 (`MAIL_SERVICE_PORT`) | TCP | Router forward to the box | The relay service | Mail that a relay service hands to this box. The rules are the rules of port 25. | `mail` |
 
 Outgoing, no forward needed:
 
 | Port | Protocol | To | Needed for |
 |---|---|---|---|
 | 443 | TCP | Cloudflare and the certificate authority | The broker box sets the DNS record of the check and asks for the certificate. A box with a tunnel keeps the tunnel open. |
+| 25 | TCP | Mail servers | Only a box that sends its mail itself. Many home lines close it. |
 | 53 | UDP and TCP | Public DNS | The box checks that a record is published. |
 | The address of each linked box | TCP | The other boxes of the mesh | Signed box calls: the certificate request to the broker box, grants, hosted domains. |
 
@@ -54,7 +57,7 @@ Port 443 on the home network is still needed for the direct path at home.
 
 1. Paste a Cloudflare token that is limited to DNS for the domain on the broker box, with the domain and its zone id: `/operator/dns`. The certificate code reads the token from there only (`app/Services/Federation/BrokerCredentialService.php`). A token saved at `/connections/services/cloudflare/setup` is not used for certificates.
 2. Open the ports of section 3 on the home firewall and the datacenter firewall.
-3. On the home router, add the local name of each box. The reach page of the box shows the exact entry: `/node/reach`.
+3. On the home router, add the local name of each box. The page `/node/local-names` ("Names at home") shows the exact entries for a pfSense firewall and tests them. The guide is `/flows/home-names`.
 
 ## 5. The settings of a box for real certificates
 
@@ -80,7 +83,23 @@ The environment values. The names are in `config/cga.php`.
 | `CGA_DOMAINS_ACME_DELEGATE_ZONE` | A box that serves an own domain | The zone that answers the challenges. The box holds the token of that zone. |
 | `CGA_DOMAINS_ACME_SERVER` | A box that serves an own domain | The address of the authority. Empty means the test service of Let's Encrypt. |
 
-## 6. A key that comes by a pipe, with no page
+## 6. The records and the tunnel of a box, made by the box (W-0824, W-0539, W-0501)
+
+A box writes a DNS record only under a name it has a right to. There are two rights.
+
+| Right | What it covers | How |
+|---|---|---|
+| The box holds a DNS key for a name | That name and each name under it | The box writes at the provider. A key can be kept for a name under a zone, for example `test.example.org`. |
+| The box holds a grant for one name | That name and each name under it | The box sends a signed request to the box with the key. That box checks the grant and writes. The key does not leave it. |
+
+A record of a person is never changed. The box changes only records with its own mark. An address inside a home is not written.
+Code: `app/Services/Federation/NodeRecords.php`, `app/Services/Federation/CloudflareZone.php`, `app/Http/Controllers/Federation/DnsRecordsController.php`. Test: `tests/Feature/BoxOwnRecordsTest.php`.
+
+The page `/node/reach` makes the tunnel ("Let the box make the tunnel"). The key needs the rights "Cloudflare Tunnel: Edit" and "DNS: Edit". The box uses its stored key, or a key that is pasted one time and not stored. The box makes the tunnel, the route and the name, and seals the tunnel token. The free certificate of Cloudflare covers one part before the domain (`home.example.org`), not two. Code: `app/Services/Node/TunnelMaker.php`.
+
+The page `/settings/mail` tests port 25 out and in and offers another way when it is closed: a linked box that carries the mail, or a relay service. A linked box carries mail only for a mail domain whose signing key in the public DNS proves the right. The guide is `/flows/own-mail`. Code: `app/Services/NodeMail/MailPortTest.php`, `MailPath.php`, `MailWay.php`, `MailPublish.php`. Test: `tests/Feature/MailLineTest.php`.
+
+## 7. A key that comes by a pipe, with no page
 
 A key that is already on another machine of the owner goes to the box by a pipe. It is on no command line and in no page field, and no command prints it.
 

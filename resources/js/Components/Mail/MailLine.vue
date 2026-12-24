@@ -15,12 +15,14 @@ import Icon from '@/Components/Ui/Icon.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { pageHref } from '@/registry/surfaces.js';
 
 const props = defineProps({ line: { type: Object, required: true }, busy: Boolean });
 const emit = defineEmits(['act']);
 const { t } = useI18n();
 const lf = useLocaleFormat();
 
+const LINKS = pageHref('node-sharing');
 const fill = l => ({ box: l.boxes?.[0]?.id || '', way: l.boxes?.[0]?.tunnel ? 'tunnel' : 'tls', host: l.host || '', permit: l.boxes?.[0]?.id || '', mx: l.service?.mx || '', spf: l.service?.spf || '' });
 const form = ref(fill(props.line));
 watch(() => props.line, l => { form.value = { ...fill(l), box: form.value.box || fill(l).box, way: form.value.way, permit: form.value.permit || fill(l).permit }; });
@@ -75,7 +77,7 @@ const act = (action, data, done) => emit('act', { action, ...data }, done);
             <details v-else-if="!carries.length" :open="line.advice === 'path' && line.kind === 'own'" data-way="box">
                 <summary>{{ t('c_personal.mln_box_title') }}</summary>
                 <p>{{ t('c_personal.mln_box_note') }}</p>
-                <p v-if="!line.boxes.length">{{ t('c_personal.mln_no_boxes') }} <a href="/node/sharing">{{ t('c_personal.mln_link_box') }}</a></p>
+                <p v-if="!line.boxes.length">{{ t('c_personal.mln_no_boxes') }} <a :href="LINKS">{{ t('c_personal.mln_link_box') }}</a></p>
                 <form v-else class="me-form" @submit.prevent="act('ask', { box: form.box, way: form.way, host: form.way === 'tls' ? form.host : '' }, t('c_personal.mln_asked'))">
                     <Field :label="t('c_personal.mln_box_pick')"><template #control="{ id }">
                         <select :id="id" v-model="form.box" class="select"><option v-for="b in line.boxes" :key="b.id" :value="b.id">{{ b.name }}</option></select>

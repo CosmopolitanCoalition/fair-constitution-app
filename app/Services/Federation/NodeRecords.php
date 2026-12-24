@@ -79,7 +79,7 @@ class NodeRecords
             $right = self::valid($r) ? $this->rightFor($r['host']) : null;
             $out[$i] = $r + ['state' => $right === null ? 'no_right' : 'refused'];
             if ($right !== null && $right['by'] === 'key') {
-                $out[$i]['state'] = $this->write($right['name'], $r);
+                $out[$i]['state'] = $this->write($right['name'], $r, $records);
             } elseif ($right !== null) {
                 $ask[$right['name']][$i] = $r;
             }
@@ -125,7 +125,7 @@ class NodeRecords
         foreach (array_values($body['records']) as $r) {
             $ok = is_array($r) && is_string($r['type'] ?? null) && is_string($r['host'] ?? null) && is_string($r['value'] ?? null)
                 && self::valid($r) && self::under($r['host'], $right['fqdn']);
-            $states[] = $ok ? $this->write($right['domain'], $r) : 'no_right';
+            $states[] = $ok ? $this->write($right['domain'], $r, $body['records']) : 'no_right';
         }
         app(AuditService::class)->append('federation', 'broker.records.set', [
             'name' => $right['fqdn'], 'for_server_id' => (string) ($right['grant']['peer_server_id'] ?? ''), 'states' => $states,
@@ -157,16 +157,21 @@ class NodeRecords
         return [[], __('The box that keeps the DNS key did not do it. Look if that box is on, and if this box still has the right to its name.')];
     }
 
-    /** @param array{type: string, host: string, value: string} $record */
-    private function write(string $domain, array $record): string
+    /**
+     * @param  array{type: string, host: string, value: string}  $record
+     * @param  array<mixed>  $all  every record of the same request: the mail servers of one name stand together
+     */
+    private function write(string $domain, array $record, array $all): string
     {
+        $together = array_column(array_filter($all, fn ($r) => is_array($r) && is_string($r['host'] ?? null) && is_string($r['value'] ?? null)
+            && strtoupper((string) ($r['type'] ?? '')) === 'MX' && strcasecmp(trim($r['host'], '. '), $record['host']) === 0), 'value');
         $token = $this->credentials->tokenFor($domain);
         $zone = $this->credentials->zoneFor($domain);
         if ($token === null || $zone === null) {
             return 'refused';
         }
         try {
-            return CloudflareZone::put($zone, $token, $record);
+            return CloudflareZone::put($zone, $token, $record, false, $together);
         } catch (Throwable) {
             return 'refused';
         }

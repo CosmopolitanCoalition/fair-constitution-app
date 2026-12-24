@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 345,
+      "texts": 357,
       "namespaces": [],
       "keys": {
         "c_flow_setup.json": [
@@ -206,6 +206,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_node_local_names_learn",
+          "lrn_node_local_names_not",
+          "lrn_node_local_names_s1_detail",
+          "lrn_node_local_names_s1_do",
+          "lrn_node_local_names_s2_detail",
+          "lrn_node_local_names_s2_do",
+          "lrn_node_local_names_s3_detail",
+          "lrn_node_local_names_s3_do",
           "mln_again",
           "mln_ask",
           "mln_asked",
@@ -266,6 +274,10 @@
           "tmk_title"
         ],
         "c_spoken.json": [
+          "spoken_words_keywords_home_names",
+          "spoken_words_keywords_own_mail",
+          "spoken_words_names_home_names",
+          "spoken_words_names_own_mail",
           "spoken_words_tool_nbx_mail_test",
           "spoken_words_tool_nbx_names_test",
           "spoken_words_tool_nbx_records",
@@ -364,7 +376,7 @@
       ]
     },
     "fr": {
-      "texts": 345,
+      "texts": 357,
       "namespaces": [],
       "keys": {
         "c_flow_setup.json": [
@@ -568,6 +580,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_node_local_names_learn",
+          "lrn_node_local_names_not",
+          "lrn_node_local_names_s1_detail",
+          "lrn_node_local_names_s1_do",
+          "lrn_node_local_names_s2_detail",
+          "lrn_node_local_names_s2_do",
+          "lrn_node_local_names_s3_detail",
+          "lrn_node_local_names_s3_do",
           "mln_again",
           "mln_ask",
           "mln_asked",
@@ -628,6 +648,10 @@
           "tmk_title"
         ],
         "c_spoken.json": [
+          "spoken_words_keywords_home_names",
+          "spoken_words_keywords_own_mail",
+          "spoken_words_names_home_names",
+          "spoken_words_names_own_mail",
           "spoken_words_tool_nbx_mail_test",
           "spoken_words_tool_nbx_names_test",
           "spoken_words_tool_nbx_records",
@@ -726,7 +750,7 @@
       ]
     },
     "it": {
-      "texts": 345,
+      "texts": 357,
       "namespaces": [],
       "keys": {
         "c_flow_setup.json": [
@@ -930,6 +954,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_node_local_names_learn",
+          "lrn_node_local_names_not",
+          "lrn_node_local_names_s1_detail",
+          "lrn_node_local_names_s1_do",
+          "lrn_node_local_names_s2_detail",
+          "lrn_node_local_names_s2_do",
+          "lrn_node_local_names_s3_detail",
+          "lrn_node_local_names_s3_do",
           "mln_again",
           "mln_ask",
           "mln_asked",
@@ -990,6 +1022,10 @@
           "tmk_title"
         ],
         "c_spoken.json": [
+          "spoken_words_keywords_home_names",
+          "spoken_words_keywords_own_mail",
+          "spoken_words_names_home_names",
+          "spoken_words_names_own_mail",
           "spoken_words_tool_nbx_mail_test",
           "spoken_words_tool_nbx_names_test",
           "spoken_words_tool_nbx_records",
@@ -1088,7 +1124,7 @@
       ]
     },
     "pt": {
-      "texts": 345,
+      "texts": 357,
       "namespaces": [],
       "keys": {
         "c_flow_setup.json": [
@@ -1292,6 +1328,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_node_local_names_learn",
+          "lrn_node_local_names_not",
+          "lrn_node_local_names_s1_detail",
+          "lrn_node_local_names_s1_do",
+          "lrn_node_local_names_s2_detail",
+          "lrn_node_local_names_s2_do",
+          "lrn_node_local_names_s3_detail",
+          "lrn_node_local_names_s3_do",
           "mln_again",
           "mln_ask",
           "mln_asked",
@@ -1352,6 +1396,10 @@
           "tmk_title"
         ],
         "c_spoken.json": [
+          "spoken_words_keywords_home_names",
+          "spoken_words_keywords_own_mail",
+          "spoken_words_names_home_names",
+          "spoken_words_names_own_mail",
           "spoken_words_tool_nbx_mail_test",
           "spoken_words_tool_nbx_names_test",
           "spoken_words_tool_nbx_records",
@@ -1524,7 +1572,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25409,
+    "page_texts": 25421,
     "root_texts": 3,
     "server_texts": 13281,
     "groups": [

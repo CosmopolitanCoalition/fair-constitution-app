@@ -6,7 +6,7 @@
         "set up the names at home",
         "local names on the firewall",
         "host overrides on pfsense",
-        "make the boxes find each other at home"
+        "let the boxes find each other"
     ],
     "keywords": [
         "pfsense",
@@ -37,7 +37,7 @@
     ],
     "practice": "sample-home-names",
     "learn": "hn_learn",
-    "minutes": 8,
+    "minutes": 5,
     "group": "box",
     "launch": [
         {

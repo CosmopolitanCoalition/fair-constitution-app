@@ -619,7 +619,7 @@ const SETTINGS_GROUP_OF = {
     'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
     'posts': 'posts', 'sites': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
     'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
-    'people': 'box', 'backups': 'box', 'reach': 'box', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
+    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
 };
 
 export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({

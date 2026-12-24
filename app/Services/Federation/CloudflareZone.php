@@ -52,9 +52,13 @@ final class CloudflareZone
      *   conflict  another record stands there that this box did not make; nothing was changed
      *   refused   the provider did not take it
      *
+     * A name may have more than one mail server. $together names the MX values that belong together, this
+     * one included: those stay beside this record, and an older mail server record of this box goes away.
+     *
      * @param  array{type: string, host: string, value: string}  $record
+     * @param  list<string>  $together
      */
-    public static function put(string $zone, string $token, array $record, bool $proxied = false): string
+    public static function put(string $zone, string $token, array $record, bool $proxied = false, array $together = []): string
     {
         $type = strtoupper($record['type']);
         $host = strtolower($record['host']);
@@ -81,9 +85,18 @@ final class CloudflareZone
             $type === 'TXT' => ($r['type'] ?? '') === 'TXT' && self::kind($value) !== null && self::kind((string) ($r['content'] ?? '')) === self::kind($value),
             default => ($r['type'] ?? '') === $type,
         }));
+        $old = [];
+        if ($type === 'MX') {
+            $wanted = array_map(fn ($v) => strtolower(rtrim((string) $v, '.')), [...$together, $value]);
+            $rivals = array_values(array_filter($rivals, fn ($r) => self::same($type, $r, $body)
+                || ! in_array(strtolower((int) ($r['priority'] ?? 0).' '.rtrim((string) ($r['content'] ?? ''), '.')), $wanted, true)));
+            $old = array_values(array_filter($rivals, fn ($r) => ! self::same($type, $r, $body) && ($r['comment'] ?? null) === self::MARK));
+        }
         $mine = null;
         foreach ($type === 'TXT' ? $all : $rivals as $r) {
             if (($r['type'] ?? '') === $type && self::same($type, $r, $body)) {
+                self::drop($zone, $token, $old);
+
                 return 'kept';
             }
         }
@@ -103,8 +116,17 @@ final class CloudflareZone
         if (! self::ok($sent)) {
             return 'refused';
         }
+        self::drop($zone, $token, array_slice($old, 1));
 
         return $mine === null ? 'made' : 'changed';
+    }
+
+    /** Takes away records this box made before. */
+    private static function drop(string $zone, string $token, array $records): void
+    {
+        foreach ($records as $r) {
+            self::call($token, 'DELETE', "/zones/{$zone}/dns_records/".rawurlencode((string) ($r['id'] ?? '')));
+        }
     }
 
     /** One call to the provider. Throws when it does not answer. */
@@ -114,6 +136,7 @@ final class CloudflareZone
 
         return match ($method) {
             'GET' => $http->get(self::API.$path, $data),
+            'DELETE' => $http->delete(self::API.$path),
             'PUT' => $http->asJson()->put(self::API.$path, $data),
             default => $http->asJson()->post(self::API.$path, $data),
         };
