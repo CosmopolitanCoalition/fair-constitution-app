@@ -144,20 +144,15 @@ final class SealedFile
         return ['bytes' => $bytes, 'sha256' => hash_final($hash)];
     }
 
-    /** Opens the sealed file $from into the clear file $to, frame by frame. */
+    /** Opens the sealed file $from into the clear file $to, frame by frame. $from can be stored in parts (PlacedFile). */
     public static function open(string $from, string $to, string $key, string $label): void
     {
-        $in = @fopen($from, 'rb');
-        $out = @fopen("$to.part", 'wb');
-        if ($in === false || $out === false) {
+        $out = PlacedFile::parts($from) !== [] ? @fopen("$to.part", 'wb') : false;
+        if ($out === false) {
             throw new \RuntimeException(__('Cannot read the backup file: :from', ['from' => basename($from)]));
         }
         try {
-            $file = new self(function (int $offset, int $length) use ($in) {
-                fseek($in, $offset);
-
-                return (string) stream_get_contents($in, $length);
-            }, (int) filesize($from), $key, $label);
+            $file = new self(PlacedFile::reader($from), PlacedFile::size($from), $key, $label);
             for ($at = 0; $at < $file->size(); $at += self::FRAME) {
                 $piece = $file->read($at, self::FRAME);
                 if (fwrite($out, $piece) !== strlen($piece)) {
@@ -172,7 +167,6 @@ final class SealedFile
             @unlink("$to.part");
             throw $e;
         } finally {
-            fclose($in);
             is_resource($out) && fclose($out);
         }
         rename("$to.part", $to);

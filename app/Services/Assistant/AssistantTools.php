@@ -56,6 +56,8 @@ class AssistantTools
         'flw_guide',
         // Work row W-0920.
         'bkp_status',
+        // Rows W-0511, W-0513.
+        'bkp_act',
         // Lane follower-counts.
         'flc_followers',
     ];
@@ -122,6 +124,10 @@ class AssistantTools
         // Work row W-0677: the channel, the receiver, the words and the connection are checked before the card.
         if ($toolId === \App\Services\Outside\ChannelSend::TOOL) {
             return app(\App\Services\Outside\ChannelSend::class)->missing($userId, $args);
+        }
+        // Rows W-0511, W-0513: the owner right, the kind and how often are checked before the card.
+        if ($toolId === \App\Services\Backup\SpokenBackups::TOOL) {
+            return app(\App\Services\Backup\SpokenBackups::class)->missing($userId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -247,6 +253,8 @@ class AssistantTools
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
+            // Rows W-0511, W-0513: a backup now, its plan, a restore test, and the backup drive.
+            'bkp_act' => app(\App\Services\Backup\SpokenBackups::class)->run($userId, $args),
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

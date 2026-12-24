@@ -2,13 +2,15 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Backup\BackupPlans;
+use App\Services\Backup\BackupRequests;
 use App\Services\Backup\BackupStore;
 use App\Services\Backup\DatabaseBackup;
 use Illuminate\Console\Command;
 
 /**
- * Tier 2 backup: the whole app database without the simulated mass. The operator starts it. It
- * is on the schedule once a week only when BACKUP_DATABASE_PLAN chooses that. `--plan` lists what each table would get and writes nothing. A run that
+ * Tier 2 backup: the whole app database without the simulated mass. The owner starts it on the
+ * Backups page, or it runs on the plan set there (BackupPlans). `--plan` lists what each table would get and writes nothing. A run that
  * stopped continues in the same folder, one table behind.
  */
 class BackupDatabaseCommand extends Command
@@ -21,7 +23,7 @@ class BackupDatabaseCommand extends Command
 
     protected $description = 'Back up the whole app database, table by table, without the simulated mass';
 
-    public function handle(DatabaseBackup $database, BackupStore $store): int
+    public function handle(DatabaseBackup $database, BackupStore $store, BackupRequests $requests): int
     {
         if ($folder = $this->option('verify')) {
             return $this->check($store, rtrim((string) $folder, '/'));
@@ -47,28 +49,34 @@ class BackupDatabaseCommand extends Command
             $this->warn(sprintf('The backup disk has %d bytes free. The tables hold %d bytes before compression.', (int) $free, $bytes));
         }
         $this->line("Folder: $dir");
+        [$event, $asked] = $requests->starts('database');
         try {
             $m = $database->dump($dir, $plan, fn (string $line) => $this->line('  '.$line), $this->option('method') ?: null);
         } catch (\Throwable $e) {
             $this->error($e->getMessage());
             $this->line('The folder is kept. The next run continues from it.');
+            $requests->finished($event, basename($dir), 0, [mb_substr($e->getMessage(), 0, 300)], $asked, 'database');
             \App\Services\Backup\BackupAlerts::report('make', 'database', basename($dir)); // W-0513
 
             return self::FAILURE;
         }
         $this->info('Wrote '.count($m['written']).' tables in '.count($m['files']).' files. Left out: '.count($m['left_out']).'.');
-        $code = $this->check($store, $dir);
+        $code = $this->check($store, $dir, function (array $problems) use ($requests, $event, $asked, $store, $dir) {
+            $requests->finished($event, basename($dir), $store->bytes($dir), $problems, $asked, 'database');
+            $problems && \App\Services\Backup\BackupAlerts::report('check', 'database', basename($dir));
+        });
         if ($code === self::SUCCESS) {
-            $gone = $store->prune('database', (int) ($this->option('keep') ?: config('backup.keep.database', 2)));
+            $gone = $store->prune('database', (int) ($this->option('keep') ?: app(BackupPlans::class)->keepHere('database') ?: config('backup.keep.database', 2)));
             $gone && $this->line("Removed $gone old backups.");
         }
 
         return $code;
     }
 
-    private function check(BackupStore $store, string $dir): int
+    private function check(BackupStore $store, string $dir, ?callable $told = null): int
     {
         $problems = $store->check($dir);
+        $told && $told($problems);
         foreach ($problems as $p) {
             $this->error($p);
         }

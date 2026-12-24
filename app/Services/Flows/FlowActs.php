@@ -146,6 +146,7 @@ class FlowActs
         'people.page' => ['writes' => false, 'fields' => [], 'class' => Box\PeopleGuide::class],
         'backup.state' => ['writes' => false, 'fields' => [], 'class' => Box\BackupGuide::class],
         'backup.make' => ['writes' => true, 'fields' => [], 'class' => Box\BackupGuide::class],
+        'backup.plan' => ['writes' => true, 'fields' => ['every'], 'class' => Box\BackupGuide::class],
         'backup.check' => ['writes' => true, 'fields' => [], 'class' => Box\BackupGuide::class],
         // Operator order 2026-12-23 (rows W-0498, W-0673, W-0527): own-domain, reach-box, set-up-bundle.
         'domain.owners' => ['writes' => false, 'fields' => [], 'class' => Box\DomainGuide::class],

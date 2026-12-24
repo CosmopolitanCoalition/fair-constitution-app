@@ -79,9 +79,8 @@ Every way gave back the same row counts.
 | C. Live standby | 25.2 s | 85.6 MB | follows, 4.5 s behind a burst | none | 2.3 s |
 | D. Dump | 1.9 s | 8.5 MB | 2.0 s | 8.6 MB (whole each time) | 6.8 s |
 
-The app has way D built and off (`backup:database`, `backup:restore-database`, `BACKUP_DATABASE_PLAN=weekly-dump`):
-a dump each week, a full restore test each month, and an alert when one is late. A, B and C need a change of
-the database server first.
+The app has way D built. The owner turns it on, on the Backups page of the box (section 9). A, B and C need a
+change of the database server first.
 
 Suggested order: build Tier 1 first, measure Tier 2 with a trial, then choose. A is the likely fit for a rolling copy. D is the cheapest to start and fits comfortably on Voyager.
 
@@ -117,3 +116,40 @@ Suggested order: build Tier 1 first, measure Tier 2 with a trial, then choose. A
 1. Tier 2 option (A, B, C or D) after the trial.
 2. Retention against space: how many fulls to keep.
 3. Whether the simulated world needs a backup at all, or only a monthly one, since it can be rebuilt in days.
+
+## 9. The backup plan and the attached drive, as built (rows W-0511 and W-0513)
+
+The code is the authority: `app/Services/Backup/BackupPlans.php`, `BackupDrive.php`, `PlaceWriter.php`,
+`RestoreDrill.php` and `scripts/ops/backup_drive.py`. The Backups page (`/node/backups`) sets everything below.
+
+**The plan.** Each kind (people, messages, files, whole database) runs every hour, six hours, day, week or month,
+at the hour the owner chose. The whole database is off until the owner turns it on. A box that was off makes the
+missed backup when it is on again.
+
+**The drive.** Setup, once, on the machine the drive is plugged into:
+
+1. `sudo python3 scripts/ops/backup_drive.py install` in the folder of the app. It adds a system timer, adds
+   `docker-compose.backup-drive.yml` to `COMPOSE_FILE` in `.env`, and starts the app, queue and scheduler containers again.
+2. On the Backups page: Set a second place, A drive attached to this box, choose the drive, save.
+
+The program mounts the drive by its unique id in a place only root can enter. It makes one folder,
+`statecraft-backups-<id>`, and shows only that folder to the containers. It never lists, reads or changes anything
+else on the drive, and it never formats or repairs a drive. With the drive gone, a read-only place stands there, so
+nothing is written to the disk of the box by mistake.
+
+- exFAT has no file owners. The mount gives the files to the user of the app and to nobody else. Every backup file
+  is sealed before it is written there.
+- exFAT takes files of any size a backup has. On FAT32 a file over 4 GB is stored in parts (`.p0001`, `.p0002`).
+- Before unplugging: "Get ready to unplug" on the page, and wait for "Safe to unplug".
+- Another box as the second place: "Another computer, by rsync over SSH". Copies there are removed after the number
+  of days the owner sets, and without a number they all stay.
+
+**Old copies.** All copies of the last two days stay, then the last one of each day for the days of the plan. An
+attached drive starts with 90 days. Only folders with a backup time as their name are removed.
+
+**The restore test.** Once a month, at night, the newest copy of each kind is restored into a scratch schema, a
+scratch database or a scratch folder. Every row count and file hash is compared. Then the scratch place is removed.
+`php artisan backup:restore-test --all` runs it by hand. A test that has too little free room is shown as not run.
+
+**The alerts.** A backup that is late, a copy at the second place that is late, a drive that is not attached, a
+failed test, and no passed test for 35 days each send one notice to the owner.

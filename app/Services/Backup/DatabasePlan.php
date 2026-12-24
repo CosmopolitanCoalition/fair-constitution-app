@@ -9,16 +9,18 @@ use Illuminate\Support\Str;
 
 /**
  * Whether the whole database is copied on a schedule (W-0513), and the record of its restore tests.
- * Off until the owner chooses the weekly dump: then the dump runs each week, goes to the backup
- * target with the other kinds, and is restored whole into a scratch database each month.
+ * Off until the owner turns it on, on the Backups page (BackupPlans) or with BACKUP_DATABASE_PLAN.
+ * Then the dump runs on its plan, goes to the backup target with the other kinds, and is restored
+ * whole into a scratch database each month (RestoreDrill).
  */
 class DatabasePlan
 {
     public const WEEKLY_DUMP = 'weekly-dump';
 
+    /** True when the whole database is on a schedule. */
     public function weekly(): bool
     {
-        return trim((string) config('backup.database.plan')) === self::WEEKLY_DUMP;
+        return app(BackupPlans::class)->get('database')['enabled'];
     }
 
     public function testDays(): int

@@ -31,10 +31,26 @@ final class BackupRequests
 
     public const NOT_OWNER_CHECK = 'Only the owner of this box checks the backups.';
 
-    public function make(bool $owner): ?string
+    public const NOT_OWNER_PLAN = 'Only the owner of this box sets when the backups run.';
+
+    public const NOT_READY = 'This box cannot store a backup plan yet. Run the database update first.';
+
+    /** $kind: people (the default), matrix, files or database. The scheduler starts the last three within a minute, because they can run for hours. */
+    public function make(bool $owner, string $kind = 'people'): ?string
     {
         if (! $owner) {
             return __(self::NOT_OWNER_MAKE);
+        }
+        if ($kind !== 'people') {
+            $plans = app(BackupPlans::class);
+            if (! $plans->ready() || ! in_array($kind, BackupPlans::KINDS, true)) {
+                return __(self::NOT_READY);
+            }
+            $plans->ask($kind);
+            Schema::hasTable('backup_events') && DB::table('backup_events')->insert(['id' => (string) Str::uuid(), 'action' => 'make', 'kind' => $kind, 'backup' => '', 'status' => 'waiting',
+                'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+
+            return null;
         }
         $id = null;
         if (Schema::hasTable('backup_events')) {
@@ -45,6 +61,70 @@ final class BackupRequests
         Artisan::queue('backup:people', $id !== null ? ['--request' => $id] : []);
 
         return null;
+    }
+
+    /** W-0513: the owner asks for a restore test of one kind, or of every kind that has a backup. */
+    public function test(bool $owner, ?string $kind = null): ?string
+    {
+        if (! $owner) {
+            return __(self::NOT_OWNER_CHECK);
+        }
+        $plans = app(BackupPlans::class);
+        if (! $plans->ready()) {
+            return __(self::NOT_READY);
+        }
+        $store = app(BackupStore::class);
+        $kinds = array_filter($kind === null ? BackupPlans::KINDS : [$kind], fn ($k) => in_array($k, BackupPlans::KINDS, true) && $store->newest($k) !== null);
+        if ($kinds === []) {
+            return __('There is no backup to test yet. Make one first.');
+        }
+        array_map(fn ($k) => $plans->ask($k, 'test'), $kinds);
+
+        return null;
+    }
+
+    /** W-0513: the owner sets how often one kind runs. */
+    public function plan(bool $owner, string $kind, array $d, ?string $userId): ?string
+    {
+        if (! $owner) {
+            return __(self::NOT_OWNER_PLAN);
+        }
+        $plans = app(BackupPlans::class);
+        if (! $plans->ready()) {
+            return __(self::NOT_READY);
+        }
+        $plans->save($kind, $d, $userId);
+
+        return null;
+    }
+
+    /**
+     * A backup of messages, files or the whole database starts. The request that waits for it turns to
+     * running, or a new row is written. Returns the row id and whether the owner asked for it.
+     *
+     * @return array{0: ?string, 1: bool}
+     */
+    public function starts(string $kind): array
+    {
+        app(BackupPlans::class)->started($kind);
+        if (! Schema::hasTable('backup_events')) {
+            return [null, false];
+        }
+        $wish = DB::table('backup_events')->where(['action' => 'make', 'kind' => $kind, 'status' => 'waiting'])->orderByDesc('started_at')->value('id');
+        // A run that was killed leaves its row running. The new run says how that one ended.
+        DB::table('backup_events')->where(['action' => 'make', 'kind' => $kind])->whereIn('status', ['waiting', 'running'])->where('id', '!=', (string) $wish)
+            ->update(['status' => 'failed', 'detail' => __('It stopped before the end. The next run went on.'), 'finished_at' => now(), 'updated_at' => now()]);
+        $id = (string) ($wish ?? Str::uuid());
+        DB::table('backup_events')->updateOrInsert(['id' => $id], ['action' => 'make', 'kind' => $kind, 'backup' => '', 'status' => 'running', 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+
+        return [$id, $wish !== null];
+    }
+
+    /** This box has nothing of the kind, so a request that waits ends without a backup. */
+    public function nothing(string $kind): void
+    {
+        app(BackupPlans::class)->started($kind);
+        Schema::hasTable('backup_events') && DB::table('backup_events')->where(['action' => 'make', 'kind' => $kind, 'status' => 'waiting'])->delete();
     }
 
     /**
@@ -70,7 +150,7 @@ final class BackupRequests
 
     /**
      * The backup ended. No problem: done, with the folder name and its size. A problem: failed,
-     * with the first problems in words.
+     * with the first problems in words. The commands of the other kinds send their own alert.
      *
      * Work row W-0555: $asked is true for a backup the owner asked for on the page or by voice. When
      * it ends with no problem the owner reads that on every display (BackupAlerts::done). A backup
@@ -78,7 +158,7 @@ final class BackupRequests
      *
      * @param  list<string>  $problems
      */
-    public function finished(?string $eventId, string $backup, int $bytes, array $problems, bool $asked = false): void
+    public function finished(?string $eventId, string $backup, int $bytes, array $problems, bool $asked = false, string $kind = 'people'): void
     {
         if ($eventId === null || ! Schema::hasTable('backup_events')) {
             return;
@@ -87,11 +167,11 @@ final class BackupRequests
             'bytes_total' => max(0, $bytes), 'bytes_done' => max(0, $bytes),
             'detail' => $problems ? mb_substr(implode(' ', array_slice($problems, 0, 5)), 0, 1000) : null, 'finished_at' => now(), 'updated_at' => now()]);
         // Work row W-0920: a failed backup tells the owner.
-        if ($problems) {
+        if ($problems && $kind === 'people') {
             BackupAlerts::report('make', 'people', $backup);
-        } elseif ($asked) {
+        } elseif (! $problems && $asked) {
             // Work row W-0555: the finished backup is a system event the display shows.
-            rescue(fn () => app(BackupAlerts::class)->done('people', $backup), null, false);
+            rescue(fn () => app(BackupAlerts::class)->done($kind, $backup), null, false);
         }
     }
 

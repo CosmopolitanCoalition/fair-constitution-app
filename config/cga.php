@@ -445,7 +445,7 @@ return [
     'first_start' => [
         'find_seconds' => (int) env('CGA_FIRST_START_FIND_SECONDS', 10),
         'max_subnets' => (int) env('CGA_FIRST_START_MAX_SUBNETS', 2),
-        'backup_roots' => array_values(array_filter(array_map('trim', explode(',', (string) env('CGA_FIRST_START_BACKUP_ROOTS', '/media,/mnt'))))),
+        'backup_roots' => array_values(array_filter(array_map('trim', explode(',', (string) env('CGA_FIRST_START_BACKUP_ROOTS', '/media,/mnt,/backup-drive/box'))))),
         'upload_max_mb' => (int) env('CGA_FIRST_START_UPLOAD_MAX_MB', 1024),
     ],
 
