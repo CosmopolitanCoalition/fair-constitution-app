@@ -35,6 +35,7 @@
  */
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { languageName } from '@/lib/messageLanguage.js';
 /* The transport glyphs the app's 38-name Icon vocabulary does not carry
    (pause/captions/volume/skip). lucide-vue-next is already the engine behind
    Ui/Icon; importing these glyphs directly keeps this player self-contained
@@ -68,6 +69,8 @@ const emit = defineEmits(['change']);
    tests). The catalog carries the same English, so both paths render alike. */
 let i18n = null;
 try { i18n = useI18n({ useScope: 'global' }); } catch { i18n = null; }
+/* The language menus: the name in the reader's language, beside the language's own name. */
+const nameOf = (track) => languageName(track.code, i18n?.locale?.value, track.name);
 function tr(key, fallback, named) {
     if (i18n) {
         const out = named ? i18n.t(key, named) : i18n.t(key, fallback);
@@ -646,13 +649,13 @@ onBeforeUnmount(() => {
             <label class="vtrack">
                 <span class="vtrack-lbl"><Volume2 :size="14" /> {{ tr('c_media.audio_label', 'Audio') }}</span>
                 <select class="select" v-model="selAudio" @change="onAudioChange">
-                    <option v-for="t in audioTracks" :key="t.code" :value="t.code">{{ t.name }} · {{ t.native }}</option>
+                    <option v-for="t in audioTracks" :key="t.code" :value="t.code">{{ nameOf(t) }} · {{ t.native }}</option>
                 </select>
             </label>
             <label class="vtrack">
                 <span class="vtrack-lbl"><Captions :size="14" /> {{ tr('c_media.captions_label', 'Captions') }}</span>
                 <select class="select" v-model="selCap" @change="onCapChange">
-                    <option v-for="t in capTracks" :key="t.code" :value="t.code">{{ t.name }} · {{ t.native }}</option>
+                    <option v-for="t in capTracks" :key="t.code" :value="t.code">{{ nameOf(t) }} · {{ t.native }}</option>
                 </select>
             </label>
             <label class="vtrack vtrack--link">

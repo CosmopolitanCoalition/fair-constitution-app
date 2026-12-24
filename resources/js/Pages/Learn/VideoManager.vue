@@ -25,10 +25,11 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { sendFile, sizeText } from '@/lib/videoUpload';
+import { languageName } from '@/lib/messageLanguage.js';
 
 defineOptions({ layout: AppShellV2 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -310,7 +311,7 @@ function toggleHidden(video) {
                         <span class="frame-row-end">
                             <select v-model="track.lang" class="select" :aria-label="t('c_front.video_manager.file_language_label', { file: track.name })">
                                 <option value="">{{ t('c_front.video_manager.select_language', 'Select a language') }}</option>
-                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</option>
+                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ languageName(l.code, locale, l.name) }}</option>
                             </select>
                         </span>
                     </li>
@@ -325,7 +326,7 @@ function toggleHidden(video) {
                         <span class="frame-row-end">
                             <select v-model="track.lang" class="select" :aria-label="t('c_front.video_manager.file_language_label', { file: track.name })">
                                 <option value="">{{ t('c_front.video_manager.select_language', 'Select a language') }}</option>
-                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</option>
+                                <option v-for="l in languages" :key="l.code" :value="l.code">{{ languageName(l.code, locale, l.name) }}</option>
                             </select>
                         </span>
                     </li>
