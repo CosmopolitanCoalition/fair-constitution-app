@@ -22777,19 +22777,18 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes to test DNS records and certificates under statecraft-test.jdsileo.com. Moved to section 1."
     }
    ],
    "build": "partly",
    "built_text": "A domain and a certificate can be saved as owned items, with renewal dates, grants to chosen boxes and a daily check, on the page /settings/domains. The node can read a domain's text records to check ownership.",
    "remains": "No certificate is ever requested: the only certificate service in the code is a placeholder that refuses. A box does not yet serve a granted domain, and removing one record does not revoke it.",
-   "wave": "2",
+   "wave": "1",
    "lane": "Your account or key",
-   "op_desk_first": "The desk creates the organizations Cosmopolitan Coalition, Cosmopolitan Party and Cosmopolitan Foundation in the simulation and proves the domain path with a test domain first.",
-   "op_rank": 5,
-   "op_group": "yes",
-   "op_step": "Say yes to test DNS records and certificates under statecraft-test.jdsileo.com, with the Let's Encrypt terms and your contact address.",
-   "op_link": "/operator/dns",
-   "op_ready": true
+   "op_desk_first": "The desk creates the organizations Cosmopolitan Coalition, Cosmopolitan Party and Cosmopolitan Foundation in the simulation and proves the domain path with a test domain first."
   },
   {
    "id": "W-0499",
@@ -23018,20 +23017,19 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes, the same as W-0498. Mail from outside also needs port 25 from the internet provider. Moved to section 1."
     }
    ],
    "build": "built_outside",
    "built_text": "A mail bundle runs a mail server in a container that takes mail only for the domains of the node and is no open relay. Incoming mail lands in the native inbox of the person or the shared address. Outgoing mail passes the approval rules and is signed with a key that is an owned asset of the domain. The domain page shows the four records to publish, with a copy control and a check. One address form works on and off the mesh. Page /settings/mail.",
    "remains": "No mail has gone through a real domain. Incoming mail uses a self-made certificate. Phones cannot read mail with a mail app; mail is read in the inbox. Household and organization subdomains get no records in the zone. The mail log tables are not pruned.",
    "operator_step": "On a real domain: publish the records, ask the provider to open port 25 and set the reverse name, then start the mail bundle.",
-   "wave": "2",
+   "wave": "1",
    "lane": "Your account or key",
-   "op_desk_first": "The desk proves mail between two boxes on the home network first.",
-   "op_rank": 8,
-   "op_group": "yes",
-   "op_step": "The same yes as W-0498. Mail from outside also needs port 25 from your internet provider.",
-   "op_link": "/settings/mail",
-   "op_ready": true
+   "op_desk_first": "The desk proves mail between two boxes on the home network first."
   },
   {
    "id": "W-0502",
@@ -23819,20 +23817,19 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes. The big drive is attached to Voyager (checked: 7.3 TB, exFAT, not mounted). Backups go into one new folder of their own. Nothing else on the drive is listed or opened. Moved to section 1."
     }
    ],
    "build": "built_outside",
    "built_text": "Hourly backups of real people's records, plus nightly chat-database and file backups, are built and scheduled. A delivery step sends them to a second box, and restore commands load them into a scratch area and count the rows. The people and chat backups were run on the demo box and passed their checks.",
    "remains": "No backup has reached a second box, because no second box is set as the target. The scheduler on the demo box could not start backups after 2026-12-12 and must be restarted. No restore into a scratch database has been compared against a real delivered copy.",
    "operator_step": "Restart the scheduler on Defiant. Then open /node/backups, set the second box as the backup target, and wait for one hourly delivery to show there.",
-   "wave": "2",
+   "wave": "1",
    "lane": "Your step or your ruling",
-   "op_desk_first": "The desk builds the hourly and nightly copies between two boxes and the restore check first, on your fixed plan (your data to the drive, the cloud box as mirror).",
-   "op_rank": 10,
-   "op_group": "yes",
-   "op_step": "Say yes: sealed copies may go to the disk of Voyager until the big drive is attached.",
-   "op_link": "/node/backups",
-   "op_ready": true
+   "op_desk_first": "The desk builds the hourly and nightly copies between two boxes and the restore check first, on your fixed plan (your data to the drive, the cloud box as mirror)."
   },
   {
    "id": "W-0512",
@@ -23985,19 +23982,18 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes, the same as W-0511. Moved to section 1."
     }
    ],
    "build": "partly",
    "built_text": "A command backs up the whole database table by table. It leaves out the simulated population and can resume after a stop. It has never been run.",
    "remains": "No trial on the small chat database has been done, and the operator has not chosen among the four options. No schedule runs the whole-database backup. No restore command exists for it, so no monthly full restore test exists. No alert warns when a backup is stale.",
-   "wave": "2",
+   "wave": "1",
    "lane": "Your step or your ruling",
-   "op_desk_first": "The desk runs the trial on the small chat database and builds the schedule, the monthly restore test and the stale-copy alert first.",
-   "op_rank": 11,
-   "op_group": "yes",
-   "op_step": "The same yes as W-0511.",
-   "op_link": "/node/backups",
-   "op_ready": true
+   "op_desk_first": "The desk runs the trial on the small chat database and builds the schedule, the monthly restore test and the stale-copy alert first."
   },
   {
    "id": "W-0514",
@@ -25979,20 +25975,19 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes to the Cloudflare tunnel, with the keys the desk already has. Moved to section 1."
     }
    ],
    "build": "built_outside",
    "built_text": "A reach page gives plain steps for outside access. The tunnel token is sealed in the vault, a reach check exists, and a tunnel service is ready but switched off.",
    "remains": "No tunnel has been made. That needs the operator's Cloudflare account. The node has not been reached from outside the home, and the answer for phone access away from home is not yet recorded for Voyager.",
    "operator_step": "Make a tunnel in your Cloudflare account, paste its token on Defiant at /node/reach, start the tunnel, then open the node from a phone away from home.",
-   "wave": "2",
+   "wave": "1",
    "lane": "Your account or key",
-   "op_desk_first": "The desk starts the tunnel and runs the reach check after the token.",
-   "op_rank": 9,
-   "op_group": "yes",
-   "op_step": "Say yes to one Cloudflare tunnel with a test name under statecraft-test.jdsileo.com.",
-   "op_link": "/node/reach",
-   "op_ready": true
+   "op_desk_first": "The desk starts the tunnel and runs the reach check after the token."
   },
   {
    "id": "W-0540",
@@ -26341,20 +26336,19 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes to a few minutes of public live video. Moved to section 1."
     }
    ],
    "build": "built_outside",
    "built_text": "Stream targets hold an address and a key in the credential store. A Facebook sign-in connector with a Page id and a live-video start exists. Organization stream keys are read through the credential rail.",
    "remains": "No provider has received a stream. Each provider waits for your account and stream key.",
    "operator_step": "Enter one stream key on the stream targets page and start a test broadcast.",
-   "wave": "2",
+   "wave": "1",
    "lane": "Your account or key",
-   "op_desk_first": "The desk proves the send from a room to a local test receiver, then tests each key alone and several at once after you paste them.",
-   "op_rank": 14,
-   "op_group": "yes",
-   "op_step": "Say yes to a few minutes of public live video on Twitch and the Facebook Page.",
-   "op_link": "",
-   "op_ready": true
+   "op_desk_first": "The desk proves the send from a room to a local test receiver, then tests each key alone and several at once after you paste them."
   },
   {
    "id": "W-0544",
@@ -27454,19 +27448,18 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes to one test track on the Sonos. No volume was given, so the desk plays it low and in the daytime. Moved to section 1."
     }
    ],
    "build": "built_outside",
    "built_text": "Audio track choice, a full-screen player, sound to the screen or a speaker, and music by voice are built.",
    "remains": "No real speaker is connected, so Sonos output is not shown working.",
    "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it.",
-   "wave": "2",
-   "lane": "Your device",
-   "op_rank": 12,
-   "op_group": "yes",
-   "op_step": "Say yes to one test track on the Sonos, with the hour and the volume.",
-   "op_link": "",
-   "op_ready": true
+   "wave": "1",
+   "lane": "Your device"
   },
   {
    "id": "W-0555",
@@ -28199,19 +28192,18 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes to five minutes with the living room TV and the Sonos. All screens are on. Moved to section 1."
     }
    ],
    "build": "built_outside",
    "built_text": "Rooms hold screens, microphones and speakers. Room sound is lowered while the assistant listens and is returned after. Speakers can be reached directly or through Home Assistant.",
    "remains": "No real TV or speaker has been tried.",
    "operator_step": "With a real TV and Sonos connected on Defiant, say the wake word and check the TV gets quieter and comes back.",
-   "wave": "2",
-   "lane": "Your step or your ruling",
-   "op_rank": 13,
-   "op_group": "yes",
-   "op_step": "Say yes to five minutes with the living room TV and the Sonos, at the same hour.",
-   "op_link": "",
-   "op_ready": true
+   "wave": "1",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0563",
@@ -30907,6 +30899,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: the Google client is connected on Demo under his own name (checked: one account signed in). The proof needs a second account."
     }
    ],
    "build": "built_outside",
@@ -30916,9 +30912,9 @@
    "wave": "2",
    "lane": "Your account or key",
    "op_desk_first": "The desk proves two accounts with a test provider first; the same app registration as W-0568 is used.",
-   "op_rank": 20,
+   "op_rank": 5,
    "op_group": "google",
-   "op_step": "Make one Google client for calendar, contacts and mail. Sign in with two accounts.",
+   "op_step": "Sign in with a second Google account at the same page. The first one is connected.",
    "op_link": "/connections/services/google/setup",
    "op_ready": true
   },
@@ -31857,6 +31853,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes to real calls, at the end of the wave when he meets the desk again."
     }
    ],
    "build": "built_outside",
@@ -31866,11 +31866,11 @@
    "wave": "2",
    "lane": "Your account or key",
    "op_desk_first": "Incoming calls need the outside address of the box first (W-0539).",
-   "op_rank": 15,
+   "op_rank": 6,
    "op_group": "yes",
-   "op_step": "Say yes to real test calls and texts, with your phone number and a second number for the route.",
+   "op_step": "Be there for real test calls and texts, after the build. Bring your phone number and a second number for the route.",
    "op_link": "/outside",
-   "op_ready": true
+   "op_ready": false
   },
   {
    "id": "W-0623",
@@ -32856,7 +32856,7 @@
    "phase": "F11",
    "order": 282,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "Ruled 2026-12-13 (gp-post-platforms): all the platforms listed on the Coalition website. Each platform needs a developer registration that the node owner enters.",
    "done_when": "For each platform on the Coalition website's list: publish one test post or upload from the queue with a test account and see it on the platform. The first group ships first. The second group follows.",
@@ -32905,6 +32905,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: close the row without X, Reddit and Linktree."
     }
    ],
    "build": "built_outside",
@@ -32913,12 +32917,7 @@
    "operator_step": "Register an app with one platform, enter it on the node, connect a test account and send one test post.",
    "wave": "2",
    "lane": "Your step or your ruling",
-   "op_desk_first": "He said on 2026-12-17 that he does not want these now.",
-   "op_rank": 19,
-   "op_group": "yes",
-   "op_step": "Say yes: the row closes without X, Reddit and Linktree. Or connect X (paid) and Reddit (approval).",
-   "op_link": "",
-   "op_ready": true
+   "op_desk_first": "He said on 2026-12-17 that he does not want these now."
   },
   {
    "id": "W-0644",
@@ -34400,16 +34399,15 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes. The home network and the data center each have a pfSense firewall that answers local names. The boxes find each other by name only after a change there. He opens the DNS resolver page on both; the desk may make the limited changes this needs. Moved to section 1."
     }
    ],
-   "wave": "2",
+   "wave": "1",
    "lane": "Your device",
-   "op_desk_first": "The desk gives the exact name and address; the row waits for W-0824.",
-   "op_rank": 7,
-   "op_group": "yes",
-   "op_step": "The same yes as W-0498. Later you add one name on your home router.",
-   "op_link": "/node/reach",
-   "op_ready": true
+   "op_desk_first": "The desk gives the exact name and address; the row waits for W-0824."
   },
   {
    "id": "W-0674",
@@ -38119,6 +38117,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
     }
    ],
    "build": "built_outside",
@@ -38129,7 +38131,7 @@
    "lane": "Your account or key",
    "op_rank": 1,
    "op_group": "stripe",
-   "op_step": "Paste a Stripe sandbox secret key (sk_test_) for the organization. Then paste the signing secret (whsec_) of the webhook address the page shows.",
+   "op_step": "Replace the Stripe key: the saved key is a live key (sk_live_ or rk_live_). Paste the key of the sandbox (it starts with sk_test_ or rk_test_), then the signing secret of the sandbox webhook.",
    "op_link": "/connections/payments",
    "op_ready": true
   },
@@ -39687,15 +39689,14 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes, Demo may serve the map bundle as a real download. The map data is part of every full install. A light install gets it from any public node, and nodes hand each other missing assets in the background over the mesh. Moved to section 1."
     }
    ],
-   "wave": "2",
-   "lane": "First start, installers and websites",
-   "op_rank": 17,
-   "op_group": "yes",
-   "op_step": "Say yes: Demo may serve the 16.7 GB map bundle to anybody.",
-   "op_link": "/node/bundles",
-   "op_ready": true
+   "wave": "1",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0780",
@@ -41903,16 +41904,15 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes, the same as W-0498. Moved to section 1."
     }
    ],
-   "wave": "2",
+   "wave": "1",
    "lane": "Your account or key",
-   "op_desk_first": "The desk lists the exact ports and builds the certificate renewal on each box first.",
-   "op_rank": 6,
-   "op_group": "yes",
-   "op_step": "The same yes as W-0498.",
-   "op_link": "/operator/dns",
-   "op_ready": true
+   "op_desk_first": "The desk lists the exact ports and builds the certificate renewal on each box first."
   },
   {
    "id": "W-0825",
@@ -48426,7 +48426,7 @@
    "phase": "F31",
    "order": 31,
    "kind": "design",
-   "status": "open",
+   "status": "moot",
    "blocker": "device",
    "detail": "Operator, 2026-12-19: \"Research and development of something that is low compute cost that can distinguish voices for elevated purposes such as these may be in order.\" and, typed the same evening: with a voice print a vote may be confirmed by voice alone; without one the elevated act needs the screen. Code today: a shared household display refuses a vote by voice, because a voice does not sign a person in. A page for a person's voice print exists (/settings/voice-print). Size: M.",
    "done_when": "A written comparison of at least three speaker recognition methods that run on a Raspberry Pi 5 with no graphics card, with for each: memory, time for one check, false accept rate and false reject rate on recorded samples of at least four voices of one household, and the enrolment time. One method is named for the build with its threshold. The report says how a recording played back is refused. The screen stays the fallback when the check is not sure.",
@@ -48460,16 +48460,15 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: close it, the research is not wanted."
     }
    ],
    "wave": "2",
    "lane": "Your device",
-   "op_desk_first": "The desk compares three methods on a Pi 5 with public voice samples first.",
-   "op_rank": 18,
-   "op_group": "yes",
-   "op_step": "Say yes: public voices in groups of four count in place of your household.",
-   "op_link": "",
-   "op_ready": true
+   "op_desk_first": "The desk compares three methods on a Pi 5 with public voice samples first."
   },
   {
    "id": "W-0977",
@@ -51289,13 +51288,17 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
     }
    ],
    "wave": "2",
    "lane": "Your account or key",
    "op_rank": 2,
    "op_group": "stripe",
-   "op_step": "Nothing more: the same Stripe key.",
+   "op_step": "Nothing more: the same sandbox key.",
    "op_link": "/connections/payments",
    "op_ready": true
   },
@@ -51445,16 +51448,15 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: he has the TrepStar key. The desk builds the connection first; then he pastes the key. Moved to section 1."
     }
    ],
-   "wave": "2",
+   "wave": "1",
    "lane": "Your account or key",
-   "op_desk_first": "The desk builds the form, the tracker, the public map and the TrepStar connection page first.",
-   "op_rank": 22,
-   "op_group": "other",
-   "op_step": "Bring the key of your TrepStar account. The desk must build the connection first.",
-   "op_link": "",
-   "op_ready": false
+   "op_desk_first": "The desk builds the form, the tracker, the public map and the TrepStar connection page first."
   },
   {
    "id": "W-1051",
@@ -53284,13 +53286,17 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
     }
    ],
    "wave": "2",
    "lane": "Your step or your ruling",
    "op_rank": 3,
    "op_group": "stripe",
-   "op_step": "Nothing more: the same Stripe key.",
+   "op_step": "Nothing more: the same sandbox key.",
    "op_link": "/connections/payments",
    "op_ready": true
   },
@@ -53329,13 +53335,17 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
     }
    ],
    "wave": "2",
    "lane": "Your step or your ruling",
    "op_rank": 4,
    "op_group": "stripe",
-   "op_step": "Nothing more: the same Stripe key.",
+   "op_step": "Nothing more: the same sandbox key.",
    "op_link": "/connections/payments",
    "op_ready": true
   },
@@ -53370,16 +53380,15 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: yes to a test role for his own Discord account. Moved to section 1."
     }
    ],
-   "wave": "2",
+   "wave": "1",
    "lane": "Your step or your ruling",
-   "op_desk_first": "The desk builds the link from a membership level to a role first.",
-   "op_rank": 16,
-   "op_group": "yes",
-   "op_step": "Say yes to a test role for your own Discord account. The bot needs \"Manage Roles\" and a place above the test role.",
-   "op_link": "",
-   "op_ready": true
+   "op_desk_first": "The desk builds the link from a membership level to a role first."
   },
   {
    "id": "W-1107",
@@ -53412,16 +53421,15 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 2 (Your accounts, keys and yes answers) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: Search Console is connected on Demo under his own name (checked: signed in). The desk tests it. Moved to section 1."
     }
    ],
-   "wave": "2",
+   "wave": "1",
    "lane": "Your step or your ruling",
-   "op_desk_first": "The desk builds the field in the site editor first; the row waits for the sites (W-1037).",
-   "op_rank": 21,
-   "op_group": "google",
-   "op_step": "Add the Search Console address to the same Google client and sign in once.",
-   "op_link": "/connections/services/search_console/setup",
-   "op_ready": true
+   "op_desk_first": "The desk builds the field in the site editor first; the row waits for the sites (W-1037)."
   }
  ],
  "stages": [

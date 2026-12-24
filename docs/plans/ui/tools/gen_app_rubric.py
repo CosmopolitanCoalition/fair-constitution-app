@@ -1098,8 +1098,8 @@ BLOCKERS = ('none', 'second_node', 'provider_account', 'device', 'operator_run')
 # desk built is a quality check. It carries wave 'QA', shows on the QA tab, and is not open work.
 QA_WAVE = 'QA'
 # The groups of the "For you" tab, in the order of ease for the operator (row field `op_group`).
-OP_GROUPS = [['stripe', 'One Stripe sandbox key'], ['yes', 'Only a yes, no page to open'],
-             ['google', 'One Google client'], ['other', 'Other accounts']]
+OP_GROUPS = [['stripe', 'Replace the live Stripe key with the sandbox key'], ['yes', 'With the desk, after the build'],
+             ['google', 'A second Google account'], ['other', 'Other accounts']]
 DEFAULT_BOX = 'https://demo.worldofstatecraft.org'
 # Operator order 2026-12-24: the open rows stand in nine sections, in the order of the work from now to
 # go-live (row field `wave`). Section 2 is what he enters or answers: the "For you" tab.

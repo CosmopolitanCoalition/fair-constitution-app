@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-24 13:00 Eastern",
+ "updated_at": "2026-12-24 14:00 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
   "name": "The plan to go-live, in nine sections",
-  "what": "Spanish, Portuguese, French and Italian are finished on every box. The open rows are sorted by what blocks them. The last build wave (section 1) waits for the approval of the operator. Section 2 is on the For you tab."
+  "what": "The operator answered section 2: 14 rows moved to the last build wave and 2 rows closed. The wave waits for his start."
  },
  "last_closed": {
   "name": "Spanish, Portuguese, French and Italian; the last joins of wave R",
@@ -13,50 +13,48 @@
  },
  "next": [
   {
-   "name": "Last build wave: waits on nothing: 13 rows",
+   "name": "Last build wave: waits on nothing: 27 rows",
    "what": "The desk does these alone, after the approval.",
    "rows": [
+    "W-0498",
+    "W-0501",
+    "W-0511",
+    "W-0513",
+    "W-0539",
+    "W-0543",
     "W-0545",
     "W-0547",
     "W-0548",
+    "W-0554",
+    "W-0562",
     "W-0568",
     "W-0670",
+    "W-0673",
     "W-0677",
     "W-0730",
     "W-0741",
     "W-0743",
+    "W-0779",
     "W-0793",
     "W-0813",
+    "W-0824",
     "W-1025",
-    "W-1026"
+    "W-1026",
+    "W-1050",
+    "W-1106",
+    "W-1107"
    ]
   },
   {
-   "name": "Your accounts, keys and yes answers: 22 rows",
-   "what": "The operator enters each thing once on Demo or answers yes. The desk then tests and repairs what it unlocks.",
+   "name": "Your accounts, keys and yes answers: 6 rows",
+   "what": "Three things: the Stripe sandbox key, a second Google account, and calls and texts together with the desk after the build.",
    "rows": [
-    "W-0498",
-    "W-0501",
-    "W-0539",
-    "W-0673",
-    "W-0824",
+    "W-0606",
+    "W-0622",
     "W-0750",
     "W-1046",
     "W-1104",
-    "W-1105",
-    "W-0511",
-    "W-0513",
-    "W-0554",
-    "W-0562",
-    "W-0543",
-    "W-0622",
-    "W-1106",
-    "W-0779",
-    "W-0976",
-    "W-0643",
-    "W-0606",
-    "W-1107",
-    "W-1050"
+    "W-1105"
    ]
   },
   {
@@ -134,25 +132,25 @@
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "231c77d28",
+   "code": "1399e0d7b",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "231c77d28",
+   "code": "1399e0d7b",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "231c77d28",
+   "code": "1399e0d7b",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "231c77d28",
+   "code": "1399e0d7b",
    "page": "this file"
   },
   {
