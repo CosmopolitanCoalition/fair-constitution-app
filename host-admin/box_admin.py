@@ -26,6 +26,21 @@ repository; the live tree is changed only by tree-apply and tree-rollback.
   box_admin.py lab agent-set <program> [args...]  the owner names the coding agent program, at the box
   box_admin.py lab agent-clear                    the owner removes it
 
+Code changes by several agents (W-1111). Each change request has its own working copy and its own
+branch. The verbs are the tree verbs with the id of the change request. They print one JSON document.
+
+  box_admin.py lab work-status                    the tree-status answer, and is the agent kept in a contained place
+  box_admin.py lab work-open <id> <branch>        a fresh working copy of this change request, on its branch
+  box_admin.py lab work-take <id> <branch>        the same, with a change from a linked box put in (the diff on stdin)
+  box_admin.py lab work-diff <id>                 the change in that working copy, its files and its hash
+  box_admin.py lab work-check <id> [tests...]     syntax checks of the changed files, then the named tests
+  box_admin.py lab work-agent <id> --seconds N --bytes M    the coding agent works there (request on stdin)
+  box_admin.py lab work-review <id> --seconds N --bytes M   an agent reads the change there; what it edits is put back
+  box_admin.py lab work-progress <id>             the last lines the agent printed, and is it still running
+  box_admin.py lab work-join <id> --hash <sha256> deploy the approved change (the diff on stdin), backup first
+  box_admin.py lab work-close <id>                remove that working copy and its branch
+  A joined change is undone with tree-rollback <id>.
+
 The agent program of the assistant (lane wb-agent). The device service (device-control/host_agent.py)
 runs it for the node's turns, in this account, with the owner's own sign-in to it.
 
@@ -269,6 +284,10 @@ TREE_NEVER = (
     "app/Services/Admin/", "app/Http/Controllers/Node/ChangeLabController.php", "app/Jobs/Admin/",
     "config/change_lab.php", "resources/js/Pages/Node/ChangeLab.vue",
     "database/migrations/2027_01_03_190000_create_change_lab_tables.php", "tests/Feature/ChangeLabTest.php",
+    # code changes by several agents (W-1111)
+    "app/Http/Controllers/Node/CodeWorkController.php", "app/Http/Controllers/Federation/CodeOfferController.php",
+    "resources/js/Pages/Node/CodeWork.vue", "database/migrations/2027_02_02_100000_create_code_work_tables.php",
+    "tests/Feature/CodeWorkTest.php", "device-control/host_lab.py",
     # the approval and the audit code
     "app/Services/Assistant/Approvals.php", "app/Services/Assistant/AssistantAccess.php", "app/Services/Assistant/Permit.php",
     "app/Services/Assistant/Brain/", "app/Http/Controllers/Personal/OverlayController.php",
@@ -284,6 +303,10 @@ TREE_NEVER = (
     # this program, the repository itself and its hooks
     "host-admin/", ".git/", ".github/", ".githooks/",
 )
+# Code changes by several agents (W-1111): a branch is change/<agent name>/<first part of the id>.
+WORK_BRANCH = re.compile(r"^change/[a-z0-9][a-z0-9-]{0,39}/[0-9a-f]{8}$")
+WORK = None   # the id of the change request a work verb acts on; None for the one working copy of the lab
+PROGRESS_B = 4000
 TREE_TEST = re.compile(r"^tests/[A-Za-z0-9_/]+Test\.php$")
 CHANGE_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -292,7 +315,12 @@ CHECK_S, DEPLOY_S, AGENT_MIN_S, AGENT_MAX_S, AGENT_MIN_B, AGENT_MAX_B, REQUEST_M
 
 
 def tree_dir():
-    return os.path.join(STATE, "tree")
+    return os.path.join(STATE, "work", WORK) if WORK else os.path.join(STATE, "tree")
+
+
+def work_out():
+    """The file that holds what the agent of this change request printed. The page reads its end while the agent works."""
+    return os.path.join(STATE, "work", WORK + ".out")
 
 
 def applied_dir():
@@ -425,16 +453,21 @@ def tree_status():
                 agent_program=os.path.basename(argv[0]) if argv else None, php=shutil.which(php()[0]) is not None)
 
 
-def tree_open():
-    """A fresh working copy at the live commit. Edits left in an older working copy are thrown away."""
+def tree_open(branch=None, patch=None):
+    """A fresh working copy at the live commit. Edits left in an older working copy are thrown away.
+    With a branch (a change request, W-1111) the working copy stands on that branch. With a patch (a change
+    from a linked box) the patch is put into the fresh working copy; one that does not fit is refused."""
     tree = tree_dir()
+    if branch is not None and not WORK_BRANCH.match(branch):
+        return emit(ok=False, error="The branch name is not allowed.")
     head = git(["rev-parse", "HEAD"], REPO)
     base = head.stdout.strip()
     if head.returncode or not re.match(r"^[0-9a-f]{40,64}$", base):
         return emit(ok=False, error="The live commit could not be read.")
     os.makedirs(STATE, mode=0o700, exist_ok=True)
     if os.path.exists(os.path.join(tree, ".git")):
-        steps = (["reset", "--hard", "-q"], ["clean", "-fdq", "-e", "vendor", "-e", "node_modules"], ["checkout", "-q", "--detach", base])
+        steps = (["reset", "--hard", "-q"], ["clean", "-fdq", "-e", "vendor", "-e", "node_modules"],
+                 ["checkout", "-q", "-B", branch, base] if branch else ["checkout", "-q", "--detach", base])
         for args in steps:
             r = git(args, tree)
             if r.returncode:
@@ -442,7 +475,8 @@ def tree_open():
     else:
         shutil.rmtree(tree, ignore_errors=True)
         git(["worktree", "prune"], REPO)
-        r = git(["worktree", "add", "-q", "--detach", tree, base], REPO)
+        os.makedirs(os.path.dirname(tree), mode=0o700, exist_ok=True)
+        r = git(["worktree", "add", "-q", "-B", branch, tree, base] if branch else ["worktree", "add", "-q", "--detach", tree, base], REPO)
         if r.returncode:
             return emit(ok=False, error="git worktree add failed: " + r.stderr.strip()[:300])
     # The live tree holds the lab changes applied since the live commit. The working copy starts from the same code.
@@ -455,8 +489,14 @@ def tree_open():
             os.symlink(os.path.join(REPO, "vendor"), os.path.join(tree, "vendor"))
         except OSError:
             pass
-    record(kind="lab-tree", result="opened at " + base)
-    return emit(ok=True, path=tree, base=base)
+    if patch is not None:
+        files = patch_files(patch)
+        if files is None or any(never_path(f) for f in files):
+            return emit(ok=False, error="This change touches files the lab may never change, or holds a file that cannot be read.")
+        if git(["apply", "--whitespace=nowarn", "-"], tree, inp=patch).returncode:
+            return emit(ok=False, error="The change does not fit the code of this box.")
+    record(kind="lab-tree", result="opened at " + base, work=WORK, branch=branch)
+    return emit(ok=True, path=tree, base=base, branch=branch)
 
 
 def tree_catch_up(tree):
@@ -588,8 +628,41 @@ def agent_set(argv):
     return 0
 
 
-def tree_agent(seconds, nbytes):
-    """The coding agent works in the working copy, with the request on its standard input. It changes nothing live."""
+def contained(argv, tree, read_only=False):
+    """W-1111: the command that runs the agent in a contained place, or the plain command when this box has no
+    bubblewrap program. In the contained place every file of the box is read-only, the agent writes only in its
+    working copy and in the folders that hold its own sign-in, and the secrets of the node are not there: the
+    .env files and the storage folder of the live code, the state folder of this program, and the ssh and gpg keys
+    of the account. The network stays, because the agent talks to its own service. Returns (argv, True or False)."""
+    if lab_settings().get("contain") is False or not shutil.which("bwrap"):
+        return argv, False
+    w = ["bwrap", "--die-with-parent", "--unshare-pid", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]
+    for d in (".claude", ".config", ".cache", ".local/share", ".codex", ".npm"):
+        full = os.path.join(HOME, d)
+        if os.path.isdir(full):
+            w += ["--bind", full, full]
+    for f in (".claude.json",):
+        full = os.path.join(HOME, f)
+        if os.path.isfile(full):
+            w += ["--bind", full, full]
+    # After the folders the agent may write: what it may not read. The working copy is bound again after the state folder is hidden.
+    w += ["--tmpfs", STATE, "--ro-bind" if read_only else "--bind", tree, tree]
+    for d in (os.path.join(HOME, ".ssh"), os.path.join(HOME, ".gnupg"), os.path.join(REPO, "storage"),
+              os.path.join(HOME, ".config", "statecraft-device"), os.path.join(HOME, ".config", "statecraft-voice")):
+        if os.path.isdir(d):
+            w += ["--tmpfs", d]
+    try:
+        names = sorted(n for n in os.listdir(REPO) if n.startswith(".env") and os.path.isfile(os.path.join(REPO, n)))
+    except OSError:
+        names = []
+    for n in names:
+        w += ["--ro-bind", "/dev/null", os.path.join(REPO, n)]
+    return w + ["--chdir", tree, "--"] + argv, True
+
+
+def tree_agent(seconds, nbytes, review=False):
+    """The coding agent works in the working copy, with the request on its standard input. It changes nothing live.
+    A review (W-1111) reads the change; what the reviewing agent edits is put back to the change as it was."""
     argv = agent_argv()
     if not argv:
         return emit(ok=False, reason="no-agent", error="No coding agent program is set on this box.")
@@ -603,11 +676,17 @@ def tree_agent(seconds, nbytes):
     env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TERM", "TZ", "TMPDIR",
                                        "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME") if k in os.environ}
     os.makedirs(STATE, mode=0o700, exist_ok=True)
-    out_path = os.path.join(STATE, "agent-out-%d" % os.getpid())
+    if review:
+        # The index keeps the change as it is now. After the review the files are put back from it.
+        a = git(["add", "-A", "--", ".", ":(exclude)vendor", ":(exclude)node_modules"], tree)
+        if a.returncode:
+            return emit(ok=False, reason="no-tree", error="git add failed: " + a.stderr.strip()[:300])
+    out_path = work_out() if WORK else os.path.join(STATE, "agent-out-%d" % os.getpid())
+    run_argv, kept = contained(argv, tree, review) if WORK else (argv, False)
     start, timed_out, cut = time.time(), False, False
     with open(out_path, "wb") as out:
         try:
-            p = subprocess.Popen(argv, cwd=tree, stdin=subprocess.PIPE, stdout=out, stderr=subprocess.DEVNULL, env=env)
+            p = subprocess.Popen(run_argv, cwd=tree, stdin=subprocess.PIPE, stdout=out, stderr=subprocess.DEVNULL, env=env)
         except OSError as e:
             return emit(ok=False, reason="did-not-start", error=str(e)[:300])
         try:
@@ -629,11 +708,61 @@ def tree_agent(seconds, nbytes):
     size = os.path.getsize(out_path)
     with open(out_path, "rb") as f:
         data = f.read(nbytes)
-    os.unlink(out_path)
+    if not WORK:
+        os.unlink(out_path)
+    if review:
+        git(["checkout-index", "-a", "-f"], tree)
+        git(["clean", "-fdq", "-e", "vendor", "-e", "node_modules"], tree)
     cut = cut or size > nbytes
-    record(kind="lab-agent", result="exit %s" % p.returncode, timed_out=timed_out, cut=cut)
+    record(kind="lab-agent", result="exit %s" % p.returncode, timed_out=timed_out, cut=cut, work=WORK, review=review, contained=kept)
     return emit(ok=True, output=scrub(data.decode("utf-8", errors="replace")), timed_out=timed_out, cut=cut,
-                exit=p.returncode, seconds=int(time.time() - start))
+                exit=p.returncode, seconds=int(time.time() - start), contained=kept)
+
+
+def work_status():
+    """W-1111: what tree-status says, and whether an agent of a change request runs in a contained place on this box."""
+    argv = agent_argv()
+    try:
+        open_ids = sorted(n for n in os.listdir(os.path.join(STATE, "work")) if CHANGE_ID.match(n))
+    except OSError:
+        open_ids = []
+    return emit(ok=True, agent=argv is not None, agent_program=os.path.basename(argv[0]) if argv else None,
+                php=shutil.which(php()[0]) is not None, contained=contained(["true"], REPO)[1], open=open_ids[:200],
+                base=git(["rev-parse", "HEAD"], REPO).stdout.strip() or None)
+
+
+def work_progress():
+    """W-1111: the end of what the agent of this change request printed so far. A file that is written to is a running agent."""
+    try:
+        size = os.path.getsize(work_out())
+        with open(work_out(), "rb") as f:
+            f.seek(max(0, size - PROGRESS_B))
+            data = f.read(PROGRESS_B)
+        age = time.time() - os.path.getmtime(work_out())
+    except OSError:
+        return emit(ok=True, text="", bytes=0, quiet_seconds=None)
+    text = scrub(data.decode("utf-8", errors="replace"))
+    if size > PROGRESS_B and "\n" in text:
+        text = text.split("\n", 1)[1]
+    return emit(ok=True, text=text, bytes=size, quiet_seconds=int(age))
+
+
+def work_close():
+    """W-1111: removes the working copy of this change request, its output file and its branch. The live code is not touched."""
+    tree = tree_dir()
+    branch = git(["rev-parse", "--abbrev-ref", "HEAD"], tree).stdout.strip() if os.path.exists(os.path.join(tree, ".git")) else ""
+    if os.path.exists(os.path.join(tree, ".git")):
+        git(["worktree", "remove", "--force", tree], REPO)
+    shutil.rmtree(tree, ignore_errors=True)
+    git(["worktree", "prune"], REPO)
+    if WORK_BRANCH.match(branch):
+        git(["branch", "-D", branch], REPO)
+    try:
+        os.unlink(work_out())
+    except OSError:
+        pass
+    record(kind="lab-tree", result="closed", work=WORK)
+    return emit(ok=True)
 
 
 def run_app(args, timeout=DEPLOY_S):
@@ -877,6 +1006,30 @@ def main(argv):
             return tree_apply(argv[2], argv[4])
         if verb == "tree-rollback" and len(argv) == 3:
             return tree_rollback(argv[2])
+        # W-1111: the same steps in the working copy of one change request.
+        if verb == "work-status" and len(argv) == 2:
+            return work_status()
+        if verb.startswith("work-") and len(argv) >= 3:
+            if not CHANGE_ID.match(argv[2]):
+                return emit(ok=False, error="A change id is needed.")
+            global WORK
+            WORK = argv[2]
+            rest = argv[3:]
+            if verb in ("work-open", "work-take") and len(rest) == 1:
+                return tree_open(rest[0], sys.stdin.read() if verb == "work-take" else None)
+            if verb == "work-diff" and not rest:
+                text, files, err = tree_diff()
+                return emit(ok=err is None, error=err, diff=text or "", files=files, hash=sha(text or ""))
+            if verb == "work-check":
+                return tree_check(rest)
+            if verb in ("work-agent", "work-review") and len(rest) == 4 and rest[0] == "--seconds" and rest[1].isdigit() and rest[2] == "--bytes" and rest[3].isdigit():
+                return tree_agent(int(rest[1]), int(rest[3]), verb == "work-review")
+            if verb == "work-progress" and not rest:
+                return work_progress()
+            if verb == "work-join" and len(rest) == 2 and rest[0] == "--hash":
+                return tree_apply(argv[2], rest[1])
+            if verb == "work-close" and not rest:
+                return work_close()
         if verb == "agent-set" and len(argv) >= 3:
             return agent_set(argv[2:])
         # Work row W-0553: the owner allows the node in the container to run the tree verbs through the box service.

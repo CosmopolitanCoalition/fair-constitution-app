@@ -134,6 +134,54 @@ class HandleTest(LabCase):
         self.assertEqual(seen, 200)
         self.assertFalse(host_lab._LOCK.locked())
 
+    def test_the_work_verbs_carry_the_id_of_the_change_request_and_only_values_of_their_grammar(self):
+        """W-1111: a working copy for each change request."""
+        self.bridge()
+        branch = "change/builder/0b6a3f0e"
+        for verb, args in (("work-status", []), ("work-open", [ID, branch]), ("work-take", [ID, branch]), ("work-diff", [ID]),
+                           ("work-check", [ID, "tests/Feature/CodeWorkTest.php"]), ("work-agent", [ID, "--seconds", "600", "--bytes", "262144"]),
+                           ("work-review", [ID, "--seconds", "600", "--bytes", "262144"]), ("work-progress", [ID]),
+                           ("work-join", [ID, "--hash", HASH]), ("work-close", [ID])):
+            code, out = host_lab.handle({"verb": verb, "args": args, "seconds": 30, "max_bytes": 65536})
+            self.assertEqual(code, 200, (verb, out))
+            self.assertEqual(self.said(out)["argv"], ["lab", verb] + args)
+        bad = (
+            {"verb": "work-open", "args": [ID]}, {"verb": "work-open", "args": [ID, "main"]}, {"verb": "work-open", "args": ["../x", branch]},
+            {"verb": "work-open", "args": [ID, "change/builder/0b6a3f0e/../../x"]}, {"verb": "work-diff", "args": []}, {"verb": "work-diff", "args": [ID, "x"]},
+            {"verb": "work-check", "args": [ID, "tests/../.env"]}, {"verb": "work-agent", "args": [ID, "--seconds", "ten", "--bytes", "1"]},
+            {"verb": "work-join", "args": [ID, "--hash", "abc"]}, {"verb": "work-join", "args": [ID, HASH]}, {"verb": "work-status", "args": ["x"]},
+            {"verb": "work-run", "args": [ID]}, {"verb": "work-close", "args": [ID, "--force"]},
+        )
+        for body in bad:
+            self.assertEqual(host_lab.handle(body)[0], 400, body)
+
+    def test_two_agents_work_at_one_time_and_a_deploy_runs_alone(self):
+        """W-1111: a step holds its own change request only. A step that changes the live code holds the lock of the lab."""
+        self.bridge()
+        other = "1c7b4a1f-2d3e-4f5a-9b0c-1d2e3f4a5b6c"
+        held = host_lab.take("work-agent", [ID, "--seconds", "600", "--bytes", "4096"])
+        try:
+            self.assertEqual(held, (ID,))
+            # A second step on the same change request waits. The progress read and another change request do not.
+            self.assertEqual(host_lab.handle({"verb": "work-diff", "args": [ID]})[1]["reason"], "busy")
+            self.assertEqual(host_lab.handle({"verb": "work-join", "args": [ID, "--hash", HASH]})[1]["reason"], "busy")
+            self.assertEqual(host_lab.handle({"verb": "work-progress", "args": [ID]})[0], 200)
+            self.assertEqual(host_lab.handle({"verb": "work-diff", "args": [other]})[0], 200)
+            # The join of another change request does not wait for this agent.
+            self.assertEqual(host_lab.handle({"verb": "work-join", "args": [other, "--hash", HASH]})[0], 200)
+        finally:
+            host_lab.free(held)
+        deploy = host_lab.take("work-join", [ID, "--hash", HASH])
+        try:
+            # While the live code changes, no working copy is opened and no second deploy starts.
+            self.assertEqual(host_lab.handle({"verb": "work-open", "args": [other, "change/builder/1c7b4a1f"]})[1]["reason"], "busy")
+            self.assertEqual(host_lab.handle({"verb": "tree-apply", "args": [other, "--hash", HASH]})[1]["reason"], "busy")
+            self.assertEqual(host_lab.handle({"verb": "work-status"})[0], 200)
+        finally:
+            host_lab.free(deploy)
+        self.assertFalse(host_lab._LOCK.locked())
+        self.assertEqual(host_lab._BUSY, set())
+
     def test_a_box_with_no_lab_program_says_so(self):
         self.bridge()
         os.environ["BOX_ADMIN_PROGRAM"] = os.path.join(self.work, "absent.py")

@@ -199,5 +199,148 @@ class TreeLabTest(unittest.TestCase):
         self.assertFalse(d["timed_out"])
 
 
+class WorkTreesTest(TreeLabTest):
+    """W-1111: every change request has its own working copy and its own branch. Two of them do not see each other.
+    The join deploys one approved change; tree-rollback takes it back out. A review changes nothing. With the
+    bubblewrap program the agent runs in a place that does not hold the secrets of the node."""
+
+    A = "0b6a3f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
+    B = "1c7b4a1f-2d3e-4f5a-9b0c-1d2e3f4a5b6c"
+
+    def tearDown(self):
+        b.WORK = None
+        super().tearDown()
+
+    def work(self, wid, *argv, stdin=""):
+        return self.call(b.main, ["lab"] + [argv[0], wid] + list(argv[1:]), stdin=stdin)
+
+    def test_two_change_requests_work_side_by_side_and_join_in_turn(self):
+        code, d = self.work(self.A, "work-open", "change/builder/0b6a3f0e")
+        self.assertEqual((code, d["branch"]), (0, "change/builder/0b6a3f0e"), d)
+        code, d = self.work(self.B, "work-open", "change/second-agent/1c7b4a1f")
+        self.assertEqual(code, 0, d)
+        b.WORK = self.A
+        self.edit("app/a.txt", "two\n")
+        b.WORK = self.B
+        self.edit("app/b.txt", "bee\n")
+        code, da = self.work(self.A, "work-diff")
+        code, db = self.work(self.B, "work-diff")
+        self.assertEqual((da["files"], db["files"]), (["app/a.txt"], ["app/b.txt"]))
+        # Each working copy is on its own branch of the repository. The live code is on neither.
+        heads = subprocess.run(["git", "-C", self.repo, "branch", "--list", "change/*"], capture_output=True, text=True).stdout
+        self.assertIn("change/builder/0b6a3f0e", heads)
+        self.assertIn("change/second-agent/1c7b4a1f", heads)
+        self.assertIn("one", b.read(os.path.join(self.repo, "app", "a.txt")))
+        # A join with a hash that is not the hash of the diff changes nothing.
+        code, d = self.work(self.A, "work-join", "--hash", "f" * 64, stdin=da["diff"])
+        self.assertEqual(code, 1, d)
+        self.assertIn("one", b.read(os.path.join(self.repo, "app", "a.txt")))
+        code, d = self.work(self.A, "work-join", "--hash", da["hash"], stdin=da["diff"])
+        self.assertEqual(code, 0, d)
+        self.assertEqual(d["rollback"], ["box_admin.py", "lab", "tree-rollback", self.A])
+        code, d = self.work(self.B, "work-join", "--hash", db["hash"], stdin=db["diff"])
+        self.assertEqual(code, 0, d)
+        self.assertEqual(b.read(os.path.join(self.repo, "app", "a.txt")), "two\n")
+        self.assertEqual(b.read(os.path.join(self.repo, "app", "b.txt")), "bee\n")
+        # Only the change that joined last rolls back.
+        b.WORK = None
+        self.assertEqual(self.call(b.tree_rollback, self.A)[0], 1)
+        self.assertEqual(self.call(b.tree_rollback, self.B)[0], 0)
+        self.assertFalse(os.path.exists(os.path.join(self.repo, "app", "b.txt")))
+        # Close removes the working copy and the branch.
+        code, d = self.work(self.B, "work-close")
+        self.assertEqual(code, 0, d)
+        self.assertFalse(os.path.exists(os.path.join(b.STATE, "work", self.B)))
+        heads = subprocess.run(["git", "-C", self.repo, "branch", "--list", "change/*"], capture_output=True, text=True).stdout
+        self.assertNotIn("second-agent", heads)
+
+    def test_a_branch_or_an_id_outside_the_grammar_is_refused(self):
+        for branch in ("main", "change/Builder/0b6a3f0e", "change/builder/../x", "change/builder/0b6a3f0e; rm -rf /", "-B"):
+            code, d = self.work(self.A, "work-open", branch)
+            self.assertEqual(code, 1, branch)
+        code, d = self.call(b.main, ["lab", "work-open", "../../x", "change/builder/0b6a3f0e"])
+        self.assertEqual(code, 1)
+        self.assertFalse(os.path.exists(os.path.join(b.STATE, "work")))
+
+    def test_a_change_from_a_linked_box_is_put_into_its_own_working_copy(self):
+        self.work(self.A, "work-open", "change/builder/0b6a3f0e")
+        b.WORK = self.A
+        self.edit("app/a.txt", "from the other box\n")
+        _, d = self.work(self.A, "work-diff")
+        code, t = self.work(self.B, "work-take", "change/linked-box/1c7b4a1f", stdin=d["diff"])
+        self.assertEqual(code, 0, t)
+        _, got = self.work(self.B, "work-diff")
+        self.assertEqual(got["hash"], d["hash"])
+        # A change that touches a protected path is not taken.
+        bad = d["diff"].replace("app/a.txt", "host-admin/box_admin.py")
+        code, t = self.work(self.B, "work-take", "change/linked-box/1c7b4a1f", stdin=bad)
+        self.assertEqual(code, 1, t)
+        # A change that does not fit the code of this box is not taken.
+        code, t = self.work(self.B, "work-take", "change/linked-box/1c7b4a1f", stdin=d["diff"].replace("-one", "-not the line"))
+        self.assertEqual(code, 1, t)
+
+    def test_the_agent_output_is_kept_for_the_progress_and_a_review_changes_nothing(self):
+        self.work(self.A, "work-open", "change/builder/0b6a3f0e")
+        code, d = self.work(self.A, "work-progress")
+        self.assertEqual((code, d["text"]), (0, ""))
+        writes = "import sys; open('app/a.txt', 'w').write('changed\\n'); print('I changed one file. password=hunter2')"
+        with open(os.path.join(b.STATE, "agent.json"), "w") as f:
+            json.dump({"argv": [sys.executable, "-c", writes]}, f)
+        code, d = self.work(self.A, "work-agent", "--seconds", "60", "--bytes", "8192", stdin="change it")
+        self.assertEqual(code, 0, d)
+        code, d = self.work(self.A, "work-progress")
+        self.assertIn("I changed one file.", d["text"])
+        self.assertNotIn("hunter2", d["text"])
+        _, before = self.work(self.A, "work-diff")
+        self.assertEqual(before["files"], ["app/a.txt"])
+        # The reviewing agent writes a file and edits one. Both are put back.
+        edits = "open('app/a.txt', 'w').write('the reviewer was here\\n'); open('app/extra.txt', 'w').write('x'); print('It reads well.')"
+        with open(os.path.join(b.STATE, "agent.json"), "w") as f:
+            json.dump({"argv": [sys.executable, "-c", edits]}, f)
+        code, d = self.work(self.A, "work-review", "--seconds", "60", "--bytes", "8192", stdin="read it")
+        self.assertEqual(code, 0, d)
+        self.assertIn("It reads well.", d["output"])
+        _, after = self.work(self.A, "work-diff")
+        self.assertEqual(after["hash"], before["hash"])
+        self.work(self.A, "work-close")
+        self.assertFalse(os.path.exists(os.path.join(b.STATE, "work", self.A + ".out")))
+
+    def test_the_contained_place_hides_the_secrets_of_the_node(self):
+        tree = os.path.join(b.STATE, "work", self.A)
+        os.makedirs(tree)
+        os.makedirs(os.path.join(self.repo, "storage"))
+        for name in (".env", ".env.backup"):
+            with open(os.path.join(self.repo, name), "w") as f:
+                f.write("x")
+        old = shutil.which
+        try:
+            shutil.which = lambda name, *a, **k: None if name == "bwrap" else old(name, *a, **k)
+            self.assertEqual(b.contained(["agent"], tree), (["agent"], False))
+            shutil.which = lambda name, *a, **k: "/usr/bin/bwrap" if name == "bwrap" else old(name, *a, **k)
+            argv, kept = b.contained(["agent", "-p"], tree)
+            self.assertTrue(kept)
+            self.assertEqual(argv[-2:], ["agent", "-p"])
+            self.assertEqual(argv[:6], ["bwrap", "--die-with-parent", "--unshare-pid", "--ro-bind", "/", "/"])
+            text = " ".join(argv)
+            # The state folder of this program is hidden, and after that the working copy is bound for writing.
+            self.assertLess(text.index("--tmpfs " + b.STATE), text.index("--bind %s %s" % (tree, tree)))
+            for name in (".env", ".env.backup"):
+                self.assertIn("--ro-bind /dev/null " + os.path.join(self.repo, name), text)
+            self.assertIn("--tmpfs " + os.path.join(self.repo, "storage"), text)
+            # A review may not write in the working copy.
+            self.assertIn("--ro-bind %s %s" % (tree, tree), " ".join(b.contained(["agent"], tree, True)[0]))
+            # The owner can switch the contained place off in lab.json.
+            with open(os.path.join(b.STATE, "lab.json"), "w") as f:
+                json.dump({"contain": False}, f)
+            self.assertFalse(b.contained(["agent"], tree)[1])
+        finally:
+            shutil.which = old
+
+
+# The tests of TreeLabTest run once, in their own class.
+for _name in [n for n in dir(TreeLabTest) if n.startswith("test_")]:
+    setattr(WorkTreesTest, _name, None)
+
+
 if __name__ == "__main__":
     unittest.main()
