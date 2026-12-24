@@ -133,7 +133,12 @@ final class PhoneSteps
                 || ($request->is("connections/services/$service/setup") && $request->query('owner') === 'organization' && $request->query('id') === $org);
         }
 
-        return $step['owner_type'] === 'user' && $request->query('owner') === null && $request->is("connections/services/$base", "connections/services/$base/*");
+        // The guide and what it calls: save, check, test, the sign-in at the provider. A guide may copy
+        // the items one time (sync). Not the other acts of a connected service (run, start, stop).
+        return $step['owner_type'] === 'user' && $request->query('owner') === null
+            && $request->is("connections/services/$base", "connections/services/$base/setup", "connections/services/$base/setup/*",
+                "connections/services/$base/oauth/*", "connections/services/$base/test", "connections/services/$base/uses", "connections/services/$base/sync",
+                ...($base === 'home_assistant' ? ['connections/services/home_assistant/entities'] : []));
     }
 
     /**

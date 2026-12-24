@@ -138,6 +138,12 @@ class VoicePhraseOrderTest extends TestCase
             'set up twilio' => 'connect',
             'link our instagram account' => 'connect',
             'connect my shoes' => null,
+            // Work row W-1108: the answers for a connection that is offered. They stand before the tasks, the guide
+            // of a service still opens by its own words, and words that name no connection go on.
+            'remind me tomorrow to connect telegram' => 'connections',
+            'do not offer sonos again' => 'connections',
+            'what is connected' => 'connections',
+            'remind me tomorrow to connect the garden hose' => null,
             // Work row W-0545: the person's own room. With no private room in front only these two are taken;
             // "turn the camera off" and "mute the microphone" above stay with the room devices.
             'start my personal room' => 'room',

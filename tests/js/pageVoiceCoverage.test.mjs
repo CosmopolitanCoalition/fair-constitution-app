@@ -26,6 +26,7 @@ const NO_SHELL = {
     'Auth/Register.vue': 'public sign-in page: it takes a password, which is never set by voice',
     'Auth/ResetPassword.vue': 'public sign-in page: it takes a password, which is never set by voice',
     'Auth/TwoFactor.vue': 'public sign-in page: it takes a one-time code, which is never set by voice',
+    'Auth/PhoneStep.vue': 'the step a phone opens by a one-time link: two buttons on a phone in the hand, and the guide it opens has the voice contract',
     'Device/Pair.vue': 'a screen that is not paired yet: it has no person and no voice key until the pairing is approved',
     'Flows/Held.vue': 'a guided flow page: it is spoken by the guided flow runner (SpokenFlows), not by page commands',
     'Flows/Run.vue': 'a guided flow page: every step has its spoken contract or the mark that it needs a screen (SpokenScreens)',
@@ -78,7 +79,7 @@ test('every page mounts in the shell that holds the voice contract, or is listed
     // The numbers, stated. A change of a number is a change of coverage: raise or lower it deliberately.
     console.log(`page voice coverage: ${covered.length} pages in the shell, ${listed.length} listed with a reason, ${parts.length} parts of the guided flow page, ${files.length} files`);
     assert.equal(covered.length + listed.length + parts.length, files.length);
-    assert.equal(listed.length, 15); // W-0666: the operator sign-in page ended (one sign-in)
+    assert.equal(listed.length, 16); // W-0666: the operator sign-in page ended (one sign-in); W-1108 added the step on a phone
     assert.ok(covered.length >= 280, `${covered.length} pages take voice commands`);
 });
 

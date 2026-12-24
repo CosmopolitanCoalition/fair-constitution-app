@@ -484,10 +484,11 @@ class ConnectionListTest extends TestCase
 
         $allows = fn (string $method, string $uri) => PhoneSteps::allows(Request::create($uri, $method), $step);
         foreach ([['GET', '/connections/services/telegram/setup'], ['PUT', '/connections/services/telegram'], ['POST', '/connections/services/telegram/setup/check'],
-            ['GET', '/connections/services/telegram/setup/choices'], ['GET', '/phone-step'], ['POST', '/phone-step/leave'], ['GET', '/help/setup/telegram']] as [$method, $uri]) {
+            ['GET', '/connections/services/telegram/setup/choices'], ['POST', '/connections/services/telegram/test'], ['GET', '/connections/services/telegram/oauth/start'], ['GET', '/phone-step'], ['POST', '/phone-step/leave'], ['GET', '/help/setup/telegram']] as [$method, $uri]) {
             $this->assertTrue($allows($method, $uri), "$method $uri belongs to the step.");
         }
-        foreach ([['GET', '/connections/services/hue/setup'], ['DELETE', '/connections/services/telegram'], ['POST', '/connections/secrets/'.Str::uuid().'/reveal'], ['GET', '/connections/security'],
+        foreach ([['GET', '/connections/services/hue/setup'], ['DELETE', '/connections/services/telegram'], ['POST', '/connections/services/telegram/run/send'],
+            ['POST', '/connections/services/telegram/start'], ['POST', '/connections/services/telegram/stop'], ['GET', '/connections/services/home_assistant/entities'], ['POST', '/connections/secrets/'.Str::uuid().'/reveal'], ['GET', '/connections/security'],
             ['GET', '/connections'], ['GET', '/keys'], ['GET', '/workspace'], ['POST', '/connections/phone'], ['PUT', '/connections/offer/hue'],
             ['GET', '/connections/services/telegram/setup?owner=organization&id='.Str::uuid()]] as [$method, $uri]) {
             $this->assertFalse($allows($method, $uri), "$method $uri is outside the step.");
