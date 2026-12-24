@@ -5,7 +5,6 @@ namespace App\Services\Outside;
 use App\Services\Assistant\Voice\Synthesizer;
 use App\Services\Assistant\Voice\Transcriber;
 use App\Services\Assistant\Voice\WyomingSpeech;
-use App\Services\Node\SelfAddress;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -22,6 +21,8 @@ use Illuminate\Support\Str;
  *
  * THE GUARD is the one-call mark. The call instructions gave it to the provider for this one call;
  * the record keeps its hash only, and the mark is dropped when the call ends. No sound is stored.
+ * The bridge posts to the address of this box that it was started with, never to an address that
+ * arrives on a stream.
  *
  * When a speech service of the box does not answer, the bridge closes the stream and the call goes
  * on in turns, where the provider hears and speaks.
@@ -32,15 +33,6 @@ class PhoneStream
     public const MAX_BYTES = 1920000;
 
     public function __construct(private readonly PhoneAttendant $attendant) {}
-
-    /** The address the bridge posts one piece of a call to. */
-    public static function turnAddress(string $callId): string
-    {
-        $path = '/api/v1/outside/phone-stream/'.$callId.'/turn';
-        $outside = SelfAddress::saved();
-
-        return $outside !== null ? $outside.$path : url($path);
-    }
 
     /**
      * One piece of what the caller said, as 16-bit sound of one channel. Null when the mark is not

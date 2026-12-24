@@ -57,11 +57,15 @@ class PhoneAttendantBrain
         return trim((string) $reply['text']);
     }
 
-    /** A short summary of one call for the owner, or null when no model answered. */
-    public function summary(array $llm, string $ownerId, string $for, string $lines): ?string
+    /**
+     * A short summary of one call for the owner, or null when no model answered.
+     *
+     * @param  list<array{who: string, text: string}>  $lines  the kept words of the call
+     */
+    public function summary(array $llm, string $ownerId, string $for, array $lines): ?string
     {
         $reply = (new ModelBrain($llm))->answer(
-            ['system' => $this->summaryPrompt($ownerId, $for), 'history' => [], 'message' => $lines, 'tools' => [], 'outside' => true],
+            ['system' => $this->summaryPrompt($ownerId, $for), 'history' => [], 'message' => mb_substr($this->lines($lines), 0, 12000), 'tools' => [], 'outside' => true],
             fn () => ['text' => ''],
         );
         $text = trim((string) ($reply['text'] ?? ''));
@@ -148,6 +152,12 @@ class PhoneAttendantBrain
         }
 
         return $out;
+    }
+
+    /** The words of a call as the model reads them, one line for each thing that was said. */
+    private function lines(array $lines): string
+    {
+        return implode("\n", array_map(fn ($l) => ($l['who'] === 'caller' ? 'Caller: ' : 'Assistant: ').$l['text'], $lines));
     }
 
     private function summaryPrompt(string $ownerId, string $for): string

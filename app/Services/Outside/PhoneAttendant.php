@@ -56,6 +56,9 @@ class PhoneAttendant
 
     public const MAX_TURNS = 30;
 
+    /** The only kind of address the sound of a call goes to: a secure websocket. */
+    public const STREAM_SCHEME = 'wss';
+
     public const MAX_LANGUAGES = 4;
 
     public const MINUTES_DEFAULT = 5;
@@ -119,7 +122,12 @@ class PhoneAttendant
     {
         $url = trim((string) config('services.phone_stream.url', ''));
 
-        return preg_match('#^wss://[A-Za-z0-9.\-]+(:\d{1,5})?(/[A-Za-z0-9._~/\-]*)?$#', $url) ? $url : null;
+        $parts = parse_url($url);
+        $plain = is_array($parts) && array_diff(array_keys($parts), ['scheme', 'host', 'port', 'path']) === [];
+
+        // A secure address only, with a host, and no user, question part or mark.
+        return $plain && ($parts['scheme'] ?? '') === self::STREAM_SCHEME && preg_match('/^[A-Za-z0-9.\-]+$/', (string) ($parts['host'] ?? ''))
+            && preg_match('#^[A-Za-z0-9._~/\-]*$#', (string) ($parts['path'] ?? '')) ? $url : null;
     }
 
     /**
@@ -363,7 +371,6 @@ class PhoneAttendant
                 .'<Stream url="'.TwilioVoice::x($stream).'">'
                 .'<Parameter name="call" value="'.TwilioVoice::x((string) $call->id).'"/>'
                 .'<Parameter name="mark" value="'.TwilioVoice::x($mark).'"/>'
-                .'<Parameter name="turn" value="'.TwilioVoice::x(PhoneStream::turnAddress((string) $call->id)).'"/>'
                 .'<Parameter name="seconds" value="'.((int) $pa->max_minutes * 60).'"/>'
                 .'</Stream></Connect>'
             );
@@ -548,9 +555,8 @@ class PhoneAttendant
         $lines = self::opened($rec) ?? [];
         $summary = null;
         if ($lines !== [] && $channel && ($llm = $this->brain->model($uid, (string) ($pa->brain ?? 'main'))) !== null) {
-            $text = implode("\n", array_map(fn ($l) => ($l['who'] === 'caller' ? 'Caller: ' : 'Assistant: ').$l['text'], $lines));
             try {
-                $summary = $this->brain->summary($llm, $uid, $this->owner($channel)['name'], mb_substr($text, 0, 12000));
+                $summary = $this->brain->summary($llm, $uid, $this->owner($channel)['name'], $lines);
             } catch (\Throwable $e) {
                 report($e);
             }
