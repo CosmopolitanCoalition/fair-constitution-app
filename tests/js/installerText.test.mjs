@@ -60,7 +60,8 @@ export function rawLines(src) {
         const { text } = quoted(src, m.index + m[0].length);
         for (const line of text.split('\n')) {
             // A command for the person to copy, and a printed command of a dry run, are not prose.
-            if (/^\s*(\$|docker|sudo|sh|bash|ssh|#) /.test(line) || line.includes('$ ')) continue;
+            // A command has spaces before it. Prose that starts with the name of a program is still prose.
+            if (/^(\s+(docker|sudo|sh|bash|ssh)|\s*\$) /.test(line) || /^\s*# \S+$/.test(line) || line.includes('$ ')) continue;
             if (/[A-Za-z]{2,}[ ,.:;]+(?:\(|")?[A-Za-z]{2,}/.test(line.replace(/\[[^\]]*§[^\]]*\]/g, ''))) out.push(`${src.slice(0, m.index).split('\n').length}: ${line.slice(0, 120)}`);
         }
     }
@@ -71,7 +72,9 @@ test('the scan finds a raw line and passes a line of the catalogue', () => {
     assert.equal(rawLines('say "Docker is not here."').length, 1);
     assert.equal(rawLines('  die 3 "the file $f is missing"').length, 1);
     assert.deepEqual(rawLines('say "[1/$N] $(txt S0_1_x "Docker is not here.") ($(elapsed))"'), []);
-    assert.deepEqual(rawLines('# say "Docker is not here."\nsay "  docker compose restart"'), []);
+    assert.deepEqual(rawLines('# say "Docker is not here."\nsay "  docker compose restart"\nsay "# /etc/systemd/system/x.service"'), []);
+    assert.equal(rawLines('not_done "docker is absent, so piper does not run."').length, 1);
+    assert.equal(rawLines('say "# x.service is missing in $APP_DIR"').length, 1);
 });
 
 test('every line the installers print goes through txt', () => {

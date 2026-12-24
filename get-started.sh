@@ -417,7 +417,7 @@ if [ "$BOOT_UNIT" = "print" ] || [ "$HOST_UNITS" = "print" ]; then
   say "# /etc/systemd/system/cga-bundle-supervisor.service"
   host_runner_unit_text
   say "# ${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/statecraft-device.service"
-  device_unit_text || say "# device-control/statecraft-device.service is missing in $APP_DIR"
+  device_unit_text || say "# $(txt S0_1_run_device_unit_missing "device-control/statecraft-device.service is missing in {APP_DIR}" '{APP_DIR}' "$APP_DIR")"
   exit 0
 fi
 

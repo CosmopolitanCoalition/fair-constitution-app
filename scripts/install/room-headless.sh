@@ -822,7 +822,7 @@ else
       ;;
   esac
   if ! command -v docker >/dev/null 2>&1; then
-    not_done "docker is absent, so whisper, whisper-live and piper do not run."
+    not_done "$(txt S0_1_room_docker_absent_so_whisper "docker is absent, so whisper, whisper-live and piper do not run.")"
   else
     dc() { (cd "$APP_DIR" && docker compose "$@") || (cd "$APP_DIR" && as_root docker compose "$@"); }
     running=$(dc ps --services --status running 2>/dev/null | tr '\n' ' ')
