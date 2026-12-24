@@ -278,7 +278,7 @@ class MapFilesKeeper
     public function words(): string
     {
         $held = app(BaselineFiles::class)->summary();
-        $gb = fn (int $bytes): string => number_format($bytes / 1073741824, 1);
+        $gb = fn (int $bytes): string => \App\Support\ReaderLanguage::number($bytes / 1073741824, 1);
         $lines = [];
         $lines[] = $this->sources->loaded() ? __('This box holds the map and the communities of Earth.') : __('This box does not hold the map and the communities of Earth yet.');
         $run = $this->fetch->running();

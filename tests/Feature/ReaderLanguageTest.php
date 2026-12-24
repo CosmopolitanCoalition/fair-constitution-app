@@ -517,6 +517,7 @@ class ReaderLanguageTest extends TestCase
     /** Date formats with a day or month name that stay as they are, each with its reason. */
     private const DATE_FORMATS_ALLOWED = [
         'app/Services/Assistant/AssistantService.php' => 'Right now (UTC): a line of the model prompt, which is English.',
+        'app/Services/Outside/PhoneAttendant.php' => 'The time now in the prompt of the phone assistant (PhoneAttendantBrain), which is English.',
         'app/Services/Assistant/SpokenTasks.php' => 'The English day name is compared with the English word the person said.',
     ];
 
@@ -569,6 +570,7 @@ class ReaderLanguageTest extends TestCase
         'app/Services/Media/Cuts/CutRange.php' => [1, 'A time for a media program.'],
         'app/Services/Organizations/OrgConversionService.php' => [4, 'The stored text of a finding and a bill. A record holds one language.'],
         'app/Services/Organizations/OrgOwnershipService.php' => [1, 'A stored number.'],
+        'app/Services/Outside/PhoneAttendant.php' => [1, 'A price as the owner typed it. The field of the page reads it back as a number.'],
         'app/Services/PetitionService.php' => [2, 'The public record of a petition, and a value the page gets as data.'],
         'app/Support/ReaderLanguage.php' => [2, 'The helper itself: English is written as number_format writes it.'],
     ];

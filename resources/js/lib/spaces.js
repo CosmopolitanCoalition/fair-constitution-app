@@ -83,6 +83,8 @@ export const SPACE_RULES = [
     ['/locked-area', 'none'],
     // Work row W-0922: the address of the page in front for the QR hand-off. A JSON answer of the frame, no page.
     ['/handoff', 'none'],
+    // W-0779: the map data files this box offers to other boxes. Files, no page.
+    ['/map-bundle', 'none'],
     ['/svc', 'none'],
     /* ---- Me: the person's own day, tools, accounts and settings */
     ['/workspace', 'me'],

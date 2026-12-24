@@ -19,7 +19,8 @@ class PublishBaselineJob implements ShouldQueue
     /** The check reads every byte of the files once. The size of the files and the disk decide the time. */
     public int $timeout = 0;
 
-    public function __construct(public readonly string $token)
+    /** @param  string  $start  the id of the start that asked for this check. It opens nothing. */
+    public function __construct(public readonly string $start)
     {
         $this->onConnection('redis-long');
         $this->onQueue('long-running');
@@ -27,11 +28,11 @@ class PublishBaselineJob implements ShouldQueue
 
     public function handle(MapBundleShare $share): void
     {
-        $share->run($this->token);
+        $share->run($this->start);
     }
 
     public function failed(?\Throwable $e): void
     {
-        app(MapBundleShare::class)->failed($this->token);
+        app(MapBundleShare::class)->failed($this->start);
     }
 }
