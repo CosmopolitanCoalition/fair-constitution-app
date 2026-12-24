@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 334,
+      "texts": 336,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -186,7 +186,7 @@
       ]
     },
     "fr": {
-      "texts": 334,
+      "texts": 336,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -370,7 +370,7 @@
       ]
     },
     "it": {
-      "texts": 334,
+      "texts": 336,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -554,7 +554,7 @@
       ]
     },
     "pt": {
-      "texts": 334,
+      "texts": 336,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -812,7 +812,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25398,
+    "page_texts": 25400,
     "root_texts": 3,
     "server_texts": 13281,
     "groups": [

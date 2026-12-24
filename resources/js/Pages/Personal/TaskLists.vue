@@ -67,7 +67,7 @@ const make = () => run(async () => {
                             <span class="frame-row-end">
                                 <span v-if="l.number_prefix" class="frame-chip"><Icon name="list-checks" size="sm" />{{ t('c_worklist.numbered') }}</span>
                                 <span v-if="l.can_change === false" class="frame-chip frame-chip--muted">{{ t('c_worklist.read_only') }}</span>
-                                <Icon name="chevron-right" size="sm" class="wl-turn" aria-hidden="true" />
+                                <Icon name="chevron-right" size="sm" aria-hidden="true" />
                             </span>
                         </Link>
                     </li>
@@ -99,7 +99,3 @@ const make = () => run(async () => {
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </MePage>
 </template>
-
-<style scoped>
-[dir='rtl'] .wl-turn { transform: scaleX(-1); }
-</style>

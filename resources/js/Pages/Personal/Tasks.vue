@@ -132,7 +132,7 @@ useSpoken('list', cmd => {
         <template #intro>{{ t('c_personal.tasks_intro') }}</template>
         <template #actions>
             <a href="#add-task" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.tasks_add') }}</a>
-            <Link href="/workspace/tasks/lists" class="btn btn--ghost btn--sm">{{ t('c_worklist.title') }}</Link>
+            <Link href="/workspace/tasks/lists" class="btn btn--ghost btn--sm car-hide">{{ t('c_worklist.title') }}</Link>
             <Link href="/workspace/routines" class="btn btn--ghost btn--sm car-hide">{{ t('c_personal.vrt_from_tasks') }}</Link>
         </template>
         <template #tabs>

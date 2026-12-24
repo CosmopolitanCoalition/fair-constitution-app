@@ -131,7 +131,7 @@ class SpokenWorkList
     /** Letters and digits only, in lower case: "w 12", "W-12" and "w12" are the same number. */
     private static function bare(string $s): string
     {
-        return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($s));
+        return (string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', '', mb_strtolower($s));
     }
 
     /** The one task the words name by its number, a sentence when more than one has it, or null. Only lists the assistant may use now. */

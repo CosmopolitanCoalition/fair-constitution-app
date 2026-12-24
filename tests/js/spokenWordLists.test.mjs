@@ -152,6 +152,7 @@ const READERS = [
     ['app/Services/Assistant/ScreenContext.php', 0],
     ['app/Services/Assistant/SpokenRoutines.php', 0],
     ['app/Services/Assistant/SpokenTasks.php', 0],
+    ['app/Services/Tasks/SpokenWorkList.php', 0],
     ['app/Services/Assistant/SpokenTexts.php', 0],
     ['app/Services/Assistant/ThisItem.php', 0],
     ['app/Services/Assistant/Voice/PageVoice.php', 0],

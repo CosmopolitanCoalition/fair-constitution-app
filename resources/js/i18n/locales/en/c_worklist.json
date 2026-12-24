@@ -106,6 +106,8 @@
   "st_moot": "Not needed",
   "bl_none": "Nothing",
   "change": "Change this task",
+  "part_work": "The work",
+  "part_text": "The words",
   "change_title": "Title",
   "change_blocker_hint": "In a few words, for example: waits for a part. Leave it empty when nothing stops it.",
   "change_due": "Due",

@@ -173,7 +173,7 @@ useSpoken('list', cmd => { const [verb, value] = cmd.split(':'); if (verb === 'f
             <EmptyState v-else-if="!rows.length && !busy" icon="list-checks" :title="t('c_worklist.empty')" :body="t('c_worklist.empty_body')" />
             <ul v-else class="frame-list">
                 <li v-for="r in rows" :key="r.id" class="frame-row wl-row" :class="{ 'is-done': r.status !== 'open' }" :data-assistant-item="assistantItem('task', r.id)" :data-wl-open="open && open.id === r.id ? '' : null">
-                    <button type="button" class="wl-open" :data-wl-row="r.id" :aria-expanded="open && open.id === r.id ? 'true' : 'false'"
+                    <Btn variant="row" class="wl-open" :data-wl-row="r.id" :aria-expanded="open && open.id === r.id ? 'true' : 'false'"
                         :aria-label="t(open && open.id === r.id ? 'c_worklist.close_task' : 'c_worklist.open_task', { title: r.number ? `${r.number}, ${r.title}` : r.title })" @click="toggle(r)">
                         <span class="frame-row-main">
                             <span class="frame-row-t"><bdi v-if="r.number" class="wl-n">{{ r.number }}</bdi> {{ r.title }}</span>
@@ -181,7 +181,7 @@ useSpoken('list', cmd => { const [verb, value] = cmd.split(':'); if (verb === 'f
                                 {{ [r.section ? sectionName(r.section, list?.sections) : '', r.assignee ? t('c_worklist.given_to', { name: r.assignee.name }) : '', r.due_at ? t('c_worklist.due', { date: day(r.due_at) }) : ''].filter(Boolean).join(' · ') }}
                             </span>
                         </span>
-                    </button>
+                    </Btn>
                     <span class="frame-row-end">
                         <span v-if="r.blocked" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ r.blocker ? t('c_worklist.blocked_by', { what: plain(r.blocker) }) : t('c_worklist.is_blocked') }}</span>
                         <span class="frame-chip" :class="chip(r)">{{ statusName(t, r.state, list?.statuses) }}</span>
@@ -218,7 +218,7 @@ useSpoken('list', cmd => { const [verb, value] = cmd.split(':'); if (verb === 'f
 .wl-filters > summary, .wl-settings > summary { cursor: pointer; font-weight: 600; min-block-size: 2.75rem; align-content: center; }
 .wl-filter-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); align-items: end; }
 .wl-row { flex-wrap: wrap; }
-.wl-open { flex: 1 1 14rem; min-inline-size: 0; min-block-size: 2.75rem; display: flex; align-items: center; text-align: start; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.wl-open { flex: 1 1 14rem; min-inline-size: 0; }
 .wl-open:hover .frame-row-t { text-decoration: underline; }
 .wl-n { font-variant-numeric: tabular-nums; color: var(--gov-fg-muted); }
 .wl-row :deep(.wl-detail) { flex-basis: 100%; }

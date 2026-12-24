@@ -1,7 +1,7 @@
 <script setup>
 /**
  * One task of a work list (W-1109): what it is, what it waits on, its history, and the form that
- * changes it. Escape, and Back on a TV remote, close it.
+ * changes it. Escape closes it. The arrows of a TV remote walk through it and on to the next row.
  */
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -55,7 +55,7 @@ const more = () => Object.entries(task.value.more || {}).filter(([, v]) => v !==
 </script>
 
 <template>
-    <div class="wl-detail" data-tv-layer @keydown.esc.stop.prevent="emit('close')">
+    <div class="wl-detail" @keydown.esc.stop.prevent="emit('close')">
         <p v-if="!task && !error" class="muted" role="status">{{ t('c_worklist.loading') }}</p>
         <template v-if="task">
             <dl class="wl-facts">
@@ -80,55 +80,61 @@ const more = () => Object.entries(task.value.more || {}).filter(([, v]) => v !==
             <details v-if="task.can_change && draft" class="wl-change car-hide">
                 <summary>{{ t('c_worklist.change') }}</summary>
                 <form class="me-form" @submit.prevent="save">
-                    <Field :label="t('c_worklist.change_title')">
-                        <template #control="{ id }"><input :id="id" v-model="draft.title" class="field-input" required maxlength="240"></template>
-                    </Field>
-                    <div class="me-form-pair">
-                        <Field :label="t('c_worklist.status')">
-                            <template #control="{ id }"><select :id="id" v-model="draft.state" class="select"><option v-for="s in list.statuses" :key="s.key" :value="s.key">{{ statusName(t, s.key, list.statuses) }}</option></select></template>
+                    <fieldset class="wl-part">
+                        <legend>{{ t('c_worklist.part_work') }}</legend>
+                        <div class="me-form-pair">
+                            <Field :label="t('c_worklist.status')">
+                                <template #control="{ id }"><select :id="id" v-model="draft.state" class="select"><option v-for="s in list.statuses" :key="s.key" :value="s.key">{{ statusName(t, s.key, list.statuses) }}</option></select></template>
+                            </Field>
+                            <Field v-if="list.sections.length" :label="t('c_worklist.section')">
+                                <template #control="{ id }"><select :id="id" v-model="draft.section" class="select">
+                                    <option value="">{{ t('c_worklist.bl_none') }}</option>
+                                    <option v-if="draft.section && !list.sections.some(s => s.id === draft.section)" :value="draft.section">{{ draft.section }}</option>
+                                    <option v-for="s in list.sections" :key="s.id" :value="s.id">{{ sectionName(s.id, list.sections) }}</option>
+                                </select></template>
+                            </Field>
+                        </div>
+                        <div class="me-form-pair">
+                            <Field :label="t('c_worklist.assignee')">
+                                <template #control="{ id }"><select :id="id" v-model="draft.who" class="select">
+                                    <option value="">{{ t('c_worklist.assignee_none') }}</option>
+                                    <option v-for="p in list.people" :key="p.id" :value="p.id">{{ p.name }}</option>
+                                    <option v-if="task.assignee && task.assignee.kind === 'person' && !list.people.some(p => p.id === task.assignee.id)" :value="task.assignee.id">{{ task.assignee.name }}</option>
+                                    <option value="agent">{{ t('c_worklist.agent') }}</option>
+                                </select></template>
+                            </Field>
+                            <Field v-if="draft.who === 'agent'" :label="t('c_worklist.agent_name')" :hint="t('c_worklist.agent_name_hint')">
+                                <template #control="{ id, describedBy }"><input :id="id" v-model="draft.agent" class="field-input" required maxlength="120" :aria-describedby="describedBy"></template>
+                            </Field>
+                            <Field :label="t('c_worklist.change_due')">
+                                <template #control="{ id }"><input :id="id" v-model="draft.due" class="field-input" type="date"></template>
+                            </Field>
+                        </div>
+                        <Field :label="t('c_worklist.blocker')" :hint="t('c_worklist.change_blocker_hint')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="draft.blocker" class="field-input" maxlength="60" :aria-describedby="describedBy"></template>
                         </Field>
-                        <Field v-if="list.sections.length" :label="t('c_worklist.section')">
-                            <template #control="{ id }"><select :id="id" v-model="draft.section" class="select">
-                                <option value="">{{ t('c_worklist.bl_none') }}</option>
-                                <option v-if="draft.section && !list.sections.some(s => s.id === draft.section)" :value="draft.section">{{ draft.section }}</option>
-                                <option v-for="s in list.sections" :key="s.id" :value="s.id">{{ sectionName(s.id, list.sections) }}</option>
-                            </select></template>
+                        <Field v-if="list.number_prefix" :label="t('c_worklist.waits_on')" :hint="t('c_worklist.change_waits_hint')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="draft.waits" class="field-input" :aria-describedby="describedBy"></template>
                         </Field>
-                    </div>
-                    <div class="me-form-pair">
-                        <Field :label="t('c_worklist.assignee')">
-                            <template #control="{ id }"><select :id="id" v-model="draft.who" class="select">
-                                <option value="">{{ t('c_worklist.assignee_none') }}</option>
-                                <option v-for="p in list.people" :key="p.id" :value="p.id">{{ p.name }}</option>
-                                <option v-if="task.assignee && task.assignee.kind === 'person' && !list.people.some(p => p.id === task.assignee.id)" :value="task.assignee.id">{{ task.assignee.name }}</option>
-                                <option value="agent">{{ t('c_worklist.agent') }}</option>
-                            </select></template>
+                    </fieldset>
+                    <fieldset class="wl-part">
+                        <legend>{{ t('c_worklist.part_text') }}</legend>
+                        <Field :label="t('c_worklist.change_title')">
+                            <template #control="{ id }"><input :id="id" v-model="draft.title" class="field-input" required maxlength="240"></template>
                         </Field>
-                        <Field v-if="draft.who === 'agent'" :label="t('c_worklist.agent_name')" :hint="t('c_worklist.agent_name_hint')">
-                            <template #control="{ id, describedBy }"><input :id="id" v-model="draft.agent" class="field-input" required maxlength="120" :aria-describedby="describedBy"></template>
+                        <Field :label="t('c_worklist.kind')">
+                            <template #control="{ id }"><input :id="id" v-model="draft.kind" class="field-input" maxlength="40"></template>
                         </Field>
-                        <Field :label="t('c_worklist.change_due')">
-                            <template #control="{ id }"><input :id="id" v-model="draft.due" class="field-input" type="date"></template>
+                        <Field :label="t('c_worklist.details')">
+                            <template #control="{ id }"><textarea :id="id" v-model="draft.notes" class="field-input" rows="4"></textarea></template>
                         </Field>
-                    </div>
-                    <Field :label="t('c_worklist.blocker')" :hint="t('c_worklist.change_blocker_hint')">
-                        <template #control="{ id, describedBy }"><input :id="id" v-model="draft.blocker" class="field-input" maxlength="60" :aria-describedby="describedBy"></template>
-                    </Field>
-                    <Field v-if="list.number_prefix" :label="t('c_worklist.waits_on')" :hint="t('c_worklist.change_waits_hint')">
-                        <template #control="{ id, describedBy }"><input :id="id" v-model="draft.waits" class="field-input" :aria-describedby="describedBy"></template>
-                    </Field>
-                    <Field :label="t('c_worklist.kind')">
-                        <template #control="{ id }"><input :id="id" v-model="draft.kind" class="field-input" maxlength="40"></template>
-                    </Field>
-                    <Field :label="t('c_worklist.details')">
-                        <template #control="{ id }"><textarea :id="id" v-model="draft.notes" class="field-input" rows="4"></textarea></template>
-                    </Field>
-                    <Field :label="t('c_worklist.done_when')">
-                        <template #control="{ id }"><textarea :id="id" v-model="draft.done_when" class="field-input" rows="2"></textarea></template>
-                    </Field>
-                    <Field :label="t('c_worklist.note')" :hint="t('c_worklist.note_hint')">
-                        <template #control="{ id, describedBy }"><textarea :id="id" v-model="draft.note" class="field-input" rows="2" maxlength="5000" :aria-describedby="describedBy"></textarea></template>
-                    </Field>
+                        <Field :label="t('c_worklist.done_when')">
+                            <template #control="{ id }"><textarea :id="id" v-model="draft.done_when" class="field-input" rows="2"></textarea></template>
+                        </Field>
+                        <Field :label="t('c_worklist.note')" :hint="t('c_worklist.note_hint')">
+                            <template #control="{ id, describedBy }"><textarea :id="id" v-model="draft.note" class="field-input" rows="2" maxlength="5000" :aria-describedby="describedBy"></textarea></template>
+                        </Field>
+                    </fieldset>
                     <div class="row-moves">
                         <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_worklist.save') }}</Btn>
                         <Btn variant="ghost" :disabled="busy" @click="remove">{{ t('c_worklist.remove') }}</Btn>
@@ -163,5 +169,7 @@ const more = () => Object.entries(task.value.more || {}).filter(([, v]) => v !==
 .wl-text { white-space: pre-line; overflow-wrap: anywhere; }
 .wl-history li { display: grid; gap: .15rem; border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-2); max-inline-size: 72ch; }
 .wl-h { margin-block: 0 var(--space-2); font-size: var(--text-base); }
+.wl-part { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: grid; gap: var(--space-2); }
+.wl-part > legend { font-weight: 600; padding: 0; margin-block-end: var(--space-2); }
 .wl-change > summary, .wl-more > summary { cursor: pointer; font-weight: 600; min-block-size: 2.75rem; align-content: center; }
 </style>
