@@ -16,9 +16,14 @@ PROVIDERS (--provider):
           mistake it for a translation. Exists so the chain can be proven and
           pinned without a GPU or an API key.
   nllb    local NLLB-200 on this box. Free, private, the settled default.
-  claude  Claude Haiku. Needs ANTHROPIC_API_KEY; costs money; refuses to run
-          without an explicit --yes-spend, because spending is the operator's
-          call and not a side effect of a default.
+  claude  A Claude model. The model of each language comes from the model
+          table (scripts/i18n/model_table.py), or from --model. Costs money;
+          refuses to run without an explicit --yes-spend, because spending is
+          the operator's call and not a side effect of a default.
+
+CATALOGUES. One run covers every English catalogue: the browser namespaces
+(locales/en/*.json), the server catalogue (lang/en.json), and each row of
+scripts/i18n/run_catalogues.json (the root dictionary en.json is the first).
 
 WHAT IT WILL NOT DO
   - overwrite a human-reviewed or locked string (status lives in the meta tree)
@@ -37,7 +42,12 @@ Options:
   --namespace NS     restrict to one namespace (default: all)
   --provider NAME    stub | nllb | claude          (default: stub)
   --limit N          stop after N new strings (smoke runs)
-  --chunk N          strings per committed chunk   (default: 40)
+  --chunk N          most strings per committed chunk (default: 40). A chunk
+                     also ends at a character budget, so long texts make
+                     smaller chunks.
+  --model ID         the model (claude: default from the model table)
+  --effort LEVEL     claude: low | medium | high | xhigh | max (default: the
+                     model's own default)
   --dry-run          translate nothing; report what a run would do
   --force            re-translate strings already carrying a machine value
   --yes-spend        required for --provider claude
@@ -53,7 +63,9 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# CGA_I18N_ROOT points the whole tool at another tree. The tests use it to run
+# the real worker on a small fixture; nothing else sets it.
+ROOT = Path(os.environ.get("CGA_I18N_ROOT") or Path(__file__).resolve().parents[2])
 I18N = ROOT / "resources" / "js" / "i18n"
 LOCALES_DIR = I18N / "locales"
 META_DIR = I18N / "meta"
@@ -68,11 +80,85 @@ REGISTRY_JS = I18N / "locales.generated.js"
 LANG_NS = "lang"
 LANG_DIR = ROOT / "lang"
 
+# Catalogues joined to the run by a row of run_catalogues.json. The root
+# dictionary (resources/js/i18n/en.json) is the first row: before this join only
+# translate_monolith.py read it, one language per call, and the mass run never
+# picked up a new or changed root entry.
+RUN_CATALOGUES = Path(__file__).with_name("run_catalogues.json")
+
+
+def extra_catalogues() -> dict[str, dict]:
+    """ns -> row of run_catalogues.json. Read on each call: the file is small
+    and a test may point ROOT at another tree."""
+    try:
+        rows = json.loads(RUN_CATALOGUES.read_text(encoding="utf-8")).get("catalogues", [])
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {r["ns"]: r for r in rows if r.get("ns") and r.get("english") and r.get("target")}
+
+
+def flatten(d: dict, prefix: str = "") -> dict[str, str]:
+    """Nested dictionary -> {'nav.home': 'Home', ...} (string leaves only)."""
+    out: dict[str, str] = {}
+    for k, v in d.items():
+        key = f"{prefix}{k}"
+        if isinstance(v, dict):
+            out.update(flatten(v, key + "."))
+        elif isinstance(v, str):
+            out[key] = v
+    return out
+
+
+def unflatten(flat: dict[str, str], order: list[str] | None = None) -> dict:
+    """{'nav.home': 'Home'} -> {'nav': {'home': 'Home'}}. Keys follow `order`
+    (the English file) first, so a written file keeps the English layout."""
+    root: dict = {}
+    keys = [k for k in (order or []) if k in flat] + [k for k in flat if k not in set(order or [])]
+    for dotted in keys:
+        node = root
+        parts = dotted.split(".")
+        for part in parts[:-1]:
+            nxt = node.get(part)
+            if not isinstance(nxt, dict):
+                nxt = node[part] = {}
+            node = nxt
+        node[parts[-1]] = flat[dotted]
+    return root
+
+
+def read_catalog(ns: str, path: Path) -> dict:
+    """A catalogue file as a flat key -> text map, whatever its shape on disk."""
+    data = load(path)
+    row = extra_catalogues().get(ns)
+    if row and row.get("shape") == "nested":
+        return flatten(data)
+    return data
+
+
+def write_catalog(ns: str, path: Path, flat: dict, english: dict | None = None) -> None:
+    """Write a flat key -> text map in the shape the catalogue has on disk."""
+    row = extra_catalogues().get(ns)
+    if row is None:
+        dump(path, flat)
+        return
+    order = list(english or {})
+    if row.get("shape") == "nested":
+        body = unflatten(flat, order)
+    else:
+        body = {k: flat[k] for k in order if k in flat}
+        body.update({k: v for k, v in flat.items() if k not in body})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(body, ensure_ascii=False, indent=int(row.get("indent", 2))) + "\n")
+
 
 def english_source(ns: str, locales_dir: Path, lang_dir: Path | None = None) -> Path:
     """The English catalog file for a namespace. lang resolves to lang/en.json."""
     if ns == LANG_NS:
         return (lang_dir or LANG_DIR) / "en.json"
+    row = extra_catalogues().get(ns)
+    if row:
+        return ROOT / row["english"]
     return locales_dir / "en" / f"{ns}.json"
 
 
@@ -81,16 +167,23 @@ def locale_catalog(ns: str, locale: str, locales_dir: Path,
     """The per-locale catalog file for a namespace. lang resolves to lang/<locale>.json."""
     if ns == LANG_NS:
         return (lang_dir or LANG_DIR) / f"{locale}.json"
+    row = extra_catalogues().get(ns)
+    if row:
+        return ROOT / row["target"].replace("{locale}", locale)
     return locales_dir / locale / f"{ns}.json"
 
 
 def list_namespaces(locales_dir: Path, only: str | None = None,
-                    lang_dir: Path | None = None) -> list[str]:
+                    lang_dir: Path | None = None, extras: bool = False) -> list[str]:
     """
     Every namespace with an English catalog: the JS locale namespaces plus the
     Laravel lang catalog when lang/en.json exists. A single --namespace restricts
     to that one. The lang namespace is appended, not sorted in, so the JS order
     is untouched and lang is absent when the PHP catalog has not been created.
+
+    extras=True adds the rows of run_catalogues.json whose English file exists
+    (the root dictionary first). The run and the dry-run report pass it; the
+    language package export keeps its own layout and does not.
     """
     if only:
         return [only]
@@ -99,7 +192,98 @@ def list_namespaces(locales_dir: Path, only: str | None = None,
     ld = lang_dir or LANG_DIR
     if (ld / "en.json").exists():
         names.append(LANG_NS)
+    if extras:
+        for ns, row in extra_catalogues().items():
+            if ns not in names and (ROOT / row["english"]).exists():
+                names.append(ns)
     return names
+
+
+def run_namespaces(only: str | None = None) -> list[str]:
+    """THE list of catalogues of the run. One owner: the worker, the
+    orchestrator's counts and the dry-run report all call this."""
+    return list_namespaces(LOCALES_DIR, only, extras=True)
+
+
+def pending_entries(ns: str, locale: str, force: bool = False) -> tuple[list[tuple[str, str]], int, dict, dict, dict]:
+    """
+    What a first pass would translate in one catalogue of one language.
+    Returns (pending, kept, english, target, meta). One owner of the rule:
+    a reviewed or locked string is kept; a key the language already holds is
+    kept unless force.
+    """
+    english = read_catalog(ns, english_source(ns, LOCALES_DIR))
+    target = read_catalog(ns, locale_catalog(ns, locale, LOCALES_DIR))
+    meta = load(META_DIR / locale / f"{ns}.json")
+    pending: list[tuple[str, str]] = []
+    kept = 0
+    for key, text in english.items():
+        if not isinstance(text, str):
+            continue
+        if meta.get(key, {}).get("status") in PROTECTED_STATUS:
+            kept += 1
+            continue
+        if key in target and not force:
+            kept += 1
+            continue
+        pending.append((key, text))
+    return pending, kept, english, target, meta
+
+
+def second_pass_entries(ns: str, locale: str) -> list[tuple[str, str, str]]:
+    """
+    What a second pass would read again in one catalogue of one language:
+    (key, english, current translation) for each string the language holds,
+    that a person has not reviewed or locked, and that differs from the
+    English (a value equal to the English is a copied citation or term).
+    """
+    english = read_catalog(ns, english_source(ns, LOCALES_DIR))
+    target = read_catalog(ns, locale_catalog(ns, locale, LOCALES_DIR))
+    meta = load(META_DIR / locale / f"{ns}.json")
+    out = []
+    for key, text in english.items():
+        current = target.get(key)
+        if not isinstance(text, str) or not isinstance(current, str) or not current.strip():
+            continue
+        if meta.get(key, {}).get("status") in PROTECTED_STATUS:
+            continue
+        if current == text:
+            continue
+        out.append((key, text, current))
+    return out
+
+
+# Characters of English source one request may carry. Derived, not fixed: the
+# reply cap of a request (MAX_REPLY_TOKENS) times the share of it one chunk may
+# plan to use, times the characters one reply token is worth at the most
+# expanding scripts. CGA_TRANSLATE_CHUNK_CHARS overrides it.
+MAX_REPLY_TOKENS = 16000
+_REPLY_SHARE = 0.35
+_SOURCE_CHARS_PER_REPLY_TOKEN = 1.2
+
+
+def chunk_char_budget() -> int:
+    env = os.environ.get("CGA_TRANSLATE_CHUNK_CHARS")
+    if env and env.isdigit() and int(env) > 0:
+        return int(env)
+    return int(MAX_REPLY_TOKENS * _REPLY_SHARE * _SOURCE_CHARS_PER_REPLY_TOKEN)
+
+
+def chunks(pending: list, max_strings: int, max_chars: int | None = None, text_of=lambda e: e[1]):
+    """Bounded units of work: at most max_strings entries and at most max_chars
+    of source text each. One entry longer than the budget is a chunk alone."""
+    budget = max_chars or chunk_char_budget()
+    batch: list = []
+    size = 0
+    for entry in pending:
+        n = len(text_of(entry))
+        if batch and (len(batch) >= max(1, max_strings) or size + n > budget):
+            yield batch
+            batch, size = [], 0
+        batch.append(entry)
+        size += n
+    if batch:
+        yield batch
 
 # Live run state. Same shape as the ETL supervisor's control directory: plain
 # JSON written atomically, one file per worker, so the UI can watch a run
@@ -273,6 +457,11 @@ class Provider:
     def _run(self, texts: list[str], target: str) -> list[str | None]:
         raise NotImplementedError
 
+    def review_batch(self, items: list[tuple[str, str]], target: str) -> list[dict | None]:
+        """Second pass: read (english, current) pairs again. One result per
+        item: None to keep it, or {"new", "reason"} to change it."""
+        raise NotImplementedError(f"provider {self.name} has no second pass")
+
 
 class StubProvider(Provider):
     """Deterministic, offline. Marks its output so it can never masquerade."""
@@ -281,6 +470,16 @@ class StubProvider(Provider):
 
     def _run(self, texts, target):
         return [f"[{target}] {t}" for t in texts]
+
+    def review_batch(self, items, target):
+        """Deterministic: a current value that is not the stub rendering of its
+        English is a change. Lets the second pass be proven without a model."""
+        out = []
+        for en, cur in items:
+            want = f"[{target}] {en.strip()}"
+            out.append(None if cur.strip() == want else
+                       {"new": want, "reason": "stub: the value is not the stub rendering"})
+        return out
 
 
 class NllbProvider(Provider):
@@ -371,49 +570,6 @@ class NllbProvider(Provider):
                 done.extend(self._generate(window, tag))
 
         return [" ".join(done[a:b]).strip() for a, b in spans]
-
-
-class ClaudeProvider(Provider):
-    """Claude Haiku. Costs money — gated behind --yes-spend, never a default."""
-
-    name = "claude-haiku"
-    is_cloud = True
-
-    def __init__(self, glossary: dict[str, str] | None = None):
-        import anthropic  # noqa: F401  (imported lazily so the others need no SDK)
-
-        self.client = anthropic.Anthropic()
-        self.glossary = glossary or {}
-
-    def _run(self, texts, target):
-        import anthropic  # noqa: F811
-
-        terms = "\n".join(f"  {k} -> {v}" for k, v in self.glossary.items())
-        system = (
-            "You translate user-interface strings for a constitutional governance "
-            "application. Rules, all mandatory:\n"
-            "1. Return ONLY a JSON array of translations, same length and order.\n"
-            "2. Keep every {placeholder} exactly as written.\n"
-            "3. Never translate ID tokens (R-01, WF-SYS-03, F-ELB-008, CLK-06) or "
-            "article citations (Art. II §2).\n"
-            "4. Preserve tone: plain, precise, non-bureaucratic.\n"
-            + (f"5. Use these settled terms:\n{terms}\n" if terms else "")
-        )
-        msg = self.client.messages.create(
-            model="claude-haiku-4-5",
-            max_tokens=8000,
-            system=system,
-            messages=[{"role": "user",
-                       "content": f"Target language: {target}\n"
-                                  f"Translate:\n{json.dumps(texts, ensure_ascii=False)}"}],
-        )
-        raw = msg.content[0].text.strip()
-        raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.M).strip()
-        try:
-            out = json.loads(raw)
-        except json.JSONDecodeError:
-            return [None] * len(texts)
-        return out if isinstance(out, list) and len(out) == len(texts) else [None] * len(texts)
 
 
 class OllamaProvider(Provider):
@@ -546,13 +702,131 @@ class OllamaProvider(Provider):
         return [None] * len(texts)
 
 
-def make_provider(name: str, glossary=None, model=None, lang=None) -> Provider:
+class ProviderReplyError(RuntimeError):
+    """The provider answered, and the answer cannot be used."""
+
+
+class ClaudeProvider(Provider):
+    """
+    A Claude model through the Anthropic SDK. Costs money: gated behind
+    --yes-spend, never a default. The model of a language comes from the model
+    table (the operator's rule) unless --model names one.
+
+    The request carries the masked strings as a JSON array and asks for
+    {"t": [...]} of the same length and order, the same contract the Ollama
+    provider uses. A refusal or a reply cut at the token cap returns None for
+    the batch; the base class then bisects it, and a string that still fails
+    goes to review. No server-side fallback model is set: a fallback would
+    translate a language with a model the rule did not choose.
+
+    The SDK retries a rate-limit answer itself and waits the time the
+    retry-after header gives, so this class holds no retry loop.
+    """
+
+    is_cloud = True
+
+    def __init__(self, glossary=None, model=None, lang=None, effort=None, client=None):
+        self.glossary = glossary or {}
+        self.lang = lang or {}
+        if not model:
+            import model_table
+
+            model = model_table.chosen_for(self.lang.get("code", ""), model_table.load())
+        self.model = model
+        self.name = model
+        self.effort = effort
+        self.device = "cloud"
+        self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0, "source_chars": 0}
+        if client is None:
+            import anthropic  # imported lazily so the other providers need no SDK
+
+            client = anthropic.Anthropic(max_retries=8)
+        self.client = client
+
+    def _ask(self, system: str, payload: str, source_chars: int) -> str | None:
+        kwargs = {
+            "model": self.model,
+            "max_tokens": MAX_REPLY_TOKENS,
+            "system": system,
+            "messages": [{"role": "user", "content": payload}],
+        }
+        if self.effort:
+            kwargs["output_config"] = {"effort": self.effort}
+        msg = self.client.messages.create(**kwargs)
+        usage = getattr(msg, "usage", None)
+        self.usage["requests"] += 1
+        self.usage["input_tokens"] += int(getattr(usage, "input_tokens", 0) or 0)
+        self.usage["output_tokens"] += int(getattr(usage, "output_tokens", 0) or 0)
+        self.usage["source_chars"] += source_chars
+        if getattr(msg, "stop_reason", None) in ("refusal", "max_tokens"):
+            return None
+        return "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", None) == "text")
+
+    def _run(self, texts, target):
+        reply = self._ask(self._system(target), json.dumps(texts, ensure_ascii=False),
+                          sum(len(t) for t in texts))
+        arr = OllamaProvider.parse_t(reply, len(texts)) if reply else None
+        if arr is None:
+            return [None] * len(texts)
+        return [str(x) if x is not None else None for x in arr]
+
+    def review_batch(self, items, target):
+        lang_name = self.lang.get("name") or target
+        terms = "\n".join(f"  {k} -> {v}" for k, v in self.glossary.items())
+        system = (
+            f"You review {lang_name} translations of user-interface strings against the English source. "
+            "Each input item has i (its number), en (the English) and cur (the current translation).\n"
+            "Return an item ONLY when the current translation must change: wrong meaning, "
+            "missing or added content, wrong settled term, bad grammar, wrong register, or text left in English.\n"
+            "Do not return an item for a matter of taste. Keep every {placeholder}, :token, ID token "
+            "(F-LEG-017, CLK-06) and citation (Art. II \u00a72) exactly as in the English.\n"
+            + (f"Settled terms:\n{terms}\n" if terms else "")
+            + 'Return ONLY a JSON object of the form {"changes": [{"i": 0, "new": "...", "reason": "..."}]}. '
+            "Write the reason in English, one sentence. No changes is {\"changes\": []}."
+        )
+        payload = json.dumps([{"i": i, "en": en, "cur": cur} for i, (en, cur) in enumerate(items)],
+                             ensure_ascii=False)
+        reply = self._ask(system, payload, sum(len(en) + len(cur) for en, cur in items))
+        return parse_changes(reply, len(items))
+
+
+ClaudeProvider._system = OllamaProvider._system
+
+
+def parse_changes(content: str | None, n: int) -> list[dict | None]:
+    """
+    The {"changes": [...]} object of a review reply as a list of length n:
+    None where the reviewer keeps the string, {"new", "reason"} where it would
+    change it. A reply that is not that object raises ProviderReplyError, so
+    the chunk is not recorded as read and a later run reads it again.
+    """
+    if not isinstance(content, str):
+        raise ProviderReplyError("no reply")
+    a, b = content.find("{"), content.rfind("}")
+    try:
+        obj = json.loads(content[a:b + 1]) if a >= 0 and b > a else None
+    except json.JSONDecodeError:
+        obj = None
+    rows = obj.get("changes") if isinstance(obj, dict) else None
+    if not isinstance(rows, list):
+        raise ProviderReplyError("the reply holds no changes list")
+    out: list[dict | None] = [None] * n
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        i, new = row.get("i"), row.get("new")
+        if isinstance(i, int) and 0 <= i < n and isinstance(new, str) and new.strip():
+            out[i] = {"new": new, "reason": str(row.get("reason") or "").strip() or "no reason given"}
+    return out
+
+
+def make_provider(name: str, glossary=None, model=None, lang=None, effort=None) -> Provider:
     if name == "stub":
         return StubProvider()
     if name == "nllb":
         return NllbProvider()
     if name == "claude":
-        return ClaudeProvider(glossary)
+        return ClaudeProvider(glossary, model=model, lang=lang, effort=effort)
     if name == "ollama":
         return OllamaProvider(glossary, model=model, lang=lang)
     raise SystemExit(f"unknown provider [{name}]")
@@ -782,7 +1056,7 @@ class Heartbeat:
     already knows how to read.
     """
 
-    def __init__(self, locale: str, script: str, provider: str, total: int):
+    def __init__(self, locale: str, script: str, provider: str, total: int, model: str | None = None):
         self.id = f"{locale}-{os.getpid()}"
         self.path = WORKER_DIR / f"{self.id}.json"
         self.state = {
@@ -794,9 +1068,18 @@ class Heartbeat:
             "device": "?",
             "state": "starting",
             "namespace": None,
+            "model": model,
             "done": 0,
             "review": 0,
             "total": total,
+            # Visible progress (THE ETL PARADIGM, law 4): what is left, how long
+            # it has run, the estimate, and the same per catalogue.
+            "left": total,
+            "elapsed": 0,
+            "eta_secs": None,
+            "namespaces": {},
+            "errors": 0,
+            "usage": None,
             "current": [],
             "chunk_secs": None,
             "rate": None,
@@ -810,6 +1093,7 @@ class Heartbeat:
         self.state["last_seen"] = time.time()
         elapsed = max(self.state["last_seen"] - self.state["started_at"], 0.001)
         self.state["rate"] = round(self.state["done"] / elapsed, 2)
+        self.state["elapsed"] = round(elapsed, 1)
         _write_atomic(self.path, self.state)
 
     def retire(self, state: str = "done") -> None:
@@ -965,10 +1249,10 @@ def smoke(args, reg) -> int:
     with the qa() verdict for each. Writes NOTHING. This is how a local model is
     compared against another before a full pass is authorised.
     """
-    namespaces = list_namespaces(LOCALES_DIR, args.namespace)
+    namespaces = run_namespaces(args.namespace)
     picks: list[tuple[str, str, str]] = []
     for ns in namespaces:
-        for key, text in load(english_source(ns, LOCALES_DIR)).items():
+        for key, text in read_catalog(ns, english_source(ns, LOCALES_DIR)).items():
             m, _ = mask(text)
             if re.sub(r"\[\d+\]", "", m).strip():
                 picks.append((ns, key, text))
@@ -979,8 +1263,9 @@ def smoke(args, reg) -> int:
 
     script = reg[args.locale].get("script") or "Latn"
     glossary = glossary_terms(args.locale)
-    provider = make_provider(args.provider, glossary, model=args.model, lang=reg[args.locale])
-    model_note = f" model={getattr(provider, 'model', '-')}" if args.provider == "ollama" else ""
+    provider = make_provider(args.provider, glossary, model=args.model, lang=reg[args.locale],
+                             effort=getattr(args, "effort", None))
+    model_note = f" model={getattr(provider, 'model', '-')}" if args.provider in ("ollama", "claude") else ""
     print(f"\nsmoke  en -> {args.locale} ({reg[args.locale]['endonym']})   "
           f"provider={args.provider}{model_note}   strings={len(picks)}   [NO WRITE]\n")
 
@@ -1011,7 +1296,10 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--yes-spend", action="store_true")
-    ap.add_argument("--model", help="ollama model tag (default OLLAMA_MODEL or llama3.1:8b)")
+    ap.add_argument("--model", help="ollama: model tag (default OLLAMA_MODEL or llama3.1:8b). "
+                                    "claude: model id (default: the model table's choice for the language)")
+    ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
+                    help="claude: effort level (default: the model's own default)")
     ap.add_argument("--smoke", type=int, metavar="N",
                     help="translate N strings through the provider and print them; write NOTHING")
     ap.add_argument("--yes-run", action="store_true",
@@ -1023,11 +1311,9 @@ def main() -> int:
     if args.locale not in reg:
         print(f"[{args.locale}] is not in the locale registry — see config/locales.php")
         return 2
-    if args.provider == "claude" and not args.yes_spend:
+    # Spending is the operator's call. A dry run spends nothing and needs no gate.
+    if args.provider == "claude" and not args.dry_run and not args.yes_spend:
         print("--provider claude spends money. Re-run with --yes-spend if that is intended.")
-        return 2
-    if args.provider == "claude" and not os.environ.get("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY is not set. The operator places the key; this script never will.")
         return 2
     # A full local-model pass is the operator's GO. A bounded --limit or a
     # --smoke run needs no gate; a full pass does.
@@ -1040,61 +1326,66 @@ def main() -> int:
     if args.smoke is not None:
         return smoke(args, reg)
 
-    namespaces = list_namespaces(LOCALES_DIR, args.namespace)
+    namespaces = run_namespaces(args.namespace)
     if not namespaces:
         print("no English catalogs — run scripts/i18n/extract.mjs --write first")
         return 2
 
     script = reg[args.locale].get("script") or "Latn"
     glossary = glossary_terms(args.locale)
-    provider = None if args.dry_run else make_provider(
-        args.provider, glossary, model=args.model, lang=reg[args.locale])
+    try:
+        provider = None if args.dry_run else make_provider(
+            args.provider, glossary, model=args.model, lang=reg[args.locale], effort=args.effort)
+    except Exception as exc:  # noqa: BLE001
+        # No SDK, no credentials, no model weights: say it and end with a
+        # code the orchestrator records, never a silent trace.
+        print(f"cannot start provider {args.provider}: {type(exc).__name__}: {exc}\n"
+              "The operator places the credentials; this script never will.")
+        return 2
+    model = getattr(provider, "model", None)
 
-    # total outstanding across every namespace, so the bar has a real denominator
+    # What is outstanding in every catalogue, by the one rule (pending_entries),
+    # so the bar has a real denominator and each catalogue has its own count.
+    per_ns: dict[str, dict] = {}
     outstanding = 0
     for _ns in namespaces:
-        _src = load(english_source(_ns, LOCALES_DIR))
-        _tgt = load(locale_catalog(_ns, args.locale, LOCALES_DIR))
-        _meta = load(META_DIR / args.locale / f"{_ns}.json")
-        for _k in _src:
-            if _meta.get(_k, {}).get("status") in PROTECTED_STATUS:
-                continue
-            if _k in _tgt and not args.force:
-                continue
-            outstanding += 1
-    beat = None if args.dry_run else Heartbeat(args.locale, script, args.provider, outstanding)
+        _pending = pending_entries(_ns, args.locale, args.force)[0]
+        if _pending:
+            per_ns[_ns] = {"total": len(_pending), "done": 0, "review": 0, "left": len(_pending)}
+            outstanding += len(_pending)
+    beat = None if args.dry_run else Heartbeat(args.locale, script, args.provider, outstanding, model)
     if beat is not None:
-        beat.beat(state="loading",
+        beat.beat(state="loading", namespaces=per_ns,
                   device=getattr(provider, "device", "n/a"))
 
     print(f"\ntranslate-catalog  en -> {args.locale} ({reg[args.locale]['endonym']})")
     print(f"provider: {args.provider}{'  [DRY RUN]' if args.dry_run else ''}"
-          f"   glossary terms: {len(glossary)}")
+          f"{f'   model: {model}' if model else ''}"
+          f"   glossary terms: {len(glossary)}   catalogues: {len(namespaces)}")
 
     total_new = total_skip = total_kept = 0
+    errors = consecutive_errors = 0
+    aborted = False
     started = time.time()
 
+    def progress(ns: str) -> dict:
+        """The visible numbers: left, and the estimate from the rate so far."""
+        processed = total_new + total_skip
+        left = max(outstanding - processed, 0)
+        elapsed = max(time.time() - started, 0.001)
+        eta = round(left / (processed / elapsed)) if processed else None
+        return {"done": total_new, "review": total_skip, "left": left, "eta_secs": eta,
+                "namespace": ns, "namespaces": per_ns, "errors": errors,
+                "usage": getattr(provider, "usage", None),
+                "device": getattr(provider, "device", "n/a")}
+
     for ns in namespaces:
-        source = load(english_source(ns, LOCALES_DIR))
-        if not source:
+        pending, kept, source, target, meta = pending_entries(ns, args.locale, args.force)
+        total_kept += kept
+        if not source or not pending:
             continue
         tgt_path = locale_catalog(ns, args.locale, LOCALES_DIR)
         meta_path = META_DIR / args.locale / f"{ns}.json"
-        target, meta = load(tgt_path), load(meta_path)
-
-        pending = []
-        for key, text in source.items():
-            status = meta.get(key, {}).get("status")
-            if status in PROTECTED_STATUS:
-                total_kept += 1
-                continue
-            if key in target and not args.force:
-                total_kept += 1
-                continue
-            pending.append((key, text))
-
-        if not pending:
-            continue
         if args.limit is not None:
             room = args.limit - total_new
             if room <= 0:
@@ -1110,8 +1401,10 @@ def main() -> int:
         # THE ETL RULE: bounded, committed chunks with visible progress.
         if beat is not None:
             beat.beat(state="translating", namespace=ns)
+        ns_row = per_ns.setdefault(ns, {"total": len(pending), "done": 0, "review": 0, "left": len(pending)})
+        seen = 0
 
-        for i in range(0, len(pending), args.chunk):
+        for n_chunk, batch in enumerate(chunks(pending, args.chunk), start=1):
             # The halt flag is checked HERE, at a committed boundary — never
             # mid-chunk. Halting can therefore never cost more than one chunk,
             # and never leaves a half-written catalog.
@@ -1121,7 +1414,6 @@ def main() -> int:
                     beat.retire("halted")
                 return 0
 
-            batch = pending[i:i + args.chunk]
             texts = [t for _, t in batch]
             if beat is not None:
                 beat.beat(current=[t[:90] for t in texts[:6]])
@@ -1129,8 +1421,24 @@ def main() -> int:
             try:
                 outs = provider.translate_batch(texts, args.locale)
             except Exception as exc:                      # noqa: BLE001
-                print(f"    chunk {i // args.chunk + 1}: provider error — {exc}")
+                # The strings of this chunk stay untranslated and unmarked, so
+                # the next run takes them again. The worker ends with a
+                # non-zero code, so the run does not report this language done.
+                errors += 1
+                consecutive_errors += 1
+                print(f"    chunk {n_chunk}: provider error — {type(exc).__name__}: {exc}", flush=True)
+                if beat is not None:
+                    beat.beat(**progress(ns))
+                if consecutive_errors >= 3:
+                    # Three chunks in a row is a provider that does not answer
+                    # (no credentials, no credit, no network). Going on would
+                    # fail every remaining chunk the same way.
+                    print("    three provider errors in a row — stopping this language. "
+                          "The operator places the credentials; this script never will.")
+                    aborted = True
+                    break
                 continue
+            consecutive_errors = 0
 
             wrote = 0
             for (key, src_text), out in zip(batch, outs):
@@ -1146,6 +1454,7 @@ def main() -> int:
                         out, reason = out2, None
                 if reason:
                     total_skip += 1
+                    ns_row["review"] += 1
                     meta.setdefault(key, {}).update(
                         {"status": "review", "reason": reason, "provider": provider.name})
                     continue
@@ -1154,38 +1463,48 @@ def main() -> int:
                     {"status": "machine", "provider": provider.name})
                 wrote += 1
                 total_new += 1
+                ns_row["done"] += 1
 
             # commit the chunk before starting the next one
-            dump(tgt_path, target)
+            write_catalog(ns, tgt_path, target, source)
             dump(meta_path, meta)
-            done = min(i + args.chunk, len(pending))
+            seen += len(batch)
+            ns_row["left"] = max(ns_row["total"] - ns_row["done"] - ns_row["review"], 0)
             if beat is not None:
-                beat.beat(done=total_new, review=total_skip, namespace=ns,
-                          chunk_secs=round(time.time() - t0, 2),
-                          device=getattr(provider, "device", "n/a"))
-            print(f"    [{done:>5}/{len(pending)}] +{wrote} "
+                beat.beat(chunk_secs=round(time.time() - t0, 2), **progress(ns))
+            print(f"    [{seen:>5}/{len(pending)}] +{wrote} "
                   f"({time.time() - t0:.1f}s)", flush=True)
 
-        if args.limit is not None and total_new >= args.limit:
+        if aborted or (args.limit is not None and total_new >= args.limit):
             break
 
     elapsed = time.time() - started
     print(f"\n  translated {total_new}   skipped-to-review {total_skip}   "
-          f"already carried {total_kept}   in {elapsed:.1f}s")
+          f"already carried {total_kept}   provider errors {errors}   in {elapsed:.1f}s")
     if total_new and not args.dry_run:
         rate = total_new / max(elapsed, 0.001)
         # `outstanding` was counted before the loop by the loop's own rule; the
         # old line divided a hard-coded 3,366 (a stale catalogue size).
-        left = max(outstanding - total_new, 0)
+        left = max(outstanding - total_new - total_skip, 0)
         print(f"  {rate:.1f} strings/sec  ->  {left:,} strings still to translate for [{args.locale}]: "
               f"~{left / max(rate, 0.001) / 60:.1f} min at this rate")
     if args.dry_run:
         print("\n  dry run — nothing written")
     else:
         print("\n  re-run scripts/i18n/check.mjs to see the coverage move")
+    usage = getattr(provider, "usage", None)
+    if usage and usage.get("requests"):
+        # Measured token use, for the dry-run report's next estimate.
+        print(f"  tokens: {usage['input_tokens']:,} in, {usage['output_tokens']:,} out, "
+              f"{usage['requests']:,} requests")
+        _write_atomic(RUN_DIR / "usage" / f"{args.locale}.json",
+                      dict(usage, locale=args.locale, model=model, script=script, at=time.time()))
     if beat is not None:
-        beat.retire("done")   # a finished lane reads as done, never as a stall
-    return 0
+        beat.beat(**progress(None))
+        # A finished lane reads as done, never as a stall; a lane that lost
+        # chunks to provider errors reads as failed, never as done.
+        beat.retire("failed" if errors else "done")
+    return 3 if errors else 0
 
 
 if __name__ == "__main__":
