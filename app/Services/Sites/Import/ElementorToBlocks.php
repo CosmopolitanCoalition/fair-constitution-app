@@ -179,14 +179,14 @@ final class ElementorToBlocks
 
                     return;
                 }
-                $this->notMapped[] = 'Elementor widget "'.($w !== '' ? $w : 'unknown').'"';
+                $this->notMapped[] = __('Elementor widget ":value"', ['value' => $w !== '' ? $w : __('unknown')]);
 
                 return;
         }
         if (count($this->blocks) > $before) {
             $this->mapped[$w] = ($this->mapped[$w] ?? 0) + 1;
         } else {
-            $this->notMapped[] = 'Elementor widget "'.$w.'" with no content';
+            $this->notMapped[] = __('Elementor widget ":value" with no content', ['value' => $w]);
         }
     }
 

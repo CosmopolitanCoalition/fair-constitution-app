@@ -55,7 +55,7 @@ class SoundTools
             'play' => $this->play($userId, $speaker, trim((string) ($args['what'] ?? ''))),
             'pause' => $this->transport($userId, $speaker, ! empty($args['stop']) ? 'stop' : 'pause', ! empty($args['stop']) ? 'Stopped' : 'Paused'),
             'next' => ($args['direction'] ?? '') === 'previous'
-                ? $this->transport($userId, $speaker, 'previous', 'Went back one')
+                ? $this->transport($userId, $speaker, 'previous', __('Went back one'))
                 : $this->transport($userId, $speaker, 'next', 'Skipped'),
             'volume' => $this->volume($userId, $speaker, $args),
             default => $this->say(__('That tool is not built yet.')),

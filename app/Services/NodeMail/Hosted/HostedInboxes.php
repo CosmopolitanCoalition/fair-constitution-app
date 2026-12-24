@@ -137,7 +137,7 @@ class HostedInboxes
                 'address' => $offer['address'], 'status' => 'waiting', 'wire_id' => (string) Str::uuid(), 'secret_id' => null, 'note' => null, 'checked_at' => null];
             if ($offer['via'] !== null) {
                 $pair = HostedWire::newKey();
-                $values['secret_id'] = PersonalSecrets::keep((string) $user->id, 'Hosted inbox: '.$offer['address'], self::PROVIDER, $pair['secret']);
+                $values['secret_id'] = PersonalSecrets::keep((string) $user->id, __('Hosted inbox: :address', ['address' => $offer['address']]), self::PROVIDER, $pair['secret']);
                 // The vault keeps the last characters of a secret as a reminder. No part of a key is kept in the open.
                 DB::table('user_secrets')->where('id', $values['secret_id'])->update(['hint' => '']);
             }

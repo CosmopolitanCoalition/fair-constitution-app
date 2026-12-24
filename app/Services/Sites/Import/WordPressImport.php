@@ -130,7 +130,7 @@ class WordPressImport
             return $this->work($row, $report, $by, $xmlPath, $mediaDir, $slug, $progress);
         } catch (\Throwable $e) {
             DB::table('site_imports')->where('id', $importId)->update([
-                'state' => 'failed', 'message' => mb_substr($e instanceof SiteRefused ? $e->getMessage() : 'The import stopped: '.$e->getMessage(), 0, 300), 'updated_at' => now(),
+                'state' => 'failed', 'message' => mb_substr($e instanceof SiteRefused ? $e->getMessage() : __('The import stopped: :error', ['error' => $e->getMessage()]), 0, 300), 'updated_at' => now(),
             ]);
             throw $e;
         }
@@ -310,7 +310,7 @@ class WordPressImport
         $site = DB::table('sites')->where('owner_type', $row->owner_type)->where('owner_id', $row->owner_id)->first();
         if ($site === null) {
             $slug = $slug !== null && trim($slug) !== '' ? $slug : $this->freeSiteSlug((string) ($this->oldHost ?: $channel['title']));
-            $title = trim(html_entity_decode($channel['title'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: 'Imported site';
+            $title = trim(html_entity_decode($channel['title'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: __('Imported site');
             $siteId = $this->sites->create($by, (string) $row->owner_type, (string) $row->owner_id, $slug, mb_substr($title, 0, 120));
             $site = DB::table('sites')->where('id', $siteId)->first();
             // The empty front page the new site starts with takes the first page of the import.

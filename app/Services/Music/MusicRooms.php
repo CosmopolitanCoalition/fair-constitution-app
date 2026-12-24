@@ -295,8 +295,8 @@ class MusicRooms
         if ($queue !== null) {
             $this->step($queue, $action, $level);
         }
-        $done = ['play' => 'Playing', 'pause' => 'Paused', 'stop' => 'Stopped', 'next' => 'Skipped', 'previous' => 'Went back one',
-            'volume' => 'Volume '.$level, 'volume_up' => 'Volume up', 'volume_down' => 'Volume down'][$action];
+        $done = ['play' => __('Playing'), 'pause' => __('Paused'), 'stop' => __('Stopped'), 'next' => __('Skipped'), 'previous' => __('Went back one'),
+            'volume' => __('Volume :level', ['level' => $level]), 'volume_up' => __('Volume up'), 'volume_down' => __('Volume down')][$action];
         $on = $place['speaker'] !== null ? ' in '.$place['name'] : ' on this screen';
 
         return $this->say($done.$on.'.', ['where' => $key, 'action' => $action]);

@@ -109,7 +109,7 @@ class MailboxOut
         // The owner sees the reason and decides again.
         DB::table('mail_drafts')->where('id', $draft->id)->where('status', 'approved')->update(['status' => 'pending', 'updated_at' => now()]);
         OutsideThreads::mailFailed((string) $draft->id, $note);
-        rescue(fn () => app(Notifier::class)->toPerson((string) $draft->user_id, 'mail', 3, 'A mail you approved did not go out', $note, 'mail-failed:'.$draft->id), null, false);
+        rescue(fn () => app(Notifier::class)->toPerson((string) $draft->user_id, 'mail', 3, __('A mail you approved did not go out'), $note, 'mail-failed:'.$draft->id), null, false);
 
         return 'failed';
     }

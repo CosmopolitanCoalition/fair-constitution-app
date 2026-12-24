@@ -112,7 +112,7 @@ class AssetOwners
             return (string) ($name ?? 'Household');
         }
         if ($type === 'community') {
-            return $this->reach->treeName() ?? 'This community';
+            return $this->reach->treeName() ?? __('This community');
         }
 
         return $this->access->ownerLabel($type, $id);

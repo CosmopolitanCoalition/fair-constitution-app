@@ -79,7 +79,7 @@ class MeshGateService
         $self = $this->transports->selfEndpoints();
         $gates[] = $this->gate(
             'transports',
-            'At least one transport advertised',
+            __('At least one transport advertised'),
             $self !== [] ? self::PASS : self::WARN,
             $self === []
                 ? 'none — run transport:register (federation falls back to the legacy url)'
@@ -92,7 +92,7 @@ class MeshGateService
             : (str_contains($selfUrl, 'host.docker.internal') ? self::WARN : self::PASS);
         $gates[] = $this->gate(
             'self_url',
-            'Handshake callback URL is peer-reachable',
+            __('Handshake callback URL is peer-reachable'),
             $urlStatus,
             match (true) {
                 $selfUrl === '' => 'unset — peers learn no callback URL',
@@ -107,7 +107,7 @@ class MeshGateService
             ->count();
         $gates[] = $this->gate(
             'trusted_peer',
-            'At least one trust-established peer',
+            __('At least one trust-established peer'),
             $trusted > 0 ? self::PASS : self::WARN,
             $trusted > 0 ? $trusted.' peer(s)' : 'none yet — discover + handshake a peer (then mesh:doctor it)',
         );
@@ -178,7 +178,7 @@ class MeshGateService
             // The cluster: the prober as the primary gate, plus broker-readiness gates for the broker.* channels.
             $gates = [$this->gate(
                 $cap.'.qualify',
-                'Hostable on this box',
+                __('Hostable on this box'),
                 ($established || $probe['ok']) ? self::PASS : self::FAIL,
                 $established ? 'established' : $probe['detail'],
             )];
@@ -294,7 +294,7 @@ class MeshGateService
 
         $gates[] = $this->gate(
             $cap.'.domains',
-            'A naming root is configured',
+            __('A naming root is configured'),
             $domains !== [] ? self::PASS : self::WARN,
             $domains !== [] ? implode(', ', $domains) : 'none — set cga.broker.domains + drop the Cloudflare token',
         );
@@ -319,7 +319,7 @@ class MeshGateService
             $hasCert = is_dir($certDir) && ($g = glob($certDir.'/*.crt')) !== false && $g !== [];
             $gates[] = $this->gate(
                 'broker.tls.cert',
-                'A TLS cert has been issued',
+                __('A TLS cert has been issued'),
                 $hasCert ? self::PASS : self::WARN,
                 $hasCert ? 'cert present in '.$certDir : 'none yet — run mesh:request-cert',
             );

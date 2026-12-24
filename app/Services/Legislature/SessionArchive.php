@@ -91,7 +91,7 @@ class SessionArchive
             'selectedMotion' => $selectedMotion,
             'casts' => $casts ? $this->page($casts, fn ($cast) => [
                 'id' => (string) $cast->id, 'name' => $cast->member?->user?->display_name ?: 'Member',
-                'value' => $cast->value ?? 'Ranking filed', 'explanation' => $cast->explanation,
+                'value' => $cast->value ?? __('Ranking filed'), 'explanation' => $cast->explanation,
                 'isTiebreak' => (bool) $cast->is_tiebreak,
             ]) : null,
         ];

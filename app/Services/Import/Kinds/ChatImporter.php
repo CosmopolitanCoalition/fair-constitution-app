@@ -83,7 +83,7 @@ class ChatImporter implements FileImporter
                 continue;
             }
             $read++;
-            $title = mb_substr(trim(is_string($row['conversation'] ?? null) ? $row['conversation'] : ''), 0, 100) ?: 'Imported conversation';
+            $title = mb_substr(trim(is_string($row['conversation'] ?? null) ? $row['conversation'] : ''), 0, 100) ?: __('Imported conversation');
             $at = self::when($row['at'] ?? null);
             $n = $seen[$line] = ($seen[$line] ?? 0) + 1;
             $ctx->item(LocalSource::key($rel, $n.':'.$line), $label, function () use ($user, $rel, $title, $role, $body, $at, $ctx, $hasChannel) {

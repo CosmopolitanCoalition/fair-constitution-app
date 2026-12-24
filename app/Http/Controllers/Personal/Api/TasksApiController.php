@@ -122,7 +122,7 @@ class TasksApiController extends Controller
     private function rules(Request $r, bool $create): array
     {
         return $r->validate([
-            'title' => __(':value|string|max:240', ['value' => $create ? 'required' : 'sometimes']), 'notes' => 'nullable|string|max:5000',
+            'title' => ($create ? 'required' : 'sometimes').'|string|max:240', 'notes' => 'nullable|string|max:5000',
             'status' => 'nullable|in:open,done,cancelled', 'priority' => 'nullable|integer|between:1,5',
             'due_at' => 'nullable|date', 'remind_at' => 'nullable|date', 'project_id' => 'nullable|uuid', 'repeat_rule' => 'nullable|string|max:60',
         ]);

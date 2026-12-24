@@ -17,7 +17,7 @@ final class SampleAnswers
     /** @return array{name: string, link_name: string} */
     public static function box(): array
     {
-        return ['name' => 'Rivera home', 'link_name' => 'home.rivera'];
+        return ['name' => __('Rivera home'), 'link_name' => 'home.rivera'];
     }
 
     /** A household of four. @return list<array{name: string, email: ?string, role: string, relation: string}> */
@@ -35,8 +35,8 @@ final class SampleAnswers
     public static function communities(): array
     {
         return [
-            ['name' => 'Riverside neighbours', 'address' => 'https://riverside.example.org', 'runs' => 'Riverside residents group'],
-            ['name' => 'Old Town community', 'address' => 'https://oldtown.example.org', 'runs' => 'Old Town council of residents'],
+            ['name' => __('Riverside neighbours'), 'address' => 'https://riverside.example.org', 'runs' => __('Riverside residents group')],
+            ['name' => __('Old Town community'), 'address' => 'https://oldtown.example.org', 'runs' => __('Old Town council of residents')],
         ];
     }
 }

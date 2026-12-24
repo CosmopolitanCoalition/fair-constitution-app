@@ -313,7 +313,7 @@ class LayerClosureSteps
     {
         return match ($type) {
             'committee' => (string) ($row->name ?? 'Committee'),
-            'executive_order' => trim(((string) ($row->order_no ?? '')).' '.((string) ($row->title ?? 'Executive order'))),
+            'executive_order' => trim(((string) ($row->order_no ?? '')).' '.((string) ($row->title ?? __('Executive order')))),
             default => trim(((string) ($row->docket_no ?? '')).' '.((string) ($row->title ?? 'Case'))),
         };
     }

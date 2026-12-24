@@ -145,8 +145,8 @@ class LocalAutonomyService
 
             throw new ConstitutionalViolation(
                 __('Earned autonomy requires BOTH a supermajority of the PROMOTING jurisdiction AND the consent of the current authoritative (PARENT) government: :value', ['value' => ! $process->promoting_supermajority_met
-                    ? 'the promoting jurisdiction did not reach supermajority.'
-                    : 'the parent government did not grant it.']),
+                    ? __('the promoting jurisdiction did not reach supermajority.')
+                    : __('the parent government did not grant it.')]),
                 'A Fair Constitution: earned autonomy is governed, never unilateral'
             );
         }

@@ -223,8 +223,8 @@ class AccountClose
             $grants = DB::table('credential_grants as g')->join('user_secrets as s', 's.id', '=', 'g.credential_id')
                 ->whereIn('g.credential_id', $chunk)->whereNull('g.revoked_at')->get(['g.id', 'g.grantee_type', 'g.grantee_id', 's.name']);
             foreach ($grants as $g) {
-                $title = 'A shared key stops working';
-                $body = __(':value closed their account. The key ":name" they shared with you no longer works.', ['value' => $name !== '' ? $name : 'A person', 'name' => (string) $g->name]);
+                $title = __('A shared key stops working');
+                $body = __(':value closed their account. The key ":name" they shared with you no longer works.', ['value' => $name !== '' ? $name : __('A person'), 'name' => (string) $g->name]);
                 $kind = $g->grantee_type === 'organization' ? 'organization' : 'person';
                 rescue(fn () => app(Notifier::class)->signal('account', $kind, (string) $g->grantee_id, 2, $title, $body, 'account-close:'.$g->id, $kind === 'organization' ? ['members' => 'officers'] : []), null, false);
                 $out['notified'][] = ['type' => (string) $g->grantee_type, 'id' => (string) $g->grantee_id];

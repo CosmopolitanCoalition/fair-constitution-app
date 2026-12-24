@@ -235,7 +235,7 @@ class HomeHousehold
         $person = DB::table('users')->where('id', $userId)->first(['name', 'display_name']);
         $name = trim((string) (($person->display_name ?? null) ?: ($person->name ?? '')));
 
-        return mb_substr($name !== '' ? $name.' household' : 'My household', 0, 120);
+        return mb_substr($name !== '' ? $name.' household' : __('My household'), 0, 120);
     }
 
     /** The stores whose rows a household owns by household_id. */

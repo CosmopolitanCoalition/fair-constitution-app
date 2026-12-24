@@ -171,7 +171,7 @@ class NodeMailInbox
                 $this->thread($uid, $id, $sender, $mail['from_name'], $mail['subject'], $body);
             }
             $this->log('in', $from, $to, $uid, 'kept', $bytes ?? strlen($raw), $id);
-            rescue(fn () => app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'mail', 3, 'New mail from '.($mail['from_name'] ?: $sender ?: 'someone'), (string) $mail['subject'], 'mail:'.$id), null, false);
+            rescue(fn () => app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'mail', 3, __('New mail from :value', ['value' => $mail['from_name'] ?: $sender ?: __('someone')]), (string) $mail['subject'], 'mail:'.$id), null, false);
         }
 
         return $ids;

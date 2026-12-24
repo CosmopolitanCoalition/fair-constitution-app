@@ -102,7 +102,7 @@ final class DavStore
 
         return [
             'own' => ['kind' => 'contact', 'id' => 'own', 'collection_id' => 'book:'.$uid, 'name' => 'Contacts', 'writable' => true, 'user_id' => $uid, 'owner' => 'own', 'color' => null],
-            'shared' => ['kind' => 'contact', 'id' => 'shared', 'collection_id' => 'shared:'.$uid, 'name' => 'Shared with me', 'writable' => false, 'user_id' => $uid, 'owner' => 'shared', 'color' => null],
+            'shared' => ['kind' => 'contact', 'id' => 'shared', 'collection_id' => 'shared:'.$uid, 'name' => __('Shared with me'), 'writable' => false, 'user_id' => $uid, 'owner' => 'shared', 'color' => null],
         ];
     }
 

@@ -34,6 +34,9 @@ class BackupAlerts
 
     private const KIND_WORDS = ['people' => 'the people backup', 'matrix' => 'the messages backup', 'files' => 'the files backup', 'database' => 'the database backup'];
 
+    /** The same kinds without "the", for a sentence that says there is none. */
+    private const KIND_BARE = ['people' => 'people backup', 'matrix' => 'messages backup', 'files' => 'files backup', 'database' => 'database backup'];
+
     private const ACTION_WORDS = ['make' => 'did not finish', 'check' => 'failed its check', 'deliver' => 'did not reach the second place', 'restore' => 'did not pass its restore test'];
 
     public function __construct(private readonly BackupStore $store) {}
@@ -41,8 +44,8 @@ class BackupAlerts
     /** A backup, its check or its delivery failed. Returns the signal id, or null when nothing was sent. */
     public function failed(string $action, string $kind, string $backup = ''): ?string
     {
-        $what = self::KIND_WORDS[$kind] ?? 'a backup';
-        $how = self::ACTION_WORDS[$action] ?? 'failed';
+        $what = \App\Support\Words::word(self::KIND_WORDS[$kind] ?? 'a backup');
+        $how = \App\Support\Words::word(self::ACTION_WORDS[$action] ?? 'failed');
 
         return $this->raise('backup:failed:'.$action.':'.$kind.':'.$backup, __('A backup failed'),
             __(':What :how. Open the Backups page to see why and to run it again.', ['What' => ucfirst($what), 'how' => $how]));
@@ -63,7 +66,7 @@ class BackupAlerts
         if (! Cache::add('backup-alert:'.sha1('backup:done:'.$kind.':'.$backup), 1, now()->addDays(2))) {
             return 0;
         }
-        $what = self::KIND_WORDS[$kind] ?? 'a backup';
+        $what = \App\Support\Words::word(self::KIND_WORDS[$kind] ?? 'a backup');
         $alerts = app(DisplayAlerts::class);
         foreach ($people as $userId) {
             $alerts->toPerson($userId, __('The backup finished'),
@@ -92,9 +95,9 @@ class BackupAlerts
             if ($made === null && (! in_array($kind, ['people', 'database'], true) || ! $this->runningLongerThan($hours))) {
                 continue;
             }
-            $what = self::KIND_WORDS[$kind];
+            $what = \App\Support\Words::word(self::KIND_WORDS[$kind]);
             $body = $made === null
-                ? __('There is no :what yet. A backup should have run by now. Open the Backups page to run one.', ['what' => substr($what, 4)])
+                ? __('There is no :what yet. A backup should have run by now. Open the Backups page to run one.', ['what' => \App\Support\Words::word(self::KIND_BARE[$kind])])
                 : __(':What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.', ['What' => ucfirst($what), 'when' => $made->utc()->format('Y-m-d H:i')]);
             if ($this->raise('backup:missed:'.$kind.':'.($made?->format('YmdHis') ?? 'none'), __('A backup did not run'), $body) !== null) {
                 $reported[] = $kind;

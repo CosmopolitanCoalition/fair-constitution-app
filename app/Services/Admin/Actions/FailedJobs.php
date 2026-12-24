@@ -20,7 +20,7 @@ class FailedJobs extends AdminAction
 
     public function name(): string
     {
-        return 'List failed jobs';
+        return __('List failed jobs');
     }
 
     public function description(): string

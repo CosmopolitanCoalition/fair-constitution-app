@@ -238,11 +238,11 @@ class SyncProgressService
     private function foundationBars(ClusterMembership $m): array
     {
         $labels = [
-            'cosmic_addresses' => 'Cosmic addresses',
-            'jurisdictions' => 'Jurisdictions',
-            'worldpop_rasters' => 'Population rasters',
-            'geoboundary_metadata' => 'Boundary metadata',
-            'constitutional_settings' => 'Constitutional settings',
+            'cosmic_addresses' => __('Cosmic addresses'),
+            'jurisdictions' => __('Jurisdictions'),
+            'worldpop_rasters' => __('Population rasters'),
+            'geoboundary_metadata' => __('Boundary metadata'),
+            'constitutional_settings' => __('Constitutional settings'),
         ];
 
         $cursors = $m->peer_id !== null

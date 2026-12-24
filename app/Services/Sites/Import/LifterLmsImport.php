@@ -113,7 +113,7 @@ class LifterLmsImport
             return $this->work($row, $report, $jsonPath, $mediaDir, $progress);
         } catch (\Throwable $e) {
             DB::table('site_imports')->where('id', $importId)->update([
-                'state' => 'failed', 'message' => mb_substr($e instanceof SiteRefused ? $e->getMessage() : 'The import stopped: '.$e->getMessage(), 0, 300), 'updated_at' => now(),
+                'state' => 'failed', 'message' => mb_substr($e instanceof SiteRefused ? $e->getMessage() : __('The import stopped: :error', ['error' => $e->getMessage()]), 0, 300), 'updated_at' => now(),
             ]);
             throw $e;
         }

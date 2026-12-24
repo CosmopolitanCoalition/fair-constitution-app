@@ -155,7 +155,7 @@ class CapabilityProber
         $url = (string) config('matrix.homeserver_url', config('services.matrix.homeserver_url', ''));
 
         return $url !== ''
-            ? [true, 'Matrix homeserver configured']
+            ? [true, __('Matrix homeserver configured')]
             : [false, 'no Matrix homeserver configured'];
     }
 
@@ -164,7 +164,7 @@ class CapabilityProber
         $url = (string) config('matrix.livekit.url', config('services.livekit.url', ''));
 
         return $url !== ''
-            ? [true, 'LiveKit SFU configured']
+            ? [true, __('LiveKit SFU configured')]
             : [false, 'no LiveKit SFU configured (services.livekit.url)'];
     }
 

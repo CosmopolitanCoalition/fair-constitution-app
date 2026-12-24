@@ -319,7 +319,7 @@ class CarriedFilings
                 // The reference makes the notice one message, even when the answer comes twice.
                 DB::table('mail_messages')->insertOrIgnore([
                     'id' => (string) Str::uuid(), 'user_id' => (string) $row->user_id, 'account' => 'node',
-                    'external_id' => 'carried-filing:'.$row->reference, 'from_name' => 'This node', 'from_email' => null,
+                    'external_id' => 'carried-filing:'.$row->reference, 'from_name' => __('This node'), 'from_email' => null,
                     'subject' => $subject, 'preview' => mb_substr($text, 0, 200), 'body' => $text,
                     'received_at' => now(), 'is_read' => false, 'is_flagged' => false, 'created_at' => now(), 'updated_at' => now(),
                 ]);

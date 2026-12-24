@@ -121,7 +121,7 @@ class BackupDelivery
             if (! Schema::hasTable('user_secrets')) {
                 $fail('secret', __('This box has no credential vault yet, so the key cannot be stored.'));
             }
-            $secretId = PersonalSecrets::keep($userId, 'Backup target', 'backup_target', $secret);
+            $secretId = PersonalSecrets::keep($userId, __('Backup target'), 'backup_target', $secret);
         }
         $json = (string) json_encode($options);
         $same = $old && $old->kind === $kind && $old->destination === $destination && (string) $old->options === $json;

@@ -1334,9 +1334,9 @@ class ChamberVoteService
     public static function laneFailureReason(array $lane, string $laneName = 'all'): array
     {
         $chamber = match ($laneName) {
-            ChamberVoteTally::LANE_TYPE_A => 'The first chamber',
-            ChamberVoteTally::LANE_TYPE_B => 'The second chamber',
-            default                       => 'The chamber',
+            ChamberVoteTally::LANE_TYPE_A => __('The first chamber'),
+            ChamberVoteTally::LANE_TYPE_B => __('The second chamber'),
+            default                       => __('The chamber'),
         };
 
         if ((int) ($lane['serving'] ?? 0) < 1) {

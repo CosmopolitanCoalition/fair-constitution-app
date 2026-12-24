@@ -242,8 +242,8 @@ class ExerciseLibrary
         return [
             'id' => (string) $r->id,
             'name' => $r->user_id === null ? \App\Support\Words::of((string) $r->name) : (string) $r->name,
-            'muscles' => (string) $r->muscles,
-            'equipment' => (string) $r->equipment,
+            'muscles' => $r->user_id === null ? \App\Support\Words::word((string) $r->muscles) : (string) $r->muscles,
+            'equipment' => $r->user_id === null ? \App\Support\Words::word((string) $r->equipment) : (string) $r->equipment,
             'measure' => (string) $r->measure,
             'description' => $r->user_id === null ? \App\Support\Words::of((string) $r->description) : (string) $r->description,
             'own' => $r->user_id !== null && (string) $r->user_id === $userId,

@@ -68,7 +68,7 @@ class BuildProgressController extends Controller
         $step = $request->input('step');
         if ($step !== null && ! in_array($step, InstitutionProvisionService::STEPS, true)) {
             return back()->withErrors([
-                'step' => 'Unknown step. Known: '.implode(', ', InstitutionProvisionService::STEPS),
+                'step' => __('Unknown step. Known: :steps', ['steps' => implode(', ', InstitutionProvisionService::STEPS)]),
             ]);
         }
 
@@ -272,8 +272,8 @@ class BuildProgressController extends Controller
                 'awaiting_election' => max(0, $legislatures - $seated),
                 'binding'           => $binding,
                 'binding_label'     => $binding === InstitutionScaleService::BINDING_REAL
-                    ? 'Institutions follow real population'
-                    : 'Population imposes nothing: every place gets its full set',
+                    ? __('Institutions follow real population')
+                    : __('Population imposes nothing: every place gets its full set'),
                 'legislatures'      => $legislatures,
                 'target'            => $target,
                 'skipped'           => $skipped,

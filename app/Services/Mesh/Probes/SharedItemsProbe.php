@@ -114,7 +114,7 @@ class SharedItemsProbe implements TwoNodeProbe
             $last = $error;
         }
         if ($link === null) {
-            return ['ok' => false, 'detail' => __('The test note could not be shared under a link to that node. The last answer was: :last', ['last' => $last ?? 'none.'])];
+            return ['ok' => false, 'detail' => __('The test note could not be shared under a link to that node. The last answer was: :last', ['last' => $last ?? __('none.')])];
         }
         $grantId = $this->grantOf((string) $link->id, $noteId);
         if ($grantId === null) {

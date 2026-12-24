@@ -12,7 +12,7 @@ class ClipCutJob extends CutJob
 {
     public function label(): string
     {
-        return 'Cut a clip';
+        return __('Cut a clip');
     }
 
     protected function kindId(): string

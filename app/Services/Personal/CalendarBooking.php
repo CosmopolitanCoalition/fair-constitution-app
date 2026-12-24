@@ -76,8 +76,8 @@ final class CalendarBooking
             return $days === 1 ? __('Nothing is on your calendar today.') : __('Nothing is on your calendar today or tomorrow.');
         }
 
-        return "Your calendar:\n".$rows->map(fn ($e) => '- '.CarbonImmutable::parse((string) $e->starts_at, 'UTC')->setTimezone($tz)->format('D j M H:i').'  '.$e->title
-            .($e->location ? " ({$e->location})" : ''))->implode("\n");
+        return __("Your calendar:\n:list", ['list' => $rows->map(fn ($e) => '- '.CarbonImmutable::parse((string) $e->starts_at, 'UTC')->setTimezone($tz)->format('D j M H:i').'  '.$e->title
+            .($e->location ? " ({$e->location})" : ''))->implode("\n")]);
     }
 
     /** The named calendar the person may write to (null when it is not theirs), or their own native calendar, made when missing. */

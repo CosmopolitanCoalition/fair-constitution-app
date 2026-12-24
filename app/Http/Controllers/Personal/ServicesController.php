@@ -287,7 +287,7 @@ class ServicesController extends Controller
             // The provider names its reason in "error_description" (OAuth 2.0). It is shown as the provider's words.
             $said = mb_substr(trim((string) $request->query('error_description', $request->query('error', ''))), 0, 200);
 
-            return redirect($back)->with('status', __('The provider did not approve the connection.:value', ['value' => $said !== '' ? ' The provider said: '.$said : '']));
+            return redirect($back)->with('status', __('The provider did not approve the connection.:value', ['value' => $said !== '' ? ' '.__('The provider said: :said', ['said' => $said]) : '']));
         }
         $problem = $accounts->finish($request, (string) $request->user()->id, $provider, (string) $request->query('code'), (string) $request->query('state'));
 

@@ -449,7 +449,7 @@ class OrgAccounts
         return [
             'account' => ['id' => (string) $row->id, 'name' => (string) $row->name, 'removed' => $row->removed_at !== null],
             'entries' => $lines->map(fn ($u) => [
-                'at' => $u->created_at, 'who' => $u->actor_id ? ($names[(string) $u->actor_id] ?? 'Person') : 'This box',
+                'at' => $u->created_at, 'who' => $u->actor_id ? ($names[(string) $u->actor_id] ?? __('Person')) : __('This box'),
                 'use' => (string) $u->use, 'use_label' => in_array($u->use, self::USES, true) ? self::useLabel((string) $u->use) : (string) $u->use,
                 'outcome' => (string) $u->outcome, 'detail' => $u->detail,
             ])->values()->all(),
@@ -882,7 +882,7 @@ class OrgAccounts
             'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
             'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? OrgKeyServices::nameOf((string) $r->provider) ?? $r->provider),
             'uses' => self::decodeUses($r->uses), 'connected' => $r->connected_at !== null, 'connected_at' => $r->connected_at,
-            'connected_by' => $r->connected_by ? ($names[(string) $r->connected_by] ?? 'Person') : null,
+            'connected_by' => $r->connected_by ? ($names[(string) $r->connected_by] ?? __('Person')) : null,
             'kind' => self::isKeyAccount($r) ? 'key' : 'oauth', // lane post-org-join
         ];
     }
@@ -901,7 +901,7 @@ class OrgAccounts
         }
         $out = [];
         foreach (DB::table('users')->whereIn('id', array_slice($ids, 0, self::LOG_ROWS))->get() as $u) {
-            $out[(string) $u->id] = (string) (($u->display_name ?? null) ?: ($u->name ?? 'Person'));
+            $out[(string) $u->id] = (string) (($u->display_name ?? null) ?: ($u->name ?? __('Person')));
         }
 
         return $out;

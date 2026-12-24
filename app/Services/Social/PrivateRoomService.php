@@ -29,7 +29,7 @@ class PrivateRoomService
      */
     public function create(User $owner, string $name, ?string $householdId = null): SocialSpace
     {
-        $title = trim($name) !== '' ? mb_substr(trim($name), 0, 200) : 'Private room';
+        $title = trim($name) !== '' ? mb_substr(trim($name), 0, 200) : __('Private room');
         if ($householdId !== null && ! in_array($householdId, array_column($this->householdsOf($owner), 'id'), true)) {
             throw new \RuntimeException(__('Name one of your own households for this room.'));
         }

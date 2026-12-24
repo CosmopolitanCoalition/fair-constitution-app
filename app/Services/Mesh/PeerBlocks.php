@@ -337,6 +337,6 @@ class PeerBlocks
 
     private function nameOf(User $by): string
     {
-        return mb_substr((string) (($by->display_name ?? null) ?: $by->name ?: 'An operator'), 0, 160);
+        return mb_substr((string) (($by->display_name ?? null) ?: $by->name ?: __('An operator')), 0, 160);
     }
 }

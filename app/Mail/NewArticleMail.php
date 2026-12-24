@@ -26,7 +26,7 @@ class NewArticleMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: mb_substr('New article from '.$this->writer.': '.$this->articleTitle, 0, 200));
+        return new Envelope(subject: mb_substr(__('New article from :writer: :article_title', ['writer' => $this->writer, 'article_title' => $this->articleTitle]), 0, 200));
     }
 
     public function content(): Content

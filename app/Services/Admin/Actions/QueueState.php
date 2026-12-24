@@ -15,7 +15,7 @@ class QueueState extends AdminAction
 
     public function name(): string
     {
-        return 'Show queue state';
+        return __('Show queue state');
     }
 
     public function description(): string

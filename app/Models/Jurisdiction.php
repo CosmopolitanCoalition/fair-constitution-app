@@ -121,14 +121,14 @@ class Jurisdiction extends Model
     public function getAdmLabelAttribute(): string
     {
         return match ($this->adm_level) {
-            0 => 'World',
-            1 => 'Country / Territory',
-            2 => 'State / Province / Region',
-            3 => 'County / District',
-            4 => 'Municipality / City',
-            5 => 'Borough / Township',
-            6 => 'Neighbourhood / Ward',
-            default => 'Jurisdiction (Level ' . $this->adm_level . ')',
+            0 => __('World'),
+            1 => __('Country / Territory'),
+            2 => __('State / Province / Region'),
+            3 => __('County / District'),
+            4 => __('Municipality / City'),
+            5 => __('Borough / Township'),
+            6 => __('Neighbourhood / Ward'),
+            default => __('Jurisdiction (Level :level)', ['level' => $this->adm_level]),
         };
     }
 }

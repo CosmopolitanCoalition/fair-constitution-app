@@ -387,7 +387,7 @@ class MirrorService
                 $this->markMirrorLive($membership, $hostServerId);
                 $this->progress->finish($membership);
             } elseif ($cursor->status === \App\Models\SyncCursor::STATUS_ABORTED) {
-                $this->progress->fail($membership, 'Audit drain aborted: '.((string) ($cursor->abort_reason ?? 'unknown')));
+                $this->progress->fail($membership, __('Audit drain aborted: :abort_reason', ['abort_reason' => (string) ($cursor->abort_reason ?? 'unknown')]));
             }
         } catch (\Throwable $e) {
             $this->progress->fail($membership, $e->getMessage());
@@ -554,7 +554,7 @@ class MirrorService
     {
         foreach ($summary as $table => $s) {
             if (($s['status'] ?? null) !== FoundationSyncCursor::STATUS_COMPLETE) {
-                return __('Foundation drain for \':table\' did not complete (status :status)', ['table' => $table, 'status' => $s['status'] ?? 'unknown']);
+                return __('Foundation drain for \':table\' did not complete (status :status)', ['table' => $table, 'status' => $s['status'] ?? __('unknown')]);
             }
         }
 
@@ -571,7 +571,7 @@ class MirrorService
     public function unownedJurisdictionReason(): ?string
     {
         if (DB::table('jurisdictions')->whereNull('authoritative_server_id')->exists()) {
-            return 'Seed authority stamp left jurisdiction(s) unowned';
+            return __('Seed authority stamp left jurisdiction(s) unowned');
         }
 
         return null;

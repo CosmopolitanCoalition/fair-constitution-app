@@ -3062,7 +3062,7 @@ class LegislatureController extends Controller
             ->whereNull('deleted_at')
             ->first();
         if (!$leg) {
-            throw new \RuntimeException("Legislature {$legislature_id} not found");
+            throw new \RuntimeException(__('Legislature :legislature_id not found', ['legislature_id' => $legislature_id]));
         }
 
         $clearExisting = str_ends_with($operationScope, '_all');
@@ -3872,7 +3872,7 @@ class LegislatureController extends Controller
             return response()->json(['error' => __('Map not found')], 404);
         }
 
-        $newName  = substr(trim($request->input('name', 'Copy of ' . $map->name)), 0, 120);
+        $newName  = substr(trim($request->input('name', __('Copy of :name', ['name' => $map->name]))), 0, 120);
         $newMapId = (string) Str::uuid();
         $now      = now();
         $idMap    = [];   // old district id → new district id

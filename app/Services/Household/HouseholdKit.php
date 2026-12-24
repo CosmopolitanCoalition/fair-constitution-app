@@ -243,7 +243,7 @@ class HouseholdKit
     {
         $name = mb_substr(trim($name), 0, 120);
         if ($name === '') {
-            return 'Enter a name.';
+            return __('Enter a name.');
         }
         if ($problem = $this->gate($byId, $householdId, 'rename', ['name' => $name], __('Only the head of the household renames it.'))) {
             return $problem;

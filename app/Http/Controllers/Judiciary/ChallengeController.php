@@ -399,8 +399,8 @@ class ChallengeController extends Controller
         return [
             'id' => (string) $challenge->id,
             'name' => $law !== null
-                ? sprintf('Challenge to Act %s', $law->act_number)
-                : 'Constitutional challenge',
+                ? __('Challenge to Act :act_number', ['act_number' => $law->act_number])
+                : __('Constitutional challenge'),
             'law' => $law !== null ? [
                 'id' => (string) $law->id,
                 'name' => $law->title !== null ? "Act {$law->act_number}: {$law->title}" : "Act {$law->act_number}",

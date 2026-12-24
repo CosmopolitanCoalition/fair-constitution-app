@@ -15,7 +15,7 @@ class LastBackupCheck extends AdminAction
 
     public function name(): string
     {
-        return 'Show the last backup check';
+        return __('Show the last backup check');
     }
 
     public function description(): string
