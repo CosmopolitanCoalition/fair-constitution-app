@@ -309,6 +309,8 @@ async function whole(path, props, body, search = '') {
     const slots = (tag) => ({ default: { setup: (p, { slots: s }) => () => h(tag, [s.intro?.(), s.default?.()]) } });
     const loader = createLoader({
         stubs: {
+            '@/Components/Sharing/WhoCanSee.vue': slots('i'), '@/Components/Flows/FlowStart.vue': slots('i'),
+            '@/composables/useSetupSubmit': { useSetupSubmit: () => ({ error: { value: '' }, busy: { value: false }, send() {} }) },
             '@inertiajs/vue3': { Link: { props: ['href'], setup: (p, { slots: s }) => () => h('a', { href: p.href }, s.default?.()) }, usePage: () => ({ props: {} }), router: { reload() {}, visit() {} } },
             '@/lib/csrf': { csrfFetch: async () => ({ ok: true, status: 200, json: async () => body }) },
             '@/lib/workspaceApi': { parseTs: (v) => v }, '@/Components/Me/MePage.vue': slots('main'), '@/Components/Frame/FrameCard.vue': slots('section'),
