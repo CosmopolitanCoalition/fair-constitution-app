@@ -193,12 +193,16 @@ The same page says a new organization can start in an Evaluation tier with lower
 
 ## 6. Chunked, resumable, visible
 
-- **Chunk.** A request carries at most 40 strings and at most a character budget of English text. The budget is derived from the reply limit of a request. `CGA_TRANSLATE_CHUNK_CHARS` overrides it. Each chunk is written to the catalogue before the next chunk starts.
+- **Chunk.** A request carries at most 40 strings and at most a character budget of English text. The budget is derived from the reply limit of a request. `CGA_TRANSLATE_CHUNK_CHARS` overrides it. Each chunk is written to the catalogue before the next chunk starts. A write replaces the file whole, so a stopped worker never leaves a half-written catalogue. A write that cannot be done ends the worker with an error.
 - **Resume, worker.** A worker skips every key the language holds. A stopped worker loses one chunk at most.
-- **Resume, run.** The ledger `storage/app/i18n-run/run.json` records each language: queued, running, done, failed or halted, with the exit code and the log file. `--resume` runs the languages that are not done.
+- **Resume, run.** The ledger `storage/app/i18n-run/run.json` records each language: queued, running, done, failed or halted, with the exit code and the log file. `--resume` runs the languages that are not done. An option typed on the resume command wins over the ledger.
+- **Resume, forced run.** `--force` translates again what a language holds. The run keeps a mark of each string it finished in `storage/app/i18n-run/forced/`. A resume skips those strings.
+- **One worker for a language.** A lock of the operating system holds each language. A second worker on the same language starts nothing and says so.
+- **A start replaces the run before it.** `translate_run.py`, with or without `--resume`, ends a run that is still alive and the workers it left on the same languages. This costs at most one chunk for each lane. Do not start a second run beside a live one.
+- **Broken file.** A catalogue file that is not valid JSON stops the language with the file name. It is not read as empty and it is not overwritten.
 - **Visible.** `--status` prints, per language: state, model, done, left, review, elapsed, estimate. `--verbose` adds the same per catalogue. The page `/system/translations` reads the same files.
 - **Failure.** Worker output goes to `storage/app/i18n-run/logs/<code>.log`. A worker that ends with a code other than zero marks its language failed. The run then ends with status failed and exit code 1. A worker stops after three provider errors in a row.
-- **Halt.** `--halt` writes a file. Workers stop at the next chunk boundary. No new lane starts. Queued languages stay queued for `--resume`.
+- **Halt.** `--halt` writes a file. Workers stop at the next chunk boundary. No new lane starts. Queued languages stay queued for `--resume`. A parked worker ends with code 75, and its language is recorded as halted.
 
 ## 7. The second pass
 
@@ -213,12 +217,14 @@ A reviewer sets `accept` to `true` or `false`. A proposal that fails the quality
 The apply step skips a proposal when the string changed after the proposal was made.
 
 The pass is resumable. It records what it read in `<catalogue>.read.json`. A second run skips those pairs.
+A reply that cannot be used splits the chunk. A pair that gets no usable reply alone goes to the `no_answer` list of the proposals file, for a person.
 
 ## 8. Facts for the operator before a paid run
 
 - A model can refuse a request. The worker treats a refusal as a failed batch. The batch is split, and a string that still fails is marked for review. The worker sets no fallback model, because a fallback would use a model the rule did not choose.
 - The quality gate of each string is the same as before: placeholders, tokens, citations and length. A string that fails is not written.
 - A reviewed or locked string is never changed by either pass.
+- When the account reaches its monthly spend cap, requests fail until the next month or a higher limit (source: the rate limits page above). Each language then stops after three errors and is recorded as failed. `--resume` continues when the account has access again.
 
 ## 9. What is not built
 
@@ -228,5 +234,5 @@ The pass is resumable. It records what it read in `<catalogue>.read.json`. A sec
 
 ## 10. Tests
 
-`tests/js/i18nRunTooling.test.mjs` pins the table loader, the rule, the dry run, the catalogue join, the resume, the `--yes-spend` path and the second pass. Every test uses the stub provider, a recording worker, or no provider.
+`tests/js/i18nRunTooling.test.mjs` pins the table loader, the rule, the dry run, the catalogue join, the resume, the `--yes-spend` path, the second pass, the lock, the halt, and the whole-file writes. Every test uses the stub provider, a recording worker, a client double, or no provider.
 `python3 scripts/i18n/translate_run.py --self-test` pins the lane logic.

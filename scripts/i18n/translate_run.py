@@ -66,7 +66,8 @@ Options:
   --chunk N        most strings per committed chunk (default 40)
   --device DEV     force cuda | cpu for every NLLB worker
   --yes-spend      required for --provider claude; passed to each worker
-  --resume         run the languages of the last ledger that are not done
+  --resume         run the languages of the last ledger that are not done;
+                   ends a run that is still alive and takes it over
   --plan           print the lanes and the piles and exit; starts nothing
   --halt           request a halt and exit
   --status         print the current run state and exit
