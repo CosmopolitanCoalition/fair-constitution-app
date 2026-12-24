@@ -42,7 +42,7 @@ async function post(path, data) {
     try { const j = await wapi(path, 'POST', data); notice.value = j?.said || ''; await load(); if (data) await loadCalls(); } catch (e) { error.value = e.message; } finally { busy.value = false; confirming.value = false; }
 }
 /* Lane R1: the line state in the person's language, with a mark (the service answers in English words). */
-const STATE_LOOK = { 'ready': ['ok', 'check', 'ph_state_ready'], 'in a call': ['info', 'users', 'ph_state_call'], 'on hold': ['warn', 'clock', 'ph_state_hold'], 'not registered': ['warn', 'alert-triangle', 'ph_state_off'], 'own number': ['ok', 'check', 'ph_state_ready'] };
+const STATE_LOOK = { 'ready': ['ok', 'check', 'ph_state_ready'], 'in a call': ['info', 'users', 'ph_state_call'], 'on hold': ['warn', 'clock', 'ph_state_hold'], 'not registered': ['warn', 'alert-triangle', 'ph_state_off'], 'own_number': ['ok', 'check', 'ph_state_ready'] };
 const look = st => { const [tone, icon, key] = STATE_LOOK[st] || ['muted', 'info', 'ph_state_unknown']; return { tone, icon, word: t('c_me.' + key) }; };
 const press = k => { number.value += k; };
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];

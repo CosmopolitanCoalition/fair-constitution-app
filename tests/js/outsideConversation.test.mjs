@@ -116,7 +116,7 @@ test('the phone page works with the own number, lists the calls and calls back a
         { id: 'c1', direction: 'in', status: 'missed', at: '2027-01-01 08:00:00', thread_id: 't1', name: 'Sam', number: '+15555550100', voicemail: null },
         { id: 'c2', direction: 'in', status: 'voicemail', at: '2027-01-01 07:00:00', thread_id: null, name: null, number: null, voicemail: 'c2' },
     ];
-    const p = await open('resources/js/Pages/Personal/Phone.vue', {}, c => (c.url === '/outside/calls' ? [200, { calls }] : c.url.endsWith('/status') ? [200, { state: 'own number', by_number: true }] : [200, { ok: true, said: 'Calling Sam.' }]));
+    const p = await open('resources/js/Pages/Personal/Phone.vue', {}, c => (c.url === '/outside/calls' ? [200, { calls }] : c.url.endsWith('/status') ? [200, { state: 'own_number', by_number: true }] : [200, { ok: true, said: 'Calling Sam.' }]));
     assert.match(p.m.text(), /Calls go out from your own telephone number/);
     assert.equal(p.button('Hold'), undefined, 'no control that has nothing to control');
     assert.match(p.m.text(), /Hidden number/);

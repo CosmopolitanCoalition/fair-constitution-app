@@ -138,7 +138,7 @@ class ServicesApiController extends Controller
     {
         // W-0548: with no softphone the person's own number places the call. It rings their own phone first, so there is no line state here.
         if ($this->byNumber((string) $r->user()->id)) {
-            return ['state' => 'own number', 'by_number' => true, 'peer' => '', 'muted' => false, 'held' => false];
+            return ['state' => 'own_number', 'by_number' => true, 'peer' => '', 'muted' => false, 'held' => false];
         }
         $res = $this->client($r, 'phone')->get('/status');
         abort_unless($res->successful(), 502, __('The softphone service did not answer.'));
