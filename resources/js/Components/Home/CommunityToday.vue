@@ -239,7 +239,7 @@ const recordKind = (k) => (RECORD_KIND[k] ? RECORD_KIND[k]() : t('c_system.publi
                     {{ t('c_civic.home.qualifying_days', { done: claim.qualifying_days, threshold: claim.threshold }) }}
                 </ThresholdMeter>
                 <p v-else class="ra-gap">
-                    {{ t('c_civic.home.verified_associated', { count: associations.length, plural: associations.length === 1 ? '' : 's' }) }}
+                    {{ t('c_civic.home.verified_associated_n', { count: associations.length }, associations.length) }}
                 </p>
             </template>
         </FrameCard>

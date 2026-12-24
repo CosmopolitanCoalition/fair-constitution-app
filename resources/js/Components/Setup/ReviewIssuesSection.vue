@@ -284,14 +284,11 @@ function admLabel(lvl) {
             <div>
                 <h2 class="text-gov-fg font-semibold mb-1">{{ t('c_setup_components.review_issues_section.heading', 'Data quality review') }}</h2>
                 <p class="text-gov-fg-muted text-sm">
-                    {{ t('c_setup_components.review_issues_section.etl_surfaced', 'The ETL surfaced') }}
-                    <span
-                        v-if="visibleCategories.length"
-                        class="text-gov-fg font-mono"
-                    >{{ fmtInt(totalIssues) }}</span>
-                    <span v-else class="text-status-success font-mono">{{ t('c_setup_components.review_issues_section.no', 'no') }}</span>
-                    {{ t('c_setup_components.review_issues_section.potential_issue', 'potential issue') }}{{ totalIssues === 1 ? '' : 's' }}
-                    <span v-if="visibleCategories.length">{{ t('c_setup_components.review_issues_section.across', 'across') }} {{ visibleCategories.length }} {{ visibleCategories.length === 1 ? t('c_setup_components.review_issues_section.category', 'category') : t('c_setup_components.review_issues_section.categories', 'categories') }}</span>.
+                    <template v-if="visibleCategories.length">{{ t('c_setup_components.review_issues_section.found_n', {
+                        n: fmtInt(totalIssues),
+                        categories: t('c_setup_components.review_issues_section.categories_n', { n: visibleCategories.length }, visibleCategories.length),
+                    }, totalIssues) }}</template>
+                    <template v-else>{{ t('c_setup_components.review_issues_section.found_none') }}</template>
                     {{ t('c_setup_components.review_issues_section.review_them', 'Review them below or accept and finish setup — issues are informational, not blocking.') }}
                 </p>
             </div>

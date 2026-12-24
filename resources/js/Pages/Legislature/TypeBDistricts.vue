@@ -388,7 +388,7 @@
                                     <div v-if="(props.flags.floor_exceptions ?? []).length > 0"
                                          class="flex items-start gap-2 text-amber-400">
                                         <span class="shrink-0">ℹ</span>
-                                        <span>{{ t('c_legislature_pages_b.type_b_districts.floor_exceptions', { n: props.flags.floor_exceptions.length, s: props.flags.floor_exceptions.length === 1 ? '' : 's', floor: FLOOR_OVERRIDE }) }}</span>
+                                        <span>{{ t('c_legislature_pages.districts.floor_exc_n', { n: props.flags.floor_exceptions.length, floor: FLOOR_OVERRIDE }, props.flags.floor_exceptions.length) }}</span>
                                     </div>
                                     <!-- THE LEGISLATURE CEILING EXCEPTION (2026-08-28): lawful
                                          bonus seats — informational, like floor exceptions. -->
@@ -402,7 +402,7 @@
                                                 <a @click.prevent="drillTo(ce.scope_id)" href="#" class="underline hover:text-amber-300 cursor-pointer">{{ ce.scope_name }}</a>:
                                             </template>
                                             <template v-else>{{ ce.district_name || t('c_legislature_pages_b.type_b_districts.district_fallback', 'district') }}:</template>
-                                            +{{ ce.bonus }} {{ t('c_legislature_pages_b.type_b_districts.ceiling_bonus', { s: ce.bonus === 1 ? '' : 's' }) }}
+                                            {{ t('c_legislature_pages.districts.bonus_n', { n: ce.bonus }, ce.bonus) }}
                                         </span>
                                     </div>
                                     <!-- Uneven clumps (Type B): members per panel spread beyond the forced base/base+1. -->
@@ -894,7 +894,7 @@
                             <!-- Committing over live drawn districts 422s without explicit
                                  replace — surface the retirement up front instead. -->
                             <div v-if="(autoseedPlan.existing_districts ?? 0) > 0" class="text-amber-400/90 mt-1">
-                                {{ t('c_legislature_pages_b.type_b_districts.accept_retires', { n: autoseedPlan.existing_districts, s: autoseedPlan.existing_districts === 1 ? '' : 's' }) }}
+                                {{ t('c_legislature_pages.districts.accept_retires_n', { n: autoseedPlan.existing_districts }, autoseedPlan.existing_districts) }}
                             </div>
                             <div class="flex items-center gap-2 mt-1.5">
                                 <button class="flex-1 px-2 py-1 rounded text-white"
@@ -2456,9 +2456,9 @@ function rebuildDistrictLabelGroup() {
         if (showNameLabels.value && item.name)
             lines.push(item.name)
         if (showSeatsLabels.value && item.seats != null)
-            lines.push(`<span class="district-label-stat">${item.seats} seats</span>`)
+            lines.push(`<span class="district-label-stat">${t('c_legislature_pages.districts.map_seats', { n: item.seats })}</span>`)
         if (showMembersLabels.value)
-            lines.push(`<span class="district-label-stat">Pop: ${item.popStr} · Rep: ${item.fracStr}</span>`)
+            lines.push(`<span class="district-label-stat">${t('c_legislature_pages.districts.map_pop_rep', { pop: item.popStr, rep: item.fracStr })}</span>`)
         if (showStatsLabels.value) {
             // Four color-coded quality indicators across two lines
             const dCol  = devColor(item.dev)
@@ -2468,7 +2468,7 @@ function rebuildDistrictLabelGroup() {
             lines.push(
                 `<span class="district-label-stat">` +
                 `<span style="color:${dCol}">${devLabel(item.dev)}</span>` +
-                ` · <span style="color:${cCol}">CHR ${chrLabel(item.chr)}</span>` +
+                ` · <span style="color:${cCol}">${t('c_legislature_pages.districts.col_chr', 'CHR')} ${chrLabel(item.chr)}</span>` +
                 `</span>`
             )
             lines.push(
@@ -3811,7 +3811,7 @@ function cancelRename() {
 async function duplicateMap(mapId) {
     copyingMapId.value = mapId
     const srcMap = props.maps.find(m => m.id === mapId)
-    const name   = 'Copy of ' + (srcMap?.name ?? 'Map')
+    const name   = t('c_legislature_pages.districts.copy_of', { name: srcMap?.name ?? t('c_legislature_pages.districts.map_fallback', 'Map') })
     try {
         const resp = await fetch(
             `/api/legislatures/${props.legislature.id}/type-b-map/maps/${mapId}/copy`,
@@ -5060,7 +5060,7 @@ async function undoLastCommit() {
     const entry = undoStack.value[undoStack.value.length - 1]
     if (!entry || undoBusy.value) return
     const n = entry.ids.length
-    if (!window.confirm(t('c_legislature_pages_b.type_b_districts.confirm_undo', { label: entry.label, n, s: n === 1 ? '' : 's' }))) return
+    if (!window.confirm(t('c_legislature_pages.districts.confirm_undo_n', { label: entry.label, n }, n))) return
     undoBusy.value = true
     try {
         while (entry.ids.length) {
@@ -5540,7 +5540,7 @@ function fetchJsonXhr(url, onBytes, timeout = 45000) {
         }
         xhr.onerror   = () => reject(new Error(t('c_legislature_pages_b.type_b_districts.network_error', 'Network error')))
         xhr.timeout   = timeout
-        xhr.ontimeout = () => reject(new Error('Timeout'))
+        xhr.ontimeout = () => reject(new Error(t('c_pagewords.request_timeout', 'Timeout')))
         xhr.send()
     })
 }
@@ -5759,25 +5759,25 @@ async function reinitMapLayers({ preserveView = false } = {}) {
                     const isGiant = isGiantChild(c)
                     const lines = [
                         `<strong>${c.name}</strong>`,
-                        `Pop: ${localeFmt.number(c.population)}`,
-                        `Fractional: ${c.fractional_seats.toFixed(2)}`,
+                        t('c_legislature_pages.districts.tip_pop', { n: localeFmt.number(c.population) }),
+                        t('c_legislature_pages.districts.tip_fractional', { n: c.fractional_seats.toFixed(2) }),
                     ]
                     if (isGiant) {
-                        lines.push('<em style="color:#94a3b8">Expand in sidebar to see sub-districts</em>')
+                        lines.push(`<em style="color:#94a3b8">${t('c_legislature_pages.districts.tip_expand')}</em>`)
                     } else if (c.district_seats !== null) {
                         const dist = districtById[c.district_id]
-                        lines.push(`District: ${c.district_seats} seats${dist ? ` · ${dist.members.length} members` : ''}`)
+                        lines.push(`${t('c_legislature_pages.districts.tip_district', { seats: c.district_seats })}${dist ? t('c_legislature_pages.districts.tip_members_suffix', { n: dist.members.length }) : ''}`)
                     } else {
-                        lines.push('<em style="color:#fbbf24">Unassigned — compositable</em>')
+                        lines.push(`<em style="color:#fbbf24">${t('c_legislature_pages.districts.tip_unassigned')}</em>`)
                     }
                     // Edit-mode hints
                     if (!isGiant && editingDistrictId.value && editingDistrictId.value !== 'new') {
                         const editDist = districtById[editingDistrictId.value]
                         const isMember = editDist?.members.some(m => m.id === jid)
-                        if (isMember) lines.push('<span style="color:#4ade80">Click to remove</span>')
-                        else if (!c.district_id) lines.push('<span style="color:#fbbf24">Click to add</span>')
+                        if (isMember) lines.push(`<span style="color:#4ade80">${t('c_legislature_pages.districts.tip_click_remove')}</span>`)
+                        else if (!c.district_id) lines.push(`<span style="color:#fbbf24">${t('c_legislature_pages.districts.tip_click_add')}</span>`)
                     } else if (!isGiant && editingDistrictId.value === 'new' && !c.district_id) {
-                        lines.push('<span style="color:#fbbf24">Click to select</span>')
+                        lines.push(`<span style="color:#fbbf24">${t('c_legislature_pages.districts.tip_click_select')}</span>`)
                     }
                     return lines.join('<br>')
                 }
@@ -6083,7 +6083,7 @@ async function reinitMapLayers({ preserveView = false } = {}) {
                     layer.on('mouseover', e => {
                         sharedTooltip.setContent(
                             `<strong>${feat.properties.parent_name}</strong><br>` +
-                            `Sub-district · ${feat.properties.seats} seats`
+                            t('c_legislature_pages.districts.tip_sub_district', { n: feat.properties.seats })
                         )
                         sharedTooltip.setLatLng(e.latlng).addTo(_map)
                         // Highlight every jurisdiction belonging to this district together

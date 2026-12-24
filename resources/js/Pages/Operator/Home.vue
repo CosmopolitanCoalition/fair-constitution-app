@@ -136,18 +136,19 @@ const consentLegNote = computed(() => {
 });
 
 /* open proposals — live counts, straight off peer_upgrade_proposals. */
-const kindLabels = computed(() => ({
-    constitutional_bump: text('kind.constitutional_bump', 'constitution bump'),
-    schema_bump: text('kind.schema_bump', 'schema bump'),
-    app_release: text('kind.app_release', 'app release'),
-    role_grant: text('kind.role_grant', 'role grant'),
-}));
+/* The number stands beside the label, so the label itself follows it (one form for each plural of the language). */
+const kindLabel = (kind, n) => ({
+    constitutional_bump: () => t('c_operator_pages.host_proposals.constitutional_bump', { n }, n),
+    schema_bump: () => t('c_operator_pages.host_proposals.schema_bump', { n }, n),
+    app_release: () => t('c_operator_pages.host_proposals.app_release', { n }, n),
+    role_grant: () => t('c_operator_pages.host_proposals.role_grant', { n }, n),
+})[kind]?.() ?? kind.replaceAll('_', ' ');
 const openTotal = computed(() => meters.value?.open_proposals?.total ?? 0);
 const openKinds = computed(() =>
     Object.entries(meters.value?.open_proposals?.by_kind ?? {}).map(([kind, n]) => ({
         kind,
         n,
-        label: `${kindLabels.value[kind] ?? kind.replaceAll('_', ' ')}${n === 1 ? '' : 's'}`,
+        label: kindLabel(kind, n),
     })),
 );
 

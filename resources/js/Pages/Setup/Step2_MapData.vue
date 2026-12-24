@@ -1,4 +1,5 @@
 <script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
@@ -472,10 +473,10 @@ function mediaFileStateLabel(state) {
 
 function mediaHumanBytes(n) {
     n = Number(n) || 0
-    if (n <= 0) return '0 B'
+    if (n <= 0) return sizeIn(0, 'B')
     const u = ['B', 'KB', 'MB', 'GB', 'TB']
     const i = Math.min(u.length - 1, Math.floor(Math.log(n) / Math.log(1024)))
-    return `${(n / 1024 ** i).toFixed(1)} ${u[i]}`
+    return sizeIn((n / 1024 ** i).toFixed(1), u[i])
 }
 function mediaHumanDuration(secs) {
     secs = Math.round(secs)
@@ -1919,7 +1920,7 @@ onBeforeUnmount(() => {
                     <div v-if="flagState.open > 0"
                          class="rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-xs text-[var(--status-warning-fg)] flex items-center gap-2 flex-wrap">
                         <span class="relative group inline-flex items-center gap-1">
-                            ⚑ {{ t('c_setup.step2_map_data.flag_count', { n: flagState.open, s: flagState.open === 1 ? '' : 's' }) }}
+                            ⚑ {{ t('c_setup.step2_map_data.flag_count_n', { n: flagState.open }, flagState.open) }}
 
                             <!-- The count alone reads as "the import failed N times",
                                  which it almost never means. At world scale most of

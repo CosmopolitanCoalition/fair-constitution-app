@@ -76,7 +76,7 @@ async function search() {
             credentials: 'same-origin',
             signal: AbortSignal.timeout(15000),
         });
-        if (!r.ok) throw new Error(`Search failed (${r.status})`);
+        if (!r.ok) throw new Error(t('c_shell_components.dev_persona_switcher.err_search', { status: r.status }));
         const data = await r.json();
         results.value = Array.isArray(data?.users) ? data.users : [];
         searched.value = true;
@@ -116,7 +116,7 @@ async function become(user) {
         /* Impersonation is operator-only. Fall back to the passwordless
            session switch so a non-operator can still drive a walkthrough. */
         if (r.status === 403) r = await post('/dev/login-as', { user_id: user.id });
-        if (!r.ok) throw new Error(`Could not switch (${r.status})`);
+        if (!r.ok) throw new Error(t('c_shell_components.dev_persona_switcher.err_switch_status', { status: r.status }));
         /* FULL page load, not router.reload(). Logging in rotates the session
            id, and an Inertia partial visit can be answered against the old
            session — the switch appears to succeed and the page comes back as
@@ -135,7 +135,7 @@ async function returnToSelf() {
     error.value = '';
     try {
         const r = await post('/dev/impersonate/stop');
-        if (!r.ok) throw new Error(`Could not return (${r.status})`);
+        if (!r.ok) throw new Error(t('c_shell_components.dev_persona_switcher.err_return_status', { status: r.status }));
         window.location.reload();
     } catch (e) {
         error.value = e?.message || t('c_shell_components.dev_persona_switcher.err_return', 'Could not return to your own account.');

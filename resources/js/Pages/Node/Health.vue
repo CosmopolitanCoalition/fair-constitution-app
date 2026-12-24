@@ -1,4 +1,5 @@
 <script setup>
+import { sizeIn } from '@/lib/fileSize.js';
 import SortedRows from '@/Components/Ui/SortedRows.vue';
 import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
@@ -17,7 +18,7 @@ let timer = null;
 async function load() {
     try {
         const r = await fetch('/node/health/data', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-        if (!r.ok) throw new Error(`Request failed (${r.status})`);
+        if (!r.ok) throw new Error(t('c_pagewords.request_failed', { status: r.status }));
         snap.value = await r.json(); error.value = '';
     } catch (e) { error.value = e.message; }
 }
@@ -35,7 +36,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
 const gb = n => (n / 1073741824).toFixed(1);
 // A size in the unit a person reads most easily.
-const size = n => (n == null ? t('c_personal.nms_unknown') : n >= 1073741824 ? `${gb(n)} GB` : `${n > 0 ? Math.max(1, Math.round(n / 1048576)) : 0} MB`);
+const size = n => (n == null ? t('c_personal.nms_unknown') : n >= 1073741824 ? sizeIn(gb(n), 'GB') : sizeIn(n > 0 ? Math.max(1, Math.round(n / 1048576)) : 0, 'MB'));
 const when = iso => lf.dateTime(iso);
 const uptime = computed(() => {
     const s = snap.value?.uptime_seconds || 0;
@@ -45,9 +46,9 @@ const bars = computed(() => {
     if (!snap.value) return [];
     const s = snap.value;
     return [
-        { key: 'mem', label: t('c_personal.health_memory'), pct: s.memory.pct, detail: `${gb(s.memory.used)} / ${gb(s.memory.total)} GB` },
-        { key: 'swap', label: t('c_personal.health_swap'), pct: s.swap.pct, detail: `${gb(s.swap.used)} / ${gb(s.swap.total)} GB` },
-        ...s.disks.map((d, i) => ({ key: `d${i}`, label: d.label, pct: d.pct, detail: `${gb(d.used)} / ${gb(d.total)} GB` })),
+        { key: 'mem', label: t('c_personal.health_memory'), pct: s.memory.pct, detail: sizeIn(`${gb(s.memory.used)} / ${gb(s.memory.total)}`, 'GB') },
+        { key: 'swap', label: t('c_personal.health_swap'), pct: s.swap.pct, detail: sizeIn(`${gb(s.swap.used)} / ${gb(s.swap.total)}`, 'GB') },
+        ...s.disks.map((d, i) => ({ key: `d${i}`, label: d.label, pct: d.pct, detail: sizeIn(`${gb(d.used)} / ${gb(d.total)}`, 'GB') })),
     ];
 });
 </script>

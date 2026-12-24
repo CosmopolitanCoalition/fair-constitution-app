@@ -202,8 +202,9 @@ const combined = computed(() => {
 
 const combinedCitation = computed(
     () =>
-        `Independent agreement of both seat kinds: ${isSupermajority.value ? 'supermajority' : 'majority'} ` +
-        'of all serving of each kind · Art. V §3 · as implemented (ledger #q7) · WF-LEG-07',
+        isSupermajority.value
+            ? t('c_institution_components.vote_tally.combined_ref_super')
+            : t('c_institution_components.vote_tally.combined_ref_majority'),
 );
 
 function kindAgreement(kind) {

@@ -58,13 +58,14 @@ const inviterName = computed(() => props.invitePreview?.inviter || null);
 const LANGUAGES = ALL_LOCALES.map((l) => ({ value: l.code, label: `${l.endonym} (${l.code})` }));
 
 // ESM-01 Individual lifecycle (account surface covers "Registered").
-const INDIVIDUAL_STATES = [
-    'Registered',
-    'Identity-Verified',
-    'Residency-Declared',
-    'Resident (R-02)',
-    'Jurisdictionally Associated (R-03)',
-];
+const INDIVIDUAL_STATES = ['registered', 'identity_verified', 'residency_declared', 'resident', 'jurisdictionally_associated'];
+const INDIVIDUAL_LABELS = computed(() => ({
+    registered: t('c_pagewords.life_registered', 'Registered'),
+    identity_verified: t('c_pagewords.life_identity_verified', 'Identity Verified'),
+    residency_declared: t('c_pagewords.life_residency_declared', 'Residency Declared'),
+    resident: t('c_pagewords.life_resident', 'Resident (R-02)'),
+    jurisdictionally_associated: t('c_pagewords.life_associated', 'Jurisdictionally Associated (R-03)'),
+}));
 
 const form = useForm({
     name: '',
@@ -252,7 +253,7 @@ function submit() {
                 <template #title>
                     <h2 id="state-h">{{ t('c_front.register.lifecycle_h', 'Where you are in the Individual lifecycle') }}</h2>
                 </template>
-                <StateStrip :states="INDIVIDUAL_STATES" current="Registered" />
+                <StateStrip :states="INDIVIDUAL_STATES" :labels="INDIVIDUAL_LABELS" current="registered" />
                 <p class="gloss" style="margin-block-start: var(--space-2)">
                     {{ t('c_front.register.lifecycle_gloss', 'Association exists simultaneously at every nesting level (local → Earth); voting and candidacy unlock at R-03 with no other requirements.') }}
                 </p>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
@@ -74,17 +74,18 @@ async function setDemo(event) {
 }
 const reach = useNodeChoices('reach', { value: 'tunnel' });
 const REACH = [
-    ['own', 'Own router and equipment'],
-    ['relay', 'A community relay'],
-    ['tunnel', 'A cloud tunnel'],
-    ['lan', 'LAN only, behind my own VPN'],
+    ['own', 'c_pagewords.reach_own', 'Own router and equipment'],
+    ['relay', 'c_pagewords.reach_relay', 'A community relay'],
+    ['tunnel', 'c_pagewords.reach_tunnel', 'A cloud tunnel'],
+    ['lan', 'c_pagewords.reach_lan', 'LAN only, behind my own VPN'],
 ];
-const cards = [
-    { href: '/node/data', title: 'Datastores and permissions', body: 'Who may see each store, where copies live, what the assistant may do.' },
-    { href: '/settings/sharing?part=links', title: 'Links and peers', body: 'Links to other households and organizations, and the resources you lend.' },
-    { href: '/node/bundles', title: 'Tools to add', body: 'Self-hosted tools that work with the app, and outside services to connect.' },
-    { href: '/settings/tools', title: 'Assistant', body: 'Its brain, its rights, its tools and the places you can reach it.' },
-];
+const reachOptions = computed(() => REACH.map(([value, key, english]) => ({ value, label: t(key, english) })));
+const cards = computed(() => [
+    { href: '/node/data', title: t('c_pagewords.node_card_data_title', 'Datastores and permissions'), body: t('c_pagewords.node_card_data', 'Who may see each store, where copies live, what the assistant may do.') },
+    { href: '/settings/sharing?part=links', title: t('c_pagewords.node_card_links_title', 'Links and peers'), body: t('c_pagewords.node_card_links', 'Links to other households and organizations, and the resources you lend.') },
+    { href: '/node/bundles', title: t('c_pagewords.node_card_tools_title', 'Tools to add'), body: t('c_pagewords.node_card_tools', 'Self-hosted tools that work with the app, and outside services to connect.') },
+    { href: '/settings/tools', title: t('c_pagewords.node_card_assistant_title', 'Assistant'), body: t('c_pagewords.node_card_assistant', 'Its brain, its rights, its tools and the places you can reach it.') },
+]);
 </script>
 
 <template>
@@ -182,7 +183,7 @@ const cards = [
             <h2 id="node-reach">{{ t('c_node.home.reach', 'How people reach this box') }}</h2>
             <fieldset>
                 <legend>{{ t('c_node.home.reach_legend', 'Choose one. You can change it later.') }}</legend>
-                <RadioGroup v-model="reach.value" name="reach" :label="t('c_node.home.reach', 'How people reach this box')" :options="REACH.map(r => ({ value: r[0], label: r[1] }))" />
+                <RadioGroup v-model="reach.value" name="reach" :label="t('c_node.home.reach', 'How people reach this box')" :options="reachOptions" />
             </fieldset>
         </section>
 
@@ -201,7 +202,7 @@ const cards = [
             <h2 id="node-go">{{ t('c_node.home.go', 'Manage') }}</h2>
             <div class="grid">
                 <article v-for="c in cards" :key="c.href" class="app-setting-card">
-                    <h3><Link :href="c.href">{{ t('c_node.card.' + c.href.slice(6).replace(/\//g, '_'), c.title) }}</Link></h3>
+                    <h3><Link :href="c.href">{{ c.title }}</Link></h3>
                     <p>{{ c.body }}</p>
                 </article>
             </div>

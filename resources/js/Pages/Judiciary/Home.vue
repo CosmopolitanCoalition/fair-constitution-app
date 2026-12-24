@@ -143,7 +143,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
             <p class="frame-card-foot ju-chips">
                 <CivicChip tone="muted" icon="scale">{{ typeLabel }}</CivicChip>
                 <CivicChip :tone="seated ? 'ok' : 'muted'" icon="landmark">{{ courtWord(status) }}</CivicChip>
-                <CivicChip tone="muted" icon="users">{{ t('c_institutions.judiciary_home.judges_on_bench', { count: judiciary.judges_on_bench, s: judiciary.judges_on_bench === 1 ? '' : 's' }) }}</CivicChip>
+                <CivicChip tone="muted" icon="users">{{ t('c_institutions.judiciary_home.judges_on_bench_n', { count: judiciary.judges_on_bench }, judiciary.judges_on_bench) }}</CivicChip>
             </p>
             <dl v-if="judiciary.jurisdiction || judiciary.legislature || judiciary.subject" class="civ-facts frame-card-foot">
                 <template v-if="judiciary.subject"><dt>{{ t('c_institutions.judiciary_home.subject') }}</dt><dd>{{ judiciary.subject }}</dd></template>
@@ -240,7 +240,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
                 </div>
                 <h3 class="civ-section-title frame-card-foot">{{ t('c_institutions.judiciary_home.nomination_heading', 'Nomination') }}</h3>
                 <p v-if="nominationModeLabel">
-                    {{ t('c_institutions.judiciary_home.nomination_intro', { count: creation.judge_count, s: creation.judge_count === 1 ? '' : 's', mode: nominationModeLabel }) }} {{ t('c_institutions.judiciary_home.nomination_intro_after', "Equal numbers from each constituent jurisdiction are mandatory; where a constituent declines, the legislature's judicial committee supplies the nomination in its stead.") }}
+                    {{ t('c_institutions.judiciary_home.nomination_intro_n', { count: creation.judge_count, mode: nominationModeLabel }, creation.judge_count) }} {{ t('c_institutions.judiciary_home.nomination_intro_after', "Equal numbers from each constituent jurisdiction are mandatory; where a constituent declines, the legislature's judicial committee supplies the nomination in its stead.") }}
                 </p>
             </template>
             <template v-else-if="opening">

@@ -100,6 +100,8 @@
   "mini_map.no_geometry": "No geometry available",
   "mini_map.preparing": "Preparing next jurisdiction…",
   "mini_map.raster_not_loaded": "raster not loaded",
+  "mini_map.err_polygon": "polygon HTTP {status}",
+  "mini_map.err_raster": "raster HTTP {status}",
   "phase_summary.countries_done": "countries done",
   "phase_summary.phase1": "Phase 1: Boundaries",
   "phase_summary.phase2": "Phase 2: Population",
@@ -131,6 +133,9 @@
   "review_issues_section.decision_saved_title": "Decision saved this session",
   "review_issues_section.empty_state": "No data quality issues detected. Ready to finish setup.",
   "review_issues_section.etl_surfaced": "The ETL surfaced",
+  "review_issues_section.found_none": "The ETL surfaced no potential issues.",
+  "review_issues_section.found_n": "The ETL surfaced {n} potential issue across {categories}. | The ETL surfaced {n} potential issues across {categories}.",
+  "review_issues_section.categories_n": "{n} category | {n} categories",
   "review_issues_section.heading": "Data quality review",
   "review_issues_section.load_more": "Load 50 more",
   "review_issues_section.fixed_order_area": "This list keeps one order: the largest area first. The server computes the area of each row, and no index serves that order, so the columns do not sort.",
@@ -241,5 +246,6 @@
   "stacked_progress_bars.sec_population": "Population",
   "stacked_progress_bars.total": "total",
   "stacked_progress_bars.waiting": "waiting…",
-  "stacked_progress_bars.waiting_etl": "Waiting for the ETL to start…"
+  "stacked_progress_bars.waiting_etl": "Waiting for the ETL to start…",
+  "export_backup_panel.err_start": "export start failed (HTTP {status})"
 }

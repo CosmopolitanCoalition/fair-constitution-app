@@ -11,6 +11,7 @@
  * Two zones: the items and the work on them (the thing), and the project's controls (about,
  * name, archive, add a recording). One column on a narrow screen.
  */
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -47,7 +48,7 @@ const ITEM_KINDS = ['recording', 'master', 'cut', 'captions', 'translated_captio
 const groups = computed(() => ITEM_KINDS.map(kind => ({ kind, items: (p.value.items || []).filter(i => i.kind === kind) })).filter(g => g.items.length));
 const openJobs = computed(() => (p.value.jobs || []).some(j => MWK_OPEN.includes(j.state)));
 const hasMaster = computed(() => (props.kinds || []).some(k => k.kind === 'master'));
-const size = b => (b === null || b === undefined ? '' : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const size = b => (b === null || b === undefined ? '' : b >= 1048576 ? sizeIn((b / 1048576).toFixed(1), 'MB') : sizeIn(Math.max(1, Math.round(b / 1024)), 'KB'));
 const itemFacts = i => [size(i.bytes), i.lang ? languageName(i.lang, locale.value) : ''].filter(Boolean).join(' · ');
 const libraryUp = computed(() => {
     const dir = lib.value?.dir || '';

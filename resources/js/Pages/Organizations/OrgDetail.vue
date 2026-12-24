@@ -587,7 +587,7 @@ function contractStatusBadge(contract) {
 
             <details class="frame-card org-disclosure">
                 <summary>{{ t('c_institutions.org_detail.org_status_title', 'Organization status') }}</summary>
-                <StateStrip :states="machine" :current="organization.status" />
+                <StateStrip machine="organization" :states="machine" :current="organization.status" />
                 <p class="org-muted">{{ t('c_orgspace.about_record') }}</p>
             </details>
         </template>

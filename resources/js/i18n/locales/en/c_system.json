@@ -721,5 +721,20 @@
   "translations.where_title": "Where we are",
   "translations.worker_note": "Each worker holds its own copy of the translation model, so the GPU, not the CPU, sets how many can run at once. Work commits in small batches: halting, or a crash, costs at most one batch and never leaves a half-written language.",
   "translations.workers_active": "workers active",
-  "translations.workers_caption": "Translation workers currently running"
+  "translations.workers_caption": "Translation workers currently running",
+  "translations.progress_unavailable": "progress unavailable (HTTP {status})",
+  "coverage_ops.served": "served",
+  "coverage_ops.dead": "dead",
+  "clocks.value_range": "{min} to {max}",
+  "clocks.unit_days": "{n} days",
+  "clocks.unit_months": "{n} months",
+  "clocks.unit_years": "{n} years",
+  "clocks.unit_hours": "{n} hours",
+  "clocks.unit_days_since_last_session": "{n} days since last session",
+  "clocks.unit_days_after_vacancy": "{n} days after vacancy",
+  "clocks.unit_qualifying_ping_days": "{n} qualifying ping days",
+  "clocks.unit_members": "{n} members",
+  "clocks.unit_workers": "{n} workers",
+  "clocks.unit_judges": "{n} judges",
+  "clocks.unit_pct_of_population": "{n} pct of population"
 }
