@@ -133,6 +133,8 @@ class NodeSurfacePagesTest extends TestCase
 
         $this->get('/node/data')->assertInertia(fn (Assert $p) => $p->component('Node/Data')
             ->has('stores', $stores)->where('stores.0.id', 'calendar')->where('stores.0.count', 0)
+            // Wave R: the page prints the words of the state and of the owner, not the codes.
+            ->where('stores.0.status_name', 'built')->where('stores.0.owner_name', 'individual')
             // A store with no table of its own has no count.
             ->where('stores.4.id', 'messages')->where('stores.4.count', null)
             ->has('audiences', count(NodeCatalog::AUDIENCES))->where('audiences.0.id', 'me')

@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Models\User;
+use App\Services\Flows\Spoken\SpokenWords;
 use App\Services\Setup\SetupProgress;
 use App\Support\SetupContext;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ use Illuminate\Http\Request;
  *   - with a model, a question about setup carries the same list in the instructions, so the
  *     model answers from the real state and never guesses a step.
  *
- * Step titles are the English text of the setup flow catalogue (c_setupflow, "<slug>_title").
+ * Step titles come from the setup flow catalogue the pages read (c_setupflow, "<slug>_title"), in the
+ * language of the person. A title that language does not hold yet reads in English.
  */
 final class SetupGuide
 {
@@ -33,10 +35,7 @@ final class SetupGuide
         'what is next in setup', 'next setup step', 'finish setting up', 'setup help', 'set up help', 'continue setup', 'continue the setup',
     ];
 
-    /** @var array<string, string>|null the English step titles, read once */
-    private ?array $titles = null;
-
-    public function __construct(private readonly SetupProgress $progress) {}
+    public function __construct(private readonly SetupProgress $progress, private readonly SpokenWords $words) {}
 
     /** True when the words ask for setup help. $norm is lower case with single spaces. */
     public static function asks(string $norm): bool
@@ -104,7 +103,7 @@ final class SetupGuide
         }
         $more = count($open) - count($lines);
 
-        return __("Here is what is next in your setup. Start with the first one.\n:lines:value\nSay \"help me set up\" again when you are done with one.", ['lines' => implode("\n", $lines), 'value' => ($more > 0 ? __("\n:value on the Finish setting up list.", ['value' => $more === 1 ? '1 more step is' : $more.' more steps are']) : '')]);
+        return __("Here is what is next in your setup. Start with the first one.\n:lines:value\nSay \"help me set up\" again when you are done with one.", ['lines' => implode("\n", $lines), 'value' => ($more > 0 ? "\n".trans_choice('{1} 1 more step is on the Finish setting up list.|[2,*] :count more steps are on the Finish setting up list.', $more, ['count' => $more]) : '')]);
     }
 
     /** The lines the model gets with a question about setup. Empty when nothing is open. */
@@ -119,15 +118,9 @@ final class SetupGuide
             .implode("\n", array_map(fn ($s) => '- '.$s['title'].' ('.$s['href'].')', array_slice($open, 0, 10)));
     }
 
-    /** The English title of a step, from the setup flow catalogue. The id when no title exists. */
+    /** The title of a step in the language of the person, from the setup flow catalogue. The id when no title exists. */
     public function title(string $id): string
     {
-        if ($this->titles === null) {
-            $file = resource_path('js/i18n/locales/en/c_setupflow.json');
-            $all = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
-            $this->titles = is_array($all) ? array_filter($all, 'is_string') : [];
-        }
-
-        return $this->titles[str_replace('.', '_', $id).'_title'] ?? $id;
+        return $this->words->t(['catalogue' => 'c_setupflow'], str_replace('.', '_', $id).'_title') ?: $id;
     }
 }
