@@ -30,6 +30,8 @@ WHAT IT WILL NOT DO
   - translate an ID token (R-/WF-/F-/I-/CLK-) or an Art. …/§ citation
   - emit a message whose {placeholders} differ from the source
   - emit a message vue-i18n cannot compile
+  - emit a message with a lost plural form, a lost HTML tag or a left-over marker
+    (scripts/i18n/text_checks.py holds these checks)
   Any of those means the string is SKIPPED and reported, never shipped broken.
 
 Usage:
@@ -49,13 +51,16 @@ Options:
   --effort LEVEL     claude: low | medium | high | xhigh | max (default: the
                      model's own default)
   --dry-run          translate nothing; report what a run would do
-  --force            re-translate strings already carrying a machine value
+  --force            re-translate strings already carrying a machine value. A string
+                     whose English changed after its translation is open without it.
   --yes-spend        required for --provider claude
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import json
 import os
 import platform
@@ -64,6 +69,9 @@ import signal
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import text_checks  # noqa: E402
 
 # CGA_I18N_ROOT points the whole tool at another tree. The tests use it to run
 # the real worker on a small fixture; nothing else sets it.
@@ -239,6 +247,51 @@ def forced_path(run_id: str, locale: str, ns: str) -> Path:
     return RUN_DIR / "forced" / run_id / locale / f"{ns}.json"
 
 
+# ─── The source mark of a translation ─────────────────────────────────────────
+# A catalogue holds the translation and not the English it was made from. The
+# mark keeps that: resources/js/i18n/source/<locale>/<namespace>.txt, one line
+# for each text, sorted, ten characters: 4 of the key's hash, 3 of the English,
+# 3 of the translation. A change of one text changes one line.
+#   the translation differs from the mark   another hand wrote it since: no claim
+#   the English differs from the mark       the English changed: the text is open
+# A text without a mark has no claim either. The server catalogue has no marks:
+# its key is the English text, so a changed text is a new key.
+SOURCE_DIR = I18N / "source"
+
+
+def _short_hash(text: str, n: int) -> str:
+    return base64.urlsafe_b64encode(hashlib.sha1(text.encode("utf-8")).digest()).decode("ascii")[:n]
+
+
+def source_path(ns: str, locale: str, root: Path | None = None) -> Path:
+    return (root or SOURCE_DIR) / locale / f"{ns}.txt"
+
+
+def read_marks(ns: str, locale: str, root: Path | None = None) -> dict[str, str]:
+    path = source_path(ns, locale, root)
+    if ns == LANG_NS or not path.exists():
+        return {}
+    lines = path.read_text(encoding="ascii", errors="replace").split()
+    return {line[:4]: line[4:] for line in lines if len(line) == 10}
+
+
+def english_changed(marks: dict[str, str], key: str, english: str, current: str) -> bool:
+    """True when the held translation was made from another English text."""
+    mark = marks.get(_short_hash(key, 4)) if marks else None
+    return bool(mark) and mark[3:] == _short_hash(current, 3) and mark[:3] != _short_hash(english, 3)
+
+
+def mark_source(ns: str, locale: str, written: dict[str, tuple[str, str]],
+                root: Path | None = None) -> None:
+    """Keep the English each written translation was made from: key -> (english, translation)."""
+    if ns == LANG_NS or not written:
+        return
+    marks = read_marks(ns, locale, root)
+    marks.update({_short_hash(key, 4): _short_hash(en, 3) + _short_hash(new, 3)
+                  for key, (en, new) in written.items()})
+    commit_text(source_path(ns, locale, root), "".join(f"{k}{v}\n" for k, v in sorted(marks.items())))
+
+
 def survey(ns: str, locale: str, force: bool = False, run_id: str | None = None) -> dict:
     """
     One catalogue of one language, read once: what a first pass would
@@ -246,7 +299,8 @@ def survey(ns: str, locale: str, force: bool = False, run_id: str | None = None)
     rules.
       first pass   a reviewed or locked string is kept; a key the language
                    already holds is kept unless force; with force and a run
-                   id, a key that run translated already is kept too
+                   id, a key that run translated already is kept too; a held
+                   key whose English changed since its translation is open
       second pass  each string the language holds, that a person has not
                    reviewed or locked, and that differs from the English (a
                    value equal to the English is a copied citation or term)
@@ -259,6 +313,8 @@ def survey(ns: str, locale: str, force: bool = False, run_id: str | None = None)
     target = read_catalog(ns, locale_catalog(ns, locale, LOCALES_DIR))
     meta = load(META_DIR / locale / f"{ns}.json")
     again = set(load(forced_path(run_id, locale, ns)).get("keys", [])) if force and run_id else set()
+    marks = read_marks(ns, locale)
+    changed: list[str] = []
     pending: list[tuple[str, str]] = []
     second: list[tuple[str, str, str]] = []
     kept = 0
@@ -267,13 +323,16 @@ def survey(ns: str, locale: str, force: bool = False, run_id: str | None = None)
             continue
         protected = meta.get(key, {}).get("status") in PROTECTED_STATUS
         current = target.get(key)
-        if protected or (key in target and (not force or key in again)):
+        stale = isinstance(current, str) and english_changed(marks, key, text, current)
+        if stale:
+            changed.append(key)     # a protected one is reported, never opened
+        if protected or (key in target and not stale and (not force or key in again)):
             kept += 1
         else:
             pending.append((key, text))
         if (not protected and isinstance(current, str) and current.strip() and current != text):
             second.append((key, text, current))
-    return {"pending": pending, "second": second, "kept": kept,
+    return {"pending": pending, "second": second, "kept": kept, "changed": changed,
             "english": english, "target": target, "meta": meta}
 
 
@@ -482,6 +541,151 @@ CITATION = re.compile(
 )
 ESCAPED = re.compile(r"\{'[|{}@]'\}")
 
+# ─── Word lists: the words a person SAYS ──────────────────────────────────────
+# A key named spoken_words_* (c_flow.json, c_spoken.json) is not a sentence. It is
+# a list of the ways a person says one thing, in the list form that
+# App\Services\Flows\Spoken\SpokenLexicon reads:
+#     entries apart by ";"      "(a|b)" one of      "[a|b]" may be left out
+#     "{name}" a place for words of the person      "words=value" a table row
+# A word-for-word translation of such a list is wrong: the target language says
+# the thing in its own ways, with its own count of ways. So the model gets its
+# own rules (WORD_LIST_RULES), the right side of "=" is hidden from it like every
+# other token, and the check is the form of the list (qa_word_list), not the
+# sentence rails.
+WORD_LIST_PREFIX = "spoken_words_"
+LIST_VALUE = re.compile(r"=\s*([^;=]*?)(?=\s*(?:;|$))")
+_LIST_PLACE = re.compile(r"\{[A-Za-z_]+\}")
+_LIST_BODY = re.compile(r"[;|=()\[\]{}]")
+
+WORD_LIST_RULES = (
+    "Each input string is a LIST of the ways a person SAYS one thing aloud to a "
+    "voice assistant. It is not a sentence. Rules, all mandatory:\n"
+    "1. Entries are apart by a semicolon. Write the natural ways a native speaker "
+    "says the same thing in the target language. The count of entries may differ "
+    "from the English list. Give the common everyday ways, the short ways first. "
+    "Do not translate word for word.\n"
+    "2. Keep the form of the list: \"(a|b)\" means one of the words, \"[a|b]\" "
+    "means words that may be left out. Use the same signs for the variants of the "
+    "target language. Every bracket that opens must close. Do not put a bracket "
+    "inside a bracket.\n"
+    "3. Write lower case words with no punctuation marks, the way speech "
+    "recognition returns them. Keep the letters and accents of the language.\n"
+    "4. Keep every {placeholder} exactly as written, in each entry that needs it, "
+    "at the place the target language puts those words. An entry with "
+    "{placeholder} in English needs at least one entry with it in the output.\n"
+    "5. Keep every bracketed marker like [0] or [12] exactly as written. An entry "
+    "of the form \"words=[0]\" is a table row: translate the words on the left, "
+    "keep \"=[0]\" on the right, and keep one row at least for every marker. Give "
+    "more rows with the same marker when the language has more words for it.\n"
+    "6. An entry of one word stays an entry of spoken words. Never answer with an "
+    "explanation.\n"
+)
+
+
+def is_word_list(key: str | None) -> bool:
+    """True for a key of words a person says: the last part of the key starts with spoken_words_."""
+    return bool(key) and str(key).rsplit(".", 1)[-1].startswith(WORD_LIST_PREFIX)
+
+
+def word_list_entries(text: str) -> list[str]:
+    return [e.strip() for e in str(text).split(";") if e.strip()]
+
+
+def word_list_error(text: str) -> str | None:
+    """
+    The reason a list does not read, or None. The same reading as
+    SpokenLexicon::compile: groups do not nest, every group closes, no group is
+    empty, a place is {letters}, a table row holds one "=" with words on the left
+    and a value on the right.
+    """
+    entries = word_list_entries(text)
+    if not entries:
+        return "word list holds no entry"
+    for entry in entries:
+        left = entry
+        if "=" in entry:
+            left, _, value = entry.partition("=")
+            if "=" in value or not value.strip() or not left.strip():
+                return f"word list table row does not read: {entry[:40]}"
+            if _LIST_BODY.search(value):
+                return f"word list table value holds a list sign: {entry[:40]}"
+        closer = None
+        fill = 0
+        i = 0
+        while i < len(left):
+            ch = left[i]
+            if ch == "{":
+                m = _LIST_PLACE.match(left, i)
+                if not m or closer is not None:
+                    return f"word list place does not read: {entry[:40]}"
+                i = m.end()
+                fill += 1
+                continue
+            if ch in "([":
+                if closer is not None:
+                    return f"word list group inside a group: {entry[:40]}"
+                closer, fill = (")" if ch == "(" else "]"), 0
+            elif ch in ")]":
+                if closer != ch or fill == 0:
+                    return f"word list group does not close: {entry[:40]}"
+                closer = None
+            elif ch == "|":
+                if closer is None or fill == 0:
+                    return f"word list choice outside a group or empty: {entry[:40]}"
+                fill = 0
+            elif ch == "}":
+                return f"word list place does not read: {entry[:40]}"
+            elif not ch.isspace():
+                fill += 1
+            i += 1
+        if closer is not None or (closer is None and left.rstrip().endswith("|")):
+            return f"word list group does not close: {entry[:40]}"
+        if not re.sub(r"[()\[\]|\s]", "", left):
+            return f"word list entry holds no word: {entry[:40]}"
+    return None
+
+
+def qa_word_list(source: str, out: str | None) -> str | None:
+    """
+    The check of a translated word list. The form must read. The places and the
+    table values of the English list must all be there, and no other. The count
+    of entries is free: a language says a thing in its own count of ways.
+    """
+    if out is None:
+        return "provider returned nothing"
+    out = out.strip()
+    if not _measure(out):
+        return "empty"
+    if re.search(r"\[\s*\d+\s*\]", out):
+        return "word list holds a marker that was not put back"
+    reason = word_list_error(out)
+    if reason:
+        return reason
+    src_e, out_e = word_list_entries(source), word_list_entries(out)
+    src_table = [e for e in src_e if "=" in e]
+    if src_table:
+        if len(src_table) != len(src_e):
+            return None if all("=" in e for e in out_e if "=" in e) and _values(src_e) == _values(out_e) else "word list table values altered"
+        if any("=" not in e for e in out_e):
+            return "word list table row lost its value"
+        if _values(src_e) != _values(out_e):
+            return "word list table values altered"
+    elif any("=" in e for e in out_e):
+        return "word list gained a table row"
+    places = lambda entries: {tuple(sorted(_LIST_PLACE.findall(e))) for e in entries}  # noqa: E731
+    if places(src_e) - {()} != places(out_e) - {()}:
+        return "placeholder mismatch"
+    if (() in places(src_e)) != (() in places(out_e)) and () not in places(src_e):
+        return "word list entry lost its placeholder"
+    if len(_measure(out)) > max(120, len(_measure(source)) * 6):
+        return "implausible length"
+    return None
+
+
+def _values(entries: list[str]) -> set[str]:
+    return {e.partition("=")[2].strip() for e in entries if "=" in e}
+
+
 # Status values that a machine pass must never touch.
 PROTECTED_STATUS = {"reviewed", "locked"}
 
@@ -501,6 +705,7 @@ def registry() -> dict[str, dict]:
             "endonym": field("endonym"),
             "dir": field("dir", "ltr"),
             "script": field("script"),
+            "plural": field("pluralFamily"),
         }
     return rows
 
@@ -532,58 +737,117 @@ NLLB_TAG = {
 }
 
 
+_PLACES: dict[str, str] | None = None
+
+
+def places() -> dict[str, str]:
+    """full key -> place (button, heading ...), read from the pages once per process."""
+    global _PLACES
+    if _PLACES is None:
+        keys = {k if ns == "_root" else f"{ns}.{k}"
+                for ns in run_namespaces() if ns != LANG_NS for k in english_catalog(ns)}
+        _PLACES = text_checks.places(ROOT / "resources" / "js", keys)
+    return _PLACES
+
+
+def place_of(ns: str, key: str) -> str | None:
+    return None if ns == LANG_NS else places().get(key if ns == "_root" else f"{ns}.{key}")
+
+
+def where(ns: str, locale: str, reg: dict, key: str) -> dict:
+    """What qa() needs to know of the place of a text. One owner, so no caller
+    leaves a check out."""
+    return {"ns": ns, "locale": locale, "family": reg.get(locale, {}).get("plural"),
+            "place": lambda: place_of(ns, key)}
+
+
 # ─── Token masking ────────────────────────────────────────────────────────────
 # Anything that must survive a translation byte-for-byte is hidden from the model
 # behind an opaque marker and restored afterwards. Asking a translation model to
 # "leave Art. II §2 alone" and then rejecting its output when it doesn't is a
 # worse design than never showing it the citation: it turns a preventable defect
 # into human review queue volume.
+# A text that itself holds "[0]" keeps it: it is hidden like any other token.
 _MASKABLE = [ESCAPED, ID_TOKEN, CITATION, PLACEHOLDER, LARAVEL_TOKEN]
 
 
-def mask(text: str) -> tuple[str, list[str]]:
+def mask(text: str, word_list: bool = False) -> tuple[str, list[str]]:
     kept: list[str] = []
+    # Plural forms and list entries repeat a token, and another language has
+    # another count of them. There the same token gets the same marker, and the
+    # translation may use it in each form.
+    repeats = word_list or "|" in ESCAPED.sub("", text)
 
-    def take(m: re.Match) -> str:
-        kept.append(m.group(0))
+    def marker(token: str) -> str:
+        if repeats and token in kept:
+            return f"[{kept.index(token)}]"
+        kept.append(token)
         # Digits-in-brackets survives NLLB and Haiku intact and is not itself
         # translatable text.
         return f"[{len(kept) - 1}]"
 
-    out = text
+    out = text_checks.MARKER.sub(lambda m: marker(m.group(0)), text)
+    if word_list:
+        # A table row "words=value": the value is the program's, never the
+        # model's. "=" stays, so the model sees the row is a table row.
+        out = LIST_VALUE.sub(lambda m: f"={marker(m.group(1))}", out)
     for pattern in _MASKABLE:
-        out = pattern.sub(take, out)
+        out = pattern.sub(lambda m: marker(m.group(0)), out)
     return out, kept
 
 
-def unmask(text: str, kept: list[str]) -> str:
-    out = text
-    for i, original in enumerate(kept):
-        # models occasionally pad the marker with spaces or drop the brackets
-        out = re.sub(rf"\[\s*{i}\s*\]", lambda _m, o=original: o, out, count=1)
-    return out
+def unmask(text: str, kept: list[str], word_list: bool = False) -> str:
+    """Put the tokens back. Every copy of a marker is filled: a plural or a list
+    may use one more than once, and in other text qa() refuses the extra copy.
+    A marker with blanks, wide brackets or the digits of another script reads."""
+
+    def fill(m: re.Match) -> str:
+        i = int(m.group(1))
+        return kept[i] if i < len(kept) else m.group(0)
+
+    return text_checks.MARKER.sub(fill, text)
+
+
+def restore(source: str, reply: str, kept: list[str], word_list: bool = False) -> str:
+    """A masked reply as the text to store: tokens back, and the blanks at the
+    edges as in the English (a join fragment like " and " needs them)."""
+    out = unmask(reply, kept, word_list)
+    lead = source[:len(source) - len(source.lstrip())]
+    trail = source[len(source.rstrip()):] if source.strip() else ""
+    return lead + out.strip() + trail
 
 
 # ─── Providers ────────────────────────────────────────────────────────────────
 class Provider:
     name = "abstract"
     is_cloud = False
+    # True for a provider that reads instructions, so it can write a list of the
+    # ways a thing is said. A raw translation model cannot: it gets no word list.
+    reads_word_lists = False
+    # True while a batch of word lists is in work: the system text adds WORD_LIST_RULES.
+    word_lists = False
 
-    def translate_batch(self, texts: list[str], target: str) -> list[str | None]:
+    def translate_batch(self, texts: list[str], target: str, word_list: bool = False) -> list[str | None]:
         """Mask protected tokens, translate, restore. Subclasses implement _run."""
+        if word_list and not self.reads_word_lists:
+            return [None] * len(texts)
         masked, kepts = [], []
         for t in texts:
-            m, k = mask(t)
+            m, k = mask(t, word_list)
             masked.append(m)
             kepts.append(k)
-        outs = self._run(masked, target)
+        self.word_lists = word_list
+        try:
+            outs = self._run(masked, target)
+        finally:
+            self.word_lists = False
         if len(texts) > 1 and all(o is None for o in outs):
             # The whole batch failed (a reply that never parsed, or never came).
             # Bisect: translate each half on its own, so a single poison string
             # costs itself and not the batch. A batch of one that fails is
             # genuinely untranslatable by this provider and stays None.
             half = len(texts) // 2
-            return self.translate_batch(texts[:half], target) + self.translate_batch(texts[half:], target)
+            return self.translate_batch(texts[:half], target, word_list) + self.translate_batch(texts[half:], target, word_list)
         # Edge whitespace is part of the string: a join fragment like " and " or
         # "Approving an adoption admits a " must keep its leading and trailing
         # spaces or the joined sentence runs together (Hindi reviews 2026-09-15,
@@ -593,10 +857,7 @@ class Provider:
             if o is None:
                 fixed.append(None)
                 continue
-            out = unmask(o, k)
-            lead = src[:len(src) - len(src.lstrip())]
-            trail = src[len(src.rstrip()):]
-            fixed.append(lead + out.strip() + trail)
+            fixed.append(restore(src, o, k, word_list))
         return fixed
 
     def _run(self, texts: list[str], target: str) -> list[str | None]:
@@ -628,6 +889,7 @@ class StubProvider(Provider):
     """Deterministic, offline. Marks its output so it can never masquerade."""
 
     name = "stub"
+    reads_word_lists = True
 
     def _run(self, texts, target):
         return [f"[{target}] {t}" for t in texts]
@@ -747,6 +1009,7 @@ class OllamaProvider(Provider):
     """
 
     name = "ollama"
+    reads_word_lists = True
 
     def __init__(self, glossary=None, model=None, lang=None, host=None,
                  retries=3, timeout=120):
@@ -783,6 +1046,14 @@ class OllamaProvider(Provider):
         terms = "\n".join(f"  {k} -> {v}" for k, v in self.glossary.items())
         rtl = ("\nThis language is written right-to-left. Return natural "
                "right-to-left text and do not reorder the markers.") if self.lang.get("dir") == "rtl" else ""
+        if self.word_lists:
+            return (
+                f"You write voice command word lists in {lang_name}. "
+                + WORD_LIST_RULES
+                + rtl
+                + '\nReturn ONLY a JSON object of the form {"t": ["...", "..."]}, '
+                "the SAME length and order as the input array. No prose."
+            )
         return (
             f"You translate user-interface strings into {lang_name}. Rules, all mandatory:\n"
             "1. Translate each input string into the target language.\n"
@@ -1071,24 +1342,47 @@ _SHORT_FLOOR = {
 _SHORT_FLOOR_DEFAULT = 0.45
 
 
-def qa(source: str, out: str | None, script: str = "Latn") -> str | None:
-    """Return a failure reason, or None when the translation is admissible."""
+def qa(source: str, out: str | None, script: str = "Latn", key: str | None = None, *,
+       ns: str | None = None, locale: str | None = None, family: str | None = None,
+       place=None) -> str | None:
+    """
+    Return a failure reason, or None when the translation is admissible. With the
+    key of a word list (spoken_words_*) the check is the form of the list.
+    ns, locale and the plural family of the language decide the plural forms and
+    the grammar; place ("button", or a call that gives it) the room. text_checks.refuse() holds those.
+    """
+    server = ns == LANG_NS
+    where = {"server": server, "locale": locale, "family": family, "place": place}
+    if is_word_list(key):
+        reason = qa_word_list(source, out)
+        return reason or text_checks.refuse(source, out, word_list=True, **where)
     if out is None:
         return "provider returned nothing"
     out = out.strip()
     m_out, m_src = _measure(out), _measure(source)
     if not m_out:
         return "empty"   # includes output that is only zero-width/bidi controls
-    if sorted(PLACEHOLDER.findall(source)) != sorted(PLACEHOLDER.findall(out)):
+    # Another language has another count of plural forms, so there a token counts
+    # once; text_checks holds the forms themselves.
+    plural = text_checks.is_plural(source, server)
+    tally = (lambda found: sorted(set(found))) if plural else sorted
+    if tally(PLACEHOLDER.findall(source)) != tally(PLACEHOLDER.findall(out)):
         return "placeholder mismatch"
-    if sorted(LARAVEL_TOKEN.findall(source)) != sorted(LARAVEL_TOKEN.findall(out)):
+    if tally(LARAVEL_TOKEN.findall(source)) != tally(LARAVEL_TOKEN.findall(out)):
         return "laravel token mismatch"
-    if sorted(ID_TOKEN.findall(source)) != sorted(ID_TOKEN.findall(out)):
+    if tally(ID_TOKEN.findall(source)) != tally(ID_TOKEN.findall(out)):
         return "ID token altered"
-    if sorted(CITATION.findall(source)) != sorted(CITATION.findall(out)):
+    if tally(CITATION.findall(source)) != tally(CITATION.findall(out)):
         return "citation altered"
-    if len(ESCAPED.findall(source)) != len(ESCAPED.findall(out)):
+    if tally(ESCAPED.findall(source)) != tally(ESCAPED.findall(out)):
         return "escaped reserved character altered"
+    reason = text_checks.refuse(source, out, **where)
+    if reason:
+        return reason
+    if plural:
+        # The length rails compare one form with one form.
+        source, out = (max(text_checks.split_forms(t), key=len) for t in (source, out))
+        m_out, m_src = _measure(out), _measure(source)
     # a translation many times the source length is almost always a runaway decode
     if len(m_out) > max(60, len(m_src) * 4):
         return "implausible length"
@@ -1435,11 +1729,11 @@ def self_test() -> int:
     check("claude provider counts its tokens",
           cp.usage["requests"] == 1 and cp.usage["input_tokens"] == 100 and cp.usage["output_tokens"] == 40)
     check("the meta records the model id", cp.name == "claude-sonnet-5-6")
-    refused = ClaudeProvider(model="claude-fable-5-2", lang={"code": "sw"},
+    refused = ClaudeProvider(model="claude-opus-5-6", lang={"code": "sw"},
                              client=_Client(lambda k: _Reply("", stop="refusal")))
     check("a refusal is a failed batch, never a written string", refused.translate_batch(["One"], "sw") == [None])
     check("no effort set means no output_config", "output_config" not in refused.client.calls[0])
-    cut_short = ClaudeProvider(model="claude-fable-5-2", lang={"code": "sw"},
+    cut_short = ClaudeProvider(model="claude-opus-5-6", lang={"code": "sw"},
                                client=_Client(lambda k: _Reply('{"t": ["Moja"', stop="max_tokens")))
     check("a reply cut at the token cap is a failed batch", cut_short.translate_batch(["One"], "sw") == [None])
     reviewer = ClaudeProvider(model="claude-opus-5-6", lang={"code": "de", "name": "German"}, client=_Client(
@@ -1449,7 +1743,7 @@ def self_test() -> int:
           verdicts == [None, {"new": "Zur\u00fcck", "reason": "Left in English."}], str(verdicts))
     check("the default model of a language comes from the model table",
           ClaudeProvider(lang={"code": "es"}, client=client).model == "claude-sonnet-5-6"
-          and ClaudeProvider(lang={"code": "af"}, client=client).model == "claude-fable-5-2")
+          and ClaudeProvider(lang={"code": "af"}, client=client).model == "claude-opus-5-6")
 
     # --- the catalogue join and the chunk budget ---
     nested = {"app": {"name": "A"}, "nav": {"home": "H", "deep": {"x": "X"}}}
@@ -1462,6 +1756,131 @@ def self_test() -> int:
     check("a chunk ends at the string count", [len(c) for c in chunks([("k", "v")] * 5, 2, 10_000)] == [2, 2, 1])
     check("one long entry is a chunk alone", [len(c) for c in chunks([("a", "x" * 500), ("b", "y")], 40, 100)] == [1, 1])
     check("the root dictionary is a catalogue of the run", "_root" in extra_catalogues())
+    # ── word lists (spoken_words_*): the words a person says ──
+    en_list = "(turn|switch) on [the] {name}; {name} on"
+    check("a word list key is known by its name",
+          is_word_list("spoken_words_thing_on") and is_word_list("deep.spoken_words_x") and not is_word_list("thing_on"))
+    check("a word list with its own count of entries passes",
+          qa(en_list, "(enciende|prende) [el|la] {name}; (enciende|prende) {name}; {name} encendida", "Latn", "spoken_words_thing_on") is None,
+          str(qa(en_list, "(enciende|prende) [el|la] {name}; (enciende|prende) {name}; {name} encendida", "Latn", "spoken_words_thing_on")))
+    check("a short word list is not held to the sentence rails",
+          qa("stop; stop it; stop that; quit; exit; leave; leave the guide; end the guide", "para; alto", "Latn", "spoken_words_stop") is None)
+    check("a word list with an open group is caught",
+          qa(en_list, "(enciende|prende [el|la] {name}", "Latn", "spoken_words_thing_on") is not None)
+    check("a word list with a group inside a group is caught",
+          qa(en_list, "(enciende [el|la]|prende) {name}", "Latn", "spoken_words_thing_on") is not None)
+    check("a word list with an empty choice is caught",
+          qa(en_list, "(enciende|) {name}", "Latn", "spoken_words_thing_on") is not None)
+    check("a word list that lost its place is caught",
+          qa(en_list, "enciende la luz", "Latn", "spoken_words_thing_on") == "placeholder mismatch")
+    check("a word list with a translated place is caught",
+          qa(en_list, "enciende {nombre}", "Latn", "spoken_words_thing_on") == "placeholder mismatch")
+    check("a word list that gained a place is caught",
+          qa("stop; quit", "para {name}", "Latn", "spoken_words_stop") is not None)
+    en_table = "(inbox|mail)=inbox; tasks=tasks; forty=40"
+    check("a table list with more rows of one value passes",
+          qa(en_table, "(correo|buzón)=inbox; tareas=tasks; pendientes=tasks; cuarenta=40", "Latn", "spoken_words_nav_pages") is None,
+          str(qa(en_table, "(correo|buzón)=inbox; tareas=tasks; pendientes=tasks; cuarenta=40", "Latn", "spoken_words_nav_pages")))
+    check("a table list with a changed value is caught",
+          qa(en_table, "correo=buzón; tareas=tasks; cuarenta=40", "Latn", "spoken_words_nav_pages") == "word list table values altered")
+    check("a table list with a lost value is caught",
+          qa(en_table, "correo=inbox; cuarenta=40", "Latn", "spoken_words_nav_pages") == "word list table values altered")
+    check("a table row with no value is caught",
+          qa(en_table, "correo; tareas=tasks; cuarenta=40", "Latn", "spoken_words_nav_pages") is not None)
+    check("a marker left in a word list is caught",
+          qa(en_list, "enciende [0]", "Latn", "spoken_words_thing_on") is not None)
+    check("the same text under an ordinary key keeps the ordinary check",
+          qa("Hello {name}", "(hola|buenas) {name}; {name} hola", "Latn", "greeting") == "placeholder mismatch")
+    wm, wk = mask(en_table, True)
+    check("mask hides the table values of a word list", "=inbox" not in wm and "40" not in wm and wm.count("=[") == 3, wm)
+    check("mask/unmask round-trips a word list", unmask(wm, wk, True) == en_table, unmask(wm, wk, True))
+    lm2, lk2 = mask(en_list, True)
+    check("mask keeps the list signs of a word list", "(turn|switch)" in lm2 and "[the]" in lm2 and "{name}" not in lm2, lm2)
+
+    class _Lists(Provider):
+        """Answers a word list the way an instruct model does: more rows, more entries, the markers kept."""
+        reads_word_lists = True
+        seen: list = []
+
+        def _run(self, texts, target):
+            self.seen.append((self.word_lists, list(texts)))
+            return [t.replace("forty=", "cuarenta=").replace("tasks=[1]", "tareas=[1]; pendientes=[1]") for t in texts]
+
+    lp = _Lists()
+    got = lp.translate_batch([en_table], "es", True)[0]
+    check("a word list batch puts every copy of a value back",
+          got == "(inbox|mail)=inbox; tareas=tasks; pendientes=tasks; cuarenta=40", str(got))
+    check("a word list batch runs under the word list rules", lp.seen[-1][0] is True and lp.word_lists is False)
+    check("a provider that reads no instructions gets no word list",
+          Provider().translate_batch([en_list], "es", True) == [None])
+    check("the word list rules name the form",
+          "(a|b)" in WORD_LIST_RULES and "[a|b]" in WORD_LIST_RULES and "semicolon" in WORD_LIST_RULES and "{placeholder}" in WORD_LIST_RULES)
+    # Every English word list of the catalogues reads, and passes its own check as a translation of itself.
+    lists = 0
+    for ns in list_namespaces(LOCALES_DIR):
+        if ns == LANG_NS:
+            continue
+        for key, text in load(english_source(ns, LOCALES_DIR)).items():
+            if is_word_list(key) and isinstance(text, str):
+                lists += 1
+                why = word_list_error(text) or qa(text, text, "Latn", key)
+                m3, k3 = mask(text, True)
+                if why is None and unmask(m3, k3, True) != text:
+                    why = "mask does not round-trip"
+                if why:
+                    check(f"English word list {ns}.{key} reads", False, why)
+    check(f"every English word list reads ({lists})", lists > 0)
+
+    # --- the checks of text_checks.py, through qa(), as every provider gets them ---
+    def gate(src, out, ns="auth", locale="es", family="one_other", place=None, script="Latn"):
+        return qa(src, out, script, "k", ns=ns, locale=locale, family=family, place=place)
+
+    two = "{n} day left | {n} days left"
+    check("two plural forms pass", gate(two, "{n} día restante | {n} días restantes") is None)
+    check("a lost plural form is caught", "plural forms" in str(gate(two, "{n} días restantes")))
+    check("a lost bar in one form is caught", gate("Home | Homes", "Casa Casas") is not None)
+    six = " | ".join(["لا أيام", "يوم واحد", "يومان", "{n} أيام", "{n} يومًا", "{n} يوم"])
+    check("Arabic gives six forms", gate(two, six, locale="ar", family="arabic", script="Arab") is None,
+          str(gate(two, six, locale="ar", family="arabic", script="Arab")))
+    check("two forms are too few for Arabic", gate(two, "{n} يوم | {n} أيام", locale="ar", family="arabic") is not None)
+    check("Japanese gives one form", gate(two, "残り{n}日", locale="ja", family="other", script="Jpan") is None)
+    check("the last form keeps its placeholder", gate(two, "{n} día | días") is not None)
+    srv = "{1} You have :count task.|[2,*] You have :count tasks."
+    check("a server plural keeps its conditions",
+          gate(srv, "{1} Tiene :count tarea.|[2,*] Tiene :count tareas.", ns=LANG_NS) is None)
+    check("a server plural that lost a condition is caught",
+          gate(srv, "{1} Tiene :count tarea.|Tiene :count tareas.", ns=LANG_NS) is not None)
+    check("a server plural in three plain forms passes for Polish",
+          gate(srv, "Masz :count zadanie.|Masz :count zadania.|Masz :count zadań.", ns=LANG_NS, locale="pl") is None)
+    check("a bar as a character on the server is no plural",
+          gate("Exactly one of yes|no|abstain.", "Exactamente uno de sí|no|abstención.", ns=LANG_NS) is None)
+    pm, pk = mask(two)
+    check("the forms of a plural share a marker", pm == "[0] day left | [0] days left" and unmask(pm, pk) == two, pm)
+    for label, bad in (("a raw @", "Escriba a ana@correo"), ("an open brace", "Escriba {nombre"),
+                       ("a bar that makes a plural", "Escriba | Lea"), ("a marker", "Escriba [0]")):
+        check(f"{label} is caught", gate("Write to the person", bad) is not None)
+    check("a written-out @ passes", gate("Your {'@'}address", "Su dirección {'@'}") is None)
+    check("the server catalogue may hold @", gate("Write to us", "Escriba a a@b", ns=LANG_NS) is None)
+    tagged = 'Open <a href=&quot;/x&quot;>the page</a> <em>now</em>'
+    check("HTML tags kept pass, in either spelling of a quote",
+          gate(tagged, 'Abra <em>ahora</em> <a href="/x">la página</a>') is None)
+    check("a lost HTML tag is caught", gate(tagged, 'Abra <a href="/x">la página</a> ahora') is not None)
+    check("a changed HTML tag is caught", gate(tagged, 'Abra <a href="/y">la página</a> <em>ahora</em>') is not None)
+    check("a button that explodes is refused", gate("Go", "Vaya ahora mismo a la página siguiente de esta guía", place="button") is not None)
+    check("the same text away from a button passes", gate("Go", "Vaya ahora mismo a la página siguiente de esta guía") is None)
+    check("a marker in the digits of another script is put back", unmask("[०] दिन 【1】", ["{a}", "{b}"]) == "{a} दिन {b}")
+    kinds = lambda *a, **k: [n[0] for n in text_checks.notes(*a, **{"glossary": {}, **k})]  # noqa: E731
+    check("text left in English is a note", kinds("Close the page", "Close the page") == ["english"])
+    check("a code is no note", kinds("handle.secret · Art. II §2", "handle.secret · Art. II §2") == [])
+    check("a term that is not used is a note",
+          kinds("The quorum holds", "Hay suficientes", glossary={"Quorum": "Quórum"}) == ["glossary"])
+    check("an inflected term is no note",
+          kinds("The Judges sit", "Los jueces se reúnen", glossary={"Judge": "Juez"}) == [])
+    check("a long button is a note", kinds("Halt run", "Detener la ejecución", place="button") == ["button"])
+    marks = {_short_hash("k", 4): _short_hash("Old", 3) + _short_hash("Viejo", 3)}
+    check("a changed English text is seen", english_changed(marks, "k", "New", "Viejo"))
+    check("a text another hand wrote since is left alone", not english_changed(marks, "k", "New", "Nuevo"))
+    check("a text without a mark is left alone", not english_changed({}, "k", "New", "Viejo"))
 
     failed = [c for c in cases if not c[1]]
     for label, ok, detail in cases:
@@ -1496,10 +1915,15 @@ def smoke(args, reg) -> int:
     print(f"\nsmoke  en -> {args.locale} ({reg[args.locale]['endonym']})   "
           f"provider={args.provider}{model_note}   strings={len(picks)}   [NO WRITE]\n")
 
-    outs = provider.translate_batch([t for _, _, t in picks], args.locale)
+    outs: list = [None] * len(picks)
+    for as_list in (False, True):
+        at = [n for n, (_, key, _) in enumerate(picks) if is_word_list(key) == as_list]
+        if at:
+            for n, o in zip(at, provider.translate_batch([picks[n][2] for n in at], args.locale, as_list)):
+                outs[n] = o
     ok = 0
     for (ns, key, text), out in zip(picks, outs):
-        reason = qa(text, out, script)
+        reason = qa(text, out, script, key, **where(ns, args.locale, reg, key))
         verdict = "PASS" if reason is None else f"SKIP ({reason})"
         if reason is None:
             ok += 1
@@ -1649,6 +2073,9 @@ def main() -> int:
             total_new += len(pending)
             continue
 
+        def check(key: str, src_text: str, out: str | None) -> str | None:
+            return qa(src_text, out, script, key, **where(ns, args.locale, reg, key))
+
         # THE ETL RULE: bounded, committed chunks with visible progress.
         if beat is not None:
             beat.beat(state="translating", namespace=ns)
@@ -1671,8 +2098,16 @@ def main() -> int:
             if beat is not None:
                 beat.beat(current=[t[:90] for t in texts[:6]])
             t0 = time.time()
+            # Word lists (spoken_words_*) go as their own request with their own
+            # rules. A provider that reads no instructions gets none of them:
+            # they go to review with the reason, never a word-for-word guess.
+            outs: list = [None] * len(batch)
             try:
-                outs = provider.translate_batch(texts, args.locale)
+                for as_list in (False, True):
+                    at = [n for n, (key, _) in enumerate(batch) if is_word_list(key) == as_list]
+                    if at and (provider.reads_word_lists or not as_list):
+                        for n, o in zip(at, provider.translate_batch([texts[n] for n in at], args.locale, as_list)):
+                            outs[n] = o
             except Exception as exc:                      # noqa: BLE001
                 # The strings of this chunk stay untranslated and unmarked, so
                 # the next run takes them again. The worker ends with a
@@ -1694,15 +2129,23 @@ def main() -> int:
             consecutive_errors = 0
 
             wrote = 0
+            written: dict[str, tuple[str, str]] = {}
             for (key, src_text), out in zip(batch, outs):
-                reason = qa(src_text, out, script)
+                as_list = is_word_list(key)
+                if as_list and not provider.reads_word_lists:
+                    total_skip += 1
+                    meta.setdefault(key, {}).update(
+                        {"status": "review", "provider": provider.name,
+                         "reason": "word list: needs a provider that reads instructions (ollama or claude)"})
+                    continue
+                reason = check(key, src_text, out)
                 if reason:
                     # One retry alone: the string is the whole request this time.
                     try:
-                        out2 = provider.translate_batch([src_text], args.locale)[0]
+                        out2 = provider.translate_batch([src_text], args.locale, as_list)[0]
                     except Exception:  # noqa: BLE001
                         out2 = None
-                    reason2 = qa(src_text, out2, script)
+                    reason2 = check(key, src_text, out2)
                     if reason2 is None:
                         out, reason = out2, None
                 if reason:
@@ -1711,7 +2154,8 @@ def main() -> int:
                     meta.setdefault(key, {}).update(
                         {"status": "review", "reason": reason, "provider": provider.name})
                     continue
-                target[key] = out.strip()
+                target[key] = out
+                written[key] = (src_text, out)
                 meta.setdefault(key, {}).update(
                     {"status": "machine", "provider": provider.name})
                 wrote += 1
@@ -1722,6 +2166,7 @@ def main() -> int:
             # commit the chunk before starting the next one
             write_catalog(ns, tgt_path, target, source)
             dump(meta_path, meta)
+            mark_source(ns, args.locale, written)
             if forced:
                 commit_json(forced, {"keys": again})
             chars_done += sum(len(t) for t in texts)

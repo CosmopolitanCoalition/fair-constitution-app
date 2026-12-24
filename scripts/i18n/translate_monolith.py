@@ -142,17 +142,20 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             print(f"    chunk {i // args.chunk + 1}: provider error — {exc}")
             continue
+        written: dict = {}
         for (key, src_text), out in zip(batch, outs):
-            reason = tc.qa(src_text, out, script)
+            reason = tc.qa(src_text, out, script, key, **tc.where("_root", args.locale, reg, key))
             if reason:
                 skipped += 1
                 # refusal is the answer: leave the key unwritten -> English
                 # fallback -> surfaced to a reader, never shipped as confident.
                 print(f"      skip  {key}  ({reason})")
                 continue
-            set_nested(target, key, out.strip())
+            set_nested(target, key, out)
+            written[key] = (src_text, out)
             wrote += 1
         dump_json(tgt_path, target)   # commit per chunk (THE ETL RULE)
+        tc.mark_source("_root", args.locale, written)
         done = min(i + args.chunk, len(pending))
         print(f"    [{done:>4}/{len(pending)}] +{wrote} "
               f"({time.time() - t0:.1f}s)", flush=True)

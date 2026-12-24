@@ -166,15 +166,17 @@ test('the rule: cheapest at the threshold or above, else the best one', () => {
     const out = JSON.parse(res.stdout);
     assert.deepEqual(out.all_qualify, ['claude-haiku-5-5', 'threshold']);
     assert.deepEqual(out.exactly_threshold, ['claude-sonnet-5-6', 'threshold']);
-    assert.deepEqual(out.only_best, ['claude-fable-5-2', 'threshold']);
-    assert.deepEqual(out.none, ['claude-fable-5-2', 'best']);
-    assert.deepEqual(out.no_number, ['claude-fable-5-2', 'no_number']);
-    assert.equal(out.unknown_language, 'claude-fable-5-2');
+    // Operator order 2026-12-24: Fable is out of use for now (rule.not_used). The way
+    // back is pinned in i18nPlanRun.test.mjs.
+    assert.deepEqual(out.only_best, ['claude-opus-5-6', 'best']);
+    assert.deepEqual(out.none, ['claude-opus-5-6', 'best']);
+    assert.deepEqual(out.no_number, ['claude-opus-5-6', 'no_number']);
+    assert.equal(out.unknown_language, 'claude-opus-5-6');
     assert.deepEqual(out.cheapest_first, ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6', 'claude-fable-5-2']);
     // The stored choices of the published rows, read against the stored scores.
     assert.equal(table.languages.es.chosen, 'claude-sonnet-5-6');
     assert.equal(table.languages.de.chosen, 'claude-opus-5-6');
-    assert.equal(table.languages.sw.chosen, 'claude-fable-5-2');
+    assert.equal(table.languages.sw.chosen, 'claude-opus-5-6');
 });
 
 test('the loader refuses a choice that differs from the rule, and a number without a source', () => {

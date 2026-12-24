@@ -15,7 +15,7 @@ WHAT IT WRITES
     storage/app/i18n-review/<locale>/<namespace>.json
   one entry per key: english, current, proposed, reason, qa, accept.
     qa      null when the proposal passes the gate the first pass uses
-            (placeholders, tokens, citations, length); else the reason it fails
+            (tokens, plural forms, tags, grammar, length); else the reason it fails
     accept  null until a reviewer sets true or false. A proposal that fails
             the gate is written with accept false.
   The file of what was read is <namespace>.read.json: key -> a hash of the
@@ -95,7 +95,34 @@ def unread(locale: str, ns: str, pairs: list | None = None) -> list[tuple[str, s
     return [(k, en, cur) for k, en, cur in pairs if seen.get(k) != pair_hash(en, cur)]
 
 
-def apply(args, script: str) -> int:
+def record(doc: dict, seen: dict, ns: str, locale: str, reg: dict,
+           key: str, en: str, cur: str, verdict: dict | None) -> str:
+    """
+    Put one verdict into the proposals of a catalogue: None keeps the string,
+    {"new", "reason"} proposes, {"unread"} names a pair without a usable reply.
+    Gives "kept", "proposed" or "no_answer". The caller commits doc and seen.
+    plan_run.py records through this too.
+    """
+    entries = doc.setdefault("entries", {})
+    seen[key] = pair_hash(en, cur)
+    doc.get("no_answer", {}).pop(key, None)
+    if verdict and "unread" in verdict:
+        # Sent alone and still no usable reply. Kept in its own list for a
+        # person, so it is neither lost nor paid for again on every later run.
+        doc.setdefault("no_answer", {})[key] = verdict["unread"]
+        return "no_answer"
+    if verdict is None or verdict["new"].strip() == cur.strip():
+        entries.pop(key, None)       # an older proposal no longer stands
+        return "kept"
+    new = tc.restore(en, verdict["new"], [])
+    reason = tc.qa(en, new, reg.get(locale, {}).get("script") or "Latn", key, **tc.where(ns, locale, reg, key))
+    entries[key] = {"english": en, "current": cur, "proposed": new,
+                    "reason": verdict["reason"], "qa": reason,
+                    "accept": False if reason else None}
+    return "proposed"
+
+
+def apply(args, script: str, reg: dict) -> int:
     """Write accepted proposals. No model, no spend."""
     wrote = stale = refused = waiting = 0
     for ns in tc.run_namespaces(args.namespace):
@@ -111,6 +138,7 @@ def apply(args, script: str) -> int:
         meta_path = tc.META_DIR / args.locale / f"{ns}.json"
         meta = tc.load(meta_path)
         changed = False
+        written: dict[str, tuple[str, str]] = {}
         for key in list(entries):
             row = entries[key]
             wanted = row.get("accept") is True or (args.accept_all and row.get("accept") is None)
@@ -124,7 +152,7 @@ def apply(args, script: str) -> int:
             if meta.get(key, {}).get("status") in tc.PROTECTED_STATUS:
                 refused += 1
                 continue
-            reason = tc.qa(row["english"], row.get("proposed"), script)
+            reason = tc.qa(row["english"], row.get("proposed"), script, key, **tc.where(ns, args.locale, reg, key))
             if reason:
                 refused += 1
                 row["qa"] = reason
@@ -132,7 +160,8 @@ def apply(args, script: str) -> int:
             wrote += 1
             if args.dry_run:
                 continue
-            target[key] = row["proposed"].strip()
+            target[key] = tc.restore(row["english"], row["proposed"], [])
+            written[key] = (row["english"], target[key])
             meta.setdefault(key, {}).update({
                 "status": "machine", "provider": f"second-pass:{doc.get('model') or doc.get('provider')}",
                 "second_pass_reason": row.get("reason")})
@@ -141,6 +170,7 @@ def apply(args, script: str) -> int:
         if changed:
             tc.write_catalog(ns, tgt_path, target, english)
             tc.dump(meta_path, meta)
+            tc.mark_source(ns, args.locale, written)
             doc["entries"] = entries
             tc.commit_json(path, doc)
     print(f"\n  {'would apply' if args.dry_run else 'applied'} {wrote}   "
@@ -175,7 +205,7 @@ def main() -> int:
         if not args.dry_run and not lock.acquire():
             print(f"a worker has [{args.locale}] — nothing applied. Apply after it ends, or --halt the run.")
             return 2
-        return apply(args, script)
+        return apply(args, script, reg)
     if args.provider == "claude" and not args.dry_run and not args.yes_spend:
         print("--provider claude spends money. Re-run with --yes-spend if that is intended.")
         return 2
@@ -233,7 +263,6 @@ def main() -> int:
         tc.refuse_broken(review_path(args.locale, ns))
         doc = tc.load(review_path(args.locale, ns))
         doc.update({"locale": args.locale, "namespace": ns, "provider": args.provider, "model": model})
-        entries = doc.setdefault("entries", {})
         seen = tc.load(read_path(args.locale, ns))
         beat.beat(state="reviewing", namespace=ns)
         print(f"\n  {ns}: {len(rows)} to read")
@@ -261,25 +290,9 @@ def main() -> int:
             consecutive = 0
             found = 0
             for (key, en, cur), verdict in zip(batch, verdicts):
-                seen[key] = pair_hash(en, cur)
-                doc.get("no_answer", {}).pop(key, None)
-                if verdict and "unread" in verdict:
-                    # Sent alone and still no usable reply. Kept in its own
-                    # list for a person, so it is neither lost nor paid for
-                    # again on every later run.
-                    doc.setdefault("no_answer", {})[key] = verdict["unread"]
-                    no_answer += 1
-                    continue
-                if verdict is None or verdict["new"].strip() == cur.strip():
-                    entries.pop(key, None)       # an older proposal no longer stands
-                    continue
-                lead, trail = en[:len(en) - len(en.lstrip())], en[len(en.rstrip()):]
-                new = lead + verdict["new"].strip() + trail
-                reason = tc.qa(en, new, script)
-                entries[key] = {"english": en, "current": cur, "proposed": new,
-                                "reason": verdict["reason"], "qa": reason,
-                                "accept": False if reason else None}
-                found += 1
+                what = record(doc, seen, ns, args.locale, reg, key, en, cur, verdict)
+                found += what == "proposed"
+                no_answer += what == "no_answer"
             # commit the chunk before starting the next one
             tc.commit_json(review_path(args.locale, ns), doc)
             tc.commit_json(read_path(args.locale, ns), seen)

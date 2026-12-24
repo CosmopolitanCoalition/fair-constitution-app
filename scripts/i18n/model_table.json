@@ -11,7 +11,11 @@
       "claude-opus-5-6",
       "claude-fable-5-2"
     ],
-    "best_model": "claude-fable-5-2",
+    "best_model": "claude-opus-5-6",
+    "not_used": [
+      "claude-fable-5-2"
+    ],
+    "not_used_reason": "Operator order of 2026-12-24: no Mythos or Fable model for now. To change it back, empty not_used, set best_model to claude-fable-5-2, and run model_table.py --write.",
     "reading": "A model qualifies for a language when its published score is at or above the threshold. The cheapest qualifying model is chosen. When no model qualifies, or no number is published for the language, the best model is chosen."
   },
   "sources": {
@@ -223,7 +227,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "am": {
@@ -233,7 +237,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "ar": {
@@ -249,7 +253,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-opus-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "az": {
       "name": "Azerbaijani",
@@ -258,7 +262,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "bg": {
@@ -268,7 +272,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "bn": {
@@ -283,8 +287,8 @@
       },
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "chosen": "claude-opus-5-6",
+      "reason": "No model in use reaches 99 percent in the published table. The rule gives the best model."
     },
     "bs": {
       "name": "Bosnian",
@@ -293,7 +297,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "ca": {
@@ -303,7 +307,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "cs": {
@@ -313,7 +317,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "cy": {
@@ -323,7 +327,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "da": {
@@ -333,7 +337,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "de": {
@@ -349,7 +353,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-opus-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "el": {
       "name": "Greek",
@@ -358,7 +362,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "es": {
@@ -374,7 +378,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-sonnet-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "et": {
       "name": "Estonian",
@@ -383,7 +387,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "eu": {
@@ -393,7 +397,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "fa": {
@@ -403,7 +407,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "fi": {
@@ -413,7 +417,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "fil": {
@@ -423,7 +427,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "fr": {
@@ -439,7 +443,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-sonnet-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "ga": {
       "name": "Irish",
@@ -448,7 +452,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "gl": {
@@ -458,7 +462,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "gu": {
@@ -468,7 +472,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "he": {
@@ -478,7 +482,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "hi": {
@@ -494,7 +498,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-opus-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "hr": {
       "name": "Croatian",
@@ -503,7 +507,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "hu": {
@@ -513,7 +517,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "hy": {
@@ -523,7 +527,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "id": {
@@ -539,7 +543,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-opus-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "is": {
       "name": "Icelandic",
@@ -548,7 +552,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "it": {
@@ -564,7 +568,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-sonnet-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "ja": {
       "name": "Japanese",
@@ -579,7 +583,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-opus-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "jv": {
       "name": "Javanese",
@@ -588,7 +592,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "ka": {
@@ -598,7 +602,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "kk": {
@@ -608,7 +612,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "km": {
@@ -618,7 +622,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "kn": {
@@ -628,7 +632,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "ko": {
@@ -644,7 +648,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-opus-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "lo": {
       "name": "Lao",
@@ -653,7 +657,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "lt": {
@@ -663,7 +667,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "lv": {
@@ -673,7 +677,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "mk": {
@@ -683,7 +687,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "ml": {
@@ -693,7 +697,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "mn": {
@@ -703,7 +707,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "mr": {
@@ -713,7 +717,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "ms": {
@@ -723,7 +727,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "mt": {
@@ -733,7 +737,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "my": {
@@ -743,7 +747,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "ne": {
@@ -753,7 +757,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "nl": {
@@ -763,7 +767,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "no": {
@@ -773,7 +777,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "pl": {
@@ -783,7 +787,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "ps": {
@@ -793,7 +797,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "pt": {
@@ -809,7 +813,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-sonnet-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "ro": {
       "name": "Romanian",
@@ -818,7 +822,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "ru": {
@@ -828,7 +832,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "si": {
@@ -838,7 +842,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "sk": {
@@ -848,7 +852,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "sl": {
@@ -858,7 +862,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "so": {
@@ -868,7 +872,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "sq": {
@@ -878,7 +882,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "sr": {
@@ -888,7 +892,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "su": {
@@ -898,7 +902,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "sv": {
@@ -908,7 +912,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "sw": {
@@ -923,8 +927,8 @@
       },
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "chosen": "claude-opus-5-6",
+      "reason": "No model in use reaches 99 percent in the published table. The rule gives the best model."
     },
     "ta": {
       "name": "Tamil",
@@ -933,7 +937,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "te": {
@@ -943,7 +947,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "th": {
@@ -953,7 +957,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "tr": {
@@ -963,7 +967,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "uk": {
@@ -973,7 +977,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "ur": {
@@ -983,7 +987,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "uz": {
@@ -993,7 +997,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     },
     "vi": {
@@ -1003,7 +1007,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": true,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is in the Global-MMLU dataset, and the published table does not show its row. No model is known to reach the threshold. The rule gives the best model."
     },
     "zh-Hans": {
@@ -1019,7 +1023,7 @@
       "source": "anthropic_multilingual",
       "in_global_mmlu": true,
       "chosen": "claude-opus-5-6",
-      "reason": "Cheapest model at 99 percent or above in the published table."
+      "reason": "Cheapest model in use at 99 percent or above in the published table."
     },
     "zu": {
       "name": "Zulu",
@@ -1028,7 +1032,7 @@
       "scores": {},
       "source": null,
       "in_global_mmlu": false,
-      "chosen": "claude-fable-5-2",
+      "chosen": "claude-opus-5-6",
       "reason": "No published number. The language is not in the Global-MMLU dataset. No model is known to reach the threshold. The rule gives the best model."
     }
   }
