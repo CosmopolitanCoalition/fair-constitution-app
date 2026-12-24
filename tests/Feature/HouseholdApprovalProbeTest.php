@@ -14,6 +14,7 @@ use App\Services\Household\HouseholdAcross;
 use App\Services\Household\Households;
 use App\Services\Mesh\Probes\HouseholdApprovalProbe;
 use App\Services\Mesh\TwoNodeProbe;
+use App\Support\StoredText;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as OutgoingRequest;
@@ -230,7 +231,10 @@ class HouseholdApprovalProbeTest extends TestCase
         $probe = app(HouseholdApprovalProbe::class);
         $this->assertInstanceOf(TwoNodeProbe::class, $probe);
 
-        return $probe->probe($peer, $by);
+        $out = $probe->probe($peer, $by);
+        self::assertStringContainsString("\x1e", $out['detail'], 'The detail is made with StoredText::of().');
+
+        return ['detail' => StoredText::read($out['detail'])] + $out;
     }
 
     public function test_the_probe_passes_against_a_good_node_and_changes_nothing(): void

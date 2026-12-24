@@ -9,7 +9,7 @@
  *
  * Wave R: the scan also finds a phrase with a capital ('Exhausted ballots'), a one-word label in a
  * list of labels by code, and words given as a value to a translated sentence. It prints the count
- * of each kind. The folders in ServerText::WAITS keep the older rules until their lane joins.
+ * of each kind.
  *
  * Run it after new server code joins, then read the diff. It changes only what the test
  * tests/Unit/ServerFixedTextTest.php refuses, and a second run changes nothing. It starts no

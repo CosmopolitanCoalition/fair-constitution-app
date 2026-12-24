@@ -72,7 +72,7 @@ class MonopolyAcquisitionVote implements FormHandler
 
             if ($conversion === null) {
                 throw new ConstitutionalViolation(
-                    'record_compensation names an unknown conversion.',
+                    __('record_compensation names an unknown conversion.'),
                     'CGA Forms Catalog (F-LEG-026)'
                 );
             }
@@ -81,7 +81,7 @@ class MonopolyAcquisitionVote implements FormHandler
 
             if (! is_numeric($compensation)) {
                 throw new ConstitutionalViolation(
-                    'record_compensation requires the numeric compensation amount.',
+                    __('record_compensation requires the numeric compensation amount.'),
                     'Art. III §5'
                 );
             }

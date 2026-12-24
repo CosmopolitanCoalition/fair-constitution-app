@@ -32,7 +32,7 @@ class AutoscaleRunControl
     {
         $run = AutoscaleRun::unfinished();
         if ($run === null) {
-            return ['ok' => false, 'error' => 'No active autoscale run.'];
+            return ['ok' => false, 'error' => __('No active autoscale run.')];
         }
         $run->forceFill(['halt_requested_at' => now()])->save();
         Artisan::call('autoscale:pump'); // park it now, not in a minute
@@ -55,7 +55,7 @@ class AutoscaleRunControl
                 ? AutoscaleRun::query()->where('status', 'done')->orderByDesc('created_at')->first()
                 : null);
         if ($run === null) {
-            return ['ok' => false, 'error' => 'No autoscale run to resume.'];
+            return ['ok' => false, 'error' => __('No autoscale run to resume.')];
         }
 
         if ($requeueReview) {
@@ -133,7 +133,7 @@ class AutoscaleRunControl
         $run = AutoscaleRun::unfinished()
             ?? AutoscaleRun::query()->where('status', 'done')->orderByDesc('created_at')->first();
         if ($run === null) {
-            return ['ok' => false, 'error' => 'No autoscale run found.'];
+            return ['ok' => false, 'error' => __('No autoscale run found.')];
         }
         if ($run->status === 'done') {
             $run->forceFill(['status' => 'mapping', 'finished_at' => null])->save();
@@ -186,7 +186,7 @@ class AutoscaleRunControl
     {
         $run = AutoscaleRun::unfinished();
         if ($run === null) {
-            return ['ok' => false, 'error' => 'No active autoscale run.'];
+            return ['ok' => false, 'error' => __('No active autoscale run.')];
         }
 
         $ids = DB::table('apportionment_ledger')
@@ -299,7 +299,7 @@ class AutoscaleRunControl
     {
         $run = AutoscaleRun::unfinished();
         if ($run === null) {
-            return ['ok' => false, 'error' => 'No active autoscale run.'];
+            return ['ok' => false, 'error' => __('No active autoscale run.')];
         }
         AutoscaleRun::query()->whereKey($run->id)->update([
             'auto_kill_minutes' => $minutes,

@@ -31,7 +31,7 @@ class BoardSeatController extends Controller
     {
         $user = $request->user();
         if ($user === null) {
-            return response()->json(['ok' => false, 'error' => 'Sign in first — the seat lands on YOUR user.'], 403);
+            return response()->json(['ok' => false, 'error' => __('Sign in first — the seat lands on YOUR user.')], 403);
         }
 
         $validated = $request->validate(['legislature_id' => ['required', 'uuid']]);
@@ -45,7 +45,7 @@ class BoardSeatController extends Controller
     {
         $user = $request->user();
         if ($user === null) {
-            return response()->json(['ok' => false, 'error' => 'Sign in first — only YOUR seat can be vacated here.'], 403);
+            return response()->json(['ok' => false, 'error' => __('Sign in first — only YOUR seat can be vacated here.')], 403);
         }
 
         $validated = $request->validate(['legislature_id' => ['required', 'uuid']]);

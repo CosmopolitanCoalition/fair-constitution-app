@@ -161,11 +161,11 @@ class DevClockService
         $timer = ClockTimer::query()->find($timerId);
 
         if ($timer === null) {
-            throw new RuntimeException("No timer {$timerId}.");
+            throw new RuntimeException(__('No timer :timer_id.', ['timer_id' => $timerId]));
         }
 
         if ($timer->state !== ClockTimer::STATE_ARMED) {
-            throw new RuntimeException("Timer {$timerId} is {$timer->state}, not armed — only an armed timer can fire.");
+            throw new RuntimeException(__('Timer :timer_id is :state, not armed — only an armed timer can fire.', ['timer_id' => $timerId, 'state' => $timer->state]));
         }
 
         $fired = $this->clocks->fire($timer, ['dev_control' => true]);
@@ -297,13 +297,13 @@ class DevClockService
     private function assertSaneDays(int $days): void
     {
         if ($days < 1) {
-            throw new RuntimeException('Advance by at least one day.');
+            throw new RuntimeException(__('Advance by at least one day.'));
         }
 
         // ~200 years. Not a constitutional limit — a guard against a typo
         // silently firing every timer in the world.
         if ($days > 73_000) {
-            throw new RuntimeException("{$days} days is almost certainly a typo — cap is 73,000 (about 200 years).");
+            throw new RuntimeException(__(':days days is almost certainly a typo — cap is 73,000 (about 200 years).', ['days' => $days]));
         }
     }
 }

@@ -29,6 +29,10 @@ use RuntimeException;
  * bytes: a BOM-less UTF-8 em-dash (or any multibyte char) breaks Windows
  * PowerShell 5.1 string parsing, which is the interpreter a novice on stock
  * Windows runs.
+ *
+ * The person who runs the script reads its messages in the language of the operator who made it.
+ * sh() and ps() write one translated message as a string of the script. A message of a .ps1 that
+ * is not pure ASCII stands in the file as base64 and is decoded when it is shown.
  */
 class DeployPackageService
 {
@@ -145,32 +149,46 @@ class DeployPackageService
             );
 
         $tail = $kind === 'join'
-            ? $this->tpl(<<<'SH'
-say "This box is now a read-only mirror of {HOST_URL}."
-say "The whole game replicates in over the next few minutes (watch: docker compose logs -f --tail 20)."
-SH, $vars)
+            ? 'say '.$this->sh(__('This box is now a read-only mirror of :host.'), [':host' => addcslashes($vars['HOST_URL'], '\\"$`')])."\n"
+                .'say '.$this->sh(__('The whole game replicates in over the next few minutes (watch: docker compose logs -f --tail 20).'))
             : $this->tpl(<<<'SH'
 PORT="$(grep -E '^[[:space:]]*NGINX_HOST_PORT=' .env | tail -1 | cut -d= -f2 | tr -d '[:space:]' || true)"
 [ -n "${PORT:-}" ] || PORT="{NGINX_PORT}"
-say "Ready. Open http://localhost:$PORT/setup to found your world."
-say "Suggested game mode for this world: {GAME_MODE}  (pick it on the first setup screen)."
+say {READY}
+say {MODE_HINT}
 if command -v xdg-open >/dev/null 2>&1; then xdg-open "http://localhost:$PORT/setup" >/dev/null 2>&1 || true
 elif command -v open >/dev/null 2>&1; then open "http://localhost:$PORT/setup" || true
 fi
-SH, $vars);
+SH, $vars + [
+                'READY' => $this->sh(__('Ready. Open :url to found your world.'), [':url' => 'http://localhost:$PORT/setup']),
+                'MODE_HINT' => $this->sh(__('Suggested game mode for this world: :mode  (pick it on the first setup screen).'), [':mode' => $vars['GAME_MODE']]),
+            ]);
 
         return $header."\n".$deploy."\n\n".$tail."\n";
     }
 
     private function unixCommon(string $kind, array $vars): string
     {
-        $title = $kind === 'join'
+        $title = $this->oneLine($kind === 'join'
             ? __('Join an existing Cosmopolitan Governance App world (macOS / Linux / Raspberry Pi)')
-            : __('Start a fresh Cosmopolitan Governance App world (macOS / Linux / Raspberry Pi)');
+            : __('Start a fresh Cosmopolitan Governance App world (macOS / Linux / Raspberry Pi)'));
 
-        $intro = $kind === 'join'
+        $intro = $this->oneLine($kind === 'join'
             ? __('Downloads the app, starts it in Docker, and auto-joins the world it was generated for as a read-only mirror.')
-            : __('Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.');
+            : __('Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.'));
+
+        $app = [':dir' => '$APP_DIR'];
+        $w = [
+            'no_docker' => $this->sh(__('Docker is not installed. Install Docker (Desktop on Mac; https://get.docker.com on Linux/Pi), then run this again.')),
+            'docker_off' => $this->sh(__('Docker is installed but not running. Start it and run this again.')),
+            'no_compose' => $this->sh(__('Docker Compose v2 is missing (Debian/Ubuntu/Pi: sudo apt install -y docker-compose-plugin), then run this again.')),
+            'here' => $this->sh(__('Using the app code in this folder: :dir'), $app),
+            'found' => $this->sh(__('Found the app at :dir'), $app),
+            'download' => $this->sh(__('Downloading the app to :dir ...'), $app),
+            'download_zip' => $this->sh(__('Downloading the app to :dir (no git - using a ZIP) ...'), $app),
+            'no_unzip' => $this->sh(__('Need git or unzip installed (e.g. sudo apt install -y git), then run this again.')),
+            'start' => $this->sh(__('Starting the app. The FIRST run downloads and builds everything (10-30 min); later starts take seconds...')),
+        ];
 
         return $this->tpl(<<<SH
 #!/usr/bin/env bash
@@ -190,24 +208,24 @@ say()  { printf '\033[36m%s\033[0m\n' "\$*"; }
 fail() { printf '\n\033[31m%s\033[0m\n' "\$*" >&2; exit 1; }
 
 # 1. Docker present + running.
-command -v docker >/dev/null 2>&1 || fail "Docker is not installed. Install Docker (Desktop on Mac; https://get.docker.com on Linux/Pi), then run this again."
-docker info >/dev/null 2>&1 || fail "Docker is installed but not running. Start it and run this again."
-docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 is missing (Debian/Ubuntu/Pi: sudo apt install -y docker-compose-plugin), then run this again."
+command -v docker >/dev/null 2>&1 || fail {$w['no_docker']}
+docker info >/dev/null 2>&1 || fail {$w['docker_off']}
+docker compose version >/dev/null 2>&1 || fail {$w['no_compose']}
 
 # 2. Find or download the app code.
 if [ -f docker-compose.yml ]; then
   APP_DIR="\$(pwd)"
-  say "Using the app code in this folder: \$APP_DIR"
+  say {$w['here']}
 else
   APP_DIR="\$HOME/fair-constitution-app"
   if [ -f "\$APP_DIR/docker-compose.yml" ]; then
-    say "Found the app at \$APP_DIR"
+    say {$w['found']}
   elif command -v git >/dev/null 2>&1; then
-    say "Downloading the app to \$APP_DIR ..."
+    say {$w['download']}
     git clone --depth 1 -b "\$BRANCH" "https://github.com/\$REPO.git" "\$APP_DIR"
   else
-    say "Downloading the app to \$APP_DIR (no git - using a ZIP) ..."
-    command -v unzip >/dev/null 2>&1 || fail "Need git or unzip installed (e.g. sudo apt install -y git), then run this again."
+    say {$w['download_zip']}
+    command -v unzip >/dev/null 2>&1 || fail {$w['no_unzip']}
     tmp="\$(mktemp -d)"
     curl -fsSL "https://github.com/\$REPO/archive/refs/heads/\$BRANCH.zip" -o "\$tmp/app.zip"
     unzip -q "\$tmp/app.zip" -d "\$tmp"
@@ -220,7 +238,7 @@ cd "\$APP_DIR"
 # 3. Deploy. The one-command deploy writes a FRESH application key + its OWN
 #    federation identity in ITS OWN database, so this box is never the same
 #    identity as the one that generated this script.
-say "Starting the app. The FIRST run downloads and builds everything (10-30 min); later starts take seconds..."
+say {$w['start']}
 SH, $vars);
     }
 
@@ -248,32 +266,45 @@ SH, $vars);
             );
 
         $tail = $kind === 'join'
-            ? $this->tpl(<<<'PS'
-Say "This box is now a read-only mirror of {HOST_URL}."
-Say "The whole game replicates in over the next few minutes (watch: docker compose logs -f --tail 20)."
-PS, $vars)
+            ? 'Say '.$this->ps(__('This box is now a read-only mirror of :host.'), [':host' => "'".str_replace("'", "''", $vars['HOST_URL'])."'"])."\n"
+                .'Say '.$this->ps(__('The whole game replicates in over the next few minutes (watch: docker compose logs -f --tail 20).'))
             : $this->tpl(<<<'PS'
 $port = {NGINX_PORT}
 $portLine = Select-String -Path '.env' -Pattern '^\s*NGINX_HOST_PORT=(\d+)' | Select-Object -First 1
 if ($portLine) { $port = [int]$portLine.Matches[0].Groups[1].Value }
 $url = "http://localhost:$port/setup"
-Say "Ready. Opening $url to found your world."
-Say "Suggested game mode for this world: {GAME_MODE}  (pick it on the first setup screen)."
+Say {READY}
+Say {MODE_HINT}
 Start-Process $url
-PS, $vars);
+PS, $vars + [
+                'READY' => $this->ps(__('Ready. Opening :url to found your world.'), [':url' => '$url']),
+                'MODE_HINT' => $this->ps(__('Suggested game mode for this world: :mode  (pick it on the first setup screen).'), [':mode' => "'".$vars['GAME_MODE']."'"]),
+            ]);
 
         return $header."\n".$deploy."\n\n".$tail."\n";
     }
 
     private function windowsCommon(string $kind, array $vars): string
     {
-        $title = $kind === 'join'
-            ? __('Join an existing Cosmopolitan Governance App world (Windows 10/11)')
-            : __('Start a fresh Cosmopolitan Governance App world (Windows 10/11)');
+        // These two lines are a comment at the top of the file. A comment cannot be decoded, so a
+        // translation that is not pure ASCII gives way to the English text.
+        $ascii = fn (callable $text): string => $this->isAscii($text(null)) ? $text(null) : $text('en');
+        $title = $ascii(fn (?string $locale) => __($kind === 'join'
+            ? 'Join an existing Cosmopolitan Governance App world (Windows 10/11)'
+            : 'Start a fresh Cosmopolitan Governance App world (Windows 10/11)', [], $locale));
 
-        $intro = $kind === 'join'
-            ? __('Downloads the app, starts it in Docker, and auto-joins the world it was generated for as a read-only mirror.')
-            : __('Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.');
+        $intro = $ascii(fn (?string $locale) => __($kind === 'join'
+            ? 'Downloads the app, starts it in Docker, and auto-joins the world it was generated for as a read-only mirror.'
+            : 'Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.', [], $locale));
+        $app = [':dir' => '$AppDir'];
+        $w = [
+            'no_docker' => $this->ps(__('Docker is not installed. Install Docker Desktop, open it, wait for "Engine running", then run this again.')),
+            'docker_off' => $this->ps(__('Docker is installed but not running. Open Docker Desktop, wait for "Engine running", then run this again.')),
+            'here' => $this->ps(__('Using the app code in this folder: :dir'), $app),
+            'found' => $this->ps(__('Found the app at :dir'), $app),
+            'download' => $this->ps(__('Downloading the app to :dir ...'), $app),
+            'start' => $this->ps(__('Starting the app. The FIRST run downloads and builds everything (10-30 min); later starts take seconds...')),
+        ];
 
         // NOTE: pure-ASCII only. render() also strips non-ASCII as a backstop.
         return $this->tpl(<<<PS
@@ -298,23 +329,23 @@ function Say([string]\$msg) { Write-Host \$msg -ForegroundColor Cyan }
 
 # 1. Docker present + running.
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw 'Docker is not installed. Install Docker Desktop, open it, wait for "Engine running", then run this again.'
+    throw {$w['no_docker']}
 }
 cmd /c "docker info >nul 2>&1"
 if (\$LASTEXITCODE -ne 0) {
-    throw 'Docker is installed but not running. Open Docker Desktop, wait for "Engine running", then run this again.'
+    throw {$w['docker_off']}
 }
 
 # 2. Find or download the app code.
 if (Test-Path (Join-Path (Get-Location) 'docker-compose.yml')) {
     \$AppDir = (Get-Location).Path
-    Say "Using the app code in this folder: \$AppDir"
+    Say {$w['here']}
 } else {
     \$AppDir = Join-Path \$HOME 'fair-constitution-app'
     if (Test-Path (Join-Path \$AppDir 'docker-compose.yml')) {
-        Say "Found the app at \$AppDir"
+        Say {$w['found']}
     } else {
-        Say "Downloading the app to \$AppDir ..."
+        Say {$w['download']}
         \$zip = Join-Path \$env:TEMP 'fair-constitution-app.zip'
         Invoke-WebRequest -UseBasicParsing `
             -Uri "https://github.com/\$Repo/archive/refs/heads/\$Branch.zip" -OutFile \$zip
@@ -330,7 +361,7 @@ Set-Location \$AppDir
 # 3. Deploy. The one-command deploy writes a FRESH application key + its OWN
 #    federation identity in ITS OWN database, so this box is never the same
 #    identity as the one that generated this script.
-Say 'Starting the app. The FIRST run downloads and builds everything (10-30 min); later starts take seconds...'
+Say {$w['start']}
 PS, $vars);
     }
 
@@ -347,6 +378,46 @@ PS, $vars);
         }
 
         return str_replace($search, $replace, $template);
+    }
+
+    /**
+     * One message as a double-quoted string of the shell script. A character the shell reads inside
+     * quotes is escaped. A value comes in after that: '$APP_DIR' stays a variable of the script.
+     *
+     * @param  array<string, string>  $values  ':name' => the text of the script
+     */
+    private function sh(string $message, array $values = []): string
+    {
+        return '"'.strtr(addcslashes($this->oneLine($message), '\\"$`'), $values).'"';
+    }
+
+    /**
+     * One message as an expression of the PowerShell script, in brackets. The file is pure ASCII, so
+     * a message with other letters stands as base64 of its UTF-8 bytes.
+     *
+     * @param  array<string, string>  $values  ':name' => an expression of the script
+     */
+    private function ps(string $message, array $values = []): string
+    {
+        $message = $this->oneLine($message);
+        $text = $this->isAscii($message)
+            ? "'".str_replace("'", "''", $message)."'"
+            : "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('".base64_encode($message)."'))";
+        foreach ($values as $name => $expression) {
+            $text = "({$text}).Replace('{$name}', {$expression})";
+        }
+
+        return "({$text})";
+    }
+
+    private function oneLine(string $message): string
+    {
+        return trim((string) preg_replace('/[\r\n]+/', ' ', $message));
+    }
+
+    private function isAscii(string $text): bool
+    {
+        return preg_match('/[^\x20-\x7E]/', $text) !== 1;
     }
 
     /** Drop any non-ASCII byte (keeps CR/LF/TAB). Windows PowerShell 5.1 safety. */

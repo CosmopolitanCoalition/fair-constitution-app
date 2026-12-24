@@ -4,6 +4,7 @@ namespace Tests\Feature\Flows;
 
 use App\Services\Flows\FlowRefusal;
 use App\Services\Flows\FlowText;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
@@ -34,6 +35,26 @@ class FlowRefusalWordsTest extends TestCase
         }
         $this->assertSame('Place is closed for this place.', FlowRefusal::forAPerson('Jurisdiction is closed for this jurisdiction.'));
         $this->assertSame('The jurisdiction_id is required.', FlowRefusal::forAPerson('The jurisdiction_id is required.'), 'a field name is not a word');
+    }
+
+    /** The refusal is in the language of the reader, so no English word may be glued into it. */
+    public function test_the_words_put_into_a_refusal_are_in_the_language_of_the_reader(): void
+    {
+        // Set in memory: the entries of lang/es.json would win over a file.
+        Lang::setLoaded(['*' => ['*' => ['es' => ['the :form form' => 'el formulario ":form"', 'this form' => 'este formulario', 'place' => 'lugar', 'box' => 'equipo', 'Executive Order/Decision' => 'Orden modelo']]]]);
+        try {
+            app()->setLocale('es');
+            $this->assertSame('El formulario "Orden modelo" necesita un lugar.', FlowRefusal::forAPerson('F-EXE-005 necesita un jurisdiction.'));
+            $this->assertSame('Falta este formulario.', FlowRefusal::forAPerson('Falta F-ZZZ-999.'));
+            $this->assertSame('El equipo no responde en primera instance.', FlowRefusal::forAPerson('El node no responde en primera instance.'));
+        } finally {
+            app()->setLocale('en');
+            Lang::setLoaded([]);
+        }
+        $catalogue = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
+        foreach ([...array_values(FlowRefusal::PLAIN), 'it', 'this form', 'the :form form'] as $word) {
+            $this->assertArrayHasKey($word, $catalogue);
+        }
     }
 
     public function test_plain_words_pass_unchanged_and_the_original_goes_to_the_log(): void

@@ -225,13 +225,13 @@ class MapDataExportService
     ): string {
         $tmpDir ??= storage_path('app/exports');
         if (! is_dir($tmpDir) && ! @mkdir($tmpDir, 0775, true)) {
-            throw new \RuntimeException("Could not create export directory: {$tmpDir}");
+            throw new \RuntimeException(__('Could not create export directory: :tmp_dir', ['tmp_dir' => $tmpDir]));
         }
 
         $stagingId ??= 'map-data-' . now()->format('Ymd-His');
         $stageDir   = "{$tmpDir}/{$stagingId}";
         if (! @mkdir($stageDir, 0775, true)) {
-            throw new \RuntimeException("Could not create staging directory: {$stageDir}");
+            throw new \RuntimeException(__('Could not create staging directory: :stage_dir', ['stage_dir' => $stageDir]));
         }
 
         // Resolve effective table list. Explicit $tables wins; otherwise fall
@@ -240,7 +240,7 @@ class MapDataExportService
         // pg_restore can replay them without FK violations.
         $tables = $this->resolveTables($tables, $skipRasters);
         if (empty($tables)) {
-            throw new \RuntimeException('No valid tables selected for export.');
+            throw new \RuntimeException(__('No valid tables selected for export.'));
         }
 
         // ── Manifest ───────────────────────────────────────────────────────
@@ -709,7 +709,7 @@ class MapDataExportService
                     $proc->stop(5, SIGTERM);  // 5s grace, then SIGKILL
                     @unlink($outPath);
                     throw new \App\Exceptions\ExportHaltedException(
-                        'Export halted by operator request.'
+                        __('Export halted by operator request.')
                     );
                 }
 

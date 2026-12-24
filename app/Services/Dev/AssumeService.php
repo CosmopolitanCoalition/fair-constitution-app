@@ -83,7 +83,7 @@ class AssumeService
     {
         if (! in_array($role, self::FINDABLE_ROLES, true)) {
             throw new RuntimeException(
-                "Role {$role} is not assumable here. Assumable: ".implode(', ', self::FINDABLE_ROLES).'.'
+                __('Role :role is not assumable here. Assumable: :findable_roles.', ['role' => $role, 'findable_roles' => implode(', ', self::FINDABLE_ROLES)])
             );
         }
 
@@ -95,9 +95,7 @@ class AssumeService
 
         if (! in_array($role, self::RELOCATABLE_ROLES, true)) {
             throw new RuntimeException(
-                "Nobody holds {$role} in that place, and a seat cannot be manufactured — "
-                .'an election, appointment or registration puts people in seats, never this control. '
-                .'Walk that journey first (or run the matching demo seeder), then assume.'
+                __('Nobody holds :role in that place, and a seat cannot be manufactured — an election, appointment or registration puts people in seats, never this control. Walk that journey first (or run the matching demo seeder), then assume.', ['role' => $role])
             );
         }
 
@@ -105,8 +103,7 @@ class AssumeService
 
         if ($candidate === null) {
             throw new RuntimeException(
-                'No unentangled synthetic account exists to relocate — this control never CREATES '
-                .'users. Seed some (elections:demo mints impersonatable voters) and try again.'
+                __('No unentangled synthetic account exists to relocate — this control never CREATES users. Seed some (elections:demo mints impersonatable voters) and try again.')
             );
         }
 

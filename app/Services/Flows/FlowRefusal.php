@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Log;
  * ("F-EXE-005") or a word of the jargon list of resources/js/flows/flowTextRules.json
  * ("jurisdiction"). forAPerson() gives the same sentence in plain words: a form id becomes the
  * form's name, a jargon word becomes the plain word. The original sentence goes to the log, so
- * the engine words are kept. Every act record of a guided flow passes through record() at one
+ * the engine words are kept. The refusal arrives in the language of the reader, so the words put
+ * into it go through the translation call too. Every act record of a guided flow passes through record() at one
  * place (FlowActs::perform), and a guide that reads a refusal into a line calls forAPerson().
  */
 class FlowRefusal extends \RuntimeException
@@ -24,6 +25,9 @@ class FlowRefusal extends \RuntimeException
         'jurisdiction' => 'place', 'jurisdictions' => 'places', 'endpoint' => 'address', 'uuid' => 'id', 'json' => 'data',
         'api' => 'service',
     ];
+
+    /** Words of the list that are ordinary words of another language ("en premiere instance"). They change in English only. */
+    private const ENGLISH_ONLY = ['instance', 'instances'];
 
     /** The record fields a person reads. */
     private const READ_FIELDS = ['reason', 'citation'];
@@ -38,14 +42,18 @@ class FlowRefusal extends \RuntimeException
     {
         $raw = (string) $text;
         $rules = FlowText::rules();
-        $out = (string) preg_replace_callback('/'.$rules['form_id'].'/', fn (array $m) => self::formName($m[0]), $raw);
+        // A form name at the start of a sentence starts with a capital letter.
+        $out = (string) preg_replace_callback('/(^|[.?!]\s+)?('.$rules['form_id'].')/u', fn (array $m) => $m[1].(
+            $m[0] !== $m[2] || str_starts_with($raw, $m[0]) ? self::capital(self::formName($m[2])) : self::formName($m[2])), $raw);
+        $english = str_starts_with(app()->getLocale(), 'en');
         foreach ((array) $rules['jargon'] as $word) {
-            $plain = self::PLAIN[strtolower((string) $word)] ?? 'it';
+            if (! $english && in_array(strtolower((string) $word), self::ENGLISH_ONLY, true)) {
+                continue;
+            }
+            $plain = isset(self::PLAIN[strtolower((string) $word)]) ? __(self::PLAIN[strtolower((string) $word)]) : __('it');
             $out = (string) preg_replace_callback('/(?<![A-Za-z0-9_-])'.preg_quote((string) $word, '/').'(?![A-Za-z0-9_-])/iu',
-                fn (array $m) => ctype_upper(substr($m[0], 0, 1)) ? ucfirst($plain) : $plain, $out);
+                fn (array $m) => ctype_upper(substr($m[0], 0, 1)) ? self::capital($plain) : $plain, $out);
         }
-        // A sentence that now starts with "the ... form" starts with a capital letter.
-        $out = (string) preg_replace_callback('/(^|[.?!]\s+)(the )/u', fn (array $m) => $m[1].'The ', $out);
         if ($out !== $raw) {
             Log::info('flows.refusal.words', ['original' => $raw]);
         }
@@ -77,6 +85,16 @@ class FlowRefusal extends \RuntimeException
             $name = '';
         }
 
-        return $name !== '' ? 'the '.mb_strtolower($name).' form' : 'this form';
+        if ($name === '') {
+            return __('this form');
+        }
+
+        // Only English writes the name of a form in small letters inside a sentence for certain.
+        return __('the :form form', ['form' => str_starts_with(app()->getLocale(), 'en') ? mb_strtolower($name) : $name]);
+    }
+
+    private static function capital(string $text): string
+    {
+        return mb_strtoupper(mb_substr($text, 0, 1)).mb_substr($text, 1);
     }
 }

@@ -10,6 +10,7 @@ use App\Services\Mesh\LinkedShareWire;
 use App\Services\Mesh\Probes\SharedItemsProbe;
 use App\Services\Mesh\TwoNodeCheck;
 use App\Services\Mesh\TwoNodeProbe;
+use App\Support\StoredText;
 use Illuminate\Http\Client\Request as OutgoingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -193,6 +194,14 @@ class SharedItemsProbeTest extends TestCase
         $this->assertSame(1, DB::table('peer_links')->where('status', 'active')->count());
     }
 
+    /** The detail is stored, so a probe gives it as a StoredText. Here it is read as a person reads it. */
+    private function read(array $out): array
+    {
+        self::assertStringContainsString("\x1e", $out['detail'], 'The detail is made with StoredText::of().');
+
+        return ['detail' => StoredText::read($out['detail'])] + $out;
+    }
+
     public function test_the_probe_is_the_class_the_two_node_check_names(): void
     {
         $this->assertSame(SharedItemsProbe::class, TwoNodeCheck::PROBES['granted_read']);
@@ -207,7 +216,7 @@ class SharedItemsProbeTest extends TestCase
         $own = $this->ownNote($owner);
         $this->answerAs($oak, false);
 
-        $out = app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner);
+        $out = $this->read(app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner));
 
         $this->assertTrue($out['ok'], $out['detail']);
         $this->assertTrue(empty($out['skipped']));
@@ -228,7 +237,7 @@ class SharedItemsProbeTest extends TestCase
         $own = $this->ownNote($owner);
         $this->answerAs($pine, true);
 
-        $out = app(SharedItemsProbe::class)->probe($this->peerRow($pine), $owner);
+        $out = $this->read(app(SharedItemsProbe::class)->probe($this->peerRow($pine), $owner));
 
         $this->assertFalse($out['ok']);
         $this->assertTrue(empty($out['skipped']));
@@ -246,10 +255,10 @@ class SharedItemsProbeTest extends TestCase
         $own = $this->ownNote($owner);
         $this->answerAs($oak, false, $pine);
 
-        $out = app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner);
+        $out = $this->read(app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner));
 
         $this->assertFalse($out['ok']);
-        $this->assertStringContainsString('the signature does not match the key this node holds.', $out['detail']);
+        $this->assertStringContainsString('The answer of the other node did not pass the check. The signature does not match the key this node holds.', $out['detail']);
         $this->assertNoTestRowLeft($own);
     }
 
@@ -260,14 +269,14 @@ class SharedItemsProbeTest extends TestCase
         $this->answerAs($oak, false);
 
         // No link of the owner to that node.
-        $out = app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner);
+        $out = $this->read(app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner));
         $this->assertTrue($out['skipped'] ?? false);
         $this->assertFalse($out['ok']);
         $this->assertStringContainsString('No active link of yours to that node allows shared data.', $out['detail']);
 
         // A link that does not carry data is not a link to check either.
         $this->linkTo($owner, $oak, ['calendar']);
-        $out = app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner);
+        $out = $this->read(app(SharedItemsProbe::class)->probe($this->peerRow($oak), $owner));
         $this->assertTrue($out['skipped'] ?? false);
 
         // Nothing was made and nothing was sent.
