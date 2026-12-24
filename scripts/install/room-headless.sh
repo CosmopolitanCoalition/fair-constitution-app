@@ -700,7 +700,7 @@ $(fill "$1")"
 # USB drives, Bluetooth and the headset buttons of the box, for this account (W-0741, W-0730). It says
 # what it did, and what it could not do. The voice works without them.
 if [ -r "$APP_DIR/scripts/install/box-devices.sh" ]; then
-  as_root sh "$APP_DIR/scripts/install/box-devices.sh" --user "$USER_NAME" \
+  as_root env BOXDEV_INSTALL_PACKAGES="$INSTALL_PACKAGES" sh "$APP_DIR/scripts/install/box-devices.sh" --user "$USER_NAME" \
     || not_done "$(txt S0_1_kiosk_box_devices "USB drives, Bluetooth or the headset buttons are not ready. The lines above say why.")"
 fi
 voice_ok=0; device_ok=0

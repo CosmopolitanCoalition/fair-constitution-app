@@ -349,12 +349,12 @@ class SpokenFlowsTest extends TestCase
         // The list, then a pick by number. A wrong number is asked again.
         $list = $this->on('What can I practice?', null, 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
-        $this->assertStringContainsString('14: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
+        $this->assertStringContainsString('15: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
         $again = $this->on((string) (count($flows) + 1), null, 'option'); // a number past the last guide
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
-        $started = $this->on('fourteen', 'floor'); // add-person, back-up-box, board-election, the two board meeting guides (W-0892), box-certificates (wave Q) and budget-act come before it
+        $started = $this->on('fifteen', 'floor'); // add-person, back-up-box, bluetooth-speaker (lane display), board-election, the two board meeting guides (W-0892), box-certificates (wave Q) and budget-act come before it
         $this->assertSame('chamber-vote', $started['flow']);
         $this->assertSame('practice', $this->flowRun('chamber-vote')->mode);
     }
@@ -992,7 +992,7 @@ class SpokenFlowsTest extends TestCase
             $ends[$id] = array_values(array_unique(array_map(fn ($w) => $w['end'] === 'finished' ? 'finishes' : 'stops at '.$w['at'], $walks)));
         }
         $this->assertSame([
-            'add-task' => ['finishes'], 'advocate-first-case' => ['finishes'], 'become-resident' => ['finishes'], 'board-chair-vote' => ['finishes'],
+            'add-task' => ['finishes'], 'advocate-first-case' => ['finishes'], 'become-resident' => ['finishes'], 'bluetooth-speaker' => ['finishes'], 'board-chair-vote' => ['finishes'],
             'certify-election' => ['finishes'], 'chamber-vote' => ['finishes'], 'committee-meeting' => ['finishes'], 'court-hearing' => ['finishes'],
             'executive-order' => ['finishes'], 'propose-bill' => ['finishes'], 'ranked-ballot' => ['finishes'],
             'sign-petition' => ['finishes'], 'speaker-session' => ['finishes'], 'stand-for-office' => ['finishes'], 'start-organization' => ['finishes'],

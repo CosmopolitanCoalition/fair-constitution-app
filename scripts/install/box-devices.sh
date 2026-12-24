@@ -120,7 +120,7 @@ if [ -z "$stage" ]; then
     && apt-cache show pi-bluetooth >/dev/null 2>&1; then need="$need pi-bluetooth"; fi
   need="${need# }"
   if [ -n "$need" ]; then
-    if [ "$(setting INSTALL_PACKAGES)" != no ] && command -v apt-get >/dev/null 2>&1; then
+    if [ "${BOXDEV_INSTALL_PACKAGES:-$(setting INSTALL_PACKAGES)}" != no ] && command -v apt-get >/dev/null 2>&1; then
       say "$(txt S0_1_boxdev_installing "Installing: {PACKAGES}" '{PACKAGES}' "$need")"
       wait_s="${BOXDEV_APT_LOCK_SECONDS:-300}"
       # shellcheck disable=SC2086

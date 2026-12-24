@@ -117,7 +117,7 @@ class BoxTools
         if ($drives === []) {
             return self::say(__('No USB drive is plugged in.'));
         }
-        $names = implode(', ', array_map([BoxDevices::class, 'driveName'], $drives));
+        $names = implode(', ', array_map(fn ($d) => BoxDevices::driveName($d), $drives));
         if ($action === 'list') {
             return self::say(trans_choice('{1} One USB drive is plugged in: :names.|[2,*] :count USB drives are plugged in: :names.', count($drives), ['count' => count($drives), 'names' => $names]), ['drives' => $drives]);
         }

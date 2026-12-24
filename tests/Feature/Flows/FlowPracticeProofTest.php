@@ -200,7 +200,7 @@ class FlowPracticeProofTest extends TestCase
         $this->assertSame([], $prover->guard());
         // Every flow file is walked by one test: the flows below here, the home flows by FlowHomeTest
         // (their tables come from migrations this fixture does not run). A flow with no practice mode has no walk.
-        $walked = ['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'certify-election', 'chamber-vote', 'committee-meeting', 'court-hearing', 'executive-order', 'propose-bill', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization'];
+        $walked = ['add-task', 'advocate-first-case', 'become-resident', 'bluetooth-speaker', 'board-chair-vote', 'certify-election', 'chamber-vote', 'committee-meeting', 'court-hearing', 'executive-order', 'propose-bill', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization'];
         // Work row W-1028: every flow file has a practice mode. The first start and the meeting-transcript
         // guide are walked by TourGateFlowsTest (the first start shows its screens as samples and the node
         // makes no answer real in practice; the caption table comes from a migration this fixture does not run).
@@ -224,7 +224,7 @@ class FlowPracticeProofTest extends TestCase
 
         // Every act and every scripted move of every flow ran (the walker says so when one did not), in each walk it is on.
         $acts = array_values(array_filter($lines, fn ($l) => $l['kind'] === 'act'));
-        $this->assertCount(46, $acts); // W-0894 1 (the founder names a helper), W-0889 1 (the Speaker recognizes a hand), W-0891 1 (the judge calls a person to the stand), W-0885 3 (the registration, the case for the client and the brief of the advocate), W-0878 1 (the amendment of the bill), W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
+        $this->assertCount(48, $acts); // lane display 2 (a speaker and a headset are paired), W-0894 1 (the founder names a helper), W-0889 1 (the Speaker recognizes a hand), W-0891 1 (the judge calls a person to the stand), W-0885 3 (the registration, the case for the client and the brief of the advocate), W-0878 1 (the amendment of the bill), W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
         $this->assertContains('accepted, 10 scripted moves', array_column($acts, 'note')); // the nine sample ballots and the count
         $this->assertSame($before, $this->everything(), 'A proof walk leaves no row.');
         $this->assertSame($head, $this->chainHead(), 'A proof walk leaves no audit entry.');
