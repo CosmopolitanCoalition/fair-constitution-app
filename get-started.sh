@@ -291,7 +291,7 @@ if [ "$DRY_RUN" = "1" ]; then
   kind="$(choose_install_kind)"
   if [ "$kind" = "light" ]; then
     say "$(txt S0_1_run_computer_gets_light_install "This computer gets the light install. The dry run of it follows. Nothing is changed.")"
-    CGA_INSTALL_MODE=light bash scripts/install/light-install.sh --dry-run || exit $?
+    CGA_MAP_DATA="$MAP_DATA" CGA_INSTALL_MODE=light bash scripts/install/light-install.sh --dry-run || exit $?
     if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
       say "  $(txt S0_1_run_dry_run_would_ask "[dry run] would ask to install the two optional services. See them with:  ./get-started.sh --print-host-units")"
     fi
