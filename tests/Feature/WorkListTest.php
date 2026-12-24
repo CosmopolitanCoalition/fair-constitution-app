@@ -329,6 +329,20 @@ class WorkListTest extends TestCase
         $this->assertSame(['P-1'], array_column($this->actingAs($ben)->getJson('/workspace/api/tasks?assignee=me')->json('data'), 'number'));
     }
 
+    public function test_the_pages_open_for_their_person_and_a_list_of_another_person_is_not_found(): void
+    {
+        $this->withoutVite();
+        $ann = $this->person('ann-pages@example.test');
+        $bo = $this->person('bo-pages@example.test');
+        $list = $this->actingAs($ann)->postJson('/workspace/api/projects', ['name' => 'Garden', 'number_prefix' => 'G-'])->assertCreated()->json('data.id');
+        $page = fn (string $address, string $component) => $this->get($address)->assertOk()->assertInertia(fn ($p) => $p->component($component));
+        $page('/workspace/tasks/lists', 'Personal/TaskLists')->assertInertia(fn ($p) => $p->where('owners', []));
+        $page('/workspace/tasks/import', 'Personal/WorkListImport');
+        $page("/workspace/tasks/lists/$list", 'Personal/WorkList')->assertInertia(fn ($p) => $p->where('listId', $list));
+        $this->get('/workspace/tasks/lists/no-list')->assertNotFound();
+        $this->actingAs($bo)->get("/workspace/tasks/lists/$list")->assertNotFound();
+    }
+
     public function test_a_plain_list_gets_numbers_its_own_statuses_and_sections(): void
     {
         $ann = $this->person('ann@example.test');
