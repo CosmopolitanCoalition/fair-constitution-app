@@ -431,11 +431,12 @@ export function peerState(status) {
     return { key: 'c_frame.box_link_' + (known ? status : 'unknown'), icon: s.icon, tone: s.tone };
 }
 
-/* The schedule words the box reads ('hourly', 'daily', 'dailyAt 02:40', or cron words) as a key and
+/* The schedule words the box reads ('hourly', 'daily', 'dailyAt 02:40', 'six_hours', 'weekly', 'monthly', or cron words) as a key and
  * its named arguments (c_frame.box_backup_*). */
 export function backupWhen(v) {
     if (v === 'hourly') return ['c_frame.box_backup_hourly', {}];
     if (v === 'daily') return ['c_frame.box_backup_daily', {}];
+    if (['six_hours', 'weekly', 'monthly'].includes(v)) return ['c_frame.box_backup_' + v, {}];
     const at = /^dailyAt (\d{1,2}:\d{2})$/.exec(String(v));
     if (at) return ['c_frame.box_backup_daily_at', { time: at[1] }];
     return ['c_frame.box_backup_cron', { cron: String(v) }];

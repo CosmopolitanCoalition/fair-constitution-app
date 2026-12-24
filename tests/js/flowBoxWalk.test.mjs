@@ -107,7 +107,7 @@ function rawKeys(text) {
 /** The answers that put every step of a flow on the path: each branch once. */
 const ALL = {
     'add-person': { invite: { status: 'accepted' } },
-    'back-up-box': { second: { value: 'now' }, make: { status: 'accepted' }, verify: { status: 'accepted' } },
+    'back-up-box': { second: { value: 'now' }, often: { value: 'weekly' }, plan: { status: 'accepted' }, make: { status: 'accepted' }, verify: { status: 'accepted' } },
     'join-mesh': { allow: { status: 'accepted' }, side: { value: 'ask' }, digits: { id: 'req-1' }, match: { value: 'same' } },
     'leave-mesh': { box: { box: 'Sample box' }, end: { status: 'refused' } },
     'connect-account': { which: { value: 'microsoft' }, test: { status: 'accepted' } },

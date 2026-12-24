@@ -128,7 +128,7 @@ class FilesRestoreCheck
         $opened = "$into/.opened";
         $this->store->remove($opened);
         $zip = new \ZipArchive;
-        $open = is_file("$dir/".$this->folder->stored("$base.zip")) && $zip->open($this->folder->clear($dir, "$base.zip", $opened), \ZipArchive::RDONLY) === true;
+        $open = PlacedFile::parts("$dir/".$this->folder->stored("$base.zip")) !== [] && $zip->open($this->folder->clear($dir, "$base.zip", $opened), \ZipArchive::RDONLY) === true;
         $index = gzopen($this->folder->clear($dir, "$base.index.jsonl.gz", $opened), 'rb');
         if ($index === false) {
             return ['files' => 0, 'bytes' => 0, 'gone' => 0, 'problems' => [__(':base: the index cannot be read.', ['base' => $base])]] + $moved;

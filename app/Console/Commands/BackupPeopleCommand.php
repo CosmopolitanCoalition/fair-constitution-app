@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Backup\BackupPlans;
 use App\Services\Backup\BackupRequests;
 use App\Services\Backup\BackupStore;
 use App\Services\Backup\PeopleBackup;
@@ -55,7 +56,7 @@ class BackupPeopleCommand extends Command
         $requests->finished($event, basename($dir), is_dir($dir) ? app(BackupStore::class)->bytes($dir) : 0, $problems, $asked);
         $code = $this->report($problems);
         if ($code === self::SUCCESS) {
-            $gone = $backup->prune($root, (int) ($this->option('keep') ?: env('BACKUP_PEOPLE_KEEP', 48)));
+            $gone = $backup->prune($root, (int) ($this->option('keep') ?: app(BackupPlans::class)->keepHere('people') ?: config('backup.keep.people', 48)));
             $gone && $this->line("Removed $gone old backups.");
         }
 

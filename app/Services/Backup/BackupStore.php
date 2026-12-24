@@ -115,11 +115,12 @@ class BackupStore
         $n = 0;
         foreach ($files as $path => $want) {
             $n++;
-            if (! $this->safePath($path) || ! is_file("$dir/$path")) {
+            // A file at a second place can be stored in parts (PlacedFile).
+            if (! $this->safePath($path) || PlacedFile::parts("$dir/$path") === []) {
                 $bad[] = __(':path: file is missing.', ['path' => $path]);
-            } elseif (! hash_equals($want['sha256'], (string) hash_file('sha256', "$dir/$path"))) {
+            } elseif (! hash_equals($want['sha256'], PlacedFile::sha256("$dir/$path"))) {
                 $bad[] = __(':path: file does not match its hash.', ['path' => $path]);
-            } elseif (isset($want['bytes']) && filesize("$dir/$path") !== $want['bytes']) {
+            } elseif (isset($want['bytes']) && PlacedFile::size("$dir/$path") !== $want['bytes']) {
                 $bad[] = __(':path: file size does not match the manifest.', ['path' => $path]);
             }
             $progress && $progress($path, $n, count($files));
@@ -138,8 +139,7 @@ class BackupStore
         clearstatcache();
         $sum = (int) @filesize("$dir/manifest.json");
         foreach ($this->files($dir) ?? [] as $path => $info) {
-            $onDisk = is_file("$dir/$path") ? @filesize("$dir/$path") : false;
-            $sum += $onDisk !== false ? (int) $onDisk : (int) ($info['bytes'] ?? 0);
+            $sum += PlacedFile::parts("$dir/$path") !== [] ? PlacedFile::size("$dir/$path") : (int) ($info['bytes'] ?? 0);
         }
 
         return $sum;

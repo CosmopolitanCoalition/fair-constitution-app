@@ -16,6 +16,8 @@ use App\Services\Flows\Practice\Rehearsal;
  *                 right, so the launch card says why a person who is not the owner cannot start one.
  *   backup.make   starts a backup now (BackupRequests::make, the call of the admin action
  *                 "Run a backup now"). It runs on the queue and returns at once.
+ *   backup.plan   sets how often the whole database is copied (BackupRequests::plan, the call of the
+ *                 Save the plan button of the Backups page and of the bkp_act tool).
  *   backup.check  starts a check of the newest backups (BackupRequests::check, the call of the
  *                 Check now button of the Backups page).
  *
@@ -38,8 +40,18 @@ final class BackupGuide
         return match ($id) {
             'backup.state' => $this->state($holder),
             'backup.make' => $this->made($this->requests->make(BoxOwner::is($holder)), __('A backup has started. It takes a few minutes. The box checks it when it is done.')),
+            'backup.plan' => $this->plan($holder, (string) ($payload['every'] ?? '')),
             'backup.check' => $this->made($this->requests->check(BoxOwner::is($holder)), __('A check of the newest backups has started. The result shows in a few minutes.')),
         };
+    }
+
+    private function plan(FlowHolder $holder, string $every): array
+    {
+        if (! in_array($every, ['daily', 'weekly', 'monthly'], true)) {
+            return ['status' => 'refused', 'reason' => __('Choose how often first.')];
+        }
+
+        return $this->made($this->requests->plan(BoxOwner::is($holder), 'database', ['enabled' => true, 'every' => $every, 'hour' => 3, 'weekday' => 0], $holder->userId()), __('The plan is saved.'));
     }
 
     private function state(FlowHolder $holder): array
@@ -108,6 +120,10 @@ final class BackupGuide
             $made = is_string($k['last_backup']['made_at'] ?? null) ? substr($k['last_backup']['made_at'], 0, 10) : null;
             $check = $k['last_check']['status'] ?? null;
             $lines[] = ($made ? __(':backup is from :date.', ['backup' => \Illuminate\Support\Str::ucfirst($what), 'date' => $made]) : __(':backup exists.', ['backup' => \Illuminate\Support\Str::ucfirst($what)])).($check === 'done' ? ' '.__('Its last check passed.') : ($check === 'failed' ? ' '.__('Its last check failed.') : ''));
+        }
+        $lines[] = ($s['plans']['kinds'][3]['enabled'] ?? false) ? __('The whole database is copied on a plan too.') : __('The whole database is not copied by itself.');
+        if (($s['target']['kind'] ?? null) === 'drive' && app(\App\Services\Backup\BackupDelivery::class)->readable() === null) {
+            $lines[] = app(\App\Services\Backup\BackupDrive::class)->why((string) $s['target']['destination']);
         }
         $lines[] = $s['target_set'] ? __('A copy also goes to a second place.') : __('No second place is set. The backups stay on this box only.');
         if (Rehearsal::open()) {

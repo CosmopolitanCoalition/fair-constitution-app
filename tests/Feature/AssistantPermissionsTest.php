@@ -71,6 +71,8 @@ class AssistantPermissionsTest extends TestCase
         'flw_guide',
         // Work row W-0920.
         'bkp_status',
+        // Rows W-0511, W-0513: a backup, its plan and a restore test, after the approval card.
+        'bkp_act',
         // Lane follower-counts.
         'flc_followers',
     ];

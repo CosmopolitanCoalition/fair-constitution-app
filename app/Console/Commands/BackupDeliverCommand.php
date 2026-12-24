@@ -38,12 +38,16 @@ class BackupDeliverCommand extends Command
                 'no_backup' => "$kind: no backup yet.",
                 'current' => "$kind: {$r['backup']} is already at the target.",
                 'done' => $checkOnly ? "$kind: {$r['backup']} passed its check." : "$kind: {$r['backup']} sent.",
+                'absent' => "$kind: not sent. ".$r['detail'],
                 'failed' => "$kind: {$r['backup']} failed. ".($r['detail'] ?? implode(' ', $r['problems'] ?? [])),
                 default => "$kind: {$r['status']}.",
             };
-            $r['status'] === 'failed' ? $this->error($line) : $this->line($line);
-            $failed = $failed || $r['status'] === 'failed';
+            in_array($r['status'], ['failed', 'absent'], true) ? $this->error($line) : $this->line($line);
+            $failed = $failed || in_array($r['status'], ['failed', 'absent'], true);
         }
+
+        // The record of the backups stays for a year. The deliveries stay: the names of the copies on another computer come from them.
+        rescue(fn () => \Illuminate\Support\Facades\DB::table('backup_events')->where('action', '!=', 'deliver')->where('started_at', '<', now()->subDays(400))->delete(), null, false);
 
         return $failed ? self::FAILURE : self::SUCCESS;
     }

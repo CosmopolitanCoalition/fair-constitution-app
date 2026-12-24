@@ -80,8 +80,8 @@ class BackupAlerts
     }
 
     /**
-     * The scheduled check: a kind whose newest backup is older than its limit raises one signal for
-     * that backup. Returns the kinds that were reported.
+     * The scheduled check: a kind whose newest backup, or newest copy at the second place, is older
+     * than its limit raises one signal, and so does a late restore test. Returns what was reported.
      *
      * @return list<string>
      */
@@ -98,12 +98,32 @@ class BackupAlerts
             if ($made === null && (! in_array($kind, ['people', 'database'], true) || ! $this->runningLongerThan($hours))) {
                 continue;
             }
+            // A plan the owner set a short time ago has not had its first run yet. The copy before it can be older than the new plan allows.
+            if (app(BackupPlans::class)->since($kind)?->gt(now()->subHours($hours))) {
+                continue;
+            }
             $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind]);
             $body = fn () => $made === null
                 ? __('There is no :what yet. A backup should have run by now. Open the Backups page to run one.', ['what' => \App\Support\Words::word(self::KIND_BARE[$kind])])
                 : __(':What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.', ['What' => ucfirst($what()), 'when' => $made->utc()->format('Y-m-d H:i')]);
             if ($this->raise('backup:missed:'.$kind.':'.($made?->format('YmdHis') ?? 'none'), fn () => __('A backup did not run'), $body) !== null) {
                 $reported[] = $kind;
+            }
+        }
+        // W-0511: a copy at the second place that is older than the plan allows. It has a second hour more than the backup itself.
+        foreach ($this->lateCopies() as $kind => $at) {
+            $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind]);
+            if ($this->raise('backup:missed:copy:'.$kind.':'.$at->format('YmdHis'), fn () => __('A backup copy is old'),
+                fn () => __('The second place has no newer copy of :what since :when UTC. Open the Backups page to see why.', ['what' => $what(), 'when' => $at->utc()->format('Y-m-d H:i')])) !== null) {
+                $reported[] = "copy:$kind";
+            }
+        }
+        // The monthly restore test of the messages, the files and the people is late.
+        foreach (array_diff(app(RestoreDrill::class)->late(), ['database']) as $kind) {
+            $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind]);
+            if ($this->raise('backup:missed:restore:'.$kind.':'.now()->format('Ym'), fn () => __('A restore test did not run'),
+                fn () => __('No restore test of :what passed in the last :days days. Open the Backups page to see the last one.', ['what' => $what(), 'days' => app(DatabasePlan::class)->testDays()])) !== null) {
+                $reported[] = "restore:$kind";
             }
         }
         // W-0513: the monthly restore test of the whole-database backup is late.
@@ -119,12 +139,45 @@ class BackupAlerts
     /** @return array<string, int> the hours each kind may be old before it counts as missed */
     public function limits(): array
     {
-        $limits = array_map('intval', (array) config('backup.missed_hours', ['people' => 3, 'matrix' => 3, 'files' => 26, 'database' => 192]));
-        if (! app(DatabasePlan::class)->weekly()) {
-            unset($limits['database']);
+        // The plan the owner set on the Backups page decides. Without one, the hours are those of config/backup.php.
+        $plans = app(BackupPlans::class);
+
+        return array_filter(array_combine(BackupPlans::KINDS, array_map(fn ($kind) => $plans->limit($kind), BackupPlans::KINDS)), fn ($hours) => $hours !== null);
+    }
+
+    /**
+     * The kinds whose newest copy at the second place is older than their limit, with its time. A kind
+     * that was never sent counts from the time the place was chosen.
+     *
+     * @return array<string, Carbon>
+     */
+    public function lateCopies(): array
+    {
+        $delivery = app(BackupDelivery::class);
+        $target = $delivery->target();
+        // A drive the owner let go for a while, or that is not there, has its own words (driveAbsent).
+        if ($target === null || ($target->kind === 'drive' && $delivery->readable() === null)) {
+            return [];
+        }
+        $late = [];
+        foreach ($this->limits() as $kind => $hours) {
+            if ($this->store->newest($kind) === null) {
+                continue;
+            }
+            $last = \Illuminate\Support\Facades\DB::table('backup_events')->where(['action' => 'deliver', 'kind' => $kind, 'target_id' => $target->id, 'status' => 'done'])->max('finished_at');
+            $at = Carbon::parse($last ?? $target->created_at);
+            if ($at->lt(now()->subHours($hours + 2))) {
+                $late[$kind] = $at;
+            }
         }
 
-        return $limits;
+        return $late;
+    }
+
+    /** The chosen drive is not attached: one signal a day while it is away. */
+    public function driveAbsent(string $why): ?string
+    {
+        return $this->raise('backup:drive-absent:'.now()->format('Ymd'), fn () => __('The backup drive is not there'), fn () => $why);
     }
 
     /** The time the newest backup of a kind was made: the manifest's time, else the folder name. */

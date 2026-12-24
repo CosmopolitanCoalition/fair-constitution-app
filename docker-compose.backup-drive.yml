@@ -1,0 +1,16 @@
+# The backup drive in the containers that write backups (W-0511, W-0513).
+#
+# scripts/ops/backup_drive.py adds this file to COMPOSE_FILE in .env. On a Linux box the program
+# mounts the chosen drive by its unique id and shows ONE folder of it at /var/lib/statecraft-backup/box.
+# The containers see that folder and nothing else of the drive. "rslave" lets a drive that is
+# plugged in later show up without a restart. Not for Docker Desktop (Windows, macOS).
+services:
+  app:
+    volumes:
+      - /var/lib/statecraft-backup:/backup-drive:rslave
+  horizon:
+    volumes:
+      - /var/lib/statecraft-backup:/backup-drive:rslave
+  scheduler:
+    volumes:
+      - /var/lib/statecraft-backup:/backup-drive:rslave

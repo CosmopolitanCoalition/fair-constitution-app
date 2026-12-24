@@ -23,6 +23,16 @@ Health of this box and outside accounts.
 - Words that start it: "Did the backup run", "Did the backups run", "Backup status", "How are the backups", "When was the last backup", "Is the backup done".
 - State: Built.
 
+### Backups: run, plan and test (`bkp_act`)
+
+- What it does: Start a backup now, set how often a kind of backup runs, test that the newest backup can be restored, or let the backup drive go so it can be unplugged. A card shows the act first, and it runs only after you approve it.
+- Reads: The plan of the backups and the place they go to.
+- Writes: The plan of a backup, or the start of one backup or one restore test, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Back up the whole database", "Back up the database", "Back up the messages", "Back up the files", "Copy the whole database", "Turn off the database backup", "Stop the database backup", "Test the backup", "Test the backups", "Test the restore", "Test a restore", "Run a restore test", "Unplug the backup drive", "Get the backup drive ready to unplug", "Let the backup drive go", "Use the backup drive again".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

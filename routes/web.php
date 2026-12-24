@@ -1437,6 +1437,10 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::post('/backups/check', [\App\Http\Controllers\Node\BackupsController::class, 'check'])->middleware('throttle:6,1,jv-node-backups-check')->name('node.backups.check');
     // Lane P1: Back up now (BackupRequests::make, the call of the back-up-box guide and the admin action).
     Route::post('/backups/make', [\App\Http\Controllers\Node\BackupsController::class, 'make'])->middleware('throttle:6,1,jv-node-backups-make')->name('node.backups.make');
+    // W-0511, W-0513: how often each kind runs and how long copies stay, a restore test now, and letting the drive go before it is unplugged.
+    Route::post('/backups/plan', [\App\Http\Controllers\Node\BackupsController::class, 'plan'])->middleware('throttle:30,1,jv-node-backups-plan')->name('node.backups.plan');
+    Route::post('/backups/test', [\App\Http\Controllers\Node\BackupsController::class, 'test'])->middleware('throttle:6,1,jv-node-backups-test')->name('node.backups.test');
+    Route::post('/backups/drive/rest', [\App\Http\Controllers\Node\BackupsController::class, 'rest'])->middleware('throttle:20,1,jv-node-backups-rest')->name('node.backups.drive.rest');
     Route::get('/data', [$n, 'data'])->name('node.data');
     Route::get('/sharing', [$n, 'sharing'])->name('node.sharing');
     Route::get('/bundles', [$n, 'bundles'])->name('node.bundles');

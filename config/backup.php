@@ -22,6 +22,7 @@ return [
     // Backups kept per kind. Older ones are removed after a good new one. The messages backup runs
     // each hour. Empty: 48 of them, or fewer when they would take more than a twentieth of the free disk.
     'keep' => [
+        'people' => (int) env('BACKUP_PEOPLE_KEEP', 48),
         'matrix' => env('BACKUP_MATRIX_KEEP'),
         'files' => (int) env('BACKUP_FILES_KEEP', 7),
         'database' => (int) env('BACKUP_DATABASE_KEEP', 2),
@@ -49,12 +50,14 @@ return [
 
     // Tier 2, the whole database (backup:database). The operator starts it.
     'database' => [
-        // W-0513: how the whole database is copied on a schedule. Empty: not at all. "weekly-dump": a
+        // W-0513: how the whole database is copied on a schedule, until the owner sets a plan on the
+        // Backups page (App\Services\Backup\BackupPlans). Empty: not at all. "weekly-dump": a
         // dump each week, sent to the backup target, a full restore test each month, and an alert when
         // one of them is late. The other methods of the trial (scripts/ops/backup_trial.sh) need a
         // change of the database server, so no value here starts them.
         'plan' => env('BACKUP_DATABASE_PLAN'),
-        // Days after which a restore test counts as late.
+        // A full restore test runs each month (App\Services\Backup\RestoreDrill). Days after which it
+        // counts as late.
         'test_days' => (int) env('BACKUP_DATABASE_TEST_DAYS', 35),
         // A table is simulation scale when the catalog estimates this many rows or more, or when it
         // is larger than `mass_bytes`. Such a table is written with the rows of real people only when
@@ -67,6 +70,16 @@ return [
         // auto: pg_dump when the program is present, else rows streamed through PHP. Or: pg_dump | php.
         'method' => env('BACKUP_DATABASE_METHOD', 'auto'),
     ],
+
+    // W-0511, W-0513: an attached drive as the second place. `dir` is where the drive program of the
+    // machine (scripts/ops/backup_drive.py) shows its state and the one backup folder of the drive.
+    // `wish` is the file the app writes the choice of the owner to. The drive itself is never in the container.
+    'drive' => [
+        'dir' => env('BACKUP_DRIVE_VIEW', '/backup-drive'),
+        'wish' => env('BACKUP_DRIVE_WISH') ?: storage_path('app/backup-drive/wish.json'),
+    ],
+    // The largest file the second place takes. Empty: worked out from the format of its disk.
+    'place_max_file_bytes' => env('BACKUP_PLACE_MAX_FILE_BYTES'),
 
     // Lane sec-rest (W-0660): the key that seals each backup of every kind. Empty: the APP_KEY of this box.
     // Keep a copy of this key (or of APP_KEY) apart from the backups: a restore needs it.

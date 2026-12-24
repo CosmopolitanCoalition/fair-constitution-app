@@ -16,6 +16,8 @@ class BackupStatus
         private readonly BackupStore $store,
         private readonly BackupDelivery $delivery,
         private readonly PeopleBackup $people,
+        private readonly BackupPlans $plans,
+        private readonly BackupDrive $drive,
     ) {}
 
     /**
@@ -47,7 +49,7 @@ class BackupStatus
         $shown = null;
         if ($target && $manage) {
             $o = $this->delivery->options($target);
-            $shown = ['kind' => $target->kind, 'destination' => $target->destination, 'port' => $o['port'] ?? null, 'endpoint' => $o['endpoint'] ?? null,
+            $shown = ['kind' => $target->kind, 'destination' => $target->destination, 'label' => $o['label'] ?? null, 'folder' => $o['folder'] ?? null, 'port' => $o['port'] ?? null, 'endpoint' => $o['endpoint'] ?? null,
                 'region' => $o['region'] ?? null, 'prefix' => $o['prefix'] ?? null, 'has_secret' => (bool) $target->secret_id];
         }
 
@@ -62,7 +64,40 @@ class BackupStatus
         }
 
         return ['ready' => $ready, 'can_manage' => $manage, 'target_set' => (bool) $target, 'target' => $shown, 'kinds' => $kinds, 'database' => $database,
-            'make' => $this->make($ready, $manage, $kinds[0] ?? null)];
+            'make' => $this->make($ready, $manage, $kinds[0] ?? null),
+            'plans' => ['ready' => $this->plans->ready(), 'kinds' => array_map(fn (string $kind) => $this->plan($kind, $ready, $manage), BackupPlans::KINDS)],
+            'drive' => $manage ? $this->drive->state() + ['resting' => $this->drive->resting()] : null];
+    }
+
+    /**
+     * The plan of one kind, the run that is on the way, and the last restore test (W-0511, W-0513).
+     *
+     * @return array<string, mixed>
+     */
+    private function plan(string $kind, bool $ready, bool $manage): array
+    {
+        $p = $this->plans->get($kind);
+        $run = $ready ? $this->last('make', $kind) : null;
+        $test = $ready ? $this->last('restore', $kind) : null;
+        $target = $this->delivery->target();
+
+        return ['kind' => $kind, 'enabled' => $p['enabled'], 'every' => $p['every'], 'hour' => $p['hour'], 'weekday' => $p['weekday'], 'timezone' => $p['timezone'],
+            'keep' => $p['keep'], 'keep_days' => $p['keep_days'] ?? ($target?->kind === 'drive' ? BackupPlans::DRIVE_DAYS : 0),
+            'next' => $this->plans->nextTime($p)?->toIso8601String(), 'has_backup' => $this->store->newest($kind) !== null,
+            'run' => $run ? ['status' => (string) $run->status, 'at' => $this->iso($run->finished_at ?? $run->started_at), 'detail' => $manage ? $run->detail : null,
+                'progress' => $kind === 'database' && $run->status === 'running' ? $this->progress() : null] : null,
+            'test' => $test ? ['status' => (string) $test->status, 'at' => $this->iso($test->finished_at ?? $test->started_at), 'detail' => $manage ? $test->detail : null] : null,
+            'test_waits' => $p['test_asked']];
+    }
+
+    /** Tables written so far by the whole-database backup that runs now. @return array{done: int, total: int}|null */
+    private function progress(): ?array
+    {
+        $dirs = $this->store->folders('database');
+        $state = $dirs ? $this->store->readProgress((string) end($dirs)) : [];
+        $total = count(array_filter((array) ($state['plan']['tables'] ?? []), fn ($t) => ($t['mode'] ?? '') !== 'left_out'));
+
+        return $total > 0 ? ['done' => count((array) ($state['tables'] ?? [])), 'total' => $total] : null;
     }
 
     /**

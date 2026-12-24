@@ -520,6 +520,8 @@ class AssistantService
             'wch_watches' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
+            // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
+            'bkp_act' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -799,6 +801,10 @@ class AssistantService
         // Work row W-0915: a name is resolved to the contact and its address or number, so the card says where it goes.
         if (in_array($toolId, CommsTools::TOOLS, true)) {
             $args = app(CommsTools::class)->prepared($userId, $toolId, $args);
+        }
+        // Rows W-0511, W-0513: the card names the act, the kind of backup and how often.
+        if ($toolId === \App\Services\Backup\SpokenBackups::TOOL) {
+            $args = \App\Services\Backup\SpokenBackups::prepared($args);
         }
         // W-0598: a form that takes the item in front gets its id when the call left it out. The card then names that item.
         if ($toolId === 'frm_file_form') {
@@ -1122,6 +1128,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ptl_schedule' => ['platform' => ['type' => 'string', 'description' => 'The platform of the post, for example Mastodon or YouTube'], 'time' => ['type' => 'string', 'description' => 'When to publish, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'post' => ['type' => 'string', 'description' => 'A few words of the text of the post. Needed only when there is more than one draft for that platform']],
             // Lane watches (W-0737).
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
+            // Rows W-0511, W-0513.
+            'bkp_act' => ['act' => ['type' => 'string', 'enum' => \App\Services\Backup\SpokenBackups::ACTS, 'description' => 'back_up now, plan how often it runs, test a restore into an empty place, unplug lets the backup drive go, use_drive connects it again'],
+                'what' => ['type' => 'string', 'enum' => \App\Services\Backup\BackupPlans::KINDS, 'description' => 'matrix is the messages, database is the whole database'],
+                'how_often' => ['type' => 'string', 'enum' => [...array_keys(\App\Services\Backup\BackupPlans::EVERY), 'off'], 'description' => 'Only for plan']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
             // Lane network-voice (W-0738).
