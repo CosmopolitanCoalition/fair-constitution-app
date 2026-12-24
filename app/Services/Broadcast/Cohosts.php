@@ -153,7 +153,7 @@ class Cohosts
      */
     private function byAddress(string $address): array
     {
-        $parts = strlen($address) <= 500 ? parse_url(preg_match('#^https?://#i', $address) === 1 ? $address : 'https://'.$address) : false;
+        $parts = strlen($address) <= 500 ? parse_url(str_contains($address, '://') ? $address : 'https://'.$address) : false;
         $host = strtolower((string) ($parts['host'] ?? ''));
         if (! is_array($parts) || $host === '' || ! self::ready()) {
             return [null, ''];
@@ -194,7 +194,7 @@ class Cohosts
 
             return ['error' => 'refused'];
         }
-        if ($state !== 'pass' || ! is_string($said['token'] ?? null) || ! is_string($said['url'] ?? null) || preg_match('#^(wss?|https?)://[^\s]+$#i', $said['url']) !== 1) {
+        if ($state !== 'pass' || ! is_string($said['token'] ?? null) || ! is_string($said['url'] ?? null) || ! in_array(strtolower((string) parse_url($said['url'], PHP_URL_SCHEME)), ['ws', 'wss', 'http', 'https'], true)) {
             return ['error' => 'unavailable'];
         }
 
@@ -334,18 +334,19 @@ class Cohosts
     private static function roomAt(string $address): ?string
     {
         $path = (string) parse_url('https://box'.$address, PHP_URL_PATH);
-        if (preg_match('#^/civic/rooms/([A-Za-z0-9-]{8,36})/?$#', $path, $m) === 1) {
-            $space = ShortLinks::isUuid($m[1]) ? $m[1] : ShortLinks::idFor('room', $m[1]);
+        $parts = explode('/', trim($path, '/'));
+        if (count($parts) === 3 && [$parts[0], $parts[1]] === ['civic', 'rooms']) {
+            $space = ShortLinks::isUuid($parts[2]) ? $parts[2] : ShortLinks::idFor('room', $parts[2]);
 
             return $space === null ? null : MatrixRoom::query()->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->where('entity_id', $space)->whereNull('tombstoned_at')->value('matrix_room_id');
         }
-        if (preg_match('#^/civic/commons/(square|halls)/?$#', $path, $m) === 1) {
+        if (count($parts) === 3 && [$parts[0], $parts[1]] === ['civic', 'commons'] && in_array($parts[2], ['square', 'halls'], true)) {
             parse_str((string) parse_url('https://box'.$address, PHP_URL_QUERY), $query);
             $place = is_string($query['jurisdiction'] ?? null) ? $query['jurisdiction'] : '';
             $id = Str::isUuid($place) ? $place : ($place !== '' ? DB::table('jurisdictions')->where('slug', $place)->value('id') : null);
 
             return $id === null ? null : MatrixRoom::query()->where('entity_type', MatrixRoom::ENTITY_JURISDICTION)->where('entity_id', $id)
-                ->where('space_type', $m[1] === 'square' ? MatrixRoom::SPACE_PUBLIC_SQUARE : MatrixRoom::SPACE_HALLS)->whereNull('tombstoned_at')->value('matrix_room_id');
+                ->where('space_type', $parts[2] === 'square' ? MatrixRoom::SPACE_PUBLIC_SQUARE : MatrixRoom::SPACE_HALLS)->whereNull('tombstoned_at')->value('matrix_room_id');
         }
 
         return null;
