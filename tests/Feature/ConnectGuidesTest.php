@@ -468,8 +468,17 @@ class ConnectGuidesTest extends TestCase
         $this->assertStringContainsString('Riverside Choir', $ask['text']);
         $this->assertStringContainsString('Hill Club', $ask['text']);
         $this->assertNull($say($ann, 'what is the weather'), 'other words are not taken');
-        $this->assertSame($guide($club), $say($ann, 'For the Hill Club, please.')['href'] ?? $say($ann, 'the Hill Club')['href']);
+        $this->assertSame($guide($club), $say($ann, 'For the Hill Club, please.')['href']);
         $this->assertNull($say($ann, 'the Hill Club'), 'the question is answered one time');
+
+        // A part of a name that two organizations have asks again. It is not silent, and it does not guess.
+        DB::table('organizations')->where('id', $third = $this->organization($ann))->update(['name' => 'Hill Band']);
+        $say($ann, 'connect our Mastodon token');
+        $again = $say($ann, 'hill');
+        $this->assertNull($again['href']);
+        $this->assertStringContainsString('Hill Band', $again['text']);
+        $this->assertStringNotContainsString('Riverside', $again['text']);
+        $this->assertSame($guide($third), $say($ann, 'Hill Band')['href']);
 
         // The name in the same sentence, for any service of an organization. A name that is not theirs is not a command.
         $this->assertSame($guide($choir, 'facebook'), $say($ann, 'connect Facebook for Riverside Choir')['href']);

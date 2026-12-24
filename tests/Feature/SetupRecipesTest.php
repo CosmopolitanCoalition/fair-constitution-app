@@ -556,6 +556,16 @@ class SetupRecipesTest extends TestCase
         $this->assertSame($id, $put(['config' => ['host' => 'other.example.test'] + $config, 'secret_id' => $id, 'secret_value' => 'mail-pass-2'])->assertOk()->json('id'));
         $this->assertSame(1, DB::table('user_secrets')->where('credential_type', 'imap')->count());
 
+        // The same user name on a second server is a second mailbox. The first password stays.
+        $sealed = DB::table('user_secrets')->where('id', $id)->value('ciphertext');
+        $new = ['host' => 'second.example.test', 'username' => 'a@example.test'] + $config;
+        $second = $put(['config' => $new, 'secret_value' => 'mail-pass-3'])->assertOk()->json('id');
+        $this->assertNotSame($id, $second);
+        $this->assertSame('a@example.test · second.example.test · IMAP', DB::table('user_secrets')->where('id', $second)->value('name'));
+        $this->assertSame($sealed, DB::table('user_secrets')->where('id', $id)->value('ciphertext'));
+        $this->assertSame($second, $put(['config' => $new, 'secret_value' => 'mail-pass-4'])->assertOk()->json('id'), 'the same mailbox again gets the new password');
+        DB::table('user_secrets')->where('id', $second)->delete();
+
         // The stored password of another person is not changed and not shown.
         $other = (string) Str::uuid();
         DB::table('users')->insert(['id' => $other, 'name' => 'b', 'email' => 'b@example.test', 'password' => Hash::make(Str::random(12)), 'created_at' => now(), 'updated_at' => now()]);

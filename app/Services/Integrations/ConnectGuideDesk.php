@@ -301,7 +301,7 @@ final class ConnectGuideDesk
 
             return ['text' => __('The guide to connect :name for :owner is on your screen.', ['name' => $name, 'owner' => $found[0]['label']]), 'href' => $found[0]['href']];
         }
-        if ($asked === null || ($found === [] && ! $only)) {
+        if ($found === [] && ($asked === null || ! $only)) {
             return null; // the words name no owner this person acts for, so they are for something else
         }
         if ($owners === []) {
@@ -334,7 +334,7 @@ final class ConnectGuideDesk
     /** The owners with this name. A part of a name counts when no owner has the whole name. */
     private static function named(array $owners, string $words): array
     {
-        $words = (string) preg_replace('/^(?:for |the |our |my )+/', '', $words);
+        $words = (string) preg_replace(['/^(?:for |the |our |my )+/', '/ please$/'], '', $words);
         $same = array_values(array_filter($owners, fn ($o) => ConnectGuides::plain($o['label']) === $words));
 
         return $same !== [] || mb_strlen($words) < 3 ? $same

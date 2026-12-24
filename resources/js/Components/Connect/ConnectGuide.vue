@@ -166,7 +166,9 @@ const result = ref(null);
 const test = () => run(async () => {
     result.value = null;
     result.value = await call(guideUrls(props.guide).test, 'POST', testBody(props.guide));
-    if (result.value.ok) { tick('test'); remember(); }
+    // A refused test takes the mark of an older good test away.
+    if (result.value.ok) tick('test'); else ticks.value = ticks.value.filter((x) => x !== 'test');
+    remember();
     if (!isOrg) await reload();
 });
 const notChosen = computed(() => openChoices(props.guide));

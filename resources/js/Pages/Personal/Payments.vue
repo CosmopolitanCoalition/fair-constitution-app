@@ -31,6 +31,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import QrCode from '@/Components/Sharing/QrCode.vue';
+import '../../../css/cga/box-space.css'; // the look of the cards, the facts and the actions of a provider
 
 const props = defineProps({
     holders: Array,

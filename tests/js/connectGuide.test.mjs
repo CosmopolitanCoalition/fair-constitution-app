@@ -235,7 +235,8 @@ test('the person saves the key, copies the address, saves the last value and tes
     globalThis.document = { activeElement: null }; // Vue asks which box has the focus when a typed value changes
     t.after(() => { delete globalThis.document; });
     cg.keepPlace(twoParts(), 'values', ['need', 'provider']);
-    const w = await page(twoParts(), (url) => ({ body: url.endsWith('/check') ? { ok: true, message: 'Accepted. No notice yet.', fix: 'Make a test payment.' } : {} }));
+    let good = true;
+    const w = await page(twoParts(), (url) => ({ body: url.endsWith('/check') ? (good ? { ok: true, message: 'Accepted. No notice yet.', fix: 'Make a test payment.' } : { ok: false, message: 'Refused.', fix: 'Copy the key again.' }) : {} }));
     assert.match(w.m.text(), /Enter the values.*Secret key/);
     assert.ok(!w.m.text().includes('Signing secret'));
     const type = async (words) => { w.m.find((n) => n.tag === 'input')[0].props.onInput?.({ target: { value: words } }); w.m.find((n) => n.tag === 'input')[0].props['onUpdate:modelValue']?.(words); await w.settle(); };
@@ -255,6 +256,11 @@ test('the person saves the key, copies the address, saves the last value and tes
     assert.deepEqual(w.calls.filter((c) => c[0] === 'PUT')[1][2], { owner_type: 'user', owner_id: 'u1', signing: 'made-up-signing' });
     await w.press('Test now');
     assert.match(w.m.text(), /Stripe accepts the key\..*What to do:.*Make a test payment/);
+    assert.ok(cg.keptPlace(w.props.guide).ticks.includes('test'));
+    good = false;
+    await w.press('Test now');
+    assert.match(w.m.text(), /It does not work yet\..*What to do:.*Copy the key again/);
+    assert.ok(!cg.keptPlace(w.props.guide).ticks.includes('test'), 'a refused test is not marked as done');
     assert.deepEqual(w.m.errors, []);
 });
 
@@ -298,6 +304,7 @@ test('the pages around the guide: payments open it, the bot opens its roles, a s
     const pay = read('Pages/Personal/Payments.vue');
     assert.match(pay, /`\/connections\/payments\/\$\{p\.id\}\/setup\?/);
     assert.ok(!/SecretInput|signing: /.test(pay), 'the keys are entered in the guide only');
+    assert.match(pay, /css\/cga\/box-space\.css/, 'the cards of the page keep their look');
     assert.match(section, /a\.connected && a\.service_id === 'discord_bot'.*#discord-roles-\$\{organizationId\}/);
     assert.match(read('Components/Organizations/DiscordRoles.vue'), /foldId = `discord-roles-\$\{props\.organization\.id\}`/);
     assert.match(read('Pages/Personal/Services.vue'), /p\.reach === 'stream' \? 'svc_saved_stream' : p\.reach \? 'cns_svc_saved'/);

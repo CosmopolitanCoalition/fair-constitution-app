@@ -86,7 +86,7 @@ class SetupRecipesController extends Controller
         $row = $row !== null && $access->manages($uid, $row) ? $row : null;
         $value = trim((string) ($d['secret_value'] ?? ''));
         $old = $row === null ? [] : (json_decode((string) ($row->details ?? ''), true) ?: []);
-        $name = $row !== null ? (string) $row->name : self::mailboxName($details['username'], $type['id']);
+        $name = $row !== null ? (string) $row->name : self::freeName($uid, $details, $type['id']);
         if ($value === '') {
             abort_if($row === null || strcasecmp((string) ($old['host'] ?? ''), $details['host']) !== 0, 422, __('Enter the password. A new mail server needs it again.'));
             DB::table('user_secrets')->where('id', $row->id)->update(['details' => json_encode($details), 'updated_at' => now()]);
@@ -108,6 +108,27 @@ class SetupRecipesController extends Controller
     private static function mailboxName(string $user, string $type): string
     {
         return mb_substr($user, 0, 70).' · '.strtoupper($type);
+    }
+
+    /**
+     * The name of a new mailbox. The same user name on the same server is the same mailbox, so its password is replaced.
+     * The same user name on another server is another mailbox: its name has the server in it, and nothing is overwritten.
+     */
+    private static function freeName(string $uid, array $details, string $type): string
+    {
+        $long = mb_substr($details['username'], 0, 30).' · '.mb_substr($details['host'], 0, 34).' · '.strtoupper($type);
+        foreach ([self::mailboxName($details['username'], $type), $long, ...array_map(fn ($n) => $long.' '.$n, range(2, 9))] as $name) {
+            $kept = DB::table('user_secrets')->where('user_id', $uid)->where('name', $name)->first();
+            if ($kept === null) {
+                return $name;
+            }
+            $has = json_decode((string) ($kept->details ?? ''), true) ?: [];
+            if ($kept->credential_type === $type && $kept->owner_type === 'user' && $kept->owner_id === $uid
+                && strcasecmp((string) ($has['host'] ?? ''), $details['host']) === 0 && strcasecmp((string) ($has['username'] ?? ''), $details['username']) === 0) {
+                return $name;
+            }
+        }
+        abort(422, __('Too many stored secrets.'));
     }
 
     /**
