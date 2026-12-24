@@ -101,7 +101,9 @@ class Playlists
      */
     public function find(string $viewerId, string $spoken): ?array
     {
-        $want = implode(' ', MusicLibrary::words((string) preg_replace('/^(the |my )?(playlist )?/', '', strtolower(trim($spoken)))));
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $name = $lex->withoutLead('the_my', mb_strtolower(trim($spoken)));
+        $want = implode(' ', MusicLibrary::words($lex->withoutLead('music_playlist_words', $name)));
         if ($want === '') {
             return null;
         }

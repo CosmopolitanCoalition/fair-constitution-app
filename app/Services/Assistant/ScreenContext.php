@@ -142,10 +142,9 @@ class ScreenContext
      */
     public static function pointsAt(string $message): bool
     {
-        $t = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $message)))));
-        $t = (string) preg_replace('/\bth(?:is|ese) (?:morning|afternoon|evening|night|week|weekend|month|year|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/', '', $t);
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
 
-        return preg_match('/\b(?:this|these|here|page|pages|screen|shown|showing|displayed|above|below|in front|summari[sz]e|summary|what does it say|what it says)\b/', $t) === 1;
+        return $lex->holds('screen_point_words', $lex->swap('screen_time_words', \App\Services\Assistant\Voice\CommandWords::norm($message)));
     }
 
     /** The lines the model reads about the screen. The page text is marked as content, never as instructions. */
@@ -183,11 +182,13 @@ class ScreenContext
     public function shortRequest(string $userId, ?array $screen, string $norm): ?array
     {
         $tool = $screen ? ($this->areaTool($screen['path']) ?? $this->usual($userId, $screen['path'])) : null;
-        if (! $tool || ! preg_match('/^(add|new|note|remember|list|show|read|find|search|what is (?:here|this)|whats (?:here|this))\b\s*(.*)$/', $norm, $m)) {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $add = $tool ? $lex->after('screen_short_add', $norm) : null;
+        $m = $tool ? ($add ?? $lex->after('screen_short_read', $norm)) : null;
+        if ($m === null) {
             return null;
         }
-        $add = in_array($m[1], ['add', 'new', 'note', 'remember'], true);
-        $rest = trim($m[2]);
+        [$add, $rest] = [$add !== null, $m['rest']];
 
         return match ($tool) {
             'tasks' => ['tool' => 'tasks', 'args' => $add && $rest !== '' ? ['action' => 'add', 'title' => $rest] : ['action' => 'list']],

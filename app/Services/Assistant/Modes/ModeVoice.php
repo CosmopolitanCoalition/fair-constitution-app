@@ -16,10 +16,7 @@ namespace App\Services\Assistant\Modes;
 class ModeVoice
 {
     /** Spoken punctuation in a dictation, and what is typed for it. */
-    private const SPOKEN_MARKS = [
-        'new paragraph' => "\n\n", 'new line' => "\n", 'question mark' => '?', 'exclamation mark' => '!',
-        'full stop' => '.', 'period' => '.', 'comma' => ',',
-    ];
+    private const SPOKEN_MARKS = ['paragraph' => "\n\n", 'line' => "\n", 'question' => '?', 'exclamation' => '!', 'stop' => '.', 'comma' => ','];
 
     public function __construct(private readonly DisplayModes $modes) {}
 
@@ -52,7 +49,7 @@ class ModeVoice
         }
 
         $t = self::norm($message);
-        if (preg_match('/^(?:(?:please )?(?:leave|exit|quit|end) (?:this|the) mode|back to (?:the )?default mode|default mode)$/', $t)) {
+        if (\App\Services\Assistant\Voice\CommandWords::current()->is('mode_leave', $t)) {
             $default = (string) $mode['default'];
             $this->modes->change($display, $userId, $default, 'voice');
             $now = $this->modes->current($display, $userId);
@@ -148,8 +145,12 @@ class ModeVoice
     public static function marks(string $text): string
     {
         $text = trim($text);
-        foreach (self::SPOKEN_MARKS as $said => $mark) {
-            $text = (string) preg_replace('/[\s,]*\b'.str_replace(' ', '\s+', $said).'\b[\s,.]*/iu', $mark === "\n" || $mark === "\n\n" ? $mark : $mark.' ', $text);
+        // The words of a mark are the list mark_words of the person's language.
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        foreach (self::SPOKEN_MARKS as $code => $mark) {
+            foreach ($lex->wordsFor('mark_words', $code) as $said) {
+                $text = (string) preg_replace('/[\s,]*(?<![\p{L}\p{M}\p{N}_])'.str_replace(' ', '\s+', (string) $said).'(?![\p{L}\p{M}\p{N}_])[\s,.]*/iu', trim($mark) === '' ? $mark : $mark.' ', $text);
+            }
         }
 
         return trim((string) preg_replace('/[ \t]+/', ' ', $text));
@@ -158,7 +159,7 @@ class ModeVoice
     /** Lower case letters and digits with single spaces. */
     public static function norm(string $s): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $s)))));
+        return \App\Services\Assistant\Voice\CommandWords::norm($s);
     }
 
     /**

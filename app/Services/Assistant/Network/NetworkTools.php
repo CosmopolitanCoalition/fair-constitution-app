@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Network;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\AssistantTools;
@@ -119,26 +120,22 @@ class NetworkTools
      */
     public static function words(string $t): ?array
     {
-        $t = trim((string) preg_replace('/^(please|can you|could you|would you) /', '', $t));
-        if (preg_match('/^(?:what|which|any) (?:open )?(?:problems|alerts|issues)(?: are| is)?(?: there)?(?: open| now| open now)?$/', $t)
-            || preg_match('/^(?:read|list|tell me|say) (?:the |my )?open (?:problems|alerts)$/', $t) || $t === 'open problems'
-            || preg_match('/^(?:what|which|any) (?:network )?(?:devices|machines)(?: are| is)? (?:offline|down|online)$|^(?:is|are) (?:the |my )?network devices online$/', $t)) {
+        $lex = CommandWords::current();
+        $t = $lex->withoutLead('command_lead', $t);
+        if ($lex->is('network_problems', $t)) {
             return [self::PROBLEMS, []];
         }
         // The speech program of a box can write "acknowledged" for "acknowledge", and "HP" for "AP" (heard on Vinculum, 2026-12-23).
         // It can also hear "I acknowledged" (heard on Voyager the same day). Then the word problem, alert or issue must be there.
-        if (preg_match('/^(?:acknowledged?|ack) (.+)$/', $t, $m) || preg_match('/^i (?:have )?acknowledged? (.*\b(?:problem|alert|issue)s?\b.*)$/', $t, $m)) {
-            return [self::ACK, ['problem' => trim($m[1])]];
+        if (($name = $lex->name('network_ack', $t)) !== null
+            || (($name = $lex->name('network_ack_heard', $t)) !== null && $lex->holds('network_ack_nouns', $name))) {
+            return [self::ACK, ['problem' => $name]];
         }
-        $g = str_replace(['twenty four hours', '24 hours', 'seven days', '7 days', 'sixty minutes', '60 minutes'], ['day', 'day', 'week', 'week', 'hour', 'hour'], $t);
-        if (preg_match('/^(?:graph|chart|plot|draw a graph of|show (?:me )?a graph of|make a graph of)(?: the| my)? (.+?)(?: for| over| in)(?: the)? (?:last|past) (hour|day|week)$/', $g, $m)) {
-            return [self::GRAPH, ['measure' => trim($m[1]), 'range' => $m[2]]];
+        if (($m = $lex->match('network_graph', $t, ['span' => 'network_spans'])) !== null) {
+            return [self::GRAPH, ['measure' => $m['name'], 'range' => $lex->value('network_spans', $m['span'] ?? '') ?? 'day']];
         }
-        if (preg_match('/^(?:graph|chart|plot|draw a graph of|show (?:me )?a graph of|make a graph of)(?: the| my)? (.+)$/', $g, $m)) {
-            return [self::GRAPH, ['measure' => trim($m[1]), 'range' => 'day']];
-        }
-        if (preg_match('/^(?:which|what) (?:access point|ap|a p|hp|h p|app|wifi point|wi fi point) (?:is )?(?:the |my )?(.+?) (?:on|connected to|using)$/', $t, $m)) {
-            return [self::AP, ['device' => trim($m[1])]];
+        if (($name = $lex->name('network_ap', $t)) !== null) {
+            return [self::AP, ['device' => $name]];
         }
 
         return null;
@@ -147,7 +144,7 @@ class NetworkTools
     /** Text in the plain form the spoken commands use. */
     public static function normal(string $s): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', mb_strtolower(str_replace("'", '', $s)))));
+        return CommandWords::norm($s);
     }
 
     // ── The handler ───────────────────────────────────────────────────────────────────────────
@@ -400,9 +397,9 @@ class NetworkTools
         // "Agent availability on Voyager": the words after the last "on" can name the machine.
         $name = $measure;
         $machine = [];
-        if (preg_match('/^(.+) on (.+)$/iu', $measure, $m) && self::nameWords($m[1]) !== []) {
-            $name = $m[1];
-            $machine = self::tokens($m[2]);
+        if (($m = CommandWords::current()->match('network_on', $measure, raw: true, greedy: true)) !== null && self::nameWords($m['name']) !== []) {
+            $name = $m['name'];
+            $machine = self::tokens($m['place']);
         }
         $found = [];
         $failed = null;

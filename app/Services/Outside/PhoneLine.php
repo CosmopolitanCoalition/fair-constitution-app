@@ -132,11 +132,12 @@ class PhoneLine
      */
     public function spoken(string $uid, string $t, callable $ask): ?string
     {
-        $m = [];
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $to = $lex->match('phone_forward', $t, ['name' => [null, '.{2,60}']])['name'] ?? null;
         $act = match (true) {
-            preg_match('/^(?:forward|send|route|divert) (?:all )?my (?:phone )?calls to (.{2,60})$/', $t, $m) === 1 => preg_match('/^(?:my )?voice ?mail$/', $m[1]) === 1 ? 'voicemail' : 'forward',
-            preg_match('/^(?:stop forwarding|stop sending|bring back|take back|stop diverting) my (?:phone )?calls(?: to voice ?mail| away)?$/', $t) === 1 => 'devices',
-            preg_match('/^(?:who called(?: me)?(?: today)?|did (?:anyone|anybody|somebody) call(?: me)?|(?:read|check|what are) my missed calls|do i have (?:any )?(?:missed calls|voice ?mail))$/', $t) === 1 => 'missed',
+            $to !== null => $lex->is('phone_voicemail', $to) ? 'voicemail' : 'forward',
+            $lex->is('phone_ring_here', $t) => 'devices',
+            $lex->is('phone_missed', $t) => 'missed',
             default => null,
         };
         if ($act === null) {
@@ -159,7 +160,7 @@ class PhoneLine
 
             return __('Send all your calls to voicemail? Say yes or no.');
         }
-        $to = $this->person($uid, trim($m[1]));
+        $to = $this->person($uid, (string) $to);
         if (is_string($to)) {
             return $to;
         }

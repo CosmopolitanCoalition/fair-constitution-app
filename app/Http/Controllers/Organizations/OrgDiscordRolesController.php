@@ -46,7 +46,7 @@ class OrgDiscordRolesController extends Controller
         try {
             return response()->json($this->roles->choices($r->user(), $organization, $d['account_id'], $d['guild_id'] ?? null));
         } catch (SiteRefused $e) {
-            return response()->json(['message' => $e->getMessage()], str_starts_with($e->getMessage(), 'You do not manage') ? 403 : 422);
+            return response()->json(['message' => $e->getMessage()], $e->getCode() === 403 ? 403 : 422);
         }
     }
 
@@ -67,7 +67,7 @@ class OrgDiscordRolesController extends Controller
         try {
             $fn();
         } catch (SiteRefused $e) {
-            return response()->json(['message' => $e->getMessage()], str_starts_with($e->getMessage(), 'You do not manage') ? 403 : 422);
+            return response()->json(['message' => $e->getMessage()], $e->getCode() === 403 ? 403 : 422);
         }
 
         return response()->json($this->roles->view($r->user(), $organization));

@@ -143,7 +143,7 @@ class OrgReferrals
             throw new SiteRefused(__('This box is not ready for that yet.'));
         }
         if (! $this->levels->mayManage($by, $orgId)) {
-            throw new SiteRefused(__('You do not manage the members of that organization.'));
+            throw new SiteRefused(__('You do not manage the members of that organization.'), 403);
         }
     }
 }

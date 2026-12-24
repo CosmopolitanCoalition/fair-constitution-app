@@ -784,7 +784,9 @@ class Routines
     /** A routine name as spoken: lower case, no punctuation, and no "my", "the" or "routine" around it. */
     public static function spokenName(string $name): string
     {
-        return trim((string) preg_replace('/^(my|the) | routine$/', '', SpokenTasks::words($name)));
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+
+        return $lex->withoutTail('routine_name_tail', $lex->withoutLead('routine_name_lead', SpokenTasks::words($name)));
     }
 
     /** @return \Illuminate\Support\Collection<int, object> */

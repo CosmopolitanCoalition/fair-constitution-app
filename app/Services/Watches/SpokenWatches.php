@@ -35,24 +35,23 @@ class SpokenWatches
             return null;
         }
         $t = trim($t);
-        if (preg_match('/^(?:list|read|read me|tell me|what are|show|name) (?:all )?(?:of )?my watches$/', $t)
-            || preg_match('/^what (?:watches do i have|am i watching|are you watching(?: for me)?)$/', $t)
-            || preg_match('/^(?:do i have|are there) any watches$/', $t)) {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        if ($lex->is('watch_list', $t)) {
             return $this->refused($uid) ?? $this->list($uid, $tz);
         }
-        if (preg_match('/^(?:cancel|delete|remove|clear|stop|end|drop) (?:all|all my|all of my|all the|every) watch(?:es)?$/', $t)) {
+        if ($lex->is('watch_cancel_all', $t)) {
             return $this->refused($uid) ?? $this->cancelAll($uid);
         }
-        if (preg_match('/^(?:cancel|delete|remove|stop|end|drop) (?:that|this|the last|my last|the) watch$|^stop watching(?: that| it)?$/', $t)) {
+        if ($lex->is('watch_cancel_last', $t)) {
             return $this->refused($uid) ?? $this->cancelLast($uid);
         }
-        if (preg_match('/^(?:cancel|delete|remove|stop|end|drop) (?:the |my )?(.+?) watch$/', $t, $m) || preg_match('/^stop watching (?:the |my )?(.+)$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->cancelNamed($uid, $m[1]);
+        if (($name = $lex->name('watch_cancel_named', $t)) !== null) {
+            return $this->refused($uid) ?? $this->cancelNamed($uid, $name);
         }
         $spec = WatchWords::parse($t, $tz);
         // A short answer after the one question is read as the condition of the watch.
         if ($spec === null && Cache::has('wch:ask:'.$uid)) {
-            $spec = WatchWords::parse('tell me when '.$t, $tz);
+            $spec = WatchWords::parse($lex->sentence('watch_follow', ['name' => $t]), $tz);
             if ($spec === null || isset($spec['ask']) || ! empty($spec['generic'])) {
                 return null;
             }

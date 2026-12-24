@@ -48,20 +48,31 @@ class CommsTools
      */
     public static function words(string $toolId, string $message): ?array
     {
-        $m = [];
-        $said = trim((string) preg_replace('/^(?:please|can you|could you|would you)\s+/i', '', trim($message)));
-        $said = rtrim($said);
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $said = trim($message);
+        $said = $lex->match('comms_lead', $said, raw: true)['rest'] ?? $said;
+        if ($toolId === 'draft_mail') {
+            // The first word that ends the name counts: "about" for a subject, or "saying" for the text.
+            $m = $lex->match('comms_mail_about', $said, raw: true);
+            $plain = $lex->match('comms_mail', $said, raw: true);
+            if ($m === null || ($plain !== null && mb_strlen($plain['name']) < mb_strlen($m['name']))) {
+                $m = $plain;
+            }
 
-        return match ($toolId) {
-            'draft_mail' => preg_match('/^(?:send|write)\s+(?:an?\s+)?(?:e-?mail|mail)\s+to\s+(.+?)(?:\s+(?:about|with the subject)\s+(.+?))?\s*[,:]?\s+(?:saying|that says)\s+(.+)$/isu', $said, $m)
-                || preg_match('/^(?:e-?mail)\s+(.+?)(?:\s+(?:about|with the subject)\s+(.+?))?\s*[,:]?\s+(?:saying|that says)\s+(.+)$/isu', $said, $m)
-                ? ['to' => trim($m[1]), 'subject' => trim((string) $m[2]), 'body' => trim($m[3])] : null,
-            'texts' => preg_match('/^(?:send\s+)?(?:an?\s+)?text(?:\s+message)?\s+(?:to\s+)?(.+?)\s*[,:]?\s+(?:saying|that says|to say)\s+(.+)$/isu', $said, $m)
-                ? ['to' => trim($m[1]), 'body' => trim($m[2])] : null,
-            'phone' => preg_match('/^(?:call|dial|phone|ring)\s+(?!me\b)(.{2,60}?)[.!]?$/iu', $said, $m)
-                ? ['to' => trim($m[1])] : null,
-            default => null,
-        };
+            return $m === null ? null : ['to' => $m['name'], 'subject' => $m['subject'] ?? '', 'body' => $m['value']];
+        }
+        if ($toolId === 'texts') {
+            $m = $lex->match('comms_text', $said, raw: true);
+
+            return $m === null ? null : ['to' => $m['name'], 'body' => $m['value']];
+        }
+        if ($toolId === 'phone') {
+            $m = $lex->match('comms_call', (string) preg_replace('/[.!]$/', '', $said), ['name' => [null, '.{2,60}?']], raw: true);
+
+            return $m === null || $lex->starts('comms_call_not', \App\Services\Assistant\Voice\CommandWords::norm($m['name'])) ? null : ['to' => $m['name']];
+        }
+
+        return null;
     }
 
     /**

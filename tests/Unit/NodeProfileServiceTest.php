@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use App\Services\Node\NodeProfileService;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /** W-0490 - the node profile rules, without a database. */
 class NodeProfileServiceTest extends TestCase

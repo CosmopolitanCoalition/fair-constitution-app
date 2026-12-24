@@ -94,7 +94,7 @@
   },
   "Legislature": {
     "translations": {
-      "es": "Legislatura",
+      "es": "asamblea legislativa",
       "ar": "هيئة تشريعية",
       "zh-Hans": "立法机构",
       "hi": "विधायिका",
@@ -337,7 +337,7 @@
   },
   "Constituent": {
     "translations": {
-      "es": "Constituyente",
+      "es": "representado",
       "ar": "مكوِّن",
       "zh-Hans": "构成单位",
       "hi": "घटक",
@@ -418,7 +418,7 @@
   },
   "Supermajority": {
     "translations": {
-      "es": "Supermayoría",
+      "es": "mayoría cualificada",
       "ar": "أغلبية عظمى",
       "zh-Hans": "绝对多数",
       "hi": "विशेष बहुमत",
@@ -824,7 +824,7 @@
   },
   "Ballot": {
     "translations": {
-      "es": "Voto",
+      "es": "papeleta de voto",
       "ar": "بطاقة اقتراع",
       "zh-Hans": "选票",
       "hi": "मतपत्र",
@@ -1553,7 +1553,7 @@
   },
   "Act": {
     "translations": {
-      "es": "Acta",
+      "es": "acto legislativo",
       "ar": "تشريع",
       "zh-Hans": "法案",
       "hi": "अधिनियम",
@@ -3906,7 +3906,7 @@
   "Finding": {
     "translations": {
       "ar": "قرار المحكمة",
-      "es": "fallo",
+      "es": "dictamen del tribunal",
       "hi": "निष्कर्ष",
       "zh-Hans": "裁定",
       "fr": "décision",
@@ -3987,7 +3987,7 @@
   "Remedy": {
     "translations": {
       "ar": "التصحيح القضائي",
-      "es": "remedio",
+      "es": "medida correctiva",
       "hi": "उपचार",
       "zh-Hans": "救济",
       "fr": "remède",

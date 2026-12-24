@@ -4,6 +4,7 @@ Run from voice-assistant/: python -m unittest tests.test_workout_words
 During a live workout "done", "next" and "pause" need no wake word. With no live workout nothing is
 cut from the microphone sound, nothing is written down and nothing is sent."""
 import io
+import json
 import os
 import queue
 import sys
@@ -56,10 +57,18 @@ class WorkoutWords(unittest.TestCase):
         with open(os.path.join(root, "app", "Services", "Workouts", "SpokenWorkout.php"), encoding="utf-8") as f:
             php = f.read()
         self.assertIn("public const WAKELESS = ['done', 'next', 'pause', 'resume'];", php)
-        for step in ("done|set done|im done|i am done|finished", "next|next one|next exercise|skip|skip it", "pause|pause (?:the |my )?workout",
-                     "resume|continue|unpause|go on"):
-            self.assertIn(step, php)
+        # The node reads its words from the lists of the language (CommandWords). The box keeps the English ones.
+        with open(os.path.join(root, "resources", "js", "i18n", "locales", "en", "c_spoken.json"), encoding="utf-8") as f:
+            spoken = json.load(f)
+        for name, step, entries in (("done", "done|set done|im done|i am done|finished", ["done", "set done", "im done", "i am done", "finished"]),
+                                    ("next", "next|next one|next exercise|skip|skip it", ["next", "next one", "next exercise", "skip", "skip it"]),
+                                    ("pause", "pause|pause (?:the |my )?workout", ["pause", "pause [the|my] workout"]),
+                                    ("resume", "resume|continue|unpause|go on", ["resume", "continue", "unpause", "go on"])):
+            self.assertIn(f"$lex->is('workout_{name}', $t) => '{name}'", php)
             self.assertIn(step, workout.WORDS.pattern)
+            words = [e.strip() for e in spoken[f"spoken_words_workout_{name}"].split(";")]
+            for entry in entries:
+                self.assertIn(entry, words)
 
     def test_pause_as_speech_to_text_writes_it_down_is_the_step_pause(self):
         """Measured on a box on 2026-12-23: the one word "Pause" came back as "Pulse", "Paul's" or "Poles"."""

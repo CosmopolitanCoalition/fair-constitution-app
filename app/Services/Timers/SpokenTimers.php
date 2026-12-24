@@ -4,6 +4,7 @@ namespace App\Services\Timers;
 
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\SpokenTasks;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Support\SpokenTime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -25,9 +26,6 @@ class SpokenTimers
     /** The tool id in the tool catalog. */
     public const TOOL = 'tmr_timers';
 
-    /** Words at the end that let the shared display of the household show the timer. */
-    private const ROOM = '/ (?:for the room|for everyone|for the house|on the tv|on the screen)$/';
-
     public function __construct(private readonly Timers $timers, private readonly AssistantAccess $access) {}
 
     /**
@@ -39,12 +37,14 @@ class SpokenTimers
         if (! Timers::ready()) {
             return null;
         }
-        $t = trim((string) preg_replace('/^(?:hey |ok |okay )?(?:please |can you |could you |would you )?/', '', $t));
-        $room = (bool) preg_match(self::ROOM, $t);
-        $t = trim((string) preg_replace(self::ROOM, '', $t));
+        $lex = CommandWords::current();
+        $said = $lex->withoutLead('command_lead', $lex->withoutLead('timer_hey', $t));
+        // Words at the end that let the shared display of the household show the timer.
+        $t = $lex->withoutTail('timer_room', $said);
+        $room = $t !== $said;
 
         // "stop" and its kin silence a ringing timer. With nothing ringing they go on to other commands, such as the player.
-        if (preg_match('/^(?:stop|stop it|stop ringing|ok|okay|dismiss|dismiss it|silence|quiet|enough|thanks|thank you|turn it off|got it|i heard you)$/', $t)) {
+        if ($lex->is('timer_silence', $t)) {
             $ringing = array_values(array_filter($this->timers->active($uid), fn ($r) => $r->status === 'ringing'));
             if ($ringing === []) {
                 return null;
@@ -55,56 +55,48 @@ class SpokenTimers
         if (($start = $this->startWords($t)) !== null) {
             return $this->refused($uid) ?? $this->start($uid, $start['seconds'], $start['name'], $room);
         }
-        if (preg_match('/^(?:set|make|create|start)(?: me)?(?: an| a| another)? alarm (?:for|at) (.+?)(?: (?:called|named) (.+))?$/', $t, $m)
-            || preg_match('/^(?:wake me|wake me up|get me up) (?:at|by) (.+)$/', $t, $m)
-            || preg_match('/^alarm (?:for|at) (.+)$/', $t, $m)) {
-            $at = TimerWords::clock($m[1], $tz);
+        if (($m = $lex->match('alarm_set', $t)) !== null) {
+            $at = TimerWords::clock($m['time'], $tz);
             if ($at === null) {
                 return __('Say the time for the alarm, for example: set an alarm for 7 am.');
             }
 
-            return $this->refused($uid) ?? $this->alarm($uid, $at, (string) ($m[2] ?? ''), $room, $tz);
+            return $this->refused($uid) ?? $this->alarm($uid, $at, $m['name'] ?? '', $room, $tz);
         }
-        if (preg_match('/^(?:how (?:much time|long) (?:is |do i have )?(?:left|remaining)|how much longer|how long left|time left)(?: (?:on|for) (?:the |my )?(.+))?$/', $t, $m)
-            || preg_match('/^(?:whats|what is) left on (?:the |my )?(.+)$/', $t, $m)
-            || preg_match('/^check (?:the |my )?(.*?)(?:timer|alarm)s?$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->left($uid, self::target((string) ($m[1] ?? '')));
+        if (($m = $lex->match('timer_left', $t)) !== null) {
+            return $this->refused($uid) ?? $this->left($uid, self::target($m['name'] ?? ''));
         }
-        if (preg_match('/^(?:what|which) (?:timers|alarms)(?: do i have| are (?:running|set|on))?$/', $t)
-            || preg_match('/^(?:list|read|read me|tell me|what are) (?:my |the )?(?:timers|alarms)$/', $t)
-            || preg_match('/^(?:do i have|are there) any (?:timers|alarms)(?: (?:running|set|on))?$/', $t)) {
+        if ($lex->is('timer_list', $t)) {
             return $this->refused($uid) ?? $this->left($uid, '');
         }
-        if (preg_match('/^(?:pause|hold|freeze) (?:the |my )?(.*?)timer$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->act($uid, 'pause', self::target($m[1]));
+        foreach (['pause', 'resume'] as $act) {
+            if (($m = $lex->match('timer_'.$act, $t)) !== null) {
+                return $this->refused($uid) ?? $this->act($uid, $act, self::target($m['name'] ?? ''));
+            }
         }
-        if (preg_match('/^(?:resume|continue|unpause|restart|start) (?:the |my )(.*?)timer(?: again)?$/', $t, $m)
-            || preg_match('/^(?:resume|continue|unpause) (?:the |my )?(.*?)timer(?: again)?$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->act($uid, 'resume', self::target($m[1]));
+        if (($m = $lex->match('timer_add', $t)) !== null && ($more = TimerWords::duration($m['length'])) !== null) {
+            return $this->refused($uid) ?? $this->act($uid, 'add', self::target($m['name'] ?? ''), $more);
         }
-        if (preg_match('/^(?:add|put) (.+?) (?:to|on) (?:the |my )?(.*?)(?:timer|alarm)$/', $t, $m) && TimerWords::duration($m[1]) !== null) {
-            return $this->refused($uid) ?? $this->act($uid, 'add', self::target($m[2]), (int) TimerWords::duration($m[1]));
+        if (($m = $lex->match('timer_add_more', $t)) !== null && ($more = TimerWords::duration($m['length'])) !== null && $this->timers->active($uid) !== []) {
+            return $this->refused($uid) ?? $this->act($uid, 'add', '', $more);
         }
-        if (preg_match('/^(?:add|another) (.+?)(?: more)?$/', $t, $m) && TimerWords::duration($m[1]) !== null && $this->timers->active($uid) !== []) {
-            return $this->refused($uid) ?? $this->act($uid, 'add', '', (int) TimerWords::duration($m[1]));
-        }
-        if (preg_match('/^snooze(?: it)?(?: for (.+))?$/', $t, $m)) {
-            $seconds = isset($m[1]) ? TimerWords::duration($m[1]) : 300;
+        if (($m = $lex->match('timer_snooze', $t)) !== null) {
+            $seconds = isset($m['length']) ? TimerWords::duration($m['length']) : 300;
             if ($seconds === null) {
                 return __('Say how long to snooze, for example: snooze for five minutes.');
             }
 
             return $this->refused($uid) ?? $this->act($uid, 'add', '', $seconds, true);
         }
-        if (preg_match('/^(?:cancel|stop|delete|remove|clear|turn off|end) (?:all|all the|all my|every) (?:timers|alarms|timers and alarms)$/', $t)) {
+        if ($lex->is('timer_cancel_all', $t)) {
             return $this->refused($uid) ?? $this->cancelAll($uid);
         }
-        if (preg_match('/^(?:cancel|stop|delete|remove|clear|turn off|end) (?:the |my )?(.*?)(?:timer|alarm)s?$/', $t, $m)) {
+        if (($m = $lex->match('timer_cancel', $t)) !== null) {
             // "turn off the smoke alarm" names a device when the person has no timer or alarm. The device commands take it.
-            if (str_starts_with($t, 'turn off ') && $this->timers->active($uid) === []) {
+            if ($lex->starts('timer_turn_off', $t) && $this->timers->active($uid) === []) {
                 return null;
             }
-            return $this->refused($uid) ?? $this->act($uid, 'cancel', self::target($m[1]));
+            return $this->refused($uid) ?? $this->act($uid, 'cancel', self::target($m['name'] ?? ''));
         }
 
         return null;
@@ -117,27 +109,12 @@ class SpokenTimers
      */
     private function startWords(string $t): ?array
     {
-        $verb = '(?:set|start|make|create|put on|begin)(?: me)?(?: a| an| another)?';
-        $tries = [
-            // "set a timer for ten minutes called eggs", "set a timer for 5 minutes for the pasta"
-            ['/^'.$verb.' timer (?:for|of) (.+?)(?: (?:called|named|for) (.+))?$/', 1, 2],
-            // "set a pasta timer for ten minutes"
-            ['/^'.$verb.' (.+?) timer (?:for|of) (.+)$/', 2, 1],
-            // "set a ten minute timer", "set a ten minute timer for the eggs"
-            ['/^'.$verb.' (.+?) timer(?: (?:called|named|for) (.+))?$/', 1, 2],
-            // "ten minute timer", "timer for ten minutes"
-            ['/^(?:a )?(.+?) timer$/', 1, 0],
-            ['/^timer (?:for )?(.+)$/', 1, 0],
-        ];
-        foreach ($tries as [$re, $durAt, $nameAt]) {
-            if (! preg_match($re, $t, $m)) {
-                continue;
-            }
-            $seconds = TimerWords::duration((string) $m[$durAt]);
-            if ($seconds !== null) {
-                $name = $nameAt > 0 ? (string) ($m[$nameAt] ?? '') : '';
-
-                return ['seconds' => $seconds, 'name' => trim((string) preg_replace('/^(?:the|my) /', '', $name))];
+        // The entries of timer_start in their order: "set a timer for ten minutes called eggs", "set a pasta timer for ten
+        // minutes", "set a ten minute timer for the eggs", "ten minute timer". The first whose {length} is a length of time counts.
+        $lex = CommandWords::current();
+        foreach ($lex->matches('timer_start', $t) as $m) {
+            if (($seconds = TimerWords::duration($m['length'])) !== null) {
+                return ['seconds' => $seconds, 'name' => $lex->withoutLead('the_my', $m['name'] ?? '')];
             }
         }
 
@@ -287,7 +264,7 @@ class SpokenTimers
 
             return $ringingFirst && $ringing !== [] ? $ringing : $all;
         }
-        $seconds = TimerWords::duration($target) ?? TimerWords::duration($target.'s');
+        $seconds = TimerWords::duration($target);
         $hits = array_values(array_filter($all, fn ($r) => ($r->name !== '' && str_contains(SpokenTasks::words((string) $r->name), $target))
             || ($seconds !== null && (int) $r->duration_seconds === $seconds)));
 
@@ -297,9 +274,10 @@ class SpokenTimers
     /** The words that name a timer, with "the", "my", "timer" and "alarm" taken off. */
     private static function target(string $words): string
     {
-        $w = trim((string) preg_replace('/(?:^| )(?:timer|alarm)s?$/', '', trim($words)));
+        $lex = CommandWords::current();
+        $w = trim($words);
 
-        return trim((string) preg_replace('/^(?:the|my) /', '', $w));
+        return $lex->is('timer_nouns', $w) ? '' : $lex->withoutLead('the_my', $lex->withoutTail('timer_nouns', $w));
     }
 
     /** "the eggs timer", "your 10 minute timer", "your alarm". */

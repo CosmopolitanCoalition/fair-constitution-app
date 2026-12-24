@@ -39,26 +39,29 @@ class RoomVoice
     /** The page of a live civic room. */
     public const PATH = '#^/rooms/committee/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/?$#i';
 
-    /** The act of the page, the words that name it and the key of the words said back (c_flow, SpokenWords). */
+    /**
+     * The act of the page, the word list that names it (CommandWords, key spoken_words_<list> of
+     * c_spoken) and the key of the words said back (c_flow, SpokenWords). No word is written here.
+     */
     public const ACTS = [
-        'raise' => ['/^(raise my hand|raise hand|put my hand up|hand up|i want to speak|i would like to speak)$/', 'spoken_room_raise'],
-        'lower' => ['/^(lower my hand|lower hand|put my hand down|hand down|take my hand down)$/', 'spoken_room_lower'],
-        'join' => ['/^(join the (hearing|call|meeting|room|sitting)( call)?|join this (hearing|call|meeting|room))$/', 'spoken_room_join'],
-        'leave' => ['/^(leave the (room|call|hearing|meeting)|leave this (room|call|hearing|meeting)|hang up the room)$/', 'spoken_room_leave'],
-        'mute' => ['/^(mute me|mute my microphone|mute my mic|turn off my microphone)$/', 'spoken_room_mute'],
-        'unmute' => ['/^(unmute me|unmute my microphone|unmute my mic|turn on my microphone)$/', 'spoken_room_unmute'],
+        'raise' => ['room_raise', 'spoken_room_raise'],
+        'lower' => ['room_lower', 'spoken_room_lower'],
+        'join' => ['room_join', 'spoken_room_join'],
+        'leave' => ['room_leave', 'spoken_room_leave'],
+        'mute' => ['room_mute', 'spoken_room_mute'],
+        'unmute' => ['room_unmute', 'spoken_room_unmute'],
         // Work row W-0935: the caption button of the room page (RoomCaptions.vue).
-        'captions_on' => ['/^((turn on|show|start|enable|switch on) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) on|(captions|subtitles) on)$/', 'spoken_room_captions_on'],
-        'captions_off' => ['/^((turn off|hide|stop|disable|switch off) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) off|(captions|subtitles) off)$/', 'spoken_room_captions_off'],
+        'captions_on' => ['room_captions_on', 'spoken_room_captions_on'],
+        'captions_off' => ['room_captions_off', 'spoken_room_captions_off'],
     ];
 
-    /** The act the words name, or null. The words are as VoiceCommands reads them: lower case, no marks. */
+    /** The act the words name in the language of the request, or null. The words are read as VoiceCommands reads them: lower case, no marks. */
     public static function phrase(string $words): ?string
     {
-        $t = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $words)))));
-        $t = trim((string) preg_replace('/^(please|can you|could you|would you) /', '', (string) preg_replace('/ (please|for me|now)$/', '', $t)));
-        foreach (self::ACTS as $act => [$pattern]) {
-            if (preg_match($pattern, $t) === 1) {
+        $lists = CommandWords::current();
+        $t = $lists->heard($words, 'command_lead', 'room_tail');
+        foreach (self::ACTS as $act => [$list]) {
+            if ($lists->is($list, $t)) {
                 return $act;
             }
         }

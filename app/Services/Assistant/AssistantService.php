@@ -420,12 +420,12 @@ class AssistantService
             $best = ['tool' => $act['tool'], 'p' => $act['p']];
         }
         // Lane publish-tools (W-0647): "schedule the ..." sets the time of a post only when the words name a post ("reschedule the meeting" is not one).
-        if ($best !== null && $best['tool'] === 'ptl_schedule' && ! preg_match('/\bposts?\b/', $norm)) {
+        if ($best !== null && $best['tool'] === 'ptl_schedule' && ! Voice\CommandWords::current()->holds('router_post', $norm)) {
             $best = null;
         }
         // Lane voice-join: "acknowledge" is a command only at the start of the words. Inside other words ("add a task
         // acknowledge the invoice") the longest phrase of another tool takes them.
-        if ($best !== null && $best['tool'] === Network\NetworkTools::ACK && ! Voice\PhraseOrder::startsCommand($norm, ['acknowledge', 'acknowledged', 'ack'])) {
+        if ($best !== null && $best['tool'] === Network\NetworkTools::ACK && ! Voice\PhraseOrder::startsCommand($norm, Voice\CommandWords::current()->words('network_ack_words'))) {
             $best = Voice\PhraseOrder::bestWithout($norm, [Network\NetworkTools::ACK], fn (string $p): string => $this->normalize($p));
         }
         // Work row W-0915: "email", "text" and "call" are the mail, text and phone tools only when the words are a request of that
@@ -456,7 +456,7 @@ class AssistantService
         if ($best === null && $this->guest === null && \App\Services\Devices\ScreenActs::searchWords($norm) !== null) {
             $best = ['tool' => 'show_page', 'p' => ''];
         }
-        if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
+        if ($best === null && Voice\CommandWords::current()->holds('router_task', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
         }
         if ($best === null && $this->guest === null && ($short = $this->screens->shortRequest($userId, $this->screen, $norm))) {
@@ -482,13 +482,14 @@ class AssistantService
             return $this->stopped !== null ? $this->out($this->stopped.' '.$text, 'limit') : $this->out($text, 'router');
         }
         $after = $best['p'] === '' ? '' : trim(substr($norm, strpos($norm, $best['p']) + strlen($best['p'])));
-        $rest = trim(preg_replace('/^(to|that)\s+/', '', $after));
+        $lex = Voice\CommandWords::current();
+        $rest = $lex->withoutLead('router_rest_lead', $after);
         $args = match ($best['tool']) {
-            'agenda' => ['days' => str_contains($norm, 'week') ? 7 : 1],
+            'agenda' => ['days' => $lex->holds('router_week', $norm) ? 7 : 1],
             // Lane wl-assistant-faults: SpokenTasks owns the add grammar ("put X on my list", "put a task on my list that says X").
             // Words that ask to add never fall through to the list.
             'tasks' => ($title = SpokenTasks::addTitle($message)) !== null ? ['action' => 'add', 'title' => $title]
-                : (in_array($best['p'], ['add a task', 'remind me'], true) ? ['action' => 'add', 'title' => $rest] : ['action' => 'list']),
+                : ($lex->is('router_task_add', $best['p']) ? ['action' => 'add', 'title' => $rest] : ['action' => 'list']),
             'contacts' => ['query' => $rest],
             'journal' => $this->journalArgs($best['p'], $rest),
             // W-0591: the page and the screen are read from the words ("show my calendar on the tv").
@@ -566,13 +567,14 @@ class AssistantService
     /** @return array<string, string> */
     private function journalArgs(string $phrase, string $rest): array
     {
-        if (str_contains($phrase, 'read my notes')) {
+        $lex = Voice\CommandWords::current();
+        if ($lex->is('journal_read', $phrase)) {
             return ['action' => 'list'];
         }
         $section = match (true) {
-            str_contains($phrase, 'backlog') => 'backlog',
-            str_contains($phrase, 'idea') => 'idea',
-            str_contains($phrase, 'scratch') => 'scratch',
+            $lex->holds('journal_backlog', $phrase) => 'backlog',
+            $lex->holds('journal_idea', $phrase) => 'idea',
+            $lex->holds('journal_scratch', $phrase) => 'scratch',
             default => 'note',
         };
 
