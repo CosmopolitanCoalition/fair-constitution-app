@@ -99,7 +99,15 @@ final class DistrictShapes
         }
 
         // 2. Stored shapes; simplify the missing ones once, then read them back.
-        $shapes = self::stored($ids, $band);
+        //    The first read asks by parent: the shapes of one parent lie together in the
+        //    parent index, so a cold slow disk reads a few index pages for the whole page of
+        //    shapes. A shape that read does not give (stored under another parent) is asked
+        //    for by its own key, as before.
+        $shapes = self::stored($ids, $band, $parentId);
+        $notByParent = array_values(array_filter($ids, fn ($id) => ! isset($shapes[$id])));
+        if ($notByParent !== []) {
+            $shapes += self::stored($notByParent, $band);
+        }
         $missing = array_values(array_filter($ids, fn ($id) => ! isset($shapes[$id])));
         $failed = false;
         if ($missing !== []) {
@@ -228,16 +236,18 @@ final class DistrictShapes
 
     /**
      * @param  list<string>  $ids
+     * @param  string|null   $parentId  when given, only the shapes stored under this parent
      * @return array<string,object>
      */
-    private static function stored(array $ids, int $band): array
+    private static function stored(array $ids, int $band, ?string $parentId = null): array
     {
-        if (! self::ready()) {
+        if (! self::ready() || $ids === []) {
             return [];
         }
         $out = [];
         try {
             $rows = DB::table('jurisdiction_shapes')
+                ->when($parentId !== null, fn ($q) => $q->where('parent_id', $parentId))
                 ->where('band', $band)
                 ->whereIn('jurisdiction_id', $ids)
                 ->get(['jurisdiction_id', 'geojson', 'min_x', 'min_y', 'max_x', 'max_y', 'centroid_lat', 'centroid_lng']);

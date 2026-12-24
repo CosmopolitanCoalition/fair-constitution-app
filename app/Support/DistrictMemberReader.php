@@ -54,11 +54,26 @@ final class DistrictMemberReader
     public function members(array $districtIds): \Generator
     {
         $ask = array_values(array_filter($districtIds, fn ($id) => ! isset($this->members[$id])));
-        foreach (array_chunk($ask, $this->chunk) as $ids) {
+        // The statement names each id twice (one list per branch), so a chunk is half the limit.
+        foreach (array_chunk($ask, max(1, min($this->chunk, intdiv(self::MAX_BINDINGS, 2)))) as $ids) {
             foreach ($ids as $id) {
                 $this->members[$id] = [];
             }
-            foreach (DB::table('legislature_district_jurisdictions')->whereIn('district_id', $ids)->get(['district_id', 'jurisdiction_id', 'subdivision_id']) as $m) {
+            // One statement, two branches, one per kind of member. Each branch names only the
+            // columns of its own partial index (ldj_district_jurisdiction_unique,
+            // ldj_district_subdivision_unique), so Postgres answers from the index and does not
+            // visit the member rows: on a cold slow disk that is one read per district, not
+            // two. A member row holds a place or a drawn piece, never both
+            // (ldj_member_kind_xor_check), so the branches together give every row once.
+            $places = DB::table('legislature_district_jurisdictions')
+                ->whereIn('district_id', $ids)
+                ->whereNotNull('jurisdiction_id')
+                ->selectRaw('district_id, jurisdiction_id, NULL AS subdivision_id');
+            $pieces = DB::table('legislature_district_jurisdictions')
+                ->whereIn('district_id', $ids)
+                ->whereNotNull('subdivision_id')
+                ->selectRaw('district_id, NULL AS jurisdiction_id, subdivision_id');
+            foreach ($places->unionAll($pieces)->get() as $m) {
                 $this->members[(string) $m->district_id][] = $m;
             }
         }
