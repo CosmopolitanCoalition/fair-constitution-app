@@ -313,7 +313,11 @@ def local_runner(command, timeout=None, on_line=None):
 
 
 def box_local(runner, box, action, proof=False, timeout=None, on_line=None):
-    rc, out, err = runner(local_command(box, action, proof), timeout, on_line)
+    def show(text):   # box_five.ps1 writes its own name and time in front; fleet.py does that already
+        if on_line:
+            on_line(re.sub(r"^\[%s +[\d.,]+s\] " % re.escape(box["name"]), "", text))
+
+    rc, out, err = runner(local_command(box, action, proof), timeout, show)
     r = from_script(box, rc, out, err, action)
     r["kind"] = "local"
     return r, out + err

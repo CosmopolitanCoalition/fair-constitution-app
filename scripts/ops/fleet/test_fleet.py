@@ -511,7 +511,7 @@ class FleetTest(unittest.TestCase):
         for want in ("updated", "healthy", "parts 8/8", "sizes current", "proof passed"):
             self.assertIn(want, last)
         self.assertIn("4 of 4 box(es) healthy", text)
-        self.assertIn("docker: checking", text)
+        self.assertRegex(text, r"\[five \d+\.\ds\] docker: checking")   # one name and one time in front
 
     def test_local_box_that_is_behind_is_not_healthy(self):
         self.add_local("D:/statecraft")
