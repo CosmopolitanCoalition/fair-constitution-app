@@ -53,6 +53,7 @@ function when(v) {
     if (!v) return w('def_unknown_short');
     if (v === 'hourly') return w('def_backup_hourly');
     if (v === 'daily') return w('def_backup_daily');
+    if (['six_hours', 'weekly', 'monthly'].includes(v)) return w(`def_backup_${v}`);
     const at = /^dailyAt (\d{1,2}:\d{2})$/.exec(v);
     return at ? w('def_backup_daily_at', { time: at[1] }) : v;
 }

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
  * backup_plans. A kind with no row follows config/backup.php: people and messages each hour, files
  * each night, the whole database not at all or each week.
  *
- * The scheduler asks claim() each minute (routes/console.php). A kind is due when its newest backup
+ * The scheduler asks startsNow() each minute (routes/console.php). A kind is due when its newest backup
  * is older than the last time the plan names. A box that was off at that time makes the backup when
  * it is on again. A run that ended with no new backup is tried again after an hour, not each minute.
  */
@@ -68,7 +68,7 @@ class BackupPlans
     public function save(string $kind, array $d, ?string $userId): array
     {
         if (! in_array($kind, self::KINDS, true) || ! isset(self::EVERY[$d['every'] ?? 'daily'])) {
-            throw new \InvalidArgumentException('unknown plan');
+            throw new \InvalidArgumentException('backup_plan_unknown');
         }
         $now = $this->get($kind);
         $zone = $userId !== null && Schema::hasColumn('users', 'timezone') ? DB::table('users')->where('id', $userId)->value('timezone') : null;
@@ -130,17 +130,24 @@ class BackupPlans
         return $at === null ? null : CarbonImmutable::parse($at);
     }
 
-    /** due(), and at most one start each hour while no backup appears. The scheduler calls this. */
-    public function claim(string $kind): bool
+    /** due(), and no try in the last hour that gave no backup. The clock asks this more than once a minute, so it changes nothing. */
+    public function startsNow(string $kind): bool
     {
-        if (! $this->due($kind)) {
-            return false;
-        }
-        if ($this->get($kind)['asked']) {
-            return true;
-        }
+        return $this->due($kind) && ($this->get($kind)['asked'] || ! Cache::has($this->tryKey($kind)));
+    }
 
-        return Cache::add($this->tryKey($kind), 1, now()->addMinutes(self::RETRY_MINUTES));
+    /** The scheduler starts the command now. */
+    public function tried(string $kind): void
+    {
+        Cache::put($this->tryKey($kind), 1, now()->addMinutes(self::RETRY_MINUTES));
+    }
+
+    /** The plan as the pages of the box name it: hourly, "dailyAt 02:40", six_hours, weekly, monthly, or null when it is off. */
+    public function word(string $kind): ?string
+    {
+        $p = $this->get($kind);
+
+        return ! $p['enabled'] ? null : ($p['every'] === 'daily' ? sprintf('dailyAt %02d:%02d', $p['hour'], self::MINUTE[$kind]) : $p['every']);
     }
 
     /** The last time the plan names, at or before $at (now). */

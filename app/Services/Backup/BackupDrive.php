@@ -60,14 +60,14 @@ class BackupDrive
     {
         $key = BackupSeal::configuredKey();
 
-        return 'statecraft-backups-'.($key === null ? 'box' : substr(BackupSeal::keyId($key), 0, 8));
+        return $key === null ? 'statecraft-backups-box' : 'statecraft-backups-'.substr(BackupSeal::keyId($key), 0, 8);
     }
 
     /** Asks the program to use this drive. Null: use none, and let the drive go. $rest true: let it go for a while. */
     public function choose(?string $uuid, bool $rest = false): void
     {
         if ($uuid !== null && ! self::id($uuid)) {
-            throw new \InvalidArgumentException('not a drive id');
+            throw new \InvalidArgumentException('backup_drive_id');
         }
         $file = (string) config('backup.drive.wish');
         if (! is_dir(dirname($file)) && ! @mkdir(dirname($file), 0770, true) && ! is_dir(dirname($file))) {

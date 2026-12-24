@@ -127,21 +127,25 @@ class BackupPlanTest extends TestCase
         $this->assertSame(192, app(BackupAlerts::class)->limits()['database']);
 
         Carbon::setTestNow('2027-02-14 03:19:00');
-        $this->assertFalse($plans->claim('database'));
+        $this->assertFalse($plans->startsNow('database'));
         Carbon::setTestNow('2027-02-14 03:21:00');
-        $this->assertTrue($plans->claim('database'));
-        $this->assertFalse($plans->claim('database'), 'a run that ends with no backup is not started again each minute');
+        $this->assertTrue($plans->startsNow('database'));
+        $this->assertTrue($plans->startsNow('database'), 'asking changes nothing: the clock asks more than once for each start');
+        $plans->tried('database');
+        $this->assertFalse($plans->startsNow('database'), 'a run that ends with no backup is not started again each minute');
         Carbon::setTestNow('2027-02-14 04:30:00');
-        $this->assertTrue($plans->claim('database'));
+        $this->assertTrue($plans->startsNow('database'));
 
         // Back up now starts at once, whatever the plan says.
         $this->postJson('/node/backups/plan', ['kind' => 'database', 'enabled' => false])->assertOk()->assertJsonPath('plans.kinds.3.next', null);
-        $this->assertFalse($plans->claim('database'));
+        $this->assertFalse($plans->startsNow('database'));
+        $this->assertNull($plans->word('database'));
+        $this->assertSame(['people' => 'hourly', 'files' => 'dailyAt 02:40'], \App\Http\Controllers\Personal\SettingsController::backupTimes());
         $this->postJson('/node/backups/make', ['kind' => 'database'])->assertOk()->assertJsonPath('plans.kinds.3.run.status', 'waiting');
-        $this->assertTrue($plans->claim('database'));
+        $this->assertTrue($plans->startsNow('database'));
         [$id, $asked] = app(BackupRequests::class)->starts('database');
         $this->assertTrue($asked);
-        $this->assertFalse($plans->claim('database'));
+        $this->assertFalse($plans->startsNow('database'));
         $this->getJson('/node/backups/data')->assertJsonPath('plans.kinds.3.run.status', 'running');
         app(BackupRequests::class)->finished($id, '20270214T043000Z', 5, [], false, 'database');
         $this->getJson('/node/backups/data')->assertJsonPath('plans.kinds.3.run.status', 'done');

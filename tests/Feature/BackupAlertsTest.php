@@ -41,7 +41,7 @@ class BackupAlertsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['web_push_deliveries', 'web_push_subscriptions', 'web_push_keys', 'notification_settings', 'users', 'backup_events', 'backup_targets'] as $table) {
+        foreach (['web_push_deliveries', 'web_push_subscriptions', 'web_push_keys', 'notification_settings', 'users', 'backup_events', 'backup_targets', 'backup_plans'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function ($t) {
@@ -62,7 +62,7 @@ class BackupAlertsTest extends TestCase
             '2026_12_03_120000_create_personal_notes_table', '2026_12_03_130000_create_assistant_conversations_and_questions',
             '2026_12_03_140000_create_user_integrations_table', '2026_12_09_120000_create_assistant_approvals_table', '2026_12_12_140000_owned_credentials',
             '2026_12_13_120000_create_households', '2026_12_13_130000_assistant_approvals_carry_a_tool', '2026_12_16_110000_create_assistant_refusals_table',
-            '2026_12_16_120000_create_assistant_tool_switches', '2026_12_14_170000_create_backup_delivery_tables',
+            '2026_12_16_120000_create_assistant_tool_switches', '2026_12_14_170000_create_backup_delivery_tables', '2027_02_02_130000_create_backup_plans',
             '2026_09_21_100000_create_web_push_tables', '2026_12_19_120000_phone_app_notifications', '2026_12_19_140000_create_display_shell_tables',
             '2027_01_02_140000_create_notifier_tables', '2027_01_02_190000_notifier_join'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
@@ -182,6 +182,23 @@ class BackupAlertsTest extends TestCase
     {
         $this->assertSame(['people'], app(BackupAlerts::class)->missed());
         $this->assertStringContainsString('There is no people backup yet.', (string) $this->signals()[0]->body);
+    }
+
+    public function test_a_new_plan_gives_no_notice_before_its_time_and_an_absent_drive_gives_one_a_day(): void
+    {
+        $this->backup('people', now()->subMinutes(20));
+        $this->backup('database', now()->subDays(60));
+        app(\App\Services\Backup\BackupPlans::class)->save('database', ['enabled' => true, 'every' => 'daily'], (string) $this->owner->id);
+        $this->assertSame([], app(BackupAlerts::class)->missed());
+        $this->travel(27)->hours();
+        $this->assertContains('database', app(BackupAlerts::class)->missed());
+
+        $before = count($this->signals());
+        $this->assertNotNull(app(BackupAlerts::class)->driveAbsent('The backup drive is not attached.'));
+        $this->assertNull(app(BackupAlerts::class)->driveAbsent('The backup drive is not attached.'));
+        $this->assertCount($before + 1, $this->signals());
+        $this->travel(1)->days();
+        $this->assertNotNull(app(BackupAlerts::class)->driveAbsent('The backup drive is not attached.'));
     }
 
     public function test_did_the_backup_run_is_answered_by_voice_with_no_guide_open(): void

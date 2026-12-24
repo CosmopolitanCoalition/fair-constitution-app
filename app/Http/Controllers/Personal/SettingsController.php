@@ -11,7 +11,6 @@ use App\Services\ProfileCard\ProfileCard;
 use App\Support\DisplaySession;
 use App\Support\RegistrationGate;
 use App\Support\ThemeChoice;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -89,48 +88,16 @@ class SettingsController extends Controller
     }
 
     /**
-     * When the backups run, read from the box's own schedule: the people backup and the files
-     * backup, each as its cron words. Null when the schedule cannot be read.
+     * When the backups run: the plan of the people backup and of the files backup, as the owner set
+     * it on the Backups page or as the box starts with (BackupPlans::word). Null for a kind that is
+     * off, and null when the plan cannot be read.
      *
      * @return array{people: ?string, files: ?string}|null
      */
     public static function backupTimes(): ?array
     {
-        return rescue(function () {
-            $out = ['people' => null, 'files' => null];
-            foreach (app(Schedule::class)->events() as $event) {
-                $command = (string) ($event->command ?? '');
-                foreach (['people', 'files'] as $kind) {
-                    if (str_contains($command, 'backup:'.$kind.' ') || str_ends_with($command, 'backup:'.$kind) || str_contains($command, "'backup:".$kind."'")) {
-                        $out[$kind] = self::cronWords((string) $event->expression);
-                    }
-                }
-            }
-            if ($out['people'] === null && $out['files'] === null) {
-                // A web request does not load the schedule. Read it from the file the scheduler runs.
-                $text = (string) @file_get_contents(base_path('routes/console.php'));
-                foreach (['people', 'files'] as $kind) {
-                    if (preg_match("/Schedule::command\\('backup:".$kind."'\\)->(hourly|daily|dailyAt|everyMinute|everyFiveMinutes|everyTenMinutes|everyThirtyMinutes|twiceDaily|weekly)\\(([^)]*)\\)/", $text, $m)) {
-                        $at = trim($m[2], " '\"");
-                        $out[$kind] = $at === '' ? $m[1] : $m[1].' '.$at;
-                    }
-                }
-            }
+        $plans = app(\App\Services\Backup\BackupPlans::class);
 
-            return $out['people'] === null && $out['files'] === null ? null : $out;
-        }, null, false);
-    }
-
-    /** 'hourly', 'daily', 'dailyAt HH:MM' for the simple cron forms, else the cron words unchanged. */
-    private static function cronWords(string $cron): string
-    {
-        if (preg_match('/^0 \* \* \* \*$/', $cron)) {
-            return 'hourly';
-        }
-        if (preg_match('/^(\d{1,2}) (\d{1,2}) \* \* \*$/', $cron, $m)) {
-            return $m[1] === '0' && $m[2] === '0' ? 'daily' : sprintf('dailyAt %02d:%02d', (int) $m[2], (int) $m[1]);
-        }
-
-        return $cron;
+        return rescue(fn () => ['people' => $plans->word('people'), 'files' => $plans->word('files')], null, false);
     }
 }

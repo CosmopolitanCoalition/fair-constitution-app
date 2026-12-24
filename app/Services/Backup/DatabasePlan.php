@@ -43,12 +43,12 @@ class DatabasePlan
         $limit = now()->subDays($this->testDays());
         $last = $this->lastTest();
         if ($last !== null) {
-            return $last->lt($limit);
+            return $last->lt($limit) && ! app(BackupPlans::class)->since('database')?->gt($limit);
         }
         $first = Schema::hasTable('backup_events')
             ? DB::table('backup_events')->where(['action' => 'deliver', 'kind' => 'database', 'status' => 'done'])->min('finished_at') : null;
 
-        return $first !== null && Carbon::parse($first)->lt($limit);
+        return $first !== null && Carbon::parse($first)->lt($limit) && ! app(BackupPlans::class)->since('database')?->gt($limit);
     }
 
     /**

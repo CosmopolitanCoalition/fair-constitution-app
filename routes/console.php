@@ -77,12 +77,18 @@ Schedule::command('app:notifications')->everyMinute()->withoutOverlapping(2)->ru
 // Connected Microsoft and Google accounts: calendar and contacts, copied every half hour. No account connected means one small query.
 // The backups run on the plan of the owner (W-0511, W-0513, BackupPlans): people and messages each hour,
 // files each night and the whole database not at all, until the owner changes that on the Backups page.
-// claim() is one small query and one look at the backup folder. It says yes when the newest backup is
-// older than the last planned time, or when the owner pressed Back up now.
-foreach (['people' => 50, 'matrix' => 600, 'files' => 600, 'database' => 1440] as $backupKind => $backupLock) {
-    Schedule::command("backup:$backupKind")->everyMinute()->when(fn () => app(\App\Services\Backup\BackupPlans::class)->claim($backupKind))
-        ->withoutOverlapping($backupLock)->runInBackground()->onOneServer();
-}
+// startsNow() is one small query and one look at the backup folder. It says yes when the newest backup is
+// older than the last planned time, or when the owner pressed Back up now. The clock asks it more than
+// once for each start, so it changes nothing. tried() runs when the command really starts.
+$backupPlans = fn () => app(\App\Services\Backup\BackupPlans::class);
+Schedule::command('backup:people')->everyMinute()->when(fn () => $backupPlans()->startsNow('people'))->before(fn () => $backupPlans()->tried('people'))
+    ->withoutOverlapping(50)->runInBackground()->onOneServer();
+Schedule::command('backup:matrix')->everyMinute()->when(fn () => $backupPlans()->startsNow('matrix'))->before(fn () => $backupPlans()->tried('matrix'))
+    ->withoutOverlapping(600)->runInBackground()->onOneServer();
+Schedule::command('backup:files')->everyMinute()->when(fn () => $backupPlans()->startsNow('files'))->before(fn () => $backupPlans()->tried('files'))
+    ->withoutOverlapping(600)->runInBackground()->onOneServer();
+Schedule::command('backup:database')->everyMinute()->when(fn () => $backupPlans()->startsNow('database'))->before(fn () => $backupPlans()->tried('database'))
+    ->withoutOverlapping(1440)->runInBackground()->onOneServer();
 // The newest checked and sealed backups go to the backup target, each hour at half past. With no target
 // set, the delivery ends in one small query.
 Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(600)->runInBackground()->onOneServer();

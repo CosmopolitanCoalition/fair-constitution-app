@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 140,
+      "texts": 146,
       "namespaces": [],
       "keys": {
         "c_boxpages.json": [
@@ -103,8 +103,18 @@
           "bk_plan_lede",
           "bk_plan_say"
         ],
+        "c_frame.json": [
+          "box_backup_monthly",
+          "box_backup_six_hours",
+          "box_backup_weekly"
+        ],
         "c_personal.json": [
           "bkd_target_drive"
+        ],
+        "c_setupconnect.json": [
+          "def_backup_monthly",
+          "def_backup_six_hours",
+          "def_backup_weekly"
         ],
         "c_spoken.json": [
           "spoken_words_backup_acts",
@@ -159,7 +169,7 @@
       ]
     },
     "fr": {
-      "texts": 140,
+      "texts": 146,
       "namespaces": [],
       "keys": {
         "c_boxpages.json": [
@@ -260,8 +270,18 @@
           "bk_plan_lede",
           "bk_plan_say"
         ],
+        "c_frame.json": [
+          "box_backup_monthly",
+          "box_backup_six_hours",
+          "box_backup_weekly"
+        ],
         "c_personal.json": [
           "bkd_target_drive"
+        ],
+        "c_setupconnect.json": [
+          "def_backup_monthly",
+          "def_backup_six_hours",
+          "def_backup_weekly"
         ],
         "c_spoken.json": [
           "spoken_words_backup_acts",
@@ -316,7 +336,7 @@
       ]
     },
     "it": {
-      "texts": 140,
+      "texts": 146,
       "namespaces": [],
       "keys": {
         "c_boxpages.json": [
@@ -417,8 +437,18 @@
           "bk_plan_lede",
           "bk_plan_say"
         ],
+        "c_frame.json": [
+          "box_backup_monthly",
+          "box_backup_six_hours",
+          "box_backup_weekly"
+        ],
         "c_personal.json": [
           "bkd_target_drive"
+        ],
+        "c_setupconnect.json": [
+          "def_backup_monthly",
+          "def_backup_six_hours",
+          "def_backup_weekly"
         ],
         "c_spoken.json": [
           "spoken_words_backup_acts",
@@ -473,7 +503,7 @@
       ]
     },
     "pt": {
-      "texts": 140,
+      "texts": 146,
       "namespaces": [],
       "keys": {
         "c_boxpages.json": [
@@ -574,8 +604,18 @@
           "bk_plan_lede",
           "bk_plan_say"
         ],
+        "c_frame.json": [
+          "box_backup_monthly",
+          "box_backup_six_hours",
+          "box_backup_weekly"
+        ],
         "c_personal.json": [
           "bkd_target_drive"
+        ],
+        "c_setupconnect.json": [
+          "def_backup_monthly",
+          "def_backup_six_hours",
+          "def_backup_weekly"
         ],
         "c_spoken.json": [
           "spoken_words_backup_acts",
@@ -704,7 +744,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25249,
+    "page_texts": 25255,
     "root_texts": 3,
     "server_texts": 13236,
     "groups": [

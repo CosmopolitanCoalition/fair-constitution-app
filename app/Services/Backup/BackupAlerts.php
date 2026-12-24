@@ -98,8 +98,8 @@ class BackupAlerts
             if ($made === null && (! in_array($kind, ['people', 'database'], true) || ! $this->runningLongerThan($hours))) {
                 continue;
             }
-            // A plan the owner set a short time ago has not had its first run yet.
-            if ($made === null && app(BackupPlans::class)->since($kind)?->gt(now()->subHours($hours))) {
+            // A plan the owner set a short time ago has not had its first run yet. The copy before it can be older than the new plan allows.
+            if (app(BackupPlans::class)->since($kind)?->gt(now()->subHours($hours))) {
                 continue;
             }
             $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind]);

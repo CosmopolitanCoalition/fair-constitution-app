@@ -116,6 +116,7 @@ test('6: link states and copy times are plain sentences', () => {
     assert.match(box, /<Icon :name="peerState\(p\.status\)\.icon"/);
     assert.deepEqual(backupWhen('hourly'), ['c_frame.box_backup_hourly', {}]);
     assert.deepEqual(backupWhen('dailyAt 02:40'), ['c_frame.box_backup_daily_at', { time: '02:40' }]);
+    assert.deepEqual(backupWhen('weekly'), ['c_frame.box_backup_weekly', {}]);
     assert.deepEqual(backupWhen('30 * * * *'), ['c_frame.box_backup_cron', { cron: '30 * * * *' }]);
     assert.equal(en.box_backup_people, 'A copy of the people is made {when}.');
     assert.match(en.box_backup_daily_at, /\{time\}/);
