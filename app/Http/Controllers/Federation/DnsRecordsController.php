@@ -17,7 +17,7 @@ class DnsRecordsController extends Controller
     {
         // Raw bytes: the signed text must not be changed by the input filters.
         $body = json_decode((string) $request->getContent(), true);
-        [$status, $answer] = is_array($body) ? $records->serve($body) : [422, ['error' => 'malformed']];
+        [$status, $answer] = is_array($body) ? $records->serve($body) : [422, ['state' => 'malformed']];
 
         return response()->json($answer, $status);
     }

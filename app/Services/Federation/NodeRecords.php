@@ -111,7 +111,7 @@ class NodeRecords
     public function serve(array $body): array
     {
         if (($body['kind'] ?? null) !== 'dns_records' || ! is_array($body['records'] ?? null) || $body['records'] === [] || count($body['records']) > self::MAX) {
-            return [422, ['error' => 'malformed']];
+            return [422, ['state' => 'malformed']];
         }
         try {
             $config = $this->broker->config();
@@ -119,7 +119,7 @@ class NodeRecords
         } catch (BrokerError $e) {
             return [$e->status, ['error' => $e->getMessage()]];
         } catch (Throwable) {
-            return [500, ['error' => 'not ready']];
+            return [500, ['state' => 'not_ready']];
         }
         $states = [];
         foreach (array_values($body['records']) as $r) {
