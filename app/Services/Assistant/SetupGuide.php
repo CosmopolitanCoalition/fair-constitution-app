@@ -26,12 +26,11 @@ final class SetupGuide
     /** How many open steps an answer names. */
     public const SHOWN = 3;
 
-    /** Words that ask the assistant for setup help. Whole phrases inside the words, after normalizing. */
-    public const PHRASES = [
-        'help me set up', 'help me setup', 'help me with setup', 'help me with the setup', 'guide me through setup', 'guide me through the setup',
-        'guide my setup', 'guide the setup', 'what should i set up', 'what do i set up', 'what is left to set up', 'whats left to set up',
-        'what is next in setup', 'next setup step', 'finish setting up', 'setup help', 'set up help', 'continue setup', 'continue the setup',
-    ];
+    /*
+     * Wave R: the words that ask the assistant for setup help are the word list setup_help of the
+     * person's language (Voice\CommandWords, key spoken_words_setup_help of c_spoken): whole phrases
+     * inside the words. The list setup_about holds the words that are about setup at all.
+     */
 
     /** @var array<string, string>|null the English step titles, read once */
     private ?array $titles = null;
@@ -41,8 +40,8 @@ final class SetupGuide
     /** True when the words ask for setup help. $norm is lower case with single spaces. */
     public static function asks(string $norm): bool
     {
-        $norm = ' '.preg_replace('/[^a-z0-9 ]+/', '', $norm).' ';
-        foreach (self::PHRASES as $p) {
+        $norm = ' '.preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', '', $norm).' ';
+        foreach (Voice\CommandWords::current()->words('setup_help') as $p) {
             if (str_contains($norm, ' '.$p.' ')) {
                 return true;
             }
@@ -54,7 +53,7 @@ final class SetupGuide
     /** True when the words are about setup at all, so the model gets the list. */
     public static function about(string $norm): bool
     {
-        return self::asks($norm) || (bool) preg_match('/\b(set ?up|setup|setting up)\b/', $norm);
+        return self::asks($norm) || (bool) preg_match('/\b'.Voice\CommandWords::current()->part('setup_about').'\b/u', $norm);
     }
 
     /**

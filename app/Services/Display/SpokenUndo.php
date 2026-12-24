@@ -3,6 +3,7 @@
 namespace App\Services\Display;
 
 use App\Services\Assistant\RoomDevices;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\DeviceActions;
@@ -25,14 +26,17 @@ use Illuminate\Support\Facades\DB;
  */
 class SpokenUndo
 {
-    /** Words that send, post or spend something. Such an action cannot be taken back. */
-    private const MESSAGE = '/^(?:send|text|message|email|mail|reply|post|publish|share|buy|order|purchase|pay|tip)\b/';
-
-    /**
-     * Words that change a device, the player or a mode. When the state is not read, the action is marked with no prior state.
-     * A step through the calendar or the mail list moves a page only. It is not an action.
+    /*
+     * Wave R: the words are word lists of the person's language (CommandWords, keys spoken_words_* of
+     * c_spoken). The commands themselves are read by the lists VoiceCommands reads (style_*, brain_*,
+     * sound_*, tv_*, thing_*). The lists of this class:
+     *   undo_message_words   first words that send, post or spend something. Such an action cannot be taken back.
+     *   undo_action_words    first words that change a device, the player or a mode. When the state is not
+     *                        read, the action is marked with no prior state.
+     *   undo_page_step       a step through the calendar or the mail list. It moves a page only and is no action.
+     *   undo_<list>          the sentence that takes an act back, one entry, read by the command list <list>
+     *                        of the same language ("undo_sound_set": "set the volume to {name}").
      */
-    private const ACTION = '/^(?!(?:next|previous|last) (?:week|month|day|message|email|mail)$)(?:turn|switch|set|dim|brighten|mute|unmute|play|pause|resume|stop|next|skip|previous|louder|quieter|fast forward|rewind|volume|lock|unlock|open the|close the|start|use|camera)\b/';
 
     public function __construct(
         private readonly Integrations $integrations,
@@ -49,12 +53,13 @@ class SpokenUndo
      */
     public function before(string $userId, string $t): ?array
     {
-        if (preg_match(self::MESSAGE, $t)) {
+        $lex = CommandWords::current();
+        if (preg_match('/^'.$lex->part('undo_message_words').'\b/u', $t)) {
             return ['kind' => 'message', 'prior' => null, 'inverse' => null];
         }
 
         return rescue(fn () => $this->mode($userId, $t) ?? $this->room($userId, $t) ?? $this->home($userId, $t), null, false)
-            ?? (preg_match(self::ACTION, $t) ? ['kind' => 'device', 'prior' => null, 'inverse' => null] : null);
+            ?? (! $lex->is('undo_page_step', $t) && preg_match('/^'.$lex->part('undo_action_words').'\b/u', $t) ? ['kind' => 'device', 'prior' => null, 'inverse' => null] : null);
     }
 
     /**
@@ -81,20 +86,21 @@ class SpokenUndo
     private function mode(string $userId, string $t): ?array
     {
         $v = $this->choices->get($userId, 'voice') ?? [];
-        if (preg_match('/^(short answers|keep it short|be brief|shorter answers|long answers|full answers|longer answers)$/', $t)) {
+        $lex = CommandWords::current();
+        if ($lex->is('style_short', $t) || $lex->is('style_long', $t)) {
             $short = ! empty($v['short']);
 
-            return ['kind' => 'mode', 'prior' => ['short' => $short], 'inverse' => $short ? 'short answers' : 'long answers'];
+            return ['kind' => 'mode', 'prior' => ['short' => $short], 'inverse' => self::sentence($short ? 'style_short' : 'style_long')];
         }
-        if (preg_match('/^(read( your)? answers aloud|speak your answers|talk to me|stop reading( your)? answers( aloud)?|do not read( your)? answers( aloud)?|dont read( your)? answers( aloud)?|text only)$/', $t)) {
+        if ($lex->is('style_aloud', $t) || $lex->is('style_silent', $t)) {
             $aloud = ! array_key_exists('read_aloud', $v) || (bool) $v['read_aloud'];
 
-            return ['kind' => 'mode', 'prior' => ['read_aloud' => $aloud], 'inverse' => $aloud ? 'read answers aloud' : 'text only'];
+            return ['kind' => 'mode', 'prior' => ['read_aloud' => $aloud], 'inverse' => self::sentence($aloud ? 'style_aloud' : 'style_silent')];
         }
-        if (preg_match('/^(?:use|switch to) (?:the )?(local model|local|ollama|claude|main model|cloud model)$/', $t)) {
+        if ($lex->is('brain_local', $t) || $lex->is('brain_main', $t)) {
             $local = ($v['brain'] ?? 'main') === 'local';
 
-            return ['kind' => 'mode', 'prior' => ['brain' => $local ? 'local' : 'main'], 'inverse' => $local ? 'use the local model' : 'use the main model'];
+            return ['kind' => 'mode', 'prior' => ['brain' => $local ? 'local' : 'main'], 'inverse' => self::sentence($local ? 'brain_local' : 'brain_main')];
         }
 
         return null;
@@ -107,10 +113,11 @@ class SpokenUndo
      */
     private function room(string $userId, string $t): ?array
     {
-        $volume = preg_match('/^(?:turn )?(?:the )?volume (up|down)(?: by ([a-z0-9 ]+?))?$/', $t) || preg_match('/^turn (?:it |the volume )?(up|down)$/', $t)
-            || preg_match('/^(louder|quieter)$/', $t) || preg_match('/^(?:set )?(?:the )?volume (?:to )?([a-z0-9 ]+?)(?: percent)?$/', $t);
-        $mute = preg_match('/^(mute|unmute)( the)?( speaker| sound| volume)?$/', $t);
-        $camera = preg_match('/^(?:turn )?(?:the )?camera (on|off)$|^turn (on|off) (?:the )?camera$/', $t);
+        $lex = CommandWords::current();
+        $volume = $lex->is('sound_up', $t) || $lex->is('sound_down', $t) || $lex->name('sound_up_by', $t) !== null || $lex->name('sound_down_by', $t) !== null
+            || $lex->is('sound_louder', $t) || $lex->is('sound_quieter', $t) || $lex->name('sound_set', $t) !== null;
+        $mute = $lex->is('sound_mute', $t) || $lex->is('sound_unmute', $t);
+        $camera = $lex->is('sound_camera_on', $t) || $lex->is('sound_camera_off', $t);
         if (! $volume && ! $mute && ! $camera) {
             return null;
         }
@@ -119,17 +126,17 @@ class SpokenUndo
             $now = $state['speaker']['volume'] ?? null;
 
             return is_numeric($now)
-                ? ['kind' => 'media', 'prior' => ['volume' => (int) $now], 'inverse' => 'set the volume to '.max(0, min(100, (int) $now))]
+                ? ['kind' => 'media', 'prior' => ['volume' => (int) $now], 'inverse' => self::sentence('sound_set', (string) max(0, min(100, (int) $now)))]
                 : ['kind' => 'media', 'prior' => null, 'inverse' => null];
         }
         if ($mute) {
             $now = $state['speaker']['muted'] ?? null;
 
-            return is_bool($now) ? ['kind' => 'media', 'prior' => ['muted' => $now], 'inverse' => $now ? 'mute' : 'unmute'] : ['kind' => 'media', 'prior' => null, 'inverse' => null];
+            return is_bool($now) ? ['kind' => 'media', 'prior' => ['muted' => $now], 'inverse' => self::sentence($now ? 'sound_mute' : 'sound_unmute')] : ['kind' => 'media', 'prior' => null, 'inverse' => null];
         }
         $now = $state['camera']['on'] ?? null;
 
-        return is_bool($now) ? ['kind' => 'device', 'prior' => ['camera' => $now], 'inverse' => $now ? 'turn the camera on' : 'turn the camera off'] : ['kind' => 'device', 'prior' => null, 'inverse' => null];
+        return is_bool($now) ? ['kind' => 'device', 'prior' => ['camera' => $now], 'inverse' => self::sentence($now ? 'sound_camera_on' : 'sound_camera_off')] : ['kind' => 'device', 'prior' => null, 'inverse' => null];
     }
 
     /**
@@ -144,18 +151,22 @@ class SpokenUndo
         $tv = null;
         $on = null;
         $name = null;
-        if (preg_match('/^(?:turn (on|off) (?:the )?(?:tv|television)|turn (?:the )?(?:tv|television) (on|off))$/', $t)) {
+        $lex = CommandWords::current();
+        if ($lex->is('tv_on', $t) || $lex->is('tv_off', $t)) {
             $tv = 'power';
-        } elseif (preg_match('/^(pause|play|resume) (?:the )?(?:tv|television)$/', $t)) {
+        } elseif ($lex->is('tv_pause', $t) || $lex->is('tv_play', $t)) {
             $tv = 'play';
-        } elseif (preg_match('/^(mute|unmute) (?:the )?(?:tv|television)$/', $t)) {
+        } elseif ($lex->is('tv_mute', $t) || $lex->is('tv_unmute', $t)) {
             $tv = 'mute';
-        } elseif (preg_match('/^(?:switch|set) (?:the )?(?:tv|television) to (.+)$/', $t) || preg_match('/^(?:open|launch|put on) (.+) on (?:the )?(?:tv|television)$/', $t)) {
+        } elseif ($lex->name('tv_source', $t) !== null) {
             $tv = 'source';
-        } elseif (preg_match('/^(?:turn|switch) (on|off) (?:the |my )?(.+)$/', $t, $m)) {
-            [$on, $name] = [$m[1], $m[2]];
-        } elseif (preg_match('/^(?:turn|switch) (?:the |my )?(.+) (on|off)$/', $t, $m)) {
-            [$on, $name] = [$m[2], $m[1]];
+        } else {
+            // A light or a switch by its name. The lists are tried in the order VoiceCommands tries them.
+            foreach (['on' => 'on', 'off' => 'off', 'on_after' => 'on', 'off_after' => 'off'] as $list => $way) {
+                if ($name === null && ($name = $lex->name('thing_'.$list, $t)) !== null) {
+                    $on = $way;
+                }
+            }
         }
         if ($tv === null && $name === null) {
             return null;
@@ -181,24 +192,25 @@ class SpokenUndo
             }
 
             return match ($tv) {
-                'power' => ['kind' => 'device', 'prior' => ['state' => $state], 'inverse' => $state === 'off' ? 'turn off the tv' : 'turn on the tv'],
+                'power' => ['kind' => 'device', 'prior' => ['state' => $state], 'inverse' => self::sentence($state === 'off' ? 'tv_off' : 'tv_on')],
                 'play' => in_array($state, ['playing', 'paused'], true)
-                    ? ['kind' => 'media', 'prior' => ['state' => $state], 'inverse' => $state === 'playing' ? 'play the tv' : 'pause the tv'] : $unknown,
+                    ? ['kind' => 'media', 'prior' => ['state' => $state], 'inverse' => self::sentence($state === 'playing' ? 'tv_play' : 'tv_pause')] : $unknown,
                 'mute' => is_bool($s['attributes']['is_volume_muted'] ?? null)
-                    ? ['kind' => 'media', 'prior' => ['muted' => $s['attributes']['is_volume_muted']], 'inverse' => $s['attributes']['is_volume_muted'] ? 'mute the tv' : 'unmute the tv'] : $unknown,
+                    ? ['kind' => 'media', 'prior' => ['muted' => $s['attributes']['is_volume_muted']], 'inverse' => self::sentence($s['attributes']['is_volume_muted'] ? 'tv_mute' : 'tv_unmute')] : $unknown,
                 default => is_string($s['attributes']['source'] ?? null) && trim($s['attributes']['source']) !== ''
-                    ? ['kind' => 'device', 'prior' => ['source' => $s['attributes']['source']], 'inverse' => 'switch the tv to '.self::words($s['attributes']['source'])] : $unknown,
+                    ? ['kind' => 'device', 'prior' => ['source' => $s['attributes']['source']], 'inverse' => self::sentence('tv_source', self::words($s['attributes']['source']))] : $unknown,
             };
         }
         // The same match the light command makes: the friendly name, with or without the word "light".
-        $want = preg_replace('/ lights?$/', '', (string) $name);
+        $want = $lex->withoutTail('home_light', (string) $name);
+        $light = $want.' '.($lex->words('home_light')[0] ?? '');
         foreach ($client->get('/api/states')->json() ?? [] as $s) {
             $domain = explode('.', (string) ($s['entity_id'] ?? ''))[0];
             if (! in_array($domain, ['light', 'switch', 'fan', 'scene'], true)) {
                 continue;
             }
             $n = strtolower((string) ($s['attributes']['friendly_name'] ?? ''));
-            if ($n !== $name && $n !== $want && $n !== $want.' light') {
+            if ($n !== $name && $n !== $want && $n !== $light) {
                 continue;
             }
             $state = (string) ($s['state'] ?? '');
@@ -207,7 +219,7 @@ class SpokenUndo
                 return $unknown;
             }
 
-            return ['kind' => 'device', 'prior' => ['entity' => (string) $s['entity_id'], 'state' => $state], 'inverse' => 'turn '.$state.' the '.$name];
+            return ['kind' => 'device', 'prior' => ['entity' => (string) $s['entity_id'], 'state' => $state], 'inverse' => self::sentence($state === 'on' ? 'thing_on' : 'thing_off', (string) $name)];
         }
 
         return $unknown;
@@ -238,9 +250,26 @@ class SpokenUndo
         return $this->integrations->client($userId, 'home_assistant');
     }
 
-    /** Words as a spoken command gives them: lower case, letters, digits and single spaces. */
+    /**
+     * The sentence that takes an act back, in the person's language: the one entry of the list
+     * undo_<list>, with the name in the place of {name}. The command list <list> of the same language
+     * must read it. A sentence it does not read is not kept, so the action is marked with no way back
+     * and undo says so plainly.
+     */
+    private static function sentence(string $list, ?string $name = null): ?string
+    {
+        $lex = CommandWords::current();
+        $said = $lex->sentence('undo_'.$list, $name === null ? [] : ['name' => $name]);
+        if ($said === '') {
+            return null;
+        }
+
+        return ($name === null ? $lex->is($list, $said) : $lex->name($list, $said) !== null) ? $said : null;
+    }
+
+    /** Words as a spoken command gives them: lower case, letters and digits of any language, and single spaces. */
     private static function words(string $s): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower($s))));
+        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower($s))));
     }
 }
