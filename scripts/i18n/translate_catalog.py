@@ -87,14 +87,43 @@ LANG_DIR = ROOT / "lang"
 RUN_CATALOGUES = Path(__file__).with_name("run_catalogues.json")
 
 
+_REGISTRY_CACHE: dict = {}
+
+
 def extra_catalogues() -> dict[str, dict]:
-    """ns -> row of run_catalogues.json. Read on each call: the file is small
-    and a test may point ROOT at another tree."""
+    """ns -> row of run_catalogues.json. Read again only when the file changes:
+    the report asks for it thousands of times."""
     try:
-        rows = json.loads(RUN_CATALOGUES.read_text(encoding="utf-8")).get("catalogues", [])
-    except (OSError, json.JSONDecodeError):
+        stamp = RUN_CATALOGUES.stat().st_mtime_ns
+    except OSError:
         return {}
-    return {r["ns"]: r for r in rows if r.get("ns") and r.get("english") and r.get("target")}
+    if _REGISTRY_CACHE.get("stamp") != stamp:
+        try:
+            rows = json.loads(RUN_CATALOGUES.read_text(encoding="utf-8")).get("catalogues", [])
+        except (OSError, json.JSONDecodeError):
+            rows = []
+        _REGISTRY_CACHE["stamp"] = stamp
+        _REGISTRY_CACHE["rows"] = {r["ns"]: r for r in rows
+                                   if r.get("ns") and r.get("english") and r.get("target")}
+    return _REGISTRY_CACHE["rows"]
+
+
+_ENGLISH_CACHE: dict = {}
+
+
+def english_catalog(ns: str) -> dict:
+    """The English catalogue of a namespace as a flat map. Read once per
+    process and again only when the file changes: every language reads the
+    same English."""
+    path = english_source(ns, LOCALES_DIR)
+    try:
+        stamp = path.stat().st_mtime_ns
+    except OSError:
+        return {}
+    hit = _ENGLISH_CACHE.get(ns)
+    if hit is None or hit[0] != (str(path), stamp):
+        hit = _ENGLISH_CACHE[ns] = ((str(path), stamp), read_catalog(ns, path))
+    return hit[1]
 
 
 def flatten(d: dict, prefix: str = "") -> dict[str, str]:
@@ -205,52 +234,47 @@ def run_namespaces(only: str | None = None) -> list[str]:
     return list_namespaces(LOCALES_DIR, only, extras=True)
 
 
-def pending_entries(ns: str, locale: str, force: bool = False) -> tuple[list[tuple[str, str]], int, dict, dict, dict]:
+def survey(ns: str, locale: str, force: bool = False) -> dict:
     """
-    What a first pass would translate in one catalogue of one language.
-    Returns (pending, kept, english, target, meta). One owner of the rule:
-    a reviewed or locked string is kept; a key the language already holds is
-    kept unless force.
+    One catalogue of one language, read once: what a first pass would
+    translate and what a second pass would read again. THE one owner of both
+    rules.
+      first pass   a reviewed or locked string is kept; a key the language
+                   already holds is kept unless force
+      second pass  each string the language holds, that a person has not
+                   reviewed or locked, and that differs from the English (a
+                   value equal to the English is a copied citation or term)
     """
-    english = read_catalog(ns, english_source(ns, LOCALES_DIR))
+    english = english_catalog(ns)
     target = read_catalog(ns, locale_catalog(ns, locale, LOCALES_DIR))
     meta = load(META_DIR / locale / f"{ns}.json")
     pending: list[tuple[str, str]] = []
+    second: list[tuple[str, str, str]] = []
     kept = 0
     for key, text in english.items():
         if not isinstance(text, str):
             continue
-        if meta.get(key, {}).get("status") in PROTECTED_STATUS:
+        protected = meta.get(key, {}).get("status") in PROTECTED_STATUS
+        current = target.get(key)
+        if protected or (key in target and not force):
             kept += 1
-            continue
-        if key in target and not force:
-            kept += 1
-            continue
-        pending.append((key, text))
-    return pending, kept, english, target, meta
+        else:
+            pending.append((key, text))
+        if (not protected and isinstance(current, str) and current.strip() and current != text):
+            second.append((key, text, current))
+    return {"pending": pending, "second": second, "kept": kept,
+            "english": english, "target": target, "meta": meta}
+
+
+def pending_entries(ns: str, locale: str, force: bool = False) -> tuple[list[tuple[str, str]], int, dict, dict, dict]:
+    """What a first pass would translate: (pending, kept, english, target, meta)."""
+    row = survey(ns, locale, force)
+    return row["pending"], row["kept"], row["english"], row["target"], row["meta"]
 
 
 def second_pass_entries(ns: str, locale: str) -> list[tuple[str, str, str]]:
-    """
-    What a second pass would read again in one catalogue of one language:
-    (key, english, current translation) for each string the language holds,
-    that a person has not reviewed or locked, and that differs from the
-    English (a value equal to the English is a copied citation or term).
-    """
-    english = read_catalog(ns, english_source(ns, LOCALES_DIR))
-    target = read_catalog(ns, locale_catalog(ns, locale, LOCALES_DIR))
-    meta = load(META_DIR / locale / f"{ns}.json")
-    out = []
-    for key, text in english.items():
-        current = target.get(key)
-        if not isinstance(text, str) or not isinstance(current, str) or not current.strip():
-            continue
-        if meta.get(key, {}).get("status") in PROTECTED_STATUS:
-            continue
-        if current == text:
-            continue
-        out.append((key, text, current))
-    return out
+    """What a second pass would read again: (key, english, current)."""
+    return survey(ns, locale)["second"]
 
 
 # Characters of English source one request may carry. Derived, not fixed: the

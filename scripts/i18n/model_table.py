@@ -114,8 +114,12 @@ def target_locales(root: Path | None = None) -> list[str]:
             if m.group(2) == "true" and m.group(1) != "en"]
 
 
-def check(table: dict, root: Path | None = None) -> list[str]:
-    """Every defect of the table, as plain sentences. Empty means sound."""
+def check(table: dict, registry_root: Path | None = None) -> list[str]:
+    """Every defect of the table, as plain sentences. Empty means sound.
+    With registry_root, the rows are also compared with the target languages
+    of that tree's registry: the --check command does this for the
+    repository. load() does not, so a tool pointed at another tree
+    (CGA_I18N_ROOT) still reads the table."""
     out: list[str] = []
     rule = table.get("rule") or {}
     models = table.get("models") or []
@@ -175,7 +179,7 @@ def check(table: dict, root: Path | None = None) -> list[str]:
             out.append(f"{code}: stored choice {row.get('chosen')!r} differs from the rule, which gives {want!r}")
         if not row.get("reason"):
             out.append(f"{code}: no reason")
-    targets = target_locales(root)
+    targets = target_locales(registry_root) if registry_root else []
     if targets:
         have = set(table.get("languages") or {})
         for code in targets:
@@ -332,7 +336,7 @@ def main() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"cannot read the model table: {exc}")
         return 1
-    problems = check(raw)
+    problems = check(raw, registry_root=HERE.parents[1])
     if args.check:
         for line in problems:
             print(f"  defect: {line}")

@@ -293,10 +293,8 @@ def outstanding(locale: str, which: str, force: bool) -> int:
     run, by the worker's own rule."""
     total = 0
     for ns in tc.run_namespaces():
-        if which == "second":
-            total += len(tc.second_pass_entries(ns, locale))
-        else:
-            total += len(tc.pending_entries(ns, locale, force)[0])
+        row = tc.survey(ns, locale, force)
+        total += len(row["second"] if which == "second" else row["pending"])
     return total
 
 
