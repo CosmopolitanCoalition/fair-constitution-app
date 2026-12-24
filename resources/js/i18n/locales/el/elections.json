@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Η αναδρομική καταμέτρηση δίνει έναν αντικαταστάτη. Το διοικητικό συμβούλιο των εκλογών πιστοποιεί, ο νικητής αναλαμβάνει την έδρα με όρκο (F-LEG-001), και ελέγχεται ξανά η αναλογικότητα της επιτροπής.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Κενές έδρες που καλύφθηκαν με αναδρομική καταμέτρηση προηγούμενων ψηφοδέλτιων · Art. II §5 · μηχανή αναδρομικής καταμέτρησης — θωρακισμένη",
   "elections_vacancycountback.vacancy_declaration": "Δήλωση κενής έδρας {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Μηχανή κατάστασης κενής έδρας",
-  "elections_vacancycountback.winner_found": "Βρέθηκε νικητής{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Μηχανή κατάστασης κενής έδρας"
 }

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Afturtalning gefur eftirvaralönd. Kosningastjórn staðfestir, sigurinn tekur sæti með eið (F-LEG-001), og hlutföll í nefndum eru athugað.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Autt sæti fyllt með afturtalningu fyrri atkvæðaseðla · Art. II §5 · afturtalningskerfi — tryggt",
   "elections_vacancycountback.vacancy_declaration": "Tilkynning um autt sæti {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Ástandsvél fyrir autt sæti",
-  "elections_vacancycountback.winner_found": "Sigurari fundinn {rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Ástandsvél fyrir autt sæti"
 }

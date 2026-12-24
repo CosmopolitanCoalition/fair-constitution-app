@@ -115,8 +115,6 @@
   "ui.about_fallback": "இந்தத் திரையிற்கான ஒரு விரைவான வழிகாட்டி.",
   "ui.after_this": "→ இதற்குப் பிறகு: {step}",
   "ui.all_tracks": "அனைத்து தடங்கள்",
-  "ui.also_part_many": "மற்ற {count} செயல்முறைகளின் பகுதியாகவும் உள்ளது",
-  "ui.also_part_one": "மற்ற {count} செயல்முறையின் பகுதியாகவும் உள்ளது",
   "ui.back_to_learn": "கற்றல்",
   "ui.before_this": "← இதற்கு முன்: {step}",
   "ui.check_heading": "உங்கள் புரிதலைச் சரிபார்க்கவும்",

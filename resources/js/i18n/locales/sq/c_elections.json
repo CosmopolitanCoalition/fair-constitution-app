@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionaliteti i komisionit u ri-kontrollua pas caktimit · WF-LEG-13",
   "countback.rerun_cite": "Ri-ekzekutimi i fletëve të mëparshme me anëtarin vakant të hequr · Art. II §5 · universal — pa filtrosje faksionale · STV me kuotë Droop — i ngurtësuar",
   "countback.rerun_source_body": "Motori heq anëtarin vakant dhe vazhdon numërimin nga preferencat e radhës të votuesve. Ri-ekzekutimi është universal — çdo fletë e mëparshme numërohet, pa filtrosje faksionale në asnjë pjesë të procedurës.",
-  "countback.rerun_source_lead": "Burimi i ri-ekzekutimit: {label} e mëparshme — {total} fletë të vlefshme, {seats} {seatWord}, kuota Droop",
   "countback.rerun_title": "Ri-ekzekutimi",
   "countback.resigned": "dorëhequr",
   "countback.running": "Rinumërimi në proces",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Planifiko zgjedhje të veçanta",
   "countback.scheduling": "Planifikimi...",
   "countback.scheduling_gated": "Planifikimi hapet vetëm nëse rinumërimi shteron.",
-  "countback.seat_one": "vend",
-  "countback.seat_other": "vende",
   "countback.special_date_hint": "Afati për këtë vakancë: {opens} deri në {closes} (fillimi më i vonë {latest} — afati i renditur {days}-ditor duhet të përshtatet brenda). Motori refuzon datat jashtë afatit.",
   "countback.special_date_label": "Data e zgjedhjeve të veçanta (hapet afati i renditur)",
   "countback.special_scheduled": "Zgjedhjet e veçanta të planifikuara — afati i renditur hapet {when} (statusi: {status}). Renditja më poshtë specifikon datat brenda afatit.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Afati i renditjes është mbyllur dhe motori i mbrojtur i numërimit po ripërpunon çdo fletë votimi. Kjo faqe rifreskohet automatikisht derisa regjistri të përcaktohet.",
   "results.tab_running_title": "Tabulimi — numërimi i menjëhershëm është në proces.",
   "results.title": "Rezultatet — {race}",
-  "results.write_in_note_one": "{names} u shënoi si kandidat i shkruar dhe u tabulua në mënyrë identike — transferimet vazhdojnë si çdo e tjerë.",
-  "results.write_in_note_other": "{names} u shënuan si kandidatë të shkruar dhe u tabuluan në mënyrë identike — transferimet vazhdojnë si çdo e tjerë.",
   "results.write_in_tag": "kandidat i shkruar"
 }

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Kratek vodnik za ta zaslon.",
   "ui.after_this": "→ po tem: {step}",
   "ui.all_tracks": "Vse poti",
-  "ui.also_part_many": "Tudi del drugih procesov {count}",
-  "ui.also_part_one": "Tudi del drugega procesa {count}",
   "ui.back_to_learn": "Nauči se",
   "ui.before_this": "← pred tem: {step}",
   "ui.check_heading": "Preverite svoje razumevanje",

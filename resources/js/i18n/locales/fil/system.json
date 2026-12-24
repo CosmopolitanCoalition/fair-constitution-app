@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Ang mga invalid transition ay tinatanggihan bago ang commit; kumpletong tamper-evident history · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Pinakabagong mga entry",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Pinakabago muna · nakaimbak bilang UTC, ipinapakita bilang UTC.",
-  "system_auditchain.page_of_entr": "Pahina {current_page} ng {last_page} · {total} entr{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Muling kinukwenta ang lahat ng {count} link hash laban sa head.",
   "system_auditchain.rejections_are_appended_too": "Ang mga pagtanggi ay idinaragdag din",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Walang laman ang chain — wala pang mga filing.",

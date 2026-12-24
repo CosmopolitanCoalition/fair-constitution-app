@@ -140,28 +140,16 @@ test('no page builds a plural by adding a letter', () => {
 });
 
 /* A text chosen by `n === 1` between two keys. A language with more than two plural forms gets the
-   wrong form for some numbers. The 12 places that put a chosen WORD beside a number are plural keys
-   now (review of wave R). The list below is what is left: whole sentences, right for a language
-   with two forms. A new place fails here: write one plural key, t('ns.key_n', { n }, n). A place
-   that becomes a plural key leaves the list. */
+   wrong form for some numbers. A text with a number is one plural key, t('ns.key_n', { n }, n) with
+   'one | many'. The list below names the three places that keep two keys, with the reason. The pin of
+   the English texts is tests/js/i18nPlurals.test.mjs. */
 const PICK = /([\w.?()[\]]+)\s*(?:[=!]==?|>|<=)\s*1\s*\?\s*(?:t|text|tx|say)\(\s*'([^']+)'(?:[^?:]|:(?!\s*(?:t|text|tx|say)\())*?:\s*(?:t|text|tx|say)\(\s*'([^']+)'/g;
 /* The first folder is written with a colon. tests/Feature/NavRoleGateParityTest.php counts a page as
    mounted by a tests/js file when the file holds its path, and this list mounts nothing. */
 const PICK_LEFT = {
-    'Components:BackgroundJobsWidget.vue': ['c_shell_components.background_jobs_widget.count_one'],
-    'Components:Demo/DemoDisplayBands.vue': ['c_demo.demo_label_chamber_one'],
-    'Components:Geodata/GeodataPullPanel.vue': ['c_shell_components.geodata_pull_panel.hold_retries_after_one', 'c_shell_components.geodata_pull_panel.idle_between_other'],
-    'Components:Geodata/ScanDetectorBars.vue': ['c_shell_components.scan_detector_bars.flag_one'],
-    'Components:Messages/RoomsList.vue': ['places.messages.just_you'],
-    'Components:SchemaUpdateBanner.vue': ['c_shell_components.schema_update_banner.pending_one'],
-    'Components:Shell/DevPersonaSwitcher.vue': ['c_shell_components.dev_persona_switcher.count_one'],
-    'Components:ShellV2/LearnFlyout.vue': ['c_learn.ui.also_part_one'],
-    'Pages:Civic/PrivateRoom.vue': ['c_civic.private_room.just_you'],
-    'Pages:Elections/Results.vue': ['c_elections.results.write_in_note_one'],
-    'Pages:Invite/Landing.vue': ['c_front.landing.member_one'],
-    'Pages:Jurisdictions/Show.vue': ['c_jurisdictions.show.orphans_one', 'c_jurisdictions.show.flags_one', 'c_jurisdictions.show.ack_one'],
-    'Pages:Operator/Home.vue': ['active_operator_one', 'coaffected_peer_one'],
-    'lib:carGlance.js': ['c_personal.cgl_unread_one'],
+    'Components:Demo/DemoDisplayBands.vue': ['c_demo.demo_label_chamber_one'],  // c_demo holds no bar in any language
+    'Components:Messages/RoomsList.vue': ['places.messages.just_you'],           // "Just you" says no number
+    'Pages:Civic/PrivateRoom.vue': ['c_civic.private_room.just_you'],            // "Just you" says no number
 };
 /* The same shape where 1 is a code or a different sentence, not a count of things. */
 const PICK_NOT_A_COUNT = {
@@ -169,8 +157,8 @@ const PICK_NOT_A_COUNT = {
     'Pages:Civic/Residency.vue': ['c_app.location_denied', 'c_app.location_denied'],     // error code of the browser
     'Pages:System/AppPermissions.vue': ['c_app.location_denied'],                       // error code of the browser
     'Pages:Jurisdictions/Show.vue': ['c_jurisdictions.show.hover_parent'],              // a depth in the tree
-    'Components:Frame/AccountNotice.vue': ['c_frame.notice_needs_more'],                // the count in the text is n - 1
-    'Pages:Elections/ElectionDetail.vue': ['c_institutions.election_detail.seats_across', 'c_institutions.election_detail.finalist_across'], // one race or several: two labels
+    'Components:Frame/AccountNotice.vue': ['c_frame.notice_needs_more_n'],              // one account: another sentence, without a number
+    'Pages:Elections/ElectionDetail.vue': ['c_institutions.election_detail.seats_across_n', 'c_institutions.election_detail.finalist_across'], // one race or several: two labels
 };
 
 test('no new text is chosen by n === 1 between two keys', () => {
@@ -183,7 +171,7 @@ test('no new text is chosen by n === 1 between two keys', () => {
     for (const list of [PICK_LEFT, PICK_NOT_A_COUNT]) for (const [rel, ks] of Object.entries(list)) (expected[rel] ??= []).push(...ks);
     const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, [...o[k]].sort()]));
     assert.deepEqual(sorted(seen), sorted(expected), "use one plural key: t('ns.key_n', { n }, n) with 'one | many'");
-    assert.equal(Object.values(PICK_LEFT).flat().length, 18);
+    assert.equal(Object.values(PICK_LEFT).flat().length, 3);
     const hit = [..."n === 1 ? t('a.one', { n }) : t('a.many', { n })".matchAll(PICK)];
     assert.equal(hit[0]?.[2], 'a.one');
 });

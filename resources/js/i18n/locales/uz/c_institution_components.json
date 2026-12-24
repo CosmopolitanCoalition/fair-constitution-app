@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "CLK-13 minimumidan kam {n} ishchi",
   "department_card.codet_parity": "tenglik",
   "department_card.codet_parity_cite": "{n} ishchi · ishchi o'rinlari egalar o'rinlariga teng · CLK-14",
-  "department_card.codet_scaling": "{n} ishchi o'rni{s} · masshtablash",
   "department_card.codet_scaling_cite": "CLK-13 minimumidan ko'p {n} ishchi",
   "department_card.oversees": "nazorat qiladi:",
   "department_card.report_due_soon": "hisobot muddati {date}",

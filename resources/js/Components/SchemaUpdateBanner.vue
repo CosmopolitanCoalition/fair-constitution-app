@@ -52,9 +52,7 @@ const visible = computed(() => {
 
 const pendingLabel = computed(() => {
     const n = status.value?.pending_count || 0
-    return n === 1
-        ? t('c_shell_components.schema_update_banner.pending_one', { count: n })
-        : t('c_shell_components.schema_update_banner.pending_other', { count: n })
+    return t('c_shell_components.schema_update_banner.pending_n', { count: n }, n)
 })
 
 function applyUpdates() {

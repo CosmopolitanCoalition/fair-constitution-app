@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Հետընթաց հաշվարկի արդյունքում որոշվում է փոխարինողը: Ընտրությունների խորհուրդը հաստատում է արդյունքը, հաղթողը զբաղեցնում է տեղը երդմամբ (F-LEG-001), և վերստուգվում է հանձնաժողովների համամասնությունը:",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Թափուր տեղերի լրացում նախորդ քվեաթերթիկների հետընթաց հաշվարկով · Art. II §5 · հետընթաց հաշվարկի համակարգ — ամրացված",
   "elections_vacancycountback.vacancy_declaration": "Թափուր տեղի հայտարարություն {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Թափուր տեղի վիճակների մեքենա",
-  "elections_vacancycountback.winner_found": "Հաղթողը գտնված է{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Թափուր տեղի վիճակների մեքենա"
 }

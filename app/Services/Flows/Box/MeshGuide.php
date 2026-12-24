@@ -57,8 +57,8 @@ final class MeshGuide
         $rows = (array) $view['connections'];
         $linked = count(array_filter($rows, fn ($r) => $r['status'] === 'approved'));
         $waiting = count(array_filter($rows, fn ($r) => $r['status'] === 'pending'));
-        $words = ($linked === 0 ? __('This box is not linked to another box yet.') : ($linked === 1 ? __('This box is linked to one other box.') : __('This box is linked to :linked other boxes.', ['linked' => $linked])))
-            .($waiting === 0 ? '' : ($waiting === 1 ? ' '.__('One request waits.') : __(' :waiting requests wait.', ['waiting' => $waiting])))
+        $words = ($linked === 0 ? __('This box is not linked to another box yet.') : trans_choice('{1} This box is linked to one other box.|[2,*] This box is linked to :count other boxes.', $linked, ['count' => $linked]))
+            .($waiting === 0 ? '' : ' '.trans_choice('{1} One request waits.|[2,*] :count requests wait.', $waiting, ['count' => $waiting]))
             .($view['enabled'] ? '' : ' '.__('Links to other boxes are off now.'));
 
         return ['status' => 'read', 'may_act' => true, 'enabled' => (bool) $view['enabled'], 'linked' => $linked, 'waiting' => $waiting, 'page' => self::PAGE, 'words' => $words];

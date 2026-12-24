@@ -1,8 +1,6 @@
 {
   "about_after": "命令打印，相同的角色和频道状态（即理事会操作的角色），以及管理每个能力授予和升级的三个相同的同意计量表。这里的权限始终是指关于地点的事实——即哪个节点持有辖区的主副本——而非节点的等级。",
   "about_before": "此控制台是节点网格服务的读取界面——即相同的门控",
-  "active_operator_many": "理事会上的活跃操作员。",
-  "active_operator_one": "理事会上的活跃操作员。",
   "advanced": "高级",
   "applies_now": "立即生效",
   "capability_summary": "能力状态",
@@ -11,9 +9,7 @@
   "channels_heading": "九个能力频道",
   "cli_gloss": "此控制台上的所有内容均为命令。这些是控制台封装的操作平面谓词。",
   "cli_heading": "CLI 提示",
-  "coaffected_peer_many": "共同受影响的同行必须同意（一致通过）。",
   "coaffected_peer_none": "无共同受影响的同行 — 计量表 C 自动通过。",
-  "coaffected_peer_one": "共同受影响的同行必须同意（一致通过）。",
   "col.channel": "频道",
   "col.consent": "同意",
   "col.state": "状态",

@@ -18,6 +18,7 @@ import { registerViteAlias } from './lib/viteAlias.mjs';
 
 registerViteAlias();
 const { i18n, loadLocale } = await import('../../resources/js/i18n/index.js');
+const { lacks } = await import('../../scripts/i18n/awaiting.mjs');
 const { bundleFor } = await import('../../scripts/i18n/bundle_locales.mjs');
 
 const ROOT = new URL('../../', import.meta.url);
@@ -39,7 +40,7 @@ const fetcher = async (url) => {
 };
 
 test('the waiting English text falls back to English in another locale, never to a raw key', async () => {
-    assert.ok(OTHER !== 'en' && awaiting.locales.includes(OTHER), 'the other locale is a conference locale');
+    assert.ok(OTHER !== 'en' && !(OTHER in awaiting.finished), 'the other locale is a language that waits');
     assert.equal(await loadLocale('en', { fetcher }), true, 'the English bundle loads');
     assert.equal(await loadLocale(OTHER, { fetcher }), true, `the ${OTHER} bundle loads`);
     i18n.global.locale.value = OTHER;
@@ -58,11 +59,12 @@ test('the waiting English text falls back to English in another locale, never to
             }
             if (out === full || out === key) raw.push(full);
         };
-        for (const file of awaiting.namespaces) {
+        const waiting = lacks(awaiting, OTHER);
+        for (const file of waiting.namespaces) {
             const ns = file.replace(/\.json$/, '');
             for (const key of leafKeys(enCatalogue(file))) check(ns, key);
         }
-        for (const [file, keys] of Object.entries(awaiting.keys || {})) {
+        for (const [file, keys] of Object.entries(waiting.keys)) {
             const ns = file.replace(/\.json$/, '');
             for (const key of keys) check(ns, key);
         }

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" rəsmi bölgü kimi aktivləşdirilsin?",
   "districts.confirm_delete_drawn": "Cızılmış {name} dairəsi silinsin? Onun sahəsi qalıq sahəyə qaytarılır.",
   "districts.confirm_disband": "Ləğvi təsdiqlə",
-  "districts.confirm_undo": "{label} geri qaytarılsın? Bu, {n} dairə{plural} silir.",
   "districts.constitutional_contiguity": "Konstitusiya ilə təmin edilmiş bitişiklik",
   "districts.constitutional_flags": "Konstitusiya bayraqları",
   "districts.contig_no": "✗ Bitişik deyil",

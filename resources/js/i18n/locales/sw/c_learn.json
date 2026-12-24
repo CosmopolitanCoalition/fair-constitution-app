@@ -115,8 +115,6 @@
   "ui.about_fallback": "Mwongozo wa haraka wa skrini hii.",
   "ui.after_this": "→ baada ya hapa: {step}",
   "ui.all_tracks": "Njia zote",
-  "ui.also_part_many": "Pia ni sehemu ya michakato mingine ya {count}",
-  "ui.also_part_one": "Pia ni sehemu ya mchakato mwingine wa {count}",
   "ui.back_to_learn": "Jifunze",
   "ui.before_this": "← kabla ya hapa: {step}",
   "ui.check_heading": "Hakiki uelewa wako",

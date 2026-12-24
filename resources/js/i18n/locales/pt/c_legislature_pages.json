@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Ativar \"{name}\" como a repartição oficial?",
   "districts.confirm_delete_drawn": "Excluir distrito traçado {name}? Sua área retorna ao restante.",
   "districts.confirm_disband": "Confirmar dissolução",
-  "districts.confirm_undo": "Desfazer {label}? Isso exclui {n} distrito{plural}.",
   "districts.constitutional_contiguity": "Contiguidade Constitucional",
   "districts.constitutional_flags": "Sinalizadores Constitucionais",
   "districts.contig_no": "✗ Não contíguo",

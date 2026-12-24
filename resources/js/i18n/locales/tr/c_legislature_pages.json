@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" resmi kontenjan olarak etkinleştirilsin mi?",
   "districts.confirm_delete_drawn": "Çizilen {name} seçim bölgesi silinsin mi? Alanı kalana geri döner.",
   "districts.confirm_disband": "Dağıtmayı onayla",
-  "districts.confirm_undo": "{label} geri alınsın mı? Bu işlem {n} seçim bölgesi{plural} siler.",
   "districts.constitutional_contiguity": "Anayasal Bitişiklik",
   "districts.constitutional_flags": "Anayasal Bayraklar",
   "districts.contig_no": "✗ Bitişik değil",

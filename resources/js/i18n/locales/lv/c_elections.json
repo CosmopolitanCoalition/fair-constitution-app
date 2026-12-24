@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Komiteju proporcionālums pārbaudīts pēc vietas ieņemšanas · WF-LEG-13",
   "countback.rerun_cite": "Iepriekšējo biļetenu atkārtota apstrāde bez vakantās vietas turētāja · Art. II §5 · universāli — bez fakciju filtrēšanas · STV ar Droopa kvotu — stingri",
   "countback.rerun_source_body": "Sistēma izslēdz vakantās vietas turētāju un turpina skaitīšanu no vēlētāju nākamajām prioritātēm. Atkārtota apstrāde ir universāla — katrs iepriekšējais biļetens skaitās, bez jebkādas fakciju filtrēšanas procedūrā.",
-  "countback.rerun_source_lead": "Atkārtotas apstrādes avots: iepriekšējās {label} — {total} derīgi biļeteni, {seats} {seatWord}, Droopa kvota",
   "countback.rerun_title": "Atkārtota apstrāde",
   "countback.resigned": "atkāpies",
   "countback.running": "Atkārtota skaitīšana notiek",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Plānot īpašas vēlēšanas",
   "countback.scheduling": "Plāno...",
   "countback.scheduling_gated": "Plānošana tiek atvērta tikai tad, ja atkārtota skaitīšana izskaitīta.",
-  "countback.seat_one": "vieta",
-  "countback.seat_other": "vietas",
   "countback.special_date_hint": "Termiņš šai brīvai vietai: no {opens} līdz {closes} (vēlākais sākums {latest} — {days} dienu prioritāšu termiņam jāiekļauj šajā laikā). Sistēma noraida datumus ārpus termiņa.",
   "countback.special_date_label": "Īpašo vēlēšanu datums (prioritāšu termiņš atveras)",
   "countback.special_scheduled": "Īpašas vēlēšanas plānotas — prioritāšu termiņš atveras {when} (statuss: {status}). Zemāk redzamā kārtība precizē datumus termiņa ietvaros.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Rangu termiņš ir beidzies, un aizsargātais skaitīšanas dzinējs atkārtoti skaita katru vēlēšanu biļetenu. Šī lapa atjaunojas, līdz ieraksts ir saglabāts.",
   "results.tab_running_title": "Skenēšana — notiek tūlītēja skaitīšana.",
   "results.title": "Rezultāti — {race}",
-  "results.write_in_note_one": "{names} tika ierakstīts kā brīva izvēle un tika noskaitīts identiski — pārcelšanās turpinās kā jebkuram citam.",
-  "results.write_in_note_other": "{names} tika ierakstīti kā brīva izvēle un tika noskaitīti identiski — pārcelšanās turpinās kā jebkuram citam.",
   "results.write_in_tag": "brīva izvēle"
 }

@@ -779,10 +779,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "setup_step2_mapdata.open_data_flag_review_repair_in_the_jurisd": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "setup_step2_mapdata.pause_on_first_exception_when_any_country_": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -867,10 +863,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "setup_step3_districts.adm_cascade_depth": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "setup_step3_districts.and_more": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -952,10 +944,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "setup_step3_districts.retry_all_review_items": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "setup_step3_districts.review": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

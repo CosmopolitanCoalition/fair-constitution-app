@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Valiokunnan suhteellisuus tarkistettu istunnon jälkeen · WF-LEG-13",
   "countback.rerun_cite": "Edellisten äänestyslippujen uudelleenajo ilman vapautunutta jäsentä · Art. II §5 · yleinen — ei ryhmittelyä · STV Droopin kiintiöllä — vahvistettu",
   "countback.rerun_source_body": "Järjestelmä poistaa vapautuneen jäsenen ja jatkaa laskentaa äänestäjien seuraavien mieltymysten perusteella. Uudelleenajo on yleinen — jokainen edellinen äänestyslippu lasketaan ilman ryhmittelyä missään vaiheessa menetelmää.",
-  "countback.rerun_source_lead": "Uudelleenajon lähde: edellinen {label} — {total} voimassa olevaa äänestyslippua, {seats} {seatWord}, Droopin kiintiö",
   "countback.rerun_title": "Uudelleenajo",
   "countback.resigned": "eronnut",
   "countback.running": "Takaisinlaskenta käynnissä",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Ajoita erityisvaalit",
   "countback.scheduling": "Ajoitetaan…",
   "countback.scheduling_gated": "Ajoitus avautuu vain, jos takaisinlaskenta epäonnistuu.",
-  "countback.seat_one": "paikka",
-  "countback.seat_other": "paikat",
   "countback.special_date_hint": "Ikkuna tälle avoimelle paikalle: {opens}–{closes} (myöhäisin aloitus {latest} — {days} päivän järjestetty ikkuna on mahduttava tähän). Järjestelmä hylkää ikkunan ulkopuoliset päivämäärät.",
   "countback.special_date_label": "Erityisvaalien päivämäärä (järjestetty ikkuna avautuu)",
   "countback.special_scheduled": "Erityisvaalit ajoitettu — järjestetty ikkuna avautuu {when} (tila: {status}). Alla oleva järjestys tarkentaa päivämääriä ikkunan sisällä.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Järjestysvalinta-aika on päättynyt ja suojattu laskentamoottori laskee jokaisen äänestyslipun uudelleen. Tämä sivu päivittyy, kunnes tietue on tallennettu.",
   "results.tab_running_title": "Laskenta — välitön laskenta käynnissä.",
   "results.title": "Tulokset — {race}",
-  "results.write_in_note_one": "{names} merkittiin kirjoitettuna ehdokkaana ja laskettiin samalla tavalla — siirrot etenevät kuten muidenkin kohdalla.",
-  "results.write_in_note_other": "{names} merkittiin kirjoitettuna ehdokkaana ja laskettiin samalla tavalla — siirrot etenevät kuten muidenkin kohdalla.",
   "results.write_in_tag": "kirjoitettuna ehdokkaana"
 }

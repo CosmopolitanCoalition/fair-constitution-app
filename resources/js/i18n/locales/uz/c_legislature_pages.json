@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" rasmiy taqsimot sifatida faollashtirilsinmi?",
   "districts.confirm_delete_drawn": "Chizilgan {name} okrugini o'chirmoqchimisiz? Uning maydoni qoldiq qismga qaytariladi.",
   "districts.confirm_disband": "Tuzatishni tasdiqlash",
-  "districts.confirm_undo": "{label} bekor qilinsinmi? Bu {n} ta okrug{plural}ni o'chiradi.",
   "districts.constitutional_contiguity": "Konstitutsiyaviy tutashlik",
   "districts.constitutional_flags": "Konstitutsiyaviy bayroqlar",
   "districts.contig_no": "✗ Tutash emas",

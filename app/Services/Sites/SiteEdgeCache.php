@@ -213,7 +213,7 @@ class SiteEdgeCache
                 $sent += count($chunk);
             }
 
-            return ['ok' => true, 'message' => ($sent === 1 ? __('The edge cache dropped :sent address of this site.', ['sent' => $sent]) : __('The edge cache dropped :sent addresses of this site.', ['sent' => $sent])), 'sent' => $sent];
+            return ['ok' => true, 'message' => trans_choice('{1} The edge cache dropped :sent address of this site.|[0,*] The edge cache dropped :sent addresses of this site.', $sent, ['sent' => $sent]), 'sent' => $sent];
         } catch (\Throwable) {
             return $no(__('Cloudflare did not answer. The edge cache keeps its copies until they run out.'));
         }

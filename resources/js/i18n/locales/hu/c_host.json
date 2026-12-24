@@ -1,8 +1,6 @@
 {
   "about_after": "parancsok, ugyanaz a szerepkör és a csatornaállapotok, amelyeken a Board működik, valamint ugyanaz a három hozzájárulási mérő, amelyek minden képesség-megadást és frissítést szabályozzák. A hatalom itt mindig egy helyre vonatkozó tény — melyik csomópont tartalmazza a joghatóság alapmásolatát —, soha nem a csomópontok rangja.",
   "about_before": "Ez a konzol a csomópont hálózatrendszeri szolgáltatásainak olvasási felülete — ugyanazok a kapuk, amelyeket a",
-  "active_operator_many": "az igazgatótanács aktív operatőrei.",
-  "active_operator_one": "az igazgatótanács aktív operatőre.",
   "advanced": "Haladó",
   "applies_now": "Azonnali alkalmazás",
   "capability_summary": "Képesség állapota",
@@ -11,9 +9,7 @@
   "channels_heading": "A kilenc képességcsatorna",
   "cli_gloss": "Ezen a konzolon minden شيء egyben parancs is. Ezek azok az operatőrségi szintű műveletek, amelyeket a konzol összefoglal.",
   "cli_heading": "CLI tippek",
-  "coaffected_peer_many": "minden érintett partnernek hozzájárulnia kell (egységes döntés).",
   "coaffected_peer_none": "Nincsenek érintett partnerek — a C-mérő automatikusan átadja.",
-  "coaffected_peer_one": "minden érintett partnernek hozzájárulnia kell (egységes döntés).",
   "col.channel": "Csatorna",
   "col.consent": "Hozzájárulás",
   "col.state": "Állapot",

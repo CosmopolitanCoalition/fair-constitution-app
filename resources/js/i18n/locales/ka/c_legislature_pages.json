@@ -247,7 +247,6 @@
   "districts.confirm_activate": "გააქტიუროთ \"{name}\" როგორც ოფიციალური განაწილება?",
   "districts.confirm_delete_drawn": "წაშალოთ დახაზული ოლქი {name}? მისი ფართობი დაუბრუნდება ნაშთს.",
   "districts.confirm_disband": "დაადასტურეთ გატანილება",
-  "districts.confirm_undo": "გააუქმოთ {label}? ეს წაშლის {n} ოლქ{plural}-ს.",
   "districts.constitutional_contiguity": "კონსტიტუციური მთლიანობა",
   "districts.constitutional_flags": "კონსტიტუციური ნიშნები",
   "districts.contig_no": "✗ არაერთიან",

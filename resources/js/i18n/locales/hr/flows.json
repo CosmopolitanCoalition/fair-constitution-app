@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "inače arhivirano",
   "else_certified_c2735a3c": "inače potvrđeno",
   "else_failed_5cab959c": "inače neuspjelo",
-  "else_proceeds_8da2ed76": "inače → nastavlja",
   "emergency_powers_judicial_review_0ed7af58": "Sudski pregled izvanrednih ovlasti",
   "emergency_powers_lifecycle_504dddf3": "Životni ciklus izvanrednih ovlasti",
   "emergency_powers_review_initiated_ee0c0ca9": "Pokrenut pregled izvanrednih ovlasti",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "PUT A — zakonodavno tijelo izmijenja/uklanja u roku",
   "path_a_modify_remove_offending_law_withi_7201664a": "PUT A: izmijeniti/ukloniti problematični zakon u roku",
   "path_b_supermajority_override_within_vet_40015fd2": "PUT B: nadglasavanje veta kvalificiranom većinom u roku za veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "PUT B — nadglasavanje veta kvalificiranom većinom u roku za veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "PUT C: ništa od navedenog do zatvaranja roka → sudbena vlast izravno primjenjuje svoj sudski ispravak",
   "path_c_window_closes_without_action_6683a8eb": "PUT C — rok zatvoren bez djelovanja",
   "peer_discovery_border_settlement_a223500b": "Pronalaženje ravnika i granični sporazum",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Cijelo zakonodavno tijelo glasa za predsjedavajućeg + zamjenike po odboru",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "pobjednik → R-10 imenovan, politički neutralan, glasa samo kod izjednačenog rezultata",
   "winners_accept_seats_oath_4b311537": "Pobjednici prihvaćaju mjesta / prisegaju",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "povučeno → uklonjeno iz skupine/glasačkog listića",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Mjesta u upravnom odboru koje biraju radnici dodaju se prema jednolikoj skali do pariteta; izbori za zajedničkog predsjedavajućeg pokreću se pri promjeni sastava",
   "worker_elected_seats_via_stv_2c01733e": "Mjesta koja biraju radnici putem STV-a",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Broj radnika prelazi minimum (100) / interpolacijske točke / paritetni maksimum (2000)"

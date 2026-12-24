@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} arbeidere under minimum på CLK-13",
   "department_card.codet_parity": "paritet",
   "department_card.codet_parity_cite": "{n} arbeidere · arbeiderseter er likt med eierseter · CLK-14",
-  "department_card.codet_scaling": "{n} arbeidersete{s} · skalering",
   "department_card.codet_scaling_cite": "{n} arbeidere over minimum på CLK-13",
   "department_card.oversees": "overvåker:",
   "department_card.report_due_soon": "rapport forfaller {date}",

@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Athsheiceáil comhionsóir coiste tar éis suí · WF-LEG-13",
   "countback.rerun_cite": "Athrud na ballóidí roimhe seo leis an mbrónán a bhailíodh amach · Art. II §5 · uilechoiteann — gan scagadh fráinn · STV le cuóta Droop — crua",
   "countback.rerun_source_body": "Baineann an engine an mbrónán a bhailíodh amach amach agus leanann sé an comhairle ó na roghanna chéad pháistéir na vótálach. Tá an athrud uilechoiteann — tá gach ballóid roimhe seo á chuntas, gan scagadh fráinn á háit ar bith sa chóras.",
-  "countback.rerun_source_lead": "Foinse an athrud: an {label} roimhe seo — {total} ballóidí bailí, {seats} {seatWord}, cuóta Droop",
   "countback.rerun_title": "An athrud",
   "countback.resigned": "éirigh as",
   "countback.running": "Athchomhaireamh siar ag rith",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Sceideal toghchán speisialta",
   "countback.scheduling": "Sceidealú…",
   "countback.scheduling_gated": "Osclaíonn an sceidealú amháin má théann an athchomhaireamh siar i bhfolús.",
-  "countback.seat_one": "suíochán",
-  "countback.seat_other": "suíocháin",
   "countback.special_date_hint": "Fuinneoga don fholúntas seo: {opens} go {closes} (is déanaí tosú {latest} — caithfidh an fuinneog rangnúithe {days}-lá a bheith istigh ann). Diúltaíonn an engine dátaí lasmuctha an fhuinneoga.",
   "countback.special_date_label": "Dáta toghcháin speisialta (osclaíonn fuinneog rangnúithe)",
   "countback.special_scheduled": "Toghchán speisialta sceidilte — osclaíonn fuinneog rangnúithe {when} (stádas: {status}). Éiríonn an ord thíos níos sona maidir le dátaí laistigh den fhuinneog.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Dúnadh an fhuinneog rangnúithe agus tá an injine comhaireamh cosanta ag athrú gach ballóid. Athnuíltear an leathanach seo go dtí gon tógfar an taifead.",
   "results.tab_running_title": "Tabuláil — comhaireamh láithreach in ulling.",
   "results.title": "Torthaí — {race}",
-  "results.write_in_note_one": "Cuirtear {names} isteach mar scríbhinn isteach agus tabulaíodh é go hionann — sruthanna aistreachais ag dul ar aghaidh cosúil le haiseir eile.",
-  "results.write_in_note_other": "Cuirtear {names} isteach mar scríbhinn isteach agus tabulaíodh iad go hionann — sruthannna aistreachais ag dul ar aghid cosúil le haiseir eile.",
   "results.write_in_tag": "scríbhinn isteach"
 }

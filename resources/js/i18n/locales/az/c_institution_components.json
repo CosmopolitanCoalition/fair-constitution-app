@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "CLK-13 minimumundan aşağı {n} işçi",
   "department_card.codet_parity": "paritet",
   "department_card.codet_parity_cite": "{n} işçi · işçi kürsüləri sahib kürsülərinə bərabərdir · CLK-14",
-  "department_card.codet_scaling": "{n} işçi kürsüsü{s} · miqyaslanma",
   "department_card.codet_scaling_cite": "CLK-13 minimumundan çox {n} işçi",
   "department_card.oversees": "nəzarət edir:",
   "department_card.report_due_soon": "hesabatın təslimi: {date}",

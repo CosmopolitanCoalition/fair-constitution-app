@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Ula-simnaanta guddiga dib ayaa loo hubiyay fariisinta ka dib · WF-LEG-13",
   "countback.rerun_cite": "Dib u socodsiinta warqadihii hore iyadoo xubintii kursiga ka baxday laga saaray · Art. II §5 · caalami — ma jirto kala-soocid kooxeed · STV oo leh quota-da Droop — oo xooggan",
   "countback.rerun_source_body": "Nidaamku wuxuu tirtiraa xubintii kursiga ka baxday, wuxuuna sii wadaa tirinta isagoo raacaya doorashada xigta ee codbixiyayaasha. Dib u socodsiintu waa caalami — warqad kasta oo hore ayaa tirsan, iyadoo aanay jirin kala-soocid kooxeed meel kasta oo nidaamka ah.",
-  "countback.rerun_source_lead": "Isha dib u socodsiinta: {label} hore — {total} warqadood oo sax ah, {seats} {seatWord}, quota-da Droop",
   "countback.rerun_title": "Dib u socodsiinta",
   "countback.resigned": "is-casilay",
   "countback.running": "Dib u tirin ayaa socota",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Qorshee doorasho gaar ah",
   "countback.scheduling": "Qorshayn ayaa socota…",
   "countback.scheduling_gated": "Qorshayntu waxay furantaa kaliya haddii dib u tirintu dhammaato.",
-  "countback.seat_one": "kursi",
-  "countback.seat_other": "kursiyo",
   "countback.special_date_hint": "Muddada kursigan bannaan: {opens} ilaa {closes} (bilowga ugu dambeeya {latest} — muddada kala-sarraynta ee {days}-maalmood waa inay ku dhex jirtaa). Nidaamku wuxuu diidayaa taariikhaha ka baxsan muddada.",
   "countback.special_date_label": "Taariikhda doorashada gaarka ah (muddada kala-sarraynta ayaa furmaysa)",
   "countback.special_scheduled": "Doorasho gaar ah ayaa la qorsheeyay — muddada kala-sarraynta waxay furmaysaa {when} (xaaladda: {status}). Nidaamka hoose ayaa saxaya taariikhaha muddada dhexdeeda ah.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Muddada kala horreysiinta ayaa xirantay, makiinadda tirinta ee sugan ayaana dib u hubinaysa warqad kasta oo codeynta ah. Boggan wuxuu iskiis isu cusboonaysiinayaa ilaa diiwaanku soo dhaco.",
   "results.tab_running_title": "Tirinta — tirin degdeg ah ayaa socota.",
   "results.title": "Natiijooyinka — {race}",
-  "results.write_in_note_one": "{names} waxaa lagu qoray magac aan liiska ku jirin, waxaana loo tiriyay si isku mid ah — wareejintu waxay u soconaysaa sida kuwa kaleba.",
-  "results.write_in_note_other": "{names} waxaa lagu qoray magacyo aan liiska ku jirin, waxaana loo tiriyay si isku mid ah — wareejintu waxay u soconaysaa sida kuwa kaleba.",
   "results.write_in_tag": "qoraal gacmeed"
 }

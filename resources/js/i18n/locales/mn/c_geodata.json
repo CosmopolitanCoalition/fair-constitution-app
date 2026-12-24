@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Одоогоор засвар хийгдээгүй.",
   "geodata_geodataflagqueue.prune": "Цэвэрлэх...",
   "geodata_geodataflagqueue.repairs_log": "Засварын бүртгэл",
-  "geodata_geodataflagqueue.scan_running": "Шинжилгээ ажиллаж байна{scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} тэмдэглэгээнээс хамгийн ноцтой {length}-г харуулж байна — ангиллаар шүүх, эсвэл дарааллыг цэвэрлээд шинэчлээрэй.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Энэ тэмдэглэгээг хэвээр нь хүлээн зөвшөөрөх: нөхцөл нь өгөгдөлд хэвээр үлдэх бөгөөд хянасан, зөвшөөрөгдсөн гэж бүртгэгдэнэ. Мөрүүд өөрчлөгдөхгүй.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Урсгал — доорх бүх дэд бүтцийг мөн устгах. Үүнийгүйгээр, идэвхтэй хүүхэд мөр бүхий мөрийг цэвэрлэх боломжгүй.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Санал болгох эцэг",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Идэвхтэй хүүхдүүдийн нийлбэр. Шууд хүүхдүүдийн хүн амыг нэмнэ.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} үлдсэн гишүүн нэгтгэгдлээ",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Баталгаажуулахын тулд slug-ыг бичнэ үү{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Энэ засвар яагаад хэрэгтэй вэ?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop растер нийлбэр. Улсын хүн амын растер-ийг (бүх ISO нийлбэр) нэмнэ."
 }

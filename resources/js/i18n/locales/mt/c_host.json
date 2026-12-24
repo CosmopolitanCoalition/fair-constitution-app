@@ -1,8 +1,6 @@
 {
   "about_after": "il-kmandi stampati, l-istat tal-ruoli u tal-kanali li l-bord tar-ruoli jaġixxi fuq, u l-istess tliet mitri ta' kunsens li jiggvernaw kull konċessjoni u aġġradament ta' kapaċità. L-awtorità hawn dejjem tfisser fatt dwar post — liema nodu żżomm il-kopja mera tad-dar ta' ġurisdizzjoni — qatt mhix rang ta' nodu.",
   "about_before": "Din il-konsola hija l-wiċċ ta' qradwa fuq is-servizzi mesh tan-nodu — l-istess bivi li l-",
-  "active_operator_many": "operaturi attivi fuq il-bord.",
-  "active_operator_one": "operatur attiv fuq il-bord.",
   "advanced": "Avvanzat",
   "applies_now": "Japplika issa",
   "capability_summary": "Stat ta' kapaċità",
@@ -11,9 +9,7 @@
   "channels_heading": "Id-disgħa kanali tal-kapaċità",
   "cli_gloss": "Kollox f'din il-konsola huwa wkoll kmanda. Dawn huma l-verbi tal-pjan tal-operatur li l-konsola tiffissa.",
   "cli_heading": "Sugġerimenti CLI",
-  "coaffected_peer_many": "il-pari affettwati flimkien iridu jagħtu kunsens (unanimità).",
   "coaffected_peer_none": "M'hemmx pari affettwati flimkien — il-Mitru C jgħaddi awtomatikament.",
-  "coaffected_peer_one": "il-pari affettwat flimkien irid jagħti kunsens (unanimità).",
   "col.channel": "Kanal",
   "col.consent": "Kunsens",
   "col.state": "Statu",

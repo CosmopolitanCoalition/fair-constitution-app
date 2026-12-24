@@ -109,7 +109,7 @@ class MeshGateService
             'trusted_peer',
             __('At least one trust-established peer'),
             $trusted > 0 ? self::PASS : self::WARN,
-            $trusted > 0 ? trans_choice(':count peer(s)', $trusted, ['count' => $trusted]) : __('none yet — discover + handshake a peer (then mesh:doctor it)'),
+            $trusted > 0 ? trans_choice('{1} :count peer|[2,*] :count peers', $trusted, ['count' => $trusted]) : __('none yet — discover + handshake a peer (then mesh:doctor it)'),
         );
 
         $appliedOut = SyncLogEntry::query()

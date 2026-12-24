@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Die Rückzählung ergibt einen Ersatz. Der Wahl-Verwaltungsrat zertifiziert, der Gewinner wird durch Eid eingesetzt (F-LEG-001), und die Proportionalität der Ausschüsse wird erneut geprüft.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vakanzen durch Rückzählung vorheriger Stimmzettel gefüllt · Art. II §5 · Rückzähl-Engine — gehärtet",
   "elections_vacancycountback.vacancy_declaration": "Vakanz-Erklärung {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Vakanz-Zustandsautomat",
-  "elections_vacancycountback.winner_found": "Gewinner gefunden{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Vakanz-Zustandsautomat"
 }

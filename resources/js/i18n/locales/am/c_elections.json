@@ -180,7 +180,6 @@
   "countback.prop_recheck": "መቀመጫው ከተረከበ በኋላ የኮሚቴ ክፍፍል ተመጣጣኝነት በድጋሚ ተረጋግጧል · WF-LEG-13",
   "countback.rerun_cite": "ክፍት የሆነውን አባል በማስወገድ የቀድሞ የድምፅ መስጫ ወረቀቶች በድጋሚ ስሌት · Art. II §5 · ሁለንተናዊ — የቡድን ማጣሪያ የለም · STV በድሩፕ ኮታ — የተጠናከረ",
   "countback.rerun_source_body": "ስርዓቱ ክፍት የሆነውን አባል ያስወግዳል እና ቆጠራውን ከvoters ቀጣይ ምርጫዎች ይቀጥላል። ድጋሚ ስሌቱ ሁለንተናዊ ነው — እያንዳንዱ የቀድሞ የድምፅ መስጫ ወረቀት ይቆጠራል፣ በማንኛውም የሂደቱ ደረጃ የቡድን ማጣሪያ የለም።",
-  "countback.rerun_source_lead": "የድጋሚ ስሌት ምንጭ፦ የቀድሞው {label} — {total} ትክክለኛ የድምፅ መስጫ ወረቀቶች፣ {seats} {seatWord}፣ የድሩፕ ኮታ",
   "countback.rerun_title": "ድጋሚ ስሌቱ",
   "countback.resigned": "ሥራ ለቀቀ",
   "countback.running": "ድጋሚ ቆጠራ እየተከናወነ ነው",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "ልዩ ምርጫ ያቅዱ",
   "countback.scheduling": "እያቀረበ ነው…",
   "countback.scheduling_gated": "የምርጫ መርሃ ግብር የሚከፈተው ድጋሚ ቆጠራው ተሟጥጦ ሲያልቅ ብቻ ነው።",
-  "countback.seat_one": "መቀመጫ",
-  "countback.seat_other": "መቀመጫዎች",
   "countback.special_date_hint": "ለዚህ ክፍት መቀመጫ ያለው የጊዜ ገደብ፦ ከ {opens} እስከ {closes} (የመጨረሻ መጀመሪያ {latest} — የ {days}-ቀናት ደረጃ የተሰጠው የጊዜ ገደብ በውስጡ መሆን አለበት)። ስርዓቱ ከገደቡ ውጭ ያሉ ቀናትን ውድቅ ያደርጋል።",
   "countback.special_date_label": "የልዩ ምርጫ ቀን (ደረጃ የተሰጠው የጊዜ ገደብ ይከፈታል)",
   "countback.special_scheduled": "ልዩ ምርጫ ታቅዷል — ደረጃ የተሰጠው የጊዜ ገደብ በ {when} ይከፈታል (ሁኔታ፦ {status})። ከታች ያለው ቅደም ተከተል በገደቡ ውስጥ ያሉ ቀናትን ያሻሽላል።",
@@ -401,7 +398,5 @@
   "results.tab_running_body": "የደረጃ ምርጫው ጊዜ ተዘግቷል እና የተጠበቀው የቆጠራ ሞተር እያንዳንዱን የድምፅ መስጫ ወረቀት በድጋሚ እያሰላ ነው። መዝገቡ እስኪመዘገብ ድረስ ይህ ገጽ ራሱን ያድሳል።",
   "results.tab_running_title": "በመቁጠር ላይ — ፈጣን ቆጠራ እየተከናወነ ነው።",
   "results.title": "ውጤቶች — {race}",
-  "results.write_in_note_one": "{names} በጽሁፍ ተመዝግቦ እና በተመሳሳይ ተቆጥሯል — ዝውውሩ እንደማንኛውም ሌላ ይቀጥላል።",
-  "results.write_in_note_other": "{names} በጽሁፍ ተመዝግበው እና በተመሳሳይ ተቆጥረዋል — ዝውውሩ እንደማንኛውም ሌላ ይቀጥላል።",
   "results.write_in_tag": "በጽሁፍ የሚገባ"
 }

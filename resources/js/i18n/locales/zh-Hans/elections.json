@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "回溯计票产生一名替代者。选举理事会认证，获胜者通过宣誓就职 (F-LEG-001)，并重新检查委员会比例。",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "通过之前选票的回溯计票填补空缺 · Art. II §5 · 回溯计票引擎 — 已加固",
   "elections_vacancycountback.vacancy_declaration": "空缺声明 {value}",
-  "elections_vacancycountback.vacancy_state_machine": "空缺状态机",
-  "elections_vacancycountback.winner_found": "已找到获胜者{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "空缺状态机"
 }

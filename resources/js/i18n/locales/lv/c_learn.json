@@ -115,8 +115,6 @@
   "ui.about_fallback": "Īss šī ekrāna ceilvedis.",
   "ui.after_this": "→ pēc šī: {step}",
   "ui.all_tracks": "Visi procesi",
-  "ui.also_part_many": "Tāpat daļa no citiem {count} procesiem",
-  "ui.also_part_one": "Tāpat daļa no cita {count} procesa",
   "ui.back_to_learn": "Mācīties",
   "ui.before_this": "← pirms šī: {step}",
   "ui.check_heading": "Pārbaudi savu izpratni",

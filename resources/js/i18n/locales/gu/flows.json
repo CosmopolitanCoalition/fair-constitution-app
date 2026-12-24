@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "બાકી આર્કાઇવ કરવામાં આવ્યું",
   "else_certified_c2735a3c": "બાકી પ્રમાણિત કરવામાં આવ્યું",
   "else_failed_5cab959c": "બાકી નિષ્ફળ",
-  "else_proceeds_8da2ed76": "બાકી → આગળ વધે છે",
   "emergency_powers_judicial_review_0ed7af58": "કટોકટી સત્તા ન્યાયિક સમીક્ષા",
   "emergency_powers_lifecycle_504dddf3": "કટોકટી સત્તા જીવનચક્ર",
   "emergency_powers_review_initiated_ee0c0ca9": "કટોકટી સત્તા સમીક્ષા શરૂ કરવામાં આવી",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "માર્ગ A — વિધાનસભા સમયમર્યાદામાં ફેરફાર/દૂર કરે છે",
   "path_a_modify_remove_offending_law_withi_7201664a": "માર્ગ A: સમયમર્યાદામાં અપરાધી કાયદામાં ફેરફાર/દૂર કરો",
   "path_b_supermajority_override_within_vet_40015fd2": "માર્ગ B: વીટો અવધિમાં વિશેષ બહુમતી વીટો રદ",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "માર્ગ B — વીટો અવધિમાં વિશેષ બહુમતી વીટો રદ",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "માર્ગ C: અવધિ પૂરી થતા સુધી કંઈ થતું નથી → ન્યાયતંત્ર સીધો ઉપાય લાગુ કરે છે",
   "path_c_window_closes_without_action_6683a8eb": "માર્ગ C — કોઈ કાર્યવાહી વગર અવધિ પૂરી થાય છે",
   "peer_discovery_border_settlement_a223500b": "પીઅર ડિસ્કવરી અને સરહદ સમાધાન",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "સમગ્ર વિધાનસભા સમિતિ દીઠ અધ્યક્ષ + વૈકલ્પિક(ઓ) ચૂંટે છે",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "વિજેતા → R-10 બેઠક પર નિયુક્ત, રાજકીય રીતે તટસ્થ, માત્ર ટાઈ (બરાબરી) વખતે મત આપે છે",
   "winners_accept_seats_oath_4b311537": "વિજેતાઓ બેઠક / શપથ સ્વીકારે છે",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "પાછું ખેંચાયેલું → પૂલ/મતપત્રમાંથી દૂર કરવામાં આવ્યું",
   "worker_elected_board_seats_added_on_unif_d2e01182": "સમાન સ્કેલ પર સમતા માટે કામદારો દ્વારા ચૂંટાયેલી બોર્ડ બેઠકો ઉમેરવામાં આવી; રચનામાં ફેરફાર થતા સંયુક્ત અધ્યક્ષ ચૂંટણી શરૂ થશે",
   "worker_elected_seats_via_stv_2c01733e": "STV દ્વારા કામદારો દ્વારા ચૂંટાયેલી બેઠકો",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "કામદારોની સંખ્યા લઘુત્તમ (100) / ઇન્ટરપોલેશન પોઈન્ટ્સ / સમતા મહત્તમ (2000) ઓળંગે છે"

@@ -1,8 +1,6 @@
 {
   "about_after": "perintah cetak, peran dan status saluran yang sama yang digunakan oleh dewan peran, dan tiga meter persetujuan yang sama yang mengatur setiap pemberian dan peningkatan kapabilitas. Otoritas di sini selalu berarti fakta tentang tempat — node mana yang memegang salinan utama yurisdiksi — bukan peringkat node.",
   "about_before": "Konsol ini adalah permukaan baca untuk layanan mesh node — gerbang yang sama dengan",
-  "active_operator_many": "operator aktif di dewan.",
-  "active_operator_one": "operator aktif di dewan.",
   "advanced": "Lanjutan",
   "applies_now": "Berlaku sekarang",
   "capability_summary": "Status kapabilitas",
@@ -11,9 +9,7 @@
   "channels_heading": "Sembilan saluran kapabilitas",
   "cli_gloss": "Semua yang ada di konsol ini juga merupakan perintah. Ini adalah kata kerja bidang operator yang dibungkus oleh konsol.",
   "cli_heading": "Petunjuk CLI",
-  "coaffected_peer_many": "rekan yang terdampak bersama harus setuju (suara bulat).",
   "coaffected_peer_none": "Tidak ada rekan yang terdampak bersama — Meter C otomatis lolos.",
-  "coaffected_peer_one": "rekan yang terdampak bersama harus setuju (suara bulat).",
   "col.channel": "Saluran",
   "col.consent": "Persetujuan",
   "col.state": "Status",

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "mõne muul juhul arhiveeritud",
   "else_certified_c2735a3c": "mõne muul juhul kinnitatud",
   "else_failed_5cab959c": "mõne muul juhul ebaõnnestunud",
-  "else_proceeds_8da2ed76": "mõne muul juhul → jätkub",
   "emergency_powers_judicial_review_0ed7af58": "Erakorraliste volituste kohtulik ülevaatus",
   "emergency_powers_lifecycle_504dddf3": "Erakorraliste volituste elutsükkel",
   "emergency_powers_review_initiated_ee0c0ca9": "Erakorraliste volituste ülevaatus algatatud",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "TEE A — seadusandlik kogu muudab/eemaldab tähtaaja jooksul",
   "path_a_modify_remove_offending_law_withi_7201664a": "TEE A: muuda/eemalda rikkumisest tulenev seadus tähtaaja jooksul",
   "path_b_supermajority_override_within_vet_40015fd2": "TEE B: kvalifitseeritud enamuse veto ületamine vetotähtaaja jooksul",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "TEE B — kvalifitseeritud enamuse veto ületamine vetotähtaaja jooksul",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "TEE C: kui kumbki ei toimu tähtaaja lõpuni → kohtuvõim rakendab oma kohtulikku parandust otse",
   "path_c_window_closes_without_action_6683a8eb": "TEE C — tähtaeg lõppeb ilma tegutsemata",
   "peer_discovery_border_settlement_a223500b": "Toostaste leidmine ja piirikokkulepe",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Kogu seadusandlik kogu hääletab esimehe ja asendaja(te) üle komisjoni kohta",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "võitja → R-10 nimetatud kohale, poliitiliselt neutraalne, hääletab ainult tasremärkide korral",
   "winners_accept_seats_oath_4b311537": "Võitjad aktsepteerivad kohtu / vande",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "tagasi võetud → eemaldatud poolist/hääletussedellilt",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Tööliste valitud juhatuse kohad lisatakse ühtlaselt kuni võrdsuseni; koostise muutmisel algab ühisest esimehe valimine",
   "worker_elected_seats_via_stv_2c01733e": "Tööliste valitud kohad STV meetodiga",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Tööliste arv ületab minimaalse piiri (100) / interpolatsioonipunktid / võrdsuse maksimi (2000)"

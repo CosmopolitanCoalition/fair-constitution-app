@@ -247,7 +247,6 @@
   "districts.confirm_activate": "ເປີດໃຊ້ \"{name}\" ເປັນການຈັດສັນບ່ອນນັ່ງທາງການບໍ?",
   "districts.confirm_delete_drawn": "ລຶບເຂດເລືອກຕັ້ງ {name} ທີ່ຂີດໄວ້ບໍ? ເນື້ອທີ່ຂອງມັນຈະກັບຄືນໄປຫາສ່ວນທີ່ເຫຼືອ.",
   "districts.confirm_disband": "ຢືນຢັນການຍຸບເລີກ",
-  "districts.confirm_undo": "ຍົກເລີກ {label} ບໍ? ການເຮັດແບບນີ້ຈະລຶບ {n} ເຂດເລືອກຕັ້ງ{plural}.",
   "districts.constitutional_contiguity": "ຄວາມຕໍ່ເນື່ອງຕາມລັດຖະທຳມະນູນ",
   "districts.constitutional_flags": "ສັນຍະລັກລັດຖະທຳມະນູນ",
   "districts.contig_no": "✗ ບໍ່ຕໍ່ເນື່ອງ",

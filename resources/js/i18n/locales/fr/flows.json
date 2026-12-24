@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "sinon archivé",
   "else_certified_c2735a3c": "sinon certifié",
   "else_failed_5cab959c": "sinon échoué",
-  "else_proceeds_8da2ed76": "sinon → procède",
   "emergency_powers_judicial_review_0ed7af58": "Contrôle judiciaire des pouvoirs d'urgence",
   "emergency_powers_lifecycle_504dddf3": "Cycle de vie des pouvoirs d'urgence",
   "emergency_powers_review_initiated_ee0c0ca9": "Examen des pouvoirs d'urgence initié",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "VOIE A — l'assemblée législative modifie/supprime dans le délai",
   "path_a_modify_remove_offending_law_withi_7201664a": "VOIE A : modifier/supprimer la loi litigieuse dans le délai",
   "path_b_supermajority_override_within_vet_40015fd2": "VOIE B : levée du veto par majorité qualifiée dans le délai de veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "VOIE B — levée du veto par majorité qualifiée dans le délai de veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "VOIE C : aucun des deux ne se produit avant la clôture du délai → le pouvoir judiciaire applique son remède directement",
   "path_c_window_closes_without_action_6683a8eb": "VOIE C — le délai se clôture sans action",
   "peer_discovery_border_settlement_a223500b": "Découverte par les pairs et règlement frontalier",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Toute l'assemblée législative vote pour le président + suppléant(s) par commission",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "gagnant → R-10 installé, politiquement neutre, vote uniquement en cas d'égalité",
   "winners_accept_seats_oath_4b311537": "Les gagnants acceptent les sièges / le serment",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "retiré → supprimé du pool/bulletin de vote",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Sièges du conseil d'administration élus par les travailleurs ajoutés sur une échelle uniforme jusqu'à la parité ; élection conjointe du président déclenchée lors d'un changement de composition",
   "worker_elected_seats_via_stv_2c01733e": "Sièges élus par les travailleurs via le vote unique transférable (STV)",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "L'effectif des travailleurs dépasse le minimum (100) / points d'interpolation / maximum de parité (2000)"

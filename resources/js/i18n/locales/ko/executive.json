@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "임기 종료",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "위임 위원회는 자체 임기가 없습니다. 각 위원의 임기는 해당 위원의 입법부 의석 임기와 동일합니다 (ESM-16). 위원회는 이를 위임한 의회보다 오래 유지될 수 없습니다.",
   "executive_home.act_fixed_committee_size": "의결로 고정된 위원회 규모",
-  "executive_home.all_department": "모든 {total} 부서{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "선출직 행정부는 입법부 선거와 동시에 진행됩니다 — 두 선거는 하나의 일정을 공유하며, 어느 쪽도 생략하거나 지연할 수 없습니다.",
   "executive_home.chamber_record": "의회 기록 →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "의회 특별다수만으로 전환 채택",

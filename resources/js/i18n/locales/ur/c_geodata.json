@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "ابھی تک کوئی مرمت لاگو نہیں کی گئی۔",
   "geodata_geodataflagqueue.prune": "تراشیں…",
   "geodata_geodataflagqueue.repairs_log": "مرمت کا لاگ",
-  "geodata_geodataflagqueue.scan_running": "اسکین چل رہا ہے{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} فلیگز میں سے {length} شدید ترین دکھائے جا رہے ہیں — زمرے کے لحاظ سے فلٹر کریں، یا فہرست مکمل کر کے ریفریش کریں۔",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "اس فلیگ کو جیسا ہے ویسے ہی قبول کریں: حالت ڈیٹا میں رہے گی، اور اسے جائزہ شدہ اور قابل قبول کے طور پر ریکارڈ کیا جائے گا۔ کوئی قطار تبدیل نہیں ہوگی۔",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "کاسکیڈ — اس کے نیچے موجود تمام ذیلی شاخوں کو بھی حذف کریں۔ اس کے بغیر، ایسی قطار کو تراشنے سے انکار کیا جائے گا جس کے فعال بچے موجود ہوں۔",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "تجویز کردہ والدین",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "فعال بچوں کا مجموعہ براہ راست بچوں کی آبادیوں کو جمع کرتا ہے۔",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} بچ جانے والا رکن ضم ہو گیا",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "تصدیق کے لیے سلگ ٹائپ کریں{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "یہ مرمت کیوں؟",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop راسٹر ٹوٹل ملک کے آبادی راسٹر (مکمل ISO ٹوٹل) کو جمع کرتا ہے۔"
 }

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "sonst archiviert",
   "else_certified_c2735a3c": "sonst zertifiziert",
   "else_failed_5cab959c": "sonst fehlgeschlagen",
-  "else_proceeds_8da2ed76": "sonst → fortfahren",
   "emergency_powers_judicial_review_0ed7af58": "Gerichtliche Überprüfung der Notstandsbefugnisse",
   "emergency_powers_lifecycle_504dddf3": "Lebenszyklus der Notstandsbefugnisse",
   "emergency_powers_review_initiated_ee0c0ca9": "Überprüfung der Notstandsbefugnisse eingeleitet",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "WEG A — gesetzgebende Versammlung ändert/entfernt innerhalb des Zeitrahmens",
   "path_a_modify_remove_offending_law_withi_7201664a": "WEG A: beanstandetes Gesetz innerhalb des Zeitrahmens ändern/entfernen",
   "path_b_supermajority_override_within_vet_40015fd2": "WEG B: Überstimmung des Vetos durch qualifizierte Mehrheit innerhalb der Vetofrist",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "WEG B — Überstimmung des Vetos durch qualifizierte Mehrheit innerhalb der Vetofrist",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "WEG C: beides erfolgt nicht bis zum Ende der Frist → Judikative wendet Abhilfe direkt an",
   "path_c_window_closes_without_action_6683a8eb": "WEG C — Frist läuft ohne Handlung ab",
   "peer_discovery_border_settlement_a223500b": "Peer-Discovery & Grenzregelung",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Gesamte gesetzgebende Versammlung wählt Vorsitzenden + Stellvertreter pro Ausschuss",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "Gewinner → R-10 eingesetzt, politisch neutral, stimmt nur bei Gleichstand",
   "winners_accept_seats_oath_4b311537": "Gewinner nehmen Sitze an / Eid",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "zurückgezogen → aus Pool/Stimmzettel entfernt",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Vom Personal gewählte Sitze im Verwaltungsrat werden einheitlich bis zur Parität ergänzt; gemeinsame Wahl des Vorsitzenden bei Änderung der Zusammensetzung ausgelöst",
   "worker_elected_seats_via_stv_2c01733e": "Vom Personal gewählte Sitze via STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Personalzahl überschreitet Minimum (100) / Interpolationspunkte / Paritätsmaximum (2000)"

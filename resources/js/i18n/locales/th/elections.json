@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "การนับย้อนกลับได้ผู้มาแทน คณะกรรมการบริหารการเลือกตั้งรับรอง ผู้ชนะเข้าดำรงตำแหน่งโดยการสาบานตน (F-LEG-001) และตรวจสอบสัดส่วนของคณะกรรมาธิการอีกครั้ง",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "ที่นั่งว่างที่เติมเต็มโดยการนับย้อนกลับของบัตรลงคะแนนก่อนหน้า · Art. II §5 · ระบบนับย้อนกลับ — แบบเสถียร",
   "elections_vacancycountback.vacancy_declaration": "การประกาศที่นั่งว่าง {value}",
-  "elections_vacancycountback.vacancy_state_machine": "สถานะการทำงานของที่นั่งว่าง",
-  "elections_vacancycountback.winner_found": "พบผู้ชนะแล้ว{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "สถานะการทำงานของที่นั่งว่าง"
 }

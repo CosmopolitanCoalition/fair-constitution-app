@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Inga reparationer tillämpade än.",
   "geodata_geodataflagqueue.prune": "Rensa…",
   "geodata_geodataflagqueue.repairs_log": "Reparationslogg",
-  "geodata_geodataflagqueue.scan_running": "Skanning pågår{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Visar de {length} allvarligaste av {flagsTotal} {statusFilter} flaggor — filtrera efter kategori, eller arbeta dig igenom kön och uppdatera.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Godkänn denna flagga som den är: villkoret finns kvar i datan, registrerat som granskat och acceptabelt. Inga rader ändras.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskad — ta även bort hela underträdet under denna. Utan detta nekas rensning av en rad som fortfarande har aktiva underordnade.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Föreslagna föräldrar",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Summa av aktiva underordnade Summerar de direkta underordnades befolkning.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} överlevande sammanslagen",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Skriv slug för att bekräfta{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Varför denna reparation?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop raster total Summerar landets befolkningsraster (total för hela ISO)."
 }

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "citādi arhivēts",
   "else_certified_c2735a3c": "citādi apstiprināts",
   "else_failed_5cab959c": "citādi neveiksmīgs",
-  "else_proceeds_8da2ed76": "citādi → turpinās",
   "emergency_powers_judicial_review_0ed7af58": "Ārkārtas pilnvaru tiesu pārskate",
   "emergency_powers_lifecycle_504dddf3": "Ārkārtas pilnvaru dzīves cikls",
   "emergency_powers_review_initiated_ee0c0ca9": "Sākta ārkārtas pilnvaru pārskate",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "A CEĻS — likumdevējs groza/noņem noteiktā termiņā",
   "path_a_modify_remove_offending_law_withi_7201664a": "A CEĻS: grozīt/noņemt pārkāpjošo likumu noteiktā termiņā",
   "path_b_supermajority_override_within_vet_40015fd2": "B CEĻS: kvalificēta vairākuma veto pārvarēšana veto termiņā",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "B CEĻS — kvalificēta vairākuma veto pārvarēšana veto termiņā",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "C CEĻS: neviens no iepriekšējiem nenotiek līdz termiņa beigām → tiesu vara tieši piemēro tiesas labojumu",
   "path_c_window_closes_without_action_6683a8eb": "C CEĻS — termiņš beidzas bez rīcības",
   "peer_discovery_border_settlement_a223500b": "Līdzvecis aptikšana un robežas nolīgums",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Visa likumdevēja vēlējas priekšsēdētāju + aizstājējus katrai komitejai",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "uzvarētājs → R-10 ieņem vietu, politiski neitrāli, balso tikai tiesu izšķiršanā",
   "winners_accept_seats_oath_4b311537": "Uzvarētāji pieņem vietas / zvērinās",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "atsaukti → izslēgti no kopuma/vēlēšanu biļetena",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Strādnieku vēlētas valdes vietas pievienotas vienmērīgā mērogā līdz līdzspēkam; kopīga priekšsēdētāja vēlēšanas tiek aktivizētas sastāva maiņā",
   "worker_elected_seats_via_stv_2c01733e": "Strādnieku vēlētas vietas, izmantojot STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Strādnieku skaits pārsniedz minimumu (100) / interpolācijas punktus / līdzspēka maksimumu (2000)"

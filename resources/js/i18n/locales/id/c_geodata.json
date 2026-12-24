@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Belum ada perbaikan yang diterapkan.",
   "geodata_geodataflagqueue.prune": "Pangkas…",
   "geodata_geodataflagqueue.repairs_log": "Log perbaikan",
-  "geodata_geodataflagqueue.scan_running": "Pemindaian berjalan{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Menampilkan {length} bendera {statusFilter} paling parah dari {flagsTotal} — filter berdasarkan kategori, atau selesaikan antrean dan segarkan.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Terima bendera ini apa adanya: kondisi tetap ada dalam data, dicatat sebagai telah ditinjau dan dapat diterima. Tidak ada baris yang berubah.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskade — hapus juga seluruh sub-pohon di bawahnya. Tanpa ini, pemangkasan baris yang masih memiliki anak akan ditolak.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Saran induk",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Jumlah anak aktif Menjumlahkan populasi anak langsung.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} penyintas digabungkan",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Ketik slug untuk konfirmasi{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Mengapa perbaikan ini?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Total raster WorldPop Menjumlahkan raster populasi negara (total seluruh-ISO)."
 }

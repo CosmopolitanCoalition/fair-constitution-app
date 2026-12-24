@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Popravki še niso uporabljeni.",
   "geodata_geodataflagqueue.prune": "Obreži…",
   "geodata_geodataflagqueue.repairs_log": "Dnevnik popravkov",
-  "geodata_geodataflagqueue.scan_running": "Skeniranje poteka{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Prikaz {length} najhujših od {flagsTotal} {statusFilter} oznak — filtrirajte po kategoriji ali obdelajte vrsto in osvežite.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Potrdi to oznako takšno, kot je: pogoj ostane v podatkih, zabeleženo kot pregledano in sprejemljivo. Vrstice se ne spremenijo.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskada — izbriši tudi celoten podvejevni drevesni del pod njim. Brez tega je obrezovanje vrstice, ki še ima aktivne področnosti, zavrnjeno.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Predlagani starši",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Seboj aktivnih področnic Sešteje prebivalstva neposrednih področnic.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} preživeli zdajen",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Vpišite slug za potrditev{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Zakaj ta popravek?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Skupno WorldPop rastra Sešteje rastra prebivalstva države (celoten ISO skupaj)."
 }

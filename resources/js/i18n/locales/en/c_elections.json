@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Committee proportionality re-checked after seating · WF-LEG-13",
   "countback.rerun_cite": "Re-run of prior ballots with the vacated member removed · Art. II §5 · universal, no faction filtering · STV with Droop quota, hardened",
   "countback.rerun_source_body": "The engine strikes the vacated member and continues the count from the voters' next preferences. The re-run is universal: every prior ballot counts, with no faction filtering anywhere in the procedure.",
-  "countback.rerun_source_lead": "Re-run source: the prior {label}, {total} valid ballots, {seats} {seatWord}, Droop quota",
   "countback.rerun_title": "The re-run",
   "countback.resigned": "resigned",
   "countback.running": "Countback running",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Schedule special election",
   "countback.scheduling": "Scheduling…",
   "countback.scheduling_gated": "Scheduling opens only if the countback exhausts.",
-  "countback.seat_one": "seat",
-  "countback.seat_other": "seats",
   "countback.special_date_hint": "Window for this vacancy: {opens} to {closes} (latest start {latest}, the {days}-day ranked window must fit inside). The engine rejects dates outside the window.",
   "countback.special_date_label": "Special election date (ranked window opens)",
   "countback.special_scheduled": "Special election scheduled: ranked window opens {when} (status: {status}). The order below refines dates within the window.",
@@ -405,7 +402,6 @@
   "results.tab_running_body": "The ranked window has closed and the protected counting engine is re-running every ballot. This page refreshes itself until the record lands.",
   "results.tab_running_title": "Tabulating: instant count in progress.",
   "results.title": "Results: {race}",
-  "results.write_in_note_one": "{names} entered as a write-in and was tabulated identically. Transfers flow onward like any other.",
-  "results.write_in_note_other": "{names} entered as write-ins and were tabulated identically. Transfers flow onward like any other.",
+  "results.write_in_note_n": "{names} entered as a write-in and was tabulated identically. Transfers flow onward like any other. | {names} entered as write-ins and were tabulated identically. Transfers flow onward like any other.",
   "results.write_in_tag": "write-in"
 }

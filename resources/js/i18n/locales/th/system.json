@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "การเปลี่ยนผ่านที่ไม่ถูกต้องจะถูกปฏิเสธก่อนการยืนยัน; ประวัติที่ตรวจสอบการปลอมแปลงได้สมบูรณ์ · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "รายการล่าสุด",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "ใหม่สุดก่อน · เก็บเป็น UTC, แสดงเป็น UTC",
-  "system_auditchain.page_of_entr": "หน้า {current_page} จาก {last_page} · {total} รายการ{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "คำนวณแฮชของลิงก์ {count} ทั้งหมดใหม่เทียบกับส่วนหัว",
   "system_auditchain.rejections_are_appended_too": "การปฏิเสธจะถูกเพิ่มต่อท้ายด้วยเช่นกัน",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "ห่วงโซ่ว่างเปล่า — ยังไม่มีการยื่นเรื่อง",

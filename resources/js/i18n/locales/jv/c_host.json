@@ -1,8 +1,6 @@
 {
   "about_after": "perintah cetak, peran lan status saluran sing padha karo peran sing dadi dhasar dewan, lan telu meter persetujuan sing ngatur saben wewenang lan upgrade. Wewenang ing kene tansah tegese fakta babagan panggonan — node endi sing nyimpen salinan utama yurisdiksi — dudu pangkat node.",
   "about_before": "Konsol iki minangka tampilan waca kanggo layanan mesh node — gerbang sing padha karo",
-  "active_operator_many": "operator aktif ing dewan.",
-  "active_operator_one": "operator aktif ing dewan.",
   "advanced": "Lanjutan",
   "applies_now": "Diterapake saiki",
   "capability_summary": "Status wewenang",
@@ -11,9 +9,7 @@
   "channels_heading": "Sanga saluran wewenang",
   "cli_gloss": "Kabeh ing konsol iki uga minangka perintah. Iki minangka kata kerja operator sing dibungkus konsol.",
   "cli_heading": "Petunjuk CLI",
-  "coaffected_peer_many": "rekan sing kena dampak kudu setuju (unanimitas).",
   "coaffected_peer_none": "Ora ana rekan sing kena dampak — Meter C otomatis lolos.",
-  "coaffected_peer_one": "rekan sing kena dampak kudu setuju (unanimitas).",
   "col.channel": "Saluran",
   "col.consent": "Persetujuan",
   "col.state": "Status",

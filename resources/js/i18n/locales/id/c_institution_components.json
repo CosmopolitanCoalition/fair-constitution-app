@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} pekerja di bawah minimum CLK-13",
   "department_card.codet_parity": "paritas",
   "department_card.codet_parity_cite": "{n} pekerja · kursi pekerja sama dengan kursi pemilik · CLK-14",
-  "department_card.codet_scaling": "{n} kursi pekerja{s} · penskalaan",
   "department_card.codet_scaling_cite": "{n} pekerja melewati minimum CLK-13",
   "department_card.oversees": "mengawasi:",
   "department_card.report_due_soon": "laporan jatuh tempo {date}",

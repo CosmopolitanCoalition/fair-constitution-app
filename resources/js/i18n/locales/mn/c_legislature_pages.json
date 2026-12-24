@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\"-ийг албан ёсны хуваарилалт болгох уу?",
   "districts.confirm_delete_drawn": "Зурсан {name} тойргийг устгах уу? Түүний талбай үлдэгдэл хэсэгт нэмэгдэнэ.",
   "districts.confirm_disband": "Буулгахыг баталгаажуулна уу",
-  "districts.confirm_undo": "{label}-ийг цуцлах уу? Энэ нь {n} тойрог{plural}-ийг устгана.",
   "districts.constitutional_contiguity": "Үндсэн хуулийн залгаа байдал",
   "districts.constitutional_flags": "Үндсэн хуулийн тэмдэглэгээнүүд",
   "districts.contig_no": "✗ Залгаа бус",

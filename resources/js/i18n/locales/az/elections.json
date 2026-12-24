@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Təkrar sayım nəticəsində əvəzedici şəxs müəyyən edilir. Seçki idarə heyəti təsdiqləyir, qalib and içərək kürsüyə keçir (F-LEG-001) və komitə mütənasibliyi yenidən yoxlanılır.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Əvvəlki səsvermə bülletenlərinin təkrar sayımı ilə doldurulan vakansiyalar · Art. II §5 · təkrar sayım sistemi — gücləndirilmiş",
   "elections_vacancycountback.vacancy_declaration": "Vakansiyanın elan edilməsi {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Vakansiya vəziyyət maşını",
-  "elections_vacancycountback.winner_found": "Qalib tapıldı{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Vakansiya vəziyyət maşını"
 }

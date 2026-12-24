@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} მუშაოი CLK-13 მინიმუმზე დაბლა",
   "department_card.codet_parity": "პარიტეტი",
   "department_card.codet_parity_cite": "{n} მუშაოი · მუშის ადგილები უტოლდება მფლობელის ადგილებს · CLK-14",
-  "department_card.codet_scaling": "{n} მუშის ადგილი{s} · მასშტაბირება",
   "department_card.codet_scaling_cite": "{n} მუშაოი CLK-13 მინიმუმზე მეტი",
   "department_card.oversees": "ზედამხედველობს:",
   "department_card.report_due_soon": "ანგარიშის წარდგენის ვადა {date}",

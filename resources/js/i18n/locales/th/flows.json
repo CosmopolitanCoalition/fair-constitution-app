@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "นอกนั้นให้เก็บเข้ากรุ",
   "else_certified_c2735a3c": "นอกนั้นให้รับรอง",
   "else_failed_5cab959c": "นอกนั้นถือว่าล้มเหลว",
-  "else_proceeds_8da2ed76": "นอกนั้น → ดำเนินการต่อ",
   "emergency_powers_judicial_review_0ed7af58": "การทบทวนโดยฝ่ายตุลาการเกี่ยวกับอำนาจฉุกเฉิน",
   "emergency_powers_lifecycle_504dddf3": "วงจรชีวิตของอำนาจฉุกเฉิน",
   "emergency_powers_review_initiated_ee0c0ca9": "เริ่มการทบทวนอำนาจฉุกเฉิน",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "เส้นทาง A — สภานิติบัญญัติแก้ไข/ลบ ภายในกรอบเวลา",
   "path_a_modify_remove_offending_law_withi_7201664a": "เส้นทาง A: แก้ไข/ลบกฎหมายที่กระทำผิดภายในกรอบเวลา",
   "path_b_supermajority_override_within_vet_40015fd2": "เส้นทาง B: การลบล้างการยับยั้งโดยเสียงข้างมากพิเศษ ภายในช่วงเวลายับยั้ง",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "เส้นทาง B — การลบล้างการยับยั้งโดยเสียงข้างมากพิเศษ ภายในช่วงเวลายับยั้ง",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "เส้นทาง C: หากไม่มีเหตุการณ์ใดเกิดขึ้นเมื่อสิ้นสุดช่วงเวลา → ฝ่ายตุลาการใช้การเยียวยาโดยตรง",
   "path_c_window_closes_without_action_6683a8eb": "เส้นทาง C — สิ้นสุดช่วงเวลาโดยไม่มีการดำเนินการ",
   "peer_discovery_border_settlement_a223500b": "การค้นหาเพื่อนบ้านและข้อตกลงเขตแดน",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "ทั้งสภานิติบัญญัติลงคะแนนเลือกประธาน + ผู้ช่วยประธานต่อคณะกรรมาธิการ",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "ผู้ชนะ → R-10 เข้าดำรงตำแหน่ง, เป็นกลางทางการเมือง, ลงคะแนนเฉพาะกรณีคะแนนเสียงเท่ากัน",
   "winners_accept_seats_oath_4b311537": "ผู้ชนะรับที่นั่ง / สาบานตน",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ถอนตัว → ถูกนำออกจากกลุ่ม/บัตรลงคะแนน",
   "worker_elected_board_seats_added_on_unif_d2e01182": "เพิ่มที่นั่งคณะกรรมการบริหารที่เลือกโดยคนงานตามสัดส่วนเพื่อให้เท่าเทียม; เริ่มการเลือกตั้งประธานร่วมเมื่อองค์ประกอบเปลี่ยน",
   "worker_elected_seats_via_stv_2c01733e": "ที่นั่งที่เลือกโดยคนงานผ่านระบบ STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "จำนวนคนงานถึงเกณฑ์ขั้นต่ำ (100) / จุดประมาณค่า / เกณฑ์สูงสุดเพื่อความเท่าเทียม (2000)"

@@ -27,14 +27,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.contains_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.contains_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.courts": {
     "status": "machine",
     "provider": "ollama"

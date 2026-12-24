@@ -304,12 +304,12 @@ const scope = computed(() => data.value?.scope ?? null);
                                     </p>
                                     <p v-if="m.id === 'A' && m.count !== null" class="cc-small">
                                         <strong data-no-i18n>{{ m.count }}</strong>
-                                        {{ m.count === 1 ? text('active_operator_one', 'active operator on the board.') : text('active_operator_many', 'active operators on the board.') }}
+                                        {{ t('c_host.active_operator_n', { count: m.count }, m.count) }}
                                     </p>
                                     <p v-if="m.id === 'C'" class="cc-small">
                                         <template v-if="(m.count ?? 0) > 0">
                                             <strong data-no-i18n>{{ m.count }}</strong>
-                                            {{ m.count === 1 ? text('coaffected_peer_one', 'co-affected peer must consent (unanimity).') : text('coaffected_peer_many', 'co-affected peers must consent (unanimity).') }}
+                                            {{ t('c_host.coaffected_peer_n', { count: m.count }, m.count) }}
                                         </template>
                                         <template v-else>
                                             {{ text('coaffected_peer_none', 'No co-affected peers. Meter C auto-passes.') }}

@@ -210,7 +210,6 @@
   "else_archived_eebf3c62": "kungeke kube njalo, kugcinwe",
   "else_certified_c2735a3c": "kungeke kube njalo, kuqinisekisiwe",
   "else_failed_5cab959c": "kungeke kube njalo, kwephuleka",
-  "else_proceeds_8da2ed76": "kungeke kube njalo → kuqhubeka",
   "emergency_powers_judicial_review_0ed7af58": "Ukubuyekezwa koBulungiswa ngamandla esimo esiphuthumayo",
   "emergency_powers_lifecycle_504dddf3": "Umjikelezo wamandla esimo esiphuthumayo",
   "emergency_powers_review_initiated_ee0c0ca9": "Ukubuyekezwa kwamandla esimo esiphuthumayo kuqalile",
@@ -416,7 +415,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "INDLELA A — isishayamthetho shintsha/suse ngaphakathi esikhathini",
   "path_a_modify_remove_offending_law_withi_7201664a": "INDLELA A: shintsha/suse umthetho ophambile ngaphakathi esikhathini",
   "path_b_supermajority_override_within_vet_40015fd2": "INDLELA B: ukuchitha ukuvimba kweningi elikhethekile ngaphakathi esikhathini sokuvimba",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "INDLELA B — ukuchitha ukuvimba kweningi elikhethekile ngaphakathi esikhathini sokuvimba",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "INDLELA C: akukho kwenzekayo ngaphambi kokuba isikhathi siphele → ubulungiswa bufaka isixazululo saso ngokuqondile",
   "path_c_window_closes_without_action_6683a8eb": "INDLELA C — isikhathi siphela ngaphandle kwesenzo",
   "peer_discovery_border_settlement_a223500b": "Ukutholwa Kwabangane Nesivumelwano Somngcele",
@@ -639,7 +637,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Isishayamthetho sonke sivota usihlalo + abasizayo nganye ikomiti",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "onqobile → R-10 uhlala esihlalweni, akathathi hlangothi kwezombusazwe, uvota kuphela lapho kunokulingana",
   "winners_accept_seats_oath_4b311537": "Abanqobile bamukela izihlalo / isifungo",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "isuswe → isuswe ohlelweni/ephepheni lokuvota",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Izihlalo zebhodi ezikhethwe abasebenzi zingezelwe ngesilinganiso esifanayo ukuze kube nokulingana; ukukhethwa kosihlalo ohlanganyelwe kuqala lapho kushintsha indlela ehlelwe ngayo",
   "worker_elected_seats_via_stv_2c01733e": "Izihlalo ezikhethwe abasebenzi nge-STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Isibalo sabasebenzi sidalula imingcele ephansi (100) / amaphuzu okuhlanganisa / imingcele ephezulu yokulingana (2000)"

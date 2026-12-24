@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Komitetų proporcingumas pakartotinai patikrintas užėmus vietą · WF-LEG-13",
   "countback.rerun_cite": "Ankstesnių biuletenių pakartotinis skaičiavimas be išlaisvinto nario · Art. II §5 · universalus — be frakcijų filtravimo · STV su Droopo kvota — griežtas",
   "countback.rerun_source_body": "Sistema ištrina išlaisvintą narį ir tęsia skaičiavimą pagal rinkėjų kitas nuostatybos. Pakartotinis skaičiavimas yra universalus — visų ankstesnių biuletenių svarba lygi, procedūroje niekur nėra frakcijų filtravimo.",
-  "countback.rerun_source_lead": "Pakartotinio skaičiavimo šaltinis: ankstesni {label} — {total} galiojantys biuleteniai, {seats} {seatWord}, Droopo kvota",
   "countback.rerun_title": "Pakartotinis skaičiavimas",
   "countback.resigned": "atsistoyo",
   "countback.running": "Vykdomas pakartotinis skaičiavimas",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Suplanuoti specialius rinkimus",
   "countback.scheduling": "Planuojama…",
   "countback.scheduling_gated": "Planavimas įgaliojamas tik jei pakartotinis skaičiavimas išnaudoja visus biuletenius.",
-  "countback.seat_one": "vieta",
-  "countback.seat_other": "vietos",
   "countback.special_date_hint": "Laisvos vietos langas: nuo {opens} iki {closes} (vėlyausia pradžia {latest} — {days} dienų reitinguotas langas turi tilkti viduje). Sistema atmeta datas ne lango rėmuose.",
   "countback.special_date_label": "Specialių rinkimų data (reitinguotas langas atsidaro)",
   "countback.special_scheduled": "Specialūs rinkimai suplanuoti — reitinguotas langas atsidaro {when} (statusas: {status}). Žemiau esantis sąrašas tiksliau nurodo datas lango viduje.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Reitingavimo terminas baigėsi ir saugi skaičiavimo sistema pakartotinai skaičiuoja kiekvieną balsavimo biuletenį. Puslapis atsinaujins, kol įrašas bus užfiksuotas.",
   "results.tab_running_title": "Skaičiavimas — vyksta skubus skaičiavimas.",
   "results.title": "Rezultatai — {race}",
-  "results.write_in_note_one": "{names} įrašytas kaip savarankiškas kandidatas ir buvo suskaičiuotas identiškai — balsų perleidimas vyksta taip pat, kaip ir kitais atvejais.",
-  "results.write_in_note_other": "{names} įrašyti kaip savarankiški kandidatai ir buvo suskaičiuoti identiškai — balsų perleidimas vyksta taip pat, kaip ir kitais atvejais.",
   "results.write_in_tag": "savarankiškas kandidatas"
 }

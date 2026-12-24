@@ -362,9 +362,7 @@ class SubdivisionDrawController extends Controller
         $liveDrawn = $this->liveDrawnCount($validated['scope_id'], $validated['map_id']);
         if ($liveDrawn > 0 && ! $replace) {
             return response()->json([
-                'error' => $liveDrawn === 1
-                    ? __('This scope already holds :count drawn district. Accept with replace, or clear them first.', ['count' => $liveDrawn])
-                    : __('This scope already holds :count drawn districts. Accept with replace, or clear them first.', ['count' => $liveDrawn]),
+                'error' => trans_choice('{1} This scope already holds :count drawn district. Accept with replace, or clear them first.|[2,*] This scope already holds :count drawn districts. Accept with replace, or clear them first.', $liveDrawn, ['count' => $liveDrawn]),
             ], 422);
         }
 

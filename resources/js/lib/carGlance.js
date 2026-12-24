@@ -46,7 +46,7 @@ export function glanceLine(card, glance, t, { locale = 'en', now = new Date() } 
     if (card === 'unread') {
         const n = Number(g.unread?.total) || 0;
         if (n === 0) return t('c_personal.cgl_unread_none');
-        return n === 1 ? t('c_personal.cgl_unread_one') : t('c_personal.cgl_unread_many', { n });
+        return t('c_personal.cgl_unread_n', { n }, n);
     }
     if (card === 'deadline') {
         const d = g.deadline;

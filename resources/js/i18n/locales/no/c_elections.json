@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Komitéens proporsjonalitet kontrollert etter tiltredelse · WF-LEG-13",
   "countback.rerun_cite": "Ny kjøring av tidligere stemmesedler med det utgåtte medlemmet fjernet · Art. II §5 · universell — ingen fraksjonsfiltrering · STV med Droop-kvote — herdet",
   "countback.rerun_source_body": "Motoren stryker det utgåtte medlemmet og fortsetter tellingen fra velgernes neste preferanser. Nykjøringen er universell — hver tidligere stemmeseddel teller, uten fraksjonsfiltrering i prosedyren.",
-  "countback.rerun_source_lead": "Kilde for nykjøring: forrige {label} — {total} gyldige stemmesedler, {seats} {seatWord}, Droop-kvote",
   "countback.rerun_title": "Nykjøringen",
   "countback.resigned": "oppsagt",
   "countback.running": "Tilbaketelling pågår",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Planlegg spesialvalg",
   "countback.scheduling": "Planlegger…",
   "countback.scheduling_gated": "Planlegging åpnes kun dersom tilbaketellingen bruker opp alle stemmer.",
-  "countback.seat_one": "sete",
-  "countback.seat_other": "seter",
   "countback.special_date_hint": "Vindu for dette ledige setet: {opens} til {closes} (seneste start {latest} — det {days}-dagers rangerte vinduet må passe innenfor). Motoren avviser datoer utenfor vinduet.",
   "countback.special_date_label": "Dato for spesialvalg (rangert vindu åpner)",
   "countback.special_scheduled": "Spesialvalg planlagt — rangert vindu åpner {when} (status: {status}). Rekkefølgen nedenfor presiserer datoer innenfor vinduet.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Det rangerte vinduet er stengt, og den beskyttede tellemotoren kjører hver stemmeseddel på nytt. Denne siden oppdateres til resultatet er registrert.",
   "results.tab_running_title": "Tabulering — umiddelbar telling pågår.",
   "results.title": "Resultater — {race}",
-  "results.write_in_note_one": "{names} ble ført opp som skriv-inn og ble tabulert identisk — overføringer flyter videre som alle andre.",
-  "results.write_in_note_other": "{names} ble ført opp som skriv-inn og ble tabulert identisk — overføringer flyter videre som alle andre.",
   "results.write_in_tag": "skriv-inn"
 }

@@ -1,8 +1,6 @@
 {
   "about_after": "lệnh in, cùng vai trò và trạng thái kênh mà hội đồng quản trị vai trò tác động, và cùng ba thước đo đồng thuận điều phối mọi cấp quyền và nâng cấp. Quyền hạn ở đây luôn là một sự thật về một địa điểm — nút nào giữ bản sao chính của một khu vực quản hạt — không bao giờ là cấp bậc của nút.",
   "about_before": "Bảng điều khiển này là bề mặt đọc trên các dịch vụ lưới của nút — cùng các cổng mà",
-  "active_operator_many": "các điều hành viên đang hoạt động trong hội đồng quản trị.",
-  "active_operator_one": "điều hành viên đang hoạt động trong hội đồng quản trị.",
   "advanced": "Nâng cao",
   "applies_now": "Áp dụng ngay",
   "capability_summary": "Trạng thái quyền hạn",
@@ -11,9 +9,7 @@
   "channels_heading": "Chín kênh quyền hạn",
   "cli_gloss": "Mọi thứ trên bảng điều khiển này cũng là một lệnh. Đây là các động từ mặt phẳng điều hành mà bảng điều khiển bao bọc.",
   "cli_heading": "Gợi ý CLI",
-  "coaffected_peer_many": "các ngang hàng cùng bị ảnh hưởng phải đồng ý (nhất trí).",
   "coaffected_peer_none": "Không có ngang hàng cùng bị ảnh hưởng — Thước đo C tự động thông qua.",
-  "coaffected_peer_one": "ngang hàng cùng bị ảnh hưởng phải đồng ý (nhất trí).",
   "col.channel": "Kênh",
   "col.consent": "Đồng thuận",
   "col.state": "Trạng thái",

@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Komitee-proporsionaliteit herkontroleer na plasing · WF-LEG-13",
   "countback.rerun_cite": "Herloop van vorige stembriefe met die vakante lid verwyder · Art. II §5 · universeel — geen fraksie-filtrering nie · STV met Droop-kwota — verhard",
   "countback.rerun_source_body": "Die enjin skrap die vakante lid en gaan voort met die telling vanaf die kiesers se volgende voorkeure. Die herloop is universeel — elke vorige stembrief tel, sonder enige fraksie-filtrering enigeens in die prosedure.",
-  "countback.rerun_source_lead": "Herloop-bron: die vorige {label} — {total} geldige stembriefe, {seats} {seatWord}, Droop-kwota",
   "countback.rerun_title": "Die herloop",
   "countback.resigned": "bedank",
   "countback.running": "Terugtelling loop",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Skeduleer spesiale verkiesing",
   "countback.scheduling": "Skeduleer…",
   "countback.scheduling_gated": "Skedulering maak slegs oop as die terugtelling uitgeput is.",
-  "countback.seat_one": "setel",
-  "countback.seat_other": "setels",
   "countback.special_date_hint": "Venster vir hierdie vakature: {opens} tot {closes} (laatste begin {latest} — die {days}-dae gerangskikte venster moet binne pas). Die enjin verwerp datums buite die venster.",
   "countback.special_date_label": "Datum van spesiale verkiesing (gerangskikte venster maak oop)",
   "countback.special_scheduled": "Spesiale verkiesing geskeduleer — gerangskikte venster maak oop {when} (status: {status}). Die volgorde hieronder verfyn datums binne die venster.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Die gerangskikte tydperk is gesluit en die beskermde telling-enjin herhaal elke stembrief. Hierdie bladsy verfris homself totdat die rekord geplaas is.",
   "results.tab_running_title": "Tabulering — onmiddellike telling is aan die gang.",
   "results.title": "Resultate — {race}",
-  "results.write_in_note_one": "{names} is as 'n skryf-in ingevoer en is identies getabuler deur — oordragte vloei voort soos enige ander.",
-  "results.write_in_note_other": "{names} is as skryf-ins ingevoer en is identies getabuler — oordragte vloei voort soos enige ander.",
   "results.write_in_tag": "skryf-in"
 }

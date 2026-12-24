@@ -482,9 +482,7 @@ class BoardConsoleController extends Controller
         $seats = (int) $election->races->sum('seats');
         $name = $election->jurisdiction?->name ?? __('Unknown jurisdiction');
 
-        return $seats === 1
-            ? __(':name :kind, :seats seat (:status)', ['name' => $name, 'kind' => $election->kind, 'seats' => $seats, 'status' => $election->status])
-            : __(':name :kind, :seats seats (:status)', ['name' => $name, 'kind' => $election->kind, 'seats' => $seats, 'status' => $election->status]);
+        return trans_choice('{1} :name :kind, :seats seat (:status)|[0,*] :name :kind, :seats seats (:status)', $seats, ['name' => $name, 'kind' => $election->kind, 'seats' => $seats, 'status' => $election->status]);
     }
 
     private function vacancyLabel(Vacancy $vacancy): string

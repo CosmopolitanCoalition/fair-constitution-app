@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Termiņš beidzas",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Delegētai komitejai nav sava termiņa: katra locekļa termiņš IR viņa likumdošanas vietas termiņš (ESM-16). Amats nekad neizdzīvo ilgāk par palātu, kas to delegēja.",
   "executive_home.act_fixed_committee_size": "lēmumā fiksēts komitejas izmērs",
-  "executive_home.all_department": "Visi {total} departamenti{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Vēlēts izpildvaras vadītājs darbojas sinhronizēti ar likumdevēja vēlēšanām — abām vēlēšanām ir viens kalendārs, un nevienu nevar izlaist vai atlikt.",
   "executive_home.chamber_record": "palātas ieraksts →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Konversija pieņemta tikai palātas kvalificēta vairākuma ar",

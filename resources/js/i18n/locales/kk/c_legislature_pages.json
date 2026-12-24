@@ -247,7 +247,6 @@
   "districts.confirm_activate": "«{name}» ресми бөлініс ретінде белсендірілсін бе?",
   "districts.confirm_delete_drawn": "Сызылған {name} округін жою керек пе? Оның ауданы қалдыққа қайтарылады.",
   "districts.confirm_disband": "Бөлуді растау",
-  "districts.confirm_undo": "{label} әрекетін кері қайтару? Бұл {n} округті{plural} жояды.",
   "districts.constitutional_contiguity": "Конституциялық тұтастық",
   "districts.constitutional_flags": "Конституциялық белгілер",
   "districts.contig_no": "✗ Тұтас емес",

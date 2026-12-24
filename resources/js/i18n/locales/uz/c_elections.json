@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Tayinlangandan so'ng qo'mita proporsionalligi qayta tekshirildi · WF-LEG-13",
   "countback.rerun_cite": "Bo'shagan a'zo olib tashlangan holda avvalgi byulletenlarni qayta ishlatish · Art. II §5 · universal — fraksiya filtrlashisiz · Droop kvotasi bilan STV — qat'iy",
   "countback.rerun_source_body": "Tizim bo'shagan a'zoni olib tashlaydi va sanashni saylovchilarning keyingi afzalliklaridan davom ettiradi. Qayta ishlatish universaldir — har bir avvalgi byulleten hisobga olinadi, jarayonning hech bir joyida fraksiya filtrlashi yo'q.",
-  "countback.rerun_source_lead": "Qayta ishlatish manbai: avvalgi {label} — {total} haqiqiy byulleten, {seats} {seatWord}, Droop kvotasi",
   "countback.rerun_title": "Qayta ishlatish",
   "countback.resigned": "iste'fo bergan",
   "countback.running": "Qayta sanash ketmoqda",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Maxsus saylovni rejalashtirish",
   "countback.scheduling": "Rejalashtirilmoqda…",
   "countback.scheduling_gated": "Rejalashtirish faqat qayta sanash tugagan taqdirdagina ochiladi.",
-  "countback.seat_one": "o'rin",
-  "countback.seat_other": "o'rinlar",
   "countback.special_date_hint": "Ushbu bo'sh o'rin uchun muddat: {opens} dan {closes} gacha (eng kechki boshlanish {latest} — {days} kunlik reytingli muddat ichiga sig'ishi kerak). Tizim muddatdan tashqari sanalarni rad etadi.",
   "countback.special_date_label": "Maxsus saylov sanasi (reytingli muddat ochilishi)",
   "countback.special_scheduled": "Maxsus saylov rejalashtirildi — reytingli muddat {when} sanasida ochiladi (holati: {status}). Quyidagi tartib muddat ichidagi sanalarni aniqlashtiradi.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Reyting muddati tugadi va himoyalangan sanash tizimi har bir saylov byulletenini qayta ishlamoqda. Yozuv paydo bo'lguncha ushbu sahifa yangilanadi.",
   "results.tab_running_title": "Hisoblanmoqda — tezkor sanash jarayoni ketmoqda.",
   "results.title": "Natijalar — {race}",
-  "results.write_in_note_one": "{names} qo'lda yozilgan nomzod sifatida kiritildi va bir xil hisoblandi — o'tkazmalar boshqalar kabi davom etadi.",
-  "results.write_in_note_other": "{names} qo'lda yozilgan nomzodlar sifatida kiritildi va bir xil hisoblandi — o'tkazmalar boshqalar kabi davom etadi.",
   "results.write_in_tag": "qo'lda yozilgan"
 }

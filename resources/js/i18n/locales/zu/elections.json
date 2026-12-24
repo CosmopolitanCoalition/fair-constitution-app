@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Ukubala kabusha kuletha umkhethwa omusha. Ibhodi lokukhetho liyaqinisekisa, owinayo uhlala esihlalweni ngokufunga (F-LEG-001), bese kuqinisekiswa futhi ukulingana kwekomiti.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Izihlalo ezingenamuntu zigcwaliswa ngokubala kabusha amaphepha lokuvota adlulile · Art. II §5 · i-engine yokubala kabusha — eqinile",
   "elections_vacancycountback.vacancy_declaration": "Ukuveza isihlalo esingenamuntu {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Imishini yesimo sesihlalo esingenamuntu",
-  "elections_vacancycountback.winner_found": "Uwinayo utholwe{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Imishini yesimo sesihlalo esingenamuntu"
 }

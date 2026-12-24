@@ -1,8 +1,6 @@
 {
   "about_after": "ukazi za tiskanje, isti stanjni kanali in vloge, na katere deluje upravni odbor, ter isti triji merili za soglasje, ki urejajo vsako dodelitev in nadgradnjo zmogljivosti. Avtoriteta tukaj vedno pomeni dejstvo o kraju — kateri vozel drži domačo kopijo jurisdikcije — nikoli pa rang vozla.",
   "about_before": "Ta konzola je površina za branje mrežnih storitev vozla — isti prehodi, kot jih",
-  "active_operator_many": "aktivni operaterji v upravnem odboru.",
-  "active_operator_one": "aktivni operater v upravnem odboru.",
   "advanced": "Napredno",
   "applies_now": "Velja zdaj",
   "capability_summary": "Status zmogljivosti",
@@ -11,9 +9,7 @@
   "channels_heading": "Devet kanalov zmogljivosti",
   "cli_gloss": "Vse na tej konzoli je hkrati tudi ukaz. To so glagoli operacijske ravni, ki jih konzola zajema.",
   "cli_heading": "CLI napotki",
-  "coaffected_peer_many": "soaffected peerji morajo privoliti (enotnost).",
   "coaffected_peer_none": "Ni soaffected peerjev — merilo C avtomatsko opravi.",
-  "coaffected_peer_one": "soaffected peer mora privoliti (enotnost).",
   "col.channel": "Kanal",
   "col.consent": "Soglasje",
   "col.state": "Stanje",

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Қайта санау нәтижесінде алмастырушы анықталды. Сайлау басқармасы куәландырады, жеңімпаз ант беру арқылы орынға отырады (F-LEG-001), және комитет пропорционалдығы қайта тексеріледі.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Алдыңғы сайлау бюллетендерін қайта санау арқылы толтырылған бос орындар · Art. II §5 · қайта санау жүйесі — бекітілген",
   "elections_vacancycountback.vacancy_declaration": "Бос орынды жариялау {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Бос орын күйінің автоматты жүйесі",
-  "elections_vacancycountback.winner_found": "Жеңімпаз табылды{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Бос орын күйінің автоматты жүйесі"
 }

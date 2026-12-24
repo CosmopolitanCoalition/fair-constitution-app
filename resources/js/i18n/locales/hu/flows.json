@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "különben archiválva",
   "else_certified_c2735a3c": "különben hitelesítve",
   "else_failed_5cab959c": "különben sikertelen",
-  "else_proceeds_8da2ed76": "különben → folytatódik",
   "emergency_powers_judicial_review_0ed7af58": "Rendkívüli jogkörök bírósági felülvizsgálata",
   "emergency_powers_lifecycle_504dddf3": "Rendkívüli jogkörök életciklusa",
   "emergency_powers_review_initiated_ee0c0ca9": "Rendkívüli jogkörök felülvizsgálata indítva",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "A ÚT — a törvényhozás módosítja/törli a határidőn belül",
   "path_a_modify_remove_offending_law_withi_7201664a": "A ÚT: a jogsértő törvény módosítása/törlése a határidőn belül",
   "path_b_supermajority_override_within_vet_40015fd2": "B ÚT: minősített többség vétó felülírása a vétóhatáridőn belül",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "B ÚT — minősített többség vétó felülírása a vétóhatáridőn belül",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "C ÚT: egyik sem történik meg a határidő végéig → az igazságszolgáltatás közvetlenül alkalmazza a jogorvoslatot",
   "path_c_window_closes_without_action_6683a8eb": "C ÚT — a határidő lejárása cselekvétel nélkül",
   "peer_discovery_border_settlement_a223500b": "Peerek felfedezése és határmegállapodás",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Az egész törvényhozás szavaz az elnökről és a helyettes(ek)ről bizottságonként",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "győztes → R-10 mandátumot kap, politikailag semleges, csak hszámításnál szavaz",
   "winners_accept_seats_oath_4b311537": "A győztesek elfogadják a mandátumot / esküt tesznek",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "visszavont → eltávolítva a jelöltlistáról/szavazólapról",
   "worker_elected_board_seats_added_on_unif_d2e01182": "A munkások által választott igazgatótanácsi mandátumok egyenletesen kerülnek hozzá a paritásig; a összetétel változása esetén közös elnökválasztás indul",
   "worker_elected_seats_via_stv_2c01733e": "Munkások által választott mandátumok STV rendszerben",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "A munkások létszáma átlépi a minimumot (100) / interpolációs pontokat / paritás maximumát (2000)"

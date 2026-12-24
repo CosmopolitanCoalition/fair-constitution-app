@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Netinkimi perėjimai atmetami prieš patvirtinimą; visiškai atsparinga klastojimo istorija · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Naujausi įrašai",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Naujausi pirmiausi · saugoma UTC, rodoma UTC.",
-  "system_auditchain.page_of_entr": "Puslapis {current_page} iš {last_page} · {total} įraš{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Išnaują skaičiuoja visus {count} grandies hash'us lyginant su galva.",
   "system_auditchain.rejections_are_appended_too": "Atmetimai taip pat pridedami",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Grandinė tuščia — įrašų dar nėra.",

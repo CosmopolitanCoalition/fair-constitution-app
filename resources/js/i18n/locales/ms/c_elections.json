@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Perkadaran jawatankuasa disemak semula selepas pengisian kerusi · WF-LEG-13",
   "countback.rerun_cite": "Jalankan semula kertas undi terdahulu dengan ahli yang kosong dikeluarkan · Art. II §5 · universal — tiada penapisan puak · STV dengan kuota Droop — diperkukuh",
   "countback.rerun_source_body": "Enjin memadam ahli yang kosong dan meneruskan kiraan daripada pilihan pengundi seterusnya. Jalankan semula adalah universal — setiap kertas undi terdahulu dikira, tanpa penapisan puak dalam prosedur.",
-  "countback.rerun_source_lead": "Sumber jalankan semula: {label} terdahulu — {total} kertas undi sah, {seats} {seatWord}, kuota Droop",
   "countback.rerun_title": "Jalankan semula",
   "countback.resigned": "meletak jawatan",
   "countback.running": "Kiraan semula sedang berjalan",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Jadualkan pilihan raya khas",
   "countback.scheduling": "Menjadualkan…",
   "countback.scheduling_gated": "Penjadualan hanya dibuka jika kiraan semula habis.",
-  "countback.seat_one": "kerusi",
-  "countback.seat_other": "kerusi",
   "countback.special_date_hint": "Tempoh untuk kekosongan ini: {opens} hingga {closes} (mula paling lewat {latest} — tempoh tersusun {days} hari mesti muat di dalamnya). Enjin menolak tarikh di luar tempoh.",
   "countback.special_date_label": "Tarikh pilihan raya khas (tempoh tersusun dibuka)",
   "countback.special_scheduled": "Pilihan raya khas dijadualkan — tempoh tersusun dibuka {when} (status: {status}). Urutan di bawah memperincikan tarikh dalam tempoh tersebut.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Tempoh undian telah ditutup dan enjin pengiraan terlindung sedang mengira semula setiap kertas undi. Halaman ini akan dikemas kini sehingga rekod diterima.",
   "results.tab_running_title": "Menabulasikan — pengiraan segera sedang berjalan.",
   "results.title": "Keputusan — {race}",
-  "results.write_in_note_one": "{names} dimasukkan sebagai calon tulis-masuk dan ditabulasikan secara serupa — pemindahan diteruskan seperti biasa.",
-  "results.write_in_note_other": "{names} dimasukkan sebagai calon tulis-masuk dan ditabulasikan secara serupa — pemindahan diteruskan seperti biasa.",
   "results.write_in_tag": "tulis-masuk"
 }

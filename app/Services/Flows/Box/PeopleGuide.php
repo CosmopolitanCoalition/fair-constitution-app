@@ -52,7 +52,7 @@ final class PeopleGuide
         };
         if (BoxOwner::is($holder)) {
             $n = RealPeople::query()->count();
-            $words .= ' '.($n === 1 ? __('One person has an account here: you.') : __(':count people have an account here.', ['count' => $n]));
+            $words .= ' '.trans_choice('{1} One person has an account here: you.|[0,*] :count people have an account here.', $n, ['count' => $n]);
         }
 
         return ['status' => 'read', 'mode' => $mode, 'words' => $words];

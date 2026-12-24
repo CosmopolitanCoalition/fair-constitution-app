@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Tugann an athchomhaireamh siar athsholáthraí. Deimhníonn bord an toghcháin, suíochán tugtar don bhuaíleóir trí oath (F-LEG-001), agus déantar comhréir choiste a sheiceáil arís.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Folúntais líonte ag athchomhaireamh siar de bhallóidí roimhe seo · Art. II §5 · einneach athchomhaireamh siar — cruasaithe",
   "elections_vacancycountback.vacancy_declaration": "Dearbhú folúntasa {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Inneall stádáis folúntasa",
-  "elections_vacancycountback.winner_found": "Buaíleóir aimsithe{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Inneall stádáis folúntasa"
 }

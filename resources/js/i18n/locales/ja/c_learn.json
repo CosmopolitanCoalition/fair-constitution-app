@@ -115,8 +115,6 @@
   "ui.about_fallback": "この画面のクイックガイド。",
   "ui.after_this": "→ 次に: {step}",
   "ui.all_tracks": "すべてのトラック",
-  "ui.also_part_many": "また{count}の他のプロセスの一部です",
-  "ui.also_part_one": "また{count}の他のプロセスの一部です",
   "ui.back_to_learn": "学習",
   "ui.before_this": "← 前に: {step}",
   "ui.check_heading": "理解度の確認",

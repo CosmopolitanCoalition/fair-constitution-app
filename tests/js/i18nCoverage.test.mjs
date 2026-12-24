@@ -20,7 +20,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { AWAITING_PATH, CONFERENCE as AWAITING_LOCALES, awaitingText } from '../../scripts/i18n/awaiting.mjs';
+import { AWAITING_PATH, awaitingText, lacks } from '../../scripts/i18n/awaiting.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (p) => readFileSync(path.join(root, p), 'utf8');
@@ -72,8 +72,13 @@ const enFiles = readdirSync(path.join(localesDir, 'en')).filter((f) => f.endsWit
 // The list is generated, never hand-edited, and the pin at the end keeps it exactly current, so
 // a key or file dropped from a locale by mistake still fails here.
 const AWAITING = JSON.parse(readFileSync(AWAITING_PATH, 'utf8'));
-const awaitingNs = new Set(AWAITING.namespaces);
-const awaitingKey = (file, key) => awaitingNs.has(file) || (AWAITING.keys[file] ?? []).includes(key);
+const waits = Object.fromEntries(CONFERENCE.map((code) => {
+    const l = lacks(AWAITING, code);
+    return [code, { files: new Set(l.namespaces), keys: Object.fromEntries(Object.entries(l.keys).map(([f, ks]) => [f, new Set(ks)])) }];
+}));
+const awaitingKey = (code, file, key) => waits[code].files.has(file) || Boolean(waits[code].keys[file]?.has(key));
+// An absent file waits when the list names it whole for the language, or names each of its keys.
+const awaitingFile = (code, file) => enKeysFor(file).every((k) => awaitingKey(code, file, k));
 
 // Namespaces a conference attendee reads directly (annotation only — the
 // completeness assertions cover EVERY English file, no desk-side exclusion).
@@ -118,7 +123,7 @@ test('file coverage — every English namespace file exists in every conference 
     console.log(`  absent from ALL 6 conference locales: ${absentEverywhere.join(', ') || '(none)'}`);
     const totalAbsent = Object.values(report).reduce((n, a) => n + a.length, 0);
     console.log(`  absent namespace files awaiting translation: ${totalAbsent}`);
-    const unexpected = Object.entries(report).flatMap(([code, files]) => files.filter((f) => !awaitingNs.has(f)).map((f) => `${code}/${f}`));
+    const unexpected = Object.entries(report).flatMap(([code, files]) => files.filter((f) => !awaitingFile(code, f)).map((f) => `${code}/${f}`));
     assert.deepEqual(unexpected, [], `namespace files absent and not awaiting translation (absent from all six: ${absentEverywhere.join(', ')})`);
 });
 
@@ -136,7 +141,7 @@ test('key coverage — every English key is present in every conference locale',
             const missing = loc === null ? en : keyDiff(en, leafKeys(loc));
             if (missing.length) files.push({ file, missing: missing.length, of: en.length, absent: loc === null });
             localeMissing += missing.length;
-            unexpected.push(...missing.filter((k) => !awaitingKey(file, k)).map((k) => `${code}/${file}: ${k}`));
+            unexpected.push(...missing.filter((k) => !awaitingKey(code, file, k)).map((k) => `${code}/${file}: ${k}`));
         }
         perLocale[code] = { localeMissing, files };
         grand += localeMissing;
@@ -177,10 +182,9 @@ test('controls/errors — c_rooms voice/audio error + fallback keys cover every 
     const gaps = [];
     for (const code of CONFERENCE) {
         const loc = loadNs(code, 'c_rooms.json');
-        const missing = (loc === null ? en : keyDiff(en, leafKeys(loc))).filter((k) => !awaitingKey('c_rooms.json', k));
+        const missing = (loc === null ? en : keyDiff(en, leafKeys(loc))).filter((k) => !awaitingKey(code, 'c_rooms.json', k));
         if (missing.length) gaps.push(`${code}: ${missing.length}/${en.length}${loc === null ? ' (FILE ABSENT)' : ''}`);
     }
-    console.log(`  c_rooms keys awaiting translation: ${(AWAITING.keys['c_rooms.json'] ?? []).length}`);
     console.log('  c_rooms coverage gaps:');
     for (const g of gaps) console.log(`    ${g}`);
     assert.equal(gaps.length, 0, `room control/error strings fall back to English: ${gaps.join('; ')}`);
@@ -223,44 +227,54 @@ test('fallback wiring — the i18n instance falls back to English for missing ke
     console.log('  fallbackLocale default = [en]: missing conference keys render as English strings');
 });
 
-// ── The awaiting-translation list is current: a key leaves it when the pass translates it,
+// ── The awaiting-translation list is current: a text leaves it when a pass translates it,
 // and new English text enters it only by running the generator (a deliberate step).
-test('awaiting list — resources/js/i18n/awaiting_translation.json is current', () => {
-    assert.deepEqual([...AWAITING_LOCALES].sort(), [...CONFERENCE].sort(), 'the list covers the conference locales');
+test('awaiting list: resources/js/i18n/awaiting_translation.json is current', () => {
     assert.equal(readFileSync(AWAITING_PATH, 'utf8'), awaitingText(), 'awaiting_translation.json is not current. Run: node scripts/i18n/awaiting.mjs');
 });
 
-// W-0983: the later pass translates into every language, pages and server text. Its order is the
-// part "all" of the same list. This check counts the gaps on its own and compares.
-test('awaiting list: names every text that waits in each of the 75 other languages, with the server text', () => {
-    const all = AWAITING.all;
-    const codes = readdirSync(localesDir).filter((c) => c !== 'en').sort();
-    assert.deepEqual(all.languages, codes, 'every language with a catalogue folder is in the list');
-    assert.equal(codes.length, 75);
-    const waits = Object.fromEntries(codes.map((c) => [c, new Set()]));
-    let page = 0;
-    let server = 0;
-    for (const g of all.groups) {
-        const langs = g.languages === 'all' ? codes : g.languages;
-        const items = [
-            ...g.namespaces.flatMap((file) => enKeysFor(file).map((k) => `${file}: ${k}`)),
-            ...Object.entries(g.keys).flatMap(([file, keys]) => keys.map((k) => `${file}: ${k}`)),
-        ];
-        page += items.length;
-        server += g.server.length;
-        for (const c of langs) for (const item of [...items, ...g.server.map((k) => `lang: ${k}`)]) waits[c].add(item);
-    }
-    assert.equal(page, all.page_texts);
-    assert.equal(server, all.server_texts);
-    const enServer = Object.keys(JSON.parse(read('lang/en.json')));
-    for (const c of codes) {
-        const gaps = enFiles.flatMap((file) => {
-            const loc = loadNs(c, file);
+/** Every text a language lacks, counted here without the script: '<file>: <key>', 'root: <key>', 'lang: <key>'. */
+const rootLeaves = (code) => (existsSync(path.join(root, `resources/js/i18n/${code}.json`)) ? leafKeys(JSON.parse(read(`resources/js/i18n/${code}.json`))) : []);
+const serverTexts = (code) => (existsSync(path.join(root, `lang/${code}.json`)) ? Object.keys(JSON.parse(read(`lang/${code}.json`))) : []);
+function gapsOf(code) {
+    return [
+        ...enFiles.flatMap((file) => {
+            const loc = loadNs(code, file);
             return keyDiff(enKeysFor(file), loc === null ? [] : leafKeys(loc)).map((k) => `${file}: ${k}`);
-        });
-        gaps.push(...keyDiff(enServer, Object.keys(JSON.parse(read(`lang/${c}.json`)))).map((k) => `lang: ${k}`));
-        assert.equal(waits[c].size, gaps.length, `${c}: the count of waiting texts`);
-        assert.deepEqual(gaps.filter((k) => !waits[c].has(k)).slice(0, 10), [], `${c}: a text waits and is not in the list`);
+        }),
+        ...keyDiff(rootLeaves('en'), rootLeaves(code)).map((k) => `root: ${k}`),
+        ...keyDiff(serverTexts('en'), serverTexts(code)).map((k) => `lang: ${k}`),
+    ];
+}
+const listedFor = (code) => {
+    const l = lacks(AWAITING, code);
+    return [
+        ...l.namespaces.flatMap((file) => enKeysFor(file).map((k) => `${file}: ${k}`)),
+        ...Object.entries(l.keys).flatMap(([file, keys]) => keys.map((k) => `${file}: ${k}`)),
+        ...l.root.map((k) => `root: ${k}`), ...l.server.map((k) => `lang: ${k}`),
+    ];
+};
+
+// W-0983: the later passes translate into every language, pages and server text. The list is their
+// order. This check counts the gaps on its own and compares, for each language.
+test('awaiting list: names every text that each of the 75 other languages lacks, with the server text', () => {
+    const codes = readdirSync(localesDir).filter((c) => c !== 'en').sort();
+    assert.equal(codes.length, 75);
+    const finished = Object.keys(AWAITING.finished);
+    assert.deepEqual([...finished, ...AWAITING.waiting.languages].sort(), codes, 'every language is finished or waiting, and none is both');
+    for (const c of codes) assert.deepEqual(listedFor(c).sort(), gapsOf(c).sort(), `${c}: the texts it lacks`);
+    for (const c of finished) assert.equal(AWAITING.finished[c].texts, gapsOf(c).length, `${c}: the count`);
+    for (const c of AWAITING.waiting.languages) assert.ok(gapsOf(c).length > 0, `${c} lacks nothing, so it is finished`);
+});
+
+// A finished language lacks no text, except new English text that the list names for the follow-up
+// run (python scripts/i18n/plan_run.py export --locale <code>). A language never leaves this set.
+const FINISHED = ['es'];
+test('finished languages: each one lacks no text that the list does not name', () => {
+    for (const code of FINISHED) {
+        assert.ok(code in AWAITING.finished, `${code} is finished and must stay in the part "finished"`);
+        const named = new Set(listedFor(code));
+        assert.deepEqual(gapsOf(code).filter((k) => !named.has(k)), [], `${code}: run node scripts/i18n/awaiting.mjs, then the follow-up run`);
+        console.log(`  ${code} lacks ${named.size} texts${named.size ? `: ${[...named].slice(0, 20).join(', ')}` : ''}`);
     }
-    console.log(`  waiting in all languages: ${page} page texts, ${server} server texts, ${all.groups.length} groups`);
 });

@@ -4,10 +4,6 @@
     "reason": "suspiciously short — source content likely dropped",
     "provider": "ollama"
   },
-  "operator_console.active_operator_on_the_board": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "operator_console.acts_under_a_peer_s_own_zone_every_co_affe": {
     "status": "machine",
     "reason": "suspiciously short — source content likely dropped",
@@ -24,11 +20,6 @@
   },
   "operator_console.cli_hints": {
     "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_console.co_affected_peer_must_consent_unanimity": {
-    "status": "machine",
-    "reason": "suspiciously short — source content likely dropped",
     "provider": "ollama"
   },
   "operator_console.each_open_proposal_shows_its_meters_kind_b": {
@@ -71,10 +62,6 @@
   "operator_console.no_root_jurisdiction_yet_the_meters_attach": {
     "status": "machine",
     "reason": "suspiciously short — source content likely dropped",
-    "provider": "ollama"
-  },
-  "operator_console.node_readiness_readiness_checks": {
-    "status": "machine",
     "provider": "ollama"
   },
   "operator_console.not_in_play": {
@@ -256,10 +243,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "operator_home.peers_sync_at_a_glance_trusted_of_peer_las": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "operator_home.places_in_the_record": {
     "status": "machine",
     "provider": "ollama"
@@ -319,10 +302,6 @@
   "operator_home.the_readiness_rollup_and_the_mesh_controls": {
     "status": "machine",
     "reason": "suspiciously short — source content likely dropped",
-    "provider": "ollama"
-  },
-  "operator_home.this_node_holds_the_home_copy_of_place_aut": {
-    "status": "machine",
     "provider": "ollama"
   },
   "operator_home.versions_upgrades": {
@@ -898,11 +877,6 @@
     "provider": "ollama"
   },
   "operator_roles.no_open_role_grant_requests_a_governed_req": {
-    "status": "machine",
-    "reason": "suspiciously short — source content likely dropped",
-    "provider": "ollama"
-  },
-  "operator_roles.off_the_constitutional_plane_running_a_nod": {
     "status": "machine",
     "reason": "suspiciously short — source content likely dropped",
     "provider": "ollama"

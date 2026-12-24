@@ -115,8 +115,6 @@
   "ui.about_fallback": "اس اسکرین کے لیے ایک مختصر گائیڈ۔",
   "ui.after_this": "→ اس کے بعد: {step}",
   "ui.all_tracks": "تمام ٹریکس",
-  "ui.also_part_many": "یہ {count} کے دیگر عمل کا بھی حصہ ہے",
-  "ui.also_part_one": "یہ {count} کے دوسرے عمل کا بھی حصہ ہے",
   "ui.back_to_learn": "سیکھیں",
   "ui.before_this": "← اس سے پہلے: {step}",
   "ui.check_heading": "اپنی سمجھ بوجھ چیک کریں",

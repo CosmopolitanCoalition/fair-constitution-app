@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Naknadno prebrojavanje daje zamjenu. Izborna komisija potvrđuje, pobjednik preuzima mjesto prisegom (F-LEG-001) i ponovno se provjerava proporcionalnost odbora.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Upražnjena mjesta popunjena naknadnim prebrojavanjem prethodnih glasačkih listića · Art. II §5 · sustav za naknadno prebrojavanje — utvrđen",
   "elections_vacancycountback.vacancy_declaration": "Deklaracija o upražnjenom mjestu {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Stroj stanja upražnjenog mjesta",
-  "elections_vacancycountback.winner_found": "Pobjednik pronađen{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Stroj stanja upražnjenog mjesta"
 }

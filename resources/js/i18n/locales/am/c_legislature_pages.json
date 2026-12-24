@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\"ን እንደ ይፋዊ ክፍፍል አግብር?",
   "districts.confirm_delete_drawn": "የተሳለውን ወረዳ {name} አጥፋ? ስፋቱ ወደ ቀሪው ይመለሳል።",
   "districts.confirm_disband": "መፍረሱን አረጋግጥ",
-  "districts.confirm_undo": "{label}ን አጥፋ? ይህ {n} ወረዳ{plural}ን ያጠፋል።",
   "districts.constitutional_contiguity": "የሕገ መንግሥት ተያያዥነት",
   "districts.constitutional_flags": "የሕገ መንግሥት ምልክቶች",
   "districts.contig_no": "✗ ተያያዥ ያልሆነ",

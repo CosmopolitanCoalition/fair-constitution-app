@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Nevaljane prijelaze odbija prije potvrde; potpuna povijest otporna na manipulaciju · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Najnoviji unosi",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Najnovije prvo · pohranjeno kao UTC, prikazano kao UTC.",
-  "system_auditchain.page_of_entr": "Stranica {current_page} od {last_page} · {total} unosa{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Ponovno izračunava sve {count} hashove veza u odnosu na glavu.",
   "system_auditchain.rejections_are_appended_too": "Odbijanja se također dodaju",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Lanac je prazan — još nema podnesaka.",

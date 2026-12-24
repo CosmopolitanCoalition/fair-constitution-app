@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proportionnalité de la commission vérifiée après installation · WF-LEG-13",
   "countback.rerun_cite": "Relance des bulletins précédents avec le membre vacant retiré · Art. II §5 · universel — sans filtrage de faction · STV avec quota Droop — renforcé",
   "countback.rerun_source_body": "Le moteur supprime le membre vacant et poursuit le décompte à partir des préférences suivantes des électeurs. La relance est universelle — chaque bulletin précédent compte, sans aucun filtrage de faction dans la procédure.",
-  "countback.rerun_source_lead": "Source de la relance : {label} précédent — {total} bulletins valides, {seats} {seatWord}, quota Droop",
   "countback.rerun_title": "La relance",
   "countback.resigned": "a démissionné",
   "countback.running": "Recomptage rétroactif en cours",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Planifier l'élection spéciale",
   "countback.scheduling": "Planification…",
   "countback.scheduling_gated": "La planification n'est possible que si le recomptage rétroactif s'épuise.",
-  "countback.seat_one": "siège",
-  "countback.seat_other": "sièges",
   "countback.special_date_hint": "Fenêtre pour cette vacance : {opens} à {closes} (début latest {latest} — la fenêtre classée de {days} jours doit s'y insérer). Le moteur rejette les dates hors fenêtre.",
   "countback.special_date_label": "Date de l'élection spéciale (ouverture de la fenêtre classée)",
   "countback.special_scheduled": "Élection spéciale planifiée — la fenêtre classée ouvre le {when} (statut : {status}). L'ordre ci-dessous affine les dates dans la fenêtre.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Le délai de classement est expiré et le moteur de comptage protégé traite à nouveau chaque bulletin de vote. Cette page s'actualise jusqu'à l'enregistrement des données.",
   "results.tab_running_title": "Tabulation — comptage instantané en cours.",
   "results.title": "Résultats — {race}",
-  "results.write_in_note_one": "{names} a été saisi comme candidat hors liste et a été tabulé de manière identique — les transferts se poursuivent comme pour tout autre.",
-  "results.write_in_note_other": "{names} ont été saisis comme candidats hors liste et ont été tabulés de manière identique — les transferts se poursuivent comme pour tout autre.",
   "results.write_in_tag": "candidat hors liste"
 }

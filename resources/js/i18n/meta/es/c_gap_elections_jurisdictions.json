@@ -27,14 +27,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.contains_many": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.contains_one": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.courts": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

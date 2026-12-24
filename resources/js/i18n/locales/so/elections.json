@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Dib u tirintu waxay soo saartaa beddel. Guddiga maamulka doorashadu wuxuu xaqiijiyaa, guuleystaha waxaa lagu fadhiisiyaa kursiga dhaar lagu maray (F-LEG-001), waxaana dib loo hubiyaa u qaybsiga guddiga.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Kursiyada bannaan ee lagu buuxiyay dib u tirinta warqadaha codeynta hore · Art. II §5 · matoorka dib u tirinta — waa mid adag",
   "elections_vacancycountback.vacancy_declaration": "Ku dhawaaqista kursi bannaan {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Mashiinka xaaladda kursiga bannaan",
-  "elections_vacancycountback.winner_found": "Guuleystaha waa la helay{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Mashiinka xaaladda kursiga bannaan"
 }

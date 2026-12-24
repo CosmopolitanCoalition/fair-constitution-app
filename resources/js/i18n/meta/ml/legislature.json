@@ -675,10 +675,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "legislature_districts.accepting_retires_the_existing_drawn_distr": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "legislature_districts.activate_as_official_apportionment": {
     "status": "machine",
     "provider": "ollama"
@@ -807,10 +803,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "legislature_districts.cut": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "legislature_districts.delete": {
     "status": "machine",
     "provider": "ollama"
@@ -895,10 +887,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "legislature_districts.floor_exception_fractional_rounds_below_mi": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "legislature_districts.good_5_pop": {
     "status": "machine",
     "provider": "ollama"
@@ -912,10 +900,6 @@
     "provider": "ollama"
   },
   "legislature_districts.horizontal_strips": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "legislature_districts.implied_seats": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1075,14 +1059,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "legislature_districts.seat": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "legislature_districts.seat_trimmed_to_boundary": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "legislature_districts.seats": {
     "status": "machine",
     "provider": "ollama"
@@ -1116,10 +1092,6 @@
     "provider": "ollama"
   },
   "legislature_districts.shortest_lines": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "legislature_districts.side_seat": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1184,10 +1156,6 @@
     "provider": "ollama"
   },
   "legislature_districts.unassigned": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "legislature_districts.unassigned_jurisdiction": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1861,11 +1829,6 @@
   },
   "legislature_sessionconsole.sealed_to_the_public_record_adjourning_a_q": {
     "status": "machine",
-    "provider": "ollama"
-  },
-  "legislature_sessionconsole.session_due_in_day_by_discretion_can_never": {
-    "status": "machine",
-    "reason": "placeholder mismatch",
     "provider": "ollama"
   },
   "legislature_sessionconsole.sessions_are_called_by_the_chamber_s_speak": {

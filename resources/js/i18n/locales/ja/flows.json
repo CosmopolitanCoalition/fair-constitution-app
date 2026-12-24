@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "それ以外はアーカイブ",
   "else_certified_c2735a3c": "それ以外は認定",
   "else_failed_5cab959c": "それ以外は失敗",
-  "else_proceeds_8da2ed76": "それ以外 → 進行",
   "emergency_powers_judicial_review_0ed7af58": "緊急権限の司法審査",
   "emergency_powers_lifecycle_504dddf3": "緊急権限のライフサイクル",
   "emergency_powers_review_initiated_ee0c0ca9": "緊急権限の審査が開始された",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "パスA — 立法府が期間内に修正または削除",
   "path_a_modify_remove_offending_law_withi_7201664a": "パスA：期間内に問題のある法律を修正または削除",
   "path_b_supermajority_override_within_vet_40015fd2": "パスB：拒否権期間内の特別多数による拒否権の覆し",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "パスB — 拒否権期間内の特別多数による拒否権の覆し",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "パスC：期間終了までいずれも発生しない → 司法府が直接救済を適用",
   "path_c_window_closes_without_action_6683a8eb": "パスC — 何も行われずに期間が終了",
   "peer_discovery_border_settlement_a223500b": "ピア探索および境界合意",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "立法府全体が委員会ごとの委員長および補欠を選出",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "当選者 → R-10 が就任。政治的に中立であり、可決数が同数の場合のみ投票する",
   "winners_accept_seats_oath_4b311537": "当選者の議席受諾 / 選誓",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "辞退 → プール/投票用紙から削除",
   "worker_elected_board_seats_added_on_unif_d2e01182": "労働者選出の理事会議席を均等スケールで同数まで追加。構成変更時に共同委員長選挙をトリガー",
   "worker_elected_seats_via_stv_2c01733e": "STVによる労働者選出議席",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "労働者数：最小値 (100) / 補間点 / 同数最大値 (2000) を超過"

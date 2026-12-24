@@ -115,8 +115,6 @@
   "ui.about_fallback": "Panduan cepet kanggo layar iki.",
   "ui.after_this": "→ sawise iki: {step}",
   "ui.all_tracks": "Kabeh jalur",
-  "ui.also_part_many": "Uga bagean saka proses {count} liyane",
-  "ui.also_part_one": "Uga bagean saka proses {count} liyane",
   "ui.back_to_learn": "Sinau",
   "ui.before_this": "← sadurunge iki: {step}",
   "ui.check_heading": "Priksa pemahamanmu",

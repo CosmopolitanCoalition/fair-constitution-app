@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Actifio \"{name}\" fel yr rannu swyddogol?",
   "districts.confirm_delete_drawn": "Dileu dosbarth tynedig {name}? Mae'i ardal yn dychwelyd i'r gweddill.",
   "districts.confirm_disband": "Cadarnhau dat-fynd",
-  "districts.confirm_undo": "Dad-wneud {label}? Mae hyn yn dileu {n} dosbarth{plural}.",
   "districts.constitutional_contiguity": "Cyfynness Cyfansoddiadol",
   "districts.constitutional_flags": "Banerau Cyfansoddiadol",
   "districts.contig_no": "✗ Heb gyfynness",

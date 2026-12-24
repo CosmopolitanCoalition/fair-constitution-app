@@ -220,7 +220,7 @@ class NetworkTools
         }
         $rows = (clone $q)->orderByDesc('severity')->orderBy('opened_at')->limit($limit)->get($columns);
         $tz = $this->zone($userId);
-        $lines = [$total === 1 ? __('One problem is open.') : __(':total problems are open.', ['total' => $total])];
+        $lines = [trans_choice('{1} One problem is open.|[0,*] :count problems are open.', $total, ['count' => $total])];
         foreach ($rows as $p) {
             $lines[] = __('On :host, :name, since :when:value.', ['host' => self::clean((string) $p->host), 'name' => self::clean((string) $p->name), 'when' => $this->when((string) $p->opened_at, $tz), 'value' => (! empty($p->acknowledged_at) ? __(', acknowledged') : '')]);
         }
@@ -244,10 +244,10 @@ class NetworkTools
             return __('No watched device has answered yet.');
         }
         if ($off === []) {
-            return $rows->count() === 1 ? __('The watched device :name is online.', ['name' => self::clean((string) $rows[0]->name)]) : __('All :count watched devices are online.', ['count' => $rows->count()]);
+            return trans_choice('{1} The watched device :name is online.|[2,*] All :count watched devices are online.', $rows->count(), ['name' => self::clean((string) $rows[0]->name), 'count' => $rows->count()]);
         }
 
-        return count($off) === 1 ? __('The device :off is offline.', ['off' => $off[0]]) : __(':count devices are offline: :off.', ['count' => count($off), 'off' => implode(', ', $off)]);
+        return trans_choice('{1} The device :off is offline.|[2,*] :count devices are offline: :off.', count($off), ['count' => count($off), 'off' => implode(', ', $off)]);
     }
 
     // ── Acknowledge ───────────────────────────────────────────────────────────────────────────

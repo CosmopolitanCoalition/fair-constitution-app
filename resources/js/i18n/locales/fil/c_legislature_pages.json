@@ -247,7 +247,6 @@
   "districts.confirm_activate": "I-activate ang \"{name}\" bilang opisyal na apportionment?",
   "districts.confirm_delete_drawn": "Burahin ang iginuhit na distrito {name}? Babalik ang area nito sa remainder.",
   "districts.confirm_disband": "Kumpirmahin ang pagbuwag",
-  "districts.confirm_undo": "I-undo ang {label}? Buburahin nito ang {n} distrito{plural}.",
   "districts.constitutional_contiguity": "Konstitusyonal na Contiguity",
   "districts.constitutional_flags": "Mga Konstitusyonal na Flag",
   "districts.contig_no": "✗ Hindi contig",

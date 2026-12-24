@@ -636,13 +636,6 @@
     "line": 74,
     "status": "source"
   },
-  "jurisdictions_show.accept_anyway_i_acknowledge_open_flag": {
-    "source_hash": "7709692d7bd53a95e6b9579f201c5c0d1506b5d49c6946e93ad83c5f2f7d9495",
-    "shape": "template",
-    "file": "Pages/Jurisdictions/Show.vue",
-    "line": 470,
-    "status": "source"
-  },
   "jurisdictions_show.apportionment_completed": {
     "source_hash": "a03aa6a3dd3f9573c41343c54df06b7ffe287f4b35b09f0d4c1940f7e56272c7",
     "shape": "template",
@@ -690,13 +683,6 @@
     "shape": "template",
     "file": "Pages/Jurisdictions/Show.vue",
     "line": 125,
-    "status": "source"
-  },
-  "jurisdictions_show.direct_child_with_zero_population": {
-    "source_hash": "09e5667639bca840769d70af5702305106c757579211e55fbd4fc35a046a7233",
-    "shape": "template",
-    "file": "Pages/Jurisdictions/Show.vue",
-    "line": 113,
     "status": "source"
   },
   "jurisdictions_show.election": {
@@ -767,13 +753,6 @@
     "shape": "template",
     "file": "Pages/Jurisdictions/Show.vue",
     "line": 348,
-    "status": "source"
-  },
-  "jurisdictions_show.open_data_flag_review_at_planet_scope": {
-    "source_hash": "637da148cddbed17a515385bcd4624f458ad99a59790e8983a3075c2a804bc8d",
-    "shape": "template",
-    "file": "Pages/Jurisdictions/Show.vue",
-    "line": 126,
     "status": "source"
   },
   "jurisdictions_show.open_data_flags_remain": {

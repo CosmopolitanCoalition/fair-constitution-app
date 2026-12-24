@@ -247,7 +247,6 @@
   "districts.confirm_activate": "क्या \"{name}\" को आधिकारिक आनुपातिक वितरण के रूप में सक्रिय करें?",
   "districts.confirm_delete_drawn": "बनाया गया निर्वाचन क्षेत्र {name} हटाएं? इसका क्षेत्रफल शेष में वापस चला जाएगा।",
   "districts.confirm_disband": "विघटन की पुष्टि करें",
-  "districts.confirm_undo": "{label} को पूर्ववत करें? इससे {n} निर्वाचन क्षेत्र{plural} हट जाएगा।",
   "districts.constitutional_contiguity": "संवैधानिक निरंतरता",
   "districts.constitutional_flags": "संवैधानिक फ्लैग",
   "districts.contig_no": "✗ गैर-निरंतर",

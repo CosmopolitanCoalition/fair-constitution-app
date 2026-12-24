@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Washa \"{name}\" kama mgawanyo rasmi?",
   "districts.confirm_delete_drawn": "Futa jimbo {name} lililochorwa? Eneo lake litarudi kwenye salio.",
   "districts.confirm_disband": "Thibitisha kuvunja",
-  "districts.confirm_undo": "Rudisha {label}? Hii itafuta jimbo {n}{plural}.",
   "districts.constitutional_contiguity": "Uendelezo wa Kikatiba",
   "districts.constitutional_flags": "Alama za Kikatiba",
   "districts.contig_no": "✗ Hauna uendelezo",

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "ხელახალი დათვლა გამოავლენს შემცვლელს. საარჩევნო საბჭო ადასტურებს, გამარჯვებული ინიშნება ფიცით (F-LEG-001), და ხელახლა მოწმებს კომიტეტის პროპორციულობას.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "ვაკანტური ადგილების შევსება წინა ბიულეტენების ხელახალი დათვლით · Art. II §5 · ხელახალი დათვლის სისტემა — გამართული",
   "elections_vacancycountback.vacancy_declaration": "ვაკანტური ადგილის დეკლარაცია {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ვაკანტური ადგილის მდგომარეობის მანქანა",
-  "elections_vacancycountback.winner_found": "გამარჯვებული მოიძებნა{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ვაკანტური ადგილის მდგომარეობის მანქანა"
 }

@@ -1,8 +1,6 @@
 {
   "about_after": "명령어 출력, 이사회가 작동하는 역할 및 채널 상태, 그리고 모든 권한 부여 및 업그레이드를 관리하는 세 가지 동의 측정기가 표시됩니다. 여기서 권한은 항상 장소에 관한 사실(어느 노드가 관할구역의 홈 복사본을 보유하는지)을 의미하며, 노드의 등급을 의미하지 않습니다.",
   "about_before": "이 콘솔은 노드의 메시 서비스에 대한 읽기 표면입니다. 이는 다음의 게이트와 동일합니다:",
-  "active_operator_many": "이사회의 활성 운영자.",
-  "active_operator_one": "이사회의 활성 운영자.",
   "advanced": "고급",
   "applies_now": "지금 적용",
   "capability_summary": "권한 상태",
@@ -11,9 +9,7 @@
   "channels_heading": "9가지 권한 채널",
   "cli_gloss": "이 콘솔의 모든 항목은 명령어이기도 합니다. 이는 콘솔이 감싸고 있는 운영 평면 동사들입니다.",
   "cli_heading": "CLI 힌트",
-  "coaffected_peer_many": "공동 영향 피어의 동의가 필요합니다(만장일치).",
   "coaffected_peer_none": "공동 영향 피어 없음 — 측정기 C 자동 통과.",
-  "coaffected_peer_one": "공동 영향 피어의 동의가 필요합니다(만장일치).",
   "col.channel": "채널",
   "col.consent": "동의",
   "col.state": "상태",

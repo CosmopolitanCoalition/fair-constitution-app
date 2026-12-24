@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "अमान्य संक्रमणहरू कमिट हुनुअघि नै अस्वीकार गरिन्छ; पूर्ण छेड़छाड़-प्रमाणित इतिहास · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "नयाँ प्रविष्टिहरू",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "नयाँबाट पुरानो · UTC मा भण्डारण गरिएको, UTC मा देखाइएको।",
-  "system_auditchain.page_of_entr": "पृष्ठ {current_page} को {last_page} · {total} प्रविष्टि{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "शीर्षको विरुद्धमा सबै {count} लिङ्क ह्यासहरू पुन: गणना गर्छ।",
   "system_auditchain.rejections_are_appended_too": "अस्वीकृतहरू पनि थपिन्छन्",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "श्रृंखला खाली छ — अहिलेसम्म कुनै फाइलिङ छैन।",

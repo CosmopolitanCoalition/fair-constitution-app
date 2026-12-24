@@ -115,8 +115,6 @@
   "ui.about_fallback": "Энэ дэлгэцийн товч заавар.",
   "ui.after_this": "→ үүний дараа: {step}",
   "ui.all_tracks": "Бүх замнал",
-  "ui.also_part_many": "Мөн {count} бусад үйл явцын хэсэг",
-  "ui.also_part_one": "Мөн {count} бусад үйл явцын хэсэг",
   "ui.back_to_learn": "Сурах",
   "ui.before_this": "← үүнээс өмнө: {step}",
   "ui.check_heading": "Ойлголтоо шалгах",

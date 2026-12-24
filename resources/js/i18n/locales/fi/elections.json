@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Takaisinlaskenta tuottaa korvaajan. Vaalilautakunta vahvistaa, voittaja astuu paikkaan valan kautta (F-LEG-001), ja valiokuntien suhteellisuus tarkistetaan uudelleen.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Avoimet paikat täytetty edellisten äänestyslippujen takaisinlaskennalla · Art. II §5 · takaisinlaskentamoottori — vahvistettu",
   "elections_vacancycountback.vacancy_declaration": "Avoimen paikan ilmoitus {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Avoimen paikan tilakone",
-  "elections_vacancycountback.winner_found": "Voittaja löytyi{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Avoimen paikan tilakone"
 }

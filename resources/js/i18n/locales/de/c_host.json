@@ -1,8 +1,6 @@
 {
   "about_after": "Der Befehl gibt die Rollen und Kanalzustände aus, auf die der Verwaltungsrat wirkt, sowie die drei Zustimmungsanzeigen, die jede Berechtigungsvergabe und -aktualisierung steuern. Autorität bedeutet hier immer eine Tatsache über einen Ort — welcher Knoten die Hauptkopie einer Gebietskörperschaft hält — niemals einen Knoten-Rang.",
   "about_before": "Diese Konsole ist die Lesefläche für die Mesh-Dienste des Knotens — dieselben Gates, die die",
-  "active_operator_many": "aktiven Operatoren im Verwaltungsrat.",
-  "active_operator_one": "aktiver Operator im Verwaltungsrat.",
   "advanced": "Erweitert",
   "applies_now": "Jetzt anwenden",
   "capability_summary": "Berechtigungsstatus",
@@ -11,9 +9,7 @@
   "channels_heading": "Die neun Berechtigungskanäle",
   "cli_gloss": "Alles auf dieser Konsole ist auch ein Befehl. Dies sind die Verben der Operator-Ebene, die die Konsole umschließt.",
   "cli_heading": "CLI-Hinweise",
-  "coaffected_peer_many": "mitbetroffene Peers müssen zustimmen (Einstimmigkeit).",
   "coaffected_peer_none": "Keine mitbetroffenen Peers — Anzeige C wird automatisch bestanden.",
-  "coaffected_peer_one": "mitbetroffener Peer muss zustimmen (Einstimmigkeit).",
   "col.channel": "Kanal",
   "col.consent": "Zustimmung",
   "col.state": "Zustand",

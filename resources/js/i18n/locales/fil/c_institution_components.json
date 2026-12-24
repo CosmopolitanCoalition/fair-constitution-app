@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} manggagawa na mas mababa sa minimum na CLK-13",
   "department_card.codet_parity": "paridad",
   "department_card.codet_parity_cite": "{n} manggagawa · ang mga puwesto ng manggagawa ay katumbas ng mga puwesto ng may-ari · CLK-14",
-  "department_card.codet_scaling": "{n} puwesto ng manggagawa{s} · scaling",
   "department_card.codet_scaling_cite": "{n} manggagawa na lampas sa minimum na CLK-13",
   "department_card.oversees": "nangangasiwa sa:",
   "department_card.report_due_soon": "ulat ay dapat isumite sa {date}",

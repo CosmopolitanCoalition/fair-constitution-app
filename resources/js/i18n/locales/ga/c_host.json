@@ -1,8 +1,6 @@
 {
   "about_after": "clárú ordú, na stáit róle agus cainéil ar a gceann a gníomhaíonn an bord róil, agus na trí mhéadaithe toilistíochta céanna a rialaíonn gach grant agus uasarthú cumasachta. Ciallaíonn údarás anseo fíric faoi áit — cén nóid a bhfuil cóip bhaile dlínse ann — ní rang nóid.",
   "about_before": "Is é an consól seo an dromchla léithe os cionn seirbhísí líonra an nóid — na geataí céanna a",
-  "active_operator_many": "oibrithe gníomhacha ar an bord.",
-  "active_operator_one": "oibrí gníomhach ar an bord.",
   "advanced": "Ardleibhéil",
   "applies_now": "Cuirtear i bhfeidhm anois",
   "capability_summary": "Stádas cumasachta",
@@ -11,9 +9,7 @@
   "channels_heading": "Na naoi chainéil cumasachta",
   "cli_gloss": "Is ordú gach rud ar an consól seo freisin. Is iad seo na gníomhartha plána oibrithe a wrapann an consól.",
   "cli_heading": "Smaointe CLI",
-  "coaffected_peer_many": "caithfidh comhpháirtithe co-athraite toil a thabhairt (aonracht).",
   "coaffected_peer_none": "Níl comhpháirtithe co-athraite ann — pasaíonn Méadaithe C go huathoibríoch.",
-  "coaffected_peer_one": "caithfidh comhpháirtí co-athraithe toil a thabhairt (aonracht).",
   "col.channel": "Cainéal",
   "col.consent": "Toil",
   "col.state": "Stádas",

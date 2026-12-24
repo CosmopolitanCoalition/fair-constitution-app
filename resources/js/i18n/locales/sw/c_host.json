@@ -1,8 +1,6 @@
 {
   "about_after": "amri huchapisha, hali ya nafasi na njia sawa ambayo bodi ya nafasi hufanyia kazi, na mita tatu za ridhaa zinazotawala kila rasilimali na maboresho. Mamlaka hapa kila wakati inamaanisha ukweli kuhusu mahali — ni nodi gani inayoshikilia nakala ya nyumbani ya mamlaka ya eneo — si daraja la nodi.",
   "about_before": "Konsoli hii ni sehemu ya kusomea huduma za mtandao wa nodi — milango ile ile ambayo",
-  "active_operator_many": "waendeshaji hai kwenye bodi.",
-  "active_operator_one": "muendeshaji hai kwenye bodi.",
   "advanced": "ya Juu",
   "applies_now": "Inatumika sasa",
   "capability_summary": "Hali ya uwezo",
@@ -11,9 +9,7 @@
   "channels_heading": "Njia tisa za uwezo",
   "cli_gloss": "Kila kitu kwenye konsoli hii pia ni amri. Hivi ni vitendo vya uendeshaji ambavyo konsoli huzifungia.",
   "cli_heading": "Vidokezo vya CLI",
-  "coaffected_peer_many": "washirika walioathirika lazima watoe ridhaa (kauli moja).",
   "coaffected_peer_none": "Hakuna washirika walioathirika — Mita C hupitisha kiotomatiki.",
-  "coaffected_peer_one": "washirika walioathirika lazima watoe ridhaa (kauli moja).",
   "col.channel": "Njia",
   "col.consent": "Ridhaa",
   "col.state": "Hali",

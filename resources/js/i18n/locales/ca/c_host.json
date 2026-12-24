@@ -1,8 +1,6 @@
 {
   "about_after": "el comando imprimeix, el mateix rol i els estats del canal sobre els quals actua el consell d'administració, i els mateixos tres medidors de consentiment que regeixen cada concessió i actualització de capacitats. L'autoritat aquí sempre significa un fet sobre un lloc —quin node té la còpia original d'una jurisdicció— mai un rang de node.",
   "about_before": "Aquesta consola és la superfície de lectura dels serveis de malla del node —les mateixes portes que els",
-  "active_operator_many": "operadors actius al consell d'administració.",
-  "active_operator_one": "operador actiu al consell d'administració.",
   "advanced": "Avançat",
   "applies_now": "S'aplica ara",
   "capability_summary": "Estat de la capacitat",
@@ -11,9 +9,7 @@
   "channels_heading": "Els nou canals de capacitat",
   "cli_gloss": "Tot el que hi ha en aquesta consola és també un comando. Aquests són els verbs del pla d'operador que la consola engloba.",
   "cli_heading": "Indicacions de la CLI",
-  "coaffected_peer_many": "els companys coafectats han de consentir (unanimitat).",
   "coaffected_peer_none": "No hi ha companys coafectats: el Medidor C s'aprova automàticament.",
-  "coaffected_peer_one": "el company coafectat ha de consentir (unanimitat).",
   "col.channel": "Canal",
   "col.consent": "Consentiment",
   "col.state": "Estat",

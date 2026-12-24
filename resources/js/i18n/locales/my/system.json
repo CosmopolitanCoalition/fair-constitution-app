@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "မမှန်ကန်သော အကူးအပြောင်းများကို commit မလုပ်မီ ပယ်ချသည်၊ ပြင်ဆင်မှုများကို သိရှိနိုင်သော ပြည့်စုံသော မှတ်တမ်း · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "နောက်ဆုံးမှတ်တမ်းများ",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "အသစ်ဆုံးမှစ၍ · UTC ဖြင့် သိမ်းဆည်းပြီး UTC ဖြင့် ပြသသည်",
-  "system_auditchain.page_of_entr": "စာမျက်နှာ {current_page} / {last_page} · မှတ်တမ်း {total} ခု {entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "{count} လင့်ခ်ဟက်ရှ်အားလုံးကို head နှင့် တိုက်ဆိုင်စစ်ဆေးပြီး ပြန်လည်တွက်ချက်သည်လေ။",
   "system_auditchain.rejections_are_appended_too": "ပယ်ချမှုများကိုလည်း နောက်ဆက်တွဲအဖြစ် ထည့်သွင်းသည်",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "ကွင်းဆက်သည် အလွတ်ဖြစ်နေသည် — တင်ပြချက်များ မရှိသေးပါ",

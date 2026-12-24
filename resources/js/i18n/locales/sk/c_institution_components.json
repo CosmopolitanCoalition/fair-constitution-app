@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} pracovníkov pod minimom CLK-13",
   "department_card.codet_parity": "parita",
   "department_card.codet_parity_cite": "{n} pracovníkov · počet kresiel pre pracovníkov sa rovná počtu kresiel pre majiteľov · CLK-14",
-  "department_card.codet_scaling": "{n} kreslo pracovníka{s} · škálovanie",
   "department_card.codet_scaling_cite": "{n} pracovníkov nad minimom CLK-13",
   "department_card.oversees": "dozoruje:",
   "department_card.report_due_soon": "správa je splatná {date}",

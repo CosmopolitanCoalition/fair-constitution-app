@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} töötajat all CLK-13 miinimumi",
   "department_card.codet_parity": "pariteet",
   "department_card.codet_parity_cite": "{n} töötajat · töötajate kohad võrdsuvad omanike kohtadega · CLK-14",
-  "department_card.codet_scaling": "{n} töötaja koht{s} · skaleerimine",
   "department_card.codet_scaling_cite": "{n} töötajat üle CLK-13 miinimumi",
   "department_card.oversees": "järelevalve:",
   "department_card.report_due_soon": "aruanne tähtaeg {date}",

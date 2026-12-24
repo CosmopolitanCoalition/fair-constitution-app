@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Kürsüyə keçdikdən sonra komitə mütənasibliyi təkrar yoxlanıldı · WF-LEG-13",
   "countback.rerun_cite": "Vakansiya olan üzv çıxarılmaqla əvvəlki bülletenlərin yenidən işlədilməsi · Art. II §5 · universal — fraksiya filtri yoxdur · Droop kvotası ilə STV — sərtləşdirilmiş",
   "countback.rerun_source_body": "Sistem vakansiya olan üzvü silir və sayımı seçicilərin növbəti üstünlüklərindən davam etdirir. Yenidən işlətmə universaldır — prosedurun heç bir yerində fraksiya filtri olmadan bütün əvvəlki bülletenlər sayılır.",
-  "countback.rerun_source_lead": "Yenidən işlətmə mənbəyi: əvvəlki {label} — {total} etibarlı bülleten, {seats} {seatWord}, Droop kvotası",
   "countback.rerun_title": "Yenidən işlətmə",
   "countback.resigned": "istefa verdi",
   "countback.running": "Təkrar sayım gedir",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Xüsusi seçki təyin et",
   "countback.scheduling": "Təyin edilir…",
   "countback.scheduling_gated": "Təyin etmə yalnız təkrar sayım tükəndikdə açılır.",
-  "countback.seat_one": "kürsü",
-  "countback.seat_other": "kürsülər",
   "countback.special_date_hint": "Bu vakansiya üçün müddət: {opens}-dan {closes}-ə qədər (ən gec başlama {latest} — {days} günlük sıralanmış müddət daxil olmalıdır). Sistem müddətdən kənar tarixləri rədd edir.",
   "countback.special_date_label": "Xüsusi seçki tarixi (sıralanmış müddət açılır)",
   "countback.special_scheduled": "Xüsusi seçki təyin edildi — sıralanmış müddət {when} tarixində açılır (status: {status}). Aşağıdakı sifariş müddət daxilindəki tarixləri dəqiqləşdirir.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Reytinqli pəncərə bağlandı və qorunan sayma mühərriki hər bir səsvermə bülletenini yenidən hesablayır. Qeyd daxil olana qədər bu səhifə yenilənəcək.",
   "results.tab_running_title": "Hesablama — anlıq sayım davam edir.",
   "results.title": "Nəticələr — {race}",
-  "results.write_in_note_one": "{names} əllə yazılmış namizəd kimi daxil edildi və eyni şəkildə hesablandı — transferlər digərləri kimi davam edir.",
-  "results.write_in_note_other": "{names} əllə yazılmış namizədlər kimi daxil edildi və eyni şəkildə hesablandı — transferlər digərləri kimi davam edir.",
   "results.write_in_tag": "əllə yazılan"
 }

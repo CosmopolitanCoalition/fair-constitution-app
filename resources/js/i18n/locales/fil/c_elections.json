@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Muling sinuri ang proportionality ng komite pagkatapos maupo · WF-LEG-13",
   "countback.rerun_cite": "Muling pagtakbo ng mga nakaraang balota nang tinanggal ang bakanteng miyembro · Art. II §5 · universal — walang faction filtering · STV na may Droop quota — hardened",
   "countback.rerun_source_body": "Tatanggalin ng engine ang bakanteng miyembro at itutuloy ang pagbilang mula sa susunod na mga preference ng mga botante. Ang muling pagtakbo ay universal — bawat nakaraang balota ay bibilangin, nang walang faction filtering kahit saan sa proseso.",
-  "countback.rerun_source_lead": "Pinagmulan ng muling pagtakbo: ang nakaraang {label} — {total} valid na balota, {seats} {seatWord}, Droop quota",
   "countback.rerun_title": "Ang muling pagtakbo",
   "countback.resigned": "nagbitiw",
   "countback.running": "Tumatakbo ang muling pagbilang",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "I-iskedyul ang espesyal na halalan",
   "countback.scheduling": "Nag-iiskedyul…",
   "countback.scheduling_gated": "Ang pag-iiskedyul ay bubukas lamang kung maubos ang muling pagbilang.",
-  "countback.seat_one": "puwesto",
-  "countback.seat_other": "mga puwesto",
   "countback.special_date_hint": "Window para sa bakanteng puwestong ito: {opens} hanggang {closes} (pinakahuling simula {latest} — ang {days}-araw na ranked window ay dapat kasya sa loob). Tatanggihan ng engine ang mga petsang labas sa window.",
   "countback.special_date_label": "Petsa ng espesyal na halalan (bubukas ang ranked window)",
   "countback.special_scheduled": "Naiskedyul ang espesyal na halalan — bubukas ang ranked window sa {when} (status: {status}). Ang pagkakasunod-sunod sa ibaba ay nagdedetalye ng mga petsa sa loob ng window.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Sarado na ang ranked window at muling pinapatakbo ng protected counting engine ang bawat balota. Nag-a-update ang pahinang ito hanggang sa lumabas ang rekord.",
   "results.tab_running_title": "Nagbibilang — kasalukuyang ginagawa ang instant count.",
   "results.title": "Mga Resulta — {race}",
-  "results.write_in_note_one": "Ang {names} ay nailagay bilang write-in at binilang nang magkapareho — ang mga transfer ay magpapatuloy gaya ng iba pa.",
-  "results.write_in_note_other": "Ang {names} ay nailagay bilang mga write-in at binilang nang magkapareho — ang mga transfer ay magpapatuloy gaya ng iba pa.",
   "results.write_in_tag": "write-in"
 }

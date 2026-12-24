@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Bizottsági proporcionalitás ellenőrizve a betöltés után · WF-LEG-13",
   "countback.rerun_cite": "Az előző szavazólapok újralefuttatása a kiesett tag eltávolításával · Art. II §5 · univerzális — frakciós szűrés nélkül · STV Droop-kvótával — rögzített",
   "countback.rerun_source_body": "A rendszer törli a kiesett tagot, és a választók következő preferenciái alapján folytatja a számlálást. Az újralefuttatás univerzális — minden korábbi szavazólap számít, a folyamat során sehol nincs frakciós szűrés.",
-  "countback.rerun_source_lead": "Újrafuttatás forrása: az előző {label} — {total} érvényes szavazólap, {seats} {seatWord}, Droop-kvóta",
   "countback.rerun_title": "Az újralefuttatás",
   "countback.resigned": "lemondott",
   "countback.running": "Visszaszámlálás folyamatban",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Külön választás ütemezése",
   "countback.scheduling": "Ütemezés...",
   "countback.scheduling_gated": "Az ütemezés csak akkor nyílik meg, ha a visszaszámlálás elfogy",
-  "countback.seat_one": "mandátum",
-  "countback.seat_other": "mandátumok",
   "countback.special_date_hint": "Ablak ehhez a betöltetlen mandátumhoz: {opens} és {closes} között (legkésőbbi kezdés {latest} — a {days} napos rangsorolt ablaknak bele kell férnie). A rendszer elutasítja az ablakon kívüli dátumokat.",
   "countback.special_date_label": "Külön választás dátuma (rangsorolt ablak nyitása)",
   "countback.special_scheduled": "Külön választás ütemezve — a rangsorolt ablak {when}-ban nyílik (állapot: {status}). Az alábbi sorrend pontosítja a dátumokat az ablakon belül.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "A rangsorolási határidő lejárt, és a védett számláló rendszer újrafeldolgozza minden szavazólapot. Az oldal automatikusan frissül, amíg a nyilvántartás nem érkezik meg.",
   "results.tab_running_title": "Számlálás — az azonnali számítás folyamatban.",
   "results.title": "Eredmények — {race}",
-  "results.write_in_note_one": "{names} beírásként szerepelt és azonosan lett számlálva — az átcsoportosítások minden más névhez hasonlóan továbbhaladnak.",
-  "results.write_in_note_other": "{names} beírásként szerepeltek és azonosan lettek számlálva — az átcsoportosítások minden más névhez hasonlóan továbbhaladnak.",
   "results.write_in_tag": "beírás"
 }

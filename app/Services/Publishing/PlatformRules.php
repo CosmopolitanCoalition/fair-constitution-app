@@ -121,16 +121,12 @@ class PlatformRules
         $min = (int) ($rules['files_min'] ?? 0);
         $most = isset($rules['files_max']) ? (int) $rules['files_max'] : null;
         if ($count < $min) {
-            $out[] = $min === 1
-                ? __(':name needs at least :min file. This post has :count.', ['name' => $name, 'min' => $min, 'count' => $count])
-                : __(':name needs at least :min files. This post has :count.', ['name' => $name, 'min' => $min, 'count' => $count]);
+            $out[] = trans_choice('{1} :name needs at least :min file. This post has :count.|[2,*] :name needs at least :min files. This post has :count.', $min, ['name' => $name, 'min' => $min, 'count' => $count]);
         }
         if ($most !== null && $count > $most) {
             $out[] = $most === 0
                 ? __(':name takes no files. This post has :count.', ['name' => $name, 'count' => $count])
-                : ($most === 1
-                    ? __(':name takes at most :most file. This post has :count.', ['name' => $name, 'most' => $most, 'count' => $count])
-                    : __(':name takes at most :most files. This post has :count.', ['name' => $name, 'most' => $most, 'count' => $count]));
+                : trans_choice('{1} :name takes at most :most file. This post has :count.|[2,*] :name takes at most :most files. This post has :count.', $most, ['name' => $name, 'most' => $most, 'count' => $count]);
         }
 
         // Each file: its kind, its format, its size and its length.
@@ -168,11 +164,11 @@ class PlatformRules
         }
         foreach ((array) ($rules['kind_max'] ?? []) as $kind => $n) {
             if (($perKind[$kind] ?? 0) > (int) $n) {
-                $out[] = __(':name takes at most :count :kind_word in one post.', ['name' => $name, 'count' => (int) $n, 'kind_word' => $this->kindWord((string) $kind, false, (int) $n !== 1)]);
+                $out[] = $this->mostOfKind((string) $kind, (int) $n, $name);
             }
         }
         if (! empty($rules['one_kind']) && count(array_intersect(array_keys($perKind), self::KINDS)) > 1) {
-            $out[] = __(':name takes one kind of file in a post. This post mixes :value.', ['name' => $name, 'value' => implode(' and ', array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind)))]);
+            $out[] = __(':name takes one kind of file in a post. This post mixes :value.', ['name' => $name, 'value' => array_reduce(array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind)), fn (?string $all, string $one) => $all === null ? $one : __(':first and :last', ['first' => $all, 'last' => $one]))]);
         }
 
         // More values the platform needs.
@@ -295,13 +291,13 @@ class PlatformRules
         $r = $s % 60;
         $parts = [];
         if ($h > 0) {
-            $parts[] = $h.' '.($h === 1 ? 'hour' : 'hours');
+            $parts[] = trans_choice('{1} :count hour|[2,*] :count hours', $h, ['count' => $h]);
         }
         if ($m > 0) {
-            $parts[] = $m.' '.($m === 1 ? 'minute' : 'minutes');
+            $parts[] = trans_choice('{1} :count minute|[2,*] :count minutes', $m, ['count' => $m]);
         }
         if ($r > 0 || $parts === []) {
-            $parts[] = $r.' '.($r === 1 ? 'second' : 'seconds');
+            $parts[] = trans_choice('{1} :count second|[2,*] :count seconds', $r, ['count' => $r]);
         }
 
         return implode(' ', $parts);
@@ -310,14 +306,30 @@ class PlatformRules
     /** The word for a kind of file: "a photo", "photos", "photo". */
     private function kindWord(string $kind, bool $article = false, bool $plural = false): string
     {
-        $words = ['image' => ['photo', 'photos'], 'video' => ['video', 'videos'], 'audio' => ['sound file', 'sound files'],
-            'document' => ['document', 'documents'], 'other' => ['other file', 'other files']];
-        $w = $words[$kind] ?? [$kind, $kind];
-        if ($plural) {
-            return $w[1];
-        }
+        [$one, $many, $with] = match ($kind) {
+            'image' => [__('photo'), __('photos'), __('a photo')],
+            'video' => [__('video'), __('videos'), __('a video')],
+            'audio' => [__('sound file'), __('sound files'), __('a sound file')],
+            'document' => [__('document'), __('documents'), __('a document')],
+            'other' => [__('other file'), __('other files'), __('a file of another kind')],
+            default => [$kind, $kind, $kind],
+        };
 
-        return $article ? 'a '.$w[0] : $w[0];
+        return $plural ? $many : ($article ? $with : $one);
+    }
+
+    /** The sentence for too many files of one kind. One text for each kind, so the word fits the number in every language. */
+    private function mostOfKind(string $kind, int $n, string $name): string
+    {
+        $text = match ($kind) {
+            'image' => '{1} :name takes at most :count photo in one post.|[0,*] :name takes at most :count photos in one post.',
+            'video' => '{1} :name takes at most :count video in one post.|[0,*] :name takes at most :count videos in one post.',
+            'audio' => '{1} :name takes at most :count sound file in one post.|[0,*] :name takes at most :count sound files in one post.',
+            'document' => '{1} :name takes at most :count document in one post.|[0,*] :name takes at most :count documents in one post.',
+            default => '{1} :name takes at most :count other file in one post.|[0,*] :name takes at most :count other files in one post.',
+        };
+
+        return trans_choice($text, $n, ['name' => $name, 'count' => $n]);
     }
 
     /** @return array<string, array<string, mixed>> */

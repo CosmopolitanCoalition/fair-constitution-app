@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Tilbagetællingen giver en erstatning. Valgnævnet certificerer, vinderen indsættes ved ed (F-LEG-001), og udvalgets proportionalitet kontrolleres igen.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Ledige sæder udfyldt ved tilbagetælling af tidligere stemmesedler · Art. II §5 · tilbagetællingsmotor — hærdet",
   "elections_vacancycountback.vacancy_declaration": "Erklæring om ledigt sæde {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Tilstandsmaskine for ledige sæder",
-  "elections_vacancycountback.winner_found": "Vinder fundet{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Tilstandsmaskine for ledige sæder"
 }

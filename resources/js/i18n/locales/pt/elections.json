@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "A recontagem retroativa produz um substituto. O conselho de administração da eleição certifica, o vencedor assume o assento por juramento (F-LEG-001) e a proporcionalidade da comissão é verificada novamente.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vagas preenchidas por recontagem retroativa de cédulas de voto anteriores · Art. II §5 · motor de recontagem retroativa — reforçado",
   "elections_vacancycountback.vacancy_declaration": "Declaração de vaga {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Máquina de estado de vaga",
-  "elections_vacancycountback.winner_found": "Vencedor encontrado{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Máquina de estado de vaga"
 }

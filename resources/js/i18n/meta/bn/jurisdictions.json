@@ -363,10 +363,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "jurisdictions_show.accept_anyway_i_acknowledge_open_flag": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "jurisdictions_show.apportionment_completed": {
     "status": "machine",
     "provider": "ollama"
@@ -392,10 +388,6 @@
     "provider": "ollama"
   },
   "jurisdictions_show.data_flags": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "jurisdictions_show.direct_child_with_zero_population": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -436,10 +428,6 @@
     "provider": "ollama"
   },
   "jurisdictions_show.no_further_sub_divisions": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "jurisdictions_show.open_data_flag_review_at_planet_scope": {
     "status": "machine",
     "provider": "ollama"
   },

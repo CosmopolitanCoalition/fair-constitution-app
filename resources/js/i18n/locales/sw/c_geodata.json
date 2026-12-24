@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Hakuna marekebisho yaliyotumika bado.",
   "geodata_geodataflagqueue.prune": "Futa…",
   "geodata_geodataflagqueue.repairs_log": "Kumbukumbu ya marekebisho",
-  "geodata_geodataflagqueue.scan_running": "Uchanganuzi unaendelea{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Inaonyesha {length} kali zaidi kati ya {flagsTotal} alama za {statusFilter} — chuja kwa kundi, au kamilisha orodha na upakie upya.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Kubali alama hii kama ilivyo: hali inabaki kwenye data, ikiwa imerekodiwa kama imepitiwa na inayokubalika. Hakuna safu inayobadilika.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Mfululizo — futa pia mti mzima wa chini yake. Bila hii, kufuta safu ambayo bado ina watoto hai kunakataliwa.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Wazazi wanaopendekezwa",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Jumla ya watoto hai. Inajumlisha idadi ya watu ya watoto wa moja kwa moja.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} mshindi ameunganishwa na kuondoka",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Andika slug ili kuthibitisha{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Kwa nini marekebisho haya?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Jumla ya rasta ya WorldPop. Inajumlisha rasta ya idadi ya watu ya nchi (jumla ya ISO nzima)."
 }

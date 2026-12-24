@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Virheelliset siirtymät hylätään ennen tallennusta; täydellinen peukaloinnin havaitseva historia · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Uusimmat merkinnät",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Uusimmat ensin · tallennettu UTC-aikana, näytetään UTC-aikana.",
-  "system_auditchain.page_of_entr": "Sivu {current_page} / {last_page} · {total} merkint{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Laskee kaikki {count} linkkihashit uudelleen pääkohtaa vasten.",
   "system_auditchain.rejections_are_appended_too": "Hylkäyksetkin lisätään ketjuun",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Ketju on tyhjä — ei vielä tallennuksia.",

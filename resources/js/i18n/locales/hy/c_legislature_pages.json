@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Ակտիվացնել «{name}»-ն որպես պաշտոնական բաշխում:",
   "districts.confirm_delete_drawn": "Ջնջել գծված {name} ընտրատարածքը: Դրա մակերեսը կվերադառնա մնացորդին:",
   "districts.confirm_disband": "Հաստատել լուծարումը",
-  "districts.confirm_undo": "Չեղարկել {label}-ն: Սա կջնջի {n} ընտրատարածք{plural}:",
   "districts.constitutional_contiguity": "Սահմանադրական հարում",
   "districts.constitutional_flags": "Սահմանադրական դրոշակներ",
   "districts.contig_no": "✗ Ոչ հարում",

@@ -4,23 +4,28 @@
    The list of English text that waits for the next translation pass.
 
    A new English namespace or key renders as the English fallback in every other
-   language until a translation pass (translate_run.py, or export_master.py and
-   import_translated.py) writes the translations. This script records that text
-   in resources/js/i18n/awaiting_translation.json, so the coverage pin
+   language until a translation pass (scripts/i18n/plan_run.py) writes the
+   translations. This script records that text in
+   resources/js/i18n/awaiting_translation.json, so the coverage pin
    (tests/js/i18nCoverage.test.mjs) can tell "new, waiting for the pass" from
    "dropped by mistake". No translation is written and no English copy is put
-   into a locale catalogue.
+   into a catalogue.
 
-   The first part (locales, namespaces, keys) covers the conference locales, the set
-   the coverage pin holds to full parity. A namespace absent from every one of them is
-   listed whole; a key absent from at least one of them is listed under its namespace.
+   Languages are finished one after another, so the list has two parts.
 
-   The second part (all) covers every other language of the registry and the server
-   text too (W-0983). It is the full order for the later pass. Each group names the
-   languages that lack the same text: whole namespaces, single keys, and the server
-   sentences of lang/en.json that lang/<code>.json does not hold, and the keys of the
-   root dictionary (resources/js/i18n/en.json: app, header, nav, footer, demo, common)
-   that resources/js/i18n/<code>.json does not hold.
+   finished: one entry for each language that a pass has finished. The entry names
+   what the language lacks since then: new English text, by its key. An entry with
+   0 texts lacks nothing. A follow-up run takes exactly the named texts:
+     python scripts/i18n/plan_run.py export --locale es --out <folder>
+
+   waiting: all other languages. Each group names the languages that lack the same
+   text ("all" when it is every waiting language).
+
+   Both parts cover the four kinds of text: whole namespaces, single keys, the root
+   dictionary (resources/js/i18n/en.json) and the server sentences of lang/en.json.
+
+   A language enters "finished" by itself, when the script runs and the language
+   lacks no text. It stays there when new English text arrives.
 
    Usage:
      node scripts/i18n/awaiting.mjs           # write the list after adding English text
@@ -32,10 +37,9 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const ROOT = process.env.CGA_I18N_ROOT || fileURLToPath(new URL('../../', import.meta.url));
 const LOCALES = join(ROOT, 'resources', 'js', 'i18n', 'locales');
 export const AWAITING_PATH = join(ROOT, 'resources', 'js', 'i18n', 'awaiting_translation.json');
-export const CONFERENCE = ['ar', 'es', 'fr', 'hi', 'pt', 'zh-Hans'];
 
 function leafKeys(obj, prefix = '') {
     return Object.entries(obj).flatMap(([k, v]) => {
@@ -66,65 +70,89 @@ const serverKeys = (code) => {
     return existsSync(path) ? Object.keys(JSON.parse(readFileSync(path, 'utf8'))) : [];
 };
 
-/** What waits in every language, pages and server, in groups of languages that lack the same text. */
-export function computeAll() {
-    const languages = targetLanguages();
+/** The four kinds of text, each as { kind, file, english, haves(code) }. */
+function catalogues() {
+    const files = readdirSync(join(LOCALES, 'en')).filter((f) => f.endsWith('.json')).sort();
+    return [
+        ...files.map((file) => ({ kind: 'page', file, english: leafKeys(load('en', file)), haves: (code) => leafKeys(load(code, file) ?? {}) })),
+        { kind: 'root', english: rootKeys('en'), haves: rootKeys },
+        { kind: 'server', english: serverKeys('en'), haves: serverKeys },
+    ];
+}
+
+const emptyEntry = () => ({ namespaces: [], keys: {}, root: [], server: [] });
+const sizeOf = (all) => ({
+    page_texts: all.filter((x) => x.kind === 'page').reduce((n, x) => n + x.rows.length, 0),
+    root_texts: all.filter((x) => x.kind === 'root').reduce((n, x) => n + x.rows.length, 0),
+    server_texts: all.filter((x) => x.kind === 'server').reduce((n, x) => n + x.rows.length, 0),
+});
+
+/** What some languages lack: the counts, and the texts in groups of languages that lack the same. */
+function grouped(languages, all, haves) {
     const groups = new Map();
     const group = (lacking) => {
         const id = lacking.join(',');
-        if (!groups.has(id)) groups.set(id, { languages: lacking.length === languages.length ? 'all' : lacking, namespaces: [], keys: {}, root: [], server: [] });
+        if (!groups.has(id)) groups.set(id, { languages: lacking.length === languages.length ? 'all' : lacking, ...emptyEntry() });
         return groups.get(id);
     };
-    let texts = 0;
-    const missing = (keys, haves) => keys.map((key) => [key, languages.filter((_, i) => !haves[i].has(key))]).filter(([, l]) => l.length > 0);
-    for (const file of readdirSync(join(LOCALES, 'en')).filter((f) => f.endsWith('.json')).sort()) {
-        const en = leafKeys(load('en', file));
-        const catalogues = languages.map((code) => load(code, file));
-        const rows = missing(en, catalogues.map((c) => new Set(c === null ? [] : leafKeys(c))));
-        texts += rows.length;
+    const found = all.map((c, at) => ({
+        ...c,
+        rows: c.english.map((key) => [key, languages.filter((code) => !haves.get(code)[at].has(key))]).filter(([, l]) => l.length > 0),
+    }));
+    for (const { kind, file, english, rows } of found) {
         // A whole file that every language of the group lacks is named once.
-        if (en.length > 0 && rows.length === en.length && new Set(rows.map(([, l]) => l.join(','))).size === 1) {
+        if (kind === 'page' && rows.length && rows.length === english.length && new Set(rows.map(([, l]) => l.join(','))).size === 1) {
             group(rows[0][1]).namespaces.push(file);
             continue;
         }
-        for (const [key, lacking] of rows) (group(lacking).keys[file] ??= []).push(key);
+        for (const [key, lacking] of rows) {
+            const g = group(lacking);
+            (kind === 'page' ? (g.keys[file] ??= []) : g[kind]).push(key);
+        }
     }
-    const rows = missing(serverKeys('en'), languages.map((code) => new Set(serverKeys(code))));
-    for (const [key, lacking] of rows) group(lacking).server.push(key);
-    const rootRows = missing(rootKeys('en'), languages.map((code) => new Set(rootKeys(code))));
-    for (const [key, lacking] of rootRows) group(lacking).root.push(key);
-    const order = [...groups.entries()].sort(([a, x], [b, y]) => (y.languages === 'all' ? 999 : y.languages.length) - (x.languages === 'all' ? 999 : x.languages.length) || (a < b ? -1 : 1));
-    for (const [, g] of order) {
-        for (const list of Object.values(g.keys)) list.sort();
-        g.root.sort();
-        g.server.sort();
-    }
-    return { languages, page_texts: texts, root_texts: rootRows.length, server_texts: rows.length, groups: order.map(([, g]) => g) };
+    const count = (g) => (g.languages === 'all' ? languages.length : g.languages.length);
+    const order = [...groups.entries()].sort(([a, x], [b, y]) => count(y) - count(x) || (a < b ? -1 : 1)).map(([, g]) => g);
+    for (const g of order) for (const list of [...Object.values(g.keys), g.root, g.server]) list.sort();
+    return { ...sizeOf(found), groups: order };
 }
 
-/** The English text that no translation pass has reached yet, by namespace file. */
-export function computeAwaiting() {
-    const files = readdirSync(join(LOCALES, 'en')).filter((f) => f.endsWith('.json')).sort();
-    const namespaces = [];
-    const keys = {};
-    for (const file of files) {
-        const catalogues = CONFERENCE.map((code) => load(code, file));
-        if (catalogues.every((c) => c === null)) { namespaces.push(file); continue; }
-        const en = leafKeys(load('en', file));
-        const haves = catalogues.map((c) => new Set(c === null ? [] : leafKeys(c)));
-        const missing = en.filter((k) => haves.some((have) => !have.has(k)));
-        if (missing.length) keys[file] = missing.sort();
-    }
+/** The list. `before` is the list on disk: a language that it calls finished stays finished. */
+export function computeAwaiting(before = readAwaiting()) {
+    const all = catalogues();
+    const languages = targetLanguages();
+    const haves = new Map(languages.map((code) => [code, all.map((c) => new Set(c.haves(code)))]));
+    const lacksNothing = (code) => all.every((c, at) => c.english.every((key) => haves.get(code)[at].has(key)));
+    const done = languages.filter((code) => code in (before?.finished ?? {}) || lacksNothing(code));
+    const finished = Object.fromEntries(done.map((code) => {
+        const { groups, ...counts } = grouped([code], all, haves);
+        const { languages: _, ...entry } = groups[0] ?? { ...emptyEntry() };
+        return [code, { texts: Object.values(counts).reduce((a, b) => a + b, 0), ...entry }];
+    }));
+    const others = languages.filter((code) => !done.includes(code));
     return {
-        note: 'Made by scripts/i18n/awaiting.mjs. English text that waits for the next translation pass in the conference locales; it renders as the English fallback until then. The part "all" names what waits in every language, with the server text. Do not edit by hand.',
-        locales: CONFERENCE,
-        namespaces,
-        keys,
-        all: computeAll(),
+        note: 'Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. "finished" names each finished language and what it lacks since then. "waiting" names what the other languages lack. Do not edit by hand.',
+        finished,
+        waiting: { languages: others, ...grouped(others, all, haves) },
     };
 }
 
-export const awaitingText = () => JSON.stringify(computeAwaiting(), null, 2) + '\n';
+export const readAwaiting = () => (existsSync(AWAITING_PATH) ? JSON.parse(readFileSync(AWAITING_PATH, 'utf8')) : null);
+
+/** The texts one language lacks by the list: { namespaces, keys, root, server }. */
+export function lacks(list, code) {
+    const entries = code in list.finished ? [list.finished[code]]
+        : list.waiting.groups.filter((g) => g.languages === 'all' || g.languages.includes(code));
+    const out = emptyEntry();
+    for (const e of entries) {
+        out.namespaces.push(...e.namespaces);
+        out.root.push(...e.root);
+        out.server.push(...e.server);
+        for (const [file, keys] of Object.entries(e.keys)) (out.keys[file] ??= []).push(...keys);
+    }
+    return out;
+}
+
+export const awaitingText = (before) => JSON.stringify(computeAwaiting(before), null, 2) + '\n';
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const text = awaitingText();
@@ -134,9 +162,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         console.log('awaiting_translation.json is current.');
     } else {
         writeFileSync(AWAITING_PATH, text);
-        const list = JSON.parse(text);
-        const n = Object.values(list.keys).reduce((a, k) => a + k.length, 0);
-        console.log(`Wrote ${list.namespaces.length} namespaces and ${n} keys to resources/js/i18n/awaiting_translation.json`);
-        console.log(`In all ${list.all.languages.length} languages: ${list.all.page_texts} page texts, ${list.all.root_texts} texts of the root dictionary and ${list.all.server_texts} server texts wait.`);
+        const { finished, waiting } = JSON.parse(text);
+        for (const [code, entry] of Object.entries(finished)) console.log(`${code} is finished${entry.texts ? ` and lacks ${entry.texts} newer texts` : ' and lacks nothing'}.`);
+        console.log(`${waiting.languages.length} other languages wait: ${waiting.page_texts} page texts, ${waiting.root_texts} texts of the root dictionary and ${waiting.server_texts} server texts.`);
     }
 }

@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "अहिलेसम्म कुनै मर्मत लागू गरिएको छैन।",
   "geodata_geodataflagqueue.prune": "काट्चाट गर्नुहोस्...",
   "geodata_geodataflagqueue.repairs_log": "मर्मत लग",
-  "geodata_geodataflagqueue.scan_running": "स्क्यान चलिरहेको छ{scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} ध्वजहरूमध्ये {length} सबैभन्दा गम्भीरहरू देखाइँदैछ — श्रेणी अनुसार फिल्टर गर्नुहोस्, वा सूची पूरा गरी रिफ्रेस गर्नुहोस्।",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "यो ध्वजलाई यथावत स्वीकार गर्नुहोस्: अवस्था डाटामा नै रहन्छ, समीक्षा गरिएको र स्वीकार्यको रूपमा अभिलेख गरिन्छ। कुनै पनि पंक्ति परिवर्तन हुँदैन।",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "क्यास्केड — यस मुनिका सबै उप-वृक्षहरू पनि हटाउनुहोस्। यस बिना, अझै सक्रिय सन्तान भएका पंक्तिहरू काट्न अस्वीकार गरिन्छ।",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "सुझाव गरिएका अभिभावकहरू",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "सक्रिय सन्तानहरूको योग। प्रत्यक्ष सन्तानहरूको जनसंख्या जोड्छ।",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} जीवित सदस्य विलीन भयो",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "पुष्टि गर्न स्लग टाइप गर्नुहोस्{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "यो मर्मत किन?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop रास्टर कुल। देशको जनसंख्या रास्टर (पूर्ण-ISO कुल) जोड्छ।"
 }

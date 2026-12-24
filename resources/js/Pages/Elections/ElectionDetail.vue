@@ -257,7 +257,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
                 <p v-if="status === 'audit_rerun'" class="frame-card-foot"><CivicChip tone="warn" icon="refresh-cw">{{ statusWords('audit_rerun') }}</CivicChip></p>
                 <p v-if="scheduled" class="civ-note frame-card-foot">{{ t('c_institutions.election_detail.not_open_yet', 'The approval phase has not opened yet. Participation unlocks the moment it does.') }}</p>
                 <dl v-if="stats" class="civ-stats frame-card-foot">
-                    <div><dt>{{ stats.races > 1 ? t('c_institutions.election_detail.seats_across', { n: stats.races }) : t('c_institutions.election_detail.seats_one', 'seats') }}</dt><dd>{{ stats.seats }}</dd></div>
+                    <div><dt>{{ stats.races > 1 ? t('c_institutions.election_detail.seats_across_n', { n: stats.races }, stats.races) : t('c_institutions.election_detail.seats_one', 'seats') }}</dt><dd>{{ stats.seats }}</dd></div>
                     <div><dt>{{ stats.races > 1 ? t('c_institutions.election_detail.finalist_across', 'finalist places across all districts') : t('c_institutions.election_detail.finalist_one', 'finalist places') }}</dt><dd>{{ stats.finalistPlaces }}</dd></div>
                     <div><dt>{{ t('c_institutions.election_detail.candidates_so_far', 'candidates so far') }}</dt><dd>{{ stats.validatedCandidates }}</dd></div>
                 </dl>

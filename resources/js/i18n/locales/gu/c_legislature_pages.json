@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" ને સત્તાવાર ફાળવણી તરીકે સક્રિય કરવું છે?",
   "districts.confirm_delete_drawn": "દોરેલ મતવિસ્તાર {name} ને કાઢી નાખવો? તેનું ક્ષેત્રફળ બાકીના ભાગમાં પરત જશે.",
   "districts.confirm_disband": "વિસર્જનની પુષ્ટિ કરો",
-  "districts.confirm_undo": "{label} રદ કરવું? આ {n} મતવિસ્તાર{plural} ને કાઢી નાખશે.",
   "districts.constitutional_contiguity": "બંધારણીય સંગતતા",
   "districts.constitutional_flags": "બંધારણીય ફ્લેગ્સ",
   "districts.contig_no": "✗ બિન-સંગત",

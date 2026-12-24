@@ -115,8 +115,6 @@
   "ui.about_fallback": "Umhlahlandlela omfishane walolu hlamu.",
   "ui.after_this": "→ emva kwalokhu: {step}",
   "ui.all_tracks": "Zonke izindlela",
-  "ui.also_part_many": "Iyingxenye yezinye izinqubo ze-{count}",
-  "ui.also_part_one": "Iyingxenye yenye inqubo ye-{count}",
   "ui.back_to_learn": "Funda",
   "ui.before_this": "← ngaphambi kwalokhu: {step}",
   "ui.check_heading": "Hlola ukuqonda kwakho",

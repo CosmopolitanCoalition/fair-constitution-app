@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Зворотний перерахунок визначає замісника. Виборча рада засвідчує результат, переможець обіймає місце після складання присяги (F-LEG-001), і пропорційність комітетів перевіряється повторно.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Вакантні місця заповнені шляхом зворотного перерахунку попередніх бюлетенів · Art. II §5 · система зворотного перерахунку — захищена",
   "elections_vacancycountback.vacancy_declaration": "Оголошення вакантного місця {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Автомат станів вакантного місця",
-  "elections_vacancycountback.winner_found": "Переможця знайдено{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Автомат станів вакантного місця"
 }

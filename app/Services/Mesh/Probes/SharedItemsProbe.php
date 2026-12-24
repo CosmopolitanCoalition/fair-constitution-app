@@ -149,9 +149,7 @@ class SharedItemsProbe implements TwoNodeProbe
             return ['ok' => false, 'detail' => $remote['detail'].' '.StoredText::of('On this node the note was shared, served, withdrawn and then no longer served.')];
         }
 
-        return ['ok' => true, 'detail' => StoredText::of($remote['count'] === 1
-            ? 'A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists 1 shared item.'
-            : 'A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists :count shared items.', ['count' => $remote['count']])];
+        return ['ok' => true, 'detail' => StoredText::choice('{1} A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists :count shared item.|[0,*] A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists :count shared items.', (int) $remote['count'])];
     }
 
     /** Null when this node's serve path covers the note for that link, or the reason it does not. */

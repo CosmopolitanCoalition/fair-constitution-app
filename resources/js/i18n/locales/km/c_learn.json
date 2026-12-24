@@ -115,8 +115,6 @@
   "ui.about_fallback": "មគ្គុទ្ទេសក៍សង្ខេបសម្រាប់អេក្រង់នេះ។",
   "ui.after_this": "→ បន្ទាប់ពីនេះ: {step}",
   "ui.all_tracks": "គ្រប់គន្លង",
-  "ui.also_part_many": "ក៏ជាផ្នែកនៃដំណើរការផ្សេងទៀតរបស់ {count}",
-  "ui.also_part_one": "ក៏ជាផ្នែកនៃដំណើរការផ្សេងទៀតរបស់ {count}",
   "ui.back_to_learn": "សិក្សា",
   "ui.before_this": "← មុននេះ: {step}",
   "ui.check_heading": "ពិនិត្យការយល់ដឹងរបស់អ្នក",

@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Ուղղումներ դեռևս չեն կիրառվել:",
   "geodata_geodataflagqueue.prune": "Կտրել…",
   "geodata_geodataflagqueue.repairs_log": "Ուղղումների մատյան",
-  "geodata_geodataflagqueue.scan_running": "Սկանավորումը ընթացքի մեջ է{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Ցուցադրվում են {flagsTotal} {statusFilter} դրոշակներից {length} ամենալուրջները. զտեք ըստ կատեգորիայի կամ մշակեք հերթը և թարմացրեք:",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Ընդունել այս դրոշակը այնպիսին, ինչպիսին կա. պայմանը մնում է տվյալներում՝ նշված որպես վերանայված և ընդունելի: Ոչ մի տող չի փոխվում:",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Կասկադ — ջնջել նաև դրա տակ գտնվող ամբողջ ենթածառը: Առանց սրա, ակտիվ զավակներ ունեցող տողի կտրումը կմերժվի:",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Առաջարկվող ծնողներ",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Ակտիվ զավակների գումարը. գումարում է ուղղակի զավակների բնակչությունը:",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} մնացորդը միացվել է",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Մուտքագրեք slug-ը՝ հաստատելու համար{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Ինչու՞ այս ուղղումը:",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop ռաստրի ընդհանուր գումարը. գումարում է երկրի բնակչության ռաստրը (ամբողջ ISO-ի գումարը):"
 }

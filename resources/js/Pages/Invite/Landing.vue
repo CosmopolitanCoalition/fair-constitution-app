@@ -72,7 +72,7 @@ const heading = computed(() =>
 const memberLine = computed(() => {
     const n = props.preview?.memberCount;
     if (n === null || n === undefined) return null;
-    return n === 1 ? t('c_front.landing.member_one', '1 member') : t('c_front.landing.member_many', { n });
+    return t('c_front.landing.members_n', { n }, n);
 });
 </script>
 

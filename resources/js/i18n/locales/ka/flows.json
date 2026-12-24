@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "სხვა შემთხვევაში დაარქივებულია",
   "else_certified_c2735a3c": "სხვა შემთხვევაში დადასტურებულია",
   "else_failed_5cab959c": "სხვა შემთხვევაში ჩაიშალა",
-  "else_proceeds_8da2ed76": "სხვა შემთხვევაში → გრძელდება",
   "emergency_powers_judicial_review_0ed7af58": "საგანგებო უფლებამოსილების სასამართლო განხილვა",
   "emergency_powers_lifecycle_504dddf3": "საგანგებო უფლებამოსილების სასიცოცხლო ციკლი",
   "emergency_powers_review_initiated_ee0c0ca9": "საგანგებო უფლებამოსილების განხილვა დაწყებულია",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "გზა A — საკანონმდებლო ორგანო ცვლის/აშორებს ვადის განმავლობაში",
   "path_a_modify_remove_offending_law_withi_7201664a": "გზა A: შეცვალოს/აშოროს დარღვევის გამომწვევი კანონი ვადის განმავლობაში",
   "path_b_supermajority_override_within_vet_40015fd2": "გზა B: კვალიფიციური უმრავლესობის მიერ ვეტოს დაძლევა ვეტოს ვადაში",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "გზა B — კვალიფიციური უმრავლესობის მიერ ვეტოს დაძლევა ვეტოს ვადაში",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "გზა C: არცერთი არ ხდება ვადის დასრულებამდე → სასამართლო ხელისუფლება პირდაპირ იყენებს სასამართლო შესწორებას",
   "path_c_window_closes_without_action_6683a8eb": "გზა C — ვადა სრულდება მოქმედების გარეშე",
   "peer_discovery_border_settlement_a223500b": "თანასწორთა აღმოჩენა და სასაზღვრო შეთანხმება",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "მთელი საკანონმდებლო ორგანო ირჩევს თავმჯდომარეს და alternates-ს თითოეულ კომიტეტში",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "გამარჯვებული → R-10 დაინიშნა, პოლიტિકურად ნეიტრალურია, ხმას gives მხოლოდ გაუთავისებელი ხმების შემთხვევაში",
   "winners_accept_seats_oath_4b311537": "გამარჯვებულები იკავებენ ადგილებს / ფიცი",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "გაბათილებული → ამოღებულია პულიდან/საარჩევნო ბიულეტენიდან",
   "worker_elected_board_seats_added_on_unif_d2e01182": "მუშაკების მიერ არჩეული საბჭოს ადგილები ემატება თანაბარი მასშტაბით პარიტეტისთვის; თავმჯდომარის ერთობლივი არჩევნები ტრიგერდება შემადგენლობის ცვლილებისას",
   "worker_elected_seats_via_stv_2c01733e": "მუშაკების მიერ არჩეული ადგილები STV-ის მეშვეობით",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "მუშაკების რაოდენობა აღწევს მინიმუმს (100) / ინტერპოლაციის წერტილებს / პარიტეტის მაქსიმუმს (2000)"

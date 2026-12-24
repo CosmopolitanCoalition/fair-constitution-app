@@ -247,7 +247,6 @@
   "districts.confirm_activate": "A \"{name}\" legyen a hivatalos osztozás?",
   "districts.confirm_delete_drawn": "Törölje a rajzolt {name} választókerületet? Területe visszakerül a maradékhoz.",
   "districts.confirm_disband": "Bontás visszaigazolása",
-  "districts.confirm_undo": "Visszavonás {label}? Ez {n} választókerületet{plural} töröl.",
   "districts.constitutional_contiguity": "Alkotmányos összefüggés",
   "districts.constitutional_flags": "Alkotmányos jelzők",
   "districts.contig_no": "✗ Nem összefüggő",

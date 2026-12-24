@@ -1,12 +1,4 @@
 {
-  "background_jobs_widget.count_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "background_jobs_widget.count_other": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "background_jobs_widget.hide": {
     "status": "machine",
     "provider": "ollama"
@@ -413,14 +405,6 @@
     "provider": "ollama"
   },
   "dev_persona_switcher.become": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dev_persona_switcher.count_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dev_persona_switcher.count_other": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -860,27 +844,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "geodata_pull_panel.hold_retries_after_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "geodata_pull_panel.hold_retries_after_other": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "geodata_pull_panel.hold_retries_before": {
     "status": "machine",
     "provider": "ollama"
   },
   "geodata_pull_panel.idle": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "geodata_pull_panel.idle_between_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "geodata_pull_panel.idle_between_other": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1304,14 +1272,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "scan_detector_bars.flag_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "scan_detector_bars.flag_other": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "scan_detector_bars.hover_hint": {
     "status": "machine",
     "provider": "ollama"
@@ -1349,14 +1309,6 @@
     "provider": "ollama"
   },
   "schema_update_banner.apply_notice": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "schema_update_banner.pending_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "schema_update_banner.pending_other": {
     "status": "machine",
     "provider": "ollama"
   },

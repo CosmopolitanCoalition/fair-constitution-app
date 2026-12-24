@@ -115,8 +115,6 @@
   "ui.about_fallback": "Ushbu ekran bo'yicha qisqa qo'llanma.",
   "ui.after_this": "→ bundan keyin: {step}",
   "ui.all_tracks": "Barcha yo'nalishlar",
-  "ui.also_part_many": "Shuningdek, {count} boshqa jarayonlarining bir qismi",
-  "ui.also_part_one": "Shuningdek, {count} boshqa jarayonning bir qismi",
   "ui.back_to_learn": "O'rganish",
   "ui.before_this": "← bundan oldin: {step}",
   "ui.check_heading": "Bilimlaringizni tekshiring",

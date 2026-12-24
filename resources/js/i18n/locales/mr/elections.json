@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "पुनर्मोजणीतून बदली सदस्य निवडला जातो. निवडणूक मंडळ प्रमाणित करते, विजेत्याला शपथेद्वारे जागेवर बसवले जाते (F-LEG-001), आणि समिती प्रमाणबद्धतेची पुन्हा तपासणी केली जाते.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "मागील मतपत्रिकांच्या पुनर्मोजणीद्वारे रिक्त जागा भरल्या · Art. II §5 · पुनर्मोजणी इंजिन — अधिक सुरक्षित",
   "elections_vacancycountback.vacancy_declaration": "रिक्त जागा घोषणा {value}",
-  "elections_vacancycountback.vacancy_state_machine": "रिक्त जागा स्टेट मशीन",
-  "elections_vacancycountback.winner_found": "विजेता सापडला{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "रिक्त जागा स्टेट मशीन"
 }

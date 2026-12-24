@@ -105,9 +105,7 @@ class HouseholdApprovalProbe implements TwoNodeProbe
         if ($status === 404 && $state === 'not_found') {
             $open = (int) DB::table('household_proposals')->where('household_id', $householdId)->where('status', 'open')->count();
 
-            return $this->ok(StoredText::of($open === 1
-                ? 'The other node took a signed household message for the adult member :clean and gave a valid answer. 1 proposal of the household is open here.'
-                : 'The other node took a signed household message for the adult member :clean and gave a valid answer. :open proposals of the household are open here.', ['clean' => $this->clean((string) $member->name), 'open' => $open]));
+            return $this->ok(StoredText::choice('{1} The other node took a signed household message for the adult member :clean and gave a valid answer. :count proposal of the household is open here.|[0,*] The other node took a signed household message for the adult member :clean and gave a valid answer. :count proposals of the household are open here.', $open, ['clean' => $this->clean((string) $member->name)]));
         }
         if ($status >= 200 && $status < 300) {
             return $this->fault(StoredText::of('The other node said it holds a proposal that does not exist (its state: :value). Its household records do not match this node.', ['value' => ($this->clean($state) ?: StoredText::of('none'))]));

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Una guia ràpida d'aquesta pantalla.",
   "ui.after_this": "→ després d'això: {step}",
   "ui.all_tracks": "Totes les pistes",
-  "ui.also_part_many": "També part d'altres processos de {count}",
-  "ui.also_part_one": "També part d'un altre procés de {count}",
   "ui.back_to_learn": "saber més",
   "ui.before_this": "← abans d'això: {step}",
   "ui.check_heading": "Comprova la teva comprensió",

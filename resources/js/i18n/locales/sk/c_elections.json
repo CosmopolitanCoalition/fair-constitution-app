@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalita výborov opätovne skontrolovaná po zavedení do kresla · WF-LEG-13",
   "countback.rerun_cite": "Opätovné spracovanie predchádzajúcich lístkov bez člena, ktorý kreslo uvoľnil · Art. II §5 · univerzálne — bez filtrovania frakcií · STV s Droopovou kvótou — zosilnené",
   "countback.rerun_source_body": "Systém vymaže člena, ktorý kreslo uvoľnil, a pokračuje v sčítaní podľa ďalších preferencií voličov. Opätovné spracovanie je univerzálne — započítava sa každý predchádzajúci hlasovací lístok bez akéhokoľvek filtrovania frakcií v celom postupe.",
-  "countback.rerun_source_lead": "Zdroj opätovného spracovania: predchádzajúce {label} — {total} platných lístkov, {seats} {seatWord}, Droopova kvóta",
   "countback.rerun_title": "Opätovné spracovanie",
   "countback.resigned": "odstúpil",
   "countback.running": "Prebieha spätné sčítanie",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Naplánovať mimoriadne voľby",
   "countback.scheduling": "Plánovanie…",
   "countback.scheduling_gated": "Plánovanie sa otvorí len v prípade, že spätné sčítanie vyčerpá lístky.",
-  "countback.seat_one": "kreslo",
-  "countback.seat_other": "kreslá",
   "countback.special_date_hint": "Lehota pre toto uvoľnené kreslo: {opens} až {closes} (najneskôr začiatok {latest} — {days}-dňové radené okno sa musí zmestiť do tejto lehoty). Systém odmietne dátumy mimo tejto lehoty.",
   "countback.special_date_label": "Dátum mimoriadnych volieb (otvorenie radeného okna)",
   "countback.special_scheduled": "Mimoriadne voľby naplánované — radené okno sa otvorí {when} (stav: {status}). Nižšie uvedený poriadok doprecyzňuje dátumy v rámci okna.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Lehota pre radenie skončila a chránený sčítací systém znova spracováva každý hlasovací lístok. Táto stránka sa obnovuje, kým záznam nedorazí.",
   "results.tab_running_title": "Tabulácia — prebieha okamžité sčítanie.",
   "results.title": "Výsledky — {race}",
-  "results.write_in_note_one": "{names} bolo zapísané ručne a sčítané identicky — prevody pokračujú ako pri ostatných.",
-  "results.write_in_note_other": "{names} boli zapísané ručne a sčítané identicky — prevody pokračujú ako pri ostatných.",
   "results.write_in_tag": "ručne zapísaný kandidát"
 }

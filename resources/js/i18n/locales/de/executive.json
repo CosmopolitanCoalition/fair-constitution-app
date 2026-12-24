@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Amtszeit endet",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Ein delegierter Ausschuss hat keine eigene Amtszeit: Die Amtszeit jedes Mitglieds IST die Amtszeit seines Sitzes in der gesetzgebenden Versammlung (ESM-16). Das Amt überlebt niemals die Kammer, die es delegiert hat.",
   "executive_home.act_fixed_committee_size": "per Beschluss festgelegte Ausschussgröße",
-  "executive_home.all_department": "Alle {total} Abteilung{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Eine gewählte Exekutive wird synchron mit der Wahl der gesetzgebenden Versammlung gewählt — beide Wahlen teilen sich einen Zeitplan, und keine kann übersprungen oder verzögert werden.",
   "executive_home.chamber_record": "Kammerprotokoll →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Umstellung allein durch qualifizierte Mehrheit der Kammer angenommen",

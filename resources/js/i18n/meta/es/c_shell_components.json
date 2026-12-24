@@ -1,11 +1,7 @@
 {
-  "background_jobs_widget.count_one": {
+  "background_jobs_widget.count_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "background_jobs_widget.count_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "background_jobs_widget.hide": {
     "status": "machine",
@@ -455,13 +451,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "dev_persona_switcher.count_one": {
+  "dev_persona_switcher.count_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dev_persona_switcher.count_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "dev_persona_switcher.err_return": {
     "status": "machine",
@@ -931,13 +923,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "geodata_pull_panel.hold_retries_after_one": {
+  "geodata_pull_panel.hold_retries_after_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "geodata_pull_panel.hold_retries_after_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "geodata_pull_panel.hold_retries_before": {
     "status": "machine",
@@ -947,13 +935,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "geodata_pull_panel.idle_between_one": {
+  "geodata_pull_panel.idle_between_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "geodata_pull_panel.idle_between_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "geodata_pull_panel.ingest_complete": {
     "status": "machine",
@@ -1383,13 +1367,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "scan_detector_bars.flag_one": {
+  "scan_detector_bars.flags_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "scan_detector_bars.flag_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "scan_detector_bars.hover_hint": {
     "status": "machine",
@@ -1431,13 +1411,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "schema_update_banner.pending_one": {
+  "schema_update_banner.pending_n": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "schema_update_banner.pending_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "schema_update_banner.required": {
     "status": "machine",

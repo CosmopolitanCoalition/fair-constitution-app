@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Rinumërimi prodhon një zëvendësues. Bordi i zgjedhjeve certifikon, fituesi caktohet në vend përmes betimit (F-LEG-001), dhe proporcionaliteti i komisionit riverifikohet.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vendet vakante të plotësuara përmes rinumërimit të fletëve të mëparshme të votimit · Art. II §5 · sistemi i rinumërimit — i sigurt",
   "elections_vacancycountback.vacancy_declaration": "Deklarimi i vendit vakant {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Makina e gjendjes së vendit vakant",
-  "elections_vacancycountback.winner_found": "Fituesi u gjet {rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Makina e gjendjes së vendit vakant"
 }

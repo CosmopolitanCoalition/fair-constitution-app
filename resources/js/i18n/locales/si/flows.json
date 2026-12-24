@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "නැතහොත් ලේඛනාගාරගත වේ",
   "else_certified_c2735a3c": "නැතහොත් සහතික වේ",
   "else_failed_5cab959c": "නැතහොත් අසාර්ථක වේ",
-  "else_proceeds_8da2ed76": "නැතහොත් → ඉදිරියට යයි",
   "emergency_powers_judicial_review_0ed7af58": "හදිසි බලතල පිළිබඳ අධිකරණ සමාලෝචනය",
   "emergency_powers_lifecycle_504dddf3": "හදිසි බලතල ජීවන චක්‍රය",
   "emergency_powers_review_initiated_ee0c0ca9": "හදිසි බලතල සමාලෝචනය ආරම්භ කරන ලදී",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "මාර්ගය A — ව්‍යවස්ථාදායකය කාලසීමාව තුළ සංශෝධනය කරයි/ඉවත් කරයි",
   "path_a_modify_remove_offending_law_withi_7201664a": "මාර්ගය A: කාලසීමාව තුළ අදාළ නීතිය සංශෝධනය කරන්න/ඉවත් කරන්න",
   "path_b_supermajority_override_within_vet_40015fd2": "මාර්ගය B: නිෂේධ කාලය තුළ විශේෂ බහුතර නිෂේධය අභිබවා යාම",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "මාර්ගය B — නිෂේධ කාලය තුළ විශේෂ බහුතර නිෂේධය අභිබවා යාම",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "මාර්ගය C: කාලසීමාව අවසන් වන විට කිසිවක් සිදු නොවේ නම් → අධිකරණය සෘජුවම එහි ප්‍රතිකර්මය අදාළ කරයි",
   "path_c_window_closes_without_action_6683a8eb": "මාර්ගය C — ක්‍රියාමාර්ගයක් නොමැතිව කාලසීමාව අවසන් වේ",
   "peer_discovery_border_settlement_a223500b": "සමකාලීන අනාවරණය සහ දේශසීමා ගිවිසුම",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "මුළු ව්‍යවස්ථාදායකය එක් කමිටුවක් සඳහා සභාපති + විකල්ප සාමාජිකයන් තෝරා ඡන්දය පවත්වයි",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "ජයග්‍රාහකයා → R-10 ආසනයට පත් වේ, දේශපාලනිකව මධ්‍යස්ථයි, සම තත්ත්වයේ ඡන්ද වලදී පමණක් ඡන්දය දෙයි",
   "winners_accept_seats_oath_4b311537": "ජයග්‍රාහකයින් ආසන / දිවුරුම් පිළිගනී",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ඉල්ලා අස්වූ → පූලයෙන්/ඡන්ද පත්‍රිකාවෙන් ඉවත් කරන ලදී",
   "worker_elected_board_seats_added_on_unif_d2e01182": "සමානතාවය සඳහා ඒකාකාරී පරිමාණයකට සේවකයන් විසින් තේරී පත් වූ මණ්ඩල ආසන එක් කරන ලදී; සංයුතිය වෙනස් වන විට ඒකාබද්ධ සභාපති මැතිවරණයක් ආරම්භ වේ",
   "worker_elected_seats_via_stv_2c01733e": "STV හරහා සේවකයන් විසින් තේරී පත් වූ ආසන",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "සේවක සංඛ්‍යාව අවම සීමාව (100) / අන්තර්ප්‍රවේශ ලක්ෂ්‍ය / උපරිම සමානතාවය (2000) ඉක්මවයි"

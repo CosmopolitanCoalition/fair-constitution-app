@@ -115,8 +115,6 @@
   "ui.about_fallback": "ഈ സ്ക്രീനിനായുള്ള ഒരു ലഘു സഹായി.",
   "ui.after_this": "→ ഇതിനുശേഷം: {step}",
   "ui.all_tracks": "എല്ലാ ട്രാക്കുകളും",
-  "ui.also_part_many": "{count}-ലെ മറ്റ് പ്രക്രിയകളുടെയും ഭാഗം",
-  "ui.also_part_one": "{count}-ലെ മറ്റ് പ്രക്രിയയുടെയും ഭാഗം",
   "ui.back_to_learn": "പഠിക്കുക",
   "ui.before_this": "← ഇതിനുമുൻപ്: {step}",
   "ui.check_heading": "നിങ്ങളുടെ ധാരണ പരിശോധിക്കുക",

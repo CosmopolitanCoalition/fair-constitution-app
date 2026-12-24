@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "പുനർവോട്ടെണ്ണൽ ഒരു പകരക്കാരനെ കണ്ടെത്തുന്നു. തിരഞ്ഞെടുപ്പ് ബോർഡ് ഇത് സാക്ഷ്യപ്പെടുത്തുന്നു, വിജയി സത്യപ്രതിജ്ഞയിലൂടെ (F-LEG-001) സീറ്റിൽ ഇരിക്കുന്നു, സമിതിയിലെ ആനുപാതികത വീണ്ടും പരിശോധിക്കുന്നു.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "മുൻ ബാലറ്റുകളുടെ പുനർവോട്ടെണ്ണലിലൂടെ ഒഴിവുകൾ നികത്തുന്നു · Art. II §5 · പുനർവോട്ടെണ്ണൽ എൻജിൻ — ഹാർഡൻഡ്",
   "elections_vacancycountback.vacancy_declaration": "ഒഴിവ് പ്രഖ്യാപനം {value}",
-  "elections_vacancycountback.vacancy_state_machine": "ഒഴിവ് സ്റ്റേറ്റ് മെഷീൻ",
-  "elections_vacancycountback.winner_found": "വിജയിയെ കണ്ടെത്തി{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "ഒഴിവ് സ്റ്റേറ്റ് മെഷീൻ"
 }

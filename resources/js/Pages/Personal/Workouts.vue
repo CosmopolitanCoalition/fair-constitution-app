@@ -254,7 +254,7 @@ onMounted(load);
                     <li v-for="p in st.programs" :key="p.id" class="frame-row wkm-wrap">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ p.name }}</span>
-                            <span class="frame-row-s">{{ t('c_personal.wkm_days_count', { n: p.days }) }}<template v-if="!p.own"> · {{ t('c_personal.wkm_shared_by', { name: p.owner }) }}</template></span>
+                            <span class="frame-row-s">{{ t('c_personal.wkm_days_n', { n: p.days }, p.days) }}<template v-if="!p.own"> · {{ t('c_personal.wkm_shared_by', { name: p.owner }) }}</template></span>
                         </span>
                         <span class="frame-row-end">
                             <span v-if="!p.own" class="frame-chip frame-chip--muted"><Icon name="users" size="sm" />{{ t('c_me_workouts.shared_with_you') }}</span>
@@ -361,7 +361,7 @@ onMounted(load);
                     <Field :label="t('c_personal.wkm_program_description')">
                         <template #control="{ id }"><textarea :id="id" v-model="edit.description" class="field-input" maxlength="600" rows="3" /></template>
                     </Field>
-                    <p class="frame-row-s">{{ t('c_personal.wkm_days_count', { n: edit.days.length }) }}</p>
+                    <p class="frame-row-s">{{ t('c_personal.wkm_days_n', { n: edit.days.length }, edit.days.length) }}</p>
                     <Btn variant="secondary" :disabled="edit.days.length >= 14" @click="addDay"><Icon name="plus" size="sm" />{{ t('c_personal.wkm_add_day') }}</Btn>
                     <Btn type="submit" variant="primary" :disabled="busy"><Icon name="check" size="sm" />{{ t('c_personal.wkm_save') }}</Btn>
                     <Btn variant="ghost" @click="edit = null">{{ t('c_personal.wkm_cancel') }}</Btn>

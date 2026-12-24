@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Kuhesabu upya kunatoa mbadala. Bodi ya uchaguzi inathibitisha, mshindi anakaa kiti kwa kiapo (F-LEG-001), na uwiano wa kamati unakaguliwa tena.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Nafasi wazi zinazojazwa kwa kuhesabu upya karatasi ya kura za awali · Art. II §5 · injini ya kuhesabu upya — imeyaimarishwa",
   "elections_vacancycountback.vacancy_declaration": "Tangazo la nafasi wazi {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Mashine ya hali ya nafasi wazi",
-  "elections_vacancycountback.winner_found": "Mshindi amepatikana{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Mashine ya hali ya nafasi wazi"
 }

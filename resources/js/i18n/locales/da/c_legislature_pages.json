@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktiver \"{name}\" som den officielle mandatfordeling?",
   "districts.confirm_delete_drawn": "Slet tegnet kreds {name}? Arealet føres tilbage til restarealet.",
   "districts.confirm_disband": "Bekræft opløsning",
-  "districts.confirm_undo": "Fortryd {label}? Dette sletter {n} kreds{plural}.",
   "districts.constitutional_contiguity": "Forfatningsmæssig sammenhæng",
   "districts.constitutional_flags": "Forfatningsmæssige markeringer",
   "districts.contig_no": "✗ Ikke sammenhængende",

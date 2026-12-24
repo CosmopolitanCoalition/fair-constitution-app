@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "पुनर्गणनाले एक प्रतिस्थापन प्रदान गर्दछ। निर्वाचन बोर्डले प्रमाणित गर्दछ, विजेतालाई शपथ (F-LEG-001) द्वारा सिटमा राखिन्छ, र समिति आनुपातिकता पुन: जाँच गरिन्छ।",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "अघिल्लो मतपत्रहरूको पुनर्गणनाद्वारा भरिएका रिक्त सिटहरू · Art. II §5 · पुनर्गणना इन्जिन — सुदृढ",
   "elections_vacancycountback.vacancy_declaration": "रिक्त सिट घोषणा {value}",
-  "elections_vacancycountback.vacancy_state_machine": "रिक्त सिट स्टेट मेसिन",
-  "elections_vacancycountback.winner_found": "विजेता भेटियो{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "रिक्त सिट स्टेट मेसिन"
 }

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "که نه، نو آرشیف شوې",
   "else_certified_c2735a3c": "که نه، نو تصدیق شوې",
   "else_failed_5cab959c": "که نه، نو ناکامه شوې",
-  "else_proceeds_8da2ed76": "که نه، نو → مخکې ځي",
   "emergency_powers_judicial_review_0ed7af58": "د بېړني واکونو قضایي بیاکتنه",
   "emergency_powers_lifecycle_504dddf3": "د بېړني واکونو ژوندۍ دور",
   "emergency_powers_review_initiated_ee0c0ca9": "د بېړني واکونو بیاکتنه پیل شوه",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "لاره A — مقننه قوه د وخت په چوکاټ کې بدلون/لیرول",
   "path_a_modify_remove_offending_law_withi_7201664a": "لاره A: د وخت په چوکاټ کې د مخالف قانون بدلون/لیرول",
   "path_b_supermajority_override_within_vet_40015fd2": "لاره B: د ویټو په موده کې د ځانګړي اکثریت لخوا د ویټو ردول",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "لاره B — د ویټو په موده کې د ځانګړي اکثریت لخوا د ویټو ردول",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "لاره C: د مودې تر پای পর্যন্ত هیڅ یو نه کیږي → قضائیه قوه مستقیم خپل قضایي اصلاح تطبیقوي",
   "path_c_window_closes_without_action_6683a8eb": "لاره C — موده پرته له کومې کړنې پای ته رسیږي",
   "peer_discovery_border_settlement_a223500b": "د همپلو موندنه او د پولې هوکړه",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "ټوله مقننه قوه د هرې کمېټې لپاره د رئیس او بدیل(انو) په اړه رایې ورکوي",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "ګټونکی → R-10 څوکۍ ته ننوځي، سیاسي بې طرفه، یوازې په مساوي رایو کې رایې ورکوي",
   "winners_accept_seats_oath_4b311537": "ګټونکي څوکۍ مني / قسم کوي",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "بېرته اخیستل شوی → له ډلې/د رایې پاڼې څخه لیرول شوی",
   "worker_elected_board_seats_added_on_unif_d2e01182": "د کارګرانو لخوا ټاکل شوې بورډ څوکۍ د برابري لپاره په یو ډول پیمانه کې زیاتې شوې؛ د جوړښت بدلون سره د ګډ رئیس ټاکنې پیل کېږي",
   "worker_elected_seats_via_stv_2c01733e": "د STV له لارې د کارګرانو ټاکل شوې څوکۍ",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "د کارګرانو شمیر له کمېدونکي حد (۱۰۰) / د انټیرپولیشن نقطو / د برابري اعظمي حد (۲۰۰۰) څخه تېرېږي"

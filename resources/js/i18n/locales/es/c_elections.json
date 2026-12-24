@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalidad de comités comprobada tras la toma del escaño · WF-LEG-13",
   "countback.rerun_cite": "Nuevo recuento de las papeletas anteriores sin el miembro que dejó el escaño · Art. II §5 · universal, sin filtrado por facción · STV con cuota Droop, protegido",
   "countback.rerun_source_body": "El motor tacha al miembro que dejó el escaño y continúa el recuento con las siguientes preferencias de los votantes. El nuevo recuento es universal: cuenta cada papeleta anterior, sin filtrado por facción en ninguna parte del procedimiento.",
-  "countback.rerun_source_lead": "Fuente del nuevo recuento: {label} anterior, {total} papeletas válidas, {seats} {seatWord}, cuota Droop",
   "countback.rerun_title": "El nuevo recuento",
   "countback.resigned": "renunció",
   "countback.running": "Recuento retroactivo en curso",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Programar elección especial",
   "countback.scheduling": "Programando…",
   "countback.scheduling_gated": "La programación se abre solo si el recuento retroactivo se agota.",
-  "countback.seat_one": "escaño",
-  "countback.seat_other": "escaños",
   "countback.special_date_hint": "Ventana para esta vacante: de {opens} a {closes} (último inicio {latest}; la ventana de voto por preferencias de {days} días debe caber dentro). El motor rechaza las fechas fuera de la ventana.",
   "countback.special_date_label": "Fecha de la elección especial (se abre la ventana de voto por preferencias)",
   "countback.special_scheduled": "Elección especial programada: la ventana de voto por preferencias se abre {when} (estado: {status}). La orden de abajo ajusta las fechas dentro de la ventana.",
@@ -405,7 +402,6 @@
   "results.tab_running_body": "La ventana de voto por preferencias ha cerrado y el motor de recuento protegido está volviendo a contar cada papeleta. Esta página se actualiza sola hasta que llegue el registro.",
   "results.tab_running_title": "Recuento en curso: cómputo instantáneo en marcha.",
   "results.title": "Resultados: {race}",
-  "results.write_in_note_one": "{names} participó como voto escrito y se contó igual. Las transferencias continúan como cualquier otra.",
-  "results.write_in_note_other": "{names} participaron como votos escritos y se contaron igual. Las transferencias continúan como cualquier otra.",
+  "results.write_in_note_n": "{names} entró como candidatura escrita y se contó igual. Las transferencias continúan como cualquier otra. | {names} entraron como candidaturas escritas y se contaron igual. Las transferencias continúan como cualquier otra.",
   "results.write_in_tag": "voto escrito"
 }

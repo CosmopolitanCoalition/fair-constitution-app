@@ -147,7 +147,7 @@
   "notice_fix": "Arreglarlo",
   "notice_later": "Más tarde",
   "notice_needs_body": "Inicie sesión de nuevo o revise sus ajustes. Hasta entonces no funciona.",
-  "notice_needs_more": "{n} cuentas más también lo necesitan.",
+  "notice_needs_more_n": "{n} cuenta más también necesita su atención. | {n} cuentas más también necesitan su atención.",
   "notice_needs_title": "{name} lo necesita.",
   "notice_not_now": "Ahora no",
   "open": "Abrir",

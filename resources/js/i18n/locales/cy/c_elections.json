@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Cyportionalrwydd pwyllgor wedi'i ail-wirio ar ôl sedd · WF-LEG-13",
   "countback.rerun_cite": "Ail-redeg papurau pleidleisio blaenorol gyda'r aelod wag wedi'i dynnu · Art. II §5 · cyffredin — dim hildiro ffracsiwn · STV gyda cwota Droop — caeth",
   "countback.rerun_source_body": "Mae'r peiriant yn tynnu'r aelod wag ac yn parhau â'r cyfrif o'r dewisiadau nesaf yr etholwyr. Mae'r ail-redeg yn gyffredin — mae pob papur pleidleisio blaenorol yn cyfrif, heb hildiro ffracsiwn unrhywle yn y proses.",
-  "countback.rerun_source_lead": "Ffynhonnell ail-redeg: y {label} blaenorol — {total} papur pleidleisio dilys, {seats} {seatWord}, cwota Droop",
   "countback.rerun_title": "Y ail-redeg",
   "countback.resigned": "ymddygawd",
   "countback.running": "Ailgyfrif yn ôl yn rhedeg",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Amylwch etholiad arbennig",
   "countback.scheduling": "Amlynu…",
   "countback.scheduling_gated": "Mae amlynu yn agor dim ond os yw'r ailgyfrif yn ôl yn diflannu.",
-  "countback.seat_one": "sedd",
-  "countback.seat_other": "seddau",
   "countback.special_date_hint": "Ffenestr ar gyfer y sedd wag hon: {opens} i {closes} (dechrau newyddaf {latest} — rhaid i'r ffenestr randdeiledig {days}-diwrnod ffitio yma). Mae'r peiriant yn gwrthod dyddiadau y tu allan i'r ffenestr.",
   "countback.special_date_label": "Dyddiad etholiad arbennig (ffenestr randdeiledig yn agor)",
   "countback.special_scheduled": "Etholiad arbennig wedi'i amlynu — ffenestr randdeiledig yn agor {when} (statws: {status}). Mae'r trefn isod yn dadansoddi dyddiadau o fewn y ffenestr.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Mae'r ffenestr ransidd wedi cau ac mae'r peiriant cyfrif diogel yn rhedeg bob papur pleidleisio eto. Mae'r dudalen hon yn adnewyddu ei hun nes i'r cofnod lanio.",
   "results.tab_running_title": "Tabuliadu — mae cyfrif sychnedol yn cael ei gyflawni.",
   "results.title": "Canlyniadau — {race}",
-  "results.write_in_note_one": "Nofelwyd {names} fel ymgeisydd ysgrifenu a thabulwyd yn yr un ffordd — mae trosgliding yn llifo ymlaen fel unrhyw un arall.",
-  "results.write_in_note_other": "Nofelwyd {names} fel ymgeisyddion ysgrifenu a thabulwyd yn yr un ffordd — mae trosgliding yn llifo ymlaen fel unrhyw un arall.",
   "results.write_in_tag": "ymgeisydd ysgrifenu"
 }

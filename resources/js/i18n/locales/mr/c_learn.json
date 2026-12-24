@@ -115,8 +115,6 @@
   "ui.about_fallback": "या स्क्रीनसाठी एक त्वरित मार्गदर्शक.",
   "ui.after_this": "→ यानंतर: {step}",
   "ui.all_tracks": "सर्व ट्रॅक",
-  "ui.also_part_many": "तसेच {count} इतर प्रक्रियेचा भाग",
-  "ui.also_part_one": "तसेच {count} इतर प्रक्रियेचा भाग",
   "ui.back_to_learn": "शिका",
   "ui.before_this": "← यापूर्वी: {step}",
   "ui.check_heading": "तुमची समज तपासा",

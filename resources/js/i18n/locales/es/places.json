@@ -76,7 +76,7 @@
   "messages.note_title": "Un mensaje de grupo es simplemente gente hablando.",
   "messages.open_conversation": "Abrir la conversación",
   "messages.organization": "organización",
-  "messages.people": "{count} personas",
+  "messages.people_n": "{count} persona | {count} personas",
   "messages.tagline": "Hablar, archivos, voz y vídeo: una conversación, no un lugar que tenga que mantener.",
   "messages.title": "Mensajes",
   "messages.when_now": "ahora",

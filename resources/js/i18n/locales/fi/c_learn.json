@@ -115,8 +115,6 @@
   "ui.about_fallback": "Lyhyt opas tähän näkymään.",
   "ui.after_this": "→ tämän jälkeen: {step}",
   "ui.all_tracks": "Kaikki polut",
-  "ui.also_part_many": "Myös osa muista {count}-prosesseista",
-  "ui.also_part_one": "Myös osa muusta {count}-prosessista",
   "ui.back_to_learn": "Lue lisää",
   "ui.before_this": "← ennen tätä: {step}",
   "ui.check_heading": "Tarkista osaamisesi",

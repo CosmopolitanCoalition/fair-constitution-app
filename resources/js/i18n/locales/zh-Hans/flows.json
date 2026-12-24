@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "否则归档",
   "else_certified_c2735a3c": "否则认证",
   "else_failed_5cab959c": "否则失败",
-  "else_proceeds_8da2ed76": "否则 → 继续",
   "emergency_powers_judicial_review_0ed7af58": "紧急权力司法审查",
   "emergency_powers_lifecycle_504dddf3": "紧急权力生命周期",
   "emergency_powers_review_initiated_ee0c0ca9": "紧急权力审查已启动",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "路径 A — 立法机构在期限内修改/删除",
   "path_a_modify_remove_offending_law_withi_7201664a": "路径 A：在期限内修改/删除违规法律",
   "path_b_supermajority_override_within_vet_40015fd2": "路径 B：在否决期限内由绝对多数推翻否决",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "路径 B — 在否决期限内由绝对多数推翻否决",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "路径 C：期限结束前两者均未发生 → 司法机构直接适用其救济",
   "path_c_window_closes_without_action_6683a8eb": "路径 C — 期限结束且无行动",
   "peer_discovery_border_settlement_a223500b": "同行发现与边界划定",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "全立法机构按委员会投票选出主席 + 候补人员",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "获胜者 → R-10 就职，政治中立，仅在平票时投票",
   "winners_accept_seats_oath_4b311537": "获胜者接受席位 / 宣誓",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "撤回 → 从候选池/选票中移除",
   "worker_elected_board_seats_added_on_unif_d2e01182": "按统一比例增加工人选举的理事会席位以实现对等；成员构成变化时触发共同主席选举",
   "worker_elected_seats_via_stv_2c01733e": "通过 STV 选举工人席位",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "工人人数超过最小值 (100) / 插值点 / 对等最大值 (2000)"

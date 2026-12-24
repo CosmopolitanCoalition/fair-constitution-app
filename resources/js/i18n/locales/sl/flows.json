@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "sic otherwise arhivirano",
   "else_certified_c2735a3c": "sic otherwise potrjeno",
   "else_failed_5cab959c": "sic otherwise neuspešno",
-  "else_proceeds_8da2ed76": "sic otherwise → nadaljuje",
   "emergency_powers_judicial_review_0ed7af58": "Sodni pregled izrednih pooblastil",
   "emergency_powers_lifecycle_504dddf3": "Življenjski cikel izrednih pooblastil",
   "emergency_powers_review_initiated_ee0c0ca9": "Začet ponovni pregled izrednih pooblastil",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "POT A — zakonodajno telo spremeni/odpravi v časovnem okviru",
   "path_a_modify_remove_offending_law_withi_7201664a": "POT A: spremeni/odpravi sporni zakon v časovnem okviru",
   "path_b_supermajority_override_within_vet_40015fd2": "POT B: preglasovanje veta s kvalificirano večino v roku za veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "POT B — preglasovanje veta s kvalificirano večino v roku za veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "POT C: nobena od obeh možnosti do zaprtja roka → sodna oblast neposredno uporabi sodni popravek",
   "path_c_window_closes_without_action_6683a8eb": "POT C — rok zaprte brez ukrepa",
   "peer_discovery_border_settlement_a223500b": "Iskanje vrstnikov in mejni sporazum",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Celotno zakonodajno telo voli predsedujočega + namestnika(e) za vsak odbor",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "zmagovalec → R-10 imenovan, politično nevtralen, glasuje samo pri enakostih",
   "winners_accept_seats_oath_4b311537": "Zmagalci sprejmejo sedeže / prisegijo",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "povzvan → odstranjen iz nabora/glasovnice",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Sedeže upravnega odbora, ki jih izvolijo delavci, dodamo po enotni skali do doseganja paritete; ob spremembi sestave se sproži skupne volitve predsedujočega",
   "worker_elected_seats_via_stv_2c01733e": "Sedeže, ki jih izvolijo delavci, določi STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Število delavcev preseže minimum (100) / interpolacijske točke / maksimum paritete (2000)"

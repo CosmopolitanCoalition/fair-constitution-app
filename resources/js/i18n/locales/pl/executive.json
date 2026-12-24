@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Koniec kadencji",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Komisja delegowana nie posiada własnej kadencji: kadencja każdego członka TO kadencja jego mandatu w zgromadzeniu ustawodawczym (ESM-16). Urząd nigdy nie trwa dłużej niż izba, która go delegowała.",
   "executive_home.act_fixed_committee_size": "rozmiar komisji ustalony uchwałą",
-  "executive_home.all_department": "Wszystkie departamenty {total}{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Wybieralna władza wykonawcza działa w synchronizacji z wyborami ustawodawczymi — oba wybory mają wspólny harmonogram i żadnych nie można pominąć ani opóźnić.",
   "executive_home.chamber_record": "rejestr izby →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Konwersja przyjęta wyłącznie większością kwalifikowaną izby",

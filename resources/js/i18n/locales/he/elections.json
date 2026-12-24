@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "הספירה החוזרת מניבה מחליף. דירקטוריון הבחירות מאשר, המנצח יושב במושבו באמצעות שבועה (F-LEG-001), והפרופורציונליות של הוועדה נבדקת מחדש.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "מושבים פנויים שמולאו על ידי ספירה חוזרת של פתקי הצבעה קודמים · Art. II §5 · מנוע ספירה חוזרת — מוקשח",
   "elections_vacancycountback.vacancy_declaration": "הכרזה על מושב פנוי {value}",
-  "elections_vacancycountback.vacancy_state_machine": "מכונת מצבים של מושב פנוי",
-  "elections_vacancycountback.winner_found": "נמצא מנצח{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "מכונת מצבים של מושב פנוי"
 }

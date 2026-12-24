@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Die terugtelling lewer 'n vervanging. Die verkiesingsraad sertifiseer, die wenner word by eed in die setel geplaas (F-LEG-001), en komitee-proporsionaliteit word herkontroleer.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vakatures gevul deur terugtelling van vorige stembriefe · Art. II §5 · terugtelling-enjin — versterk",
   "elections_vacancycountback.vacancy_declaration": "Verklaring van vakature {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Vakature-toestandmasjien",
-  "elections_vacancycountback.winner_found": "Wenner gevind{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Vakature-toestandmasjien"
 }

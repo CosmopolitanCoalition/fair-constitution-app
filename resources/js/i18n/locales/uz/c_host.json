@@ -1,8 +1,6 @@
 {
   "about_after": "buyruqlar, xuddi shunday rol va kanal holatlari, shuningdek, har bir imkoniyatni berish va yangilashni boshqaradigan uchta rozilik o'lchovgichi. Bu yerda vakolat har doim joyga tegishli faktni anglatadi — qaysi tugun yurisdiksiyaning asosiy nusxasini saqlaydi — u tugun darajasini anglatmaydi.",
   "about_before": "Ushbu konsol tugunning mesh xizmatlari uchun o'qish yuzasi hisoblanadi — xuddi o'sha darvozalar kabi",
-  "active_operator_many": "boshqaruvdagi faol operatorlar.",
-  "active_operator_one": "boshqaruvdagi faol operator.",
   "advanced": "Kengaytirilgan",
   "applies_now": "Hozir qo'llaniladi",
   "capability_summary": "Imkoniyat holati",
@@ -11,9 +9,7 @@
   "channels_heading": "To'qqizta imkoniyat kanali",
   "cli_gloss": "Ushbu konsoldagi hamma narsa buyruq hamdir. Bular konsol o'rab turgan operator-tekstli fe'llardir.",
   "cli_heading": "CLI yordamchi ma'lumotlari",
-  "coaffected_peer_many": "ta'sir ostidagi tengkattoshlar rozilik berishi kerak (bir ovozdan).",
   "coaffected_peer_none": "Ta'sir ostidagi tengkattoshlar yo'q — C o'lchovgichi avtomatik o'tadi.",
-  "coaffected_peer_one": "ta'sir ostidagi tengkattosh rozilik berishi kerak (bir ovozdan).",
   "col.channel": "Kanal",
   "col.consent": "Rozilik",
   "col.state": "Holat",

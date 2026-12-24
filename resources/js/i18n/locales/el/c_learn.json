@@ -115,8 +115,6 @@
   "ui.about_fallback": "Ένας σύντομος οδηγός για αυτή την οθόνη.",
   "ui.after_this": "→ μετά από αυτό: {step}",
   "ui.all_tracks": "Όλες οι διαδρομές",
-  "ui.also_part_many": "Επίσης μέρος άλλων διαδικασιών του {count}",
-  "ui.also_part_one": "Επίσης μέρος άλλης διαδικασίας του {count}",
   "ui.back_to_learn": "Μάθετε",
   "ui.before_this": "← πριν από αυτό: {step}",
   "ui.check_heading": "Ελέγξτε την κατανόησή σας",

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Pantaila honen gida azkarra.",
   "ui.after_this": "→ honen ondoren: {step}",
   "ui.all_tracks": "Bide guztiak",
-  "ui.also_part_many": "Gainera {count} beste prozesu batzuen parte",
-  "ui.also_part_one": "Gainera {count} beste prozesu baten parte",
   "ui.back_to_learn": "Ikasi",
   "ui.before_this": "← honen aurretik: {step}",
   "ui.check_heading": "Egiaztatu zure ulermena",

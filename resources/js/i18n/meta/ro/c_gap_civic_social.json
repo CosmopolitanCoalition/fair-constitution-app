@@ -271,14 +271,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.endorse_requires": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.endorse_signin": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.endorse_this_candidate": {
     "status": "machine",
     "provider": "ollama"
@@ -720,10 +712,6 @@
     "provider": "ollama"
   },
   "person_profile.withdraw_my_endorsement": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.withdraw_window": {
     "status": "machine",
     "provider": "ollama"
   },

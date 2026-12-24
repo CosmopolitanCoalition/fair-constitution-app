@@ -1,8 +1,6 @@
 {
   "about_after": "il comando stampa, lo stesso ruolo e gli stati dei canali su cui agisce il consiglio di amministrazione, e gli stessi tre misuratori di consenso che regolano ogni concessione e aggiornamento di capacità. L'autorità qui indica sempre un dato relativo a un luogo — quale nodo detiene la copia principale di una giurisdizione — mai un grado di nodo.",
   "about_before": "Questa console è la superficie di lettura dei servizi mesh del nodo — gli stessi gate che i",
-  "active_operator_many": "operatori attivi nel consiglio di amministrazione.",
-  "active_operator_one": "operatore attivo nel consiglio di amministrazione.",
   "advanced": "Avanzate",
   "applies_now": "Si applica ora",
   "capability_summary": "Stato della capacità",
@@ -11,9 +9,7 @@
   "channels_heading": "I nove canali di capacità",
   "cli_gloss": "Tutto in questa console è anche un comando. Questi sono i verbi del piano operatore racchiusi nella console.",
   "cli_heading": "Suggerimenti CLI",
-  "coaffected_peer_many": "i peer co-interessati devono acconsentire (unanimità).",
   "coaffected_peer_none": "Nessun peer co-interessato — il Misuratore C passa automaticamente.",
-  "coaffected_peer_one": "il peer co-interessato deve acconsentire (unanimità).",
   "col.channel": "Canale",
   "col.consent": "Consenso",
   "col.state": "Stato",

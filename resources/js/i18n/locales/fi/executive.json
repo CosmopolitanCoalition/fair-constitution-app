@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Kausi päättyy",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Delegoidulla valiokunnalla ei ole omaa kautta: jokaisen jäsenen kausi ON heidän lainsäädäntöpaikkansa kausi (ESM-16). Virka ei koskaan elä pidempään kuin se sali, joka sen delegoi.",
   "executive_home.act_fixed_committee_size": "päätöksellä kiinteä valiokunnan koko",
-  "executive_home.all_department": "Kaikki {total} osasto{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Valittu toimeenpanovalta toimii synkronoidusti lainsäädäntövaalien kanssa — molemmilla vaaleilla on yksi kello, eikä kumpaakaan voi ohittaa tai viivästyttää.",
   "executive_home.chamber_record": "salin rekisteri →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Muunnos hyväksytty pelkällä salin määräenemmistöllä",

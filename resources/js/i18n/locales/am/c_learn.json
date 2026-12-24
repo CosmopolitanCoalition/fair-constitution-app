@@ -115,8 +115,6 @@
   "ui.about_fallback": "ለዚህ ስክሪን አጭር መመሪያ።",
   "ui.after_this": "→ ከዚህ በኋላ፦ {step}",
   "ui.all_tracks": "ሁሉም መንገዶች",
-  "ui.also_part_many": "የ {count} ሌሎች ሂደቶች አካል ነው",
-  "ui.also_part_one": "የ {count} ሌላ ሂደት አካል ነው",
   "ui.back_to_learn": "ተማር",
   "ui.before_this": "← ከዚህ በፊት፦ {step}",
   "ui.check_heading": "ግንዛቤዎን ያረጋግጡ",

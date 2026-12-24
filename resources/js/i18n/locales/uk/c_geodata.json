@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Виправлення ще не застосовано.",
   "geodata_geodataflagqueue.prune": "Видалити…",
   "geodata_geodataflagqueue.repairs_log": "Журнал виправлень",
-  "geodata_geodataflagqueue.scan_running": "Сканування триває{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Показано {length} найсерйозніших із {flagsTotal} прапорців {statusFilter} — відфільтруйте за категорією або опрацюйте чергу та оновіть сторінку.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Прийняти цей прапорець як є: умова залишається в даних, позначається як перевірена та прийнятна. Рядки не змінюються.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Каскадно — також видалити весь піддерево під ним. Без цього видалення рядка, що має активних дочірніх елементів, буде відхилено.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Рекомендовані батьківські елементи",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Сума активних дочірніх елементів. Додає населення прямих дочірніх елементів.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} вцілілий елемент об'єднано",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Введіть ідентифікатор для підтвердження{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Навіщо це виправлення?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Загальний растр WorldPop. Сумує растр населення країни (загалом по ISO)."
 }

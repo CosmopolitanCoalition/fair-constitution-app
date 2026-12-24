@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "دوبارہ گنتی سے ایک متبادل مل جاتا ہے۔ انتخابی بورڈ تصدیق کرتا ہے، جیتنے والے کو حلف (F-LEG-001) کے ذریعے نشست دی جاتی ہے، اور کمیٹی کی تناسبیت کی دوبارہ جانچ کی جاتی ہے۔",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "سابقہ بیلٹس کی دوبارہ گنتی کے ذریعے خالی نشستیں پُر کی گئیں · Art. II §5 · دوبارہ گنتی کا انجن — مضبوط",
   "elections_vacancycountback.vacancy_declaration": "خالی نشست کا اعلان {value}",
-  "elections_vacancycountback.vacancy_state_machine": "خالی نشست کی اسٹیٹ مشین",
-  "elections_vacancycountback.winner_found": "جیتنے والا مل گیا {rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "خالی نشست کی اسٹیٹ مشین"
 }

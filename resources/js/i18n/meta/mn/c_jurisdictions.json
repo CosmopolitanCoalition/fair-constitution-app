@@ -1996,14 +1996,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "show.ack_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "show.ack_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "show.ack_title": {
     "status": "machine",
     "provider": "ollama"
@@ -2108,14 +2100,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "show.flags_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "show.flags_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "show.generation_running": {
     "status": "machine",
     "provider": "ollama"
@@ -2217,14 +2201,6 @@
     "provider": "ollama"
   },
   "show.no_subdivisions": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "show.orphans_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "show.orphans_one": {
     "status": "machine",
     "provider": "ollama"
   },

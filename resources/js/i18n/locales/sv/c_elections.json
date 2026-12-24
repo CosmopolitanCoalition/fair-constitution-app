@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proportionalitet i utskott kontrollerad efter tillträde · WF-LEG-13",
   "countback.rerun_cite": "Omkörning av tidigare valsedlar med den avgångna medlemmen borttagen · Art. II §5 · universell — ingen fraktionsfiltrering · STV med Droop-kvot — strikt",
   "countback.rerun_source_body": "Motorn stryker den avgångna medlemmen och fortsätter räkningen från väljarnas nästa preferenser. Omkörningen är universell — varje tidigare valsedel räknas, utan fraktionsfiltrering någonstans i proceduren.",
-  "countback.rerun_source_lead": "Källa för omkörning: tidigare {label} — {total} giltiga valsedlar, {seats} {seatWord}, Droop-kvot",
   "countback.rerun_title": "Omkörningen",
   "countback.resigned": "avgick",
   "countback.running": "Återräkning pågår",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Schemalägg extraval",
   "countback.scheduling": "Schemalägger…",
   "countback.scheduling_gated": "Schemaläggning öppnas endast om återräkningen uttöms.",
-  "countback.seat_one": "plats",
-  "countback.seat_other": "platser",
   "countback.special_date_hint": "Fönster för denna lediga plats: {opens} till {closes} (senaste start {latest} — det {days}-dagars rankade fönstret måste rymmas inom detta). Motorn avvisar datum utanför fönstret.",
   "countback.special_date_label": "Datum för extraval (rankat fönster öppnas)",
   "countback.special_scheduled": "Extraval schemalagt — rankat fönster öppnas {when} (status: {status}). Ordningen nedan preciserar datum inom fönstret.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Det rankade fönstret har stängts och den skyddade räknemotorn räknar om varje valsedel. Denna sida uppdateras tills resultatet är klart.",
   "results.tab_running_title": "Tabulering — omedelbar räkning pågår.",
   "results.title": "Resultat — {race}",
-  "results.write_in_note_one": "{names} angavs som skriv-in och tabulerades identiskt — överföringar fortsätter som för alla andra.",
-  "results.write_in_note_other": "{names} angavs som skriv-in och tabulerades identiskt — överföringar fortsätter som för alla andra.",
   "results.write_in_tag": "skriv-in"
 }

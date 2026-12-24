@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktiver «{name}» som den offisielle mandatfordelingen?",
   "districts.confirm_delete_drawn": "Slett tegnet krets {name}? Arealet går tilbake til restarealet.",
   "districts.confirm_disband": "Bekreft oppløsning",
-  "districts.confirm_undo": "Angre {label}? Dette sletter {n} krets{plural}.",
   "districts.constitutional_contiguity": "Konstitusjonell sammenheng",
   "districts.constitutional_flags": "Konstitusjonelle flagg",
   "districts.contig_no": "✗ Ikke sammenhengende",

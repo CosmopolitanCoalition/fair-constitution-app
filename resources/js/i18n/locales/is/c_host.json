@@ -1,8 +1,6 @@
 {
   "about_after": "skipunaprentanir, sömu hlutverk og rásir sem stjórn starfar í, og sömu þrjú samþykkismæla sem stýra hverjum hæfnisveitingu og uppgraderingu. Vald þýðir hér alltaf staðreynd um stað — hvaða hlekkur geymir aðalafrit lögsagnarumdæmis — aldrei röð hlekka.",
   "about_before": "Þessi stýringarborð er lestaryfirborð yfir netþjónustum hlekkjarins — sömu girðingarnar sem",
-  "active_operator_many": "virkir rekstraraðilar í stjórn.",
-  "active_operator_one": "virkur rekstraraðili í stjórn.",
   "advanced": "Háþróað",
   "applies_now": "Gildir nú",
   "capability_summary": "Staða hæfni",
@@ -11,9 +9,7 @@
   "channels_heading": "Níu hæfnirásirnar",
   "cli_gloss": "Allt á þessum stýringarborði er einnig skipun. Þetta eru sagnir rekstrarvinnslunnar sem stýringarborðið vafar inn í.",
   "cli_heading": "CLI vísbendingar",
-  "coaffected_peer_many": "samþykkjaðir jafningar verða að samþykkja (einræmi).",
   "coaffected_peer_none": "Engir samþykkjaðir jafningar — Mælir C fer sjálfkrafa í gegnum.",
-  "coaffected_peer_one": "samþykkjaður jafningur verður að samþykkja (einræmi).",
   "col.channel": "Rás",
   "col.consent": "Samþykki",
   "col.state": "Staða",

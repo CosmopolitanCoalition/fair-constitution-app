@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} працівників нижче мінімуму CLK-13",
   "department_card.codet_parity": "паритет",
   "department_card.codet_parity_cite": "{n} працівників · місця працівників дорівнюють місцям власників · CLK-14",
-  "department_card.codet_scaling": "{n} місця працівника{s} · масштабування",
   "department_card.codet_scaling_cite": "{n} працівників понад мінімум CLK-13",
   "department_card.oversees": "наглядає за:",
   "department_card.report_due_soon": "звіт до {date}",

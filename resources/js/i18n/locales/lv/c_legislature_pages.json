@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktivizēt \"{name}\" kā oficiālo sadali?",
   "districts.confirm_delete_drawn": "Dzēst izzīmēto apgabalu {name}? Tā platība tiks pievienota atlikumiem.",
   "districts.confirm_disband": "Apstiprināt likvidēšanu",
-  "districts.confirm_undo": "Atcelpt {label}? Tādējādi tiks dzēsts {n} apgabals{plural}.",
   "districts.constitutional_contiguity": "Konstitucionālā tuvums",
   "districts.constitutional_flags": "Konstitucionālie markeri",
   "districts.contig_no": "✗ Netuvums",

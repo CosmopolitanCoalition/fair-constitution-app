@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "ვადის დასრულება",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "დელეგირებულ კომიტეტს არ აქვს საკუთარი ვადა: თითოეული წევრის ვადა არის მათი საკანონმდებლო ადგილის ვადა (ESM-16). თანამდებობა არასოდეს სცდება იმ პალატას, რომელმაც ის დელეგირება მოახდინა.",
   "executive_home.act_fixed_committee_size": "აქტით დაფიქსირებული კომიტეტის ზომა",
-  "executive_home.all_department": "ყველა {total} დეპარტამენტი{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "არჩეული აღსრულებელი ხელისუფლება მუშაობს საკანონმდებლო არჩევნების პარალელურად — ორივე არჩევნები ერთი კალენდრით იმართება და არცერთი მათგანი არ შეიძლება იყოს გამოტოვებული ან გადადებული.",
   "executive_home.chamber_record": "პალატის ჩანაწერი →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "კონვერსია მიღებულია მხოლოდ პალატის კვალიფიციური უმრავლესობით",

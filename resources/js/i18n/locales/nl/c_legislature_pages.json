@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" activeren als de officiële zetelverdeling?",
   "districts.confirm_delete_drawn": "Getekend kiesdistrict {name} verwijderen? De oppervlakte keert terug naar het restant.",
   "districts.confirm_disband": "Ontbinding bevestigen",
-  "districts.confirm_undo": "{label} ongedaan maken? Dit verwijdert {n} district{plural}.",
   "districts.constitutional_contiguity": "Grondwettelijke aaneengeslotenheid",
   "districts.constitutional_flags": "Grondwettelijke vlaggen",
   "districts.contig_no": "✗ Niet aaneengesloten",

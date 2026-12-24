@@ -115,8 +115,6 @@
   "ui.about_fallback": "Stutt leiðbeiningar fyrir þennan skjá.",
   "ui.after_this": "→ eftir þetta: {step}",
   "ui.all_tracks": "Allir leiðir",
-  "ui.also_part_many": "Einnig hluti af öðrum ferlum í {count}",
-  "ui.also_part_one": "Einnig hluti af öðrum ferli í {count}",
   "ui.back_to_learn": "Læra",
   "ui.before_this": "← fyrir þetta: {step}",
   "ui.check_heading": "Staðfestu skilning",

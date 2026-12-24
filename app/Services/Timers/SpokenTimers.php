@@ -227,7 +227,7 @@ class SpokenTimers
             $this->timers->dismiss($uid, (string) $r->id);
         }
 
-        return count($ringing) === 1 ? __('Stopped :what.', ['what' => self::spokenName($ringing[0])]) : __('Stopped :count timers.', ['count' => count($ringing)]);
+        return trans_choice('{1} Stopped :what.|[0,*] Stopped :count timers.', count($ringing), ['what' => isset($ringing[0]) ? self::spokenName($ringing[0]) : '', 'count' => count($ringing)]);
     }
 
     private function cancelAll(string $uid): string

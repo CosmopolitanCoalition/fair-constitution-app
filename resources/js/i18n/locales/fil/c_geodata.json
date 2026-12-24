@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Wala pang nailalapat na pagkumpuni.",
   "geodata_geodataflagqueue.prune": "Prune…",
   "geodata_geodataflagqueue.repairs_log": "Talaan ng mga pagkumpuni",
-  "geodata_geodataflagqueue.scan_running": "Tumatakbo ang scan{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Ipinapakita ang {length} pinakamalalang sa {flagsTotal} {statusFilter} flag — i-filter ayon sa kategorya, o ubusin ang queue at i-refresh.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Tanggapin ang flag na ito nang ayon sa kasalukuyan: mananatili ang kondisyon sa data, itatala bilang nasuri at katanggap-tanggap. Walang row na mababago.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Cascade — burahin din ang buong subtree sa ilalim nito. Kung wala ito, tatanggihan ang pag-prune ng row na mayroon pang mga aktibong child.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Mga iminumungkahing parent",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Kabuuan ng mga aktibong child. Pinagsasama ang populasyon ng mga direktang child.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} survivor ang na-merge",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "I-type ang slug para kumpirmahin{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Bakit itong pagkumpuni?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop raster total. Pinagsasama ang population raster ng bansa (buong-ISO total)."
 }

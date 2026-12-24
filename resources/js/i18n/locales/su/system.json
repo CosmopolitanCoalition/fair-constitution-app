@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Transisi nu teu sah ditolak saméméh commit; sajarah lengkep nu bukti tamper-evident · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Entri panganyarna",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Panganyarna tiheula · disimpen salaku UTC, ditémbongkeun salaku UTC.",
-  "system_auditchain.page_of_entr": "Kaca {current_page} tina {last_page} · {total} entri{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Ngitung deui sakabéh hash tautan {count} dumasar hulu ranté.",
   "system_auditchain.rejections_are_appended_too": "Penolakan ogé ditambahan",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Ranté kosong — tacan aya berkas.",

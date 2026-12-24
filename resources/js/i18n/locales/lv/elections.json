@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Atkārtota skaitīšana dod aizstājēju. Vēlēšanu valde to apstiprina, uzvarētājs stājas amatā ar z samevumu (F-LEG-001), un tiek pārbaudīta komiteju proporcionālums.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Brīvas vietas aizpildītas ar iepriekšējo vēlēšanu biļetenu atkārtotu skaitīšanu · Art. II §5 · atkārtotas skaitīšanas sistēma — nostiprināta",
   "elections_vacancycountback.vacancy_declaration": "Brīvas vietas deklarēšana {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Brīvas vietas stāvokļa automāts",
-  "elections_vacancycountback.winner_found": "Uzvarētājs atrasts{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Brīvas vietas stāvokļa automāts"
 }

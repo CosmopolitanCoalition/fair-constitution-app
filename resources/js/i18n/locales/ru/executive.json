@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Срок полномочий истекает",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Делегированный комитет не имеет собственного срока полномочий: срок каждого члена соответствует сроку его места в законодательном органе (ESM-16). Должность никогда не переживает палату, которая её делегировала.",
   "executive_home.act_fixed_committee_size": "размер комитета, фиксированный актом",
-  "executive_home.all_department": "Все {total} департамент{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Выборы исполнительной власти проходят синхронно с выборами в законодательный орган — оба голосования имеют один график, и ни одно не может быть пропущено или отложено.",
   "executive_home.chamber_record": "запись палаты →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Конверсия принята только квалифицированным большинством палаты",

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "অন্যথায় আর্কাইভ করা হয়েছে",
   "else_certified_c2735a3c": "অন্যথায় প্রত্যয়িত",
   "else_failed_5cab959c": "অন্যথায় ব্যর্থ",
-  "else_proceeds_8da2ed76": "অন্যথায় → এগিয়ে যায়",
   "emergency_powers_judicial_review_0ed7af58": "জরুরি ক্ষমতার বিচার বিভাগীয় পর্যালোচনা",
   "emergency_powers_lifecycle_504dddf3": "জরুরি ক্ষমতার জীবনচক্র",
   "emergency_powers_review_initiated_ee0c0ca9": "জরুরি ক্ষমতার পর্যালোচনা শুরু হয়েছে",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "পথ A — আইনসভা সময়সীমার মধ্যে পরিবর্তন/অপসারণ করে",
   "path_a_modify_remove_offending_law_withi_7201664a": "পথ A: সময়সীমার মধ্যে বিতর্কিত আইন পরিবর্তন/অপসারণ করুন",
   "path_b_supermajority_override_within_vet_40015fd2": "পথ B: ভেটো সময়সীমার মধ্যে বিশেষ সংখ্যাগরিষ্ঠতার ভেটো বাতিল",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "পথ B — ভেটো সময়সীমার মধ্যে বিশেষ সংখ্যাগরিষ্ঠতার ভেটো বাতিল",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "পথ C: সময়সীমা শেষ হওয়ার আগে কোনটিই না ঘটলে → বিচার বিভাগ সরাসরি প্রতিকার প্রয়োগ করবে",
   "path_c_window_closes_without_action_6683a8eb": "পথ C — কোনো পদক্ষেপ ছাড়াই সময়সীমা শেষ",
   "peer_discovery_border_settlement_a223500b": "পিয়ার ডিসকভারি এবং সীমানা নিষ্পত্তি",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "পুরো আইনসভা প্রতিটি কমিটির জন্য সভাপতি + বিকল্প সদস্য নির্বাচন করে",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "বিজয়ী → R-10 আসীন, রাজনৈতিকভাবে নিরপেক্ষ, শুধুমাত্র টাই-ব্রেকারে ভোট দেন",
   "winners_accept_seats_oath_4b311537": "বিজয়ীরা আসন গ্রহণ করেন / শপথ নেন",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "প্রত্যাহার করা হয়েছে → পুল/ব্যালট থেকে সরানো হয়েছে",
   "worker_elected_board_seats_added_on_unif_d2e01182": "সাম্য আনতে ইউনিফর্ম স্কেলে কর্মী-নির্বাচিত বোর্ড আসন যোগ করা হয়েছে; গঠন পরিবর্তনের সাথে সাথে যৌথ সভাপতি নির্বাচন শুরু হবে",
   "worker_elected_seats_via_stv_2c01733e": "STV-এর মাধ্যমে কর্মী-নির্বাচিত আসন",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "কর্মীর সংখ্যা সর্বনিম্ন (১০০) / ইন্টারপোলেশন পয়েন্ট / সাম্যের সর্বোচ্চ সীমা (২০০০) অতিক্রম করেছে"

@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Термін закінчується",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Делегований комітет не має власного терміну: термін кожного члена Є терміном його місця в законодавчому органіі (ESM-16). Посада ніколи не існує довше за палату, яка її делегувала.",
   "executive_home.act_fixed_committee_size": "фіксований актом розмір комітету",
-  "executive_home.all_department": "Усі {total} департаменти{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Обрана виконавча влада працює синхронно з виборами до законодавчого органу — обидва вибори мають один графік, і жоден не може бути пропущений або відкладений.",
   "executive_home.chamber_record": "запис палати →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Конверсія прийнята лише кваліфікованою більшістю палати",

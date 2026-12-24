@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Geri sayım bir yedek belirler. Seçim yönetim kurulu onaylar, kazanan yeminle göreve başlar (F-LEG-001) ve komisyon orantısallığı yeniden kontrol edilir.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Önceki oy pusulalarının geri sayımıyla doldurulan boş sandalyeler · Art. II §5 · geri sayım sistemi — güçlendirilmiş",
   "elections_vacancycountback.vacancy_declaration": "Boş sandalye beyanı {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Boş sandalye durum makinesi",
-  "elections_vacancycountback.winner_found": "Kazanan bulundu{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Boş sandalye durum makinesi"
 }

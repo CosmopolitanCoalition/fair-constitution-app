@@ -991,10 +991,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "districts.confirm_undo": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "districts.constitutional_contiguity": {
     "status": "machine",
     "provider": "ollama"

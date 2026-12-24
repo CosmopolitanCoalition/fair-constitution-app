@@ -359,10 +359,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.verified_associated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.voting_locked": {
     "status": "machine",
     "provider": "ollama"
@@ -695,27 +691,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "my_record.association_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "my_record.association_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "my_record.associations_caption": {
     "status": "machine",
     "provider": "ollama"
   },
   "my_record.associations_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "my_record.ballot_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "my_record.ballot_one": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -788,14 +768,6 @@
     "provider": "ollama"
   },
   "my_record.earned": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "my_record.entry_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "my_record.entry_one": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -920,14 +892,6 @@
     "provider": "ollama"
   },
   "my_record.record_entries_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "my_record.record_entry_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "my_record.record_entry_one": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1456,19 +1420,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "private_room.no_messages": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "private_room.offline_suffix": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "private_room.owner": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "private_room.people": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1942,10 +1894,6 @@
     "provider": "ollama"
   },
   "residency.attr_boundaries": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "residency.belong_count": {
     "status": "machine",
     "provider": "ollama"
   },

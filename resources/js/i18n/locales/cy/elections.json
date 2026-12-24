@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Mae'r ailgyfrif yn ôl yn cynhyrchu amnewygydd. Mae bwrdd etholiad yn certifyddu, mae'r gwinnwr yn cael ei reseioli trwy wrolau (F-LEG-001), ac mae cyportionalrwydd pwyllgor yn cael ei ail-wirio.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Seddau gwag wedi'u llenu trwy ailgyfrif yn ôl papurau pleidleisio blaenorol · Art. II §5 · peiriant ailgyfrif yn ôl — caeth",
   "elections_vacancycountback.vacancy_declaration": "Datgan sedd wag {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Peiriant statws sedd wag",
-  "elections_vacancycountback.winner_found": "Gwinnwr wedi'i ganfod{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Peiriant statws sedd wag"
 }

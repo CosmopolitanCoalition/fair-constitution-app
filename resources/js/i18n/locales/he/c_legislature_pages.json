@@ -247,7 +247,6 @@
   "districts.confirm_activate": "הפעל את \"{name}\" כחלוקה הרשמית?",
   "districts.confirm_delete_drawn": "מחק את המחוז ששורטט {name}? השטח שלו יחזור לשארית.",
   "districts.confirm_disband": "אישור פירוק",
-  "districts.confirm_undo": "ביטול {label}? פעולה זו תמחק {n} מחוז{plural}.",
   "districts.constitutional_contiguity": "רציפות חוקתית",
   "districts.constitutional_flags": "דגלים חוקתיים",
   "districts.contig_no": "✗ לא רציף",

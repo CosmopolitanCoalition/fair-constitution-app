@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporsionalitas komite dipriksa ulang sawise lungguh · WF-LEG-13",
   "countback.rerun_cite": "Nglakoni maneh surat suara sadurunge kanthi anggota sing kosong dibusak · Art. II §5 · universal — tanpa filter faksi · STV kanthi kuota Droop — kaku",
   "countback.rerun_source_body": "Sistem mbusak anggota sing kosong lan nerusake itungan saka pilihan pemilih sabanjure. Pengetungan ulang iki universal — kabeh surat suara sadurunge diitung, tanpa filter faksi ing prosedur kasebut.",
-  "countback.rerun_source_lead": "Sumber pengetungan ulang: {label} sadurunge — {total} surat suara sah, {seats} {seatWord}, kuota Droop",
   "countback.rerun_title": "Pengetungan ulang",
   "countback.resigned": "mundur",
   "countback.running": "Pengetungan ulang mlaku",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Jadwalake pemilihan khusus",
   "countback.scheduling": "Njadwalake…",
   "countback.scheduling_gated": "Penjadwalan mbukak mung yen pengetungan ulang entek.",
-  "countback.seat_one": "kursi",
-  "countback.seat_other": "kursi",
   "countback.special_date_hint": "Wektu kanggo kursi kosong iki: {opens} tekan {closes} (mulai paling telat {latest} — wektu peringkat {days}-dina kudu mlebu). Sistem nolak tanggal ing njaba wektu kasebut.",
   "countback.special_date_label": "Tanggal pemilihan khusus (wektu peringkat mbukak)",
   "countback.special_scheduled": "Pemilihan khusus dijadwalake — wektu peringkat mbukak {when} (status: {status}). Urutan ing ngisor iki mperinci tanggal ing njero wektu kasebut.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Wektu peringkat wis tutup lan mesin petungan sing dilindungi ngitung ulang saben surat suara. Kaca iki bakal refresh dhewe nganti cathetane metu.",
   "results.tab_running_title": "Tabulasi — petungan instan lagi lumaku.",
   "results.title": "Hasil — {race}",
-  "results.write_in_note_one": "{names} dilebokake minangka write-in lan ditabulasi padha — transfer lumaku kaya liyane.",
-  "results.write_in_note_other": "{names} dilebokake minangka write-in lan ditabulasi padha — transfer lumaku kaya liyane.",
   "results.write_in_tag": "write-in"
 }

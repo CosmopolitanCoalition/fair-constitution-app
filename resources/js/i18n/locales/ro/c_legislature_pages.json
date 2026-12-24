@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Activați „{name}” ca repartiție oficială?",
   "districts.confirm_delete_drawn": "Ștergeți circumscripția trasată {name}? Suprafața sa revine la rest.",
   "districts.confirm_disband": "Confirmă desființarea",
-  "districts.confirm_undo": "Anulează {label}? Aceasta șterge {n} circumscripție{plural}.",
   "districts.constitutional_contiguity": "Contiguitate Constituțională",
   "districts.constitutional_flags": "Steaguri Constituționale",
   "districts.contig_no": "✗ Non-contig",

@@ -115,8 +115,6 @@
   "ui.about_fallback": "ಈ ಪರದೆಯ ಒಂದು ಕಿರು ಮಾರ್ಗದರ್ಶಿ.",
   "ui.after_this": "→ ಇದರ ನಂತರ: {step}",
   "ui.all_tracks": "ಎಲ್ಲಾ ಟ್ರ್ಯಾಕ್‌ಗಳು",
-  "ui.also_part_many": "ಇದು {count} ಇತರ ಪ್ರಕ್ರಿಯೆಗಳ ಭಾಗವೂ ಆಗಿದೆ",
-  "ui.also_part_one": "ಇದು {count} ಇತರ ಪ್ರಕ್ರಿಯೆಯ ಭಾಗವೂ ಆಗಿದೆ",
   "ui.back_to_learn": "ಕಲಿಯಿರಿ",
   "ui.before_this": "← ಇದರ ಮೊದಲು: {step}",
   "ui.check_heading": "ನಿಮ್ಮ ತಿಳುವಳಿಕೆಯನ್ನು ಪರೀಕ್ಷಿಸಿಕೊಳ್ಳಿ",

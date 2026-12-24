@@ -51,10 +51,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "geodata_geodataflagqueue.scan_running": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": {
     "status": "machine",
     "provider": "ollama"
@@ -149,10 +145,6 @@
     "provider": "ollama"
   },
   "geodata_geodatarepairmodal.survivor_merged_away": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": {
     "status": "machine",
     "provider": "ollama"
   },

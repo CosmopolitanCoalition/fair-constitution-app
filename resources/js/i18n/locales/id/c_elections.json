@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporsionalitas komite diperiksa ulang setelah pendudukan kursi · WF-LEG-13",
   "countback.rerun_cite": "Menjalankan ulang surat suara sebelumnya dengan anggota yang kosong dihapus · Art. II §5 · universal — tanpa filter faksi · STV dengan kuota Droop — diperkuat",
   "countback.rerun_source_body": "Mesin menghapus anggota yang kosong dan melanjutkan penghitungan dari preferensi pemilih berikutnya. Pengulangan ini bersifat universal — setiap surat suara sebelumnya dihitung, tanpa filter faksi di mana pun dalam prosedur.",
-  "countback.rerun_source_lead": "Sumber pengulangan: {label} sebelumnya — {total} surat suara sah, {seats} {seatWord}, kuota Droop",
   "countback.rerun_title": "Pengulangan",
   "countback.resigned": "mengundurkan diri",
   "countback.running": "Penghitungan ulang berjalan",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Jadwalkan pemilihan khusus",
   "countback.scheduling": "Menjadwalkan…",
   "countback.scheduling_gated": "Penjadwalan hanya terbuka jika penghitungan ulang habis.",
-  "countback.seat_one": "kursi",
-  "countback.seat_other": "kursi",
   "countback.special_date_hint": "Jendela untuk kursi kosong ini: {opens} sampai {closes} (mulai paling lambat {latest} — jendela peringkat {days} hari harus masuk di dalamnya). Mesin menolak tanggal di luar jendela.",
   "countback.special_date_label": "Tanggal pemilihan khusus (jendela peringkat dibuka)",
   "countback.special_scheduled": "Pemilihan khusus dijadwalkan — jendela peringkat dibuka {when} (status: {status}). Urutan di bawah memperhalus tanggal dalam jendela.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Masa peringkat telah ditutup dan mesin penghitungan terlindungi sedang menghitung ulang setiap surat suara. Halaman ini akan diperbarui otomatis hingga catatan tersedia.",
   "results.tab_running_title": "Tabulasi — penghitungan instan sedang berlangsung.",
   "results.title": "Hasil — {race}",
-  "results.write_in_note_one": "{names} dimasukkan sebagai pilihan tulis-masuk dan ditabulasi secara identik — transfer mengalir seperti pilihan lainnya.",
-  "results.write_in_note_other": "{names} dimasukkan sebagai pilihan tulis-masuk dan ditabulasi secara identik — transfer mengalir seperti pilihan lainnya.",
   "results.write_in_tag": "tulis-masuk"
 }

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Ma lagu shido \"{name}\" sidii qaybinta rasmiga ah?",
   "districts.confirm_delete_drawn": "Ma tirtiraa degmada la sawiray ee {name}? Bedkeedu wuxuu ku soo noqonayaa haraaga.",
   "districts.confirm_disband": "Xaqiiji kala dirista",
-  "districts.confirm_undo": "Ma noqonaysaa {label}? Tani waxay tirtiraysaa {n} degmo{plural}.",
   "districts.constitutional_contiguity": "Isku-xirnaanta Dastuurka",
   "districts.constitutional_flags": "Calamada Dastuurka",
   "districts.contig_no": "✗ Ma isku xirna",

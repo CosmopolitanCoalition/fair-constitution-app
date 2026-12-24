@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "ellers arkiveret",
   "else_certified_c2735a3c": "ellers certificeret",
   "else_failed_5cab959c": "ellers mislykkedes",
-  "else_proceeds_8da2ed76": "ellers → fortsætter",
   "emergency_powers_judicial_review_0ed7af58": "Domstolsprøvelse af nødbeføjelser",
   "emergency_powers_lifecycle_504dddf3": "Nødbeføjelsernes livscyklus",
   "emergency_powers_review_initiated_ee0c0ca9": "Prøvelse af nødbeføjelser påbegyndt",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "STI A — lovgivende forsamling ændrer/fjerner inden for tidsrammen",
   "path_a_modify_remove_offending_law_withi_7201664a": "STI A: ændr/fjern den problematiske lov inden for tidsrammen",
   "path_b_supermajority_override_within_vet_40015fd2": "STI B: tilsidesættelse af veto ved kvalificeret flertal inden for vetofristen",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "STI B — tilsidesættelse af veto ved kvalificeret flertal inden for vetofristen",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "STI C: ingen af delene sker inden fristens udløb → dømmende magt anvender sit retsmiddel direkte",
   "path_c_window_closes_without_action_6683a8eb": "STI C — fristen udløber uden handling",
   "peer_discovery_border_settlement_a223500b": "Peer Discovery & grænseforlig",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Hele den lovgivende forsamling stemmer om formand + suppleant(er) pr. udvalg",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "vinder → R-10 indsat, politisk neutral, stemmer kun ved stemmelighed",
   "winners_accept_seats_oath_4b311537": "Vindere accepterer sæder / ed",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "tilbagetrukket → fjernet fra pulje/stemmeseddel",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Arbejdervalgte bestyrelsessæder tilføjes på ensartet skala til paritet; fælles valg af formand udløses ved ændring i sammensætning",
   "worker_elected_seats_via_stv_2c01733e": "Arbejdervalgte sæder via STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Antal arbejdere overstiger minimum (100) / interpolationspunkter / paritetsmaksimum (2000)"

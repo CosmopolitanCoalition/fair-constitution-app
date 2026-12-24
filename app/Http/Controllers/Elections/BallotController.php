@@ -161,9 +161,7 @@ class BallotController extends Controller
             'quotaIfClosedNow' => (int) $agg['quota'],
             'top'              => $top,
             'remainderNote'    => $tail > 0
-                ? ($tail === 1
-                    ? __('+:count more candidate with first-preference support', ['count' => $tail])
-                    : __('+:count more candidates with first-preference support', ['count' => $tail]))
+                ? trans_choice('{1} +:count more candidate with first-preference support|[2,*] +:count more candidates with first-preference support', $tail, ['count' => $tail])
                 : null,
         ];
     }

@@ -837,10 +837,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "department_card.codet_scaling": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "department_card.codet_scaling_cite": {
     "status": "machine",
     "provider": "ollama"

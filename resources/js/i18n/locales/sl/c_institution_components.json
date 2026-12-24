@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} delavcev pod minimumom CLK-13",
   "department_card.codet_parity": "pariteta",
   "department_card.codet_parity_cite": "{n} delavcev · sedeže delavcev so izenačeni s sedeži lastnikov · CLK-14",
-  "department_card.codet_scaling": "{n} sedež{s} delavca · skaliranje",
   "department_card.codet_scaling_cite": "{n} delavcev nad minimumom CLK-13",
   "department_card.oversees": "nadzoruje:",
   "department_card.report_due_soon": "poročilo zapade {date}",

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "selain itu diarkibkan",
   "else_certified_c2735a3c": "selain itu disahkan",
   "else_failed_5cab959c": "selain itu gagal",
-  "else_proceeds_8da2ed76": "selain itu → diteruskan",
   "emergency_powers_judicial_review_0ed7af58": "Semakan Kehakiman Kuasa Darurat",
   "emergency_powers_lifecycle_504dddf3": "Kitaran Hayat Kuasa Darurat",
   "emergency_powers_review_initiated_ee0c0ca9": "Semakan kuasa darurat dimulakan",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "LALUAN A — badan perundangan mengubah/mengeluarkan dalam tempoh masa",
   "path_a_modify_remove_offending_law_withi_7201664a": "LALUAN A: ubah/keluarkan undang-undang yang melanggar dalam tempoh masa",
   "path_b_supermajority_override_within_vet_40015fd2": "LALUAN B: pembatalan veto majoriti besar dalam tempoh veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "LALUAN B — pembatalan veto majoriti besar dalam tempoh veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "LALUAN C: kedua-duanya tidak berlaku sebelum tempoh tamat → badan kehakiman menerapkan remedi secara langsung",
   "path_c_window_closes_without_action_6683a8eb": "LALUAN C — tempoh tamat tanpa tindakan",
   "peer_discovery_border_settlement_a223500b": "Penemuan Rakan & Penyelesaian Sempadan",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Seluruh badan perundangan mengundi pengerusi + calon alternatif bagi setiap jawatankuasa",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "pemenang → R-10 dilantik, neutral secara politik, hanya mengundi jika seri",
   "winners_accept_seats_oath_4b311537": "Pemenang terima kerusi / sumpah",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ditarik balik → dikeluarkan daripada kumpulan/kertas undi",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Kerusi lembaga pilihan pekerja ditambah pada skala seragam untuk pariti; pilihan raya pengerusi bersama dicetuskan apabila komposisi berubah",
   "worker_elected_seats_via_stv_2c01733e": "Kerusi pilihan pekerja melalui STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Jumlah pekerja melepasi min (100) / titik interpolasi / pariti maks (2000)"

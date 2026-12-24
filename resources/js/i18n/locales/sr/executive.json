@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Мандат истекао",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Делегирани одбор нема сопствени мандат: мандат сваког члана ЈЕ мандат њиховог места у законодавном телу (ESM-16). Канцеларија никада не преживља дом који ју је делегирао.",
   "executive_home.act_fixed_committee_size": "актом фиксиран размер одбора",
-  "executive_home.all_department": "Свако {total} одељење{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Изабрана извршна власт ради синхронизовано са изборима за законодавно тело — два избора деле један временски оквир, и ниједан не може бити прескочен или одложен.",
   "executive_home.chamber_record": "запис дома →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Конверзија усвојена само квалификованом већином дома",

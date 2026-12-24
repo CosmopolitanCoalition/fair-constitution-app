@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "altfel arhivat",
   "else_certified_c2735a3c": "altfel certificat",
   "else_failed_5cab959c": "altfel eșuat",
-  "else_proceeds_8da2ed76": "altfel → continuă",
   "emergency_powers_judicial_review_0ed7af58": "Control judiciar al puterilor de urgență",
   "emergency_powers_lifecycle_504dddf3": "Ciclul de viață al puterilor de urgență",
   "emergency_powers_review_initiated_ee0c0ca9": "Revizuirea puterilor de urgență inițiată",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "CALE A — adunarea legislativă modifică/elimină în termenul stabilit",
   "path_a_modify_remove_offending_law_withi_7201664a": "CALE A: modifică/elimină legea ofensatoare în termenul stabilit",
   "path_b_supermajority_override_within_vet_40015fd2": "CALE B: anularea veto-ului prin majoritate calificată în termenul de veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "CALE B — anularea veto-ului prin majoritate calificată în termenul de veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "CALE C: niciuna nu are loc până la închiderea termenului → puterea judecătorească aplică remediul direct",
   "path_c_window_closes_without_action_6683a8eb": "CALE C — termenul se închide fără acțiune",
   "peer_discovery_border_settlement_a223500b": "Descoperire de Pere și Acord de Frontieră",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Întreaga adunare legislativă votează președintele + suplenții per comisie",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "câștigător → R-10 instalat, neutru politic, votează doar la egalitate",
   "winners_accept_seats_oath_4b311537": "Câștigătorii acceptă locurile / jurământul",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "retras → eliminat din rezervă/buletin de vot",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Locurile în consiliu de administrație alese de lucrători adăugate pe scară uniformă pentru paritate; alegerile pentru președintele comun declanșate la schimbarea componenței",
   "worker_elected_seats_via_stv_2c01733e": "Locuri alese de lucrători prin STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Numărul de lucrători depășește minimul (100) / punctele de interpolare / maximul de paritate (2000)"

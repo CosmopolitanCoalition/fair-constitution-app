@@ -1,8 +1,6 @@
 {
   "about_after": "kommandot skriver ut samma roller och kanalstatus som styrelsen agerar på, samt samma tre samtyckesmätare som styr varje kapabilitetsbeviljande och uppgradering. Auktoritet här betyder alltid ett faktum om en plats — vilken nod som håller en jurisdiktions hemkopia — aldrig en nodrankning.",
   "about_before": "Denna konsol är läsytan för nodens mesh-tjänster — samma portar som",
-  "active_operator_many": "aktiva operatörer i styrelsen.",
-  "active_operator_one": "aktiv operatör i styrelsen.",
   "advanced": "Avancerad",
   "applies_now": "Gäller nu",
   "capability_summary": "Kapabilitetsstatus",
@@ -11,9 +9,7 @@
   "channels_heading": "De nio kapabilitetskanalerna",
   "cli_gloss": "Allt i denna konsol är också ett kommando. Dessa är operatörsplanets verb som konsolen kapslar in.",
   "cli_heading": "CLI-tips",
-  "coaffected_peer_many": "berörda peers måste samtycka (enhällighet).",
   "coaffected_peer_none": "Inga berörda peers — Mätare C godkänns automatiskt.",
-  "coaffected_peer_one": "berörd peer måste samtycka (enhällighet).",
   "col.channel": "Kanal",
   "col.consent": "Samtycke",
   "col.state": "Status",

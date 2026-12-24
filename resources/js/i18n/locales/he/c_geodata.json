@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "טרם הוחלו תיקונים.",
   "geodata_geodataflagqueue.prune": "גיזום...",
   "geodata_geodataflagqueue.repairs_log": "יומן תיקונים",
-  "geodata_geodataflagqueue.scan_running": "סריקה רצה{scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "מציג את {length} הדגלים החמורים ביותר מתוך {flagsTotal} {statusFilter} — סנן לפי קטגוריה, או רד בתור ורענן.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "קבל דגל זה כפי שהוא: התנאי נשאר בנתונים, רשום כנבדק ומקובל. שום שורה לא משתנה.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "במפל — מחק גם את כל תת-העץ שמתחתיו. ללא פעולה זו, גיזום שורה שעדיין יש לה ילדים פעילים יידחה.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "הורים מוצעים",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "סכום ילדים פעילים. סוכם את אוכלוסיית הילדים הישירים.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} שורד מוזג",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "הקלד את המזהה לאישור{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "למה התיקון הזה?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "סך הכל רסטר WorldPop. סוכם את רסטר האוכלוסייה של המדינה (סך הכל ISO)."
 }

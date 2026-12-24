@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporționalitatea comisiei re-verificată după instalare · WF-LEG-13",
   "countback.rerun_cite": "Re-rularea buletinelor anterioare cu membrul vacant eliminat · Art. II §5 · universal — fără filtrare pe facțiuni · STV cu cota Droop — consolidat",
   "countback.rerun_source_body": "Motorul elimină membrul vacant și continuă numărătoarea din următoarele preferințe ale alegătorilor. Re-rularea este universală — fiecare buletin anterior contează, fără filtrare pe facțiuni în nicio etapă a procedurii.",
-  "countback.rerun_source_lead": "Sursa re-rulării: {label} anterior — {total} buletine valide, {seats} {seatWord}, cota Droop",
   "countback.rerun_title": "Re-rularea",
   "countback.resigned": "a demisionat",
   "countback.running": "Renumărarea retroactivă în curs",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Planifică alegeri speciale",
   "countback.scheduling": "Planificare în curs…",
   "countback.scheduling_gated": "Planificarea se deschide doar dacă renumărarea retroactivă se epuizează.",
-  "countback.seat_one": "loc",
-  "countback.seat_other": "locuri",
   "countback.special_date_hint": "Termen pentru această vacanță: {opens} până la {closes} (startul cel mai târziu {latest} — termenul de {days} zile trebuie să se încadreze). Motorul respinge datele din afara termenului.",
   "countback.special_date_label": "Data alegerilor speciale (deschiderea termenului)",
   "countback.special_scheduled": "Alegeri speciale planificate — termenul se deschide pe {when} (status: {status}). Ordinea de mai jos rafinează datele din cadrul termenului.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Termenul pentru votul preferențial s-a încheiat, iar motorul de numărare protejat re-procesează fiecare buletin de vot. Această pagină se actualizează până când registrul este finalizat.",
   "results.tab_running_title": "Tabulare — numărare instantanee în curs.",
   "results.title": "Rezultate — {race}",
-  "results.write_in_note_one": "{names} a fost introdus ca candidat write-in și a fost tabulat identic — transferurile continuă ca pentru orice alt candidat.",
-  "results.write_in_note_other": "{names} au fost introduși ca candidați write-in și au fost tabulați identic — transferurile continuă ca pentru orice alt candidat.",
   "results.write_in_tag": "write-in"
 }

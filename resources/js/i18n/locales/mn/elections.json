@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Дахин тоололтын үр дүнд орлуулагч тодорхой болно. Сонгуулийн удирдах зөвлөл баталгаажуулж, ялагчийг тангарагт (F-LEG-001) суудалдаа суулгаж, хорооны пропорционалыг дахин шалгана.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Өмнөх саналын хуудсуудыг дахин тоолж сул суудлыг дүүргэх · Art. II §5 · дахин тоолох систем — бэхжүүлсэн",
   "elections_vacancycountback.vacancy_declaration": "Сул суудал зарлах {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Сул суудал тодорхойлох төлөв",
-  "elections_vacancycountback.winner_found": "Ялагч тодорхой боллоо{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Сул суудал тодорхойлох төлөв"
 }

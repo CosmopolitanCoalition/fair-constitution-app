@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} gweithwyr is y minimum CLK-13",
   "department_card.codet_parity": "parite",
   "department_card.codet_parity_cite": "{n} gweithwyr · seddau gweithwyr yn gyfartal â seddau perchennog · CLK-14",
-  "department_card.codet_scaling": "sedd gweithwr {n}{s} · graddio",
   "department_card.codet_scaling_cite": "{n} gweithwyr dros y minimum CLK-13",
   "department_card.oversees": "gorwelu:",
   "department_card.report_due_soon": "adroddiad yn dyletus {date}",

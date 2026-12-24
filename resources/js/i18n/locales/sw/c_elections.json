@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Uwiano wa kamati umekaguliwa upya baada ya kukaa kitini · WF-LEG-13",
   "countback.rerun_cite": "Kurudia karatasi za kura za awali huku mwanachama aliyeacha kiti akiwa ameondolewa · Art. II §5 · ya ulimwengu — bila uchujaji wa kundi · STV yenye kiwango cha Droop — imekaza",
   "countback.rerun_source_body": "Mfumo huondoa mwanachama aliyeacha kiti na kuendelea kuhesabu kutoka kwa mapendeleo yanayofuata ya wapiga kura. Kurudia huku ni kwa ulimwengu — kila karatasi ya kura ya awali inahesabiwa, bila uchujaji wa kundi popote katika utaratibu.",
-  "countback.rerun_source_lead": "Chanzo cha kurudia: {label} ya awali — karatasi {total} halali, {seats} {seatWord}, kiwango cha Droop",
   "countback.rerun_title": "Kurudia",
   "countback.resigned": "amejiuzulu",
   "countback.running": "Kuhesabu upya kunaendelea",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Panga uchaguzi maalum",
   "countback.scheduling": "Inapanga…",
   "countback.scheduling_gated": "Upangaji unafunguka tu ikiwa kuhesabu upya kutashindwa.",
-  "countback.seat_one": "kiti",
-  "countback.seat_other": "viti",
   "countback.special_date_hint": "Muda wa nafasi hii wazi: {opens} hadi {closes} (mwanzo wa mwisho {latest} — muda wa daraja la siku {days} lazima uingie ndani). Mfumo unakataa tarehe zilizo nje ya muda huo.",
   "countback.special_date_label": "Tarehe ya uchaguzi maalum (muda wa daraja unafunguka)",
   "countback.special_scheduled": "Uchaguzi maalum umepangwa — muda wa daraja unafunguka {when} (hali: {status}). Utaratibu hapa chini unaboresha tarehe ndani ya muda huo.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Muda wa kupanga kura umefungwa na mfumo wa kuhesabu ulinzi unarudia kila karatasi ya kura. Ukurasa huu utajisasisha hadi rekodi itakapowasilia.",
   "results.tab_running_title": "Kuhesabu — hesabu ya papo hapo inaendelea.",
   "results.title": "Matokeo — {race}",
-  "results.write_in_note_one": "{names} iliingizwa kama jina lisilo kwenye orodha na kuhesabiwa sawa — uhamishaji wa kura unaendelea kama nyinginezo.",
-  "results.write_in_note_other": "{names} viliingizwa kama majina yasiyo kwenye orodha na kuhesabiwa sawa — uhamishaji wa kura unaendelea kama nyinginezo.",
   "results.write_in_tag": "jina lisilo kwenye orodha"
 }

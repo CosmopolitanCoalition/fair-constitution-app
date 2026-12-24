@@ -115,8 +115,6 @@
   "ui.about_fallback": "이 화면에 대한 빠른 안내입니다.",
   "ui.after_this": "→ 다음 단계: {step}",
   "ui.all_tracks": "모든 트랙",
-  "ui.also_part_many": "또한 {count}의 다른 프로세스의 일부",
-  "ui.also_part_one": "또한 {count}의 다른 프로세스의 일부",
   "ui.back_to_learn": "학습",
   "ui.before_this": "← 이전 단계: {step}",
   "ui.check_heading": "이해도 확인",

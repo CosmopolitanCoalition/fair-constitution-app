@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Hələ heç bir bərpa tətbiq edilməyib.",
   "geodata_geodataflagqueue.prune": "Təmizlə…",
   "geodata_geodataflagqueue.repairs_log": "Bərpalar jurnalı",
-  "geodata_geodataflagqueue.scan_running": "Skan icra olunur{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} bayrağından ən ciddi {length} bayrağı göstərilir — kateqoriya üzrə filtrləyin və ya növbəni tamamlayıb yeniləyin.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Bu bayrağı olduğu kimi qəbul edin: şərt məlumatlarda qalır, nəzərdən keçirilmiş və qəbul edilə bilən kimi qeyd olunur. Heç bir sətir dəyişmir.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskad — altındakı bütün alt ağacı da silin. Bu olmadan, hələ də aktiv alt elementləri olan sətirin təmizlənməsi rədd edilir.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Təklif olunan valideynlər",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Aktiv alt elementlərin cəmi. Birbaşa alt elementlərin əhalisini toplayır.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} sağ qalan birləşdirildi",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Təsdiqləmək üçün slug-ı yazın{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Bu bərpa niyə lazımdır?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop raster cəmi. Ölkənin əhali rasterini (bütün ISO cəmini) toplayır."
 }

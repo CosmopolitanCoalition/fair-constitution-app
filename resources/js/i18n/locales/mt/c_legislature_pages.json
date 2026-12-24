@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Attiva \"{name}\" bħala l-apporsjonament uffiċjali?",
   "districts.confirm_delete_drawn": "Iħżif id-distrett ttracciwat {name}? L-area tiegħu tmur lura għal dik li baqa'.",
   "districts.confirm_disband": "Konferma t-tneħħija",
-  "districts.confirm_undo": "Ħassar {label}? Dan iħżif {n} distrett{plural}.",
   "districts.constitutional_contiguity": "Kontigwità Kostituzzjonali",
   "districts.constitutional_flags": "Flags Kostituzzjonali",
   "districts.contig_no": "✗ Mhux kontig",

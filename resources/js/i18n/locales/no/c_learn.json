@@ -115,8 +115,6 @@
   "ui.about_fallback": "En rask guide til denne skjermen.",
   "ui.after_this": "→ etter dette: {step}",
   "ui.all_tracks": "Alle spor",
-  "ui.also_part_many": "Også en del av andre prosesser i {count}",
-  "ui.also_part_one": "Også en del av andre prosesser i {count}",
   "ui.back_to_learn": "Lær",
   "ui.before_this": "← før dette: {step}",
   "ui.check_heading": "Sjekk din forståelse",

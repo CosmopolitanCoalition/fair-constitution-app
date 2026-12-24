@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" ಅನ್ನು ಅಧಿಕೃತ ಹಂಚಿಕೆಯಾಗಿ ಸಕ್ರಿಯಗೊಳಿಸಬೇಕೆ?",
   "districts.confirm_delete_drawn": "ಗುರುತಿಸಿದ ಕ್ಷೇತ್ರ {name} ಅನ್ನು ಅಳಿಸಬೇಕೆ? ಅದರ ವಿಸ್ತೀರ್ಣವು ಉಳಿಕೆ ಪ್ರದೇಶಕ್ಕೆ ಸೇರುತ್ತದೆ.",
   "districts.confirm_disband": "ವಿಘಟನೆಯನ್ನು ಖಚಿತಪಡಿಸಿ",
-  "districts.confirm_undo": "{label} ಅನ್ನು ಹಿಂಪಡೆಯಬೇಕೆ? ಇದು {n} ಕ್ಷೇತ್ರ{plural} ಅನ್ನು ಅಳಿಸುತ್ತದೆ.",
   "districts.constitutional_contiguity": "ಸಂವಿಧಾನಿಕ ಸಾಮೀಪ್ಯ",
   "districts.constitutional_flags": "ಸಂವಿಧಾನಿಕ ಧ್ವಜಗಳು",
   "districts.contig_no": "✗ ಅಸಮೀಪ್ಯ",

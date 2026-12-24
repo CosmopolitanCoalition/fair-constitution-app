@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Tranzițiile invalide sunt respinse înainte de commit; istoric complet evidenta manipularea · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Ultimele intrări",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Cele mai noi primele · stocate ca UTC, afișate ca UTC.",
-  "system_auditchain.page_of_entr": "Pagina {current_page} din {last_page} · {total} intr{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Recalculează toate hash-urile de legătură {count} raportat la cap.",
   "system_auditchain.rejections_are_appended_too": "Respingerile sunt de asemenea adăugate la final",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Lanțul este gol — nu există încă depuneri.",

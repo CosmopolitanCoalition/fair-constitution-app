@@ -1,8 +1,6 @@
 {
   "about_after": "arahan cetak, peranan dan status saluran yang sama yang digunakan oleh lembaga peranan, dan tiga meter persetujuan yang sama yang mengawal setiap pemberian dan peningkatan keupayaan. Kuasa di sini sentiasa bermaksud fakta tentang tempat — nod mana yang memegang salinan utama bidang kuasa — bukan pangkat nod.",
   "about_before": "Konsol ini adalah permukaan bacaan bagi perkhidmatan mesh nod — pintu yang sama yang",
-  "active_operator_many": "operator aktif dalam lembaga.",
-  "active_operator_one": "operator aktif dalam lembaga.",
   "advanced": "Lanjutan",
   "applies_now": "Guna sekarang",
   "capability_summary": "Status keupayaan",
@@ -11,9 +9,7 @@
   "channels_heading": "Sembilan saluran keupayaan",
   "cli_gloss": "Semua perkara dalam konsol ini juga merupakan arahan. Ini adalah kata kerja satah operator yang dibungkus oleh konsol.",
   "cli_heading": "Petunjuk CLI",
-  "coaffected_peer_many": "rakan terkesan bersama mesti bersetuju (sebulat suara).",
   "coaffected_peer_none": "Tiada rakan terkesan bersama — Meter C lulus secara automatik.",
-  "coaffected_peer_one": "rakan terkesan bersama mesti bersetuju (sebulat suara).",
   "col.channel": "Saluran",
   "col.consent": "Persetujuan",
   "col.state": "Status",

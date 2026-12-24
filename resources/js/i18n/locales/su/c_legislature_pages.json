@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktifkeun \"{name}\" salaku pembagian resmi?",
   "districts.confirm_delete_drawn": "Hapus daérah pamilihan {name}? Luasna bakal balik deui ka sésana.",
   "districts.confirm_disband": "Konfirmasi bubarkeun",
-  "districts.confirm_undo": "Undo {label}? Ieu bakal ngahapus {n} daérah pamilihan{plural}.",
   "districts.constitutional_contiguity": "Kontiguitas Konstitusional",
   "districts.constitutional_flags": "Tanda Konstitusional",
   "districts.contig_no": "✗ Teu kontig",

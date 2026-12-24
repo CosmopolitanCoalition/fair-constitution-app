@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktivirati \"{name}\" kao službenu raspodjelu?",
   "districts.confirm_delete_drawn": "Izbrisati nacrtanu izbornu jedinicu {name}? Njezina površina vraća se u ostatak.",
   "districts.confirm_disband": "Potvrdi raspust",
-  "districts.confirm_undo": "poništi {label}? Ovo briše {n} izbornu jedinicu{plural}.",
   "districts.constitutional_contiguity": "Ustavna povezanost",
   "districts.constitutional_flags": "Ustavne oznake",
   "districts.contig_no": "✗ Nepovezano",

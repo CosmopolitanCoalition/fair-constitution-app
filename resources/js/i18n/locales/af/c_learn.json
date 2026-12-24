@@ -115,8 +115,6 @@
   "ui.about_fallback": "'n Kort gids tot hierdie skerm.",
   "ui.after_this": "→ hierna: {step}",
   "ui.all_tracks": "Alle spore",
-  "ui.also_part_many": "Ook deel van {count} ander prosesse",
-  "ui.also_part_one": "Ook deel van {count} ander proses",
   "ui.back_to_learn": "Leer",
   "ui.before_this": "← hiervoor: {step}",
   "ui.check_heading": "Toets jou begrip",

@@ -244,13 +244,6 @@
     "line": 190,
     "status": "source"
   },
-  "civic_home.residency_verified_you_are_associated_at_n": {
-    "source_hash": "1713ec5c742c7fa670722323f74507c84901c8dae33d0b5f7cc1a877d8e20910",
-    "shape": "template",
-    "file": "Components/Home/CommunityToday.vue",
-    "line": 179,
-    "status": "source"
-  },
   "civic_home.say_where_you_live": {
     "source_hash": "69452e3fd8b4e41dcb60bcf80d1030b8f286d3de3f520b5f738fa86210732e48",
     "shape": "template",
@@ -664,13 +657,6 @@
     "line": 116,
     "status": "source"
   },
-  "civic_matrixcommons.no_messages_yet": {
-    "source_hash": "7366bff58c48920352c1f484774161116f2ee8f00b9967f86d907ab13e6eba3f",
-    "shape": "template",
-    "file": "Pages/Civic/MatrixCommons.vue",
-    "line": 178,
-    "status": "source"
-  },
   "civic_matrixcommons.post_to_the_live_commons": {
     "source_hash": "8f238635f3a9e582c675aeca11850d999e53cc84d14705869676be275f6245f2",
     "shape": "attr:title",
@@ -699,13 +685,6 @@
     "line": 144,
     "status": "source"
   },
-  "civic_matrixcommons.this_jurisdiction_has_no_live_room_yet_it_": {
-    "source_hash": "2e62493cd7a94e9e1075e6a903b321873f73eaa1c9afb9b06eaa6fdd2027b1ce",
-    "shape": "template",
-    "file": "Pages/Civic/MatrixCommons.vue",
-    "line": 140,
-    "status": "source"
-  },
   "civic_matrixcommons.you_have_no_residency_association_yet_conf": {
     "source_hash": "3a6f56fd22cc3fcdf15006542f9dac96a08ca7f2c48f3978085f21240431bf2b",
     "shape": "template",
@@ -732,13 +711,6 @@
     "shape": "template",
     "file": "Pages/Civic/MyRecord.vue",
     "line": 422,
-    "status": "source"
-  },
-  "civic_myrecord.association_record_entr": {
-    "source_hash": "2425d49f9e4987f52d4a89d545f7ecf2b01467ee0b99d9df2329177ecf530882",
-    "shape": "template",
-    "file": "Pages/Civic/MyRecord.vue",
-    "line": 331,
     "status": "source"
   },
   "civic_myrecord.confirmed_on": {
@@ -881,13 +853,6 @@
     "line": 543,
     "status": "source"
   },
-  "civic_myrecord.page_of_entr": {
-    "source_hash": "8c636ca28599f3ee40e2c37f1fc5ff3b3529fca3dd0747934ec793e3d0ced7a3",
-    "shape": "template",
-    "file": "Pages/Civic/MyRecord.vue",
-    "line": 471,
-    "status": "source"
-  },
   "civic_myrecord.participation_is_public_ballot_choices_are": {
     "source_hash": "ab043dcf882a6cb3b4f688124878d1b09322fd29aa333082454ddc19e21d4282",
     "shape": "template",
@@ -928,13 +893,6 @@
     "shape": "attr:hint",
     "file": "Pages/Civic/MyRecord.vue",
     "line": 741,
-    "status": "source"
-  },
-  "civic_myrecord.right_now_ballot_cast_on_your_record_your_": {
-    "source_hash": "0ab655cd0a3172ede62ee61b533694f9d9bf6e28657804ec93cc637c67c3533b",
-    "shape": "template",
-    "file": "Pages/Civic/MyRecord.vue",
-    "line": 375,
     "status": "source"
   },
   "civic_myrecord.rights_derive_from_residency_alone_art_i_a": {
@@ -2029,13 +1987,6 @@
     "line": 739,
     "status": "source"
   },
-  "civic_residency.qualifying_ping_day_recorded_inside_this_b": {
-    "source_hash": "49934f2654031f56dbc67bceb2d9ffafd4ce80602ab72b0c79607e54cde4dba6",
-    "shape": "template",
-    "file": "Pages/Civic/Residency.vue",
-    "line": 756,
-    "status": "source"
-  },
   "civic_residency.record_ping": {
     "source_hash": "b43d12f6bdc2973478a27b50ee1b65317303a034b6cabe5e6a870bec69d62a66",
     "shape": "template",
@@ -2062,13 +2013,6 @@
     "shape": "template",
     "file": "Pages/Civic/Residency.vue",
     "line": 830,
-    "status": "source"
-  },
-  "civic_residency.residency_verified_you_are_associated_with": {
-    "source_hash": "e0d2f0d2c4a136662360867204902b902673c4e96677b79e584bc71cf687a2b6",
-    "shape": "template",
-    "file": "Pages/Civic/Residency.vue",
-    "line": 818,
     "status": "source"
   },
   "civic_residency.resolving_the_smallest_containing_boundary": {

@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "ပြင်ဆင်မှုများ တစ်စုံတစ်ရာ အသုံးမချရသေးပါ။",
   "geodata_geodataflagqueue.prune": "ဖြတ်ထုတ်ရန်...",
   "geodata_geodataflagqueue.repairs_log": "ပြင်ဆင်မှုမှတ်တမ်း",
-  "geodata_geodataflagqueue.scan_running": "စကန်ဖတ်နေသည်{scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} အလံများအနက် အပြင်းထန်ဆုံး {length} ခုကို ပြသနေသည် — အမျိုးအစားအလိုက် စစ်ထုတ်ပါ သို့မဟုတ် အစီအစဉ်အတိုင်း လုပ်ဆောင်ပြီး ပြန်လည်ရယူပါ။",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "ဤအလံကို လက်ရှိအတိုင်း လက်ခံသည်- အခြေအနေသည် ဒေတာတွင် ဆက်ရှိနေမည်ဖြစ်ပြီး ပြန်လည်သုံးသပ်ပြီး လက်ခံနိုင်သည်ဟု မှတ်တမ်းတင်မည်ဖြစ်သည်။ မည်သည့်အတန်းမျှ ပြောင်းလဲမည်မဟုတ်ပါ။",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "ဆင့်ကဲဖြတ်ထုတ်ခြင်း — ၎င်းအောက်ရှိ သစ်ပင်ခွဲတစ်ခုလုံးကိုလည်း ဖျက်ပါမည်။ ဤသို့မလုပ်ပါက သက်ရှိလက်အောက်ခံများရှိနေသေးသော အတန်းတစ်ခုကို ဖြတ်ထုတ်ခြင်းကို ငြင်းပယ်မည်ဖြစ်သည်။",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "အကြံပြုထားသော မိဘများ",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "သက်ရှိလက်အောက်ခံများ၏ စုစုပေါင်း လူဦးရေကို ပေါင်းပေးသည်။",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} ကျန်ရစ်သူကို ပေါင်းစည်းဖယ်ရှားလိုက်သည်",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "အတည်ပြုရန် slug ကို ရိုက်ထည့်ပါ{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "ဤပြင်ဆင်မှုကို အဘယ်ကြောင့်ပြုလုပ်သနည်း။",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop raster စုစုပေါင်း နိုင်ငံ၏ လူဦးရေ raster (ISO စုစုပေါင်း) ကို ပေါင်းပေးသည်။"
 }

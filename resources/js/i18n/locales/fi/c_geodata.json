@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Korjauksia ei ole vielä sovellettu.",
   "geodata_geodataflagqueue.prune": "Karsi…",
   "geodata_geodataflagqueue.repairs_log": "Korjausloki",
-  "geodata_geodataflagqueue.scan_running": "Skannaus käynnissä{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Näytetään {length} vakavinta {flagsTotal} {statusFilter} -lipusta — suodata kategorian mukaan tai tyhjennä jono ja päivitä.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Hyväksy tämä lippu sellaisenaan: tila säilyy tiedoissa, ja se merkitään tarkistetuksi ja hyväksyttäväksi. Rivit eivät muutu.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskadi — poista myös koko sen alapuolinen alipuu. Ilman tätä rivin karsiminen, jolla on vielä aktiivisia lapsia, hylätään.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Ehdotetut emot",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Aktiivisten lasten summa Laskee suorien lasten väkilukujen summan.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} selviytyjä yhdistetty",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Kirjoita tunniste vahvistaaksesi{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Miksi tämä korjaus?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop-rasterin kokonaissumma Laskee maan väkiluku-rasterin summan (koko ISO-kokonaisuus)."
 }

@@ -115,8 +115,6 @@
   "ui.about_fallback": "Осы экран бойынша қысқаша нұсқаулық.",
   "ui.after_this": "→ бұдан кейін: {step}",
   "ui.all_tracks": "Барлық жолдар",
-  "ui.also_part_many": "Сондай-ақ {count} басқа процестерінің бөлігі",
-  "ui.also_part_one": "Сондай-ақ {count} басқа процесінің бөлігі",
   "ui.back_to_learn": "Білу",
   "ui.before_this": "← бұған дейін: {step}",
   "ui.check_heading": "Түсінігіңізді тексеріңіз",

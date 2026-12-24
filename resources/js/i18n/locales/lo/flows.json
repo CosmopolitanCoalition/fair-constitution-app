@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "ນອກຈາກນັ້ນໃຫ້ເກັບເຂົ້າບົ່ງຊ້ອນ",
   "else_certified_c2735a3c": "ນອກຈາກນັ້ນໃຫ້ຢັ້ງຢືນ",
   "else_failed_5cab959c": "ນອກຈາກນັ້ນແມ່ນລົ້ມເຫຼວ",
-  "else_proceeds_8da2ed76": "ນອກຈາກນັ້ນ → ດຳເນີນການຕໍ່",
   "emergency_powers_judicial_review_0ed7af58": "ການທົບທວນທາງຕຸລາການສຳລັບອຳນາດສຸກເສີນ",
   "emergency_powers_lifecycle_504dddf3": "ວົງຈອນຊີວິດຂອງອຳນາດສຸກເສີນ",
   "emergency_powers_review_initiated_ee0c0ca9": "ເລີ່ມການທົບທວນອຳນາດສຸກເສີນ",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ເສັ້ນທາງ A — ສະພານິຕິບັນຍັດປັບປຸງ/ເອົາອອກ ພາຍໃນກຳນົດເວລາ",
   "path_a_modify_remove_offending_law_withi_7201664a": "ເສັ້ນທາງ A: ປັບປຸງ/ເອົາກົດໝາຍທີ່ຜິດພາດອອກ ພາຍໃນກຳນົດເວລາ",
   "path_b_supermajority_override_within_vet_40015fd2": "ເສັ້ນທາງ B: ການລົບລ້າງວີໂຕໂດຍສຽງສ່ວນຫຼາຍພິເສດ ພາຍໃນໄລຍະວີໂຕ",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ເສັ້ນທາງ B — ການລົບລ້າງວີໂຕໂດຍສຽງສ່ວນຫຼາຍພິເສດ ພາຍໃນໄລຍະວີໂຕ",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ເສັ້ນທາງ C: ບໍ່ມີສິ່ງໃດເກີດຂຶ້ນເມື່ອປິດໄລຍະເວລາ → ອຳນາດຕຸລາການນຳໃຊ້ການແກ້ໄຂທາງສານໂດຍກົງ",
   "path_c_window_closes_without_action_6683a8eb": "ເສັ້ນທາງ C — ປິດໄລຍະເວລາໂດຍບໍ່ມີການດຳເນີນການ",
   "peer_discovery_border_settlement_a223500b": "ການຄົ້ນຫາເພື່ອນບ້ານ ແລະ ຂໍ້ຕົກລົງຊາຍແດນ",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "ທັງສະພານິຕິບັນຍັດລົງຄະແນນເລືອກປະທານ + ຜູ້ສືບທອດ ຕາມຄະນະກຳມະການ",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "ຜູ້ຊະນະ → R-10 ໄດ້ຮັບບ່ອນນັ່ງ, ເປັນກາງທາງການເມືອງ, ລົງຄະແນນສະເພາະກໍລະນີທີ່ມີສຽງເທົ່າກັນ",
   "winners_accept_seats_oath_4b311537": "ຜູ້ຊະນະຮັບບ່ອນນັ່ງ / ຄຳປະຕິຍານ",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ຖອນຕົວ → ຖືກນຳອອກຈາກກຸ່ມ/ບັດເລືອກຕັ້ງ",
   "worker_elected_board_seats_added_on_unif_d2e01182": "ເພີ່ມບ່ອນນັ່ງຄະນະບໍລິຫານທີ່ເລືອກໂດຍຄົນງານຕາມມາດຕະຖານເພື່ອໃຫ້ມີຄວາມສະເໝີພາບ; ເລີ່ມການເລືອກຕັ້ງປະທານຮ່ວມເມື່ອມີການປ່ຽນແປງອົງປະກອບ",
   "worker_elected_seats_via_stv_2c01733e": "ບ່ອນນັ່ງທີ່ເລືອກໂດຍຄົນງານຜ່ານລະບົບ STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "ຈຳນວນຄົນງານເກີນຂີດຈຳກັດຕ່ຳສຸດ (100) / ຈຸດແບ່ງ / ຂີດຈຳກັດຄວາມສະເໝີພາບສູງສຸດ (2000)"

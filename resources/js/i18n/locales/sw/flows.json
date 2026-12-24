@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "vinginevyo vimehifadhiwa",
   "else_certified_c2735a3c": "vinginevyo vimeidhinishwa",
   "else_failed_5cab959c": "vinginevyo vimeshindwa",
-  "else_proceeds_8da2ed76": "vinginevyo → inaendelea",
   "emergency_powers_judicial_review_0ed7af58": "Mapitio ya Kimahakama ya Mamlaka ya Dharura",
   "emergency_powers_lifecycle_504dddf3": "Mzunguko wa Mamlaka ya Dharura",
   "emergency_powers_review_initiated_ee0c0ca9": "Mapitio ya mamlaka ya dharura yameanzishwa",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "NJIA A — bunge inarekebisha/inaondoa ndani ya muda uliopangwa",
   "path_a_modify_remove_offending_law_withi_7201664a": "NJIA A: rekebisha/ondoa sheria inayokiuka ndani ya muda uliopangwa",
   "path_b_supermajority_override_within_vet_40015fd2": "NJIA B: kubatilisha kura ya turufu kwa wingi maalum ndani ya muda wa kura ya turufu",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "NJIA B — kubatilisha kura ya turufu kwa wingi maalum ndani ya muda wa kura ya turufu",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "NJIA C: hakuna kinachotokea hadi muda uishe → mahakama inatumia marekebisho yake moja kwa moja",
   "path_c_window_closes_without_action_6683a8eb": "NJIA C — muda unaisha bila hatua",
   "peer_discovery_border_settlement_a223500b": "Ugunduzi wa Rika na Makubaliano ya Mpaka",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Bunge zima hupiga kura mwenyekiti + mbadala (wengi) kwa kila kamati",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "mshindi → R-10 ameketi, hana upande wa kisiasa, hupiga kura tu wakati wa sare",
   "winners_accept_seats_oath_4b311537": "Washindi hukubali viti / kiapo",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "imeondolewa → imeondolewa kwenye mkusanyiko/karatasi ya kura",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Viti vya bodi vilivyochaguliwa na wafanyakazi huongezwa kwa kipimo sawa hadi kufikia usawa; uchaguzi wa mwenyekiti wa pamoja huanza wakati muundo unapobadilika",
   "worker_elected_seats_via_stv_2c01733e": "Viti vilivyochaguliwa na wafanyakazi kupitia STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Idadi ya wafanyakazi inavuka kiwango cha chini (100) / pointi za interpolation / kiwango cha juu cha usawa (2000)"

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "లేకపోతే ఆర్కైవ్ చేయబడింది",
   "else_certified_c2735a3c": "లేకపోతే ధృవీకరించబడింది",
   "else_failed_5cab959c": "లేకపోతే విఫలమైంది",
-  "else_proceeds_8da2ed76": "లేకపోతే → ముందుకు సాగుతుంది",
   "emergency_powers_judicial_review_0ed7af58": "అత్యవసర అధికారాల న్యాయ సమీక్ష",
   "emergency_powers_lifecycle_504dddf3": "అత్యవసర అధికారాల జీవనచక్రం",
   "emergency_powers_review_initiated_ee0c0ca9": "అత్యవసర అధికారాల సమీక్ష ప్రారంభమైంది",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "మార్గం A — శాసనసభ నిర్ణీత కాలంలో సవరిస్తుంది/తొలగిస్తుంది",
   "path_a_modify_remove_offending_law_withi_7201664a": "మార్గం A: నిర్ణీత కాలంలో వివాదాస్పద చట్టాన్ని సవరించండి/తొలగించండి",
   "path_b_supermajority_override_within_vet_40015fd2": "మార్గం B: వీటో కాలంలో ప్రత్యేక మెజారిటీ వీటో రద్దు",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "మార్గం B — వీటో కాలంలో ప్రత్యేక మెజారిటీ వీటో రద్దు",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "మార్గం C: కాలం ముగిసే వరకు ఏదీ జరగకపోతే → న్యాయవ్యవస్థ నేరుగా తన పరిహారాన్ని వర్తింపజేస్తుంది",
   "path_c_window_closes_without_action_6683a8eb": "మార్గం C — ఎటువంటి చర్య లేకుండా కాలం ముగిసింది",
   "peer_discovery_border_settlement_a223500b": "పీర్ డిస్కవరీ మరియు సరిహద్దు పరిష్కారం",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "మొత్తం శాసనసభ ప్రతి కమిటీకి అధ్యక్షుడు + ప్రత్యామ్నాయ సభ్యులను ఓటింగ్‌ ద్వారా ఎన్నుకుంటుంది",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "విజేత → R-10 స్థానంలో నియమిస్తారు, రాజకీయంగా తటస్థంగా ఉంటారు, కేవలం టై అయినప్పుడు మాత్రమే ఓటు వేస్తారు",
   "winners_accept_seats_oath_4b311537": "విజేతలు స్థానాలను / ప్రమాణ స్వీకారాన్ని అంగీకరిస్తారు",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ఉపసంహరించుకున్నారు → పూల్/బ్యాలెట్ నుండి తొలగించబడింది",
   "worker_elected_board_seats_added_on_unif_d2e01182": "సమానత్వానికి అనుగుణంగా యూనిఫాం స్కేల్‌లో కార్మికులు ఎన్నుకున్న బోర్డు స్థానాలు జోడించబడతాయి; కూర్పు మారినప్పుడు ఉమ్మడి అధ్యక్ష ఎన్నిక ప్రారంభమవుతుంది",
   "worker_elected_seats_via_stv_2c01733e": "STV ద్వారా కార్మికులు ఎన్నుకున్న స్థానాలు",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "కార్మికుల సంఖ్య కనిష్ట పరిమితి (100) / ఇంటర్‌పోలేషన్ పాయింట్లు / గరిష్ట సమానత్వ పరిమితి (2000) దాటింది"

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Ενεργοποίηση του \"{name}\" ως η επίσημη κατανομή;",
   "districts.confirm_delete_drawn": "Διαγραφή σχεδιαζόμενης περιφέρειας {name}; Η έκτασή της επιστρέφει στο υπόλοιπο.",
   "districts.confirm_disband": "Επιβεβαίωση διάλυσης",
-  "districts.confirm_undo": "Αναίρεση {label}; Αυτό διαγράφει {n} περιφέρεια{plural}.",
   "districts.constitutional_contiguity": "Συνταγματική Συνέχεια",
   "districts.constitutional_flags": "Συνταγματικές Σημαίωση",
   "districts.contig_no": "✗ Μη συνεχές",

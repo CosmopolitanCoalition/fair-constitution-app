@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" ला अधिकृत वाटप म्हणून सक्रिय करायचे का?",
   "districts.confirm_delete_drawn": "आखलेला मतदारसंघ {name} हटवायचा का? त्याचे क्षेत्रफळ उर्वरित भागात परत जाईल.",
   "districts.confirm_disband": "विघटन निश्चित करा",
-  "districts.confirm_undo": "{label} रद्द करायचे का? यामुळे {n} मतदारसंघ{plural} हटवले जातील.",
   "districts.constitutional_contiguity": "संविधानिक सलगता",
   "districts.constitutional_flags": "संविधानिक फ्लॅग्स",
   "districts.contig_no": "✗ असलग",

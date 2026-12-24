@@ -220,7 +220,7 @@ const videoIsDefault = computed(() =>
                 <span v-if="nextOf(primaryFlow)" class="ld-flow-adj">{{ t('c_learn.ui.after_this', { step: flowText(nextOf(primaryFlow)) }) }}</span>
             </div>
             <details v-if="moreFlows.length" class="ld-flow-more">
-                <summary>{{ moreFlows.length === 1 ? t('c_learn.ui.also_part_one', { count: moreFlows.length }) : t('c_learn.ui.also_part_many', { count: moreFlows.length }) }}</summary>
+                <summary>{{ t('c_learn.ui.also_part_n', { count: moreFlows.length }, moreFlows.length) }}</summary>
                 <div v-for="f in moreFlows" :key="f.wf" class="ld-flow-row">
                     <span class="ld-flow-name">{{ flowText(f.wfName) }} <span class="ld-flow-fam">· {{ flowText(f.familyLabel) }}</span></span>
                     <span class="ld-flow-pos">{{ t('c_learn.ui.step_of', { step: stepLabel(f), total: f.total }) }}</span>

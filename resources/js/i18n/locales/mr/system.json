@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "अवैध ट्रान्झिशन प्री-कमिटपूर्वी नाकारले जातात; पूर्ण छेडछाड-प्रमाणित इतिहास · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "नवीनतम नोंदी",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "नवीनतम प्रथम · UTC म्हणून साठवलेले, UTC म्हणून दर्शवलेले.",
-  "system_auditchain.page_of_entr": "पृष्ठ {current_page} पैकी {last_page} · {total} नोंदी{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "हेडच्या तुलनेत सर्व {count} लिंक हॅशची पुनर्गणना करते.",
   "system_auditchain.rejections_are_appended_too": "नकारा देखील जोडले जातात",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "चेन रिकामी आहे — अद्याप कोणतीही फायलिंग्स नाहीत.",

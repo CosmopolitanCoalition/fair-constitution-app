@@ -247,7 +247,6 @@
   "districts.confirm_activate": "「{name}」を公式の配分として有効にしますか？",
   "districts.confirm_delete_drawn": "画定済みの選挙区 {name} を削除しますか？その面積は剰余分に戻ります。",
   "districts.confirm_disband": "解散を確認",
-  "districts.confirm_undo": "{label} を取り消しますか？これにより {n} 個の選挙区{plural} が削除されます。",
   "districts.constitutional_contiguity": "憲法上の連続性",
   "districts.constitutional_flags": "憲法上のフラグ",
   "districts.contig_no": "✗ 非連続",

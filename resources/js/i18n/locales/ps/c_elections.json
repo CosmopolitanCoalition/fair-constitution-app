@@ -180,7 +180,6 @@
   "countback.prop_recheck": "د څوکۍ له ډکېدو وروسته د کمېټې تناسب بیا چک شول · WF-LEG-13",
   "countback.rerun_cite": "د پخوانیو رایو بیا چلول د خالي شوي غړي په لیرې کولو سره · Art. II §5 · نړیوال — پرته له ډلې فلټر کولو · STV د ډروپ کوټې سره — سخت شوی",
   "countback.rerun_source_body": "سیسټم خالي شوی غړی لیرې کوي او د رای ورکوونکو د راتلونکو ترجیحاتو له لارې شمېرنه جاري ساتي. بیا چلول نړیوال دي — هرې پخوانۍ رایې حساب کیږي، او په هیڅ ځای کې د ډلې فلټر کول نشته.",
-  "countback.rerun_source_lead": "بیا چلولو سرچینه: پخوانۍ {label} — {total} معتبرې رایې، {seats} {seatWord}، ډروپ کوټه",
   "countback.rerun_title": "بیا چلول",
   "countback.resigned": "استعفا کړې",
   "countback.running": "بیا شمېرنه جاري ده",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "ځانګړې ټاکنې تنظیم کړئ",
   "countback.scheduling": "تنظیم کیږي…",
   "countback.scheduling_gated": "تنظیم یوازې هغه وخت کیږي که بیا شمېرنه رایې ختمې کړي.",
-  "countback.seat_one": "څوکۍ",
-  "countback.seat_other": "څوکۍ",
   "countback.special_date_hint": "د دې خالي څوکۍ موده: له {opens} څخه تر {closes} پورې (تر ټولو وروستۍ پیل {latest} — د {days} ورځنه ترتیب شوې موده باید په دې کې ځای ومومي). سیسټم له مودې بهر نیټې ردوي.",
   "countback.special_date_label": "د ځانګړې ټاکنې نیټه (ترتیب شوې موده پیل کیږي)",
   "countback.special_scheduled": "ځانګړې ټاکنې تنظیم شوې — ترتیب شوې موده په {when} پیل کیږي (وضعیت: {status}). لاندې ترتیب په مودې کې نیټې دقیقوي.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "د ترتیب شوي کړکۍ موده ختمه شوې او د ساتل شوی د شمېرنې انجن هرې د رایې پاڼې بیا څېڅي. دا پاڼه به تر هغه ریفرش شي چې سابقه ثبت شي.",
   "results.tab_running_title": "شمېرنه — سمدستي شمېرنه روانه ده.",
   "results.title": "پایلې — {race}",
-  "results.write_in_note_one": "{names} د لیکلې رایې په توګه ثبت شو او په ورته ډول شمار شو — د انتقال بهیر لکه نورو رایو一样 روان دی.",
-  "results.write_in_note_other": "{names} د لیکلې رایو په توګه ثبت شول او په ورته ډول شمار شول — د انتقال بهیر لکه نورو رایو一样 روان دی.",
   "results.write_in_tag": "لیکلې رایې"
 }

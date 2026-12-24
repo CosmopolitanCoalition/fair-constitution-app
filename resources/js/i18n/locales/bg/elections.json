@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Обратното преброяване определя заместник. Изборната комисия удостоверява, победителят заема мястото си с клетва (F-LEG-001) и се проверява пропорционалността в комисиите.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Вакантни места, запълнени чрез обратно преброяване на предишни бюлетини · Art. II §5 · механизъм за обратно преброяване — защитен",
   "elections_vacancycountback.vacancy_declaration": "Декларация за вакантно място {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Автомат за състояние на вакантно място",
-  "elections_vacancycountback.winner_found": "Намерен победител{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Автомат за състояние на вакантно място"
 }

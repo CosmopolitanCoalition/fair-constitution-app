@@ -132,7 +132,7 @@ class SpokenWatches
         }
         $lines = array_map(fn ($w) => $this->watches->describe($w, $tz), $all);
 
-        return (count($all) === 1 ? __('You have one watch.').' ' : __('You have :count watches.', ['count' => count($all)]).' ').implode(' ', $lines);
+        return trans_choice('{1} You have one watch.|[2,*] You have :count watches.', count($all), ['count' => count($all)]).' '.implode(' ', $lines);
     }
 
     /** "cancel that watch": the watch the person made or heard last, else the newest one. */

@@ -180,7 +180,6 @@
   "countback.prop_recheck": "פרופורציונליות בוועדה נבדקה שוב לאחר ההושבה · WF-LEG-13",
   "countback.rerun_cite": "הרצה חוזרת של פתקי הצבעה קודמים ללא החבר שפינה את מושבו · Art. II §5 · אוניברסלי — ללא סינון סיעות · STV עם מכסת דרופ — מוקשח",
   "countback.rerun_source_body": "המנוע מסיר את החבר שפינה את מושבו וממשיך בספירה מההעדפות הבאות של הבוחרים. ההרצה החוזרת היא אוניברסלית — כל פתק הצבעה קודם נספר, ללא סינון סיעות בשום שלב בתהליך.",
-  "countback.rerun_source_lead": "מקור ההרצה החוזרת: ה-{label} הקודם — {total} פתקי הצבעה תקפים, {seats} {seatWord}, מכסת דרופ",
   "countback.rerun_title": "ההרצה החוזרת",
   "countback.resigned": "התפטר",
   "countback.running": "ספירה חוזרת רצה",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "קביעת מועד לבחירות מיוחדות",
   "countback.scheduling": "קובע מועד...",
   "countback.scheduling_gated": "קביעת מועד תתאפשר רק אם הספירה החוזרת נגמרת.",
-  "countback.seat_one": "מושב",
-  "countback.seat_other": "מושבים",
   "countback.special_date_hint": "חלון זמן למושב פנוי זה: {opens} עד {closes} (תחילה מאוחרת ביותר {latest} — החלון המדורג של {days} ימים חייב להיכנס לתוכו). המנוע דוחה תאריכים מחוץ לחלון.",
   "countback.special_date_label": "תאריך בחירות מיוחדות (פתיחת חלון מדורג)",
   "countback.special_scheduled": "בחירות מיוחדות נקבעו — החלון המדורג נפתח ב-{when} (סטטוס: {status}). הסדר להלן מדייק את התאריכים בתוך החלון.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "חלון הדירוג נסגר ומנוע הספירה המוגן מריץ שוב כל פתק הצבעה. דף זה יתרענן עד שהרשומה תתקבל.",
   "results.tab_running_title": "ספירה — ספירה מיידית בעיצומה.",
   "results.title": "תוצאות — {race}",
-  "results.write_in_note_one": "{names} הוזן כמועמד כתיבה ונספר באופן זהה — ההעברות ממשיכות לזרום כמו כל מועמד אחר.",
-  "results.write_in_note_other": "{names} הוזנו כמועמדי כתיבה ונספרו באופן זהה — ההעברות ממשיכות לזרום כמו כל מועמד אחר.",
   "results.write_in_tag": "מועמד כתיבה"
 }

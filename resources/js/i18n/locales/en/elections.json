@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "The countback yields a replacement. The election board certifies, the winner is seated by oath (F-LEG-001), and committee proportionality is re-checked.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vacancies filled by countback of prior ballots · Art. II §5 · countback engine, hardened",
   "elections_vacancycountback.vacancy_declaration": "Vacancy declaration {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Vacancy state machine",
-  "elections_vacancycountback.winner_found": "Winner found{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Vacancy state machine"
 }

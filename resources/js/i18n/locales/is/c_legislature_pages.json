@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Virkja \"{name}\" sem opinbera úthlutningu?",
   "districts.confirm_delete_drawn": "Eyða teiknuðu kjördæmi {name}? Svæðið snýr aftur í leifirnar.",
   "districts.confirm_disband": "Staðfesta upplösn",
-  "districts.confirm_undo": "Ábakka {label}? Þetta eyðir {n} kjördæmi{plural}.",
   "districts.constitutional_contiguity": "Stjórnarskrárleg samfella",
   "districts.constitutional_flags": "Stjórnarskrárleggir",
   "districts.contig_no": "✗ Ekki samfelld",

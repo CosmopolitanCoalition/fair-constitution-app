@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Hlutföll í nefndum endurskoðuð eftir setningu · WF-LEG-13",
   "countback.rerun_cite": "Endurkeyrsla fyrri atkvæðaseðla þar sem sá member sem fór er fjarlægður · Art. II §5 · almennt — engin sifting eftir hlutfastefnum · STV með Droop-kvóta — hert",
   "countback.rerun_source_body": "Kerfið strekur yfir member sem fór og heldur talningu frá næstu kostum kjósandans. Endurkeyrsla er almenn — allir fyrri atkvæðaseðlar telja, án siftingar eftir hlutfastefnum hvar sem er í ferlinu.",
-  "countback.rerun_source_lead": "Upruni endurkeyrslu: fyrri {label} — {total} gildir atkvæðaseðlar, {seats} {seatWord}, Droop-kvóti",
   "countback.rerun_title": "Endurkeyrsla",
   "countback.resigned": "lét af störfum",
   "countback.running": "Afturtalning í gangi",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Áætla sérstakar kosningar",
   "countback.scheduling": "Áætlaning...",
   "countback.scheduling_gated": "Áætlaning opnar aðeins ef afturtalning tæmist.",
-  "countback.seat_one": "sæti",
-  "countback.seat_other": "sæti",
   "countback.special_date_hint": "Gluggi fyrir þetta auitsæti: {opens} til {closes} (síðasta byrjun {latest} — {days}-daga raðað gluggi verður að passa inn). Kerfið hafnar dagsetningum utan gluggans.",
   "countback.special_date_label": "Dagsetning sérstakra kosninga (raðaður gluggi opnar)",
   "countback.special_scheduled": "Sérstakar kosningar áætlaðar — raðaður gluggi opnar {when} (staða: {status}). Röðin hér að neðan nákvæmar dagsetningar innan gluggans.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Röðunarfresturinn er liðinn og vernduð tölvuvélin er að telja alla atkvæðaseðla aftur. Þessi síða sjálfvirkar sig þar til skráin er tilbúin.",
   "results.tab_running_title": "Tölun — talsinn er í gangi.",
   "results.title": "Niðurstöður — {race}",
-  "results.write_in_note_one": "{names} skráð sem beinn frambjóðandi og teldi eins — flytingar halda áfram eins og aðra.",
-  "results.write_in_note_other": "{names} skráðir sem beinir frambjóðendur og teldir eins — flytingar halda áfram eins og aðra.",
   "results.write_in_tag": "beinn frambjóðandi"
 }

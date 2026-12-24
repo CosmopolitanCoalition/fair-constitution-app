@@ -115,8 +115,6 @@
   "ui.about_fallback": "Rychlý průvodce touto obrazovkou.",
   "ui.after_this": "→ poté následuje: {step}",
   "ui.all_tracks": "Všechny cesty",
-  "ui.also_part_many": "K dispozici také v rámci jiných procesů {count}",
-  "ui.also_part_one": "K dispozici také v rámci jiného procesu {count}",
   "ui.back_to_learn": "Naučit se",
   "ui.before_this": "← předtím následovalo: {step}",
   "ui.check_heading": "Prověřte si znalosti",

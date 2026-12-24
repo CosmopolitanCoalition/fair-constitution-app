@@ -838,10 +838,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "setup_step2_mapdata.open_data_flag_review_repair_in_the_jurisd": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "setup_step2_mapdata.pause_on_first_exception_when_any_country_": {
     "status": "machine",
     "reason": "suspiciously short — source content likely dropped",
@@ -936,10 +932,6 @@
     "reason": "sentence count fell 2 -> 1",
     "provider": "ollama"
   },
-  "setup_step3_districts.adm_cascade_depth": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "setup_step3_districts.and_more": {
     "status": "machine",
     "provider": "ollama"
@@ -1024,10 +1016,6 @@
     "provider": "ollama"
   },
   "setup_step3_districts.retry_all_review_items": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "setup_step3_districts.review": {
     "status": "machine",
     "provider": "ollama"
   },

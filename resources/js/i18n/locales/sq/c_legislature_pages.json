@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktivizo \"{name}\" si ndarjen zyrtare të vendeve?",
   "districts.confirm_delete_drawn": "Fshi zonën e vizatuar {name}? Sipërfaqja e saj kthehet te mbetja.",
   "districts.confirm_disband": "Konfirmo shpërbërjen",
-  "districts.confirm_undo": "Anulo {label}? Kjo fshin {n} zonë{plural}.",
   "districts.constitutional_contiguity": "Ngjitshmëria Kushtetutare",
   "districts.constitutional_flags": "Flamujt Kushtetutarë",
   "districts.contig_no": "✗ Jo-ngjitshme",

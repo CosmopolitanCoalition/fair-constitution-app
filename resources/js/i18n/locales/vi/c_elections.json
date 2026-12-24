@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Tỷ lệ ủy ban đã được kiểm tra lại sau khi nhậm chức · WF-LEG-13",
   "countback.rerun_cite": "Chạy lại các lá phiếu trước đó sau khi loại bỏ thành viên bị trống ghế · Art. II §5 · phổ quát — không lọc phe phái · STV với hạn ngạch Droop — cố định",
   "countback.rerun_source_body": "Hệ thống loại bỏ thành viên bị trống ghế và tiếp tục kiểm phiếu từ các ưu tiên tiếp theo của cử tri. Việc chạy lại là phổ quát — mọi lá phiếu trước đó đều được tính, không có lọc phe phái trong quy trình.",
-  "countback.rerun_source_lead": "Nguồn chạy lại: {label} trước đó — {total} lá phiếu hợp lệ, {seats} {seatWord}, hạn ngạch Droop",
   "countback.rerun_title": "Việc chạy lại",
   "countback.resigned": "đã từ chức",
   "countback.running": "Đang kiểm phiếu lại",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Lên lịch bầu cử đặc biệt",
   "countback.scheduling": "Đang lên lịch…",
   "countback.scheduling_gated": "Việc lên lịch chỉ mở nếu việc kiểm phiếu lại hết lá phiếu.",
-  "countback.seat_one": "ghế",
-  "countback.seat_other": "các ghế",
   "countback.special_date_hint": "Thời hạn cho ghế trống này: {opens} đến {closes} (bắt đầu muộn nhất {latest} — thời hạn xếp hạng {days} ngày phải nằm trong khoảng này). Hệ thống sẽ từ chối các ngày nằm ngoài thời hạn.",
   "countback.special_date_label": "Ngày bầu cử đặc biệt (mở thời hạn xếp hạng)",
   "countback.special_scheduled": "Đã lên lịch bầu cử đặc biệt — thời hạn xếp hạng mở vào {when} (trạng thái: {status}). Thứ tự bên dưới chi tiết các ngày trong thời hạn.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Thời hạn xếp hạng đã đóng và công cụ kiểm phiếu bảo mật đang chạy lại mọi lá phiếu. Trang này sẽ tự làm mới cho đến khi hồ sơ được ghi nhận.",
   "results.tab_running_title": "Đang tổng hợp — đang tiến hành kiểm phiếu tức thời.",
   "results.title": "Kết quả — {race}",
-  "results.write_in_note_one": "{names} được nhập dưới dạng viết tay và được tổng hợp tương tự — các lượt chuyển phiếu tiếp tục diễn ra như bình thường.",
-  "results.write_in_note_other": "{names} được nhập dưới dạng viết tay và được tổng hợp tương tự — các lượt chuyển phiếu tiếp tục diễn ra như bình thường.",
   "results.write_in_tag": "viết tay"
 }

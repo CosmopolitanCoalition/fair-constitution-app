@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "иначе архивирано",
   "else_certified_c2735a3c": "иначе заверено",
   "else_failed_5cab959c": "иначе неуспешно",
-  "else_proceeds_8da2ed76": "иначе → продължава",
   "emergency_powers_judicial_review_0ed7af58": "Съдебен преглед на извънредните правомощия",
   "emergency_powers_lifecycle_504dddf3": "Жизнен цикъл на извънредните правомощия",
   "emergency_powers_review_initiated_ee0c0ca9": "Иницииран е преглед на извънредните правомощия",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ПЪТ А — законодателният орган променя/премахва в определения срок",
   "path_a_modify_remove_offending_law_withi_7201664a": "ПЪТ А: промяна/премахване на спорния закон в определения срок",
   "path_b_supermajority_override_within_vet_40015fd2": "ПЪТ Б: преодоляване на ветото с квалифицирано мнозинство в срока за вето",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ПЪТ Б — преодоляване на ветото с квалифицирано мнозинство в срока за вето",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ПЪТ В: нито едно от двете не се случва до края на срока → съдебната власт прилага съдебна поправка директно",
   "path_c_window_closes_without_action_6683a8eb": "ПЪТ В — срокът изтича без действие",
   "peer_discovery_border_settlement_a223500b": "Откриване на партньори и гранично споразумение",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Целият законодателен орган гласува за председател + заместник(и) за всяка комисия",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "победител → R-10 заема мястото, политически неутрален, гласува само при равенство",
   "winners_accept_seats_oath_4b311537": "Победителите поемат местата / клетва",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "изтеглено → премахнато от пула/бюлетина",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Местата в управителния съвет, избрани от работниците, се добавят по равномерна скала до постигане на паритет; стартира съвместни избори за председател при промяна в състава",
   "worker_elected_seats_via_stv_2c01733e": "Места, избрани от работниците чрез STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Броят на работниците надвишава минимума (100) / точки за интерполация / максимум за паритет (2000)"

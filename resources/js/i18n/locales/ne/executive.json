@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "कार्यकाल समाप्त",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "एक प्रत्यायोजित समितिमा आफ्नै कार्यकाल हुँदैन: प्रत्येक सदस्यको कार्यकाल उनीहरूको विधायी सिटको कार्यकाल नै हुन्छ (ESM-16)। कार्यालयले आफूलाई प्रत्यायोजित गर्ने सदनभन्दा बढी समय अस्तित्वमा रहँदैन।",
   "executive_home.act_fixed_committee_size": "निर्णय-निश्चित समिति आकार",
-  "executive_home.all_department": "सबै {total} विभाग{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "निर्वाचित कार्यपालिका विधायी निर्वाचनसँगै चल्छ — दुवै निर्वाचनको समय एकै हुन्छ, र कुनै पनिलाई छोड्न वा ढिलाइ गर्न सकिँदैन।",
   "executive_home.chamber_record": "सदन अभिलेख →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "सदनको विशेष बहुमतले मात्र रूपान्तरण स्वीकृत",

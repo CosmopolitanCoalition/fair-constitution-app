@@ -101,7 +101,7 @@
   "messages.new_message": "New message",
   "messages.conversations": "Conversations",
   "messages.just_you": "Just you",
-  "messages.people": "{count} people",
+  "messages.people_n": "{count} person | {count} people",
   "messages.you_own": "you own this",
   "messages.member": "member",
   "messages.no_messages": "No messages yet",

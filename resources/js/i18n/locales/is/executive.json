@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "Tímabil lýkur",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "Umvíkkð nefnd hefur ekki eigin tímabil: tímabil hvers meðlems ER tímabil sætis hans í löggjafarþinginu (ESM-16). Embættið lifir aldrei lengur en fundarsalurinn sem úvíkkaði það.",
   "executive_home.act_fixed_committee_size": "með ályktun fastsett stærð nefndar",
-  "executive_home.all_department": "Öll {total} ráðuneyti{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "Kjörinn framkvæmdamaður starfar samhliða kosningum löggjafarþings — báðar kosningar fylgja sama tímaúr og engin má vera sleppt eða fjarrað.",
   "executive_home.chamber_record": "skrá fundarsals →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Umbreyting samþykkt með einum auknum meirihluta fundarsals",

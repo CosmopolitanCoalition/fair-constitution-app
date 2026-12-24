@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "si no, archivado",
   "else_certified_c2735a3c": "si no, certificado",
   "else_failed_5cab959c": "si no, fallido",
-  "else_proceeds_8da2ed76": "de lo contrario → procede",
   "emergency_powers_judicial_review_0ed7af58": "Revisión judicial de los poderes de emergencia",
   "emergency_powers_lifecycle_504dddf3": "Ciclo de vida de los poderes de emergencia",
   "emergency_powers_review_initiated_ee0c0ca9": "Revisión de los poderes de emergencia iniciada",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "VÍA A: la asamblea legislativa modifica o elimina dentro del plazo",
   "path_a_modify_remove_offending_law_withi_7201664a": "VÍA A: modificar o eliminar la ley infractora dentro del plazo",
   "path_b_supermajority_override_within_vet_40015fd2": "VÍA B: anulación del veto por mayoría cualificada dentro del plazo de veto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "RUTA B — anulación del veto por supermayoría dentro del plazo de veto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "VÍA C: no ocurre ninguna de las dos al cerrarse el plazo → el Poder judicial aplica directamente su medida correctiva",
   "path_c_window_closes_without_action_6683a8eb": "VÍA C: el plazo se cierra sin actuación",
   "peer_discovery_border_settlement_a223500b": "Descubrimiento de nodos pares y acuerdo de fronteras",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "La asamblea legislativa en pleno vota el presidente y los suplentes de cada comité",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "ganador → R-10 ocupa su escaño, políticamente neutral, solo vota en caso de empate",
   "winners_accept_seats_oath_4b311537": "Los ganadores aceptan los escaños / juramento",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "retirado → eliminado del grupo/voto",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Se añaden escaños de la junta directiva elegidos por los trabajadores en escala uniforme hasta la paridad; la elección conjunta del presidente se activa al cambiar la composición",
   "worker_elected_seats_via_stv_2c01733e": "Escaños elegidos por los trabajadores mediante voto único transferible",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "El número de trabajadores cruza el mínimo (100), los puntos de interpolación o el máximo de paridad (2000)"

@@ -267,9 +267,7 @@ class MyRecordController extends Controller
 
         $seatLabel = null;
         if ($seats !== null) {
-            $seatLabel = $seats === 1
-                ? __(':count seat', ['count' => $seats])
-                : __(':count seats', ['count' => $seats]);
+            $seatLabel = trans_choice('{1} :count seat|[0,*] :count seats', (int) $seats, ['count' => $seats]);
         }
 
         $parts = array_filter([

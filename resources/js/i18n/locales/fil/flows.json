@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "kung hindi ay i-archive",
   "else_certified_c2735a3c": "kung hindi ay sertipikado",
   "else_failed_5cab959c": "kung hindi ay bigo",
-  "else_proceeds_8da2ed76": "kung hindi → magpatuloy",
   "emergency_powers_judicial_review_0ed7af58": "Hudisyal na Rebisyon ng Kapangyarihang Pang-emerhensiya",
   "emergency_powers_lifecycle_504dddf3": "Lifecycle ng Kapangyarihang Pang-emerhensiya",
   "emergency_powers_review_initiated_ee0c0ca9": "Sinimulan ang rebisyon ng kapangyarihang pang-emerhensiya",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "LANDAS A — binabago/tinatanggal ng lehislatura sa loob ng takdang panahon",
   "path_a_modify_remove_offending_law_withi_7201664a": "LANDAS A: baguhin/tanggalin ang mapaminsalang batas sa loob ng takdang panahon",
   "path_b_supermajority_override_within_vet_40015fd2": "LANDAS B: pagpawalang-bisa ng beto ng supermayorya sa loob ng panahon ng beto",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "LANDAS B — pagpawalang-bisa ng beto ng supermayorya sa loob ng panahon ng beto",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "LANDAS C: walang nangyari hanggang magsara ang panahon → direktang ilalapat ng hudikatura ang remedyo nito",
   "path_c_window_closes_without_action_6683a8eb": "LANDAS C — nagsara ang panahon nang walang aksyon",
   "peer_discovery_border_settlement_a223500b": "Peer Discovery & Kasunduan sa Hangganan",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Ang buong lehislatura ay boboto ng tagapangulo + alternate(s) bawat komite",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "nanalo → ang R-10 ay mauupo, neutral sa politika, boboto lamang kapag may tie",
   "winners_accept_seats_oath_4b311537": "Tinatanggap ng mga nanalo ang mga puwesto / panunumpa",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "binawi → tinanggal sa pool/balota",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Ang mga puwesto sa lupon na inihalal ng manggagawa ay idinagdag sa unipormeng scale para sa parity; ang magkasamang halalan ng tagapangulo ay magsisimula kapag nagbago ang komposisyon",
   "worker_elected_seats_via_stv_2c01733e": "Mga puwestong inihalal ng manggagawa sa pamamagitan ng STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Ang bilang ng manggagawa ay lumampas sa minimum (100) / interpolation points / parity max (2000)"

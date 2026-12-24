@@ -1019,10 +1019,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "districts.confirm_undo": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "districts.confirm_undo_n": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

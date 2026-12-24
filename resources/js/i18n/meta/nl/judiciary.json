@@ -609,10 +609,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "judiciary_home.judge_on_the_bench": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "judiciary_home.judicial_nomination_consent_vote_one_per_n": {
     "status": "machine",
     "provider": "ollama"
@@ -694,10 +690,6 @@
     "provider": "ollama"
   },
   "judiciary_home.the_supermajority_that_chartered_the_court": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "judiciary_home.this_court_s_seat_were_nominated_by_equal_": {
     "status": "machine",
     "provider": "ollama"
   },

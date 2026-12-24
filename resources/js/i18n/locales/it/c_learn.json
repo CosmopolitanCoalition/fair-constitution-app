@@ -115,8 +115,6 @@
   "ui.about_fallback": "Una guida rapida a questa schermata.",
   "ui.after_this": "→ dopo questo: {step}",
   "ui.all_tracks": "Tutti i percorsi",
-  "ui.also_part_many": "Anche parte di altri processi {count}",
-  "ui.also_part_one": "Anche parte di un altro processo {count}",
   "ui.back_to_learn": "Scopri",
   "ui.before_this": "← prima di questo: {step}",
   "ui.check_heading": "Verifica la tua comprensione",

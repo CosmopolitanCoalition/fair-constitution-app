@@ -1,8 +1,6 @@
 {
   "about_after": "commando-prints, dezelfde rol- en kanaalstatus waar het bestuur op acteert, en dezelfde drie toestemmingsmeters die elke toekenning en upgrade van bevoegdheden regelen. Autoriteit betekent hier altijd een feit over een plek — welke node de hoofdkopie van een rechtsgebied bevat — nooit een rang van een node.",
   "about_before": "Deze console is het leesoppervlak over de mesh-services van de node — dezelfde poorten als de",
-  "active_operator_many": "actieve operators in het bestuur.",
-  "active_operator_one": "actieve operator in het bestuur.",
   "advanced": "Geavanceerd",
   "applies_now": "Nu toepassen",
   "capability_summary": "Status bevoegdheid",
@@ -11,9 +9,7 @@
   "channels_heading": "De negen bevoegdheidskanalen",
   "cli_gloss": "Alles op deze console is ook een commando. Dit zijn de werkwoorden van het operator-vlak die de console omhult.",
   "cli_heading": "CLI-hints",
-  "coaffected_peer_many": "mede-betrokken peers moeten toestemmen (unanimiteit).",
   "coaffected_peer_none": "Geen mede-betrokken peers — Meter C wordt automatisch goedgekeurd.",
-  "coaffected_peer_one": "mede-betrokken peer moet toestemmen (unanimiteit).",
   "col.channel": "Kanaal",
   "col.consent": "Toestemming",
   "col.state": "Status",

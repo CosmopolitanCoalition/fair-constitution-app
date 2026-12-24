@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "修復はまだ適用されていません。",
   "geodata_geodataflagqueue.prune": "削除…",
   "geodata_geodataflagqueue.repairs_log": "修復ログ",
-  "geodata_geodataflagqueue.scan_running": "スキャン実行中{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} 個の {statusFilter} フラグのうち、最も深刻な {length} 個を表示しています。カテゴリでフィルタリングするか、キューを処理して更新してください。",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "このフラグをそのまま承認します。条件はデータに保持され、レビュー済みで許容可能として記録されます。行の変更はありません。",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "カスケード — その下のサブツリー全体も削除します。これを行わない場合、有効な子要素を持つ行の削除は拒否されます。",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "推奨される親",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "有効な子要素の合計。直系の子要素の人口を合算します。",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} 生き残りが統合され削除されました",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "確認のためスラッグを入力してください{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "なぜこの修復が必要か？",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop ラスタ合計。国の人口ラスタ（ISO全体の合計）を合算します。"
 }

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "anders gearchiveerd",
   "else_certified_c2735a3c": "anders gecertificeerd",
   "else_failed_5cab959c": "anders mislukt",
-  "else_proceeds_8da2ed76": "anders → gaat verder",
   "emergency_powers_judicial_review_0ed7af58": "Rechterlijke toetsing noodbevoegdheden",
   "emergency_powers_lifecycle_504dddf3": "Levenscyclus noodbevoegdheden",
   "emergency_powers_review_initiated_ee0c0ca9": "Toetsing noodbevoegdheden gestart",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "PAD A — wetgevende vergadering wijzigt/verwijdert binnen termijn",
   "path_a_modify_remove_offending_law_withi_7201664a": "PAD A: overtredende wet wijzigen/verwijderen binnen termijn",
   "path_b_supermajority_override_within_vet_40015fd2": "PAD B: overstemming van het veto door gekwalificeerde meerderheid binnen vetotermijn",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "PAD B — overstemming van het veto door gekwalificeerde meerderheid binnen vetotermijn",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "PAD C: geen van beide gebeurt voor sluiting termijn → rechterlijke macht past rechtsmiddel direct toe",
   "path_c_window_closes_without_action_6683a8eb": "PAD C — termijn sluit zonder actie",
   "peer_discovery_border_settlement_a223500b": "Peer Discovery & grensregeling",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Gehele wetgevende vergadering stemt over voorzitter + plaatsvervanger(s) per commissie",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "winnaar → R-10 geïnstalleerd, politiek neutraal, stemt alleen bij gelijkspel",
   "winners_accept_seats_oath_4b311537": "Winnaars accepteren zetels / eed",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "ingetrokken → verwijderd uit pool/stembiljet",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Door werknemers gekozen bestuurszetels toegevoegd op uniforme schaal tot pariteit; gezamenlijke verkiezing voorzitter geactiveerd bij wijziging samenstelling",
   "worker_elected_seats_via_stv_2c01733e": "Door werknemers gekozen zetels via STV",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Aantal werknemers overschrijdt minimum (100) / interpolatiepunten / pariteitsmaximum (2000)"

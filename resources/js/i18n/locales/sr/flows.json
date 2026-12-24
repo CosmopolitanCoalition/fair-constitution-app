@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "иначе архивирано",
   "else_certified_c2735a3c": "иначе потврђено",
   "else_failed_5cab959c": "иначе неуспешно",
-  "else_proceeds_8da2ed76": "иначе → наставља",
   "emergency_powers_judicial_review_0ed7af58": "Судски преглед ванредних овлашћења",
   "emergency_powers_lifecycle_504dddf3": "Животни циклус ванредних овлашћења",
   "emergency_powers_review_initiated_ee0c0ca9": "Покренут преглед ванредних овлашћења",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "ПУТ А — законодавно тело модификује/уклања у року",
   "path_a_modify_remove_offending_law_withi_7201664a": "ПУТ А: модификујте/уклоните спорни закон у року",
   "path_b_supermajority_override_within_vet_40015fd2": "ПУТ Б: надгласавање вета квалификованом већином у року за вето",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "ПУТ Б — надгласавање вета квалификованом већином у року за вето",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "ПУТ Ц: ништа од тога се не деси до затварања рока → судска власт директно примењује судску исправку",
   "path_c_window_closes_without_action_6683a8eb": "ПУТ Ц — рок се затвара без поступка",
   "peer_discovery_border_settlement_a223500b": "Проналажење равних и гранични споразум",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Цело законодавно тело гласа за председавајућег + заменике по одбору",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "победник → R-10 се поставља на место, политички неутралан, гласа само при изједначености",
   "winners_accept_seats_oath_4b311537": "Победници прихватају места / полажу заклетву",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "повучено → уклоњено из пула/гласачког листића",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Места у управном одбору која бирају радници додају се по јединственој скали до паритета; избори за заједничког председавајућег покрећу се при промени састава",
   "worker_elected_seats_via_stv_2c01733e": "Места која бирају радници путем STV-а",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Број радника прелази минимум (100) / интерполационе тачке / максимум паритета (2000)"

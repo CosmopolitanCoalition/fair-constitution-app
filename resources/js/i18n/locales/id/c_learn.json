@@ -115,8 +115,6 @@
   "ui.about_fallback": "Panduan singkat untuk layar ini.",
   "ui.after_this": "→ setelah ini: {step}",
   "ui.all_tracks": "Semua jalur",
-  "ui.also_part_many": "Juga bagian dari proses {count} lainnya",
-  "ui.also_part_one": "Juga bagian dari proses {count} lainnya",
   "ui.back_to_learn": "Pelajari",
   "ui.before_this": "← sebelum ini: {step}",
   "ui.check_heading": "Uji pemahaman Anda",

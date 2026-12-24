@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\" aktibatzea banaketaren modu ofizial gisa?",
   "districts.confirm_delete_drawn": "Marraztutako {name} barrutua ezabatu? Bere azaldua hondakinak itzuliko dira.",
   "districts.confirm_disband": "Txismatzea konfirmatu",
-  "districts.confirm_undo": "{label} undo egin? Honek {n} barrutu{plural} ezabatuko ditu.",
   "districts.constitutional_contiguity": "Konstituzional kontiguitatea",
   "districts.constitutional_flags": "Konstituzional bandera",
   "districts.contig_no": "✗ Ez kontig",

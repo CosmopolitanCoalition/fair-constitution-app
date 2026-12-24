@@ -151,7 +151,6 @@
   "executive_departments.term_ends": "A tisztség ideje lejárt",
   "executive_home.a_delegated_committee_carries_no_term_of_i": "A delegált bizottságnak nincs saját tisztségidője: minden tag tisztségidője a törvényhozási mandátumának ideje (ESM-16). A tisztség soha nem éli túl azt a kamarát, amely delegálta.",
   "executive_home.act_fixed_committee_size": "határozattal rögzített bizottságméret",
-  "executive_home.all_department": "Minden {total} részleg{departmentsSummary} →",
   "executive_home.an_elected_executive_runs_in_lockstep_with": "A választott végrehajtó a törvényhozási választással szinkronban működik — a két választás egyetlen órat követi, és egyiket sem lehet kihagyni vagy késleltetni.",
   "executive_home.chamber_record": "kamara nyilvántartás →",
   "executive_home.conversion_adopted_on_the_chamber_supermaj": "Átállást kizárólag a kamara minősített többsége fogadta el",

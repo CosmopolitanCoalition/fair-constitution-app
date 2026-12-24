@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "No repairs applied yet.",
   "geodata_geodataflagqueue.prune": "Prune…",
   "geodata_geodataflagqueue.repairs_log": "Repairs log",
-  "geodata_geodataflagqueue.scan_running": "Scan running{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Showing the {length} most severe of {flagsTotal} {statusFilter} flags. Filter by category, or work the queue down and refresh.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Accept this flag as-is: the condition stays in the data, recorded as reviewed and acceptable. No rows change.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Cascade: also delete the whole subtree beneath it Without this, pruning a row that still has live children is refused.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Suggested parents",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Sum of live children Adds up the direct children's populations.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} survivor merged away",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Type the slug to confirm{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Why this repair?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop raster total Sums the country's population raster (whole-ISO total)."
 }

@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "מעברים לא תקינים נדחים לפני ביצוע (pre-commit); היסטוריה מלאה חסינת זיוף · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "רישומים אחרונים",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "החדשים תחילה · נשמר כ-UTC, מוצג כ-UTC.",
-  "system_auditchain.page_of_entr": "עמוד {current_page} מתוך {last_page} · {total} רישומ{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "מחשב מחדש את כל חתימות החוליות {count} אל מול הראש.",
   "system_auditchain.rejections_are_appended_too": "דחיות נרשמות גם הן כתוספת",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "השרשרת ריקה — אין עדיין הגשות.",

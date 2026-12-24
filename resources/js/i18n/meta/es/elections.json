@@ -1322,9 +1322,5 @@
   "elections_vacancycountback.vacancy_state_machine": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "elections_vacancycountback.winner_found": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   }
 }

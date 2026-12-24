@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "التحولات غير الصالحة تُرفض قبل الاعتماد؛ تاريخ كامل مضاد للتلاعب · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "أحدث المدخلات",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "الأحدث أولاً · مخزن بتوقيت UTC، معروض بتوقيت UTC.",
-  "system_auditchain.page_of_entr": "صفحة {current_page} من {last_page} · {total} مدخل{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "يعيد حساب جميع هاشات الروابط {count} مقابل الرأس.",
   "system_auditchain.rejections_are_appended_too": "عمليات الرفض تُضاف أيضاً",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "السلسلة فارغة — لا توجد ملفات بعد.",

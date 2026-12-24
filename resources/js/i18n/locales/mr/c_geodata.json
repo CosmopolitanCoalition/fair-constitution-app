@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "अद्याप कोणतीही दुरुस्ती लागू केलेली नाही.",
   "geodata_geodataflagqueue.prune": "छाटणी करा...",
   "geodata_geodataflagqueue.repairs_log": "दुरुस्ती लॉग",
-  "geodata_geodataflagqueue.scan_running": "स्कॅन सुरू आहे{scanStatus}...",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} पैकी {length} सर्वात गंभीर {statusFilter} फ्लॅग दिसत आहेत — श्रेणीनुसार फिल्टर करा, किंवा क्यू पूर्ण करून रिफ्रेश करा.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "हा फ्लॅग जसा आहे तसा स्वीकारा: अट डेटामध्येच राहील, ती पुनरावलोकन केलेली आणि स्वीकारार्ह म्हणून नोंदवली जाईल. कोणत्याही ओळी बदलणार नाहीत.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "कॅस्केड — त्याखालील संपूर्ण सबट्री देखील हटवा. याशिवाय, अजूनही सक्रिय मुले असलेल्या ओळीची छाटणी करण्यास नकार दिला जाईल.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "सुचवलेले पालक",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "सक्रिय मुलांची बेरीज थेट मुलांच्या लोकसंख्येची बेरीज करते.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} वाचलेला सदस्य विलीन झाला",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "पुष्टी करण्यासाठी स्लग टाइप करा{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "ही दुरुस्ती का?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop रास्टर एकूण देशाच्या लोकसंख्या रास्टरची (संपूर्ण-ISO एकूण) बेरीज करते."
 }

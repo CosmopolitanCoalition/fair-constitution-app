@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Обратный пересчёт определил замену. Избирательный комитет заверяет результат, победитель занимает место после принесения присяги (F-LEG-001), и пропорциональность комитетов проверяется заново.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Вакантные места заполнены обратным пересчётом предыдущих бюллетеней · Art. II §5 · механизм обратного пересчёта — защищённый",
   "elections_vacancycountback.vacancy_declaration": "Объявление о вакантном месте {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Автомат состояний вакантного места",
-  "elections_vacancycountback.winner_found": "Победитель найден{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Автомат состояний вакантного места"
 }

@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "無効な遷移はコミット前に拒否されます。完全な改ざん検知履歴 · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "最新のエントリ",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "新しい順 · UTCで保存され、UTCで表示されます。",
-  "system_auditchain.page_of_entr": "{current_page} ページ中 {last_page} ページ · {total} エント{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "すべての {count} リンクハッシュをヘッドに対して再計算します。",
   "system_auditchain.rejections_are_appended_too": "拒否された操作も追記されます",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "チェーンは空です — まだ申請はありません。",

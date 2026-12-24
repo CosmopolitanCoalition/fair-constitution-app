@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Невалидните преходи се отхвърлят преди потвърждение; пълна история с доказателство за намеса · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Последни записи",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Най-новите първи · съхранявани като UTC, показвани като UTC.",
-  "system_auditchain.page_of_entr": "Страница {current_page} от {last_page} · {total} зап{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Преизчислява всички хешове на връзките {count} спрямо главата.",
   "system_auditchain.rejections_are_appended_too": "Отказите също се добавят",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Веригата е празна — все още няма подадени документи.",

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Atzeranzko zenbaketari ordezko bat lortzen da. Hauteskunde-administrazio-kontseiluak ziurtatzen du, irabazlea eserlekuan sartzen da zinpearen bidez (F-LEG-001), eta batzordeen proportzionaltasuna berriz egiaztatzen da.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Hutsuneak aurreko boto-txartelen atzeranzko zenbaketaz betetuta · Art. II §5 · atzeranzko zenbaketa-motorra — sendotuta",
   "elections_vacancycountback.vacancy_declaration": "Hutsune deklarazioa {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Hutsuneen egoera-makina",
-  "elections_vacancycountback.winner_found": "Irabazlea aurkituta {rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Hutsuneen egoera-makina"
 }

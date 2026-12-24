@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proportionaliteit commissie opnieuw gecontroleerd na installatie · WF-LEG-13",
   "countback.rerun_cite": "Herhaling van vorige stembiljetten zonder het lid dat de zetel heeft verlaten · Art. II §5 · universeel — geen factiefiltering · STV met Droop-quorum — strikt",
   "countback.rerun_source_body": "De engine schrapt het lid dat de zetel heeft verlaten en vervolgt de telling vanaf de volgende voorkeuren van de kiezers. De herhaling is universeel — elk vorig stembiljet telt, zonder factiefiltering in de procedure.",
-  "countback.rerun_source_lead": "Bron herhaling: de vorige {label} — {total} geldige stembiljetten, {seats} {seatWord}, Droop-quorum",
   "countback.rerun_title": "De herhaling",
   "countback.resigned": "ontslagen",
   "countback.running": "Terugtelling loopt",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Speciale verkiezing plannen",
   "countback.scheduling": "Plannen…",
   "countback.scheduling_gated": "Plannen is alleen mogelijk als de terugtelling uitput.",
-  "countback.seat_one": "zetel",
-  "countback.seat_other": "zetels",
   "countback.special_date_hint": "Venster voor deze vacature: {opens} tot {closes} (laatste start {latest} — het {days}-daagse gerangschikte venster moet hierbinnen passen). De engine weigert datums buiten het venster.",
   "countback.special_date_label": "Datum speciale verkiezing (gerangschikt venster opent)",
   "countback.special_scheduled": "Speciale verkiezing gepland — gerangschikt venster opent {when} (status: {status}). De onderstaande volgorde verfijnt de datums binnen het venster.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "De termijn voor rangschikking is gesloten en de beveiligde telmachine verwerkt elk stembiljet opnieuw. Deze pagina ververst zichzelf totdat het register is vastgesteld.",
   "results.tab_running_title": "Tellen — directe telling bezig.",
   "results.title": "Resultaten — {race}",
-  "results.write_in_note_one": "{names} is ingevoerd als write-in en is identiek geteld — overdrachten lopen verder zoals bij alle anderen.",
-  "results.write_in_note_other": "{names} zijn ingevoerd als write-ins en zijn identiek geteld — overdrachten lopen verder zoals bij alle anderen.",
   "results.write_in_tag": "write-in"
 }

@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} աշխատող՝ ցածր CLK-13 նվազագնից",
   "department_card.codet_parity": "հավասարություն",
   "department_card.codet_parity_cite": "{n} աշխատող · աշխատողների տեղերը հավասար են սեփականատերերի տեղերին · CLK-14",
-  "department_card.codet_scaling": "{n} աշխատողի տեղ{s} · մասշտաբավորում",
   "department_card.codet_scaling_cite": "{n} աշխատող՝ գերազանցում է CLK-13 նվազագինը",
   "department_card.oversees": "վերահսկում է՝",
   "department_card.report_due_soon": "զեկույցի ժամկետը՝ {date}",

@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "अन्यथा संग्रहित",
   "else_certified_c2735a3c": "अन्यथा प्रमाणित",
   "else_failed_5cab959c": "अन्यथा अयशस्वी",
-  "else_proceeds_8da2ed76": "अन्यथा → पुढे जा",
   "emergency_powers_judicial_review_0ed7af58": "आणीबाणी अधिकारांची न्यायालयीन पुनरावलोकन",
   "emergency_powers_lifecycle_504dddf3": "आणीबाणी अधिकारांचे जीवनचक्र",
   "emergency_powers_review_initiated_ee0c0ca9": "आणीबाणी अधिकारांचे पुनरावलोकन सुरू झाले",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "मार्ग A — विधिमंडळ कालमर्यादेत बदलते/काढून टाकते",
   "path_a_modify_remove_offending_law_withi_7201664a": "मार्ग A: कालमर्यादेत संबंधित कायदा बदला/काढून टाका",
   "path_b_supermajority_override_within_vet_40015fd2": "मार्ग B: व्हेटो कालावधीत विशेष बहुमत व्हेटो रद्द",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "मार्ग B — व्हेटो कालावधीत विशेष बहुमत व्हेटो रद्द",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "मार्ग C: कालावधी संपेपर्यंत दोन्ही घडत नाही → न्यायपालिका थेट उपाय लागू करते",
   "path_c_window_closes_without_action_6683a8eb": "मार्ग C — कोणतीही कारवाई न होता कालावधी संपला",
   "peer_discovery_border_settlement_a223500b": "पीअर डिस्कव्हरी आणि सीमा तडजोड",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "संपूर्ण विधिमंडळ समितीनुसार अध्यक्ष + पर्यायी सदस्य निवडण्यासाठी मतदान करते",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "विजेता → R-10 नियुक्त, राजकीयदृष्ट्या तटस्थ, केवळ टाय झाल्यास मतदान करतो",
   "winners_accept_seats_oath_4b311537": "विजेते जागा / शपथ स्वीकारतात",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "परत घेतले → पूल/मतपत्रिकेतून काढून टाकले",
   "worker_elected_board_seats_added_on_unif_d2e01182": "कामगारांनी निवडून दिलेले मंडळाचे जागा समान प्रमाणात समानतेसाठी जोडल्या; रचनेत बदल झाल्यावर संयुक्त अध्यक्ष निवडणूक सुरू होईल",
   "worker_elected_seats_via_stv_2c01733e": "STV द्वारे कामगारांनी निवडून दिलेल्या जागा",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "कामगारांची संख्या किमान (१००) / इंटरपोलेशन पॉइंट्स / समानता कमाल (२०००) ओलांडते"

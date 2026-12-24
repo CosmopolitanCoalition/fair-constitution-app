@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Ungültige Übergänge werden vor dem Commit abgelehnt; vollständige manipulationssichere Historie · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Neueste Einträge",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Neueste zuerst · gespeichert als UTC, angezeigt als UTC.",
-  "system_auditchain.page_of_entr": "Seite {current_page} von {last_page} · {total} Einträg{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Berechnet alle {count} Glied-Hashes gegen den Kopf neu.",
   "system_auditchain.rejections_are_appended_too": "Ablehnungen werden ebenfalls angehängt",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "Die Kette ist leer — noch keine Einreichungen.",

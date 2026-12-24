@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "O reconto retroactivo produce un substituto. O consello de administración da elección certifícao, o gañador asume o escano mediante xuramento (F-LEG-001) e comprobásese a proporcionalidade da comisión.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Vacantes preenchidas por reconto retroactivo de papeletas anteriores · Art. II §5 · motor de reconto retroactivo — reforzado",
   "elections_vacancycountback.vacancy_declaration": "Declaración de vacante {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Máquina de estados de vacante",
-  "elections_vacancycountback.winner_found": "Gañador atopado{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Máquina de estados de vacante"
 }

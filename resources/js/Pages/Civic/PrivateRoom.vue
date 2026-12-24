@@ -76,7 +76,7 @@ const flashStatus = computed(() => page.props.flash?.status ?? null);
 const isGroup = computed(() => props.members.length > 2);
 const rulePeople = computed(() => props.members.filter(m => m.member_id).map(m => ({ key: m.member_id, label: '@' + m.handle })));
 const memberLine = computed(() =>
-    props.members.length <= 1 ? t('c_civic.private_room.just_you', 'Just you') : t('c_civic.private_room.people', { count: props.members.length }),
+    props.members.length <= 1 ? t('c_civic.private_room.just_you', 'Just you') : t('c_civic.private_room.people_n', { count: props.members.length }, props.members.length),
 );
 
 
@@ -179,7 +179,7 @@ useLiveRoom({
                 <TranslateNote v-if="roomId" kind="room" :source="roomId" />
                 <div v-if="roomId" ref="threadEl" class="msg-thread" :aria-label="t('c_civic.private_room.conversation', 'Conversation')" aria-live="polite">
                     <p v-if="messages.length === 0" class="civ-note pr-empty">
-                        {{ t('c_civic.private_room.no_messages', { offline: reachable ? '' : t('c_civic.private_room.offline_suffix', '. This room is offline right now.') }) }}
+                        {{ reachable ? t('c_civic.private_room.no_messages_yet') : t('c_civic.private_room.no_messages_offline') }}
                     </p>
                     <div
                         v-for="m in messages"

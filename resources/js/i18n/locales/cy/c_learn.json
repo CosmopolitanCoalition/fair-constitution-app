@@ -115,8 +115,6 @@
   "ui.about_fallback": "Hwyllyg cyflym i'r sgrin hwn.",
   "ui.after_this": "→ ar ôl hyn: {step}",
   "ui.all_tracks": "Yr holl olau",
-  "ui.also_part_many": "Rhan o brosesiadau eraill {count} hefyd",
-  "ui.also_part_one": "Rhan o broses eraill {count} hefyd",
   "ui.back_to_learn": "Dysgu",
   "ui.before_this": "← cyn hyn: {step}",
   "ui.check_heading": "Gwiriwch eich dealltwriaeth",

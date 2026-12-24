@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalitat de la comissió re-comprovada després de l'assignació · WF-LEG-13",
   "countback.rerun_cite": "Repetició de paperetes anteriors amb el membre vacant eliminat · Art. II §5 · universal — sense filtratge de faccions · STV amb quota Droop — reforçat",
   "countback.rerun_source_body": "El motor elimina el membre vacant i continua el recompte a partir de les següents preferències dels electors. La repetició és universal: cada papereta anterior compta, sense filtratge de faccions en cap part del procediment.",
-  "countback.rerun_source_lead": "Origen de la repetició: la {label} anterior — {total} paperetes vàlides, {seats} {seatWord}, quota Droop",
   "countback.rerun_title": "La repetició",
   "countback.resigned": "ha dimitit",
   "countback.running": "Recompte retroactiu en curs",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Programar elecció especial",
   "countback.scheduling": "Programant…",
   "countback.scheduling_gated": "La programació s'obre només si el recompte retroactiu s'esgota.",
-  "countback.seat_one": "escó",
-  "countback.seat_other": "escòs",
   "countback.special_date_hint": "Termini per a aquesta vacant: de {opens} a {closes} (inici més tard {latest} — el termini classificat de {days} dies ha de cabir a dins). El motor rebutja dates fora del termini.",
   "countback.special_date_label": "Data de l'elecció especial (s'obre el termini classificat)",
   "countback.special_scheduled": "Elecció especial programada — el termini classificat s'obre el {when} (estat: {status}). L'ordre a continuació refineix les dates dins del termini.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "El termini de classificació ha acabat i el motor de recompte protegit està tornant a processar cada papereta. Aquesta pàgina s'actualitzarà fins que el registre estigui disponible.",
   "results.tab_running_title": "Tabulació — recompte instantani en curs.",
   "results.title": "Resultats — {race}",
-  "results.write_in_note_one": "{names} s'ha introduït com a candidat extern i s'ha tabulat de manera idèntica; els trasllats segueixen el flux com qualsevol altre.",
-  "results.write_in_note_other": "{names} s'han introduïts com a candidats externs i s'han tabulat de manera idèntica; els trasllats segueixen el flux com qualsevol altre.",
   "results.write_in_tag": "candidat extern"
 }

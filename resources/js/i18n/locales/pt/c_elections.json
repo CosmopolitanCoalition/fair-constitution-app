@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalidade da comissão re-verificada após a posse · WF-LEG-13",
   "countback.rerun_cite": "Reprocessamento de cédulas anteriores com o membro vago removido · Art. II §5 · universal — sem filtragem de facção · STV com quota Droop — rigoroso",
   "countback.rerun_source_body": "O sistema remove o membro vago e continua a contagem a partir das próximas preferências dos eleitores. O reprocessamento é universal — cada cédula anterior conta, sem filtragem de facção em qualquer parte do procedimento.",
-  "countback.rerun_source_lead": "Fonte do reprocessamento: a {label} anterior — {total} cédulas de voto válidas, {seats} {seatWord}, quota Droop",
   "countback.rerun_title": "O reprocessamento",
   "countback.resigned": "renunciou",
   "countback.running": "Recontagem retroativa em execução",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Agendar eleição especial",
   "countback.scheduling": "Agendando…",
   "countback.scheduling_gated": "O agendamento abre apenas se a recontagem retroativa se esgotar.",
-  "countback.seat_one": "assento",
-  "countback.seat_other": "assentos",
   "countback.special_date_hint": "Prazo para esta vaga: {opens} a {closes} (início máximo {latest} — o prazo ranqueado de {days} dias deve caber dentro). O sistema rejeita datas fora do prazo.",
   "countback.special_date_label": "Data da eleição especial (abertura do prazo ranqueado)",
   "countback.special_scheduled": "Eleição especial agendada — prazo ranqueado abre em {when} (status: {status}). A ordem abaixo refina as datas dentro do prazo.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "O prazo de ranqueamento encerrou e o motor de contagem protegido está reprocessando cada cédula de voto. Esta página será atualizada até que o registro seja finalizado.",
   "results.tab_running_title": "Tabulando — contagem instantânea em andamento.",
   "results.title": "Resultados — {race}",
-  "results.write_in_note_one": "{names} inserido como voto nominal e foi tabulado identicamente — as transferências seguem como qualquer outro.",
-  "results.write_in_note_other": "{names} inseridos como votos nominais e foram tabulados identicamente — as transferências seguem como qualquer outro.",
   "results.write_in_tag": "voto nominal"
 }

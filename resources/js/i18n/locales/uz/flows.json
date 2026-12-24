@@ -211,7 +211,6 @@
   "else_archived_eebf3c62": "aks holda arxivlandi",
   "else_certified_c2735a3c": "aks holda tasdiqlandi",
   "else_failed_5cab959c": "aks holda muvaffaqiyatsiz",
-  "else_proceeds_8da2ed76": "aks holda → davom etadi",
   "emergency_powers_judicial_review_0ed7af58": "Favqulodda vakolatlar sud nazorati",
   "emergency_powers_lifecycle_504dddf3": "Favqulodda vakolatlar hayot sikli",
   "emergency_powers_review_initiated_ee0c0ca9": "Favqulodda vakolatlar nazorati boshlandi",
@@ -417,7 +416,6 @@
   "path_a_legislature_modifies_removes_with_16678165": "A YO'L — qonun chiqaruvchi organ belgilangan muddatda o'zgartiradi/olib tashlaydi",
   "path_a_modify_remove_offending_law_withi_7201664a": "A YO'L: belgilangan muddatda qonunbuzar qonunni o'zgartirish/olib tashlash",
   "path_b_supermajority_override_within_vet_40015fd2": "B YO'L: veto muddati ichida malakali ko'pchilik tomonidan vetoni yengish",
-  "path_b_supermajority_override_within_vet_c33f6f5a": "B YO'L — veto muddati ichida malakali ko'pchilik tomonidan vetoni yengish",
   "path_c_neither_occurs_by_window_close_ju_642a1c19": "C YO'L: muddat tugaguncha hech biri amalga oshmasa → sud hokimiyati o'z sud tuzatishini bevosita qo'llaydi",
   "path_c_window_closes_without_action_6683a8eb": "C YO'L — muddat harakatlarsiz yopiladi",
   "peer_discovery_border_settlement_a223500b": "Tengdoshlarni aniqlash va chegara kelishuvi",
@@ -640,7 +638,6 @@
   "whole_legislature_votes_chair_alternate__6236aa86": "Butun qonun chiqaruvchi organ har bir qo'mita uchun rais va muqobil(lar)ni saylaydi",
   "winner_r_10_seated_politically_neutral_v_a37e241b": "g'olib → R-10 o'ringa tayinlandi, siyosiy jihatdan neytral, faqat ovozlar teng bo'lganda ovoz beradi",
   "winners_accept_seats_oath_4b311537": "G'oliblar o'rinlarni qabul qiladi / qasamyod qiladi",
-  "withdrawn_removed_from_pool_ballot_82c0b755": "olib qolindi → havuzdan/saylov byulletenidan olib tashlandi",
   "worker_elected_board_seats_added_on_unif_d2e01182": "Ishchilar tomonidan saylangan boshqaruv o'rinlari tenglikka erishish uchun bir xil shkala bo'yicha qo'shiladi; tarkib o'zgarganda qo'shma rais saylovi boshlanadi",
   "worker_elected_seats_via_stv_2c01733e": "STV orqali ishchilar tomonidan saylanadigan o'rinlar",
   "worker_headcount_crosses_min_100_interpo_f4db4cda": "Ishchilar soni minimal (100) / interpolatsiya nuqtalari / maksimal tenglik (2000) chegarasidan o'tadi"

@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "இன்னும் சரிசெய்தல்கள் எதுவும் பயன்படுத்தப்படவில்லை.",
   "geodata_geodataflagqueue.prune": "நீக்கு…",
   "geodata_geodataflagqueue.repairs_log": "சரிசெய்தல் பதிவு",
-  "geodata_geodataflagqueue.scan_running": "ஸ்கேன் நடக்கிறது{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "{flagsTotal} {statusFilter} குறியீடுகளில் {length} மிகக் கடுமையானவை காட்டப்படுகின்றன — வகைய வாரியாக வடிகட்டவும், அல்லது வரிசையை முடித்துவிட்டுப் புதுப்பிக்கவும்.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "இந்தக் குறியீட்டை அப்படியே ஏற்றுக்கொள்ளவும்: இந்த நிலை தரவில் இருக்கும், மதிப்பாய்வு செய்யப்பட்டு ஏற்றுக்கொள்ளத்தக்கது எனப் பதிவு செய்யப்படும். எந்த வரிசையும் மாறாது.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "தொடர் நீக்கம் — இதன் கீழ் உள்ள முழு கிளைகளையும் நீக்கவும். இது இல்லையெனில், இன்னும் நேரடி கிளைகளைக் கொண்ட வரிசையை நீக்க முடியாது.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "பரிந்துரைக்கப்பட்ட பெற்றோர்கள்",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "நேரடி கிளைகளின் கூடுதல் நேரடி கிளைகளின் மக்கள் தொகையை கூட்டுகிறது.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} எஞ்சிய உறுப்பினர் இணைக்கப்பட்டு நீக்கப்பட்டார்",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "உறுதிப்படுத்த ஸ்லக்கைத் தட்டச்சு செய்யவும்{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "இந்தச் சரிசெய்தல் ஏன்?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop ராஸ்டர் மொத்தம் நாட்டின் மக்கள் தொகை ராஸ்டரை (முழு-ISO மொத்தம்) கூட்டுகிறது."
 }

@@ -247,7 +247,6 @@
   "districts.confirm_activate": "\"{name}\"을 공식 배분안으로 활성화하시겠습니까?",
   "districts.confirm_delete_drawn": "설정된 선거구 {name}을 삭제하시겠습니까? 해당 면적은 잔여 지역으로 돌아갑니다.",
   "districts.confirm_disband": "해체 확인",
-  "districts.confirm_undo": "{label}을 실행 취소하시겠습니까? {n}개의 선거구{plural}가 삭제됩니다.",
   "districts.constitutional_contiguity": "헌법적 인접성",
   "districts.constitutional_flags": "헌법 플래그",
   "districts.contig_no": "✗ 비인접",

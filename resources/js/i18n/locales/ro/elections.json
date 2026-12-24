@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "Renumărarea retroactivă produce un înlocuitor. Consiliul de administrație al alegerilor certifică, câștigătorul este instalat pe loc prin jurământ (F-LEG-001), iar proporționalitatea comisiei este verificată din nou.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "Locuri vacante completate prin renumărare retroactivă a buletinelor de vot anterioare · Art. II §5 · motor de renumărare — securizat",
   "elections_vacancycountback.vacancy_declaration": "Declarație de loc vacant {value}",
-  "elections_vacancycountback.vacancy_state_machine": "Mașină a stărilor pentru loc vacant",
-  "elections_vacancycountback.winner_found": "Câștigător găsit{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "Mașină a stărilor pentru loc vacant"
 }

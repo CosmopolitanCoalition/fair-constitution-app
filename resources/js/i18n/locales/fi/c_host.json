@@ -1,8 +1,6 @@
 {
   "about_after": "komento tulostaa saman roolin ja kanavan tilan, joihin hallitus vaikuttaa, sekä samat kolme suostumusmittaria, jotka ohjaavat jokaista kykyjen myöntämistä ja päivitystä. Valta tarkoittaa täällä aina paikkaan liittyvää faktaa — mikä solmu hallinnoi hallintoalueen kotikopiota — ei koskaan solmun arvoa.",
   "about_before": "Tämä konsoli on solmun verkkopalveluiden lukupinta — samat portit kuin",
-  "active_operator_many": "hallituksen aktiiviset operaattorit.",
-  "active_operator_one": "hallituksen aktiivinen operaattori.",
   "advanced": "Tarkennettu",
   "applies_now": "Voimassa nyt",
   "capability_summary": "Kyvyn tila",
@@ -11,9 +9,7 @@
   "channels_heading": "Yhdeksän kykykanavaa",
   "cli_gloss": "Kaikki tässä konsolissa on myös komentoja. Nämä ovat operaattoritason verbejä, jotka konsoli kapseloi.",
   "cli_heading": "CLI-vihjeet",
-  "coaffected_peer_many": "yhdessä vaikutetun vertaiskumppanin on annettava suostumus (yksimielisyys).",
   "coaffected_peer_none": "Ei yhdessä vaikuttavia vertaiskumppaneita — Mittari C hyväksyy automaattisesti.",
-  "coaffected_peer_one": "yhdessä vaikuttavan vertaiskumppanin on annettava suostumus (yksimielisyys).",
   "col.channel": "Kanava",
   "col.consent": "Suostumus",
   "col.state": "Tila",

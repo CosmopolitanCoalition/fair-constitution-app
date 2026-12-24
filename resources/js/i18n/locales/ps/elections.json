@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "بیا شمېرنه یو ځای ناوی وړاندې کوي. د ټاکنو بورډ تصدیق کوي، ګټونکی د قسم (F-LEG-001) په واسطه څوکۍ ته ناستوي، او د کمېټې تناسب بیا checked کېږي.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "خالې څوکۍ د مخکنیو د رایې پاڼو د بیا شمېرنې له لارې ډکې شوې · Art. II §5 · د بیا شمېرنې انجن — سخت شوی",
   "elections_vacancycountback.vacancy_declaration": "د خالي څوکۍ اعلان {value}",
-  "elections_vacancycountback.vacancy_state_machine": "د خالي څوکۍ حالت ماشین",
-  "elections_vacancycountback.winner_found": "ګټونکی وموندل شو{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "د خالي څوکۍ حالت ماشین"
 }

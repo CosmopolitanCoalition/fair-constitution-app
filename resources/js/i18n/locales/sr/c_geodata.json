@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Исправке још нису примењене.",
   "geodata_geodataflagqueue.prune": "Обрежи…",
   "geodata_geodataflagqueue.repairs_log": "Дневник исправки",
-  "geodata_geodataflagqueue.scan_running": "Скенिराње у току{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Приказује {length} најтежих од {flagsTotal} {statusFilter} ознака — филтрирајте по категорији или обрадите ред и освежите.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Прихвати ову ознаку такву каква јесте: услов остаје у подацима, забележен као прегледан и прихватљив. Ниједан ред се не мења.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Каскада — такође обриши цео подстабло испод њега. Без овога, обрезивање реда који и даље има активну децу је одбијено.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Предложени родитељи",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Збир активне деце Сабира становништво директне деце.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} преживелих је спојено",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Укуцајте идентификатор за потврду{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Зашто ова исправка?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "Укупно WorldPop растер Сабира растер становништва земље (укупан ISO тотал)."
 }

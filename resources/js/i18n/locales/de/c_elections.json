@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proportionalität der Ausschüsse nach Einsetzung erneut geprüft · WF-LEG-13",
   "countback.rerun_cite": "Wiederholung vorheriger Stimmzettel ohne das ausgeschiedene Mitglied · Art. II §5 · universell — keine Fraktionsfilterung · STV mit Droop-Quote — gehärtet",
   "countback.rerun_source_body": "Das System streicht das ausgeschiedene Mitglied und setzt die Zählung mit den nächsten Präferenzen der Wähler fort. Die Wiederholung ist universell — jeder vorherige Stimmzettel zählt, ohne Fraktionsfilterung im Verfahren.",
-  "countback.rerun_source_lead": "Wiederholungsquelle: die vorherige {label} — {total} gültige Stimmzettel, {seats} {seatWord}, Droop-Quote",
   "countback.rerun_title": "Die Wiederholung",
   "countback.resigned": "zurückgetreten",
   "countback.running": "Rückzählung läuft",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Sonderwahl ansetzen",
   "countback.scheduling": "Planung…",
   "countback.scheduling_gated": "Die Planung öffnet sich nur, wenn die Rückzählung erschöpft ist.",
-  "countback.seat_one": "Sitz",
-  "countback.seat_other": "Sitze",
   "countback.special_date_hint": "Fenster für diese Vakanz: {opens} bis {closes} (spätester Start {latest} — das {days}-tägige Ranglistenfenster muss darin liegen). Das System lehnt Daten außerhalb des Fensters ab.",
   "countback.special_date_label": "Datum der Sonderwahl (Ranglistenfenster öffnet sich)",
   "countback.special_scheduled": "Sonderwahl angesetzt — Ranglistenfenster öffnet sich {when} (Status: {status}). Die folgende Reihenfolge präzisiert die Daten innerhalb des Fensters.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Das Zeitfenster für die Rangfolge ist geschlossen und die geschützte Zählinstanz bearbeitet jeden Stimmzettel erneut. Diese Seite aktualisiert sich, bis der Datensatz vorliegt.",
   "results.tab_running_title": "Tabellierung — Sofortzählung läuft.",
   "results.title": "Ergebnisse — {race}",
-  "results.write_in_note_one": "{names} wurde als Schreibstimme eingegeben und identisch tabelliert — die Übertragungen fließen wie bei allen anderen weiter.",
-  "results.write_in_note_other": "{names} wurden als Schreibstimmen eingegeben und identisch tabelliert — die Übertragungen fließen wie bei allen anderen weiter.",
   "results.write_in_tag": "Schreibstimme"
 }

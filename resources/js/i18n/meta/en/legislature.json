@@ -1182,13 +1182,6 @@
     "line": 461,
     "status": "source"
   },
-  "legislature_districts.accepting_retires_the_existing_drawn_distr": {
-    "source_hash": "2d73363c99f6f452594b66fbfb6518674cae8bcd3bffcaa940083deeaefdd6c2",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 875,
-    "status": "source"
-  },
   "legislature_districts.activate_as_official_apportionment": {
     "source_hash": "640234d8a79068b18473f02ce90abbc278a6243d14ce9c6db0f21810c1e90840",
     "shape": "attr:title",
@@ -1413,13 +1406,6 @@
     "line": 615,
     "status": "source"
   },
-  "legislature_districts.cut": {
-    "source_hash": "149c25f897fb991eee12462afaf8926d00fd03ce7f36695f0a878b36f3a22c09",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 846,
-    "status": "source"
-  },
   "legislature_districts.delete": {
     "source_hash": "1e0ef443d7b229293d2419a62ed17d8a12d57a4dabde70e0ce35b3031424d490",
     "shape": "template",
@@ -1567,13 +1553,6 @@
     "line": 2281,
     "status": "source"
   },
-  "legislature_districts.floor_exception_fractional_rounds_below_mi": {
-    "source_hash": "6e1ff3b4ca1b92bb6360a88a38723f423281de703af22591f72551bd9faf7761",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 359,
-    "status": "source"
-  },
   "legislature_districts.good_5_pop": {
     "source_hash": "bd27ddd2c751adab2d70e5eed8e0c1e1f21d23981ad16ad06b889bbb3b0665c4",
     "shape": "template",
@@ -1600,13 +1579,6 @@
     "shape": "script:label",
     "file": "Pages/Legislature/Districts.vue",
     "line": 2137,
-    "status": "source"
-  },
-  "legislature_districts.implied_seats": {
-    "source_hash": "700d3a4d38e2fa17f9d2b2eb315b609757fc8faba72da8c49c790f69f5a7e4b8",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 956,
     "status": "source"
   },
   "legislature_districts.intact_pop": {
@@ -1882,20 +1854,6 @@
     "line": 250,
     "status": "source"
   },
-  "legislature_districts.seat": {
-    "source_hash": "9e14751c0f637aa821904e2b1a0c0024cdd8983940db20941d46e4834c372620",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 1512,
-    "status": "source"
-  },
-  "legislature_districts.seat_trimmed_to_boundary": {
-    "source_hash": "e0608ed0703903c1d39212a5e7e2f6205a3901e5fb050043334bdca3d055b1d7",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 1531,
-    "status": "source"
-  },
   "legislature_districts.seats": {
     "source_hash": "5088000be37d42aa194f10ad5fa103c4f7322d8e3268b1812fb0d9c3a2498000",
     "shape": "template",
@@ -1957,13 +1915,6 @@
     "shape": "script:label",
     "file": "Pages/Legislature/Districts.vue",
     "line": 2135,
-    "status": "source"
-  },
-  "legislature_districts.side_seat": {
-    "source_hash": "a236ccbe9fb61351664e6f0ba4f81a9b6887bf927b0ddab24400bb8f6ebd824f",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 922,
     "status": "source"
   },
   "legislature_districts.skip_complete": {
@@ -2076,13 +2027,6 @@
     "shape": "template",
     "file": "Pages/Legislature/Districts.vue",
     "line": 1362,
-    "status": "source"
-  },
-  "legislature_districts.unassigned_jurisdiction": {
-    "source_hash": "9d25542ee5e9604c2832b66e2d3f2861e4753c102348edbf995f70a08d5fe391",
-    "shape": "template",
-    "file": "Pages/Legislature/Districts.vue",
-    "line": 351,
     "status": "source"
   },
   "legislature_districts.unassigned_recursively": {
@@ -3259,13 +3203,6 @@
     "shape": "attr:hint",
     "file": "Pages/Legislature/SessionConsole.vue",
     "line": 588,
-    "status": "source"
-  },
-  "legislature_sessionconsole.session_due_in_day_by_discretion_can_never": {
-    "source_hash": "fd1837f89604f80411fcb6e1c1fdf0bbd1f204bb756301fd0e8d03a342627d64",
-    "shape": "template",
-    "file": "Pages/Legislature/SessionConsole.vue",
-    "line": 232,
     "status": "source"
   },
   "legislature_sessionconsole.sessions_are_called_by_the_chamber_s_speak": {

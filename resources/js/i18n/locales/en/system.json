@@ -24,7 +24,6 @@
   "system_auditchain.invalid_transitions_rejected_pre_commit_co": "Invalid transitions rejected pre-commit; complete tamper-evident history · Art. VII · CGA §6.2, §6.4",
   "system_auditchain.latest_entries": "Latest entries",
   "system_auditchain.latest_first_stored_as_utc_shown_as_utc": "Latest first · stored as UTC, shown as UTC.",
-  "system_auditchain.page_of_entr": "Page {current_page} of {last_page} · {total} entr{entries}",
   "system_auditchain.recomputes_all_link_hashes_against_the_hea": "Recomputes all {count} link hashes against the head.",
   "system_auditchain.rejections_are_appended_too": "Rejections are appended too",
   "system_auditchain.the_chain_is_empty_no_filings_yet": "The chain is empty: no filings yet.",

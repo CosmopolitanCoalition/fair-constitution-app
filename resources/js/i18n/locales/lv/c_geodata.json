@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Vēl nav piemērots neviens labojums.",
   "geodata_geodataflagqueue.prune": "Dzēst…",
   "geodata_geodataflagqueue.repairs_log": "Labojumu žurnāls",
-  "geodata_geodataflagqueue.scan_running": "Skenēšana运行{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Rāda {length} nopietnākos no {flagsTotal} {statusFilter} marķējumiem — filtrējiet pēc kategorijas vai apstrādājiet sarakstu un atjaunojiet.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Apstiprināt šo marķējumu tā, kā tas ir: nosacījums paliek dati나, tas tiek ierakstīts kā pārskatīts un pieņemams. Neviena rinda netiek mainīta.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskāde — dzēst arī visu apakškoku. Bez šī, rindas dzēšana, kurai vēl ir aktīvi bērni, netiek pieļauta.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Ieteiktie vecāki",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Aktīvo bērnu summa Saskaita tiešo bērnu iedzīvotāju skaitu.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} izdzīvojējs apvienots",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Ierakstiet slugu, lai apstiprinātu{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Kāpēc šis labojums?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop rastra kopsumma Saskaita valsts iedzīvotāju rastru (kopējais ISO totals)."
 }

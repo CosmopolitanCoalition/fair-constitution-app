@@ -1,8 +1,6 @@
 {
   "about_after": "comanda afișează aceleași roluri și stări de canal pe care consiliul de administrație le gestionează, și aceleași trei contoare de consimțământ care guvernează fiecare acordare și actualizare de capacitate. Autoritatea aici înseamnă întotdeauna un fapt despre un loc — care nod deține copia principală a unei jurisdicții — niciodată un rang de nod.",
   "about_before": "Această consolă este suprafața de citire pentru serviciile mesh ale nodului — aceleași porți pe care",
-  "active_operator_many": "operatorii activi din consiliul de administrație.",
-  "active_operator_one": "operator activ în consiliul de administrație.",
   "advanced": "Avansat",
   "applies_now": "Se aplică acum",
   "capability_summary": "Starea capacității",
@@ -11,9 +9,7 @@
   "channels_heading": "Cele nouă canale de capacitate",
   "cli_gloss": "Totul din această consolă este și o comandă. Acestea sunt verbele planului de operare pe care consola le încapsulează.",
   "cli_heading": "Sugestii CLI",
-  "coaffected_peer_many": "peerii co-afectați trebuie să dea consimțământul (unanimitate).",
   "coaffected_peer_none": "Fără peeri co-afectați — Contorul C este aprobat automat.",
-  "coaffected_peer_one": "peerul co-afectat trebuie să dea consimțământul (unanimitate).",
   "col.channel": "Canal",
   "col.consent": "Consimțământ",
   "col.state": "Stare",

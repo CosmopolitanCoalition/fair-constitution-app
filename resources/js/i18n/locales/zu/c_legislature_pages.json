@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Vula \"{name}\" njengokwabelwa okusemthethweni?",
   "districts.confirm_delete_drawn": "Suse isifunda esidwebiwe {name}? Indawo yaso ibuyela ensaleni.",
   "districts.confirm_disband": "Qinisekisa ukudala",
-  "districts.confirm_undo": "Khansela {label}? Lokhu kususa isifunda {n}{plural}.",
   "districts.constitutional_contiguity": "Ukuxhumana koMthethosisekelo",
   "districts.constitutional_flags": "Izimpawu zoMthethosisekelo",
   "districts.contig_no": "✗ Akuxhumani",

@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "மறு எண்ணிக்கை ஒரு மாற்றாளரை வழங்குகிறது. தேர்தல் வாரியம் சான்றளிக்கிறது, வெற்றியாளர் சத்தியப் பிரமாணம் (F-LEG-001) மூலம் இருக்கையில் அமர்த்தப்படுகிறார், மற்றும் குழு விகிதாச்சாரம் மீண்டும் சரிபார்க்கப்படுகிறது.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "முந்தைய வாக்குச்சீட்டுகளின் மறு எண்ணிக்கை மூலம் நிரப்பப்பட்ட காலி இருக்கைகள் · Art. II §5 · மறு எண்ணிக்கை இயந்திரம் — வலுப்படுத்தப்பட்டது",
   "elections_vacancycountback.vacancy_declaration": "காலி இருக்கை அறிவிப்பு {value}",
-  "elections_vacancycountback.vacancy_state_machine": "காலி இருக்கை நிலை இயந்திரம்",
-  "elections_vacancycountback.winner_found": "வெற்றியாளர் கண்டறியப்பட்டார்{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "காலி இருக்கை நிலை இயந்திரம்"
 }

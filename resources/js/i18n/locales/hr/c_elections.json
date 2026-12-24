@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalnost odbora ponovno provjerena nakon zauzimanja mjesta · WF-LEG-13",
   "countback.rerun_cite": "Ponovno obrađivanje prethodnih listića uz uklanjanje člana čije je mjesto upražnjeno · Art. II §5 · univerzalno — bez filtriranja frakcija · STV s Droop kvotom — strogo",
   "countback.rerun_source_body": "Sustav uklanja člana čije je mjesto upražnjeno i nastavlja prebrojavanje prema sljedećim preferencijama birača. Ponovno obrađivanje je univerzalno — svaki prethodni listić se računa, bez ikakvog filtriranja frakcija u postupku.",
-  "countback.rerun_source_lead": "Izvor ponovnog obrađivanja: prethodni {label} — {total} valjanih listića, {seats} {seatWord}, Droop kvota",
   "countback.rerun_title": "Ponovno obrađivanje",
   "countback.resigned": "dao ostavku",
   "countback.running": "Naknadno prebrojavanje u tijeku",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Zakaži posebne izbore",
   "countback.scheduling": "Zakazivanje…",
   "countback.scheduling_gated": "Zakazivanje je moguće samo ako naknadno prebrojavanje iscrpi sve listiće.",
-  "countback.seat_one": "mjesto",
-  "countback.seat_other": "mjesta",
   "countback.special_date_hint": "Prozor za ovo upražnjeno mjesto: od {opens} do {closes} (najkasniji početak {latest} — rangirani prozor od {days} dana mora stati unutar toga). Sustav odbacuje datume izvan prozora.",
   "countback.special_date_label": "Datum posebnih izbora (otvaranje rangiranog prozora)",
   "countback.special_scheduled": "Posebni izbori zakazani — rangirani prozor otvara se {when} (status: {status}). Redoslijed ispod precizira datume unutar prozora.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Rok za rangiranje je istekao i zaštićeni sustav za brojanje ponovno obrađuje svaki glasački listić. Ova stranica će se osvježavati dok zapis ne bude spremljen.",
   "results.tab_running_title": "Tabulacija — trenutno brojanje u tijeku.",
   "results.title": "Rezultati — {race}",
-  "results.write_in_note_one": "{names} je unesen kao dopisni kandidat i tabuliran na isti način — prijenosi glasova nastavljaju kao i za ostale.",
-  "results.write_in_note_other": "{names} su uneseni kao dopisni kandidati i tabulirani na isti način — prijenosi glasova nastavljaju kao i za ostale.",
   "results.write_in_tag": "dopisni kandidat"
 }

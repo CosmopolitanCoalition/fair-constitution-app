@@ -1,8 +1,6 @@
 {
   "about_after": "mga command print, ang parehong role at channel state na ginagamit ng lupon, at ang parehong tatlong consent meter na namamahala sa bawat capability grant at upgrade. Ang awtoridad dito ay laging tumutukoy sa katotohanan tungkol sa isang lugar — kung aling node ang may home copy ng isang hurisdiksyon — hindi kailanman sa ranggo ng node.",
   "about_before": "Ang console na ito ang read surface para sa mesh services ng node — ang mga parehong gate na",
-  "active_operator_many": "aktibong operator sa lupon.",
-  "active_operator_one": "aktibong operator sa lupon.",
   "advanced": "Advanced",
   "applies_now": "Ilalapat na ngayon",
   "capability_summary": "Status ng capability",
@@ -11,9 +9,7 @@
   "channels_heading": "Ang siyam na capability channel",
   "cli_gloss": "Lahat ng nasa console na ito ay isa ring command. Ito ang mga operator-plane verb na nakabalot sa console.",
   "cli_heading": "Mga CLI hint",
-  "coaffected_peer_many": "dapat pumayag ang mga co-affected peer (unanimidad).",
   "coaffected_peer_none": "Walang co-affected peer — awtomatikong papasa ang Meter C.",
-  "coaffected_peer_one": "dapat pumayag ang co-affected peer (unanimidad).",
   "col.channel": "Channel",
   "col.consent": "Consent",
   "col.state": "State",

@@ -180,7 +180,6 @@
   "countback.prop_recheck": "Proporcionalnost odborov ponovno preverjena po zasedanju sedeža · WF-LEG-13",
   "countback.rerun_cite": "Ponovitev prejšnjih glasovnic brez člana, ki je zapustil sedež · Art. II §5 · univerzalno — brez filtriranja frakcij · STV z Droopovo kvoto — strogo",
   "countback.rerun_source_body": "Sistem izbriše člana, ki je zapustil sedež, in nadaljuje štejanje po naslednjih preferencah volivcev. Ponovitev je univerzalna — štejejo se vse prejšnje glasovnice, brez filtriranja frakcij v kateremkoli delu postopka.",
-  "countback.rerun_source_lead": "Vir ponovitve: prejšnje {label} — {total} veljavnih glasovnic, {seats} {seatWord}, Droopova kvota",
   "countback.rerun_title": "Ponovitev",
   "countback.resigned": "odstopil",
   "countback.running": "Naknadno preštevanje poteka",
@@ -188,8 +187,6 @@
   "countback.schedule_special": "Razvrsti specialne volitve",
   "countback.scheduling": "Razvrščanje…",
   "countback.scheduling_gated": "Razvrščanje je na voljo le, če je naknadno preštevanje izčrpano.",
-  "countback.seat_one": "sedež",
-  "countback.seat_other": "sedeže",
   "countback.special_date_hint": "Okno za ta prosti sedež: od {opens} do {closes} (najkasneji začetek {latest} — {days}-dnevno razvrščeno okno mora biti znotraj). Sistem zavrne datume zunaj okna.",
   "countback.special_date_label": "Datum specialnih volitev (odprtje razvrščenega okna)",
   "countback.special_scheduled": "Specialne volitve razvrščene — razvrščeno okno se odpre {when} (status: {status}). Spodnji vrstni red natančneje določa datume znotraj okna.",
@@ -402,7 +399,5 @@
   "results.tab_running_body": "Rok za uvrščanje je potekel in zaščiteni števalnik ponovno prešteva vsako glasovnico. Ta stran se osvežuje, dokler zapis ne doseže cilja.",
   "results.tab_running_title": "Števanje — takojšnje števanje poteka.",
   "results.title": "Rezultati — {race}",
-  "results.write_in_note_one": "{names} je vpisan kot dopisni kandidat in je bil preštet enako — prenos glasov poteka kot pri katerem koli drugem.",
-  "results.write_in_note_other": "{names} so vpisani kot dopisni kandidati in so bili prešteti enako — prenos glasov poteka kot pri katerem koli drugem.",
   "results.write_in_tag": "dopisni kandidat"
 }

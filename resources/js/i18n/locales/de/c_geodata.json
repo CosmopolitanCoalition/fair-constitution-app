@@ -12,7 +12,6 @@
   "geodata_geodataflagqueue.no_repairs_applied_yet": "Noch keine Reparaturen angewendet.",
   "geodata_geodataflagqueue.prune": "Bereinigen…",
   "geodata_geodataflagqueue.repairs_log": "Reparaturprotokoll",
-  "geodata_geodataflagqueue.scan_running": "Scan läuft{scanStatus}…",
   "geodata_geodataflagqueue.showing_the_most_severe_of_flags_filter_by": "Die {length} schwerwiegendsten von {flagsTotal} {statusFilter} Flags werden angezeigt — nach Kategorie filtern oder die Liste abarbeiten und aktualisieren.",
   "geodata_geodatarepairmodal.accept_this_flag_as_is_the_condition_stays": "Dieses Flag so akzeptieren: Die Bedingung bleibt in den Daten erhalten und wird als geprüft und akzeptabel markiert. Es ändern sich keine Zeilen.",
   "geodata_geodatarepairmodal.cascade_also_delete_the_whole_subtree_bene": "Kaskade — löscht auch den gesamten darunterliegenden Teilbaum. Ohne dies wird das Bereinigen einer Zeile, die noch aktive Kinder hat, abgelehnt.",
@@ -35,7 +34,6 @@
   "geodata_geodatarepairmodal.suggested_parents": "Vorgeschlagene Elternelemente",
   "geodata_geodatarepairmodal.sum_of_live_children_adds_up_the_direct_ch": "Summe der aktiven Kinder Addiert die Bevölkerung der direkten Kinder.",
   "geodata_geodatarepairmodal.survivor_merged_away": "{slug} Überlebender zusammengeführt",
-  "geodata_geodatarepairmodal.type_the_slug_to_confirm": "Slug zur Bestätigung eingeben{cascade}",
   "geodata_geodatarepairmodal.why_this_repair": "Warum diese Reparatur?",
   "geodata_geodatarepairmodal.worldpop_raster_total_sums_the_country_s_p": "WorldPop Raster Gesamt Summiert das Bevölkerungsraster des Landes (Gesamt-ISO)."
 }

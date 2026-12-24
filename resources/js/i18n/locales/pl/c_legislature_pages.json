@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktywuj „{name}” jako oficjalny podział mandatów?",
   "districts.confirm_delete_drawn": "Usunąć wyznaczony okręg {name}? Jego obszar wróci do pozostałości.",
   "districts.confirm_disband": "Potwierdź rozwiązanie",
-  "districts.confirm_undo": "Cofnij {label}? To usunie {n} okręg{plural}.",
   "districts.constitutional_contiguity": "Konstytucyjna ciągłość",
   "districts.constitutional_flags": "Flagi konstytucyjne",
   "districts.contig_no": "✗ Brak ciągłości",

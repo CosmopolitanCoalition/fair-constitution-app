@@ -329,6 +329,5 @@
   "elections_vacancycountback.the_countback_yields_a_replacement_the_ele": "재집계로 대체자가 결정되었습니다. 선거 이사회가 인증하고, 당선자는 선서를 통해 의석에 배정되며 (F-LEG-001), 위원회 비례성이 다시 확인됩니다.",
   "elections_vacancycountback.vacancies_filled_by_countback_of_prior_bal": "이전 투표용지 재집계로 채워진 공석 · Art. II §5 · 재집계 엔진 — 강화됨",
   "elections_vacancycountback.vacancy_declaration": "공석 선언 {value}",
-  "elections_vacancycountback.vacancy_state_machine": "공석 상태 머신",
-  "elections_vacancycountback.winner_found": "당선자 발견{rerun}"
+  "elections_vacancycountback.vacancy_state_machine": "공석 상태 머신"
 }

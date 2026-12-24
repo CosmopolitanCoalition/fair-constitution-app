@@ -115,8 +115,6 @@
   "ui.about_fallback": "راهنمای سریع این صفحه.",
   "ui.after_this": "→ بعد از این: {step}",
   "ui.all_tracks": "همه مسیرها",
-  "ui.also_part_many": "همچنین بخشی از سایر فرآیندهای {count}",
-  "ui.also_part_one": "همچنین بخشی از فرآیند دیگر {count}",
   "ui.back_to_learn": "یادگیری",
   "ui.before_this": "← پیش از این: {step}",
   "ui.check_heading": "درک خود را بسنجید",

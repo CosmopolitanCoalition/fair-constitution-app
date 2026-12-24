@@ -208,7 +208,6 @@
   "department_card.codet_below_cite": "{n} ħaddiema taħt il-minimu ta' CLK-13",
   "department_card.codet_parity": "parità",
   "department_card.codet_parity_cite": "{n} ħaddiema · siġġijiet tal-ħaddiema ugwali għas-siġġijiet tas-sid · CLK-14",
-  "department_card.codet_scaling": "{n} siġġu tal-ħaddiem{s} · skali",
   "department_card.codet_scaling_cite": "{n} ħaddiema fuq il-minimu ta' CLK-13",
   "department_card.oversees": "isorveja:",
   "department_card.report_due_soon": "rapport dovut {date}",

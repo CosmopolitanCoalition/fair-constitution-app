@@ -463,14 +463,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ui.also_part_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ui.also_part_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "ui.back_to_learn": {
     "status": "machine",
     "provider": "ollama"

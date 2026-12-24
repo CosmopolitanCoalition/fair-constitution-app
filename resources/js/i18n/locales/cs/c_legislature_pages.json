@@ -247,7 +247,6 @@
   "districts.confirm_activate": "Aktivovat „{name}“ jako oficiální rozdělení?",
   "districts.confirm_delete_drawn": "Smazat vymezený obvod {name}? Jeho plocha se vrátí do zbytku.",
   "districts.confirm_disband": "Potvrdit zrušení",
-  "districts.confirm_undo": "Zrušit {label}? Tím se smaže {n} obvod{plural}.",
   "districts.constitutional_contiguity": "Ústavní souvislost",
   "districts.constitutional_flags": "Ústavní příznaky",
   "districts.contig_no": "✗ Nesouvislé",

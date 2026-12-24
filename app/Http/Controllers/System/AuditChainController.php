@@ -178,9 +178,7 @@ class AuditChainController extends Controller
 
         return back()->with(
             'status',
-            $n === 1
-                ? __('Re-grounded :n chain break: signed by :signer. Run \'Verify the full chain\' to confirm.', ['n' => $n, 'signer' => $signer])
-                : __('Re-grounded :n chain breaks: signed by :signer. Run \'Verify the full chain\' to confirm.', ['n' => $n, 'signer' => $signer]),
+            trans_choice('{1} Re-grounded :n chain break: signed by :signer. Run \'Verify the full chain\' to confirm.|[2,*] Re-grounded :n chain breaks: signed by :signer. Run \'Verify the full chain\' to confirm.', $n, ['n' => $n, 'signer' => $signer]),
         );
     }
 
