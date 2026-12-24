@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
  * arrives on a stream.
  *
  * When a speech service of the box does not answer, the bridge closes the stream and the call goes
- * on in turns, where the provider hears and speaks.
+ * on in turns, where the provider hears and speaks. The same happens when the bridge itself is lost.
  */
 class PhoneStream
 {
@@ -63,7 +63,11 @@ class PhoneStream
                 return $this->handOver($rec, ['next' => 'turns']);
             }
         }
-        $r = $this->attendant->spoken($channel, $call, $rec, $pa, $words);
+        if ($pcm !== '' && trim($words) === '' && $rec->ended_at === null && ! $this->attendant->over($pa, $rec)) {
+            // A cough or a noise in the room, and no word. The box listens on; it does not say goodbye.
+            return ['next' => 'listen', 'audio' => '', 'rate' => 8000];
+        }
+        $r = $this->attendant->spoken($channel, $call, $rec, $pa, $words, PhoneAttendant::STREAM_SECONDS);
         $sound = ['pcm' => '', 'rate' => 8000];
         if ($r['say'] !== '') {
             try {

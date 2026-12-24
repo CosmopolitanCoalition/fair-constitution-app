@@ -81,7 +81,7 @@ final class PhoneGuide
             }
             // A number with no rule for the phone assistant gets it as its first rule. A rule that cannot be saved leaves the number out of the count.
             if (! $this->attendant->view($channel)['route']
-                && is_string($this->routes->save($uid, $channel, array_slice(array_merge([['action' => PhoneAttendant::ACTION]], $this->routes->list($channel)), 0, TelephoneRoutes::MAX)))) {
+                && is_string($this->routes->addAttendant($uid, $channel))) {
                 continue;
             }
             $done++;

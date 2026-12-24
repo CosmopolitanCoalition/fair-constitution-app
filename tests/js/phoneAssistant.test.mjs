@@ -68,6 +68,28 @@ test('"Add the rule" puts the phone assistant before the other rules of the numb
     assert.deepEqual(sent[2].rules.map((r) => r.action), ['attendant', 'voicemail']);
 });
 
+test('"Add the rule" keeps the rule for the own call of the owner first, drops no rule, and keeps what the owner typed', async () => {
+    const rule = (action, target = null) => ({ action, target, days: [], starts: null, ends: null, ring_seconds: 20, voicemail_after: true, enabled: true });
+    const rules = [rule('devices'), rule('assistant', '+15550100009'), ...Array.from({ length: 8 }, () => rule('voicemail'))];
+    const before = number({ rules });
+    const after = number({ rules: [], assistant: assistant({ route: true }) });
+    const { view, asked, button } = await page(before, [], { '/outside/phone/numbers/n1/routes': { numbers: [after] } });
+    button('Phone assistant').props.onClick();
+    await settle();
+    const box = () => view.find((el) => el.tag === 'textarea')[1];
+    box().props['onUpdate:modelValue']('Speak warmly.');
+    await settle();
+    button('Add the rule').props.onClick();
+    await settle();
+    const sent = asked.find(([m, url]) => m === 'POST' && url === '/outside/phone/numbers/n1/routes');
+    assert.deepEqual(sent[2].rules.slice(0, 3).map((r) => r.action), ['assistant', 'attendant', 'devices']);
+    assert.equal(sent[2].rules.length, 11, 'the box answers that a number holds ten rules; the page drops none');
+    view.find((el) => el.tag === 'form').forEach((f) => { if (f.children.some(function has(c) { return c.tag === 'textarea' || (c.children || []).some(has); })) f.props.onSubmit({ preventDefault() {} }); });
+    await settle();
+    const saved = asked.find(([m, url]) => m === 'POST' && url === '/outside/phone/numbers/n1/assistant');
+    assert.equal(saved[2].instructions, 'Speak warmly.', 'the words typed before the rule was added are saved');
+});
+
 test('the number of an organization says that it answers as the receptionist', async () => {
     const { view, button } = await page(number({ assistant: assistant({ owner_type: 'organization', owner_name: 'Corner Shop', enabled: true, route: true }) }));
     assert.match(view.text(), /The phone assistant answers callers\./);

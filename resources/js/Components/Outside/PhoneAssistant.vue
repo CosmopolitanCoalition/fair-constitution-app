@@ -33,7 +33,9 @@ const fill = a => ({
     minute_price: a.minute_price || '', cost_limit: a.cost_limit || '',
 });
 const form = ref(fill(props.number.assistant || {}));
-watch(() => props.number, n => { form.value = fill(n.assistant || {}); });
+// The form takes the saved settings again when they changed or another number is open. Adding the rule changes no
+// setting, so what the owner typed and did not save yet stays.
+watch(() => JSON.stringify([props.number.id, { ...props.number.assistant, route: null }]), () => { form.value = fill(props.number.assistant || {}); });
 
 const about = computed(() => props.number.assistant || {});
 const transfers = computed(() => KINDS.some(k => form.value.acts[k].includes('transfer')));

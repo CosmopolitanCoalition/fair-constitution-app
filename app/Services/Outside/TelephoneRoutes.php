@@ -138,6 +138,21 @@ class TelephoneRoutes
     }
 
     /**
+     * Puts the rule "the phone assistant answers" before the other rules of a number. The rule for the
+     * owner's own call stays before it: that rule names one caller, and it asks for the PIN. A number that
+     * holds ten rules already gets a plain sentence, and no rule of the owner is dropped.
+     *
+     * @return list<array<string, mixed>>|string
+     */
+    public function addAttendant(string $uid, object $channel): array|string
+    {
+        $rules = collect($this->list($channel))->reject(fn ($r) => $r['action'] === PhoneAttendant::ACTION);
+        [$own, $rest] = $rules->partition(fn ($r) => $r['action'] === 'assistant');
+
+        return $this->save($uid, $channel, [...$own->values()->all(), ['action' => PhoneAttendant::ACTION], ...$rest->values()->all()]);
+    }
+
+    /**
      * What to do with a call that arrives now.
      *
      * @return array{action: string, targets: list<string>, ring_seconds: int, voicemail_after: bool, rule_id: ?string}

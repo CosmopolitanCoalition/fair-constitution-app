@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 180,
+      "texts": 184,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -149,6 +149,7 @@
         "Hello. This is the automatic assistant of :name.",
         "Hello. You have reached :name. This is the automatic receptionist.",
         "How can I help you?",
+        "I put you through now.",
         "It is closed now. A caller cannot be put through. Offer to take a message.",
         "Message taken by the phone assistant: :message",
         "No time is free on that day. Ask for another day.",
@@ -173,7 +174,9 @@
         "The caller left a message: :message",
         "The caller said nothing.",
         "The caller said: :words",
+        "The caller talked with the phone assistant and left no message.",
         "The message is kept. Tell the caller that it is passed on.",
+        "The most cost of one call must cover at least one minute at your price.",
         "The number to put a caller through to must be a full number with a plus, or a phone system address that starts with sip:.",
         "The phone assistant answered no call yet.",
         "The phone assistant answered this call. :summary",
@@ -191,6 +194,7 @@
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "Your telephone numbers and their rules for calls.",
+        "Your time is booked. Goodbye.",
         "the person you called",
         "{1} The phone assistant answered one call.|[2,*] The newest :count calls the phone assistant answered.",
         "{1} The phone assistant is off. Calls follow the other rules of your number.|[2,*] The phone assistant is off. Calls follow the other rules of your :count numbers.",
@@ -199,7 +203,7 @@
       ]
     },
     "fr": {
-      "texts": 180,
+      "texts": 184,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -346,6 +350,7 @@
         "Hello. This is the automatic assistant of :name.",
         "Hello. You have reached :name. This is the automatic receptionist.",
         "How can I help you?",
+        "I put you through now.",
         "It is closed now. A caller cannot be put through. Offer to take a message.",
         "Message taken by the phone assistant: :message",
         "No time is free on that day. Ask for another day.",
@@ -370,7 +375,9 @@
         "The caller left a message: :message",
         "The caller said nothing.",
         "The caller said: :words",
+        "The caller talked with the phone assistant and left no message.",
         "The message is kept. Tell the caller that it is passed on.",
+        "The most cost of one call must cover at least one minute at your price.",
         "The number to put a caller through to must be a full number with a plus, or a phone system address that starts with sip:.",
         "The phone assistant answered no call yet.",
         "The phone assistant answered this call. :summary",
@@ -388,6 +395,7 @@
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "Your telephone numbers and their rules for calls.",
+        "Your time is booked. Goodbye.",
         "the person you called",
         "{1} The phone assistant answered one call.|[2,*] The newest :count calls the phone assistant answered.",
         "{1} The phone assistant is off. Calls follow the other rules of your number.|[2,*] The phone assistant is off. Calls follow the other rules of your :count numbers.",
@@ -396,7 +404,7 @@
       ]
     },
     "it": {
-      "texts": 180,
+      "texts": 184,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -543,6 +551,7 @@
         "Hello. This is the automatic assistant of :name.",
         "Hello. You have reached :name. This is the automatic receptionist.",
         "How can I help you?",
+        "I put you through now.",
         "It is closed now. A caller cannot be put through. Offer to take a message.",
         "Message taken by the phone assistant: :message",
         "No time is free on that day. Ask for another day.",
@@ -567,7 +576,9 @@
         "The caller left a message: :message",
         "The caller said nothing.",
         "The caller said: :words",
+        "The caller talked with the phone assistant and left no message.",
         "The message is kept. Tell the caller that it is passed on.",
+        "The most cost of one call must cover at least one minute at your price.",
         "The number to put a caller through to must be a full number with a plus, or a phone system address that starts with sip:.",
         "The phone assistant answered no call yet.",
         "The phone assistant answered this call. :summary",
@@ -585,6 +596,7 @@
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "Your telephone numbers and their rules for calls.",
+        "Your time is booked. Goodbye.",
         "the person you called",
         "{1} The phone assistant answered one call.|[2,*] The newest :count calls the phone assistant answered.",
         "{1} The phone assistant is off. Calls follow the other rules of your number.|[2,*] The phone assistant is off. Calls follow the other rules of your :count numbers.",
@@ -593,7 +605,7 @@
       ]
     },
     "pt": {
-      "texts": 180,
+      "texts": 184,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -740,6 +752,7 @@
         "Hello. This is the automatic assistant of :name.",
         "Hello. You have reached :name. This is the automatic receptionist.",
         "How can I help you?",
+        "I put you through now.",
         "It is closed now. A caller cannot be put through. Offer to take a message.",
         "Message taken by the phone assistant: :message",
         "No time is free on that day. Ask for another day.",
@@ -764,7 +777,9 @@
         "The caller left a message: :message",
         "The caller said nothing.",
         "The caller said: :words",
+        "The caller talked with the phone assistant and left no message.",
         "The message is kept. Tell the caller that it is passed on.",
+        "The most cost of one call must cover at least one minute at your price.",
         "The number to put a caller through to must be a full number with a plus, or a phone system address that starts with sip:.",
         "The phone assistant answered no call yet.",
         "The phone assistant answered this call. :summary",
@@ -782,6 +797,7 @@
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "Your telephone numbers and their rules for calls.",
+        "Your time is booked. Goodbye.",
         "the person you called",
         "{1} The phone assistant answered one call.|[2,*] The newest :count calls the phone assistant answered.",
         "{1} The phone assistant is off. Calls follow the other rules of your number.|[2,*] The phone assistant is off. Calls follow the other rules of your :count numbers.",
@@ -866,7 +882,7 @@
     ],
     "page_texts": 25268,
     "root_texts": 3,
-    "server_texts": 13257,
+    "server_texts": 13261,
     "groups": [
       {
         "languages": "all",
@@ -5003,6 +5019,7 @@
           "I live with :people.",
           "I may not use that tool for you, so check the tool switches under This box, Assistant.",
           "I never take a secret value or a ballot choice. Leave out \":key\".",
+          "I put you through now.",
           "I remember:\n:list",
           "I tell you :length before it starts",
           "I tell you if it goes above :threshold",
@@ -9345,6 +9362,7 @@
           "The caller left a message: :message",
           "The caller said nothing.",
           "The caller said: :words",
+          "The caller talked with the phone assistant and left no message.",
           "The caption file could not be saved in the project folder.",
           "The captions are not kept. The box turns the speech into text, shows it for a short time, and removes it.",
           "The card has no UID.",
@@ -10078,6 +10096,7 @@
           "The monitoring connection cannot be opened.",
           "The monitoring service did not answer. Try again in a moment.",
           "The morning machine check is ready on the routines page.",
+          "The most cost of one call must cover at least one minute at your price.",
           "The motion to strike the order is filed. A chamber vote is open.",
           "The music library is not set up on this box yet.",
           "The name :fqdn is not a valid name.",
@@ -13029,6 +13048,7 @@
           "Your test notification arrived.",
           "Your text to :to_name is held. Open People outside the mesh and press Send.",
           "Your tie-breaking vote",
+          "Your time is booked. Goodbye.",
           "Your time zone",
           "Your timers and alarms.",
           "Your toolkit was received.",

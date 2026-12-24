@@ -38,8 +38,13 @@ use Illuminate\Support\Str;
  * speak (PhoneStream). A box with no stream address answers in turns.
  *
  * LIMITS. One call ends at the owner's minutes, at the owner's cost (minutes times the price the
- * owner wrote; an estimate, never a bill) and at MAX_TURNS. The words of a call are kept sealed
- * only when the owner keeps them, and then the caller hears that first.
+ * owner wrote; an estimate, never a bill) and at MAX_TURNS. A call that is put through to a person
+ * leaves the minutes behind, and the cost limit still ends it. The words of a call are kept sealed
+ * only when the owner keeps them, and then the caller hears that first. With no kept words the short
+ * memory of the call (sealed too) serves for the summary and is dropped after it.
+ *
+ * TIME. The provider waits a few seconds for an answer and then drops the call. So a model has
+ * TURN_SECONDS in all for one answer; after that the fixed script answers.
  */
 class PhoneAttendant
 {
@@ -55,6 +60,18 @@ class PhoneAttendant
     public const SPEECH = ['turns', 'stream'];
 
     public const MAX_TURNS = 30;
+
+    /** The most seconds the model has for one answer. The provider gives up on a call instruction after 15 seconds. */
+    public const TURN_SECONDS = 11;
+
+    /** The same on a sound stream, where the box itself holds the line. */
+    public const STREAM_SECONDS = 30;
+
+    /** A call at its cost limit ends this many seconds before the next minute starts. */
+    public const COST_MARGIN = 10;
+
+    /** The tag of a contact card that a booking of a caller made (ReceptionistApiController). */
+    private const BOOKED_TAG = 'receptionist';
 
     /** The only kind of address the sound of a call goes to: a secure websocket. */
     public const STREAM_SCHEME = 'wss';
@@ -149,7 +166,7 @@ class PhoneAttendant
             'transfer_target' => (string) ($row->transfer_target ?? ''),
             'days' => ($row->days ?? null) === null || $row->days === '' ? [] : array_map('intval', str_split((string) $row->days)),
             'starts' => self::clock($row->starts_min ?? null), 'ends' => self::clock($row->ends_min ?? null),
-            'languages' => $languages !== [] ? $languages : [ReaderLanguage::of((string) $channel->user_id)],
+            'languages' => $languages !== [] ? $languages : [self::usual((string) $channel->user_id)],
             'speech' => in_array($row->speech ?? '', self::SPEECH, true) ? (string) $row->speech : 'turns',
             'brain' => ($row->brain ?? 'main') === 'local' ? 'local' : 'main',
             'keep_words' => (bool) ($row->keep_words ?? true),
@@ -215,8 +232,7 @@ class PhoneAttendant
             return __('Choose at most four languages.');
         }
         if ($languages === []) {
-            $own = ReaderLanguage::of($uid);
-            $languages = [in_array($own, self::languages(), true) ? $own : 'en'];
+            $languages = [self::usual($uid)];
         }
         $price = self::units($d['minute_price'] ?? null, 100);
         $limit = self::units($d['cost_limit'] ?? null, 10000);
@@ -225,6 +241,9 @@ class PhoneAttendant
         }
         if ($limit !== null && $price === null) {
             return __('Write what one minute costs you, so the box can hold the cost limit.');
+        }
+        if ($limit !== null && $limit < $price) {
+            return __('The most cost of one call must cover at least one minute at your price.');
         }
         $minutes = is_numeric($d['max_minutes'] ?? null) ? (int) $d['max_minutes'] : self::MINUTES_DEFAULT;
         $clean = fn (string $key, int $max) => mb_substr(trim(is_scalar($d[$key] ?? null) ? (string) $d[$key] : ''), 0, $max);
@@ -249,6 +268,14 @@ class PhoneAttendant
         }
 
         return $this->view($channel);
+    }
+
+    /** The language of a call when the owner chose none: their own when a call can be held in it, else English. */
+    private static function usual(string $uid): string
+    {
+        $own = ReaderLanguage::of($uid);
+
+        return in_array($own, self::languages(), true) ? $own : 'en';
     }
 
     /** Switches the phone assistant of one number on or off, and keeps every other setting. */
@@ -299,12 +326,15 @@ class PhoneAttendant
         if (! $pa || ! $pa->enabled) {
             return $voice->voicemail($channel, $call);
         }
+        if (in_array((string) DB::table('users')->where('id', $channel->user_id)->value('status'), ['closed', 'deceased'], true)) {
+            return TwilioVoice::twiml('<Hangup/>');
+        }
         $languages = self::list($pa->languages, self::languages()) ?: ['en'];
         $rec = DB::table('phone_assistant_calls')->where('call_id', $call->id)->first();
         if (! $rec) {
             DB::table('phone_assistant_calls')->insert([
                 'id' => (string) Str::uuid(), 'call_id' => $call->id, 'channel_id' => $channel->id, 'user_id' => $channel->user_id,
-                'caller_kind' => $card === null ? 'unknown' : (($card->contact_class ?? '') === 'vip' ? 'vip' : 'known'),
+                'caller_kind' => self::kind($card),
                 'language' => $languages[0], 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
             ]);
             $rec = DB::table('phone_assistant_calls')->where('call_id', $call->id)->first();
@@ -363,6 +393,9 @@ class PhoneAttendant
         $stream = (string) $pa->speech === 'stream' ? self::streamAddress() : null;
         if ($stream !== null) {
             $mark = Str::random(48);
+            $gone = $this->elapsed($rec);
+            $cost = self::costSeconds($pa);
+            $seconds = max(5, min((int) $pa->max_minutes * 60, $cost === null ? PHP_INT_MAX : $cost - self::COST_MARGIN) - $gone);
             DB::table('phone_assistant_calls')->where('id', $rec->id)->update(['stream_mark' => hash('sha256', $mark), 'updated_at' => now()]);
 
             return TwilioVoice::twiml(
@@ -371,7 +404,7 @@ class PhoneAttendant
                 .'<Stream url="'.TwilioVoice::x($stream).'">'
                 .'<Parameter name="call" value="'.TwilioVoice::x((string) $call->id).'"/>'
                 .'<Parameter name="mark" value="'.TwilioVoice::x($mark).'"/>'
-                .'<Parameter name="seconds" value="'.((int) $pa->max_minutes * 60).'"/>'
+                .'<Parameter name="seconds" value="'.$seconds.'"/>'
                 .'</Stream></Connect>'
             );
         }
@@ -397,7 +430,7 @@ class PhoneAttendant
      *
      * @return array{say: string, next: string, target?: string}  next is listen, end or transfer
      */
-    public function spoken(object $channel, object $call, object $rec, object $pa, string $words): array
+    public function spoken(object $channel, object $call, object $rec, object $pa, string $words, int $seconds = self::TURN_SECONDS): array
     {
         if ($rec->ended_at !== null) {
             return ['say' => '', 'next' => 'end'];
@@ -417,10 +450,10 @@ class PhoneAttendant
         $keep = (bool) $pa->keep_words;
         DB::table('phone_assistant_calls')->where('id', $rec->id)->update(['turns' => (int) $rec->turns + 1, 'updated_at' => now()]);
         $rec->turns = (int) $rec->turns + 1;
-        $history = (array) Cache::get(self::historyKey($rec), []);
+        $history = self::history($rec);
         $this->keep($rec, 'caller', $words, $keep);
 
-        $state = ['end' => false, 'transfer' => false];
+        $state = ['end' => false, 'transfer' => false, 'message' => false, 'booked' => false];
         $llm = $this->brain->model((string) $channel->user_id, (string) $pa->brain);
         $say = null;
         if ($llm !== null) {
@@ -428,19 +461,20 @@ class PhoneAttendant
                 $say = $this->brain->answer($llm, $this->facts($channel, $rec, $pa), $history, $words,
                     function (string $name, array $args) use ($channel, $call, $rec, $pa, &$state): string {
                         return $this->tool($channel, $call, $rec, $pa, $name, $args, $state);
-                    });
+                    }, microtime(true) + $seconds);
             } catch (\Throwable $e) {
                 report($e);
             }
         }
         if ($say === null || $say === '') {
             // No model answered. The fixed script keeps the caller's words as a message when the owner allows it.
-            if (in_array('message', $this->may($pa, $rec), true)) {
-                $this->message($call, $rec, $words, null);
-                $say = __('Thank you. Your message is kept. Goodbye.');
-            } else {
-                $say = __('Nobody can take your call now. Please call again later. Goodbye.');
-            }
+            // An act the model did before it stopped answering stands: it is told, and it is not done twice.
+            $say = match (true) {
+                $state['transfer'] => __('I put you through now.'),
+                $state['booked'] => __('Your time is booked. Goodbye.'),
+                $state['message'], in_array('message', $this->may($pa, $rec), true) && $this->message($call, $rec, $words, null) => __('Thank you. Your message is kept. Goodbye.'),
+                default => __('Nobody can take your call now. Please call again later. Goodbye.'),
+            };
             $state['end'] = true;
         }
         $say = mb_substr($say, 0, 1200);
@@ -462,7 +496,12 @@ class PhoneAttendant
     {
         $say = $r['say'] !== '' ? '<Say'.TwilioVoice::lang().'>'.TwilioVoice::x($r['say']).'</Say>' : '';
         if ($r['next'] === 'transfer') {
-            return TwilioVoice::twiml($say.'<Dial timeout="25" action="'.TwilioVoice::x(TwilioChannel::hook($channel, 'attendant-transfer', (string) $call->id)).'">'.TwilioVoice::noun((string) $r['target']).'</Dial>');
+            // A person talks as long as they want. Only the cost limit of the owner ends that part of the call.
+            $rec = DB::table('phone_assistant_calls')->where('call_id', $call->id)->first();
+            $cost = self::costSeconds($this->row((string) $channel->id));
+            $limit = $cost === null || ! $rec ? '' : ' timeLimit="'.max(5, min(14400, $cost - $this->elapsed($rec))).'"';
+
+            return TwilioVoice::twiml($say.'<Dial timeout="25"'.$limit.' action="'.TwilioVoice::x(TwilioChannel::hook($channel, 'attendant-transfer', (string) $call->id)).'">'.TwilioVoice::noun((string) $r['target']).'</Dial>');
         }
         if ($r['next'] === 'end') {
             return TwilioVoice::twiml($say.'<Hangup/>');
@@ -515,6 +554,13 @@ class PhoneAttendant
             // The speech services of the box did not answer. The provider hears and speaks for the rest of the call.
             return $this->listen($channel, $call, $say !== '' ? $say : __('Please say that again.'));
         }
+        $over = in_array(is_scalar($f['CallStatus'] ?? null) ? (string) $f['CallStatus'] : '', ['completed', 'canceled', 'failed'], true);
+        if (($next['next'] ?? '') === '' && $rec->ended_at === null && ! $over) {
+            // The stream was lost: the bridge does not run, or the node did not answer it. The caller is still there, so the provider goes on.
+            DB::table('phone_assistant_calls')->where('id', $rec->id)->update(['stream_mark' => null, 'updated_at' => now()]);
+
+            return $this->listen($channel, $call, __('Please say that again.'));
+        }
         $this->finish($rec, 'ended');
 
         return $this->shape($channel, $call, ['say' => $say, 'next' => 'end']);
@@ -540,7 +586,9 @@ class PhoneAttendant
 
     /**
      * The summary of one finished call, written for the owner and shown in the conversation of the
-     * caller. A model writes it from the kept words. With no kept words or no model it is the message.
+     * caller. A model writes it from the words of the call. When the owner keeps no words, it reads the
+     * short memory of the call, which is dropped here, and no word of the caller stands in the summary
+     * of a call with no model. With no model it is the message.
      */
     public function summarize(string $recId): void
     {
@@ -552,19 +600,21 @@ class PhoneAttendant
         }
         $uid = (string) $rec->user_id;
         $pa = $this->row((string) $rec->channel_id);
-        $lines = self::opened($rec) ?? [];
+        $kept = self::opened($rec);
+        $lines = $kept ?? array_map(fn ($h) => ['who' => $h['role'] === 'user' ? 'caller' : 'assistant', 'text' => $h['content']], self::history($rec));
+        $spoke = collect($lines)->contains('who', 'caller');
         $summary = null;
-        if ($lines !== [] && $channel && ($llm = $this->brain->model($uid, (string) ($pa->brain ?? 'main'))) !== null) {
+        if ($spoke && $channel && ($llm = $this->brain->model($uid, (string) ($pa->brain ?? 'main'))) !== null) {
             try {
                 $summary = $this->brain->summary($llm, $uid, $this->owner($channel)['name'], $lines);
             } catch (\Throwable $e) {
                 report($e);
             }
         }
-        ReaderLanguage::as($uid, function () use ($rec, $call, $summary) {
-            $first = collect(self::opened($rec) ?? [])->firstWhere('who', 'caller')['text'] ?? null;
+        ReaderLanguage::as($uid, function () use ($rec, $call, $summary, $kept, $spoke) {
+            $first = collect($kept ?? [])->firstWhere('who', 'caller')['text'] ?? null;
             $summary ??= $rec->message !== null ? __('The caller left a message: :message', ['message' => $rec->message])
-                : ($first !== null ? __('The caller said: :words', ['words' => $first]) : __('The caller said nothing.'));
+                : ($first !== null ? __('The caller said: :words', ['words' => $first]) : ($spoke ? __('The caller talked with the phone assistant and left no message.') : __('The caller said nothing.')));
             $summary = mb_substr((string) $summary, 0, 1200);
             DB::table('phone_assistant_calls')->where('id', $rec->id)->update(['summary' => $summary, 'updated_at' => now()]);
             if ($call->message_id) {
@@ -597,7 +647,9 @@ class PhoneAttendant
                 return __('Ask the caller for the message first.');
             }
 
-            return $this->message($call, $rec, $text('message', self::MESSAGE_MAX), $text('caller_name', 120) ?: null)
+            $state['message'] = $this->message($call, $rec, $text('message', self::MESSAGE_MAX), $text('caller_name', 120) ?: null);
+
+            return $state['message']
                 ? __('The message is kept. Tell the caller that it is passed on.')
                 : __('This call holds enough messages. Tell the caller that the messages are passed on.');
         }
@@ -610,7 +662,7 @@ class PhoneAttendant
             return __('The caller is put through after your next sentence.');
         }
         if (in_array($name, ['free_times', 'book_time'], true) && in_array('book', $may, true)) {
-            return $this->book($channel, $call, $rec, $name, $args);
+            return $this->book($channel, $call, $rec, $name, $args, $state);
         }
 
         return __('That is not possible on this call. Say so and offer what is possible.');
@@ -646,10 +698,10 @@ class PhoneAttendant
      * is named by the number of the call, and the receptionist's own rules decide: its switch, the
      * notice, known contacts only, and only a time it offers.
      */
-    private function book(object $channel, object $call, object $rec, string $name, array $args): string
+    private function book(object $channel, object $call, object $rec, string $name, array $args, array &$state): string
     {
         $owner = User::query()->find($channel->user_id);
-        if (! $owner || ! Schema::hasTable('receptionist_profiles')) {
+        if (! $owner || ! $this->bookable($channel, $rec)) {
             return __('A booking is not possible on this call.');
         }
         if (! $call->remote) {
@@ -675,6 +727,7 @@ class PhoneAttendant
             $res = $ask('book', ['phone' => (string) $call->remote, 'name' => is_scalar($args['caller_name'] ?? null) ? mb_substr((string) $args['caller_name'], 0, 160) : null,
                 'type' => $kind, 'starts_at' => is_scalar($args['starts_at'] ?? null) ? (string) $args['starts_at'] : '']);
             $when = (string) ($res->getData(true)['when'] ?? '');
+            $state['booked'] = true;
             DB::table('phone_assistant_calls')->where('id', $rec->id)->update(['outcome' => 'booked', 'updated_at' => now()]);
 
             return __('Booked for :when. Tell the caller the day and the time.', ['when' => $when]);
@@ -691,6 +744,32 @@ class PhoneAttendant
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /**
+     * What the owner's contacts say about a caller. A card that a booking of a caller made says only
+     * that this number called once: that caller stays unknown until the owner marks the card as
+     * important. Without this a stranger could book a time and get what the owner allows contacts.
+     */
+    private static function kind(?object $card): string
+    {
+        if ($card === null) {
+            return 'unknown';
+        }
+        if (($card->contact_class ?? '') === 'vip') {
+            return 'vip';
+        }
+        $tags = json_decode((string) DB::table('crm_contacts')->where('id', $card->id)->value('tags'), true);
+
+        return is_array($tags) && in_array(self::BOOKED_TAG, $tags, true) ? 'unknown' : 'known';
+    }
+
+    /** True when the receptionist settings of the owner let this caller book: it is on, and unknown callers are allowed or this one is known. */
+    private function bookable(object $channel, object $rec): bool
+    {
+        $p = Schema::hasTable('receptionist_profiles') ? DB::table('receptionist_profiles')->where('user_id', $channel->user_id)->first(['enabled', 'allow_unknown']) : null;
+
+        return $p !== null && (bool) $p->enabled && ((string) $rec->caller_kind !== 'unknown' || (bool) $p->allow_unknown);
+    }
 
     /** @return array{0: ?object, 1: ?object, 2: ?object} the call, its record and the settings, or nulls */
     public function load(object $channel, string $callId): array
@@ -737,15 +816,27 @@ class PhoneAttendant
     }
 
     /** True when the call is at one of its limits: the minutes, the cost or the turns. */
-    private function over(object $pa, object $rec): bool
+    public function over(object $pa, object $rec): bool
     {
-        $seconds = $rec->started_at ? max(0, (int) Carbon::parse($rec->started_at)->diffInSeconds(now())) : 0;
+        $seconds = $this->elapsed($rec);
         if ((int) $rec->turns >= self::MAX_TURNS || $seconds >= (int) $pa->max_minutes * 60) {
             return true;
         }
-        $cost = self::cost($pa->minute_price, max(1, $seconds));
+        $cost = self::costSeconds($pa);
 
-        return $pa->cost_limit !== null && $cost !== null && $cost >= (int) $pa->cost_limit;
+        return $cost !== null && $seconds >= $cost - self::COST_MARGIN;
+    }
+
+    /** The seconds since the phone assistant answered this call. */
+    private function elapsed(object $rec): int
+    {
+        return $rec->started_at ? max(0, (int) Carbon::parse($rec->started_at)->diffInSeconds(now())) : 0;
+    }
+
+    /** The seconds one call may last for the cost limit of the owner: the whole minutes the limit pays. Null with no limit. */
+    private static function costSeconds(?object $pa): ?int
+    {
+        return $pa === null || $pa->cost_limit === null || (int) $pa->minute_price <= 0 ? null : intdiv((int) $pa->cost_limit, (int) $pa->minute_price) * 60;
     }
 
     /** Closes the record of a call once, and asks for its summary. */
@@ -756,14 +847,18 @@ class PhoneAttendant
             return;
         }
         $pa = $this->row((string) $rec->channel_id);
-        $seconds = $now->started_at ? max(0, (int) Carbon::parse($now->started_at)->diffInSeconds(now())) : 0;
+        $seconds = $this->elapsed($now);
         // A message or a booking is the result of the call, whatever ended it. A transfer and a limit are named.
         $kept = in_array($now->outcome, ['message', 'booked'], true) && ! in_array($outcome, ['transferred', 'limit'], true);
-        DB::table('phone_assistant_calls')->where('id', $rec->id)->update([
+        $closed = DB::table('phone_assistant_calls')->where('id', $rec->id)->whereNull('ended_at')->update([
             'outcome' => $kept ? $now->outcome : $outcome, 'ended_at' => now(), 'seconds' => $seconds,
             'cost_estimate' => self::cost($pa->minute_price ?? null, $seconds), 'stream_mark' => null, 'updated_at' => now(),
         ]);
         $rec->ended_at = now();
+        if ($closed === 0) {
+            // Another request closed the call at the same moment and asked for the summary.
+            return;
+        }
         SummarizePhoneCall::dispatch((string) $rec->id);
     }
 
@@ -773,7 +868,7 @@ class PhoneAttendant
         $owner = $this->owner($channel);
         $may = $this->may($pa, $rec);
         $types = [];
-        if (in_array('book', $may, true) && Schema::hasTable('appointment_types') && (bool) (DB::table('receptionist_profiles')->where('user_id', $channel->user_id)->value('enabled') ?? false)) {
+        if (in_array('book', $may, true) && Schema::hasTable('appointment_types') && $this->bookable($channel, $rec)) {
             $types = DB::table('appointment_types')->where('user_id', $channel->user_id)->where('active', true)->orderBy('name')->limit(12)->get(['slug', 'name', 'minutes'])
                 ->map(fn ($t) => ['slug' => (string) $t->slug, 'name' => (string) $t->name, 'minutes' => (int) $t->minutes])->all();
         }
@@ -794,15 +889,28 @@ class PhoneAttendant
     /** Adds one line to the call: to the short memory of the model, and sealed on the record when the owner keeps the words. */
     private function keep(object $rec, string $who, string $text, bool $stored): void
     {
-        $history = (array) Cache::get(self::historyKey($rec), []);
+        $history = self::history($rec);
         $history[] = ['role' => $who === 'caller' ? 'user' : 'assistant', 'content' => $text];
-        Cache::put(self::historyKey($rec), array_slice($history, -2 * self::MAX_TURNS), now()->addMinutes(self::MINUTES_MAX + 30));
+        Cache::put(self::historyKey($rec), Crypt::encryptString((string) json_encode(array_slice($history, -2 * self::MAX_TURNS))), now()->addMinutes(self::MINUTES_MAX + 30));
         if (! $stored) {
             return;
         }
         $lines = self::opened(DB::table('phone_assistant_calls')->where('id', $rec->id)->first()) ?? [];
         $lines[] = ['who' => $who, 'text' => $text];
         DB::table('phone_assistant_calls')->where('id', $rec->id)->update(['words' => Crypt::encryptString((string) json_encode($lines)), 'updated_at' => now()]);
+    }
+
+    /** @return list<array{role: string, content: string}> the short memory of a call, sealed in the cache */
+    private static function history(object $rec): array
+    {
+        try {
+            $sealed = Cache::get(self::historyKey($rec));
+            $lines = is_string($sealed) ? json_decode(Crypt::decryptString($sealed), true) : null;
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return is_array($lines) ? array_values(array_filter($lines, fn ($l) => is_array($l) && is_string($l['role'] ?? null) && is_string($l['content'] ?? null))) : [];
     }
 
     /** @return list<array{who: string, text: string}>|null the kept words of a call, opened */

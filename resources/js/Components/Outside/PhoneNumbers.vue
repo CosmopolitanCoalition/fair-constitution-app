@@ -68,11 +68,13 @@ const assistantFor = ref(null);
 const openAssistant = n => { assistantFor.value = n; rulesFor.value = null; };
 const fresh = j => { if (j && assistantFor.value) assistantFor.value = (j.numbers || []).find(n => n.id === assistantFor.value.id) || null; };
 const saveAssistant = data => send(`/numbers/${assistantFor.value.id}/assistant`, 'POST', data, t('c_personal.pha_saved')).then(fresh);
-// Puts the rule "the phone assistant answers" before the other rules of the number.
+// Puts the rule "the phone assistant answers" before the other rules of the number. The rule for the owner's own
+// call stays first: it names one caller. With ten rules already, the box says so and drops none.
 const addAssistantRule = () => {
     const n = assistantFor.value;
     const first = { action: 'attendant', target: '', days: [], starts: '', ends: '', ring_seconds: 20, voicemail_after: true, enabled: true };
-    return send(`/numbers/${n.id}/routes`, 'POST', { rules: [first, ...(n.rules || []).filter(r => r.action !== 'attendant')].slice(0, 10) }, t('c_personal.pha_rule_added')).then(fresh);
+    const others = (n.rules || []).filter(r => r.action !== 'attendant');
+    return send(`/numbers/${n.id}/routes`, 'POST', { rules: [...others.filter(r => r.action === 'assistant'), first, ...others.filter(r => r.action !== 'assistant')] }, t('c_personal.pha_rule_added')).then(fresh);
 };
 const words = ref({}); // call id => the lines of the call
 const readWords = async k => {

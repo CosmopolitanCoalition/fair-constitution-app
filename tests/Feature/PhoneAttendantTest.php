@@ -209,6 +209,7 @@ class PhoneAttendantTest extends TestCase
         $this->assistant($a, $channel, ['minute_price' => 'cheap'])->assertStatus(422);
         $this->assistant($a, $channel, ['cost_limit' => '1'])->assertStatus(422);
         $this->assistant($a, $channel, ['acts' => ['unknown' => ['message', 'read_the_calendar']]])->assertStatus(422);
+        $this->assistant($a, $channel, ['minute_price' => '0.5', 'cost_limit' => '0.4'])->assertStatus(422);
         $this->assertSame(0, DB::table('phone_assistants')->count(), 'A wrong value saves nothing.');
 
         $res = $this->assistant($a, $channel, [
@@ -458,9 +459,9 @@ class PhoneAttendantTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2027-02-03 11:00:50', 'UTC'));
         $res = $this->hook($channel, 'attendant', ['CallSid' => self::callSid('2'), 'SpeechResult' => 'First.'], self::TOKEN, $second);
         $this->assertStringContainsString('Tell me more.', (string) $res->getContent(), 'One started minute is below the cost limit.');
-        Carbon::setTestNow(Carbon::parse('2027-02-03 11:01:10', 'UTC'));
+        Carbon::setTestNow(Carbon::parse('2027-02-03 11:01:55', 'UTC'));
         $res = $this->hook($channel, 'attendant', ['CallSid' => self::callSid('2'), 'SpeechResult' => 'Second.'], self::TOKEN, $second);
-        $this->assertStringContainsString('This call has reached its limit.', (string) $res->getContent(), 'The second started minute reaches the cost limit.');
+        $this->assertStringContainsString('This call has reached its limit.', (string) $res->getContent(), 'The call ends before a third minute starts, because the limit pays two.');
         $rec = $this->record($second);
         $this->assertSame('limit', $rec->outcome);
         $this->assertSame(5000, (int) $rec->cost_estimate, 'Two started minutes at 0.25, kept in ten-thousandths.');
@@ -693,5 +694,207 @@ class PhoneAttendantTest extends TestCase
         $res = $this->hook($channel, 'attendant-stream', ['CallSid' => self::callSid('2')], self::TOKEN, $second);
         $this->assertStringContainsString('<Gather input="speech"', (string) $res->getContent());
         $this->assertNull($this->record($second)->ended_at);
+    }
+
+    public function test_a_cost_limit_of_one_minute_allows_that_minute_and_limits_the_talk_after_a_transfer(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2027-02-03 10:00:00', 'UTC'));
+        $a = $this->user('ann@example.test');
+        $this->model($a);
+        $channel = $this->number($a);
+        $this->assistant($a, $channel, ['acts' => ['unknown' => ['message', 'transfer']], 'transfer_target' => '+15550100002', 'minute_price' => '0.5', 'cost_limit' => '0.5'])->assertOk();
+        Http::fake(['192.0.2.10*' => Http::sequence()->push(self::says('Tell me more.'))->push(self::asks('transfer_call'))->push(self::says('One moment.'))->whenEmpty(Http::response(self::says('Noted.')))]);
+        [, $callId] = $this->ring($channel);
+        Carbon::setTestNow(Carbon::parse('2027-02-03 10:00:10', 'UTC'));
+        $res = $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'Hello.'], self::TOKEN, $callId);
+        $this->assertStringContainsString('Tell me more.', (string) $res->getContent(), 'A limit that pays one minute does not end the call at the first word.');
+        Carbon::setTestNow(Carbon::parse('2027-02-03 10:00:20', 'UTC'));
+        $res = $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'Put me through.'], self::TOKEN, $callId);
+        $this->assertStringContainsString('timeLimit="40"', (string) $res->getContent(), 'The provider ends the talk with the person when the cost limit is reached.');
+    }
+
+    public function test_a_stranger_who_booked_a_time_does_not_become_a_known_caller(): void
+    {
+        $a = $this->user('ann@example.test');
+        $card = (string) Str::uuid();
+        // The card the receptionist makes when a stranger books.
+        DB::table('crm_contacts')->insert(['id' => $card, 'user_id' => $a->id, 'name' => 'Carl', 'phone' => '+15550100777', 'contact_class' => 'standard', 'tags' => json_encode(['receptionist']), 'created_at' => now(), 'updated_at' => now()]);
+        $channel = $this->number($a);
+        $this->assistant($a, $channel, ['acts' => ['unknown' => ['message', 'book'], 'known' => ['message', 'transfer']], 'transfer_target' => '+15550100002'])->assertOk();
+        [, $callId] = $this->ring($channel);
+        $this->assertSame('unknown', $this->record($callId)->caller_kind, 'A booking gives a stranger none of the acts of a contact.');
+        // The owner marks the contact as important: that is the owner\'s own word.
+        DB::table('crm_contacts')->where('id', $card)->update(['contact_class' => 'vip']);
+        [, $second] = $this->ring($channel, '2');
+        $this->assertSame('vip', $this->record($second)->caller_kind);
+    }
+
+    public function test_free_times_are_told_only_to_a_caller_who_may_book(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2027-02-01 08:00:00', 'UTC'));
+        $a = $this->user('ann@example.test');
+        $this->model($a);
+        DB::table('receptionist_profiles')->insert(['user_id' => $a->id, 'enabled' => true, 'allow_unknown' => false, 'confirm_by_text' => false, 'notice_hours' => 2, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('appointment_types')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'slug' => 'visit', 'name' => 'Visit', 'minutes' => 30, 'active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('availability_rules')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'weekday' => 2, 'starts_at' => '10:00', 'ends_at' => '11:00', 'created_at' => now(), 'updated_at' => now()]);
+        $channel = $this->number($a);
+        $this->assistant($a, $channel, ['acts' => ['unknown' => ['message', 'book']]])->assertOk();
+        Http::fake(['192.0.2.10*' => Http::sequence()->push(self::asks('free_times', ['kind' => 'visit', 'day' => '2027-02-02']))->whenEmpty(Http::response(self::says('I can take a message.')))]);
+        [, $callId] = $this->ring($channel);
+        $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'When is Ann free on Tuesday?'], self::TOKEN, $callId)->assertOk();
+        $sent = collect(Http::recorded())->map(fn ($p) => $p[0]);
+        $this->assertStringNotContainsString('T10:00:00', $sent->map(fn ($r) => $r->body())->implode("\n"), 'The free times of the owner stay private.');
+        $this->assertSame(['end_call', 'take_message'], array_map(fn ($t) => $t['function']['name'], $sent->first()['tools']));
+    }
+
+    public function test_a_model_that_stops_answering_after_an_act_does_not_do_the_act_twice(): void
+    {
+        $a = $this->user('ann@example.test');
+        $this->model($a);
+        $channel = $this->number($a);
+        $this->assistant($a, $channel)->assertOk();
+        Http::fake(['192.0.2.10*' => Http::sequence()->push(self::asks('take_message', ['message' => 'Call Carl back.']))->whenEmpty(Http::response('', 500))]);
+        [, $callId] = $this->ring($channel);
+        $res = $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'Tell Ann to call Carl back.'], self::TOKEN, $callId);
+        $this->assertStringContainsString('Your message is kept', (string) $res->getContent());
+        $this->assertSame('Call Carl back.', $this->record($callId)->message, 'One message, not two.');
+    }
+
+    public function test_the_model_has_a_deadline_because_the_provider_waits_a_few_seconds_only(): void
+    {
+        config(['assistant.timeout' => 60]);
+        $a = $this->user('ann@example.test');
+        $given = null;
+        Http::fake(function (ClientRequest $r, array $options) use (&$given) {
+            $given = $options['timeout'];
+
+            return Http::response(self::says('Yes?'));
+        });
+        $brain = new \App\Services\Assistant\Brain\ModelBrain(['endpoint' => self::MODEL, 'model' => 'small-local', 'key' => '']);
+        $turn = ['system' => 'x', 'history' => [], 'message' => 'Hello', 'tools' => []];
+        $run = fn () => ['text' => ''];
+        $this->assertSame('model', $brain->answer($turn + ['deadline' => microtime(true) + 11], $run)['mode']);
+        $this->assertLessThanOrEqual(11, $given);
+        $this->assertGreaterThanOrEqual(9, $given);
+        $given = null;
+        $this->assertSame('error', $brain->answer($turn + ['deadline' => microtime(true)], $run)['mode']);
+        $this->assertNull($given, 'After the deadline no model is called.');
+        $brain->answer($turn, $run);
+        $this->assertSame(60, $given, 'A turn with no deadline keeps the usual time.');
+
+        // The phone assistant gives that deadline: a call instruction must be back before the provider hangs up.
+        $this->model($a);
+        $channel = $this->number($a);
+        $this->assistant($a, $channel)->assertOk();
+        [, $callId] = $this->ring($channel);
+        $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'Hello.'], self::TOKEN, $callId)->assertOk();
+        $this->assertLessThan(15, $given);
+    }
+
+    public function test_an_owner_who_keeps_no_words_still_gets_a_summary_and_the_short_memory_is_sealed_and_dropped(): void
+    {
+        $a = $this->user('ann@example.test');
+        $this->model($a);
+        $channel = $this->number($a);
+        $this->assistant($a, $channel, ['keep_words' => false])->assertOk();
+        Http::fake(['192.0.2.10*' => Http::sequence()
+            ->push(self::says('We open at nine.'))
+            ->push(self::asks('end_call'))->push(self::says('Goodbye.'))
+            ->push(self::says('A caller asked for the opening time.'))
+            ->push(self::says('We open at nine.'))
+            ->whenEmpty(Http::response('', 500))]);
+        [, $callId] = $this->ring($channel);
+        $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'When do you open tomorrow?'], self::TOKEN, $callId)->assertOk();
+        $key = \App\Services\Outside\PhoneAttendant::historyKey($this->record($callId));
+        $this->assertIsString(Cache::get($key));
+        $this->assertStringNotContainsString('tomorrow', (string) Cache::get($key), 'The short memory of a call is sealed.');
+        $this->hook($channel, 'attendant', ['CallSid' => self::callSid('1'), 'SpeechResult' => 'Thanks.'], self::TOKEN, $callId)->assertOk();
+        $rec = $this->record($callId);
+        $this->assertSame('A caller asked for the opening time.', $rec->summary);
+        $this->assertNull($rec->words);
+        $this->assertNull(Cache::get($key), 'The short memory is dropped after the summary.');
+
+        // With no model for the summary: a true sentence, and none of the words of the caller.
+        [, $second] = $this->ring($channel, '2');
+        $this->hook($channel, 'attendant', ['CallSid' => self::callSid('2'), 'SpeechResult' => 'When do you open tomorrow?'], self::TOKEN, $second)->assertOk();
+        $this->hook($channel, 'call-status', ['CallSid' => self::callSid('2'), 'CallStatus' => 'completed', 'CallDuration' => '20'])->assertOk();
+        $this->assertSame('The caller talked with the phone assistant and left no message.', $this->record($second)->summary);
+    }
+
+    public function test_the_rule_is_added_after_the_owners_own_call_and_drops_no_rule(): void
+    {
+        $a = $this->user('ann@example.test');
+        $channel = $this->number($a);
+        $routes = app(\App\Services\Outside\TelephoneRoutes::class);
+        $this->assertIsArray($routes->save((string) $a->id, $channel, [['action' => 'voicemail', 'days' => [0]], ['action' => 'assistant', 'target' => '+15550100009'], ['action' => 'devices']]));
+        $said = app(\App\Services\Outside\SpokenPhoneAssistant::class)->tool((string) $a->id, 'pha_switch', ['state' => 'on']);
+        $this->assertSame('on', $said['data']['state']);
+        $this->assertSame(['assistant', 'attendant', 'voicemail', 'devices'], array_column($routes->list($channel), 'action'), 'The own call of the owner still reaches the PIN.');
+
+        $full = array_fill(0, 10, ['action' => 'devices']);
+        $this->assertIsArray($routes->save((string) $a->id, $channel, $full));
+        $this->assertIsString($routes->addAttendant((string) $a->id, $channel));
+        $this->assertCount(10, $routes->list($channel), 'No rule of the owner is dropped to make room.');
+    }
+
+    public function test_a_number_of_a_closed_account_answers_nobody(): void
+    {
+        $a = $this->user('ann@example.test', 'Ann Example');
+        $channel = $this->number($a);
+        $this->assistant($a, $channel)->assertOk();
+        DB::table('users')->where('id', $a->id)->update(['status' => 'closed']);
+        [$res] = $this->ring($channel);
+        $this->assertStringContainsString('<Hangup/>', (string) $res->getContent());
+        $this->assertStringNotContainsString('Ann Example', (string) $res->getContent());
+    }
+
+    public function test_a_noise_ends_no_stream_and_a_lost_bridge_leaves_the_caller_on_the_line(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2027-02-03 10:00:00', 'UTC'));
+        config(['services.phone_stream.url' => 'wss://box.example.org/phone-stream']);
+        $this->app->bind(Transcriber::class, fn () => new class implements Transcriber
+        {
+            public function transcribe(string $pcm, int $rate, int $width, int $channels): string
+            {
+                return ' ';
+            }
+
+            public function name(): string
+            {
+                return 'fake';
+            }
+        });
+        $a = $this->user('ann@example.test');
+        $channel = $this->number($a);
+        $this->assistant($a, $channel, ['speech' => 'stream', 'max_minutes' => 10, 'minute_price' => '0.1', 'cost_limit' => '0.2'])->assertOk();
+        [$res, $callId] = $this->ring($channel);
+        $this->assertStringContainsString('<Parameter name="seconds" value="110"/>', (string) $res->getContent(), 'The bridge gets the smaller limit: here the cost.');
+        preg_match('/<Parameter name="mark" value="([A-Za-z0-9]{48})"\/>/', (string) $res->getContent(), $m);
+        $noise = fn () => $this->call('POST', "/api/v1/outside/phone-stream/{$callId}/turn", [], [], [], ['HTTP_X_STREAM_MARK' => $m[1], 'HTTP_X_SOUND_RATE' => '8000'], 'COUGH');
+        $res = $noise()->assertOk();
+        $this->assertSame(['listen', ''], [$res->json('next'), $res->json('audio')]);
+        $this->assertNull($this->record($callId)->ended_at);
+
+        // The bridge is gone. The provider asks what to do, and the caller goes on in turns. The old mark opens nothing more.
+        $res = $this->hook($channel, 'attendant-stream', ['CallSid' => self::callSid('1'), 'CallStatus' => 'in-progress'], self::TOKEN, $callId);
+        $this->assertStringContainsString('<Gather input="speech"', (string) $res->getContent());
+        $this->assertNull($this->record($callId)->ended_at);
+        $noise()->assertForbidden();
+
+        // The caller hung up: the call is closed.
+        [, $second] = $this->ring($channel, '2');
+        $this->hook($channel, 'attendant-stream', ['CallSid' => self::callSid('2'), 'CallStatus' => 'completed'], self::TOKEN, $second)->assertOk();
+        $this->assertNotNull($this->record($second)->ended_at);
+    }
+
+    public function test_the_box_passes_the_sound_of_a_call_on_to_the_bridge_and_opens_no_port_for_it(): void
+    {
+        $nginx = (string) file_get_contents(base_path('docker/nginx/default.conf'));
+        $this->assertMatchesRegularExpression('#location = /phone-stream \{[^}]*phone_stream:8766[^}]*Upgrade \$http_upgrade#s', $nginx);
+        $compose = (string) file_get_contents(base_path('docker-compose.yml'));
+        $this->assertSame(1, preg_match('/^  phone_stream:\n(?:(?:    .*|\s*)\n)+/m', str_replace("\r\n", "\n", $compose), $m));
+        $this->assertStringContainsString('profiles: ["phone"]', $m[0]);
+        $this->assertStringNotContainsString('ports:', $m[0], 'The bridge is reached through the web server only.');
+        $this->assertFileExists(base_path('voice-assistant/statecraft_voice/phone_stream.py'));
     }
 }

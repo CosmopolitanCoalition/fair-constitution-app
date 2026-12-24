@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Http;
  *
  * A shared key is checked before every call and counted after it (AssistantKeyset).
  * This brain takes one picture with a turn. The caller gives a picture only to a model that sees pictures.
+ * A turn may name a deadline (microtime): a telephone caller waits on the line. No call of the model starts
+ * after it, and a call that runs is given the time that is left.
  */
 class ModelBrain implements AssistantBrain
 {
@@ -53,6 +55,14 @@ class ModelBrain implements AssistantBrain
             if (($stop = $keys->gate($this->llm)) !== null) {
                 return ['text' => $stop, 'mode' => 'limit', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
             }
+            $timeout = (int) config('assistant.timeout', 60);
+            if (isset($turn['deadline'])) {
+                $left = (int) floor((float) $turn['deadline'] - microtime(true));
+                if ($left < 1) {
+                    return ['text' => __('The assistant model did not answer. Try again in a moment.'), 'mode' => 'error', 'tool' => $lastTool, 'denied' => $denied];
+                }
+                $timeout = min($timeout, $left);
+            }
             try {
                 $body = array_filter([
                     'model' => $this->llm['model'],
@@ -62,7 +72,7 @@ class ModelBrain implements AssistantBrain
                 // Lane subkeys (W-0530): a key another node shares is used through that node. It checks, counts and calls.
                 $res = ! empty($this->llm['relay'])
                     ? app(SubkeyRelay::class)->send($this->llm['relay'], $body)
-                    : Http::timeout((int) config('assistant.timeout', 60))
+                    : Http::timeout($timeout)
                         ->withToken($this->llm['key'])
                         ->post(rtrim($this->llm['endpoint'], '/').'/chat/completions', $body);
             } catch (\Throwable $e) {

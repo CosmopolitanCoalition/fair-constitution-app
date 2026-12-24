@@ -43,11 +43,12 @@ class PhoneAttendantBrain
      * @param  array{for: string, organization: bool, instructions: string, language: string, kind: string, acts: list<string>, open: bool, hours: ?array{days: list<int>, starts: string, ends: string}, types: list<array{slug: string, name: string, minutes: int}>, now: string}  $facts
      * @param  list<array{role: string, content: string}>  $history
      * @param  callable(string, array<string, mixed>): string  $run
+     * @param  float  $deadline  the moment (microtime) by which the answer must be there: the caller waits on the line
      */
-    public function answer(array $llm, array $facts, array $history, string $words, callable $run): ?string
+    public function answer(array $llm, array $facts, array $history, string $words, callable $run, float $deadline): ?string
     {
         $reply = (new ModelBrain($llm))->answer(
-            ['system' => $this->instructions($facts), 'history' => $history, 'message' => $words, 'tools' => $this->tools($facts['acts'], array_column($facts['types'], 'slug')), 'outside' => true],
+            ['system' => $this->instructions($facts), 'history' => $history, 'message' => $words, 'tools' => $this->tools($facts['acts'], array_column($facts['types'], 'slug')), 'outside' => true, 'deadline' => $deadline],
             fn (string $name, array $args, bool $afterRead = false) => ['text' => $run($name, $args)],
         );
         if (! in_array($reply['mode'] ?? '', ['model'], true)) {

@@ -79,11 +79,8 @@ class SpokenPhoneAssistant
             if (is_string($this->attendant->switch($userId, $channel, $state === 'on'))) {
                 continue;
             }
-            if ($state === 'on' && ! $this->attendant->view($channel)['route']) {
-                $rules = array_slice(array_merge([['action' => PhoneAttendant::ACTION]], $this->routes->list($channel)), 0, TelephoneRoutes::MAX);
-                if (is_string($this->routes->save($userId, $channel, $rules))) {
-                    continue;
-                }
+            if ($state === 'on' && ! $this->attendant->view($channel)['route'] && is_string($this->routes->addAttendant($userId, $channel))) {
+                continue;
             }
             $done++;
         }
