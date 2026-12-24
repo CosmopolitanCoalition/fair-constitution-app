@@ -205,7 +205,13 @@ class SiteToolkits
     /** An officer changes the state of one request. The tracking code goes with "sent" and "received". */
     public function setState(object $site, string $userId, string $id, string $state, ?string $tracking = null): void
     {
-        $r = $this->find($site, $id);
+        // The row is held from the read to the write, so an order and a refusal of one request cannot pass each other.
+        DB::transaction(fn () => $this->changeState($site, $userId, $id, $state, $tracking));
+    }
+
+    private function changeState(object $site, string $userId, string $id, string $state, ?string $tracking): void
+    {
+        $r = $this->find($site, $id, true);
         if (! in_array($state, self::STATES, true) || ($state !== (string) $r->state && ! in_array($state, self::NEXT[(string) $r->state] ?? [], true))) {
             throw new SiteRefused(__('A request that is ":state" cannot go to that state.', ['state' => $r->state]));
         }
@@ -461,9 +467,9 @@ class SiteToolkits
         }, [], false);
     }
 
-    private function find(object $site, string $id): object
+    private function find(object $site, string $id, bool $hold = false): object
     {
-        $r = self::ready() && Str::isUuid($id) ? DB::table('site_toolkit_requests')->where('site_id', $site->id)->where('id', strtolower($id))->first() : null;
+        $r = self::ready() && Str::isUuid($id) ? DB::table('site_toolkit_requests')->where('site_id', $site->id)->where('id', strtolower($id))->when($hold, fn ($q) => $q->lockForUpdate())->first() : null;
         if ($r === null) {
             throw new SiteRefused(__('That request was not found.'));
         }

@@ -2838,7 +2838,7 @@ The names of the buttons are not confirmed. Nobody opened an account for this pa
 | Value | Secret? | Where at TrepStar | Where in Statecraft |
 |---|---|---|---|
 | API key | Yes | Account settings, at the end | Setup page, step **Enter the values** |
-| Product number | No | Beside the title of the product | Page **Toolkits**, **Number of the product** |
+| Product number | No | Beside the title of the product | Page **Toolkits**, **Product number** |
 
 #### 7.5 In Statecraft
 
@@ -2854,7 +2854,7 @@ The guide https://demo.worldofstatecraft.org/flows/toolkit-printing takes you th
 2. Order it as a test. TrepStar shows the test order in your account. Nothing is made and nothing is billed.
 3. Switch real orders on when the test order is right. Each real order asks you one more time.
 
-The box asks TrepStar for the state of open orders one time each hour. When the parcel leaves, the request goes to **On its way**.
+The box asks TrepStar for the state of open orders one time each hour. When the parcel leaves, the request goes to **Sent**.
 
 #### 7.7 With no print service
 
@@ -2871,6 +2871,8 @@ A person who edits the site of the organization connects with their own name. Wh
 | **TrepStar refused the key.** | Copy the API key again. It is not your password. |
 | **That product number is not in the TrepStar account of this key.** | Copy the number beside the title of the product. |
 | **The parcel address is not complete.** | Correct the address in the request. The United States and Canada need a state or province. |
+| **This part of the address is too long** | Write a shorter address of up to 100 letters. The box never cuts an address by itself. |
+| An order was cancelled at TrepStar | Press **Free this request again** and confirm it. Do this only when the order is cancelled there. If not, two parcels are paid. |
 | The order waits for money | Put money in the TrepStar account. The order then goes on. Do not order again. |
 
 ---

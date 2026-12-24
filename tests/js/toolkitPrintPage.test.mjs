@@ -20,7 +20,7 @@ async function mounted(path, props, answer) {
         calls.push(call);
         const [ok, body] = answer(call);
         return { ok, json: async () => body };
-    } }, ...SHARED }, globals: { URLSearchParams, Intl, Date } });
+    } }, ...SHARED }, globals: { URLSearchParams, Intl, Date, document: globalThis.document } });
     const m = mount(await loader.load(path), props);
     await settle();
     const press = async (words) => {
@@ -66,6 +66,25 @@ test('an open order hides the order button, and a refusal stays on the page', as
     assert.equal(alert.map(textOf).join(''), 'The parcel address is not complete.');
 });
 
+test('an ordered toolkit is freed only after a second press, and the focus follows', async () => {
+    const seen = [];
+    globalThis.document.getElementById = (id) => ({ focus: () => seen.push(id) });
+    const open = row({ order: { state: 'placed', mode: 'prod', note: '', open: true } });
+    const t = await mounted(LIST, { siteId: 's1', view: view({ mode: 'prod' }), print: print(), open: true }, ([method]) => [true, method === 'POST' ? { view: view(), print: print() } : { requests: [open], more: false }]);
+    const posts = () => t.calls.filter((c) => c[0] === 'POST');
+    await t.press('Free this request');
+    assert.equal(posts().length, 0, 'the first press frees nothing');
+    assert.match(textOf(t.m.find((n) => n.props.role === 'group')[0]), /second one/);
+    await t.press('keep the order');
+    assert.equal(t.m.find((n) => n.props.role === 'group').length, 0);
+    assert.deepEqual(seen, ['tk-ask-r1', 'tk-release-r1']);
+    await t.press('Free this request');
+    await t.press('it was cancelled');
+    assert.deepEqual(posts(), [['POST', '/settings/sites/s1/toolkit-requests/r1/release', null]]);
+    delete globalThis.document.getElementById;
+    assert.deepEqual(t.m.errors, []);
+});
+
 test('the address of a parcel is corrected in the row', async () => {
     const saved = row({ parcel: { ...row().parcel, postcode: '15001' }, parcel_missing: [] });
     const t = await mounted(LIST, { siteId: 's1', view: view(), print: print(), open: true }, ([method]) => [true, method === 'PUT' ? { request: { parcel: saved.parcel, parcel_missing: [] } } : { requests: [row()], more: false }]);
@@ -103,7 +122,7 @@ test('the print card shows the fields of the chosen way, and no key', async () =
 test('the page says what to do when the person has no site', async () => {
     const page = 'resources/js/Pages/Personal/Toolkits.vue';
     const loader = createLoader({ stubs: { '@/Components/Me/MePage.vue': { default: { props: ['title'], setup: (p, { slots }) => () => h('main', [h('h1', p.title), slots.intro?.(), slots.actions?.(), slots.default?.()]) } },
-        '@/lib/csrf': { csrfFetch: async () => ({ ok: true, json: async () => ({ requests: [], more: false }) }) }, ...SHARED }, globals: { URLSearchParams, Intl, Date } });
+        '@/lib/csrf': { csrfFetch: async () => ({ ok: true, json: async () => ({ requests: [], more: false }) }) }, ...SHARED }, globals: { URLSearchParams, Intl, Date, document: globalThis.document } });
     const none = mount(await loader.load(page), { sites: [], site: null, view: view(), print: print() });
     assert.deepEqual(none.errors, []);
     assert.ok(none.find((n) => n.props.href === '/settings/sites').length);

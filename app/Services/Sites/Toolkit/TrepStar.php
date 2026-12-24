@@ -137,7 +137,7 @@ class TrepStar implements ToolkitFulfilment
         }
         $out = [];
         foreach ($sections as $i => $s) {
-            // The document says that the sections have the order of the numbers. The number in the section decides when it is there.
+            // The document says that section N is the order number N of the call. The number in the section decides when it is there.
             $ref = $s['Invoice'] !== '' ? $s['Invoice'] : ($refs[$i] ?? '');
             if (in_array($ref, $refs, true)) {
                 $out[$ref] = self::state($s);
@@ -200,7 +200,7 @@ class TrepStar implements ToolkitFulfilment
             return $is('missing', __('TrepStar does not have this order.'));
         }
         if ($s['ErrorNum'] !== '0') {
-            return $is('unknown');
+            return $is('unclear'); // a trouble of the service tells nothing about the order
         }
 
         return match (strtoupper($s['OrderStatus'])) {
@@ -217,7 +217,7 @@ class TrepStar implements ToolkitFulfilment
     /**
      * The StatusN sections of the answer. Read with a plain search: no outside entity is ever loaded.
      *
-     * @return list<array<string, string>>
+     * @return array<int, array<string, string>>  the place of the section, from 0, => its values
      */
     private static function sections(string $xml): array
     {
@@ -232,10 +232,10 @@ class TrepStar implements ToolkitFulfilment
                 $v = preg_match('/^\s*<!\[CDATA\[(.*?)\]\]>\s*$/s', $v, $c) === 1 ? $c[1] : $v;
                 $row[$k] = trim(html_entity_decode($v, ENT_QUOTES | ENT_XML1, 'UTF-8'));
             }
-            $out[(int) $one[1]] = $row;
+            $out[(int) $one[1] - 1] = $row;
         }
         ksort($out);
 
-        return array_values($out);
+        return $out;
     }
 }

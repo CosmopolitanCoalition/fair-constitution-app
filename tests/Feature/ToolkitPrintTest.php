@@ -218,14 +218,18 @@ class ToolkitPrintTest extends TestCase
         $site = $this->site($ann);
         $id = $this->request($site);
         $this->useTrepStar($ann, $site, 'prod');
-        $known = false;
+        $known = $trouble = false;
         $orders = 0;
         Http::fake([
             TrepStar::ORDER_URL => function () use (&$orders) {
                 $orders++;
                 throw new ConnectionException('timed out with '.self::KEY);
             },
-            TrepStar::STATUS_URL => function ($r) use (&$known) {
+            TrepStar::STATUS_URL => function ($r) use (&$known, &$trouble) {
+                if ($trouble) {
+                    return Http::response($this->statusXml([['ErrorNum' => '500', 'Invoice' => $r['Invoice']]]));
+                }
+
                 return Http::response($this->statusXml([$known ? ['OrderStatus' => 'HOLD', 'Invoice' => $r['Invoice']] : ['ErrorNum' => '300', 'Invoice' => $r['Invoice']]]));
             },
         ]);
@@ -242,6 +246,13 @@ class ToolkitPrintTest extends TestCase
         app(ToolkitPrint::class)->follow($site);
         $this->assertSame('hold', DB::table('site_toolkit_orders')->value('state'));
         $this->assertStringContainsString('waits for money', $this->getJson($base)->json('requests.0.order.note'));
+
+        // A trouble of the service itself says nothing about the order: it does not count as "it is there".
+        DB::table('site_toolkit_orders')->update(['state' => 'unsure']);
+        $trouble = true;
+        app(ToolkitPrint::class)->follow($site);
+        $this->assertSame('unsure', DB::table('site_toolkit_orders')->value('state'));
+        $trouble = false;
 
         // The other way: the service does not know the order after a while. Then the request is free again.
         DB::table('site_toolkit_orders')->update(['state' => 'unsure']);
@@ -288,6 +299,51 @@ class ToolkitPrintTest extends TestCase
         $this->assertStringNotContainsString('<', $r['orders']['c']['tracking']);
         Http::assertSent(fn ($q) => $q['Invoice'] === 'a[*|*]b[*|*]c' && $q['function'] === 'getOrderStatusByInvoice' && $q->method() === 'POST');
         Http::assertSentCount(1);
+    }
+
+    public function test_a_section_with_no_order_number_goes_to_the_order_of_its_place(): void
+    {
+        // Section 2 is not in the answer. Section 3 is the third number, never the second.
+        Http::fake([TrepStar::STATUS_URL => Http::response('<R><Status1><ErrorNum>0</ErrorNum><OrderStatus>HOLD</OrderStatus></Status1><Status3><ErrorNum>0</ErrorNum><OrderStatus>SHIPPED</OrderStatus></Status3></R>')]);
+        $this->assertSame(['a' => 'hold', 'c' => 'shipped'], array_map(fn ($o) => $o['state'], (new TrepStar(self::KEY))->statuses(['a', 'b', 'c'])['orders']));
+    }
+
+    public function test_a_request_that_was_refused_in_the_same_moment_is_not_ordered(): void
+    {
+        $ann = $this->person('ann@example.org');
+        $site = $this->site($ann);
+        $id = $this->request($site);
+        $this->useTrepStar($ann, $site, 'prod');
+        $read = DB::table('site_toolkit_requests')->where('id', $id)->first(); // one officer reads "approved"
+        app(SiteToolkits::class)->setState($site, (string) $ann->id, $id, 'refused'); // another one refuses it
+        $parcel = app(SiteToolkits::class)->parcelGuess($read);
+        try {
+            app(ToolkitPrint::class)->order($site, (string) $ann->id, $read, [], $parcel, 'prod');
+            $this->fail('A refused request was ordered.');
+        } catch (\App\Services\Sites\SiteRefused $e) {
+            $this->assertSame('Approve the request first.', $e->getMessage());
+        }
+        $this->assertSame(0, DB::table('site_toolkit_orders')->count());
+        Http::assertNothingSent();
+    }
+
+    public function test_a_part_that_is_too_long_is_never_cut_on_the_way_to_a_parcel(): void
+    {
+        $ann = $this->person('ann@example.org');
+        $site = $this->site($ann);
+        $long = str_repeat('Long Street ', 10).'House 7';
+        $id = $this->request($site, ['address' => $long]);
+        $this->useTrepStar($ann, $site, 'prod');
+        $base = "/settings/sites/{$site->id}/toolkit-requests";
+        $this->assertSame(['address'], $this->getJson($base)->json('requests.0.parcel_missing'));
+        $this->postJson("$base/$id/send", ['mode' => 'prod'])->assertStatus(422);
+        $good = ['name' => 'Vera Visitor', 'address' => $long, 'city' => 'Lima', 'country' => 'per'];
+        $this->putJson("$base/$id/parcel", ['parcel' => $good])->assertStatus(422)->assertJsonPath('message', 'This part of the address is too long: street and number. It holds up to 100 letters.');
+        $this->assertSame(0, DB::table('site_toolkit_parcels')->count());
+        // A code of three letters becomes the two letters the service takes.
+        $this->putJson("$base/$id/parcel", ['parcel' => ['address' => 'House 7'] + $good])->assertOk()->assertJsonPath('request.parcel.country', 'PE');
+        $this->assertSame(['region', 'postcode'], ToolkitParcel::missing(ToolkitParcel::clean(['country' => 'USA'] + $good)));
+        Http::assertNothingSent();
     }
 
     public function test_the_key_test_orders_nothing(): void
@@ -372,12 +428,14 @@ class ToolkitPrintTest extends TestCase
         $this->request($site, ['name' => 'Cy Half', 'city' => '']);
         $this->request($site, ['name' => 'Dee Waits'], 'asked');
         $put = "/settings/sites/{$site->id}/toolkit-print";
-        $this->actingAs($ann)->putJson($put, ['way' => 'file'])->assertOk();
+        // Pieces left over from the print service are not in this list: the page does not show them for this way.
+        $this->actingAs($ann)->putJson($put, ['way' => 'file', 'products' => [['id' => '66750', 'quantity' => 3]]])->assertOk();
         $list = $this->postJson("$put/list", ['by_mail' => false])->assertOk()->assertJsonPath('print.open', 2)->json('list');
         $this->assertSame([2, 1], [$list['count'], $list['left']]);
         $lines = array_map('str_getcsv', array_filter(explode("\r\n", ltrim($list['csv'], "\u{FEFF}"))));
         $this->assertSame(['order', 'name', 'company', 'address', 'city', 'region', 'postcode', 'country', 'email', 'quantity'], $lines[0]);
         $names = array_column(array_slice($lines, 1), 1);
+        $this->assertSame(['1', '1'], array_column(array_slice($lines, 1), 9));
         sort($names);
         $this->assertSame(["'=SUM(A1)", 'Ben Whole'], $names, 'A cell a sheet program would run is kept as text.');
         $this->postJson("$put/list", ['by_mail' => false])->assertStatus(422)->assertJsonPath('message', 'No approved request has a whole address. Correct the addresses first.');
@@ -510,5 +568,8 @@ class ToolkitPrintTest extends TestCase
         $this->assertStringContainsString('TrepStar took the order.', $tools->run($u, 'tkr_act', $real)['text']);
         $this->assertSame('This toolkit is ordered already.', $tools->missing($u, $tools->prepared($u, $order)));
         Http::assertSentCount(1);
+        // The ordered toolkit stays approved until its parcel leaves. "The next one" is the next that has no order.
+        $tools->run($u, 'tkr_act', ['action' => 'approve', 'request_id' => $second]);
+        $this->assertSame($second, $tools->prepared($u, ToolkitTools::words('Order the next toolkit'))['request_id']);
     }
 }

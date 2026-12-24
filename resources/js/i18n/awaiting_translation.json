@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 249,
+      "texts": 256,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -89,6 +89,10 @@
           "tk_real_title",
           "tk_real_yes",
           "tk_release",
+          "tk_release_ask",
+          "tk_release_no",
+          "tk_release_title",
+          "tk_release_yes",
           "tk_released",
           "tko_cancelled",
           "tko_done",
@@ -226,6 +230,7 @@
         "The toolkit requests of the sites you edit: the counts, the places and the days. No name and no address.",
         "This box cannot send mail yet. Take the list as a file.",
         "This is a test order. It is never made or sent.",
+        "This part of the address is too long: :part. It holds up to :n letters.",
         "This request has no open order.",
         "This site makes real orders now. A real order costs money. Confirm it.",
         "This site makes test orders now. Read the page again.",
@@ -257,7 +262,9 @@
         "You edit no site with toolkit requests.",
         "Your toolkit is being made. It is not sent yet.",
         "city",
+        "company or group",
         "country",
+        "email",
         "name",
         "postcode",
         "state or province",
@@ -270,7 +277,7 @@
       ]
     },
     "fr": {
-      "texts": 249,
+      "texts": 256,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -357,6 +364,10 @@
           "tk_real_title",
           "tk_real_yes",
           "tk_release",
+          "tk_release_ask",
+          "tk_release_no",
+          "tk_release_title",
+          "tk_release_yes",
           "tk_released",
           "tko_cancelled",
           "tko_done",
@@ -494,6 +505,7 @@
         "The toolkit requests of the sites you edit: the counts, the places and the days. No name and no address.",
         "This box cannot send mail yet. Take the list as a file.",
         "This is a test order. It is never made or sent.",
+        "This part of the address is too long: :part. It holds up to :n letters.",
         "This request has no open order.",
         "This site makes real orders now. A real order costs money. Confirm it.",
         "This site makes test orders now. Read the page again.",
@@ -525,7 +537,9 @@
         "You edit no site with toolkit requests.",
         "Your toolkit is being made. It is not sent yet.",
         "city",
+        "company or group",
         "country",
+        "email",
         "name",
         "postcode",
         "state or province",
@@ -538,7 +552,7 @@
       ]
     },
     "it": {
-      "texts": 249,
+      "texts": 256,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -625,6 +639,10 @@
           "tk_real_title",
           "tk_real_yes",
           "tk_release",
+          "tk_release_ask",
+          "tk_release_no",
+          "tk_release_title",
+          "tk_release_yes",
           "tk_released",
           "tko_cancelled",
           "tko_done",
@@ -762,6 +780,7 @@
         "The toolkit requests of the sites you edit: the counts, the places and the days. No name and no address.",
         "This box cannot send mail yet. Take the list as a file.",
         "This is a test order. It is never made or sent.",
+        "This part of the address is too long: :part. It holds up to :n letters.",
         "This request has no open order.",
         "This site makes real orders now. A real order costs money. Confirm it.",
         "This site makes test orders now. Read the page again.",
@@ -793,7 +812,9 @@
         "You edit no site with toolkit requests.",
         "Your toolkit is being made. It is not sent yet.",
         "city",
+        "company or group",
         "country",
+        "email",
         "name",
         "postcode",
         "state or province",
@@ -806,7 +827,7 @@
       ]
     },
     "pt": {
-      "texts": 249,
+      "texts": 256,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -893,6 +914,10 @@
           "tk_real_title",
           "tk_real_yes",
           "tk_release",
+          "tk_release_ask",
+          "tk_release_no",
+          "tk_release_title",
+          "tk_release_yes",
           "tk_released",
           "tko_cancelled",
           "tko_done",
@@ -1030,6 +1055,7 @@
         "The toolkit requests of the sites you edit: the counts, the places and the days. No name and no address.",
         "This box cannot send mail yet. Take the list as a file.",
         "This is a test order. It is never made or sent.",
+        "This part of the address is too long: :part. It holds up to :n letters.",
         "This request has no open order.",
         "This site makes real orders now. A real order costs money. Confirm it.",
         "This site makes test orders now. Read the page again.",
@@ -1061,7 +1087,9 @@
         "You edit no site with toolkit requests.",
         "Your toolkit is being made. It is not sent yet.",
         "city",
+        "company or group",
         "country",
+        "email",
         "name",
         "postcode",
         "state or province",
@@ -1148,9 +1176,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25296,
+    "page_texts": 25300,
     "root_texts": 3,
-    "server_texts": 13298,
+    "server_texts": 13301,
     "groups": [
       {
         "languages": "all",
@@ -11830,6 +11858,7 @@
           "This page took too long",
           "This page took too long to load, so it stopped.",
           "This part is read from the record. Its counts cannot be edited.",
+          "This part of the address is too long: :part. It holds up to :n letters.",
           "This pay button is not open.",
           "This period is before the levy starts.",
           "This permission has already ended.",
@@ -13578,6 +13607,7 @@
           "closed — run federation:init",
           "common good corp",
           "community",
+          "company or group",
           "compensation policy",
           "confirmed residents at which the court opens, default 5,000",
           "confirmed residents at which the departments open, default 8,000",
@@ -13658,6 +13688,7 @@
           "eight screens",
           "elected, oath pending",
           "elections",
+          "email",
           "employee owned",
           "en banc",
           "enact",

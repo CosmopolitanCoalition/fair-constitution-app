@@ -20,7 +20,7 @@ class ToolkitParcel
 
     private const NEEDED = ['name', 'address', 'city', 'country'];
 
-    private const LONGEST = ['name' => 75, 'company' => 50, 'address' => 100, 'city' => 50, 'region' => 25, 'postcode' => 20, 'country' => 60, 'email' => 75];
+    public const LONGEST = ['name' => 75, 'company' => 50, 'address' => 100, 'city' => 50, 'region' => 25, 'postcode' => 20, 'country' => 60, 'email' => 75];
 
     /** Labels of a form with no marks. The owner's own marks come first. */
     private const LABELS = [
@@ -34,7 +34,8 @@ class ToolkitParcel
     ];
 
     /**
-     * The first guess from the answers of the request.
+     * The first guess from the answers of the request. A part that is too long for a parcel label stays empty: a cut
+     * address would send the parcel to the wrong door, so an officer writes a short one.
      *
      * @param  list<array{label: string, value: string, part?: string}>  $details
      * @return array<string, string>
@@ -54,6 +55,9 @@ class ToolkitParcel
             }
         }
         $out['country'] = self::twoLetters($countryCode) ?? $placeName;
+        while (($long = self::tooLong($out)) !== null) {
+            $out[$long] = $long === 'country' ? mb_substr($out[$long], 0, self::LONGEST[$long]) : '';
+        }
 
         return self::clean($out);
     }
@@ -63,18 +67,35 @@ class ToolkitParcel
     {
         $out = [];
         foreach (self::PARTS as $part) {
-            $v = is_scalar($in[$part] ?? null) ? (string) $in[$part] : '';
-            $v = trim((string) preg_replace('/\s+/u', ' ', TextMarks::plain((string) preg_replace('/\R/u', ', ', trim($v)), 1000)));
-            $out[$part] = mb_substr($v, 0, self::LONGEST[$part]);
+            $out[$part] = mb_substr(self::line($in[$part] ?? null), 0, self::LONGEST[$part]);
         }
-        if (preg_match('/^[A-Za-z]{2}$/', $out['country']) === 1) {
-            $out['country'] = strtoupper($out['country']);
-        }
+        // A code of two or three letters. A short name that is no code stays as it is.
+        $out['country'] = self::twoLetters($out['country']) ?? $out['country'];
         if ($out['email'] !== '' && filter_var($out['email'], FILTER_VALIDATE_EMAIL) === false) {
             $out['email'] = '';
         }
 
         return $out;
+    }
+
+    /** The first part that is longer than a print service takes, or null. */
+    public static function tooLong(array $in): ?string
+    {
+        foreach (self::PARTS as $part) {
+            if (mb_strlen(self::line($in[$part] ?? null)) > self::LONGEST[$part]) {
+                return $part;
+            }
+        }
+
+        return null;
+    }
+
+    /** One part as one plain line. */
+    private static function line(mixed $v): string
+    {
+        $v = is_scalar($v) ? (string) $v : '';
+
+        return trim((string) preg_replace('/\s+/u', ' ', TextMarks::plain((string) preg_replace('/\R/u', ', ', trim($v)), 1000)));
     }
 
     /** @return list<string> the parts an order still needs. The United States and Canada need the region and the postcode too. */

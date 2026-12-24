@@ -193,6 +193,9 @@ class ToolkitPrint
     public function saveParcel(object $site, string $requestId, array $parts): array
     {
         $this->needReady();
+        if (($long = ToolkitParcel::tooLong($parts)) !== null) {
+            throw new SiteRefused(__('This part of the address is too long: :part. It holds up to :n letters.', ['part' => self::partWords()[$long], 'n' => ToolkitParcel::LONGEST[$long]]));
+        }
         $parcel = ToolkitParcel::clean($parts);
         DB::table('site_toolkit_parcels')->upsert([['request_id' => $requestId, 'site_id' => (string) $site->id, 'created_at' => now(), 'updated_at' => now(),
             'parcel' => Crypt::encryptString(json_encode($parcel, JSON_UNESCAPED_UNICODE))]], ['request_id'], ['parcel', 'updated_at']);
@@ -228,6 +231,17 @@ class ToolkitPrint
         }
 
         return $out;
+    }
+
+    /**
+     * Which of these requests have an open real order.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, true>
+     */
+    public function openOf(array $ids): array
+    {
+        return $ids === [] || ! self::ready() ? [] : DB::table('site_toolkit_orders')->whereIn('live_key', $ids)->pluck('live_key')->mapWithKeys(fn ($k) => [(string) $k => true])->all();
     }
 
     /** Has the request an open real order? */
@@ -341,8 +355,8 @@ class ToolkitPrint
                 unset($lines[$id]); // another officer took it in the same moment
             }
         }
-        $quantity = max(1, (int) array_sum(array_column($s['products'], 'quantity')));
-        $csv = self::csv(array_map(fn ($id) => [$made[$id]['ref'], ...array_map(fn ($k) => $lines[$id][$k], self::LIST_PARTS), (string) $quantity], array_keys($made)));
+        // One request is one toolkit. The products and pieces of the print service are not part of this list.
+        $csv = self::csv(array_map(fn ($id) => [$made[$id]['ref'], ...array_map(fn ($k) => $lines[$id][$k], self::LIST_PARTS), '1'], array_keys($made)));
         $name = 'toolkits-'.now()->format('Y-m-d').'.csv';
         if ($byMail) {
             try {
@@ -431,6 +445,7 @@ class ToolkitPrint
         $old = strtotime((string) $order->created_at) < now()->subMinutes(self::SETTLE_MINUTES)->getTimestamp();
         $state = match ($now['state']) {
             'missing' => in_array((string) $order->state, ['placing', 'unsure'], true) && $old ? 'failed' : null,
+            'unclear' => null, // the service had a trouble of its own: the order stays as it is
             'hold', 'making', 'error' => $now['state'],
             'shipped' => 'shipped',
             default => in_array((string) $order->state, ['placing', 'unsure'], true) ? 'placed' : null, // it is there
@@ -459,12 +474,18 @@ class ToolkitPrint
     {
         $id = (string) Str::uuid();
         $ref = 'tk-'.str_replace('-', '', $id); // the order number: random, so it tells nothing about a person
-        if ($this->isOpen($requestId)) {
-            throw new SiteRefused(__('This toolkit is ordered already.'));
-        }
         try {
-            DB::table('site_toolkit_orders')->insert(['id' => $id, 'site_id' => (string) $site->id, 'request_id' => $requestId, 'integration_id' => $integration, 'way' => $way, 'mode' => $mode,
-                'ref' => $ref, 'live_key' => $mode === 'prod' ? $requestId : null, 'state' => $state, 'ordered_by' => $userId, 'created_at' => now(), 'updated_at' => now()]);
+            DB::transaction(function () use ($id, $ref, $site, $userId, $requestId, $way, $mode, $state, $integration) {
+                // The row of the request is held while its state is read, so a refusal in the same moment comes before the order or after it.
+                if (DB::table('site_toolkit_requests')->where('id', $requestId)->lockForUpdate()->value('state') !== 'approved') {
+                    throw new SiteRefused(__('Approve the request first.'));
+                }
+                if ($this->isOpen($requestId)) {
+                    throw new SiteRefused(__('This toolkit is ordered already.'));
+                }
+                DB::table('site_toolkit_orders')->insert(['id' => $id, 'site_id' => (string) $site->id, 'request_id' => $requestId, 'integration_id' => $integration, 'way' => $way, 'mode' => $mode,
+                    'ref' => $ref, 'live_key' => $mode === 'prod' ? $requestId : null, 'state' => $state, 'ordered_by' => $userId, 'created_at' => now(), 'updated_at' => now()]);
+            });
         } catch (UniqueConstraintViolationException) {
             throw new SiteRefused(__('This toolkit is ordered already.'));
         }
@@ -498,9 +519,16 @@ class ToolkitPrint
         return new TrepStar($key, $s['products'], $s['mail'], $s['notify']);
     }
 
+    /** @return array<string, string> */
+    private static function partWords(): array
+    {
+        return ['name' => __('name'), 'company' => __('company or group'), 'address' => __('street and number'), 'city' => __('city'), 'region' => __('state or province'),
+            'postcode' => __('postcode'), 'country' => __('country'), 'email' => __('email')];
+    }
+
     private function needParcel(array $parcel): void
     {
-        $words = ['name' => __('name'), 'address' => __('street and number'), 'city' => __('city'), 'country' => __('country'), 'region' => __('state or province'), 'postcode' => __('postcode')];
+        $words = self::partWords();
         $missing = ToolkitParcel::missing($parcel);
         if ($missing !== []) {
             throw new SiteRefused(__('The parcel address is not complete. Missing: :parts.', ['parts' => implode(', ', array_map(fn ($k) => $words[$k], $missing))]));

@@ -184,8 +184,13 @@ class ToolkitTools
                 break;
             }
         }
-        // Words that name nobody and no place mean the next one, and the card says who that is.
-        $hit ??= $named ? null : ($rows[0] ?? null);
+        if ($hit === null && ! $named) {
+            // Words that name nobody and no place mean the next one, and the card says who that is. An ordered toolkit stays
+            // approved until its parcel leaves, so the next order is the first request with no open order.
+            $open = $action === 'order' ? $this->print->openOf(array_map(fn ($r) => (string) $r->id, $rows)) : [];
+            $free = array_values(array_filter($rows, fn ($r) => ! isset($open[(string) $r->id])));
+            $hit = $free[0] ?? $rows[0] ?? null;
+        }
         if ($hit !== null) {
             $hit->site_title = $sites[(string) $hit->site_id];
         }
