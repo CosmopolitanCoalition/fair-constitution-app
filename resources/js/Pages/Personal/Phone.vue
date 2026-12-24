@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { csrfFetch } from '@/lib/csrf';
+import { focusNext } from '@/lib/focusNext.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -15,13 +16,13 @@ const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 /* Work row W-0925: while the car moves the number field and the pad are not shown. The driver says who to call. */
 const { moving } = useCarMotion();
-const busy = ref(false), error = ref(''), notice = ref('');
+const busy = ref(false), error = ref(''), lineError = ref(''), notice = ref(''); // the line is read again every few seconds: its error never wipes the reason a call was refused
 const status = ref(null);
 const number = ref('');
 const confirming = ref(false);
 let timer = null;
 async function load() {
-    try { status.value = await wapi('/svc/phone/status'); error.value = ''; } catch (e) { error.value = e.message; }
+    try { status.value = await wapi('/svc/phone/status'); lineError.value = ''; } catch (e) { lineError.value = e.message; }
 }
 /* W-0548: with no softphone the person's own number places the call. It rings their own phone, so this page has no line to answer or to hold. */
 const byNumber = computed(() => !!status.value?.by_number);
@@ -34,7 +35,8 @@ const WORDS = ['calling', 'failed', 'completed', 'busy', 'no_answer', 'canceled'
 const word = c => (c.status === 'placed' ? t('c_personal.ph_call_out') : WORDS.includes(c.status) ? t(`c_personal.twl_call_${c.status}`) : t('c_personal.twl_call_other'));
 const when = iso => { const d = iso ? parseTs(iso) : null; return d && !Number.isNaN(d.getTime()) ? localeFmt.dateTime(d) : ''; };
 const callWho = c => c.name || c.number || t('c_personal.ph_hidden');
-function callBack(c) { number.value = c.number; confirming.value = true; document.getElementById('ph-dial')?.scrollIntoView?.({ block: 'start' }); }
+function callBack(c) { number.value = c.number; askCall(); document.getElementById('ph-dial')?.scrollIntoView?.({ block: 'start' }); }
+function askCall() { confirming.value = true; focusNext('ph-yes'); }
 onMounted(() => { load(); loadCalls(); timer = setInterval(load, 4000); });
 onBeforeUnmount(() => clearInterval(timer));
 async function post(path, data) {
@@ -51,7 +53,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 <template>
     <MePage page="workspace-phone">
         <template #intro>{{ t('c_personal.ph_intro') }}</template>
-        <EmptyState v-if="error" icon="alert-triangle" :title="error" :body="t('c_me.ph_error_body')">
+        <EmptyState v-if="error || lineError" role="alert" icon="alert-triangle" :title="error || lineError" :body="t('c_me.ph_error_body')">
             <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
         </EmptyState>
         <p v-if="notice" role="status" class="frame-chip frame-chip--ok ph-note"><Icon name="check" size="sm" />{{ notice }}</p>
@@ -85,10 +87,10 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
                 <div class="pad"><Btn v-for="k in KEYS" :key="k" variant="secondary" @click="press(k)">{{ k }}</Btn></div>
                 <div class="me-seg">
                     <Btn variant="secondary" :aria-label="t('c_personal.psb_erase')" @click="number = number.slice(0, -1)"><span aria-hidden="true">⌫</span></Btn>
-                    <Btn v-if="!confirming" variant="primary" :disabled="busy || number.length < 3" @click="confirming = true">{{ t('c_personal.ph_call') }}</Btn>
+                    <Btn v-if="!confirming" variant="primary" :disabled="busy || number.length < 3" @click="askCall">{{ t('c_personal.ph_call') }}</Btn>
                     <template v-else>
                         <span role="status">{{ t('c_personal.ph_confirm', { n: number }) }}</span>
-                        <Btn variant="primary" :disabled="busy" @click="post('/svc/phone/dial', { number })">{{ t('c_personal.ph_yes') }}</Btn>
+                        <Btn id="ph-yes" variant="primary" :disabled="busy" @click="post('/svc/phone/dial', { number })">{{ t('c_personal.ph_yes') }}</Btn>
                         <Btn variant="secondary" @click="confirming = false">{{ t('c_personal.ph_no') }}</Btn>
                     </template>
                 </div>

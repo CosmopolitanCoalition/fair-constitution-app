@@ -8,6 +8,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+import { focusNext } from '@/lib/focusNext.js';
 import { outsideKind } from '@/lib/outsideAddress.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -89,10 +90,10 @@ onMounted(() => { fill(props.address); read(); });
         <div class="me-seg">
             <Btn v-if="canWrite" type="submit" variant="primary" :disabled="busy">{{ t('c_personal.olc_new_hold') }}</Btn>
             <template v-if="isPhone && ways?.call">
-                <Btn v-if="!confirming" variant="secondary" :disabled="busy || form.address.trim().length < 4" @click="confirming = true"><Icon name="phone" size="sm" />{{ t('c_personal.olc_call') }}</Btn>
+                <Btn v-if="!confirming" variant="secondary" :disabled="busy || form.address.trim().length < 4" @click="confirming = true; focusNext('ols-yes')"><Icon name="phone" size="sm" />{{ t('c_personal.olc_call') }}</Btn>
                 <template v-else>
                     <span role="status">{{ t('c_personal.ph_confirm', { n: form.address }) }}</span>
-                    <Btn variant="primary" :disabled="busy" @click="call">{{ t('c_personal.ph_yes') }}</Btn>
+                    <Btn id="ols-yes" variant="primary" :disabled="busy" @click="call">{{ t('c_personal.ph_yes') }}</Btn>
                     <Btn variant="secondary" @click="confirming = false">{{ t('c_personal.ph_no') }}</Btn>
                 </template>
             </template>

@@ -6,6 +6,7 @@ import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { sizeIn } from '@/lib/fileSize.js';
+import { focusNext } from '@/lib/focusNext.js';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -34,10 +35,13 @@ function onSenders(list) {
 const onMailbox = () => { readNames(); run(load); };
 const opened = ref(null);
 const draft = ref({ to: '', subject: '', body: '' });
+const editing = ref(null); // the saved draft that is changed in the form
+const aside = ref({ to: '', subject: '', body: '' }); // the new mail the person was writing before that
 // The mail the person is writing follows them to their next screen until they save it below.
 const unsent = useDraft(() => 'mail:new', {
-    get: () => ({ text: draft.value.body, fields: { to: draft.value.to, subject: draft.value.subject } }),
-    set: d => { draft.value = { to: d.fields?.to || '', subject: d.fields?.subject || '', body: d.text || '' }; },
+    // While a saved draft is changed in the form, the new mail waits aside. It is not lost and not mixed with the change.
+    get: () => { const d = editing.value ? aside.value : draft.value; return { text: d.body, fields: { to: d.to, subject: d.subject } }; },
+    set: d => { const mail = { to: d.fields?.to || '', subject: d.fields?.subject || '', body: d.text || '' }; if (editing.value) aside.value = mail; else draft.value = mail; },
 });
 
 async function run(action) {
@@ -70,7 +74,9 @@ const labelId = ref('');
 watch(labelId, () => run(load));
 onMounted(() => run(load));
 watch(view, () => run(load), { deep: true });
-const read = m => run(async () => { opened.value = (await wapi(`/mail/messages/${m.id}`)).data; files.value = null; readFiles(m.id, false); if (!m.is_read) await wapi(`/mail/messages/${m.id}`, 'PATCH', { is_read: true }); await load(); });
+const read = m => run(async () => { opened.value = (await wapi(`/mail/messages/${m.id}`)).data; files.value = null; readFiles(m.id, false); if (!m.is_read) { await wapi(`/mail/messages/${m.id}`, 'PATCH', { is_read: true }); m.is_read = true; await count(); } });
+// Only the numbers are read again. The list keeps its older pages, so the person stays at their place.
+const count = async () => { counts.value = await wapi('/mail/counts'); };
 /* W-0568: the files of the open mail. They stay in the mailbox: the list is read when it is known here, else the person asks for it. */
 const files = ref(null); // { known, files: [{ name, bytes, url }] }
 async function send(path, method, data) {
@@ -84,8 +90,18 @@ async function readFiles(id, ask) {
     if (opened.value?.id === id) files.value = got;
 }
 const askFiles = () => run(() => readFiles(opened.value.id, true));
+// The file is read first, so a mailbox that does not give it says why on the page.
+const openFile = f => run(async () => {
+    const r = await csrfFetch(f.url, { headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || t('c_personal.failed'));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(await r.blob());
+    link.download = f.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+});
 const size = n => (n >= 1048576 ? sizeIn((n / 1048576).toFixed(1), 'MB') : sizeIn(Math.max(1, Math.round(n / 1024)), 'KB'));
-const flag = m => run(async () => { await wapi(`/mail/messages/${m.id}`, 'PATCH', { is_flagged: !m.is_flagged }); await load(); });
+const flag = m => run(async () => { await wapi(`/mail/messages/${m.id}`, 'PATCH', { is_flagged: !m.is_flagged }); m.is_flagged = !m.is_flagged; await count(); });
 const stamp = v => parseTs(v).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' });
 const addresses = d => (typeof d.to_addresses === 'string' ? JSON.parse(d.to_addresses) : d.to_addresses).join(', ');
 
@@ -93,9 +109,8 @@ const save = () => run(async () => {
     const to = draft.value.to.split(/[\s,;]+/).filter(Boolean);
     if (editing.value) await send(`/connections/drafts/${editing.value.id}`, 'PATCH', { to_addresses: to, subject: draft.value.subject, body: draft.value.body, account: from.value || null });
     else await wapi('/mail/drafts', 'POST', { to_addresses: to, subject: draft.value.subject, body: draft.value.body, account: from.value || null, in_reply_to: answers.value?.external_id || null });
-    answers.value = null; editing.value = null;
-    draft.value = { to: '', subject: '', body: '' };
-    unsent.sent();
+    if (editing.value) closeForm();
+    else { answers.value = null; draft.value = { to: '', subject: '', body: '' }; unsent.sent(); }
     notice.value = t('c_personal.ws_saved');
     await load();
 });
@@ -103,11 +118,11 @@ const save = () => run(async () => {
 // else from the first account that does. It waits for the person's yes, as every mail does.
 const answers = ref(null); // the mail the form answers
 function answer(m) {
+    if (editing.value) closeForm();
     answers.value = m;
     const about = (m.subject || '').trim();
     draft.value = { to: m.from_email || '', subject: /^re:/i.test(about) ? about : t('c_personal.mail_re', { subject: about || t('c_personal.mail_no_subject') }), body: draft.value.body };
     if (senders.value.some(s => s.account === m.account)) from.value = m.account;
-    editing.value = null;
     toForm();
 }
 function toForm() {
@@ -115,16 +130,21 @@ function toForm() {
     document.querySelector('#mail-form textarea')?.focus?.({ preventScroll: true });
 }
 /* W-0568: a saved draft is changed in the same form, or deleted after a second press. */
-const editing = ref(null), deleting = ref('');
+const deleting = ref('');
 const OPEN = ['draft', 'pending', 'rejected'];
 function change(d) {
+    if (!editing.value) aside.value = { ...draft.value };
     editing.value = d; answers.value = null; deleting.value = '';
     draft.value = { to: addresses(d), subject: d.subject, body: d.body };
     if (senders.value.some(s => s.account === d.account)) from.value = d.account;
     toForm();
 }
-const erase = d => run(async () => { await send(`/connections/drafts/${d.id}`, 'DELETE'); deleting.value = ''; if (editing.value?.id === d.id) dropAnswer(); await load(); });
-const dropAnswer = () => { answers.value = null; editing.value = null; draft.value = { to: '', subject: '', body: '' }; };
+const erase = d => run(async () => { await send(`/connections/drafts/${d.id}`, 'DELETE'); deleting.value = ''; if (editing.value?.id === d.id) dropAnswer(); await load(); focusNext('mail-drafts'); });
+function askDelete(d) { deleting.value = d.id; focusNext('mail-no-' + d.id); }
+function keepDraft(d) { deleting.value = ''; focusNext('mail-del-' + d.id); }
+// The form closes for a change, and the new mail that waited aside comes back.
+function closeForm() { const mail = { ...aside.value }; editing.value = null; draft.value = mail; }
+const dropAnswer = () => { if (editing.value) { closeForm(); return; } answers.value = null; draft.value = { to: '', subject: '', body: '' }; };
 const ask = d => run(async () => { await wapi(`/mail/drafts/${d.id}/request-send`, 'POST'); await load(); });
 async function decide(d, verb) {
     const response = await csrfFetch(`/connections/drafts/${d.id}/${verb}`, { method: 'POST', headers: { Accept: 'application/json' } });
@@ -140,6 +160,8 @@ useSpoken('list', cmd => {
     if (verb === 'search') { search.value = value; find(); }
     else if (verb === 'filter') view.value = { unread: value === 'unread', flagged: value === 'flagged', account: '', q: (search.value = '') };
     else if (verb === 'open' && messages.value[Number(value) - 1]) read(messages.value[Number(value) - 1]);
+    else if (verb === 'older') { if (older.value) more(); }
+    else if (verb === 'files') { if (opened.value) (files.value?.known ? Promise.resolve() : askFiles()).then(() => focusNext('mail-files-h')); }
     else if (verb === 'step') {
         const i = messages.value.findIndex(m => m.id === opened.value?.id);
         const m = messages.value[i < 0 ? 0 : i + Number(value)];
@@ -207,9 +229,9 @@ useSpoken('list', cmd => {
                 <p class="muted">{{ opened.from_name }} {{ opened.from_email }} · {{ stamp(opened.received_at) }} · {{ accountName(opened.account) }}</p>
                 <p class="ws-body">{{ opened.body || opened.preview }}</p>
                 <template v-if="files?.files.length">
-                    <h3 id="mail-files-h">{{ t('c_personal.mail_files') }}</h3>
+                    <h3 id="mail-files-h" tabindex="-1">{{ t('c_personal.mail_files') }}</h3>
                     <ul class="mail-files" aria-labelledby="mail-files-h">
-                        <li v-for="f in files.files" :key="f.url"><a class="btn btn--ghost btn--sm" :href="f.url" download><Icon name="file-text" size="sm" /><bdi>{{ f.name }}</bdi></a> <span class="muted">{{ size(f.bytes) }}</span></li>
+                        <li v-for="f in files.files" :key="f.url"><a class="btn btn--ghost btn--sm" :href="f.url" download @click.prevent="openFile(f)"><Icon name="file-text" size="sm" /><bdi>{{ f.name }}</bdi></a> <span class="muted">{{ size(f.bytes) }}</span></li>
                     </ul>
                 </template>
                 <p v-else-if="files && !files.known" class="muted">{{ t('c_personal.mail_files_ask_note') }} <Btn variant="ghost" size="sm" :disabled="busy" @click="askFiles">{{ t('c_personal.mail_files_ask') }}</Btn></p>
@@ -218,7 +240,7 @@ useSpoken('list', cmd => {
         </div>
 
         <section class="frame-card" aria-labelledby="mail-drafts">
-            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span><h2 id="mail-drafts">{{ t('c_personal.mail_drafts') }}</h2></div>
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span><h2 id="mail-drafts" tabindex="-1">{{ t('c_personal.mail_drafts') }}</h2></div>
             <p class="muted">{{ t('c_personal.mail_drafts_body') }}</p>
             <p v-if="!drafts.length" class="muted">{{ t('c_personal.mail_drafts_none') }}</p>
             <ul v-else class="frame-list">
@@ -239,11 +261,11 @@ useSpoken('list', cmd => {
                         </template>
                         <template v-if="OPEN.includes(d.status)">
                             <Btn variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.mail_change_named', { subject: d.subject })" @click="change(d)">{{ t('c_personal.mail_change') }}</Btn>
-                            <Btn v-if="deleting !== d.id" variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.mail_delete_named', { subject: d.subject })" @click="deleting = d.id">{{ t('c_personal.mail_delete') }}</Btn>
+                            <Btn v-if="deleting !== d.id" :id="'mail-del-' + d.id" variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.mail_delete_named', { subject: d.subject })" @click="askDelete(d)">{{ t('c_personal.mail_delete') }}</Btn>
                             <template v-else>
                                 <span role="status">{{ t('c_personal.mail_delete_ask') }}</span>
                                 <Btn variant="danger" size="sm" :disabled="busy" @click="erase(d)">{{ t('c_personal.mail_delete_yes') }}</Btn>
-                                <Btn variant="secondary" size="sm" @click="deleting = ''">{{ t('c_personal.ph_no') }}</Btn>
+                                <Btn :id="'mail-no-' + d.id" variant="secondary" size="sm" @click="keepDraft(d)">{{ t('c_personal.ph_no') }}</Btn>
                             </template>
                         </template>
                     </span>

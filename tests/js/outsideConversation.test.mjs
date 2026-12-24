@@ -16,6 +16,10 @@ const plain = name => ({ default: { name, render: () => null } });
 
 async function open(path, props, answer) {
     const calls = [];
+    const spoken = {};
+    const events = [];
+    const ticks = [];
+    let drafts = null; // what the page gives to be kept for the next screen
     const csrfFetch = async (url, o = {}) => {
         const call = { method: o.method || 'GET', url, body: o.body ? JSON.parse(o.body) : null };
         calls.push(call);
@@ -35,23 +39,22 @@ async function open(path, props, answer) {
             '@/Components/Ui/Icon.vue': plain('Icon'), '@/Components/Ui/CarSayIt.vue': plain('CarSayIt'),
             '@/Components/Me/MePage.vue': { default: { name: 'MePage', render() { return Object.values(this.$slots).map(s => s()); } } },
             '@/Components/Labels/LabelFilter.vue': plain('LabelFilter'), '@/Components/Labels/ItemLabels.vue': plain('ItemLabels'), '@/Components/Mail/MailboxList.vue': plain('MailboxList'),
-            '@/composables/useDraft': { useDraft: () => ({ restored: { value: false }, sent() {}, leave() {}, discard() {} }) },
+            '@/composables/useDraft': { useDraft: (key, model) => { drafts = model; return { restored: { value: false }, sent() { events.push(['draft-cleared']); }, leave() {}, discard() {} }; } },
             '@/composables/useAnswerInView.js': { useAnswerInView: () => null },
             '@/composables/useAccountNames.js': { useAccountNames: () => ({ accountName: a => a, reload() {} }) },
             '@/composables/useLocaleFormat': { useLocaleFormat: () => ({ dateTime: () => 'a date', date: () => 'a date', time: () => 'a time' }) },
-            '@/lib/spokenAct': { useSpoken: () => null },
+            '@/lib/spokenAct': { useSpoken: (act, fn) => { spoken[act] = fn; } },
             '@/lib/carMotion.js': { pressTalk() {}, useCarMotion: () => ({ moving: ref(false) }) },
         },
-        globals: { URLSearchParams, setInterval: () => 0, clearInterval() {}, setTimeout: () => 0, window: { addEventListener() {}, removeEventListener() {} }, document: { hidden: false, getElementById: () => null, querySelector: () => null } },
+        globals: { URLSearchParams, setInterval: fn => ticks.push(fn), clearInterval() {}, setTimeout: () => 0, window: { addEventListener() {}, removeEventListener() {} }, document: { hidden: false, getElementById: () => null, querySelector: () => null } },
     });
-    const events = [];
     const m = mount(await loader.load(path), { ...props, onStarted: j => events.push(['started', j]), onChanged: l => events.push(['changed', l]) });
     await settle();
     const button = label => m.find(n => n.tag === 'button' && words(n) === label)[0];
     const press = async label => { const b = button(label); assert.ok(b, 'a button says ' + label + ' in: ' + m.text()); await b.props.onClick({}); await settle(); };
     const type = async (el, value) => { el.props['onUpdate:modelValue'](value); await settle(2); };
     const submit = async i => { await m.find(n => n.tag === 'form')[i ?? 0].props.onSubmit({ preventDefault() {} }); await settle(); };
-    return { m, calls, events, button, press, type, submit, tag: t => m.find(n => n.tag === t) };
+    return { m, calls, events, ticks, say: (act, arg) => spoken[act](arg), kept: () => drafts.get(), button, press, type, submit, tag: t => m.find(n => n.tag === t) };
 }
 
 test('an address is read as mail, as a telephone number, or as neither', () => {
@@ -129,14 +132,28 @@ test('the phone page works with the own number, lists the calls and calls back a
     assert.equal(p.calls.find(c => c.url === 'api/svc/phone/dial').body.number, '+15555550100');
 });
 
+test('the reason a call was refused stays when the line is read again', async () => {
+    const p = await open('resources/js/Pages/Personal/Phone.vue', {}, c => (c.url.endsWith('/dial') ? [422, { message: 'You blocked this person.' }] : c.url === '/outside/calls' ? [200, { calls: [] }] : [200, { state: 'ready' }]));
+    await p.type(p.tag('input')[0], '+15555550100');
+    await p.press('Call');
+    await p.press('Yes, call');
+    assert.match(p.m.text(), /You blocked this person/);
+    await p.ticks[0]();
+    await settle();
+    assert.match(p.m.text(), /You blocked this person/);
+});
+
 test('the mail page searches on the server, goes back in time, and opens the files of a mail', async () => {
     const mail = { id: 'a1', account: 'w', from_name: 'Sam', from_email: 'sam@far.example.org', subject: 'Plans', preview: 'x', received_at: '2027-01-01 08:00:00', is_read: true };
     const p = await open('resources/js/Pages/Personal/Inbox.vue', {}, c => {
         if (c.url.startsWith('api/mail/counts')) return [200, { data: [], total: { unread: 0, flagged: 0, due: 0 } }];
+        if (c.url === 'api/mail/messages/a0') return [200, { data: { ...mail, id: 'a0', subject: 'Older', body: 'Old' } }];
         if (c.url === 'api/mail/messages/a1') return [200, { data: { ...mail, body: 'See' } }];
-        if (c.url.startsWith('api/mail/messages')) return [200, { data: c.url.includes('before=') ? [{ ...mail, id: 'a0', subject: 'Older' }] : [mail], next: c.url.includes('before=') ? null : '17.a1' }];
+        if (c.url.startsWith('api/mail/messages')) return [200, { data: c.url.includes('before=') ? [{ ...mail, id: 'a0', subject: 'Older', is_read: false }] : [mail], next: c.url.includes('before=') ? null : '17.a1' }];
         if (c.url.startsWith('api/mail/drafts')) return [200, { data: [] }];
         if (c.url === '/connections/mail/a1/files') return [200, { known: false, files: [] }];
+        if (c.url.startsWith('/connections/mail/a0/files')) return [200, { known: false, files: [] }];
+        if (c.url === '/connections/mail/a1/files/0') return [422, { message: 'The mailbox is gone.' }];
         if (c.url === '/connections/mail/a1/files?ask=1') return [200, { known: true, files: [{ name: 'plan.pdf', bytes: 2048, url: '/connections/mail/a1/files/0' }] }];
         return [200, {}];
     });
@@ -153,6 +170,22 @@ test('the mail page searches on the server, goes back in time, and opens the fil
     await p.press('Look for files');
     const link = p.tag('a').find(a => a.props.href === '/connections/mail/a1/files/0');
     assert.ok(link && words(link) === 'plan.pdf');
+    // A mailbox that does not give the file says why on the page.
+    await link.props.onClick({ preventDefault() {} });
+    await settle();
+    assert.match(p.m.text(), /The mailbox is gone/);
+    // The next older page stays when an unread mail is opened, and only the numbers are read again.
+    await p.press('Show older mail');
+    const before = p.calls.length;
+    await p.m.find(n => n.tag === 'button' && words(n).includes('Older'))[0].props.onClick({});
+    await settle();
+    assert.match(p.m.text(), /Plans[\s\S]*Older/);
+    assert.ok(p.calls.slice(before).some(c => c.method === 'PATCH' && c.body.is_read === true));
+    assert.ok(!p.calls.slice(before).some(c => c.url.startsWith('api/mail/messages?')), 'the list is not read again');
+    // The spoken words "show the files of this mail" ask the mailbox.
+    p.say('list', 'files');
+    await settle();
+    assert.equal(p.calls.at(-1).url, '/connections/mail/a0/files?ask=1');
     assert.deepEqual(p.m.errors, []);
 });
 
@@ -167,13 +200,18 @@ test('a draft is changed in the form and deleted only after a second press', asy
     });
     const named = label => p.m.find(n => n.tag === 'button' && n.props['aria-label'] === label)[0];
     assert.equal(named('Change the mail Gone'), undefined, 'a mail that was sent is not changed');
+    // A new mail the person was writing waits aside while the saved one is changed.
+    await p.type(p.tag('textarea')[0], 'Half a mail');
     await named('Change the mail Hi').props.onClick({});
     await settle();
     await p.type(p.tag('textarea')[0], 'New text');
+    assert.equal(p.kept().text, 'Half a mail', 'the change is not kept as the new mail');
     await p.submit(p.tag('form').findIndex(f => f.props.id === 'mail-form'));
     const patch = p.calls.find(c => c.method === 'PATCH');
     assert.deepEqual([patch.url, patch.body.to_addresses, patch.body.subject, patch.body.body], ['/connections/drafts/d1', ['sam@far.example.org'], 'Hi', 'New text']);
     assert.ok(!p.calls.some(c => c.url === 'api/mail/drafts' && c.method === 'POST'), 'no second draft is made');
+    assert.equal(p.tag('textarea')[0].props.modelValue ?? p.kept().text, 'Half a mail');
+    assert.ok(!p.events.some(e => e[0] === 'draft-cleared'), 'the new mail is not thrown away');
     await named('Delete the mail Hi').props.onClick({});
     await settle();
     assert.ok(!p.calls.some(c => c.method === 'DELETE'));
