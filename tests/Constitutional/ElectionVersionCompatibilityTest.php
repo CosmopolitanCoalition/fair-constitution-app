@@ -74,6 +74,10 @@ use Tests\TestCase;
  *     together. The two steps were made on two branches from cv1.1b6be733. The second test
  *     reverses step 16 alone and reproduces cv1.4099f53e, reverses step 15 alone and reproduces
  *     the mark of step 16, and reverses both and reproduces cv1.1b6be733.
+ * 18. cv1.0d5f79ca (commit 8108dd2e5, 2026-12-23, recorded 2026-12-24): the refusal of a monopoly
+ *     acquisition below the fair-market floor writes its two amounts in the number format of the
+ *     reader. The comparison did not change. The second test puts the one line back and
+ *     reproduces the mark of step 17.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -104,7 +108,8 @@ class ElectionVersionCompatibilityTest extends TestCase
         $typeBZero = ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO;
         $panelSeatsEnd = ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END;
         $rowReaders = ConstitutionalVersionService::FINGERPRINT_ROW_READERS;
-        $new = ConstitutionalVersionService::FINGERPRINT_WAVE_XY;
+        $waveXy = ConstitutionalVersionService::FINGERPRINT_WAVE_XY;
+        $new = ConstitutionalVersionService::FINGERPRINT_READER_NUMBERS;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -125,7 +130,8 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.1b6be733ea942591ffc2a7939b42492c', $typeBZero);
         self::assertSame('cv1.4099f53ed3e1b0519b331fcbd3e27c88', $panelSeatsEnd);
         self::assertSame('cv1.8b52feec96e68d64cb8ef731b03a30f5', $rowReaders);
-        self::assertSame('cv1.5959f2154daa5f9c0a27af99d92c678e', $new);
+        self::assertSame('cv1.5959f2154daa5f9c0a27af99d92c678e', $waveXy);
+        self::assertSame('cv1.0d5f79ca29da76caac115ea2a6aac81b', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -150,14 +156,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $panelSeatsEnd, $rowReaders] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $panelSeatsEnd, $rowReaders, $waveXy] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $panelSeatsEnd, $rowReaders, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $panelSeatsEnd, $rowReaders, $waveXy, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -169,6 +175,7 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_READER_NUMBERS, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_XY, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_ROW_READERS, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false));
@@ -313,6 +320,12 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        }\n"
         ."\n";
 
+    /** The two amounts of the refusal of a monopoly acquisition: [text now, text before]. */
+    private const READER_NUMBERS = [
+        ["'compensation' => \\App\\Support\\ReaderLanguage::number(\$compensation, 2)", "'compensation' => number_format(\$compensation, 2)"],
+        ["'floor' => \\App\\Support\\ReaderLanguage::number(\$floor, 2)", "'floor' => number_format(\$floor, 2)"],
+    ];
+
     /** The three methods of work row W-0670 (2026-12-22) in DistrictingService, with their comments. */
     private const ROW_READER_METHODS = <<<'PHP'
     /**
@@ -387,7 +400,7 @@ PHP;
         ],
     ];
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true, bool $withoutWaveV = true, bool $withoutTypeBZero = true, bool $withoutPanelSeatsEnd = true, bool $withoutRowReaders = true): string
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true, bool $withoutWaveV = true, bool $withoutTypeBZero = true, bool $withoutPanelSeatsEnd = true, bool $withoutRowReaders = true, bool $withoutReaderNumbers = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -418,6 +431,14 @@ PHP;
                 $body = str_replace(self::WAVE_V_SIGNAL, '', $body);
             }
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutReaderNumbers) {
+                    // The two amounts of one refusal: one line, no other line.
+                    foreach (self::READER_NUMBERS as [$now, $before]) {
+                        self::assertSame(1, substr_count($body, $now));
+                        $body = str_replace($now, $before, $body);
+                    }
+                    self::assertSame(0, substr_count($body, 'ReaderLanguage'));
+                }
                 if ($withoutWaveV) {
                     // Two comment lines of work row W-0714. No line of code.
                     self::assertSame(1, substr_count($body, self::WAVE_V_COMMENT[0]));

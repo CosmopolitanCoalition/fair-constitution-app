@@ -67,9 +67,10 @@ const TEXTS = 11;
 function fixture() {
     const tmp = mkdtempSync(path.join(os.tmpdir(), 'i18n-plan-run-'));
     const i18n = path.join(tmp, 'resources/js/i18n');
-    for (const p of ['locales/en', 'locales/es', 'glossary']) mkdirSync(path.join(i18n, p), { recursive: true });
+    for (const p of ['locales/en', 'locales/es', 'glossary/usage']) mkdirSync(path.join(i18n, p), { recursive: true });
     mkdirSync(path.join(tmp, 'lang'));
     copyFileSync(path.join(root, 'resources/js/i18n/locales.generated.js'), path.join(i18n, 'locales.generated.js'));
+    copyFileSync(path.join(root, 'resources/js/i18n/glossary/usage/es.json'), path.join(i18n, 'glossary/usage/es.json'));
     writeFileSync(path.join(i18n, 'index.js'), '');
     for (const [ns, body] of Object.entries(PAGES)) writeFileSync(path.join(i18n, `locales/en/${ns}.json`), JSON.stringify(body, null, 2));
     writeFileSync(path.join(tmp, 'lang/en.json'), JSON.stringify(SERVER, null, 2));
