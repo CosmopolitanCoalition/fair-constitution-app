@@ -1560,7 +1560,34 @@
                 }
             ]
         },
-        "search_console": {
+        "trepstar": {
+      "page": "token",
+      "console": "https://www.trepstar.com",
+      "tiles": [],
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "search_console": {
             "page": "provider_app",
             "console": "https://console.cloud.google.com/auth/clients",
             "tiles": [],

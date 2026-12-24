@@ -286,6 +286,10 @@ class Integrations
                     return \App\Services\Monitoring\SnmpDevice::check($cfg, $c['secret']);
                 }
                 if (isset($template['reach'])) {
+                    if ($template['reach'] === 'print') {
+                        // W-1050: the test asks for the state of an order that does not exist. Nothing is ordered.
+                        return (new \App\Services\Sites\Toolkit\TrepStar((string) $c['secret']))->check();
+                    }
                     if ($template['reach'] === 'stream') {
                         // Work row W-0543: a stream key has no test without a stream. The box checks the form of the
                         // address and the key, and says that the first broadcast is the test.

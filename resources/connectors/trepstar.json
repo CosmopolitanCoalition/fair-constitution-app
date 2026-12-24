@@ -1,0 +1,10 @@
+{
+  "id": "trepstar",
+  "name": "TrepStar (print and ship)",
+  "group": "infra",
+  "does": "Makes and sends the toolkits of your site: discs and USB sticks. You enter the API key of your TrepStar account. The page Toolkits then orders one parcel for each approved request. A new setting sends test orders only.",
+  "docs": "https://www.trepstar.com/http-gateway-api.asp",
+  "secret": "API key",
+  "fields": [],
+  "reach": "print"
+}

@@ -3,7 +3,7 @@
 {{-- W-1050: the state of one toolkit request, for the person who asked. No name, no address and no tracking code. --}}
 @if ($b['request'] !== null)
     <div class="site-form-note" role="status">
-        <p><strong>{{ ['asked' => __('Your request came in. Nobody has decided on it yet.'), 'approved' => __('Your request was approved. The toolkit is not sent yet.'), 'sent' => __('Your toolkit was sent.'), 'received' => __('Your toolkit was received.'), 'refused' => __('Your request was refused.')][$b['request']['state']] ?? '' }}</strong></p>
+        <p><strong>{{ $b['request']['making'] ? __('Your toolkit is being made. It is not sent yet.') : ['asked' => __('Your request came in. Nobody has decided on it yet.'), 'approved' => __('Your request was approved. The toolkit is not sent yet.'), 'sent' => __('Your toolkit was sent.'), 'received' => __('Your toolkit was received.'), 'refused' => __('Your request was refused.')][$b['request']['state']] ?? '' }}</strong></p>
         <p>{{ __('Place: :place. Asked on :date.', ['place' => $b['request']['place'], 'date' => $b['request']['asked']]) }}@if ($b['request']['changed'] !== null) {{ __('Last change on :date.', ['date' => $b['request']['changed']]) }}@endif</p>
         <p>{{ __('Keep the address of this page. It shows the state of your request each time you open it.') }}</p>
     </div>

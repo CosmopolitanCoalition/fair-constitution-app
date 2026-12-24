@@ -1,0 +1,78 @@
+{
+  "service": "trepstar",
+  "need": [
+    "An account at TrepStar. TrepStar makes and sends discs and USB sticks.",
+    "One product in that account: your toolkit, with its files and its cover.",
+    "A site in Statecraft that people ask for the toolkit on."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open TrepStar and sign in. Make an account there, if you have none.",
+      "link": "https://www.trepstar.com",
+      "link_label": "Open TrepStar",
+      "copy": null
+    },
+    {
+      "text": "Make your toolkit as a product, if you have none. Write down the number beside the title of the product. You need it later on the page Toolkits.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the account settings. Go down to the end of the page. Make the API key, or show the one you have.",
+      "link": "https://www.trepstar.com/http-gateway-api.asp",
+      "link_label": "Read what TrepStar says about the key",
+      "copy": null
+    },
+    {
+      "text": "Copy the API key. Do not send it to anybody. A person with this key can order with your account.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "secret": {
+      "label": "API_KEY",
+      "where": "It is at the end of the account settings at TrepStar. It is not your password.",
+      "link": "https://www.trepstar.com/http-gateway-api.asp"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "TrepStar takes the key. The test asked for an order that does not exist. Nothing was ordered.",
+    "errors": [
+      {
+        "match": "refused the key",
+        "say": "TrepStar refused the key. Copy the API key again from the end of the account settings. Do not use your password."
+      },
+      {
+        "match": "did not answer",
+        "say": "TrepStar did not answer. Check the internet connection of this box. Then test again."
+      },
+      {
+        "match": "cannot read",
+        "say": "TrepStar sent an answer in a form this box does not know. Wait some minutes. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "You can choose this account on the page Toolkits and write the number of your product.",
+    "The first orders are test orders. They are never made and never billed.",
+    "Real orders start when you switch them on. This box then asks you before each one."
+  ],
+  "done_links": [
+    {
+      "text": "Open the page Toolkits",
+      "href": "/settings/toolkits"
+    },
+    {
+      "text": "Go through the guide",
+      "href": "/flows/toolkit-printing"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "For the site of an organization, connect with your own name. Then choose the account on the page Toolkits. When you no longer edit the site, the orders stop."
+  }
+}

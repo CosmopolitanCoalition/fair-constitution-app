@@ -367,6 +367,8 @@ Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function (
     // W-1034: an old address of the site, with any number of parts (a WordPress post or picture).
     Route::get('/{slug}/{path}', [$sp, 'old'])->where(['slug' => '[a-z0-9-]{3,40}', 'path' => '.{1,255}'])->name('sites.public.old');
 });
+// W-1050: the toolkit requests of a site and how the toolkits are made and sent.
+Route::get('/settings/toolkits', [\App\Http\Controllers\Personal\SitesController::class, 'toolkits'])->middleware('auth')->name('toolkits.index');
 Route::middleware('auth')->prefix('settings/sites')->group(function () {
     $st = \App\Http\Controllers\Personal\SitesController::class;
     Route::get('/', [$st, 'index'])->name('sites.index');
@@ -416,6 +418,12 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::post('/{id}/toolkit-requests/import', [$st, 'toolkitImport'])->whereUuid('id')->middleware('throttle:120,1,sit-toolkit-import')->name('sites.toolkit.import');
     Route::put('/{id}/toolkit-requests/{toolkit}', [$st, 'toolkitState'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:120,1,sit-toolkit-save')->name('sites.toolkit.state');
     Route::post('/{id}/toolkit-requests/{toolkit}/send', [$st, 'toolkitSend'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:30,1,sit-toolkit-send')->name('sites.toolkit.send');
+    // The parcel address, the way of the printing, the state of the orders, a cancelled order and the list for a print shop.
+    Route::put('/{id}/toolkit-requests/{toolkit}/parcel', [$st, 'toolkitParcel'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:120,1,sit-toolkit-parcel')->name('sites.toolkit.parcel');
+    Route::post('/{id}/toolkit-requests/{toolkit}/release', [$st, 'toolkitRelease'])->whereUuid('id')->whereUuid('toolkit')->middleware('throttle:30,1,sit-toolkit-release')->name('sites.toolkit.release');
+    Route::put('/{id}/toolkit-print', [$st, 'toolkitPrint'])->whereUuid('id')->middleware('throttle:30,1,sit-toolkit-print')->name('sites.toolkit.print');
+    Route::post('/{id}/toolkit-print/check', [$st, 'toolkitCheck'])->whereUuid('id')->middleware('throttle:6,1,sit-toolkit-check')->name('sites.toolkit.check');
+    Route::post('/{id}/toolkit-print/list', [$st, 'toolkitList'])->whereUuid('id')->middleware('throttle:12,1,sit-toolkit-list')->name('sites.toolkit.printlist');
     Route::post('/{id}/search-figures', [$st, 'searchFigures'])->whereUuid('id')->middleware('throttle:6,1,sit-search-figures')->name('sites.search.figures');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
