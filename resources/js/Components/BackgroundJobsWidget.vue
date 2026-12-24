@@ -83,7 +83,7 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
 <style scoped>
 .bgjobs {
     position: fixed;
-    right: 1rem;
+    inset-inline-end: 1rem;
     bottom: 3.25rem;
     z-index: 40;
     width: 19rem;
