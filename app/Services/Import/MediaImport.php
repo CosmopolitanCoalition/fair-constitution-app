@@ -7,11 +7,16 @@ use App\Services\Import\Kinds\NotesImporter;
 use App\Services\Media\Worker\Kinds\ImportCopyJob;
 use App\Services\Media\Worker\MediaOwnerFolder;
 use App\Services\Media\Worker\MediaWorker;
+use App\Services\Organizations\OrgAssets;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Lane import-tools (W-0665). Media and documents from a folder on this box into the person's media
  * folder, by the media job engine (the job kind import_copy).
+ *
+ * W-1037: with an organization as the owner the files go into the folder of the organization and are
+ * listed on its page, in a media library with the name of the source folder. The person must manage
+ * the files of the organization. The record of what was brought in before belongs to the holder.
  *
  * The command checks the source and the person's media folder, then queues one copy job, or takes
  * up the job of a run that was stopped. By default the command drives the steps of the job itself,
@@ -34,7 +39,7 @@ class MediaImport
      * @param  callable(string): void  $say
      * @return array{ok: bool, state: string, run_id: ?string, job_id: ?string, files: int, written: int, skipped: int, refused: int, message: string}
      */
-    public function run(User $user, string $source, bool $dry, int $limit, bool $fresh, bool $queueOnly, callable $say): array
+    public function run(User $user, string $source, bool $dry, int $limit, bool $fresh, bool $queueOnly, callable $say, ?string $organizationId = null): array
     {
         $base = ['run_id' => null, 'job_id' => null, 'files' => 0, 'written' => 0, 'skipped' => 0, 'refused' => 0];
         $checked = LocalSource::check($source);
@@ -44,9 +49,19 @@ class MediaImport
         if (! $this->ledger->ready() || ! $this->worker->ready()) {
             return ['ok' => false, 'state' => 'refused', 'message' => __('This box needs a database update before it can import. Run: php artisan migrate')] + $base;
         }
-        $userId = (string) $user->getKey();
-        $root = $this->folder->root(MediaOwnerFolder::PERSON, $userId);
+        $byId = (string) $user->getKey();
+        $kind = $organizationId === null ? MediaOwnerFolder::PERSON : MediaOwnerFolder::ORGANIZATION;
+        if ($organizationId !== null && (! \Illuminate\Support\Str::isUuid($organizationId) || ! app(OrgAssets::class)->mayManage($user, $organizationId))) {
+            return ['ok' => false, 'state' => 'refused', 'message' => __('This person does not manage the files of that organization.')] + $base;
+        }
+        // The holder of the files: the person, or the organization.
+        $holder = $organizationId ?? $byId;
+        $root = $this->folder->root($kind, $holder);
         if ($root === null) {
+            if ($organizationId !== null) {
+                return ['ok' => false, 'state' => 'refused', 'message' => __('The folder of the organization could not be made on this box.')] + $base;
+            }
+
             return ['ok' => false, 'state' => 'refused', 'message' => __('This person has no media folder yet. Connect one in the media library first. The files are copied there.')] + $base;
         }
         $src = $checked['path'];
@@ -56,27 +71,27 @@ class MediaImport
         $dest = 'Imported/'.NotesImporter::safePath(basename($src));
 
         if ($dry) {
-            return $this->dryRun($userId, $src, $root, $say) + ['run_id' => null, 'job_id' => null];
+            return $this->dryRun($holder, $src, $root, $say) + ['run_id' => null, 'job_id' => null];
         }
 
         if ($fresh) {
-            $this->state->clear($userId, 'media', $src);
+            $this->state->clear($holder, 'media', $src);
         }
-        $saved = $this->state->load($userId, 'media', $src);
+        $saved = $this->state->load($holder, 'media', $src);
         $job = $saved !== null && $saved['job_id'] !== null ? DB::table(MediaWorker::TABLE)->where('id', $saved['job_id'])->first() : null;
-        if ($job !== null && in_array($job->state, ['queued', 'running', 'paused', 'failed'], true) && (string) $job->owner_id === $userId && (int) $job->steps_done > 0) {
+        if ($job !== null && in_array($job->state, ['queued', 'running', 'paused', 'failed'], true) && (string) $job->owner_id === $holder && (int) $job->steps_done > 0) {
             // The job copies from the list of files it made in its first step. When a file was added
             // to the folder or taken away since, that list no longer holds: a new job takes its place.
             $mark = (json_decode((string) ($job->resume ?? ''), true) ?: [])['list'] ?? null;
             if ($mark !== ImportCopyJob::listMark(LocalSource::files($src, [], ImportRunner::maxFiles())['files'])) {
                 $this->worker->cancel((string) $job->id);
                 $this->ledger->finish($saved['run_id'], 'stopped', __('The folder changed. A new copy took the place of this one.'));
-                $this->state->clear($userId, 'media', $src);
+                $this->state->clear($holder, 'media', $src);
                 $say(__('The folder changed since the copy stopped. A new copy reads every file again. A file brought in before is not copied twice.'));
                 $job = null;
             }
         }
-        if ($job !== null && in_array($job->state, ['queued', 'running', 'paused', 'failed'], true) && (string) $job->owner_id === $userId) {
+        if ($job !== null && in_array($job->state, ['queued', 'running', 'paused', 'failed'], true) && (string) $job->owner_id === $holder) {
             $runId = $saved['run_id'];
             $jobId = (string) $job->id;
             $this->ledger->reopen($runId);
@@ -85,8 +100,8 @@ class MediaImport
             }
             $say(__('Going on with the copy that was stopped.'));
         } else {
-            $runId = $this->ledger->start($userId, 'media', $src, false);
-            $made = $this->worker->enqueue('import_copy', MediaOwnerFolder::PERSON, $userId, null, ['source' => $src, 'dest' => $dest, 'run_id' => $runId], $userId);
+            $runId = $this->ledger->start($byId, 'media', $src, false, $organizationId !== null ? [$kind, $holder] : null);
+            $made = $this->worker->enqueue('import_copy', $kind, $holder, null, ['source' => $src, 'dest' => $dest, 'run_id' => $runId], $byId);
             if (isset($made['error'])) {
                 $this->ledger->finish($runId, 'failed', $made['error']);
 
@@ -94,7 +109,7 @@ class MediaImport
             }
             $jobId = (string) $made['id'];
         }
-        $this->state->save($userId, 'media', $src, $runId, 0, $jobId);
+        $this->state->save($holder, 'media', $src, $runId, 0, $jobId);
 
         if (! $this->worker->on()) {
             return $this->result('waiting', $runId, $jobId, __('The media worker is switched off. The copy waits in its queue and starts when the worker is switched on.'));
@@ -144,9 +159,10 @@ class MediaImport
 
         $row = DB::table(MediaWorker::TABLE)->where('id', $jobId)->first();
         if ($row !== null && $row->state === 'done') {
-            $this->state->clear($userId, 'media', $src);
+            $this->state->clear($holder, 'media', $src);
 
-            return $this->result('done', $runId, $jobId, __('Done. The files are in the media folder under ":dest".', ['dest' => $dest]));
+            return $this->result('done', $runId, $jobId, $organizationId === null ? __('Done. The files are in the media folder under ":dest".', ['dest' => $dest])
+                : __('Done. The files are on the page of the organization, in the media library ":library".', ['library' => basename($dest)]));
         }
         $error = $row !== null ? (string) ($row->error ?? '') : '';
         $this->ledger->finish($runId, 'stopped', $error !== '' ? $error : __('The copy stopped.'));
