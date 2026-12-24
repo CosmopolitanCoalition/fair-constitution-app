@@ -12,8 +12,8 @@ param(
     [int]$Port = 8080,
     # Only check what this PC needs. Nothing is installed, downloaded or started.
     [switch]$CheckOnly,
-    # Install Docker Desktop and Git with winget when they are missing. Without this switch the
-    # script names the command and stops.
+    # Switch on WSL (Windows asks for the administrator) and install Docker Desktop and Git with
+    # winget when they are missing. Without this switch the script names the command and stops.
     [switch]$InstallMissing,
     # A folder that holds a built interface (the public/build of another copy of the same code). For a
     # PC with little memory: step 9 then builds no interface.
@@ -25,12 +25,19 @@ param(
 # Statecraft on Windows: from nothing to the first start screen (W-1026).
 #
 # One path, in steps. Each step prints one line with its number, what it does and its time, and
-# writes one line to the steps file: step, name, result, seconds, note.
+# writes one line to the steps file: step, name, result, seconds, note, run, started. The steps file
+# keeps the lines of every earlier run; "run" is the number of the run, and the last line of a run
+# that ended well (step "all") is its whole time. -CheckOnly writes no steps file.
+#
+# A run that stopped (a restart of the PC, no network, a full disk) goes on when the same command
+# runs again, with or without -Prefix and -Port: the script reads them from the settings file of the
+# folder. The code is first put in <folder>.download and moved when it is complete.
 #
 #   1 windows    Windows 10 (build 19041 or later) or Windows 11, 64 bit
 #   2 memory     the memory and the free disk space of this PC (figures only; the installer of the
 #                app sizes every part from them)
-#   3 wsl        the Windows part that runs Linux programs (WSL 2). Docker Desktop needs it
+#   3 wsl        the Windows part that runs Linux programs (WSL 2). Docker Desktop needs it, and it
+#                needs the virtualization of the processor switched on
 #   4 docker     Docker Desktop is installed and its engine answers (it is started when it is off)
 #   5 git        Git for Windows (the app updates itself with it)
 #   6 folder     the install folder is absent, empty, or an install this script started
@@ -52,7 +59,9 @@ param(
 #
 # Settings for the tests (environment): CGA_WIN_FACTS (a JSON file with the facts of step 1 and 2),
 # CGA_WIN_SCREEN_SECONDS (the wait of step 10, default 2400), CGA_WIN_SCREEN_STEP (seconds between
-# two tries, default 10), CGA_WIN_SCREEN_URL (the address step 10 asks).
+# two tries, default 10), CGA_WIN_SCREEN_URL (the address step 10 asks), CGA_WIN_TEST (1: only the
+# programs of the given PATH are used, Docker Desktop is not opened, and Windows is asked for no
+# administrator).
 
 $ErrorActionPreference = 'Stop'
 
@@ -95,10 +104,12 @@ $script:T0 = Get-Date
 
 if ($Folder -eq '') { $Folder = Join-Path $HOME 'statecraft' }
 if ($Source -eq '') { $Source = $Repo }
-if ($Prefix -notmatch '^[a-z][a-z0-9]{0,15}$') { Write-Host (Txt 'S0_1_windows_prefix_1_16_small' 'The prefix is 1 to 16 small letters and digits, and starts with a letter.'); exit 2 }
+if ($Prefix -notmatch '^[a-z](?:[a-z0-9-]{0,14}[a-z0-9])?$') { Write-Host (Txt 'S0_1_windows_prefix_1_16_small' 'The prefix is 1 to 16 small letters, digits and hyphens. It starts with a letter and ends with a letter or a digit.'); exit 2 }
 if ($Port -lt 1024 -or $Port -gt 65535) { Write-Host (Txt 'S0_1_windows_port_number_1024_65535' 'The port is a number from 1024 to 65535.'); exit 2 }
 if ($Branch -notmatch '^[A-Za-z0-9._/-]{1,100}$') { Write-Host (Txt 'S0_1_windows_branch_name_not_plain' 'The branch name is not plain.'); exit 2 }
-$Folder = [System.IO.Path]::GetFullPath($Folder)
+$Folder = [System.IO.Path]::GetFullPath($Folder).TrimEnd('\', '/')
+$Coming = "$Folder.download"      # the code while it is downloaded and moved
+$Mark = '.statecraft-install'     # the file that says: this script made this folder
 if ($InterfaceFrom -ne '') {
     $InterfaceFrom = [System.IO.Path]::GetFullPath($InterfaceFrom)
     if (-not (Test-Path -LiteralPath (Join-Path $InterfaceFrom 'manifest.json'))) { Write-Host (Txt 'S0_1_windows_no_built_interface_no' 'No built interface in {FOLDER} (no manifest.json).' @{ FOLDER = $InterfaceFrom }); exit 2 }
@@ -107,9 +118,21 @@ if ($StepsFile -eq '') { $StepsFile = Join-Path (Split-Path -Parent $Folder) ((S
 $StepsFile = [System.IO.Path]::GetFullPath($StepsFile)
 
 function Say([string]$m) { Write-Host $m }
+# The lines of the earlier runs stay. A line of the older form (5 columns) belongs to run 1.
+$script:Earlier = @(); $script:RunNo = 1
+if (Test-Path -LiteralPath $StepsFile -PathType Leaf) {
+    foreach ($l in @([System.IO.File]::ReadAllLines($StepsFile) | Select-Object -Skip 1)) {
+        if ($l.Trim() -eq '') { continue }
+        $f = @($l -split "`t")
+        if ($f.Count -eq 5) { $l += "`t1`t"; $f += '1' }
+        $script:Earlier += $l
+        $n = 0; if ($f.Count -gt 5 -and [int]::TryParse($f[5], [ref]$n) -and $n -ge $script:RunNo) { $script:RunNo = $n + 1 }
+    }
+}
 function Write-Steps {
-    $lines = @("step`tname`tresult`tseconds`tnote")
-    foreach ($r in $script:Rows) { $lines += ("{0}`t{1}`t{2}`t{3}`t{4}" -f $r.Step, $r.Name, $r.Result, $r.Seconds, $r.Note) }
+    if ($CheckOnly) { return }
+    $lines = @("step`tname`tresult`tseconds`tnote`trun`tstarted") + $script:Earlier
+    foreach ($r in $script:Rows) { $lines += ("{0}`t{1}`t{2}`t{3}`t{4}`t{5}`t{6}" -f $r.Step, $r.Name, $r.Result, $r.Seconds, $r.Note, $script:RunNo, $r.Started) }
     $dir = Split-Path -Parent $StepsFile
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
     [System.IO.File]::WriteAllLines($StepsFile, $lines)
@@ -124,18 +147,27 @@ function Step([int]$n, [string]$name, [string]$text, [scriptblock]$work) {
         $sec = [int]((Get-Date) - $t).TotalSeconds
         $code = 5; $msg = $_.Exception.Message
         if ($msg -match '^STOP (\d+) (.*)$') { $code = [int]$Matches[1]; $msg = $Matches[2] }
-        $script:Rows += [pscustomobject]@{ Step = $n; Name = $name; Result = 'stopped'; Seconds = $sec; Note = ($msg -replace '\s+', ' ') }
+        $script:Rows += [pscustomobject]@{ Step = $n; Name = $name; Result = 'stopped'; Seconds = $sec; Started = $t.ToString('s'); Note = ($msg -replace '\s+', ' ') }
         Write-Steps
         Say ('      ' + (Txt 'S0_1_stopped' 'STOPPED: {REASON}' @{ REASON = $msg }))
-        Say ('      ' + (Txt 'S0_1_windows_step_times_are' 'The step times are in {FILE}' @{ FILE = $StepsFile }))
+        if (-not $CheckOnly) { Say ('      ' + (Txt 'S0_1_windows_step_times_are' 'The step times are in {FILE}' @{ FILE = $StepsFile })) }
         exit $code
     }
     $sec = [int]((Get-Date) - $t).TotalSeconds
-    $script:Rows += [pscustomobject]@{ Step = $n; Name = $name; Result = 'ok'; Seconds = $sec; Note = ($note -replace '\s+', ' ').Trim() }
+    $script:Rows += [pscustomobject]@{ Step = $n; Name = $name; Result = 'ok'; Seconds = $sec; Started = $t.ToString('s'); Note = ($note -replace '\s+', ' ').Trim() }
     Write-Steps
     Say ('      ' + (Txt 'S0_1_windows_done_s' 'done in {SECONDS} s.' @{ SECONDS = $sec }) + ' ' + $note)
 }
 function Stop-Run([int]$code, [string]$msg) { throw "STOP $code $msg" }
+# Read-Path: a program that was installed a moment ago is found with no new window.
+function Read-Path {
+    if ($env:CGA_WIN_TEST -eq '1') { return }
+    foreach ($scope in 'Machine', 'User') {
+        foreach ($p in @(([string][Environment]::GetEnvironmentVariable('Path', $scope)) -split ';')) {
+            if ($p.Trim() -ne '' -and (";$env:Path;" -notlike ('*;' + [System.Management.Automation.WildcardPattern]::Escape($p) + ';*'))) { $env:Path += ";$p" }
+        }
+    }
+}
 function Have([string]$program) { return [bool](Get-Command $program -ErrorAction SilentlyContinue) }
 # Run-Quiet PROGRAM ARGS...: runs it, returns the exit code, never throws on error text.
 function Run-Quiet {
@@ -150,18 +182,42 @@ function Get-Facts {
     $os = Get-CimInstance Win32_OperatingSystem
     $root = [System.IO.Path]::GetPathRoot($Folder)
     $free = 0
+    # Virtualization: a running hypervisor proves it. Without one, the processor says it.
+    $virtual = $true
+    try {
+        if (-not (Get-CimInstance Win32_ComputerSystem).HypervisorPresent) {
+            $virtual = [bool](@(Get-CimInstance Win32_Processor | Where-Object { $_.VirtualizationFirmwareEnabled }).Count)
+        }
+    } catch { }
     try { $free = [long](New-Object System.IO.DriveInfo($root)).AvailableFreeSpace } catch { }
     return [pscustomobject]@{
         build = [int]$os.BuildNumber; caption = [string]$os.Caption; bits64 = [Environment]::Is64BitOperatingSystem
-        memory_mb = [int]([long]$os.TotalVisibleMemorySize / 1024); free_gb = [int]($free / 1GB)
+        memory_mb = [int]([long]$os.TotalVisibleMemorySize / 1024); free_gb = [int]($free / 1GB); virtual = $virtual
     }
 }
 function Test-PortFree([int]$p) {
     try { $l = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $p); $l.Start(); $l.Stop(); return $true } catch { return $false }
 }
 
+# Get-Setting KEY: a value of the settings file of the folder, or nothing.
+function Get-Setting([string]$key) {
+    $file = Join-Path $Folder '.env'
+    if (-not (Test-Path -LiteralPath $file)) { return '' }
+    foreach ($l in [System.IO.File]::ReadAllLines($file)) { if ($l -match ('^\s*' + [regex]::Escape($key) + '\s*=\s*"?([^"#\s]*)')) { return $Matches[1] } }
+    return ''
+}
+
 $facts = Get-Facts
-$resume = Test-Path -LiteralPath (Join-Path $Folder '.statecraft-install')
+$resume = Test-Path -LiteralPath (Join-Path $Folder $Mark)
+$keptPrefix = ''
+if ($resume) {
+    # The names and the web port of the first run stay, also when the command names none.
+    $keptPrefix = Get-Setting 'CONTAINER_PREFIX'
+    if ($keptPrefix -eq '' -and (Test-Path -LiteralPath (Join-Path $Folder '.env'))) { $keptPrefix = 'fc' }
+    $keptPort = Get-Setting 'NGINX_HOST_PORT'
+    if ($keptPrefix -ne '' -and -not $PSBoundParameters.ContainsKey('Prefix')) { $Prefix = $keptPrefix }
+    if ($keptPort -match '(\d+)$' -and -not $PSBoundParameters.ContainsKey('Port')) { $Port = [int]$Matches[1] }
+}
 
 Step 1 'windows' (Txt 'S0_1_windows_checking_windows_pc' 'Checking the Windows of this PC') {
     if (-not $facts.bits64) { Stop-Run 2 (Txt 'S0_1_windows_windows_32_bit_docker' 'This Windows is 32 bit. Docker Desktop needs a 64 bit Windows.') }
@@ -173,11 +229,22 @@ Step 2 'memory' (Txt 'S0_1_windows_reading_memory_free_disk' 'Reading the memory
     return (Txt 'S0_1_windows_mb_memory_gb_free' '{MEMORY_MB} MB memory, {FREE_GB} GB free on the disk of the folder' @{ MEMORY_MB = $facts.memory_mb; FREE_GB = $facts.free_gb })
 }
 Step 3 'wsl' (Txt 'S0_1_windows_checking_windows_part_runs' 'Checking the Windows part that runs Linux programs (WSL 2)') {
+    if ($facts.virtual -eq $false) { Stop-Run 2 (Txt 'S0_1_windows_virtualization_off' 'The virtualization of the processor is switched off. Docker Desktop needs it. Restart the PC, open its firmware settings (BIOS or UEFI), switch on virtualization (Intel VT-x, AMD-V or SVM), then run this script again.') }
+    if ($InstallMissing -and -not $CheckOnly -and (-not (Have 'wsl') -or (Run-Quiet wsl --status) -ne 0)) {
+        Say ('      ' + (Txt 'S0_1_windows_wsl_switching_on' 'Switching on WSL. Windows asks for the permission of the administrator.'))
+        $wsl = 1
+        try {
+            if ($env:CGA_WIN_TEST -eq '1') { $wsl = Run-Quiet wsl --install --no-distribution }
+            else { $wsl = (Start-Process -FilePath 'wsl.exe' -ArgumentList '--install', '--no-distribution' -Verb RunAs -Wait -PassThru).ExitCode }
+        } catch { $wsl = 1 }
+        if ($wsl -eq 0) { Stop-Run 2 (Txt 'S0_1_windows_wsl_switched_on' 'WSL is switched on. Restart the PC, then run this script again.') }
+    }
     if (-not (Have 'wsl')) { Stop-Run 2 (Txt 'S0_1_windows_wsl_not_pc_open' 'WSL is not on this PC. Open PowerShell as administrator and run:  wsl --install   Restart the PC, then run this script again.') }
     if ((Run-Quiet wsl --status) -ne 0) { Stop-Run 2 (Txt 'S0_1_windows_wsl_not_switched_open' 'WSL is not switched on. Open PowerShell as administrator and run:  wsl --install   Restart the PC, then run this script again.') }
     return (Txt 'S0_1_windows_wsl_answers' 'WSL answers')
 }
 Step 4 'docker' (Txt 'S0_1_windows_checking_docker_desktop' 'Checking Docker Desktop') {
+    if (-not (Have 'docker')) { Read-Path }
     if (-not (Have 'docker')) {
         if (-not $InstallMissing) { Stop-Run 2 (Txt 'S0_1_windows_docker_desktop_not_installed' 'Docker Desktop is not installed. Run:  winget install -e --id Docker.DockerDesktop   Or run this script again with -InstallMissing. After the install, sign out of Windows and sign in again.') }
         if (-not (Have 'winget')) { Stop-Run 2 (Txt 'S0_1_windows_docker_desktop_not_installed_pc' 'Docker Desktop is not installed and this PC has no winget. Download Docker Desktop from https://www.docker.com/products/docker-desktop/ and install it, then run this script again.') }
@@ -186,8 +253,10 @@ Step 4 'docker' (Txt 'S0_1_windows_checking_docker_desktop' 'Checking Docker Des
     }
     if ($CheckOnly) { if ((Run-Quiet docker info) -eq 0) { return (Txt 'S0_1_windows_engine_answers' 'the engine answers') } else { return (Txt 'S0_1_windows_installed_engine_off' 'installed; the engine is off') } }
     if ((Run-Quiet docker info) -ne 0) {
-        $exe = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
-        if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe | Out-Null }
+        # Docker Desktop is installed for all users or for one user.
+        foreach ($exe in @("$env:ProgramFiles\Docker\Docker\Docker Desktop.exe", "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe")) {
+            if ($env:CGA_WIN_TEST -ne '1' -and (Test-Path -LiteralPath $exe)) { Start-Process -FilePath $exe | Out-Null; break }
+        }
         $wait = 300; if ($env:CGA_WIN_DOCKER_SECONDS -match '^\d+$') { $wait = [int]$env:CGA_WIN_DOCKER_SECONDS }
         $waited = 0
         while ((Run-Quiet docker info) -ne 0) {
@@ -199,10 +268,13 @@ Step 4 'docker' (Txt 'S0_1_windows_checking_docker_desktop' 'Checking Docker Des
     return (Txt 'S0_1_windows_engine_answers' 'the engine answers')
 }
 Step 5 'git' (Txt 'S0_1_windows_checking_git_windows' 'Checking Git for Windows') {
+    if (-not (Have 'git')) { Read-Path }
     if (-not (Have 'git')) {
         if (-not $InstallMissing) { Stop-Run 2 (Txt 'S0_1_windows_git_not_installed_run' 'Git is not installed. Run:  winget install -e --id Git.Git   Or run this script again with -InstallMissing. Then open a new PowerShell window.') }
         if (-not (Have 'winget')) { Stop-Run 2 (Txt 'S0_1_windows_git_not_installed_pc' 'Git is not installed and this PC has no winget. Download Git from https://git-scm.com/download/win and install it, then run this script again.') }
         if ((Run-Quiet winget install -e --id Git.Git --accept-package-agreements --accept-source-agreements) -ne 0) { Stop-Run 2 (Txt 'S0_1_windows_git_could_not_be' 'Git could not be installed with winget.') }
+        Read-Path
+        if (Have 'git') { return (Txt 'S0_1_windows_git_answers' 'git answers') }
         Stop-Run 2 (Txt 'S0_1_windows_git_installed_open_new' 'Git is installed. Open a new PowerShell window and run this script again.')
     }
     return (Txt 'S0_1_windows_git_answers' 'git answers')
@@ -212,7 +284,14 @@ Step 6 'folder' (Txt 'S0_1_windows_checking_install_folder' 'Checking the instal
         $items = @(Get-ChildItem -LiteralPath $Folder -Force)
         if ($items.Count -gt 0 -and -not $resume) { Stop-Run 3 (Txt 'S0_1_windows_folder_holds_files_not' 'The folder holds files and is not an install this script started. Give an empty folder with -Folder.') }
     }
-    if (-not $resume -and -not $CheckOnly -and -not (Test-PortFree $Port)) { Stop-Run 3 (Txt 'S0_1_windows_port_use_pc_another' 'The port {PORT} is in use on this PC (another Statecraft, or another program). Give a free port with -Port and another name with -Prefix.' @{ PORT = $Port }) }
+    # An install that has its names keeps them: other names would start a second, empty database.
+    if ($resume -and $keptPrefix -ne '' -and $keptPrefix -ne $Prefix) { Stop-Run 3 (Txt 'S0_1_windows_other_prefix' 'The install in this folder has the prefix {OLD}. Run the script again with no -Prefix, or give an empty folder with -Folder.' @{ OLD = $keptPrefix }) }
+    # The web port and the database port (it moves by the same distance).
+    if (-not $resume -and -not $CheckOnly) {
+        foreach ($p in $Port, (5432 + $Port - 8080)) {
+            if (-not (Test-PortFree $p)) { Stop-Run 3 (Txt 'S0_1_windows_port_use_pc_another' 'The port {PORT} is in use on this PC (another Statecraft, or another program). Give a free port with -Port and another name with -Prefix.' @{ PORT = $p }) }
+        }
+    }
     if ($resume) { return (Txt 'S0_1_windows_install_script_started_run' 'an install this script started: the run goes on') }
     return 'clean'
 }
@@ -221,13 +300,28 @@ if ($CheckOnly) {
     exit 0
 }
 Step 7 'code' (Txt 'S0_1_windows_putting_code_folder' 'Putting the code in the folder') {
-    if (Test-Path -LiteralPath (Join-Path $Folder 'docker-compose.yml')) { return (Txt 'S0_1_windows_code_folder_already' 'the code is in the folder already') }
-    if (-not (Test-Path -LiteralPath $Folder)) { New-Item -ItemType Directory -Force -Path $Folder | Out-Null }
+    # The code comes in <folder>.download/code. "complete" is written there when git ended well, and the
+    # folder .download goes away when every file is moved. So a run that was cut off at any
+    # moment downloads again, or moves the rest.
+    if ((Test-Path -LiteralPath (Join-Path $Folder 'docker-compose.yml')) -and -not (Test-Path -LiteralPath $Coming)) { return (Txt 'S0_1_windows_code_folder_already' 'the code is in the folder already') }
+    $code = Join-Path $Coming 'code'; $complete = Join-Path $Coming 'complete'
     $from = $Source
     if (Test-Path -LiteralPath $Source) { $from = [System.IO.Path]::GetFullPath($Source) }
-    if ((Run-Quiet git clone --depth 1 -b $Branch -- $from $Folder) -ne 0) { Stop-Run 4 (Txt 'S0_1_windows_code_could_not_be' 'The code could not be put in the folder with git. Check the network of this PC (a proxy or a VPN can block the download), then run this script again.') }
-    if (-not (Test-Path -LiteralPath (Join-Path $Folder 'get-started.ps1'))) { Stop-Run 4 (Txt 'S0_1_windows_folder_holds_no_get' 'The folder holds no get-started.ps1 after the download.') }
-    [System.IO.File]::WriteAllText((Join-Path $Folder '.statecraft-install'), ("started {0}`r`n" -f (Get-Date -Format s)))
+    if (-not (Test-Path -LiteralPath $complete)) {
+        if (Test-Path -LiteralPath $Coming) {
+            if (-not (Test-Path -LiteralPath (Join-Path $Coming $Mark))) { Stop-Run 3 (Txt 'S0_1_windows_download_folder_not_ours' 'The folder {FOLDER} holds files this script did not make. Move it away, then run this script again.' @{ FOLDER = $Coming }) }
+            Remove-Item -LiteralPath $Coming -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force -Path $Coming | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $Coming $Mark), ("started {0}`r`n" -f (Get-Date -Format s)))
+        if ((Run-Quiet git clone --config core.longpaths=true --depth 1 -b $Branch -- $from $code) -ne 0) { Stop-Run 4 (Txt 'S0_1_windows_code_could_not_be' 'The code could not be put in the folder with git. Check the network of this PC (a proxy or a VPN can block the download), then run this script again.') }
+        if (-not (Test-Path -LiteralPath (Join-Path $code 'get-started.ps1'))) { Stop-Run 4 (Txt 'S0_1_windows_folder_holds_no_get' 'The folder holds no get-started.ps1 after the download.') }
+        [System.IO.File]::WriteAllText($complete, '')
+    }
+    New-Item -ItemType Directory -Force -Path $Folder | Out-Null
+    Copy-Item -LiteralPath (Join-Path $Coming $Mark) -Destination (Join-Path $Folder $Mark) -Force
+    foreach ($item in @(Get-ChildItem -LiteralPath $code -Force)) { Move-Item -LiteralPath $item.FullName -Destination $Folder -Force }
+    Remove-Item -LiteralPath $Coming -Recurse -Force
     return (Txt 'S0_1_windows_branch' 'from {SOURCE}, branch {BRANCH}' @{ SOURCE = $from; BRANCH = $Branch })
 }
 Step 8 'settings' (Txt 'S0_1_windows_writing_container_prefix_ports' 'Writing the container prefix and the ports') {
@@ -289,6 +383,8 @@ Step 10 'screen' (Txt 'S0_1_windows_waiting_first_start_screen' 'Waiting for the
     }
 }
 $all = [int]((Get-Date) - $script:T0).TotalSeconds
+$script:Rows += [pscustomobject]@{ Step = 'all'; Name = 'whole'; Result = 'ok'; Seconds = $all; Started = $script:T0.ToString('s'); Note = '' }
+Write-Steps
 Say (Txt 'S0_1_windows_statecraft_installed_first_start' 'Statecraft is installed in {FOLDER}. The first start screen is at http://localhost:{PORT}/first-start' @{ FOLDER = $Folder; PORT = $Port })
 Say (Txt 'S0_1_windows_whole_install_took_s' 'The whole install took {SECONDS} s. The time of each step is in {FILE}' @{ SECONDS = $all; FILE = $StepsFile })
 exit 0

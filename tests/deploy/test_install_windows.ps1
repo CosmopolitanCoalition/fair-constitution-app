@@ -21,6 +21,13 @@
 #   (10) get-started.ps1 that fails stops at step 9 (exit 5); a second run goes on in the same
 #        folder and downloads nothing again
 #   (11) a first start screen that never answers stops at step 10 (exit 6)
+#   (14) virtualization switched off stops at step 3; with -InstallMissing the script switches on WSL and
+#        stops for the restart
+#   (15) a run that was cut off in the download starts the download again; one that was cut off while
+#        the files moved moves the rest; a .download folder of something else is refused
+#   (16) a second run with no -Prefix and no -Port keeps the names of the first run; another prefix is
+#        refused; a database port in use is refused
+#   (17) the steps file keeps the lines of the run before, each with its run number
 #   (13) -InterfaceFrom: the built interface is in the folder before get-started.ps1 runs, and
 #        get-started.ps1 is told to build none; a folder with no built interface is refused (exit 2)
 #
@@ -48,11 +55,12 @@ $stub = @'
 $name = $args[0]; $a = @($args | Select-Object -Skip 1); $full = ($a -join ' ')
 Add-Content -LiteralPath $env:STUB_LOG -Value ("$name $full")
 switch ($name) {
-  'wsl'    { if ($env:STUB_WSL_RC) { exit [int]$env:STUB_WSL_RC }; exit 0 }
+  'wsl'    { if ($a[0] -eq '--install') { exit 0 }; if ($env:STUB_WSL_RC) { exit [int]$env:STUB_WSL_RC }; exit 0 }
   'docker' { if ($env:STUB_DOCKER_RC) { exit [int]$env:STUB_DOCKER_RC }; exit 0 }
   'winget' { exit 0 }
   'git' {
     if ($a[0] -eq 'clone') {
+      if ($env:STUB_CLONE_RC) { New-Item -ItemType Directory -Force -Path $a[$a.Count - 1] | Out-Null; Set-Content -LiteralPath (Join-Path $a[$a.Count - 1] 'half.txt') -Value 'half'; exit [int]$env:STUB_CLONE_RC }
       $dest = $a[$a.Count - 1]; $from = $a[$a.Count - 2]
       New-Item -ItemType Directory -Force -Path $dest | Out-Null
       Copy-Item -Path (Join-Path $from '*') -Destination $dest -Recurse -Force
@@ -98,7 +106,7 @@ function Run-Case([string]$name, [string]$bin, [hashtable]$envs, [string[]]$more
     if (-not (Test-Path $script:log)) { Set-Content -LiteralPath $script:log -Value '' }
     $keep = @{}
     $all = @{ STUB_LOG = $script:log; CGA_WIN_FACTS = (Facts 26100 200); PATH = "$bin;$env:SystemRoot\System32;$env:SystemRoot"
-        STUB_WSL_RC = ''; STUB_DOCKER_RC = ''; STUB_GS_RC = ''; CGA_WIN_SCREEN_URL = $script:screenUrl; CGA_WIN_SCREEN_SECONDS = '20'; CGA_WIN_SCREEN_STEP = '1'; CGA_WIN_DOCKER_SECONDS = '0' }
+        STUB_WSL_RC = ''; STUB_DOCKER_RC = ''; STUB_GS_RC = ''; STUB_CLONE_RC = ''; CGA_WIN_TEST = '1'; CGA_WIN_SCREEN_URL = $script:screenUrl; CGA_WIN_SCREEN_SECONDS = '20'; CGA_WIN_SCREEN_STEP = '1'; CGA_WIN_DOCKER_SECONDS = '0' }
     foreach ($k in $envs.Keys) { $all[$k] = $envs[$k] }
     foreach ($k in $all.Keys) { $keep[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $all[$k]) }
     try {
@@ -156,6 +164,7 @@ try {
     Eq 'the check of a PC with every part ends well' $rc 0
     HasNot 'the check downloads nothing' $log 'git clone'
     HasNot 'the check starts nothing' $log 'get-started'
+    if (Test-Path $steps) { Fail 'the check wrote a steps file' } else { Pass 'the check writes no steps file' }
     if (Test-Path (Join-Path $T 'check\app')) { Fail 'the check made the install folder' } else { Pass 'the check makes no folder' }
 
     Write-Host '(7) a folder that is not clean'
@@ -169,14 +178,15 @@ try {
     Run-Case 'good' $binAll @{} @('-Folder', $app)
     Eq 'a good run ends well' $rc 0
     # The stub shell drops the "--" of the call (PowerShell reads it as the end of its own switches).
-    Has 'the code is put in the folder with git' $log "git clone --depth 1 -b main $src $app"
+    Has 'the code is put in the folder with git' $log "git clone --config core.longpaths=true --depth 1 -b main $src $app.download"
     Has 'get-started.ps1 runs in the folder with no code update' $log "get-started NoPull=True pwd=$app"
     Has 'the lines of get-started.ps1 show' $out 'a line of get-started'
     Has 'the last line names the first start screen' $out '/first-start'
     $rows = @(Get-Content $steps)
-    Eq 'the steps file has a head line and the 10 steps' $rows.Count 11
+    Eq 'the steps file has a head line, the 10 steps and the whole time' $rows.Count 12
+    if (Test-Path "$app.download") { Fail 'the download folder is still there' } else { Pass 'the download folder is gone' }
     $names = (@($rows | Select-Object -Skip 1 | ForEach-Object { ($_ -split "`t")[1] }) -join ',')
-    Eq 'the steps are in order' $names 'windows,memory,wsl,docker,git,folder,code,settings,start,screen'
+    Eq 'the steps are in order' $names 'windows,memory,wsl,docker,git,folder,code,settings,start,screen,whole'
     $bad = @($rows | Select-Object -Skip 1 | Where-Object { $f = $_ -split "`t"; $f[2] -ne 'ok' -or $f[3] -notmatch '^\d+$' }).Count
     Eq 'each step is ok and has its time in seconds' $bad 0
     if (Test-Path (Join-Path $app '.env')) { Fail 'the default run wrote a settings file' } else { Pass 'with the default names the script writes no settings file (get-started.ps1 makes it)' }
@@ -204,6 +214,56 @@ try {
     Eq 'the second run goes on in the same folder and ends well' $rc 0
     HasNot 'the second run downloads nothing again' $log 'git clone'
     Has 'the second run starts the app' $log 'get-started NoPull=True'
+
+    $rows = @(Get-Content $steps | Select-Object -Skip 1 | ForEach-Object { ,@($_ -split "`t") })
+    Eq '(17) the steps file keeps the 9 lines of run 1 and adds the 11 of run 2' (@($rows | Where-Object { $_[5] -eq '1' }).Count, @($rows | Where-Object { $_[5] -eq '2' }).Count -join ',') '9,11'
+    Eq '(17) each line has the moment its step started' @($rows | Where-Object { $_[6] -notmatch '^\d{4}-\d\d-\d\dT' }).Count 0
+
+    Write-Host '(14) virtualization and WSL'
+    $novirt = Join-Path $T 'novirt.json'; Set-Content -LiteralPath $novirt -Value '{"build": 26100, "caption": "Windows 11 Pro", "bits64": true, "memory_mb": 16000, "free_gb": 200, "virtual": false}'
+    Run-Case 'novirt' $binAll @{ CGA_WIN_FACTS = $novirt } @('-Folder', (Join-Path $T 'novirt\app'))
+    Eq 'virtualization that is off stops the run (exit 2)' $rc 2
+    Has 'the line says where to switch it on' $out 'firmware settings'
+    Run-Case 'wslon' $binAll @{ STUB_WSL_RC = '1' } @('-Folder', (Join-Path $T 'wslon\app'), '-InstallMissing')
+    Eq 'after WSL is switched on the run stops for the restart (exit 2)' $rc 2
+    Has 'the script switches on WSL' $log 'wsl --install --no-distribution'
+    Has 'the line says to restart' $out 'Restart the PC'
+    HasNot 'no WSL switch without -InstallMissing' (Join-Path $T 'wsl\log.txt') 'wsl --install'
+
+    Write-Host '(15) a run that was cut off'
+    $app15 = Join-Path $T 'cut\app'
+    Run-Case 'cut' $binAll @{ STUB_CLONE_RC = '1' } @('-Folder', $app15)
+    Eq 'a download that fails stops the run (exit 4)' $rc 4
+    Run-Case 'cut' $binAll @{} @('-Folder', $app15)
+    Eq 'the next run downloads again and ends well' $rc 0
+    if ((Test-Path (Join-Path $app15 'half.txt')) -or -not (Test-Path (Join-Path $app15 'get-started.ps1'))) { Fail 'the half download is gone and the code is complete' } else { Pass 'the half download is gone and the code is complete' }
+    # Cut off while the files moved: one file is still in the download folder.
+    New-Item -ItemType Directory -Force -Path "$app15.download\code" | Out-Null
+    Set-Content -LiteralPath "$app15.download\.statecraft-install" -Value 'started'; Set-Content -LiteralPath "$app15.download\complete" -Value ''
+    Move-Item -LiteralPath (Join-Path $app15 'get-started.ps1') -Destination "$app15.download\code"; Set-Content -LiteralPath $log -Value ''
+    Run-Case 'cut' $binAll @{} @('-Folder', $app15)
+    Eq 'a run that was cut off while the files moved ends well' $rc 0
+    HasNot 'it downloads nothing again' $log 'git clone'
+    New-Item -ItemType Directory -Force -Path (Join-Path $T 'foreign\app.download') | Out-Null; Set-Content -LiteralPath (Join-Path $T 'foreign\app.download\note.txt') -Value 'x'
+    Run-Case 'foreign' $binAll @{} @('-Folder', (Join-Path $T 'foreign\app'))
+    Eq 'a download folder of something else is refused (exit 3)' $rc 3
+    if (Test-Path (Join-Path $T 'foreign\app.download\note.txt')) { Pass 'its files stay' } else { Fail 'its files stay' }
+
+    Write-Host '(16) the names of the first run'
+    Run-Case 'second' $binAll @{} @('-Folder', $app9)
+    Eq 'a second run with no names ends well' $rc 0
+    Has 'the prefix stays' $envFile 'CONTAINER_PREFIX=fct'
+    Has 'the last line names the port of the first run' $out 'http://localhost:8090/first-start'
+    Run-Case 'second' $binAll @{} @('-Folder', $app9, '-Prefix', 'other')
+    Eq 'another prefix on an install is refused (exit 3)' $rc 3
+    Has 'the settings file is as it was' $envFile 'CONTAINER_PREFIX=fct'
+    Run-Case 'hyphen' $binAll @{} @('-Folder', (Join-Path $T 'hyphen\app'), '-Prefix', 'lane-one', '-Port', '18090')
+    Eq 'a prefix with a hyphen is taken' $rc 0
+    $busy = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0); $busy.Start(); $taken = $busy.LocalEndpoint.Port
+    Run-Case 'dbport' $binAll @{} @('-Folder', (Join-Path $T 'dbport\app'), '-Prefix', 'dbp', '-Port', ($taken - 5432 + 8080))
+    $busy.Stop()
+    Eq 'a database port in use is refused (exit 3)' $rc 3
+    Has 'the line names the database port' $out "The port $taken is in use"
 
     Write-Host '(11) the first start screen never answers'
     $free = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0); $free.Start(); $dead = $free.LocalEndpoint.Port; $free.Stop()

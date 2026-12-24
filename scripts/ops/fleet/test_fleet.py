@@ -477,6 +477,77 @@ class FleetTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("could not be sent", out.getvalue())
 
+    # -- the box of this machine (alias "local", box_five.ps1) ---------------------------------
+    def add_local(self, folder="."):
+        with open(self.list, "a", encoding="utf-8") as f:
+            f.write("five\tlocal\t%s\tmain\n" % folder)
+
+    def run_with_local(self, args, answer, rc=0):
+        calls, runner, out = [], FakeRunner(), io.StringIO()
+
+        def here(command, timeout=None, on_line=None):
+            calls.append(command)
+            on_line("[five 1s] docker: checking")
+            return rc, "[five 1s] docker: checking\n" + answer + "\n", ""
+
+        code = fleet.main(args + ["--boxes", self.list, "--log-dir", self.logs], runner=runner, out=out,
+                          script=b"x", sleep=lambda s: None, here_runner=here)
+        return code, out.getvalue(), calls, runner
+
+    def test_local_box_is_updated_with_the_others(self):
+        self.add_local()
+        answer = line(box="box-five", parts="8/8", off="", sizes="current", image="current", interface="current",
+                      pending=0, proof="passed")
+        code, text, calls, runner = self.run_with_local(["update", "--proof"], answer)
+        self.assertEqual(code, 0, text)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(sorted({c[0] for c in runner.calls}), ["alias-one", "alias-three", "alias-two"])
+        cmd = calls[0]
+        self.assertEqual(cmd[cmd.index("-File") + 1], fleet.BOX_FIVE)
+        self.assertEqual(cmd[cmd.index("-Action") + 1], "update")
+        self.assertEqual(cmd[cmd.index("-Folder") + 1], os.path.normpath(fleet.REPO))
+        self.assertIn("-Proof", cmd)
+        last = [x for x in text.splitlines() if x.startswith("five")][0]
+        for want in ("updated", "healthy", "parts 8/8", "sizes current", "proof passed"):
+            self.assertIn(want, last)
+        self.assertIn("4 of 4 box(es) healthy", text)
+        self.assertIn("docker: checking", text)
+
+    def test_local_box_that_is_behind_is_not_healthy(self):
+        self.add_local("D:/statecraft")
+        answer = line(box="five", state="state", healthy=False, parts="7/8", off="horizon", sizes="old", pending=2)
+        code, text, calls, _ = self.run_with_local(["state"], answer, rc=1)
+        self.assertEqual(code, 1)
+        self.assertNotIn("-Proof", calls[0])
+        self.assertIn(os.path.normpath("D:/statecraft"), calls[0])
+        last = [x for x in text.splitlines() if x.startswith("five")][0]
+        self.assertIn("NOT HEALTHY", last)
+        self.assertIn("OFF: horizon", last)
+
+    def test_local_box_usage(self):
+        for args in (["update", "--proof"], ["state", "--proof"]):   # no local box in the list
+            self.assertEqual(self.run_with_local(args, "{}")[0], 2)
+        self.add_local()
+        for args in (["state", "--proof"], ["update", "--fail-box", "five", "--fail-step", "migrate"],
+                     ["update", "--mode", "release", "--tag", "v2027.1.0"]):
+            code, _, calls, runner = self.run_with_local(args, "{}")
+            self.assertEqual(code, 2, args)
+            self.assertEqual((calls, runner.calls), ([], []))
+
+    def test_local_folder_must_be_plain(self):
+        for bad in ("~/app", "D:/a/../b", "D:/a;b", "/srv/app"):
+            with open(self.list, "w", encoding="utf-8") as f:
+                f.write("five\tlocal\t%s\tmain\n" % bad)
+            with self.assertRaises(fleet.BoxListError, msg=bad):
+                fleet.read_boxes(self.list)
+
+    def test_local_runner_shows_the_lines_and_keeps_the_answer(self):
+        code = "print('step one'); print('{\"state\": \"state\"}')"
+        seen = []
+        rc, out, _ = fleet.local_runner([sys.executable, "-c", code], 60, seen.append)
+        self.assertEqual((rc, seen), (0, ["step one"]))
+        self.assertEqual(fleet.last_json(out), {"state": "state"})
+
 
 if __name__ == "__main__":
     unittest.main()

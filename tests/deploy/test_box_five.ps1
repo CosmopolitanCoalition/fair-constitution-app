@@ -18,6 +18,11 @@
 #   (7) a list of database changes that cannot be read is never "none": migrate runs
 #   (9) an image older than its build files: state says old and not healthy; update builds it before
 #       the parts start, and the next state says current; a failed image build stops the update
+#   (10) sizes: a machine that changed after its last measurement is not healthy; update starts the
+#       database, measures again before the parts start, and the limits fit; no .env stops the update
+#   (11) a part that is off: named in the line, not healthy; one the memory plan switched off does not count
+#   (12) a left link to the developer server makes the interface old; update removes it; the profile dev keeps it
+#   (13) a second update of the same folder stops at the step lock and changes nothing
 #   (8) the script never fetches, switches or resets the code
 #
 # Run from the repository:  powershell -NoProfile -ExecutionPolicy Bypass -File tests/deploy/test_box_five.ps1
@@ -48,6 +53,9 @@ switch ($name) {
     exit 0
   }
   'docker' {
+    if ($full -like 'info --format*') { Write-Output $(if ($env:STUB_HOST) { $env:STUB_HOST } else { '8589934592 8' }); exit 0 }
+    if ($full -eq 'compose config --services') { Write-Output 'app'; Write-Output 'horizon'; Write-Output 'postgres'; exit 0 }
+    if ($full -eq 'compose ps --services --status running') { foreach ($s in 'app', 'horizon', 'postgres') { if ($s -ne $env:STUB_OFF) { Write-Output $s } }; exit 0 }
     if ($full -eq 'compose images -q app') { Write-Output 'abcdef0123456789'; exit 0 }
     if ($full -like 'image inspect*') { if ($env:STUB_IMAGE_MADE) { Write-Output $env:STUB_IMAGE_MADE } else { Write-Output '2026-12-20T03:09:27.299122628Z' }; exit 0 }
     if ($full -eq 'compose build') { if ($env:STUB_BUILD_RC) { exit [int]$env:STUB_BUILD_RC }; exit 0 }
@@ -93,13 +101,18 @@ function New-App([string]$name, [int]$pending, [string]$interface) {
         $when = if ($interface -eq 'old') { (Get-Date).AddHours(-2) } else { (Get-Date).AddHours(1) }
         (Get-Item -LiteralPath $m).LastWriteTimeUtc = $when.ToUniversalTime()
     }
+    Set-Content -LiteralPath (Join-Path $app '.env') -Value "DERIVED_HOST_MB=8192`nDERIVED_HOST_CORES=8`nDERIVED_KEYS=MEM_APP`nMEM_APP=512m"
+    Set-Content -LiteralPath (Join-Path $app 'get-started.ps1') -Value 'param([switch]$Rederive)
+Add-Content -LiteralPath $env:STUB_LOG -Value "get-started Rederive=$Rederive"
+if ($env:STUB_HOST -and $Rederive) { $mb = [math]::Floor([long]($env:STUB_HOST -split " ")[0] / 1MB); Set-Content -LiteralPath .env -Value "DERIVED_HOST_MB=$mb`nDERIVED_HOST_CORES=$(($env:STUB_HOST -split " ")[1])`nDERIVED_KEYS=MEM_APP`nMEM_APP=900m" }
+exit 0'
     $script:log = Join-Path $dir 'log.txt'; Set-Content -LiteralPath $log -Value ''
     $script:out = Join-Path $dir 'out.txt'
 }
 function Run-Five([hashtable]$envs, [string[]]$more) {
     $keep = @{}
     $all = @{ STUB_LOG = $log; STUB_DIR = $dir; PATH = "$bin;$env:SystemRoot\System32;$env:SystemRoot"; BOX_FIVE_UP_URL = "http://localhost:$port/up"
-        BOX_FIVE_WAIT = '4'; BOX_FIVE_STEP = '1'; STUB_STATUS_RC = ''; STUB_IMAGE_MADE = ''; STUB_BUILD_RC = ''; STUB_MIGRATE_RC = ''; STUB_PROOF_RC = '' }
+        BOX_FIVE_WAIT = '4'; BOX_FIVE_STEP = '1'; STUB_STATUS_RC = ''; STUB_IMAGE_MADE = ''; STUB_BUILD_RC = ''; STUB_MIGRATE_RC = ''; STUB_PROOF_RC = ''; STUB_HOST = ''; STUB_OFF = '' }
     foreach ($k in $envs.Keys) { $all[$k] = $envs[$k] }
     foreach ($k in $all.Keys) { $keep[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $all[$k]) }
     try {
@@ -177,7 +190,7 @@ try {
     HasNot 'the state read builds no image' $log 'docker compose build'
     Run-Five (@{ STUB_BUILD_RC = '1' } + $oldImage) @('-Action', 'update')
     Eq 'a failed image build stops the update at the step image' "$rc|$($j.state)|$($j.step)|$($j.image)" '1|failed|image|old'
-    HasNot 'no part starts after a failed image build' $log 'docker compose up -d'
+    if (@(Get-Content $log) -contains 'docker compose up -d') { Fail 'no part starts after a failed image build' } else { Pass 'no part starts after a failed image build' }
     Run-Five $oldImage @('-Action', 'update')
     Eq 'the update builds the image and ends well' "$rc|$($j.state)|$($j.image)|$($j.healthy)" '0|updated|current|True'
     $lines = @(Get-Content $log)
@@ -187,6 +200,47 @@ try {
     HasNot 'the next update builds no image' $log 'docker compose build'
     Set-Content -LiteralPath (Join-Path $app 'docker\php\Dockerfile') -Value 'FROM scratch AS changed'; Run-Five $oldImage @()
     Eq 'a build file that changes again makes the image old' $j.image 'old'
+
+    Write-Host '(10) the memory limits'
+    New-App 'sizes' 0 'current'; $bigger = @{ STUB_HOST = '17179869184 12' }
+    Run-Five @{} @()
+    Eq 'limits that fit: current, all parts run' "$rc|$($j.sizes)|$($j.parts)|$($j.off)" '0|current|3/3|'
+    Run-Five $bigger @()
+    Eq 'a machine that changed is not healthy: sizes old (exit 1)' "$rc|$($j.sizes)|$($j.healthy)" '1|old|False'
+    HasNot 'the state read measures nothing' $log 'get-started'
+    Run-Five $bigger @('-Action', 'update')
+    Eq 'the update measures again: updated, sizes current, healthy' "$rc|$($j.state)|$($j.sizes)|$($j.healthy)" '0|updated|current|True'
+    $lines = @(Get-Content $log)
+    $iD = [array]::IndexOf($lines, 'docker compose up -d --wait postgres'); $iG = [array]::IndexOf($lines, 'get-started Rederive=True'); $iU = [array]::IndexOf($lines, 'docker compose up -d')
+    if ($iD -ge 0 -and $iD -lt $iG -and $iG -lt $iU) { Pass 'the database, the measurement, the parts, in this order' } else { Fail "the database, the measurement, the parts, in this order ($iD,$iG,$iU)" }
+    Remove-Item -LiteralPath (Join-Path $app '.env'); Run-Five @{} @('-Action', 'update')
+    Eq 'a folder with no settings file stops the update' "$rc|$($j.state)|$($j.step)" '1|failed|settings'
+
+    Write-Host '(11) a part that is off'
+    New-App 'off' 0 'current'; Run-Five @{ STUB_OFF = 'horizon' } @()
+    Eq 'a part that is off is named, not healthy' "$rc|$($j.parts)|$($j.off)|$($j.healthy)" '1|2/3|horizon|False'
+    Run-Five @{ STUB_OFF = 'horizon' } @('-Action', 'update')
+    Eq 'a part that stays off after the start fails the update at the step health' "$rc|$($j.state)|$($j.step)" '1|failed|health'
+    Add-Content -LiteralPath (Join-Path $app '.env') -Value 'CGA_SCALE_HORIZON=0'; Run-Five @{ STUB_OFF = 'horizon' } @()
+    Eq 'a part the memory plan switched off does not count' "$rc|$($j.parts)|$($j.healthy)" '0|2/2|True'
+
+    Write-Host '(12) the link to the developer server'
+    New-App 'hot' 0 'current'; $hot = Join-Path $app 'public\hot'; Set-Content -LiteralPath $hot -Value 'http://localhost:5173'
+    Run-Five @{} @()
+    Eq 'a left link makes the interface old, not healthy' "$rc|$($j.interface)" '1|old'
+    Run-Five @{} @('-Action', 'update')
+    Eq 'the update removes the link and builds nothing' "$rc|$($j.interface)|$(Test-Path -LiteralPath $hot)" '0|current|False'
+    HasNot 'the build that was there is used' $log 'npm run build'
+    Set-Content -LiteralPath $hot -Value 'http://localhost:5173'; Add-Content -LiteralPath (Join-Path $app '.env') -Value 'COMPOSE_PROFILES=dev'
+    Run-Five @{} @('-Action', 'update')
+    Eq 'with the profile dev the link stays' "$rc|$(Test-Path -LiteralPath $hot)" '0|True'
+
+    Write-Host '(13) two updates at one time'
+    New-App 'lock' 2 'current'; $cache = Join-Path $app 'storage\framework\cache'; New-Item -ItemType Directory -Force -Path $cache | Out-Null
+    $held = [System.IO.File]::Open((Join-Path $cache 'box-five.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    try { Run-Five @{} @('-Action', 'update') } finally { $held.Dispose() }
+    Eq 'the second update stops at the step lock' "$rc|$($j.state)|$($j.step)|$($j.pending)" '1|failed|lock|2'
+    HasNot 'it starts nothing' $log 'compose up'
 
     Write-Host '(8) the code is never moved'
     $text = Get-Content -Raw $script
