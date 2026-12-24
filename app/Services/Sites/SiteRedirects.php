@@ -117,8 +117,8 @@ class SiteRedirects
         if (! $this->ready()) {
             return;
         }
-        // An address that has a page of its own again needs no redirect.
-        DB::table('site_redirects')->where('site_id', $siteId)->where('from_path', '/'.$newSlug)->where('to_path', 'like', 'page:%')->delete();
+        // A redirect that waits at the new name stays: a page is always read before a redirect, and
+        // until the next publish visitors still need it.
         $this->put($siteId, '/'.$oldSlug, 'page:'.$newSlug);
     }
 

@@ -6,7 +6,7 @@
  * this card shows its progress and then the report: each page with what was mapped and what was
  * not. Nothing is published: the owner publishes later in the editor.
  */
-import { ref, computed, onBeforeUnmount } from 'vue';
+import { ref, computed, onBeforeUnmount, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfHeaders } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -14,7 +14,7 @@ import DataTable from '@/Components/Ui/DataTable.vue';
 import Field from '@/Components/Ui/Field.vue';
 import SiteMoveProgress from '@/Components/Sites/SiteMoveProgress.vue';
 
-const props = defineProps({ owner: Object, kind: { type: String, default: 'wordpress' }, withSlug: Boolean });
+const props = defineProps({ owner: Object, kind: { type: String, default: 'wordpress' }, withSlug: Boolean, last: { type: Object, default: null } });
 const { t } = useI18n();
 const exportFile = ref(null), folder = ref([]), slug = ref('');
 const busy = ref(false), error = ref(''), step = ref(''), sent = ref(0), toSend = ref(0), view = ref(null);
@@ -70,14 +70,25 @@ async function start() {
 
 function poll(id) {
     clearTimeout(timer);
-    if (!view.value || ['done', 'failed'].includes(view.value.state)) { busy.value = false; return; }
+    if (!view.value || ['done', 'failed'].includes(view.value.state) || view.value.stopped) { busy.value = false; return; }
     timer = setTimeout(async () => {
-        const r = await fetch(`/settings/sites/imports/${id}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-        if (r.ok) view.value = await r.json();
+        // A dropped connection ends nothing: the next read tries again.
+        const r = await fetch(`/settings/sites/imports/${id}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).catch(() => null);
+        if (r?.ok) view.value = await r.json();
         poll(id);
     }, 2000);
 }
 onBeforeUnmount(() => clearTimeout(timer));
+/* W-1037: a large import takes a while. The person can leave the page: its progress, its stop or its report is here again. */
+onMounted(async () => {
+    if (!props.last) return;
+    const r = await fetch(`/settings/sites/imports/${props.last.id}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).catch(() => null);
+    if (!r?.ok || busy.value) return;
+    view.value = await r.json();
+    busy.value = true; step.value = t('c_personal.imp_step_running');
+    poll(props.last.id);
+});
+const halted = computed(() => view.value && (view.value.state === 'failed' || (view.value.stopped && view.value.state !== 'done')));
 
 /* W-1037: a long report comes one part at a time. */
 const more = ref({ items: [], media_not_mapped: [], events: [] }), moreBusy = ref(false);
@@ -163,8 +174,8 @@ const columns = computed(() => [
                 <div v-if="total('events') > eventRows.length"><Btn variant="ghost" :disabled="moreBusy" @click="moreLines('events')">{{ t('c_zo_sites.big_more_of', { shown: eventRows.length, total: total('events') }) }}</Btn></div>
             </template>
         </template>
-        <p v-if="view && view.state === 'failed'" role="alert" class="field-error">{{ view.message }}</p>
-        <div v-if="view && view.state === 'failed'"><Btn variant="secondary" :disabled="busy" @click="goOn">{{ t('c_zo_sites.mv_go_on') }}</Btn></div>
+        <p v-if="halted && !busy" role="alert" class="field-error">{{ view.message || t('c_zo_sites.mv_stopped') }}</p>
+        <div v-if="halted && !busy"><Btn variant="secondary" :disabled="busy" @click="goOn">{{ t('c_zo_sites.mv_go_on') }}</Btn></div>
     </form>
 </template>
 

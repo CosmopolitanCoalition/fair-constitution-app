@@ -15,7 +15,8 @@ const left = computed(() => secondsLeft(startedAt, now.value, from, props.done, 
 
 <template>
     <div class="mv-progress">
-        <p role="status">{{ label }} {{ total > 0 ? t('c_zo_sites.mv_percent', { n: percent(done, total) }) : '' }}</p>
+        <!-- Only the name of the work is announced. The bar holds the number, so a screen reader is not interrupted every two seconds. -->
+        <p><span role="status">{{ label }}</span> {{ total > 0 ? t('c_zo_sites.mv_percent', { n: percent(done, total) }) : '' }}</p>
         <progress :value="done" :max="Math.max(1, total)" :aria-label="label" />
         <p v-if="left !== null" class="frame-row-s">{{ t('c_zo_sites.mv_left', { time: mwkDuration(t, left) }) }}</p>
     </div>

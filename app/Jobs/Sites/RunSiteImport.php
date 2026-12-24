@@ -5,11 +5,11 @@ namespace App\Jobs\Sites;
 use App\Models\User;
 use App\Services\Sites\Import\LifterLmsImport;
 use App\Services\Sites\Import\WordPressImport;
+use App\Services\Sites\SiteRun;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -41,14 +41,14 @@ class RunSiteImport implements ShouldQueue
             return;
         }
         // One worker at a time. A second start of the same import ends here; the first one goes on.
-        $lock = Cache::lock('site-import:'.$this->importId, $this->timeout);
-        if (! $lock->get()) {
+        $lock = SiteRun::take(Storage::disk('local')->path('site-imports/'.$this->importId.'/run.lock'));
+        if ($lock === null) {
             return;
         }
         try {
             $again = $this->work($row);
         } finally {
-            $lock->release();
+            SiteRun::release($lock);
         }
         if ($again) {
             self::dispatch($this->importId);

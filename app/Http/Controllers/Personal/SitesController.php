@@ -414,7 +414,8 @@ class SitesController extends Controller
 
     private function listView(User $user): array
     {
-        return ['ready' => $this->sites->ready(), 'owners' => $this->sites->mine($user), 'move_ready' => SiteMoves::ready(), 'moves' => app(SiteMoves::class)->mine($user)];
+        return ['ready' => $this->sites->ready(), 'owners' => $this->sites->mine($user), 'move_ready' => SiteMoves::ready(), 'moves' => app(SiteMoves::class)->mine($user),
+            'imports' => app(\App\Services\Sites\Import\WordPressImport::class)->recent($user)];
     }
 
     private function editorView(User $user, object $site): array

@@ -7,7 +7,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * W-1037: packs or unpacks a moved site. One run works for sites.run_seconds, then the next run is
@@ -28,16 +27,8 @@ class RunSiteMove implements ShouldQueue
 
     public function handle(SiteMoves $moves): void
     {
-        $lock = Cache::lock('site-move:'.$this->moveId, $this->timeout);
-        if (! $lock->get()) {
-            return;
-        }
-        try {
-            $again = $moves->work($this->moveId, (int) config('sites.run_seconds', 300));
-        } finally {
-            $lock->release();
-        }
-        if ($again) {
+        // SiteMoves::work lets one worker at a time in. A second start of the same move ends there.
+        if ($moves->work($this->moveId, (int) config('sites.run_seconds', 300))) {
             self::dispatch($this->moveId);
         }
     }

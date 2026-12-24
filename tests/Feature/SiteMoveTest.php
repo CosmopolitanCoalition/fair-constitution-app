@@ -228,6 +228,42 @@ class SiteMoveTest extends TestCase
         $this->assertSame(3, DB::table('site_pages')->where('site_id', DB::table('site_moves')->where('id', $move['id'])->value('site_id'))->count());
     }
 
+    public function test_go_on_starts_a_move_again_at_once_and_one_worker_at_a_time_writes_the_file(): void
+    {
+        config(['sites.run_seconds' => 0]);
+        [$u, , $site] = $this->gardenSite();
+        \Illuminate\Support\Facades\Queue::fake();
+        $moves = app(SiteMoves::class);
+        $id = $this->actingAs($u)->postJson("/settings/sites/{$site['id']}/move")->assertOk()->json('id');
+        $this->assertTrue($moves->work($id, 0));
+        $size = filesize(SiteMoves::path($id));
+        // The first worker still holds the move: the second one ends and writes nothing.
+        $lock = \App\Services\Sites\SiteRun::take(SiteMoves::path($id).'.lock');
+        $this->assertFalse($moves->work($id, null));
+        clearstatcache();
+        $this->assertSame([$size, 'running'], [filesize(SiteMoves::path($id)), DB::table('site_moves')->where('id', $id)->value('state')]);
+        \App\Services\Sites\SiteRun::release($lock);
+        // The first worker was killed. "Go on" needs no waiting time.
+        \Illuminate\Support\Facades\Queue::fake();
+        $this->postJson("/settings/sites/moves/$id/run")->assertOk();
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\Sites\RunSiteMove::class, 1);
+        $this->travel(6)->minutes();
+        $this->getJson("/settings/sites/moves/$id")->assertOk()->assertJsonPath('stopped', true);
+        $this->assertFalse($moves->work($id, null));
+        $this->getJson("/settings/sites/moves/$id")->assertOk()->assertJsonPath('state', 'done')->assertJsonPath('stopped', false);
+        $this->assertFileDoesNotExist(SiteMoves::path($id).'.lock');
+    }
+
+    public function test_the_pieces_of_a_file_never_fill_the_disk(): void
+    {
+        $v = $this->person('second@example.org');
+        $id = $this->actingAs($v)->postJson('/settings/sites/moves', ['owner_type' => 'user', 'owner_id' => $v->id, 'bytes' => 5000])->assertOk()->json('id');
+        config(['import_tools.keep_free_percent' => 0, 'import_tools.keep_free_min_mb' => (int) (disk_total_space(sys_get_temp_dir()) / 1048576) + 1000]);
+        $this->post("/settings/sites/moves/$id/piece", ['offset' => 0, 'piece' => UploadedFile::fake()->createWithContent('piece', str_repeat('x', 900))], ['Accept' => 'application/json'])->assertStatus(422);
+        clearstatcache();
+        $this->assertSame(0, filesize(SiteMoves::path($id)));
+    }
+
     public function test_a_page_for_members_never_opens_to_everyone_and_a_bad_file_is_refused(): void
     {
         [$u, $org, $site] = $this->gardenSite();

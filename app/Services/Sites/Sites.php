@@ -389,17 +389,22 @@ class Sites
     /** Copies the draft into the published copy. From now on a visitor reads this copy. */
     public function publish(User $by, object $site): void
     {
-        $before = PublishedPages::version(json_decode((string) ($site->published ?? ''), true) ?: null);
-        $version = null;
-        if ($this->isLarge($site)) {
-            $version = (string) Str::uuid();
-            $copy = $this->storeLarge($site, $version);
-        } else {
-            $copy = $this->build($site, $this->pages($site), $this->files($site));
-        }
-        $now = now();
-        DB::table('sites')->where('id', $site->id)->update(['published' => json_encode($copy), 'published_at' => $now, 'updated_at' => $now]);
-        app(PublishedPages::class)->keepOnly((string) $site->id, array_values(array_filter([$version, $before])));
+        // One publish of a site at a time: a second one waits here, so it never removes the pages the
+        // first one still writes. A visitor reads the copy before and waits for nothing.
+        DB::transaction(function () use (&$site) {
+            $site = DB::table('sites')->where('id', $site->id)->lockForUpdate()->first() ?? throw new SiteRefused(__('That site was not found.'));
+            $before = PublishedPages::version(json_decode((string) ($site->published ?? ''), true) ?: null);
+            $version = null;
+            if ($this->isLarge($site)) {
+                $version = (string) Str::uuid();
+                $copy = $this->storeLarge($site, $version);
+            } else {
+                $copy = $this->build($site, $this->pages($site), $this->files($site));
+            }
+            $now = now();
+            DB::table('sites')->where('id', $site->id)->update(['published' => json_encode($copy), 'published_at' => $now, 'updated_at' => $now]);
+            app(PublishedPages::class)->keepOnly((string) $site->id, array_values(array_filter([$version, $before])));
+        });
         // W-1034: the old addresses the owner kept go live with the site.
         app(SiteRedirects::class)->publishAll((string) $site->id);
         // W-1053: the edge cache of the owner drops its copies of the pages. A failure never stops the publish.
@@ -480,6 +485,7 @@ class Sites
             app(SiteForms::class)->removeAll((string) $site->id);
             app(SiteToolkits::class)->removeAll((string) $site->id); // W-1050
             app(Move\SiteMoves::class)->forgetSite((string) $site->id); // W-1037
+            Import\WordPressImport::forgetSite((string) $site->id); // W-1037
             if (SiteEvents::rulesReady()) {
                 DB::table('site_event_rules')->where('site_id', $site->id)->delete();
             }

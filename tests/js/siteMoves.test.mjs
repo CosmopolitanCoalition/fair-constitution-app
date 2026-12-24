@@ -105,6 +105,25 @@ test('a move that stopped says why and goes on, and an owner with no move gets t
     m.unmount();
 });
 
+test('an import shows again after the person left the page, and one that stopped has "Go on"', async () => {
+    let answer = { id: 'i1', kind: 'wordpress', state: 'running', stopped: true, done: 3, total: 9, message: '', report: {} };
+    const { loader, log } = loaderFor((url, opts) => (opts.method === 'POST' ? { ...answer, stopped: false } : answer));
+    const owner = { type: 'organization', id: 'o1', label: 'Garden Club' };
+    const view = { ready: true, move_ready: false, moves: [], owners: [{ owner, site: null }], imports: [{ id: 'i1', kind: 'wordpress', state: 'running', owner: { type: 'organization', id: 'o1' } }] };
+    let m = mount(await loader.load('resources/js/Pages/Personal/Sites.vue'), { view });
+    await settle(12);
+    assert.deepEqual(m.errors.map((e) => e.message), []);
+    assert.deepEqual(log, ['GET /settings/sites/imports/i1']);
+    assert.ok(m.text().includes('The work stopped. It can go on from the last finished part.'));
+    m.find((n) => n.tag === 'button' && n.children.some((c) => c.text.includes('Go on')))[0].props.onClick({});
+    await settle(12);
+    assert.ok(log.includes('POST /settings/sites/imports/i1/run'));
+    assert.ok(m.text().includes('33 % done.') && !m.text().includes('The work stopped.'));
+    m.unmount();
+    // The number is outside the announced words.
+    assert.match(read('resources/js/Components/Sites/SiteMoveProgress.vue'), /<span role="status">\{\{ label \}\}<\/span>/);
+});
+
 test('every key that stays behind has its words, and a page of this box where a page is needed', () => {
     for (const code of ['analytics', 'search', 'edge', 'payment', 'domain', 'certificate']) {
         assert.ok(CAT[`c_zo_sites.mv_key_${code}`] && CAT[`c_zo_sites.mv_key_${code}_do`], code);

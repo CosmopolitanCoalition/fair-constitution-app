@@ -8,6 +8,7 @@ use App\Services\Import\FileCopy;
 use App\Services\Sites\SiteNoRoom;
 use App\Services\Sites\SiteOwners;
 use App\Services\Sites\SiteRefused;
+use App\Services\Sites\SiteRun;
 use App\Services\Sites\Sites;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -48,6 +49,11 @@ class SiteMoves
         $disk->makeDirectory('site-moves');
 
         return $disk->path('site-moves/'.$id.'.tar');
+    }
+
+    private static function lockPath(string $id): string
+    {
+        return self::path($id).'.lock';
     }
 
     /** Starts to pack a site. A packing of the same site that is not finished goes on. */
@@ -109,6 +115,8 @@ class SiteMoves
             if ($size < 1 || $have + $size > (int) $row->bytes) {
                 throw new SiteRefused(__('The file is larger than its size said.'));
             }
+            // More than one file can be on its way, so the room is looked at again for each piece.
+            $this->needRoom($size);
             fseek($out, $have);
             if (stream_copy_to_stream($in, $out) !== $size || ! fflush($out)) {
                 ftruncate($out, $have);
@@ -125,7 +133,10 @@ class SiteMoves
         return $have;
     }
 
-    /** Starts the move, or goes on with a stopped one. */
+    /**
+     * Starts the move, or goes on with a stopped one. It never waits for a run that looks alive: a
+     * second worker finds the lock of the first one and ends (SiteRun).
+     */
     public function run(User $by, string $id): void
     {
         $row = $this->row($by, $id);
@@ -133,17 +144,36 @@ class SiteMoves
             if ((int) @filesize(self::path((string) $row->id)) !== (int) $row->bytes) {
                 throw new SiteRefused(__('The file is not here whole yet.'));
             }
-        } elseif (! in_array((string) $row->state, ['failed', 'queued'], true) && ! $this->stopped($row)) {
+        } elseif (! in_array((string) $row->state, ['failed', 'queued', 'running'], true)) {
             return;
         }
-        DB::table('site_moves')->where('id', $row->id)->update(['state' => 'queued', 'message' => null, 'updated_at' => now()]);
+        DB::table('site_moves')->where('id', $row->id)->update(['state' => (string) $row->state === 'running' ? 'running' : 'queued', 'message' => null, 'updated_at' => now()]);
         RunSiteMove::dispatch((string) $row->id);
     }
 
     /** One run of the work. True when there is more to do. $progress gets (done, total) after each item. */
     public function work(string $id, ?int $seconds, ?callable $progress = null): bool
     {
-        $row = self::ready() ? DB::table('site_moves')->where('id', $id)->first() : null;
+        if (! self::ready() || ! Str::isUuid($id) || ! DB::table('site_moves')->where('id', $id)->exists()) {
+            return false;
+        }
+        $lock = SiteRun::take(self::lockPath($id));
+        if ($lock === null) {
+            return false; // the first worker goes on
+        }
+        try {
+            return $this->workAlone($id, $seconds, $progress);
+        } finally {
+            SiteRun::release($lock);
+            if (! DB::table('site_moves')->where('id', $id)->whereIn('state', ['queued', 'running', 'failed'])->exists()) {
+                @unlink(self::lockPath($id));
+            }
+        }
+    }
+
+    private function workAlone(string $id, ?int $seconds, ?callable $progress): bool
+    {
+        $row = DB::table('site_moves')->where('id', $id)->first();
         if ($row === null || ! in_array((string) $row->state, ['queued', 'running', 'failed'], true)) {
             return false;
         }
@@ -183,8 +213,14 @@ class SiteMoves
     public function remove(User $by, string $id): void
     {
         $row = $this->row($by, $id);
-        @unlink(self::path((string) $row->id));
+        self::dropFiles((string) $row->id);
         DB::table('site_moves')->where('id', $row->id)->delete();
+    }
+
+    private static function dropFiles(string $id): void
+    {
+        @unlink(self::path($id));
+        @unlink(self::lockPath($id));
     }
 
     /** The file of a finished packing, for the download. */
@@ -204,7 +240,7 @@ class SiteMoves
             return;
         }
         foreach (DB::table('site_moves')->where('site_id', $siteId)->pluck('id') as $id) {
-            @unlink(self::path((string) $id));
+            self::dropFiles((string) $id);
         }
         DB::table('site_moves')->where('site_id', $siteId)->delete();
     }
@@ -217,7 +253,7 @@ class SiteMoves
         }
         $n = 0;
         foreach (DB::table('site_moves')->where('state', '!=', 'removed')->whereNot(fn ($q) => $q->where('direction', 'in')->where('state', 'done'))->where('updated_at', '<', now()->subDays((int) config('sites.move_keep_days', 7)))->limit($limit)->pluck('id') as $id) {
-            @unlink(self::path((string) $id));
+            self::dropFiles((string) $id);
             DB::table('site_moves')->where('id', $id)->where('state', '!=', 'done')->delete();
             DB::table('site_moves')->where('id', $id)->update(['state' => 'removed']);
             $n++;
@@ -261,15 +297,8 @@ class SiteMoves
             'have' => $uploading ? (int) @filesize(self::path((string) $r->id)) : (int) $r->place,
             'message' => (string) ($r->message ?? ''), 'report' => json_decode((string) ($r->report ?? ''), true) ?: null,
             'file' => (string) $r->direction === 'out' && (string) $r->state === 'done' && is_file(self::path((string) $r->id)),
-            'days' => (int) config('sites.move_keep_days', 7), 'at' => (string) $r->created_at, 'stopped' => $this->stopped($r),
+            'days' => (int) config('sites.move_keep_days', 7), 'at' => (string) $r->created_at, 'stopped' => SiteRun::silent((string) $r->state, (string) $r->updated_at),
         ];
-    }
-
-    /** A move that wrote nothing for a long time was stopped with the box. It can be started again. */
-    private function stopped(object $row): bool
-    {
-        return in_array((string) $row->state, ['running', 'queued'], true)
-            && \Illuminate\Support\Carbon::parse((string) $row->updated_at)->lt(now()->subSeconds(1800 + (int) config('sites.run_seconds', 300)));
     }
 
     private function row(User $by, string $id): object

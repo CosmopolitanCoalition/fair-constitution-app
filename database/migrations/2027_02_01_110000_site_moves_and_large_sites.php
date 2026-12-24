@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  *                       The import row keeps a short report only, so an import of thousands of items
  *                       writes one small row for each and never the whole report again.
  * site_published_pages  the blocks a visitor reads, one row for each page, for a site with more pages
- *                       than one copy holds (Sites::INLINE_PAGES). "version" is named by
+ *                       than one copy holds (PublishedPages::INLINE). "version" is named by
  *                       sites.published, so a publish becomes public in one write. A small site has no row here.
  * site_moves            one packing of a site into a file ("out") or one unpacking of such a file
  *                       ("in"). "place" is the byte in the file where the next step goes on.

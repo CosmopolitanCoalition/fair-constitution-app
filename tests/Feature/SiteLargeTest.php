@@ -154,6 +154,91 @@ class SiteLargeTest extends TestCase
         $this->actingAs($this->person('other@example.org'))->getJson("/settings/sites/imports/$id/lines?list=items&from=0")->assertNotFound();
     }
 
+    /** Puts an import of the page on the box, with nothing of it done. */
+    private function begun(User $u): string
+    {
+        $xml = $this->export(3, 0);
+
+        return $this->actingAs($u)->post('/settings/sites/imports', ['owner_type' => 'user', 'owner_id' => $u->id, 'file' => new UploadedFile($xml, 'export.xml', 'text/xml', null, true)], ['Accept' => 'application/json'])->assertOk()->json('id');
+    }
+
+    public function test_go_on_works_at_once_after_a_killed_worker_and_a_second_worker_changes_nothing(): void
+    {
+        config(['sites.run_seconds' => 0]);
+        $u = $this->person('owner@example.org');
+        $id = $this->begun($u);
+        \Illuminate\Support\Facades\Queue::fake();
+        (new RunSiteImport($id))->handle();
+        $this->assertSame(1, (int) DB::table('site_imports')->where('id', $id)->value('done_items'));
+        // The worker is gone and the row still says "running". The page shows the import again and says that it stopped.
+        $this->getJson("/settings/sites/imports/$id")->assertOk()->assertJsonPath('stopped', false);
+        $this->travel(6)->minutes();
+        $this->getJson("/settings/sites/imports/$id")->assertOk()->assertJsonPath('state', 'running')->assertJsonPath('stopped', true);
+        $this->assertSame([$id, 'wordpress', $u->id], [$this->getJson('/settings/sites/list')->json('imports.0.id'), $this->getJson('/settings/sites/list')->json('imports.0.kind'), $this->getJson('/settings/sites/list')->json('imports.0.owner.id')]);
+        \Illuminate\Support\Facades\Queue::fake();
+        $this->postJson("/settings/sites/imports/$id/run")->assertOk();
+        \Illuminate\Support\Facades\Queue::assertPushed(RunSiteImport::class, 1);
+        // While a worker holds the import a second one ends and writes nothing.
+        $lock = \App\Services\Sites\SiteRun::take(\Illuminate\Support\Facades\Storage::disk('local')->path("site-imports/$id/run.lock"));
+        (new RunSiteImport($id))->handle();
+        $this->assertSame(1, (int) DB::table('site_imports')->where('id', $id)->value('done_items'));
+        \App\Services\Sites\SiteRun::release($lock);
+        (new RunSiteImport($id))->handle();
+        $this->assertSame(2, (int) DB::table('site_imports')->where('id', $id)->value('done_items'));
+        $this->actingAs($this->person('other@example.org'))->getJson('/settings/sites/list')->assertJsonPath('imports', []);
+    }
+
+    public function test_a_removed_site_takes_its_open_import_along_so_the_same_file_starts_new(): void
+    {
+        config(['sites.run_seconds' => 0]);
+        $u = $this->person('owner@example.org');
+        $id = $this->begun($u);
+        \Illuminate\Support\Facades\Queue::fake();
+        (new RunSiteImport($id))->handle();
+        (new RunSiteImport($id))->handle();
+        $this->deleteJson('/settings/sites/'.DB::table('sites')->value('id'))->assertOk();
+        $this->assertSame([0, 0], [DB::table('site_imports')->count(), DB::table('site_import_items')->count()]);
+        $new = $this->begun($u);
+        $this->assertNotSame($id, $new);
+        config(['sites.run_seconds' => 300]);
+        (new RunSiteImport($new))->handle();
+        $this->assertSame('done', DB::table('site_imports')->value('state'));
+        $this->assertSame(3, DB::table('site_pages')->count());
+    }
+
+    public function test_a_person_who_lost_the_right_does_not_go_on_with_the_import(): void
+    {
+        config(['sites.run_seconds' => 0]);
+        $u = $this->person('owner@example.org');
+        $org = $this->madeOrg($u, 'Garden Club');
+        $xml = $this->export(3, 0);
+        $id = $this->actingAs($u)->post('/settings/sites/imports', ['owner_type' => 'organization', 'owner_id' => $org, 'file' => new UploadedFile($xml, 'export.xml', 'text/xml', null, true)], ['Accept' => 'application/json'])->assertOk()->json('id');
+        \Illuminate\Support\Facades\Queue::fake();
+        (new RunSiteImport($id))->handle();
+        DB::table('organizations')->where('id', $org)->update(['agent_user_id' => $this->person('other@example.org')->id]);
+        try {
+            (new RunSiteImport($id))->handle();
+            $this->fail('The import went on.');
+        } catch (\App\Services\Sites\SiteRefused $e) {
+            $this->assertSame('You cannot make a site for that owner.', $e->getMessage());
+        }
+        $this->assertSame(1, (int) DB::table('site_imports')->where('id', $id)->value('done_items'));
+    }
+
+    public function test_a_page_that_takes_an_old_address_keeps_visitors_on_their_way_until_the_publish(): void
+    {
+        $u = $this->person('owner@example.org');
+        $this->export(3, 0);
+        $site = $this->import($u);
+        $this->actingAs($u)->postJson("/settings/sites/{$site->id}/redirects", ['from' => '/roses', 'to' => 'bed-2'])->assertOk();
+        $this->postJson("/settings/sites/{$site->id}/publish")->assertOk();
+        $this->putJson("/settings/sites/{$site->id}/pages/".DB::table('site_pages')->where('slug', 'bed-3')->value('id'), ['slug' => 'roses'])->assertOk();
+        $this->get('/site/garden/roses')->assertStatus(301)->assertHeader('Location', '/site/garden/bed-2');
+        $this->postJson("/settings/sites/{$site->id}/publish")->assertOk();
+        $this->get('/site/garden/roses')->assertOk()->assertSee('Words of bed 3.');
+        $this->get('/site/garden/bed-3')->assertStatus(301)->assertHeader('Location', '/site/garden/roses');
+    }
+
     public function test_an_import_stops_on_a_full_disk_and_goes_on_with_the_same_picture(): void
     {
         $u = $this->person('owner@example.org');

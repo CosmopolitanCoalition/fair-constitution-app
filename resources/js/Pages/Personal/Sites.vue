@@ -28,6 +28,8 @@ const forms = ref({}); // owner key -> { slug, title }
 // W-1037: the newest move that brought a site to this owner. Its report stays until the owner closes it.
 const moveOf = (o) => (state.value.moves || []).find((m) => key(m.owner) === key(o) && m.state !== 'removed') || null;
 const key = (o) => `${o.type}:${o.id}`;
+// The import of this owner that works, stopped or ended a short time ago: the card shows it again.
+const importOf = (o, kind) => (state.value.imports || []).find((i) => i.kind === kind && key(i.owner) === key(o)) || null;
 const form = (o) => (forms.value[key(o)] ??= { slug: '', title: o.label || '' });
 // The mark of each kind of owner.
 const OWNER_ICON = { user: 'user', household: 'home', organization: 'building', community: 'users' };
@@ -89,14 +91,14 @@ async function make(o) {
                     <SiteMoveIn :owner="row.owner" :last="moveOf(row.owner)" />
                 </details>
                 <!-- W-1034: bring a WordPress site in as a draft of this owner's site. -->
-                <details v-if="state.ready" class="sit-import">
+                <details v-if="state.ready" class="sit-import" :open="!!importOf(row.owner, 'wordpress')">
                     <summary>{{ t('c_personal.imp_open_wp') }}</summary>
-                    <SiteImport :owner="row.owner" kind="wordpress" :with-slug="!row.site" />
+                    <SiteImport :owner="row.owner" kind="wordpress" :with-slug="!row.site" :last="importOf(row.owner, 'wordpress')" />
                 </details>
                 <!-- W-1047: bring a LifterLMS course in as a draft learning track of this owner. -->
-                <details v-if="state.ready" class="sit-import">
+                <details v-if="state.ready" class="sit-import" :open="!!importOf(row.owner, 'lifterlms')">
                     <summary>{{ t('c_personal.imp_open_course') }}</summary>
-                    <SiteImport :owner="row.owner" kind="lifterlms" />
+                    <SiteImport :owner="row.owner" kind="lifterlms" :last="importOf(row.owner, 'lifterlms')" />
                 </details>
             </section>
         </div>

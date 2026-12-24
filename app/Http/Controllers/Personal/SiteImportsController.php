@@ -9,6 +9,7 @@ use App\Services\Sites\Import\WordPressImport;
 use App\Services\Sites\Import\WxrReader;
 use App\Services\Sites\SiteOwners;
 use App\Services\Sites\SiteRefused;
+use App\Services\Sites\SiteRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,8 +59,10 @@ class SiteImportsController extends Controller
             return response()->json(['message' => $e->getMessage()], 422);
         }
         $dir = 'site-imports/'.$id;
-        $disk->delete($dir.'/'.$name);
-        $disk->move($tmp.'/'.$name, $dir.'/'.$name);
+        // An open import has this very file already (it is found by its check sum). A run that reads it now goes on.
+        if (! $disk->exists($dir.'/'.$name)) {
+            $disk->move($tmp.'/'.$name, $dir.'/'.$name);
+        }
         $disk->deleteDirectory($tmp);
         if (! empty($d['slug'])) {
             $report = json_decode((string) DB::table('site_imports')->where('id', $id)->value('report'), true) ?: [];
@@ -93,10 +96,9 @@ class SiteImportsController extends Controller
     public function run(Request $request, string $id): JsonResponse
     {
         $row = $this->row($request, $id);
-        // A run that wrote nothing for a long time was stopped with the box. It goes on from its next item.
-        $stale = (string) $row->state === 'running' && (string) $row->updated_at < now()->subSeconds(1800 + (int) config('sites.run_seconds', 300))->format('Y-m-d H:i:s');
-        if ($stale || in_array((string) $row->state, ['uploading', 'failed', 'queued'], true)) {
-            DB::table('site_imports')->where('id', $row->id)->update(['state' => 'queued', 'message' => null, 'updated_at' => now()]);
+        // It never waits for a run that looks alive: a second worker finds the lock of the first one and ends (SiteRun).
+        if (in_array((string) $row->state, ['uploading', 'failed', 'queued', 'running'], true)) {
+            DB::table('site_imports')->where('id', $row->id)->update(['state' => (string) $row->state === 'running' ? 'running' : 'queued', 'message' => null, 'updated_at' => now()]);
             RunSiteImport::dispatch((string) $row->id);
         }
 
@@ -105,11 +107,11 @@ class SiteImportsController extends Controller
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $kind = Str::isUuid($id) ? DB::table('site_imports')->where('id', strtolower($id))->value('kind') : null;
-        $view = $kind === 'lifterlms' ? app(LifterLmsImport::class)->view($request->user(), $id) : app(WordPressImport::class)->view($request->user(), $id);
+        $row = Str::isUuid($id) ? DB::table('site_imports')->where('id', strtolower($id))->first(['kind', 'state', 'updated_at']) : null;
+        $view = $row?->kind === 'lifterlms' ? app(LifterLmsImport::class)->view($request->user(), $id) : app(WordPressImport::class)->view($request->user(), $id);
         abort_if($view === null, 404);
 
-        return response()->json($view);
+        return response()->json($view + ['stopped' => SiteRun::silent((string) $row->state, (string) $row->updated_at)]);
     }
 
     /** W-1037: more lines of one list of a long report. */

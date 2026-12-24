@@ -16,6 +16,7 @@ use App\Services\Sites\Sites;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -149,6 +150,9 @@ class WordPressImport
         if ((string) $row->state === 'done') {
             return $report;
         }
+        if (! $this->owners->mayEdit($by, (string) $row->owner_type, (string) $row->owner_id)) {
+            throw new SiteRefused(__('You cannot make a site for that owner.')); // the right can end between two runs
+        }
         try {
             return $this->work($row, $report, $by, $xmlPath, $mediaDir, $slug, $progress, $seconds === null ? null : microtime(true) + $seconds);
         } catch (\Throwable $e) {
@@ -207,7 +211,50 @@ class WordPressImport
             'position' => $this->counts[$part] = ($this->counts[$part] ?? 0) + 1, 'line' => json_encode($line), 'created_at' => now(),
         ]);
         $report['done'][$key] = true;
-        DB::table('site_imports')->where('id', $row->id)->update(['report' => json_encode($this->header($report)), 'done_items' => $done, 'updated_at' => now()]);
+        if (DB::table('site_imports')->where('id', $row->id)->update(['report' => json_encode($this->header($report)), 'done_items' => $done, 'updated_at' => now()]) === 0) {
+            throw new SiteRefused(__('That import was not found.')); // the site was removed, and its import with it
+        }
+    }
+
+    /**
+     * The site was removed: its imports leave with it. The same export then starts from its first item,
+     * and does not go on as if the pictures and pages were still here.
+     */
+    public static function forgetSite(string $siteId): void
+    {
+        if (! Schema::hasTable('site_imports')) {
+            return;
+        }
+        $ids = DB::table('site_imports')->where('site_id', $siteId)->where('kind', 'wordpress')->pluck('id')->all();
+        if (Schema::hasTable('site_import_items')) {
+            DB::table('site_import_items')->whereIn('import_id', $ids)->delete();
+        }
+        DB::table('site_imports')->whereIn('id', $ids)->delete();
+        foreach ($ids as $id) {
+            Storage::disk('local')->deleteDirectory('site-imports/'.$id);
+        }
+    }
+
+    /**
+     * The newest import of each kind for each owner that still works, stopped, or ended in the last
+     * two days, so the page shows it again after the person left it.
+     *
+     * @return list<array{id: string, kind: string, state: string, owner: array{type: string, id: string}}>
+     */
+    public function recent(User $by): array
+    {
+        if (! Schema::hasTable('site_imports')) {
+            return [];
+        }
+        $out = [];
+        foreach (DB::table('site_imports')->where('created_by', (string) $by->getKey())->where('state', '!=', 'uploading')
+            ->where(fn ($q) => $q->where('state', '!=', 'done')->orWhere('updated_at', '>', now()->subDays(2)))
+            ->orderByDesc('created_at')->limit(50)->get(['id', 'kind', 'state', 'owner_type', 'owner_id']) as $r) {
+            $out[$r->kind.$r->owner_type.$r->owner_id] ??= ['id' => (string) $r->id, 'kind' => (string) $r->kind, 'state' => (string) $r->state,
+                'owner' => ['type' => (string) $r->owner_type, 'id' => (string) $r->owner_id]];
+        }
+
+        return array_values($out);
     }
 
     private function header(array $report): array

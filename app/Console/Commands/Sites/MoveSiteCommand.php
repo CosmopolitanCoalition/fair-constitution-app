@@ -87,7 +87,7 @@ class MoveSiteCommand extends Command
             return self::FAILURE;
         }
         if ($view['state'] !== 'done') {
-            $this->error($view['message']);
+            $this->error($view['message'] !== '' ? $view['message'] : 'Another run works on this move now.');
             $this->line('Go on with --move='.$id);
 
             return self::FAILURE;
