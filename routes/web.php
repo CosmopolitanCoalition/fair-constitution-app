@@ -1173,6 +1173,10 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/voice', [$jv, 'voice'])->name('workspace.voice');
     Route::get('/calendar', [$w, 'calendar'])->name('workspace.calendar');
     Route::get('/tasks', [$w, 'tasks'])->name('workspace.tasks');
+    // W-1109: a task list that holds a list of work, and the page that brings one in from a file.
+    Route::get('/tasks/lists', [$w, 'taskLists'])->name('workspace.tasks.lists');
+    Route::get('/tasks/lists/{list}', [$w, 'taskList'])->name('workspace.tasks.list');
+    Route::get('/tasks/import', [$w, 'taskImport'])->name('workspace.tasks.import');
     // Work row W-0557: the dashboards of the person, worked out from the records of this node.
     Route::get('/dashboards', [\App\Http\Controllers\Personal\DashboardsController::class, 'page'])->name('workspace.dashboards');
     Route::get('/contacts', [$w, 'contacts'])->name('workspace.contacts');

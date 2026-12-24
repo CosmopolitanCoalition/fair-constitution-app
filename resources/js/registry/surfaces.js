@@ -72,6 +72,8 @@ const PAGE_ROWS = [
     { id: 'workspace-voice', label: 'Voice', icon: 'message-square', href: '/workspace/voice', area: 'workspace' },
     { id: 'workspace-calendar', label: 'Calendar', icon: 'clock', href: '/workspace/calendar', area: 'workspace' },
     { id: 'workspace-tasks', label: 'Tasks', icon: 'list-checks', href: '/workspace/tasks', area: 'workspace' },
+    { id: 'workspace-task-lists', label: 'Task lists', icon: 'list-checks', href: '/workspace/tasks/lists', area: 'workspace', labelKey: 'c_worklist.title' },
+    { id: 'workspace-task-import', label: 'Bring in a task list', icon: 'list-checks', href: '/workspace/tasks/import', area: 'workspace', labelKey: 'c_worklist.imp_title' },
     { id: 'workspace-contacts', label: 'Contacts', icon: 'users', href: '/workspace/contacts', area: 'workspace' },
     { id: 'workspace-pipelines', label: 'Workflows', icon: 'list-checks', href: '/workspace/pipelines', area: 'workspace' },
     { id: 'workspace-devices', label: 'Home and TV', icon: 'sliders', href: '/workspace/devices', area: 'workspace' },
@@ -519,7 +521,7 @@ const JARVIS_MENU = [
     ['home', [['workspace-home', '⌂'], ['workspace-questions', '?']]],
     ['talk', [['workspace-jarvis', '✦'], ['workspace-voice', '●'], ['workspace-phone', '☎'], ['workspace-receptionist', '☏'],
         ['workspace-texts', '✉'], ['workspace-inbox', '✉'], ['workspace-contacts', '☺']]],
-    ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-routines', '↻'], ['workspace-dashboards', '▥'], ['workspace-notes', '✎'], ['workspace-timers', '◷'], ['workspace-workouts', '◆']]],
+    ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-task-lists', '☰'], ['workspace-routines', '↻'], ['workspace-dashboards', '▥'], ['workspace-notes', '✎'], ['workspace-timers', '◷'], ['workspace-workouts', '◆']]],
     ['media', [['workspace-media', '▶'], ['workspace-music', '♪'], ['workspace-content', '✂']]],
     ['system', [['node-health', '◔'], ['workspace-devices', '⌂'], ['workspace-pipelines', '⇄'], ['workspace-services', '⚙'], ['machines', '▤'], ['display-screens', '▣'], ['display-box', '⏏']]],
 ];

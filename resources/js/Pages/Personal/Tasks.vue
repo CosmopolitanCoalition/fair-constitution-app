@@ -132,6 +132,7 @@ useSpoken('list', cmd => {
         <template #intro>{{ t('c_personal.tasks_intro') }}</template>
         <template #actions>
             <a href="#add-task" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.tasks_add') }}</a>
+            <Link href="/workspace/tasks/lists" class="btn btn--ghost btn--sm">{{ t('c_worklist.title') }}</Link>
             <Link href="/workspace/routines" class="btn btn--ghost btn--sm car-hide">{{ t('c_personal.vrt_from_tasks') }}</Link>
         </template>
         <template #tabs>
@@ -229,7 +230,7 @@ useSpoken('list', cmd => {
                 <EmptyState v-if="!projects.length" icon="briefcase" :title="t('c_me.tasks_projects_none')" :body="t('c_me.tasks_projects_none_body')" />
                 <ul v-else class="frame-list">
                     <li v-for="p in projects" :key="p.id" class="frame-row">
-                        <span class="frame-row-main"><span class="frame-row-t">{{ p.name }}</span></span>
+                        <span class="frame-row-main"><Link :href="`/workspace/tasks/lists/${p.id}`" class="frame-row-t">{{ p.name }}</Link></span>
                         <span class="frame-row-end">
                             <span v-if="p.household_id" class="frame-owner"><span class="frame-mk sp-household" aria-hidden="true"><Icon name="home" size="sm" /></span>{{ t('c_personal.hh_shared') }}</span>
                             <span v-if="p.organization_id" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(p.organization_id) || t('c_personal.oas_an_org') }) }}</span>

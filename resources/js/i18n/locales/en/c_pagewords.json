@@ -15,6 +15,8 @@
   "room_unassigned_seat": "Unassigned seat",
   "ask_task_add": "Add a task for tomorrow",
   "ask_task_overdue": "What is overdue?",
+  "ask_task_blocked": "What is blocked on my list?",
+  "ask_task_mine": "Which tasks are given to me?",
   "ask_today": "What is on today?",
   "ask_free_hour": "Find a free hour this week",
   "ask_follow_up": "Who needs a follow-up?",
