@@ -810,7 +810,7 @@
                          class="shrink-0 border-b border-gray-700 bg-gray-900/80 px-3 py-3">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-semibold text-white">
-                                {{ massToolPanel === 'reseed' ? t('c_legislature_pages.districts.reseed', '⚡ Reseed') : t('c_legislature_pages.districts.clear', '✕ Clear') }} {{ t('c_legislature_pages.districts.choose_scope', '— choose scope') }}
+                                {{ massToolPanel === 'reseed' ? t('c_legislature_pages.districts.reseed', '⚡ Reseed') : t('c_legislature_pages.districts.clear', '✕ Clear') }}{{ tail(t('c_legislature_pages.districts.choose_scope', '— choose scope')) }}
                             </span>
                             <button @click="closeMassToolPanel" class="text-xs text-gray-300 hover:text-gray-300">✕</button>
                         </div>
@@ -1779,6 +1779,7 @@ import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
+import { tail } from '@/lib/joinText.js'
 import 'leaflet/dist/leaflet.css'
 import '@/lib/leafletDraw'
 import 'leaflet-draw/dist/leaflet.draw.css'

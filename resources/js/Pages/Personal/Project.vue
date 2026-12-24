@@ -99,8 +99,8 @@ const shown = computed(() => SECTIONS.filter(s => !loaded.value || items.value[s
                                 <span v-if="k.due_at" class="frame-row-s">{{ t('c_personal.tasks_due_on', { date: stamp(k.due_at) }) }}</span>
                             </span>
                             <span class="frame-row-end">
-                                <span v-if="k.status !== 'open'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.tasks_done') }}</span>
-                                <span v-else class="frame-chip frame-chip--muted"><Icon name="clock" size="sm" />{{ t('c_personal.tasks_open') }}</span>
+                                <span v-if="k.status !== 'open'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_me.task_done') }}</span>
+                                <span v-else class="frame-chip frame-chip--muted"><Icon name="clock" size="sm" />{{ t('c_me.task_open') }}</span>
                             </span>
                         </li>
                     </template>

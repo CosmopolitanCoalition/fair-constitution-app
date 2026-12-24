@@ -42,6 +42,9 @@ class Notifier
 {
     public const PRIORITIES = [1, 2, 3];
 
+    /** The sources that report a fault of the box or of a machine. Their P2 signal is a warning; see screenLevel(). */
+    public const FAULT_SOURCES = ['backup', 'monitoring'];
+
     /** The rules, in the fixed order they apply. */
     public const RULES = [QuietHoursRule::class, PresenceRule::class, LiveActivityRule::class, FloodRule::class];
 
@@ -160,6 +163,20 @@ class Notifier
         return $this->signal($source, 'person', $userId, $priority, $title, $body, $key, $options);
     }
 
+    /**
+     * The level of the banner on a screen. It is the first word of the banner: Urgent, Warning or Notice.
+     * The priority says when a signal is told, not what it is about: a guide for a new role, a message and
+     * a failed backup all have P2. Only a source that reports a fault makes a warning; the rest are notices.
+     */
+    public static function screenLevel(object $signal): string
+    {
+        if ((int) $signal->priority === 1) {
+            return 'urgent';
+        }
+
+        return (int) $signal->priority === 2 && ($signal->kind ?? null) === 'signal' && in_array($signal->source ?? null, self::FAULT_SOURCES, true) ? 'warning' : 'info';
+    }
+
     // ── Lane reader-language: the text of a signal in the language of each reader ───────────────
 
     /**
@@ -273,7 +290,7 @@ class Notifier
             }
             $take = (int) $signal->priority === 1 && $signal->kind === 'signal' && $this->screen->mayTakeScreen($userId, 1);
             $steps[] = ['rule' => 'screen', 'outcome' => $take ? 'takes_screen' : 'banner'];
-            $level = (int) $signal->priority === 1 ? 'urgent' : ((int) $signal->priority === 2 && $signal->kind === 'signal' ? 'warning' : 'info');
+            $level = self::screenLevel($signal);
             [$title, $body] = self::textOf($signal, $userId);
             $alert = app(DisplayAlerts::class)->toPerson($userId, $title, $body, $level, $take ? 'full' : 'banner', 'notifier');
             // Lane notifier-join: a P1 or P2 plays the notice sound of the voice-sounds lane on the display, unless the person turned sounds off.

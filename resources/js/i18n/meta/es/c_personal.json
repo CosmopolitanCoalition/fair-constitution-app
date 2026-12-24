@@ -10799,11 +10799,11 @@
   },
   "hkt_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "hkt_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "hkt_proposals_note": {
     "status": "machine",
@@ -29767,7 +29767,7 @@
   },
   "pfi_status_exhausted": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "pfi_status_filed": {
     "status": "machine",

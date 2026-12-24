@@ -2663,7 +2663,7 @@
   },
   "rd_state_repealed": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "rd_state_settled": {
     "status": "machine",

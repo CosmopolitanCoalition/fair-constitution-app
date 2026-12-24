@@ -631,7 +631,11 @@
   },
   "none_now": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
+  },
+  "note_shared": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "notes_none_body": {
     "status": "machine",
@@ -1001,6 +1005,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "task_done": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "task_edit_of": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1008,6 +1016,10 @@
   "task_move_list": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "task_open": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "task_remove_of": {
     "status": "machine",
@@ -1028,6 +1040,10 @@
   "tasks_priority": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "tasks_projects_all": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "tasks_projects_none": {
     "status": "machine",

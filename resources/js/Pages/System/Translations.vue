@@ -35,6 +35,7 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import CitationLine from '@/Components/Ui/CitationLine.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
+import { tail } from '@/lib/joinText.js'
 
 defineOptions({ layout: AppShellV2 });
 
@@ -350,7 +351,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
         <template #intro>
             <p class="page-intro">
                 {{ t('c_system.translations.intro_a', 'How much of this application a person can read in their own language. Every figure below is produced by the translation gate') }}
-                (<code data-no-i18n>scripts/i18n/check.mjs</code>), {{ t('c_system.translations.intro_b', 'the same run that fails a build when a language falls behind. Nothing on this page is measured a second way.') }}
+                (<code data-no-i18n>scripts/i18n/check.mjs</code>){{ tail(t('c_system.translations.intro_b', 'the same run that fails a build when a language falls behind. Nothing on this page is measured a second way.'), ',') }}
             </p>
         </template>
 
@@ -411,7 +412,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <div v-for="w in workers.filter((x) => x.current?.length)" :key="`cur-${w.id}`"
                  class="inflight">
                 <p class="muted inflight-head">
-                    <span data-no-i18n>{{ w.locale }}</span>, {{ t('c_system.translations.in_flight', 'in flight right now:') }}
+                    <span data-no-i18n>{{ w.locale }}</span>{{ tail(t('c_system.translations.in_flight', 'in flight right now:'), ',') }}
                 </p>
                 <ul class="inflight-list">
                     <li v-for="(t, i) in w.current" :key="i" class="inflight-item">{{ t }}</li>

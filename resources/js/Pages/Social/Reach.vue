@@ -39,6 +39,7 @@ import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -172,7 +173,7 @@ function selectJurisdiction(event) {
                 <template v-else>{{ t('c_civic.reach.threshold_disabled', 'Thresholds are not switched on in this world yet. A single verified resident is enough to start a government.') }}</template>
             </p>
             <p class="civ-note frame-card-foot">
-                {{ t('c_civic.reach.gates_a', 'This gates only when a government may') }} <em>{{ t('c_civic.reach.gates_start', 'start') }}</em> {{ t('c_civic.reach.gates_b', ", never anyone's vote or right to stand for office. Those need residency and nothing else.") }}
+                {{ t('c_civic.reach.gates_a', 'This gates only when a government may') }} <em>{{ t('c_civic.reach.gates_start', 'start') }}</em>{{ tail(t('c_civic.reach.gates_b', ", never anyone's vote or right to stand for office. Those need residency and nothing else.")) }}
             </p>
         </FrameCard>
     </CivicPage>

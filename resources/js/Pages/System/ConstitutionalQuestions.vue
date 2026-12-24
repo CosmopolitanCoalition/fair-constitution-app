@@ -28,6 +28,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -132,7 +133,7 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_surfaced', 'What the build surfaced:') }}</strong> {{ t('c_system.constitutional_questions.q4_surfaced', 'free-form line-drawing fights community integrity and auditability, and no textbook apportionment method (Webster, Sainte-Laguë, largest-remainder) keeps seat counts faithful to a chamber size that the cube-root law fixes exactly.') }}
             </p>
             <p>
-                <strong>{{ t('c_system.constitutional_questions.label_answer', 'Implemented answer:') }}</strong> {{ t('c_system.constitutional_questions.q4_answer_a', 'districts are composites of direct child jurisdictions, each within the constitutional 5 to 9 seat range, built from real jurisdictional lines, never free-form geometry, and never a textbook method. Seats flow from a giant-cascade allocation: the chamber\'s cube-root total splits to children by population share (with the children\'s own sum as the denominator); a child whose share would round past the ceiling locks to its nearest whole at once, and its budget redistributes among the rest, layer by layer. Drawn districts then round to the') }} <em>{{ t('c_system.constitutional_questions.nearest', 'nearest') }}</em> {{ t('c_system.constitutional_questions.q4_answer_b', 'whole independently. The chamber size is fixed, so a drawing whose seats miss the pool budget is a defect to be redrawn, never a rounding to be forced. Where a jurisdiction exceeds the ceiling with no child subdivisions in the dataset, district lines must be drawn manually: the open frontier.') }}
+                <strong>{{ t('c_system.constitutional_questions.label_answer', 'Implemented answer:') }}</strong> {{ t('c_system.constitutional_questions.q4_answer_a', 'districts are composites of direct child jurisdictions, each within the constitutional 5 to 9 seat range, built from real jurisdictional lines, never free-form geometry, and never a textbook method. Seats flow from a giant-cascade allocation: the chamber\'s cube-root total splits to children by population share (with the children\'s own sum as the denominator); a child whose share would round past the ceiling locks to its nearest whole at once, and its budget redistributes among the rest, layer by layer. Drawn districts then round to the') }} <em>{{ t('c_system.constitutional_questions.nearest', 'nearest') }}</em>{{ tail(t('c_system.constitutional_questions.q4_answer_b', 'whole independently. The chamber size is fixed, so a drawing whose seats miss the pool budget is a defect to be redrawn, never a rounding to be forced. Where a jurisdiction exceeds the ceiling with no child subdivisions in the dataset, district lines must be drawn manually: the open frontier.')) }}
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q4_where', 'the district mapper renders draft / active / archived plans with nearest-rounded seats, contiguity and integrity indicators, and the optimal / suboptimal / current grouping stats; election-board observation runs through the board console. There is no Webster or Sainte-Laguë step anywhere in the allocation.') }}
@@ -203,8 +204,7 @@ defineProps({
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.status_legend_label', 'Status legend:') }}</strong>
-                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>:
-                {{ t('c_system.constitutional_questions.status_legend_a', 'proposed for the post-game redraft of') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em> {{ t('c_system.constitutional_questions.status_legend_b', 'and the workbooks. Entries adopted by a redraft will be re-badged rather than removed, preserving the question\'s history.') }}
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>{{ tail(t('c_system.constitutional_questions.status_legend_a', 'proposed for the post-game redraft of'), ':') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em> {{ t('c_system.constitutional_questions.status_legend_b', 'and the workbooks. Entries adopted by a redraft will be re-badged rather than removed, preserving the question\'s history.') }}
             </p>
         </FrameCard>
     </CivicPage>

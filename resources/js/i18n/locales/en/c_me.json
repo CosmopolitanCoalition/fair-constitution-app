@@ -4,7 +4,7 @@
   "voice_layer_off": "Hide the spoken assistant on this screen",
   "home_free_body": "Events you add to your calendar show here on their day.",
   "home_add_event": "Add an event",
-  "none_now": "None now",
+  "none_now": "Nothing now",
   "cal_move": "Move through the days",
   "cal_view": "How many days to show",
   "cal_avail_none_body": "Add the hours of the week when people may book time with you.",
@@ -301,5 +301,9 @@
   "car_ex_today": "what is on today",
   "car_ex_calendar": "add an event: dentist tomorrow at three",
   "car_ex_tasks": "add a task: buy milk",
-  "car_ex_messages": "send a message to Sam: I am on my way"
+  "car_ex_messages": "send a message to Sam: I am on my way",
+  "tasks_projects_all": "All projects",
+  "task_done": "Done",
+  "task_open": "Open",
+  "note_shared": "shared"
 }

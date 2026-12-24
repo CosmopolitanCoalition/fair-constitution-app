@@ -35,6 +35,7 @@ import StateStrip from '@/Components/Ui/StateStrip.vue';
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { ensureDeviceMode, showsHandoff, useDeviceMode } from '@/lib/deviceMode.js';
+import { tail } from '@/lib/joinText.js';
 
 // Carried from an invite (/i/{token}) or a shared deep link — where the visitor lands after signup.
 const props = defineProps({
@@ -144,8 +145,8 @@ function submit() {
     <main id="main" class="register-page ndp">
         <div class="stack">
             <Banner v-if="continuationLabel" tone="info" :title="t('c_front.register.invited_title', 'You were invited')" style="margin-block-end: var(--space-2)">
-                <template v-if="inviterName">{{ t('c_front.register.invited_prefix', { inviter: inviterName }) }} <strong>{{ continuationLabel }}</strong> {{ t('c_front.register.land_after', ', you’ll land there right after.') }}</template>
-                <template v-else>{{ t('c_front.register.continue_to', 'You’ll continue to') }} <strong>{{ continuationLabel }}</strong> {{ t('c_front.register.land_after', ', you’ll land there right after.') }}</template>
+                <template v-if="inviterName">{{ t('c_front.register.invited_prefix', { inviter: inviterName }) }} <strong>{{ continuationLabel }}</strong>{{ tail(t('c_front.register.land_after', ', you’ll land there right after.')) }}</template>
+                <template v-else>{{ t('c_front.register.continue_to', 'You’ll continue to') }} <strong>{{ continuationLabel }}</strong>{{ tail(t('c_front.register.land_after', ', you’ll land there right after.')) }}</template>
             </Banner>
 
             <header>

@@ -22,6 +22,7 @@ import TagChip from '@/Components/Ui/TagChip.vue';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
 import { plainState } from '@/lib/plain.js';
 import { referenceLabel } from '@/lib/referenceLabels.js';
+import { tail } from '@/lib/joinText.js';
 
 const { t } = useI18n();
 
@@ -143,8 +144,7 @@ const charterForm = computed(() => referenceLabel('F-LEG-016', { translate: (key
             {{ t('c_institution_components.department_card.oversees', 'oversees:') }}
             <template v-for="(cgc, i) in department.oversees_cgcs" :key="cgc.name">
                 <template v-if="i > 0"> · </template><a :href="cgc.href">{{ cgc.name }}</a>
-            </template>
-            {{ t('c_institution_components.department_card.cgc_public_domain', ', CGC IP perpetually public domain · Art. III §5') }}
+            </template>{{ tail(t('c_institution_components.department_card.cgc_public_domain', ', CGC IP perpetually public domain · Art. III §5')) }}
         </p>
     </div>
 </template>

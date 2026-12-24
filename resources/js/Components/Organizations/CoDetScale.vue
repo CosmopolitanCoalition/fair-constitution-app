@@ -47,6 +47,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ReferenceText from '@/Components/Ui/ReferenceText.vue';
+import { tail } from '@/lib/joinText.js';
 
 const props = defineProps({
     /** Live headcount: COUNT(org_workers WHERE ended_at IS NULL) — server. */
@@ -137,8 +138,7 @@ function resetToLive() {
 <template>
     <div class="stack cds-root">
         <p v-if="entityLabel" class="cc-small cds-flush">
-            <strong class="cds-entity">{{ entityLabel }}</strong>
-            {{ t('c_references.co_det_scale.entity_line', { workers: fmt(workers), owner: ownerSeats }) }}
+            <strong class="cds-entity">{{ entityLabel }}</strong>{{ tail(t('c_references.co_det_scale.entity_line', { workers: fmt(workers), owner: ownerSeats })) }}
         </p>
 
         <!-- explorer slider -->

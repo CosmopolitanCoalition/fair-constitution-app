@@ -43,7 +43,7 @@ export function useI18nStub() {
 /* Pure page helpers (no imports of their own) load as themselves. */
 const tradeStates = await import(new URL('../../../resources/js/lib/tradeStates.js', import.meta.url));
 const PURE = {};
-for (const file of ['Components/Community/civicWords.js', 'Components/Community/legWords.js', 'lib/referenceLabels.js', 'lib/tableSort.js', 'lib/say.js', 'lib/fileSize.js', 'lib/messageLanguage.js']) {
+for (const file of ['Components/Community/civicWords.js', 'Components/Community/legWords.js', 'lib/referenceLabels.js', 'lib/tableSort.js', 'lib/say.js', 'lib/fileSize.js', 'lib/messageLanguage.js', 'lib/joinText.js']) {
     PURE[file.replace(/\.js$/, '')] = await import(new URL('../../../resources/js/' + file, import.meta.url));
 }
 

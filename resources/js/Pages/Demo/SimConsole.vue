@@ -32,6 +32,7 @@ import SimRepairControls from '@/Components/Progress/SimRepairControls.vue'
 import SimTimingSummary from '@/Components/Progress/SimTimingSummary.vue'
 import { activityLabel, activitySeconds } from '@/lib/simWorkerActivity'
 import { csrfFetch } from '@/lib/csrf'
+import { tail } from '@/lib/joinText.js'
 
 /**
  * The shell is declared as this page's LAYOUT, not wrapped around its template.
@@ -285,8 +286,7 @@ const statusTone = computed(() => {
 
             <div v-if="!run" class="rounded-lg border border-gray-700/60 bg-gray-900/40 p-6 text-sm text-gray-400">
                 {{ t('c_operator_pages.sim_console.no_run_before', 'No populate run yet. Start one with') }}
-                <code class="rounded bg-gray-800 px-1.5 py-0.5 font-mono text-gray-200" data-no-i18n>php artisan sim:start</code>.
-                {{ t('c_operator_pages.sim_console.no_run_after', 'This page comes alive within the minute, when the pump seeds its first workers.') }}
+                <code class="rounded bg-gray-800 px-1.5 py-0.5 font-mono text-gray-200" data-no-i18n>php artisan sim:start</code>{{ tail(t('c_operator_pages.sim_console.no_run_after', 'This page comes alive within the minute, when the pump seeds its first workers.'), '.') }}
             </div>
 
             <template v-else>
@@ -394,8 +394,7 @@ const statusTone = computed(() => {
                     <p class="mt-2 text-xs text-gray-400">
                         {{ t('c_operator_pages.sim_console.chamber_note', 'A chamber exists as soon as a place is activated, but only an election puts people in it. Seating anyone without one would manufacture members nobody voted for. An empty chamber is the correct state, not a failure.') }}
                         <span v-if="rails.active_district_maps !== undefined">
-                            {{ t('c_operator_pages.sim_console.active_maps_label', 'Active district maps:') }} <span class="font-mono text-gray-400">{{ fmt(rails.active_district_maps) }}</span>.
-                            {{ t('c_operator_pages.sim_console.draft_before', 'A drawn map is a') }} <em>{{ t('c_operator_pages.sim_console.draft', 'draft') }}</em> {{ t('c_operator_pages.sim_console.draft_after', 'until adopted, and a chamber above nine seats cannot elect without an adopted one.') }}
+                            {{ t('c_operator_pages.sim_console.active_maps_label', 'Active district maps:') }} <span class="font-mono text-gray-400">{{ fmt(rails.active_district_maps) }}</span>{{ tail(t('c_operator_pages.sim_console.draft_before', 'A drawn map is a'), '.') }} <em>{{ t('c_operator_pages.sim_console.draft', 'draft') }}</em> {{ t('c_operator_pages.sim_console.draft_after', 'until adopted, and a chamber above nine seats cannot elect without an adopted one.') }}
                         </span>
                     </p>
 

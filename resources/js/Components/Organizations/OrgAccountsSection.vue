@@ -199,17 +199,19 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
 .org-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .org-scroll { overflow-x: auto; max-inline-size: 100%; }
 /* Each account is one box; the form that adds an account is a separate, marked box below the list. */
-.oac-list { display: grid; gap: var(--space-3, 0.75rem); padding: 0; list-style: none; }
-.oac-account { border: 1px solid var(--gov-border); border-radius: var(--radius-md); padding: var(--space-3, 0.75rem); background: var(--gov-surface); display: grid; gap: var(--space-2, 0.5rem); }
+/* minmax(0, 1fr): a column gets the width of the card, not the width of its longest line. Without it one long name or
+   address made the box wider than a phone, and the page moved sideways. */
+.oac-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3, 0.75rem); padding: 0; list-style: none; }
+.oac-account { border: 1px solid var(--gov-border); border-radius: var(--radius-md); padding: var(--space-3, 0.75rem); background: var(--gov-surface); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, 0.5rem); overflow-wrap: anywhere; }
 .oac-account p { margin: 0; }
 .oac-state { font-size: 0.875em; }
 .oac-state--on::before, .oac-state--off::before { content: ''; display: inline-block; inline-size: 0.6em; block-size: 0.6em; border-radius: 50%; margin-inline-end: 0.4em; border: 2px solid currentColor; }
 .oac-state--on::before { background: currentColor; }
 .oac-state--off { font-weight: 600; }
 .oac-uses > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
-.oac-add { margin-block-start: var(--space-5, 1.5rem); border: 2px dashed var(--gov-border); border-radius: var(--radius-md); padding: var(--space-4, 1rem); background: var(--gov-surface-2); display: grid; gap: var(--space-2, 0.5rem); }
+.oac-add { margin-block-start: var(--space-5, 1.5rem); border: 2px dashed var(--gov-border); border-radius: var(--radius-md); padding: var(--space-4, 1rem); background: var(--gov-surface-2); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, 0.5rem); }
 .oac-add h4 { margin: 0; }
-.oac-services, .oac-service-list { display: grid; gap: var(--space-2, 0.5rem); min-inline-size: 0; }
+.oac-services, .oac-service-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, 0.5rem); min-inline-size: 0; }
 .oac-services h5 { margin: var(--space-2, 0.5rem) 0; }
 .oac-service-list { list-style: none; margin: 0; padding: 0; }
 .oac-service { display: flex; gap: var(--space-3, 0.75rem); align-items: center; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-3, 0.75rem); border: 1px solid var(--gov-border); border-radius: var(--radius-md); background: var(--gov-surface); color: inherit; text-decoration: none; }

@@ -155,7 +155,7 @@
   "nm_no_address_title": "Todavía no hay ninguna dirección en este equipo",
   "nm_not_sent": "No enviado",
   "nm_signin_address": "Su dirección de inicio de sesión",
-  "none_now": "Ninguno ahora",
+  "none_now": "Nada ahora",
   "notes_none_body": "Escriba una nota abajo o pida a su asistente que tome una.",
   "notes_pinned": "Fijadas",
   "ntf_blocked": "Bloqueadas",
@@ -301,5 +301,9 @@
   "wal_state_open": "Abierta",
   "wal_to_number": "Número de cuenta al que pagar",
   "wal_to_number_hint": "Pida a la persona su número de cuenta. Está en la página de su cartera.",
-  "wal_tx_none_body": "Los pagos que entran y salen de su cartera aparecen aquí."
+  "wal_tx_none_body": "Los pagos que entran y salen de su cartera aparecen aquí.",
+  "tasks_projects_all": "Todos los proyectos",
+  "task_done": "Hecha",
+  "task_open": "Abierta",
+  "note_shared": "compartida"
 }

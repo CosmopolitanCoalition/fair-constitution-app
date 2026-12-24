@@ -93,6 +93,7 @@ import { startContinue } from '@/composables/useContinue';
 import { LOCALES, persistLocale, setLocale } from '@/i18n/index.js';
 import BackToFirstStart from '@/Components/FirstStart/BackToFirstStart.vue';
 import { observePseudoDom, syncPseudoDom } from '@/lib/pseudoDom.js';
+import { tail } from '@/lib/joinText.js';
 
 const props = defineProps({
     compactFooter: { type: Boolean, default: false },
@@ -402,7 +403,7 @@ onBeforeUnmount(() => {
         <div id="cga-live" class="visually-hidden" role="status" aria-live="polite"></div>
 
         <header v-if="!lean" class="app-header frame-head">
-            <div class="hdr-row">
+            <div class="hdr-row" :class="{ 'hdr-row--guest': !user }">
                 <button v-if="!atSpaceHome" type="button" class="frame-icon-btn frame-back" :aria-label="t('c_frame.back')" :title="t('c_frame.back')" @click="goBack">
                     <Icon name="arrow-left" size="sm" />
                 </button>
@@ -546,11 +547,12 @@ onBeforeUnmount(() => {
                             </div>
                         </details>
                     </template>
-                    <span v-else class="cluster" style="gap: var(--space-2)">
-                        <label style="display: inline-flex; align-items: center; gap: var(--space-1)">
+                    <!-- A guest: the language, Log in and Register. On a phone the language is a round button and the group goes under the title when the row is full (cga/frame.css). -->
+                    <span v-else class="frame-guest">
+                        <label class="frame-guest-lang" :title="t('header.language')">
                             <span class="visually-hidden">{{ t('header.language') }}</span>
                             <Icon name="languages" size="sm" />
-                            <select class="select" style="inline-size: auto" :value="locale" @change="onLocaleChange">
+                            <select class="select" :value="locale" @change="onLocaleChange">
                                 <option v-for="l in LOCALES" :key="l.code" :value="l.code">{{ l.name }}</option>
                                 <option v-if="locale === 'en-XA'" value="en-XA" data-no-i18n>Pseudo (en-XA)</option>
                             </select>
@@ -601,7 +603,7 @@ onBeforeUnmount(() => {
                 <Banner v-if="!user && surface && variant !== 'flush'"
                         tone="info" :title="t('c_gap_shell_operator.app_shell_v2.guest_title', 'You’re viewing as a guest')">
                     {{ t('c_gap_shell_operator.app_shell_v2.guest_public', 'These proceedings are public record (Art. II §2).') }}
-                    <a :href="continueHref"><strong>{{ t('c_gap_shell_operator.app_shell_v2.guest_signup', 'Sign up to take part') }}</strong></a> {{ t('c_gap_shell_operator.app_shell_v2.guest_after', 'and speak, vote, and stand for office once your residency is confirmed.') }}
+                    <a :href="continueHref"><strong>{{ t('c_gap_shell_operator.app_shell_v2.guest_signup', 'Sign up to take part') }}</strong></a>{{ tail(t('c_gap_shell_operator.app_shell_v2.guest_after', 'and speak, vote, and stand for office once your residency is confirmed.')) }}
                 </Banner>
             </div>
 
