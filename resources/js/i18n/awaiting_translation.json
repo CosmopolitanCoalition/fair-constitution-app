@@ -832,7 +832,7 @@
     ],
     "page_texts": 25373,
     "root_texts": 11,
-    "server_texts": 13158,
+    "server_texts": 13160,
     "groups": [
       {
         "languages": "all",
@@ -14038,6 +14038,7 @@
           "validation.attributes.gb_release",
           "validation.attributes.geodata_posture",
           "validation.attributes.geojson",
+          "validation.attributes.goes_to",
           "validation.attributes.google",
           "validation.attributes.governor_cursor",
           "validation.attributes.grantee_user_id",
@@ -14225,6 +14226,7 @@
           "validation.attributes.old_system",
           "validation.attributes.on",
           "validation.attributes.on_node",
+          "validation.attributes.on_site",
           "validation.attributes.open",
           "validation.attributes.open_wallet",
           "validation.attributes.opened",

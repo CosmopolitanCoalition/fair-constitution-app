@@ -11011,6 +11011,7 @@
     "This Google account has no YouTube channel. Make a channel at YouTube, then test again.": "This Google account has no YouTube channel. Make a channel at YouTube, then test again.",
     "This Twilio account does not hold the number :number.": "This Twilio account does not hold the number :number.",
     "This account": "This account",
+    "This account cannot do this.": "This account cannot do this.",
     "This account cannot post and cannot give roles.": "This account cannot post and cannot give roles.",
     "This account does not see \":name\". Check the name.": "This account does not see \":name\". Check the name.",
     "This account is already closed.": "This account is already closed.",
@@ -11545,6 +11546,7 @@
     "This key has too many shares. End one first.": "This key has too many shares. End one first.",
     "This key lacks the :scope scope.": "This key lacks the :scope scope.",
     "This key may not change the DNS records of :domain. Nothing is stored. Make a key with the right to edit DNS.": "This key may not change the DNS records of :domain. Nothing is stored. Make a key with the right to edit DNS.",
+    "This kind of account cannot do \":use\".": "This kind of account cannot do \":use\".",
     "This kind of file is not kept here. Use a document, a picture, a sheet, a sound or video file, or a zip file.": "This kind of file is not kept here. Use a document, a picture, a sheet, a sound or video file, or a zip file.",
     "This kind of file is not sent here. Use a document, a picture, a sheet, a sound or video file, or a zip file.": "This kind of file is not sent here. Use a document, a picture, a sheet, a sound or video file, or a zip file.",
     "This kind of text is never saved as a draft.": "This kind of text is never saved as a draft.",
@@ -14612,6 +14614,7 @@
     "validation.attributes.gb_release": "gb release",
     "validation.attributes.geodata_posture": "geodata posture",
     "validation.attributes.geojson": "geojson",
+    "validation.attributes.goes_to": "place of the post",
     "validation.attributes.google": "google",
     "validation.attributes.governor_cursor": "governor cursor",
     "validation.attributes.grantee_user_id": "grantee user id",
@@ -14799,6 +14802,7 @@
     "validation.attributes.old_system": "old system",
     "validation.attributes.on": "on",
     "validation.attributes.on_node": "on node",
+    "validation.attributes.on_site": "on site",
     "validation.attributes.open": "open",
     "validation.attributes.open_wallet": "open wallet",
     "validation.attributes.opened": "opened",
@@ -15408,7 +15412,5 @@
     "{1} Your routine \":name\" uses it in :count step. That step will fail.|[2,*] Your routine \":name\" uses it in :count steps. Those steps will fail.": "{1} Your routine \":name\" uses it in :count step. That step will fail.|[2,*] Your routine \":name\" uses it in :count steps. Those steps will fail.",
     "{1} about :count minute left|[2,*] about :count minutes left": "{1} about :count minute left|[2,*] about :count minutes left",
     "≥3, odd, severity-scaled · Art. IV §4": "≥3, odd, severity-scaled · Art. IV §4",
-    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4",
-    "This account cannot do this.": "This account cannot do this.",
-    "This kind of account cannot do \":use\".": "This kind of account cannot do \":use\"."
+    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4"
 }
