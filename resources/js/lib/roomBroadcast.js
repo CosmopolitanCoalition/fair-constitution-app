@@ -123,8 +123,13 @@ export const endBroadcast = (id) => post(`/broadcasts/${id}/stop`);
 /** Work row W-0545: the host lets a person broadcast the room again. */
 export const allowBroadcast = (refusalId) => post(`/broadcasts/refusals/${refusalId}`, null, true, 'DELETE');
 
-// Work row W-0545, between two boxes. A person asks the host of a room that another box holds, or takes the question back.
+// Work row W-0545, between two boxes. A person asks the host of a room that another box holds (its room id, or the address of its page), or takes the question back.
 export const askCohost = (room) => post('/broadcasts/cohosts', { room });
+export const listCohosts = async () => {
+    const r = await fetch('/broadcasts/cohosts', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error('list');
+    return r.json();
+};
 export const withdrawCohost = (id) => post(`/broadcasts/cohosts/${id}`, null, true, 'DELETE');
 // The host of a room of this box allows or refuses a person of another box, and ends that person's broadcast.
 export const decideCohost = (id, allow) => post(`/broadcasts/cohosts/${id}/${allow ? 'allow' : 'refuse'}`);

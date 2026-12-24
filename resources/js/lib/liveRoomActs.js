@@ -111,7 +111,7 @@ export function liveHostStep(act, { others = [], refusals = [] } = {}) {
 export function liveCohostStep(act, { others = [], asks = [] } = {}) {
     const none = { end: [], allow: [], refuse: [] };
     if (act === 'refuse_live') return { ...none, end: others.filter((b) => b.can_end && b.away).map((b) => b.id) };
-    if (act === 'allow_live') return { ...none, allow: asks.map((a) => a.id) };
+    if (act === 'allow_live') return { ...none, allow: asks.filter((a) => a.state !== 'allowed').map((a) => a.id) };
     if (act === 'refuse_ask') return { ...none, refuse: asks.filter((a) => a.state === 'asked').map((a) => a.id) };
     return none;
 }

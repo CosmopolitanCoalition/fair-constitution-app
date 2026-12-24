@@ -95,6 +95,7 @@ class Bundles
             'pages' => [
                 ['href' => '/rooms', 'name' => 'Live rooms'],
                 ['href' => '/broadcasts/send', 'name' => 'My broadcasts, and a stream from another tool'],
+                ['href' => '/broadcasts/rooms', 'name' => 'Broadcast a room on another box'],
             ],
             'connections' => [
                 ['id' => 'target', 'name' => 'A place to stream to', 'providers' => ['youtube_key', 'twitch_key', 'facebook_key', 'rtmp', 'restream'], 'required' => true,

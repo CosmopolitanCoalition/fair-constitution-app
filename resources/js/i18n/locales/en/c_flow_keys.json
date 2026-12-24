@@ -166,7 +166,7 @@
   "fb_not_yet_lede": "The step before gave the reason. You can come back to this guide at any time.",
   "fb_not_yet_say": "The service has not taken your stream. Correct the reason I gave, then test again.",
   "fb_other_box_h": "A room on another box",
-  "fb_other_box_lede": "You can also broadcast a room that another box holds. In that room, choose \"Ask the host\". When the host allows it, your box sends the room to your own accounts. The host can end your broadcast at any time.",
+  "fb_other_box_lede": "You can also broadcast a room that another box holds. On the page \"Broadcast a room on another box\", paste the address of the room and choose \"Ask the host\". When the host allows it, your box sends the room to your own accounts. The host can end your broadcast at any time.",
   "fb_other_box_say": "In a room on another box, ask the host first. Then your box sends the room to your own accounts.",
   "fb_check_h": "Two questions",
   "fb_check_lede": "See if it is clear.",

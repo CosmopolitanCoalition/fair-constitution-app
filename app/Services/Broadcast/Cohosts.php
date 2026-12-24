@@ -7,7 +7,10 @@ use App\Models\MatrixRoom;
 use App\Models\User;
 use App\Services\Federation\FederationClient;
 use App\Services\Integrations\Integrations;
+use App\Services\Matrix\LiveKitTokenService;
 use App\Services\Matrix\MatrixPostingGateService;
+use App\Services\Rooms\LiveKitRoomAdmin;
+use App\Support\ShortLinks;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,8 +24,13 @@ use Illuminate\Support\Str;
  * and the own box sends them to the own accounts. No stream key and no account name leaves that box.
  *
  * The question. The box of the person asks the box of the room. The host of the room allows or
- * refuses. A public room has no host: the answer there is yes at once, the same as for a person of
- * that box. The answer goes back to the asking box, and again each minute until that box took it.
+ * refuses. The public square and halls of a place have no host: the answer there is yes at once, the
+ * same as for a person of that box. Every other room (of an institution, an organization or a case)
+ * takes no question, the same as for a person of that box. The answer goes back to the asking box,
+ * and again each minute until that box took it.
+ *
+ * The call. A person who was allowed gets a short pass for the call of that one room from the box of
+ * the room, so the own browser has the picture to send. A refusal takes the person out of the call.
  *
  * Live. A broadcast starts on the asking box only after the box of the room said yes to this start.
  * The box of the room then lists the person with everyone who is live from the room.
@@ -32,7 +40,8 @@ use Illuminate\Support\Str;
  * cannot start again until the host allows it. The owner of the box of the room can end it too.
  *
  * The lease. The asking box says each minute that the broadcast still runs. With no news for
- * LEASE_SECONDS the person leaves the live list, so a box that lost its line leaves nothing behind.
+ * LEASE_SECONDS the person leaves the live list, and the asking box ends the broadcast: a room is
+ * never sent out when its people cannot see that it is.
  *
  * Every message is signed on the peer channel. The peer is the box the signature names.
  */
@@ -47,6 +56,9 @@ class Cohosts
 
     /** The seconds the asking box keeps the answer of the box of the room before it asks again. */
     public const FRESH_SECONDS = 10;
+
+    /** The seconds a pass for the call is good for joining. The page asks for a new one at each join. */
+    public const PASS_SECONDS = 120;
 
     public function __construct(private readonly FederationClient $client, private readonly MatrixPostingGateService $gate) {}
 
@@ -79,21 +91,34 @@ class Cohosts
     }
 
     /**
-     * Asks the host of a room on another box. Gives the state of the request, or one plain sentence.
+     * Asks the host of a room on another box. The room is named by its room id, or by the address of its
+     * page on that box. Gives the state of the request, or one plain sentence.
      *
-     * @return array{state: string}|array{error: string}
+     * @return array{state: string, id: string}|array{error: string}
      */
-    public function ask(User $user, string $room): array
+    public function ask(User $user, string $asked): array
     {
-        $peer = $this->away($room);
-        if ($peer === null) {
-            return ['error' => __('This room is on this box. You do not need to ask here.')];
+        $asked = trim($asked);
+        $room = str_starts_with($asked, '!') ? $asked : '';
+        $path = null;
+        if ($room !== '') {
+            $peer = $this->away($room);
+            if ($peer === null) {
+                return ['error' => str_ends_with(strtolower($room), ':'.strtolower((string) config('matrix.server_name')))
+                    ? __('This room is on this box. You do not need to ask here.')
+                    : __('This address is not a room on a box that is connected to this box.')];
+            }
+        } else {
+            [$peer, $path] = $this->byAddress($asked);
+            if ($peer === null) {
+                return ['error' => __('This address is not a room on a box that is connected to this box.')];
+            }
         }
         $uid = (string) $user->getKey();
-        $row = $this->mine($uid, $room);
+        $row = $room !== '' ? $this->mine($uid, $room) : null;
         $ref = $row->ref ?? (string) Str::uuid();
         $name = mb_substr((string) ($user->display_name ?: $user->name), 0, 160);
-        $answer = $this->post($peer, ['op' => 'ask', 'ref' => $ref, 'room' => $room, 'person' => $this->gate->matrixUserId($user), 'name' => $name]);
+        $answer = $this->post($peer, ['op' => 'ask', 'ref' => $ref] + ($path === null ? ['room' => $room] : ['address' => $path]) + ['person' => $this->gate->matrixUserId($user), 'name' => $name]);
         $state = (string) ($answer['state'] ?? '');
         if (! in_array($state, ['asked', 'allowed', 'refused'], true)) {
             return ['error' => match ($state) {
@@ -103,13 +128,77 @@ class Cohosts
                 default => __(':name cannot take this question yet.', ['name' => self::nameOf($peer)]),
             }];
         }
-        $values = ['peer_server_id' => (string) $peer->server_id, 'peer_name' => self::nameOf($peer), 'person_name' => $name, 'status' => $state, 'updated_at' => now()];
-        $row !== null
-            ? DB::table('room_cohosts')->where('id', $row->id)->update($values)
-            : DB::table('room_cohosts')->insert($values + ['id' => (string) Str::uuid(), 'direction' => 'out', 'ref' => $ref, 'room' => $room, 'user_id' => $uid, 'created_at' => now()]);
+        if ($path !== null) {
+            $room = is_string($answer['room'] ?? null) ? $answer['room'] : '';
+            // The room id must name the box that answered. A box cannot hand out the room of another box.
+            if (strlen($room) > 255 || ! str_starts_with($room, '!') || ! str_ends_with(strtolower($room), ':'.$peer->matrixServerName())) {
+                return ['error' => __(':name cannot take this question yet.', ['name' => self::nameOf($peer)])];
+            }
+        }
+        $values = ['peer_server_id' => (string) $peer->server_id, 'peer_name' => self::nameOf($peer), 'person_name' => $name, 'ref' => $ref, 'status' => $state,
+            'room_title' => self::titleIn($answer), 'updated_at' => now()];
+        $mine = fn () => DB::table('room_cohosts')->where('direction', 'out')->where('user_id', $uid)->where('room', $room);
+        if ($mine()->update($values) === 0) {
+            DB::table('room_cohosts')->insertOrIgnore($values + ['id' => (string) Str::uuid(), 'direction' => 'out', 'room' => $room, 'user_id' => $uid, 'created_at' => now()]);
+        }
         Cache::forget(self::freshKey($ref));
 
-        return ['state' => $state];
+        return ['state' => $state, 'id' => (string) $mine()->value('id')];
+    }
+
+    /**
+     * The connected box and the path that a pasted page address names.
+     *
+     * @return array{0: ?FederationPeer, 1: string}
+     */
+    private function byAddress(string $address): array
+    {
+        $parts = strlen($address) <= 500 ? parse_url(preg_match('#^https?://#i', $address) === 1 ? $address : 'https://'.$address) : false;
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (! is_array($parts) || $host === '' || ! self::ready()) {
+            return [null, ''];
+        }
+        $peer = FederationPeer::query()->orderBy('id')->limit(500)->get()
+            ->first(fn (FederationPeer $p) => $p->isTrusted() && trim((string) $p->url) !== '' && in_array($host, [strtolower((string) parse_url((string) $p->url, PHP_URL_HOST)), $p->matrixServerName()], true));
+
+        return [$peer, (string) ($parts['path'] ?? '').(isset($parts['query']) ? '?'.$parts['query'] : '')];
+    }
+
+    /** @return list<array{id: string, room: string, title: ?string, box: string, state: string}> the person's own requests, for the page that lists them */
+    public function requests(User $user): array
+    {
+        if (! self::ready()) {
+            return [];
+        }
+
+        return DB::table('room_cohosts')->where('direction', 'out')->where('user_id', $user->getKey())->where('status', '!=', 'withdrawn')->orderByDesc('updated_at')->limit(self::MAX_REQUESTS)->get()
+            ->map(fn ($r) => ['id' => (string) $r->id, 'room' => (string) $r->room, 'title' => $r->status === 'allowed' ? $r->room_title : null, 'box' => (string) $r->peer_name, 'state' => (string) $r->status])->all();
+    }
+
+    /**
+     * A pass for the call of the room on the other box, for a person the host allowed.
+     *
+     * @return array{token: string, sfu_url: string, room: string, identity: string}|array{error: string}
+     */
+    public function pass(User $user, string $id): array
+    {
+        $row = self::ready() && Str::isUuid($id) ? DB::table('room_cohosts')->where('id', $id)->where('direction', 'out')->where('user_id', $user->getKey())->first() : null;
+        if ($row === null || $row->status !== 'allowed') {
+            return ['error' => 'refused'];
+        }
+        $peer = $this->peer((string) $row->peer_server_id);
+        $said = $peer ? $this->post($peer, ['op' => 'join', 'ref' => $row->ref]) : null;
+        $state = $said['state'] ?? null;
+        if (in_array($state, ['asked', 'refused', 'withdrawn'], true)) {
+            $this->took($row, $state);
+
+            return ['error' => 'refused'];
+        }
+        if ($state !== 'pass' || ! is_string($said['token'] ?? null) || ! is_string($said['url'] ?? null) || preg_match('#^(wss?|https?)://[^\s]+$#i', $said['url']) !== 1) {
+            return ['error' => 'unavailable'];
+        }
+
+        return ['token' => $said['token'], 'sfu_url' => $said['url'], 'room' => (string) $row->room, 'identity' => $this->gate->matrixUserId($user)];
     }
 
     /** The person takes the question back. A broadcast under it ends. */
@@ -157,6 +246,7 @@ class Cohosts
         $state = (string) ($answer['state'] ?? '');
         if ($state === 'live') {
             Cache::forget(self::freshKey((string) $row->ref));
+            DB::table('room_cohosts')->where('id', $row->id)->update(['lease_until' => now()->addSeconds(self::LEASE_SECONDS)]);
 
             return null;
         }
@@ -201,9 +291,12 @@ class Cohosts
             return ['id' => null, 'box' => self::nameOf($peer), 'state' => 'none', 'live' => []];
         }
         $said = Cache::remember(self::freshKey((string) $row->ref), self::FRESH_SECONDS, fn () => $this->post($peer, ['op' => 'state', 'ref' => $row->ref]) ?? []);
-        $state = in_array($said['state'] ?? null, ['asked', 'allowed', 'refused'], true) ? $said['state'] : $row->status;
+        $state = in_array($said['state'] ?? null, ['asked', 'allowed', 'refused', 'withdrawn'], true) ? $said['state'] : $row->status;
         if ($state !== $row->status) {
             $this->took($row, $state);
+        }
+        if ($state === 'withdrawn') { // the box of the room holds no request any more: the person can ask again
+            return ['id' => null, 'box' => self::nameOf($peer), 'state' => 'none', 'live' => []];
         }
         $live = [];
         foreach (array_slice(is_array($said['live'] ?? null) ? $said['live'] : [], 0, 50) as $i => $b) {
@@ -219,6 +312,58 @@ class Cohosts
 
     // ── The host, on the box of the room ─────────────────────────────────────────────────────
 
+    /**
+     * Who answers a question about this room of this box: 'open' for the public square and halls of a place,
+     * 'host' for a private room with an owner. Null for every other room: it takes no question. This is the
+     * same line the room gate draws for a person of this box (MatrixPostingGateService).
+     */
+    private static function kindOf(string $room): ?string
+    {
+        $row = MatrixRoom::query()->where('matrix_room_id', $room)->whereNull('tombstoned_at')->first();
+
+        return match (true) {
+            $row === null => null,
+            (bool) $row->is_public && $row->room_type === MatrixRoom::ROOM_COMMONS && $row->entity_type === MatrixRoom::ENTITY_JURISDICTION
+                && in_array($row->space_type, [MatrixRoom::SPACE_PUBLIC_SQUARE, MatrixRoom::SPACE_HALLS], true) => 'open',
+            ! $row->is_public && $row->room_type === MatrixRoom::ROOM_USER_PRIVATE && self::hostOf($room) !== null => 'host',
+            default => null,
+        };
+    }
+
+    /** The room a page address of this box names, or null. */
+    private static function roomAt(string $address): ?string
+    {
+        $path = (string) parse_url('https://box'.$address, PHP_URL_PATH);
+        if (preg_match('#^/civic/rooms/([A-Za-z0-9-]{8,36})/?$#', $path, $m) === 1) {
+            $space = ShortLinks::isUuid($m[1]) ? $m[1] : ShortLinks::idFor('room', $m[1]);
+
+            return $space === null ? null : MatrixRoom::query()->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->where('entity_id', $space)->whereNull('tombstoned_at')->value('matrix_room_id');
+        }
+        if (preg_match('#^/civic/commons/(square|halls)/?$#', $path, $m) === 1) {
+            parse_str((string) parse_url('https://box'.$address, PHP_URL_QUERY), $query);
+            $place = is_string($query['jurisdiction'] ?? null) ? $query['jurisdiction'] : '';
+            $id = Str::isUuid($place) ? $place : ($place !== '' ? DB::table('jurisdictions')->where('slug', $place)->value('id') : null);
+
+            return $id === null ? null : MatrixRoom::query()->where('entity_type', MatrixRoom::ENTITY_JURISDICTION)->where('entity_id', $id)
+                ->where('space_type', $m[1] === 'square' ? MatrixRoom::SPACE_PUBLIC_SQUARE : MatrixRoom::SPACE_HALLS)->whereNull('tombstoned_at')->value('matrix_room_id');
+        }
+
+        return null;
+    }
+
+    /** The name of the room, for a person who may enter it. */
+    private static function titleOf(string $room): ?string
+    {
+        $row = DB::table('matrix_rooms')->where('matrix_room_id', $room)->first(['entity_type', 'entity_id']);
+        $title = match ($row->entity_type ?? '') {
+            MatrixRoom::ENTITY_SOCIAL_SPACE => DB::table('social_spaces')->where('id', $row->entity_id)->value('title'),
+            MatrixRoom::ENTITY_JURISDICTION => DB::table('jurisdictions')->where('id', $row->entity_id)->value('name'),
+            default => null,
+        };
+
+        return is_string($title) && $title !== '' ? mb_substr($title, 0, 160) : null;
+    }
+
     /** The id of the person who hosts this room: the owner of a private room. Null for a public room. */
     public static function hostOf(string $room): ?string
     {
@@ -232,7 +377,7 @@ class Cohosts
     public function decide(User $host, string $id, bool $allow): bool
     {
         $row = $this->incoming($id);
-        if ($row === null || self::hostOf((string) $row->room) !== (string) $host->getKey() || $row->status === 'withdrawn') {
+        if ($row === null || self::hostOf((string) $row->room) !== (string) $host->getKey()) {
             return false;
         }
         $this->settle($row, $allow ? 'allowed' : 'refused', (string) $host->getKey());
@@ -264,14 +409,14 @@ class Cohosts
         return true;
     }
 
-    /** @return list<array{id: string, name: string, box: string, state: string}> for the host only: who asks, and whom the host refused */
+    /** @return list<array{id: string, name: string, box: string, state: string}> for the host only: who asks, whom the host allowed and whom the host refused */
     public function asks(User $host, string $room): array
     {
         if (! self::ready() || $room === '' || self::hostOf($room) !== (string) $host->getKey()) {
             return [];
         }
 
-        return DB::table('room_cohosts')->where('direction', 'in')->where('room', $room)->whereIn('status', ['asked', 'refused'])->orderBy('created_at')->limit(self::MAX_REQUESTS)->get()
+        return DB::table('room_cohosts')->where('direction', 'in')->where('room', $room)->whereIn('status', ['asked', 'allowed', 'refused'])->orderBy('created_at')->limit(self::MAX_REQUESTS)->get()
             ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->person_name, 'box' => (string) $r->peer_name, 'state' => (string) $r->status])->all();
     }
 
@@ -322,8 +467,17 @@ class Cohosts
             $peer = $this->peer((string) $server);
             $answer = $peer ? $this->post($peer, ['op' => 'keep', 'refs' => $group->pluck('ref')->values()->all()]) : null;
             if (! is_array($answer['running'] ?? null)) {
-                continue; // It did not answer. The broadcast may still run; the next minute asks again.
+                // It did not answer. The next minute asks again, until the lease ends: then the room no longer
+                // shows this broadcast, so this box stops it.
+                foreach ($group as $row) {
+                    if ($row->lease_until === null || now()->greaterThan($row->lease_until)) {
+                        $this->endUnder($row, 'call');
+                    }
+                }
+
+                continue;
             }
+            DB::table('room_cohosts')->whereIn('id', $group->pluck('id'))->update(['lease_until' => now()->addSeconds(self::LEASE_SECONDS)]);
             foreach ($group as $row) {
                 $state = $answer['states'][$row->ref] ?? null;
                 if (in_array($state, ['asked', 'allowed', 'refused'], true) && $state !== $row->status) {
@@ -359,6 +513,7 @@ class Cohosts
         return match ($d['op'] ?? null) {
             'ask' => $this->asked($peer, $d),
             'withdraw' => $this->withdrawn($peer, $d),
+            'join' => $this->joins($peer, $d),
             'live' => $this->live($peer, $d),
             'ended' => $this->ended($peer, $d),
             'state' => $this->state($peer, $d),
@@ -370,13 +525,22 @@ class Cohosts
     /** A person of the other box asks to broadcast a room of this box. */
     private function asked(FederationPeer $peer, array $d): array
     {
-        $room = $d['room'] ?? null;
+        $address = $d['address'] ?? null;
+        $room = is_string($address) && strlen($address) <= 500 ? (self::roomAt($address) ?? '') : ($d['room'] ?? null);
+        if ($address !== null && $room === '') {
+            return [404, ['state' => 'no_room']];
+        }
         $person = $d['person'] ?? null;
         $name = is_string($d['name'] ?? null) ? trim($d['name']) : '';
         if (! is_string($room) || $room === '' || strlen($room) > 255 || ! is_string($person) || ! str_starts_with($person, '@') || strlen($person) > 255 || $name === '') {
             return [422, ['state' => 'invalid']];
         }
-        if (! DB::table('matrix_rooms')->where('matrix_room_id', $room)->whereNull('deleted_at')->exists()) {
+        // A box speaks for its own people only. Else it could enter a call under the name of a person of this box.
+        if (! str_ends_with(strtolower($person), ':'.$peer->matrixServerName())) {
+            return [422, ['state' => 'invalid']];
+        }
+        $kind = self::kindOf($room);
+        if ($kind === null) {
             return [404, ['state' => 'no_room']];
         }
         $base = DB::table('room_cohosts')->where('direction', 'in')->where('peer_server_id', (string) $peer->server_id);
@@ -385,29 +549,55 @@ class Cohosts
         if ($row !== null && ($row->room !== $room || $row->person !== $person)) {
             return [422, ['state' => 'invalid']];
         }
-        $fresh = self::hostOf($room) === null ? 'allowed' : 'asked';
+        $fresh = $kind === 'open' ? 'allowed' : 'asked';
+        $answer = fn (string $state) => [200, ['state' => $state, 'room' => $room] + ($state === 'allowed' ? ['title' => self::titleOf($room)] : [])];
         $values = ['ref' => $d['ref'], 'peer_name' => self::nameOf($peer), 'person_name' => mb_substr($name, 0, 160), 'updated_at' => now()];
         if ($row === null) {
-            if (DB::table('room_cohosts')->where('direction', 'in')->where('room', $room)->count() >= self::MAX_REQUESTS) {
-                return [409, ['state' => 'busy']];
+            $held = fn () => DB::table('room_cohosts')->where('direction', 'in')->where('room', $room);
+            if ($held()->count() >= self::MAX_REQUESTS) {
+                // A yes that no host gave, with no broadcast under it, makes room. That person can ask again.
+                $held()->where('status', 'allowed')->whereNull('decided_by_user_id')->whereNull('live_since')->delete();
+                if ($held()->count() >= self::MAX_REQUESTS) {
+                    return [409, ['state' => 'busy']];
+                }
             }
-            DB::table('room_cohosts')->insert($values + ['id' => (string) Str::uuid(), 'direction' => 'in', 'peer_server_id' => (string) $peer->server_id, 'room' => $room,
+            $made = DB::table('room_cohosts')->insertOrIgnore($values + ['id' => (string) Str::uuid(), 'direction' => 'in', 'peer_server_id' => (string) $peer->server_id, 'room' => $room,
                 'person' => $person, 'status' => $fresh, 'told_at' => now(), 'created_at' => now()]);
 
-            return [200, ['state' => $fresh]];
+            // Two questions at the same moment: the first one stands, and its state is the answer.
+            return $answer($made > 0 ? $fresh : (string) ((clone $base)->where('room', $room)->where('person', $person)->value('status') ?? $fresh));
         }
-        $state = $row->status === 'withdrawn' ? $fresh : (string) $row->status;
-        DB::table('room_cohosts')->where('id', $row->id)->update($values + ['status' => $state] + ($row->status === 'withdrawn' ? ['decided_by_user_id' => null, 'decided_at' => null] : []));
+        DB::table('room_cohosts')->where('id', $row->id)->update($values);
 
-        return [200, ['state' => $state]];
+        return $answer((string) $row->status);
+    }
+
+    /** A person the host allowed asks for the call of the room: a short pass for this one room, under the name the own box gave. */
+    private function joins(FederationPeer $peer, array $d): array
+    {
+        $row = $this->from($peer, $d['ref']);
+        if ($row === null || self::kindOf((string) $row->room) === null) {
+            return [404, ['state' => 'withdrawn']];
+        }
+        if ($row->status !== 'allowed') {
+            return [403, ['state' => (string) $row->status]];
+        }
+        if ((string) config('matrix.livekit.api_key') === '' || (string) config('matrix.livekit.api_secret') === '') {
+            return [503, ['state' => 'no_calls']];
+        }
+        $pass = app(LiveKitTokenService::class)->mintAccessToken((string) $row->person, (string) $row->room, self::PASS_SECONDS);
+
+        return [200, ['state' => 'pass', 'token' => $pass['token'], 'url' => $pass['url']]];
     }
 
     private function withdrawn(FederationPeer $peer, array $d): array
     {
         $row = $this->from($peer, $d['ref']);
         if ($row !== null) {
-            // A refusal of the host stays when the person takes the question back.
-            DB::table('room_cohosts')->where('id', $row->id)->update(self::notLive() + ['updated_at' => now()] + ($row->status === 'refused' ? [] : ['status' => 'withdrawn']));
+            // A refusal of the host stays when the person takes the question back. Any other row goes, so old questions never fill a room.
+            $row->status === 'refused'
+                ? DB::table('room_cohosts')->where('id', $row->id)->update(self::notLive() + ['updated_at' => now()])
+                : DB::table('room_cohosts')->where('id', $row->id)->delete();
         }
 
         return [200, ['state' => 'ok']];
@@ -417,7 +607,7 @@ class Cohosts
     private function live(FederationPeer $peer, array $d): array
     {
         $row = $this->from($peer, $d['ref']);
-        if ($row === null) {
+        if ($row === null || self::kindOf((string) $row->room) === null) {
             return [404, ['state' => 'withdrawn']];
         }
         if ($row->status !== 'allowed') {
@@ -465,7 +655,7 @@ class Cohosts
     private function state(FederationPeer $peer, array $d): array
     {
         $row = $this->from($peer, $d['ref']);
-        if ($row === null || $row->status === 'withdrawn') {
+        if ($row === null) {
             return [404, ['state' => 'withdrawn']];
         }
         $live = [];
@@ -495,6 +685,9 @@ class Cohosts
             return [200, ['state' => 'ok']]; // nothing here to change; the other box stops telling
         }
         if ($row->status !== 'withdrawn') {
+            if ($state === 'allowed' && self::titleIn($d) !== null) {
+                DB::table('room_cohosts')->where('id', $row->id)->update(['room_title' => self::titleIn($d)]);
+            }
             $this->took($row, $state, (bool) ($d['end'] ?? false));
         }
 
@@ -503,12 +696,12 @@ class Cohosts
 
     // ── Small parts ──────────────────────────────────────────────────────────────────────────
 
-    /** On the asking box: writes the state the box of the room named. A refusal ends the broadcast that runs. */
+    /** On the asking box: writes the state the box of the room named. Every state but a yes ends the broadcast that runs. */
     private function took(object $row, string $state, bool $end = false): void
     {
         DB::table('room_cohosts')->where('id', $row->id)->update(['status' => $state, 'decided_at' => now(), 'updated_at' => now()]);
-        if ($state === 'refused' || $end) {
-            $this->endUnder($row, $state === 'refused' ? 'host' : 'operator');
+        if ($state !== 'allowed' || $end) {
+            $this->endUnder($row, $state === 'refused' ? 'host' : ($end ? 'operator' : 'call'));
         }
         Cache::forget(self::freshKey((string) $row->ref));
     }
@@ -529,6 +722,10 @@ class Cohosts
     {
         DB::table('room_cohosts')->where('id', $row->id)->update(['status' => $state, 'decided_by_user_id' => $by, 'decided_at' => now(), 'told_at' => null, 'updated_at' => now()]
             + ($state === 'refused' ? self::notLive() : []));
+        // A refusal also takes the person out of the call of the room. A call server that is off never stops the refusal.
+        if ($state === 'refused' && $row->status === 'allowed') {
+            rescue(fn () => app(LiveKitRoomAdmin::class)->removeParticipant((string) $row->room, (string) $row->person), null, false);
+        }
         $this->tell(DB::table('room_cohosts')->find($row->id), false);
     }
 
@@ -536,7 +733,8 @@ class Cohosts
     private function tell(?object $row, bool $end): void
     {
         $peer = $row ? $this->peer((string) $row->peer_server_id) : null;
-        $said = $peer ? $this->post($peer, ['op' => 'answer', 'ref' => $row->ref, 'state' => $row->status, 'end' => $end]) : null;
+        $said = $peer ? $this->post($peer, ['op' => 'answer', 'ref' => $row->ref, 'state' => $row->status, 'end' => $end]
+            + ($row->status === 'allowed' ? ['title' => self::titleOf((string) $row->room)] : [])) : null;
         if (($said['state'] ?? '') === 'ok') {
             DB::table('room_cohosts')->where('id', $row->id)->where('status', $row->status)->update(['told_at' => now()]);
         }
@@ -562,6 +760,11 @@ class Cohosts
         }
 
         return array_values(array_unique($out));
+    }
+
+    private static function titleIn(array $said): ?string
+    {
+        return is_string($said['title'] ?? null) && trim($said['title']) !== '' ? mb_substr(trim($said['title']), 0, 160) : null;
     }
 
     private function incoming(string $id): ?object

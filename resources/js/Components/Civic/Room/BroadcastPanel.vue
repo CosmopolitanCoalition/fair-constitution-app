@@ -261,15 +261,15 @@ onBeforeUnmount(() => clearInterval(poll));
         </ul>
         <p v-if="hosting && others.some((b) => b.can_end)" class="text-xs text-gray-300">{{ t('c_personal.coh_end_note') }}</p>
 
-        <!-- Work row W-0545, between two boxes: for the host, the people of other boxes who ask, and the ones the host refused -->
+        <!-- Work row W-0545, between two boxes: for the host, the people of other boxes who ask, and the ones the host allowed or refused -->
         <div v-if="asks.length" class="space-y-1 text-xs text-gray-300">
             <p class="font-medium" role="status">{{ t('c_personal.coh_asks_title') }}</p>
             <p>{{ t('c_personal.coh_asks_note') }}</p>
             <ul class="space-y-1">
                 <li v-for="a in asks" :key="a.id" class="flex flex-wrap items-center gap-2">
-                    {{ a.state === 'refused' ? t('c_personal.coh_ask_refused', { name: a.name, box: a.box }) : t('c_personal.coh_ask_from', { name: a.name, box: a.box }) }}
-                    <Btn variant="secondary" size="sm" :aria-label="t('c_personal.coh_ask_allow_label', { name: a.name })" @click="decide(a, true)">{{ a.state === 'refused' ? t('c_personal.coh_allow') : t('c_personal.coh_ask_allow') }}</Btn>
-                    <Btn v-if="a.state === 'asked'" variant="secondary" size="sm" :aria-label="t('c_personal.coh_ask_refuse_label', { name: a.name })" @click="decide(a, false)">{{ t('c_personal.coh_ask_refuse') }}</Btn>
+                    {{ a.state === 'refused' ? t('c_personal.coh_ask_refused', { name: a.name, box: a.box }) : a.state === 'allowed' ? t('c_personal.coh_ask_may', { name: a.name, box: a.box }) : t('c_personal.coh_ask_from', { name: a.name, box: a.box }) }}
+                    <Btn v-if="a.state !== 'allowed'" variant="secondary" size="sm" :aria-label="t('c_personal.coh_ask_allow_label', { name: a.name })" @click="decide(a, true)">{{ a.state === 'refused' ? t('c_personal.coh_allow') : t('c_personal.coh_ask_allow') }}</Btn>
+                    <Btn v-if="a.state !== 'refused'" variant="secondary" size="sm" :aria-label="a.state === 'allowed' ? t('c_personal.coh_ask_stop_label', { name: a.name }) : t('c_personal.coh_ask_refuse_label', { name: a.name })" @click="decide(a, false)">{{ a.state === 'allowed' ? t('c_personal.coh_ask_stop') : t('c_personal.coh_ask_refuse') }}</Btn>
                 </li>
             </ul>
         </div>

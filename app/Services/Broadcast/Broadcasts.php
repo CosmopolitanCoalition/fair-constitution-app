@@ -109,6 +109,11 @@ class Broadcasts
         if ($repeater) {
             $way = app(Repeaters::class)->open($repeater, $id, $title, $framing, $shown, $addresses);
             if (isset($way['error'])) {
+                // Work row W-0545: the box of the room already lists this start. It did not happen, so that box hears the end.
+                if ($cohost !== null) {
+                    $cohosts->close((object) ['id' => $id, 'cohost_id' => $cohost->id]);
+                }
+
                 return $way;
             }
             $addresses = [$way['address']];

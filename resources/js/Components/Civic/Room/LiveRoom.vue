@@ -31,7 +31,7 @@ const props = defineProps({
     pseudonym: { type: String, required: true }, // the player's OWN @u-<handle>
     subjectUserId: { type: String, required: true }, // the player's OWN user id
     // How the call asks for its token: 'commons' (device-signed default), 'private' (member-gated), 'url'
-    // or 'guest' (a call guest with no account: the session's one seat, W-0784)
+    // or 'guest' (a call guest with no account: the session's one seat, W-0784) or 'cohost' (a room on another box, W-0545)
     // (a page-supplied endpoint). A descriptor, not a function, so the call can be rejoined after a reload.
     callMode: { type: String, default: null },
     tokenUrl: { type: String, default: null },
@@ -154,7 +154,7 @@ watch(rawState, (state) => {
     applyMedia(want);
 });
 useSpoken(LIVE_ACT, (said) => {
-    if (props.callMode !== 'private') return;
+    if (!['private', 'cohost'].includes(props.callMode)) return;
     const step = liveCallStep(readLiveAct(said)?.act, { inCall: mine.value && rawState.value === 'connected', micOn: micEnabled.value, cameraOn: cameraEnabled.value });
     if (step.leave) leave();
     else if (step.join) { wanted = { mic: step.mic, camera: step.camera }; if (!mine.value) onJoin(); }

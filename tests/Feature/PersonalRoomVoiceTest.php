@@ -343,16 +343,26 @@ class PersonalRoomVoiceTest extends TestCase
         }
         $ann = $this->person('ann@example.test');
         $this->showing($ann, '/civic/rooms/ab12cd34ef');
+        // A room of this box needs no question.
+        $this->assertSame('This room is on this box. You do not need to ask. Say go live.', $this->hears($ann, 'ask the host to let me broadcast'));
         foreach ([
-            'ask the host to let me broadcast' => ['ask_live', 'Asking the host of this room. You can broadcast when the host allows it.'],
             'refuse the requests' => ['refuse_ask', 'Refusing the requests to broadcast this room. Only the host of the room can do this.'],
         ] as $words => [$act, $reply]) {
             $this->assertSame($reply, $this->hears($ann, $words), $words);
             $this->assertSame([PersonalRoomVoice::ROOM_ACT, $act], $this->act($ann), $words);
         }
-        // With no room in front the words go on: nothing is asked and nothing is refused.
+        // With no room in front the page with the address field opens. A refusal goes on: nothing is refused.
         $this->showing($ann, '/workspace');
-        $this->assertNull(app(PersonalRoomVoice::class)->spoken((string) $ann->id, 'ask the host to let me broadcast'));
+        $this->assertSame('Paste the address of the room on the other box, then press Ask the host.', $this->hears($ann, 'ask the host to let me broadcast'));
+        $this->assertSame(['nav', '/broadcasts/rooms'], $this->act($ann));
+        $this->assertNull(app(PersonalRoomVoice::class)->spoken((string) $ann->id, 'refuse the requests'));
+        // The page of a room on another box takes the words of the call and of the own broadcast, and not the words of its host.
+        $this->showing($ann, '/broadcasts/rooms/0b9d3b0e-6f0b-4c53-9a53-0d2f6a1c7e11');
+        $this->hears($ann, 'mute me');
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'mute'], $this->act($ann));
+        $this->hears($ann, 'ask the host to let me broadcast');
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'ask_live'], $this->act($ann));
+        $this->assertNull(app(PersonalRoomVoice::class)->spoken((string) $ann->id, 'invite a guest'));
     }
 
     private function connect(User $person, string $provider, string $name): void

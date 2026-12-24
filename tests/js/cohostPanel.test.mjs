@@ -22,7 +22,7 @@ test('"ask the host" asks one time, and only in a room on another box', () => {
 
 test('the host ends, allows and refuses people of other boxes with only what the server gave', () => {
     const others = [{ id: 'b1', can_end: true }, { id: 'c1', can_end: true, away: true }, { id: 'c2', can_end: false, away: true }];
-    const asks = [{ id: 'c3', state: 'asked' }, { id: 'c4', state: 'refused' }];
+    const asks = [{ id: 'c3', state: 'asked' }, { id: 'c4', state: 'refused' }, { id: 'c5', state: 'allowed' }];
     assert.deepEqual(liveCohostStep('refuse_live', { others, asks }), { end: ['c1'], allow: [], refuse: [] });
     assert.deepEqual(liveCohostStep('allow_live', { others, asks }), { end: [], allow: ['c3', 'c4'], refuse: [] });
     assert.deepEqual(liveCohostStep('refuse_ask', { others, asks }), { end: [], allow: [], refuse: ['c3'] });
@@ -61,7 +61,7 @@ test('the panel asks, waits for the yes of the host, and gives the host the two 
     assert.match(panel, /<p v-if="askProblem"[^>]*role="alert">\{\{ askProblem \}\}<\/p>/);
     // The host: each person who asks has Allow and Refuse, each with a label that names the person.
     assert.match(panel, /<li v-for="a in asks"[\s\S]*:aria-label="t\('c_personal\.coh_ask_allow_label', \{ name: a\.name \}\)" @click="decide\(a, true\)"/);
-    assert.match(panel, /v-if="a\.state === 'asked'"[^>]*:aria-label="t\('c_personal\.coh_ask_refuse_label', \{ name: a\.name \}\)" @click="decide\(a, false\)"/);
+    assert.match(panel, /v-if="a\.state !== 'refused'"[^>]*:aria-label="[^"]*t\('c_personal\.coh_ask_refuse_label', \{ name: a\.name \}\)" @click="decide\(a, false\)"/);
     // Who is live: a person of another box is named with the box, and ended through the request.
     assert.match(panel, /<template v-if="b\.away">[^\n]*coh_other_box_to', \{ name: b\.by, box: b\.box, places: placesOf\(b\) \}/);
     assert.match(panel, /const endOther = \(b\) => \(b\.away \? endCohost\(b\.id\) : endBroadcast\(b\.id\)\)/);
@@ -80,7 +80,7 @@ test('every word of the panel is in the English list, and the spoken acts have t
     const words = JSON.parse(await src('resources/js/i18n/locales/en/c_personal.json'));
     const used = [...panel.matchAll(/t\('c_personal\.(coh_[a-z_]+)'/g)].map((m) => m[1]);
     for (const key of ['coh_away', 'coh_ask', 'coh_asked', 'coh_ask_back', 'coh_ask_allowed', 'coh_other_box', 'coh_other_box_to', 'coh_asks_title', 'coh_asks_note',
-        'coh_ask_from', 'coh_ask_refused', 'coh_ask_allow', 'coh_ask_allow_label', 'coh_ask_refuse', 'coh_ask_refuse_label']) assert.ok(used.includes(key), key);
+        'coh_ask_from', 'coh_ask_refused', 'coh_ask_allow', 'coh_ask_allow_label', 'coh_ask_refuse', 'coh_ask_refuse_label', 'coh_ask_may', 'coh_ask_stop', 'coh_ask_stop_label']) assert.ok(used.includes(key), key);
     for (const key of used) assert.equal(typeof words[key], 'string', key);
     const spoken = JSON.parse(await src('resources/js/i18n/locales/en/c_spoken.json'));
     const said = JSON.parse(await src('resources/js/i18n/locales/en/c_flow.json'));
@@ -90,4 +90,22 @@ test('every word of the panel is in the English list, and the spoken acts have t
         assert.equal(typeof spoken['spoken_words_' + list], 'string', list);
         assert.equal(typeof said[answer], 'string', answer);
     }
+});
+
+test('the page for a room on another box asks by address, lists the answers and opens the room after the yes', async () => {
+    const page = await src('resources/js/Pages/Personal/AwayRooms.vue');
+    assert.match(page, /askCohost\(address\.value\.trim\(\)\)/);
+    // The room opens only for a question the host allowed, with the pass of that question.
+    assert.match(page, /v-if="current && current\.state === 'allowed'"[\s\S]*call-mode="cohost" :token-url="`\/broadcasts\/cohosts\/\$\{current\.id\}\/call-token`"/);
+    assert.match(page, /<HhStatus :notice="notice" :error="error" \/>/);
+    const words = JSON.parse(await src('resources/js/i18n/locales/en/c_personal.json'));
+    for (const [, key] of page.matchAll(/t\('c_personal\.([a-z_]+)'/g)) assert.equal(typeof words[key], 'string', key);
+    for (const state of ['asked', 'allowed', 'refused']) assert.equal(typeof words['awr_state_' + state], 'string', state);
+    // The call takes its pass from that address, and the room shows the broadcast panel and hears the spoken acts.
+    const call = await src('resources/js/lib/callSession.js');
+    assert.match(call, /descriptor\.mode === 'cohost' && descriptor\.tokenUrl\) return passRequester\(descriptor\.tokenUrl\)/);
+    const room = await src('resources/js/Components/Civic/Room/LiveRoom.vue');
+    assert.match(room, /v-if="callMode !== 'url' && callMode !== 'guest'"/);
+    // The page stands in the page list, so the menus, the search and the voice know it.
+    assert.match(await src('resources/registry/pages.json'), /"href":"\/broadcasts\/rooms"/);
 });

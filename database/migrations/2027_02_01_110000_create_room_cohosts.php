@@ -24,10 +24,11 @@ return new class extends Migration
             $t->uuid('peer_server_id');
             $t->string('peer_name', 160);
             $t->string('room', 255);
+            $t->string('room_title', 160)->nullable(); // out only: the name of the room, given with a yes
             $t->foreignUuid('user_id')->nullable()->constrained('users')->cascadeOnDelete(); // out only: the person who asked
             $t->string('person', 255)->nullable(); // in only: the name the person has in the room, as the other box gave it
             $t->string('person_name', 160);
-            $t->string('status', 10)->default('asked'); // asked | allowed | refused | withdrawn
+            $t->string('status', 10)->default('asked'); // asked | allowed | refused | withdrawn (withdrawn on the asking box only)
             $t->foreignUuid('decided_by_user_id')->nullable()->constrained('users')->nullOnDelete();
             $t->timestampTz('decided_at')->nullable();
             $t->timestampTz('told_at')->nullable(); // in only: when the other box took the newest decision
@@ -35,11 +36,13 @@ return new class extends Migration
             $t->text('places')->nullable(); // in only: the kinds of place the broadcast goes to
             $t->string('watch_url', 500)->nullable(); // in only: the page on the other box where people watch
             $t->timestampTz('live_since')->nullable();
-            $t->timestampTz('lease_until')->nullable(); // in only: until when the broadcast counts as live without news
+            $t->timestampTz('lease_until')->nullable(); // until when the broadcast counts as live without news; the asking box stops it then
             $t->timestampsTz();
             $t->unique(['direction', 'peer_server_id', 'ref']);
+            // One request a person and room: "person" is empty on the asking box, "user_id" is empty on the box of the room.
+            $t->unique(['peer_server_id', 'room', 'person']);
+            $t->unique(['user_id', 'room']);
             $t->index(['direction', 'room', 'status']);
-            $t->index(['user_id', 'room']);
         });
         Schema::table('room_broadcasts', function (Blueprint $t) {
             // On the asking box: the request this broadcast runs under.

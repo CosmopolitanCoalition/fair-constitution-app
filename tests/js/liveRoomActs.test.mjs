@@ -144,8 +144,8 @@ test('the display, the call, the broadcast panel and the guest panel are wired t
     assert.match(room, /useSpoken\(LIVE_ACT,/);
     assert.match(room, /liveCallStep\(readLiveAct\(said\)\?\.act,/);
     assert.match(room, /sayToPage\(LIVE_PART, said\)/);
-    // Only a private room takes these acts.
-    assert.match(room, /if \(props\.callMode !== 'private'\) return;/);
+    // Only a private room, and a room on another box whose host allowed the person, take these acts.
+    assert.match(room, /if \(!\['private', 'cohost'\]\.includes\(props\.callMode\)\) return;/);
 
     const panel = await src('resources/js/Components/Civic/Room/BroadcastPanel.vue');
     assert.match(panel, /useSpoken\(LIVE_PART, spokenLive\)/);
