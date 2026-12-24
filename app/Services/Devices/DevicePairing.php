@@ -61,7 +61,7 @@ class DevicePairing
         DB::table('device_pairings')->where('status', 'waiting')->where('expires_at', '<', now()->subDay())->delete();
 
         $kind = in_array($kind, self::KINDS, true) ? $kind : 'other';
-        $name = trim($name) !== '' ? Str::limit(trim($name), 80, '') : 'Device';
+        $name = trim($name) !== '' ? Str::limit(trim($name), 80, '') : __('Device');
         $poll = Str::random(48);
         do {
             $code = '';

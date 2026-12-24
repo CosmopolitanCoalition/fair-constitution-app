@@ -53,10 +53,10 @@ class SoundTools
 
         return match ($toolId) {
             'play' => $this->play($userId, $speaker, trim((string) ($args['what'] ?? ''))),
-            'pause' => $this->transport($userId, $speaker, ! empty($args['stop']) ? 'stop' : 'pause', ! empty($args['stop']) ? 'Stopped' : 'Paused'),
+            'pause' => $this->transport($userId, $speaker, ! empty($args['stop']) ? 'stop' : 'pause', ! empty($args['stop']) ? __('Stopped') : __('Paused')),
             'next' => ($args['direction'] ?? '') === 'previous'
                 ? $this->transport($userId, $speaker, 'previous', __('Went back one'))
-                : $this->transport($userId, $speaker, 'next', 'Skipped'),
+                : $this->transport($userId, $speaker, 'next', __('Skipped')),
             'volume' => $this->volume($userId, $speaker, $args),
             default => $this->say(__('That tool is not built yet.')),
         };
@@ -165,7 +165,7 @@ class SoundTools
     private function play(string $userId, ?array $speaker, string $what): array
     {
         if ($what === '') {
-            return $this->transport($userId, $speaker, 'play', 'Playing');
+            return $this->transport($userId, $speaker, 'play', __('Playing'));
         }
         if ($this->folder->root($userId) === null) {
             return $this->say(__('Your media folder is not connected. Connect it under Connected services.'));

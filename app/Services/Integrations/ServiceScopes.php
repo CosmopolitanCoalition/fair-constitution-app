@@ -220,7 +220,7 @@ class ServiceScopes
     {
         $type = (string) $cred->owner_type;
         $label = $type === 'household' && Schema::hasTable('households')
-            ? (string) (DB::table('households')->where('id', $cred->owner_id)->value('name') ?? 'Household')
+            ? (string) (DB::table('households')->where('id', $cred->owner_id)->value('name') ?? __('Household'))
             : $this->access->ownerLabel($type, (string) $cred->owner_id);
 
         return ['type' => $type, 'label' => $label, 'access' => $manages ? 'owner' : 'granted'];

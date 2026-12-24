@@ -100,7 +100,7 @@ class CaseFiling extends Model
     protected function performUpdate(\Illuminate\Database\Eloquent\Builder $query)
     {
         throw new RuntimeException(
-            'case_filings is an append-only docket. A docketed filing is never edited (Art. IV §4).'
+            __('case_filings is an append-only docket. A docketed filing is never edited (Art. IV §4).')
         );
     }
 
@@ -108,7 +108,7 @@ class CaseFiling extends Model
     public function delete()
     {
         throw new RuntimeException(
-            'case_filings is an append-only docket. A docketed filing is never deleted (Art. IV §4).'
+            __('case_filings is an append-only docket. A docketed filing is never deleted (Art. IV §4).')
         );
     }
 }

@@ -238,7 +238,7 @@ class WordPressImport
             $report['done'][$key] = true;
             $done++;
             $this->save($row->id, $report, $done);
-            $tell('picture '.basename((string) parse_url($a['url'], PHP_URL_PATH)));
+            $tell(__('picture :name', ['name' => basename((string) parse_url($a['url'], PHP_URL_PATH))]));
         }
         foreach ($report['media'] as $k => $id) {
             $this->media[$k] = $id;
@@ -279,7 +279,7 @@ class WordPressImport
                     $done++;
                     $this->save($row->id, $report, $done);
                 });
-                $tell('event '.$item['title']);
+                $tell(__('event :name', ['name' => $item['title']]));
             }
         }
 
@@ -394,7 +394,7 @@ class WordPressImport
                     $this->links[$old] = 'page:'.$slug;
                 }
             } else {
-                $plan[$id] = ['as' => 'article', 'old' => $old, 'front' => false, 'why' => 'the site holds up to '.Sites::MAX_PAGES.' pages, so this page is an article draft'];
+                $plan[$id] = ['as' => 'article', 'old' => $old, 'front' => false, 'why' => __('the site holds up to :max pages, so this page is an article draft', ['max' => Sites::MAX_PAGES])];
             }
         }
         foreach ($content as $id => $c) {
@@ -487,13 +487,13 @@ class WordPressImport
         $name = basename((string) parse_url($a['url'], PHP_URL_PATH));
         $path = $this->local[$key] ?? null;
         if ($path === null) {
-            $report['media_not_mapped'][] = ['name' => $name, 'why' => 'not in the media folder'];
+            $report['media_not_mapped'][] = ['name' => $name, 'why' => __('not in the media folder')];
 
             return;
         }
         $type = PostMedia::typeOf($name);
         if ($type === null || $type[0] !== 'picture') {
-            $report['media_not_mapped'][] = ['name' => $name, 'why' => 'a site keeps pictures only'];
+            $report['media_not_mapped'][] = ['name' => $name, 'why' => __('a site keeps pictures only')];
 
             return;
         }
@@ -573,7 +573,7 @@ class WordPressImport
         $writer = in_array((string) $site->owner_type, ['user', 'organization'], true) ? [(string) $site->owner_type, (string) $site->owner_id] : ['user', (string) $by->getKey()];
         if (! $articles->ready()) {
             return ['id' => (int) $item['id'], 'type' => (string) $item['type'], 'title' => $title, 'state' => (string) $item['status'], 'as' => 'none',
-                'old' => $plan['old'], 'new' => null, 'source' => 'none', 'mapped' => [], 'not_mapped' => ['this box has no articles yet']];
+                'old' => $plan['old'], 'new' => null, 'source' => 'none', 'mapped' => [], 'not_mapped' => [__('this box has no articles yet')]];
         }
         try {
             $postId = $articles->create($by, $writer[0], $writer[1], $title);
@@ -662,12 +662,12 @@ class WordPressImport
         foreach ($blocks as $b) {
             $kind = (string) ($b['kind'] ?? '');
             if ($kinds !== null && ! in_array($kind, $kinds, true)) {
-                $notMapped[] = 'a '.$kind.' (an article has no '.$kind.' block)';
+                $notMapped[] = __('a :kind (an article has no :kind block)', ['kind' => $kind]);
 
                 continue;
             }
             if (count($out) >= SiteBlocks::MAX_BLOCKS) {
-                $notMapped[] = 'the blocks after the '.SiteBlocks::MAX_BLOCKS.'th (a page holds '.SiteBlocks::MAX_BLOCKS.')';
+                $notMapped[] = __('the blocks after number :max (a page holds :max)', ['max' => SiteBlocks::MAX_BLOCKS]);
                 break;
             }
             try {
@@ -713,16 +713,16 @@ class WordPressImport
                     $menu[] = $pageIds[$m['object_id']];
                 }
                 if ($m['parent'] !== 0) {
-                    $notMapped[] = ($m['title'] !== '' ? $m['title'] : 'an item').': a sub-menu item, shown in the one menu row';
+                    $notMapped[] = __(':item: a sub-menu item, shown in the one menu row', ['item' => $m['title'] !== '' ? $m['title'] : __('an item')]);
                 }
 
                 continue;
             }
             $what = $m['title'] !== '' ? $m['title'] : ($m['url'] !== '' ? $m['url'] : $m['object']);
             $notMapped[] = $what.': '.match ($m['kind']) {
-                'custom' => 'a link to an address (the site menu names pages of the site)',
-                'taxonomy' => 'a category or tag list',
-                default => 'a post or an item that is not a page of the site',
+                'custom' => __('a link to an address (the site menu names pages of the site)'),
+                'taxonomy' => __('a category or tag list'),
+                default => __('a post or an item that is not a page of the site'),
             };
         }
         if ($items === []) {
@@ -860,7 +860,7 @@ class WordPressImport
     {
         $t = trim(html_entity_decode((string) $item['title'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 
-        return mb_substr($t !== '' ? $t : 'Untitled', 0, 120);
+        return mb_substr($t !== '' ? $t : __('Untitled'), 0, 120);
     }
 
     private function save(string $id, array $report, int $done): void

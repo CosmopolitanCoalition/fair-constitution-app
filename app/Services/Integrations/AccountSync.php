@@ -148,7 +148,7 @@ class AccountSync
                 continue;
             }
             $events[] = [
-                'external_id' => $e['id'], 'title' => (string) ($e['subject'] ?? '') ?: '(no title)',
+                'external_id' => $e['id'], 'title' => (string) ($e['subject'] ?? '') ?: __('(no title)'),
                 'starts_at' => CarbonImmutable::parse($e['start']['dateTime'], 'UTC'), 'ends_at' => CarbonImmutable::parse($e['end']['dateTime'], 'UTC'),
                 'all_day' => (bool) ($e['isAllDay'] ?? false), 'location' => (string) ($e['location']['displayName'] ?? '') ?: null,
                 'status' => ! empty($e['isCancelled']) ? 'cancelled' : (($e['showAs'] ?? '') === 'tentative' ? 'tentative' : 'confirmed'),
@@ -195,7 +195,7 @@ class AccountSync
                 continue;
             }
             $events[] = [
-                'external_id' => $e['id'], 'title' => (string) ($e['summary'] ?? '') ?: '(no title)',
+                'external_id' => $e['id'], 'title' => (string) ($e['summary'] ?? '') ?: __('(no title)'),
                 'starts_at' => CarbonImmutable::parse($start, 'UTC'), 'ends_at' => CarbonImmutable::parse($end, 'UTC'),
                 'all_day' => isset($e['start']['date']), 'location' => (string) ($e['location'] ?? '') ?: null,
                 'status' => in_array($e['status'] ?? '', ['tentative', 'cancelled'], true) ? $e['status'] : 'confirmed',

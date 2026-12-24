@@ -65,7 +65,7 @@ class MeshGateService
             'federation_enabled',
             __('Federation enabled (mesh endpoints open)'),
             $settings->federation_enabled ? self::PASS : self::FAIL,
-            $settings->federation_enabled ? 'on' : 'closed — run federation:init',
+            $settings->federation_enabled ? __('on') : __('closed — run federation:init'),
         );
 
         $hasIdentity = $settings->server_id !== null && $settings->public_key !== null;
@@ -73,7 +73,7 @@ class MeshGateService
             'identity',
             __('Federation identity minted (server_id + keypair)'),
             $hasIdentity ? self::PASS : self::FAIL,
-            $hasIdentity ? (string) $settings->server_id : 'not minted — run federation:init',
+            $hasIdentity ? (string) $settings->server_id : __('not minted — run federation:init'),
         );
 
         $self = $this->transports->selfEndpoints();
@@ -82,7 +82,7 @@ class MeshGateService
             __('At least one transport advertised'),
             $self !== [] ? self::PASS : self::WARN,
             $self === []
-                ? 'none — run transport:register (federation falls back to the legacy url)'
+                ? __('none — run transport:register (federation falls back to the legacy url)')
                 : implode(', ', array_map(fn ($e) => $e['transport'], $self)),
         );
 
@@ -95,7 +95,7 @@ class MeshGateService
             __('Handshake callback URL is peer-reachable'),
             $urlStatus,
             match (true) {
-                $selfUrl === '' => 'unset — peers learn no callback URL',
+                $selfUrl === '' => __('unset — peers learn no callback URL'),
                 $urlStatus === self::WARN => __(':self_url  (host.docker.internal is local-only — set the overlay/public address)', ['self_url' => $selfUrl]),
                 default => $selfUrl,
             },
@@ -109,7 +109,7 @@ class MeshGateService
             'trusted_peer',
             __('At least one trust-established peer'),
             $trusted > 0 ? self::PASS : self::WARN,
-            $trusted > 0 ? $trusted.' peer(s)' : 'none yet — discover + handshake a peer (then mesh:doctor it)',
+            $trusted > 0 ? trans_choice(':count peer(s)', $trusted, ['count' => $trusted]) : __('none yet — discover + handshake a peer (then mesh:doctor it)'),
         );
 
         $appliedOut = SyncLogEntry::query()
@@ -118,9 +118,9 @@ class MeshGateService
             ->exists();
         $gates[] = $this->gate(
             'sync_applied',
-            'Full-Faith-&-Credit sync has applied outbound',
+            __('Full-Faith-&-Credit sync has applied outbound'),
             $appliedOut ? self::PASS : self::WARN,
-            $appliedOut ? 'yes' : 'not yet — runs on the CLK-20 heartbeat once a peer is trusted',
+            $appliedOut ? __('yes') : __('not yet — runs on the CLK-20 heartbeat once a peer is trusted'),
         );
 
         return $gates;
@@ -180,7 +180,7 @@ class MeshGateService
                 $cap.'.qualify',
                 __('Hostable on this box'),
                 ($established || $probe['ok']) ? self::PASS : self::FAIL,
-                $established ? 'established' : $probe['detail'],
+                $established ? __('established') : $probe['detail'],
             )];
             if (in_array($cap, ['broker.dns', 'broker.tls'], true)) {
                 $gates = array_merge($gates, $this->brokerGates($cap));
@@ -296,7 +296,7 @@ class MeshGateService
             $cap.'.domains',
             __('A naming root is configured'),
             $domains !== [] ? self::PASS : self::WARN,
-            $domains !== [] ? implode(', ', $domains) : 'none — set cga.broker.domains + drop the Cloudflare token',
+            $domains !== [] ? implode(', ', $domains) : __('none — set cga.broker.domains + drop the Cloudflare token'),
         );
 
         if ($cap === 'broker.tls') {
@@ -312,7 +312,7 @@ class MeshGateService
                 'broker.tls.routable',
                 __('Mesh-routable as a broker (broker_authorizations)'),
                 $routable ? self::PASS : self::WARN,
-                $routable ? 'an authority has attested this box' : 'no broker_authorization yet — an authority must attest this box',
+                $routable ? __('an authority has attested this box') : __('no broker_authorization yet — an authority must attest this box'),
             );
 
             $certDir = (string) config('cga.broker.tls_path', storage_path('app/mesh-tls'));
@@ -321,7 +321,7 @@ class MeshGateService
                 'broker.tls.cert',
                 __('A TLS cert has been issued'),
                 $hasCert ? self::PASS : self::WARN,
-                $hasCert ? 'cert present in '.$certDir : 'none yet — run mesh:request-cert',
+                $hasCert ? __('cert present in :dir', ['dir' => $certDir]) : __('none yet — run mesh:request-cert'),
             );
         }
 

@@ -122,6 +122,9 @@ class ServerFixedTextTest extends TestCase
         // One word with a capital: a list of labels by code, and the answer of a method.
         $this->assertSame(['Draft', 'Closed'], $texts("const WORDS = ['draft' => 'Draft', 'closed' => 'Closed'];"));
         $this->assertSame(['Candidate'], $fixed("return 'Candidate';"));
+        // The name shown when a record has none.
+        $this->assertSame(['Member'], $fixed("return ['name' => \$name ?? 'Member'];"));
+        $this->assertSame(['Organization'], $fixed("return \$name !== '' ? \$name : 'Organization';"));
         // Words given as a value to a sentence in the call, also in lower case.
         $this->assertSame(['its owner'], $fixed("return __(':who may not use it.', ['who' => \$name ?: 'its owner']);"));
         $this->assertSame(['entry does', 'entries do'], $fixed("return __(':count :value not.', ['count' => \$n, 'value' => \$n === 1 ? 'entry does' : 'entries do']);"));
@@ -143,6 +146,42 @@ class ServerFixedTextTest extends TestCase
         // A list written inside Words::of() names its texts; a code in it is no text.
         $this->assertEqualsCanonicalizing(['who joins the household', 'Exhausted ballots'], $tool->named("<?php \$a = \\App\\Support\\Words::of(['m' => 'who joins the household', 'n' => 'Exhausted ballots', 'o' => 'not_ready']);"));
         $this->assertSame(['failed'], $tool->named("<?php \$a = \\App\\Support\\Words::word(\$x[\$k] ?? 'failed');"));
+    }
+
+    /**
+     * Wave R: words outside the call that look like a code or a protocol answer: a phrase in lower
+     * case, a piece of a joined sentence. The list tests/Support/server_text_loose.php holds the
+     * number that stands in each method today. The number never grows: text for a person goes into __().
+     */
+    public function test_no_new_piece_of_english_stands_outside_the_call(): void
+    {
+        $tool = new ServerText;
+        $say = fn (string $body) => array_column($tool->loose('app/A.php', '<?php class A { const C = "no text yet"; function f($n, $x) { '.$body.' } }'), 'text');
+        $this->assertSame(['no backup yet'], $say("return \$n ? \$x : 'no backup yet';"));
+        $this->assertSame([' in ', ' on this screen'], $say("return \$n.(\$x ? ' in '.\$x : ' on this screen').'.';"));
+        $this->assertSame([' resident'], $say('return "a {$x} resident";'));
+        $this->assertSame(['worker', 'owner'], $say("return 'x: '.(\$n ? 'worker' : 'owner').'.';"));
+        foreach (["return __('no backup yet');", "return DB::table('users as u');", "return \$n->select('j.name as place');", "return \App\Support\Words::word('no backup yet');", "return 'not_ready';", "return \$x === 'on hold';", "return ['Cache-Control' => 'private, no-store'];"] as $body) {
+            $this->assertSame([], $say($body), $body);
+        }
+
+        $known = require base_path('tests/Support/server_text_loose.php');
+        $count = $where = [];
+        foreach (ServerText::files(base_path()) as $path => $file) {
+            foreach ($tool->loose($path, (string) file_get_contents($file)) as $f) {
+                $place = $path.'#'.$f['fn'];
+                $count[$place] = ($count[$place] ?? 0) + 1;
+                $where[$place][] = $path.':'.$f['line'].'  '.$f['text'];
+            }
+        }
+        $open = [];
+        foreach ($count as $place => $n) {
+            if ($n > ($known[$place] ?? 0)) {
+                $open[] = $place.' has '.$n.', the list says '.($known[$place] ?? 0).":\n  ".implode("\n  ", $where[$place]);
+            }
+        }
+        $this->assertGreaterThan(100, array_sum($count), 'The scan reads the server code.');
+        $this->assertSame([], $open, "Put text for a person through __(). A code or a protocol answer raises its number in tests/Support/server_text_loose.php:\n".implode("\n", $open));
     }
 
     /** Wave R: the folders of the other lanes keep the older rules until they join; each line names files that exist. */

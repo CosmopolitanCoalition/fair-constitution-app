@@ -24,12 +24,18 @@ class CodeWordsPinTest extends TestCase
     /** A line that makes words from a code with no call on the line. */
     private const LINE = '/str_replace\(\s*(?:\[\s*)?\'_\'\s*(?:,\s*\'[^\']*\'\s*\])?,\s*(?:\[\s*)?\' \'/';
 
-    /** A call on the same line: the words go to the reader through it. */
-    private const CALL = '/__\(|CodeWords::|StatusWords::|SettingLabels::|Words::/';
+    /**
+     * A call on the same line: the words go to the reader through it. A plain __() on the line is
+     * no proof: in __('... :value.', ['value' => str_replace('_', ' ', $code)]) the value stays English.
+     */
+    private const CALL = '/CodeWords::|StatusWords::|SettingLabels::/';
 
     /** The lines that stay: "path#a part of the line" => why. Text for a reader is not a reason. */
     private const ALLOWED = [
         'app/Support/CodeWords.php#$words = trim(' => 'The owner of the rule: the next lines pass the words to the call.',
+        'app/Support/StatusWords.php#return __(self::WORDS' => 'The owner of the words of a state: the whole answer goes into the call.',
+        'app/Support/SettingLabels.php#return __(self::NAMES' => 'The owner of the names of the settings: the whole answer goes into the call.',
+        'app/Services/ConstitutionalValidator.php#targetdomain' => 'A hardened file: boxes compare the mark of its exact text (ConstitutionalVersionService). The value is the code the person sent.',
         'app/Models/Election.php#default ' => 'The answer for a kind the list does not know. Every reader of kindLabel() passes the answer to the call.',
         'app/Services/Institutions/InstitutionOpenings.php#Institution opened' => 'The title of a public record. The record holds one language and the record translation serves it.',
         'app/Services/Institutions/InstitutionOpenings.php#str_replace(\'_\', \' \', $institution),' => 'The body of the same public record.',
@@ -83,6 +89,7 @@ class CodeWordsPinTest extends TestCase
             $this->assertDoesNotMatchRegularExpression(self::LINE, $line);
         }
         $this->assertMatchesRegularExpression(self::CALL, "'label' => \\App\\Support\\CodeWords::of(\$s),");
+        $this->assertDoesNotMatchRegularExpression(self::CALL, "__('This case is :value.', ['value' => str_replace('_', ' ', \$case->status)])", 'A value inside a translated sentence is still English.');
     }
 
     public function test_the_words_of_each_known_code_have_an_english_entry(): void

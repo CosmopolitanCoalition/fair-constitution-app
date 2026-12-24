@@ -312,11 +312,13 @@ class HandleInertiaRequests extends Middleware
                     'id' => (string) $power->id,
                     'label' => $power->label,
                     'cause' => $power->cause,
-                    'jurisdiction_name' => $power->areaJurisdiction?->name ?? 'this jurisdiction',
+                    'jurisdiction_name' => $power->areaJurisdiction?->name ?? __('this jurisdiction'),
                     'day' => min($maxDays, max(1, (int) $starts->diffInDays(CarbonImmutable::now()) + 1)),
                     'max_days' => $maxDays,
                     'expires_at' => $expires->toIso8601String(),
-                    'declared_by_legislature' => ($power->legislature?->jurisdiction?->name ?? 'declaring').' legislature',
+                    'declared_by_legislature' => $power->legislature?->jurisdiction?->name !== null
+                        ? __(':name legislature', ['name' => $power->legislature->jurisdiction->name])
+                        : __('declaring legislature'),
                     'under_review' => $power->status === EmergencyPower::STATUS_UNDER_REVIEW,
                     'href' => "/legislatures/{$power->legislature_id}/emergency-powers",
                 ];

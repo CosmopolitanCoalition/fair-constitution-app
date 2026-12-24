@@ -403,7 +403,7 @@ class ChallengeController extends Controller
                 : __('Constitutional challenge'),
             'law' => $law !== null ? [
                 'id' => (string) $law->id,
-                'name' => $law->title !== null ? "Act {$law->act_number}: {$law->title}" : "Act {$law->act_number}",
+                'name' => $law->title !== null ? __('Act :act_number: :title', ['act_number' => $law->act_number, 'title' => $law->title]) : __('Act :act_number', ['act_number' => $law->act_number]),
                 'href' => $this->lawHref($law),
             ] : null,
             'filed_by_label' => $this->filerLabel($challenge),
@@ -448,7 +448,7 @@ class ChallengeController extends Controller
             'veto_window_days' => (int) $remedy->veto_window_days,
             'veto_closes_on' => $remedy->veto_closes_at?->toDateString(),
             'veto_clk' => 'CLK-11',
-            'tz' => 'dates shown in your timezone · stored as UTC',
+            'tz' => __('dates shown in your timezone · stored as UTC'),
         ];
     }
 
@@ -655,8 +655,8 @@ class ChallengeController extends Controller
             : null;
 
         return $jurisdiction !== null
-            ? "a {$jurisdiction} resident"
-            : 'an inhabitant of the jurisdiction';
+            ? __('a :jurisdiction resident', ['jurisdiction' => $jurisdiction])
+            : __('an inhabitant of the jurisdiction');
     }
 
     /** Path A — the amendment bill tagged to this challenge (WF-LEG-06). */

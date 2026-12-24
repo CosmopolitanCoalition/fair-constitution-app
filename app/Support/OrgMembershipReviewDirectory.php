@@ -63,7 +63,7 @@ final class OrgMembershipReviewDirectory
                 'id'         => (string) $m->id,
                 'user'       => [
                     'id'   => (string) $m->user_id,
-                    'name' => $names[(string) $m->user_id] ?? 'Resident',
+                    'name' => $names[(string) $m->user_id] ?? __('Resident'),
                 ] + ($context[(string) $m->user_id] ?? ['profile_href' => null, 'public_handle' => null]),
                 'kind'       => (string) $m->kind,
                 'applied_at' => $m->applied_at?->toIso8601String(),

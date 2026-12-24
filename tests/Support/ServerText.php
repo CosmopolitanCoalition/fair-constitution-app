@@ -81,7 +81,8 @@ final class ServerText
         '#^app/(Domain/Forms/Handlers/MotionEvidenceRuling\.php\#BODY|Services/Monitoring/MonitorTasks\.php\#LIST_NAME|Services/Setup/Steps/S7_5\.php\#NAME|Services/Mesh/Probes/SharedItemsProbe\.php\#TITLE|Services/Organizations/CoalitionSeedService\.php\#COALITION_NAME|Http/Controllers/Personal/Api/ConversationsApiController\.php\#store)$#' => 'A name or a mark stored on a row. The class finds its row by this text in a query, so the text is the same for every reader and every run.',
         '#^app/(Http/Controllers/NodeMail/NodeMailInboundController\.php\#check|Http/Controllers/Oidc/OidcAuthorizationController\.php\#authorize|Services/Organizations/Discord/HttpDiscordRoleApi\.php\#REASON|Domain/Forms/NoopBallotBoxDelegate\.php\#commit)$#' => 'An answer in the protocol of another program (a mail server, a sign-in client, the Discord log) or a note of the code. No reader of a page sees it.',
         '#^app/(Services/Auth/SessionRegistry\.php\#device|Services/Payments/Providers/\w+\.php\#name|Services/Watches/WatchWords\.php\#sayUnit)$#' => 'Names of products and units (Firefox, Windows, Stripe, Mbps). They are the same in every language.',
-        '#^app/Services/Legislature/MinutesDraftBuilder\.php\#(render|ADDENDUM_HEADING)$#' => 'The draft of the minutes of a session. The minutes are a public record in one language, and the record translation serves them in the language of the reader.',
+        '#^app/Services/Legislature/MinutesDraftBuilder\.php\#(render|ADDENDUM_HEADING|build|memberNames|attendance)$#' => 'The draft of the minutes of a session. The minutes are a public record in one language, and the record translation serves them in the language of the reader.',
+        '#^app/(Services/Folders/ShareConfig\.php\#(generate|plain)|Services/I18n/LanguagePackageCatalog\.php\#(import|registryRow)|Services/Sites/SiteSearch\.php\#head)$#' => 'The name of a folder on the home network, the code of a script (Latn), or a type of schema.org for a search engine. One name for every reader.',
         '#^config/cga/media\.php#' => 'The titles and file names of the recorded videos. A video has its title in its own language file.',
         '#^app/Services/Assistant/AssistantService\.php\#(viaModel|instructions|summarize|remembered|rightNow|guide|toolSchemas)$#' => 'Text for the language model.',
         '#^app/Services/Assistant/(SetupGuide\.php\#promptLines|ThisItem\.php\#line|Memories\.php\#promptBlock|Publish/PostDraftWriter\.php\#instructions|Brain/(AgentQuestionBrain|CodingAgentBrain)\.php\#(prompt|SPOKEN)|Brain/BrainSwitch\.php\#since|ReadContent\.php\#RULE)$#' => 'Text for the language model.',
@@ -290,6 +291,10 @@ final class ServerText
         [\App\Services\Backup\BackupAlerts::class, 'KIND_WORDS'],
         [\App\Services\Backup\BackupAlerts::class, 'KIND_BARE'],
         [\App\Services\Backup\BackupAlerts::class, 'ACTION_WORDS'],
+        [\App\Services\Sites\Import\HtmlToBlocks::class, 'UNMAPPED'],
+        [\App\Services\Sites\Import\LifterLmsImport::class, 'COURSE_EXTRAS'],
+        [\App\Services\Dav\ICalendar::class, 'NO_TITLE'],
+        [\App\Services\Dav\VCard::class, 'NO_NAME'],
     ];
 
     /**
@@ -440,6 +445,70 @@ final class ServerText
         }
 
         return array_values(array_unique($out));
+    }
+
+    /**
+     * Wave R: English words outside the call that the rules above do not take for a text: a phrase
+     * in lower case ('no backup yet'), a piece of a joined sentence (' in '), or one word chosen by
+     * a condition inside a joined sentence. A code, a protocol answer or a note of the audit chain
+     * looks the same, so these finds are counted per method against
+     * tests/Support/server_text_loose.php and never moved by the command.
+     *
+     * @return list<array{line: int, fn: string, text: string}>
+     */
+    public function loose(string $path, string $code): array
+    {
+        if (! str_starts_with($path, 'app/') || self::waits($path)) {
+            return [];
+        }
+        $this->code = $code;
+        $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
+        $tree = (new NodeTraverser(new ParentConnectingVisitor))->traverse($tree);
+        $this->carried = $this->carriers($tree);
+        $out = [];
+        foreach ((new NodeFinder)->find($tree, fn (Node $n) => $n instanceof Scalar\String_ || $n instanceof Node\InterpolatedStringPart) as $piece) {
+            $t = $piece->value;
+            $parent = $piece->getAttribute('parent');
+            $chosen = false;
+            if ($parent instanceof Expr\Ternary && preg_match('/^[A-Za-z][a-z]+$/', $t)) {
+                for ($p = $parent; $p instanceof Expr\Ternary; $p = $p->getAttribute('parent'));
+                $chosen = $p instanceof BinaryOp\Concat;
+            }
+            if (! $chosen && ! preg_match('/[A-Za-z]{2,}[,:]? [a-z(:]{2,}|^ [a-z]{2,}|[a-z]{2,} $/', $t)) {
+                continue;
+            }
+            // SQL, markup, a header, a command line.
+            if (preg_match('/\b(SELECT|INSERT|UPDATE|DELETE|WHERE|JOIN|FROM|AND|OR|AS|IS NULL|IN|ON|ASC|DESC|NULL|DISTINCT|WHEN)\b|::|<\/?[a-z\/]|\$|=|\b(desc|asc)$|[{};|]|^\S* ?as \w+$|no-store|^(docker compose|php artisan|box_admin\.py)|https?:\/\//', $t)) {
+                continue;
+            }
+            $node = $piece instanceof Node\InterpolatedStringPart ? $parent : $piece;
+            $fn = $this->ownerOf($piece);
+            if ($this->isStatic($piece) || $this->silent($node) || $this->inCall($piece) || self::allowed($path, $fn)) {
+                continue;
+            }
+            $out[] = ['line' => $piece->getStartLine(), 'fn' => $fn, 'text' => $t];
+        }
+
+        return $out;
+    }
+
+    /** Is the node the text of a call, or the message of a fault in the code? */
+    private function inCall(Node $node): bool
+    {
+        for ($child = $node; ($p = $child->getAttribute('parent')) !== null && ! $p instanceof Node\Stmt; $child = $p) {
+            if ($p instanceof Expr\New_ && $p->class instanceof Node\Name && str_ends_with($p->class->getLast(), 'LogicException')) {
+                return true;
+            }
+            if (! $p instanceof Node\Arg) {
+                continue;
+            }
+            $call = $p->getAttribute('parent');
+            if (($call->args[0] ?? null) === $p && ($this->isWords($call) || ($call instanceof Expr\FuncCall && $call->name instanceof Node\Name && in_array($call->name->getLast(), ['__', 'trans_choice'], true)))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param ?list<string> $keys @return list<string> the texts of a written list, under the keys when keys are given */
@@ -880,6 +949,10 @@ final class ServerText
         }
         $p = $node->getAttribute('parent');
         if ($p instanceof Node\MatchArm || $p instanceof Node\Stmt\Return_) {
+            return true;
+        }
+        // The name shown when a record has none: $row->name ?? 'Member', $name !== '' ? $name : 'Organization'.
+        if (($p instanceof BinaryOp\Coalesce && $p->right === $node) || ($p instanceof Expr\Ternary && $p->cond !== $node)) {
             return true;
         }
         if (! $p instanceof Node\ArrayItem || $p->value !== $node || ! $p->key instanceof Scalar\String_) {

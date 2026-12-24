@@ -474,6 +474,6 @@ class DataExport
             }
         }
 
-        return $bytes.' bytes';
+        return trans_choice('{1} :count byte|[0,*] :count bytes', $bytes, ['count' => $bytes]);
     }
 }

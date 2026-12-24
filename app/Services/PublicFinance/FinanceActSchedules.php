@@ -246,12 +246,12 @@ class FinanceActSchedules
     private function revenueText(array $s): array
     {
         $measure = $s['amount'] !== null
-            ? sprintf('a fixed amount of %s', $s['amount'])
-            : __(':value percent of the declared :value_2', ['value' => (rtrim(rtrim(bcmul($s['rate'], '100', 6), '0'), '.') ?: '0'), 'value_2' => str_replace('_', ' ', $s['base'])]);
+            ? __('a fixed amount of :amount', ['amount' => $s['amount']])
+            : __(':value percent of the declared :value_2', ['value' => (rtrim(rtrim(bcmul($s['rate'], '100', 6), '0'), '.') ?: '0'), 'value_2' => \App\Support\CodeWords::of($s['base'])]);
 
         return [
             __('Revenue act: :name', ['name' => $s['name']]),
-            __('This act creates the revenue stream ":name" with one levy. The levy is :measure. It is owed by :payer_kind of this jurisdiction, once each :period_kind, from :starts_on. A return is filed for each period. Filing or paying is never a condition of voting or candidacy, and the levy never attaches to the exercise of a civic right.', ['name' => $s['name'], 'measure' => $measure, 'payer_kind' => $s['payer_kind'], 'period_kind' => $s['period_kind'], 'starts_on' => $s['starts_on']]),
+            __('This act creates the revenue stream ":name" with one levy. The levy is :measure. It is owed by :payer_kind of this jurisdiction, once each :period_kind, from :starts_on. A return is filed for each period. Filing or paying is never a condition of voting or candidacy, and the levy never attaches to the exercise of a civic right.', ['name' => $s['name'], 'measure' => $measure, 'payer_kind' => \App\Support\CodeWords::of($s['payer_kind']), 'period_kind' => \App\Support\CodeWords::of($s['period_kind']), 'starts_on' => $s['starts_on']]),
         ];
     }
 
@@ -275,7 +275,7 @@ class FinanceActSchedules
             'id'              => $streamId,
             'jurisdiction_id' => (string) $row->jurisdiction_id,
             'currency_id'     => (string) $row->currency_id,
-            'name'            => (string) ($s['name'] ?? 'Revenue'),
+            'name'            => (string) ($s['name'] ?? __('Revenue')),
             'kind'            => 'levy',
             'status'          => 'active',
             'enacting_act_id' => (string) $law->id,

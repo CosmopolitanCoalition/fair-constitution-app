@@ -104,7 +104,7 @@ class AssistantLab
                 continue;
             }
             $n++;
-            $out[] = '--- '.$n.'. '.($note['kind'] === 'fault' ? 'Fault' : 'Idea').' | status: '.$note['status'].' | '.$note['at'].' ---';
+            $out[] = '--- '.$n.'. '.($note['kind'] === 'fault' ? __('Fault') : __('Idea')).' | '.__('status: :status', ['status' => $note['status']]).' | '.$note['at'].' ---';
             $out[] = (string) $note['body'];
             if ($note['turn_id']) {
                 $out[] = __('Turn id: :turn_id', ['turn_id' => $note['turn_id']]);

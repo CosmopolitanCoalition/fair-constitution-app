@@ -400,7 +400,7 @@ class OrgAccounts
             $change['uses'] = json_encode(self::cleanUses($uses));
         }
         DB::table('org_accounts')->where('id', $row->id)->update($change);
-        $this->note((string) $row->credential_id, $by, 'settings', 'ok', $uses !== null ? 'Uses: '.(implode(', ', self::cleanUses($uses)) ?: 'none') : null);
+        $this->note((string) $row->credential_id, $by, 'settings', 'ok', $uses !== null ? __('Uses: :uses', ['uses' => implode(', ', self::cleanUses($uses)) ?: __('none')]) : null);
 
         return ['ok' => true];
     }

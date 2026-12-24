@@ -232,7 +232,7 @@ class SiteToolkits
             $out = ['ok' => false, 'tracking' => null, 'message' => __('The print service did not answer.')];
         }
         if (! ($out['ok'] ?? false)) {
-            throw new SiteRefused(__('The print service did not take the order: :message', ['message' => (string) ($out['message'] ?? 'no answer.')]));
+            throw new SiteRefused(__('The print service did not take the order: :message', ['message' => (string) ($out['message'] ?? __('no answer.'))]));
         }
         $this->setState($site, $userId, (string) $r->id, 'sent', (string) ($out['tracking'] ?? ''));
 

@@ -74,12 +74,12 @@ class SessionArchive
             'session' => $session->only(['id', 'session_no', 'status', 'scheduled_for', 'opened_at', 'adjourned_at',
                 'serving_at_open', 'quorum_required', 'quorum_met', 'serving_by_kind', 'quorum_required_by_kind', 'agenda']),
             'attendance' => $this->page($attendance, fn ($row) => [
-                'id' => (string) $row->id, 'name' => $row->member?->user?->display_name ?: 'Member',
+                'id' => (string) $row->id, 'name' => $row->member?->user?->display_name ?: __('Member'),
                 'seat' => $row->member?->seat_no, 'status' => $row->status,
             ]),
             'motions' => $this->page($motions, fn ($motion) => [
                 'id' => (string) $motion->id, 'text' => $motion->text, 'kind' => $motion->kind, 'status' => $motion->status,
-                'name' => $motion->movedBy?->user?->display_name ?: 'Member', 'bill_id' => $motion->bill_id,
+                'name' => $motion->movedBy?->user?->display_name ?: __('Member'), 'bill_id' => $motion->bill_id,
                 'vote' => $motion->vote ? $this->votes->tallyProps($motion->vote) : null,
                 'castsHref' => $motion->vote_id ? $this->href($legislatureId, $session->id, ['motion' => $motion->id]).'#casts' : null,
             ]),
@@ -90,7 +90,7 @@ class SessionArchive
             ]),
             'selectedMotion' => $selectedMotion,
             'casts' => $casts ? $this->page($casts, fn ($cast) => [
-                'id' => (string) $cast->id, 'name' => $cast->member?->user?->display_name ?: 'Member',
+                'id' => (string) $cast->id, 'name' => $cast->member?->user?->display_name ?: __('Member'),
                 'value' => $cast->value ?? __('Ranking filed'), 'explanation' => $cast->explanation,
                 'isTiebreak' => (bool) $cast->is_tiebreak,
             ]) : null,

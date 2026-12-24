@@ -75,7 +75,7 @@ class FailedJobs extends AdminAction
         foreach ($rows as $row) {
             $name = (string) (json_decode((string) $row->payload, true)['displayName'] ?? 'job');
             $error = mb_substr((string) strtok((string) $row->exception, "\n"), 0, 200);
-            $lines[] = $row->uuid.' | '.$name.' | queue '.$row->queue.' | failed '.$row->failed_at."\n  ".$error;
+            $lines[] = $row->uuid.' | '.$name.' | '.__('queue :queue', ['queue' => $row->queue]).' | '.__('failed :at', ['at' => $row->failed_at])."\n  ".$error;
         }
 
         return implode("\n", $lines);

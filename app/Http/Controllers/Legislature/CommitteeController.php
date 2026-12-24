@@ -337,7 +337,7 @@ class CommitteeController extends Controller
                 'split_basis' => $this->splitBasis($committee),
                 'legislature' => [
                     'id'   => (string) $legislature->id,
-                    'name' => ($legislature->jurisdiction?->name ?? '') . ' legislature',
+                    'name' => trim(__(':name legislature', ['name' => $legislature->jurisdiction?->name ?? ''])),
                     'href' => "/legislatures/{$legislature->id}/committees",
                 ],
                 'chair'     => $this->chairCard($committee->chair, $seats),

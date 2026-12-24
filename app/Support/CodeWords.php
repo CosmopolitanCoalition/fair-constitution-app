@@ -41,7 +41,20 @@ final class CodeWords
             'structure of an organization' => \App\Models\Organization::STRUCTURES,
             'kind of a public record' => \App\Models\PublicRecord::KINDS,
             'subject of a public record' => ['bill', 'bills', 'petition', 'petitions', 'election', 'elections', 'emergency_power', 'referendum_question'],
+            'kind of a court case+' => self::constants(\App\Models\CourtCase::class, 'KIND_'),
+            'state of a court case' => self::constants(\App\Models\CourtCase::class, 'STATUS_'),
+            'base of a levy' => \App\Services\PublicFinance\FinanceActSchedules::BASES,
+            'who owes a levy' => \App\Services\PublicFinance\FinanceActSchedules::PAYERS,
+            'period of a levy' => \App\Services\PublicFinance\FinanceActSchedules::PERIODS,
             'money setting+' => \App\Services\ConstitutionalValidator::MONETARY_KEYS,
         ];
+    }
+
+    /** @return list<string> the values of the constants of a class whose names start so */
+    private static function constants(string $class, string $start): array
+    {
+        $all = (new \ReflectionClass($class))->getConstants();
+
+        return array_values(array_unique(array_filter($all, fn ($v, $k) => is_string($v) && str_starts_with($k, $start), ARRAY_FILTER_USE_BOTH)));
     }
 }
