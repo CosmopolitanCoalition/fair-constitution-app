@@ -123,8 +123,8 @@ class SharedLedgerReconcile
         }
         $answer = $this->ledger->remotePage($peer, $query);
         if ($answer === null || $answer[0] !== 200 || ($answer[1]['state'] ?? null) !== 'ok' || ! is_array($answer[1]['rows'] ?? null)) {
-            $state = $answer === null ? 'not reached' : 'answer '.$answer[0].' '.(is_string($answer[1]['state'] ?? null) ? $answer[1]['state'] : '');
-            DB::table(self::TABLE)->where('id', $run->id)->update(['status' => 'failed', 'failure' => mb_substr('The other node: '.$state, 0, 190), 'updated_at' => now()]);
+            $state = $answer === null ? __('not reached') : __('answer :code', ['code' => $answer[0]]).' '.(is_string($answer[1]['state'] ?? null) ? $answer[1]['state'] : '');
+            DB::table(self::TABLE)->where('id', $run->id)->update(['status' => 'failed', 'failure' => mb_substr(__('The other node: :state', ['state' => $state]), 0, 190), 'updated_at' => now()]);
 
             return;
         }

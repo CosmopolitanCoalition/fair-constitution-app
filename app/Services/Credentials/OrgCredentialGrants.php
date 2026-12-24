@@ -225,7 +225,7 @@ class OrgCredentialGrants
     {
         $agent = (string) DB::table('organizations')->where('id', $organizationId)->value('agent_user_id');
 
-        return $agent === (string) $by->getKey() ? 'by the agent' : 'by a staff member with the credentials task';
+        return $agent === (string) $by->getKey() ? __('by the agent') : __('by a staff member with the credentials task');
     }
 
     /** @return list<string> */

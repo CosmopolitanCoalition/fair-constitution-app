@@ -156,7 +156,7 @@ class CandidacyPanel
     public static function displayName(?User $user): string
     {
         if ($user === null) {
-            return 'Candidate';
+            return __('Candidate');
         }
 
         if (! empty($user->display_name)) {

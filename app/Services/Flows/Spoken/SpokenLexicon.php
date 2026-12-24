@@ -2,6 +2,9 @@
 
 namespace App\Services\Flows\Spoken;
 
+use App\Services\Assistant\Voice\VoiceFailures;
+use Illuminate\Support\Carbon;
+
 /**
  * Lane F29-W4: the spoken words of a guided flow in one language. ONE SOURCE: the keys
  * spoken_words_<kind> of the catalogue c_flow (resources/js/i18n/locales/<locale>/c_flow.json).
@@ -104,7 +107,11 @@ final class SpokenLexicon
 
     private string $tail = '';
 
-    /** @var array<string, string> the sentences the loop says by itself in a flow */
+    /** The sentences the voice loop says outside a flow: the keys spoken_loop_* of the catalogue, and ENGLISH in lines.py. */
+    public const LOOP = ['miss', 'time', 'date', 'dictate_start', 'dictate_empty', 'dictate_message', 'dictate_notes', 'dictate_failed', 
+        'learn_no_model', 'learn_no_node', 'learn_press', 'learn_say', 'learn_unheard', 'learn_failed', 'learn_done', 'phrase_1', 'phrase_2', 'phrase_3'];
+
+    /** @var array<string, string> the sentences the loop says by itself */
     private array $say = [];
 
     private function __construct(public readonly string $locale, SpokenWords $words)
@@ -181,6 +188,13 @@ final class SpokenLexicon
         $this->tail = $tail === [] ? '' : ' (?:'.implode('|', $tail).')$';
         foreach (['reprompt' => 'spoken_still_there', 'parked' => 'spoken_parked', 'act_yes_or_no' => 'spoken_act_yes_or_no'] as $name => $key) {
             $this->say[$name] = (string) ($words->raw($this->locale, $key) ?? $words->raw('en', $key) ?? '');
+        }
+        // The sentences the voice loop says by itself outside a flow (lines.py and failures.py hold the English in case the node is not reached).
+        foreach (self::LOOP as $name) {
+            $this->say[$name] = (string) ($words->raw($this->locale, 'spoken_loop_'.$name) ?? $words->raw('en', 'spoken_loop_'.$name) ?? '');
+        }
+        foreach (array_keys(VoiceFailures::SENTENCES) as $code) {
+            $this->say['fault_'.$code] = VoiceFailures::sentence($code, $this->locale);
         }
     }
 
@@ -364,7 +378,7 @@ final class SpokenLexicon
             'yes' => $this->re['yes'], 'no' => $this->re['no'], 'act_yes' => $this->re['act_yes'], 'noise' => $this->re['noise'],
             'number' => '^(?:'.implode('|', array_merge($numbers, ['\d{1,3}'])).')$',
             'lead' => $this->lead, 'tail' => $this->tail,
-        ] + $this->intents() + ['say' => $this->say] + [
+        ] + $this->intents() + ['say' => $this->say, 'clock' => $this->clock()] + [
             // Lane V1 (W-0993): the free sentences of a civic act, each with the guide it opens for real.
             'acts' => array_map(fn ($flow) => [$this->acts[$flow], $flow], array_values(self::ACTS)),
             // Lane V1 (W-0973, W-0962): the words for the page in front, and the words of a ballot.
@@ -372,7 +386,26 @@ final class SpokenLexicon
         ];
     }
 
-    /** A sentence the loop says by itself in a flow: reprompt, parked, act_yes_or_no. */
+    /**
+     * How the language says a time and a day: the names of the days (Monday first) and of the
+     * months, 12 or 24 hours, and the words for the two halves of the day.
+     *
+     * @return array{hours: int, am: string, pm: string, days: list<string>, months: list<string>}
+     */
+    private function clock(): array
+    {
+        $at = Carbon::parse('2024-01-01 09:00:00', 'UTC')->locale($this->locale);   // a Monday
+        $half = fn (int $hour) => $this->locale === 'en' ? ($hour < 12 ? 'A M' : 'P M') : $at->copy()->setTime($hour, 0)->isoFormat('A');
+
+        return [
+            'hours' => str_contains((string) ($at->getIsoFormats()['LT'] ?? 'H:mm'), 'h') ? 12 : 24,
+            'am' => $half(9), 'pm' => $half(21),
+            'days' => array_map(fn (int $n) => $at->copy()->addDays($n)->translatedFormat('l'), range(0, 6)),
+            'months' => array_map(fn (int $n) => $at->copy()->addMonths($n)->translatedFormat('F'), range(0, 11)),
+        ];
+    }
+
+    /** A sentence the loop says by itself: in a flow (reprompt, parked, act_yes_or_no), a name of LOOP, or fault_ and a failure code. */
     public function sentence(string $name): string
     {
         return $this->say[$name] ?? '';

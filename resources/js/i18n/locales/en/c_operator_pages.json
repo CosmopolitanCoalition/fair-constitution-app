@@ -463,6 +463,9 @@
   "mesh.relation_host": "the box we joined under",
   "mesh.relation_mirror": "holds no place’s home copy here, still a full peer for reads and forwarded writes",
   "mesh.relation_sovereign": "a peer with its own home copies, we sync both ways",
+  "mesh.relation_word_sovereign": "sovereign",
+  "mesh.relation_word_host": "host",
+  "mesh.relation_word_mirror": "mirror",
   "mesh.roles_link": "Roles & channels",
   "mesh.signed_in_as": "Signed in as {operator}.",
   "mesh.signin_body": "Peers, transports and the sync ledger are shown only to a signed-in operator of this box. Citizens play the game; operators keep the box on the mesh.",
@@ -873,5 +876,11 @@
   "versioning.stat_const_version": "constitutional version",
   "versioning.stat_schema_version": "schema version",
   "versioning.status_unknown": "unknown",
-  "versioning.three_kinds": "Three kinds of version move independently. Only the constitutional one touches the hardened surface: it alone passes the filter and the meters below; app releases and schema bumps move mechanically."
+  "versioning.three_kinds": "Three kinds of version move independently. Only the constitutional one touches the hardened surface: it alone passes the filter and the meters below; app releases and schema bumps move mechanically.",
+  "host_proposals.constitutional_bump": "constitution bump | constitution bumps",
+  "host_proposals.schema_bump": "schema bump | schema bumps",
+  "host_proposals.app_release": "app release | app releases",
+  "host_proposals.role_grant": "role grant | role grants",
+  "sim_console.over_bound_n": "Over the Type B bound: {n} chamber | Over the Type B bound: {n} chambers",
+  "sim_console.seat_gap_n": "Seats that cannot be filled: {n} chamber | Seats that cannot be filled: {n} chambers"
 }

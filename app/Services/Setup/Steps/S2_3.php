@@ -47,7 +47,7 @@ class S2_3 extends BaseStepPage
     {
         return [
             'part' => $this->part(),
-            'invitations' => [['household_id' => '00000000-0000-4000-8000-000000000011', 'name' => 'Rivera home', 'by' => SampleAnswers::household()[1]['name']]],
+            'invitations' => [['household_id' => '00000000-0000-4000-8000-000000000011', 'name' => __('Rivera home'), 'by' => SampleAnswers::household()[1]['name']]],
             'request' => null,
             'joined' => [],
         ];

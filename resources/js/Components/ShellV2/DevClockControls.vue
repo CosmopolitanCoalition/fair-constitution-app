@@ -63,9 +63,9 @@ async function postCoordinator(body) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
         });
-        if (r.status === 404) throw new Error('route not available in this build');
+        if (r.status === 404) throw new Error(t('c_shell_components.dev_clock_controls.err_no_route', 'route not available in this build'));
         const data = await r.json();
-        if (!r.ok) throw new Error(data?.error || `could not set coordinator (${r.status})`);
+        if (!r.ok) throw new Error(data?.error || t('c_shell_components.dev_clock_controls.err_coordinator_status', { status: r.status }));
         refresh();
     } catch (e) {
         error.value = e?.message || t('c_shell_components.dev_clock_controls.err_coordinator', 'Could not update the mesh coordinator.');
@@ -85,7 +85,7 @@ async function probe() {
             hidden.value = true;
             return;
         }
-        if (!r.ok) throw new Error(`state read failed (${r.status})`);
+        if (!r.ok) throw new Error(t('c_shell_components.dev_clock_controls.err_state_status', { status: r.status }));
         local.value = await r.json();
     } catch {
         hidden.value = true;
@@ -125,9 +125,9 @@ async function postAdvance(apply) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(apply ? { days: Number(days.value), apply: true } : { days: Number(days.value) }),
         });
-        if (r.status === 404) throw new Error('route not available in this build');
+        if (r.status === 404) throw new Error(t('c_shell_components.dev_clock_controls.err_no_route', 'route not available in this build'));
         const data = await r.json();
-        if (!r.ok) throw new Error(data?.error || `advance failed (${r.status})`);
+        if (!r.ok) throw new Error(data?.error || t('c_shell_components.dev_clock_controls.err_advance_status', { status: r.status }));
 
         plan.value = data.plan;
         planDays.value = data.plan?.days ?? Number(days.value);
@@ -158,9 +158,9 @@ async function fireTimer(timer) {
     error.value = '';
     try {
         const r = await csrfFetch(`/dev/clock/fire/${timer.id}`, { method: 'POST' });
-        if (r.status === 404) throw new Error('route not available in this build');
+        if (r.status === 404) throw new Error(t('c_shell_components.dev_clock_controls.err_no_route', 'route not available in this build'));
         const data = await r.json();
-        if (!r.ok) throw new Error(data?.error || `fire failed (${r.status})`);
+        if (!r.ok) throw new Error(data?.error || t('c_shell_components.dev_clock_controls.err_fire_status', { status: r.status }));
         fireNote.value = data.fired
             ? t('c_shell_components.dev_clock_controls.fired', { clock: data.clock_id })
             : t('c_shell_components.dev_clock_controls.not_armed', { clock: data.clock_id });

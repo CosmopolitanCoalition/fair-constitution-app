@@ -1,3 +1,5 @@
+import { say } from '../../../lib/say.js';
+
 // Presentation only. Identity and office assignment remain server-owned.
 export const ROOM_LAYOUTS = {
     legislature: { title: 'Legislative chamber', zones: [['dais', 'Speaker’s dais'], ['floor', 'Speaking well'], ['members', 'Members’ rotunda'], ['gallery', 'Public gallery']] },
@@ -24,7 +26,9 @@ export function personLabel(person = {}) {
     if (chosen && chosen !== identity) return chosen;
     const local = identity.replace(/^@/, '').split(':')[0];
     if (local && !/^u[-_]?[a-f0-9]{6,}$/i.test(local)) return local.replace(/^u-/, '');
-    return local ? `Participant ${local.replace(/^u[-_]?/, '').slice(0, 6)}` : 'Unassigned seat';
+    return local
+        ? say('c_pagewords.room_participant', 'Participant {id}', { id: local.replace(/^u[-_]?/, '').slice(0, 6) })
+        : say('c_pagewords.room_unassigned_seat', 'Unassigned seat');
 }
 
 export function personInitials(person) {

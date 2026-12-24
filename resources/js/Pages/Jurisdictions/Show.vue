@@ -37,7 +37,7 @@
             </div>
 
             <!-- Left panel: metadata -->
-            <aside id="jurisdiction-details" class="jurisdiction-details bg-gray-900 border-r border-gray-800 flex flex-col overflow-y-auto"
+            <aside id="jurisdiction-details" class="jurisdiction-details bg-gray-900 border-e border-gray-800 flex flex-col overflow-y-auto"
                    :aria-label="t('c_jurisdictions.show.details_label', 'Jurisdiction details')">
 
                 <!-- Breadcrumb. Every entry — including the first (planet
@@ -86,14 +86,14 @@
                         <div class="flex flex-wrap items-baseline gap-4 mt-3">
                             <div>
                                 <span class="text-lg font-semibold tabular-nums" style="color: var(--wong-orange)">{{ formatPop(jurisdiction.population) }}</span>
-                                <span class="text-xs text-gray-300 ml-1">{{ t('c_jurisdictions.show.stat_population', 'population') }}</span>
-                                <span v-if="jurisdiction.population_year" class="text-[10px] text-gray-300 ml-1">
+                                <span class="text-xs text-gray-300 ms-1">{{ t('c_jurisdictions.show.stat_population', 'population') }}</span>
+                                <span v-if="jurisdiction.population_year" class="text-[10px] text-gray-300 ms-1">
                                     ({{ jurisdiction.population_year }})
                                 </span>
                             </div>
                             <div>
                                 <span class="text-lg font-semibold tabular-nums" style="color: var(--wong-skyblue)">{{ localeFmt.number(childCount) }}</span>
-                                <span class="text-xs text-gray-300 ml-1">{{ t('c_jurisdictions.show.stat_places_within', 'places within') }}</span>
+                                <span class="text-xs text-gray-300 ms-1">{{ t('c_jurisdictions.show.stat_places_within', 'places within') }}</span>
                             </div>
                         </div>
                     </div>
@@ -184,19 +184,19 @@
                         </div>
                         <div v-if="meta?.continent" class="text-xs">
                             <span class="text-gray-300">{{ t('c_jurisdictions.show.geo_continent', 'Continent:') }}</span>
-                            <span class="text-gray-200 ml-1">{{ meta.continent }}</span>
+                            <span class="text-gray-200 ms-1">{{ meta.continent }}</span>
                         </div>
                         <div v-if="meta?.unsdg_region" class="text-xs">
                             <span class="text-gray-300">{{ t('c_jurisdictions.show.geo_unsdg_region', 'UNSDG region:') }}</span>
-                            <span class="text-gray-200 ml-1">{{ meta.unsdg_region }}</span>
+                            <span class="text-gray-200 ms-1">{{ meta.unsdg_region }}</span>
                         </div>
                         <div v-if="meta?.unsdg_subregion" class="text-xs">
                             <span class="text-gray-300">{{ t('c_jurisdictions.show.geo_subregion', 'Subregion:') }}</span>
-                            <span class="text-gray-200 ml-1">{{ meta.unsdg_subregion }}</span>
+                            <span class="text-gray-200 ms-1">{{ meta.unsdg_subregion }}</span>
                         </div>
                         <div v-if="meta?.world_bank_income_group" class="text-xs">
                             <span class="text-gray-300">{{ t('c_jurisdictions.show.geo_income', 'Income group:') }}</span>
-                            <span class="text-gray-200 ml-1">{{ meta.world_bank_income_group }}</span>
+                            <span class="text-gray-200 ms-1">{{ meta.world_bank_income_group }}</span>
                         </div>
                         <!-- Official languages (only meaningful for non-planet rows;
                              Earth's seeded ['en'] gets hidden by the adm_level gate). -->

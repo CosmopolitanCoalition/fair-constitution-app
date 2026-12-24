@@ -77,7 +77,7 @@ class ChamberVotePresenter
             ->values()
             ->map(fn (ChamberVoteTally $tally) => [
                 'kind'        => $tally->lane,
-                'label'       => self::KIND_LABELS[$tally->lane] ?? $tally->lane,
+                'label'       => \App\Support\Words::of(self::KIND_LABELS[$tally->lane] ?? $tally->lane),
                 'serving'     => (int) $tally->serving,
                 'requiredYes' => (int) $tally->required_yes,
                 'yes'         => (int) $tally->yes,
@@ -221,7 +221,7 @@ class ChamberVotePresenter
             return \App\Models\BoardSeat::withTrashed()->whereIn('id', $memberIds)
                 ->with('holder:id,name,display_name')->get()
                 ->mapWithKeys(fn ($seat) => [(string) $seat->id =>
-                    $seat->holder?->display_name ?: ($seat->holder?->name ?? 'Board member')])->all();
+                    $seat->holder?->display_name ?: ($seat->holder?->name ?? __('Board member'))])->all();
         }
 
         return LegislatureMember::query()
@@ -234,7 +234,7 @@ class ChamberVotePresenter
 
     private function memberName(?LegislatureMember $member): string
     {
-        return $member?->user?->display_name ?: ($member?->user?->name ?? 'Unknown member');
+        return $member?->user?->display_name ?: ($member?->user?->name ?? __('Unknown member'));
     }
 
     /**

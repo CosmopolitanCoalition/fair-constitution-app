@@ -49,7 +49,7 @@ final class ChamberWorld
             return [];
         }
         $now = now();
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         $legislature = (string) Str::uuid();
         $names = array_values(array_filter((array) ($with['members'] ?? []), fn ($n) => is_string($n) && isset($cast[$n])));
         $seats = 1 + count($names);
@@ -82,15 +82,15 @@ final class ChamberWorld
 
         $absent = array_values(array_intersect((array) ($with['absent'] ?? []), $names));
         $sponsor = $members[$names[0] ?? 'holder'];
-        $vote = $this->floorVote($legislature, $place, $members, [], $sponsor, 1, (string) ($with['bill'] ?? 'Sample bill'));
-        $short = $this->floorVote($legislature, $place, $members, $absent, $sponsor, 2, (string) ($with['short_bill'] ?? 'Sample second bill'));
+        $vote = $this->floorVote($legislature, $place, $members, [], $sponsor, 1, (string) ($with['bill'] ?? __('Sample bill')));
+        $short = $this->floorVote($legislature, $place, $members, $absent, $sponsor, 2, (string) ($with['short_bill'] ?? __('Sample second bill')));
 
         $out = ['id' => $legislature, 'jurisdiction_id' => $place, 'vote_id' => $vote, 'short_vote_id' => $short,
             'serving' => $seats, 'member_id' => $members['holder']];
         $known = fn (string $key) => array_values(array_filter((array) ($with[$key] ?? []), fn ($n) => is_string($n) && isset($cast[$n])));
         if ($known('split_b') !== []) {
             // A place holds one legislature: the two-chamber sample has its own sample place.
-            $out['split_vote_id'] = $this->splitVote($holder, $cast, SampleOffices::place('Sample county'), $known('split_a'), $known('split_b'), (string) ($with['split_bill'] ?? 'Sample third bill'));
+            $out['split_vote_id'] = $this->splitVote($holder, $cast, SampleOffices::place(__('Sample county')), $known('split_a'), $known('split_b'), (string) ($with['split_bill'] ?? __('Sample third bill')));
         }
 
         return $out;
@@ -148,7 +148,7 @@ final class ChamberWorld
             'title' => $title, 'act_type' => Bill::TYPE_ORDINARY, 'scale' => json_encode([$place]), 'status' => Bill::STATUS_INTRODUCED,
             'current_version_no' => 1, 'introduced_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         DB::table('bill_versions')->insert(['id' => (string) Str::uuid(), 'bill_id' => $bill, 'version_no' => 1,
-            'law_text' => 'Sample text of a sample bill. It has no effect.', 'changed_by_member_id' => $sponsor,
+            'law_text' => __('Sample text of a sample bill. It has no effect.'), 'changed_by_member_id' => $sponsor,
             'change_kind' => 'introduction', 'created_at' => $now]);
 
         $vote = app(BillService::class)->moveToFloor(

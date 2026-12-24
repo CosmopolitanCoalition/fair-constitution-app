@@ -60,7 +60,7 @@ final class LegislatureWorlds
 
     private function session(User $holder, array $cast, array $names): array
     {
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         [$legislature, $members] = $this->chamber($place, $holder, $cast, $names, 'F-SPK-001');
         DB::table('legislatures')->where('id', $legislature)->update(['speaker_id' => $members['holder']]);
         DB::table('legislature_members')->where('id', $members['holder'])->update(['is_speaker' => true]);
@@ -80,7 +80,7 @@ final class LegislatureWorlds
             return [];
         }
         $now = now();
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         $speaker = $cast[$names[0]]['user'];
         $others = array_slice($names, 1);
         $all = $cast;
@@ -109,11 +109,11 @@ final class LegislatureWorlds
     private function committee(User $holder, array $cast, array $names, array $with): array
     {
         $now = now();
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         [$legislature, $members] = $this->chamber($place, $holder, $cast, $names, 'F-CHR-001');
         $committee = (string) Str::uuid();
         DB::table('committees')->insert(['id' => $committee, 'legislature_id' => $legislature,
-            'name' => (string) ($with['name'] ?? 'Sample committee'), 'purpose' => 'A sample committee of a practice run.',
+            'name' => (string) ($with['name'] ?? __('Sample committee')), 'purpose' => __('A sample committee of a practice run.'),
             'seats' => count($members), 'chair_member_id' => $members['holder'], 'status' => Committee::STATUS_SEATED,
             'created_at' => $now, 'updated_at' => $now]);
         foreach ($members as $memberId) {
@@ -128,11 +128,11 @@ final class LegislatureWorlds
         $bill = (string) Str::uuid();
         $sponsor = $members[$names[0] ?? 'holder'];
         DB::table('bills')->insert(['id' => $bill, 'legislature_id' => $legislature, 'jurisdiction_id' => $place, 'sponsor_member_id' => $sponsor,
-            'title' => (string) ($with['bill'] ?? 'Sample bill'), 'act_type' => Bill::TYPE_ORDINARY, 'scale' => json_encode([$place]),
+            'title' => (string) ($with['bill'] ?? __('Sample bill')), 'act_type' => Bill::TYPE_ORDINARY, 'scale' => json_encode([$place]),
             'status' => Bill::STATUS_IN_COMMITTEE, 'committee_id' => $committee, 'current_version_no' => 1, 'introduced_at' => $now,
             'created_at' => $now, 'updated_at' => $now]);
         DB::table('bill_versions')->insert(['id' => (string) Str::uuid(), 'bill_id' => $bill, 'version_no' => 1,
-            'law_text' => 'Sample text of a sample bill. It has no effect.', 'changed_by_member_id' => $sponsor,
+            'law_text' => __('Sample text of a sample bill. It has no effect.'), 'changed_by_member_id' => $sponsor,
             'change_kind' => 'introduction', 'created_at' => $now]);
         $vote = app(BillService::class)->openCommitteeVote(Bill::query()->findOrFail($bill), $committee,
             LegislatureMember::query()->findOrFail($members['holder']));
@@ -144,7 +144,7 @@ final class LegislatureWorlds
     private function petition(User $holder, array $cast, array $names, array $with): array
     {
         $now = now();
-        $place = SampleOffices::place('Sample town');
+        $place = SampleOffices::place(__('Sample town'));
         $residency = [];
         foreach (['holder' => $holder] + array_combine($names, array_map(fn ($n) => $cast[$n]['user'], $names)) as $key => $user) {
             $residency[$key] = (string) Str::uuid();
@@ -158,8 +158,8 @@ final class LegislatureWorlds
         $petition = (string) Str::uuid();
         $creator = $names[0] ?? null;
         DB::table('petitions')->insert(['id' => $petition, 'creator_user_id' => (string) ($creator !== null ? $cast[$creator]['user']->getKey() : $holder->getKey()),
-            'jurisdiction_id' => $place, 'title' => (string) ($with['title'] ?? 'Sample petition'),
-            'law_text' => 'Sample text of a sample petition. It has no effect.', 'act_type' => 'ordinary', 'scale' => json_encode([$place]),
+            'jurisdiction_id' => $place, 'title' => (string) ($with['title'] ?? __('Sample petition')),
+            'law_text' => __('Sample text of a sample petition. It has no effect.'), 'act_type' => 'ordinary', 'scale' => json_encode([$place]),
             'population_basis' => $population, 'threshold_pct' => $pct, 'threshold_count' => PetitionService::thresholdCount($population, $pct),
             'status' => Petition::STATUS_GATHERING, 'created_at' => $now, 'updated_at' => $now]);
         // Every member but the last has signed: the last one signs by script after the person.

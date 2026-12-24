@@ -31,7 +31,7 @@ class PersonProfileHistory
         return $this->page($request, $userId, 'publications', DB::table('public_records')->where('actor_user_id', $userId),
             ['seq'], ['seq', 'id', 'title', 'body', 'kind', 'published_at', 'audit_seq', 'supersedes_record_id'], fn ($row) => [
                 'id' => $row->id, 'seq' => (string) $row->seq, 'title' => $row->title, 'body' => $row->body,
-                'kind' => str_replace('_', ' ', $row->kind), 'date' => $row->published_at,
+                'kind' => \App\Support\CodeWords::of($row->kind), 'date' => $row->published_at,
                 'audit_href' => $row->audit_seq === null ? null : '/system/audit-chain?seq='.$row->audit_seq,
                 'corrects' => $row->supersedes_record_id,
             ]);

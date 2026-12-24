@@ -121,7 +121,7 @@ watch(() => [offered.value, usable.value, always.value], ([o, u, a]) => {
 .trb { margin-top: .25rem; font-size: .875rem; }
 .trb-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .trb-always { display: inline-flex; gap: .25rem; align-items: center; }
-.trb-out { margin-top: .25rem; padding-left: .5rem; border-left: 2px solid currentColor; }
+.trb-out { margin-top: .25rem; padding-inline-start: .5rem; border-inline-start: 2px solid currentColor; }
 .trb-mark { font-size: .8125rem; }
 .trb-error { color: var(--danger); }
 </style>

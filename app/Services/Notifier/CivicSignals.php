@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifier;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -51,8 +52,8 @@ class CivicSignals
             ->where('is_active', true)->where('voting_right_active', true), 'user_id');
         $ranked = $e->status === 'ranked_open';
 
-        return $this->raise('ballot', $people, __('A ballot is open'),
-            $ranked ? __('The ranked ballot of an election in your place is open. You can rank the finalists now.')
+        return $this->raise('ballot', $people, fn () => __('A ballot is open'),
+            fn () => $ranked ? __('The ranked ballot of an election in your place is open. You can rank the finalists now.')
                 : __('The open ballot of an election in your place is open. You can mark the candidates you approve now.'),
             'ballot:'.$e->id.':'.$e->status, '/elections/'.$e->id.($ranked ? '/ranked-ballot' : '/open-ballot'));
     }
@@ -65,15 +66,15 @@ class CivicSignals
             return null;
         }
         if ($v->body_type === 'committee') {
-            return $this->raise('vote', $this->committeeMembers((string) $v->body_id), __('A committee vote is called'),
-                __('A vote is open in a committee you sit on. Cast your vote before it closes.'), 'vote:'.$v->id, '/committees/'.$v->body_id);
+            return $this->raise('vote', $this->committeeMembers((string) $v->body_id), fn () => __('A committee vote is called'),
+                fn () => __('A vote is open in a committee you sit on. Cast your vote before it closes.'), 'vote:'.$v->id, '/committees/'.$v->body_id);
         }
         if ($v->body_type !== 'legislature' || $v->legislature_id === null) {
             return null;
         }
 
-        return $this->raise('vote', $this->legislatureMembers((string) $v->legislature_id), __('A chamber vote is called'),
-            __('A vote is open in your legislature. Cast your vote before it closes.'), 'vote:'.$v->id, '/legislatures/'.$v->legislature_id);
+        return $this->raise('vote', $this->legislatureMembers((string) $v->legislature_id), fn () => __('A chamber vote is called'),
+            fn () => __('A vote is open in your legislature. Cast your vote before it closes.'), 'vote:'.$v->id, '/legislatures/'.$v->legislature_id);
     }
 
     /** A committee meeting was called. */
@@ -84,8 +85,8 @@ class CivicSignals
             return null;
         }
 
-        return $this->raise('meeting', $this->committeeMembers((string) $m->committee_id), __('A committee meeting is called'),
-            __('A meeting of a committee you sit on is called for :when (UTC).', ['when' => substr((string) $m->scheduled_for, 0, 16)]),
+        return $this->raise('meeting', $this->committeeMembers((string) $m->committee_id), fn () => __('A committee meeting is called'),
+            fn () => __('A meeting of a committee you sit on is called for :when (UTC).', ['when' => substr((string) $m->scheduled_for, 0, 16)]),
             'meeting:'.$m->id, '/rooms/committee/'.$m->id);
     }
 
@@ -106,7 +107,7 @@ class CivicSignals
                 ->whereNull('deleted_at')->whereNotNull('user_id'), 'user_id')];
         }
 
-        return $this->raise('hearing', $people, __('A hearing is set'), __('A hearing is set in a case you take part in. The arguments are open.'),
+        return $this->raise('hearing', $people, fn () => __('A hearing is set'), fn () => __('A hearing is set in a case you take part in. The arguments are open.'),
             'hearing:'.$c->id, '/cases/'.$c->id);
     }
 
@@ -119,8 +120,8 @@ class CivicSignals
         }
         $people = $this->keyset(fn () => DB::table('jury_members')->where('jury_id', $j->id)->whereNull('deleted_at'), 'user_id');
 
-        return $this->raise('jury', $people, __('You are summoned for a jury'),
-            __('A court drew you for the jury pool of a case. Open the case to see your summons.'), 'jury:'.$j->id, '/cases/'.$j->case_id);
+        return $this->raise('jury', $people, fn () => __('You are summoned for a jury'),
+            fn () => __('A court drew you for the jury pool of a case. Open the case to see your summons.'), 'jury:'.$j->id, '/cases/'.$j->case_id);
     }
 
     /** A petition reached its signature threshold. */
@@ -133,8 +134,8 @@ class CivicSignals
         $people = [(string) $p->creator_user_id, ...$this->keyset(fn () => DB::table('petition_signatures')->where('petition_id', $p->id)
             ->whereNull('revoked_at'), 'user_id')];
 
-        return $this->raise('petition', $people, __('A petition reached its threshold'),
-            __('A petition you made or signed has enough signatures. The election board checks the signatures next.'),
+        return $this->raise('petition', $people, fn () => __('A petition reached its threshold'),
+            fn () => __('A petition you made or signed has enough signatures. The election board checks the signatures next.'),
             'petition:'.$p->id, '/civic/petitions/'.$p->id);
     }
 
@@ -192,8 +193,11 @@ class CivicSignals
         return array_slice($out, 0, $max);
     }
 
-    /** One P2 signal to the people. The person's own P2 channels; the rules of the notifier apply. */
-    private function raise(string $source, array $people, string $title, string $body, string $key, string $open): ?string
+    /**
+     * One P2 signal to the people. The person's own P2 channels; the rules of the notifier apply.
+     * Lane reader-language: the title and the body are functions, so each person reads them in their own language.
+     */
+    private function raise(string $source, array $people, Closure $title, Closure $body, string $key, string $open): ?string
     {
         $people = array_values(array_unique(array_filter($people)));
         if ($people === []) {

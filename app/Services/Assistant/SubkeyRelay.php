@@ -159,7 +159,7 @@ class SubkeyRelay
             DB::table('assistant_subkeys')->insert($limits + [
                 'id' => $subkeyId, 'credential_id' => $credential->id, 'grant_id' => $grantId, 'issuer_type' => $as, 'issuer_id' => $issuerId,
                 'issued_by' => $uid, 'receiver_id' => $server, 'receiver_server_id' => $server,
-                'receiver_label' => mb_substr(trim((string) ($link->peer_name ?: $peer->name ?: 'Another box')), 0, 160),
+                'receiver_label' => mb_substr(trim((string) ($link->peer_name ?: $peer->name ?: __('Another box'))), 0, 160),
                 'link_id' => (string) $link->id, 'consent_grant_id' => (string) $grant->id, 'peer_told' => null,
                 'label' => mb_substr(trim((string) $d['label']), 0, 80),
                 'endpoint' => mb_substr(trim((string) $d['endpoint']), 0, 255), 'model' => mb_substr(trim((string) $d['model']), 0, 120),
@@ -445,10 +445,10 @@ class SubkeyRelay
     private function issuerName(object $s): string
     {
         if ($s->issuer_type === 'household' && $s->issuer_id !== null && Schema::hasTable('households')) {
-            return (string) (DB::table('households')->where('id', $s->issuer_id)->value('name') ?? 'A household');
+            return (string) (DB::table('households')->where('id', $s->issuer_id)->value('name') ?? __('A household'));
         }
         if ($s->issuer_type === 'organization' && $s->issuer_id !== null && Schema::hasTable('organizations')) {
-            return (string) (DB::table('organizations')->where('id', $s->issuer_id)->value('name') ?? 'An organization');
+            return (string) (DB::table('organizations')->where('id', $s->issuer_id)->value('name') ?? __('An organization'));
         }
 
         return $this->links->thisNodeName();
@@ -500,7 +500,7 @@ class SubkeyRelay
         $fields = [
             'label' => self::text($body['label'] ?? null, 80) ?? __('Shared model'),
             'model' => self::text($body['model'] ?? null, 120) ?? 'model',
-            'issuer' => self::text($body['issuer'] ?? null, 160) ?? (self::text($peer->name, 160) ?? 'Another box'),
+            'issuer' => self::text($body['issuer'] ?? null, 160) ?? (self::text($peer->name, 160) ?? __('Another box')),
             'limits' => json_encode(self::cleanLimits($body['limits'] ?? null)),
             'expires_at' => self::time($body['expires_at'] ?? null),
             'updated_at' => now(),
@@ -691,7 +691,7 @@ class SubkeyRelay
                 }
                 $server = (string) DB::table('peer_links')->where('id', $l['link_id'])->value('peer_server_id');
                 if ($server !== '' && $this->computeGrant($l['link_id'], $server) !== null) {
-                    $out['links'][] = ['id' => $l['link_id'], 'node' => $l['node'] !== '' ? $l['node'] : 'Another box', 'kind' => $l['kind']];
+                    $out['links'][] = ['id' => $l['link_id'], 'node' => $l['node'] !== '' ? $l['node'] : __('Another box'), 'kind' => $l['kind']];
                 }
             }
         }
@@ -702,7 +702,7 @@ class SubkeyRelay
             $used = $p->used !== null ? json_decode((string) $p->used, true) : null;
             $out['received'][] = [
                 'id' => (string) $p->id, 'label' => (string) $p->label, 'model' => (string) $p->model, 'issuer' => (string) $p->issuer,
-                'node' => (string) ($names[(string) $p->peer_server_id] ?? 'Another box'),
+                'node' => (string) ($names[(string) $p->peer_server_id] ?? __('Another box')),
                 'state' => in_array($p->status, ['live', 'offered'], true) && ($p->expires_at === null || now()->lessThan($p->expires_at)) ? (string) $p->status : 'ended',
                 'limits' => self::cleanLimits($limits), 'used' => self::cleanUsed($used), 'expires_at' => $p->expires_at,
             ];

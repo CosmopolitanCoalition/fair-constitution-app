@@ -95,7 +95,7 @@ class WatchSources
             }
             $items = array_values(array_filter($items, fn ($i) => is_array($i) && in_array((string) ($i['value_type'] ?? '0'), ['0', '3'], true)
                 && ($host === null || str_contains(SpokenTasks::words((string) ($i['hosts'][0]['name'] ?? '')), $host))));
-            $pick = $this->pick($items, $subject, fn ($i) => (string) ($i['name'] ?? ''), fn ($i) => (string) ($i['name'] ?? '').(isset($i['hosts'][0]['name']) ? ' on '.$i['hosts'][0]['name'] : ''));
+            $pick = $this->pick($items, $subject, fn ($i) => (string) ($i['name'] ?? ''), fn ($i) => isset($i['hosts'][0]['name']) ? __(':name on :host', ['name' => (string) ($i['name'] ?? ''), 'host' => $i['hosts'][0]['name']]) : (string) ($i['name'] ?? ''));
             if (isset($pick['say'])) {
                 return $pick;
             }

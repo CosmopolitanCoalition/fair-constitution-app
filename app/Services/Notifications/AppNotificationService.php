@@ -6,6 +6,7 @@ use App\Jobs\Notifications\DeliverPushJob;
 use App\Models\ClockTimer;
 use App\Models\MatrixIdentity;
 use App\Models\MatrixRoom;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -301,6 +302,13 @@ class AppNotificationService
 
     /** Recheck membership, preferences and deadlines at delivery, including queued retries. */
     public function payload(object $delivery, object $device): ?array
+    {
+        // Lane reader-language: the words of a phone notice are in the language of the owner of the phone,
+        // not of the queue worker that sends it.
+        return ReaderLanguage::as((string) $device->user_id, fn () => $this->payloadIn($delivery, $device));
+    }
+
+    private function payloadIn(object $delivery, object $device): ?array
     {
         if (! DB::table('users')->where('id', $device->user_id)->whereNull('deleted_at')->exists()) {
             return null;

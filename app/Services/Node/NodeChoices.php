@@ -55,7 +55,7 @@ class NodeChoices
     public function put(string $userId, string $key, array $value): void
     {
         if (! in_array($key, self::KEYS, true)) {
-            throw new \InvalidArgumentException("Unknown choice key: {$key}");
+            throw new \InvalidArgumentException(__('Unknown choice key: :key', ['key' => $key]));
         }
         $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         if (strlen($json) > self::MAX_BYTES) {

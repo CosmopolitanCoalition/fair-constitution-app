@@ -67,7 +67,7 @@ function pct(withPop, count) {
             <!-- Population progress bar behind the numbers -->
             <div
                 v-if="pct(e.with_pop, e.count) != null"
-                class="absolute inset-y-0 left-0 bg-emerald-900/20 pointer-events-none"
+                class="absolute inset-y-0 start-0 bg-emerald-900/20 pointer-events-none"
                 :style="{ width: pct(e.with_pop, e.count) + '%' }"
             />
             <div class="relative">
@@ -99,7 +99,7 @@ function pct(withPop, count) {
         <div class="bg-gray-950 border border-blue-900/40 rounded p-2 relative overflow-hidden">
             <div
                 v-if="total > 0"
-                class="absolute inset-y-0 left-0 bg-emerald-900/20 pointer-events-none"
+                class="absolute inset-y-0 start-0 bg-emerald-900/20 pointer-events-none"
                 :style="{ width: pct(totalWithPop, total) + '%' }"
             />
             <div class="relative">

@@ -50,7 +50,7 @@ class CapabilityProber
         }
 
         [$ok, $detail] = match ($capability) {
-            'mesh.member', 'mirror' => [true, 'self-asserted — always hostable'],
+            'mesh.member', 'mirror' => [true, __('self-asserted — always hostable')],
             'etl'                   => $this->probeEtl(),
             'client.serve'          => $this->probeClientServe(),
             'broker.dns'            => $this->probeBrokerDns(),
@@ -58,7 +58,7 @@ class CapabilityProber
             'authority.grant'       => $this->probeAuthorityGrant($scopeJurisdictionId),
             'matrix.homeserver'     => $this->probeMatrixHomeserver(),
             'voice.sfu'             => $this->probeVoiceSfu(),
-            default                 => [false, 'no prober registered'],
+            default                 => [false, __('no prober registered')],
         };
 
         return [
@@ -88,8 +88,8 @@ class CapabilityProber
         $archive = (string) config('cga.etl_archive_path', '/archive');
 
         return is_dir($archive)
-            ? [true, "geodata archive mounted at {$archive}"]
-            : [false, "geodata archive bind-mount [{$archive}] is not present"];
+            ? [true, __('geodata archive mounted at :archive', ['archive' => $archive])]
+            : [false, __('geodata archive bind-mount [:archive] is not present', ['archive' => $archive])];
     }
 
     private function probeClientServe(): array
@@ -98,8 +98,8 @@ class CapabilityProber
         $manifest = public_path('build/manifest.json');
 
         return is_file($manifest)
-            ? [true, 'built client bundle present']
-            : [false, 'no built client bundle (run the asset build)'];
+            ? [true, __('built client bundle present')]
+            : [false, __('no built client bundle (run the asset build)')];
     }
 
     private function probeBrokerDns(): array
@@ -114,7 +114,7 @@ class CapabilityProber
 
         return $token !== ''
             ? [true, __('Cloudflare DNS token configured in env (the value never federates)')]
-            : [false, 'no Cloudflare credential — drop one in the broker console (or set services.cloudflare.dns_token)'];
+            : [false, __('no Cloudflare credential — drop one in the broker console (or set services.cloudflare.dns_token)')];
     }
 
     private function probeBrokerTls(): array
@@ -123,8 +123,8 @@ class CapabilityProber
         $found = $this->onPath('lego');
 
         return $found
-            ? [true, 'lego found on PATH']
-            : [false, 'lego is not on PATH (required for ACME DNS-01 issuance)'];
+            ? [true, __('lego found on PATH')]
+            : [false, __('lego is not on PATH (required for ACME DNS-01 issuance)')];
     }
 
     private function probeAuthorityGrant(?string $scopeJurisdictionId): array
@@ -132,10 +132,10 @@ class CapabilityProber
         // Minting grants requires a federation signing identity AND authority over the scope:
         // the box must be authoritative for the scope jurisdiction (authoritative_server_id NULL = us).
         if (! $this->identity->ensureIdentity()->public_key) {
-            return [false, 'no federation signing identity on this box'];
+            return [false, __('no federation signing identity on this box')];
         }
         if ($scopeJurisdictionId === null) {
-            return [true, 'federation identity present (scope-agnostic check)'];
+            return [true, __('federation identity present (scope-agnostic check)')];
         }
 
         $authServer = DB::table('jurisdictions')
@@ -146,8 +146,8 @@ class CapabilityProber
         $authoritative = $authServer === null || (string) $authServer === $this->identity->serverId();
 
         return $authoritative
-            ? [true, 'authoritative for the scope jurisdiction']
-            : [false, 'not authoritative for the scope jurisdiction (a peer holds it)'];
+            ? [true, __('authoritative for the scope jurisdiction')]
+            : [false, __('not authoritative for the scope jurisdiction (a peer holds it)')];
     }
 
     private function probeMatrixHomeserver(): array
@@ -155,8 +155,8 @@ class CapabilityProber
         $url = (string) config('matrix.homeserver_url', config('services.matrix.homeserver_url', ''));
 
         return $url !== ''
-            ? [true, 'Matrix homeserver configured']
-            : [false, 'no Matrix homeserver configured'];
+            ? [true, __('Matrix homeserver configured')]
+            : [false, __('no Matrix homeserver configured')];
     }
 
     private function probeVoiceSfu(): array
@@ -164,8 +164,8 @@ class CapabilityProber
         $url = (string) config('matrix.livekit.url', config('services.livekit.url', ''));
 
         return $url !== ''
-            ? [true, 'LiveKit SFU configured']
-            : [false, 'no LiveKit SFU configured (services.livekit.url)'];
+            ? [true, __('LiveKit SFU configured')]
+            : [false, __('no LiveKit SFU configured (services.livekit.url)')];
     }
 
     private function onPath(string $binary): bool

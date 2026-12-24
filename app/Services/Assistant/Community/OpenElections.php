@@ -32,11 +32,11 @@ final class OpenElections
     {
         $places = $this->places->of($userId);
         if ($places === []) {
-            return PersonPlaces::missing('which elections are yours');
+            return PersonPlaces::missing('elections');
         }
         $rank = [];
         foreach ($places as $i => $p) {
-            $rank[$p['id']] = ['rank' => $i, 'name' => (string) ($p['name'] ?? 'your community')];
+            $rank[$p['id']] = ['rank' => $i, 'name' => (string) ($p['name'] ?? __('your community'))];
         }
         $rows = DB::table('elections')->whereIn('jurisdiction_id', array_keys($rank))
             ->whereIn('status', self::OPEN_STAGES)
@@ -53,15 +53,19 @@ final class OpenElections
         $lines = [];
         $data = [];
         foreach ($rows as $e) {
-            [$stage, $verb, $at] = match ((string) $e->status) {
-                Election::STATUS_APPROVAL_OPEN => ['Approval voting is open', 'It closes', $e->finalist_cutoff_at],
-                Election::STATUS_FINALIST_CUTOFF => ['The finalists are being settled', 'Ranked voting opens', $e->ranked_opens_at],
-                default => ['Ranked voting is open', 'It closes', $e->ranked_closes_at],
+            [$stage, $at] = match ((string) $e->status) {
+                Election::STATUS_APPROVAL_OPEN => [__('Approval voting is open.'), $e->finalist_cutoff_at],
+                Election::STATUS_FINALIST_CUTOFF => [__('The finalists are being settled.'), $e->ranked_opens_at],
+                default => [__('Ranked voting is open.'), $e->ranked_closes_at],
             };
             $href = self::PAGE.'/'.$e->id;
             $time = PersonPlaces::when($at, $zone);
-            $lines[] = '- '.$rank[(string) $e->jurisdiction_id]['name'].', '.Election::kindLabel((string) $e->kind).'. '.$stage.'. '
-                .($time !== null ? $verb.' '.$time.'.' : __('No closing time is set.')).' Page: '.$href;
+            $next = match (true) {
+                $time === null => __('No closing time is set.'),
+                (string) $e->status === Election::STATUS_FINALIST_CUTOFF => __('Ranked voting opens :time.', ['time' => $time]),
+                default => __('It closes :time.', ['time' => $time]),
+            };
+            $lines[] = '- '.$rank[(string) $e->jurisdiction_id]['name'].', '.__(Election::kindLabel((string) $e->kind)).'. '.$stage.' '.$next.' '.__('Page: :href', ['href' => $href]);
             $data[] = ['id' => (string) $e->id, 'jurisdiction_id' => (string) $e->jurisdiction_id, 'status' => (string) $e->status,
                 'phase' => ElectionController::phase((string) $e->status), 'target_at' => PersonPlaces::iso($at), 'href' => $href];
         }

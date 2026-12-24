@@ -5,6 +5,9 @@ namespace App\Services\Watches;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Notifier\Notifier;
 use App\Services\Timers\TimerWords;
+use App\Support\SpokenCodes;
+use App\Support\SpokenTime;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -121,27 +124,28 @@ class Watches
             'above' => __('I tell you if it goes above :threshold', ['threshold' => WatchWords::sayValue((float) $w->threshold, $w->unit)]),
             'below' => __('I tell you if it goes below :threshold', ['threshold' => WatchWords::sayValue((float) $w->threshold, $w->unit)]),
             'becomes' => __('I tell you when it is :value', ['value' => self::stateWords($w)]),
-            'changes' => 'I tell you when it changes',
-            'ends' => 'I tell you when it ends',
-            'starts' => (int) $w->lead_seconds > 0 ? 'I tell you '.TimerWords::say((int) $w->lead_seconds).' before it starts' : 'I tell you when it starts',
-            default => 'I watch it',
+            'changes' => __('I tell you when it changes'),
+            'ends' => __('I tell you when it ends'),
+            'starts' => (int) $w->lead_seconds > 0 ? __('I tell you :length before it starts', ['length' => TimerWords::say((int) $w->lead_seconds)]) : __('I tell you when it starts'),
+            default => __('I watch it'),
         };
+        // Each line below puts the words so far into a new sentence, so a language places them where it needs them.
         if ((int) $w->hold_seconds > 0) {
-            $what .= ' and stays that way for '.TimerWords::say((int) $w->hold_seconds);
+            $what = __(':said and stays that way for :length', ['said' => $what, 'length' => TimerWords::say((int) $w->hold_seconds)]);
         }
         if ($w->every_time) {
-            $what .= ', every time';
+            $what = __(':said, every time', ['said' => $what]);
         }
         if ($w->ends_at !== null) {
-            $what .= ', until '.Carbon::parse((string) $w->ends_at)->setTimezone($tz)->format('g:i A');
+            $what = __(':said, until :time', ['said' => $what, 'time' => SpokenTime::time(Carbon::parse((string) $w->ends_at)->setTimezone($tz))]);
         }
         if ((int) $w->priority === 1) {
-            $what .= ', as urgent';
+            $what = __(':said, as urgent', ['said' => $what]);
         } elseif ((int) $w->priority === 3) {
-            $what .= ', in your digest';
+            $what = __(':said, in your digest', ['said' => $what]);
         }
 
-        return $w->name.': '.$what.'.';
+        return __(':name: :said.', ['name' => $w->name, 'said' => $what]);
     }
 
     /**
@@ -201,6 +205,12 @@ class Watches
      */
     public function check(object $w, ?array $read = null): bool
     {
+        // Lane reader-language: the clock checks a watch. The reason a watch ended is kept in the language of its owner.
+        return ReaderLanguage::as((string) $w->user_id, fn () => $this->checkIn($w, $read));
+    }
+
+    private function checkIn(object $w, ?array $read): bool
+    {
         if ($w->ends_at !== null && now()->greaterThanOrEqualTo(Carbon::parse((string) $w->ends_at))) {
             $this->end($w, 'expired', __('Its end time passed.'));
 
@@ -211,7 +221,7 @@ class Watches
             // The source went away: the watch ends, and one signal says so.
             // Lane notifier-join: the end is claimed first. Only the check that ended it raises the signal.
             if ($this->end($w, 'gone', (string) $read['gone']) === 1) {
-                $this->signal($w, 'The '.$w->name.' watch ended', (string) $read['gone']);
+                $this->signal($w, __('The :name watch ended', ['name' => $w->name]), (string) $read['gone']);
             }
 
             return true;
@@ -273,7 +283,8 @@ class Watches
      */
     private function fire(object $w, string $value, array $set): void
     {
-        [$title, $body] = $this->words($w, $value);
+        // Lane reader-language: the words are made in the language of the owner of the watch, not of the check that runs.
+        [$title, $body] = [fn () => $this->words($w, $value)[0], fn () => $this->words($w, $value)[1]];
         if ($w->every_time) {
             $claimed = DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->where('armed', true)->update($set + [
                 'armed' => false, 'met_since' => null, 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(),
@@ -331,18 +342,18 @@ class Watches
         $reading = is_numeric($value) ? (float) $value * (float) ($w->scale ?: 1) : null;
 
         return match ((string) $w->condition) {
-            'above' => [$name.' is above '.WatchWords::sayValue((float) $w->threshold, $w->unit), __('It reads :reading.', ['reading' => WatchWords::sayValue((float) $reading, $w->unit)]).$held],
-            'below' => [$name.' is below '.WatchWords::sayValue((float) $w->threshold, $w->unit), __('It reads :reading.', ['reading' => WatchWords::sayValue((float) $reading, $w->unit)]).$held],
-            'becomes' => [$name.' is '.self::stateWords($w), trim($held)],
-            'changes' => [$name.' changed', __('It is :value now.', ['value' => $value])],
-            'ends' => [$name.' ended', ''],
-            'starts' => [(int) $w->lead_seconds > 0 ? $name.' starts in '.TimerWords::say((int) $w->lead_seconds) : $name.' starts now', ''],
+            'above' => [__(':name is above :value', ['name' => $name, 'value' => WatchWords::sayValue((float) $w->threshold, $w->unit)]), __('It reads :reading.', ['reading' => WatchWords::sayValue((float) $reading, $w->unit)]).$held],
+            'below' => [__(':name is below :value', ['name' => $name, 'value' => WatchWords::sayValue((float) $w->threshold, $w->unit)]), __('It reads :reading.', ['reading' => WatchWords::sayValue((float) $reading, $w->unit)]).$held],
+            'becomes' => [__(':name is :state', ['name' => $name, 'state' => self::stateWords($w)]), trim($held)],
+            'changes' => [__(':name changed', ['name' => $name]), __('It is :value now.', ['value' => $value])],
+            'ends' => [__(':name ended', ['name' => $name]), ''],
+            'starts' => [(int) $w->lead_seconds > 0 ? __(':name starts in :length', ['name' => $name, 'length' => TimerWords::say((int) $w->lead_seconds)]) : __(':name starts now', ['name' => $name]), ''],
             default => [$name, ''],
         };
     }
 
     /** Raises one signal to the watch's owner through the one notifier. */
-    private function signal(object $w, string $title, string $body): void
+    private function signal(object $w, string|\Closure $title, string|\Closure $body): void
     {
         rescue(fn () => app(Notifier::class)->toPerson((string) $w->user_id, 'watch', (int) $w->priority ?: 2, $title, $body, 'watch:'.$w->id), null, true);
     }
@@ -399,9 +410,6 @@ class Watches
     /** The state a "becomes" watch waits for, in words. */
     private static function stateWords(object $w): string
     {
-        return match ((string) $w->state_word) {
-            'arrived' => 'here', 'motion' => 'seeing motion', '' => 'in that state',
-            default => (string) $w->state_word,
-        };
+        return (string) $w->state_word === '' ? __('in that state') : SpokenCodes::word('watch_state', (string) $w->state_word);
     }
 }

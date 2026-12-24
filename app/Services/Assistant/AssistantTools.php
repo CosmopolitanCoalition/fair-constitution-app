@@ -2,6 +2,8 @@
 
 namespace App\Services\Assistant;
 
+use App\Support\SpokenTime;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -163,9 +165,9 @@ class AssistantTools
         ]);
 
         // Lane wi-voice-state-card: the screen shows a card of the booked event, with Open and Undo.
-        app(TurnResult::class)->made('event', $eventId, $title.', '.$start->format('D j M H:i'), (string) (DB::table('personal_calendars')->where('id', $cal)->value('name') ?: 'Calendar'));
+        app(TurnResult::class)->made('event', $eventId, $title.', '.SpokenTime::date($start, 'D j M H:i'), (string) (DB::table('personal_calendars')->where('id', $cal)->value('name') ?: __('Calendar')));
 
-        return ['text' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => $start->format('D j M'), 'date_2' => $start->format('H:i')]), 'data' => ['event_id' => $eventId]];
+        return ['text' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => SpokenTime::date($start, 'D j M'), 'date_2' => $start->format('H:i')]), 'data' => ['event_id' => $eventId]];
     }
 
     /**
@@ -200,8 +202,8 @@ class AssistantTools
         }
 
         return ['text' => match ($toolId) {
-            'agenda' => __("The shared calendar:\n:list", ['list' => $rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''))->implode("\n")]),
-            'tasks' => __("Open shared tasks:\n:list", ['list' => $rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n")]),
+            'agenda' => __("The shared calendar:\n:list", ['list' => $rows->map(fn ($e) => '- '.SpokenTime::date(Carbon::parse((string) $e->starts_at), 'D j M H:i').'  '.$e->title.($e->location ? " ({$e->location})" : ''))->implode("\n")]),
+            'tasks' => __("Open shared tasks:\n:list", ['list' => $rows->map(fn ($t) => '- '.self::dueLine($t))->implode("\n")]),
             default => __("Shared notes:\n:list", ['list' => $rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n")]),
         }, 'data' => []];
     }
@@ -340,9 +342,15 @@ class AssistantTools
         if ($rows->isEmpty()) {
             return ['text' => $this->lockLine($days === 1 ? __('Nothing is on your calendar today.') : __('Nothing is on your calendar for the next :days days.', ['days' => $days]), $lockKinds), 'data' => ['events' => []]];
         }
-        $lines = $rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''));
+        $lines = $rows->map(fn ($e) => '- '.SpokenTime::date(Carbon::parse((string) $e->starts_at), 'D j M H:i').'  '.$e->title.($e->location ? " ({$e->location})" : ''));
 
-        return ['text' => $this->lockLine("Your calendar:\n".$lines->implode("\n"), $lockKinds, $rows), 'data' => ['events' => $rows->all()]];
+        return ['text' => $this->lockLine(__("Your calendar:\n:list", ['list' => $lines->implode("\n")]), $lockKinds, $rows), 'data' => ['events' => $rows->all()]];
+    }
+
+    /** One task of a list, with the day it is due when it has one. */
+    private static function dueLine(object $t): string
+    {
+        return $t->due_at ? __(':title (due :date)', ['title' => $t->title, 'date' => SpokenTime::date(Carbon::parse((string) $t->due_at), 'j M')]) : (string) $t->title;
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -356,7 +364,7 @@ class AssistantTools
         $latest = (clone $q)->where('is_read', false)->orderByDesc('received_at')->limit(3)->get(['id', 'from_name', 'subject']);
         $text = __('You have :unread unread and :flagged flagged messages.', ['unread' => $unread, 'flagged' => $flagged]);
         if ($latest->isNotEmpty()) {
-            $text .= "\nNewest unread:\n".$latest->map(fn ($m) => '- '.($m->from_name ?: 'Unknown').': '.($m->subject ?: '(no subject)'))->implode("\n");
+            $text .= "\n".__("Newest unread:\n:list", ['list' => $latest->map(fn ($m) => '- '.($m->from_name ?: __('Unknown')).': '.($m->subject ?: __('(no subject)')))->implode("\n")]);
         }
 
         // On the person's own unlocked device a locked message that is named here marks the turn, so it is not stored in words.
@@ -378,7 +386,7 @@ class AssistantTools
             ]);
             app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'task', $id, 'added');
             // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
-            app(TurnResult::class)->made('task', $id, Str::limit($title, 240, ''), 'Tasks');
+            app(TurnResult::class)->made('task', $id, Str::limit($title, 240, ''), __('Tasks'));
 
             return ['text' => __('Added the task: :title.', ['title' => Str::limit($title, 240, '')]), 'data' => ['task_id' => $id]];
         }
@@ -391,7 +399,7 @@ class AssistantTools
             return ['text' => $this->lockLine(__('You have no open tasks.'), $lockKinds), 'data' => ['tasks' => []]];
         }
 
-        return ['text' => $this->lockLine("Your open tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"), $lockKinds, $rows), 'data' => ['tasks' => $rows->all()]];
+        return ['text' => $this->lockLine(__("Your open tasks:\n:list", ['list' => $rows->map(fn ($t) => '- '.self::dueLine($t))->implode("\n")]), $lockKinds, $rows), 'data' => ['tasks' => $rows->all()]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -407,9 +415,9 @@ class AssistantTools
             DB::table('personal_notes')->insert(['id' => $id, 'user_id' => $userId, 'section' => $section, 'body' => Str::limit($body, 20000, ''), 'created_at' => now(), 'updated_at' => now()]);
             app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'note', $id, 'added');
             // Lane wi-voice-state-card: the screen shows a card of the new note, with Open and Undo.
-            app(TurnResult::class)->made('note', $id, Str::limit($body, 240), ['note' => __('Notes'), 'backlog' => 'Backlog', 'idea' => 'Ideas', 'scratch' => 'Scratch pad', 'decision' => 'Decisions'][$section]);
+            app(TurnResult::class)->made('note', $id, Str::limit($body, 240), ['note' => __('Notes'), 'backlog' => __('Backlog'), 'idea' => __('Ideas'), 'scratch' => __('Scratch pad'), 'decision' => __('Decisions')][$section]);
 
-            return ['text' => __('Saved to :value.', ['value' => ['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section]]), 'data' => ['note_id' => $id]];
+            return ['text' => ['note' => __('Saved to your notes.'), 'backlog' => __('Saved to the backlog.'), 'idea' => __('Saved to your ideas.'), 'scratch' => __('Saved to the scratch pad.'), 'decision' => __('Saved to your decisions.')][$section], 'data' => ['note_id' => $id]];
         }
         $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', $households)->orWhereIn('id', $this->sharedRows($userId, 'note', $households)))->whereNull('deleted_at')->where('status', 'active')
             // Lane locked-area (W-0607): the assistant reads a locked note, or a note in a locked folder, only on the
@@ -423,7 +431,7 @@ class AssistantTools
             return ['text' => $this->lockLine(__('You have no notes there.'), ['id' => 'note']), 'data' => ['notes' => []]];
         }
 
-        return ['text' => $this->lockLine("Your latest notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"), ['id' => 'note'], $rows), 'data' => ['notes' => $rows->all()]];
+        return ['text' => $this->lockLine(__("Your latest notes:\n:list", ['list' => $rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n")]), ['id' => 'note'], $rows), 'data' => ['notes' => $rows->all()]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */

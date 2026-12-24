@@ -6,6 +6,7 @@ use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantService;
 use App\Services\Assistant\TurnRedactor;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Lane brain-voices (W-0732) - the offer to ask another of the person's connections.
@@ -48,19 +49,19 @@ class BrainOffer
         $a = DB::table('assistant_approvals')->where('user_id', $userId)->where('status', 'pending')->where('expires_at', '>', now())
             ->where('tool', self::TOOL)->where('tool_args', json_encode($args))->orderBy('created_at')->first();
         if (! $a) {
-            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Ask '.$target['name'], 0, 200),
-                'detail' => trim('Your request: '.mb_substr($args['message'], 0, 300).$paid), 'risk' => 'normal']);
+            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr(__('Ask :name', ['name' => $target['name']]), 0, 200),
+                'detail' => trim(__('Your request: :message', ['message' => mb_substr($args['message'], 0, 300)]).$paid), 'risk' => 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => self::TOOL, 'tool_args' => json_encode($args)]);
         }
-        $fromName = (string) ($brains[$fromKey]['name'] ?? 'This brain');
+        $fromName = (string) ($brains[$fromKey]['name'] ?? __('This brain'));
         $why = match ((string) ($reply['mode'] ?? '')) {
-            'error' => __(':from_name did not answer.', ['from_name' => ucfirst($fromName)]).' ',
+            'error' => __(':from_name did not answer.', ['from_name' => Str::ucfirst($fromName)]).' ',
             'limit' => trim((string) ($reply['text'] ?? '')).' ',
-            default => __(':from_name cannot do that.', ['from_name' => ucfirst($fromName)]).' ',
+            default => __(':from_name cannot do that.', ['from_name' => Str::ucfirst($fromName)]).' ',
         };
 
         return [
-            'text' => $why.'I can ask '.$target['name'].'.'.$paid.' Shall I?',
+            'text' => $why.__('I can ask :name.', ['name' => $target['name']]).$paid.' '.__('Shall I?'),
             'mode' => 'offer', 'tool' => null, 'denied' => 'approval-pending',
             'approval' => ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at],
         ];
@@ -86,7 +87,7 @@ class BrainOffer
         } else {
             // No offer is made from inside this answer, so a yes never leads to a third connection.
             $r = app(AssistantService::class)->reply($userId, $message, [], ['brain' => BrainRoster::choiceFor($key), 'bvc_no_offer' => true]);
-            $text = trim((string) ($r['text'] ?? '')) ?: 'Done.';
+            $text = trim((string) ($r['text'] ?? '')) ?: __('Done.');
         }
         DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000), 'updated_at' => now()]);
 

@@ -187,12 +187,18 @@ class ScreenLayouts
         return null;
     }
 
+    /** The plain name of a layout in the language of the reader. */
+    public static function name(string $layout): string
+    {
+        return __(self::NAMES[$layout] ?? $layout);
+    }
+
     /** The sentence for a layout that does not fit, with the layouts that do. */
     public static function tooLarge(string $layout, ?int $w, ?int $h): string
     {
-        $fit = array_map(fn ($id) => self::NAMES[$id], self::fitting($w, $h));
+        $fit = array_map(fn ($id) => self::name($id), self::fitting($w, $h));
 
-        return __('The :names layout does not fit this screen. Each part would be too small to read.', ['names' => self::NAMES[$layout]]).' '.($fit === [] ? __('This screen is too small for any layout.') : __('This screen fits: :fit.', ['fit' => implode(', ', $fit)]));
+        return __('The :names layout does not fit this screen. Each part would be too small to read.', ['names' => self::name($layout)]).' '.($fit === [] ? __('This screen is too small for any layout.') : __('This screen fits: :fit.', ['fit' => implode(', ', $fit)]));
     }
 
     /**

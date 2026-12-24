@@ -41,7 +41,7 @@ final class DepartmentReportGuide
             'dr.file' => CivicFiling::file('F-BOG-002', $holder->user, [
                 'department_id' => $dept !== null ? (string) $dept->id : null,
                 'kind' => in_array($payload['kind'] ?? null, self::KINDS, true) ? $payload['kind'] : null,
-                'period_label' => ($payload['kind'] ?? null) === DepartmentReport::KIND_SPECIAL ? 'Special report' : null,
+                'period_label' => ($payload['kind'] ?? null) === DepartmentReport::KIND_SPECIAL ? __('Special report') : null,
                 'body' => mb_substr(trim((string) ($payload['body'] ?? '')), 0, 20000),
             ]),
             'dr.filed' => $this->filed($dept, $holder),

@@ -76,10 +76,10 @@ final class RoleWorlds
     private function court(User $holder, \Closure $key, array $cast = [], array $judges = [], array $members = []): array
     {
         $now = now();
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         $this->resident($place, $holder, $key('residency:holder'));
         $court = $key('court');
-        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => 'Sample town court', 'type' => 'appointed',
+        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => __('Sample town court'), 'type' => 'appointed',
             'min_judges' => 5, 'judge_count' => 5, 'term_years' => 10, 'status' => 'appointed', 'created_at' => $now, 'updated_at' => $now]);
         $out = ['id' => $court, 'judiciary_id' => $court, 'jurisdiction_id' => $place];
 
@@ -102,11 +102,11 @@ final class RoleWorlds
                 SampleOffices::trained($cast[$n]['user'], 'F-LEG-004');
             }
             $law = $key('law');
-            $title = 'Sample act: residents need a permit to speak in the town square';
-            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => 'Act '.$now->year.'-1',
+            $title = __('Sample act: residents need a permit to speak in the town square');
+            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => __('Act :number', ['number' => $now->year.'-1']),
                 'title' => $title, 'kind' => 'ordinary', 'scale' => json_encode([$place]), 'origin' => 'bill', 'status' => 'in_force',
                 'current_version_no' => 1, 'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
-            $text = 'Sample text of a sample law. A resident asks the town for a permit before speaking in the town square. It has no effect.';
+            $text = __('Sample text of a sample law. A resident asks the town for a permit before speaking in the town square. It has no effect.');
             DB::table('law_versions')->insert(['id' => $key('law-version'), 'law_id' => $law, 'version_no' => 1, 'text' => $text,
                 'text_hash' => hash('sha256', $text), 'source' => 'enactment', 'created_at' => $now]);
             $out += ['legislature_id' => $legislature, 'law_id' => $law];
@@ -136,7 +136,7 @@ final class RoleWorlds
         $this->resident($out['jurisdiction_id'], $challenger, $key('residency:challenger'));
         $filed = \App\Services\Flows\Civic\CivicFiling::file('F-IND-016', $challenger, [
             'challenged_law_id' => $out['law_id'], 'jurisdiction_id' => $out['jurisdiction_id'],
-            'claim_text' => 'Sample claim. The act asks for a permit before a resident speaks in the town square. That limits the freedom of expression of Art. I.',
+            'claim_text' => __('Sample claim. The act asks for a permit before a resident speaks in the town square. That limits the freedom of expression of Art. I.'),
             'claimed_basis' => \App\Models\ConstitutionalChallenge::BASIS_CONSTITUTION,
         ]);
         if ($filed['status'] !== 'accepted') {
@@ -154,10 +154,10 @@ final class RoleWorlds
      */
     private function union(User $holder, array $cast, array $members, array $first, array $second, \Closure $key): array
     {
-        $union = $this->place($key('union'), 'Sample union');
+        $union = $this->place($key('union'), __('Sample union'));
         $out = ['id' => $union, 'union_id' => $union];
         foreach (['b' => $first, 'c' => $second] as $tag => $names) {
-            $town = $this->place($key('town:'.$tag), 'Sample town '.strtoupper($tag), $union);
+            $town = $this->place($key('town:'.$tag), __('Sample town :letter', ['letter' => strtoupper($tag)]), $union);
             $chamber = $key('legislature:'.$tag);
             $this->legislature($chamber, $town, count($names));
             foreach ($names as $i => $n) {
@@ -165,7 +165,7 @@ final class RoleWorlds
             }
             $out['legislature_'.$tag] = $chamber;
         }
-        $town = $this->place($key('town:a'), 'Sample town A');
+        $town = $this->place($key('town:a'), __('Sample town :letter', ['letter' => 'A']));
         [$legislature, $seats] = $this->chamber($town, $holder, $cast, $members, 'F-LEG-029', $key, 'a');
 
         return $out + ['jurisdiction_id' => $town, 'legislature_id' => $legislature, 'member_id' => $seats['holder']];
@@ -174,11 +174,11 @@ final class RoleWorlds
     private function budget(User $holder, array $cast, array $members, \Closure $key): array
     {
         $now = now();
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         [$legislature] = $this->chamber($place, $holder, $cast, $members, 'F-LEG-004', $key, 'town');
         $executive = $this->executive($place, $legislature, $key);
         $currency = $key('currency');
-        DB::table('currencies')->insert(['id' => $currency, 'jurisdiction_id' => $place, 'name' => 'Sample credit',
+        DB::table('currencies')->insert(['id' => $currency, 'jurisdiction_id' => $place, 'name' => __('Sample credit'),
             'code' => 'S'.strtoupper(substr(str_replace('-', '', $currency), 0, 7)), 'symbol' => 'SC', 'precision' => 2, 'unit_kind' => 'abstract',
             'created_at' => $now, 'updated_at' => $now]);
 
@@ -188,8 +188,8 @@ final class RoleWorlds
     private function bench(User $holder, array $cast, array $members, array $judges, array $council, array $residents, \Closure $key): array
     {
         $now = now();
-        $region = $this->place($key('region'), 'Sample region');
-        $town = $this->place($key('town'), 'Sample town', $region);
+        $region = $this->place($key('region'), __('Sample region'));
+        $town = $this->place($key('town'), __('Sample town'), $region);
         // The region's legislature created the court; it consents to each judge.
         $regionChamber = $key('legislature:region');
         $this->legislature($regionChamber, $region, count($council));
@@ -199,7 +199,7 @@ final class RoleWorlds
         [$townChamber, $seats] = $this->chamber($town, $holder, $cast, $members, 'F-LEG-004', $key, 'town');
         // The court of the region: five seats, nominated by its one constituent, the town.
         $court = $key('court');
-        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $region, 'court_name' => 'Sample region court', 'type' => 'appointed',
+        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $region, 'court_name' => __('Sample region court'), 'type' => 'appointed',
             'min_judges' => 5, 'judge_count' => 5, 'term_years' => 10, 'status' => 'appointed', 'nomination_mode' => 'constituent',
             'source_legislature_id' => $regionChamber, 'created_at' => $now, 'updated_at' => $now]);
         $vacant = $key('seat:5');
@@ -225,14 +225,14 @@ final class RoleWorlds
         // (F-LEG-037). The committee holds the person and the cast `members`; its meeting is open,
         // because a committee vote is cast in an open meeting. The cast `residents` live in the town too.
         $townCourt = $key('court:town');
-        DB::table('judiciaries')->insert(['id' => $townCourt, 'jurisdiction_id' => $town, 'court_name' => 'Sample town court', 'type' => 'appointed',
+        DB::table('judiciaries')->insert(['id' => $townCourt, 'jurisdiction_id' => $town, 'court_name' => __('Sample town court'), 'type' => 'appointed',
             'min_judges' => 5, 'judge_count' => 5, 'term_years' => 10, 'status' => 'appointed', 'nomination_mode' => 'committee',
             'source_legislature_id' => $townChamber, 'created_at' => $now, 'updated_at' => $now]);
         DB::table('judicial_seats')->insert(['id' => $key('seat:town:1'), 'judiciary_id' => $townCourt, 'seat_number' => 1, 'status' => 'vacant',
             'seat_class' => 'committee_nominated', 'created_at' => $now, 'updated_at' => $now]);
         $committee = $key('committee');
-        DB::table('committees')->insert(['id' => $committee, 'legislature_id' => $townChamber, 'name' => 'Sample committee on the courts',
-            'purpose' => 'A sample committee of a practice run.', 'seats' => count($seats), 'chair_member_id' => $seats['holder'],
+        DB::table('committees')->insert(['id' => $committee, 'legislature_id' => $townChamber, 'name' => __('Sample committee on the courts'),
+            'purpose' => __('A sample committee of a practice run.'), 'seats' => count($seats), 'chair_member_id' => $seats['holder'],
             'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
         foreach ($seats as $ref => $memberId) {
             DB::table('committee_seats')->insert(['id' => $key('committee-seat:'.$ref), 'committee_id' => $committee, 'member_id' => $memberId,
@@ -253,18 +253,18 @@ final class RoleWorlds
     private function department(User $holder, \Closure $key): array
     {
         $now = now();
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         $legislature = $key('legislature');
         $this->legislature($legislature, $place, 5);
         $executive = $this->executive($place, $legislature, $key);
         $law = $key('charter');
-        DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => 'Act '.$now->year.'-1',
-            'title' => 'Sample charter of the sample parks department', 'kind' => 'charter', 'scale' => json_encode([$place]), 'origin' => 'bill',
+        DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => __('Act :number', ['number' => $now->year.'-1']),
+            'title' => __('Sample charter of the sample parks department'), 'kind' => 'charter', 'scale' => json_encode([$place]), 'origin' => 'bill',
             'status' => 'in_force', 'current_version_no' => 1, 'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         $department = $key('department');
         $board = $key('board');
         DB::table('departments')->insert(['id' => $department, 'jurisdiction_id' => $place, 'executive_id' => $executive, 'kind' => 'other',
-            'name' => 'Sample parks department', 'charter_law_id' => $law, 'reporting_interval_months' => self::REPORT_MONTHS, 'status' => 'operating',
+            'name' => __('Sample parks department'), 'charter_law_id' => $law, 'reporting_interval_months' => self::REPORT_MONTHS, 'status' => 'operating',
             'created_at' => $now, 'updated_at' => $now]);
         DB::table('boards')->insert(['id' => $board, 'boardable_type' => 'departments', 'boardable_id' => $department, 'owner_seats' => 3,
             'worker_seats' => 0, 'status' => 'forming', 'created_at' => $now, 'updated_at' => $now]);
@@ -275,7 +275,7 @@ final class RoleWorlds
         }
         DB::table('departments')->where('id', $department)->update(['board_id' => $board]);
         DB::table('department_reports')->insert(['id' => $key('report'), 'department_id' => $department, 'kind' => 'periodic',
-            'period_label' => 'Sample first half', 'due_on' => $now->copy()->addDays(7)->toDateString(), 'recipients' => json_encode(['executive', 'legislature']),
+            'period_label' => __('Sample first half'), 'due_on' => $now->copy()->addDays(7)->toDateString(), 'recipients' => json_encode(['executive', 'legislature']),
             'status' => 'due', 'created_at' => $now, 'updated_at' => $now]);
         SampleOffices::trained($holder, 'F-BOG-002');
         SampleOffices::forget($holder);
@@ -287,7 +287,7 @@ final class RoleWorlds
     private function schedule(User $holder, \Closure $key): array
     {
         $now = now();
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         $legislature = $key('legislature');
         $this->legislature($legislature, $place, 5, $now->copy()->addYears(2)->toDateString());
         $board = $key('board');

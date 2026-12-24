@@ -208,7 +208,7 @@ class DavController extends Controller
         $name = (string) ($user->display_name ?? '') !== '' ? (string) $user->display_name : (string) $user->name;
         switch ($node['type']) {
             case 'root':
-                return $props + $homes + ['{DAV:}resourcetype' => '<d:collection/>', '{DAV:}displayname' => DavXml::e('Calendars and contacts')];
+                return $props + $homes + ['{DAV:}resourcetype' => '<d:collection/>', '{DAV:}displayname' => DavXml::e(__('Calendars and contacts'))];
             case 'principal':
                 $addresses = DavXml::hrefEl($principal);
                 if ($user->email) {
@@ -226,7 +226,7 @@ class DavController extends Controller
             case 'bookhome':
                 return $props + $homes + [
                     '{DAV:}resourcetype' => '<d:collection/>',
-                    '{DAV:}displayname' => DavXml::e($node['type'] === 'calhome' ? 'Calendars' : 'Address books'),
+                    '{DAV:}displayname' => DavXml::e($node['type'] === 'calhome' ? __('Calendars') : __('Address books')),
                     '{DAV:}owner' => DavXml::hrefEl($principal),
                     '{DAV:}current-user-privilege-set' => $this->privileges(false),
                 ];

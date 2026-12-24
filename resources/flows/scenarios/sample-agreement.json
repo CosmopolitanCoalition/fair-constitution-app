@@ -14,11 +14,11 @@
     "prove": [
         { "name": "accept",
             "answers": { "draft": { "title": "Sample garden share", "terms": "We share the garden tools. Each of us returns them clean." },
-                "find": { "name": "Sample" }, "party": { "id": "read.party.items.0.id", "name": "read.party.items.0.name" },
+                "find": { "name": "Sample neighbour" }, "party": { "id": "read.party.items.0.id", "name": "read.party.items.0.name" },
                 "change": { "id": "read.change.items.0.id", "name": "read.change.items.0.name" }, "decide": { "value": "accept" } } },
         { "name": "reject",
             "answers": { "draft": { "title": "Sample garden share", "terms": "We share the garden tools. Each of us returns them clean." },
-                "find": { "name": "Sample" }, "party": { "id": "read.party.items.0.id", "name": "read.party.items.0.name" },
+                "find": { "name": "Sample neighbour" }, "party": { "id": "read.party.items.0.id", "name": "read.party.items.0.name" },
                 "change": { "id": "read.change.items.0.id", "name": "read.change.items.0.name" }, "decide": { "value": "reject" } } }
     ]
 }

@@ -270,8 +270,8 @@ class TodayFeedService
                 'pill'         => [
                     'tone'  => 'wait',
                     'label' => __(':have of :need signatures', [
-                        'have' => number_format((int) $petition->live_signatures_count),
-                        'need' => number_format((int) $petition->threshold_count),
+                        'have' => \App\Support\ReaderLanguage::number((int) $petition->live_signatures_count),
+                        'need' => \App\Support\ReaderLanguage::number((int) $petition->threshold_count),
                     ]),
                 ],
                 'target'       => null,

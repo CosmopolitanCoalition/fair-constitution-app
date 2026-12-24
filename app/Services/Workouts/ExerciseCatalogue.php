@@ -23,6 +23,39 @@ final class ExerciseCatalogue
         return $rows;
     }
 
+    /**
+     * A name as a person reads or hears it. Programs and sets keep the name of a library entry in
+     * English; it is shown in the language of the reader. A name a person made up stays as typed.
+     */
+    public static function shown(string $name): string
+    {
+        return isset(self::names()[$name]) ? (string) __($name) : $name;
+    }
+
+    /**
+     * The other way: the library name for a name the person typed, said or sent back in their own
+     * language. A name that is no library name stays as it is.
+     */
+    public static function stored(string $name): string
+    {
+        $lower = mb_strtolower(trim($name));
+        foreach (array_keys(self::names()) as $own) {
+            if ($lower !== mb_strtolower($own) && $lower === mb_strtolower((string) __($own))) {
+                return $own;
+            }
+        }
+
+        return $name;
+    }
+
+    /** @return array<string, int> the names of the library */
+    private static function names(): array
+    {
+        static $names = null;
+
+        return $names ??= array_flip(array_column(self::ROWS, 1));
+    }
+
     /** key, name, muscles, equipment, measure, description */
     private const ROWS = [
         // Chest

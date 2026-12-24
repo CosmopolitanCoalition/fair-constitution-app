@@ -65,7 +65,7 @@ class ResidencyGrantController extends Controller
             if ($target === null) {
                 return response()->json([
                     'found'   => false,
-                    'message' => 'Jurisdiction not found (or has no boundary geometry).',
+                    'message' => __('Jurisdiction not found (or has no boundary geometry).'),
                 ], 404);
             }
         } else {
@@ -77,7 +77,7 @@ class ResidencyGrantController extends Controller
             if ($target === null) {
                 return response()->json([
                     'found'   => false,
-                    'message' => 'No jurisdiction contains this point — it appears to be in open water or outside every loaded boundary.',
+                    'message' => __('No jurisdiction contains this point — it appears to be in open water or outside every loaded boundary.'),
                 ], 404);
             }
         }

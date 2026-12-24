@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Known routers and internet providers for the network check on the reach page. Each entry gives plain steps for one way in. Add a model only with steps checked on that model. Text is English; {box} is this box's home-network address and {gateway} is the router's address, filled in by the check.",
+  "about": "Known routers and internet providers for the network check on the reach page. Each entry gives plain steps for one way in. Add a model only with steps checked on that model. Text is English here and RouterGuide shows it in the language of the person; {box} is this box's home-network address and {gateway} is the router's address, filled in by the check.",
   "fields": {
     "id": "Unique, lower case, letters, digits and dashes.",
     "kind": "router: a box in the home. provider: a situation the internet provider causes.",

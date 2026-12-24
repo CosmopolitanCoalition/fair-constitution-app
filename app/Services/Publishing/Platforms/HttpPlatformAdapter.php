@@ -327,7 +327,7 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
         }
         $name = $this->named();
         $said = $this->message($r);
-        $said = $said !== null && trim($said) !== '' ? ' '.$name.' said: "'.$this->scrub($said).'"' : '';
+        $said = $said !== null && trim($said) !== '' ? ' '.__(':name said: ":text"', ['name' => $name, 'text' => $this->scrub($said)]) : '';
         $status = $r->status();
 
         return match (true) {

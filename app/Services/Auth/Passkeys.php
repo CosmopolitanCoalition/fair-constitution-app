@@ -72,7 +72,7 @@ class Passkeys
         }
         DB::table('user_passkeys')->insert([
             'id' => (string) Str::uuid(), 'user_id' => $userId, 'credential_id' => $id, 'public_key_pem' => $pem,
-            'name' => mb_substr(trim($name) ?: 'Passkey', 0, 80), 'sign_count' => unpack('N', substr($auth, 33, 4))[1],
+            'name' => mb_substr(trim($name) ?: __('Passkey'), 0, 80), 'sign_count' => unpack('N', substr($auth, 33, 4))[1],
             'created_at' => now(), 'updated_at' => now(),
         ]);
 

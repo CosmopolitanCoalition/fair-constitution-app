@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Community;
 
+use App\Support\SpokenTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,7 +31,7 @@ final class MeetingAgenda
     {
         $places = $this->places->of($userId);
         if ($places === []) {
-            return PersonPlaces::missing('which legislature is yours');
+            return PersonPlaces::missing('legislature');
         }
         $legislatures = $this->places->legislatures($places);
         if ($legislatures === []) {
@@ -74,16 +75,19 @@ final class MeetingAgenda
             // The date by which the constitution's meeting clock requires the next session.
             $due = PersonPlaces::iso($first['next_meeting_due_by']);
 
-            return ['text' => __('No session of the :place legislature is scheduled.:value Page: :href', ['place' => $first['place'], 'value' => ($due !== null ? ' '.__('It must meet by :date.', ['date' => Carbon::parse($due)->format('D j M Y')]) : ''), 'href' => $href]),
+            return ['text' => __('No session of the :place legislature is scheduled.:value Page: :href', ['place' => $first['place'], 'value' => ($due !== null ? ' '.__('It must meet by :date.', ['date' => SpokenTime::date(Carbon::parse($due), 'D j M Y')]) : ''), 'href' => $href]),
                 'data' => ['meeting' => null, 'href' => $href]];
         }
 
         $place = $byId[(string) $s->legislature_id]['place'];
         $href = '/legislatures/'.$s->legislature_id.'/chamber';
         $items = self::sessionItems($s->agenda);
-        $head = (string) $s->status === 'open'
-            ? __('The :place legislature is in session now.', ['place' => $place])
-            : __('The :place legislature meets next on :scheduled_for.', ['place' => $place, 'scheduled_for' => (PersonPlaces::when($s->scheduled_for, $zone) ?? 'a day that is not set')]);
+        $when = PersonPlaces::when($s->scheduled_for, $zone);
+        $head = match (true) {
+            (string) $s->status === 'open' => __('The :place legislature is in session now.', ['place' => $place]),
+            $when === null => __('The :place legislature meets next on a day that is not set.', ['place' => $place]),
+            default => __('The :place legislature meets next on :scheduled_for.', ['place' => $place, 'scheduled_for' => $when]),
+        };
 
         return ['text' => __(":head\n:items\nPage: :href", ['head' => $head, 'items' => self::lines($items), 'href' => $href]),
             'data' => ['meeting' => ['kind' => 'session', 'id' => (string) $s->id, 'legislature_id' => (string) $s->legislature_id, 'status' => (string) $s->status,
@@ -134,8 +138,13 @@ final class MeetingAgenda
                 $items[] = Str::limit(trim($item), 120);
             }
         }
-        $committee = (string) ($names[$m->committee_id] ?? 'The committee');
-        $head = $open ? __(':committee is meeting now.', ['committee' => $committee]) : __(':committee meets next on :scheduled_for.', ['committee' => $committee, 'scheduled_for' => (PersonPlaces::when($m->scheduled_for, $zone) ?? 'a day that is not set')]);
+        $committee = (string) ($names[$m->committee_id] ?? __('The committee'));
+        $when = PersonPlaces::when($m->scheduled_for, $zone);
+        $head = match (true) {
+            $open => __(':committee is meeting now.', ['committee' => $committee]),
+            $when === null => __(':committee meets next on a day that is not set.', ['committee' => $committee]),
+            default => __(':committee meets next on :scheduled_for.', ['committee' => $committee, 'scheduled_for' => $when]),
+        };
 
         return ['text' => __(":head\n:items\nPage: :href", ['head' => $head, 'items' => self::lines($items), 'href' => $href]),
             'data' => ['meeting' => ['kind' => 'committee', 'id' => (string) $m->id, 'committee_id' => (string) $m->committee_id, 'status' => (string) $m->status,
@@ -179,7 +188,7 @@ final class MeetingAgenda
         $shown = array_slice($items, 0, self::ITEM_CAP);
         $more = count($items) - count($shown);
 
-        return "The agenda:\n".implode("\n", array_map(fn (string $t) => '- '.$t, $shown)).($more > 0 ? "\n".__('And :more more.', ['more' => $more]) : '');
+        return __("The agenda:\n:list", ['list' => implode("\n", array_map(fn (string $t) => '- '.$t, $shown))]).($more > 0 ? "\n".__('And :more more.', ['more' => $more]) : '');
     }
 
     /** A stored agenda as a list. The database gives text or a list. @return list<mixed> */

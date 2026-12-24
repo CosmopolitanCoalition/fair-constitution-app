@@ -488,6 +488,13 @@ class CommunityReadToolsTest extends TestCase
         $text = $reply['text'];
         $this->assertStringContainsString('- RT-2026-0001 Ann against the fence company. You are the plaintiff. It is with its judges. Next: '.MyCases::step('paneled')[1].' Page: /cases/'.$fence, $text);
         $this->assertStringContainsString('RT-2026-0003', $text);
+        // The place in the case and its state are whole sentences with an English entry each.
+        $catalogue = json_decode((string) file_get_contents(base_path('lang/en.json')), true);
+        foreach (['STEPS', 'PARTIES'] as $table) {
+            foreach (\Illuminate\Support\Arr::flatten((new \ReflectionClassConstant(MyCases::class, $table))->getValue()) as $line) {
+                $this->assertArrayHasKey($line, $catalogue);
+            }
+        }
         $this->assertStringContainsString('Page: /judiciaries/'.$court.'/challenges', $text);
         $this->assertStringContainsString('All your courts: '.MyCases::PAGE, $text);
         // The running case comes before the finished one.

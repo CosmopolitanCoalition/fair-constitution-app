@@ -79,7 +79,7 @@ class ReservedPowerActs
         if ($proposal->proposal_kind === self::KIND_WAR) {
             // The tree may have changed while the vote was open: the check runs again.
             $this->powers->assertMayUse('war_declaration', $jurisdictionId, 'F-LEG-045');
-            $title = (string) ($payload['title'] ?? 'Declaration of war');
+            $title = (string) ($payload['title'] ?? __('Declaration of war'));
             $statement = (string) ($payload['statement'] ?? '');
             $law = app(EnactmentService::class)->enactDirect($legislature, 'ordinary', $title, $statement, $vote);
             $id = (string) Str::uuid();

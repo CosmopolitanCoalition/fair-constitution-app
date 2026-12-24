@@ -55,7 +55,7 @@ class TranslateTextJob implements MediaJobKind
 
     public function label(): string
     {
-        return 'Translate captions or a transcript';
+        return __('Translate captions or a transcript');
     }
 
     public function programs(): array

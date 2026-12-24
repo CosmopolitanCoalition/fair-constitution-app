@@ -16,7 +16,9 @@ param(
     # prebuilt image and interface of a release, nothing built. Needs bash (Git for Windows).
     [switch]$Light,
     # The full install, even on a small computer (get-started.sh --full).
-    [switch]$Full
+    [switch]$Full,
+    # The language of these lines, such as -Lang es. The first run also asks for it.
+    [string]$Lang = ''
 )
 
 # Cosmopolitan Governance App - get started (Windows 10/11)
@@ -56,6 +58,11 @@ $Branch = 'main'
 
 function Say([string]$msg) { Write-Host $msg -ForegroundColor Cyan }
 
+# The language of the lines: -Lang, CGA_SETUP_LANG (the shell or .env), or the answer of the first run
+# (Choose-Language below). A line with no translation is printed in English.
+$script:SetupLang = if ($Lang -ne '') { $Lang } else { [string]$env:CGA_SETUP_LANG }
+if ($script:SetupLang -notmatch '^[A-Za-z-]{2,12}$') { $script:SetupLang = '' }
+
 # The terminal text of the setup flow (setup flow W-0770, wave V2): the same file as get-started.sh,
 # scripts/install/setup_text.env. Txt KEY FALLBACK [@{ NAME = value }] returns the line KEY of that
 # file when the file is in the current folder, and the fallback otherwise (the Docker check runs
@@ -63,10 +70,12 @@ function Say([string]$msg) { Write-Host $msg -ForegroundColor Cyan }
 # (tests/Feature/SetupInstallerTextTest.php checks that). Every {NAME} of the table is filled in.
 function Txt([string]$key, [string]$fallback, [hashtable]$fill) {
     $text = $fallback
-    $file = Join-Path (Get-Location).Path 'scripts/install/setup_text.env'
-    if (Test-Path -LiteralPath $file -PathType Leaf) {
+    $found = $false
+    foreach ($name in @("scripts/install/setup_text.$script:SetupLang.env", 'scripts/install/setup_text.env')) {
+        $file = Join-Path (Get-Location).Path $name
+        if ($found -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
         foreach ($line in [System.IO.File]::ReadAllLines($file)) {
-            if ($line.StartsWith("$key=")) { $text = $line.Substring($key.Length + 1); break }
+            if ($line.StartsWith("$key=")) { $text = $line.Substring($key.Length + 1); $found = $true; break }
         }
     }
     if ($fill) { foreach ($k in $fill.Keys) { $text = $text.Replace('{' + $k + '}', [string]$fill[$k]) } }
@@ -83,6 +92,31 @@ function Ask([string]$prompt, [string]$default) {
     } catch { return $default }
     if ([string]::IsNullOrWhiteSpace($ans)) { return $default }
     return $ans.Trim()
+}
+
+# Choose-Language: the first question of a first install, asked when the code folder holds the lines in
+# more than one language. The language of Windows is offered first; Enter takes it.
+function Choose-Language {
+    if ($script:SetupLang -eq '') { $script:SetupLang = Get-EnvValue 'CGA_SETUP_LANG' }
+    if ($script:SetupLang -ne '' -or (Test-Path '.env') -or $Rederive) { return }
+    $names = [ordered]@{ 'en' = 'English' }
+    foreach ($f in @(Get-ChildItem -Path 'scripts/install' -Filter 'setup_text.*.env' -ErrorAction SilentlyContinue | Sort-Object Name)) {
+        if ($f.Name -notmatch '^setup_text\.([A-Za-z-]+)\.env$') { continue }
+        $code = $Matches[1]
+        $first = @([System.IO.File]::ReadAllLines($f.FullName) | Where-Object { $_ -like '# name=*' } | Select-Object -First 1)
+        $names[$code] = if ($first.Count -gt 0) { $first[0].Substring(7) } else { $code }
+    }
+    if ($names.Count -lt 2) { return }
+    $c = Get-UICulture
+    $offer = $c.TwoLetterISOLanguageName
+    if ($offer -eq 'zh') { $offer = if ($c.Name -match 'TW|HK|MO|Hant') { 'zh-Hant' } else { 'zh-Hans' } }
+    if (-not $names.Contains($offer)) { $offer = 'en' }
+    $script:SetupLang = $offer
+    $list = @($names.Keys | ForEach-Object { "$_ $($names[$_])" }) -join ', '
+    Say (Txt 'S0_1_language_list' 'Languages: {LIST}' @{ LIST = $list })
+    $ans = Ask (Txt 'S0_1_language_ask' 'Type the code of your language, or press Enter for {CODE}:' @{ CODE = $offer }) $offer
+    if ($names.Contains($ans)) { $script:SetupLang = $ans }
+    else { Say (Txt 'S0_1_language_unknown' 'There are no lines in {CODE}. The language stays {OFFER}.' @{ CODE = $ans; OFFER = $offer }) }
 }
 
 function Get-EnvValue([string]$key) {
@@ -257,6 +291,8 @@ if (Test-Path (Join-Path (Get-Location) 'docker-compose.yml')) {
     }
 }
 Set-Location $AppDir
+Choose-Language
+if ($script:SetupLang -ne '') { $env:CGA_SETUP_LANG = $script:SetupLang }
 
 # -- 2b. Keep an existing install up to date ----------------------------------
 # Re-running the start command IS the update path: pull the latest code and,
@@ -304,6 +340,8 @@ if ($firstRun) {
 } else {
     Say (Txt 'S0_1_step3_keep' '[3/5] Keeping your existing settings file (.env).')
 }
+# The language of these lines is kept for the next runs and the screen of this box.
+if ($script:SetupLang -ne '' -and (Get-EnvValue 'CGA_SETUP_LANG') -ne $script:SetupLang) { Set-EnvValue 'CGA_SETUP_LANG' $script:SetupLang }
 
 # A blank setting gets a value chosen on this box (setup flow W-0770, the same as get-started.sh).
 # A value that is already set is never changed: the database password is fixed when the database

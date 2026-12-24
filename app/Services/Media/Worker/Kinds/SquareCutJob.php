@@ -13,7 +13,7 @@ class SquareCutJob extends CutJob
 {
     public function label(): string
     {
-        return 'Cut a square variant (1:1)';
+        return __('Cut a square variant (1:1)');
     }
 
     protected function kindId(): string

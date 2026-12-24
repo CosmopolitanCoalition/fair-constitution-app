@@ -1888,7 +1888,7 @@ class SetupController extends Controller
                 'label'   => $labels === []
                     ? (count($cats) === 0 ? 'scan starting: 6 detectors'
                                           : __(':count detectors done', ['count' => count($cats)]))
-                    : __(':labels — :flags_so_far flags', ['labels' => implode(' · ', array_slice($labels, 0, 3)), 'flags_so_far' => number_format($flagsSoFar)]),
+                    : __(':labels — :flags_so_far flags', ['labels' => implode(' · ', array_slice($labels, 0, 3)), 'flags_so_far' => \App\Support\ReaderLanguage::number($flagsSoFar)]),
                 'current' => $current,
                 'total'   => $totalUnits,
                 'unit'    => 'iso-batches',
@@ -3313,6 +3313,16 @@ class SetupController extends Controller
         }
         $payload['snapshot_state'] = $payload['snapshot_state'] ?? 'ready';
         $payload['snapshot_stale'] = ! $fresh;
+
+        // The build stores the reason of a review row in English, and one snapshot serves every
+        // reader, so the reason is said in the language of the reader here and not in the snapshot.
+        if (isset($payload['review_items'])) {
+            $payload['review_items'] = collect($payload['review_items'])->map(function ($h) {
+                $h = (array) $h;
+
+                return ($h['reason'] ?? null) === null ? $h : ['reason' => \App\Support\MarkedText::lines((string) $h['reason'])] + $h;
+            })->all();
+        }
 
         // The live overlay: cheap reads, fresh on every poll.
         $autoKill = $run->getAttributes()['auto_kill_minutes'] ?? null;

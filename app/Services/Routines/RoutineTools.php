@@ -486,14 +486,14 @@ class RoutineTools
      */
     private function ask(string $userId, object $routine, array $tool, array $args, int $position): string
     {
-        $lines = ['Routine: '.$routine->name, 'Step '.($position + 1).': '.$tool['name'], (string) $tool['does']];
+        $lines = [__('Routine: :name', ['name' => $routine->name]), __('Step :number: :text', ['number' => $position + 1, 'text' => $tool['name']]), (string) $tool['does']];
         foreach ($args as $k => $v) {
-            $lines[] = $k.': '.mb_substr(is_scalar($v) ? (is_bool($v) ? ($v ? 'yes' : 'no') : (string) $v) : (string) json_encode($v), 0, 300);
+            $lines[] = $k.': '.mb_substr(is_scalar($v) ? (is_bool($v) ? ($v ? __('yes') : __('no')) : (string) $v) : (string) json_encode($v), 0, 300);
         }
         if ($args === []) {
             $lines[] = __('This step has no values.');
         }
-        $a = $this->approvals->create($userId, ['kind' => 'routine', 'title' => mb_substr('Routine '.$routine->name.': '.$tool['name'], 0, 200),
+        $a = $this->approvals->create($userId, ['kind' => 'routine', 'title' => mb_substr(__('Routine :name: :text', ['name' => $routine->name, 'text' => $tool['name']]), 0, 200),
             'detail' => implode("\n", $lines), 'risk' => 'normal', 'minutes' => self::approvalMinutes()]);
         DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => (string) $tool['id'], 'tool_args' => json_encode($args)]);
 

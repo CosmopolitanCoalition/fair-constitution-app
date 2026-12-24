@@ -9,6 +9,7 @@
    dropped when another person uses this browser. */
 import { computed, ref, watch } from 'vue';
 import { nextPollDelay } from '../lib/pollBackoff.js';
+import { say } from '../lib/say.js';
 
 const STORE = 'cga.assistant.thread';
 /* Which conversation the cached thread is, whose it is, and the change mark the node gave for it. */
@@ -259,21 +260,22 @@ watch(thread, v => {
     try { window.localStorage.setItem(STORE, JSON.stringify(v.slice(-60))); } catch { /* storage blocked */ }
 }, { deep: true });
 
-/* Suggested starts by area. The first matching prefix wins. */
+/* Suggested starts by area, each a catalogue key and its English text. The first matching prefix wins. */
 const SUGGESTIONS = [
-    ['/workspace/tasks', ['Add a task for tomorrow', 'What is overdue?']],
-    ['/workspace/calendar', ['What is on today?', 'Find a free hour this week']],
-    ['/workspace/contacts', ['Who needs a follow-up?', 'Find a contact']],
-    ['/workspace/inbox', ['Summarize my inbox', 'Draft a reply']],
-    ['/connections', ['Which keys have I not used lately?']],
-    ['/node/data', ['What may the assistant read here?', 'Who can see my calendar?']],
-    ['/node/sharing', ['Explain this link grant', 'What am I lending?']],
-    ['/node/bundles', ['Which tools fit this box?', 'What does monitoring add?']],
-    ['/node', ['What does this box host?']],
-    ['/legislature', ['Summarize the bill in front of me']],
-    ['/elections', ['Explain my ballot']],
-    ['/organizations', ['What are my roles here?']],
+    ['/workspace/tasks', [['c_pagewords.ask_task_add', 'Add a task for tomorrow'], ['c_pagewords.ask_task_overdue', 'What is overdue?']]],
+    ['/workspace/calendar', [['c_pagewords.ask_today', 'What is on today?'], ['c_pagewords.ask_free_hour', 'Find a free hour this week']]],
+    ['/workspace/contacts', [['c_pagewords.ask_follow_up', 'Who needs a follow-up?'], ['c_pagewords.ask_find_contact', 'Find a contact']]],
+    ['/workspace/inbox', [['c_pagewords.ask_inbox_summary', 'Summarize my inbox'], ['c_pagewords.ask_inbox_reply', 'Draft a reply']]],
+    ['/connections', [['c_pagewords.ask_keys_unused', 'Which keys have I not used lately?']]],
+    ['/node/data', [['c_pagewords.ask_data_read', 'What may the assistant read here?'], ['c_pagewords.ask_data_calendar', 'Who can see my calendar?']]],
+    ['/node/sharing', [['c_pagewords.ask_link_grant', 'Explain this link grant'], ['c_pagewords.ask_lending', 'What am I lending?']]],
+    ['/node/bundles', [['c_pagewords.ask_tools_fit', 'Which tools fit this box?'], ['c_pagewords.ask_monitoring', 'What does monitoring add?']]],
+    ['/node', [['c_pagewords.ask_box_hosts', 'What does this box host?']]],
+    ['/legislature', [['c_pagewords.ask_bill_summary', 'Summarize the bill in front of me']]],
+    ['/elections', [['c_pagewords.ask_ballot', 'Explain my ballot']]],
+    ['/organizations', [['c_pagewords.ask_org_roles', 'What are my roles here?']]],
 ];
+const GENERAL_SUGGESTIONS = [['c_pagewords.ask_page_do', 'What can you do on this page?'], ['c_pagewords.ask_page_read', 'What may you read for me?']];
 
 function speechCtor() {
     return typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
@@ -313,7 +315,7 @@ export function useAssistant() {
 
     function suggestionsFor(path) {
         const hit = SUGGESTIONS.find(([prefix]) => path === prefix || path.startsWith(prefix + '/') || path.startsWith(prefix + '?'));
-        return hit ? hit[1] : ['What can you do on this page?', 'What may you read for me?'];
+        return (hit ? hit[1] : GENERAL_SUGGESTIONS).map(([key, english]) => say(key, english));
     }
 
     /* One turn: show the person's words, then the node's reply (W-0523). A failed call
@@ -356,7 +358,7 @@ export function useAssistant() {
             // W-0602: a ballot tool answered. The words that named the choices leave this browser's thread and its
             // stored copy now. The node stores the same sentence in their place.
             // Work row W-0962: the same for the words of a ballot said with the ballot page in front (flw_ballot_page).
-            if (/^(?:blt_|flw_ballot_page$)/.test(data.tool || '')) mine.text = 'A ballot choice. It is not kept in the conversation.';
+            if (/^(?:blt_|flw_ballot_page$)/.test(data.tool || '')) mine.text = say('c_pagewords.ballot_words_hidden', 'A ballot choice. It is not kept in the conversation.');
             slot.denied = data.denied;
             // Lane typed-relay: what answered, and the note when the main box did not answer (lib/answeredBy.js).
             if (data.answered_by) slot.answered_by = data.answered_by;
@@ -386,7 +388,7 @@ export function useAssistant() {
             // What became of a shared picture: whether the model saw it, and where it is when the person kept it.
             if (data.picture) slot.picture = { seen: !!data.picture.seen, kept: data.picture.kept || null, keep_problem: data.picture.keep_problem || null };
         } catch {
-            slot.text = 'The box did not answer. Check your connection and try again.';
+            slot.text = say('c_pagewords.box_no_answer', 'The box did not answer. Check your connection and try again.');
             mine.unsent = slot.unsent = true;
         }
         delete mine.sending;

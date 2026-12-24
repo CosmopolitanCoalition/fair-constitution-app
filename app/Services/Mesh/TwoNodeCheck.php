@@ -14,6 +14,8 @@ use App\Services\Node\RemoteRead;
 use App\Services\Replication\CopySeal;
 use App\Services\Replication\ReplicationOwner;
 use App\Services\Replication\ReplicationStores;
+use App\Support\StoredText;
+use App\Support\Words;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -43,6 +45,10 @@ use Illuminate\Support\Str;
  * removes only those rows. The signed entries of the test grant stay in the ledger: the ledger is
  * an append-only chain that the other node also holds, and a removed entry would break it. The
  * grant itself ends withdrawn and its row is removed.
+ *
+ * A result is stored as an English sentence with its values (App\Support\StoredText), and each
+ * reader gets it in the language of that reader. The export block is in English for every reader:
+ * a program reads it into the work list, which is in English.
  *
  * export() writes the results as the block that docs/plans/ui/tools/apply_work_changes.py reads,
  * one entry for each open work row that waits for a second node (TwoNodeRows).
@@ -190,22 +196,22 @@ class TwoNodeCheck
     public function run(string $nodeRef, ?User $by): array
     {
         if (! $this->ready()) {
-            return ['error' => 'This node has no table for the two-node check yet. Run the database update first.', 'run' => null];
+            return ['error' => __('This node has no table for the two-node check yet. Run the database update first.'), 'run' => null];
         }
         $linked = $this->linkedNodes();
         if ($linked === []) {
-            return ['error' => self::NO_LINKED, 'run' => null];
+            return ['error' => __(self::NO_LINKED), 'run' => null];
         }
         $peer = $this->findNode($nodeRef);
         if ($peer === null) {
-            return ['error' => sprintf('No linked node is named "%s". Linked nodes: %s.', mb_substr($nodeRef, 0, 80), $this->namesOf($linked)), 'run' => null];
+            return ['error' => __('No linked node is named ":name". Linked nodes: :nodes.', ['name' => mb_substr($nodeRef, 0, 80), 'nodes' => $this->namesOf($linked)]), 'run' => null];
         }
         $by ??= $this->defaultActor($peer);
         if ($by === null) {
-            return ['error' => 'Name the owner of this node who runs the check.', 'run' => null];
+            return ['error' => __('Name the owner of this node who runs the check.'), 'run' => null];
         }
         if (! (bool) $by->is_operator) {
-            return ['error' => 'Only the owner of this node runs the two-node check.', 'run' => null];
+            return ['error' => __('Only the owner of this node runs the two-node check.'), 'run' => null];
         }
 
         // Rows an earlier run could not remove are removed first.
@@ -214,7 +220,7 @@ class TwoNodeCheck
         $runId = (string) Str::uuid();
         DB::table('two_node_runs')->insert([
             'id' => $runId, 'peer_server_id' => (string) $peer->server_id, 'peer_name' => mb_substr($this->peerName($peer), 0, 160),
-            'here_name' => mb_substr($this->hereName(), 0, 160), 'by_user_id' => (string) $by->id,
+            'here_name' => StoredText::fit($this->hereName(), 160), 'by_user_id' => (string) $by->id,
             'by_name' => mb_substr((string) (($by->display_name ?? null) ?: $by->name), 0, 160),
             'status' => 'running', 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -250,7 +256,7 @@ class TwoNodeCheck
         try {
             return $step();
         } catch (\Throwable $e) {
-            return $this->fault('The step stopped with an error: '.class_basename($e).'. '.mb_substr($e->getMessage(), 0, 300));
+            return $this->fault(StoredText::of('The step stopped with an error: :kind. :message', ['kind' => class_basename($e), 'message' => mb_substr($e->getMessage(), 0, 300)]));
         }
     }
 
@@ -258,7 +264,7 @@ class TwoNodeCheck
     {
         DB::table('two_node_steps')->insert([
             'id' => (string) Str::uuid(), 'run_id' => $runId, 'position' => $position, 'step' => $step,
-            'status' => (string) $result['status'], 'detail' => $this->clip((string) $result['detail']),
+            'status' => (string) $result['status'], 'detail' => StoredText::fit((string) $result['detail'], 600),
             'at' => now(), 'created_at' => now(),
         ]);
     }
@@ -268,101 +274,115 @@ class TwoNodeCheck
     private function linkState(FederationPeer $peer): array
     {
         if (! $peer->isTrusted()) {
-            return $this->fault('This node does not trust that node.');
+            return $this->fault(StoredText::of('This node does not trust that node.'));
         }
         $links = $this->activeLinks((string) $peer->server_id);
         if ($links->isEmpty()) {
-            return $this->fault('This node knows the other node, but no link to it is active. Ask for a link on the Links and peers page.');
+            return $this->fault(StoredText::of('This node knows the other node, but no link to it is active. Ask for a link on the Links and peers page.'));
         }
         $kinds = $links->pluck('kind')->map(fn ($k) => (string) $k)->unique()->values()->all();
 
-        return $this->ok(sprintf('This node trusts the other node and holds %d active link%s to it (%s).',
-            $links->count(), $links->count() === 1 ? '' : 's', implode(', ', $kinds)));
+        return $this->ok(StoredText::of($links->count() === 1
+            ? 'This node trusts the other node and holds 1 active link to it (:kinds).'
+            : 'This node trusts the other node and holds :count active links to it (:kinds).', ['count' => $links->count(), 'kinds' => implode(', ', $kinds)]));
     }
 
     private function fingerprint(FederationPeer $peer): array
     {
         if (! Schema::hasTable('node_connections')) {
-            return $this->skipped('This node has no record of the number check yet.');
+            return $this->skipped(StoredText::of('This node has no record of the number check yet.'));
         }
         $row = DB::table('node_connections')->whereIn('peer_server_id', $this->idForms((string) $peer->server_id))
             ->where('status', 'approved')->orderByDesc('decided_at')->first();
         if ($row === null) {
-            return $this->skipped('The two nodes were linked without the number check, so there are no confirmed numbers to compare.');
+            return $this->skipped(StoredText::of('The two nodes were linked without the number check, so there are no confirmed numbers to compare.'));
         }
         $key = (string) ($peer->public_key ?? '');
         $now = NodeConnect::fingerprint(app(InstanceIdentityService::class)->publicKey(), $key);
         if ($now === null) {
-            return $this->fault('A key is not a valid key, so no numbers can be made.');
+            return $this->fault(StoredText::of('A key is not a valid key, so no numbers can be made.'));
         }
         if ((string) $row->peer_public_key !== $key) {
-            return $this->fault('The key this node holds for the other node is not the key both owners confirmed.');
+            return $this->fault(StoredText::of('The key this node holds for the other node is not the key both owners confirmed.'));
         }
         if (! hash_equals((string) $row->fingerprint, $now)) {
-            return $this->fault(sprintf('The numbers made now (%s) do not match the numbers both owners confirmed (%s). A key changed.', $now, (string) $row->fingerprint));
+            return $this->fault(StoredText::of('The numbers made now (:now) do not match the numbers both owners confirmed (:confirmed). A key changed.', ['now' => $now, 'confirmed' => (string) $row->fingerprint]));
         }
 
-        return $this->ok('The numbers match the numbers both owners confirmed: '.$now.'.');
+        return $this->ok(StoredText::of('The numbers match the numbers both owners confirmed: :numbers.', ['numbers' => $now]));
     }
 
     private function reach(FederationPeer $peer): array
     {
         $url = trim((string) ($peer->url ?? ''));
         if ($url === '') {
-            return $this->fault('This node has no address for the other node.');
+            return $this->fault(StoredText::of('This node has no address for the other node.'));
         }
         try {
             $response = app(FederationClient::class)->get($url, ReachDocument::WELL_KNOWN_PATH, [], $this->waitSeconds());
         } catch (\Throwable) {
-            return $this->fault('The other node did not answer at its address.');
+            return $this->fault(StoredText::of('The other node did not answer at its address.'));
         }
         if (! $response->successful()) {
-            return $this->fault(sprintf('The other node answered with code %d instead of its document.', $response->status()));
+            return $this->fault(StoredText::of('The other node answered with code :status instead of its document.', ['status' => $response->status()]));
         }
         $envelope = $response->json();
         $opened = app(ReachDocument::class)->open($envelope, (string) $peer->server_id, (string) ($peer->public_key ?? ''));
         if ($opened['document'] === null) {
-            return $this->fault('The document of the other node did not pass the check: '.$this->reasonWords((string) $opened['reason']));
+            return $this->fault(StoredText::of('The document of the other node did not pass the check.').' '.$this->reasonWords((string) $opened['reason']));
         }
         $payload = is_array($envelope) && is_string($envelope['payload'] ?? null) ? json_decode($envelope['payload'], true) : null;
         $carried = is_array($payload) && is_string($payload['public_key'] ?? null) ? $payload['public_key'] : '';
         if ($carried !== '' && $carried !== (string) $peer->public_key) {
-            return $this->fault('The document carries a key that is not the key this node holds for the other node.');
+            return $this->fault(StoredText::of('The document carries a key that is not the key this node holds for the other node.'));
         }
         $this->context['reach'] = $opened['document'];
         $name = $opened['document']['name'];
 
-        return $this->ok(sprintf('The signed document was read and checked. It offers %d kinds of data%s.',
-            count($opened['document']['datastores']), $name ? ', under the name '.$name : ''));
+        return $this->ok($this->documentWords(count($opened['document']['datastores']), (string) $name));
+    }
+
+    private function documentWords(int $count, string $name): string
+    {
+        $values = ['count' => $count] + ($name !== '' ? ['name' => $name] : []);
+
+        return match (true) {
+            $name === '' && $count === 1 => StoredText::of('The signed document was read and checked. It offers 1 kind of data.', $values),
+            $name === '' => StoredText::of('The signed document was read and checked. It offers :count kinds of data.', $values),
+            $count === 1 => StoredText::of('The signed document was read and checked. It offers 1 kind of data, under the name :name.', $values),
+            default => StoredText::of('The signed document was read and checked. It offers :count kinds of data, under the name :name.', $values),
+        };
     }
 
     private function capabilityRead(FederationPeer $peer): array
     {
         $doc = $this->context['reach'] ?? null;
         if (is_array($doc) && ! in_array('community_record', $doc['datastores'] ?? [], true)) {
-            return $this->skipped('The other node does not offer the community record, so it has nothing of this kind to read.');
+            return $this->skipped(StoredText::of('The other node does not offer the community record, so it has nothing of this kind to read.'));
         }
         $serverId = (string) $peer->server_id;
         // A kept answer of an earlier read is dropped, so the step asks the other node now.
         Cache::forget('node-read:'.sha1($serverId.'|communities|'));
         $read = app(RemoteRead::class)->read($serverId, 'communities');
         if (! $read['ok']) {
-            return $this->fault('The signed read failed: '.$this->reasonWords((string) $read['reason']));
+            return $this->fault(StoredText::of('The signed read failed.').' '.$this->reasonWords((string) $read['reason']));
         }
         $count = is_array($read['data']['communities'] ?? null) ? count($read['data']['communities']) : 0;
 
-        return $this->ok(sprintf('The other node answered a signed read. Its answer lists %d communit%s.', $count, $count === 1 ? 'y' : 'ies'));
+        return $this->ok(StoredText::of($count === 1
+            ? 'The other node answered a signed read. Its answer lists 1 community.'
+            : 'The other node answered a signed read. Its answer lists :count communities.', ['count' => $count]));
     }
 
     private function ledgerGrant(string $runId, FederationPeer $peer, User $by): array
     {
         $ledger = app(ConsentLedger::class);
         if (! $ledger->ready()) {
-            return $this->skipped('This node has no consent ledger yet.');
+            return $this->skipped(StoredText::of('This node has no consent ledger yet.'));
         }
         $links = $this->activeLinks((string) $peer->server_id);
         if ($links->isEmpty()) {
-            return $this->fault('No link to that node is active, so no grant can be made.');
+            return $this->fault(StoredText::of('No link to that node is active, so no grant can be made.'));
         }
         $own = app(InstanceIdentityService::class)->serverId();
         $last = null;
@@ -384,10 +404,12 @@ class TwoNodeCheck
             }
         }
         if ($grant === null) {
-            return $this->fault('No grant could be made under a link to that node. The last answer was: '.($last ?? 'none.'));
+            return $this->fault($last === null
+                ? StoredText::of('No grant could be made under a link to that node. There was no answer.')
+                : StoredText::of('No grant could be made under a link to that node. The last answer was: :answer', ['answer' => $last]));
         }
         $grantId = (string) $grant->id;
-        $this->mark($runId, 'consent_grants', $grantId, 'A test grant of '.$grant->what_id.'.');
+        $this->mark($runId, 'consent_grants', $grantId, StoredText::of('A test grant of :what.', ['what' => (string) $grant->what_id]));
         $this->context['grant_id'] = $grantId;
 
         $verbs = json_decode((string) $grant->verbs, true);
@@ -395,66 +417,70 @@ class TwoNodeCheck
         $grantee = ConsentLedger::party((string) $grant->grantee_type, $grant->grantee_id !== null ? (string) $grant->grantee_id : null, (string) $grant->grantee_server_id);
         $grantor = ConsentLedger::party((string) $grant->grantor_type, $grant->grantor_id !== null ? (string) $grant->grantor_id : null, (string) $grant->grantor_server_id);
         if (! $ledger->allowed($grantee, (string) $grant->what_id, $verb, $grantor)) {
-            return $this->fault('The grant was written, but the ledger does not allow it at call time.');
+            return $this->fault(StoredText::of('The grant was written, but the ledger does not allow it at call time.'));
         }
         $error = $ledger->withdraw($by, $grantId);
         if ($error !== null) {
-            return $this->fault('The grant was made, but the withdrawal failed: '.$error);
+            return $this->fault(StoredText::of('The grant was made, but the withdrawal failed: :error', ['error' => $error]));
         }
         if ($ledger->allowed($grantee, (string) $grant->what_id, $verb, $grantor)) {
-            return $this->fault('The grant was withdrawn, but the ledger still allows it.');
+            return $this->fault(StoredText::of('The grant was withdrawn, but the ledger still allows it.'));
         }
         $refused = $this->refusedNote($grantId);
         if ($refused !== null) {
-            return $this->fault(sprintf('The grant was made and withdrawn here, but the other node refused the signed entry (its answer: %s).', $refused));
+            return $this->fault(StoredText::of('The grant was made and withdrawn here, but the other node refused the signed entry (its answer: :answer).', ['answer' => $refused]));
         }
 
-        return $this->ok(sprintf('A grant of %s to %s was made, allowed at call time, withdrawn, and then refused at call time.',
-            (string) $grant->what_id, (string) $grant->grantee_name));
+        return $this->ok(StoredText::of('A grant of :what to :who was made, allowed at call time, withdrawn, and then refused at call time.',
+            ['what' => (string) $grant->what_id, 'who' => (string) $grant->grantee_name]));
     }
 
     private function deliveryRetry(FederationPeer $peer): array
     {
         $grantId = $this->context['grant_id'] ?? null;
         if ($grantId === null) {
-            return $this->skipped('No grant was made, so no entry was sent.');
+            return $this->skipped(StoredText::of('No grant was made, so no entry was sent.'));
         }
         $total = DB::table('consent_entries')->where('grant_id', $grantId)->where('origin', 'local')->count();
         if ($total === 0) {
-            return $this->fault('No signed entry was written for the test grant.');
+            return $this->fault(StoredText::of('No signed entry was written for the test grant.'));
         }
         $refused = $this->refusedNote($grantId);
         if ($refused !== null) {
-            return $this->fault(sprintf('The other node refused the signed entries. Its answer: %s.', $refused));
+            return $this->fault(StoredText::of('The other node refused the signed entries. Its answer: :answer.', ['answer' => $refused]));
         }
         $owed = $this->owedCount($grantId);
         if ($owed === 0) {
-            return $this->ok(sprintf('%d signed entries reached the other node on the first send. No retry was needed.', $total));
+            return $this->ok(StoredText::of($total === 1
+                ? '1 signed entry reached the other node on the first send. No retry was needed.'
+                : ':count signed entries reached the other node on the first send. No retry was needed.', ['count' => $total]));
         }
         app(ConsentLedger::class)->deliverOwed((string) $peer->server_id);
         $refused = $this->refusedNote($grantId);
         if ($refused !== null) {
-            return $this->fault(sprintf('On the retry the other node refused the signed entries. Its answer: %s.', $refused));
+            return $this->fault(StoredText::of('On the retry the other node refused the signed entries. Its answer: :answer.', ['answer' => $refused]));
         }
         $left = $this->owedCount($grantId);
         if ($left === 0) {
-            return $this->ok(sprintf('%d of %d signed entries did not arrive on the first send. The retry delivered them.', $owed, $total));
+            return $this->ok(StoredText::of(':count of :total signed entries did not arrive on the first send. The retry delivered them.', ['count' => $owed, 'total' => $total]));
         }
 
-        return $this->fault(sprintf('%d signed entries did not reach the other node after a retry. They stay owed, and consent:resend sends them later.', $left));
+        return $this->fault(StoredText::of($left === 1
+            ? '1 signed entry did not reach the other node after a retry. It stays owed, and consent:resend sends it later.'
+            : ':count signed entries did not reach the other node after a retry. They stay owed, and consent:resend sends them later.', ['count' => $left]));
     }
 
     private function sealedCopy(string $runId, FederationPeer $peer, User $by): array
     {
         $owner = app(ReplicationOwner::class);
         if (! $owner->ready()) {
-            return $this->skipped('Copies are not ready on this node yet.');
+            return $this->skipped(StoredText::of('Copies are not ready on this node yet.'));
         }
         $links = app(JoinLinks::class);
         $link = $this->activeLinks((string) $peer->server_id)->first(fn ($l) => $l->direction === 'outgoing'
             && (string) $l->requester_user_id === (string) $by->id && $links->allows((string) $l->id, 'storage'));
         if ($link === null) {
-            return $this->skipped('No link of yours to that node allows storage. Ask it for storage on the Links and peers page first.');
+            return $this->skipped(StoredText::of('No link of yours to that node allows storage. Ask it for storage on the Links and peers page first.'));
         }
         $last = null;
         $tried = 0;
@@ -474,11 +500,11 @@ class TwoNodeCheck
             if ($copyId === '') {
                 continue;
             }
-            $this->mark($runId, 'replication_copies', $copyId, 'A test copy of '.$store.'.');
+            $this->mark($runId, 'replication_copies', $copyId, StoredText::of('A test copy of :what.', ['what' => $store]));
             $tried++;
             $sent = $owner->send($copyId, 1);
             if ($sent['error'] !== null) {
-                return $this->fault(sprintf('The other node did not take a sealed part of %s. %s', $store, $sent['error']));
+                return $this->fault(StoredText::of('The other node did not take a sealed part of :what. :error', ['what' => $store, 'error' => $sent['error']]));
             }
             if ($sent['sent'] < 1) {
                 // This store holds no data here. The next store is tried.
@@ -486,42 +512,44 @@ class TwoNodeCheck
             }
             $proof = $owner->prove($copyId, 1);
             if ($proof['error'] !== null) {
-                return $this->fault('The other node took the part, but the proof failed. '.$proof['error']);
+                return $this->fault(StoredText::of('The other node took the part, but the proof failed. :error', ['error' => $proof['error']]));
             }
             if ($proof['good'] < 1) {
-                return $this->fault('The other node took the part, but gave a wrong answer to the proof question.');
+                return $this->fault(StoredText::of('The other node took the part, but gave a wrong answer to the proof question.'));
             }
 
-            return $this->ok(sprintf('One sealed part of %s (%d bytes) was taken by the other node, and it answered a proof question about it.', $store, (int) $sent['bytes']));
+            return $this->ok(StoredText::of('One sealed part of :what (:count bytes) was taken by the other node, and it answered a proof question about it.', ['what' => $store, 'count' => (int) $sent['bytes']]));
         }
 
-        return $this->skipped($tried > 0
-            ? 'Your data on this node is empty, so no part was sent.'
-            : 'No store could be copied for the check. '.($last ?? 'Each store already has a copy on that node.'));
+        return $this->skipped(match (true) {
+            $tried > 0 => StoredText::of('Your data on this node is empty, so no part was sent.'),
+            $last !== null => StoredText::of('No store could be copied for the check. :error', ['error' => $last]),
+            default => StoredText::of('No store could be copied for the check. Each store already has a copy on that node.'),
+        });
     }
 
     private function probeStep(string $step, FederationPeer $peer, User $by): array
     {
         $class = self::PROBES[$step] ?? null;
         if ($class === null) {
-            return $this->fault('This step is not known.');
+            return $this->fault(StoredText::of('This step is not known.'));
         }
         if (! class_exists($class)) {
-            return $this->notInstalled(sprintf('This node has no %s yet. The step runs when that class is installed.', class_basename($class)));
+            return $this->notInstalled(StoredText::of('This node has no :part yet. The step runs when that class is installed.', ['part' => class_basename($class)]));
         }
         $probe = app($class);
         if (! $probe instanceof TwoNodeProbe) {
-            return $this->notInstalled(sprintf('%s is on this node, but it does not answer the two-node check.', class_basename($class)));
+            return $this->notInstalled(StoredText::of(':part is on this node, but it does not answer the two-node check.', ['part' => class_basename($class)]));
         }
         $out = $probe->probe($peer, $by);
         $detail = (string) ($out['detail'] ?? '');
         if (! empty($out['skipped'])) {
-            return $this->skipped($detail !== '' ? $detail : 'The step could not run here.');
+            return $this->skipped($detail !== '' ? $detail : StoredText::of('The step could not run here.'));
         }
 
         return ($out['ok'] ?? false) === true
-            ? $this->ok($detail !== '' ? $detail : 'Seen working.')
-            : $this->fault($detail !== '' ? $detail : 'The step found a fault and gave no reason.');
+            ? $this->ok($detail !== '' ? $detail : StoredText::of('Seen working.'))
+            : $this->fault($detail !== '' ? $detail : StoredText::of('The step found a fault and gave no reason.'));
     }
 
     // ── Test rows and cleanup ────────────────────────────────────────────────────────────────
@@ -530,7 +558,7 @@ class TwoNodeCheck
     {
         DB::table('two_node_test_rows')->insert([
             'id' => (string) Str::uuid(), 'run_id' => $runId, 'table_name' => $table, 'row_id' => $rowId,
-            'note' => mb_substr($note, 0, 300), 'created_at' => now(),
+            'note' => StoredText::fit($note, 300), 'created_at' => now(),
         ]);
     }
 
@@ -546,13 +574,15 @@ class TwoNodeCheck
             }
         }
         if ($left !== []) {
-            return $this->fault(sprintf('%d test row%s left. %s', count($left), count($left) === 1 ? ' is' : 's are', implode(' ', array_unique($left))));
+            return $this->fault(StoredText::of(count($left) === 1 ? '1 test row is left.' : ':count test rows are left.', ['count' => count($left)]).' '.implode(' ', array_unique($left)));
         }
         if ($rows->isEmpty()) {
-            return $this->ok('The run made no test rows.');
+            return $this->ok(StoredText::of('The run made no test rows.'));
         }
 
-        return $this->ok(sprintf('%d test row%s removed. The signed entries of a test grant stay in the ledger chain as history.', $rows->count(), $rows->count() === 1 ? '' : 's'));
+        return $this->ok(StoredText::of($rows->count() === 1
+            ? '1 test row removed. The signed entries of a test grant stay in the ledger chain as history.'
+            : ':count test rows removed. The signed entries of a test grant stay in the ledger chain as history.', ['count' => $rows->count()]));
     }
 
     /** Removes test rows that earlier runs left. Returns how many were removed now. */
@@ -590,7 +620,7 @@ class TwoNodeCheck
         $why = match ((string) $row->table_name) {
             'consent_grants' => $this->cleanGrant($id, $by),
             'replication_copies' => $this->cleanCopy($id, $by),
-            default => 'A test row of an unknown kind stays: '.$row->table_name.'.',
+            default => StoredText::of('A test row of an unknown kind stays: :kind.', ['kind' => (string) $row->table_name]),
         };
         if ($why === null) {
             DB::table('two_node_test_rows')->where('id', $row->id)->update(['cleaned_at' => now()]);
@@ -610,11 +640,11 @@ class TwoNodeCheck
         }
         if ($grant->status === 'active') {
             if ($by === null) {
-                return 'A test grant is still on, and the person who ran the check is not found.';
+                return StoredText::of('A test grant is still on, and the person who ran the check is not found.');
             }
             $error = app(ConsentLedger::class)->withdraw($by, $grantId);
             if ($error !== null && DB::table('consent_grants')->where('id', $grantId)->where('status', 'active')->exists()) {
-                return 'A test grant could not be withdrawn: '.$error;
+                return StoredText::of('A test grant could not be withdrawn: :error', ['error' => $error]);
             }
         }
         // The grant is ended. Its state row goes. The signed entries stay in the chain.
@@ -640,7 +670,7 @@ class TwoNodeCheck
             $copy = $owner->copy($copyId);
         }
         if ($copy !== null && $copy->owed !== null) {
-            return 'The other node has not confirmed that it deleted the test copy. The copy is stopped. The scheduled upkeep asks the other node again, and the next check removes the row.';
+            return StoredText::of('The other node has not confirmed that it deleted the test copy. The copy is stopped. The scheduled upkeep asks the other node again, and the next check removes the row.');
         }
         DB::table('replication_parts')->where('copy_id', $copyId)->delete();
         app(CopySeal::class)->forgetKey($copyId);
@@ -655,7 +685,7 @@ class TwoNodeCheck
     public function view(): array
     {
         $out = [
-            'ready' => $this->ready(), 'rows' => TwoNodeRows::ROWS, 'read_from' => TwoNodeRows::READ_FROM, 'read_on' => TwoNodeRows::READ_ON,
+            'ready' => $this->ready(), 'rows' => Words::of(TwoNodeRows::ROWS, ['title', 'by_hand']), 'read_from' => TwoNodeRows::READ_FROM, 'read_on' => TwoNodeRows::READ_ON,
             'linked' => [], 'runs' => [], 'latest' => null, 'left' => 0,
         ];
         if (! $out['ready']) {
@@ -681,11 +711,11 @@ class TwoNodeCheck
         if ($run === null) {
             return null;
         }
-        $steps = DB::table('two_node_steps')->where('run_id', $runId)->orderBy('position')->get()
-            ->map(fn ($s) => ['step' => (string) $s->step, 'label' => self::LABELS[$s->step] ?? (string) $s->step, 'status' => (string) $s->status,
-                'detail' => (string) $s->detail, 'at' => $this->iso($s->at)])->values()->all();
+        $rows = DB::table('two_node_steps')->where('run_id', $runId)->orderBy('position')->get();
+        $steps = $rows->map(fn ($s) => ['step' => (string) $s->step, 'label' => __(self::LABELS[$s->step] ?? (string) $s->step), 'status' => (string) $s->status,
+            'detail' => $this->oneLine(StoredText::read((string) $s->detail)), 'at' => $this->iso($s->at)])->values()->all();
 
-        return $this->runShape($run) + ['steps' => $steps, 'export' => $this->exportFor($run, $steps)];
+        return $this->runShape($run) + ['steps' => $steps, 'export' => $this->exportFor($run, $rows->map(fn ($s) => (array) $s)->all())];
     }
 
     /** The export block of one run, or of the newest finished run. Empty when there is no run. */
@@ -702,7 +732,10 @@ class TwoNodeCheck
 
     /**
      * The block that apply_work_changes.py reads: a header line, then one entry for each work
-     * row with "= (no status change)" and one notes line. The desk sets a status itself.
+     * row with "= (no status change)" and one notes line. The desk sets a status itself. The block
+     * is in English for every reader, because the work list is.
+     *
+     * @param  list<array{step: string, status: string, detail: string}>  $steps  the stored rows
      */
     private function exportFor(object $run, array $steps): string
     {
@@ -711,7 +744,7 @@ class TwoNodeCheck
             $byStep[$s['step']] = $s;
         }
         $when = Carbon::parse($run->started_at)->utc()->format('Y-m-d H:i');
-        $head = sprintf('Two-node check %s UTC, %s with %s.', $when, $this->oneLine((string) $run->here_name), $this->oneLine((string) $run->peer_name));
+        $head = sprintf('Two-node check %s UTC, %s with %s.', $when, $this->oneLine(StoredText::read((string) $run->here_name, 'en')), $this->oneLine((string) $run->peer_name));
         $out = "CGA WORK - operator changes\n\n";
         foreach (TwoNodeRows::ROWS as $row) {
             $notes = $head;
@@ -726,7 +759,7 @@ class TwoNodeCheck
 
                     continue;
                 }
-                $notes .= sprintf(' %s: %s. %s', $label, self::STATUS_WORDS[$s['status']] ?? $s['status'], $this->oneLine($s['detail']));
+                $notes .= sprintf(' %s: %s. %s', $label, self::STATUS_WORDS[$s['status']] ?? $s['status'], $this->oneLine(StoredText::read((string) $s['detail'], 'en')));
             }
             if ($row['by_hand'] !== null) {
                 $notes .= ' Still to check by hand: '.$row['by_hand'];
@@ -743,7 +776,7 @@ class TwoNodeCheck
 
         return [
             'id' => (string) $r->id, 'peer_server_id' => (string) $r->peer_server_id, 'peer_name' => (string) $r->peer_name,
-            'here_name' => (string) $r->here_name, 'by_name' => (string) ($r->by_name ?? ''), 'status' => (string) $r->status,
+            'here_name' => StoredText::read((string) $r->here_name), 'by_name' => (string) ($r->by_name ?? ''), 'status' => (string) $r->status,
             'started_at' => $this->iso($r->started_at), 'finished_at' => $this->iso($r->finished_at),
             'counts' => [
                 'seen_working' => (int) ($counts['seen_working'] ?? 0), 'fault' => (int) ($counts['fault'] ?? 0),
@@ -817,7 +850,7 @@ class TwoNodeCheck
             $name = '';
         }
 
-        return $name !== '' ? $name : 'This node';
+        return $name !== '' ? $name : StoredText::of('This node');
     }
 
     private function namesOf(array $linked): string
@@ -828,29 +861,24 @@ class TwoNodeCheck
     private function reasonWords(string $reason): string
     {
         return match ($reason) {
-            'unknown_node' => 'this node does not trust that node.',
-            'unreachable' => 'the other node did not answer.',
-            'refused' => 'the other node refused to answer.',
-            'too_large' => 'the answer was too large.',
-            'malformed' => 'the answer is not in the expected form.',
-            'signature' => 'the signature does not match the key this node holds.',
-            'wrong_box' => 'the answer names another node.',
-            'mismatch' => 'the answer is for another question.',
-            'stale' => 'the answer is too old.',
-            'expired' => 'the document has expired.',
-            'not_yet_valid' => 'the document is dated in the future.',
-            default => 'the reason is "'.$reason.'".',
+            'unknown_node' => StoredText::of('This node does not trust that node.'),
+            'unreachable' => StoredText::of('The other node did not answer.'),
+            'refused' => StoredText::of('The other node refused to answer.'),
+            'too_large' => StoredText::of('The answer was too large.'),
+            'malformed' => StoredText::of('The answer is not in the expected form.'),
+            'signature' => StoredText::of('The signature does not match the key this node holds.'),
+            'wrong_box' => StoredText::of('The answer names another node.'),
+            'mismatch' => StoredText::of('The answer is for another question.'),
+            'stale' => StoredText::of('The answer is too old.'),
+            'expired' => StoredText::of('The document has expired.'),
+            'not_yet_valid' => StoredText::of('The document is dated in the future.'),
+            default => StoredText::of('The reason is ":reason".', ['reason' => $reason]),
         };
     }
 
     private function waitSeconds(): int
     {
         return max(2, min(60, (int) config('cga.two_node.wait_seconds', 10)));
-    }
-
-    private function clip(string $text): string
-    {
-        return mb_substr($this->oneLine($text), 0, 600);
     }
 
     private function oneLine(string $text): string

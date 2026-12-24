@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant;
 
+use App\Support\ReaderLanguage;
 use App\Services\Assistant\Brain\CodingAgent;
 use App\Services\Assistant\Brain\CodingAgentBrain;
 use App\Services\Assistant\Brain\ModelBrain;
@@ -586,6 +587,8 @@ class AssistantService
     {
         $system = $this->guest !== null
             ? 'You are the household assistant on a shared display. A guest is using it. You can read what the household shares with guests: the shared calendar, the shared task lists and the shared notes. You cannot change or save anything, and you know nothing private about any member. If a tool is missing, say you cannot do it. Keep answers short and plain.'
+                // Lane reader-language: a guest has no saved language. The answer is in the language of the display.
+                ."\n".ReaderLanguage::answerLine()
             : null;
         $turn = [
             'user_id' => $userId,
@@ -615,6 +618,8 @@ class AssistantService
         $first = $this->access->reads($userId, 'assistant_memory') ? app(\App\Services\Assistant\Upkeep\ConversationUpkeep::class)->firstBlock($userId) : '';
 
         return $first.'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'
+            // Lane reader-language: the prompt is English; one line names the language the person reads and hears.
+            ."\n".ReaderLanguage::answerLine($userId)
             // Lane wj-typed-acts: an action no tool of the turn can do is answered with the page where the person does it.
             ."\nWhen no tool you have can do what the person asks, say so in one plain sentence and name the page where they can do it, with its address:\n".ActionPages::promptLines()
             .$this->rightNow($userId).$this->guide($userId).$this->remembered($userId, $message)
@@ -708,7 +713,9 @@ class AssistantService
         }
         $lines = array_map(fn ($m) => (($m['role'] ?? '') === 'assistant' ? 'Assistant: ' : 'Person: ').mb_substr((string) ($m['text'] ?? ''), 0, 1500), $messages);
         $ask = [
-            ['role' => 'system', 'content' => 'You keep the running summary of a conversation between a person and their assistant. Write one summary, at most 300 words. Keep facts, names, dates, numbers, decisions, what the person asked for and what is still open. Leave out greetings and repeated text. Write plain sentences. Do not add anything that was not said.'],
+            ['role' => 'system', 'content' => 'You keep the running summary of a conversation between a person and their assistant. Write one summary, at most 300 words. Keep facts, names, dates, numbers, decisions, what the person asked for and what is still open. Leave out greetings and repeated text. Write plain sentences. Do not add anything that was not said.'
+                // Lane reader-language: the summary is read back to the model and shown to the person, so it is in the language of the person.
+                .' '.ReaderLanguage::answerLine($userId, 'Write the summary')],
             ['role' => 'user', 'content' => (trim((string) $earlier) !== '' ? "Summary so far:\n".trim((string) $earlier)."\n\n" : '')."New messages to fold in:\n".implode("\n", $lines)],
         ];
         // A summary is a model call like any other: a shared key is checked first and counted after.
@@ -862,14 +869,14 @@ class AssistantService
                 $lines = app(\App\Services\Assistant\Forms\FormTools::class)->cardLines($args);
                 // W-0598: a filing about the item in front names that item, on every brain and by voice.
                 if (($about = rescue(fn () => app(ThisItem::class)->sheet($userId, $args['about'] ?? null), null, false)) !== null) {
-                    $lines[] = 'This '.$about['word'].': '.$about['title'];
+                    $lines[] = ThisItem::thisLine($about);
                 }
             }
             // Lane sec-injection (W-0657): the card says that the request came after outside text was read.
             if ($outside) {
                 $lines[] = __(ReadContent::CARD_LINE);
             }
-            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr('Run: '.$name, 0, 200),
+            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr(__('Run: :name', ['name' => $name]), 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         } elseif ($outside && ! str_contains((string) $a->detail, __(ReadContent::CARD_LINE))) {
@@ -923,7 +930,7 @@ class AssistantService
             $text = $level !== null ? \App\Domain\Engine\ConfirmedBy::by($level, $run) : $run();
             $this->audit($userId, (string) $a->tool);
         }
-        DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: 'Done.', 'updated_at' => now()]);
+        DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: __('Done.'), 'updated_at' => now()]);
 
         return $text;
     }

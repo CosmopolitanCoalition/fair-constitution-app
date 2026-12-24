@@ -204,7 +204,7 @@ class NodeKits
     public function set(string $kit, bool $on, ?string $actorId = null): array
     {
         if (! in_array($kit, self::SWITCHABLE, true)) {
-            throw new InvalidArgumentException($kit === 'individual' ? __('The Individual kit is always on.') : "Unknown node kit: {$kit}");
+            throw new InvalidArgumentException($kit === 'individual' ? __('The Individual kit is always on.') : __('Unknown node kit: :kit', ['kit' => $kit]));
         }
 
         $this->forget();
@@ -226,10 +226,10 @@ class NodeKits
     {
         $hosted = $this->state()['hosted'];
         $notes = [
-            'individual' => ['Individual', __('Always on. Every person starts in a household of one.')],
-            'household' => ['Household', __('An organization type with presets and succession triggers.')],
-            'organization' => ['Organization', __('Members, boards, departments, ledgers.')],
-            'community' => ['Community', __('The simulation or a real community, with the civic engine.')],
+            'individual' => [__('Individual'), __('Always on. Every person starts in a household of one.')],
+            'household' => [__('Household'), __('An organization type with presets and succession triggers.')],
+            'organization' => [__('Organization'), __('Members, boards, departments, ledgers.')],
+            'community' => [__('Community'), __('The simulation or a real community, with the civic engine.')],
         ];
         $rows = [];
         foreach (NodeProfileService::KITS as $kit) {

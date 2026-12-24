@@ -33,7 +33,7 @@ class TranscriptJob extends RecordingKind
 
     public function label(): string
     {
-        return 'Write a transcript';
+        return __('Write a transcript');
     }
 
     public function programs(): array

@@ -552,7 +552,7 @@ class ChamberActService
                 : null;
             if ($proposer !== null) {
                 app(\App\Services\Notifier\Notifier::class)->toPerson((string) $proposer, 'filings', 2,
-                    __('Your act passed its vote and was not applied'), $taken['reason'], 'act-not-applied:'.$proposal->id);
+                    fn () => __('Your act passed its vote and was not applied'), $taken['reason'], 'act-not-applied:'.$proposal->id);
             }
         } catch (\Throwable $e) {
             report($e);

@@ -467,9 +467,9 @@ class ZoneData
             sprintf('@ IN SOA ns.%s. hostmaster.%s. ( %d 3600 900 1209600 300 )', $origin, $origin, $this->serial()),
         ];
         if ($this->ipv4() === null && $this->ipv6() === null) {
-            $lines[] = '; This box has no public address saved. The zone has no address records yet.';
+            $lines[] = '; '.__('This box has no public address saved. The zone has no address records yet.');
         }
-        $titles = ['self' => 'This box', 'service' => 'Services', 'child' => 'Boxes below this one', 'relay' => 'Boxes this box relays for', 'tree' => 'Places below this box that no other box holds'];
+        $titles = ['self' => __('This box'), 'service' => __('Services'), 'child' => __('Boxes below this one'), 'relay' => __('Boxes this box relays for'), 'tree' => __('Places below this box that no other box holds')];
         $group = null;
         foreach ($this->records() as $record) {
             if ($record['group'] !== $group) {

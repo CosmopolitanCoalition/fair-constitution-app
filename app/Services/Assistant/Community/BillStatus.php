@@ -37,7 +37,7 @@ final class BillStatus
     /** The status of a bill in plain words. */
     public static function words(string $status): string
     {
-        return self::WORDS[$status] ?? str_replace('_', ' ', $status);
+        return isset(self::WORDS[$status]) ? __(self::WORDS[$status]) : \App\Support\CodeWords::of($status);
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -45,7 +45,7 @@ final class BillStatus
     {
         $places = $this->places->of($userId);
         if ($places === []) {
-            return PersonPlaces::missing('which legislature is yours');
+            return PersonPlaces::missing('legislature');
         }
         $legislatures = $this->places->legislatures($places);
         if ($legislatures === []) {
@@ -73,12 +73,12 @@ final class BillStatus
         $data = [];
         foreach ($rows as $b) {
             $href = '/bills/'.$b->id;
-            $lines[] = '- '.Str::limit((string) $b->title, 90).' ('.$byId[(string) $b->legislature_id]['place'].'): '.self::words((string) $b->status).'. Page: '.$href;
+            $lines[] = '- '.__(':title (:place): :status. Page: :href', ['title' => Str::limit((string) $b->title, 90), 'place' => $byId[(string) $b->legislature_id]['place'], 'status' => self::words((string) $b->status), 'href' => $href]);
             $data[] = ['id' => (string) $b->id, 'title' => (string) $b->title, 'status' => (string) $b->status, 'legislature_id' => (string) $b->legislature_id, 'href' => $href];
         }
 
-        return ['text' => ($query !== '' ? 'Bills that match "'.$query.'":' : __('The newest bills in your legislatures:'))."\n".implode("\n", $lines)
-            .($query === '' ? "\nAll bills: ".$listPage : ''), 'data' => ['bills' => $data, 'href' => $listPage]];
+        return ['text' => ($query !== '' ? __('Bills that match ":query":', ['query' => $query]) : __('The newest bills in your legislatures:'))."\n".implode("\n", $lines)
+            .($query === '' ? "\n".__('All bills: :page', ['page' => $listPage]) : ''), 'data' => ['bills' => $data, 'href' => $listPage]];
     }
 
     /** The name the person gave, without the small words around it. Empty when they named no bill. */

@@ -91,7 +91,7 @@ function advance() {
         <div class="card card--inset" :aria-label="t('c_institution_components.case_lifecycle.case_esm', 'Case state machine')">
             <span class="eyebrow">{{ t('c_institution_components.case_lifecycle.case_esm', 'Case state machine') }}</span>
             <div style="margin-block-start: var(--space-2)">
-                <StateStrip :states="machine" :current="stripCurrent" />
+                <StateStrip machine="case" :states="machine" :current="stripCurrent" />
             </div>
         </div>
 

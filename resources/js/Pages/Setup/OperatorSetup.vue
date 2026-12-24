@@ -419,7 +419,7 @@ function continueNext() {
                         <p class="text-gov-fg-muted text-xs">{{ role.what }}</p>
                         <p class="text-gov-fg-subtle text-xs"><strong class="text-gov-fg-muted">{{ t('c_setup.operator_setup.your_duty', 'Your duty:') }}</strong> {{ role.duty }}</p>
                         <p class="text-gov-fg-subtle text-xs">
-                            <code v-for="cap in role.channels" :key="cap" class="text-gov-fg-strong mr-1">{{ cap }}</code>
+                            <code v-for="cap in role.channels" :key="cap" class="text-gov-fg-strong me-1">{{ cap }}</code>
                         </p>
                         <p class="text-gov-fg-subtle text-xs italic">{{ role.consent }}</p>
                         <button v-if="!roleEstablished(role)"

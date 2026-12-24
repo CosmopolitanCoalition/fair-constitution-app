@@ -30,7 +30,7 @@ class TakesJob extends RecordingKind
 
     public function label(): string
     {
-        return 'Find repeated lines';
+        return __('Find repeated lines');
     }
 
     public function programs(): array

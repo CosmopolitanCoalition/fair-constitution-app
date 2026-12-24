@@ -160,10 +160,10 @@ class ToolDrafts
         if ($routine === null) {
             return null;
         }
-        $lines = ['New assistant tool: '.$d->name, (string) $d->does, __('It starts your routine: :routine', ['routine' => $routine]), 'Phrases: '.implode(', ', self::phrasesOf($d->phrases)),
+        $lines = [__('New assistant tool: :name', ['name' => $d->name]), (string) $d->does, __('It starts your routine: :routine', ['routine' => $routine]), __('Phrases: :list', ['list' => implode(', ', self::phrasesOf($d->phrases))]),
             $d->drafted_by === 'automation' ? __('Drafted by an automation that holds one of your keys.') : __('Drafted by you.'),
             __('The tool is inactive until you approve this request.')];
-        $card = $this->approvals->create($userId, ['kind' => self::CARD_KIND, 'title' => mb_substr('Publish the tool: '.$d->name, 0, 200),
+        $card = $this->approvals->create($userId, ['kind' => self::CARD_KIND, 'title' => mb_substr(__('Publish the tool: :name', ['name' => $d->name]), 0, 200),
             'detail' => implode("\n", $lines), 'risk' => 'normal', 'minutes' => self::CARD_MINUTES], $keyId);
         DB::table('assistant_tool_drafts')->where('id', $d->id)->update(['status' => self::DRAFT, 'approval_id' => (string) $card->id, 'updated_at' => now()]);
 

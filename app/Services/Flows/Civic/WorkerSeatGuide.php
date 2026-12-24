@@ -195,7 +195,7 @@ final class WorkerSeatGuide
             }
         }
 
-        return ['status' => 'read', 'workers' => $workers, 'worker_seats' => $seats, 'owner_seats' => $owners, 'first_worker_seat_at' => $min,
+        return ['status' => 'read', 'workers' => $workers, 'worker_side_seats' => $seats, 'owner_seats' => $owners, 'first_worker_seat_at' => $min,
             'election_open' => $election, 'lines' => $lines];
     }
 
@@ -208,7 +208,7 @@ final class WorkerSeatGuide
         }
         $now = now();
         $id = (string) Str::uuid();
-        DB::table('users')->insert(['id' => $id, 'name' => 'Sample new worker', 'email' => 'practice-'.$id.'@practice.invalid',
+        DB::table('users')->insert(['id' => $id, 'name' => __('Sample new worker'), 'email' => 'practice-'.$id.'@practice.invalid',
             'password' => Scenarios::NO_SIGN_IN, 'created_at' => $now, 'updated_at' => $now]
             + (\Illuminate\Support\Facades\Schema::hasColumn('users', 'terms_accepted_at') ? ['terms_accepted_at' => $now] : []));
         DB::table('org_workers')->insert(['id' => (string) Str::uuid(), 'employer_type' => OrgWorker::EMPLOYER_ORGANIZATIONS, 'employer_id' => (string) $o->id,
@@ -216,7 +216,7 @@ final class WorkerSeatGuide
         // The protected Art. III section 6 service counts the workers and adds the seats: called, never changed.
         $snap = app(CoDeterminationService::class)->recompute(OrgWorker::EMPLOYER_ORGANIZATIONS, (string) $o->id);
 
-        return ['status' => 'accepted', 'workers' => (int) $snap['active_workers'], 'worker_seats' => (int) ($snap['required_worker_seats'] ?? 0)];
+        return ['status' => 'accepted', 'workers' => (int) $snap['active_workers'], 'worker_side_seats' => (int) ($snap['required_worker_seats'] ?? 0)];
     }
 
     private function election(string $org): array

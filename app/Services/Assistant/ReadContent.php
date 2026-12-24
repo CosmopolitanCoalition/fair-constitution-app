@@ -47,6 +47,12 @@ class ReadContent
         return '<tool_result tool="'.($name !== '' ? $name : 'tool').'">'."\n".self::unwrapped(self::secretsOut($text))."\n".'</tool_result>';
     }
 
+    /** One tool result in the prompt of a program that answers in text: a line for the model, then the wrapped text. */
+    public static function toolResult(string $toolId, string $text): string
+    {
+        return "Result of tool {$toolId}:\n".self::wrap($toolId, $text);
+    }
+
     /** The text with every spelling of the wrapper word taken apart, so no mark can be formed from it. */
     public static function unwrapped(string $text): string
     {

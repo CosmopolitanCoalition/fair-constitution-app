@@ -35,12 +35,12 @@ class MeshRoutingController extends Controller
             $latF = (float) $lat;
             $lngF = (float) $lng;
             if ($latF < -90 || $latF > 90 || $lngF < -180 || $lngF > 180) {
-                return response()->json(['error' => 'coordinates out of range'], 422);
+                return response()->json(['error' => __('coordinates out of range')], 422);
             }
             $nodes = $this->nearest->nearestToPoint($latF, $lngF, $limit);
         } else {
             return response()->json(
-                ['error' => 'provide a jurisdiction id, or an opt-in lat & lng'],
+                ['error' => __('provide a jurisdiction id, or an opt-in lat & lng')],
                 422,
             );
         }

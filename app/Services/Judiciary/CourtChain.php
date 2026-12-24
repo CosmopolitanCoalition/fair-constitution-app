@@ -230,7 +230,7 @@ class CourtChain
 
         return [
             'id' => (string) $court->id,
-            'name' => (string) ($court->court_name ?? ($jurisdictionName !== null ? $jurisdictionName.' court' : 'Court')),
+            'name' => (string) ($court->court_name ?? ($jurisdictionName !== null ? __(':name court', ['name' => $jurisdictionName]) : __('Court'))),
             'jurisdiction' => $jurisdictionName,
             'status' => (string) $court->status,
             'seated' => in_array((string) $court->status, Judiciary::OPERATING_STATUSES, true),

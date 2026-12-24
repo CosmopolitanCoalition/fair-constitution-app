@@ -218,7 +218,7 @@ final class ICalendar
         $title = trim(DavText::unescape((string) (DavText::first($vevent, 'SUMMARY')['value'] ?? '')));
 
         return [
-            'title' => mb_substr($title !== '' ? $title : self::NO_TITLE, 0, self::TITLE_MAX),
+            'title' => mb_substr($title !== '' ? $title : \App\Support\Words::of(self::NO_TITLE), 0, self::TITLE_MAX),
             'starts_at' => $startsAt->utc()->format('Y-m-d H:i:s'),
             'ends_at' => $endsAt->utc()->format('Y-m-d H:i:s'),
             'all_day' => $allDay,

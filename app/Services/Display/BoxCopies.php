@@ -432,6 +432,6 @@ class BoxCopies
 
     private static function size(int $bytes): string
     {
-        return $bytes >= 1_000_000_000 ? round($bytes / 1_000_000_000, 1).' GB' : max(1, (int) round($bytes / 1_000_000)).' MB';
+        return $bytes >= 1_000_000_000 ? __(':size GB', ['size' => round($bytes / 1_000_000_000, 1)]) : __(':size MB', ['size' => max(1, (int) round($bytes / 1_000_000))]);
     }
 }

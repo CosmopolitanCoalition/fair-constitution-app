@@ -34,7 +34,7 @@ class EngineBallotBox implements BallotBoxDelegate
         // envelope, and an envelope is the double-vote guarantee.
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A ranked ballot requires a voter: F-IND-007 cannot be system-filed.',
+                __('A ranked ballot requires a voter: F-IND-007 cannot be system-filed.'),
                 'Art. II §2'
             );
         }

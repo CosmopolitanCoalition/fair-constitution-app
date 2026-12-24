@@ -63,7 +63,7 @@ final class OrgStaffGrantDirectory
                 'id'         => (string) $g->id,
                 'grantee'    => [
                     'id'   => (string) $g->grantee_user_id,
-                    'name' => $names[(string) $g->grantee_user_id] ?? 'Resident',
+                    'name' => $names[(string) $g->grantee_user_id] ?? __('Resident'),
                 ] + ($context[(string) $g->grantee_user_id] ?? ['profile_href' => null, 'public_handle' => null]),
                 'bucket'     => (string) $g->task,
                 'status'     => (string) $g->status,

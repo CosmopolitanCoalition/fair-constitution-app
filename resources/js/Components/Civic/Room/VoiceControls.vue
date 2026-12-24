@@ -43,35 +43,35 @@ const deviceLabel = (d, resolved) => d.label || resolved;
                 :disabled="connectionState === 'connecting'"
                 @click="emit('join')"
             >
-                <PhoneCall :size="16" class="mr-1.5 inline" aria-hidden="true" />
+                <PhoneCall :size="16" class="me-1.5 inline" aria-hidden="true" />
                 {{ connectionState === 'connecting' ? t('c_civic_components.voice_controls.connecting', 'Connecting…') : t('c_civic_components.voice_controls.join_room', 'Join room') }}
             </Btn>
             <Btn v-if="connectionState === 'connecting'" variant="ghost" @click="emit('leave')">{{ t('c_civic_components.voice_controls.cancel_joining', 'Cancel joining') }}</Btn>
 
             <template v-if="connected(connectionState)">
                 <Btn v-if="audioBlocked" variant="primary" :disabled="connectionState !== 'connected'" @click="emit('start-audio')">
-                    <Volume2 :size="16" class="mr-1.5 inline" aria-hidden="true" />
+                    <Volume2 :size="16" class="me-1.5 inline" aria-hidden="true" />
                     {{ t('c_civic_components.voice_controls.enable_room_audio', 'Enable room audio') }}
                 </Btn>
                 <Btn :variant="micEnabled ? 'secondary' : 'ghost'" :pressed="micEnabled"
                     :disabled="connectionState !== 'connected'" :aria-busy="mediaPending.mic ? 'true' : undefined"
                     :aria-label="micEnabled ? t('c_civic_components.voice_controls.mic_mute', 'Mute microphone') : t('c_civic_components.voice_controls.mic_turn_on', 'Turn microphone on')" @click="mediaPending.mic || emit('toggle-mic')">
-                    <component :is="micEnabled ? Mic : MicOff" :size="16" class="mr-1.5 inline" aria-hidden="true" />
+                    <component :is="micEnabled ? Mic : MicOff" :size="16" class="me-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.mic ? t('c_civic_components.voice_controls.mic_updating', 'Updating microphone…') : (micEnabled ? t('c_civic_components.voice_controls.mic_on', 'Microphone on') : t('c_civic_components.voice_controls.mic_off', 'Microphone off')) }}
                 </Btn>
                 <Btn :variant="cameraEnabled ? 'secondary' : 'ghost'" :pressed="cameraEnabled"
                     :disabled="connectionState !== 'connected'" :aria-busy="mediaPending.camera ? 'true' : undefined"
                     :aria-label="cameraEnabled ? t('c_civic_components.voice_controls.camera_turn_off', 'Turn camera off') : t('c_civic_components.voice_controls.camera_turn_on', 'Turn camera on')" @click="mediaPending.camera || emit('toggle-camera')">
-                    <component :is="cameraEnabled ? Video : VideoOff" :size="16" class="mr-1.5 inline" aria-hidden="true" />
+                    <component :is="cameraEnabled ? Video : VideoOff" :size="16" class="me-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.camera ? t('c_civic_components.voice_controls.camera_updating', 'Updating camera…') : (cameraEnabled ? t('c_civic_components.voice_controls.camera_on', 'Camera on') : t('c_civic_components.voice_controls.camera_off', 'Camera off')) }}
                 </Btn>
                 <Btn v-if="screenAllowed" :variant="screenShareEnabled ? 'secondary' : 'ghost'" :pressed="screenShareEnabled"
                     :disabled="connectionState !== 'connected'" :aria-busy="mediaPending.screen ? 'true' : undefined" @click="mediaPending.screen || emit('toggle-screen')">
-                    <component :is="screenShareEnabled ? ScreenShareOff : ScreenShare" :size="16" class="mr-1.5 inline" aria-hidden="true" />
+                    <component :is="screenShareEnabled ? ScreenShareOff : ScreenShare" :size="16" class="me-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.screen ? t('c_civic_components.voice_controls.screen_updating', 'Updating screen share…') : (screenShareEnabled ? t('c_civic_components.voice_controls.screen_stop', 'Stop sharing') : t('c_civic_components.voice_controls.screen_share', 'Share screen')) }}
                 </Btn>
                 <Btn variant="danger" @click="emit('leave')">
-                    <PhoneOff :size="16" class="mr-1.5 inline" aria-hidden="true" />
+                    <PhoneOff :size="16" class="me-1.5 inline" aria-hidden="true" />
                     {{ t('c_civic_components.voice_controls.leave_call', 'Leave call') }}
                 </Btn>
             </template>

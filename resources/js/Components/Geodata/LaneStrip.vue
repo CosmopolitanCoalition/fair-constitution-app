@@ -45,8 +45,10 @@ const eta = computed(() => {
     const ms = nowTick.value - new Date(props.it.started_at).getTime()
     if (ms <= 0) return ''
     const m = Math.round(ms * (1 - frac) / frac / 60000)
-    if (m < 1) return '· <1m left'
-    return m < 90 ? `· ~${m}m left` : `· ~${Math.round(m / 60)}h left`
+    if (m < 1) return t('c_shell_components.geodata_pull_panel.eta_lt1')
+    return m < 90
+        ? t('c_shell_components.geodata_pull_panel.eta_min', { m })
+        : t('c_shell_components.geodata_pull_panel.eta_hr', { h: Math.round(m / 60) })
 })
 
 const pct = computed(() => {
@@ -63,7 +65,7 @@ const pct = computed(() => {
                 <span class="text-gray-200 font-medium">{{ label }}</span>
                 <span v-if="it.live" class="text-gray-400 truncate">{{ it.live.label }}</span>
             </span>
-            <span class="text-gray-500 tabular-nums shrink-0 ml-3">
+            <span class="text-gray-500 tabular-nums shrink-0 ms-3">
                 <template v-if="it.live && it.live.total">
                     {{ localeFmt.number(it.live.current) }} / {{ localeFmt.number(it.live.total) }} {{ it.live.unit }} ·
                 </template>

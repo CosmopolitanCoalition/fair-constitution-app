@@ -10,6 +10,7 @@ use App\Services\Integrations\Integrations;
 use App\Services\Monitoring\MonitorReadFailed;
 use App\Services\Monitoring\MonitorSources;
 use App\Services\Monitoring\UniFiAdapter;
+use App\Support\SpokenTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -289,7 +290,7 @@ class NetworkTools
             ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'updated_at' => now()]);
         $card = $this->approvals->create($userId, [
             'kind' => 'tool', 'risk' => 'normal', 'minutes' => max(1, (int) config('network_voice.card_minutes', 10)), 'tool' => self::ACK,
-            'title' => mb_substr('Acknowledge in Zabbix: '.self::clean((string) $p->host).': '.self::clean((string) $p->name), 0, 200),
+            'title' => mb_substr(__('Acknowledge in Zabbix: :host: :name', ['host' => self::clean((string) $p->host), 'name' => self::clean((string) $p->name)]), 0, 200),
             'detail' => __('The box tells Zabbix that this problem is acknowledged, with the note: ":note" Nothing else changes in Zabbix.', ['note' => $this->note($userId)]),
         ]);
         $id = (string) $card->id;
@@ -575,22 +576,21 @@ class NetworkTools
     public static function amount(float $v): string
     {
         $abs = abs($v);
-        foreach ([[1e12, ' trillion'], [1e9, ' billion'], [1e6, ' million'], [1e3, ' thousand']] as [$div, $word]) {
-            if ($abs >= $div) {
-                return self::figures($v / $div).$word;
-            }
-        }
 
-        return self::figures($v);
+        return match (true) {
+            $abs >= 1e12 => __(':number trillion', ['number' => self::figures($v / 1e12)]),
+            $abs >= 1e9 => __(':number billion', ['number' => self::figures($v / 1e9)]),
+            $abs >= 1e6 => __(':number million', ['number' => self::figures($v / 1e6)]),
+            $abs >= 1e3 => __(':number thousand', ['number' => self::figures($v / 1e3)]),
+            default => self::figures($v),
+        };
     }
 
     private static function figures(float $v): string
     {
         $abs = abs($v);
         $decimals = $abs >= 100 ? 0 : ($abs >= 10 ? 1 : 2);
-        $s = number_format(round($v, $decimals), $decimals, '.', '');
-
-        return str_contains($s, '.') ? rtrim(rtrim($s, '0'), '.') : $s;
+        return \App\Support\ReaderLanguage::number(round($v, $decimals), $decimals, false, true);
     }
 
     /** The unit in plain words, or the unit as Zabbix writes it when it is not known here. */
@@ -830,7 +830,7 @@ class NetworkTools
             return __('an unknown time');
         }
 
-        return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : $t->format('D j M H:i');
+        return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : SpokenTime::date($t, 'D j M H:i');
     }
 
     /** Are the acknowledgement columns there? Only a yes is kept; a no is read again. */

@@ -35,6 +35,8 @@ use Tests\TestCase;
  */
 class RoutinePackTest extends TestCase
 {
+    use \Tests\Support\MadeUpLanguage;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -621,5 +623,25 @@ class RoutinePackTest extends TestCase
     private function connect(User $u, string $provider): void
     {
         DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'provider' => $provider, 'config' => '{}', 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    /** Wave R: a template becomes a routine in the language of the person, in any script. */
+    public function test_a_template_is_added_in_the_language_of_the_person(): void
+    {
+        $a = $this->person('a@example.test');
+        $pack = app(RoutinePack::class);
+        $this->inXx(['Morning brief' => 'ملخص الصباح', 'Good night' => 'تصبح على خير', 'good morning' => 'صباح الخير', 'Good morning.' => 'صباح الخير.']);
+        $listed = collect($pack->list((string) $a->id))->keyBy('id');
+        $this->assertSame(['ملخص الصباح', 'xx Greeting'], [$listed['morning_brief']['name'], $listed['morning_brief']['steps'][0]['label']]);
+
+        $saved = $pack->add((string) $a->id, 'morning_brief', ['time' => '07:30']);
+        $this->assertIsArray($saved, is_string($saved) ? $saved : '');
+        $row = DB::table('routines')->where('id', $saved['id'])->first();
+        $this->assertSame('ملخص الصباح', $row->name);
+        $steps = json_decode((string) $row->steps, true);
+        $this->assertSame(['صباح الخير.', 'xx Have a good day.'], [$steps[0]['text'], $steps[2]['text']]);
+        // Two names in another script are two names. The same name twice is refused.
+        $this->assertIsArray($pack->add((string) $a->id, 'good_night', []));
+        $this->assertSame('xx You already have a routine with that name.', $pack->add((string) $a->id, 'morning_brief', ['time' => '08:00']));
     }
 }

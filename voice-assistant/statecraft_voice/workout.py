@@ -36,7 +36,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import satellite, wyoming
+from . import flows, satellite, wyoming
 from .config import api_key, settings
 
 RATE = 16000
@@ -198,8 +198,8 @@ def write_down(pcm, said_at):
         return {"ans": ans, "t": said_at}
     cfg = settings()
     try:
-        text = wyoming.transcribe(pcm + bytes(RATE), language=str(cfg.get("language") or "en"),
-                                  port=int(cfg.get("live_port") or 0) or None, prompt=HINT)
+        text = wyoming.transcribe(pcm + bytes(RATE), language=flows.speech_language(cfg),
+                                  port=flows.live_port(cfg) or None, prompt=HINT)
     except Exception:
         return None
     words = step_words(text)

@@ -13,6 +13,7 @@ use App\Services\Organizations\OrgAssets;
 use App\Services\Publishing\OutsidePosts;
 use App\Services\Publishing\PlatformRules;
 use App\Services\Publishing\PostAccounts;
+use App\Support\SpokenTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -274,9 +275,9 @@ class PublishTools
             $out['project'] = (string) $row['name'];
         } else {
             $out['project'] = self::nameFrom($note !== null && trim((string) ($note->title ?? '')) !== '' ? (string) $note->title : $concept);
-            $out['new_project'] = 'yes. No project was named, so a new project with this name is made';
+            $out['new_project'] = __('yes. No project was named, so a new project with this name is made');
         }
-        $out['source'] = $saysNote ? 'note: '.($note !== null ? self::noteLabel($note) : ($noteTitle !== '' ? $noteTitle : 'not found')) : 'your words';
+        $out['source'] = $saysNote ? __('note: :title', ['title' => $note !== null ? self::noteLabel($note) : ($noteTitle !== '' ? $noteTitle : __('not found'))]) : __('your words');
         if ($note !== null) {
             $out['note_id'] = (string) $note->id;
         }
@@ -289,7 +290,7 @@ class PublishTools
         } elseif ($out['new_project'] !== 'no') {
             $llm = $this->models->forUser($me);
         }
-        $out['made_by'] = $llm !== null ? 'your own model connection writes the first draft' : 'the template: six slides with their headings and your words; nothing is invented';
+        $out['made_by'] = $llm !== null ? __('your own model connection writes the first draft') : __('the template: six slides with their headings and your words; nothing is invented');
         $out['sending'] = __(self::DECK_STAYS);
         if ($row !== null && count(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain((string) $row['name']))) > 1) {
             $out['project_id'] = (string) $row['id'];
@@ -313,7 +314,9 @@ class PublishTools
         $me = (string) $user->getKey();
         $title = null;
         $concept = mb_substr(trim(DeckShape::clean(self::str($args, 'concept'))), 0, Decks::CONCEPT_MAX);
-        if (str_starts_with(self::str($args, 'source'), 'note')) {
+        // The two values below are words for the person, so the test does not read them: a note has its id, and only a new project says more than "no".
+        $noteWord = strtok(__('note: :title'), ':');
+        if (self::str($args, 'note_id') !== '' || str_starts_with(self::str($args, 'source'), 'note') || ($noteWord !== false && str_starts_with(self::str($args, 'source'), $noteWord))) {
             $note = $this->findNote($me, self::str($args, 'note_id'), '', null, false);
             if ($note === null) {
                 return ['problem' => __('I do not find that note among your notes.')];
@@ -325,7 +328,7 @@ class PublishTools
             return ['problem' => __('Say what the deck is about. For example: build a deck about a tool library for our street.')];
         }
         $base = ['problem' => null, 'user' => $user, 'concept' => $concept, 'title' => $title];
-        if (str_starts_with(self::str($args, 'new_project'), 'yes')) {
+        if (! in_array(trim(self::str($args, 'new_project')), ['', 'no'], true)) {
             $name = trim(self::str($args, 'project'));
             if ($name === '') {
                 return ['problem' => __('Give the project a name first.')];
@@ -395,7 +398,11 @@ class PublishTools
         $slides = DB::table(Decks::SLIDES)->where('deck_id', $deckId)->count();
         $by = ($built['made_by'] ?? 'template') === 'model' ? __('Your model wrote the first draft.') : __('It is the template deck with your words. Fill in the other slides.');
 
-        return ['text' => __('The deck ":name" is in :value:name_2, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', ['name' => $name, 'value' => $made ? 'the new project ' : '', 'name_2' => $project->name, 'slides' => $slides, 'by' => $by]),
+        $facts = ['name' => $name, 'project' => $project->name, 'slides' => $slides, 'by' => $by];
+
+        return ['text' => $made
+            ? __('The deck ":name" is in the new project :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', $facts)
+            : __('The deck ":name" is in :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', $facts),
             'data' => ['deck_id' => $deckId, 'project_id' => (string) $project->id]];
     }
 
@@ -442,13 +449,13 @@ class PublishTools
                 $out['accounts'] = implode(', ', array_map(fn ($a) => (string) $a['label'], $this->accounts->choices($postOwner, $ownerId)));
             }
             $llm = $this->models->forOwner($ownerKind, $ownerId, (string) $user->getKey());
-            $out['written_by'] = $llm !== null ? 'your own model connection, one text for each platform' : 'no model connection, so one plain text from the title and the description';
-            $uses = ['the title'];
+            $out['written_by'] = $llm !== null ? __('your own model connection, one text for each platform') : __('no model connection, so one plain text from the title and the description');
+            $uses = [__('the title')];
             if ($this->description($p) !== '') {
-                $uses[] = 'the description';
+                $uses[] = __('the description');
             }
             if ($llm !== null && $this->transcriptItem($p) !== null) {
-                $uses[] = 'the transcript';
+                $uses[] = __('the transcript');
             }
             $out['uses'] = implode(', ', $uses);
             if (count(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain((string) $p->name))) > 1) {
@@ -563,9 +570,11 @@ class PublishTools
         if ($made === []) {
             return ['text' => __('No draft could be saved. Open the Outside posts page and try there.'), 'data' => []];
         }
-        $who = $plan['post_owner'] === 'user' ? 'your approval' : 'the approval of an officer of the organization';
+        $facts = ['count' => count($made), 'name' => $p->name, 'names' => implode(', ', $names), 'page' => self::PAGE];
 
-        return ['text' => __('I made :count:value for :name: :names. Nothing is sent. Each post waits for :who on the Outside posts page (:page). Add a time and the files there, then approve each post.', ['count' => count($made), 'value' => (count($made) === 1 ? ' draft' : ' drafts'), 'name' => $p->name, 'names' => implode(', ', $names), 'who' => $who, 'page' => self::PAGE]),
+        return ['text' => $plan['post_owner'] === 'user'
+            ? trans_choice('{1} I made :count draft for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.|[2,*] I made :count drafts for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.', count($made), $facts)
+            : trans_choice('{1} I made :count draft for :name: :names. Nothing is sent. Each post waits for the approval of an officer of the organization on the Outside posts page (:page). Add a time and the files there, then approve each post.|[2,*] I made :count drafts for :name: :names. Nothing is sent. Each post waits for the approval of an officer of the organization on the Outside posts page (:page). Add a time and the files there, then approve each post.', count($made), $facts),
             'data' => ['post_ids' => $made]];
     }
 
@@ -597,11 +606,11 @@ class PublishTools
             $row = $found[0];
             $out['post'] = self::snippet((string) ($row->body ?? ''));
             $account = $this->accounts->find((string) $row->owner_type, (string) $row->owner_id, $row->account_kind !== null ? (string) $row->account_kind : null, $row->account_ref !== null ? (string) $row->account_ref : null);
-            $out['account'] = $account !== null ? (string) $account['label'] : 'not connected';
+            $out['account'] = $account !== null ? (string) $account['label'] : __('not connected');
             if ($account !== null) {
                 $out['goes_to'] = (string) $this->posts->goesTo($row, [$account]);
             }
-            $out['owner'] = (string) $row->owner_type === 'user' ? 'you' : $this->orgName((string) $row->owner_id);
+            $out['owner'] = (string) $row->owner_type === 'user' ? __('you') : $this->orgName((string) $row->owner_id);
             $out['post_id'] = (string) $row->id;
         }
         $at = $time !== '' ? self::readTime($time, $tz) : null;
@@ -679,9 +688,11 @@ class PublishTools
         if (empty($res['ok'])) {
             return ['text' => (string) ($res['message'] ?? __('That did not work.')), 'data' => []];
         }
-        $who = (string) $row->owner_type === 'user' ? 'your approval' : 'the approval of an officer of the organization';
+        $facts = ['name' => $this->rules->name((string) $plan['platform']), 'at' => self::spoken($plan['at'], (string) $plan['tz']), 'page' => self::PAGE];
 
-        return ['text' => __('The :name post is set for :at. It is not approved. It waits for :who on the Outside posts page (:page).', ['name' => $this->rules->name((string) $plan['platform']), 'at' => self::spoken($plan['at'], (string) $plan['tz']), 'who' => $who, 'page' => self::PAGE]),
+        return ['text' => (string) $row->owner_type === 'user'
+            ? __('The :name post is set for :at. It is not approved. It waits for your approval on the Outside posts page (:page).', $facts)
+            : __('The :name post is set for :at. It is not approved. It waits for the approval of an officer of the organization on the Outside posts page (:page).', $facts),
             'data' => ['post_id' => (string) $row->id]];
     }
 
@@ -715,23 +726,34 @@ class PublishTools
         $accounts = [];
         foreach ($rows as $r) {
             $mine = (string) $r->owner_type === 'user';
-            $whose = $mine ? 'Your '.$this->rules->name((string) $r->platform).' post' : 'The '.$this->rules->name((string) $r->platform).' post of '.($orgNames[(string) $r->owner_id] ?? 'an organization');
             $at = $r->publish_at !== null ? CarbonImmutable::parse((string) $r->publish_at) : null;
             $when = $at !== null ? self::spoken($at, $tz) : null;
-            $approval = $mine ? 'your approval' : 'the approval of an officer';
-            $what = match ((string) $r->state) {
-                'draft' => $when === null ? 'is a draft with no time yet' : 'is a draft for '.$when.' and needs '.$approval,
-                'waiting' => 'waits for '.$approval.($when !== null ? ', set for '.$when : ', with no time yet'),
-                'approved' => 'is approved and goes out '.($when !== null ? 'on '.$when : 'when it has a time'),
-                'sending' => 'is being sent now',
-                'failed' => 'did not go: '.rtrim((string) ($r->failure ?? 'no reason was kept'), '.'),
-                default => 'is in the queue',
+            // The post is named once, and each state is a whole sentence about it.
+            $named = ['platform' => $this->rules->name((string) $r->platform), 'text' => self::snippet((string) ($r->body ?? ''))];
+            $facts = ['post' => $mine ? __('Your :platform post ":text"', $named)
+                : __('The :platform post of :organization ":text"', $named + ['organization' => $orgNames[(string) $r->owner_id] ?? __('an organization')]), 'time' => (string) $when];
+            $lines[] = '- '.match ((string) $r->state) {
+                'draft' => match (true) {
+                    $when === null => __(':post is a draft with no time yet.', $facts),
+                    $mine => __(':post is a draft for :time and needs your approval.', $facts),
+                    default => __(':post is a draft for :time and needs the approval of an officer.', $facts),
+                },
+                'waiting' => match (true) {
+                    $when !== null && $mine => __(':post waits for your approval, set for :time.', $facts),
+                    $when !== null => __(':post waits for the approval of an officer, set for :time.', $facts),
+                    $mine => __(':post waits for your approval, with no time yet.', $facts),
+                    default => __(':post waits for the approval of an officer, with no time yet.', $facts),
+                },
+                'approved' => $when !== null ? __(':post is approved and goes out on :time.', $facts) : __(':post is approved and goes out when it has a time.', $facts),
+                'sending' => __(':post is being sent now.', $facts),
+                'failed' => __(':post did not go: :reason.', $facts + ['reason' => rtrim((string) ($r->failure ?? __('no reason was kept')), '.')]),
+                default => __(':post is in the queue.', $facts),
             };
             // Before an approval the person hears where the post goes, in the words of the page.
             $owner = $r->owner_type.':'.$r->owner_id;
             $accounts[$owner] ??= $this->accounts->accounts((string) $r->owner_type, (string) $r->owner_id);
             $goes = $this->posts->goesTo($r, $accounts[$owner]);
-            $lines[] = '- '.$whose.' "'.self::snippet((string) ($r->body ?? '')).'" '.$what.'.'.($goes !== null ? ' '.$goes : '');
+            $lines[count($lines) - 1] .= $goes !== null ? ' '.$goes : '';
             $data[] = ['id' => (string) $r->id, 'platform' => (string) $r->platform, 'state' => (string) $r->state, 'publish_at' => $at?->utc()->format('Y-m-d\TH:i:s\Z')];
         }
         $text = implode("\n", $lines);
@@ -1056,7 +1078,7 @@ class PublishTools
     {
         $local = $at->setTimezone($tz);
 
-        return $local->format('D j M Y').' at '.$local->format('H:i').' ('.$tz.')';
+        return __(':date at :time (:zone)', ['date' => SpokenTime::date($local, 'D j M Y'), 'time' => $local->format('H:i'), 'zone' => $tz]);
     }
 
     /** The person's time zone, or UTC. */
@@ -1075,7 +1097,7 @@ class PublishTools
     /** The name of an organization, read by its key. */
     private function orgName(string $id): string
     {
-        return $this->orgNames([$id])[$id] ?? 'an organization';
+        return $this->orgNames([$id])[$id] ?? __('an organization');
     }
 
     /**
@@ -1098,7 +1120,7 @@ class PublishTools
         $line = trim((string) strtok(trim($text), "\n"));
         $line = trim($line, " \t.!?,;:");
         if ($line === '') {
-            return 'New deck';
+            return __('New deck');
         }
         $name = PostDraftShape::cut($line, 60);
 
@@ -1110,7 +1132,7 @@ class PublishTools
     {
         $one = trim((string) preg_replace('/\s+/u', ' ', DeckShape::clean($text)));
 
-        return $one === '' ? '(no text)' : PostDraftShape::cut($one, $max);
+        return $one === '' ? __('(no text)') : PostDraftShape::cut($one, $max);
     }
 
     /** True when the words mean the project in front of the person. */
@@ -1124,7 +1146,9 @@ class PublishTools
     {
         $names = array_map(fn ($r) => (string) $r['name'], array_slice($rows, 0, 8));
 
-        return implode(', ', $names).(count($rows) > 8 ? ' and more' : '');
+        $list = implode(', ', $names);
+
+        return count($rows) > 8 ? __(':list and more', ['list' => $list]) : $list;
     }
 
     /** Lower case, one space between words. */

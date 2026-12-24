@@ -29,7 +29,7 @@ class MasterJob implements MediaJobKind
 {
     public function label(): string
     {
-        return 'Make a master';
+        return __('Make a master');
     }
 
     public function programs(): array

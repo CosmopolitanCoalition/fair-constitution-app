@@ -209,6 +209,7 @@
   "department_card.codet_parity": "parity",
   "department_card.codet_parity_cite": "{n} workers · worker seats equal owner seats · CLK-14",
   "department_card.codet_scaling": "{n} worker seat{s} · scaling",
+  "department_card.codet_scaling_n": "{n} worker seat · scaling | {n} worker seats · scaling",
   "department_card.codet_scaling_cite": "{n} workers past the CLK-13 minimum",
   "department_card.oversees": "oversees:",
   "department_card.report_due_soon": "report due {date}",
@@ -454,5 +455,7 @@
   "vote_tally.vote_open": "Vote open",
   "vote_tally.vote_yes": "Vote yes",
   "vote_tally.votes_in_favor": "Votes in favor",
-  "ownership_panel.rule_employee_owned": "Employee-owned. The staff hold the shares, and the share register decides."
+  "ownership_panel.rule_employee_owned": "Employee-owned. The staff hold the shares, and the share register decides.",
+  "vote_tally.combined_ref_super": "Independent agreement of both seat kinds: supermajority of all serving of each kind · Art. V §3 · as implemented (ledger #q7) · WF-LEG-07",
+  "vote_tally.combined_ref_majority": "Independent agreement of both seat kinds: majority of all serving of each kind · Art. V §3 · as implemented (ledger #q7) · WF-LEG-07"
 }

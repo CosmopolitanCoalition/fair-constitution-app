@@ -6,7 +6,6 @@ use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\SpokenTasks;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Lane watches (W-0737): spoken and typed watch commands that need no model.
@@ -111,7 +110,7 @@ class SpokenWatches
         Cache::put('wch:last:'.$uid, (string) $w->id, 3600);
         $said = __('Watch set.').' '.$this->watches->describe($w, $tz);
         // Lane wi-voice-state-card: the screen shows a card of the new watch, with Open and Undo.
-        app(\App\Services\Assistant\TurnResult::class)->made('watch', (string) $w->id, $this->watches->describe($w, $tz), 'Watches');
+        app(\App\Services\Assistant\TurnResult::class)->made('watch', (string) $w->id, $this->watches->describe($w, $tz), __('Watches'));
         $value = $found['source']['value'] ?? null;
         if (in_array($w->condition, ['above', 'below'], true) && is_numeric($value)) {
             $said .= ' '.__('It reads :value now.', ['value' => WatchWords::sayValue((float) $value * (float) $w->scale, $w->unit)]);
@@ -175,7 +174,7 @@ class SpokenWatches
     {
         $n = $this->watches->cancel($uid, array_map(fn ($w) => (string) $w->id, $this->watches->active($uid)));
 
-        return $n === 0 ? __('You have no watches.') : $n.' '.Str::plural('watch', $n).' cancelled.';
+        return $n === 0 ? __('You have no watches.') : trans_choice('{1} :count watch cancelled.|[2,*] :count watches cancelled.', $n, ['count' => $n]);
     }
 
     private function refused(string $uid): ?string

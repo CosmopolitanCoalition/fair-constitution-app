@@ -180,7 +180,7 @@ final class BudgetActGuide
             return ['status' => 'read', 'lines' => [self::line('bg_res_none')]];
         }
         $label = (string) $budget->fiscal_label;
-        $total = rtrim(rtrim(number_format((float) $budget->total, 2, '.', ''), '0'), '.');
+        $total = \App\Support\ReaderLanguage::number((float) $budget->total, 2, false, true);
         $vote = $this->vote($budget);
         $t = $vote !== null
             ? DB::table('chamber_vote_tallies')->where('vote_id', $vote->id)->selectRaw('sum(yes) as yes, sum(no) as no, sum(required_yes) as need')->first()

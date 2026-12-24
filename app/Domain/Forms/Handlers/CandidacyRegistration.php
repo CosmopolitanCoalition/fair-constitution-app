@@ -118,10 +118,9 @@ class CandidacyRegistration implements FormHandler
 
             if (! $eligible) {
                 throw new ConstitutionalViolation(
-                    'no_class_membership: this board race belongs to the '
-                    . ($orgRace->electorate_type === 'workers' ? 'worker' : 'owner')
-                    . ' class; the class check is the only permissible ground (residency and identity '
-                    . 'conditions remain forbidden on org races).',
+                    $orgRace->electorate_type === 'workers'
+                        ? __('This board race belongs to the worker class; the class check is the only permissible ground (residency and identity conditions remain forbidden on org races).')
+                        : __('This board race belongs to the owner class; the class check is the only permissible ground (residency and identity conditions remain forbidden on org races).'),
                     'Art. III §6'
                 );
             }

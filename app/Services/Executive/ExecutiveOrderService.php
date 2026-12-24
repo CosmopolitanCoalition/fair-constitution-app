@@ -156,7 +156,7 @@ class ExecutiveOrderService
                 'executive_id'        => (string) $executive->id,
                 'issued_by_member_id' => (string) $member->id,
                 'department_id'       => ! empty($payload['department_id']) ? (string) $payload['department_id'] : null,
-                'title'               => (string) ($payload['title'] ?? 'Untitled order'),
+                'title'               => (string) ($payload['title'] ?? __('Untitled order')),
                 'body'                => (string) ($payload['body'] ?? ''),
                 'enabling_type'       => (string) ($payload['enabling_type'] ?? 'law'),
                 'enabling_id'         => (string) ($payload['enabling_id'] ?? $executive->id),

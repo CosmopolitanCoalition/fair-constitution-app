@@ -57,10 +57,10 @@ const others = computed(() => SETUP_GUIDES.filter((g) => g.id !== props.guide.id
 </template>
 
 <style scoped>
-.lrn-lines { padding-left: 1.5rem; display: grid; gap: .35rem; }
+.lrn-lines { padding-inline-start: 1.5rem; display: grid; gap: .35rem; }
 .lrn-lines > li { list-style: decimal; }
 .lrn-commands { display: grid; gap: .5rem; margin-top: .75rem; }
 .lrn-commands code { display: block; padding: .5rem .75rem; overflow-x: auto; white-space: pre; border-radius: .375rem; background: var(--surface-sunken); }
-.lrn-uses > span:first-child { margin-right: .35rem; }
+.lrn-uses > span:first-child { margin-inline-end: .35rem; }
 nav { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 </style>

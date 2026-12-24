@@ -382,6 +382,19 @@ class FormFields
         return array_keys(self::FORMS);
     }
 
+    /** @return list<string> the codes a person chooses from in any form. The assistant says each one in words. */
+    public static function choiceCodes(): array
+    {
+        $out = [];
+        foreach (array_keys(FormRegistry::FORMS) as $id) {
+            foreach (self::raw((string) $id)['fields'] ?? [] as $f) {
+                array_push($out, ...array_filter((array) ($f['choices'] ?? []), 'strlen'));
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
     /**
      * The derived lists as the file holds them: form id => [place, handler, pages, fields].
      *

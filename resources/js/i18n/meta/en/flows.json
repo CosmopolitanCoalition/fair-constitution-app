@@ -263,8 +263,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "arguments_openings_witness_examination_c_7e731689": {
-    "source_hash": "7e731689d706907d3261e2006e08077bb26a28fd2342e3a3729c18687db806e7",
+  "arguments_openings_witness_examination_c_2ec66ba4": {
+    "source_hash": "2ec66ba4ab7eb28162816503bf89c683cbf16cab3a92379567a6ae8f89cd703a",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
@@ -433,7 +433,7 @@
   },
   "build_campaign_profile_positions_stated__f9c42449": {
     "source_hash": "f9c42449a68eb51fc63726ac7f61f8361be10fa32be94d8ecd8ec504dc4f66bb",
-    "shape": "flows:action",
+    "shape": "flows:next",
     "file": "registry/flows.js",
     "status": "source"
   },
@@ -1271,12 +1271,6 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "else_proceeds_8da2ed76": {
-    "source_hash": "8da2ed76c5f6ab9796682c572fe199d79543d65ad28a7c2a5729e4970b4d768e",
-    "shape": "flows:branches",
-    "file": "registry/flows.js",
-    "status": "source"
-  },
   "emergency_powers_judicial_review_0ed7af58": {
     "source_hash": "0ed7af58c0492b0d85d48efbb2cd09a318bc38974addb3090dc1c025bfae092a",
     "shape": "flows:wfName",
@@ -1345,7 +1339,7 @@
   },
   "endorsement_requested_or_offered_during__86fa0fac": {
     "source_hash": "86fa0facba41b4614fc3e5978229c2f4e6f343e64ee71d4cf08519015f976e56",
-    "shape": "flows:action",
+    "shape": "flows:prev",
     "file": "registry/flows.js",
     "status": "source"
   },
@@ -1469,8 +1463,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "exhausted_countback_failed_special_elect_b74ad775": {
-    "source_hash": "b74ad7753a20b41f36d359a1be6d90e74454e438e00970cc03de9c86aa87a0a2",
+  "exhausted_countback_failed_special_elect_4e5cbb39": {
+    "source_hash": "4e5cbb39874a2df5134de5b7d7274ceaedee1e11f8bdfc5a3db24681f525e7b9",
     "shape": "flows:branches",
     "file": "registry/flows.js",
     "status": "source"
@@ -1661,8 +1655,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "floor_vote_peg_quorum_majority_or_stated_9d3c2a0f": {
-    "source_hash": "9d3c2a0f45043f2a3bfbca442ea093c4e24fa1dcb402ff1d704ae862b20bf942",
+  "floor_vote_peg_quorum_majority_or_stated_6e22e998": {
+    "source_hash": "6e22e99871045f2bad9a4d206a166c0a469e5aff150dd2d6e0a1489690562141",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
@@ -1699,7 +1693,7 @@
   },
   "gather_endorsements_organizations_and_in_ebca5314": {
     "source_hash": "ebca5314935ae1c0f581dd86ed9934fff5ad101c2335a71a2786c65d2e6f7fec",
-    "shape": "flows:action",
+    "shape": "flows:prev",
     "file": "registry/flows.js",
     "status": "source"
   },
@@ -1775,8 +1769,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "if_accused_entitled_jury_selection_rando_1acf8a79": {
-    "source_hash": "1acf8a79bbd66534f7eb81113ef9c8dfad8aa827ff816a1995e0b4ca0346c7dc",
+  "if_accused_entitled_jury_selection_rando_9025f86f": {
+    "source_hash": "9025f86f8a1251fd564e5b9ccf9d8a570cf498a8dd02de50fa4827a4cf4ef972",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
@@ -2352,7 +2346,7 @@
     "status": "source"
   },
   "open_ballot_approval_phase_candidate_dis_ae8712ae": {
-    "source_hash": "97cd2bc0626c1db998ca458e3f80ab03070673ed08500b43a46539c1937a7ff0",
+    "source_hash": "ae8712aee8bb91311da32c140dd98ab7cf63605038b40ccc44aea6da28bf7676",
     "shape": "flows:wfName",
     "file": "registry/flows.js",
     "status": "source"
@@ -2371,7 +2365,7 @@
   },
   "optional_withdrawal_before_ballot_lock_6d16c771": {
     "source_hash": "6d16c77104f874e9d89815a4cbb4d163402f01f5c2e889962b19a40d88ac64fb",
-    "shape": "flows:action",
+    "shape": "flows:next",
     "file": "registry/flows.js",
     "status": "source"
   },
@@ -2489,8 +2483,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "path_a_legislature_modifies_removes_with_1eab4f06": {
-    "source_hash": "1eab4f062e316a6b6f6705408b03897784d4aa30f2f753ea3bb323248f73ec4b",
+  "path_a_legislature_modifies_removes_with_16678165": {
+    "source_hash": "166781655e30bfd0dced29c995099f799ea3503832ee6375d7710078f704d22c",
     "shape": "flows:branches",
     "file": "registry/flows.js",
     "status": "source"
@@ -2503,12 +2497,6 @@
   },
   "path_b_supermajority_override_within_vet_40015fd2": {
     "source_hash": "40015fd2bd46f9a180b92b38d2b4d4e66aa486af063df597966619645e38f350",
-    "shape": "flows:action",
-    "file": "registry/flows.js",
-    "status": "source"
-  },
-  "path_b_supermajority_override_within_vet_c33f6f5a": {
-    "source_hash": "c33f6f5a90d78242f659ff42de1271aad1cb12ec25f0a456bf800e918589494e",
     "shape": "flows:branches",
     "file": "registry/flows.js",
     "status": "source"
@@ -2519,8 +2507,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "path_c_window_closes_without_action_61b38e96": {
-    "source_hash": "61b38e96fa94edae2468fba1e791f1c3b2ca6425e95bddaec925df8855637ddb",
+  "path_c_window_closes_without_action_6683a8eb": {
+    "source_hash": "6683a8eb985813160b63553fd72054430e35f6c27939063f9d56d1123d10b224",
     "shape": "flows:branches",
     "file": "registry/flows.js",
     "status": "source"
@@ -2633,8 +2621,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "previous_election_certified_next_cycle_s_7469be68": {
-    "source_hash": "7469be682cfe4e2f96cafd28c43e369732fd41bbd0cdd0578f6a4eb31cd12765",
+  "previous_election_certified_next_cycle_s_560cb965": {
+    "source_hash": "560cb965aeb37ee10c55880d8d83fce6dc9c989bb85aeb0c2876f73c6e159f60",
     "shape": "flows:trigger",
     "file": "registry/flows.js",
     "status": "source"
@@ -2645,8 +2633,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "previous_election_certified_registration_e668c78d": {
-    "source_hash": "e668c78d6072c2c2d67d02fca774204ce55c5d9f9f73a420c0ab313ee6668056",
+  "previous_election_certified_registration_3bff9f61": {
+    "source_hash": "3bff9f61c6a185f8d8e77346157d1ae3acd572da570af997674e6ac21f643be9",
     "shape": "flows:trigger",
     "file": "registry/flows.js",
     "status": "source"
@@ -2855,8 +2843,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "re_run_prior_election_ballots_with_the_v_ee81db66": {
-    "source_hash": "ee81db66005c3fcbe7fd99353ba1c3e87fa7ebca0156637fe2dc64c1a81e38b4",
+  "re_run_prior_election_ballots_with_the_v_fc620853": {
+    "source_hash": "fc62085318b91c939c529b59158cae4c82272c27749c1e62f2acc56c5b3fbe85",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
@@ -3173,14 +3161,14 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "run_general_election_steps_3_8_of_wf_ele_496527f2": {
-    "source_hash": "496527f2b68d06b57f1403c9f42f5178fc6fdcc7ca9c51299852fbc929d8df4a",
+  "run_general_election_steps_3_to_8_of_wf__097c05d3": {
+    "source_hash": "097c05d3814e8da51118f4d30bae3938f554f0c6891caed3a71e7964a7a72315",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
   },
-  "run_wf_ele_01_steps_3_8_scoped_to_vacanc_45543d57": {
-    "source_hash": "45543d5717c2b0b5279e23e97ab04748f4d2280fbef3c92a7878610253c26079",
+  "run_wf_ele_01_steps_3_to_8_scoped_to_vac_20c21651": {
+    "source_hash": "20c216517f16bf4da1ee2525b46d89a602401b973708be03046814b128af10f1",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
@@ -3203,8 +3191,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "schedule_special_election_inside_90_180__e71bf195": {
-    "source_hash": "e71bf195c591558901824a1775b6089d4919a718c1eb6dd4c1272002e7fe8511",
+  "schedule_special_election_inside_90_to_1_8ce0a5b4": {
+    "source_hash": "8ce0a5b4120fe2d92ec02e05410c7fb56c47cebd7815524f842fc3acae9c2f3e",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
@@ -3227,8 +3215,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "seat_refilled_by_countback_else_special__5ad85e49": {
-    "source_hash": "5ad85e49fa07da28641b9e37fa457db76521360e21929f905ddceee499a05c62",
+  "seat_refilled_by_countback_else_special__a8a9b733": {
+    "source_hash": "a8a9b733779420609e5bdbb90de6991714b8857d11d81f918bf24855749b07de",
     "shape": "flows:terminal",
     "file": "registry/flows.js",
     "status": "source"
@@ -3815,8 +3803,8 @@
     "file": "registry/flows.js",
     "status": "source"
   },
-  "voting_closes_instant_multi_winner_pr_st_c85aa4a3": {
-    "source_hash": "c85aa4a35330b42a0c245980f88e36c1984ee4e51d556e8311720720e0436b05",
+  "voting_closes_instant_multi_winner_pr_st_3e42bb2f": {
+    "source_hash": "3e42bb2f562f08f04d80305c60446ae22c9c22b4498c63f9dc3dcfcfe819f633",
     "shape": "flows:action",
     "file": "registry/flows.js",
     "status": "source"
@@ -3842,12 +3830,6 @@
   "winners_accept_seats_oath_4b311537": {
     "source_hash": "4b311537cbeb16af0b665c741e7d2b209685f3aeed4038312394e88ce0ece0f2",
     "shape": "flows:action",
-    "file": "registry/flows.js",
-    "status": "source"
-  },
-  "withdrawn_removed_from_pool_ballot_82c0b755": {
-    "source_hash": "82c0b7552d2befc6a004fcd34f19da0c098822cdf403985a2a0aa5121adfa547",
-    "shape": "flows:branches",
     "file": "registry/flows.js",
     "status": "source"
   },

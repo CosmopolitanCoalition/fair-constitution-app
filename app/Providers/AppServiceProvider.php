@@ -91,6 +91,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Wave R: a validation sentence names its field in the language of the reader.
+        \Illuminate\Support\Facades\Validator::resolver(fn ($translator, array $data, array $rules, array $messages, array $attributes) => new \App\Support\ReaderValidator($translator, $data, $rules, $messages, $attributes));
+
         // W-0666 (one sign-in): the operator guard reads the person signed in at /login.
         \Illuminate\Support\Facades\Auth::extend('node-operator', fn ($app) => new \App\Auth\NodeOperatorGuard($app['auth']));
 

@@ -293,7 +293,7 @@ class PersonalMediaFolder
     private static function languageName(string $lang): string
     {
         if ($lang === 'und') {
-            return 'Default';
+            return __('Default');
         }
         $name = class_exists(\Locale::class) ? (string) \Locale::getDisplayLanguage($lang, $lang) : '';
 

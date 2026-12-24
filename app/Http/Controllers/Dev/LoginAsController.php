@@ -34,7 +34,7 @@ class LoginAsController extends Controller
     {
         $user = $this->resolve($request);
 
-        abort_if($user === null, 404, 'No such user.');
+        abort_if($user === null, 404, __('No such user.'));
 
         $previous = $request->user();
 

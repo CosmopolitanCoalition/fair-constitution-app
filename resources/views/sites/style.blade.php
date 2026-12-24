@@ -29,7 +29,7 @@
     .site-profile img { width: 7rem; height: 7rem; object-fit: cover; border-radius: 50%; }
     .site-contact span { font-weight: 600; }
     .site-divider { border: 0; border-top: 1px solid rgba(128, 128, 128, .4); }
-    .site-quote { margin: 0; padding: .5rem 1rem; border-left: 4px solid var(--accent); }
+    .site-quote { margin: 0; padding: .5rem 1rem; border-inline-start: 4px solid var(--accent); }
     .site-quote cite { display: block; font-size: .9rem; opacity: .8; }
     .site-paging { display: flex; gap: 1rem; margin-top: 1rem; }
     .site-month { margin: 1rem 0 .25rem; font-size: 1.1rem; }
@@ -46,10 +46,10 @@
     .site-toolkit-map { display: block; width: 100%; max-width: 45rem; height: auto; margin-block: 1rem; }
     .site-toolkit-counts { border-collapse: collapse; margin-block: 1rem; }
     .site-toolkit-counts caption { text-align: start; font-weight: 600; padding-block-end: .4rem; }
-    .site-toolkit-counts th, .site-toolkit-counts td { text-align: start; padding: .3rem .9rem .3rem 0; }
+    .site-toolkit-counts th, .site-toolkit-counts td { text-align: start; padding-block: .3rem; padding-inline-end: .9rem; }
     .site-toolkit-counts meter { width: 9rem; }
     .site-toolkit-hide { position: absolute; left: -200vw; }
-    .site-form-note { padding: .6rem .9rem; border-left: 4px solid var(--accent); }
+    .site-form-note { padding: .6rem .9rem; border-inline-start: 4px solid var(--accent); }
     .site-support { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
     .site-support li { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: center; overflow-wrap: anywhere; }
     .site-bar { display: block; }

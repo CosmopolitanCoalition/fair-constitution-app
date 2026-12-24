@@ -38,7 +38,7 @@ class TmdbProvider implements DetailsProvider
 
     public function name(): string
     {
-        return (string) ($this->template()['name'] ?? 'Film catalogue');
+        return (string) ($this->template()['name'] ?? __('Film catalogue'));
     }
 
     public function kinds(): array

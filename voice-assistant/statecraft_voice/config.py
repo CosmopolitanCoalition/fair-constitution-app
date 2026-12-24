@@ -38,7 +38,10 @@ DEFAULTS = {
     # 0 derives it: the wake window (wait_s) and one chunk of sound (loop.stale_bound).
     "stale_s": 0.0,
     "log_level": "info",         # "debug" adds one timing line for each step of a request
-    "language": "en",            # the language sent to speech to text; a fixed language skips language detection
+    # The language sent to speech to text when the node named no language of the person, or one the engine
+    # does not hear. The language of the person comes from the node with the spoken words (flows.speech_language).
+    "language": "en",
+    "live_language": "",         # the one language the streaming engine (live_port) hears; empty: the "language" above. Another language uses the larger engine
     "stt_warm_up": 1,            # 1 sends one second of quiet to speech to text at start, so the model loads before the first request
     # Seconds one answer of the speech output may take. A timeout is tried once more with twice this time.
     "piper_timeout_s": 30.0,

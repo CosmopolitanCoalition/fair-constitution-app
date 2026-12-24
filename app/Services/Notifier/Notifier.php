@@ -9,6 +9,8 @@ use App\Services\Notifier\Rules\FloodRule;
 use App\Services\Notifier\Rules\LiveActivityRule;
 use App\Services\Notifier\Rules\PresenceRule;
 use App\Services\Notifier\Rules\QuietHoursRule;
+use App\Support\ReaderLanguage;
+use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -90,8 +92,12 @@ class Notifier
      *   open      the address of the item the signal is about, a page of this node ("/elections/<id>"). The phone
      *             notice opens it. Any other address is left out and the notice opens the record of the notifier.
      */
-    public function signal(string $source, string $audienceKind, ?string $audienceId, int $priority, string $title, string $body = '', ?string $key = null, array $options = []): ?string
+    public function signal(string $source, string $audienceKind, ?string $audienceId, int $priority, string|Closure $title, string|Closure $body = '', ?string $key = null, array $options = []): ?string
     {
+        // Lane reader-language: a title or body given as a function is made once for each language of the
+        // people who get the signal, so each person reads it in their own language (see textOf()).
+        $make = $title instanceof Closure || $body instanceof Closure ? [$title, $body] : null;
+        [$title, $body] = $make === null ? [$title, $body] : ReaderLanguage::in(ReaderLanguage::boxDefault(), fn () => self::made($make));
         if (! in_array($audienceKind, AudienceMembers::KINDS, true) || ! in_array($priority, self::PRIORITIES, true)) {
             throw new InvalidArgumentException(__('Unknown signal audience or priority.'));
         }
@@ -109,6 +115,13 @@ class Notifier
         $roomId = isset($options['room_id']) && Str::isUuid((string) $options['room_id']) ? (string) $options['room_id'] : null;
         // Lane notifier-join: the route of an older caller, kept on the signal so a held signal is sent the same way later.
         $route = self::route($options);
+        $members = in_array($options['members'] ?? 'all', AudienceMembers::MEMBERS, true) ? (string) ($options['members'] ?? 'all') : 'all';
+        // Work row W-0918: a civic signal names its people (option people); they are read as real accounts, bounded.
+        $people = $audienceKind === 'people' ? $this->members->people((array) ($options['people'] ?? []))
+            : $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId, $members);
+        if ($make !== null && ($texts = self::textsFor($make, $people, [$title, trim($body)])) !== []) {
+            $route = ($route ?? []) + ['texts' => $texts];
+        }
         $fields = [
             'kind' => 'signal', 'source' => mb_substr(trim($source) !== '' ? trim($source) : 'system', 0, 40),
             'audience_kind' => $audienceKind, 'audience_id' => in_array($audienceKind, ['node', 'people'], true) ? null : $audienceId,
@@ -124,10 +137,6 @@ class Notifier
             // The route rides on the signal in this request also on a box whose table has no route column yet.
             $signal->route = json_encode($route);
         }
-        $members = in_array($options['members'] ?? 'all', AudienceMembers::MEMBERS, true) ? (string) ($options['members'] ?? 'all') : 'all';
-        // Work row W-0918: a civic signal names its people (option people); they are read as real accounts, bounded.
-        $people = $audienceKind === 'people' ? $this->members->people((array) ($options['people'] ?? []))
-            : $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId, $members);
         if ($people === []) {
             return $signal->id;
         }
@@ -145,10 +154,63 @@ class Notifier
         return $signal->id;
     }
 
-    /** A signal to one person. */
-    public function toPerson(string $userId, string $source, int $priority, string $title, string $body = '', ?string $key = null, array $options = []): ?string
+    /** A signal to one person. A title or body given as a function is made in the language of that person. */
+    public function toPerson(string $userId, string $source, int $priority, string|Closure $title, string|Closure $body = '', ?string $key = null, array $options = []): ?string
     {
         return $this->signal($source, 'person', $userId, $priority, $title, $body, $key, $options);
+    }
+
+    // ── Lane reader-language: the text of a signal in the language of each reader ───────────────
+
+    /**
+     * The title and body of a signal for one person: the text made in the language of that person
+     * when the signal holds one, else the stored text.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function textOf(object $signal, ?string $userId, ?string $locale = null): array
+    {
+        $stored = [(string) ($signal->title ?? ''), (string) ($signal->body ?? '')];
+        $texts = self::routeOf($signal)['texts'] ?? null;
+        if (! is_array($texts) || $texts === []) {
+            return $stored;
+        }
+        $text = $texts[$locale ?? ReaderLanguage::of($userId)] ?? null;
+
+        return is_array($text) ? [(string) ($text['title'] ?? $stored[0]), (string) ($text['body'] ?? $stored[1])] : $stored;
+    }
+
+    /** @param array{0: string|Closure, 1: string|Closure} $make @return array{0: string, 1: string} */
+    private static function made(array $make): array
+    {
+        return [$make[0] instanceof Closure ? (string) ($make[0])() : $make[0], $make[1] instanceof Closure ? (string) ($make[1])() : $make[1]];
+    }
+
+    /**
+     * The text in each language of the people, without the language of the stored text and without a
+     * language whose text is the same as the stored text.
+     *
+     * @param  array{0: string|Closure, 1: string|Closure}  $make
+     * @param  list<string>  $people
+     * @param  array{0: string, 1: string}  $stored
+     * @return array<string, array{title: string, body: string}>
+     */
+    private static function textsFor(array $make, array $people, array $stored): array
+    {
+        $out = [];
+        foreach (array_unique(array_values(ReaderLanguage::ofMany($people))) as $locale) {
+            if ($locale === ReaderLanguage::boxDefault()) {
+                continue;
+            }
+            [$title, $body] = ReaderLanguage::in($locale, fn () => self::made($make));
+            $title = mb_substr(trim($title), 0, 160);
+            $body = mb_substr(trim($body), 0, 2000);
+            if ($title !== '' && [$title, $body] !== [$stored[0], mb_substr($stored[1], 0, 2000)]) {
+                $out[$locale] = ['title' => $title, 'body' => $body];
+            }
+        }
+
+        return $out;
     }
 
     /** What happens to one signal for one person after the rules. */
@@ -212,7 +274,8 @@ class Notifier
             $take = (int) $signal->priority === 1 && $signal->kind === 'signal' && $this->screen->mayTakeScreen($userId, 1);
             $steps[] = ['rule' => 'screen', 'outcome' => $take ? 'takes_screen' : 'banner'];
             $level = (int) $signal->priority === 1 ? 'urgent' : ((int) $signal->priority === 2 && $signal->kind === 'signal' ? 'warning' : 'info');
-            $alert = app(DisplayAlerts::class)->toPerson($userId, (string) $signal->title, (string) ($signal->body ?? ''), $level, $take ? 'full' : 'banner', 'notifier');
+            [$title, $body] = self::textOf($signal, $userId);
+            $alert = app(DisplayAlerts::class)->toPerson($userId, $title, $body, $level, $take ? 'full' : 'banner', 'notifier');
             // Lane notifier-join: a P1 or P2 plays the notice sound of the voice-sounds lane on the display, unless the person turned sounds off.
             $sound = $this->noticeSound($userId, (int) $signal->priority, $alert);
             if ($sound !== null) {
@@ -319,6 +382,12 @@ class Notifier
     /** The flood window of one person and one key ended: one summary with the count. */
     private function releaseSummary(object $row): int
     {
+        // Lane reader-language: the summary is written in the language of the person who gets it.
+        return ReaderLanguage::as((string) $row->user_id, fn () => $this->releaseSummaryIn($row));
+    }
+
+    private function releaseSummaryIn(object $row): int
+    {
         if (! $this->claim([(string) $row->id])) {
             return 0;
         }
@@ -332,7 +401,7 @@ class Notifier
         $first = DB::table('notifier_signals')->where('id', $row->signal_id)->first();
         $summary = $this->store([
             'kind' => 'summary', 'source' => $first ? (string) $first->source : 'notifier', 'audience_kind' => 'person', 'audience_id' => $userId,
-            'priority' => (int) $row->priority, 'correlation_key' => null, 'title' => $first ? (string) $first->title : __('Many alerts'),
+            'priority' => (int) $row->priority, 'correlation_key' => null, 'title' => $first ? self::textOf($first, $userId)[0] : __('Many alerts'),
             'body' => __('This happened :count times in :minutes minutes.', ['count' => $count, 'minutes' => $window]),
             'room_id' => null, 'count' => $count, 'created_by' => null,
         ]);
@@ -354,11 +423,19 @@ class Notifier
     /** The P3 signals of one person that wait for this digest become one digest. */
     private function releaseDigest(string $userId, array $ids): int
     {
+        // Lane reader-language: the digest is written in the language of the person who gets it.
+        return ReaderLanguage::as($userId, fn () => $this->releaseDigestIn($userId, $ids));
+    }
+
+    private function releaseDigestIn(string $userId, array $ids): int
+    {
         $signalIds = DB::table('notifier_deliveries')->whereIn('id', $ids)->pluck('signal_id')->all();
         if (! $this->claim($ids)) {
             return 0;
         }
-        $titles = DB::table('notifier_signals')->whereIn('id', $signalIds)->orderBy('created_at')->limit(10)->pluck('title')->all();
+        $locale = ReaderLanguage::of($userId);
+        $titles = DB::table('notifier_signals')->whereIn('id', $signalIds)->orderBy('created_at')->limit(10)->get()
+            ->map(fn ($s) => self::textOf($s, $userId, $locale)[0])->all();
         $count = count($ids);
         $body = implode("\n", array_map(fn ($t) => '- '.$t, $titles)).($count > count($titles) ? "\n".__('And :count more.', ['count' => $count - count($titles)]) : '');
         $digest = $this->store([
@@ -394,14 +471,16 @@ class Notifier
         $rows = DB::table('notifier_deliveries as d')->join('notifier_signals as s', 's.id', '=', 'd.signal_id')
             ->where('d.user_id', $userId)->where('d.channel', 'speech')->where('d.decision', 'sent')->whereNull('d.spoken_at')
             ->where('d.created_at', '>=', now()->subMinutes(max(1, (int) config('notifier.speech_late_minutes', 10))))
-            ->orderBy('d.priority')->orderBy('d.created_at')->limit(5)->get(['d.id', 'd.priority', 's.title', 's.body', 's.kind']);
+            ->orderBy('d.priority')->orderBy('d.created_at')->limit(5)
+            ->get(['d.id', 'd.priority', 's.title', 's.body', 's.kind', ...(self::routesReady() ? ['s.route'] : [])]);
         $out = [];
+        $locale = $rows->isEmpty() ? null : ReaderLanguage::of($userId);
         foreach ($rows as $row) {
             // The mark is set only where it is still empty, so two rooms never say the same line.
             if (DB::table('notifier_deliveries')->where('id', $row->id)->whereNull('spoken_at')->update(['spoken_at' => now(), 'updated_at' => now()]) === 1) {
-                $said = (string) $row->title;
-                if ($row->kind === 'summary' && $row->body) {
-                    $said .= '. '.$row->body;
+                [$said, $body] = self::textOf($row, $userId, $locale);
+                if ($row->kind === 'summary' && $body !== '') {
+                    $said .= '. '.$body;
                 }
                 $out[] = ['said' => $said, 'priority' => (int) $row->priority];
             }
@@ -425,10 +504,12 @@ class Notifier
             ->get(['d.id', 'd.channel', 'd.decision', 'd.reason', 'd.steps', 'd.priority', 'd.release_at', 'd.closed_at', 'd.spoken_at', 'd.created_at',
                 's.title', 's.source', 's.kind', 's.count', ...(self::routesReady() ? ['s.route'] : [])]);
 
+        $locale = $rows->isEmpty() ? null : ReaderLanguage::of($userId);
+
         return $rows->map(fn ($r) => [
             // Work row W-0963: the page of this node the signal names (W-0919), so a tap on the row opens it. Null with none.
             'open' => self::localPath(self::routeOf($r)['open'] ?? null),
-            'id' => (string) $r->id, 'title' => (string) $r->title, 'source' => (string) $r->source, 'kind' => (string) $r->kind,
+            'id' => (string) $r->id, 'title' => self::textOf($r, $userId, $locale)[0], 'source' => (string) $r->source, 'kind' => (string) $r->kind,
             'count' => (int) $r->count, 'priority' => (int) $r->priority, 'channel' => (string) $r->channel, 'decision' => (string) $r->decision,
             'reason' => $r->reason !== null ? (string) $r->reason : null, 'steps' => self::stepsOf($r),
             'at' => self::instant($r->created_at), 'release_at' => self::instant($r->release_at),

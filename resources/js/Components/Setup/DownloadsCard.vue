@@ -1,4 +1,5 @@
 <script>
+import { sizeIn } from '@/lib/fileSize.js';
 /**
  * Setup flow S4.3 (W-0779, design R5): the Downloads card.
  *
@@ -158,9 +159,9 @@ export function clockText(seconds) {
 export function sizeText(bytes) {
     const gib = 1073741824;
     const mib = 1048576;
-    if (bytes >= gib) return (bytes / gib).toFixed(1) + ' GB';
-    if (bytes >= mib) return (bytes / mib).toFixed(1) + ' MB';
-    return Math.round(bytes / 1024) + ' KB';
+    if (bytes >= gib) return sizeIn((bytes / gib).toFixed(1), 'GB');
+    if (bytes >= mib) return sizeIn((bytes / mib).toFixed(1), 'MB');
+    return sizeIn(Math.round(bytes / 1024), 'KB');
 }
 </script>
 

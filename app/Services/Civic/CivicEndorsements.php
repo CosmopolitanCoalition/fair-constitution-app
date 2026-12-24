@@ -176,7 +176,7 @@ class CivicEndorsements
             'kind' => CivicEndorsement::SUBJECT_CHAMBER_VOTE,
             'id' => (string) $row->id,
             'jurisdiction_id' => $row->jurisdiction_id !== null ? (string) $row->jurisdiction_id : null,
-            'title' => ucfirst(str_replace('_', ' ', (string) $row->vote_type)),
+            'title' => \App\Support\CodeWords::of((string) $row->vote_type, true),
             'status' => (string) $row->status,
             'open' => $row->status === 'open',
             'href' => $row->legislature_id !== null ? '/legislatures/'.$row->legislature_id.'/session' : '/system/public-records',
@@ -590,7 +590,7 @@ class CivicEndorsements
                     break;
                 case CivicEndorsement::SUBJECT_CHAMBER_VOTE:
                     foreach (DB::table('chamber_votes')->whereIn('id', $ids)->get(['id', 'vote_type', 'legislature_id']) as $v) {
-                        $out['chamber_vote:'.$v->id] = ['title' => ucfirst(str_replace('_', ' ', (string) $v->vote_type)),
+                        $out['chamber_vote:'.$v->id] = ['title' => \App\Support\CodeWords::of((string) $v->vote_type, true),
                             'href' => $v->legislature_id !== null ? '/legislatures/'.$v->legislature_id.'/session' : '/system/public-records'];
                     }
                     break;

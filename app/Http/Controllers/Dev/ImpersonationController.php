@@ -68,7 +68,7 @@ class ImpersonationController extends Controller
     {
         $real = $this->realUser($request);
 
-        abort_unless($real?->is_operator === true, 403, 'Impersonation requires an operator account.');
+        abort_unless($real?->is_operator === true, 403, __('Impersonation requires an operator account.'));
 
         if ($user->is($real)) {
             // "Impersonating yourself" = just clear any active impersonation.
@@ -103,7 +103,7 @@ class ImpersonationController extends Controller
         if ($impersonatorId !== null) {
             $real = User::find($impersonatorId);
 
-            abort_if($real === null, 410, 'Impersonating account no longer exists.');
+            abort_if($real === null, 410, __('Impersonating account no longer exists.'));
 
             $impersonated = $request->user();
 

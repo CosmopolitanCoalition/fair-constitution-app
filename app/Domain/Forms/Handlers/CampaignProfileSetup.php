@@ -97,7 +97,7 @@ class CampaignProfileSetup implements FormHandler
     {
         if (! is_array($tags) || ! array_is_list($tags)) {
             throw new ConstitutionalViolation(
-                'position_tags must be a list of short strings.',
+                __('position_tags must be a list of short strings.'),
                 'CGA Forms Catalog (F-CAN-001)'
             );
         }

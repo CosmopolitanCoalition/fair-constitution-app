@@ -70,7 +70,7 @@ async function copy(cmd) {
 
 <style scoped>
 .ogd-steps { list-style: none; padding: 0; display: grid; gap: 1rem; }
-.ogd-lines { padding-left: 1.5rem; display: grid; gap: .35rem; }
+.ogd-lines { padding-inline-start: 1.5rem; display: grid; gap: .35rem; }
 .ogd-lines > li { list-style: decimal; }
 .ogd-commands { display: grid; gap: .75rem; margin-top: .75rem; }
 .ogd-command { display: grid; gap: .35rem; }
@@ -78,5 +78,5 @@ async function copy(cmd) {
 .ogd-command .btn { justify-self: start; }
 .ogd-command-label { font-weight: 600; }
 .ogd-uses { margin-top: .75rem; }
-.ogd-uses > span:first-child { margin-right: .35rem; }
+.ogd-uses > span:first-child { margin-inline-end: .35rem; }
 </style>

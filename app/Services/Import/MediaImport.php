@@ -138,7 +138,7 @@ class MediaImport
             $row = DB::table(MediaWorker::TABLE)->where('id', $jobId)->first();
             if ($run !== null && $row !== null) {
                 $p = MediaWorker::progress($row);
-                $say(__('Step :steps_done of :steps_total. Copied :written, before :skipped, refused :refused. :value s:value_2.', ['steps_done' => $p['steps_done'], 'steps_total' => $p['steps_total'], 'written' => $run->written, 'skipped' => $run->skipped, 'refused' => $run->refused, 'value' => sprintf('%.1f', microtime(true) - $began), 'value_2' => $p['left_seconds'] !== null ? ', about '.$p['left_seconds'].' s left' : '']));
+                $say(__('Step :steps_done of :steps_total. Copied :written, before :skipped, refused :refused. :value s:value_2.', ['steps_done' => $p['steps_done'], 'steps_total' => $p['steps_total'], 'written' => $run->written, 'skipped' => $run->skipped, 'refused' => $run->refused, 'value' => sprintf('%.1f', microtime(true) - $began), 'value_2' => $p['left_seconds'] !== null ? ', '.__('about :seconds s left', ['seconds' => $p['left_seconds']]) : '']));
             }
         }
 

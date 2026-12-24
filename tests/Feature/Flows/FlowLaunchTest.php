@@ -45,6 +45,9 @@ class FlowLaunchTest extends TestCase
         // W-0527: the first read of the set-up-bundle guide asks which tools a person has on.
         Schema::dropIfExists('node_choices');
         (require base_path('database/migrations/2026_11_04_200000_create_node_choices_table.php'))->up();
+        // The first read of the first-broadcast guide asks for the stream accounts of the person.
+        Schema::dropIfExists('user_integrations');
+        (require base_path('database/migrations/2026_12_03_140000_create_user_integrations_table.php'))->up();
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
             $t->uuid('panel_id');
@@ -54,6 +57,7 @@ class FlowLaunchTest extends TestCase
 
     protected function tearDown(): void
     {
+        Schema::dropIfExists('user_integrations');
         Schema::dropIfExists('node_choices');
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         $this->dropCivic();

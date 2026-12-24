@@ -60,6 +60,7 @@
   "error.mic_unavailable": "No microphone is available. Connect one to speak; you can keep listening.",
   "error.peer_refused": "The voice host declined the connection.",
   "error.peer_unreachable": "The voice host can’t be reached right now.",
+  "error.publish_not_allowed": "This needs an account.",
   "error.room_disconnected": "The call disconnected. You can join again.",
   "error.room_not_accessible": "This call is not available through this public room.",
   "error.screen_failed": "Screen sharing could not be changed. You are still in the call.",

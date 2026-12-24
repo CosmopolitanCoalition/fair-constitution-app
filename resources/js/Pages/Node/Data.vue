@@ -39,8 +39,8 @@ const reset = id => { choices.value.stores[id] = JSON.parse(JSON.stringify(defau
 
         <article v-for="s in shown" :key="s.id" class="app-setting-card" :aria-labelledby="'s-' + s.id">
             <h2 :id="'s-' + s.id">{{ s.name }}
-                <StatusBadge :tone="tone(s.status)">{{ s.status }}</StatusBadge>
-                <small class="muted"> {{ s.owner }}<template v-if="s.count !== null"> · {{ s.count }} {{ t('c_node.data.items', 'items') }}</template></small>
+                <StatusBadge :tone="tone(s.status)">{{ s.status_name }}</StatusBadge>
+                <small class="muted"> {{ s.owner_name }}<template v-if="s.count !== null"> · {{ s.count }} {{ t('c_node.data.items', 'items') }}</template></small>
             </h2>
             <p>{{ s.note }}</p>
             <div class="grid">

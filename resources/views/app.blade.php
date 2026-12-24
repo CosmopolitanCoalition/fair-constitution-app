@@ -69,7 +69,8 @@
         <meta name="theme-color" data-theme-bar="light" media="(prefers-color-scheme: light)" content="{{ $themeBar[$themeStamp ?? 'light'] }}" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <link rel="manifest" href="/manifest.webmanifest" />
+        {{-- The name, description and shortcuts of the installed app, in the language of the page (scripts/i18n/installed_app.mjs). --}}
+        <link rel="manifest" href="{{ is_file(public_path("i18n/app/manifest.{$locale}.json")) ? "/i18n/app/manifest.{$locale}.json" : '/manifest.webmanifest' }}" />
         <link rel="icon" href="/favicon.ico?v=coalition-1" sizes="32x32" />
         <link rel="icon" href="/app-icons/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/app-icons/icon-180.png" sizes="180x180" />

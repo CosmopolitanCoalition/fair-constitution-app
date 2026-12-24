@@ -100,7 +100,9 @@ final class Condition
             }
             [$root, $head] = explode('.', $r);
             if (! in_array($head, $known[$root] ?? [], true)) {
-                $out[] = __(':where: :value names no known :value_2.', ['where' => $where, 'value' => $r, 'value_2' => $root === 'answers' ? 'answer' : 'fact']);
+                $out[] = $root === 'answers'
+                    ? __(':where: :value names no known answer.', ['where' => $where, 'value' => $r])
+                    : __(':where: :value names no known fact.', ['where' => $where, 'value' => $r]);
             }
         };
         $walk = function ($c) use (&$walk, &$out, $ref, $where) {

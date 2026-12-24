@@ -184,7 +184,7 @@ class PeopleRestore
     public function toLive(string $dir, string $mode = 'new', ?callable $progress = null): array
     {
         if (! in_array($mode, self::MODES, true)) {
-            throw new \InvalidArgumentException("Unknown restore mode: $mode");
+            throw new \InvalidArgumentException(__('Unknown restore mode: :mode', ['mode' => $mode]));
         }
         $out = ['problems' => $this->verify($dir), 'refused' => false, 'present' => [], 'tables' => [], 'skipped' => []];
         if ($out['problems']) {

@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
+import * as Say from '../../resources/js/lib/say.js';
 
 const source = await readFile(new URL('../../resources/js/composables/useAssistant.js', import.meta.url), 'utf8');
 const backoffSource = await readFile(new URL('../../resources/js/lib/pollBackoff.js', import.meta.url), 'utf8');
@@ -71,9 +72,10 @@ async function fixture({ stored = null, meta = null, path = '/workspace/tasks', 
     const mod = new vm.SourceTextModule(source, { context, identifier: 'useAssistant.js' });
     await mod.link(spec => {
         if (spec === '../lib/pollBackoff.js') return new vm.SourceTextModule(backoffSource, { context, identifier: 'pollBackoff.js' });
-        assert.equal(spec, 'vue', 'the composable imports nothing but vue and the poll pace');
-        return new vm.SyntheticModule(Object.keys(Vue), function () {
-            for (const [k, v] of Object.entries(Vue)) this.setExport(k, v);
+        const values = spec === '../lib/say.js' ? Say : Vue;
+        assert.ok(values === Say || spec === 'vue', 'the composable imports nothing but vue, the poll pace and the catalogue call');
+        return new vm.SyntheticModule(Object.keys(values), function () {
+            for (const [k, v] of Object.entries(values)) this.setExport(k, v);
         }, { context });
     });
     await mod.evaluate();
@@ -240,6 +242,18 @@ test('suggestions follow the page, and the first matching prefix wins', async ()
     assert.deepEqual(Array.from(api.suggestionsFor('/node/data')), ['What may the assistant read here?', 'Who can see my calendar?']);
     assert.deepEqual(Array.from(api.suggestionsFor('/node/assistant/tools')), ['What does this box host?']);
     assert.deepEqual(Array.from(api.suggestionsFor('/nodes')), ['What can you do on this page?', 'What may you read for me?']);
+});
+
+test('suggestions and the failure line are read from the catalogue in the language of the reader', async () => {
+    const { api } = await fixture({ fail: true });
+    Say.setTranslator((key) => `[${key}]`);
+    try {
+        for (const path of ['/workspace/tasks', '/node/data', '/nodes']) {
+            for (const words of api.suggestionsFor(path)) assert.match(words, /^\[c_pagewords\.ask_\w+\]$/, `${path}: ${words}`);
+        }
+    } finally {
+        Say.setTranslator(null);
+    }
 });
 
 test('speech is offered only when the browser has it, and it starts once', async () => {

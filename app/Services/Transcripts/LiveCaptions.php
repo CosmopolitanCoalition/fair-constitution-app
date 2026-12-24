@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Assistant\Voice\CaptionSpeech;
 use App\Services\Assistant\Voice\Transcriber;
 use App\Services\Assistant\Voice\WavFile;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -235,7 +236,9 @@ class LiveCaptions
                 $audio = WavFile::read($disk->path($piece['path']));
                 // Only the services of this box: the audio of captions never leaves it. The fast streaming one is asked first.
                 $stt = app()->bound(Transcriber::class) ? app(Transcriber::class) : new CaptionSpeech;
-                $text = trim(mb_substr($stt->transcribe($audio['pcm'], $audio['rate'], $audio['width'], $audio['channels']), 0, self::TEXT_MAX));
+                // Lane reader-language: a queue worker reads the piece. The words are heard in the language of the speaker.
+                $text = trim(mb_substr(ReaderLanguage::as($piece['speaker_id'] ?? null,
+                    fn () => $stt->transcribe($audio['pcm'], $audio['rate'], $audio['width'], $audio['channels'])), 0, self::TEXT_MAX));
             } catch (\Throwable $e) {
                 report($e);
 

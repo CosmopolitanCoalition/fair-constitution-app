@@ -34,7 +34,7 @@ class TrimJob extends RecordingKind
 
     public function label(): string
     {
-        return 'Make a trimmed master';
+        return __('Make a trimmed master');
     }
 
     public function programs(): array

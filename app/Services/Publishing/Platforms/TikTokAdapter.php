@@ -176,7 +176,7 @@ class TikTokAdapter extends HttpPlatformAdapter
             $said = $this->message($r);
 
             return $known !== null ? PostResult::failed($known[0], $known[1])
-                : PostResult::failed(__('TikTok refused the post.:value', ['value' => ($said !== null && $said !== '' ? ' TikTok said: "'.$this->scrub($said).'"' : '')]), false);
+                : PostResult::failed(__('TikTok refused the post.:value', ['value' => ($said !== null && $said !== '' ? ' '.__('TikTok said: ":scrub"', ['scrub' => $this->scrub($said)]) : '')]), false);
         }
 
         return parent::failure($r);

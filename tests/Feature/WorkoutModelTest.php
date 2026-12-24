@@ -23,6 +23,8 @@ use Tests\TestCase;
  */
 class WorkoutModelTest extends TestCase
 {
+    use \Tests\Support\MadeUpLanguage;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -384,5 +386,41 @@ class WorkoutModelTest extends TestCase
         // A member who leaves loses sight at once.
         DB::table('household_members')->where('household_id', $hid)->where('user_id', $b->id)->update(['status' => 'left']);
         $this->actingAs($b)->getJson("/workspace/workouts/programs/{$program['id']}")->assertNotFound();
+    }
+
+    /** Wave R: the library reads in the language of the reader, and a program keeps the library's own names. */
+    public function test_the_library_and_a_program_read_in_the_language_of_the_reader(): void
+    {
+        $a = $this->person('ann@example.test');
+        $program = $this->makeProgram($a);
+        $own = $this->actingAs($a)->postJson('/workspace/workouts/exercises', ['name' => 'Towel row', 'muscles' => 'chest', 'equipment' => 'none'])->assertCreated()->json('exercise');
+        $programs = app(\App\Services\Workouts\WorkoutPrograms::class);
+        $sessions = app(\App\Services\Workouts\WorkoutSessions::class);
+        $library = app(\App\Services\Workouts\ExerciseLibrary::class);
+        $uid = (string) $a->id;
+        $english = $programs->export($uid, $program['id']);
+
+        $this->inXx();
+        $row = $library->get($uid, $this->entry('bench-press'));
+        $this->assertSame(['xx Bench press', 'xx chest, shoulders, triceps', 'xx barbell, bench'], [$row['name'], $row['muscles'], $row['equipment']]);
+        // One lower-case word is a text here too.
+        $this->assertSame('xx none', $library->get($uid, $this->entry('push-up'))['equipment']);
+        // The words a person wrote stay as they are.
+        $mine = $library->get($uid, $own['id']);
+        $this->assertSame(['Towel row', 'chest', 'none'], [$mine['name'], $mine['muscles'], $mine['equipment']]);
+
+        $shown = $programs->get($uid, $program['id']);
+        $this->assertSame(['xx Bench press', 'xx Pull-up'], array_column($shown['days'][0]['exercises'], 'name'));
+        $this->assertSame($english, $programs->export($uid, $program['id']), 'The file is the same in every language.');
+        // A name given in the language of the reader finds the entry, and the English name is stored.
+        $saved = $programs->save($uid, ['name' => 'Two', 'days' => [['name' => 'A', 'exercises' => [['name' => 'xx pull-up', 'sets' => 1, 'reps' => 5]]]]]);
+        $this->assertNull($saved['error']);
+        $kept = DB::table('workout_day_exercises')->whereIn('day_id', DB::table('workout_program_days')->where('program_id', $saved['id'])->pluck('id'))->first();
+        $this->assertSame(['Pull-up', $this->entry('pull-up')], [$kept->exercise_name, (string) $kept->exercise_id]);
+
+        $session = $sessions->start($uid, null, null, 'Free');
+        $this->assertNull($sessions->recordSet($uid, (string) $session['id'], ['name' => 'xx Plank', 'seconds' => 30])['error']);
+        $this->assertSame('Plank', DB::table('workout_sets')->value('exercise_name'));
+        $this->assertSame('xx Plank', $sessions->get($uid, (string) $session['id'])['sets'][0]['name']);
     }
 }

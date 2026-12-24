@@ -730,7 +730,7 @@ class SubdivisionAutoseedService
         foreach ($groups as $group) {
             if ($group['members'] === []) {
                 throw new RuntimeException(
-                    'A component group came out empty — too few populated parts for '.$k.' whole-component districts.'
+                    __('A component group came out empty — too few populated parts for :value whole-component districts.', ['value' => $k])
                 );
             }
         }
@@ -1409,7 +1409,7 @@ class SubdivisionAutoseedService
             }
         }
 
-        throw $lastFailure ?? new NoContiguousCut("No lawful split found for {$path} — cut it by hand.");
+        throw $lastFailure ?? new NoContiguousCut(__('No lawful split found for :path — cut it by hand.', ['path' => $path]));
     }
 
     /**

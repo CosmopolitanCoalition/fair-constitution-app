@@ -15,7 +15,7 @@ class ClearRouteCache extends AdminAction
 
     public function name(): string
     {
-        return 'Clear the route cache';
+        return __('Clear the route cache');
     }
 
     public function description(): string

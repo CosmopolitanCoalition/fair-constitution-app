@@ -95,7 +95,7 @@ final class OrgWorlds
     private function join(?User $agent, \Closure $key): array
     {
         $place = $this->place($key('place'));
-        $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_WORKER_OWNED, $agent, 0);
+        $org = $this->organization($key('organization'), $place, __('Sample workshop'), Organization::STRUCTURE_WORKER_OWNED, $agent, 0);
 
         return ['id' => $org, 'organization_id' => $org, 'jurisdiction_id' => $place];
     }
@@ -103,7 +103,7 @@ final class OrgWorlds
     private function board(User $holder, array $cast, array $candidates, array $voters, ?User $agent, \Closure $key): array
     {
         $place = $this->place($key('place'));
-        $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_WORKER_OWNED, $agent, self::BOARD_WORKERS);
+        $org = $this->organization($key('organization'), $place, __('Sample workshop'), Organization::STRUCTURE_WORKER_OWNED, $agent, self::BOARD_WORKERS);
         [$min, $par] = \App\Services\Flows\Civic\BoardElectionGuide::thresholds($place);
         $board = $this->boardOf($org, 2, self::BOARD_WORKERS, CoDeterminationService::workerSeats(self::BOARD_WORKERS, 2, $min, $par), $key);
         $people = ['holder' => $holder] + $this->users($cast, [...$candidates, ...$voters]);
@@ -122,7 +122,7 @@ final class OrgWorlds
     private function workers(User $holder, array $cast, array $candidates, array $voters, ?User $agent, int $workers, \Closure $key, ?string $small = null): array
     {
         $place = $this->place($key('place'));
-        $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_STOCK, $agent, $workers);
+        $org = $this->organization($key('organization'), $place, __('Sample workshop'), Organization::STRUCTURE_STOCK, $agent, $workers);
         [$min, $par] = \App\Services\Flows\Civic\BoardElectionGuide::thresholds($place);
         $seats = CoDeterminationService::workerSeats($workers, 3, $min, $par);
         $board = $this->boardOf($org, 3, $workers, $seats, $key);
@@ -158,7 +158,7 @@ final class OrgWorlds
         $rows = [];
         for ($i = 1; $i <= $n; $i++) {
             $id = $key('small:person:'.$i);
-            $people[] = ['id' => $id, 'name' => 'Sample worker '.$i.' of the small employer', 'email' => 'practice-'.$id.'@practice.invalid',
+            $people[] = ['id' => $id, 'name' => __('Sample worker :number of the small employer', ['number' => $i]), 'email' => 'practice-'.$id.'@practice.invalid',
                 'password' => \App\Services\Flows\Practice\Scenarios::NO_SIGN_IN, 'created_at' => $now, 'updated_at' => $now]
                 + ($terms ? ['terms_accepted_at' => $now] : []);
             $rows[] = ['id' => $key('small:worker:'.$i), 'employer_type' => OrgWorker::EMPLOYER_ORGANIZATIONS, 'employer_id' => $org,
@@ -176,7 +176,7 @@ final class OrgWorlds
     {
         $now = now();
         $place = $this->place($key('place'));
-        $org = $this->organization($key('organization'), $place, 'Sample company', Organization::STRUCTURE_STOCK, $holder, 0);
+        $org = $this->organization($key('organization'), $place, __('Sample company'), Organization::STRUCTURE_STOCK, $holder, 0);
         $this->boardOf($org, 3, 0, 0, $key);
         $this->residents($place, ['holder' => $holder] + ($buyer !== null ? ['buyer' => $buyer] : []), $key);
         // The founding shares: the person owns all of the sample company, and is its one owner.
@@ -195,7 +195,7 @@ final class OrgWorlds
             $currency = DB::table('currencies')->where('jurisdiction_id', $root)->whereNull('deleted_at')->value('id');
             if ($currency === null) {
                 $currency = $key('currency:'.$root);
-                DB::table('currencies')->insert(['id' => $currency, 'jurisdiction_id' => $root, 'name' => 'Sample credit', 'code' => 'SMPL'.$i,
+                DB::table('currencies')->insert(['id' => $currency, 'jurisdiction_id' => $root, 'name' => __('Sample credit'), 'code' => 'SMPL'.$i,
                     'symbol' => 'S', 'precision' => 2, 'unit_kind' => 'abstract', 'created_at' => $now, 'updated_at' => $now]);
             }
             if ($buyer !== null) {
@@ -235,10 +235,10 @@ final class OrgWorlds
                 'residency_attested_at' => $now, 'validated_at' => $checked ? $now : null, 'created_at' => $now->copy()->addSeconds($i), 'updated_at' => $now]);
             $candidacies[] = $id;
         }
-        $org = $this->organization($key('organization'), $place, 'Sample party', null, $holder, 0, Organization::TYPE_POLITICAL_PARTY);
+        $org = $this->organization($key('organization'), $place, __('Sample party'), null, $holder, 0, Organization::TYPE_POLITICAL_PARTY);
         if ($candidacies !== []) {
             DB::table('endorsement_requests')->insert(['id' => $key('request'), 'candidacy_id' => $candidacies[0], 'organization_id' => $org,
-                'message' => 'Sample request: please endorse my candidacy.', 'status' => 'pending', 'requested_at' => $now,
+                'message' => __('Sample request: please endorse my candidacy.'), 'status' => 'pending', 'requested_at' => $now,
                 'created_at' => $now, 'updated_at' => $now]);
         }
         SampleOffices::forget($holder);
@@ -252,7 +252,7 @@ final class OrgWorlds
     {
         $now = now();
         $place = $this->place($key('place'));
-        $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_WORKER_OWNED, null, 0);
+        $org = $this->organization($key('organization'), $place, __('Sample workshop'), Organization::STRUCTURE_WORKER_OWNED, null, 0);
         $others = $this->users($cast, $members);
         $people = $seat === 'chair' ? [$holder, ...array_values($others)] : [...array_values($others), $holder];
         $board = $this->boardOf($org, count($people), 0, 0, $key);
@@ -264,7 +264,7 @@ final class OrgWorlds
         DB::table('boards')->where('id', $board)->update(['chair_seat_id' => $key('seat:1'), 'status' => Board::STATUS_ACTIVE, 'updated_at' => $now]);
         if ($seat !== 'chair') {
             app(\App\Services\Flows\Civic\BoardMeetingGuide::class)->run('bm.open', \App\Services\Flows\FlowHolder::person($people[0]),
-                ['board_id' => $board, 'title' => 'Sample board meeting', 'agenda' => 'Sample item: the workshop room']);
+                ['board_id' => $board, 'title' => __('Sample board meeting'), 'agenda' => __('Sample item: the workshop room')]);
         }
 
         return ['id' => $org, 'organization_id' => $org, 'board_id' => $board, 'jurisdiction_id' => $place];
@@ -275,7 +275,7 @@ final class OrgWorlds
     {
         $now = now();
         $place = $this->place($key('place'));
-        $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_WORKER_OWNED, $agent, 0);
+        $org = $this->organization($key('organization'), $place, __('Sample workshop'), Organization::STRUCTURE_WORKER_OWNED, $agent, 0);
         foreach (['holder' => $holder] + $this->users($cast, $members) as $ref => $user) {
             DB::table('org_memberships')->insert(['id' => $key('membership:'.$ref), 'organization_id' => $org, 'user_id' => (string) $user->getKey(),
                 'kind' => OrgMembership::KIND_MEMBER, 'status' => OrgMembership::STATUS_ACTIVE, 'applied_at' => $now, 'accepted_at' => $now,
@@ -291,7 +291,7 @@ final class OrgWorlds
     /** A sample place with an id that is the same on every request of the person. */
     private function place(string $id): string
     {
-        DB::table('jurisdictions')->insert(['id' => $id, 'name' => 'Sample town', 'slug' => 'practice-'.$id, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('jurisdictions')->insert(['id' => $id, 'name' => __('Sample town'), 'slug' => 'practice-'.$id, 'created_at' => now(), 'updated_at' => now()]);
 
         return $id;
     }
@@ -303,7 +303,7 @@ final class OrgWorlds
         DB::table('organizations')->insert(['id' => $id, 'jurisdiction_id' => $place, 'type' => $type, 'name' => $name, 'slug' => 'practice-'.$id,
             'structure' => $structure, 'worker_count' => $workers, 'is_active' => true, 'is_registered' => true, 'registered_at' => now(),
             'status' => Organization::STATUS_ACTIVE, 'agent_user_id' => $agent !== null ? (string) $agent->getKey() : null,
-            'purpose' => 'A sample organization of a practice run.', 'created_at' => now(), 'updated_at' => now()]);
+            'purpose' => __('A sample organization of a practice run.'), 'created_at' => now(), 'updated_at' => now()]);
         SampleOffices::forget($agent);
 
         return $id;

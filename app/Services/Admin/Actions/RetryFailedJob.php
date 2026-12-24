@@ -16,7 +16,7 @@ class RetryFailedJob extends AdminAction
 
     public function name(): string
     {
-        return 'Retry a failed job';
+        return __('Retry a failed job');
     }
 
     public function description(): string
@@ -31,7 +31,7 @@ class RetryFailedJob extends AdminAction
 
     public function fields(): array
     {
-        return ['job' => 'The id of the failed job, from the failed jobs list'];
+        return ['job' => __('The id of the failed job, from the failed jobs list')];
     }
 
     public function check(array $args): array

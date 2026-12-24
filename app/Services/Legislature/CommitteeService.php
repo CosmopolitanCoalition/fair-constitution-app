@@ -401,7 +401,7 @@ class CommitteeService
             }
         }
 
-        return ucfirst(str_replace('_', ' ', (string) $vote->vote_type));
+        return \App\Support\CodeWords::of((string) $vote->vote_type, true);
     }
 
     // =========================================================================

@@ -190,7 +190,7 @@ const statusTone = computed(() => {
                         {{ t('c_setup.progress_snapshot.cadence') }}
                     </p>
                 </div>
-                <div class="text-right text-xs text-gray-400">
+                <div class="text-end text-xs text-gray-400">
                     <div>
                         {{ t('c_operator_pages.sim_console.instance_class', 'instance class') }}
                         <span :class="isScaleDemo ? 'text-emerald-400' : 'text-amber-400'" class="font-mono">
@@ -295,21 +295,21 @@ const statusTone = computed(() => {
                     <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
                         <div>
                             <span class="text-xs uppercase tracking-wide text-gray-400">{{ t('c_operator_pages.sim_console.status', 'status') }}</span>
-                            <span :class="statusTone" class="ml-2 font-semibold">{{ run.status }}</span>
+                            <span :class="statusTone" class="ms-2 font-semibold">{{ run.status }}</span>
                         </div>
                         <div>
                             <span class="text-xs uppercase tracking-wide text-gray-400">{{ t('c_operator_pages.sim_console.stage', 'stage') }}</span>
-                            <span class="ml-2 font-mono text-gray-200">{{ run.phase }}</span>
+                            <span class="ms-2 font-mono text-gray-200">{{ run.phase }}</span>
                         </div>
                         <div>
                             <span class="text-xs uppercase tracking-wide text-gray-400">{{ t('c_operator_pages.sim_console.workers', 'workers') }}</span>
-                            <span class="ml-2 font-mono text-gray-200">
+                            <span class="ms-2 font-mono text-gray-200">
                                 {{ workers.length }}<span class="text-gray-400">/{{ run.workers_target }}</span>
                             </span>
                         </div>
                         <div v-if="totalItems">
                             <span class="text-xs uppercase tracking-wide text-gray-400">{{ t('c_operator_pages.sim_console.items', 'items') }}</span>
-                            <span class="ml-2 font-mono text-gray-200">{{ fmt(totalDone) }}/{{ fmt(totalItems) }}</span>
+                            <span class="ms-2 font-mono text-gray-200">{{ fmt(totalDone) }}/{{ fmt(totalItems) }}</span>
                         </div>
                     </div>
 
@@ -353,7 +353,7 @@ const statusTone = computed(() => {
                             <span class="text-gray-600">{{ w.id }}</span>
                             <span class="text-gray-300">{{ activityLabel(w, t) }}</span>
                             <span class="truncate text-gray-400">{{ w.claim_label }}</span>
-                            <span v-if="activitySeconds(w) != null" class="ml-auto text-gray-400">{{ activitySeconds(w) }}s {{ t('c_setup.worker_activity.in_state') }}</span>
+                            <span v-if="activitySeconds(w) != null" class="ms-auto text-gray-400">{{ activitySeconds(w) }}s {{ t('c_setup.worker_activity.in_state') }}</span>
                         </li>
                     </ul>
                 </section>
@@ -364,7 +364,7 @@ const statusTone = computed(() => {
                     <ul class="mt-2 space-y-1 font-mono text-xs text-gray-400">
                         <li v-for="(i, idx) in liveItems" :key="idx">
                             <span class="text-gray-600">{{ i.kind }}</span>
-                            <span class="ml-2 text-gray-200">{{ i.jurisdiction }}</span>
+                            <span class="ms-2 text-gray-200">{{ i.jurisdiction }}</span>
                         </li>
                     </ul>
                 </section>
@@ -417,8 +417,7 @@ const statusTone = computed(() => {
                         class="mt-4 rounded border border-amber-500/40 bg-amber-500/5 p-3"
                     >
                         <h3 class="text-xs font-semibold uppercase tracking-wide text-amber-300">
-                            {{ t('c_operator_pages.sim_console.over_bound_title', 'Over the Type B bound') }}: {{ fmt(rails.over_bound.count) }}
-                            {{ rails.over_bound.count === 1 ? t('c_operator_pages.sim_console.chamber', 'chamber') : t('c_operator_pages.sim_console.chambers', 'chambers') }}
+                            {{ t('c_operator_pages.sim_console.over_bound_n', { n: fmt(rails.over_bound.count) }, rails.over_bound.count) }}
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">
                             {{ t('c_operator_pages.sim_console.over_bound_body_before', 'Art. V §3 binds the Type B chamber to the Type A total. These exceed it: the seat ladder floors at two seats per constituent and cannot go lower, and the next step, grouping constituent jurisdictions into shared panels, is not built. A chamber marked') }}
@@ -455,8 +454,7 @@ const statusTone = computed(() => {
                         class="mt-4 rounded border border-rose-500/40 bg-rose-500/5 p-3"
                     >
                         <h3 class="text-xs font-semibold uppercase tracking-wide text-rose-300">
-                            {{ t('c_operator_pages.sim_console.seat_gap_title', 'Seats that cannot be filled') }}: {{ fmt(rails.seat_gap.count) }}
-                            {{ rails.seat_gap.count === 1 ? t('c_operator_pages.sim_console.chamber', 'chamber') : t('c_operator_pages.sim_console.chambers', 'chambers') }}
+                            {{ t('c_operator_pages.sim_console.seat_gap_n', { n: fmt(rails.seat_gap.count) }, rails.seat_gap.count) }}
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">
                             {{ t('c_operator_pages.sim_console.seat_gap_body', 'The cube-root law fixes how many seats a chamber has; its districts must sum to exactly that. Where they do not, the difference is seats the constitution declares and no election can fill. Every count lands short, permanently. This is a defect in the district plan, and only redrawing it repairs it.') }}
@@ -517,8 +515,8 @@ const statusTone = computed(() => {
                     <ul class="mt-2 space-y-1 text-xs text-amber-100/80">
                         <li v-for="(i, idx) in reviewItems" :key="idx">
                             <span class="font-mono text-amber-400/70">{{ i.kind }}</span>
-                            <span class="ml-2">{{ i.jurisdiction }}</span>
-                            <span v-if="i.reason" class="ml-2 text-amber-200/60">· {{ i.reason }}</span>
+                            <span class="ms-2">{{ i.jurisdiction }}</span>
+                            <span v-if="i.reason" class="ms-2 text-amber-200/60">· {{ i.reason }}</span>
                         </li>
                     </ul>
                 </section>

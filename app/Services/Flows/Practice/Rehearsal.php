@@ -104,7 +104,7 @@ final class Rehearsal
         $proc = (new ProcessFactory)->fake(function () use (&$processes) {
             $processes++;
 
-            return new FakeProcessResult(exitCode: 1, errorOutput: 'Practice: no command runs.');
+            return new FakeProcessResult(exitCode: 1, errorOutput: __('Practice: no command runs.'));
         });
         $cache = new PracticeCache($app, $saved['cache']);
 

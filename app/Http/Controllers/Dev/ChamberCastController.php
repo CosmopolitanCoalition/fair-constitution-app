@@ -73,12 +73,12 @@ class ChamberCastController extends Controller
         $vote = ChamberVote::query()->find($data['vote_id']);
 
         if ($vote === null) {
-            return response()->json(['error' => 'Unknown vote.'], 404);
+            return response()->json(['error' => __('Unknown vote.')], 404);
         }
 
         if ($vote->status !== ChamberVote::STATUS_OPEN) {
             return response()->json([
-                'error' => "That vote is {$vote->status}, not open — ballots can only be cast while a vote is open.",
+                'error' => __('That vote is :status, not open — ballots can only be cast while a vote is open.', ['status' => $vote->status]),
             ], 409);
         }
 
@@ -89,13 +89,13 @@ class ChamberCastController extends Controller
         ];
 
         if (array_sum($wanted) === 0) {
-            return response()->json(['error' => 'Nothing to cast — give at least one of yes/no/abstain.'], 422);
+            return response()->json(['error' => __('Nothing to cast — give at least one of yes/no/abstain.')], 422);
         }
 
         $members = $this->eligibleMembers($vote, $data['lane'] ?? null);
 
         if ($members->isEmpty()) {
-            return response()->json(['error' => 'No seated members are eligible to cast on that vote.'], 409);
+            return response()->json(['error' => __('No seated members are eligible to cast on that vote.')], 409);
         }
 
         // The dev marker goes down FIRST, so the chain records the context
@@ -165,7 +165,7 @@ class ChamberCastController extends Controller
             'bicameral'    => (bool) $vote->bicameral,
             'tallies'      => $this->talliesByLane((string) $vote->id),
             'refusals'     => array_values(array_unique($refusals)),
-            'ballots_only' => 'The engine computed this outcome. This control supplied ballots and nothing else.',
+            'ballots_only' => __('The engine computed this outcome. This control supplied ballots and nothing else.'),
         ]);
     }
 

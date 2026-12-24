@@ -12,6 +12,7 @@
  *
  * The node operator also sees closed accounts in their waiting period and can reopen one.
  */
+import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
@@ -43,8 +44,8 @@ const reasons = ref({}); // user id -> reason the operator wrote
 const when = iso => { if (!iso) return ''; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : fmt.dateTime(d); };
 const size = n => {
     if (n === null || n === undefined) return '';
-    for (const [u, b] of [['GB', 2 ** 30], ['MB', 2 ** 20], ['KB', 2 ** 10]]) if (n >= b) return `${(n / b).toFixed(1)} ${u}`;
-    return `${n} B`;
+    for (const [u, b] of [['GB', 2 ** 30], ['MB', 2 ** 20], ['KB', 2 ** 10]]) if (n >= b) return sizeIn((n / b).toFixed(1), u);
+    return sizeIn(n, 'B');
 };
 const working = computed(() => (state.value.exports || []).some(e => e.status === 'queued' || e.status === 'running'));
 const c = computed(() => state.value.closing || {});

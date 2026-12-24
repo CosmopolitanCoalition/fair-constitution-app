@@ -305,7 +305,8 @@ class PersonalActs
             return ['problem' => __('Who is the message for? For example: send a message to Sam: I am on my way.')];
         }
         $text = trim(self::str($args, 'text'));
-        if (($problem = self::textProblem($text, 'What should the message say?', 'message', 'Messages')) !== null) {
+        if (($problem = self::textProblem($text, __('What should the message say?'),
+            __('That message is too long for me. Keep it under :max_text characters, or write it on the Messages page.', ['max_text' => self::MAX_TEXT]))) !== null) {
             return ['problem' => $problem];
         }
         $me = User::query()->find($userId);
@@ -325,7 +326,8 @@ class PersonalActs
             return ['problem' => __('This box is not ready for posts yet.')];
         }
         $text = trim(self::str($args, 'text'));
-        if (($problem = self::textProblem($text, 'What should the post say? For example: write a post for my household: dinner is at seven.', 'post', 'Posts')) !== null) {
+        if (($problem = self::textProblem($text, __('What should the post say? For example: write a post for my household: dinner is at seven.'),
+            __('That post is too long for me. Keep it under :max_text characters, or write it on the Posts page.', ['max_text' => self::MAX_TEXT]))) !== null) {
             return ['problem' => $problem];
         }
         $rows = $this->audienceRows($userId);
@@ -341,7 +343,7 @@ class PersonalActs
     private function settingPlan(array $args): array
     {
         $given = trim(self::str($args, 'setting'));
-        $only = __('I can change only these settings: :settings.', ['settings' => implode(', ', array_keys(self::SETTINGS))]);
+        $only = __('I can change only these settings: :settings.', ['settings' => implode(', ', array_map(fn ($name) => __($name), array_keys(self::SETTINGS)))]);
         if ($given === '') {
             return ['problem' => __('Which setting?').' '.$only];
         }
@@ -474,7 +476,8 @@ class PersonalActs
     {
         $kind = self::SETTINGS[$key]['kind'];
         $field = self::SETTINGS[$key]['field'];
-        $done = __('Changed :key to :value.', ['key' => $key, 'value' => $value]);
+        $said = in_array($kind, ['theme', 'switch', 'captions'], true) ? __($value) : $value;   // light, dark, device, on, off
+        $done = __('Changed :key to :value.', ['key' => __($key), 'value' => $said]);
 
         if ($kind === 'theme') {
             ThemeChoice::save($userId, $value);
@@ -489,7 +492,7 @@ class PersonalActs
             }
             $stored = $kind === 'language' ? (string) array_search($value, self::languages(), true) : $value;
             if ((string) $me->{$field} === $stored) {
-                return __('Your :key is already :value.', ['key' => $key, 'value' => $value]);
+                return __('Your :key is already :value.', ['key' => __($key), 'value' => $said]);
             }
             try {
                 app(ConstitutionalEngine::class)->file('F-IND-002', $me, [$field => $stored]);
@@ -600,7 +603,7 @@ class PersonalActs
     {
         $rows = [['label' => __('Only me'), 'scope' => 'me', 'ref' => null], ['label' => __('Public'), 'scope' => 'public', 'ref' => null]];
         $mine = app(Posts::class)->audiences($userId);
-        foreach (['households' => ['Household', 'household'], 'circles' => ['Circle', 'circle'], 'organizations' => ['Organization', 'organization'], 'communities' => ['Community', 'community']] as $list => [$word, $scope]) {
+        foreach (['households' => [__('Household'), 'household'], 'circles' => [__('Circle'), 'circle'], 'organizations' => [__('Organization'), 'organization'], 'communities' => [__('Community'), 'community']] as $list => [$word, $scope]) {
             foreach (array_slice($mine[$list] ?? [], 0, 20) as $one) {
                 $rows[] = ['label' => $word.': '.$one['name'], 'scope' => $scope, 'ref' => (string) $one['id']];
             }
@@ -614,10 +617,10 @@ class PersonalActs
     {
         $want = self::plain((string) preg_replace('/^(?:my|the)\s+/iu', '', trim($raw)));
         if (in_array($want, ['me', 'only me', 'myself', 'just me'], true)) {
-            return 'Only me';
+            return __('Only me');
         }
         if (in_array($want, ['public', 'everyone', 'everybody', 'anyone'], true)) {
-            return 'Public';
+            return __('Public');
         }
         $rows = $this->audienceRows($userId);
         $one = self::pick($rows, $want)['one'];
@@ -714,7 +717,7 @@ class PersonalActs
     {
         return match (self::SETTINGS[$key]['kind']) {
             'theme' => __('Say the theme: light, dark or device. Device follows the device you use.'),
-            'switch', 'captions' => __('Say on or off for :key.', ['key' => $key]),
+            'switch', 'captions' => __('Say on or off for :key.', ['key' => __($key)]),
             'clock' => __('Say the time as hours and minutes. For example: 22:00.'),
             'language' => __('I do not know that language on this box. Say the name of a language in English, for example French.'),
             default => __('I do not know that time zone. Say it as a region and a city. For example: Europe/Paris.'),
@@ -807,18 +810,18 @@ class PersonalActs
     {
         $names = array_map(fn ($r) => (string) $r['label'], array_slice($rows, 0, 8));
 
-        return implode(', ', $names).(count($rows) > 8 ? ' and more' : '');
+        $list = implode(', ', $names);
+
+        return count($rows) > 8 ? __(':list and more', ['list' => $list]) : $list;
     }
 
     /** The reason a text cannot be sent as it is, or null. The card shows a text of this length in full. */
-    private static function textProblem(string $text, string $empty, string $what, string $page): ?string
+    private static function textProblem(string $text, string $empty, string $long): ?string
     {
         if ($text === '') {
             return $empty;
         }
 
-        return mb_strlen($text) > self::MAX_TEXT
-            ? __('That :what is too long for me. Keep it under :max_text characters, or write it on the :page page.', ['what' => $what, 'max_text' => self::MAX_TEXT, 'page' => $page])
-            : null;
+        return mb_strlen($text) > self::MAX_TEXT ? $long : null;
     }
 }

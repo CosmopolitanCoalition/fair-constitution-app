@@ -43,8 +43,8 @@ class ServiceReachService
     {
         if (! in_array($capability, self::LIVE_SERVICE_CHANNELS, true)) {
             throw new ConstitutionalViolation(
-                "[{$capability}] is not a live-service channel — only ".implode(' / ', self::LIVE_SERVICE_CHANNELS)
-                .' reach across a light node to a capable peer; copy channels (geodata) use the 307 redirect reach.',
+                __('[:capability] is not a live-service channel — only :channels reach across a light node to a capable peer; copy channels (geodata) use the 307 redirect reach.',
+                    ['capability' => $capability, 'channels' => implode(' / ', self::LIVE_SERVICE_CHANNELS)]),
                 'Mesh Roles & Channels of Trust · mixed environment'
             );
         }

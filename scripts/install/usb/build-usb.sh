@@ -61,6 +61,11 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${CGA_USB_SRC:-$(cd "$HERE/../../.." && pwd)}"
+
+# The words of this script (scripts/install/setup_text*.env), in the language CGA_SETUP_LANG.
+SETUP_TXT_DIR="$HERE/.."; SETUP_TXT_ENV="$REPO/.env"
+# shellcheck source=scripts/install/setup_txt.sh
+. "$HERE/../setup_txt.sh"
 DRY=0
 for a in "$@"; do case "$a" in --dry-run) DRY=1 ;; esac; done
 
@@ -87,26 +92,31 @@ STEPS=7
 T0=$(date +%s)
 
 say() { printf '%s\n' "$*"; }
-step() { say "[$1/$STEPS] $2 ($(( ($(date +%s) - T0) / 60 )) min)"; }
+# menu_title KEY "English": a line of the boot menu. A quote mark would end the title in the menu file.
+menu_title() { txt_plain "$1" "$2" | tr -d "'\\\\"; }
+step() { say "[$1/$STEPS] $2 ($(txt S0_1_minutes "{N} min" '{N}' "$(( ($(date +%s) - T0) / 60 ))"))"; }
 die() { printf 'build-usb: %s\n' "$2" >&2; exit "$1"; }
 run() { if [ "$DRY" = 1 ]; then say "[dry run] \$ $*"; return 0; fi; "$@"; }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
-[[ $ACCOUNT =~ ^[a-z_][a-z0-9_-]{0,30}$ ]] || die 2 "CGA_USB_ACCOUNT is not a plain account name"
-[[ $HOSTNAME_BOX =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die 2 "CGA_USB_HOSTNAME is not a plain host name"
-[[ $ARCH == amd64 || $ARCH == arm64 ]] || die 2 "CGA_USB_ARCH is amd64 or arm64"
-[[ $SUDO_MODE == firstboot || $SUDO_MODE == keep ]] || die 2 "CGA_USB_SUDO is firstboot or keep"
-[[ $ARCH_DIR =~ ^install\.[a-z0-9]{1,8}$ ]] || die 2 "CGA_USB_ARCH_DIR is not an installer folder name"
-[[ -z $BOARD || $BOARD == pi ]] || die 2 "CGA_USB_BOARD is pi or empty"
+[[ $ACCOUNT =~ ^[a-z_][a-z0-9_-]{0,30}$ ]] || die 2 "$(txt S0_1_stick_cga_usb_account_not "CGA_USB_ACCOUNT is not a plain account name")"
+[[ $HOSTNAME_BOX =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die 2 "$(txt S0_1_stick_cga_usb_hostname_not "CGA_USB_HOSTNAME is not a plain host name")"
+[[ $ARCH == amd64 || $ARCH == arm64 ]] || die 2 "$(txt S0_1_stick_cga_usb_arch_amd64 "CGA_USB_ARCH is amd64 or arm64")"
+[[ $SUDO_MODE == firstboot || $SUDO_MODE == keep ]] || die 2 "$(txt S0_1_stick_cga_usb_sudo_firstboot "CGA_USB_SUDO is firstboot or keep")"
+[[ $ARCH_DIR =~ ^install\.[a-z0-9]{1,8}$ ]] || die 2 "$(txt S0_1_stick_cga_usb_arch_dir "CGA_USB_ARCH_DIR is not an installer folder name")"
+[[ -z $BOARD || $BOARD == pi ]] || die 2 "$(txt S0_1_stick_cga_usb_board_pi "CGA_USB_BOARD is pi or empty")"
 
 # -- 1. the programs and the Debian image -------------------------------------------------------
-step 1 "Checking the programs and the Debian image"
+LOCALE="${CGA_USB_LOCALE:-en_US.UTF-8}"
+[[ $LOCALE =~ ^[a-z]{2,3}_[A-Z]{2}\.UTF-8$ ]] || die 2 "$(txt S0_1_stick_locale_not_plain "CGA_USB_LOCALE is a name such as es_ES.UTF-8")"
+
+step 1 "$(txt S0_1_stick_checking_programs_and_debian "Checking the programs and the Debian image")"
 if [ "$PAYLOAD_ONLY" != 1 ]; then
-  [ -n "$ISO" ] || die 2 "set CGA_DEBIAN_ISO to the Debian 13 installer image"
-  [[ $ISO_SHA =~ ^[0-9a-f]{64}$ ]] || die 2 "set CGA_DEBIAN_ISO_SHA256 to the sha256 of the Debian image (64 hex digits, from the SHA256SUMS of debian.org)"
+  [ -n "$ISO" ] || die 2 "$(txt S0_1_stick_set_cga_debian_iso "set CGA_DEBIAN_ISO to the Debian 13 installer image")"
+  [[ $ISO_SHA =~ ^[0-9a-f]{64}$ ]] || die 2 "$(txt S0_1_stick_set_cga_debian_iso_sha256 "set CGA_DEBIAN_ISO_SHA256 to the sha256 of the Debian image (64 hex digits, from the SHA256SUMS of debian.org)")"
 fi
 for tool in docker git tar sha256sum; do
-  command -v "$tool" >/dev/null 2>&1 || die 2 "the program $tool is missing"
+  command -v "$tool" >/dev/null 2>&1 || die 2 "$(txt S0_1_stick_program_missing "the program {TOOL} is missing" '{TOOL}' "$tool")"
 done
 # The container images a new box starts: the default settings (.env.example), never the settings of
 # this box, which can switch on parts that a new box does not have. On arm64 the database image is
@@ -122,42 +132,42 @@ if [ -z "$APP_DIR_BOX" ]; then
   project="$(printf '%s\n' $IMAGES | sed -n 's/^\([a-z0-9][a-z0-9_-]*\)-app$/\1/p' | head -n 1)"
   APP_DIR_BOX="/srv/statecraft/${project:-app}"
 fi
-[[ $APP_DIR_BOX =~ ^/[A-Za-z0-9._/-]{1,200}$ && $APP_DIR_BOX != *..* ]] || die 2 "CGA_USB_APP_DIR is not a plain folder"
+[[ $APP_DIR_BOX =~ ^/[A-Za-z0-9._/-]{1,200}$ && $APP_DIR_BOX != *..* ]] || die 2 "$(txt S0_1_stick_cga_usb_app_dir "CGA_USB_APP_DIR is not a plain folder")"
 if [ "$PAYLOAD_ONLY" != 1 ]; then
-  [ -f "$ISO" ] || die 2 "no Debian image at $ISO"
-  [ "$(sha "$ISO")" = "$ISO_SHA" ] || die 3 "the Debian image differs from CGA_DEBIAN_ISO_SHA256: refused"
+  [ -f "$ISO" ] || die 2 "$(txt S0_1_stick_no_debian_image_at "no Debian image at {PATH}" '{PATH}' "$ISO")"
+  [ "$(sha "$ISO")" = "$ISO_SHA" ] || die 3 "$(txt S0_1_stick_debian_image_differs_from "the Debian image differs from CGA_DEBIAN_ISO_SHA256: refused")"
 fi
 
 # -- 2. the code must be ready ------------------------------------------------------------------
-step 2 "Checking that the code is ready: the libraries and the built interface"
-[ -f "$REPO/public/build/manifest.json" ] || die 4 "the interface is not built (public/build/manifest.json). Run get-started.sh on this box first"
-[ -f "$REPO/public/i18n/en.json" ] || die 4 "the texts of the interface are not built (public/i18n/en.json). Run get-started.sh on this box first"
+step 2 "$(txt S0_1_stick_checking_code_ready_libraries "Checking that the code is ready: the libraries and the built interface")"
+[ -f "$REPO/public/build/manifest.json" ] || die 4 "$(txt S0_1_stick_interface_not_built_public "the interface is not built (public/build/manifest.json). Run get-started.sh on this box first")"
+[ -f "$REPO/public/i18n/en.json" ] || die 4 "$(txt S0_1_stick_texts_interface_not_built "the texts of the interface are not built (public/i18n/en.json). Run get-started.sh on this box first")"
 # On a box the libraries are in a volume of the app container, not in the code folder.
 LIBS=folder
 if [ ! -f "$REPO/vendor/autoload.php" ]; then
   docker exec "$APP_CONTAINER" test -f /var/www/html/vendor/autoload.php >/dev/null 2>&1 \
-    || die 4 "the libraries are not installed (vendor/autoload.php). Run get-started.sh on this box first"
+    || die 4 "$(txt S0_1_stick_libraries_not_installed_vendor "the libraries are not installed (vendor/autoload.php). Run get-started.sh on this box first")"
   LIBS=container
 fi
 libs_tar() { if [ "$LIBS" = folder ]; then ( cd "$REPO" && tar -cf - vendor ); else docker exec "$APP_CONTAINER" tar -C /var/www/html -cf - vendor; fi; }
 
 # -- 3. the map baseline ------------------------------------------------------------------------
-step 3 "Checking every map baseline file against its manifest"
-[ -f "$BASE_OUT/MANIFEST.tsv" ] || die 5 "no map baseline manifest at $BASE_OUT"
+step 3 "$(txt S0_1_stick_checking_every_map_baseline "Checking every map baseline file against its manifest")"
+[ -f "$BASE_OUT/MANIFEST.tsv" ] || die 5 "$(txt S0_1_stick_no_map_baseline_manifest "no map baseline manifest at {FOLDER}" '{FOLDER}' "$BASE_OUT")"
 if [ "$DRY" = 1 ]; then
   say "[dry run] \$ CHECK_ONLY=1 OUT=$BASE_OUT bash scripts/baseline/load_baseline.sh"
 else
   mkdir -p "$STAGE/check"
   B="$STAGE/check" OUT="$BASE_OUT" L="$STAGE/check/load" CHECK_ONLY=1 bash "$REPO/scripts/baseline/load_baseline.sh" > "$STAGE/check/check.log" 2>&1 \
-    || { tail -n 3 "$STAGE/check/check.log" >&2; die 5 "a map baseline file differs from the manifest: refused"; }
+    || { tail -n 3 "$STAGE/check/check.log" >&2; die 5 "$(txt S0_1_stick_map_baseline_file_differs "a map baseline file differs from the manifest: refused")"; }
 fi
 
 if [ "$DRY" = 1 ]; then
-  say "[dry run] the stick files would be written under $P, then the image $OUT"
+  say "$(txt S0_1_stick_dry_run_stick_files "[dry run] the stick files would be written under {FOLDER}, then the image {PATH}" '{FOLDER}' "$P" '{PATH}' "$OUT")"
 fi
 
 # -- 4. the files of the stick ------------------------------------------------------------------
-step 4 "Writing the answer file, the install scripts, the code and the map baseline"
+step 4 "$(txt S0_1_stick_writing_answer_file_install "Writing the answer file, the install scripts, the code and the map baseline")"
 run mkdir -p "$P/code" "$P/images" "$P/debs" "$P/baseline/out" "$STAGE/marks"
 COMMIT="$(cd "$REPO" && git rev-parse HEAD)"
 VERSION="usb-${COMMIT:0:12}"
@@ -166,42 +176,47 @@ if [ "$DRY" != 1 ]; then
   sed -e "s/^d-i passwd\/username string .*/d-i passwd\/username string $ACCOUNT/" \
       -e "s/^d-i netcfg\/get_hostname string .*/d-i netcfg\/get_hostname string $HOSTNAME_BOX/" \
       -e "s/^d-i netcfg\/hostname string .*/d-i netcfg\/hostname string $HOSTNAME_BOX/" \
+      -e "s/^d-i debian-installer\/locale string .*/d-i debian-installer\/locale string $LOCALE/" \
       "$HERE/preseed.cfg" > "$P/preseed.cfg"
   for f in pick-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list; do
     tr -d '\r' < "$HERE/$f" > "$P/$f"
   done
-  tr -d '\r' < "$HERE/../light_lib.sh" > "$P/light_lib.sh" || die 4 "the file light_lib.sh is missing"
+  for f in setup_txt.sh setup_text.env; do tr -d '\r' < "$HERE/../$f" > "$P/$f" || die 4 "$(txt S0_1_stick_file_missing "the file {FILE} is missing" '{FILE}' "$f")"; done
+  # The first start of the box speaks one language: CGA_SETUP_LANG of this run, else English.
+  [ -z "$_txt_own" ] || tr -d '\r' < "$_txt_own" > "$P/$(basename "$_txt_own")"
+  tr -d '\r' < "$HERE/../light_lib.sh" > "$P/light_lib.sh" || die 4 "$(txt S0_1_stick_file_light_lib_sh "the file light_lib.sh is missing")"
   printf 'ACCOUNT=%s\nAPP_DIR=%s\nSUDO_MODE=%s\nHOSTNAME=%s\n' "$ACCOUNT" "$APP_DIR_BOX" "$SUDO_MODE" "$HOSTNAME_BOX" > "$P/usb.conf"
   [ "$LIGHT" != 1 ] || printf 'LIGHT_VERSION=%s\n' "$VERSION" >> "$P/usb.conf"
+  [ -z "$_txt_own" ] || printf 'CGA_SETUP_LANG=%s\n' "$_txt_lang" >> "$P/usb.conf"
   [ -z "$BOARD" ] || printf 'BOARD=%s\n' "$BOARD" >> "$P/usb.conf"
   # The code: the tracked files of this commit, the installed libraries and the built interface.
   # .env, storage/app and every other untracked file stay on this box.
   if [ ! -f "$STAGE/marks/code-$COMMIT.done" ] || { [ "$LIGHT" = 1 ] && [ ! -f "$STAGE/marks/light-$COMMIT.done" ]; }; then
     rm -rf "$STAGE/code-tree"; mkdir -p "$STAGE/code-tree"
-    ( cd "$REPO" && git archive --format=tar HEAD ) | tar -xf - -C "$STAGE/code-tree" || die 4 "the tracked files could not be read (git archive)"
+    ( cd "$REPO" && git archive --format=tar HEAD ) | tar -xf - -C "$STAGE/code-tree" || die 4 "$(txt S0_1_stick_tracked_files_could_not "the tracked files could not be read (git archive)")"
     printf '%s\n' "$COMMIT" > "$STAGE/code-tree/.usb-commit"
     # The light install: the app image of this commit and its interface files, laid out as a release
     # (scripts/release/build-release.sh), so light-install.sh reads the stick in place of the network.
     if [ "$LIGHT" = 1 ] && [ ! -f "$STAGE/marks/light-$COMMIT.done" ]; then
-      [ -z "${CGA_USB_LIGHT_IMAGE:-}" ] || docker image inspect "$LIGHT_IMAGE" >/dev/null 2>&1 || die 6 "the container image $LIGHT_IMAGE is not on this box"
-      say "      Making the light install (its app image is built once for each version)"
+      [ -z "${CGA_USB_LIGHT_IMAGE:-}" ] || docker image inspect "$LIGHT_IMAGE" >/dev/null 2>&1 || die 6 "$(txt S0_1_stick_container_image_not_on "the container image {IMAGE} is not on this box" '{IMAGE}' "$LIGHT_IMAGE")"
+      say "      $(txt S0_1_stick_making_light_install_its "Making the light install (its app image is built once for each version)")"
       rm -rf "$P/release"
       CGA_LOCAL_CODE="$STAGE/code-tree" CGA_LOCAL_PUBLIC="$REPO" bash "$HERE/../../release/build-local.sh" "$VERSION" "$P/release" --image "$LIGHT_IMAGE" > "$STAGE/light-build.log" 2>&1 \
-        || { tail -n 5 "$STAGE/light-build.log" >&2; die 6 "the light install could not be made (the log: $STAGE/light-build.log)"; }
+        || { tail -n 5 "$STAGE/light-build.log" >&2; die 6 "$(txt S0_1_stick_light_install_could_not "the light install could not be made (the log: {FOLDER}/light-build.log)" '{FOLDER}' "$STAGE")"; }
       : > "$STAGE/marks/light-$COMMIT.done"
     fi
     if [ ! -f "$STAGE/marks/code-$COMMIT.done" ]; then
-      libs_tar | tar -xf - -C "$STAGE/code-tree" || die 4 "the libraries could not be copied"
+      libs_tar | tar -xf - -C "$STAGE/code-tree" || die 4 "$(txt S0_1_stick_libraries_could_not_copied "the libraries could not be copied")"
       pub=(public/build); [ ! -d "$REPO/public/i18n" ] || pub+=(public/i18n)
-      ( cd "$REPO" && tar -cf - "${pub[@]}" ) | tar -xf - -C "$STAGE/code-tree" || die 4 "the interface could not be copied"
+      ( cd "$REPO" && tar -cf - "${pub[@]}" ) | tar -xf - -C "$STAGE/code-tree" || die 4 "$(txt S0_1_stick_interface_could_not_copied "the interface could not be copied")"
       # The start program of the app compares this mark with the code and installs the libraries from
       # the network when they differ. The box has no network, so a difference is refused here.
       if [ -f "$STAGE/code-tree/composer.json" ]; then
         want="$(cat "$STAGE/code-tree/composer.json" "$STAGE/code-tree/composer.lock" 2>/dev/null | sha256sum | cut -d' ' -f1)"
         [ "$(cat "$STAGE/code-tree/vendor/.installed-hash" 2>/dev/null)" = "$want" ] \
-          || die 4 "the installed libraries are not the libraries of this code (vendor/.installed-hash). Run get-started.sh on this box first"
+          || die 4 "$(txt S0_1_stick_installed_libraries_not_libraries "the installed libraries are not the libraries of this code (vendor/.installed-hash). Run get-started.sh on this box first")"
       fi
-      tar -czf "$P/code/statecraft-code.tar.gz" -C "$STAGE/code-tree" . || die 4 "the code file could not be written"
+      tar -czf "$P/code/statecraft-code.tar.gz" -C "$STAGE/code-tree" . || die 4 "$(txt S0_1_stick_code_file_could_not "the code file could not be written")"
       : > "$STAGE/marks/code-$COMMIT.done"
     fi
     rm -rf "$STAGE/code-tree"
@@ -212,14 +227,14 @@ if [ "$DRY" != 1 ]; then
     [ -f "$f" ] || continue
     n=$((n + 1)); b=$(basename "$f")
     if [ -f "$P/baseline/out/$b" ] && [ "$(wc -c < "$f")" = "$(wc -c < "$P/baseline/out/$b")" ]; then continue; fi
-    cp "$f" "$P/baseline/out/$b.part" && mv -f "$P/baseline/out/$b.part" "$P/baseline/out/$b" || die 5 "the map baseline file $b could not be copied"
-    say "      map baseline file $n of $total: $b"
+    cp "$f" "$P/baseline/out/$b.part" && mv -f "$P/baseline/out/$b.part" "$P/baseline/out/$b" || die 5 "$(txt S0_1_stick_map_baseline_file_could "the map baseline file {FILE} could not be copied" '{FILE}' "$b")"
+    say "      $(txt S0_1_stick_map_baseline_file "map baseline file {N} of {TOTAL}: {FILE}" '{N}' "$n" '{TOTAL}' "$total" '{FILE}' "$b")"
   done
 fi
 
 # -- 5. the container images --------------------------------------------------------------------
-step 5 "Saving the container images"
-[ -n "${IMAGES// /}" ] || die 6 "no container image is named (docker compose config --images gave none)"
+step 5 "$(txt S0_1_stick_saving_container_images "Saving the container images")"
+[ -n "${IMAGES// /}" ] || die 6 "$(txt S0_1_stick_no_container_image_named "no container image is named (docker compose config --images gave none)")"
 # Each image has the install kinds that start it: full, light or both. A box loads only its own.
 LIGHT_SET=""
 if [ "$LIGHT" = 1 ]; then
@@ -232,7 +247,7 @@ kind_of() { case "$LIGHT_SET" in *" $1 "*) if [ "$1" = "$LIGHT_IMAGE" ]; then ec
 # are on the stick one time.
 total=0; files=(); names=(); layers=(); MISSING=""
 for image in $IMAGES; do
-  [[ $image =~ ^[A-Za-z0-9._/:@-]{1,200}$ ]] || die 6 "an image name is not plain: image $((total + 1))"
+  [[ $image =~ ^[A-Za-z0-9._/:@-]{1,200}$ ]] || die 6 "$(txt S0_1_stick_image_name_not_plain "an image name is not plain: image {N}" '{N}' "$((total + 1))")"
   key=""
   if [ "$DRY" != 1 ]; then
     docker image inspect "$image" >/dev/null 2>&1 || { MISSING="$image"; }
@@ -253,17 +268,17 @@ keep=" images.list images.list.new "
 for i in "${!files[@]}"; do
   file="${files[$i]}"; set="${names[$i]}"; first="${set%% *}"
   if [ "$DRY" = 1 ]; then say "[dry run] \$ docker save -o images/$file $set"; continue; fi
-  [ "$first" != "${MISSING:-}" ] || die 6 "the container image $first is not on this box. Build or pull it first"
+  [ "$first" != "${MISSING:-}" ] || die 6 "$(txt S0_1_stick_container_image_not_on_box "the container image {IMAGE} is not on this box. Build or pull it first" '{IMAGE}' "$first")"
   out="$file"; [ "$ZST" = 0 ] || out="$file.zst"
   for image in $set; do printf '%s\t%s\t%s\n' "$out" "$image" "$(kind_of "$image")" >> "$P/images/images.list.new"; done
   keep="$keep$out "
   # The mark holds the checksums of the images, so an image that was built again is saved again.
   ids="$(for image in $set; do docker image inspect -f '{{.Id}}' "$image" 2>/dev/null; done | tr -d '\r' | tr '\n' ' ')"
   if [ -f "$P/images/$out" ] && [ "$(cat "$STAGE/marks/$out.done" 2>/dev/null)" = "$ids" ]; then continue; fi
-  say "      image file $((i + 1)) of $total: $set"
+  say "      $(txt S0_1_stick_image_file "image file {N} of {TOTAL}: {IMAGES}" '{N}' "$((i + 1))" '{TOTAL}' "$total" '{IMAGES}' "$set")"
   # shellcheck disable=SC2086
-  docker save -o "$P/images/$file.part" $set && mv -f "$P/images/$file.part" "$P/images/$file" || die 6 "the container image $set could not be saved"
-  if [ "$ZST" = 1 ]; then zstd -q -T0 -3 --rm -f "$P/images/$file" -o "$P/images/$out" || die 6 "the image file $file could not be compressed"; fi
+  docker save -o "$P/images/$file.part" $set && mv -f "$P/images/$file.part" "$P/images/$file" || die 6 "$(txt S0_1_stick_container_image_could_not "the container image {IMAGES} could not be saved" '{IMAGES}' "$set")"
+  if [ "$ZST" = 1 ]; then zstd -q -T0 -3 --rm -f "$P/images/$file" -o "$P/images/$out" || die 6 "$(txt S0_1_stick_image_file_could_not "the image file {FILE} could not be compressed" '{FILE}' "$file")"; fi
   printf '%s' "$ids" > "$STAGE/marks/$out.done"
 done
 if [ "$DRY" != 1 ]; then
@@ -273,25 +288,25 @@ if [ "$DRY" != 1 ]; then
 fi
 
 # -- 6. the Debian packages ---------------------------------------------------------------------
-step 6 "Collecting the Debian packages the box installs with no network"
+step 6 "$(txt S0_1_stick_collecting_debian_packages_box "Collecting the Debian packages the box installs with no network")"
 PKGS="$(grep -Ev '^[[:space:]]*(#|$)' "$HERE/packages.list" | tr -d '\r' | tr '\n' ' ')"
 if [ -n "${CGA_USB_DEBS_DIR:-}" ]; then
-  [ "$DRY" = 1 ] || [ -f "$CGA_USB_DEBS_DIR/Packages" ] || [ -f "$CGA_USB_DEBS_DIR/Packages.gz" ] || die 2 "CGA_USB_DEBS_DIR holds no package list (Packages)"
+  [ "$DRY" = 1 ] || [ -f "$CGA_USB_DEBS_DIR/Packages" ] || [ -f "$CGA_USB_DEBS_DIR/Packages.gz" ] || die 2 "$(txt S0_1_stick_cga_usb_debs_dir "CGA_USB_DEBS_DIR holds no package list (Packages)")"
   run cp -R "$CGA_USB_DEBS_DIR/." "$P/debs/"
 elif [ "$DRY" = 1 ] || [ ! -f "$P/debs/Packages" ]; then
   # A Debian 13 container downloads the packages and what they need, and writes the package list.
   # shellcheck disable=SC2086
   run docker run --rm -v "$P/debs:/out" "$DEB_IMAGE" sh -c "apt-get update && apt-get install -y --no-install-recommends apt-utils && mkdir -p /out/partial && apt-get install -y --download-only --no-install-recommends -o Dir::Cache::archives=/out -o APT::Sandbox::User=root $PKGS && cd /out && rm -rf lock partial && apt-ftparchive packages . > Packages" \
-    || die 2 "the Debian packages could not be collected"
+    || die 2 "$(txt S0_1_stick_debian_packages_could_not "the Debian packages could not be collected")"
 fi
 
 # -- the live system (W-0814) -------------------------------------------------------------------
 LIVE="$STAGE/live"
 if [ "${CGA_USB_LIVE:-0}" = 1 ]; then
   if [ "$DRY" = 1 ]; then
-    CGA_USB_STAGE="$STAGE" CGA_USB_ACCOUNT="$ACCOUNT" bash "$HERE/build-live.sh" --dry-run || die 7 "the live system could not be made"
+    CGA_USB_STAGE="$STAGE" CGA_USB_ACCOUNT="$ACCOUNT" bash "$HERE/build-live.sh" --dry-run || die 7 "$(txt S0_1_stick_live_system_could_not "the live system could not be made")"
   else
-    CGA_USB_STAGE="$STAGE" CGA_USB_ACCOUNT="$ACCOUNT" bash "$HERE/build-live.sh" || die 7 "the live system could not be made"
+    CGA_USB_STAGE="$STAGE" CGA_USB_ACCOUNT="$ACCOUNT" bash "$HERE/build-live.sh" || die 7 "$(txt S0_1_stick_live_system_could_not "the live system could not be made")"
   fi
 fi
 HAS_LIVE=0
@@ -299,12 +314,12 @@ if [ -f "$LIVE/filesystem.squashfs" ] && [ -f "$LIVE/store.squashfs" ] && [ -f "
   if [ "$DRY" = 1 ] || ( cd "$LIVE" && sha256sum -c --quiet LIVE.sha256 ) >/dev/null 2>&1; then
     HAS_LIVE=1
   else
-    die 7 "a file of the live system differs from its checksum list: refused. Remove $LIVE and run build-live.sh again"
+    die 7 "$(txt S0_1_stick_file_live_system_differs "a file of the live system differs from its checksum list: refused. Remove {FOLDER} and run build-live.sh again" '{FOLDER}' "$LIVE")"
   fi
 fi
 
 # -- 7. the checksum list and the image ---------------------------------------------------------
-step 7 "Writing the checksum list and the image"
+step 7 "$(txt S0_1_stick_writing_checksum_list_and "Writing the checksum list and the image")"
 if [ "$DRY" != 1 ]; then
   rm -f "$P/images/"*.part "$P/baseline/out/"*.part
   chmod 644 "$P/images/"* 2>/dev/null || true
@@ -313,21 +328,22 @@ if [ "$DRY" != 1 ]; then
     done ) > "$STAGE/PAYLOAD.sha256.new" && mv -f "$STAGE/PAYLOAD.sha256.new" "$P/PAYLOAD.sha256"
 fi
 if [ "$PAYLOAD_ONLY" = 1 ]; then
-  [ "$DRY" = 1 ] && say "[dry run] the files would be written under $P; no image is made (CGA_USB_PAYLOAD_ONLY=1)" \
-    || say "The files are at $P, with the checksum list PAYLOAD.sha256. No image is made (CGA_USB_PAYLOAD_ONLY=1)."
+  [ "$DRY" = 1 ] && say "$(txt S0_1_stick_dry_run_files_would "[dry run] the files would be written under {FOLDER}; no image is made (CGA_USB_PAYLOAD_ONLY=1)" '{FOLDER}' "$P")" \
+    || say "$(txt S0_1_stick_files_at_with_checksum "The files are at {FOLDER}, with the checksum list PAYLOAD.sha256. No image is made (CGA_USB_PAYLOAD_ONLY=1)." '{FOLDER}' "$P")"
   exit 0
 fi
 if [ "$DRY" != 1 ]; then
   mkdir -p "$STAGE/boot" "$(dirname "$OUT")"
-  LINE="auto=true priority=critical locale=en_US.UTF-8 keymap=us preseed/file=/cdrom/statecraft/preseed.cfg"
-  TITLE="Install Statecraft (erases the first disk of this PC)"
+  LINE="auto=true priority=critical locale=$LOCALE keymap=us preseed/file=/cdrom/statecraft/preseed.cfg"
+  # A boot menu has no other letters than ASCII, so a title in another script stays English there.
+  TITLE="$(menu_title S0_1_stick_menu_install "Install Statecraft (erases the first disk of this PC)")"
   printf "set default=0\nset timeout=10\nmenuentry '%s' {\n    linux /%s/vmlinuz %s --- quiet\n    initrd /%s/initrd.gz\n}\n" "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" > "$STAGE/boot/grub.cfg"
   printf 'default statecraft\nprompt 0\ntimeout 100\nlabel statecraft\n  menu label %s\n  kernel /%s/vmlinuz\n  append %s initrd=/%s/initrd.gz --- quiet\n' "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" > "$STAGE/boot/isolinux.cfg"
   if [ "$HAS_LIVE" = 1 ]; then
     # Live mode (W-0814): the system runs in memory. No saved state on a disk, no swap area of a
     # disk, no partition of a disk mounted by itself.
     LIVE_LINE="boot=live live-media-path=/live nopersistence noswap systemd.swap=0 systemd.gpt_auto=0"
-    LIVE_TITLE="Try Statecraft (no change to this PC)"
+    LIVE_TITLE="$(menu_title S0_1_stick_menu_try "Try Statecraft (no change to this PC)")"
     printf "menuentry '%s' {\n    linux /live/vmlinuz %s quiet\n    initrd /live/initrd.img\n}\n" "$LIVE_TITLE" "$LIVE_LINE" > "$STAGE/boot/live.cfg"
     # The line that changes nothing is the first line of the menu too.
     { sed -n '1,2p' "$STAGE/boot/grub.cfg"; cat "$STAGE/boot/live.cfg"; sed '1,2d' "$STAGE/boot/grub.cfg"; } > "$STAGE/boot/grub.new" && mv "$STAGE/boot/grub.new" "$STAGE/boot/grub.cfg"
@@ -337,7 +353,8 @@ if [ "$DRY" != 1 ]; then
     # seconds). The install line erases a disk, so the person chooses it.
     sed -i -e 's/^set timeout=10$/set timeout=30/' "$STAGE/boot/grub.cfg"
     sed -i -e 's/^default statecraft$/default live/' -e 's/^prompt 0$/prompt 1/' -e 's/^timeout 100$/timeout 300/' "$STAGE/boot/isolinux.cfg"
-    printf 'say Statecraft: press Enter to try Statecraft with no change to this PC.\nsay To install, type the word install and press Enter. The install erases the first disk of this PC.\n' >> "$STAGE/boot/isolinux.cfg"
+    printf 'say %s\nsay %s\n' "$(menu_title S0_1_stick_prompt_try "Statecraft: press Enter to try Statecraft with no change to this PC.")" \
+      "$(menu_title S0_1_stick_prompt_install "To install, type the word install and press Enter. The install erases the first disk of this PC.")" >> "$STAGE/boot/isolinux.cfg"
   fi
 fi
 # The stick stays in the PC after the install, and the PC may start from it again. When a disk holds a
@@ -349,12 +366,13 @@ if [ "$DRY" != 1 ]; then
     # The start program of the disk is started, not its menu file: the menu file under the start
     # program of the stick stopped with an exception (virtual PC, 2026-12-22).
     case "$ARCH" in arm64) EFI_FILE=/EFI/debian/grubaa64.efi ;; *) EFI_FILE=/EFI/debian/grubx64.efi ;; esac
-    sed "s|EFI_FILE|$EFI_FILE|g" <<'GRUB'
+    START_TITLE="$(menu_title S0_1_stick_menu_start "Start Statecraft (it is installed on this PC)")"
+    awk -v file="$EFI_FILE" -v title="$START_TITLE" '{ gsub(/EFI_FILE/, file); if ((n = index($0, "START_TITLE")) > 0) $0 = substr($0, 1, n - 1) title substr($0, n + 11); print }' <<'GRUB'
 search --no-floppy --file --set=box /boot/statecraft-box
 search --no-floppy --file --set=boxstart EFI_FILE
 if [ -n "$box" -a -n "$boxstart" ]; then
   set timeout=10
-  menuentry 'Start Statecraft (it is installed on this PC)' {
+  menuentry 'START_TITLE' {
     set root=$boxstart
     chainloader EFI_FILE
   }
@@ -380,11 +398,11 @@ run_iso -indev "$ISO" -outdev "$OUT" -boot_image any replay -volid STATECRAFT \
   -map "$P" /statecraft \
   "${MENU_MAP[@]}" \
   ${LIVE_MAP[@]+"${LIVE_MAP[@]}"} \
-  || die 2 "the image could not be written (xorriso)"
+  || die 2 "$(txt S0_1_stick_image_could_not_written "the image could not be written (xorriso)")"
 if [ "$DRY" != 1 ]; then
   [ -f "$OUT" ] && printf '%s  %s\n' "$(sha "$OUT")" "$(basename "$OUT")" > "$OUT.sha256"
-  say "The image is at $OUT. Write it to a stick, or start a virtual machine from it."
-  say "A PC started from it erases its first disk and installs Statecraft with no question."
-  [ "$HAS_LIVE" = 1 ] && say "The boot menu also has the line \"Try Statecraft (no change to this PC)\": Statecraft runs in memory and no disk is written."
+  say "$(txt S0_1_stick_image_at_write_stick "The image is at {PATH}. Write it to a stick, or start a virtual machine from it." '{PATH}' "$OUT")"
+  say "$(txt S0_1_stick_pc_started_from_erases "A PC started from it erases its first disk and installs Statecraft with no question.")"
+  [ "$HAS_LIVE" = 1 ] && say "$(txt S0_1_stick_boot_menu_also_has "The boot menu also has the line \"Try Statecraft (no change to this PC)\": Statecraft runs in memory and no disk is written.")"
 fi
 exit 0

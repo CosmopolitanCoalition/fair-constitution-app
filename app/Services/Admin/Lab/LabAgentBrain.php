@@ -91,7 +91,9 @@ class LabAgentBrain implements AssistantBrain
         }
         foreach (array_slice($read['screens'], 0, self::CARDS) as $s) {
             $a = $this->approvals->create($userId, ['kind' => 'tool', 'risk' => 'high', 'title' => mb_substr(__('Coding agent asks to show: :page', ['page' => $s['page']]), 0, 200),
-                'detail' => __('The coding agent of the lab asks to open this page:value: :page', ['value' => $s['device'] !== '' ? ' on the screen named '.$s['device'] : ' on your screen', 'page' => $s['page']])]);
+                'detail' => $s['device'] !== ''
+                    ? __('The coding agent of the lab asks to open this page on the screen named :device: :page', ['device' => $s['device'], 'page' => $s['page']])
+                    : __('The coding agent of the lab asks to open this page on your screen: :page', ['page' => $s['page']])]);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => 'show_page', 'tool_args' => json_encode(array_filter(['page' => $s['page'], 'device' => $s['device']]))]);
             $approval = ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at];
             $denied = 'approval-pending';
@@ -102,7 +104,7 @@ class LabAgentBrain implements AssistantBrain
         $proposal = null;
         if ($status === 'done') {
             // What the agent changed becomes a staged proposal. Nothing is applied here.
-            $summary = $read['words'] !== '' ? strtok($read['words'], "\n") : 'Coding agent: '.(string) $turn['message'];
+            $summary = $read['words'] !== '' ? strtok($read['words'], "\n") : __('Coding agent: :message', ['message' => (string) $turn['message']]);
             $proposal = $this->lab->fileStage($userId, (string) $summary, $read['tests'], 'agent', $runId, true);
             $state = DB::table('change_lab_proposals')->where('id', $proposal)->value('status');
             $notes[] = match ($state) {

@@ -106,7 +106,7 @@ class IssuanceService
 
         if ($issuer === null || $issuer->parent_id !== null) {
             throw new ConstitutionalViolation(
-                sprintf('[%s] is not issued by the most encompassing Jurisdiction and may not be minted.', $currency->code),
+                __('[:code] is not issued by the most encompassing Jurisdiction and may not be minted.', ['code' => $currency->code]),
                 'Art. V §5'
             );
         }

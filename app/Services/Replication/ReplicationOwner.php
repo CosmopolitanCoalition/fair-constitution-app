@@ -588,7 +588,7 @@ class ReplicationOwner
         }
         $error = $this->revoke($by, (string) $copy->id);
         DB::table('replication_copies')->where('id', $copy->id)->update([
-            'last_error' => mb_substr(__('The box failed. The copy was repaired on :value.', ['value' => $next->peer_name ?: 'another box']), 0, 300), 'updated_at' => now(),
+            'last_error' => mb_substr(__('The box failed. The copy was repaired on :value.', ['value' => $next->peer_name ?: __('another box')]), 0, 300), 'updated_at' => now(),
         ]);
 
         return $error;

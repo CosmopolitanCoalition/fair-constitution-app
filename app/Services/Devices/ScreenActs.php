@@ -107,7 +107,7 @@ class ScreenActs
                 $query = mb_substr($query, 0, -1);
             }
             $page['href'] .= '?q='.rawurlencode($query);
-            $page['name'] = 'the search for '.$query;
+            $page['name'] = __('the search for :query', ['query' => $query]);
             // The address holds the words of the person. Only the person signed in on a screen gets it, and the act ends in a minute.
             $page['private'] = true;
         }

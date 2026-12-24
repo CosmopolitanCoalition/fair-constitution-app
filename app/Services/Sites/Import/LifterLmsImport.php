@@ -113,7 +113,7 @@ class LifterLmsImport
             return $this->work($row, $report, $jsonPath, $mediaDir, $progress);
         } catch (\Throwable $e) {
             DB::table('site_imports')->where('id', $importId)->update([
-                'state' => 'failed', 'message' => mb_substr($e instanceof SiteRefused ? $e->getMessage() : 'The import stopped: '.$e->getMessage(), 0, 300), 'updated_at' => now(),
+                'state' => 'failed', 'message' => mb_substr($e instanceof SiteRefused ? $e->getMessage() : __('The import stopped: :error', ['error' => $e->getMessage()]), 0, 300), 'updated_at' => now(),
             ]);
             throw $e;
         }
@@ -178,7 +178,7 @@ class LifterLmsImport
         foreach ($courses as $ci => $course) {
             $courseRef = 'course-'.(string) ($course['id'] ?? $ci);
             $trackKey = 'import-'.substr(hash('sha256', $row->id.'/'.$courseRef), 0, 24);
-            $trackId = $this->catalog->draftTrack($trackKey, $this->text($course['title'] ?? 'Course'), (string) $row->owner_type, (string) $row->owner_id, (string) $row->id);
+            $trackId = $this->catalog->draftTrack($trackKey, $this->text($course['title'] ?? __('Course')), (string) $row->owner_type, (string) $row->owner_id, (string) $row->id);
             if (! in_array($trackId, $report['tracks'], true)) {
                 $report['tracks'][] = $trackId;
                 $report['items'][] = $this->courseItem($course, $courseRef, $trackId);
@@ -247,15 +247,15 @@ class LifterLmsImport
         foreach ($converted['not_mapped'] as $n) {
             $notMapped[] = $n;
         }
-        foreach (['video_embed' => 'video embed', 'audio_embed' => 'audio embed'] as $field => $words) {
+        foreach (['video_embed' => __('video embed'), 'audio_embed' => __('audio embed')] as $field => $words) {
             if (trim((string) ($lesson[$field] ?? '')) !== '') {
                 $notMapped[] = __(':words :lesson (left out; a lesson body keeps text and pictures)', ['words' => $words, 'lesson' => mb_substr(trim((string) $lesson[$field]), 0, 200)]);
             }
         }
         if (! empty($lesson['assignment']) && ($lesson['assignment_enabled'] ?? 'yes') !== 'no') {
-            $notMapped[] = 'assignment (a draft track has no assignments)';
+            $notMapped[] = __('assignment (a draft track has no assignments)');
         }
-        foreach (['drip_method' => 'drip schedule', 'prerequisite' => 'a prerequisite lesson'] as $field => $words) {
+        foreach (['drip_method' => __('drip schedule'), 'prerequisite' => __('a prerequisite lesson')] as $field => $words) {
             if (! empty($lesson[$field]) && (string) $lesson[$field] !== 'no') {
                 $notMapped[] = $words;
             }
@@ -269,20 +269,20 @@ class LifterLmsImport
                 }
                 $mapped = $this->question($q, 'q'.($qi + 1));
                 if (is_string($mapped)) {
-                    $notMapped[] = 'quiz question "'.mb_substr($this->text($q['title'] ?? ''), 0, 80).'": '.$mapped;
+                    $notMapped[] = __('quiz question ":title": :reason', ['title' => mb_substr($this->text($q['title'] ?? ''), 0, 80), 'reason' => $mapped]);
                 } else {
                     $questions[] = $mapped;
                 }
             }
-            foreach (['passing_percent' => 'pass mark', 'time_limit' => 'time limit', 'attempts' => 'attempt limit'] as $field => $words) {
+            foreach (['passing_percent' => fn (string $v) => __('quiz pass mark :value (the node grades by its own rule)', ['value' => $v]), 'time_limit' => fn (string $v) => __('quiz time limit :value (the node grades by its own rule)', ['value' => $v]), 'attempts' => fn (string $v) => __('quiz attempt limit :value (the node grades by its own rule)', ['value' => $v])] as $field => $words) {
                 if (! empty($quiz[$field]) && ! in_array((string) $quiz[$field], ['no', '0'], true)) {
-                    $notMapped[] = 'quiz '.$words.' '.mb_substr((string) $quiz[$field], 0, 20).' (the node grades by its own rule)';
+                    $notMapped[] = $words(mb_substr((string) $quiz[$field], 0, 20));
                 }
             }
         }
         $minutes = isset($lesson['length']) && is_numeric($lesson['length']) ? max(0, min(600, (int) $lesson['length'])) : null;
         $moduleKey = 'l-'.substr(hash('sha256', $ref), 0, 20);
-        $moduleId = $this->catalog->draftLesson($trackId, $moduleKey, $this->text($lesson['title'] ?? 'Lesson'), $ordering, $minutes, $blocks, $questions);
+        $moduleId = $this->catalog->draftLesson($trackId, $moduleKey, $this->text($lesson['title'] ?? __('Lesson')), $ordering, $minutes, $blocks, $questions);
         $kinds = [];
         foreach ($blocks as $b) {
             $kinds[$b['kind']] = ($kinds[$b['kind']] ?? 0) + 1;
@@ -291,7 +291,7 @@ class LifterLmsImport
             $kinds['quiz questions'] = count($questions);
         }
 
-        return ['type' => 'lesson', 'id' => $moduleId, 'title' => $this->text($lesson['title'] ?? 'Lesson'), 'new' => 'draft lesson', 'mapped' => $kinds, 'not_mapped' => array_values(array_unique($notMapped))];
+        return ['type' => 'lesson', 'id' => $moduleId, 'title' => $this->text($lesson['title'] ?? __('Lesson')), 'new' => __('draft lesson'), 'mapped' => $kinds, 'not_mapped' => array_values(array_unique($notMapped))];
     }
 
     /**
@@ -303,7 +303,7 @@ class LifterLmsImport
     {
         $type = (string) ($q['question_type'] ?? 'choice');
         if (! in_array($type, ['choice', 'true_false'], true)) {
-            return 'a "'.$type.'" question (the node keeps one-answer choice and true or false questions)';
+            return __('a ":type" question (the node keeps one-answer choice and true or false questions)', ['type' => $type]);
         }
         $choices = [];
         $correct = [];
@@ -313,7 +313,7 @@ class LifterLmsImport
                 continue;
             }
             if (($c['choice_type'] ?? 'text') !== 'text' || ! is_string($c['choice'] ?? null)) {
-                return 'a choice that is a picture';
+                return __('a choice that is a picture');
             }
             $choices[$letters[$i]] = mb_substr($this->text($c['choice']), 0, 500);
             if (filter_var($c['correct'] ?? false, FILTER_VALIDATE_BOOLEAN) || ($c['correct'] ?? '') === 'yes') {
@@ -321,10 +321,10 @@ class LifterLmsImport
             }
         }
         if (count($choices) < 2) {
-            return 'fewer than two choices';
+            return __('fewer than two choices');
         }
         if (count($correct) !== 1) {
-            return count($correct) === 0 ? 'no correct answer marked' : 'more than one correct answer (the node grades one answer)';
+            return count($correct) === 0 ? __('no correct answer marked') : __('more than one correct answer (the node grades one answer)');
         }
         $prompt = trim($this->text($q['title'] ?? '').' '.$this->text($q['content'] ?? ''));
 
@@ -338,18 +338,18 @@ class LifterLmsImport
         foreach (self::COURSE_EXTRAS as $field => $words) {
             $v = $course[$field] ?? null;
             if (! empty($v) && ! in_array($v, ['no', '0', 'none'], true)) {
-                $notMapped[] = $words;
+                $notMapped[] = \App\Support\Words::word($words);
             }
         }
         if (trim((string) ($course['content'] ?? '')) !== '') {
-            $notMapped[] = 'the course description (a track keeps its title only)';
+            $notMapped[] = __('the course description (a track keeps its title only)');
         }
         if (trim((string) ($course['video_embed'] ?? '')) !== '') {
-            $notMapped[] = 'the course video embed';
+            $notMapped[] = __('the course video embed');
         }
         $sections = is_array($course['sections'] ?? null) ? $course['sections'] : [];
 
-        return ['type' => 'course', 'id' => $trackId, 'title' => $this->text($course['title'] ?? 'Course'), 'new' => 'draft track',
+        return ['type' => 'course', 'id' => $trackId, 'title' => $this->text($course['title'] ?? __('Course')), 'new' => __('draft track'),
             'mapped' => ['sections' => count($sections)], 'not_mapped' => $notMapped, 'ref' => $ref];
     }
 
@@ -365,19 +365,19 @@ class LifterLmsImport
         $path = $this->local[$key] ?? $this->local[basename($key)] ?? null;
         $this->unmatchedMedia ??= [];
         if ($path === null) {
-            $this->unmatchedMedia[$name] = 'not in the media folder';
+            $this->unmatchedMedia[$name] = __('not in the media folder');
 
             return null;
         }
         $type = PostMedia::typeOf($name);
         if ($type === null || $type[0] !== 'picture') {
-            $this->unmatchedMedia[$name] = 'a lesson keeps pictures only';
+            $this->unmatchedMedia[$name] = __('a lesson keeps pictures only');
 
             return null;
         }
         $bytes = (int) @filesize($path);
         if ($bytes <= 0 || $bytes > self::MAX_PICTURE_BYTES) {
-            $this->unmatchedMedia[$name] = 'larger than '.(self::MAX_PICTURE_BYTES / 1024 / 1024).' MB';
+            $this->unmatchedMedia[$name] = __('larger than :size MB', ['size' => self::MAX_PICTURE_BYTES / 1024 / 1024]);
 
             return null;
         }

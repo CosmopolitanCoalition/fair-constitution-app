@@ -76,7 +76,7 @@ final class ScreenPairGuide
         if ($devices->isEmpty()) {
             return ['status' => 'read', 'words' => __('You have no paired screens yet.')];
         }
-        $list = $devices->map(fn ($d) => $d['name'].($d['collected'] ? ' (signed in)' : ' (signing in)'))->implode(', ');
+        $list = $devices->map(fn ($d) => $d['collected'] ? __(':name (signed in)', ['name' => $d['name']]) : __(':name (signing in)', ['name' => $d['name']]))->implode(', ');
 
         return ['status' => 'read', 'words' => __('Your screens: :list.', ['list' => $list])];
     }

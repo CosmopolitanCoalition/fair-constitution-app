@@ -91,7 +91,7 @@ function goHome() {
 
         <section v-if="!finished" class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-6">
             <h2 class="text-gov-fg font-semibold mb-3">{{ t('c_setup.step6_confirm.finish_heading', 'What happens when you click Finish') }}</h2>
-            <ul class="text-sm text-gov-fg-strong space-y-2 pl-4 list-disc">
+            <ul class="text-sm text-gov-fg-strong space-y-2 ps-4 list-disc">
                 <li>{{ t('c_setup.step6_confirm.finish_point_1', 'The confirmation and the data-quality snapshot are recorded on the instance settings.') }}</li>
                 <li v-html="t('c_setup.step6_confirm.finish_point_2', '<code>setup_completed_at</code> is stamped. <code>/setup</code> redirects home from then on.')"></li>
                 <li>{{ t('c_setup.step6_confirm.finish_point_3', 'Nothing else runs. Institutions were Step 4\'s; the simulation is Step 5\'s.') }}</li>

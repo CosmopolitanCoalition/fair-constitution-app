@@ -82,7 +82,7 @@ class BorderSettlementService
 
             // The version in force is archived first: a root holds one active version.
             $map = JurisdictionMap::openNextVersion($rootId, [
-                'name' => 'Border settlement '.$settlement->id,
+                'name' => __('Border settlement :settlement_id', ['settlement_id' => $settlement->id]),
                 'origin' => 'border',
                 'origin_process_id' => (string) $settlement->id,
             ]);

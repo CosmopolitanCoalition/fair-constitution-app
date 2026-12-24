@@ -34,7 +34,7 @@ class JurisdictionActivateController extends Controller
             ->first();
 
         if ($jur === null) {
-            return back()->withErrors(['activate' => "Jurisdiction not found: {$jurisdiction}."]);
+            return back()->withErrors(['activate' => __('Jurisdiction not found: :jurisdiction.', ['jurisdiction' => $jurisdiction])]);
         }
 
         $force  = $request->boolean('force');
@@ -44,7 +44,7 @@ class JurisdictionActivateController extends Controller
             if ($replan) {
                 $activation->replan($jur);
 
-                return back()->with('status', "Re-planned {$jur->name} (step 3.5).");
+                return back()->with('status', __('Re-planned :name (step 3.5).', ['name' => $jur->name]));
             }
 
             if (! $force) {
@@ -61,7 +61,7 @@ class JurisdictionActivateController extends Controller
 
                 if ($residents < $threshold) {
                     return back()->withErrors([
-                        'activate' => "CLK-06 not met: {$residents} verified resident(s), threshold {$threshold}. Force to bypass (dev only).",
+                        'activate' => __('CLK-06 not met: :residents verified resident(s), threshold :threshold. Force to bypass (dev only).', ['residents' => $residents, 'threshold' => $threshold]),
                     ]);
                 }
 

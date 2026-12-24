@@ -223,7 +223,7 @@ class ServiceScopes
     {
         $type = (string) $cred->owner_type;
         $label = $type === 'household' && Schema::hasTable('households')
-            ? (string) (DB::table('households')->where('id', $cred->owner_id)->value('name') ?? 'Household')
+            ? (string) (DB::table('households')->where('id', $cred->owner_id)->value('name') ?? __('Household'))
             : $this->access->ownerLabel($type, (string) $cred->owner_id);
 
         return ['type' => $type, 'label' => $label, 'access' => $manages ? 'owner' : 'granted'];
@@ -313,7 +313,7 @@ class ServiceScopes
         }
         $items = [];
         foreach (array_slice(preg_split('/[\s,]+/', trim($list)) ?: [], 0, 30) as $scope) {
-            $items[] = ['scope' => $scope, 'words' => self::SCOPE_WORDS[$scope] ?? $scope];
+            $items[] = ['scope' => $scope, 'words' => \App\Support\Words::of(self::SCOPE_WORDS[$scope] ?? $scope)];
         }
 
         return ['kind' => $given !== '' ? 'granted' : 'asked', 'items' => $items];
@@ -328,13 +328,13 @@ class ServiceScopes
     private function reach(array $p, array $routines): array
     {
         $id = (string) $p['id'];
-        $map = self::REACH[$id] ?? ['tools' => [], 'voice' => [], 'routine' => []];
+        $map = \App\Support\Words::of(self::REACH[$id] ?? ['tools' => [], 'voice' => [], 'routine' => []], ['voice', 'routine']);
         $tools = $map['tools'];
         $voice = $map['voice'];
         if (($p['group'] ?? '') === 'devices') {
             // A device the person connected directly: switched by name, and a speaker when it plays.
             $tools[] = 'pac_device';
-            $voice[] = 'Switch a device by its name';
+            $voice[] = __('Switch a device by its name');
             $roles = array_column($p['actions'] ?? [], 'role');
             if (array_intersect(['play', 'pause'], $roles) !== []) {
                 $tools = array_merge($tools, ['play', 'pause', 'next', 'volume', 'mus_play', 'mus_control']);
@@ -400,7 +400,7 @@ class ServiceScopes
             $who = $people->get((string) $l->actor_id);
 
             return ['at' => $l->created_at, 'by' => $who ? (string) ($who->display_name ?? $who->name ?? '') : null,
-                'use' => (string) $l->use, 'use_words' => self::LOG_WORDS[(string) $l->use] ?? ServiceUses::label((string) $l->use), 'outcome' => (string) $l->outcome];
+                'use' => (string) $l->use, 'use_words' => \App\Support\Words::of(self::LOG_WORDS[(string) $l->use] ?? ServiceUses::label((string) $l->use)), 'outcome' => (string) $l->outcome];
         })->all();
     }
 

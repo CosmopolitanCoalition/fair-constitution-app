@@ -13,6 +13,7 @@ use App\Services\Mesh\TwoNodeCheck;
 use App\Services\Mesh\TwoNodeProbe;
 use App\Support\CredentialVault;
 use App\Support\SecretVault;
+use App\Support\StoredText;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -240,6 +241,14 @@ class SubkeyRelayProbeTest extends TestCase
 
     // ── Tests ────────────────────────────────────────────────────────────────────────────────
 
+    /** The detail is stored, so a probe gives it as a StoredText. Here it is read as a person reads it. */
+    private function read(array $out): array
+    {
+        self::assertStringContainsString("\x1e", $out['detail'], 'The detail is made with StoredText::of().');
+
+        return ['detail' => StoredText::read($out['detail'])] + $out;
+    }
+
     public function test_the_probe_answers_the_two_node_check(): void
     {
         $this->assertInstanceOf(TwoNodeProbe::class, app(SubkeyRelayProbe::class));
@@ -254,7 +263,7 @@ class SubkeyRelayProbeTest extends TestCase
         $this->link($oak, 'Oak node', 'incoming');
         $before = $this->snapshot();
 
-        $out = app(SubkeyRelayProbe::class)->probe($this->peerRow($oak), $op);
+        $out = $this->read(app(SubkeyRelayProbe::class)->probe($this->peerRow($oak), $op));
 
         $this->assertTrue($out['skipped'] ?? false);
         $this->assertFalse($out['ok']);
@@ -271,7 +280,7 @@ class SubkeyRelayProbeTest extends TestCase
         $before = $this->snapshot();
         $sent = count(Http::recorded());
 
-        $out = app(SubkeyRelayProbe::class)->probe($this->peerRow($oak), $op);
+        $out = $this->read(app(SubkeyRelayProbe::class)->probe($this->peerRow($oak), $op));
 
         $this->assertTrue($out['skipped'] ?? false);
         $this->assertStringContainsString('shares 1 live model key with the other node and holds 0', $out['detail']);
@@ -291,7 +300,7 @@ class SubkeyRelayProbeTest extends TestCase
             'limits' => ['requests_per_day' => 5]])->assertOk();
         $before = $this->snapshot();
 
-        $out = app(SubkeyRelayProbe::class)->probe($this->peerRow($elm), $op);
+        $out = $this->read(app(SubkeyRelayProbe::class)->probe($this->peerRow($elm), $op));
 
         $this->assertTrue($out['skipped'] ?? false);
         $this->assertStringContainsString('shares 0 live model keys with the other node and holds 1', $out['detail']);
@@ -308,7 +317,7 @@ class SubkeyRelayProbeTest extends TestCase
         $id = $this->shareWith($op, $this->link($oak, 'Oak node', 'incoming'));
 
         // A share with the Oak node is not a share with the Pine node.
-        $pineOut = app(SubkeyRelayProbe::class)->probe($this->peerRow($pine), $op);
+        $pineOut = $this->read(app(SubkeyRelayProbe::class)->probe($this->peerRow($pine), $op));
         $this->assertTrue($pineOut['skipped'] ?? false);
         $this->assertStringContainsString('No live model key is shared', $pineOut['detail']);
 
@@ -316,7 +325,7 @@ class SubkeyRelayProbeTest extends TestCase
         DB::table('credential_grants')->where('id', DB::table('assistant_subkeys')->where('id', $id)->value('grant_id'))->update(['revoked_at' => now()]);
         $before = $this->snapshot();
         $sent = count(Http::recorded());
-        $oakOut = app(SubkeyRelayProbe::class)->probe($this->peerRow($oak), $op);
+        $oakOut = $this->read(app(SubkeyRelayProbe::class)->probe($this->peerRow($oak), $op));
         $this->assertTrue($oakOut['skipped'] ?? false);
         $this->assertStringContainsString('No live model key is shared', $oakOut['detail']);
         $this->assertNothingSentOrMade($before, $sent);

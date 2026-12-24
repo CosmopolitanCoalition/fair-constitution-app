@@ -79,24 +79,24 @@ class OrgSettingsService
 
         if ($rule['type'] === 'int') {
             if (! is_numeric($value)) {
-                throw new InvalidArgumentException("[{$key}] takes a whole number.");
+                throw new InvalidArgumentException(__('[:key] takes a whole number.', ['key' => $key]));
             }
 
             $value = (int) $value;
 
             if ($value < $rule['min'] || $value > $rule['max']) {
                 throw new InvalidArgumentException(
-                    "[{$key}] must be between {$rule['min']} and {$rule['max']}."
+                    __('[:key] must be between :min and :max.', ['key' => $key, 'min' => $rule['min'], 'max' => $rule['max']])
                 );
             }
         } elseif ($rule['type'] === 'decimal') {
             if (! is_numeric($value)) {
-                throw new InvalidArgumentException("[{$key}] takes a number.");
+                throw new InvalidArgumentException(__('[:key] takes a number.', ['key' => $key]));
             }
 
             if ((float) $value < $rule['min'] || (float) $value > $rule['max']) {
                 throw new InvalidArgumentException(
-                    "[{$key}] must be between {$rule['min']} and {$rule['max']}."
+                    __('[:key] must be between :min and :max.', ['key' => $key, 'min' => $rule['min'], 'max' => $rule['max']])
                 );
             }
 
@@ -107,13 +107,13 @@ class OrgSettingsService
             // Lane org-proceedings: a yes or no setting is stored as true or false.
             $parsed = is_bool($value) ? $value : filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             if ($parsed === null) {
-                throw new InvalidArgumentException("[{$key}] takes yes or no.");
+                throw new InvalidArgumentException(__('[:key] takes yes or no.', ['key' => $key]));
             }
             $value = $parsed;
         } elseif ($rule['type'] === 'choice') {
             // Lane org-proceedings: a choice setting takes one of its listed words.
             if (! is_string($value) || ! in_array($value, $rule['options'] ?? [], true)) {
-                throw new InvalidArgumentException("[{$key}] takes one of: ".implode(', ', $rule['options'] ?? []).'.');
+                throw new InvalidArgumentException(__('[:key] takes one of: :options.', ['key' => $key, 'options' => implode(', ', $rule['options'] ?? [])]));
             }
         }
 

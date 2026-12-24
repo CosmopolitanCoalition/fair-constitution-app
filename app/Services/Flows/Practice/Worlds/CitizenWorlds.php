@@ -125,8 +125,8 @@ final class CitizenWorlds
     {
         $region = $key('region');
         $town = $key('town');
-        $this->place($region, (string) ($with['region'] ?? 'Sample region'), 2);
-        $this->place($town, (string) ($with['town'] ?? 'Sample town'), 4, $region);
+        $this->place($region, (string) ($with['region'] ?? __('Sample region')), 2);
+        $this->place($town, (string) ($with['town'] ?? __('Sample town')), 4, $region);
         self::$towns[$town] = true;
 
         return ['town_id' => $town, 'region_id' => $region];
@@ -136,7 +136,7 @@ final class CitizenWorlds
     private function openElection(array $with, \Closure $key, ?User $holder, array $cast = []): array
     {
         $place = $key('place');
-        $this->place($place, (string) ($with['place'] ?? 'Sample town'), 4);
+        $this->place($place, (string) ($with['place'] ?? __('Sample town')), 4);
         $election = $key('election');
         DB::table('elections')->insert([
             'id' => $election, 'jurisdiction_id' => $place, 'kind' => Election::KIND_GENERAL, 'voting_method' => 'stv_droop',
@@ -186,9 +186,9 @@ final class CitizenWorlds
         }
         $now = now();
         $place = $key('place');
-        $this->place($place, 'Sample town', 4);
+        $this->place($place, __('Sample town'), 4);
         $court = $key('court');
-        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => (string) ($with['court'] ?? 'Sample court'),
+        DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => (string) ($with['court'] ?? __('Sample court')),
             'type' => 'appointed', 'min_judges' => CourtWorld::SEATS, 'judge_count' => CourtWorld::SEATS, 'term_years' => 10, 'status' => 'appointed',
             'created_at' => $now, 'updated_at' => $now]);
 
@@ -235,6 +235,6 @@ final class CitizenWorlds
         self::$courts[$court] = true;
 
         return ['judiciary_id' => $court, 'jurisdiction_id' => $place, 'client_id' => $client !== null ? (string) $client->getKey() : '',
-            'title' => (string) ($with['title'] ?? 'Sample case')];
+            'title' => (string) ($with['title'] ?? __('Sample case'))];
     }
 }

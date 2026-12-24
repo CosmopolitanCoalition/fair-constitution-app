@@ -33,7 +33,7 @@ class S2_6 extends BaseStepPage
 
     public function sample(array $ctx): array
     {
-        return ['part' => $this->part(), 'households' => [['id' => '00000000-0000-4000-8000-000000000021', 'name' => 'Rivera home', 'has_calendar' => false]]];
+        return ['part' => $this->part(), 'households' => [['id' => '00000000-0000-4000-8000-000000000021', 'name' => __('Rivera home'), 'has_calendar' => false]]];
     }
 
     public function rules(Request $request, array $ctx): array

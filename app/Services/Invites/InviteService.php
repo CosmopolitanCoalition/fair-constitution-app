@@ -376,7 +376,7 @@ class InviteService
         }
 
         $path = "/civic/commons/{$space}?jurisdiction=".rawurlencode($jurisdictionId);
-        $label = trim(($jurisdiction->name ?? 'Jurisdiction').' — '.($space === 'halls' ? 'Halls' : 'Public Square'));
+        $label = trim(($jurisdiction->name ?? __('Jurisdiction')).' — '.($space === 'halls' ? __('Halls') : __('Public Square')));
 
         return [$path, $label];
     }

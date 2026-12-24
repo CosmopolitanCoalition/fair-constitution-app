@@ -85,9 +85,9 @@ class ClosedLayerGate
         }
 
         $what = match ((string) $mark->subject_type) {
-            'legislature' => 'This legislature',
-            'executive' => 'This executive',
-            default => 'This court',
+            'legislature' => __('This legislature'),
+            'executive' => __('This executive'),
+            default => __('This court'),
         };
 
         return __(':what closed on :date, when its place was dissolved. It takes no new business. Its records stay open to read.',

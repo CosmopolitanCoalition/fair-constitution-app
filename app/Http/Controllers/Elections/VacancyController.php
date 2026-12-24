@@ -311,9 +311,9 @@ class VacancyController extends Controller
         $quota = (int) ($tabulation?->quota ?? $race->quota ?? 0);
 
         $election = $race->election;
-        $label = __(':name :kind election', [
+        $label = __(':name :kind', [
             'name' => $election?->jurisdiction?->name ?? $race->jurisdiction?->name ?? __('Unknown'),
-            'kind' => $election?->kind ?? 'general',
+            'kind' => __(\App\Models\Election::kindLabel($election?->kind ?? 'general')),
         ]);
 
         return [
@@ -322,9 +322,9 @@ class VacancyController extends Controller
             'seats'          => $seats,
             'quota'          => $quota,
             'quota_formula'  => __('floor(:total ÷ :n) + 1 = :quota', [
-                'total' => number_format($total),
+                'total' => \App\Support\ReaderLanguage::number($total),
                 'n' => $seats + 1,
-                'quota' => number_format($quota),
+                'quota' => \App\Support\ReaderLanguage::number($quota),
             ]),
         ];
     }

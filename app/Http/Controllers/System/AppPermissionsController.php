@@ -73,11 +73,11 @@ class AppPermissionsController extends Controller
         $name = match (true) {
             str_contains($agent, 'iPhone') => 'iPhone',
             str_contains($agent, 'iPad') => 'iPad',
-            str_contains($agent, 'Android') => str_contains($agent, 'Mobile') ? 'Android phone' : 'Android tablet',
-            str_contains($agent, 'Windows') => 'Windows computer',
-            str_contains($agent, 'Macintosh') => 'Mac',
-            str_contains($agent, 'Linux') => 'Linux computer',
-            default => 'Browser',
+            str_contains($agent, 'Android') => str_contains($agent, 'Mobile') ? __('Android phone') : __('Android tablet'),
+            str_contains($agent, 'Windows') => __('Windows computer'),
+            str_contains($agent, 'Macintosh') => __('Mac'),
+            str_contains($agent, 'Linux') => __('Linux computer'),
+            default => __('Browser'),
         };
         $pairing = null;
         $key = (string) $request->session()->get('kiosk_key', '');

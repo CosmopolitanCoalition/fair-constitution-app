@@ -159,7 +159,7 @@ onBeforeUnmount(() => clearInterval(poll));
 
         <div v-if="inRoom" class="flex flex-wrap items-center gap-2">
             <Btn variant="secondary" :pressed="open" @click="toggle">
-                <CalendarClock :size="16" class="mr-1.5 inline" aria-hidden="true" />{{ tx('button') }}
+                <CalendarClock :size="16" class="me-1.5 inline" aria-hidden="true" />{{ tx('button') }}
             </Btn>
             <span v-if="notice" class="text-xs text-gray-300" role="status">{{ notice }}</span>
         </div>

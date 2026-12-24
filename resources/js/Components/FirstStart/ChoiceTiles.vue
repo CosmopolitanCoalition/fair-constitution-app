@@ -47,7 +47,7 @@ function tabStop(index) {
         <button v-for="(o, i) in options" :key="String(o.value)" type="button" data-tile
             :role="many ? 'checkbox' : 'radio'" :aria-checked="checked(o.value) ? 'true' : 'false'"
             :tabindex="tabStop(i)"
-            class="flex items-center gap-4 min-h-16 w-full text-left rounded-xl border-2 px-5 py-4 bg-gov-surface text-gov-fg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-gov-primary"
+            class="flex items-center gap-4 min-h-16 w-full text-start rounded-xl border-2 px-5 py-4 bg-gov-surface text-gov-fg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-gov-primary"
             :class="checked(o.value) ? 'border-gov-primary' : 'border-gov-border hover:border-gov-border-strong'"
             @click="pick(o.value)">
             <Icon v-if="o.icon" :name="o.icon" class="shrink-0 w-7 h-7" />

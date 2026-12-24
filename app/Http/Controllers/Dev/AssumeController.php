@@ -47,7 +47,7 @@ class AssumeController extends Controller
         $place = $this->assume->resolvePlace($data['jurisdiction']);
 
         if ($place === null) {
-            return response()->json(['error' => 'No such place — give a jurisdiction id or slug.'], 404);
+            return response()->json(['error' => __('No such place — give a jurisdiction id or slug.')], 404);
         }
 
         try {

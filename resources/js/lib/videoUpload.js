@@ -8,6 +8,8 @@
 // The caller passes `fetcher`, a fetch-like function that adds the session
 // headers. That keeps this file free of the page and easy to test.
 
+import { sizeIn } from './fileSize.js';
+
 /** A refusal from the box, or a failure of the connection. `reason` is a short fixed word. */
 export class UploadError extends Error {
     constructor(reason, message = '', extra = {}) {
@@ -148,5 +150,5 @@ export function sizeText(bytes) {
         value /= 1024;
         unit += 1;
     }
-    return `${unit === 0 ? value : value.toFixed(value >= 100 ? 0 : 1)} ${units[unit]}`;
+    return sizeIn(unit === 0 ? value : value.toFixed(value >= 100 ? 0 : 1), units[unit]);
 }

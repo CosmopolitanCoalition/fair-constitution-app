@@ -119,7 +119,7 @@ class NodeMailKeys
             DB::table('credential_assets')->where('asset_type', self::ASSET)->where('domain', $domain)->where('state', 'active')
                 ->update(['state' => 'retired', 'updated_at' => now()]);
             DB::table('user_secrets')->insert(CredentialVault::seal($holder['type'], $holder['id'], $id, $private) + [
-                'id' => $id, 'user_id' => $uid, 'name' => mb_substr('Mail signing key '.$domain, 0, 70).' '.substr($id, 0, 8), 'provider' => 'dkim',
+                'id' => $id, 'user_id' => $uid, 'name' => mb_substr(__('Mail signing key :domain', ['domain' => $domain]), 0, 70).' '.substr($id, 0, 8), 'provider' => 'dkim',
                 'owner_type' => $holder['type'], 'owner_id' => $holder['id'], 'kind' => CredentialAccess::ASSET_KIND,
                 'credential_type' => self::ASSET, 'details' => json_encode(['domain' => $domain, 'selector' => $selector]),
                 'created_at' => now(), 'updated_at' => now(),

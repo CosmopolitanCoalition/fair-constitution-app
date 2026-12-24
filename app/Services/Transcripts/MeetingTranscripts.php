@@ -639,10 +639,13 @@ class MeetingTranscripts
         if ($spoken !== null) {
             config(['assistant.voice.language' => $spoken]);
         }
+        // Lane reader-language: the language of the meeting wins over the language of the process that reads the audio.
+        $named = config('assistant.voice.named_language');
+        config(['assistant.voice.named_language' => $spoken ?? (string) ($before ?: 'en')]);
         try {
             $text = $stt->transcribe($audio['pcm'], $audio['rate'], $audio['width'], $audio['channels']);
         } finally {
-            config(['assistant.voice.language' => $before]);
+            config(['assistant.voice.language' => $before, 'assistant.voice.named_language' => $named]);
         }
 
         return [$text, $spoken ?? (string) ($before ?: 'en'), self::BUILT_IN, mb_substr($stt->name(), 0, 40)];

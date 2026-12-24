@@ -45,9 +45,9 @@ class Approvals
     /** Work row W-0916: the one signal of a new card. P2: a banner, one spoken line and the phone. */
     private function tell(string $uid, string $id, string $kind, ?string $tool): void
     {
-        $name = $tool !== null ? (string) (ToolCatalog::find($tool)['name'] ?? $tool) : (self::KIND_NAMES[$kind] ?? self::KIND_NAMES['action']);
-        app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'assistant', 2, __('A request waits for your approval'),
-            __('Tool: :tool. Open the assistant to approve or reject it.', ['tool' => $name]), 'approval:'.$id,
+        $name = fn () => $tool !== null ? (string) (ToolCatalog::find($tool)['name'] ?? $tool) : __(self::KIND_NAMES[$kind] ?? self::KIND_NAMES['action']);
+        app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'assistant', 2, fn () => __('A request waits for your approval'),
+            fn () => __('Tool: :tool. Open the assistant to approve or reject it.', ['tool' => $name()]), 'approval:'.$id,
             // The card waits on the phone too: the person's own P2 channels, and the phone. Quiet hours still apply.
             ['open' => self::cardPath($id), 'channels' => array_values(array_unique([...app(\App\Services\Notifier\NotifierSettings::class)->channels($uid, 2), 'push']))]);
     }
@@ -207,13 +207,13 @@ class Approvals
                 }
                 $this->decide($uid, $a->id, true, 'voice');
 
-                return 'Approved.';
+                return __('Approved.');
             }
             if (preg_match('/^(no )?(reject|rejected|reject it|reject that|deny|deny it|decline)$/', $t) || ($read && $t === 'no')) {
                 $confirm->forget($uid);
                 $this->decide($uid, $a->id, false, 'voice');
 
-                return 'Rejected.';
+                return __('Rejected.');
             }
         }
         if (preg_match('/^(?:option|answer|number) (one|two|to|three|four|five|six|[1-6])$/', $t, $m)) {
@@ -226,7 +226,7 @@ class Approvals
             }
             $this->answer($uid, $q, $options[$n - 1]);
 
-            return 'Answered: '.$options[$n - 1].'.';
+            return __('Answered: :answer.', ['answer' => $options[$n - 1]]);
         }
 
         return null;

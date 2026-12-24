@@ -128,7 +128,7 @@ class DoubleJeopardyClaims
 
         if (! in_array($case->status, CaseService::CLAIM_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                __('A double jeopardy claim is filed before the case closes. This case is :value, so it takes no claim.', ['value' => str_replace('_', ' ', (string) $case->status)]),
+                __('A double jeopardy claim is filed before the case closes. This case is :value, so it takes no claim.', ['value' => \App\Support\CodeWords::of((string) $case->status)]),
                 'Art. II §8'
             );
         }
@@ -178,7 +178,7 @@ class DoubleJeopardyClaims
         }
 
         if (! in_array($case->status, CaseService::CLAIM_STATUSES, true)) {
-            throw new ConstitutionalViolation(__('This case is :value. The panel decides a claim before the case closes.', ['value' => str_replace('_', ' ', (string) $case->status)]), 'Art. II §8');
+            throw new ConstitutionalViolation(__('This case is :value. The panel decides a claim before the case closes.', ['value' => \App\Support\CodeWords::of((string) $case->status)]), 'Art. II §8');
         }
 
         // The same rules as the judgment vote: a full, odd panel, and a judge seated on it.

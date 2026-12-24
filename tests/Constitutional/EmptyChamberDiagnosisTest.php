@@ -4,7 +4,7 @@ namespace Tests\Constitutional;
 
 use App\Models\ChamberVoteTally;
 use App\Services\ChamberVoteService;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /**
  * AN EMPTY CHAMBER IS NOT A REJECTION.

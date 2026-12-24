@@ -179,7 +179,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
                 <SortedRows v-if="geo.levels && geo.levels.length" :rows="geo.levels" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="mt-3 text-sm text-gov-fg-strong w-full">
                     <caption class="sr-only">{{ t('c_personal.sfl_levels') }}</caption>
                     <thead>
-                        <tr class="text-gov-fg-muted text-xs text-left">
+                        <tr class="text-gov-fg-muted text-xs text-start">
                             <SortTh :sort="tableSort" col="level" scope="col" class="py-1">{{ t('c_personal.sfl_level') }}</SortTh>
                             <SortTh :sort="tableSort" col="count" scope="col" class="py-1">{{ t('c_personal.sfl_count') }}</SortTh>
                             <SortTh :sort="tableSort" col="with_pop" scope="col" class="py-1">{{ t('c_personal.sfl_with_people') }}</SortTh>
