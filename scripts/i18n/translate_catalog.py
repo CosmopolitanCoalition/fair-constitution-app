@@ -1217,6 +1217,7 @@ class ClaudeProvider(Provider):
             "Do not return an item for a matter of taste. Keep every {placeholder}, :token, ID token "
             "(F-LEG-017, CLK-06) and citation (Art. II \u00a72) exactly as in the English.\n"
             + (f"Settled terms:\n{terms}\n" if terms else "")
+            + (f"The strings of this request are word lists. {WORD_LIST_RULES}" if self.word_lists else "")
             + 'Return ONLY a JSON object of the form {"changes": [{"i": 0, "new": "...", "reason": "..."}]}. '
             "Write the reason in English, one sentence. No changes is {\"changes\": []}."
         )
@@ -1744,6 +1745,11 @@ def self_test() -> int:
     verdicts = reviewer.review_batch([("Home", "Start"), ("Back", "Back ")], "de")
     check("the second pass returns only what it would change",
           verdicts == [None, {"new": "Zur\u00fcck", "reason": "Left in English."}], str(verdicts))
+    plain = reviewer.client.calls[-1]["system"]
+    reviewer.word_lists = True
+    reviewer.review_batch([("stop", "halt")], "de")
+    check("the second pass of the API gives word lists their rules",
+          WORD_LIST_RULES in reviewer.client.calls[-1]["system"] and WORD_LIST_RULES not in plain)
     check("the default model of a language comes from the model table",
           ClaudeProvider(lang={"code": "es"}, client=client).model == "claude-sonnet-5-6"
           and ClaudeProvider(lang={"code": "af"}, client=client).model == "claude-opus-5-6")
@@ -1857,6 +1863,15 @@ def self_test() -> int:
           gate(srv, "Masz :count zadanie.|Masz :count zadania.|Masz :count zadań.", ns=LANG_NS, locale="pl") is None)
     check("a bar as a character on the server is no plural",
           gate("Exactly one of yes|no|abstain.", "Exactamente uno de sí|no|abstención.", ns=LANG_NS) is None)
+    for label, bad in (("an invented placeholder", "Escriba { nombre }"), ("an invented list placeholder", "Escriba {0}"),
+                       ("a link to another key", "Escriba @:demo.k"), ("a sign written as a literal", "Escriba {'<'}b"),
+                       ("a tag with no end", "Escriba <img src=x onerror=alert(1) "), ("a tag with a slash", "Escriba <svg/onload=alert(1)>"),
+                       ("an open comment", "Escriba <!-- "), ("a text direction override", "Escriba \u202eabc"),
+                       ("an isolate that stays open", "Escriba \u2067abc"), ("a control character", "Escriba \x00 aquí")):
+        check(f"{label} is refused", gate("Write to the person", bad) is not None)
+    check("a closed isolate and a direction mark pass",
+          gate("Write to the person", "اكتب إلى \u2068الشخص\u2069\u200f", locale="ar", family="arabic", script="Arab") is None)
+    check("a smaller-than sign with a blank passes", gate("Below the limit", "Límite < 5 personas") is None)
     pm, pk = mask(two)
     check("the forms of a plural share a marker", pm == "[0] day left | [0] days left" and unmask(pm, pk) == two, pm)
     for label, bad in (("a raw @", "Escriba a ana@correo"), ("an open brace", "Escriba {nombre"),

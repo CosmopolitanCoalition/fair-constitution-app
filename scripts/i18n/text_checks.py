@@ -49,6 +49,17 @@ _SERVER_FORMS = {
 _SERVER_COUNT = {code: n for n, codes in _SERVER_FORMS.items() for code in codes.split()}
 
 
+# The order of the server's forms where it is not the order of the browser's
+# (getPluralIndex of Laravel). The translators' instructions name it.
+SERVER_ORDER = {
+    "he": "1; every other number", "ga": "1; 2; every other number",
+    "sl": "1 (also 101); 2 (also 102); 3 and 4; every other number",
+    "cy": "1; 2; 8 and 11; every other number",
+    "mt": "1; 0 and 2 to 10; 11 to 19; every other number",
+    "lv": "0; 1 (also 21); every other number",
+}
+
+
 def split_forms(text: str) -> list[str]:
     """The text apart at each bar that is a separator."""
     out, buf, i = [], "", 0
@@ -232,8 +243,32 @@ def _placeholder(text: str, i: int) -> int | None:
     return i + 1 if i < n and text[i] == "}" else None
 
 
+_BRACES = re.compile(r"\{\s*(?:'(?:[^'\\\n]|\\.)*'|[^{}'\n]*?)\s*\}")
+
+
+def grammar_items(text: str) -> set[str]:
+    """What vue-i18n resolves in a text: each {..} and each @:link. The written-out
+    signs of ESCAPED are not here; qa() counts them."""
+    bare = ESCAPED.sub(" ", re.sub(r"\\[{}@|\\]", " ", text))
+    found = {re.sub(r"^\{\s*|\s*\}$", "", m) for m in _BRACES.findall(bare)}
+    return {"{" + x + "}" for x in found} | {m.group(0) for m in _LINK.finditer(_BRACES.sub(" ", bare))}
+
+
+def added_reason(source: str, out: str) -> str | None:
+    """
+    A {brace} or @:link the English does not have. Each one compiles, and each
+    one can harm a page: an unknown name shows as nothing, {'<'} writes a sign
+    the tag check does not see, and a link to its own key never ends.
+    """
+    extra = grammar_items(out) - grammar_items(source)
+    return f"the English does not have {sorted(extra)[0][:40]}" if extra else None
+
+
 # ─── HTML tags and markers ────────────────────────────────────────────────────
 _TAG = re.compile(r"<(/?)([A-Za-z][\w-]*)((?:\s[^<>]*)?/?)>")
+# A sign that opens markup in a browser, also where _TAG does not read it:
+# "<svg/onload=..>" and "<img src=x" with no end are tags to a browser.
+_OPENER = re.compile(r"<(?=[A-Za-z/!?])")
 MARKER = re.compile(r"[\[［【]\s*(\d+)\s*[\]］】]")
 
 
@@ -247,6 +282,8 @@ def html_reason(source: str, out: str) -> str | None:
     want, have = tags(source), tags(out)
     if sorted(want) != sorted(have):
         return "HTML tags lost or changed"
+    if len(_OPENER.findall(_TAG.sub(" ", out))) > len(_OPENER.findall(_TAG.sub(" ", source))):
+        return "a < that opens a broken HTML tag"
 
     def nests(seq) -> bool:
         stack = []
@@ -271,6 +308,26 @@ def marker_reason(source: str, out: str) -> str | None:
     return None
 
 
+# Characters no text of a page needs. A line break and a tab are not here.
+_CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029\u202d\u202e\ufff9-\ufffb\U000e0000-\U000e007f]")
+_BIDI = {"\u202a": "\u202c", "\u202b": "\u202c", "\u2066": "\u2069", "\u2067": "\u2069", "\u2068": "\u2069"}
+
+
+def control_reason(source: str, out: str) -> str | None:
+    """An invisible character that harms the text beside it. A direction mark
+    (LRM, RLM) and an isolate that closes are ordinary in right-to-left text."""
+    extra = set(_CONTROL.findall(out)) - set(source)
+    if extra:
+        return f"a control character (U+{ord(sorted(extra)[0]):04X})"
+    stack = []
+    for ch in out:
+        if ch in _BIDI:
+            stack.append(_BIDI[ch])
+        elif ch in _BIDI.values() and (not stack or stack.pop() != ch):
+            return "a direction sign with no start"
+    return "a direction sign that does not close" if stack else None
+
+
 # ─── Buttons ──────────────────────────────────────────────────────────────────
 # Characters a button text may always have. Above it, four times the English is
 # refused; far less than that is a note for a look on a phone.
@@ -292,9 +349,9 @@ def refuse(source: str, out: str, *, server: bool, locale: str | None, family: s
            place, word_list: bool = False) -> str | None:
     """The refusals of this file for one text, or None. The caller has checked
     that the text is there; the token and length rails are in qa()."""
-    reason = marker_reason(source, out)
+    reason = marker_reason(source, out) or control_reason(source, out)
     if not reason and not server and compile_reason(source) is None:
-        reason = compile_reason(out)
+        reason = compile_reason(out) or added_reason(source, out)
     if reason or word_list:
         return reason
     reason = plural_reason(source, out, server, locale, family) or html_reason(source, out)

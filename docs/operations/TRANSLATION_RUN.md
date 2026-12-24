@@ -74,6 +74,7 @@ A full Spanish export was measured on 2026-12-24: 56,305 texts, 284 work files, 
 | An answer file is missing | The file stays open. `status` names it. |
 | A translator stops in the middle of a file | The texts before the last line count. The last line and the rest go to a retry file. In a second reading the whole file is read again. |
 | An id is missing, doubled, changed or not of the file | Only that text is refused. |
+| In a second reading a line cannot be placed (the answer of another file, or no id) | The whole file is read again. A text that a second-reading answer does not name counts as read, so such a file cannot be trusted. |
 | A file is empty or not text | All its texts go to a retry file. No catalogue changes. |
 | `take` is killed | Each file is written whole. The next `take` reads the file in work again. |
 | `take` runs twice | The second one finds nothing new and changes nothing. |
@@ -309,7 +310,9 @@ A reply that cannot be used splits the chunk. A pair that gets no usable reply a
 | A lost or changed `{name}`, `:name`, code or citation | The text is the same as the English, or English words are left |
 | Lost plural forms, or a wrong number of forms for the language | A settled term was not found |
 | Text vue-i18n cannot read: a raw `@`, an open brace, a bar that makes a plural | A button that grew |
-| Lost or changed HTML tags | |
+| Lost or changed HTML tags, or a `<` that opens broken markup | |
+| A `{brace}` or an `@:link` the English does not have | |
+| A control character, a direction override, a direction sign that does not close | |
 | A marker such as `[0]` that was not put back | |
 | Far too short or far too long | |
 | A button of more than 40 characters and more than four times the English | |

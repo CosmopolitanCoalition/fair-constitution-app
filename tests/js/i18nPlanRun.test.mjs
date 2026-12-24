@@ -316,6 +316,107 @@ test('a text refused three times is given up and reads as review; a wrong folder
     }
 });
 
+test('a text keeps the stop or the colon it starts with', () => {
+    const f = fixture();
+    try {
+        writeFileSync(f.file('locales/en/demo.json'), JSON.stringify({ 'demo.rest': '. Then the vote opens.', 'demo.colon': ': {label}', 'demo.dots': '... and more' }));
+        f.plan('export', '--force', '--namespace', 'demo');
+        const [name] = f.work();
+        const es = { '. Then the vote opens.': '. Luego se abre la votación.', '... and more': '... y más' };
+        reply(f, name, [...asked(f, name).map(([id, en]) => `${id} ${es[en] ?? en}`), 'END']);
+        f.plan('take');
+        const page = f.page();
+        assert.equal(page['demo.rest'], '. Luego se abre la votación.');
+        assert.equal(page['demo.dots'], '... y más');
+        assert.equal(page['demo.colon'], ': {label}');
+    } finally {
+        f.clean();
+    }
+});
+
+test('no accepted answer can break a page', () => {
+    const f = fixture();
+    try {
+        f.plan('export', '--force', '--namespace', 'demo');
+        const hostile = [
+            'Abra <strong>el registro</strong> <svg/onload=alert(1)>.', 'Abra <img src=x onerror=alert(1) <strong>el registro</strong>.',
+            'Abra <strong/onclick=alert(1)>el registro</strong>.', "Abra <strong>el registro</strong> {'<'}img src=x{'>'}.",
+            'Abra <strong>el registro</strong> <!-- ahora.', 'Abra <strong>el registro</strong> @:demo.rich', 'Abra <strong>el registro</strong> { otro }.',
+            'Abra <strong>el registro</strong> {0}.', 'Abra <strong>el registro</strong> \u202eahora.', 'Abra <strong>el registro</strong> \u2067ahora.',
+            'Abra <strong>el registro</strong> \u0000.', 'Abra <strong>el registro</strong> ##button', '"Abra <strong>el registro</strong>."',
+            'Abra </strong>el registro<strong>.', 'Abra | <strong>el registro</strong>.', 'Abra <strong>el registro</strong> [0].',
+        ];
+        const name = f.work().find((n) => asked(f, n).some((r) => r[1].startsWith('Open')));
+        const id = asked(f, name).find((r) => r[1].startsWith('Open'))[0];
+        for (const bad of hostile) {
+            reply(f, name, [`${id} ${bad}`, 'END']);
+            assert.equal(f.plan('take', '--tries', '1').status, 0);
+            assert.equal(f.page()['demo.rich'], undefined, bad);
+        }
+        reply(f, name, [`${id} Abra ahora <strong>el registro</strong>.`, 'END']);
+        f.plan('take', '--tries', '1');
+        assert.equal(f.page()['demo.rich'], 'Abra ahora <strong>el registro</strong>.');
+        // The gate reads the same faults in a file that another hand wrote.
+        for (const bad of [hostile[0], hostile[1], hostile[3], hostile[5], hostile[7], hostile[8]]) {
+            writeFileSync(f.file('locales/es/demo.json'), JSON.stringify({ 'demo.rich': bad }));
+            const { failures } = JSON.parse(run('node', [script('check.mjs'), '--locale', 'es', '--json'], f.env).stdout);
+            assert.ok(failures.some((x) => x.key === 'demo:demo.rich' && /^C(3|10|11)-/.test(x.code)), bad);
+        }
+    } finally {
+        f.clean();
+    }
+});
+
+test('a second reading counts no text as read from an answer that is not of its file', () => {
+    const f = fixture();
+    try {
+        writeFileSync(f.file('locales/es/demo.json'), JSON.stringify({ 'demo.log_in': 'Entrar', 'demo.rich': 'Abra <strong>eso</strong>.', 'demo.lines': 'Una.\nDos.' }));
+        const again = () => { const r = f.plan('take', '--tries', '1'); assert.equal(r.status, 0, r.stdout); return r.stdout; };
+        f.plan('export', '--pass', 'second', '--namespace', 'demo');
+        const [name] = f.work();
+        const rows = asked(f, name);
+        const id = (en) => rows.find((r) => r[1].startsWith(en))[0];
+        const log = id('Log in');
+        for (const [bad, read] of [
+            [['991aa Otra cosa ## of another file', 'END'], 0],
+            [[`**${log}** Iniciar sesión ## clearer`, 'END'], 0],
+            [[`${log.slice(0, -2)}${log.endsWith('zz') ? 'aa' : 'zz'} Iniciar sesión ## clearer`, 'END'], 2],   // only that text is open
+            [[`${id('First')} Una. Dos. ## one line`, 'END'], 2],                                              // a lost line break
+        ]) {
+            reply(f, name, bad);
+            assert.match(again(), new RegExp(`read ${read}, proposed changes 0`), bad[0]);
+        }
+        reply(f, name, [`${log} Iniciar sesión ## button ## clearer`, 'END']);
+        assert.match(again(), /read 3, proposed changes 1/);
+        const row = json(path.join(f.tmp, 'storage/app/i18n-review/es/demo.json')).entries['demo.log_in'];
+        assert.deepEqual([row.proposed, row.reason], ['Iniciar sesión', 'clearer'], 'a copied place does not reach the text');
+    } finally {
+        f.clean();
+    }
+});
+
+test('the second pass of the API reads word lists apart from sentences', () => {
+    const f = fixture();
+    try {
+        writeFileSync(f.file('locales/es/demo.json'), JSON.stringify({ 'demo.log_in': 'Entrar', 'demo.spoken_words_stop': 'para; para {name}', 'demo.rich': 'Abra <strong>eso</strong>.' }));
+        const res = run('python3', ['-c', [
+            'import sys',
+            `sys.path.insert(0, ${JSON.stringify(dir)})`,
+            'import second_pass, translate_catalog as tc',
+            'def seen(self, items, target):',
+            '    print("BATCH", self.word_lists, len(items))',
+            '    return [None] * len(items)',
+            'tc.StubProvider.review_batch = seen',
+            'sys.argv = ["second_pass.py", "--locale", "es", "--namespace", "demo"]',
+            'raise SystemExit(second_pass.main())',
+        ].join('\n')], f.env);
+        assert.equal(res.status, 0, res.stdout + res.stderr);
+        assert.deepEqual(res.stdout.match(/BATCH .*/g).map((l) => l.trim()), ['BATCH False 2', 'BATCH True 1']);
+    } finally {
+        f.clean();
+    }
+});
+
 /* ── 3. English that changed ────────────────────────────────────────────── */
 
 test('a text whose English changed is open without --force; a reviewed one is only reported', () => {

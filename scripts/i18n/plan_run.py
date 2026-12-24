@@ -30,6 +30,8 @@ WHAT A FAULT COSTS
   changed or not of this file
   a text that fails a check           that text only, with the reason
   a kill of take                      the file in work; take reads it again
+  in a second reading: no END, or a   that whole file, because each text it does
+  line that is not of this file       not name would count as read
 A catalogue is written whole by replacement, never in part.
 
 Usage:
@@ -300,7 +302,8 @@ def instructions(locale: str, reg: dict, second: bool) -> str:
         server_rule = (f"When the English has {{0}}, keep every sign and every form. Else write "
                        + ("one form with no bar and no sign" if server == 1 else
                           f"{server} forms with a bar between them and no {{1}} or [2,*]")
-                       + f". The order is the plural order of {name}." * (server > 1))
+                       + (f". The order is: {text_checks.SERVER_ORDER[locale]}." if locale in text_checks.SERVER_ORDER
+                          else f". The order is the plural order of {name}." * (server > 1)))
     common = f"""## Language
 
 {REGISTER.get(locale, REGISTER_GENERAL)}
@@ -371,6 +374,7 @@ Do not write the place, quotation marks around a text, or comments. The last lin
 [0], [1] stand for names, numbers, codes and citations. Keep every marker, exactly so, at the place the sentence needs it.
 {BREAK} is a line break: keep each one. Keep HTML tags such as <strong> and everything between < and >.
 Use the characters {{ }} @ only where the English line has them.
+Some texts are parts that are joined to other text. When the English starts with a sign such as . : , or ends with one, keep it.
 
 ## Places
 
@@ -387,18 +391,22 @@ A file with the title WORD LISTS holds what a person SAYS to a voice assistant. 
 
 
 # ─── The answers ──────────────────────────────────────────────────────────────
-_LINE = re.compile(r"^\s*(\d+[a-z]{2})(?:[ \t:.]+(.*?))?\s*$")
+# One sign may follow the id ("17kf: text"). The blank after it is needed: many
+# texts start with a full stop or a colon of their own ("17kf . Then the vote").
+_LINE = re.compile(r"^\s*(\d+[a-z]{2})(?:[:.]?[ \t]+(.*?))?\s*$")
 
 
-def parse(raw: bytes, ids) -> tuple[dict[str, str], dict[str, str], int, bool]:
+def parse(raw: bytes, ids) -> tuple[dict[str, str], dict[str, str], list[str], bool]:
     """
-    An answer file as (id -> text, id -> what is wrong with its line, lines with
-    an id that is not of this file, whether END is there). It never raises: a
-    line that cannot be read costs its own text.
+    An answer file as (id -> text, id -> what is wrong with its line, the ids
+    that are not of this file, whether END is there). A line with no id at all
+    and none before it counts as the id "?". It never raises: a line that cannot
+    be read costs its own text.
     """
     texts: dict[str, str] = {}
     wrong: dict[str, str] = {}
-    foreign, last, ended = 0, None, False
+    foreign: list[str] = []
+    last, ended = None, False
     for line in raw.decode("utf-8-sig", errors="replace").splitlines():
         bare = line.strip()
         if not bare or bare.startswith(("```", "# ")):
@@ -410,10 +418,13 @@ def parse(raw: bytes, ids) -> tuple[dict[str, str], dict[str, str], int, bool]:
         if not m:
             if last:
                 wrong[last] = "the answer runs over more than one line"
+            else:
+                foreign.append("?")
             continue
         last, text = m.group(1), m.group(2) or ""
         if last not in ids:
-            foreign, last = foreign + 1, None
+            foreign.append(last)
+            last = None
         elif last in texts:
             wrong[last] = "the id is answered twice"
         else:
@@ -421,6 +432,21 @@ def parse(raw: bytes, ids) -> tuple[dict[str, str], dict[str, str], int, bool]:
     if not ended and last:
         wrong[last] = "the file ends inside this answer"
     return {k: v for k, v in texts.items() if k not in wrong}, wrong, foreign, ended
+
+
+_QUOTED = re.compile(r"^\s*([\"“„«「『]).*([\"”“»」』])\s*$")
+
+
+def line_reason(en: str, answer: str) -> tuple[str, str | None]:
+    """The text of an answer line, and what is wrong with it as a line: signs of
+    the file format that would reach a page."""
+    if answer.count(BREAK) != one_line(en.strip()).count(BREAK):
+        return answer, f"a line break {BREAK} is lost or added"
+    if "##" in answer and "##" not in en:
+        return answer, "the sign ## is left in the text"
+    if _QUOTED.match(answer) and not re.search(r"[\"“”„«»']", en):
+        return answer, "quotation marks around the text"
+    return answer.replace(BREAK, "\r\n" if "\r\n" in en else "\n"), None
 
 
 class Taker:
@@ -452,7 +478,7 @@ class Taker:
         plan = self.plans[name]
         rows, kind = plan["rows"], plan["kind"]
         if kind == "copy":
-            sha, texts, wrong, foreign, ended = "copy", {t: r["en"] for t, r in rows.items()}, {}, 0, True
+            sha, texts, wrong, foreign, ended = "copy", {t: r["en"] for t, r in rows.items()}, {}, [], True
         else:
             raw = self.folder.answer(name)
             if raw is None:
@@ -463,10 +489,10 @@ class Taker:
         if before.get("sha") == sha:
             return None
         if kind == "second":
-            states = self._second(rows, texts, wrong, ended)
+            states = self._second(rows, texts, wrong, foreign, ended)
         else:
             states = self._first(name, rows, texts, wrong, kind)
-        record = {"sha": sha, "ended": ended, "foreign": foreign, "rows": states}
+        record = {"sha": sha, "ended": ended, "foreign": len(foreign), "rows": states}
         tc.commit_json(self.folder.path("taken", name), record)     # last: the work above is committed
         self.records[name] = record
         return record
@@ -533,15 +559,21 @@ class Taker:
     def _text(self, en: str, answer: str, words: bool) -> tuple[str, str | None]:
         if AFTER not in en:
             answer = answer.split(AFTER, 1)[0]       # a translator copied the place
-        if answer.count(BREAK) != one_line(en.strip()).count(BREAK):
-            return answer, f"a line break {BREAK} is lost or added"
-        return tc.restore(en, answer.replace(BREAK, "\n"), tc.mask(en, words)[1], words), None
+        line, reason = line_reason(en, answer)
+        return (line, reason) if reason else (tc.restore(en, line, tc.mask(en, words)[1], words), None)
 
-    def _second(self, rows: dict, texts: dict, wrong: dict, ended: bool) -> dict:
+    def _second(self, rows: dict, texts: dict, wrong: dict, foreign: list[str], ended: bool) -> dict:
         """A second reading: the lines are the changes; every other text was read
-        and stays. That holds only for a file that is whole."""
-        if not ended:
-            return {tid: {"state": "refused", "reason": "the answer file has no END"} for tid in rows}
+        and stays. That holds only for a file that is whole, and only when each
+        line of it is a change of this file: a line that cannot be placed is a
+        change that would be lost, or the answer of another file."""
+        numbers = {re.match(r"\d+", tid).group(): tid for tid in rows}
+        slipped = {numbers.get(re.match(r"\d*", t).group()) for t in foreign}
+        why = ("the answer file has no END" if not ended else
+               "the answer file holds a line that is not of this file" if None in slipped else None)
+        if why:
+            return {tid: {"state": "refused", "reason": why} for tid in rows}
+        wrong = {**wrong, **{tid: "the letters of the id were changed" for tid in slipped}}
         states: dict[str, dict] = {}
         by_ns = defaultdict(list)
         for tid, row in rows.items():
@@ -563,11 +595,13 @@ class Taker:
                     continue
                 verdict = None
                 if tid in texts:
-                    new, _, why = texts[tid].rpartition(AFTER) if AFTER in texts[tid] else (texts[tid], "", "")
-                    if not new.strip():
-                        states[tid] = {"state": "refused", "reason": "the change holds no text"}
+                    # "text ## reason", or with the place copied "text ## place ## reason".
+                    new, _, why = texts[tid].partition(AFTER) if AFTER not in en else texts[tid].rpartition(AFTER)
+                    new, reason = line_reason(en, new)
+                    if reason or not new.strip():
+                        states[tid] = {"state": "refused", "reason": reason or "the change holds no text"}
                         continue
-                    verdict = {"new": new.replace(BREAK, "\n"), "reason": why.strip() or "no reason given"}
+                    verdict = {"new": new, "reason": why.rpartition(AFTER)[2].strip() or "no reason given"}
                 what = second_pass.record(doc, seen, ns, self.locale, self.reg, key, en, cur, verdict)
                 states[tid] = {"state": "accepted", "what": what}
             tc.commit_json(doc_path, doc)
@@ -749,7 +783,7 @@ def self_test() -> int:
 
     ids = {"1aa", "2bb", "3cc"}
     good = "1aa Uno\n2bb Dos\n3cc Tres\nEND\n".encode()
-    check("a whole file reads", parse(good, ids) == ({"1aa": "Uno", "2bb": "Dos", "3cc": "Tres"}, {}, 0, True))
+    check("a whole file reads", parse(good, ids) == ({"1aa": "Uno", "2bb": "Dos", "3cc": "Tres"}, {}, [], True))
     check("a byte-order mark, CRLF and a code fence are read over",
           parse(b"\xef\xbb\xbf```\r\n1aa Uno\r\n```\r\nEND\r\n", ids)[0] == {"1aa": "Uno"})
     texts, wrong, foreign, ended = parse(b"1aa Uno\n2bb Do", ids)
@@ -759,9 +793,15 @@ def self_test() -> int:
     texts, wrong, _, _ = parse("1aa Uno\ny algo más\n2bb Dos\nEND".encode(), ids)
     check("a text over two lines is refused", texts == {"2bb": "Dos"} and "1aa" in wrong)
     texts, _, foreign, _ = parse(b"1ab Uno\n9zz Nueve\n2bb Dos\nEND", ids)
-    check("a changed id and an extra id are not read", texts == {"2bb": "Dos"} and foreign == 2)
+    check("a changed id and an extra id are not read", texts == {"2bb": "Dos"} and foreign == ["1ab", "9zz"])
+    check("a text keeps the stop or the colon it starts with",
+          parse(b"1aa . Uno\n2bb: Dos\n3cc : {n}\nEND", ids)[0] == {"1aa": ". Uno", "2bb": "Dos", "3cc": ": {n}"})
+    check("a line with no id is counted", parse(b"**1aa** Uno\nEND", ids)[2] == ["?"])
+    check("a copied sign of the file format is refused",
+          line_reason("Close", "Cerrar ##button")[1] and line_reason("Close", '"Cerrar"')[1]
+          and not line_reason('Say "yes"', 'Diga "sí"')[1])
     check("bytes that are not UTF-8 do not stop the file", parse(b"1aa \xff\xfe\n2bb Dos\nEND", ids)[0]["2bb"] == "Dos")
-    check("an empty file is a file without END", parse(b"", ids) == ({}, {}, 0, False))
+    check("an empty file is a file without END", parse(b"", ids) == ({}, {}, [], False))
     reg = tc.registry()
     es, ar, ja = (instructions(c, reg, False) for c in ("es", "ar", "ja"))
     check("the instructions name the plural forms of the language",

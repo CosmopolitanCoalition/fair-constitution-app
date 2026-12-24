@@ -19,7 +19,9 @@
      C7  registry drift  — the PHP and JS locale lists agree
      C9  plural forms    — a plural holds every form its language can show, and
                            a text that is no plural has no bar of its own
-     C10 HTML tags       — the tags of the English are all there
+     C10 HTML tags       — the tags of the English are all there, with their
+                           attributes, and nothing else opens markup
+     C11 control         — no control character the English does not have
 
    The server text (lang/<code>.json) passes the same checks, with the :token
    of Laravel in place of {named} and without the vue-i18n compile. Its keys
@@ -40,7 +42,7 @@
      node scripts/i18n/check.mjs --warn-only     # always exit 0 (triage runs)
    ============================================================================ */
 
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, writeSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { baseCompile } from '@intlify/message-compiler';
@@ -64,7 +66,7 @@ const CITATION   = /Art\.\s*[IVXLC]+(?:\s*§\s*\d+)?/g;
 const PLACEHOLDER = /(?<!\{')\{([A-Za-z_$][\w$]*)\}/g;
 const SERVER_TOKEN = /(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*/g;
 const CONDITION   = /^\s*(?:\{[-\d,*.]+\}|\[[-\d,*.]+\])/;
-const TAG         = /<(\/?)([A-Za-z][\w-]*)(?:\s[^<>]*)?\/?>/g;
+const TAG         = /<(\/?)([A-Za-z][\w-]*)((?:\s[^<>]*)?\/?)>/g;
 const isServer    = (k) => k.startsWith('lang:');
 /* A word list of spoken commands: its bars are alternatives, and its entries
    repeat a token as often as the language needs. */
@@ -208,7 +210,26 @@ function pluralFault(src, tgt, server, need) {
     return /[{[]/.test(cond(b)) && cond(b) !== cond(a) ? `the forms start with ${cond(b)}, the English with ${cond(a)}` : null;
 }
 
-const tagsOf = (s) => [...String(s).matchAll(TAG)].map((m) => m[1] + m[2].toLowerCase()).sort().join(' ');
+/* A tag with its attributes; and each "<" a browser reads as markup that is no
+   whole tag ("<svg/onload=..>", "<img src=x" with no end). */
+const tagsOf = (s) => {
+    const text = String(s);
+    const tags = [...text.matchAll(TAG)].map((m) => m[1] + m[2].toLowerCase()
+        + m[3].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trimEnd());
+    const broken = text.replace(TAG, ' ').match(/<(?=[A-Za-z/!?])/g) ?? [];
+    return [...tags, ...broken].sort().join(' ');
+};
+
+/* What vue-i18n resolves in a text: each {..} but the written-out signs, and
+   each @:link. One the English does not have shows as nothing, writes a sign,
+   or never ends (added_reason of text_checks.py). */
+function grammarItems(s) {
+    const bare = String(s).replace(/\\[{}@|\\]/g, ' ').replace(/\{'[|{}@]'\}/g, ' ');
+    const brace = /\{\s*('(?:[^'\\\n]|\\.)*'|[^{}'\n]*?)\s*\}/g;
+    return new Set([...[...bare.matchAll(brace)].map((m) => `{${m[1]}}`),
+        ...(bare.replace(brace, ' ').match(/@(?:\.[A-Za-z_][\w$]*)?:[^\s@|():.]/g) ?? [])]);
+}
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\u202d\u202e]/g;
 
 for (const [k, v] of Object.entries(en)) {
     const c = isServer(k) ? true : compiles(v);
@@ -261,6 +282,16 @@ for (const code of allLocales) {
         if (ps.join('|') !== pt.join('|')) {
             fail('C3-placeholder', code, k.split(':')[0], k, `en[${ps.join(',')}] vs ${code}[${pt.join(',')}]`);
         }
+
+        if (!server) {
+            const known = grammarItems(src);
+            const extra = [...grammarItems(tgt)].filter((x) => !known.has(x) && !ps.includes(x));
+            if (extra.length && ps.join('|') === pt.join('|')) {
+                fail('C3-placeholder', code, k.split(':')[0], k, `the English does not have ${extra.join(' ')}`);
+            }
+        }
+        const control = (tgt.match(CONTROL) ?? []).find((c) => !src.includes(c));
+        if (control) fail('C11-control', code, k.split(':')[0], k, `U+${control.codePointAt(0).toString(16).padStart(4, '0')}`);
 
         for (const re of [ID_TOKEN, CITATION]) {
             const a = parity(src, re);
@@ -384,7 +415,23 @@ if (!NO_WRITE) writeFileSync(COVERAGE, JSON.stringify(coverage, null, 2) + '\n')
 
 /* ─── Report ─────────────────────────────────────────────────────────────── */
 if (AS_JSON) {
-    console.log(JSON.stringify({ coverage, failures, warnings }, null, 2));
+    /* One row at a time: with many open languages the whole is longer than a
+       string can be. */
+    const out = (text) => {
+        for (let b = Buffer.from(text); b.length;) {
+            try { b = b.subarray(writeSync(1, b)); } catch (e) { if (e.code !== 'EAGAIN') throw e; }
+        }
+    };
+    const rows = (list) => {
+        for (let i = 0; i < list.length; i += 2000) {
+            out((i ? ',\n' : '') + list.slice(i, i + 2000).map((x) => JSON.stringify(x)).join(',\n'));
+        }
+    };
+    out(`{"coverage": ${JSON.stringify(coverage)},\n"failures": [\n`);
+    rows(failures);
+    out('],\n"warnings": [\n');
+    rows(warnings);
+    out(']}\n');
 } else {
     console.log('\nCGA i18n check');
     console.log('==============');
