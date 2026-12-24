@@ -141,7 +141,7 @@ useSpoken('list', cmd => {
                 </Btn>
             </div>
             <Field class="car-hide" :label="t('c_personal.tasks_project')">
-                <template #control="{ id }"><select :id="id" class="select" v-model="filter.project_id"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+                <template #control="{ id }"><select :id="id" class="select" v-model="filter.project_id"><option value="">{{ t('c_me.tasks_projects_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
             </Field>
             <LabelFilter v-model="labelId" class="car-hide" />
         </template>

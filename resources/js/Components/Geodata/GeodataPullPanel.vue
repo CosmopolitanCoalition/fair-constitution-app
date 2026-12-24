@@ -15,6 +15,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf'
 import LaneStrip from '@/Components/Geodata/LaneStrip.vue'
+import { tail } from '@/lib/joinText.js'
 
 const { t } = useI18n()
 
@@ -549,8 +550,7 @@ onBeforeUnmount(() => {
         <section v-if="worldBuild"
                  class="mb-5 rounded-lg p-5 border bg-gray-900/60 border-gray-800">
             <div class="flex items-center justify-between gap-3 mb-3">
-                <h3 class="font-semibold text-white">{{ t('c_shell_components.geodata_pull_panel.world_build', 'World build') }}
-                    <span class="text-gray-500 text-xs font-normal">{{ t('c_shell_components.geodata_pull_panel.world_build_sub', '— legislatures sized, maps drawn, shells provisioned') }}</span>
+                <h3 class="font-semibold text-white">{{ t('c_shell_components.geodata_pull_panel.world_build', 'World build') }}<span class="text-gray-500 text-xs font-normal">{{ tail(t('c_shell_components.geodata_pull_panel.world_build_sub', '— legislatures sized, maps drawn, shells provisioned')) }}</span>
                 </h3>
                 <span :class="worldBuild.status === 'complete' ? 'text-emerald-400' : 'text-blue-300'"
                       class="text-xs uppercase tracking-wide">{{ worldBuild.status }}</span>

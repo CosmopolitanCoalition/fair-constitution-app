@@ -156,6 +156,20 @@ class NotifierTest extends TestCase
         $this->assertSame('banner', collect($this->alerts($a))->firstWhere('title', 'The back door is open')['presentation']);
     }
 
+    /** The level is the first word of the banner. A friendly P2 (a guide for a new role) is a notice, not a warning. */
+    public function test_the_word_of_a_banner_follows_the_kind_of_the_notice(): void
+    {
+        $level = fn (string $source, int $priority, string $kind = 'signal') => Notifier::screenLevel((object) compact('source', 'priority', 'kind'));
+
+        $this->assertSame('info', $level('learn', 2));
+        $this->assertSame('info', $level('messages', 2));
+        $this->assertSame('warning', $level('backup', 2));
+        $this->assertSame('warning', $level('monitoring', 2));
+        $this->assertSame('info', $level('backup', 3));
+        $this->assertSame('info', $level('backup', 2, 'digest'));
+        $this->assertSame('urgent', $level('learn', 1));
+    }
+
     public function test_p2_is_shown_and_said_once(): void
     {
         $a = $this->person('ann@example.test');

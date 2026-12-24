@@ -26,6 +26,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { PLAYER_NAV, SITEMAP, TOUR } from '@/registry/surfaces.js';
 import { flattenRegistryNav, computeCoverageDrift } from '@/registry/coverage.js';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -55,7 +56,7 @@ const c = computed(() => drift.value.counts);
         </template>
 
         <p class="citation">
-            {{ t('c_system.coverage.companion', 'Companion instrument:') }} <Link href="/coverage-ops">{{ t('c_system.coverage.matrix_link', 'the coverage matrix') }}</Link> {{ t('c_system.coverage.companion_after', '— every surface and every registry row, row by row.') }}
+            {{ t('c_system.coverage.companion', 'Companion instrument:') }} <Link href="/coverage-ops">{{ t('c_system.coverage.matrix_link', 'the coverage matrix') }}</Link>{{ tail(t('c_system.coverage.companion_after', '— every surface and every registry row, row by row.')) }}
         </p>
 
         <!-- ───────────────────────────────────────────── the verdict ── -->
@@ -142,7 +143,7 @@ const c = computed(() => drift.value.counts);
             </p>
             <ul v-if="drift.navUnresolved.length" class="stack" style="gap: var(--space-1)">
                 <li v-for="d in drift.navUnresolved" :key="d.id" class="mono">
-                    <Icon name="alert-triangle" size="sm" /> {{ d.id }} <span class="citation" data-no-i18n>nav=</span><strong>{{ d.nav }}</strong> <span class="citation">{{ t('c_system.coverage.no_menu_id', '— no menu id answers it') }}</span>
+                    <Icon name="alert-triangle" size="sm" /> {{ d.id }} <span class="citation" data-no-i18n>nav=</span><strong>{{ d.nav }}</strong><span class="citation">{{ tail(t('c_system.coverage.no_menu_id', '— no menu id answers it')) }}</span>
                 </li>
             </ul>
             <p v-else class="citation"><Icon name="check" size="sm" /> {{ t('c_system.coverage.crosscheck_ok', 'Every surface nav resolves to a menu id.') }}</p>

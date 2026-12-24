@@ -24,6 +24,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import TradeTabs from '@/Components/Economy/TradeTabs.vue';
 import { formatWhen as formatWhenRaw } from '@/lib/money.js';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t, locale } = useI18n();
@@ -154,8 +155,7 @@ const REDLINE_KIND = computed(() => ({
         <FrameCard :title="t('c_economy.agreement_detail.negotiation_title', 'Negotiation')">
             <p class="econ-note">
                 {{ t('c_economy.agreement_detail.negotiation_note_before', 'The terms above are the agreed base. A change is proposed as a redline; when the other party accepts, it amends the instrument and') }}
-                <strong>{{ t('c_economy.agreement_detail.negotiation_note_strong', 'both signatures clear') }}</strong>.
-                {{ t('c_economy.agreement_detail.negotiation_note_after', 'The parties re-sign the changed text. No clause may waive a constitutional right.') }}
+                <strong>{{ t('c_economy.agreement_detail.negotiation_note_strong', 'both signatures clear') }}</strong>{{ tail(t('c_economy.agreement_detail.negotiation_note_after', 'The parties re-sign the changed text. No clause may waive a constitutional right.'), '.') }}
             </p>
 
             <div v-if="clauses.length" class="agr-block">

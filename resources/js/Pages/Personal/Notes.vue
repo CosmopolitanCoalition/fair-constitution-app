@@ -167,7 +167,7 @@ useSpoken('list', cmd => {
                     <p class="frame-row-s">{{ t(`c_personal.notes_s_${n.section}`) }} · {{ when(n) }}</p>
                     <p class="nt-body">{{ n.body }}</p>
                     <p v-if="n.household_id || n.organization_id" class="nt-owner">
-                        <span v-if="n.household_id" class="frame-owner"><span class="frame-mk sp-household" aria-hidden="true"><Icon name="home" size="sm" /></span>{{ t('c_personal.hh_shared') }}</span>
+                        <span v-if="n.household_id" class="frame-owner"><span class="frame-mk sp-household" aria-hidden="true"><Icon name="home" size="sm" /></span>{{ t('c_me.note_shared') }}</span>
                         <span v-if="n.organization_id" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(n.organization_id) || t('c_personal.oas_an_org') }) }}</span>
                     </p>
                     <div v-if="!n.organization_id" class="me-seg nt-tools">

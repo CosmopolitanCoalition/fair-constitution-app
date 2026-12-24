@@ -274,7 +274,7 @@
   "space_organizations": "Organizaciones",
   "space_organizations_short": "Orgs",
   "state_info": "Abrir para ver",
-  "state_needs": "Desactivada",
-  "state_off": "Apagado",
+  "state_needs": "Requiere su atención",
+  "state_off": "Desactivada",
   "state_ok": "Funciona"
 }

@@ -1104,12 +1104,11 @@
   },
   "state_needs": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the state of an account, which is feminine and is not \"apagado\" like a machine."
+    "provider": "hand:claude-opus-5-6"
   },
   "state_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "state_ok": {
     "status": "machine",

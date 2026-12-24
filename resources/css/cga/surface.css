@@ -61,7 +61,7 @@
    page the row look goes to a list with no class and to .settings-list. A list
    that carries its own class (a tile grid, a tab strip) keeps its own design.
    :where() adds no weight, so the three scopes weigh the same. */
-.settings ul, .app-setting-card ul:where(:not([class]), .settings-list), .settings-card ul:where(:not([class]), .settings-list) { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.settings ul, .app-setting-card ul:where(:not([class]), .settings-list), .settings-card ul:where(:not([class]), .settings-list) { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .settings ul > li, .app-setting-card ul:where(:not([class]), .settings-list) > li, .settings-card ul:where(:not([class]), .settings-list) > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4);
   border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-subtle); }
 /* One card level only: a list that draws its own items (the wizard's owners and steps, the copy
@@ -77,7 +77,8 @@
 .settings th, .settings td, .app-setting-card th, .app-setting-card td, .settings-card th, .settings-card td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--gov-border); vertical-align: top; }
 
 /* A plain list of rows: members, shared spaces. */
-.settings-list { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-2); }
+/* minmax(0, 1fr): a row gets the width of its card. A column that follows its widest entry moved the whole page sideways on a phone. */
+.settings-list { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .settings-list > li { padding: var(--space-2) 0; border-bottom: 1px solid var(--gov-border); flex-wrap: wrap; }
 .settings-list > li:last-child { border-bottom: 0; }
 

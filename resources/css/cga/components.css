@@ -396,6 +396,9 @@ li:first-child > .btn.btn--row.frame-row { border-block-start: 0; }
 /* Forms */
 .field { display: flex; flex-direction: column; gap: var(--space-1); margin-block-end: var(--space-4); }
 .field-label { color: var(--gov-fg-strong); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+/* The browser gives a file field a fixed width. On a phone it was wider than its card, and the page moved sideways.
+   The label around it must stop at the row too, else the field has nothing to stop at. */
+input[type="file"], .cluster > label { max-inline-size: 100%; }
 .field-input, .select, textarea.field-input {
   background: var(--gov-surface-2); color: var(--gov-fg);
   border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md);

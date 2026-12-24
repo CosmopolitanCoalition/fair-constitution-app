@@ -28,6 +28,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
 import { formatMoney, formatQuantity, formatCount, formatWhen as formatWhenRaw, shortId } from '@/lib/money.js';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t, te, locale } = useI18n();
@@ -250,7 +251,7 @@ function issueShares() {
             </template>
             <p v-if="sharePageError" class="og-err" role="alert">{{ sharePageError }}</p>
             <p class="og-muted">
-                {{ t('c_economy.org_settings.shares_note_before', 'An organization may issue equity') }} <strong>{{ t('c_economy.org_settings.shares_note_strong', 'shares') }}</strong>, {{ t('c_economy.org_settings.shares_note_after', 'never a currency (that is reserved to the most-encompassing jurisdiction, Art. V §5). Ownership is a public fact recorded by name; the money that changes hands when a share trades stays on the private wallet ledger.') }}
+                {{ t('c_economy.org_settings.shares_note_before', 'An organization may issue equity') }} <strong>{{ t('c_economy.org_settings.shares_note_strong', 'shares') }}</strong>{{ tail(t('c_economy.org_settings.shares_note_after', 'never a currency (that is reserved to the most-encompassing jurisdiction, Art. V §5). Ownership is a public fact recorded by name; the money that changes hands when a share trades stays on the private wallet ledger.'), ',') }}
             </p>
 
             <div v-if="can_issue_shares" class="frame-card-foot">

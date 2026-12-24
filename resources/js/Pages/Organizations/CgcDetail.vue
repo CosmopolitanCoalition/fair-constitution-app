@@ -28,6 +28,7 @@ import LifecycleTracker from '@/Components/Ui/LifecycleTracker.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import BoardStrip from '@/Components/Organizations/BoardStrip.vue';
+import { tail } from '@/lib/joinText.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -188,7 +189,7 @@ function submitRemoval() {
                 <select id="cgc-governor" v-model="removal.board_seat_id" class="select" aria-describedby="cgc-governor-hint" :aria-invalid="removal.errors.board_seat_id ? 'true' : undefined">
                     <option value="" disabled>{{ t('c_institutions.cgc_detail.select_governor', 'Select a seated governor…') }}</option>
                     <option v-for="seat in removableSeats" :key="seat.id" :value="seat.id">
-                        {{ seat.holder?.name ?? t('c_institutions.cgc_detail.seat_fallback', 'Seat') }} {{ t('c_institutions.cgc_detail.appointed_governor_suffix', '(appointed governor)') }}
+                        {{ seat.holder?.name ?? t('c_institutions.cgc_detail.seat_fallback', 'Seat') }}{{ tail(t('c_institutions.cgc_detail.appointed_governor_suffix', '(appointed governor)')) }}
                     </option>
                 </select>
                 <p id="cgc-governor-hint" class="og-muted">{{ t('c_institutions.cgc_detail.governor_hint', 'Removal runs against a currently seated governor of this corporation.') }}</p>

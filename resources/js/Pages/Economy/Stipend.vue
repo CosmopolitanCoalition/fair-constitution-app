@@ -25,6 +25,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { formatMoney, formatCount, formatWhen as formatWhenRaw } from '@/lib/money.js';
+import { tail } from '@/lib/joinText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t, locale } = useI18n();
@@ -130,7 +131,7 @@ const cadenceWord = computed(() => (CADENCE[props.stipend.interval] ? CADENCE[pr
         <!-- values + the change path -->
         <FrameCard :title="t('c_economy.stipend.numbers_title', 'The numbers, and how they change')">
             <p class="civ-note">
-                {{ t('c_economy.stipend.numbers_desc_before', 'The current values, on the record. Nobody edits these on a settings screen: each one moves only when') }} <strong>{{ t('c_economy.stipend.numbers_desc_strong', 'two doors open') }}</strong>: {{ t('c_economy.stipend.numbers_desc_after', 'a supermajority of the chamber AND the consent of the people it governs. Because the constituents\' own money is spent, they must agree.') }}
+                {{ t('c_economy.stipend.numbers_desc_before', 'The current values, on the record. Nobody edits these on a settings screen: each one moves only when') }} <strong>{{ t('c_economy.stipend.numbers_desc_strong', 'two doors open') }}</strong>{{ tail(t('c_economy.stipend.numbers_desc_after', 'a supermajority of the chamber AND the consent of the people it governs. Because the constituents\' own money is spent, they must agree.'), ':') }}
             </p>
             <dl class="civ-stats frame-card-foot">
                 <div><dt>{{ t('c_economy.stipend.residency_floor', 'Residency floor') }}</dt><dd>{{ formatMoney(stipend.floor, currency) }}</dd></div>

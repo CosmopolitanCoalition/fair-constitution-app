@@ -78,10 +78,20 @@ const currentId = computed(() => currentEntryId(shellEntries.value, { navId: pro
 // The car set is open at all times, as it was in the car frame before.
 const usable = item => !!page.props.car || allowed(item);
 const menuEl = ref(null);
-/* In a bar the row can be longer than the screen. The current entry is brought into sight. */
+/* In a bar the row can be longer than the screen. The current entry is brought into sight.
+   Only the row itself moves. scrollIntoView() moved the page too: on a phone the start of every line was cut. */
 function showCurrent() {
-    const el = menuEl.value?.querySelector?.('[aria-current="page"]');
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const box = menuEl.value;
+    const el = box?.querySelector?.('[aria-current="page"]');
+    if (!el?.getBoundingClientRect || !box.getBoundingClientRect) return;
+    const e = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (form.value === 'side-rail') {
+        if (e.top < b.top) box.scrollTop += e.top - b.top;
+        else if (e.bottom > b.bottom) box.scrollTop += e.bottom - b.bottom;
+    } else {
+        box.scrollLeft += e.left + e.width / 2 - (b.left + b.width / 2);
+    }
 }
 onMounted(showCurrent);
 watch([currentId, form], () => nextTick(showCurrent));

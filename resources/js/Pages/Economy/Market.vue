@@ -106,6 +106,10 @@ const TABS = computed(() => [
 const tab = computed(() => props.tab);
 const pageCount = computed(() => (props[tab.value] ?? []).length);
 const st = (code) => tradeState(code, t);
+/* The word of a state follows the thing it is about: a language with gender writes "Open" one way for an offer and
+   another way for a job posting or a request for help. Each list reads the words of its own page. */
+const workWord = (code) => (['open', 'filled', 'closed'].includes(code) ? t('c_economy.work.posting_' + code, st(code).word) : st(code).word);
+const helpWord = (code) => (['open', 'matched', 'resolved', 'recorded', 'withdrawn', 'closed'].includes(code) ? t('c_economy.help.status_' + code, st(code).word) : st(code).word);
 </script>
 
 <template>
@@ -257,7 +261,7 @@ const st = (code) => tradeState(code, t);
                     </span>
                     <span class="frame-row-end">
                         <strong v-if="w.rate" class="mkt-price">{{ formatMoney(w.rate, currency) }}</strong>
-                        <span v-if="w.status" class="frame-chip" :class="'frame-chip--' + st(w.status).tone"><Icon :name="st(w.status).icon" size="sm" aria-hidden="true" />{{ st(w.status).word }}</span>
+                        <span v-if="w.status" class="frame-chip" :class="'frame-chip--' + st(w.status).tone"><Icon :name="st(w.status).icon" size="sm" aria-hidden="true" />{{ workWord(w.status) }}</span>
                         <Link :href="`/economy/requests/${w.id}`" class="btn btn--ghost btn--sm">{{ t('c_economy.market.view_apply', 'View & apply') }}</Link>
                     </span>
                 </li>
@@ -280,7 +284,7 @@ const st = (code) => tradeState(code, t);
                         <span v-if="a.need" class="frame-row-s">{{ a.need }}</span>
                     </span>
                     <span class="frame-row-end">
-                        <span v-if="a.status" class="frame-chip" :class="'frame-chip--' + st(a.status).tone"><Icon :name="st(a.status).icon" size="sm" aria-hidden="true" />{{ st(a.status).word }}</span>
+                        <span v-if="a.status" class="frame-chip" :class="'frame-chip--' + st(a.status).tone"><Icon :name="st(a.status).icon" size="sm" aria-hidden="true" />{{ helpWord(a.status) }}</span>
                         <Link :href="`/economy/help/${a.id}`" class="btn btn--ghost btn--sm">{{ t('c_orgspace_trade.open') }}</Link>
                     </span>
                 </li>

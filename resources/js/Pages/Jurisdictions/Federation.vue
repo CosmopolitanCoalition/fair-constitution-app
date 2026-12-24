@@ -257,7 +257,7 @@ const forgetBrokerCred = (domain) => {
                         <ul v-if="c.gates?.length" class="fed-gates">
                             <li v-for="g in c.gates" :key="g.key">
                                 <CivicChip :tone="gateChip(g.status).tone">{{ gateChip(g.status).word }}</CivicChip>
-                                <span>{{ g.label }} <span class="civ-note">: {{ g.detail }}</span></span>
+                                <span>{{ g.label }}<span class="civ-note">: {{ g.detail }}</span></span>
                             </li>
                         </ul>
                         <span v-if="host.authed && c.kind === 'governed' && c.state === 'needs-config'" class="civ-note">{{ t('c_jurisdictions.federation.needs_config', 'drop the required token/key to qualify') }}</span>

@@ -100,6 +100,11 @@
 .frame-person:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
 .frame-lang { display: flex; align-items: center; gap: var(--space-2); margin-block: var(--space-2); }
 .frame-lang .select { inline-size: auto; flex: 1; }
+/* A guest: the language, Log in and Register. The words of a language can be long, so the group may break to a
+   second row. Without it the row was wider than a phone, and the whole page stood on a wider screen than there is. */
+.frame-guest { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); min-inline-size: 0; }
+.frame-guest-lang { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }
+.frame-guest-lang .select { inline-size: auto; }
 .frame-person-menu .popover-panel, .frame-bell-panel { inset-inline-end: 0; inset-inline-start: auto; min-inline-size: 16rem; }
 .frame-bell-list { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; flex-direction: column; max-block-size: 50vh; overflow: auto; }
 .frame-bell-list li { display: flex; flex-direction: column; padding-block: var(--space-2); border-block-start: 1px solid var(--gov-border); }
@@ -134,6 +139,11 @@
   .frame-head .frame-crumb { min-inline-size: 8rem; }
   /* What waits for the person shows on the person button, because the bell or the messages button is in its menu. */
   .frame-narrow-dot { display: grid; }
+  /* A guest: when the title would get less than 8rem, the tools take a row of their own under it. */
+  .frame-head .hdr-row--guest { flex-wrap: wrap; }
+  .hdr-row--guest .frame-crumb { flex: 1 1 8rem; }
+  .hdr-row--guest .header-spacer { display: none; }
+  .hdr-row--guest .frame-tools { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; min-inline-size: 0; max-inline-size: 100%; }
 }
 
 /* A narrow screen keeps the page name and the buttons. */
@@ -156,6 +166,15 @@
   .frame-head .frame-tools { gap: var(--space-1); }
   .frame-head .cmdbar-caret { display: none; }
   .frame-head .cmdbar-btn { min-inline-size: var(--frame-target); justify-content: center; padding-inline: 0; }
+  /* The language of a guest is a round button like the others. The list of the browser lies over it, unseen, so a
+     touch and a key open it, and a screen reader reads its name and its value. */
+  .hdr-row--guest .frame-crumb { flex: 1 1 8rem; }
+  .frame-guest-lang {
+    position: relative; flex: none; justify-content: center; inline-size: var(--frame-target); block-size: var(--frame-target);
+    border: 1px solid var(--gov-border-strong); border-radius: var(--radius-full); background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg);
+  }
+  .frame-guest-lang .select { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; min-block-size: 0; padding: 0; opacity: 0; cursor: pointer; }
+  .frame-guest-lang:focus-within { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
 }
 /* The controls that give way, least important first. At 60rem: messages, keys and
    the "served by" chip of the This box space (its pages say the same). At 30rem: the bell, Learn and
@@ -427,7 +446,8 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
 @media (max-width: 40rem) {
   .frame-row-end { flex-basis: 100%; justify-content: flex-start; }
   .frame-chip { white-space: normal; }
-  .frame-page-head .frame-ph-text { min-inline-size: 0; }
+  /* The text takes the whole row, so the actions of the page stand under it, never beside a third of a line. */
+  .frame-page-head .frame-ph-text { flex-basis: 100%; min-inline-size: 0; }
   .frame-page-head h1 { font-size: var(--text-2xl); overflow-wrap: anywhere; }
   .frame-intro { font-size: var(--text-base); }
   .finish-progress { flex-wrap: wrap; }
