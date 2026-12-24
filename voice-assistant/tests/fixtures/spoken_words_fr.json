@@ -110,7 +110,7 @@
     "act_yes_or_no": "Dites oui pour le faire, ou non pour arrêter.",
     "miss": "Je n'ai pas compris. Redites-le, s'il vous plaît.",
     "time": "Il est {time}.",
-    "date": "Nous sommes le {weekday} {month} {day}.",
+    "date": "Nous sommes le {weekday} {day} {month}.",
     "dictate_start": "Je vous écoute. Dites fin de la dictée quand vous avez terminé.",
     "dictate_empty": "Je n'ai rien entendu à écrire.",
     "dictate_message": "C'est dans la zone de message.",

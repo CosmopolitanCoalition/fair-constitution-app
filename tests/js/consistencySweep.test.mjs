@@ -99,6 +99,7 @@ async function mount(t, pageFile, props, realExtra = []) {
                 : name === 'vue-i18n' ? { useI18n: () => ({ t: (key, arg, fallback) => (typeof arg === 'string' ? arg : fallback ?? key), te: () => false, n: (v) => String(v) }) }
                 : file === 'lib/csrf' ? { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) }
                 : file === 'composables/useLocaleFormat' ? { useLocaleFormat: () => ({ date: (d) => String(d), number: (v) => String(v) }) }
+                : file === 'lib/joinText.js' ? { tail: (text) => ' ' + String(text ?? '').trimStart() }
                 : file === 'lib/plain.js' ? { plainState: (s) => String(s) }
                 : file === 'Components/Ui/HistoryPager.vue' ? { default: Pager }
                 : file === 'Components/Ui/Icon.vue' ? { default: Icon }

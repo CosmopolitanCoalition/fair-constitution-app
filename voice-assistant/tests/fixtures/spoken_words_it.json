@@ -98,7 +98,7 @@
     "act_yes_or_no": "Di' sì per farlo, o no per fermarti.",
     "miss": "Non ho sentito bene. Ripeti, per favore.",
     "time": "Sono le {time}.",
-    "date": "Oggi è {weekday}, {month} {day}.",
+    "date": "Oggi è {weekday} {day} {month}.",
     "dictate_start": "Ti ascolto. Di' fine dettatura quando hai finito.",
     "dictate_empty": "Non ho sentito nulla da scrivere.",
     "dictate_message": "È nella casella del messaggio.",

@@ -110,7 +110,7 @@
     "act_yes_or_no": "Diga sim para fazer, ou não para parar.",
     "miss": "Não entendi. Diga outra vez, por favor.",
     "time": "São {time}.",
-    "date": "Hoje é {weekday}, {month} {day}.",
+    "date": "Hoje é {weekday}, {day} de {month}.",
     "dictate_start": "Estou ouvindo. Diga terminar ditado quando acabar.",
     "dictate_empty": "Não ouvi nada para escrever.",
     "dictate_message": "Está na caixa de mensagem.",
@@ -132,7 +132,7 @@
     "fault_node_down": "Não consigo acessar o equipamento. Verifique se está ligado e na rede.",
     "fault_model_down": "O modelo do assistente não respondeu. Tente novamente em um minuto ou verifique Serviços conectados.",
     "fault_tool_refused": "Não posso usar essa ferramenta por você. Verifique os controles das ferramentas em Este equipamento, Assistente.",
-    "fault_no_permission": "Não recebi o seu direito para isso. Altere em Repositórios de dados e permissões.",
+    "fault_no_permission": "Você não me deu esse direito. Altere em Repositórios de dados e permissões.",
     "fault_key_refused": "Este alto-falante não tem permissão para responder, então pareie-o novamente em Configurações, Aplicativos e dispositivos.",
     "fault_server_error": "O equipamento teve um problema com esse pedido. Tente novamente em um minuto."
   },
@@ -216,7 +216,7 @@
       "next"
     ],
     [
-      "^(?:vai para|vá para|ir para|muda para|mude para|mudar para|abre|abra|abrir|mostra|mostre|mostrar|aperta|aperte|apertar|seleciona|selecione|selecionar)(?: (?:a|o))? (?:aba|guia|separador) (.+?)$",
+      "^(?:vai para|vá para|ir para|muda para|mude para|mudar para|abre|abra|abrir|mostra|mostre|mostrar|aperta|aperte|apertar|seleciona|selecione|selecionar)(?: (?:a|o))? (?:aba|separador) (.+?)$",
       "tab"
     ],
     [
