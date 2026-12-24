@@ -76,7 +76,7 @@ class TasksApiController extends Controller
         abort_unless($list = $this->book()->list((string) $r->user()->id, $id), 404);
 
         return response($file->export($list), 200, ['Content-Type' => 'application/json; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="'.(Str::slug((string) $list->name) ?: 'tasks').'.json"']);
+            'Content-Disposition' => 'attachment; filename="'.(Str::slug((string) $list->name) ?: (string) $list->id).'.json"']);
     }
 
     /**

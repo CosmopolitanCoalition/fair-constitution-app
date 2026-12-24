@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 336,
+      "texts": 345,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -179,6 +179,15 @@
         "its status is not one short word",
         "nothing",
         "the number is in the file twice",
+        "validation.attributes.assignee",
+        "validation.attributes.blocked",
+        "validation.attributes.blocker",
+        "validation.attributes.conflicts",
+        "validation.attributes.facets",
+        "validation.attributes.label_id",
+        "validation.attributes.per_page",
+        "validation.attributes.seen",
+        "validation.attributes.sort",
         "{1} :count open task is given to you.|[2,*] :count open tasks are given to you.",
         "{1} :count task is blocked.|[2,*] :count tasks are blocked.",
         "{1} :count task is open.|[2,*] :count tasks are open.",
@@ -186,7 +195,7 @@
       ]
     },
     "fr": {
-      "texts": 336,
+      "texts": 345,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -363,6 +372,15 @@
         "its status is not one short word",
         "nothing",
         "the number is in the file twice",
+        "validation.attributes.assignee",
+        "validation.attributes.blocked",
+        "validation.attributes.blocker",
+        "validation.attributes.conflicts",
+        "validation.attributes.facets",
+        "validation.attributes.label_id",
+        "validation.attributes.per_page",
+        "validation.attributes.seen",
+        "validation.attributes.sort",
         "{1} :count open task is given to you.|[2,*] :count open tasks are given to you.",
         "{1} :count task is blocked.|[2,*] :count tasks are blocked.",
         "{1} :count task is open.|[2,*] :count tasks are open.",
@@ -370,7 +388,7 @@
       ]
     },
     "it": {
-      "texts": 336,
+      "texts": 345,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -547,6 +565,15 @@
         "its status is not one short word",
         "nothing",
         "the number is in the file twice",
+        "validation.attributes.assignee",
+        "validation.attributes.blocked",
+        "validation.attributes.blocker",
+        "validation.attributes.conflicts",
+        "validation.attributes.facets",
+        "validation.attributes.label_id",
+        "validation.attributes.per_page",
+        "validation.attributes.seen",
+        "validation.attributes.sort",
         "{1} :count open task is given to you.|[2,*] :count open tasks are given to you.",
         "{1} :count task is blocked.|[2,*] :count tasks are blocked.",
         "{1} :count task is open.|[2,*] :count tasks are open.",
@@ -554,7 +581,7 @@
       ]
     },
     "pt": {
-      "texts": 336,
+      "texts": 345,
       "namespaces": [
         "c_worklist.json"
       ],
@@ -731,6 +758,15 @@
         "its status is not one short word",
         "nothing",
         "the number is in the file twice",
+        "validation.attributes.assignee",
+        "validation.attributes.blocked",
+        "validation.attributes.blocker",
+        "validation.attributes.conflicts",
+        "validation.attributes.facets",
+        "validation.attributes.label_id",
+        "validation.attributes.per_page",
+        "validation.attributes.seen",
+        "validation.attributes.sort",
         "{1} :count open task is given to you.|[2,*] :count open tasks are given to you.",
         "{1} :count task is blocked.|[2,*] :count tasks are blocked.",
         "{1} :count task is open.|[2,*] :count tasks are open.",
@@ -814,7 +850,7 @@
     ],
     "page_texts": 25400,
     "root_texts": 3,
-    "server_texts": 13281,
+    "server_texts": 13290,
     "groups": [
       {
         "languages": "all",
@@ -13893,6 +13929,7 @@
           "validation.attributes.asset_cursor",
           "validation.attributes.asset_id",
           "validation.attributes.asset_q",
+          "validation.attributes.assignee",
           "validation.attributes.at",
           "validation.attributes.attachments",
           "validation.attributes.attendees",
@@ -13918,6 +13955,8 @@
           "validation.attributes.bing",
           "validation.attributes.bio",
           "validation.attributes.birth_date",
+          "validation.attributes.blocked",
+          "validation.attributes.blocker",
           "validation.attributes.blocks",
           "validation.attributes.board",
           "validation.attributes.board_seat_id",
@@ -13986,6 +14025,7 @@
           "validation.attributes.config",
           "validation.attributes.confirm",
           "validation.attributes.confirm_fixed",
+          "validation.attributes.conflicts",
           "validation.attributes.connection",
           "validation.attributes.connections",
           "validation.attributes.consented",
@@ -14076,6 +14116,7 @@
           "validation.attributes.expires_in_days",
           "validation.attributes.explanation",
           "validation.attributes.extension_days",
+          "validation.attributes.facets",
           "validation.attributes.fault",
           "validation.attributes.feature",
           "validation.attributes.fields",
@@ -14188,6 +14229,7 @@
           "validation.attributes.kinds",
           "validation.attributes.kit",
           "validation.attributes.label",
+          "validation.attributes.label_id",
           "validation.attributes.lan",
           "validation.attributes.lan_ipv4",
           "validation.attributes.lane",
@@ -14341,6 +14383,7 @@
           "validation.attributes.payload",
           "validation.attributes.peer",
           "validation.attributes.peer_id",
+          "validation.attributes.per_page",
           "validation.attributes.percent",
           "validation.attributes.period",
           "validation.attributes.period_label",
@@ -14505,6 +14548,7 @@
           "validation.attributes.secret_id",
           "validation.attributes.secret_value",
           "validation.attributes.section",
+          "validation.attributes.seen",
           "validation.attributes.selection",
           "validation.attributes.self",
           "validation.attributes.self_url",
@@ -14545,6 +14589,7 @@
           "validation.attributes.smtp_host",
           "validation.attributes.smtp_port",
           "validation.attributes.smtp_secret_id",
+          "validation.attributes.sort",
           "validation.attributes.sounds",
           "validation.attributes.source",
           "validation.attributes.source_hash",

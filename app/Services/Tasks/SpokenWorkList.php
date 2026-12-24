@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\Locked\LockedAnswers;
 use App\Services\Assistant\Voice\CommandWords;
+use App\Support\CodeWords;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -227,7 +228,7 @@ class SpokenWorkList
         return implode(' ', array_filter([
             $row['number'].': '.rtrim((string) $row['title'], '.!? ').'.',
             __('Status: :status.', ['status' => $this->stateName((string) $row['state'], (string) $row['project_id'])]),
-            $row['blocker'] !== null ? __('Blocked by: :blocker.', ['blocker' => str_replace('_', ' ', (string) $row['blocker'])]) : null,
+            $row['blocker'] !== null ? __('Blocked by: :blocker.', ['blocker' => CodeWords::of((string) $row['blocker'])]) : null,
             $on !== [] ? __('It waits on: :list.', ['list' => implode(', ', array_map(fn ($w) => $w['number'] ?? $w['title'], $on))]) : null,
             $row['assignee'] !== null ? __('Given to :name.', ['name' => $row['assignee']['name']]) : null,
             $last !== null && $last['by'] !== null ? __('Last change: :day, by :name.', ['day' => (string) $last['date'], 'name' => $last['by']['name']]) : null,
@@ -345,10 +346,10 @@ class SpokenWorkList
     /** The status key the words mean in this list: its key, the name a person gave it, or a common word for it. */
     private function state(object $list, string $words): ?string
     {
-        $words = CommandWords::norm(str_replace('_', ' ', $words));
+        $words = CommandWords::norm(strtr($words, '_', ' '));
         $all = TaskBook::statuses($list);
         foreach ($all as $s) {
-            if (in_array($words, [CommandWords::norm(str_replace('_', ' ', $s['key'])), CommandWords::norm($this->stateName($s['key'], null, $s['name']))], true)) {
+            if (in_array($words, [CommandWords::norm(CodeWords::of($s['key'])), CommandWords::norm($this->stateName($s['key'], null, $s['name']))], true)) {
                 return $s['key'];
             }
         }
@@ -364,7 +365,7 @@ class SpokenWorkList
         $name ??= $listId === null ? null : collect(TaskBook::statuses(DB::table('task_projects')->where('id', $listId)->first()))->firstWhere('key', $key)['name'] ?? null;
 
         return $name ?? ['open' => __('Open'), 'doing' => __('In progress'), 'blocked' => __('Blocked'), 'awaiting_go' => __('Waits for a go'), 'deferred' => __('Put off'),
-            'done' => __('Done'), 'moot' => __('Not needed')][$key] ?? Str::ucfirst(str_replace('_', ' ', $key));
+            'done' => __('Done'), 'moot' => __('Not needed')][$key] ?? CodeWords::of($key, true);
     }
 
     private function refused(string $uid, string $tool, string $surface): ?string
