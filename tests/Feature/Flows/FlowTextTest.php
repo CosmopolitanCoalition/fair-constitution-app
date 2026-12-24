@@ -86,8 +86,8 @@ class FlowTextTest extends TestCase
             'Sample cause: a voter asked the board to check the count.' => 'Causa de ejemplo.', 'Legislatures: Basic Duties' => 'Legislaturas: Deberes',
         ]));
         try {
-            Lang::addJsonPath($dir);
-            Lang::setLoaded([]);
+            // The Spanish catalogue of the box holds these keys as well, so only the texts of the test are loaded.
+            Lang::setLoaded(['*' => ['*' => ['es' => json_decode((string) file_get_contents($dir.'/es.json'), true)]]]);
             app()->setLocale('es');
             $scenarios = new Scenarios(resource_path('flows/scenarios'));
             // The world, the moves of the others and the sample answers.

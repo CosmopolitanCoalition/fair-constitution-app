@@ -57953,11 +57953,11 @@
   },
   "validation.attributes.due_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.due_before": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.duration_days": {
     "status": "machine",
@@ -58021,7 +58021,7 @@
   },
   "validation.attributes.ends_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.entity_id": {
     "status": "machine",
@@ -58665,7 +58665,7 @@
   },
   "validation.attributes.looked_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.machine": {
     "status": "machine",
@@ -59349,7 +59349,7 @@
   },
   "validation.attributes.publish_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.purpose": {
     "status": "machine",
@@ -59397,11 +59397,11 @@
   },
   "validation.attributes.ranked_closes_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.ranked_opens_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.rankings": {
     "status": "machine",
@@ -59493,7 +59493,7 @@
   },
   "validation.attributes.remind_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.remind_minutes": {
     "status": "machine",
@@ -59509,7 +59509,7 @@
   },
   "validation.attributes.renews_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.repeat_minutes": {
     "status": "machine",
@@ -59689,7 +59689,7 @@
   },
   "validation.attributes.run_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.sample": {
     "status": "machine",
@@ -60013,11 +60013,11 @@
   },
   "validation.attributes.starts_at": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.starts_on": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "validation.attributes.state": {
     "status": "machine",

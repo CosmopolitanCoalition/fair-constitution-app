@@ -115,6 +115,25 @@ class VoiceLoopTest extends TestCase
             ->assertOk()->assertJson(['mode' => 'ignored', 'speech' => '']);
     }
 
+    /** The words of the window are lists of the person's language (window_yes, window_no): "sí" and "no lo hagas" decide, "vale" does not. */
+    public function test_the_window_hears_a_yes_and_a_no_in_spanish_and_no_weak_word(): void
+    {
+        app()->setLocale('es');
+        $ann = $this->person('ann@example.test');
+        [, $keyId] = $this->voiceKey($ann);
+        $window = app(ApprovalWindow::class);
+        foreach (['¡Sí!' => 'approved', 'apruébalo' => 'approved', 'No, gracias.' => 'rejected', 'no lo hagas' => 'rejected'] as $words => $status) {
+            $id = $this->approval($ann);
+            $window->open($ann->id, 'sess-one', $keyId, $id, 'Esto necesita su aprobación.');
+            foreach (['vale', 'claro', 'bueno', 'ok', 'si no'] as $weak) {
+                $this->assertNull($window->answer($ann->id, 'sess-one', $keyId, $weak), $weak);
+            }
+            $this->assertSame('pending', $this->approvalStatus($id));
+            $this->assertNotNull($window->answer($ann->id, 'sess-one', $keyId, $words), $words);
+            $this->assertSame($status, $this->approvalStatus($id), $words);
+        }
+    }
+
     public function test_a_no_inside_the_window_rejects_and_a_high_risk_yes_is_refused(): void
     {
         $ann = $this->person('ann@example.test');

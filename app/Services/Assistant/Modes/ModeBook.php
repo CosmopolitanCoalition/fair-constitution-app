@@ -276,7 +276,9 @@ class ModeBook
         $own = array_values((array) ($mode['end_words'] ?? []));
         $list = CommandWords::current()->said('mode_dictation_end');
 
-        return array_values(array_unique(($own[0] ?? 'end dictation') === 'end dictation' ? [...$list, ...$own] : [...$own, ...$list]));
+        $shipped = array_merge(...array_column(self::defaults(), 'end_words'));
+
+        return array_values(array_unique($own === [] || in_array($own[0], $shipped, true) ? [...$list, ...$own] : [...$own, ...$list]));
     }
 
     /** Lower case words with single spaces, for matching what was said. */

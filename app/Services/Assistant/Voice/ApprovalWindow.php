@@ -2,9 +2,9 @@
 
 namespace App\Services\Assistant\Voice;
 
-use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantService;
+use App\Services\Flows\Spoken\SpokenLexicon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -78,9 +78,9 @@ class ApprovalWindow
         if ($w === null) {
             return null;
         }
-        $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]+/', '', strtolower(str_replace("'", '', $text)))));
-        $yes = (bool) preg_match(self::YES, $t);
-        if (! $yes && ! preg_match(self::NO, $t)) {
+        $t = SpokenLexicon::plain($text);
+        $yes = self::yesNo($text);
+        if ($yes === null) {
             return null;
         }
         // Lane sec-injection (W-0657): a yes that repeats words the assistant is still saying is its own voice. It is not an answer.
