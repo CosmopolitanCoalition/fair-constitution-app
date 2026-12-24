@@ -45,8 +45,27 @@ class PaymentsController extends Controller
 
         return [
             'holders' => $this->owners->managed($user, \App\Services\Credentials\AssetOwners::TYPES, 'spending'), // household-rules lane (W-0719)
-            'view' => $this->view($r, 'user', (string) $user->id),
+            'view' => $this->view($r, ...$this->asked($r)),
         ];
+    }
+
+    /**
+     * Lane guide-core: the holder the address names (?owner_type=organization&owner_id=...), so a link from an
+     * organization opens its own payments. Any other holder, and no holder, is the person.
+     *
+     * @return array{string, string}
+     */
+    private function asked(Request $r): array
+    {
+        [$type, $id] = [$r->query('owner_type'), $r->query('owner_id')];
+
+        return is_string($type) && is_string($id) && $this->owners->manages($r->user(), $type, $id, 'spending') ? [$type, $id] : ['user', (string) $r->user()->id];
+    }
+
+    /** The address of the Payments page with one holder selected. */
+    public static function hrefFor(string $type, string $id): string
+    {
+        return '/connections/payments'.($type === 'user' ? '' : '?'.http_build_query(['owner_type' => $type, 'owner_id' => $id]));
     }
 
     /** Setup flow S8.4a (W-0787): the state of the person's community wallet, with the days left. */
@@ -124,6 +143,14 @@ class PaymentsController extends Controller
         $this->refuse($this->accounts->connect($r->user(), $type, $id, $provider, $d));
 
         return $this->view($r, $type, $id);
+    }
+
+    /** The provider says whether it accepts the stored key. The answer holds no key. */
+    public function checkAccount(Request $r, string $provider): JsonResponse
+    {
+        [$type, $id] = $this->holder($r);
+
+        return response()->json($this->accounts->check($r->user(), $type, $id, $provider));
     }
 
     public function removeAccount(Request $r, string $account)

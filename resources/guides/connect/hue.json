@@ -1,0 +1,136 @@
+{
+  "service": "hue",
+  "need": [
+    "You have a Philips Hue bridge and you can press its round button.",
+    "A computer is easier for this setup than a phone. The browser shows a warning for the page of the bridge. The bridge signs its own certificate, so the warning is normal.",
+    "This box must be on the same home network as the device."
+  ],
+  "provider_steps": [
+    {
+      "text": "Find the address of the bridge. The button opens a page of Philips Hue. The numbers after internalipaddress are the address. Your phone or computer must be on your home network. If the page shows only two brackets, look in the Hue app in the settings of the bridge.",
+      "link": "https://discovery.meethue.com/",
+      "link_label": "Find the address of the bridge",
+      "copy": null
+    },
+    {
+      "text": "Open a new tab. Type https:// and the address of the bridge. Then paste this after it and open the page. If the browser shows a warning, choose to go on. The button is often under Advanced or Details.",
+      "link": null,
+      "link_label": null,
+      "copy": "/debug/clip.html"
+    },
+    {
+      "text": "Paste this in the box URL.",
+      "link": null,
+      "link_label": null,
+      "copy": "/api"
+    },
+    {
+      "text": "Paste this in the box Message Body.",
+      "link": null,
+      "link_label": null,
+      "copy": "{\"devicetype\":\"statecraft#box\"}"
+    },
+    {
+      "text": "Press the round button on the bridge. Then press POST on the page at once.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "The answer has the word username and a long text after it. Copy the long text without the quotation marks. That text is the key.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the app or on the web page of your router, give the device a fixed address. Many routers call this DHCP reservation. Then the address does not change. You can also do this later.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "Address of the bridge",
+      "where": "It is the numbers after internalipaddress on the page of Philips Hue. The Hue app also shows it in the settings of the bridge. For example 192.168.1.50.",
+      "link": "https://discovery.meethue.com/"
+    },
+    "secret": {
+      "label": "Application key",
+      "where": "It is the long text after the word username in the answer of the bridge. If the answer says link button not pressed, press the round button and press POST again at once.",
+      "link": null
+    }
+  },
+  "choose": [
+    {
+      "field": "group_id",
+      "action": "rooms",
+      "id": "data.*.services.*.rid",
+      "name": "data.*.metadata.name",
+      "prompt": "Which room do voice commands switch?",
+      "fallback_where": "Open Connected services and this connection. Press Try it, then List the rooms or List the zones. Press Show what the service answered. Find your room. Under services copy the rid that stands beside grouped_light. Do not copy the id of the room.",
+      "fallback_link": null,
+      "only": {
+        "path": "data.*.services.*.rtype",
+        "is": [
+          "grouped_light"
+        ]
+      }
+    }
+  ],
+  "test": {
+    "ok": "The bridge answers and takes the key.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Type the numbers only, for example 192.168.1.50. Do not type http://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The device did not answer. Make sure that it is on. Check the address. Make sure that this box is on the same network."
+      },
+      {
+        "match": "401",
+        "say": "The bridge refused the key. Make the key again: press the round button, then press POST at once. Copy the whole text after the word username."
+      },
+      {
+        "match": "403",
+        "say": "The bridge refused the key. Make the key again: press the round button, then press POST at once. Copy the whole text after the word username."
+      },
+      {
+        "match": "404",
+        "say": "The address answers, but not as a Hue bridge of the newer kind. Check the address."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Say turn on, or turn off, and the name of this connection. The box switches the room that you picked.",
+    "To press a button by hand, open this connection and press Try it."
+  ],
+  "done_links": [
+    {
+      "text": "Open your devices",
+      "href": "/workspace/devices"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=hue"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "service": "bluesky",
+  "need": [
+    "A Bluesky account.",
+    "No plan and no developer app."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the page \"App passwords\" of Bluesky and sign in.",
+      "link": "https://bsky.app/settings/app-passwords",
+      "link_label": "Open the app passwords of Bluesky",
+      "copy": null
+    },
+    {
+      "text": "Press \"Add App Password\". Give it a name, for example statecraft.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Do not allow the access to direct messages. The box does not need it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Copy the password at once. Bluesky shows it only once. Do not use your main password.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "handle": {
+      "label": "Handle",
+      "where": "On your Bluesky profile, for example name.bsky.social. Type it without the @ sign.",
+      "link": "https://bsky.app"
+    },
+    "base_url": {
+      "label": "Server",
+      "where": "Leave this empty for an account on bsky.social. For another server, type its address with https://.",
+      "link": null
+    },
+    "secret": {
+      "label": "App password",
+      "where": "Bluesky shows it once, when you make it. It has four groups of four characters.",
+      "link": "https://bsky.app/settings/app-passwords"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Bluesky answered. The account is connected.",
+    "errors": [
+      {
+        "match": "refused",
+        "say": "Bluesky refused the handle or the app password. Check the handle, make a new app password and leave the server empty."
+      },
+      {
+        "match": "401",
+        "say": "Bluesky refused the app password. Make a new one and paste it."
+      },
+      {
+        "match": "did not answer",
+        "say": "Bluesky did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "The box can read who you are at Bluesky.",
+    "The box cannot post on Bluesky. Post there by hand."
+  ],
+  "done_links": [
+    {
+      "text": "Open the connection",
+      "href": "/connections/services?open=bluesky"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot connect Bluesky."
+  }
+}

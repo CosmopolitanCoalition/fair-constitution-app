@@ -1,0 +1,138 @@
+{
+  "service": "mastodon",
+  "need": [
+    "An account on a Mastodon server. It is free.",
+    "The address of that server."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in at your own Mastodon server in the browser, not in the phone app. For an account on mastodon.social, use the button and go to the step with \"New application\".",
+      "link": "https://mastodon.social/settings/applications",
+      "link_label": "Open the applications of mastodon.social",
+      "copy": null
+    },
+    {
+      "text": "On another server, open \"Preferences\" in the menu, then \"Development\". Or copy this text and put it after the address of your server.",
+      "link": null,
+      "link_label": null,
+      "copy": "/settings/applications"
+    },
+    {
+      "text": "Press \"New application\". Type a name for this box in \"Application name\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Delete the text in \"Redirect URI\". Copy this return address and paste it there.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "In the list of scopes, tick read:accounts, write:statuses and write:media. Clear the others.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Press \"Submit\". Then press the name of the application in the list. The page shows the \"Client key\" and the \"Client secret\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of your server",
+      "where": "The web address where you sign in to Mastodon. Start it with https://, for example https://mastodon.social.",
+      "link": null
+    },
+    "client_id": {
+      "label": "Client key",
+      "where": "On your server: \"Preferences\", then \"Development\", then the name of your application. The button opens the page of mastodon.social.",
+      "link": "https://mastodon.social/settings/applications"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "On the same page, under the Client key.",
+      "link": "https://mastodon.social/settings/applications"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Your Mastodon server answered. The account is connected.",
+    "errors": [
+      {
+        "match": "did not match this request",
+        "say": "The sign-in took more than 10 minutes, or another tab was used. Press the sign-in button again."
+      },
+      {
+        "match": "access_denied",
+        "say": "The access was not allowed at your Mastodon server. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "denied the request",
+        "say": "The access was not allowed at your Mastodon server. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "cancelled",
+        "say": "The access was not allowed at your Mastodon server. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "redirect",
+        "say": "The return address at your server is not the same as the one of this box. Copy it again and paste it in \"Redirect URI\"."
+      },
+      {
+        "match": "scope",
+        "say": "The application misses a scope. Tick read:accounts, write:statuses and write:media. Then sign in again."
+      },
+      {
+        "match": "invalid_client",
+        "say": "The server does not know the Client key or the Client secret. Copy both again from the page of the application."
+      },
+      {
+        "match": "client authentication failed",
+        "say": "The server does not know the Client key or the Client secret. Copy both again from the page of the application."
+      },
+      {
+        "match": "refused the request",
+        "say": "The server does not know the Client key or the Client secret. Copy both again from the page of the application."
+      },
+      {
+        "match": "ended the connection",
+        "say": "The box is not signed in now. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "401",
+        "say": "Your Mastodon server ended the sign-in. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "403",
+        "say": "The application misses a scope. Tick read:accounts, write:statuses and write:media. Then sign in again."
+      },
+      {
+        "match": "404",
+        "say": "No Mastodon server answers at this address. Check the address of your server."
+      },
+      {
+        "match": "did not answer",
+        "say": "Your Mastodon server did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "The box can read your Mastodon account.",
+    "You can publish posts with pictures and videos on Mastodon."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "An organization can also use \"Mastodon (access token)\". That way needs no sign-in."
+  }
+}

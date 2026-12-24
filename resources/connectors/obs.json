@@ -2,8 +2,8 @@
   "id": "obs",
   "name": "OBS Studio",
   "group": "social",
-  "does": "OBS on your own computer, through its WebSocket server (Tools, WebSocket Server Settings). Your browser talks to OBS. The node does not.",
-  "docs": "https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md",
+  "does": "Not built yet: Statecraft does not control OBS now. This card only keeps the address and the password for later. To stream with OBS now, use the page Send a stream from another tool.",
+  "docs": "https://github.com/obsproject/obs-websocket",
   "secret": "WebSocket server password (leave empty when authentication is off)",
   "secret_optional": true,
   "fields": [

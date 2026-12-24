@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Organizations;
 
 use App\Http\Controllers\Controller;
+use App\Services\Integrations\ConnectGuideDesk;
 use App\Services\Organizations\OrgAccounts;
 use Illuminate\Http\Request;
 
@@ -54,24 +55,31 @@ class OrgAccountsController extends Controller
     {
         $out = $this->accounts->begin($r, $r->user(), $organization, $account);
         if (! $out['ok']) {
-            return redirect('/organizations/'.$organization.'?section=accounts')->with('status', $out['message'] ?? __('The sign-in did not start.'));
+            $row = $r->query('from') === 'guide' ? $this->accounts->forGuide($r->user(), $organization, $account) : null;
+
+            return redirect($row['guide'] ?? '/organizations/'.$organization.'?section=accounts')->with(['status' => $out['message'] ?? __('The sign-in did not start.'), 'sign_in_failed' => true]);
         }
 
         return redirect()->away($out['url']);
     }
 
-    /** An officer changes the name or the uses of an account. */
+    /** An officer changes the name, the uses, the plain settings or the key of an account. */
     public function update(Request $r, string $organization, string $account)
     {
         $d = $r->validate([
             'name' => ['nullable', 'string', 'max:60'],
             'uses' => ['nullable', 'array', 'max:8'],
             'uses.*' => ['string', 'in:'.implode(',', OrgAccounts::USES)],
+            'config' => ['nullable', 'array', 'max:12'],
+            'config.*' => ['nullable', 'string', 'max:300'],
+            'client_secret' => ['nullable', 'string', 'max:2000'],
+            'names' => ['nullable', 'array', 'max:12'],
+            'names.*' => ['nullable', 'string', 'max:300'],
         ]);
-        $out = $this->accounts->update($r->user(), $organization, $account, $d['name'] ?? null, $r->has('uses') ? ($d['uses'] ?? []) : null);
+        $out = $this->accounts->update($r->user(), $organization, $account, $d['name'] ?? null, $r->has('uses') ? ($d['uses'] ?? []) : null, $d['config'] ?? null, $d['client_secret'] ?? null, $d['names'] ?? []);
         abort_unless($out['ok'], $out['code'] ?? 422, $out['message'] ?? '');
 
-        return response()->json($this->accounts->view($r->user(), $organization) ?? []);
+        return response()->json(['sign_in' => ! empty($out['sign_in'])] + ($this->accounts->view($r->user(), $organization) ?? []));
     }
 
     /** An officer removes an account. Its use ends at once. */
@@ -89,7 +97,15 @@ class OrgAccountsController extends Controller
         $out = $this->accounts->check($r->user(), $organization, $account);
         abort_if($out['code'] !== 200, $out['code'], $out['message']);
 
-        return response()->json(['ok' => $out['ok'], 'message' => $out['message']]);
+        return response()->json(['ok' => $out['ok'], 'message' => $out['message'], 'said' => $out['said'] ?? null, 'fix' => $out['fix'] ?? null]);
+    }
+
+    /** The things an officer may choose from in the guided setup: the Pages, the channels. Names and ids only. */
+    public function choices(Request $r, string $organization, string $account, ConnectGuideDesk $desk)
+    {
+        $d = $r->validate(['choice' => ['required', 'integer', 'min:0', 'max:20'], 'picks' => ['nullable', 'array', 'max:12'], 'picks.*' => ['nullable', 'string', 'max:300']]);
+
+        return response()->json($desk->organizationChoices($r->user(), $organization, $account, (int) $d['choice'], $d['picks'] ?? []));
     }
 
     /** The use log of one account. Officers read it. */

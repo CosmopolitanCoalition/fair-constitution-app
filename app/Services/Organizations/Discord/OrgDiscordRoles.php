@@ -107,6 +107,28 @@ class OrgDiscordRoles
         $this->queueLevel($orgId, (string) $level->id);
     }
 
+    /**
+     * The names an officer chooses from: the servers the bot account is in, or the roles of one server.
+     *
+     * @return array{items: list<array{id: string, name: string}>, message: string}
+     */
+    public function choices(User $by, string $orgId, string $accountId, ?string $guildId): array
+    {
+        $this->needManage($by, $orgId);
+        $accountId = strtolower(trim($accountId));
+        if (! in_array($accountId, array_column($this->botAccounts($orgId), 'id'), true)) {
+            throw new SiteRefused(__('Choose a Discord bot account of this organization.'));
+        }
+        $refusal = null;
+        $key = $this->accounts->key($accountId, $by, [self::USE], $refusal, __('The names of the Discord servers and roles.'));
+        $token = $key?->token();
+        if ($key === null || $token === null || $token === '') {
+            throw new SiteRefused((string) ($refusal['message'] ?? __('The Discord bot account cannot be opened. An officer adds it again.')));
+        }
+
+        return trim((string) $guildId) === '' ? $this->api()->servers($token) : $this->api()->roles($token, trim((string) $guildId));
+    }
+
     /** A member writes their own Discord user ID for this organization, or removes it (empty). */
     public function setMine(User $u, string $orgId, ?string $discordUserId): void
     {

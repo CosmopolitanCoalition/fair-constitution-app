@@ -30,6 +30,7 @@ import { Link } from '@inertiajs/vue3';
 import Icon from '@/Components/Ui/Icon.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
+import QrCode from '@/Components/Sharing/QrCode.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 
@@ -83,6 +84,7 @@ async function pick() {
         // Another holder has its own audiences and its own provider forms.
         handle.value = { kind: handle.value.kind, label: '', value: '', audience: j.audiences[0] };
         forms.value = {};
+        checked.value = {};
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 
@@ -107,7 +109,7 @@ watch(ownerKey, (k) => {
 
 /* Provider accounts */
 const accountOf = id => (state.value.accounts || []).find(a => a.provider === id) || null;
-/* The state of one provider in words and a mark: connected, needs the signing value, not connected. */
+/* The state of one provider in words and a mark: both values saved, needs the signing value, not connected. */
 const payState = p => (!accountOf(p.id) ? 'none' : accountOf(p.id).signing_set ? 'ok' : 'needs');
 const PAY_WORD = { ok: 'c_boxspace.pay_state_ok', needs: 'c_boxspace.pay_state_needs', none: 'c_boxspace.pay_state_none' };
 const payLook = p => ({ ok: ['check', 'ok'], needs: ['alert-triangle', 'warn'], none: ['minus', 'muted'] })[payState(p)];
@@ -117,7 +119,21 @@ async function saveAccount(p) {
     const f = formOf(p);
     if (await call(`/accounts/${p.id}`, 'PUT', { key: f.key || null, signing: f.signing || null, client_id: f.client_id || null, mode: f.mode || null, payer_names: f.payer_names }, t('c_personal.pay_account_saved'))) {
         forms.value[p.id] = { ...f, key: '', signing: '' };
+        checked.value = { ...checked.value, [p.id]: null }; // another key needs another check
     }
+}
+/* One read call to the provider with the stored key. The answer is one plain sentence. */
+const checked = ref({});
+async function checkAccount(p) {
+    if (rehearsal.value) return;
+    busy.value = true; error.value = '';
+    const at = holderKey(holder.value);
+    try {
+        const r = await csrfFetch(`/connections/payments/accounts/${p.id}/check`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(owner()) }, t);
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.pay_failed'));
+        if (at === holderKey(holder.value)) checked.value = { ...checked.value, [p.id]: { ok: j.ok === true, message: j.message } };
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 const removeAccount = a => { if (window.confirm(t('c_personal.pay_account_remove_confirm'))) call(`/accounts/${a.id}`, 'DELETE', null, t('c_personal.pay_removed')); };
 const copied = ref('');
@@ -257,7 +273,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                     <dt>{{ t('c_boxspace.wz_owned_by') }}</dt><dd>{{ holder.label }}</dd>
                     <dt>{{ t('c_personal.pay_mode') }}</dt><dd>{{ accountOf(p.id).mode ? t(`c_personal.pay_mode_${accountOf(p.id).mode}`) : '' }}</dd>
                     <dt>{{ t('c_boxspace.pay_key_ends') }}</dt><dd>{{ accountOf(p.id).key_hint || t('c_boxspace.pay_key_none') }}</dd>
-                    <dt>{{ t('c_boxspace.pay_notices') }}</dt><dd>{{ accountOf(p.id).signing_set ? t('c_boxspace.pay_notices_on') : t('c_personal.pay_signing_missing') }}</dd>
+                    <dt>{{ t('c_boxspace.pay_notices') }}</dt><dd>{{ !accountOf(p.id).signing_set ? t('c_personal.pay_signing_missing') : accountOf(p.id).notice_at ? t('c_personal.pay_notices_last', { when: day(accountOf(p.id).notice_at) }) : t('c_personal.pay_notices_none') }}</dd>
                 </dl>
                 <ol class="wz-steps-plain">
                     <li>
@@ -290,7 +306,8 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                         <h4>{{ t('c_boxspace.pay_s3_t', { name: p.name }) }}</h4>
                         <template v-if="accountOf(p.id)">
                             <CopyValue :label="t('c_boxspace.pay_notice_address')" :value="accountOf(p.id).notice_url" :hint="t('c_personal.pay_notice_address')" />
-                            <CopyValue v-if="p.events?.length" :label="t('c_boxspace.pay_events')" :value="p.events.join(' ')" :hint="t('c_boxspace.pay_events_b')" />
+                            <!-- One event on each line: the search of the provider takes one name at a time. -->
+                            <CopyValue v-for="(e, i) in p.events || []" :key="e" :label="t('c_boxspace.pay_events')" :value="e" :hint="i === 0 ? t('c_boxspace.pay_events_b') : ''" />
                         </template>
                         <p v-else class="frame-row-s">{{ t('c_boxspace.pay_s3_first') }}</p>
                     </li>
@@ -301,6 +318,12 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                             <div class="wz-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pay_account_update') }}</Btn></div>
                         </form>
                         <p v-else class="frame-row-s">{{ t('c_boxspace.pay_s3_first') }}</p>
+                    </li>
+                    <li v-if="accountOf(p.id)">
+                        <h4>{{ t('c_personal.pay_check_t') }}</h4>
+                        <p>{{ t('c_personal.pay_check_b') }}</p>
+                        <div class="wz-actions"><Btn variant="secondary" :disabled="busy" @click="checkAccount(p)">{{ t('c_personal.pay_check') }}</Btn></div>
+                        <p v-if="checked[p.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !checked[p.id].ok }">{{ checked[p.id].message }}</p>
                     </li>
                 </ol>
                 <p v-if="accountOf(p.id)?.running" class="settings-notice">{{ t('c_zq_connect.pay_running', { n: accountOf(p.id).running }) }}</p>
@@ -320,6 +343,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                     <strong>{{ b.name }}</strong> <span v-if="b.kind === 'gift'" class="frame-chip">{{ t('c_personal.pay_kind_gift') }}</span>
                     <span class="muted"> {{ b.amount ? `${b.amount} ${b.currency}` : t('c_personal.pay_amount_open') }} · {{ t(`c_personal.pay_interval_${b.interval}`) }}</span>
                     <p><code>{{ payAddress(b) }}</code> <Btn variant="ghost" @click="copy(payAddress(b))">{{ copied === payAddress(b) ? t('c_personal.pay_copied') : t('c_personal.pay_copy') }}</Btn></p>
+                    <details><summary>{{ t('c_personal.pay_qr') }}</summary><QrCode :value="payAddress(b)" :label="b.name" :show-text="false" /></details>
                     <CheckboxField :model-value="b.active" :disabled="busy" @update:model-value="v => changeButton(b, { active: v })">{{ t('c_personal.pay_button_active') }}</CheckboxField>
                     <CheckboxField :model-value="b.listed" :disabled="busy" @update:model-value="v => changeButton(b, { listed: v })">{{ t('c_personal.pay_button_listed') }}</CheckboxField>
                     <Btn variant="ghost" :disabled="busy" @click="removeButton(b)">{{ t('c_personal.pay_remove') }}</Btn>

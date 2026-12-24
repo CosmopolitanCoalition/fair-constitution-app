@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\DB;
  * The places a person can broadcast to: each connected service whose template has a "stream" part.
  * A template states how its send address is found ("stream.resolve"): fixed parts, the saved key,
  * or a short list of calls to the service that return the address or the key. A step with "token"
- * is sent with a token that an earlier step returned.
+ * is sent with a token that an earlier step returned. A step with "choose" takes its values from the
+ * row the person chose by name: "list" is the path of the rows, "id" the id of a row, and "field" the
+ * setting that holds the choice. With no choice the paths of "take" are read as they stand.
  *
  * W-0645: the stream accounts of an organization are places too, for the people the organization
  * lets use its accounts. Their key is "org:" and the account id. OrgAccounts decides at each use,
@@ -139,6 +141,15 @@ class StreamTargets
             } catch (\Throwable) {
                 return ['error' => __('The service did not give a stream address.')];
             }
+            $chosen = trim((string) ($c['config'][$step['choose']['field'] ?? ''] ?? ''));
+            if ($chosen !== '') {
+                // The chosen row goes first, so "items.0" is that row.
+                $rows = array_values(array_filter((array) Arr::get($json, (string) $step['choose']['list']), fn ($row) => is_array($row) && (string) Arr::get($row, (string) $step['choose']['id'], '') === $chosen));
+                if ($rows === []) {
+                    return ['error' => __('The service no longer has the stream you chose. Open the setup of the account and choose a stream again.')];
+                }
+                Arr::set($json, (string) $step['choose']['list'], $rows);
+            }
             foreach ((array) ($step['take'] ?? []) as $var => $path) {
                 $v = Arr::get($json, $path);
                 if (! is_scalar($v) || (string) $v === '') {
@@ -147,7 +158,7 @@ class StreamTargets
                 $vars[$var] = (string) $v;
             }
         }
-        $url = preg_replace_callback('/\{(\w+)\}/', fn ($m) => $vars[$m[1]] ?? '', (string) ($spec['url'] ?? '{ingest}/{key}'));
+        $url = self::filled($spec, $vars);
 
         return self::valid($url) ? $url : ['error' => __('The stream address of this account is not usable.')];
     }
@@ -164,9 +175,19 @@ class StreamTargets
         }
         $vars = array_filter($config, is_scalar(...)) + ['ingest' => (string) ($template['stream']['ingest'] ?? '')];
         $vars['key'] = (string) $secret;
-        $url = (string) preg_replace_callback('/\{(\w+)\}/', fn ($m) => (string) ($vars[$m[1]] ?? ''), (string) ($spec['url'] ?? '{ingest}/{key}'));
+        $url = self::filled($spec, $vars);
 
         return trim((string) $secret) !== '' && self::valid($url) ? null : __('The server address or the stream key is not written right. Copy both again from the service.');
+    }
+
+    /** The address with its values. The url part puts one slash before the key, so a server address loses the slashes at its end. */
+    private static function filled(array $spec, array $vars): string
+    {
+        foreach (['server', 'ingest'] as $k) {
+            $vars[$k] = rtrim((string) ($vars[$k] ?? ''), '/');
+        }
+
+        return (string) preg_replace_callback('/\{(\w+)\}/', fn ($m) => (string) ($vars[$m[1]] ?? ''), (string) ($spec['url'] ?? '{ingest}/{key}'));
     }
 
     /** Only plain RTMP addresses pass. The address goes into a command line of the stream server. */

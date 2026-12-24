@@ -27,7 +27,7 @@ class SetupRecipesController extends Controller
         $uid = (string) $request->user()->id;
         $r = $check->service($uid, $provider);
         DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->update([
-            'last_status' => $r['ok'] ? 'ok' : 'failed', 'last_message' => mb_substr($r['message'], 0, 200), 'last_checked_at' => now(),
+            'last_status' => $r['reason'] === 'no_test' ? null : ($r['ok'] ? 'ok' : 'failed'), 'last_message' => mb_substr($r['message'], 0, 200), 'last_checked_at' => now(),
         ]);
 
         return response()->json($r);

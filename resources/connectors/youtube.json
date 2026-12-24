@@ -2,14 +2,19 @@
   "id": "youtube",
   "name": "YouTube",
   "group": "social",
-  "does": "Your channel: read channel and video facts, and manage live broadcasts.",
-  "docs": "https://developers.google.com/youtube/v3",
+  "does": "Your channel: reads your channel, live broadcasts and streams, and uploads videos you approve. A live room goes to the stream you chose, or to the first stream of the channel.",
+  "docs": "https://developers.google.com/youtube/v3/getting-started",
   "secret": "Client secret of your Google OAuth client",
   "fields": [
     {
       "key": "client_id",
       "label": "Client ID of your app",
       "required": true
+    },
+    {
+      "key": "stream_id",
+      "label": "Stream for live rooms (empty: the first stream of the channel)",
+      "required": false
     }
   ],
   "api": "https://www.googleapis.com/youtube/v3",
@@ -39,10 +44,17 @@
       "params": []
     },
     {
+      "id": "stream_list",
+      "name": "My streams by name",
+      "method": "GET",
+      "path": "/liveStreams?part=snippet&mine=true&maxResults=50",
+      "params": []
+    },
+    {
       "id": "stream_keys",
       "name": "My stream keys",
       "method": "GET",
-      "path": "/liveStreams?part=cdn,snippet&mine=true",
+      "path": "/liveStreams?part=cdn,snippet&mine=true&maxResults=50",
       "params": []
     }
   ],
@@ -53,6 +65,11 @@
       "steps": [
         {
           "action": "stream_keys",
+          "choose": {
+            "list": "items",
+            "id": "id",
+            "field": "stream_id"
+          },
           "take": {
             "ingest": "items.0.cdn.ingestionInfo.ingestionAddress",
             "key": "items.0.cdn.ingestionInfo.streamName"

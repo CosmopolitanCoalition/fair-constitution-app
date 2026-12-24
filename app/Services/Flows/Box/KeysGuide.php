@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows\Box;
 
+use App\Http\Controllers\Personal\PaymentsController;
 use App\Services\Broadcast\Broadcasts;
 use App\Services\Broadcast\StreamTargets;
 use App\Services\Credentials\AssetOwners;
@@ -37,6 +38,9 @@ final class KeysGuide
     /** The places a first broadcast can go to: the services with a stream key. */
     public const STREAMS = ['youtube' => 'youtube_key', 'twitch' => 'twitch_key', 'facebook' => 'facebook_key', 'rtmp' => 'rtmp'];
 
+    /** The same place through a sign-in in place of a key. A broadcast can go through either. */
+    private const SIGNED_IN = ['youtube_key' => 'youtube', 'twitch_key' => 'twitch', 'facebook_key' => 'facebook'];
+
     public const USES = ['button', 'gift', 'dues', 'invites'];
 
     public function run(string $id, FlowHolder $holder, array $p): array
@@ -57,7 +61,7 @@ final class KeysGuide
             'keys.provider' => $this->provider($holder, (array) ($a['owner'] ?? [])),
             'keys.offer' => $this->offer($holder, (array) ($a['owner'] ?? []), (string) ($a['use']['value'] ?? '')),
             'keys.paytest' => $this->moneyCheck($holder, $p),
-            'keys.stream' => $this->account($holder, self::stream($a['which']['value'] ?? null)),
+            'keys.stream' => $this->place($holder, self::stream($a['which']['value'] ?? null)),
             'keys.room' => $this->room(),
             'keys.streamtest' => $this->streamCheck($holder, self::stream($p['provider'] ?? null)),
             'keys.second' => $this->second($holder, self::kind($a['which']['value'] ?? null)),
@@ -117,7 +121,7 @@ final class KeysGuide
         if (Rehearsal::open()) {
             return self::state(true, __('Practice: the sample club has a bot account that may give and take roles.'), null);
         }
-        $page = '/organizations/'.rawurlencode($org).'#org-accounts';
+        $page = '/organizations/'.rawurlencode($org).'?section=accounts#org-accounts';
         if (! OrgDiscordRoles::ready() || ! $this->manages($holder, $org)) {
             return self::state(false, __('Only an officer of the organization does this.'), null);
         }
@@ -270,8 +274,8 @@ final class KeysGuide
         }
         $names = DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $id)->limit(10)->pluck('provider')->map(fn ($p) => ucfirst((string) $p))->implode(', ');
 
-        return $names !== '' ? self::state(true, __('Connected: :names.', ['names' => $names]), '/connections/payments')
-            : self::state(false, __('No payment provider is connected yet. Choose the holder on the page, then follow the steps of the provider. The provider needs a key and the address for its notices.'), '/connections/payments');
+        return $names !== '' ? self::state(true, __('Connected: :names.', ['names' => $names]), PaymentsController::hrefFor($type, $id))
+            : self::state(false, __('No payment provider is connected yet. Choose the holder on the page, then follow the steps of the provider. The provider needs a key and the address for its notices.'), PaymentsController::hrefFor($type, $id));
     }
 
     /** The thing people pay for: a button, a gift button on the site, the price of a level, or the links of the members. */
@@ -300,9 +304,9 @@ final class KeysGuide
         }
 
         return match ($use) {
-            'gift' => self::state($n > 0, $n > 0 ? __('The gift button is there. Put the donation block on the site and publish it.') : __('Make a pay button of the kind "Gift" first. Then put the donation block on the site.'), $n > 0 ? '/settings/sites' : '/connections/payments'),
+            'gift' => self::state($n > 0, $n > 0 ? __('The gift button is there. Put the donation block on the site and publish it.') : __('Add a pay button first. Select "This is a donation. The giver chooses the amount." Then put the donation block on the site.'), $n > 0 ? '/settings/sites' : PaymentsController::hrefFor($type, $id)),
             'dues' => self::state($n > 0, $n > 0 ? __('A level has a price.') : __('No level has a price yet. Make a level and give it a price under "Prices of the levels".'), '/organizations/mine'),
-            default => self::state($n > 0, $n > 0 ? __('The pay button is there. Share its link or its QR code.') : __('Make a pay button on the page of the payments.'), '/connections/payments'),
+            default => self::state($n > 0, $n > 0 ? __('The pay button is there. Share its link or its QR code.') : __('Make a pay button on the page of the payments.'), PaymentsController::hrefFor($type, $id)),
         };
     }
 
@@ -330,11 +334,19 @@ final class KeysGuide
             return self::no(__('You do not manage that holder.'));
         }
         $use = in_array($p['use'] ?? null, self::USES, true) ? $p['use'] : 'button';
-        $last = $this->buttons($type, $id, $use)->join('payment_reports as r', 'r.button_id', '=', 'b.id')->orderByDesc('r.paid_at')->first(['r.amount_minor', 'r.currency']);
+        $last = $this->buttons($type, $id, $use)->join('payment_reports as r', 'r.button_id', '=', 'b.id')->orderByDesc('r.paid_at')->first(array_merge(['r.amount_minor', 'r.currency'], Schema::hasColumn('payment_accounts', 'notice_at') ? ['a.notice_at'] : []));
 
-        return $last !== null
-            ? ['status' => 'accepted', 'words' => __('A payment of :amount arrived. It is on the list of the payment reports.', ['amount' => Money::show((int) $last->amount_minor, (string) $last->currency)])]
-            : self::no(__('No payment has arrived yet. Pay a small amount yourself. When you paid and nothing arrives, compare the address for notices and its events at the provider with the payments page.'));
+        if ($last !== null) {
+            $words = __('A payment of :amount arrived. It is on the list of the payment reports.', ['amount' => Money::show((int) $last->amount_minor, (string) $last->currency)]);
+            // The return of the payer makes a report too. Later payments and refunds need the signed notices.
+            if (Schema::hasColumn('payment_accounts', 'notice_at') && $last->notice_at === null) {
+                $words .= ' '.__('But no payment notice of the provider arrived yet. Without it, repeat payments and refunds do not show. Compare the address for notices and its events at the provider with the payments page.');
+            }
+
+            return ['status' => 'accepted', 'words' => $words];
+        }
+
+        return self::no(__('No payment has arrived yet. Pay a small amount yourself. When you paid and nothing arrives, compare the address for notices and its events at the provider with the payments page.'));
     }
 
     // ── The first broadcast (W-0543) ─────────────────────────────────────────────────────────
@@ -357,6 +369,35 @@ final class KeysGuide
         return self::state($done, $done ? __('Your :name is saved on this box.', ['name' => $name]) : __('The settings of :name are saved. Sign in there now.', ['name' => $name]), $page);
     }
 
+    /** @return list<string> every service that reaches the place of one stream key */
+    private static function services(string $provider): array
+    {
+        return array_values(array_filter([$provider, self::SIGNED_IN[$provider] ?? null]));
+    }
+
+    /** The place of a first broadcast: the stream key of the person, the signed-in account, or an account of an organization. */
+    private function place(FlowHolder $holder, string $provider): array
+    {
+        $open = null;
+        foreach (self::services($provider) as $service) {
+            $state = $this->account($holder, $service);
+            if ($state['done']) {
+                return $state;
+            }
+            // Settings that wait for the sign-in come before "not connected".
+            $open = $open === null || $this->rows($holder, $service)->contains(fn ($r) => (bool) $r->enabled) ? $state : $open;
+        }
+        foreach (app(StreamTargets::class)->accounts((string) $holder->userId()) as $a) {
+            if (isset($a['organization']) && in_array(StreamTargets::serviceOf($a), self::services($provider), true)) {
+                return self::state(true, __('You can use the account :name.', ['name' => $a['name']]), null);
+            }
+        }
+        // The setup page shows "Back to the guide" when it knows the guide.
+        $open['page'] = $open['page'] === null ? null : $open['page'].'?back='.rawurlencode('/flows/first-broadcast');
+
+        return $open;
+    }
+
     private function room(): array
     {
         if (Rehearsal::open()) {
@@ -377,7 +418,7 @@ final class KeysGuide
             ? DB::table('room_broadcasts')->where('user_id', (string) $holder->userId())->orderByDesc('started_at')->limit(5)->get() : collect();
         foreach ($rows as $b) {
             foreach (json_decode((string) $b->targets, true) ?: [] as $i => $target) {
-                if (StreamTargets::serviceOf((array) $target) !== $provider) {
+                if (! in_array(StreamTargets::serviceOf((array) $target), self::services($provider), true)) {
                     continue;
                 }
 

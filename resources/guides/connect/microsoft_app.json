@@ -1,0 +1,122 @@
+{
+  "service": "microsoft_app",
+  "need": [
+    "A Microsoft 365 work directory. A personal Microsoft account does not work here.",
+    "An administrator of that directory who can grant permissions.",
+    "You do not need this for your mail or your calendar. Connect a Microsoft account for that.",
+    "A computer, if you have one. The Microsoft pages are easier on a computer than on a phone."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in to the Microsoft Entra admin center. Go to Entra ID, then App registrations. Press New registration.",
+      "link": "https://entra.microsoft.com",
+      "link_label": "Open Microsoft Entra",
+      "copy": null
+    },
+    {
+      "text": "Type a Name. At Supported account types, choose Single tenant only. Press Register.",
+      "link": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": null
+    },
+    {
+      "text": "Open API permissions. Press Add a permission, then Microsoft Graph, then Application permissions.",
+      "link": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-configure-app-access-web-apis",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": null
+    },
+    {
+      "text": "Tick Organization.Read.All and User.Read.All. The test needs the first one. The list of users needs the second one. Press Add permissions.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "As an administrator, press Grant admin consent on the same page and confirm.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Certificates & secrets, then Client secrets. Press New client secret. Type a description, choose when it ends, and press Add. Leave this page open until you have saved the text of the column Value in this guide. Microsoft does not show it again after you leave the page.",
+      "link": "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "tenant": {
+      "label": "Directory (tenant) ID",
+      "where": "In Microsoft Entra, open Entra ID, Overview, Properties. It stands there as Tenant ID.",
+      "link": "https://learn.microsoft.com/en-us/entra/fundamentals/how-to-find-tenant"
+    },
+    "client_id": {
+      "label": "Application (client) ID",
+      "where": "In Microsoft Entra, open Entra ID, then App registrations, then your app. Its Overview page shows the ID. Keep the page with the secret open in its own tab.",
+      "link": "https://entra.microsoft.com"
+    },
+    "scope": {
+      "label": "Scope (leave empty for Microsoft Graph)",
+      "where": "Leave this empty. Type a scope only when the documentation of a different Microsoft service gives you one.",
+      "link": null
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "Certificates & secrets, then Client secrets, column Value. Microsoft shows it one time. Do not copy the ID of the secret.",
+      "link": "https://entra.microsoft.com"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Microsoft answered. The box can call Microsoft 365 as this app.",
+    "errors": [
+      {
+        "match": "AADSTS7000215",
+        "say": "The client secret is wrong. Copy the text in the column Value, not the ID of the secret. If you cannot see the Value, make a new secret."
+      },
+      {
+        "match": "AADSTS7000222",
+        "say": "The client secret has ended. Make a new one under Certificates and secrets, and paste its Value here."
+      },
+      {
+        "match": "AADSTS700016",
+        "say": "Microsoft does not know this app in this directory. Check the Application (client) ID and the Directory (tenant) ID."
+      },
+      {
+        "match": "AADSTS90002",
+        "say": "Microsoft does not know this directory. Check the Directory (tenant) ID."
+      },
+      {
+        "match": "refused the credential",
+        "say": "Microsoft gave no access. Check the Directory (tenant) ID, the Application (client) ID and the Value of the secret."
+      },
+      {
+        "match": "401",
+        "say": "Microsoft did not accept the app. Check that an administrator granted Organization.Read.All."
+      },
+      {
+        "match": "403",
+        "say": "The permission is missing. Add Organization.Read.All as an application permission. Then an administrator presses Grant admin consent."
+      },
+      {
+        "match": "did not answer",
+        "say": "Microsoft did not answer. Check that this box has a connection to the internet. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "The box can read the name of the organization and the first 25 users from Microsoft 365.",
+    "No person signs in. The app acts as itself.",
+    "To read them, open the app here and press Try it under the button Test connection."
+  ],
+  "done_links": [
+    {
+      "text": "Run an action of this app",
+      "href": "/connections/services?open=microsoft_app"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "This service is not offered to an organization. Connect it as your own."
+  }
+}

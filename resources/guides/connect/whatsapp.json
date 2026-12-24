@@ -1,0 +1,173 @@
+{
+  "service": "whatsapp",
+  "need": [
+    "A Meta developer account and a Meta business portfolio. Both are free.",
+    "Full control of the business portfolio. You need it to make a token that lasts.",
+    "A phone number for the business, or the test number that Meta gives.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Meta for Developers and sign in. If you have an app with WhatsApp, open it and go to the step with \"Start using the API\".",
+      "link": "https://developers.facebook.com/apps",
+      "link_label": "Open Meta for Developers",
+      "copy": null
+    },
+    {
+      "text": "Make a new app. Enter a name and your email address. Choose \"Next\".",
+      "link": "https://developers.facebook.com/apps/creation/",
+      "link_label": "Make an app at Meta",
+      "copy": null
+    },
+    {
+      "text": "Choose the use case \"Connect with customers through WhatsApp\". Choose \"Next\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose your business portfolio, or make one there. Choose \"Next\". Look at the details and choose \"Create app\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the WhatsApp use case of the app. Choose \"Start using the API\". The page \"API Setup\" opens.",
+      "link": "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started",
+      "link_label": "Read the Meta guide for WhatsApp",
+      "copy": null
+    },
+    {
+      "text": "Choose your WhatsApp Business account, or choose \"Create a WhatsApp Business account\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the \"From\" list, choose your number, add a number, or use the test number.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "With the test number, enter your own telephone number under \"To\". Meta sends a message only to the numbers that you enter there.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Find the phone number ID on the same page. It is not the telephone number. Write it down for the next step of this guide.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "For a first test, choose \"Generate access token\" and copy the token. It ends after some hours. Then go to the next step of this guide. For a token that lasts longer, do the steps below.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the business settings. Choose \"System users\", then \"Add\". Enter a name and choose the role \"Admin\".",
+      "link": "https://business.facebook.com/latest/settings",
+      "link_label": "Open the business settings of Meta",
+      "copy": null
+    },
+    {
+      "text": "Choose the system user, then \"Assign assets\". Choose your app and turn on \"Manage app\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose your WhatsApp account and turn on \"Manage WhatsApp Business accounts\". Choose \"Assign assets\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose \"Generate token\" and choose your app. Choose how long the token lasts. Write the end date in your calendar.",
+      "link": "https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens",
+      "link_label": "Read about access tokens",
+      "copy": null
+    },
+    {
+      "text": "Choose the permissions business_management, whatsapp_business_management and whatsapp_business_messaging.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose \"Generate token\" and copy the token at once. Meta shows it one time.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "phone_number_id": {
+      "label": "Phone number ID",
+      "where": "The page \"API Setup\" of your app shows it. You can also open WhatsApp Manager, then \"Account tools\", then \"Phone numbers\", and choose the number. It is not the telephone number.",
+      "link": "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers"
+    },
+    "secret": {
+      "label": "Access token",
+      "where": "You see it one time, after you choose \"Generate token\". If you did not copy it, make a new one.",
+      "link": "https://business.facebook.com/latest/settings"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "WhatsApp answered. Your number is connected.",
+    "errors": [
+      {
+        "match": "Error validating access token",
+        "say": "The access token ended or it is wrong. Make a new token at Meta, paste it and save."
+      },
+      {
+        "match": "Invalid OAuth access token",
+        "say": "The access token is not complete. Copy it again from Meta, paste it and save."
+      },
+      {
+        "match": "Unsupported get request",
+        "say": "Meta does not know this phone number ID, or the token may not use it. Copy the ID again. Do not enter the telephone number. Then look if the system user has your WhatsApp account."
+      },
+      {
+        "match": "(#200)",
+        "say": "The token lacks a permission. Make a new token with the three permissions of the step before."
+      },
+      {
+        "match": "(#10)",
+        "say": "The token lacks a permission. Make a new token with the three permissions of the step before."
+      },
+      {
+        "match": "request limit reached",
+        "say": "Meta received too many requests. Wait one hour, then press the test button again."
+      },
+      {
+        "match": "An unknown error",
+        "say": "Meta could not answer now. Wait some minutes, then press the test button again."
+      },
+      {
+        "match": "190",
+        "say": "The access token ended or it is wrong. Make a new token at Meta, paste it and save."
+      }
+    ]
+  },
+  "done": [
+    "Ask the assistant to send a WhatsApp message. It sends the message after you approve it.",
+    "If you added a number of your own, register it one time. Open the page Connected services, choose \"Try it\", then \"Register my number for sending\". You choose a PIN of 6 numbers. Keep it.",
+    "Meta takes a free text only in the 24 hours after the person wrote to your number. Ask the person to write to your number first.",
+    "Statecraft does not receive WhatsApp messages."
+  ],
+  "done_links": [
+    {
+      "text": "Open WhatsApp on the page Connected services",
+      "href": "/connections/services?open=whatsapp"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot own a WhatsApp number in Statecraft now. A person connects the number as their own connection."
+  }
+}

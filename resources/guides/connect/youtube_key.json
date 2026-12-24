@@ -1,0 +1,92 @@
+{
+  "service": "youtube_key",
+  "need": [
+    "A YouTube channel. You are 16 or older.",
+    "A phone number, if YouTube has not verified the channel yet.",
+    "Time: the first time, YouTube can take up to 24 hours before live streaming is on.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu."
+  ],
+  "provider_steps": [
+    {
+      "text": "Verify your channel. Enter your phone number, then the code that YouTube sends you. Skip this step if the channel is verified.",
+      "link": "https://www.youtube.com/verify",
+      "link_label": "Verify the channel",
+      "copy": null
+    },
+    {
+      "text": "Open YouTube Studio. Sign in with the account of the channel.",
+      "link": "https://studio.youtube.com/",
+      "link_label": "Open YouTube Studio",
+      "copy": null
+    },
+    {
+      "text": "At the top right, press CREATE. Then press Go Live. If YouTube asks you to wait, live streaming is not on yet. Come back after 24 hours.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the menu on the left, press Stream.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Is this your first stream? Press Edit stream, then Create stream. If not, go to the next step.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "For a first test, press Edit at the top right of the stream settings. Set the privacy to private.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Find the section Stream key. The key is hidden. Copy it with the button beside it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "secret": {
+      "label": "Stream key",
+      "where": "YouTube Studio: CREATE, Go Live, then Stream. The key is in the section Stream key.",
+      "link": "https://studio.youtube.com/"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The key is saved. Your first broadcast tests it. The room then shows if YouTube took the stream.",
+    "errors": [
+      {
+        "match": "address",
+        "say": "The key or the server address is not written right. Copy it again at the service. Remove spaces and line ends."
+      },
+      {
+        "match": "did not take the stream",
+        "say": "YouTube did not take the stream. On the Stream tab of YouTube Studio, press Reset at the stream key. Save the new key here and start the broadcast again."
+      }
+    ]
+  },
+  "done": [
+    "You can send a live room to your YouTube channel.",
+    "In a room, join the call and press \"Broadcast this room\". Then choose this place."
+  ],
+  "done_links": [
+    {
+      "text": "Guide: send your room to a live service",
+      "href": "/flows/first-broadcast"
+    },
+    {
+      "text": "Open my room",
+      "href": "/civic/rooms/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The key belongs to the organization. Keep the use \"Stream live\" on. The people who may use the accounts of the organization can then choose this place in a room."
+  }
+}

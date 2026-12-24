@@ -412,7 +412,10 @@ class ServiceScopes
             $renewed = DB::table('credential_uses')->where('credential_id', $token->id)->where('use', 'renew')->where('outcome', 'ok')
                 ->orderByDesc('created_at')->limit(1)->value('created_at');
 
-            return ['renews' => true, 'ends_at' => $token->expires_at, 'renewed_at' => $renewed ?? $token->updated_at, 'grant_ends_at' => $grant['expires_at'] ?? null];
+            // A token with no end of its own carries an end time far away. It does not renew, and it ends when the provider refuses it.
+            $noEnd = $token->expires_at !== null && now()->addSeconds(intdiv(OAuthAccounts::NO_END_SECONDS, 2))->lessThan($token->expires_at);
+
+            return ['renews' => ! $noEnd, 'ends_at' => $noEnd ? null : $token->expires_at, 'renewed_at' => $renewed ?? $token->updated_at, 'grant_ends_at' => $grant['expires_at'] ?? null];
         }
 
         return ['renews' => false, 'ends_at' => $cred->expires_at ?? null, 'renewed_at' => $cred->updated_at ?? null, 'grant_ends_at' => $grant['expires_at'] ?? null];

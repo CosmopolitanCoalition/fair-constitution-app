@@ -81,7 +81,7 @@ function add(row, p) {
                     <li v-for="(p, i) in setup.problems" :key="i" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ p.name }}</span><span class="frame-row-s">{{ p.message }}</span></span></li>
                 </ul>
             </template>
-            <p v-if="!setup.providers.length" class="muted">{{ t('c_orgspace.mem_price_no_provider') }} <a href="/connections/payments">{{ t('c_orgspace.mem_price_connect') }}</a></p>
+            <p v-if="!setup.providers.length" class="muted">{{ t('c_orgspace.mem_price_no_provider') }} <a :href="`/connections/payments?owner_type=organization&owner_id=${organizationId}`">{{ t('c_orgspace.mem_price_connect') }}</a></p>
             <p v-else-if="!rows.length" class="muted">{{ t('c_orgspace.mem_levels_none') }}</p>
             <template v-else>
                 <p class="muted">{{ t('c_orgspace.mem_price_hint') }}</p>

@@ -112,9 +112,13 @@ class ChannelSend
                 $ok = $client->asJson()->post('/sendMessage', ['chat_id' => $to, 'text' => $a['text']])->successful();
             } else {
                 $number = (string) preg_replace('/[^0-9]/', '', (string) ($cfg['config']['phone_number_id'] ?? ''));
-                $ok = $number !== '' && $client->asJson()->post('/'.$number.'/messages', [
+                $r = $number === '' ? null : $client->asJson()->post('/'.$number.'/messages', [
                     'messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'text', 'text' => ['body' => $a['text']],
-                ])->successful();
+                ]);
+                $ok = $r !== null && $r->successful();
+                if ($r !== null && ! $ok && ($why = self::whatsAppReason($r->json('error.code'))) !== null) {
+                    return ['text' => $why, 'data' => []];
+                }
             }
         } catch (\Throwable) {
             // The address of a Telegram call holds the key of the bot, so the fault is never passed on or logged.
@@ -123,6 +127,22 @@ class ChannelSend
 
         return $ok ? ['text' => $a['channel'] === 'telegram' ? __('Sent on Telegram.') : __('Sent on WhatsApp.'), 'data' => ['sent' => true, 'channel' => $a['channel']]]
             : ['text' => __('The messaging service refused the message. Nothing was sent.'), 'data' => []];
+    }
+
+    /**
+     * The reason of a WhatsApp refusal in plain words, or null when the code is not known. The codes come from
+     * Meta's public list: developers.facebook.com/documentation/business-messaging/whatsapp/support/error-codes
+     */
+    private static function whatsAppReason(mixed $code): ?string
+    {
+        return match (is_numeric($code) ? (int) $code : null) {
+            131047 => __('Nothing was sent. The person did not write to your WhatsApp number in the last 24 hours. Meta takes a free text only in that time.'),
+            131030 => __('Nothing was sent. You use the test number of Meta. Add the receiver under To on the API Setup page of your app at Meta.'),
+            133010 => __('Nothing was sent. Your WhatsApp number is not registered at Meta for this use. Open WhatsApp on the page Connected services, choose Try it, then Register my number for sending.'),
+            0, 190 => __('Nothing was sent. The access token of WhatsApp ended. Make a new token at Meta and save it under Connected services.'),
+            10, 200, 131005 => __('Nothing was sent. The access token of WhatsApp lacks a permission. Make a new token at Meta with the WhatsApp permissions.'),
+            default => null,
+        };
     }
 
     private function connected(string $userId, string $channel): bool

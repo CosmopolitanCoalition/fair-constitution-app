@@ -1,0 +1,151 @@
+{
+  "service": "x",
+  "need": [
+    "An X account.",
+    "Credits on the X developer account. X charges for each call and has no free plan."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the Developer Console of X. Sign in with the X account that will post.",
+      "link": "https://console.x.com",
+      "link_label": "Open the Developer Console",
+      "copy": null
+    },
+    {
+      "text": "Buy credits in the Developer Console. Without credits, X can refuse the calls. The price page shows what one post costs.",
+      "link": "https://docs.x.com/x-api/getting-started/pricing",
+      "link_label": "See the prices of X",
+      "copy": null
+    },
+    {
+      "text": "Press \"Create App\". Enter a name, a description and the use.",
+      "link": "https://console.x.com",
+      "link_label": "Open the Developer Console",
+      "copy": null
+    },
+    {
+      "text": "Open the app and its settings. Find \"User authentication settings\" and press \"Set up\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In \"App permissions\", choose \"Read and write\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "As the type of app, choose \"Web App, Automated App or Bot\". This type gets a Client Secret.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Copy this return address. Paste it in \"Callback URI / Redirect URL\". It must be exactly the same.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "In \"Website URL\", type the web address of this box. It is the start of the return address, up to the part /connections.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Save. X shows the Client ID and the Client Secret. Leave that tab open. X shows the secret only once.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "X shows it after you save \"User authentication settings\". Later it is in \"Keys and Tokens\" of the app. Do not take the API Key or the Bearer Token.",
+      "link": "https://console.x.com"
+    },
+    "secret": {
+      "label": "Client Secret",
+      "where": "X shows it under the Client ID. Do not leave it empty. If you lost it, make a new one in \"Keys and Tokens\" of the app.",
+      "link": "https://console.x.com"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "X answered. The account is connected.",
+    "errors": [
+      {
+        "match": "did not match this request",
+        "say": "The sign-in took more than 10 minutes, or another tab was used. Press the sign-in button again."
+      },
+      {
+        "match": "access_denied",
+        "say": "The access was not allowed at X. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "denied the request",
+        "say": "The access was not allowed at X. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "cancelled",
+        "say": "The access was not allowed at X. Press the sign-in button again and allow it."
+      },
+      {
+        "match": "redirect_uri",
+        "say": "The return address at X is not the same as the one of this box. Copy it again and paste it in \"Callback URI / Redirect URL\"."
+      },
+      {
+        "match": "invalid_client",
+        "say": "X does not know the Client ID or the Client Secret. Copy both again from \"Keys and Tokens\"."
+      },
+      {
+        "match": "authorization header",
+        "say": "X does not know the Client ID or the Client Secret. Copy both again from \"Keys and Tokens\"."
+      },
+      {
+        "match": "refused the request",
+        "say": "X does not know the Client ID or the Client Secret. Copy both again from \"Keys and Tokens\"."
+      },
+      {
+        "match": "ended the connection",
+        "say": "The box is not signed in now. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "401",
+        "say": "X ended the sign-in. Press the sign-in button and allow the access again."
+      },
+      {
+        "match": "402",
+        "say": "The X developer account has no credits. Buy credits in the Developer Console."
+      },
+      {
+        "match": "403",
+        "say": "The X app has no access. Set \"App permissions\" to \"Read and write\". Then sign in again."
+      },
+      {
+        "match": "429",
+        "say": "X received too many calls. Wait some minutes and test again."
+      },
+      {
+        "match": "did not answer",
+        "say": "X did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "The box can read your X account.",
+    "You can publish posts with pictures and videos on X."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Sign in at X with the account of the organization, not with your own."
+  }
+}

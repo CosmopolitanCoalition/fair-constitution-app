@@ -2,8 +2,8 @@
   "id": "tiktok",
   "name": "TikTok",
   "group": "social",
-  "does": "Your TikTok account: profile and video publishing.",
-  "docs": "https://developers.tiktok.com/doc/oauth-user-access-token-management",
+  "does": "Your TikTok account: reads your profile and uploads videos you approve. For TikTok LIVE, use \"Stream target (RTMP)\".",
+  "docs": "https://developers.tiktok.com/doc/getting-started-create-an-app/",
   "secret": "Client secret of your TikTok app",
   "fields": [
     {

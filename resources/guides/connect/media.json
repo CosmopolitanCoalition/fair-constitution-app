@@ -1,0 +1,61 @@
+{
+  "service": "media",
+  "need": [
+    "You have music or video files in one folder.",
+    "The person who looks after this box shares that folder with the app. The app sees only folders that are shared with it."
+  ],
+  "provider_steps": [
+    {
+      "text": "Put your music and video in one folder on this box. Folders inside it are fine.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Share the folder with the app. The person who looks after the box does this. In the file .env of the box, set this name to the path of your folder. Then start the app again.",
+      "link": null,
+      "link_label": null,
+      "copy": "MEDIA_SOURCE_DIR"
+    },
+    {
+      "text": "The app sees the shared folder at this path. Copy it. You paste it in the next step.",
+      "link": null,
+      "link_label": null,
+      "copy": "/media-source"
+    }
+  ],
+  "fields": {
+    "root_path": {
+      "label": "Folder, as the app sees it",
+      "where": "The shared folder is /media-source. To use one folder inside it, add its name, for example /media-source/music.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The app can read the folder. If the page Media shows no files, the folder is empty or it is not shared with the app yet.",
+    "errors": [
+      {
+        "match": "not readable",
+        "say": "The app cannot read that folder. Use the path as the app sees it, for example /media-source. If that fails too, the folder is not shared with the app yet."
+      }
+    ]
+  },
+  "done": [
+    "Browse and play your files on your screens and speakers."
+  ],
+  "done_links": [
+    {
+      "text": "Open your media",
+      "href": "/workspace/media"
+    },
+    {
+      "text": "Add details and posters",
+      "href": "/connections/services/tmdb/setup"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

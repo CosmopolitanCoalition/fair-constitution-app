@@ -1,0 +1,78 @@
+{
+  "service": "sonos",
+  "need": [
+    "You have a Sonos speaker. It needs no account here and no key.",
+    "This box must be on the same home network as the device."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the Sonos app on your phone. Open Settings, then General Settings, then About Your System.",
+      "link": "https://support.sonos.com/en-us/article/check-sonos-system-information",
+      "link_label": "Open the Sonos guide",
+      "copy": null
+    },
+    {
+      "text": "Find your speaker in the list. Copy its IP Address.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the app or on the web page of your router, give the device a fixed address. Many routers call this DHCP reservation. Then the address does not change. You can also do this later.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "IP Address",
+      "where": "In the Sonos app open Settings, General Settings, About Your System. Type the numbers only, for example 192.168.1.50.",
+      "link": "https://support.sonos.com/en-us/article/check-sonos-system-information"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The speaker answers.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Type the numbers only, for example 192.168.1.50. Do not type http://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The device did not answer. Make sure that it is on. Check the address. Make sure that this box is on the same network."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Play, pause and skip on the speaker, and set its volume. You can do it by voice.",
+    "To press a button by hand, open this connection and press Try it."
+  ],
+  "done_links": [
+    {
+      "text": "Open your devices",
+      "href": "/workspace/devices"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=sonos"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

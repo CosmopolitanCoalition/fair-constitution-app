@@ -15,11 +15,11 @@ Open Cloudflare Tunnel: https://one.dash.cloudflare.com/
 ## Steps
 
 1. Sign in at Cloudflare. If your domain is not there yet, add it and follow the steps of Cloudflare to change its name servers.
-2. Open Zero Trust, then Networks, then Tunnels.
-3. Choose Create a tunnel, then the type Cloudflared. Give the tunnel a name you will know.
+2. Open Networking, then Tunnels (older menu: Zero Trust, Networks, Tunnels).
+3. Press Create a tunnel. Give the tunnel a name you will know. If the page asks for a type, choose Cloudflared.
 4. The page shows an install command. Do not run it. Copy the command. The long text at its end is the token.
-5. Add a public hostname to the tunnel. This is the name people use for this box, for example home.example.org.
-6. As the service of that hostname, choose the type HTTP and paste the service address that this box shows. Then save.
+5. Open the tunnel, then the tab Routes. Press Add route and choose Published application (older name: public hostname). Type the name people use for this box, for example home.example.org.
+6. In Service URL paste the service address that this box shows. Then press Add route.
 7. Go back to the guide on this box and paste the token. The box starts the tunnel by itself.
 
 The company can change the names on its pages. Look for the closest name.

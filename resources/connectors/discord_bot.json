@@ -3,9 +3,15 @@
   "name": "Discord bot",
   "group": "messaging",
   "does": "A Discord bot of yours: post messages to a channel.",
-  "docs": "https://discord.com/developers/docs/reference#authentication",
+  "docs": "https://docs.discord.com/developers/quick-start/getting-started",
   "secret": "Bot token",
-  "fields": [],
+  "fields": [
+    {
+      "key": "channel_id",
+      "label": "Channel ID the bot posts to (a post can also name one)",
+      "required": false
+    }
+  ],
   "api": "https://discord.com/api/v10",
   "ping": "/users/@me",
   "auth": {
@@ -14,6 +20,39 @@
     "prefix": "Bot "
   },
   "actions": [
+    {
+      "id": "guilds",
+      "name": "Servers the bot is in",
+      "method": "GET",
+      "path": "/users/@me/guilds",
+      "params": []
+    },
+    {
+      "id": "channels",
+      "name": "Channels of a server",
+      "method": "GET",
+      "path": "/guilds/{server_id}/channels",
+      "params": [
+        {
+          "key": "server_id",
+          "label": "Server ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "name": "Roles of a server",
+      "method": "GET",
+      "path": "/guilds/{server_id}/roles",
+      "params": [
+        {
+          "key": "server_id",
+          "label": "Server ID",
+          "required": true
+        }
+      ]
+    },
     {
       "id": "send",
       "name": "Send a message to a channel",

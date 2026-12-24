@@ -190,7 +190,8 @@ class SpokenFlows
         }
         if ($intent['kind'] === 'resume') {
             $rows = DB::table(FlowRuns::TABLE)->where('holder', $holder->key)->whereNull('finished_at')->whereNotNull('at')
-                ->orderByDesc('updated_at')->limit(10)->get();
+                // The time is kept in seconds. Of two runs moved in the same second, the real one comes before the practice.
+                ->orderByDesc('updated_at')->orderByRaw("case when mode = 'real' then 0 else 1 end")->limit(10)->get();
             foreach ($rows as $row) {
                 $def = $this->flows->get((string) $row->flow_id);
                 if ($def !== null && SpokenIntents::spoken($def)) {

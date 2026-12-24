@@ -225,6 +225,12 @@ final class ServerText
         return array_values(array_unique(array_filter($out, fn ($t) => is_string($t) && preg_match('/^[^a-z]*[A-Z]|\s/', $t))));
     }
 
+    /** Lane guide-core: every text of the guides that connect a service (resources/guides/connect). @return list<string> */
+    public static function guideTexts(string $root): array
+    {
+        return \App\Services\Integrations\ConnectGuides::texts($root);
+    }
+
     /** Every text that __() or trans_choice() names in the code. @return list<string> */
     public function named(string $code): array
     {

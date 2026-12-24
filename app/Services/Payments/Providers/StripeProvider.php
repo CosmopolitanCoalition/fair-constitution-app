@@ -89,6 +89,19 @@ final class StripeProvider implements PaymentProvider
         return ['key' => $key !== '' ? $key : null, 'signing' => $signing !== '' ? $signing : null, 'mode' => $mode, 'settings' => []];
     }
 
+    /** The right a pay button needs is the right to checkout sessions, so the check reads one of them. */
+    public function check(array $account, string $key): array
+    {
+        try {
+            $r = Http::timeout(15)->acceptJson()->withToken($key)->get(self::API.self::CHECKOUT_PATH, ['limit' => 1]);
+        } catch (\Throwable) {
+            return ['ok' => false, 'message' => __('Stripe did not answer. Try again later.')];
+        }
+
+        return $r->successful() ? ['ok' => true, 'message' => __('Stripe accepted the key.')]
+            : ['ok' => false, 'message' => __('Stripe refused the key. The answer of Stripe is :status.', ['status' => $r->status()])];
+    }
+
     public function checkout(array $account, string $key, array $button, int $amountMinor, string $returnUrl): array
     {
         $recurring = in_array($button['interval'], ['month', 'year'], true);

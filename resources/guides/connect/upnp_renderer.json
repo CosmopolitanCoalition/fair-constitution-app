@@ -1,0 +1,122 @@
+{
+  "service": "upnp_renderer",
+  "need": [
+    "Look first if your device has its own guide here, for example Sonos, LG, Roku, Denon or Yamaha. This guide is the hardest one.",
+    "You have a speaker, receiver or TV that plays by UPnP or DLNA.",
+    "You need a network tool that lists UPnP devices and shows the address of the description file. If you have none, use Home Assistant in place of this guide. It finds many of these devices by itself.",
+    "This box must be on the same home network as the device."
+  ],
+  "provider_steps": [
+    {
+      "text": "Do you have no such tool? Stop here. Add the device in Home Assistant. Then connect Home Assistant to Statecraft.",
+      "link": "https://www.home-assistant.io/integrations/dlna_dmr/",
+      "link_label": "Read how Home Assistant finds the device",
+      "copy": null
+    },
+    {
+      "text": "If you have the tool, start it. Find the device. Copy the address of its description file. It looks like http://192.168.1.50:49152/description.xml.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open that address in your browser. You see a page of text.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Search the page for this word. Copy the text of controlURL in the same service block. It is the first control path.",
+      "link": null,
+      "link_label": null,
+      "copy": "AVTransport"
+    },
+    {
+      "text": "Search the page for this word. Copy the text of controlURL in the same service block. It is the second control path.",
+      "link": null,
+      "link_label": null,
+      "copy": "RenderingControl"
+    },
+    {
+      "text": "In the app or on the web page of your router, give the device a fixed address. Many routers call this DHCP reservation. Then the address does not change. You can also do this later.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "Address of the device",
+      "where": "It is the numbers after http:// in the address of the description file. For example 192.168.1.50.",
+      "link": null
+    },
+    "port": {
+      "label": "Port",
+      "where": "It is the number after the colon in the address of the description file. For example 49152.",
+      "link": null
+    },
+    "description": {
+      "label": "Path of the description file",
+      "where": "It is the text after the port in that address, without the first slash. For example description.xml.",
+      "link": null
+    },
+    "av_path": {
+      "label": "controlURL of AVTransport",
+      "where": "It is in the description file, in the service block with the word AVTransport.",
+      "link": null
+    },
+    "rc_path": {
+      "label": "controlURL of RenderingControl",
+      "where": "It is in the description file, in the service block with the word RenderingControl.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The description file opens. This proves the address only. Test the control paths with Try it, then Read the volume.",
+    "errors": [
+      {
+        "match": "did not answer",
+        "say": "The device did not answer. Check the address and the port. Some devices change the port when they start again. Then read the description file again."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Type the numbers only, for example 192.168.1.50. Do not type http://."
+      },
+      {
+        "match": "404",
+        "say": "The device answers, but it does not know the path of the description file. Copy that path again, without the first slash."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Play, pause and set the volume on the device.",
+    "To press a button by hand, open this connection and press Try it."
+  ],
+  "done_links": [
+    {
+      "text": "Open your devices",
+      "href": "/workspace/devices"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=upnp_renderer"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

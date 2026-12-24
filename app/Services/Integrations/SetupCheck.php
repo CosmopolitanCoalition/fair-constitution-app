@@ -37,16 +37,18 @@ final class SetupCheck
 
     public function __construct(private readonly Integrations $integrations) {}
 
-    /** @return array{ok: bool, reason: string, message: string} */
+    /** @return array{ok: bool, reason: string, message: string, said?: ?string, fix?: ?string} */
     public function service(string $userId, string $key): array
     {
         $r = $this->integrations->ping($userId, $key);
-        if ($r['ok'] && (Integrations::provider($key)['reach'] ?? '') === 'stream') {
-            // Work row W-0543: the key is saved and nothing more is known. The page must not say that it works.
+        if ($r['ok'] && ! empty($r['untested'])) {
+            // Work row W-0543 (a stream key), the analytics ID and a service that only the browser reaches: the value is saved and nothing more is known. The page must not say that it works.
             return ['ok' => true, 'reason' => 'no_test', 'message' => $r['message']];
         }
 
-        return ['ok' => $r['ok'], 'reason' => self::classify($r['ok'], $r['message']), 'message' => $r['message']];
+        // Lane guide-core: a refusal carries the words of the service and the fix the guide of the service names.
+        return ['ok' => $r['ok'], 'reason' => self::classify($r['ok'], $r['message']), 'message' => $r['message']]
+            + ($r['ok'] ? [] : ['said' => $r['said'] ?? null, 'fix' => ConnectGuides::fix(ConnectGuides::find($key), $r['said'] ?? $r['message'], $r['status'] ?? null)]);
     }
 
     /** The answers that name the code of the service, and the other answers of a ping with their reason. */

@@ -152,6 +152,8 @@ class VoiceCommands
             'routines' => fn () => app(SpokenRoutines::class)->handle($uid, $t, $this->tz),
             'texts' => fn () => app(SpokenTexts::class)->handle($uid, $t),
             'screen_words' => fn () => $this->screenWords($uid, $t),
+            // Lane guide-core: "connect my Facebook page", "set up Twilio": the guide of that service opens on the screen.
+            'connect' => fn () => $this->connect($uid, $raw),
             'navigate' => fn () => $this->navigate($uid, $t),
             // Lane V1 (W-0973): the controls of the page in front by their names ("press save", "go to the members tab",
             // "set name to Ann"). Only a name the page reported acts; other words go on.
@@ -194,6 +196,17 @@ class VoiceCommands
         }
 
         return null;
+    }
+
+    private function connect(string $uid, string $raw): ?string
+    {
+        $service = \App\Services\Integrations\ConnectGuides::asked($raw);
+        if ($service === null) {
+            return null;
+        }
+        $this->screen($uid, 'nav', \App\Services\Integrations\ConnectGuides::href($service));
+
+        return \App\Services\Integrations\ConnectGuides::openLine($service);
     }
 
     private function navigate(string $uid, string $t): ?string

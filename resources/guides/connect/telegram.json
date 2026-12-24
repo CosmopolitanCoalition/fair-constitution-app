@@ -1,0 +1,79 @@
+{
+  "service": "telegram",
+  "need": [
+    "A Telegram account.",
+    "For posts to a channel: the right to add an administrator to that channel."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open BotFather in Telegram and press Start. BotFather is the bot of Telegram that makes bots. Look for the mark of a verified account.",
+      "link": "https://t.me/botfather",
+      "link_label": "Open BotFather",
+      "copy": null
+    },
+    {
+      "text": "Send this command to BotFather.",
+      "link": "https://t.me/botfather",
+      "link_label": "Open BotFather",
+      "copy": "/newbot"
+    },
+    {
+      "text": "Send a name for the bot. Then send a user name for it. The user name must end in \"bot\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "BotFather answers with the token of the bot. Copy all of it.",
+      "link": "https://core.telegram.org/bots/features",
+      "link_label": "Read the help of Telegram",
+      "copy": null
+    },
+    {
+      "text": "Open your channel in Telegram and press its name at the top. Press the edit button, then \"Administrators\", then \"Add Admin\". Search the user name of the bot, add it and let it post messages.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "secret": {
+      "label": "Bot token",
+      "where": "In the message of BotFather. It is a number, a colon and a long text. Send /token to BotFather to get a new one.",
+      "link": "https://t.me/botfather"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Telegram answered. The bot is connected.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "Telegram refused the bot token. Copy all of the token from BotFather and paste it again."
+      },
+      {
+        "match": "404",
+        "say": "Telegram does not know this bot token. Copy all of the token from BotFather and paste it again."
+      },
+      {
+        "match": "did not answer",
+        "say": "Telegram did not answer. Wait a minute and press the test button again."
+      }
+    ]
+  },
+  "done": [
+    "Your bot can send posts and files to a Telegram channel.",
+    "In each post, type the public name of the channel, for example @yourchannel. The channel shows it when you press its name.",
+    "The bot must be an administrator of that channel."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Make a bot for the organization. Add it as an administrator of the channel of the organization."
+  }
+}

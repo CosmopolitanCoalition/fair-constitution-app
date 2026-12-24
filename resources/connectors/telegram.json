@@ -20,6 +20,13 @@
       "params": []
     },
     {
+      "id": "updates",
+      "name": "Messages to the bot",
+      "method": "GET",
+      "path": "/getUpdates",
+      "params": []
+    },
+    {
       "id": "send",
       "name": "Send a message",
       "method": "POST",
@@ -27,7 +34,7 @@
       "params": [
         {
           "key": "chat_id",
-          "label": "Chat ID",
+          "label": "Chat ID (for a public channel, type its name, for example @yourchannel)",
           "required": true
         },
         {

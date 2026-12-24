@@ -1,0 +1,95 @@
+{
+  "service": "http_basic",
+  "need": [
+    "You know the address of the service. Its own documentation names it.",
+    "You have a user name and a password at the service. Use an account that can only read."
+  ],
+  "provider_steps": [
+    {
+      "text": "Make an account at your service that may do only what this box needs.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Find a path of the service that needs the sign-in. The test calls it. A public path passes even with a wrong password.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of the service",
+      "where": "The documentation of your service names it. Start it with http:// or https://.",
+      "link": null
+    },
+    "username": {
+      "label": "User name",
+      "where": "It is the name you sign in with at the service.",
+      "link": null
+    },
+    "check_path": {
+      "label": "Path to call for the test",
+      "where": "The documentation of the service names its paths. For example /health. Choose a path that needs the sign-in.",
+      "link": null
+    },
+    "secret": {
+      "label": "Password",
+      "where": "It is the password of the account at the service.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The service answers. If the test path needs a sign-in, your sign-in works too.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http:// or https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The service did not answer. Check the address and the port. Make sure that this box can reach it."
+      },
+      {
+        "match": "401",
+        "say": "The service refused the user name or the password. Type both again. Then save and test."
+      },
+      {
+        "match": "403",
+        "say": "The service refused the user name or the password. Type both again. Then save and test."
+      },
+      {
+        "match": "404",
+        "say": "The service answers, but it does not know the test path. Correct the path to call for the test."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "The box can read the service with your account.",
+    "To read a path, open this connection and press Try it. Then press Read a path."
+  ],
+  "done_links": [
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=http_basic"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection now. A person connects it."
+  }
+}

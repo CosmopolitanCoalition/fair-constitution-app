@@ -1,0 +1,146 @@
+{
+  "service": "model",
+  "need": [
+    "An account at a model provider, with a way to pay. This guide uses Claude. OpenAI works the same way.",
+    "The name of the model you want to use."
+  ],
+  "provider_steps": [
+    {
+      "text": "Do you use OpenAI in place of Claude? Choose a model name on this page. Then do the next step and skip the others.",
+      "link": "https://developers.openai.com/api/docs/models",
+      "link_label": "Open the OpenAI list of models",
+      "copy": null
+    },
+    {
+      "text": "For OpenAI only: copy this address and write it down. It is the Endpoint. Then create a key on the OpenAI page. Leave its window open until you have saved the key in this guide.",
+      "link": "https://platform.openai.com/api-keys",
+      "link_label": "Open the OpenAI API keys page",
+      "copy": "https://api.openai.com/v1"
+    },
+    {
+      "text": "Sign in to the Claude Console. Add a way to pay if you have none.",
+      "link": "https://platform.claude.com/",
+      "link_label": "Open the Claude Console",
+      "copy": null
+    },
+    {
+      "text": "Choose a model. Write down the name in the row Claude API ID, for example claude-opus-5-6.",
+      "link": "https://platform.claude.com/docs/en/models/overview",
+      "link_label": "Open the list of Claude models",
+      "copy": null
+    },
+    {
+      "text": "Copy this address and write it down. It is the Endpoint for Claude in the next step.",
+      "link": null,
+      "link_label": null,
+      "copy": "https://api.anthropic.com/v1"
+    },
+    {
+      "text": "Open the API keys page. Press Create key. If the window first offers other ways to connect, press Somewhere else.",
+      "link": "https://platform.claude.com/keys/api-keys",
+      "link_label": "Open the API keys page",
+      "copy": null
+    },
+    {
+      "text": "Type a name, for example Statecraft. At Expires, choose how long the key lasts. At Linked account, choose your name. It has the mark (you).",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "At Scope, choose one workspace. Do not choose Organization. This box cannot use a key for the whole organization.",
+      "link": "https://platform.claude.com/docs/en/get-api-key",
+      "link_label": "Open the Claude guide for keys",
+      "copy": null
+    },
+    {
+      "text": "Make the key and copy it now. The Console shows the full key one time. Leave its window open until you have saved the key in this guide.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "endpoint": {
+      "label": "Endpoint",
+      "where": "For Claude, type https://api.anthropic.com/v1. For OpenAI, type https://api.openai.com/v1.",
+      "link": null
+    },
+    "model": {
+      "label": "Model name",
+      "where": "Write the name exactly as the provider does. For Claude, it stands in the row Claude API ID. For example claude-opus-5-6.",
+      "link": "https://platform.claude.com/docs/en/models/overview"
+    },
+    "vision": {
+      "label": "Can this model see pictures? Type yes or no",
+      "where": "Type yes for a Claude model. For a different model, look in the documentation of the provider. Type no when you are not sure.",
+      "link": "https://platform.claude.com/docs/en/models/overview"
+    },
+    "context": {
+      "label": "Context size of this model in tokens",
+      "where": "You can leave this empty. The documentation of the provider gives the number for each model.",
+      "link": "https://platform.claude.com/docs/en/models/overview"
+    },
+    "secret": {
+      "label": "API key",
+      "where": "The API keys page shows the full key one time, when you create it.",
+      "link": "https://platform.claude.com/keys/api-keys"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The provider answered and accepted the key. This test does not check the model name or your credit. Ask the assistant one open question to check them.",
+    "errors": [
+      {
+        "match": "anthropic-workspace-id",
+        "say": "The key is for the whole organization. Create a new key. At Scope, choose one workspace."
+      },
+      {
+        "match": "400",
+        "say": "The provider did not accept the request. A Claude key with the scope Organization does this. Create a new key for one workspace. A spend limit can also cause it."
+      },
+      {
+        "match": "401",
+        "say": "The provider did not accept the key. The key is wrong or has ended. Create a new key and paste it."
+      },
+      {
+        "match": "402",
+        "say": "The provider has a problem with your payment. Check your payment details in the console of the provider."
+      },
+      {
+        "match": "403",
+        "say": "The key has no access. Check the workspace and the permissions of the key."
+      },
+      {
+        "match": "404",
+        "say": "The provider does not know this address. The Endpoint must end with /v1."
+      },
+      {
+        "match": "429",
+        "say": "The account is at its limit or has no credit. Look at the console of the provider."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The provider did not answer. Check the Endpoint and the internet connection of this box."
+      }
+    ]
+  },
+  "done": [
+    "The assistant answers open questions with this model.",
+    "If it does not answer, check the model name and the credit at the provider."
+  ],
+  "done_links": [
+    {
+      "text": "Choose which model answers first",
+      "href": "/assistant-keys"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization can own the key. Open Keys and vault and choose Model API key as the kind of credential. Choose the organization at Owner. Then open Connected services and open Assistant model. Press Use one that is already in your vault and choose that key."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "service": "kodi",
+  "need": [
+    "Kodi runs on a device in your home.",
+    "This box must be on the same home network as the device."
+  ],
+  "provider_steps": [
+    {
+      "text": "In Kodi open Settings, then Services, then Control. Turn on Allow remote control via HTTP.",
+      "link": "https://kodi.wiki/view/Web_interface",
+      "link_label": "Open the Kodi guide",
+      "copy": null
+    },
+    {
+      "text": "On the same page set a port, a user name and a password. Write them down.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the app or on the web page of your router, give the device a fixed address. Many routers call this DHCP reservation. Then the address does not change. You can also do this later.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "host": {
+      "label": "IP address of the Kodi device",
+      "where": "Open the app or the web page of your router. The label on the router often names it. Look for the list of connected devices. It shows the address of each device. Type the numbers only, for example 192.168.1.50.",
+      "link": null
+    },
+    "port": {
+      "label": "Port",
+      "where": "It is on the Control page in Kodi. Leave this empty for 8080.",
+      "link": "https://kodi.wiki/view/Web_interface"
+    },
+    "username": {
+      "label": "Username",
+      "where": "It is on the Control page in Kodi. Leave this empty when Kodi has none.",
+      "link": "https://kodi.wiki/view/Web_interface"
+    },
+    "secret": {
+      "label": "Password",
+      "where": "You set it on the Control page in Kodi. Leave this empty when Kodi has none.",
+      "link": "https://kodi.wiki/view/Web_interface"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Kodi answers.",
+    "errors": [
+      {
+        "match": "did not answer",
+        "say": "Kodi did not answer. Check that Kodi runs and that Allow remote control via HTTP is on. Check the address and the port."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Type the numbers only, for example 192.168.1.50. Do not type http://."
+      },
+      {
+        "match": "401",
+        "say": "Kodi refused the user name or the password. Read both on the Control page in Kodi. Type them again."
+      },
+      {
+        "match": "403",
+        "say": "Kodi refused the user name or the password. Read both on the Control page in Kodi. Type them again."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Control playback and volume on Kodi. You can do it by voice.",
+    "To press a button by hand, open this connection and press Try it."
+  ],
+  "done_links": [
+    {
+      "text": "Open your devices",
+      "href": "/workspace/devices"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=kodi"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

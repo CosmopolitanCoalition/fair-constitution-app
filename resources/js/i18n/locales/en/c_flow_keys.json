@@ -148,7 +148,7 @@
   "fb_which_facebook": "Facebook",
   "fb_which_facebook_d": "Facebook Live",
   "fb_which_rtmp": "Another service",
-  "fb_which_rtmp_d": "Any service that takes an RTMP stream",
+  "fb_which_rtmp_d": "TikTok LIVE, or any service that gives an address and a stream key",
   "fb_key_h": "Save the stream key",
   "fb_key_lede": "A stream key is a secret. Do not show it to anybody.",
   "fb_key_say": "Save the stream key on its page. It is a secret. It goes to the vault, never into this guide.",

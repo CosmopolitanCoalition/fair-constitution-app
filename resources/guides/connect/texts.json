@@ -1,0 +1,107 @@
+{
+  "service": "texts",
+  "need": [
+    "A paid Twilio account. A trial account cannot send your own words.",
+    "One Twilio number that can send texts and take calls. Twilio charges for the number, the texts and the calls.",
+    "Some countries ask for documents or a registration before you get a number."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in to the Twilio Console.",
+      "link": "https://1console.twilio.com/",
+      "link_label": "Open the Twilio Console",
+      "copy": null
+    },
+    {
+      "text": "If you have no number, open Communications, then Phone numbers & senders. On the tab Phone Numbers, press Buy a phone number.",
+      "link": "https://www.twilio.com/docs/numbers-and-senders/add-numbers-and-senders",
+      "link_label": "Open the Twilio guide for numbers",
+      "copy": null
+    },
+    {
+      "text": "Go back to the home page of the Console. It shows the Account SID and the Auth Token. The Auth Token is hidden until you choose to show it.",
+      "link": "https://1console.twilio.com/",
+      "link_label": "Open the Console home page",
+      "copy": null
+    },
+    {
+      "text": "If your Console has the old form, the page API Keys & Tokens shows both values.",
+      "link": "https://console.twilio.com/us1/account/keys-credentials/api-keys",
+      "link_label": "Open API Keys & Tokens",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "account_sid": {
+      "label": "Account SID",
+      "where": "The home page of the Twilio Console shows it. It starts with AC.",
+      "link": "https://1console.twilio.com/"
+    },
+    "from_number": {
+      "label": "Phone number",
+      "where": "In the Twilio Console, open Communications, then Phone numbers & senders. Type the number with the plus and the country code, with no spaces. For example +15555550100.",
+      "link": "https://1console.twilio.com/"
+    },
+    "secret": {
+      "label": "Auth Token",
+      "where": "The home page of the Twilio Console shows it after you choose to show it.",
+      "link": "https://1console.twilio.com/"
+    }
+  },
+  "choose": [
+    {
+      "field": "from_number",
+      "action": "my_numbers",
+      "id": "incoming_phone_numbers.*.phone_number",
+      "name": "incoming_phone_numbers.*.friendly_name",
+      "prompt": "Which Twilio number do you want to use here?",
+      "fallback_where": "In the Twilio Console, open Communications, then Phone numbers & senders. The tab Phone Numbers lists your numbers.",
+      "fallback_link": "https://1console.twilio.com/"
+    }
+  ],
+  "test": {
+    "ok": "Twilio answered. One step is left. The next screen shows it.",
+    "errors": [
+      {
+        "match": "20003",
+        "say": "Twilio did not accept the Account SID and the Auth Token. Copy both again."
+      },
+      {
+        "match": "401",
+        "say": "Twilio did not accept the Account SID and the Auth Token. Copy both again."
+      },
+      {
+        "match": "404",
+        "say": "Twilio does not know this Account SID. Copy it again. If it is right, press Next and open Phone numbers. There, press Check this number at Twilio. That check is exact."
+      },
+      {
+        "match": "403",
+        "say": "Twilio refused the request. Look at the home page of the Twilio Console for a message about your account."
+      },
+      {
+        "match": "did not answer",
+        "say": "Twilio did not answer. Check that this box has a connection to the internet. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Your Twilio number is saved on this box.",
+    "One step is left. Open Phone numbers and press Send its calls and texts to this box. This replaces the addresses that the number has at Twilio now. The box needs an outside address for it.",
+    "Then press Change at the number and add a device to ring. With no device, calls go to voicemail.",
+    "After that, texts and calls show with your other conversations."
+  ],
+  "done_links": [
+    {
+      "text": "Open Phone numbers",
+      "href": "/outside#twl-title"
+    },
+    {
+      "text": "Give this box an outside address",
+      "href": "/connections/setup/public_access"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization can own the Twilio key. Open Keys and vault and choose Twilio as the kind of credential. Choose the organization at Owner. Then add the number under Phone numbers on the page People outside the mesh."
+  }
+}

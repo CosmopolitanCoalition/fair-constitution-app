@@ -2,8 +2,8 @@
   "id": "discord",
   "name": "Discord account",
   "group": "social",
-  "does": "Your Discord account: who you are and the servers you are in.",
-  "docs": "https://discord.com/developers/docs/topics/oauth2",
+  "does": "Your Discord account: who you are and the servers you are in. It cannot post. For posts use the webhook or the bot.",
+  "docs": "https://docs.discord.com/developers/topics/oauth2",
   "secret": "Client secret of your Discord application",
   "fields": [
     {

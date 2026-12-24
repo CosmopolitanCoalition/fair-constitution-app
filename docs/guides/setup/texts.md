@@ -5,7 +5,7 @@ The app shows this document at `/help/setup/texts`.
 
 The box reads and sends text messages on your own Twilio number. Twilio charges for the number and for each message.
 
-Open Twilio: https://console.twilio.com/
+Open Twilio: https://1console.twilio.com/
 
 ## What you need
 
@@ -16,7 +16,7 @@ Open Twilio: https://console.twilio.com/
 
 1. Sign in to the Twilio Console.
 2. If you have no number yet, open Phone Numbers and buy one that can send texts. In some countries Twilio asks for a registration first.
-3. Open the front page of the Console and find Account Info. It shows the Account SID and the Auth Token.
+3. Open the home page of the Console. It shows the Account SID and the Auth Token.
 4. Copy the Account SID and your number into the setup page of this box. Write the number with the plus sign and the country code.
 5. Copy the Auth Token into the setup page too. It goes to the vault. Then run the check.
 6. Open the page People outside the mesh. Your number stands under Phone numbers. Press Send its calls and texts to this box. The box needs an outside address for this.

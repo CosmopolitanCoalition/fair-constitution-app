@@ -2,7 +2,7 @@
   "id": "musiccast",
   "name": "Yamaha MusicCast",
   "does": "A Yamaha MusicCast receiver or speaker on your network: power, playback and volume. No account and no key.",
-  "docs": "https://www.yamaha.com/ypab/irhome.html",
+  "docs": "https://manual.yamaha.com/av/18/rxa780/en-US/3839558923.html",
   "api": "http://{host}",
   "ping": "/YamahaExtendedControl/v1/system/getDeviceInfo",
   "actions": [

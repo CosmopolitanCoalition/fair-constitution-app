@@ -1,0 +1,88 @@
+{
+  "service": "phone",
+  "need": [
+    "A softphone service that you run on a machine that stays on. Statecraft does not supply this program.",
+    "A SIP domain, for example at Twilio.",
+    "Most people do not need this. A Twilio number gives you calls with no program of your own. Connect Text messages (Twilio) for that."
+  ],
+  "provider_steps": [
+    {
+      "text": "Start your softphone service. Give it a token of your own choice. Write down its address with the port.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the Twilio Console, open Voice, then SIP Domains. Press Create SIP Domain.",
+      "link": "https://1console.twilio.com/",
+      "link_label": "Open the Twilio Console",
+      "copy": null
+    },
+    {
+      "text": "Fill in Friendly Name and the domain name. The full name ends with sip.twilio.com. Choose a credential list or an IP access control list.",
+      "link": "https://www.twilio.com/docs/voice/api/sending-sip",
+      "link_label": "Open the Twilio guide for this step",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of the softphone service",
+      "where": "The network address of the machine that runs the service, with the port. For example http://192.168.1.50:8080. On Windows, open Settings, then Network & internet, then your network. It shows as IPv4 address.",
+      "link": "https://support.microsoft.com/en-us/windows/find-your-ip-address-in-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9"
+    },
+    "sip_domain": {
+      "label": "SIP domain",
+      "where": "The page of the SIP domain at Twilio shows the full name. It ends with sip.twilio.com.",
+      "link": "https://1console.twilio.com/"
+    },
+    "secret": {
+      "label": "Service token",
+      "where": "The token you chose when you started the softphone service.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Your softphone service answered. You can dial from this box.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "The softphone service refused the token. Type the token that you gave the service."
+      },
+      {
+        "match": "403",
+        "say": "The softphone service refused the token. Type the token that you gave the service."
+      },
+      {
+        "match": "404",
+        "say": "The address answers, but it is not the softphone service. Check the port."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http:// or https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "The softphone service did not answer. Check that it runs and that this box can reach its address."
+      }
+    ]
+  },
+  "done": [
+    "You can dial, answer and hang up through your softphone service."
+  ],
+  "done_links": [
+    {
+      "text": "Open Phone",
+      "href": "/workspace/phone"
+    },
+    {
+      "text": "Use a Twilio number in its place",
+      "href": "/outside#twl-title"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "This service is not offered to an organization. Use a Twilio number for the organization."
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "service": "translation",
+  "need": [
+    "You can do without this. With no account, the box uses its own translation.",
+    "A DeepL API plan, free or paid."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in at DeepL. The tab API Keys opens. Create a key if you have none. Look at the end of the key. A key of the free plan ends with :fx.",
+      "link": "https://www.deepl.com/your-account/keys",
+      "link_label": "Open the API Keys tab",
+      "copy": null
+    },
+    {
+      "text": "Does the key end with :fx? Copy this address.",
+      "link": null,
+      "link_label": null,
+      "copy": "https://api-free.deepl.com"
+    },
+    {
+      "text": "Does the key have a different end? Copy this address.",
+      "link": "https://developers.deepl.com/docs/getting-started/auth",
+      "link_label": "Open the DeepL guide for keys",
+      "copy": "https://api.deepl.com"
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address",
+      "where": "For a key that ends with :fx, type https://api-free.deepl.com. For any other key, type https://api.deepl.com.",
+      "link": "https://developers.deepl.com/docs/getting-started/auth"
+    },
+    "secret": {
+      "label": "API key",
+      "where": "The tab API Keys of your DeepL account shows it.",
+      "link": "https://www.deepl.com/your-account/keys"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "DeepL answered and accepted the key. The test translated nothing.",
+    "errors": [
+      {
+        "match": "456",
+        "say": "The quota of your DeepL plan is used up. Wait for the next period, or change the plan at DeepL."
+      },
+      {
+        "match": "403",
+        "say": "DeepL did not accept the key at this address. A key that ends with :fx needs https://api-free.deepl.com. Any other key needs https://api.deepl.com."
+      },
+      {
+        "match": "401",
+        "say": "DeepL did not accept the key. Copy it again from the tab API Keys."
+      },
+      {
+        "match": "404",
+        "say": "DeepL does not know this address. Type only the address, with nothing after .com."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "DeepL did not answer. Check the Address and the internet connection of this box."
+      }
+    ]
+  },
+  "done": [
+    "One step is left. On the page Keys and vault, tick Use my translation account.",
+    "Then the box can translate the captions and the transcript of a public meeting with this account."
+  ],
+  "done_links": [
+    {
+      "text": "Turn on the account",
+      "href": "/connections#cns-transcript-services"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "This service is not offered to an organization. On the page Keys and vault you can offer your account to a community of yours."
+  }
+}

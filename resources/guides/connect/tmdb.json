@@ -1,0 +1,92 @@
+{
+  "service": "tmdb",
+  "need": [
+    "You have a free account at TMDB, or you make one now.",
+    "Use a computer for the key. TMDB says that its form does not fit a phone."
+  ],
+  "provider_steps": [
+    {
+      "text": "Make a free account at TMDB, if you have none.",
+      "link": "https://www.themoviedb.org/signup",
+      "link_label": "Open the TMDB sign-up",
+      "copy": null
+    },
+    {
+      "text": "Open the API page of your account settings.",
+      "link": "https://www.themoviedb.org/settings/api",
+      "link_label": "Open the API page at TMDB",
+      "copy": null
+    },
+    {
+      "text": "If you have no key, ask for one there. Read the terms and accept them yourself.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "On the same page find API Read Access Token. Copy this long text. Do not copy the short API Key.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "language": {
+      "label": "Language of the details",
+      "where": "Leave this empty for English. Type a language mark such as de-DE or fr-FR for another language.",
+      "link": null
+    },
+    "secret": {
+      "label": "API Read Access Token",
+      "where": "It is the long text on the API page of your TMDB account settings. It is not the short API Key.",
+      "link": "https://www.themoviedb.org/settings/api"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "TMDB takes the token.",
+    "errors": [
+      {
+        "match": "did not answer",
+        "say": "TMDB did not answer. Check the internet connection of this box. Then test again."
+      },
+      {
+        "match": "401",
+        "say": "TMDB refused the token. You probably pasted the short API Key. Paste the long API Read Access Token."
+      },
+      {
+        "match": "403",
+        "say": "TMDB refused the token. You probably pasted the short API Key. Paste the long API Read Access Token."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "The media details page fills in posters, plots and people for your films and shows."
+  ],
+  "done_links": [
+    {
+      "text": "Open the media details",
+      "href": "/workspace/media/details"
+    },
+    {
+      "text": "Open your media",
+      "href": "/workspace/media"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection now. A person connects it."
+  }
+}

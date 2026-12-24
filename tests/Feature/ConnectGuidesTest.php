@@ -1,0 +1,501 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Domain\Organizations\StaffTask;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use App\Services\Assistant\VoiceCommands;
+use App\Services\Integrations\ConnectGuides;
+use App\Services\Integrations\Integrations;
+use App\Services\Integrations\SetupRecipes;
+use App\Services\Organizations\OrgAccounts;
+use App\Services\Organizations\OrgKeyServices;
+use App\Support\CredentialVault;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\Request as OutRequest;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/**
+ * Lane guide-core (wave S): one guided setup of an outside service for a person and for an organization.
+ * The guide files are complete, the page gets no key, a person picks a Page by its name, and the faults of
+ * the organization accounts (docs/operations/CONNECTION_WALKTHROUGHS.md, part B) stay repaired.
+ * Runs on the sqlite fixture connection. Only a fake provider answers. Every id and key is made up.
+ */
+class ConnectGuidesTest extends TestCase
+{
+    /** Services with no guide file yet, and the lane that owes the file. A file that comes takes its service off this list. */
+    private const OWED = [
+    ];
+
+    /** Guides of things that are set up on a page of their own (payments, a mailbox), with the values each one takes. A file of one is allowed and checked, and it is not owed here. */
+    private const ELSEWHERE = [
+        'stripe' => ['key', 'signing'], 'paypal' => ['client_id', 'mode', 'key', 'signing'],
+        'mail_imap' => ['host', 'port', 'username', 'secret'], 'mail_smtp' => ['host', 'port', 'username', 'secret'],
+    ];
+
+    private const SECRET = 'made-up-app-secret';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach (['org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
+            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_30_100000_create_org_accounts', '2026_12_12_230000_credential_types'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('status')->default('active');
+            $t->uuid('agent_user_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_memberships', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('user_id');
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_staff_grants', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('grantee_user_id');
+            $t->string('task');
+            $t->string('status')->default('active');
+            $t->uuid('granted_by_user_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        $this->withoutVite();
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        Cache::flush();
+        Http::preventStrayRequests();
+    }
+
+    private function person(string $email): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => ucfirst(strtok($email, '@')), 'email' => $email, 'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    private function organization(User $agent): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $id, 'name' => 'Riverside Choir', 'status' => 'active', 'agent_user_id' => $agent->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $id;
+    }
+
+    private function join(string $org, User $u, ?string $task = null): void
+    {
+        DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'user_id' => $u->id, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        if ($task !== null) {
+            DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'grantee_user_id' => $u->id, 'task' => $task, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    /** A fake Meta: the token address, the swap for the long token, the list of Pages and the account. */
+    private function fakeMeta(array $pages = [['id' => '1001', 'name' => 'River Page'], ['id' => '1002', 'name' => 'Hall Page']]): void
+    {
+        Http::fake(function (OutRequest $r) use ($pages) {
+            $url = $r->url();
+            if (str_contains($url, 'fb_exchange_token')) {
+                return Http::response(['access_token' => 'long-token', 'expires_in' => 5184000]);
+            }
+            if (str_contains($url, '/oauth/access_token')) {
+                return ($r['code'] ?? '') === 'bad-code'
+                    ? Http::response(['error' => ['message' => 'Error validating client secret. '.self::SECRET, 'code' => 1]], 400)
+                    : Http::response(['access_token' => 'short-token', 'expires_in' => 3600]);
+            }
+            if (str_contains($url, '/me/accounts')) {
+                return Http::response(['data' => $pages]);
+            }
+
+            return Http::response(['error' => ['message' => 'Error validating access token: the session has ended.', 'code' => 190]], 401);
+        });
+    }
+
+    private function add(User $officer, string $org, array $more = []): string
+    {
+        return (string) $this->actingAs($officer)->postJson("/organizations/$org/accounts", $more + ['service' => 'facebook', 'name' => 'Main Page', 'config' => ['client_id' => '555'], 'client_secret' => self::SECRET])
+            ->assertCreated()->json('id');
+    }
+
+    private function signIn(string $org, string $id, string $code = 'good-code', string $from = '?from=guide')
+    {
+        $to = (string) $this->get("/organizations/$org/accounts/$id/connect$from")->assertRedirect()->headers->get('Location');
+        parse_str((string) parse_url($to, PHP_URL_QUERY), $q);
+
+        return $this->get('/connections/services/facebook/oauth/callback?code='.$code.'&state='.$q['state'])->assertRedirect();
+    }
+
+    private function sealed(string $id): array
+    {
+        return json_decode((string) CredentialVault::open(DB::table('user_secrets')->find(DB::table('org_accounts')->where('id', $id)->value('credential_id'))), true);
+    }
+
+    // ── The files ─────────────────────────────────────────────────────────────────────────────
+
+    public function test_every_service_has_a_guide_file_or_a_lane_that_owes_it(): void
+    {
+        $all = array_values(array_unique(array_merge(array_keys(SetupRecipes::data()['services']), array_column(OrgAccounts::services(), 'id'))));
+        $files = ConnectGuides::ids();
+        $owed = array_merge([], ...array_values(self::OWED));
+        $this->assertContains('facebook', $files);
+        $this->assertSame([], array_values(array_diff($all, $files, $owed)), 'A service with no guide file. Write resources/guides/connect/<service>.json.');
+        $this->assertSame([], array_values(array_intersect($files, $owed)), 'The file is there. Take the service off the list OWED.');
+        $this->assertSame([], array_values(array_diff($files, $all, array_keys(self::ELSEWHERE))), 'A guide file for a service nobody can add.');
+        $this->assertSame([], array_values(array_diff($owed, $all)), 'OWED names a service nobody can add.');
+    }
+
+    public function test_every_guide_file_is_complete(): void
+    {
+        foreach (glob(ConnectGuides::dir().'/*.json') as $path) {
+            $id = basename($path, '.json');
+            $g = json_decode((string) file_get_contents($path), true);
+            $this->assertIsArray($g, "$id is not valid JSON");
+            $p = Integrations::provider($id);
+            $key = OrgKeyServices::find($id);
+            $fields = array_merge(array_column($p['fields'] ?? [], 'key'), array_column($key['fields'] ?? [], 'key'), ($p['secret'] ?? $key['secret'] ?? null) !== null ? ['secret'] : [], self::ELSEWHERE[$id] ?? []);
+            $this->assertSame([], ConnectGuides::problems($id, $g, array_values(array_unique($fields)), isset($p['oauth'])), "resources/guides/connect/$id.json");
+        }
+    }
+
+    public function test_the_check_of_a_file_names_each_fault(): void
+    {
+        $bad = ['service' => 'other', 'need' => [], 'provider_steps' => [['text' => 'Open it.', 'link' => 'http://plain.example', 'copy' => null]], 'fields' => ['client_id' => ['label' => 'App ID']],
+            'choose' => [['field' => 'page_id', 'action' => 'page_access', 'id' => 'id', 'name' => 'name', 'prompt' => 'Which?', 'fallback_where' => 'There.']], 'done' => ['It works.'], 'organization' => []];
+        $said = implode("\n", ConnectGuides::problems('facebook', $bad, ['client_id', 'page_id', 'secret'], true));
+        foreach (['service must be facebook', 'need needs', 'no https address', 'copies redirect_uri', 'field client_id needs', 'field secret has no name', 'names no list call of the service: page_access', 'test.ok is empty', 'organization.offered'] as $part) {
+            $this->assertStringContainsString($part, $said);
+        }
+    }
+
+    public function test_a_path_reads_the_ids_and_the_names_of_every_common_answer(): void
+    {
+        $two = [['id' => '1', 'name' => 'One'], ['id' => '2', 'name' => 'Two']];
+        foreach (['data.*.id' => 'data.*.name', 'data[].id' => 'data[].name', '$.data[*].id' => '$.data[*].name', 'data.id' => 'data.name'] as $id => $name) {
+            $this->assertSame($two, ConnectGuides::pick(['data' => $two], $id, $name), $id);
+        }
+        $this->assertSame($two, ConnectGuides::pick($two, '*.id', '*.name'));
+        // A name on the thing that holds the id, an id with no name, and an account with no id in it.
+        $meta = ['data' => [['name' => 'Page A', 'instagram_business_account' => ['id' => '9']], ['name' => 'Page B']]];
+        $this->assertSame([['id' => '9', 'name' => 'Page A']], ConnectGuides::pick($meta, 'data.*.instagram_business_account.id', 'data.*.name'));
+        $this->assertSame([['id' => '7', 'name' => '7']], ConnectGuides::pick(['data' => [['id' => 7]]], 'data.*.id', 'data.*.name'));
+        $this->assertSame([], ConnectGuides::pick('text', 'data.*.id', 'data.*.name'));
+        // A code of digits stands alone.
+        $g = ['test' => ['errors' => [['match' => '190', 'say' => 'Sign in again.']]]];
+        $this->assertSame('Sign in again.', ConnectGuides::fix($g, 'Error 190: ended'));
+        $this->assertNull(ConnectGuides::fix($g, 'Error 1190'));
+        $this->assertSame('Sign in again.', ConnectGuides::fix($g, null, 190));
+    }
+
+    // ── The page ──────────────────────────────────────────────────────────────────────────────
+
+    public function test_a_person_gets_the_guide_and_never_the_key(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->putJson('/connections/services/facebook', ['config' => ['client_id' => '555'], 'secret_value' => self::SECRET])->assertNoContent();
+        $r = $this->get('/connections/services/facebook/setup')->assertOk();
+        $this->assertStringNotContainsString(self::SECRET, $r->getContent());
+        $g = $r->viewData('page')['props']['guide'];
+        $this->assertSame(['user', true, true, false], [$g['owner']['type'], $g['file'], $g['saved'], $g['signed_in']]);
+        $this->assertSame([['client_id', 'App ID', '555', false], ['secret', 'App secret', '', true]], array_map(fn ($f) => [$f['key'], $f['label'], $f['value'], $f['kept']], $g['fields']));
+        $copies = array_values(array_filter(array_column($g['provider_steps'], 'copy')));
+        $this->assertContains(url('/connections/services/facebook/oauth/callback'), $copies);
+        $this->assertContains(Integrations::provider('facebook')['oauth']['scopes'], $copies);
+        $this->assertSame(['page_id'], array_column($g['choose'], 'field'));
+        $this->assertTrue($g['choose'][0]['saves']);
+        // A device of the home has its guide file too.
+        $this->assertTrue($this->get('/connections/services/sonos/setup')->assertOk()->viewData('page')['props']['guide']['file']);
+    }
+
+    public function test_an_officer_gets_the_same_guide_for_the_organization_and_others_do_not(): void
+    {
+        $agent = $this->person('agent@example.test');
+        $member = $this->person('member@example.test');
+        $org = $this->organization($agent);
+        $this->join($org, $member, StaffTask::DOCUMENTS);
+        $at = "/connections/services/facebook/setup?owner=organization&id=$org";
+        $g = $this->actingAs($agent)->get($at)->assertOk()->viewData('page')['props']['guide'];
+        $this->assertSame(['organization', $org, 'Riverside Choir'], array_values($g['owner']));
+        $this->assertNull($g['account']);
+        $this->assertSame(['read', 'post', 'upload', 'stream'], array_column($g['uses']['offered'], 'key'));
+
+        $id = $this->add($agent, $org);
+        $r = $this->get("$at&account=$id")->assertOk();
+        $this->assertStringNotContainsString(self::SECRET, $r->getContent());
+        $g = $r->viewData('page')['props']['guide'];
+        $this->assertSame(['id' => $id, 'name' => 'Main Page'], $g['account']);
+        $this->assertSame('555', $g['fields'][0]['value']);
+        $this->assertTrue($g['fields'][1]['kept']);
+
+        // Another service, and a key service, are read the same way.
+        $other = $this->get("/connections/services/microsoft/setup?owner=organization&id=$org")->assertOk()->viewData('page')['props']['guide'];
+        $this->assertTrue($other['file']);
+        $this->assertContains(url('/connections/services/microsoft/oauth/callback'), array_column($other['provider_steps'], 'copy'));
+        $this->assertSame(['base_url', 'secret'], array_column($this->get("/connections/services/mastodon_token/setup?owner=organization&id=$org")->assertOk()->viewData('page')['props']['guide']['fields'], 'key'));
+
+        $this->get("/connections/services/sonos/setup?owner=organization&id=$org")->assertNotFound();
+        $this->get("/connections/services/microsoft/setup?owner=organization&id=$org&account=$id")->assertNotFound();
+        $this->actingAs($member)->get($at)->assertForbidden();
+        $this->actingAs($member)->getJson("/organizations/$org/accounts/$id/choices?choice=0")->assertForbidden();
+    }
+
+    // ── A Page by its name ────────────────────────────────────────────────────────────────────
+
+    public function test_an_officer_picks_a_page_by_its_name_and_changes_it_later(): void
+    {
+        $this->fakeMeta();
+        $agent = $this->person('agent@example.test');
+        $org = $this->organization($agent);
+        $id = $this->add($agent, $org);
+        $list = "/organizations/$org/accounts/$id/choices?choice=0";
+        $this->getJson($list)->assertOk()->assertJsonPath('ok', false);
+
+        $this->signIn($org, $id)->assertRedirect("/connections/services/facebook/setup?owner=organization&id=$org&account=$id");
+        $this->getJson($list)->assertOk()->assertExactJson(['ok' => true, 'items' => [['id' => '1001', 'name' => 'River Page'], ['id' => '1002', 'name' => 'Hall Page']], 'message' => null]);
+        $this->getJson("/organizations/$org/accounts/$id/choices?choice=4")->assertNotFound();
+
+        // B1: a setting changes later, with no new sign-in.
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['page_id' => '1002']])->assertOk()->assertJsonPath('sign_in', false)->assertJsonPath('accounts.0.settings.page_id', '1002')->assertJsonPath('accounts.0.connected', true);
+        $this->assertSame(['client_id' => '555', 'page_id' => '1002'], json_decode((string) DB::table('org_accounts')->where('id', $id)->value('config'), true));
+        $this->assertSame('long-token', $this->sealed($id)['access_token']);
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['client_id' => '']])->assertStatus(422);
+
+        // The list of accounts shows the name of the chosen Page. A typed id has no name, and the old name goes.
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['page_id' => '1001'], 'names' => ['page_id' => 'River Page', 'other' => 'No']])->assertOk()->assertJsonPath('accounts.0.names', ['page_id' => 'River Page'])->assertJsonPath('accounts.0.settings', ['client_id' => '555', 'page_id' => '1001']);
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['client_id' => '555']])->assertOk()->assertJsonPath('accounts.0.names.page_id', 'River Page');
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['page_id' => '1002']])->assertOk()->assertJsonMissingPath('accounts.0.names.page_id');
+
+        // Another app ends the sign-in. The key stays until a new one comes.
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['client_id' => '556']])->assertOk()->assertJsonPath('sign_in', true)->assertJsonPath('accounts.0.connected', false);
+        $this->assertSame(['client_secret' => self::SECRET], $this->sealed($id));
+        $this->patchJson("/organizations/$org/accounts/$id", ['client_secret' => 'made-up-new-secret'])->assertOk();
+        $this->assertSame('made-up-new-secret', $this->sealed($id)['client_secret']);
+    }
+
+    public function test_a_person_picks_a_page_by_its_name(): void
+    {
+        $this->fakeMeta();
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->getJson('/connections/services/facebook/setup/choices?choice=0')->assertStatus(422);
+        $this->putJson('/connections/services/facebook', ['config' => ['client_id' => '555'], 'secret_value' => self::SECRET])->assertNoContent();
+        $this->getJson('/connections/services/facebook/setup/choices?choice=0')->assertOk()->assertJsonPath('ok', false);
+        $to = (string) $this->get('/connections/services/facebook/oauth/start')->assertRedirect()->headers->get('Location');
+        parse_str((string) parse_url($to, PHP_URL_QUERY), $q);
+        $this->get('/connections/services/facebook/oauth/callback?code=good-code&state='.$q['state'])->assertRedirect('/connections/services/facebook/setup');
+        $this->getJson('/connections/services/facebook/setup/choices?choice=0')->assertOk()->assertJsonPath('items.0', ['id' => '1001', 'name' => 'River Page']);
+        $this->getJson('/connections/services/facebook/setup/choices?choice=1')->assertNotFound();
+        $this->getJson('/connections/services/sonos/setup/choices?choice=0')->assertNotFound();
+
+        // The test names the reason of the provider and the fix of the guide.
+        $r = $this->postJson('/connections/services/facebook/setup/check')->assertOk()->assertJsonPath('ok', false);
+        $this->assertStringContainsString('Error validating access token', (string) $r->json('said'));
+        $this->assertStringContainsString('sign in to Facebook again', (string) $r->json('fix'));
+    }
+
+    // ── The faults of the organization accounts ───────────────────────────────────────────────
+
+    public function test_the_sign_in_of_an_organization_keeps_the_long_token_and_names_a_refusal(): void
+    {
+        $this->fakeMeta();
+        $agent = $this->person('agent@example.test');
+        $org = $this->organization($agent);
+        $id = $this->add($agent, $org);
+
+        // B4: the reason of the provider, with the key taken out.
+        $said = (string) $this->signIn($org, $id, 'bad-code')->getSession()->get('status');
+        $this->assertStringContainsString('Error validating client secret', $said);
+        $this->assertStringNotContainsString(self::SECRET, $said);
+        $to = (string) $this->get("/organizations/$org/accounts/$id/connect")->headers->get('Location');
+        parse_str((string) parse_url($to, PHP_URL_QUERY), $q);
+        $no = $this->get('/connections/services/facebook/oauth/callback?error=access_denied&error_description=The+user+denied+the+request&state='.$q['state']);
+        // B3: with no guide the officer comes back to the accounts.
+        $no->assertRedirect("/organizations/$org?section=accounts");
+        $this->assertStringContainsString('The user denied the request', (string) session('status'));
+
+        // B2: the short first token is changed for the long one.
+        $this->signIn($org, $id);
+        // A later sign-in that fails is told as a failure, with the fix, though the older sign-in still works.
+        $this->signIn($org, $id, 'bad-code');
+        $g = $this->get("/connections/services/facebook/setup?owner=organization&id=$org&account=$id")->assertOk()->viewData('page')['props']['guide'];
+        $this->assertSame([true, true], [$g['signed_in'], $g['sign_in_failed']]);
+        $this->assertStringContainsString('App secret', (string) $g['sign_in_fix']);
+        $sealed = $this->sealed($id);
+        $this->assertSame(['long-token', self::SECRET], [$sealed['access_token'], $sealed['client_secret']]);
+        $this->assertGreaterThan(time() + 86400 * 30, $sealed['expires_at']);
+        $r = $this->postJson("/organizations/$org/accounts/$id/check")->assertOk()->assertJsonPath('ok', false);
+        $this->assertStringContainsString('sign in to Facebook again', (string) $r->json('fix'));
+    }
+
+    public function test_an_account_with_a_key_has_a_test_and_a_new_address_needs_the_key_again(): void
+    {
+        Http::fake(fn (OutRequest $r) => match (true) {
+            str_contains($r->url(), 'api.telegram.org/botmade-up-bot/getMe') => Http::response(['ok' => true, 'result' => ['id' => 1]]),
+            str_contains($r->url(), 'social.example.org/api/v1/accounts/verify_credentials') => $r->hasHeader('Authorization', 'Bearer made-up-token')
+                ? Http::response(['id' => '1']) : Http::response(['error' => 'The access token is invalid'], 401),
+            default => Http::response(['ok' => false, 'description' => 'Unauthorized'], 401),
+        });
+        $agent = $this->person('agent@example.test');
+        $outsider = $this->person('outsider@example.test');
+        $org = $this->organization($agent);
+        $bot = $this->add($agent, $org, ['service' => 'telegram', 'name' => 'Bot', 'config' => [], 'client_secret' => 'made-up-bot']);
+        $bad = $this->add($agent, $org, ['service' => 'telegram', 'name' => 'Wrong bot', 'config' => [], 'client_secret' => 'made-up-wrong']);
+        $server = $this->add($agent, $org, ['service' => 'mastodon_token', 'name' => 'Server', 'config' => ['base_url' => 'https://social.example.org'], 'client_secret' => 'made-up-token']);
+        $stream = $this->add($agent, $org, ['service' => 'youtube_key', 'name' => 'Stream', 'config' => [], 'client_secret' => 'made-up-stream']);
+
+        $this->postJson("/organizations/$org/accounts/$bot/check")->assertOk()->assertJsonPath('ok', true);
+        $no = $this->postJson("/organizations/$org/accounts/$bad/check")->assertOk()->assertJsonPath('ok', false)->assertJsonPath('said', 'Unauthorized');
+        $this->assertStringNotContainsString('made-up-wrong', $no->getContent());
+        $this->postJson("/organizations/$org/accounts/$server/check")->assertOk()->assertJsonPath('ok', true);
+        $this->postJson("/organizations/$org/accounts/$stream/check")->assertStatus(422);
+        $rows = collect($this->getJson("/organizations/$org/accounts")->json('accounts'))->keyBy('name');
+        $this->assertSame([true, true, false], [$rows['Bot']['testable'], $rows['Server']['testable'], $rows['Stream']['testable']]);
+        $this->assertTrue(DB::table('credential_uses')->where('use', 'test')->where('outcome', 'refused')->exists());
+        $this->actingAs($outsider)->postJson("/organizations/$org/accounts/$bot/check")->assertForbidden();
+
+        // The stored key never goes to an address that came later.
+        $this->actingAs($agent)->patchJson("/organizations/$org/accounts/$server", ['config' => ['base_url' => 'https://other.example.org']])->assertStatus(422);
+        $this->patchJson("/organizations/$org/accounts/$server", ['config' => ['base_url' => 'https://other.example.org'], 'client_secret' => 'made-up-second'])->assertOk();
+        $this->assertSame('made-up-second', $this->sealed($server)['secret']);
+    }
+
+    public function test_each_service_offers_only_what_it_can_do(): void
+    {
+        $by = collect(OrgAccounts::services())->keyBy('id');
+        foreach (['facebook' => ['read', 'post', 'upload', 'stream'], 'tiktok' => ['read', 'post', 'upload'], 'discord' => ['read'], 'pinterest' => ['read'], 'google' => ['read'],
+            'discord_bot' => ['post', 'upload', 'roles'], 'rtmp' => ['stream']] as $id => $uses) {
+            $this->assertSame($uses, $by[$id]['uses'], $id);
+        }
+        $this->assertSame(['post', 'upload'], $by['discord_bot']['uses_on']);
+        $this->assertFalse($by->has('search_console'), 'a site reads Search Console through the connection of a person');
+        $this->assertFalse($by->has('whatsapp'));
+        foreach (['google', 'microsoft', 'discord', 'pinterest', 'tiktok', 'linkedin', 'discord_bot'] as $id) {
+            $this->assertNotNull($by[$id]['note'], $id);
+        }
+        $this->assertStringStartsWith('https://', (string) $by['facebook']['console']);
+        $this->assertSame([], $by->pluck('group')->unique()->diff(['accounts', 'social', 'messaging', 'live'])->values()->all());
+    }
+
+    // ── By voice ──────────────────────────────────────────────────────────────────────────────
+
+    public function test_each_service_has_words_that_open_its_guide(): void
+    {
+        $spoken = ConnectGuides::spoken();
+        $this->assertEqualsCanonicalizing(array_keys(SetupRecipes::data()['services']), array_keys($spoken));
+        $all = array_merge(...array_values($spoken));
+        $this->assertSame(count($all), count(array_unique($all)), 'the same words for two services');
+        foreach ($spoken as $id => $words) {
+            foreach ($words as $w) {
+                $this->assertSame($id, ConnectGuides::asked("Connect my $w"), $w);
+            }
+            $this->assertSame($id, ConnectGuides::asked('Set up '.Integrations::provider($id)['name']) ?? '', $id);
+        }
+        foreach (['connect my shoes', 'facebook', 'connect', 'I read about facebook', 'connect me to Ann'] as $other) {
+            $this->assertNull(ConnectGuides::asked($other), $other);
+        }
+    }
+
+    public function test_connect_my_facebook_page_opens_the_guide_on_the_screen(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $said = app(VoiceCommands::class)->handle((string) $ann->id, 'Please connect my Facebook page.', 'UTC', ['connect']);
+        $this->assertStringContainsString('Facebook', (string) $said);
+        $act = VoiceCommands::screenAct((string) $ann->id);
+        $this->assertSame(['nav', '/connections/services/facebook/setup'], [$act['act'], $act['arg']]);
+    }
+
+    // ── The shared checks (join of wave S) ───────────────────────────────────────────────────
+
+    private function pinged(User $u, string $service, array $config, ?string $secret, string $url, mixed $answer, int $status = 200): array
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::preventStrayRequests();
+        Http::fake([$url => Http::response($answer, $status)]);
+        $this->actingAs($u)->putJson("/connections/services/$service", ['config' => $config] + ($secret === null ? [] : ['secret_value' => $secret]))->assertNoContent();
+
+        return $this->postJson("/connections/services/$service/setup/check")->assertOk()->json();
+    }
+
+    public function test_a_check_calls_the_exact_address_of_the_service(): void
+    {
+        $ann = $this->person('ann@example.test');
+        // A Discord webhook with a slash after it answers 404. A Twilio account ends in .json with no slash before it.
+        $hook = 'https://discord.com/api/webhooks/1/abc';
+        $this->assertTrue($this->pinged($ann, 'discord_hook', [], $hook, $hook, ['id' => '1'])['ok']);
+        $this->assertTrue($this->pinged($ann, 'texts', ['account_sid' => 'AC1', 'from_number' => '+15555550100'], 'made-up', 'https://api.twilio.com/2010-04-01/Accounts/AC1.json', ['sid' => 'AC1'])['ok']);
+        // A token that cannot read the domain does not pass.
+        $zones = 'https://api.cloudflare.com/client/v4/zones?name=example.org';
+        $this->assertTrue($this->pinged($ann, 'cloudflare', ['zone' => 'example.org'], 'made-up', $zones, ['result' => [['id' => 'z']]])['ok']);
+        $this->assertFalse($this->pinged($ann, 'cloudflare', ['zone' => 'example.org'], 'made-up', $zones, ['result' => []])['ok']);
+        // Anthropic takes its key in a header of its own.
+        $this->pinged($ann, 'model', ['endpoint' => 'https://api.anthropic.com/v1', 'model' => 'm'], 'made-up', 'https://api.anthropic.com/v1/models', ['data' => []]);
+        Http::assertSent(fn ($r) => $r->hasHeader('anthropic-version') && $r->hasHeader('x-api-key', 'made-up'));
+    }
+
+    public function test_a_value_with_no_test_is_saved_and_not_shown_as_tested(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->putJson('/connections/services/site_analytics', ['config' => ['measurement_id' => 'G-ABC123XYZ']])->assertNoContent();
+        $this->postJson('/connections/services/site_analytics/setup/check')->assertOk()->assertJsonPath('ok', true)->assertJsonPath('reason', 'no_test');
+        $this->assertNull(DB::table('user_integrations')->where('provider', 'site_analytics')->value('last_status'));
+        $this->assertFalse($this->get('/connections/services/site_analytics/setup')->viewData('page')['props']['guide']['tested']);
+    }
+
+    public function test_the_fix_is_found_for_a_reader_in_another_language(): void
+    {
+        $guide = ['test' => ['errors' => [['match' => 'did not answer', 'say' => 'Look at the address.']]]];
+        $said = 'Der Dienst hat nicht geantwortet.';
+        app('translator')->getLoader()->addJsonPath(dirname(__DIR__).'/fixtures/connect-guides');
+        $this->assertNull(ConnectGuides::fix($guide, $said));
+        app()->setLocale('de');
+        $this->assertSame('Look at the address.', ConnectGuides::fix($guide, $said));
+    }
+
+    public function test_a_choice_keeps_only_the_things_of_its_kind(): void
+    {
+        $channels = [['id' => '1', 'name' => 'general', 'type' => 0], ['id' => '2', 'name' => 'Talk', 'type' => 2], ['id' => '3', 'name' => 'news', 'type' => 5]];
+        $c = ConnectGuides::find('discord_bot')['choose'][1];
+        $this->assertSame(['1', '3'], array_column(ConnectGuides::pick($channels, $c['id'], $c['name'], '', 200, $c['only']), 'id'));
+        $rooms = ['data' => [['metadata' => ['name' => 'Hall'], 'services' => [['rid' => 'a', 'rtype' => 'motion'], ['rid' => 'b', 'rtype' => 'grouped_light']]]]];
+        $h = ConnectGuides::find('hue')['choose'][0];
+        $this->assertSame([['id' => 'b', 'name' => 'Hall']], ConnectGuides::pick($rooms, $h['id'], $h['name'], '', 200, $h['only']));
+    }
+
+    public function test_a_token_with_no_end_is_kept(): void
+    {
+        $o = app(\App\Services\Integrations\OAuthAccounts::class);
+        $this->assertGreaterThan(time() + 86400 * 365, $o->payload(['access_token' => 'a'], null)['expires_at']);
+        $this->assertLessThan(time() + 7200, $o->payload(['access_token' => 'a', 'refresh_token' => 'r'], null)['expires_at']);
+        $this->assertLessThan(time() + 7200, $o->payload(['access_token' => 'a'], 'old')['expires_at']);
+    }
+}

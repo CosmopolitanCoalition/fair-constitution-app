@@ -19,7 +19,8 @@ final class ConnectionCheck
     {
         $r = $this->integrations->ping($userId, $provider);
         DB::table('user_integrations')->where(['user_id' => $userId, 'provider' => $provider])->update([
-            'last_status' => $r['ok'] ? 'ok' : 'failed', 'last_message' => mb_substr($r['message'], 0, 200), 'last_checked_at' => now(),
+            // A value the box cannot test is saved and nothing more, so it has no state.
+            'last_status' => empty($r['untested']) ? ($r['ok'] ? 'ok' : 'failed') : null, 'last_message' => mb_substr($r['message'], 0, 200), 'last_checked_at' => now(),
         ]);
 
         return $r;

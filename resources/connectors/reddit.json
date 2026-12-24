@@ -2,7 +2,7 @@
   "id": "reddit",
   "name": "Reddit",
   "group": "social",
-  "does": "Your Reddit account: read it and submit posts.",
+  "does": "Your Reddit account: read it and submit posts. Reddit must approve your app first.",
   "docs": "https://github.com/reddit-archive/reddit/wiki/OAuth2",
   "secret": "Secret of your Reddit app",
   "fields": [

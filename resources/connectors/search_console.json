@@ -4,12 +4,17 @@
   "group": "infra",
   "does": "Reads the search figures of your own site from your Search Console account: clicks, views and the top queries. The sign-in asks to read search data only. It cannot change anything.",
   "docs": "https://developers.google.com/webmaster-tools/v1/how-tos/authorizing",
-  "secret": "Client secret of your Google OAuth client",
+  "secret": "Client secret",
   "fields": [
     {
       "key": "client_id",
-      "label": "Client ID of your app",
+      "label": "Client ID",
       "required": true
+    },
+    {
+      "key": "site_url",
+      "label": "Site in Search Console",
+      "required": false
     }
   ],
   "api": "https://www.googleapis.com/webmasters/v3",

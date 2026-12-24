@@ -4,7 +4,7 @@
     "google": {
       "name": "Google",
       "steps": 7,
-      "console": "https://console.cloud.google.com/apis/credentials",
+      "console": "https://console.developers.google.com/auth/clients",
       "setup": "/connections/services/google/setup",
       "video": "",
       "need": 2,
@@ -40,7 +40,7 @@
     "texts": {
       "name": "Twilio",
       "steps": 7,
-      "console": "https://console.twilio.com/",
+      "console": "https://1console.twilio.com/",
       "setup": "/connections/services/texts/setup",
       "video": "",
       "need": 2,
@@ -63,6 +63,51 @@
       "video": "",
       "need": 1,
       "wrong": 2
+    },
+    "facebook": {
+      "name": "Facebook",
+      "steps": 7,
+      "console": "https://developers.facebook.com/apps",
+      "setup": "/connections/services/facebook/setup",
+      "video": "",
+      "need": 2,
+      "wrong": 4
+    },
+    "facebook_key": {
+      "name": "Facebook Live",
+      "steps": 5,
+      "console": "https://www.facebook.com/live/create",
+      "setup": "/connections/services/facebook_key/setup",
+      "video": "",
+      "need": 1,
+      "wrong": 2
+    },
+    "instagram": {
+      "name": "Instagram",
+      "steps": 7,
+      "console": "https://developers.facebook.com/apps",
+      "setup": "/connections/services/instagram/setup",
+      "video": "",
+      "need": 2,
+      "wrong": 3
+    },
+    "threads": {
+      "name": "Threads",
+      "steps": 7,
+      "console": "https://developers.facebook.com/apps",
+      "setup": "/connections/services/threads/setup",
+      "video": "",
+      "need": 1,
+      "wrong": 3
+    },
+    "whatsapp": {
+      "name": "WhatsApp",
+      "steps": 5,
+      "console": "https://developers.facebook.com/apps",
+      "setup": "/connections/services/whatsapp/setup",
+      "video": "",
+      "need": 1,
+      "wrong": 4
     }
   }
 }

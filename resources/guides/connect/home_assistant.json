@@ -1,0 +1,120 @@
+{
+  "service": "home_assistant",
+  "need": [
+    "Home Assistant runs on your home network. If you do not have it, the first step has the install guide.",
+    "You can sign in to Home Assistant.",
+    "This box must be on the same home network as Home Assistant."
+  ],
+  "provider_steps": [
+    {
+      "text": "Do you have no Home Assistant yet? Install it first. If you have it, go to the next step.",
+      "link": "https://www.home-assistant.io/installation/",
+      "link_label": "Open the install guide",
+      "copy": null
+    },
+    {
+      "text": "Add your TV, speakers and lights to Home Assistant, if they are not there yet. In Home Assistant open Settings, then Devices & services. Press Add integration.",
+      "link": "https://my.home-assistant.io/redirect/integrations",
+      "link_label": "Open Devices & services",
+      "copy": null
+    },
+    {
+      "text": "Open the Security page of your user in Home Assistant. The button asks for the address of your Home Assistant the first time.",
+      "link": "https://my.home-assistant.io/redirect/profile_security",
+      "link_label": "Open the Security page",
+      "copy": null
+    },
+    {
+      "text": "Go down to Long-lived access tokens. Press Create token. Paste this name for it.",
+      "link": null,
+      "link_label": null,
+      "copy": "Statecraft"
+    },
+    {
+      "text": "Copy the token at once. Home Assistant shows it one time.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of Home Assistant",
+      "where": "Open Home Assistant in your browser. Copy the address from the address bar, with the port and nothing after it. If it has a name in place of numbers, use the numbers. Home Assistant shows them under Settings, then System, then Network. For example http://192.168.1.50:8123.",
+      "link": "https://my.home-assistant.io/redirect/network"
+    },
+    "secret": {
+      "label": "Long-lived access token",
+      "where": "It is on the Security page of your user in Home Assistant, under Long-lived access tokens. If you did not copy it, create a new one.",
+      "link": "https://my.home-assistant.io/redirect/profile_security"
+    }
+  },
+  "choose": [
+    {
+      "field": "tv_entity",
+      "action": "players",
+      "id": "*.entity_id",
+      "name": "*.attributes.friendly_name",
+      "prompt": "Which TV or player do you mean when you say TV?",
+      "fallback_where": "In Home Assistant open Settings, then Tools, then States. Find the line that starts with media_player. If your TV is not in the list, add it in Home Assistant first.",
+      "fallback_link": "https://my.home-assistant.io/redirect/tools_states",
+      "optional": true
+    }
+  ],
+  "test": {
+    "ok": "Home Assistant answers and takes the token.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http:// or https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "Home Assistant did not answer. Open the address in your browser. If the page opens there, use the number form of the address and not the name."
+      },
+      {
+        "match": "401",
+        "say": "Home Assistant refused the token. Create a new token on the Security page. Paste it and save. Then test again."
+      },
+      {
+        "match": "403",
+        "say": "Home Assistant refused the token. Create a new token on the Security page. Paste it and save. Then test again."
+      },
+      {
+        "match": "404",
+        "say": "Something answers at this address, but it is not Home Assistant. Remove everything after the port in the address."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Say: turn on the TV. Say: TV volume up. Say: turn off the kitchen light.",
+    "See your lights, players and climate on the page of your devices.",
+    "Locks are never controlled by voice."
+  ],
+  "done_links": [
+    {
+      "text": "Open your devices",
+      "href": "/workspace/devices"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=home_assistant"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. A person connects it for the home."
+  }
+}

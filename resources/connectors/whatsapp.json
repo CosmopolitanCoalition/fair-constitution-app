@@ -3,12 +3,12 @@
   "name": "WhatsApp Business",
   "group": "messaging",
   "does": "A WhatsApp Business number of yours, through the Cloud API.",
-  "docs": "https://developers.facebook.com/docs/whatsapp/cloud-api",
+  "docs": "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started",
   "secret": "Access token",
   "fields": [
     {
       "key": "phone_number_id",
-      "label": "Phone number ID",
+      "label": "Phone number ID (not the telephone number)",
       "required": true
     }
   ],
@@ -24,6 +24,23 @@
       "method": "GET",
       "path": "/{phone_number_id}",
       "params": []
+    },
+    {
+      "id": "register",
+      "name": "Register my number for sending",
+      "method": "POST",
+      "path": "/{phone_number_id}/register",
+      "params": [
+        {
+          "key": "pin",
+          "label": "A PIN of 6 numbers (you choose it, or you enter the PIN that the number has)",
+          "required": true
+        }
+      ],
+      "json": {
+        "messaging_product": "whatsapp",
+        "pin": "{pin}"
+      }
     }
   ]
 }

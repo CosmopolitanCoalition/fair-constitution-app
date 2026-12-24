@@ -3,12 +3,12 @@
   "name": "Threads",
   "group": "social",
   "does": "Your Threads profile: read and publish.",
-  "docs": "https://developers.facebook.com/docs/threads",
-  "secret": "App secret of your Threads app",
+  "docs": "https://developers.facebook.com/documentation/development/create-an-app/threads-use-case",
+  "secret": "Threads app secret",
   "fields": [
     {
       "key": "client_id",
-      "label": "Client ID of your app",
+      "label": "Threads app ID (not the App ID of the Meta app)",
       "required": true
     }
   ],

@@ -1,0 +1,108 @@
+{
+  "service": "n8n",
+  "need": [
+    "You run n8n yourself, or you have a paid n8n Cloud plan. The free trial has no API.",
+    "This box can reach the address of n8n."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open your own n8n and sign in. Open Instance settings, then n8n API. Older versions call the first page Settings.",
+      "link": "https://docs.n8n.io/connect/n8n-api/authentication",
+      "link_label": "Open the n8n guide to API keys",
+      "copy": null
+    },
+    {
+      "text": "Press Create an API key. Paste this in Label.",
+      "link": null,
+      "link_label": null,
+      "copy": "Statecraft"
+    },
+    {
+      "text": "Set the Expiration. When the key ends, you make a new one.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "If you see Scopes, choose only the reading of workflows and executions.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Copy My API Key at once.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of n8n",
+      "where": "Open n8n in your browser. Copy the address from the address bar, with nothing after the port. For example http://192.168.1.60:5678.",
+      "link": null
+    },
+    "secret": {
+      "label": "My API Key",
+      "where": "In n8n open Instance settings, then n8n API. If you did not copy the key, create a new one.",
+      "link": "https://docs.n8n.io/connect/n8n-api/authentication"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "n8n answers and takes the key.",
+    "errors": [
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http:// or https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "n8n did not answer. Check that n8n runs and that this box can reach its address."
+      },
+      {
+        "match": "401",
+        "say": "n8n refused the key. The key is wrong or it ended, or it may not read workflows. Make a new key. Paste it and save."
+      },
+      {
+        "match": "403",
+        "say": "n8n refused the key. The key is wrong or it ended, or it may not read workflows. Make a new key. Paste it and save."
+      },
+      {
+        "match": "404",
+        "say": "The address answers, but it has no n8n API. Remove everything after the port. On n8n Cloud, check that your plan has the API."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "See your workflows in the card Outside workflow program.",
+    "See the last runs in the card Runs of the outside program.",
+    "The box only reads. It starts no workflow."
+  ],
+  "done_links": [
+    {
+      "text": "Open your workflows and runs",
+      "href": "/workspace/pipelines"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=n8n"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection now. A person connects it."
+  }
+}

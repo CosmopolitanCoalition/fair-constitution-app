@@ -14,7 +14,7 @@ With a language model, the assistant answers open questions. This page uses Clau
 
 1. Sign in to the console of the provider. For Claude, this is the Claude Console.
 2. Add a way to pay, and set a limit for each month.
-3. Open the page for API keys. Make a key and name it after this box.
+3. Open the page for API keys. Make a key and name it after this box. For Claude, choose one workspace at Scope. Do not choose Organization.
 4. Copy the key. Most providers show it one time.
 5. On the setup page of this box, type the address and the name of the model as the provider writes them. Paste the key. It goes to the vault. Then run the check.
 
@@ -26,7 +26,7 @@ The assistant answers open questions with this model.
 
 ## When it does not work
 
-- The check says that the model is not found: copy the name of the model from the documentation of the provider.
-- The check says that there is no credit: add credit in the account of the provider.
+- The check passes but the assistant does not answer: the check does not test the name of the model. Copy the name from the documentation of the provider.
+- The name of the model is right but the assistant does not answer: the check does not test your credit. Look at the credit in the account of the provider.
 
 Go to the setup on this box: `/connections/services/model/setup`

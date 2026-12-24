@@ -1,0 +1,128 @@
+{
+  "service": "cloudflare",
+  "need": [
+    "Your domain is active in your Cloudflare account.",
+    "Your site in Statecraft uses a name in that domain.",
+    "This connection clears the old copies of your site at Cloudflare when you publish. It makes no tunnel and it writes no DNS records."
+  ],
+  "provider_steps": [
+    {
+      "text": "Is your domain not at Cloudflare yet? Add it first. If it is there, go to the next step.",
+      "link": "https://developers.cloudflare.com/fundamentals/manage-domains/add-site/",
+      "link_label": "Read how to add a domain",
+      "copy": null
+    },
+    {
+      "text": "Open the API tokens of your user. By menu: the profile icon, Settings, User settings, API credentials, API tokens. Do not use an account API token. The test does not know it.",
+      "link": "https://dash.cloudflare.com/profile/api-tokens",
+      "link_label": "Open the API tokens at Cloudflare",
+      "copy": null
+    },
+    {
+      "text": "Press Create token. Paste this name.",
+      "link": null,
+      "link_label": null,
+      "copy": "Statecraft site"
+    },
+    {
+      "text": "Under Policies press Start from scratch. Press Start with a Zone policy. Choose only your one domain.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Give the token two permissions: Zone Read and Cache Purge. Give it nothing more.",
+      "link": "https://developers.cloudflare.com/fundamentals/api/reference/permissions/",
+      "link_label": "See the list of permissions",
+      "copy": null
+    },
+    {
+      "text": "Press Continue to summary. Press Create token. Copy the token at once. Cloudflare shows it one time.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "zone": {
+      "label": "Domain",
+      "where": "At Cloudflare open Domains. Type the domain as it is in the list. For example example.org, without www. A later step shows the domains that your token can read.",
+      "link": "https://dash.cloudflare.com"
+    },
+    "secret": {
+      "label": "API token",
+      "where": "Cloudflare shows it one time, after you press Create token. If you lost it, make a new token.",
+      "link": "https://dash.cloudflare.com/profile/api-tokens"
+    }
+  },
+  "choose": [
+    {
+      "field": "zone",
+      "action": "my_domains",
+      "id": "result.*.name",
+      "name": "result.*.name",
+      "prompt": "Which domain does your site use?",
+      "fallback_where": "At Cloudflare open Domains. Type the domain as it is in the list, without www. If the list here is empty, the token may not read your domain. Make a new token with Zone Read for it.",
+      "fallback_link": "https://dash.cloudflare.com"
+    }
+  ],
+  "test": {
+    "ok": "Cloudflare takes the token.",
+    "errors": [
+      {
+        "match": "Cloudflare refused",
+        "say": "Cloudflare refused the token. Make a new token under your user, not under the account. Copy the whole token."
+      },
+      {
+        "match": "did not answer",
+        "say": "Cloudflare did not answer. Check that this box has an internet connection. Then test again."
+      },
+      {
+        "match": "400",
+        "say": "Cloudflare refused the token. Make a new token under your user, not under the account. Copy the whole token."
+      },
+      {
+        "match": "401",
+        "say": "Cloudflare refused the token. Make a new token under your user, not under the account. Copy the whole token."
+      },
+      {
+        "match": "403",
+        "say": "Cloudflare refused the token. Make a new token under your user, not under the account. Copy the whole token."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Open the editor of your site and find the card Edge cache. Choose this connection there.",
+    "After that, each publish clears the old copies of the pages of your site."
+  ],
+  "done_links": [
+    {
+      "text": "Open your sites",
+      "href": "/settings/sites"
+    },
+    {
+      "text": "Reach this box from outside",
+      "href": "/flows/reach-box"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=cloudflare"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection now. A person connects it."
+  }
+}

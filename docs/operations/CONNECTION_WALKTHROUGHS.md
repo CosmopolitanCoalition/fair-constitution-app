@@ -1511,8 +1511,8 @@ The box reads your Reddit account and submits a text post, or a post with one pi
 
 #### 3. At the provider
 
-1. Read the "Responsible Builder Policy" of Reddit. The desk has no confirmed link to it. Open the n8n guide in step 2; it links to the policy and to the form.
-2. Send the request for access through the "Developer Support form" of Reddit. Wait for the approval. Source for steps 1 and 2: https://docs.n8n.io/integrations/builtin/credentials/reddit
+1. Read the "Responsible Builder Policy" of Reddit: https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy (link read in the n8n guide of step 2; the page answered the desk with code 403).
+2. Send the request for access through the "Developer Support form" of Reddit: https://support.reddithelp.com/hc/en-us/requests/new?ticket_form_id=14868593862164 (link read in the same guide; code 403 for the desk). Wait for the approval. Source for steps 1 and 2: https://docs.n8n.io/integrations/builtin/credentials/reddit
 3. After the approval, open https://www.reddit.com/prefs/apps and sign in. The path by menu is: your profile, "Settings", "Privacy", "Third-party app authorizations", "are you a developer? create an app". (The page answered the desk with code 403, so the names in steps 4 to 8 are not confirmed.)
 4. Go to the end of the page. Press "create an app" (it can read "create another app").
 5. In "name", type a name for this box.
@@ -2265,7 +2265,7 @@ Do not copy the key that starts with `pk_`. Statecraft refuses it.
 3. Go down, past the card **Payment handles**, to the heading **Payment provider**. Below it is the card **Stripe**.
 4. The card has four numbered steps. Step 1, **Open your Stripe dashboard**, has the button **Open the Stripe console**. It opens the page of part A, step 5.
 5. Look at step 2 of the card, **Enter the key and save**.
-6. In **Stripe secret key or restricted key**, paste the `sk_test_` key yourself. The assistant never reads it.
+6. In **Secret key**, paste the `sk_test_` key yourself. The assistant never reads it.
 7. The checkbox **Keep the payer's name when the provider sends it** is your choice.
 8. Press **Connect**. The top of the page says **The payment provider is saved.**
 9. The top of the card now shows the mark **Needs the signing value** and the line **Mode: Test**. This is correct at this point.
@@ -2274,7 +2274,7 @@ Do not copy the key that starts with `pk_`. Statecraft refuses it.
 
 1. Stay on the **Stripe** card. Look at step 3, **Give Stripe the notice address**.
 2. Copy the value of **Notice address (webhook address)**. It has the form `https://demo.worldofstatecraft.org/pay/notice/` and then 48 letters and digits. Do not give it to other people.
-3. The line **Events to send** below it shows the four events of part D.
+3. Below it, **Events to send** shows the four events of part D, one on each line, each with its own **Copy** button.
 
 #### 1.7 Part D. At Stripe: add the webhook
 
@@ -2283,7 +2283,7 @@ Stripe help: https://docs.stripe.com/webhooks (part "Create an event destination
 1. In the same sandbox, open https://dashboard.stripe.com/webhooks
 2. Click **Create an event destination**.
 3. Select **Your account**.
-4. For the payload format, choose **Snapshot**. Do not choose **Thin**, although Stripe recommends it. Statecraft reads the snapshot format only.
+4. For the payload format, choose **Snapshot**. Do not choose **Thin**, although Stripe recommends it. Statecraft reads the snapshot format only. When Stripe asks for an API version, keep the one that it shows.
 5. Select these four event types:
    - `checkout.session.completed`
    - `checkout.session.async_payment_succeeded`
@@ -2299,21 +2299,22 @@ Stripe help: https://docs.stripe.com/webhooks (part "Create an event destination
 1. Go back to https://demo.worldofstatecraft.org/connections/payments
 2. Choose the same card under **Payments for** again. After a reload the page starts with your own name.
 3. On the **Stripe** card, look at step 4, **Enter the signing value and save**.
-4. In **Stripe signing secret of the webhook**, paste the `whsec_` value yourself. The assistant never reads it.
+4. In **Signing secret**, paste the `whsec_` value yourself. The assistant never reads it.
 5. Press **Save changes**.
-6. The mark at the top of the card changes to **Connected**. This word means that both values are saved. It does not mean that Stripe accepted them. Part F tests that.
+6. The mark at the top of the card changes to **Both values are saved**. It does not mean that Stripe accepted them.
+7. In the step **Test the key**, press **Test the key now**. Success is **Stripe accepted the key.** and then a line about the payment notices. Part F tests the notices.
 
 #### 1.9 The values
 
 | Value | Secret? | Where at Stripe | Where in Statecraft |
 |---|---|---|---|
-| Secret key `sk_test_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/apikeys | Stripe card, step 2, field **Stripe secret key or restricted key** |
+| Secret key `sk_test_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/apikeys | Stripe card, step 2, field **Secret key** |
 | Webhook address | Keep it private | You paste it in **Endpoint URL** | Stripe card, step 3, **Notice address (webhook address)** |
-| Signing secret `whsec_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/webhooks , open the webhook, **Reveal secret** | Stripe card, step 4, field **Stripe signing secret of the webhook** |
+| Signing secret `whsec_...` | Yes. Paste it yourself; the assistant never reads it. | https://dashboard.stripe.com/webhooks , open the webhook, **Reveal secret** | Stripe card, step 4, field **Signing secret** |
 
 #### 1.10 Part F. Check that it works
 
-The Payments page has no Check or Test button. A test payment is the check.
+The button **Test the key now** tests the key only. A test payment tests the rest.
 
 1. On the Payments page, go down to the card **Pay buttons**. It is below the provider cards.
 2. In **Name**, type `Test`. In **Amount**, type `5`. Choose the **Currency**. For **How often**, choose **One time**.
@@ -2325,7 +2326,7 @@ The Payments page has no Check or Test button. A test payment is the check.
 8. Go to the card **Payment reports** at the bottom of the Payments page (with the same owner under **Payments for**). The payment of 5 is in the table.
 9. Check the webhook too, because steps 7 and 8 can work without it. At https://dashboard.stripe.com/webhooks select the webhook and then the tab **Event deliveries**. The event must say `Delivered`. Click the event to see the HTTP status code 200.
 
-You can also use the guide. Press **Set up payments step by step** near the top of the Payments page, or open https://demo.worldofstatecraft.org/flows/take-payments . Its test button is **Look for it now**. Success is **A payment of 5.00 USD arrived. It is on the list of the payment reports.** (with your amount). This test does not check the webhook. Do step 9 also.
+You can also use the guide. Press **Set up payments step by step** near the top of the Payments page, or open https://demo.worldofstatecraft.org/flows/take-payments . Its test button is **Look for it now**. Success is **A payment of 5.00 USD arrived. It is on the list of the payment reports.** (with your amount). When no payment notice arrived yet, it says so. Then do step 9.
 
 #### 1.11 Common errors
 
@@ -2350,9 +2351,8 @@ Stripe help: https://docs.stripe.com/keys (part "Create a secret key").
 4. On the screen **Assign permissions to your key**, choose custom permissions. Give: write for Checkout Sessions, write for Subscriptions, read for Invoices.
 5. On the screen **Name and review your key**, type a name. Click **Create key**.
 6. Copy the key. A key with limited permissions starts with `rk_live_`. In live mode Stripe shows it one time only.
-7. Stripe uses the name "secret key" for this. The Statecraft page calls it a "restricted key". They are the same thing.
-8. Make a new webhook in live mode (part D). It has its own signing secret.
-9. In Statecraft, paste the new key in step 2 and the new signing secret in step 4 of the Stripe card. Press **Save changes** each time. The line **Mode** changes to **Live**.
+7. Make a new webhook in live mode (part D). It has its own signing secret.
+8. In Statecraft, paste the new key in step 2 and the new signing secret in step 4 of the Stripe card. Press **Save changes** each time. The line **Mode** changes to **Live**.
 
 Do not press **Disconnect** for this change. After **Disconnect** the pay buttons stop working.
 
@@ -2381,7 +2381,7 @@ There is one Statecraft page for a person and for an organization: https://demo.
 PayPal help: https://developer.paypal.com/api/rest/
 
 1. Open https://developer.paypal.com/dashboard/applications and sign in. The menu name of this page is **Apps & Credentials**.
-2. Make sure that the page shows sandbox, not live. The PayPal help does not give the name of the switch (not confirmed).
+2. Set the switch of the page to **Sandbox**, not **Live**. PayPal help: https://developer.paypal.com/disputes/set-up.md
 3. Under **REST API apps**, open **Default Application**, or click **Create App** to make one.
 4. Copy the client ID of the app.
 5. Copy the client secret of the app.
@@ -2392,11 +2392,11 @@ PayPal help: https://developer.paypal.com/api/rest/
 2. In the card **Payments for**, choose yourself or the organization (see 1.5, step 2).
 3. Go down to the heading **Payment provider**, then to the card **PayPal**. It is below the card **Stripe**.
 4. Look at step 2 of the card, **Enter the key and save**. The fields are in this order.
-5. In **Client id of your PayPal app**, paste the client ID.
+5. In **Client ID**, paste the client ID.
 6. In **Mode**, choose **Sandbox**.
-7. In **Client secret of your PayPal app**, paste the secret yourself. The assistant never reads it.
+7. In **Client secret**, paste the secret yourself. The assistant never reads it.
 8. Press **Connect**. The top of the page says **The payment provider is saved.**
-9. In step 3 of the card, **Give PayPal the notice address**, copy **Notice address (webhook address)**. The line **Events to send** shows the two events of part C.
+9. In step 3 of the card, **Give PayPal the notice address**, copy **Notice address (webhook address)**. Below it, **Events to send** shows the two events of part C, one on each line.
 
 #### 2.5 Part C. At PayPal: add the webhook
 
@@ -2410,26 +2410,26 @@ PayPal help: https://www.paypal.com/us/cshelp/article/what-are-webhooks-and-how-
    - `PAYMENT.CAPTURE.COMPLETED`
    - `PAYMENT.CAPTURE.REFUNDED`
 6. Click **Save**.
-7. The webhook is now in the list of the app. Copy its webhook ID. It has capital letters and digits only. The PayPal help says that each webhook gets an ID. It does not say where the page shows it (not confirmed).
+7. The webhook is now in the list of the app. Copy its webhook ID. It has capital letters and digits only. PayPal says that the ID is where the events of the webhook address are set, in the settings of the app: https://developer.paypal.com/api/rest/webhooks/rest.md . The exact place on the page is not confirmed.
 
 #### 2.6 Part D. In Statecraft: save the webhook ID
 
 1. On the Payments page, choose the same owner under **Payments for** again.
-2. On the **PayPal** card, look at step 4, **Enter the signing value and save**. Paste the ID in **PayPal webhook id**.
-3. Press **Save changes**. The mark at the top of the card changes to **Connected**.
+2. On the **PayPal** card, look at step 4, **Enter the signing value and save**. Paste the ID in **Webhook ID**.
+3. Press **Save changes**. The mark at the top of the card changes to **Both values are saved**.
 
 #### 2.7 The values
 
 | Value | Secret? | Where at PayPal | Where in Statecraft |
 |---|---|---|---|
-| Client ID | No | The page of the app | PayPal card, step 2, **Client id of your PayPal app** |
-| Client secret | Yes. Paste it yourself; the assistant never reads it. | The page of the app | PayPal card, step 2, **Client secret of your PayPal app** |
+| Client ID | No | The page of the app | PayPal card, step 2, **Client ID** |
+| Client secret | Yes. Paste it yourself; the assistant never reads it. | The page of the app | PayPal card, step 2, **Client secret** |
 | Webhook address | Keep it private | You paste it when you add the webhook | PayPal card, step 3 |
-| Webhook ID | Statecraft keeps it sealed. Paste it yourself. | The webhook in the app (place not confirmed) | PayPal card, step 4, **PayPal webhook id** |
+| Webhook ID | Statecraft keeps it sealed. Paste it yourself. | The webhook in the app (place not confirmed) | PayPal card, step 4, **Webhook ID** |
 
 #### 2.8 Check that it works
 
-The Payments page has no Check or Test button. A test payment is the check.
+The button **Test the key now** tests the app values only. A test payment tests the rest.
 
 1. At PayPal, open https://developer.paypal.com/dashboard/accounts (menu **Testing Tools**, then **Sandbox Accounts**).
 2. Find the personal test account. Click **⋮**, then **View/Edit Account**. It shows the test email and the password.
@@ -2638,7 +2638,7 @@ Google help: https://developers.google.com/workspace/guides/configure-oauth-cons
 3. Open https://console.developers.google.com/auth/audience (menu **Audience**). Under **Test users**, click **Add users**. Type the Google account that has Search Console. Click **Save**.
 4. Open https://console.cloud.google.com/auth/clients (menu **Clients**). Click **Create client**.
 5. For the application type, choose **Web application**.
-6. Under **Authorized redirect URIs**, add this address exactly:
+6. Under **Authorized redirect URIs**, press **Add URI** and add this address exactly:
 
    `https://demo.worldofstatecraft.org/connections/services/search_console/oauth/callback`
 
@@ -2651,8 +2651,8 @@ While the app has the status **Testing**, Google ends the sign-in after seven da
 | Value | Secret? | Where at Google | Where in Statecraft |
 |---|---|---|---|
 | Tag of the site | No | Search Console, method **HTML tag** | Site editor, card **Search services**, **Mark of Google Search Console** |
-| Client ID | No | https://console.cloud.google.com/auth/clients , your client | Setup page, step **Enter the values**, **Client ID of your app** |
-| Client secret | Yes. Paste it yourself; the assistant never reads it. | Shown one time when you make the client | Setup page, step **Enter the values**, **Client secret of your Google OAuth client** |
+| Client ID | No | https://console.cloud.google.com/auth/clients , your client | Setup page, step **Enter the values**, **Client ID** |
+| Client secret | Yes. Paste it yourself; the assistant never reads it. | Shown one time when you make the client | Setup page, step **Enter the values**, **Client secret** |
 | Return address | No | You paste it under **Authorized redirect URIs** | Setup page, step **Make an app at Google**, **Return address (redirect address)** |
 
 The return address is: `https://demo.worldofstatecraft.org/connections/services/search_console/oauth/callback`
@@ -2665,7 +2665,8 @@ Use this path also for the site of an organization (see 5.8).
 2. Step **Who will own it**: choose the card with your name. Its small text is **Me · Saved here as your own connection.** Press **I did this, next**.
 3. Step **Before you start**: press **I did this, next**.
 4. Step **Make an app at Google**: compare **Return address (redirect address)** with the address that you gave Google. The button **Open the Search figures (Google Search Console) console** opens Google Cloud. Press **I did this, next**.
-5. Step **Enter the values**: paste the client ID in **Client ID of your app**. Paste the secret yourself in **Client secret of your Google OAuth client**. The assistant never reads it.
+5. Step **Enter the values**: paste the client ID in **Client ID**. Paste the secret yourself in **Client secret**. The assistant never reads it.
+   You can leave **Site in Search Console** empty. Then the box takes the site with the same domain.
 6. Press **Save**. The page goes to the next step.
 7. Step **Sign in**: press **Sign in to Search figures (Google Search Console)**. Google opens in the same tab. Choose the Google account that has the site. Allow the access.
 8. You come back to the setup page. The top of the page says **The account is connected.**
@@ -2753,7 +2754,7 @@ You do not install a tag. Statecraft puts it on the pages.
 
 | Value | Secret? | Where at Google | Where in Statecraft |
 |---|---|---|---|
-| Measurement ID, for example `G-ABC123XYZ` | No | **Admin**, **Data streams**, your stream, **Stream details** | Setup page, step **Enter the values**, **Measurement id (for example G-ABC123XYZ)** |
+| Measurement ID, for example `G-ABC123XYZ` | No | **Admin**, **Data streams**, your stream, **Stream details** | Setup page, step **Enter the values**, **Measurement ID** |
 
 #### 6.5 In Statecraft: save the ID (for a person)
 
@@ -2761,8 +2762,8 @@ You do not install a tag. Statecraft puts it on the pages.
 2. Step **Who will own it**: choose the card with your name. Press **I did this, next**.
 3. Step **Before you start**: press **I did this, next**.
 4. Step **Find your measurement id**: press **I did this, next**.
-5. Step **Enter the values**: paste the ID in **Measurement id (for example G-ABC123XYZ)**. Press **Save**.
-6. Step **Check the connection**: press **Check**. The page always says **It works. The service answered.** Below it: **What the service said: Saved. This service is reached from your own browser, not from the box.** This check does not test the ID. A wrong ID passes here. Section 6.8 is the real test.
+5. Step **Enter the values**: paste the ID in **Measurement ID**. Press **Save**.
+6. Step **Check the connection**: press **Check**. The check reads the form of the ID and refuses a wrong form. It does not ask Google. Section 6.8 is the real test.
 
 #### 6.6 For an organization
 
@@ -4266,7 +4267,7 @@ Use this only when your device is not in the table. It is the hardest one.
 
 ## Faults found in the app
 
-Each fault was read in the code on 2026-12-23. Each line gives the place, what the person meets, and the smallest repair. A fault that several groups found is given one time. No fault was repaired for this document. "Not tested" means that the fault was read in the code and was not tried with a live account.
+Each fault was read in the code on 2026-12-23. Each line gives the place, what the person meets, and the smallest repair. A fault that several groups found is given one time. No fault was repaired for this document. A later repair is named at the start of the group. "Not tested" means that the fault was read in the code and was not tried with a live account.
 
 Short names: `c_personal.json` is `resources/js/i18n/locales/en/c_personal.json`. `ServiceSetup.vue` is `resources/js/Pages/Personal/ServiceSetup.vue`. `Services.vue` is `resources/js/Pages/Personal/Services.vue`. `OrgAccountsSection.vue` is `resources/js/Components/Organizations/OrgAccountsSection.vue`. `OrgAccounts.php` is `app/Services/Organizations/OrgAccounts.php`. `Integrations.php` and `SetupCheck.php` are in `app/Services/Integrations/`. `KeysGuide.php` is `app/Services/Flows/Box/KeysGuide.php`.
 
@@ -4288,6 +4289,10 @@ Short names: `c_personal.json` is `resources/js/i18n/locales/en/c_personal.json`
 - Repair: Add a "Try it" part to each signed-in account, with a route that runs a non-internal read action through OrgAccounts::client. Until then, name on the card the provider page that shows the same value.
 
 ### B. Accounts of an organization
+
+Repaired on 2026-12-23: B1 to B18. An organization now uses the same guided setup as a person: `/connections/services/<service>/setup?owner=organization&id=<organization>`.
+The mechanism is in `app/Services/Integrations/ConnectGuides.php` and `ConnectGuideDesk.php`. The text of each guide is in `resources/guides/connect`. The entries below say what was wrong before.
+Three entries are repaired with a statement, not with a new function: B10 (WhatsApp is connected by a person), B11 (Google and Microsoft can only be tested), B16 (LinkedIn posts on the profile of the officer).
 
 **B1. An organization account cannot be changed after it is added.**
 - Where: `OrgAccounts.php:377` (update takes only name and uses); `app/Http/Controllers/Organizations/OrgAccountsController.php:64-71`.
@@ -4546,6 +4551,8 @@ Short names: `c_personal.json` is `resources/js/i18n/locales/en/c_personal.json`
 - Repair: Add an optional field channel_id to the connector.
 
 ### F. Money and search
+
+F1 to F9 were repaired in the code after this document was written. The text of each fault stays as the record of what was found.
 
 **F1. The Stripe card does not say which payload format to choose.**
 - Where: `c_personal.json:6303` (pay_how_stripe); `app/Services/Payments/Providers/StripeProvider.php:196`.

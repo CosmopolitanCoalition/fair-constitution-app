@@ -39,6 +39,17 @@ class OrgDiscordRolesController extends Controller
         return $this->act($r, $organization, fn () => $this->roles->linkLevel($r->user(), $organization, $level, $d['guild_id'], $d['role_id'], $d['account_id']));
     }
 
+    /** The servers of a bot account, or the roles of one server, by name. */
+    public function choices(Request $r, string $organization): JsonResponse
+    {
+        $d = $r->validate(['account_id' => 'required|string|max:40', 'guild_id' => 'nullable|string|max:24']);
+        try {
+            return response()->json($this->roles->choices($r->user(), $organization, $d['account_id'], $d['guild_id'] ?? null));
+        } catch (SiteRefused $e) {
+            return response()->json(['message' => $e->getMessage()], str_starts_with($e->getMessage(), 'You do not manage') ? 403 : 422);
+        }
+    }
+
     /** An officer asks for a check now: a bounded number of members, the oldest check first. */
     public function check(Request $r, string $organization): JsonResponse
     {

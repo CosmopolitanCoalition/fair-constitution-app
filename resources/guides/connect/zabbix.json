@@ -1,0 +1,125 @@
+{
+  "service": "zabbix",
+  "need": [
+    "You must be the owner of this box. One connection serves the whole box.",
+    "Zabbix runs on your network and this box can reach it.",
+    "You can sign in to Zabbix as an administrator."
+  ],
+  "provider_steps": [
+    {
+      "text": "Do you have a Zabbix user that can only read? If not, make one first. In Zabbix open Users, then Users. Press Create user. Choose a role of the type User.",
+      "link": "https://www.zabbix.com/documentation/current/en/manual/config/users_and_usergroups/user",
+      "link_label": "Open the Zabbix guide to users",
+      "copy": null
+    },
+    {
+      "text": "Give the group of that user read access to your host groups. Without it the user sees no hosts.",
+      "link": "https://www.zabbix.com/documentation/current/en/manual/config/users_and_usergroups/permissions",
+      "link_label": "Read about the access of a user",
+      "copy": null
+    },
+    {
+      "text": "Open your own Zabbix page and sign in as an administrator. In the left menu open Users, then API tokens.",
+      "link": "https://www.zabbix.com/documentation/current/en/manual/web_interface/frontend_sections/users/api_tokens",
+      "link_label": "Open the Zabbix guide to API tokens",
+      "copy": null
+    },
+    {
+      "text": "Press Create API token at the top right. Paste this in Name.",
+      "link": null,
+      "link_label": null,
+      "copy": "Statecraft"
+    },
+    {
+      "text": "At User press Select. Choose the user that can only read.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Clear Set expiration date and time for a token with no end. Or set the Expiry date.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Leave Enabled on. Press Add. Copy the Auth token at once. Zabbix shows it one time.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of Zabbix",
+      "where": "Open Zabbix in your browser. Copy the address from the address bar. For example http://192.168.1.70/zabbix. Leave out everything after /zabbix.",
+      "link": null
+    },
+    "secret": {
+      "label": "Auth token",
+      "where": "Zabbix shows it one time, after you press Add. If you lost it, open the token in Zabbix and press Regenerate.",
+      "link": "https://www.zabbix.com/documentation/current/en/manual/web_interface/frontend_sections/users/api_tokens"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Zabbix answers and takes the token.",
+    "errors": [
+      {
+        "match": "Zabbix refused",
+        "say": "Zabbix refused the token, or the address is not the address of Zabbix. Open the address in your browser. If you see the Zabbix sign-in page, the address is right. Then make a new token."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http:// or https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "Zabbix did not answer. Open the address in your browser. Make sure that this box is on the same network as Zabbix."
+      },
+      {
+        "match": "401",
+        "say": "Zabbix refused the token, or the address is not the address of Zabbix. Open the address in your browser. If you see the Zabbix sign-in page, the address is right. Then make a new token."
+      },
+      {
+        "match": "403",
+        "say": "Zabbix refused the token, or the address is not the address of Zabbix. Open the address in your browser. If you see the Zabbix sign-in page, the address is right. Then make a new token."
+      },
+      {
+        "match": "404",
+        "say": "Zabbix refused the token, or the address is not the address of Zabbix. Open the address in your browser. If you see the Zabbix sign-in page, the address is right. Then make a new token."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Problems on your machines show on the page Machines and network. Press Read now there to read them at once.",
+    "Problems become alerts and tasks.",
+    "If the list stays empty, the user of the token sees no hosts. Give its group read access in Zabbix."
+  ],
+  "done_links": [
+    {
+      "text": "Open Machines and network",
+      "href": "/machines"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=zabbix"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection. The owner of the box connects it for the box."
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "service": "rtmp",
+  "need": [
+    "A place that shows you a server address and a stream key. TikTok LIVE is one example.",
+    "The server address starts with rtmp:// or rtmps://.",
+    "For TikTok LIVE: a computer. You are 18 or older, and TikTok allows your account to use a stream key."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the live or streaming settings of the place. Look for the server address. Its name can be Server URL, Stream URL or ingest address.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "For TikTok LIVE: open the live center on a computer and sign in.",
+      "link": "https://livecenter.tiktok.com/producer",
+      "link_label": "Open TikTok LIVE",
+      "copy": null
+    },
+    {
+      "text": "For TikTok LIVE: go to the bottom of the page and press the red button Go LIVE. If you do not see it, TikTok does not allow your account to do this.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "For TikTok LIVE: choose a category and write a title. Press Save & Go LIVE. You are not live yet.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Copy the server address and the stream key. At TikTok they are at the bottom of the page.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "server": {
+      "label": "Server address",
+      "where": "The streaming settings of the place. TikTok calls it Server URL. Paste the address only, without the key.",
+      "link": null
+    },
+    "secret": {
+      "label": "Stream key",
+      "where": "The same settings, beside the server address. Some places make a new key for each stream.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The address and the key are saved. Your first broadcast tests them. The room then shows if the place took the stream.",
+    "errors": [
+      {
+        "match": "must start with rtmp",
+        "say": "This is not a server address. Paste the address that starts with rtmp:// or rtmps://."
+      },
+      {
+        "match": "address",
+        "say": "The key or the server address is not written right. Copy it again at the service. Remove spaces and line ends."
+      },
+      {
+        "match": "did not take the stream",
+        "say": "The place did not take the stream. Copy the key again. Some places make a new key for each stream."
+      }
+    ]
+  },
+  "done": [
+    "You can send a live room to this place.",
+    "In a room, join the call and press \"Broadcast this room\". Then choose this place."
+  ],
+  "done_links": [
+    {
+      "text": "Guide: send your room to a live service",
+      "href": "/flows/first-broadcast"
+    },
+    {
+      "text": "Open my room",
+      "href": "/civic/rooms/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The key belongs to the organization. Keep the use \"Stream live\" on. The people who may use the accounts of the organization can then choose this place in a room."
+  }
+}

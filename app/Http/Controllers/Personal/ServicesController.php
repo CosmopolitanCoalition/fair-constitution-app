@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Integrations\ConnectGuideDesk;
+use App\Services\Integrations\ConnectGuides;
 use App\Services\Integrations\Integrations;
+use App\Services\Integrations\ProviderWords;
+use App\Services\Organizations\OrgAccounts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -50,23 +54,29 @@ class ServicesController extends Controller
     }
 
     /** The guided setup for one service. The steps and words live in the page. */
-    public function setup(Request $request, string $provider)
+    public function setup(Request $request, string $provider, ConnectGuideDesk $desk)
     {
+        // Lane guide-core: the same guide with an organization as the owner (?owner=organization&id=<organization>&account=<account>).
+        if ($request->query('owner') === 'organization') {
+            return $this->organizationSetup($request, $provider, $desk);
+        }
         // Lane setup-recipes (W-0561): every service with a recipe in setupRecipes.json has a guided setup.
         abort_unless(Integrations::validKey($provider) && \App\Services\Integrations\SetupRecipes::service($provider) !== null, 404);
         $p = Integrations::provider($provider);
         $uid = $request->user()->id;
         $r = DB::table('user_integrations')->where('user_id', $uid)->where('provider', $provider)->first();
         $config = $r ? (json_decode((string) $r->config, true) ?: []) : [];
+        $saved = $r ? [
+            'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
+            'last_message' => $r->last_message, 'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected($config),
+            'enabled' => (bool) $r->enabled, 'last_checked_at' => $r->last_checked_at, 'label' => is_string($config['_label'] ?? null) ? $config['_label'] : null,
+        ] : null;
 
         return Inertia::render('Personal/ServiceSetup', [
             'family' => 'service',
             'recipe' => $p['id'],
-            'provider' => $p + ['key' => $provider, 'redirect_uri' => isset($p['oauth']) ? \App\Services\Integrations\OAuthAccounts::redirectUri($p['id']) : null, 'saved' => $r ? [
-                'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
-                'last_message' => $r->last_message, 'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected($config),
-                'enabled' => (bool) $r->enabled, 'last_checked_at' => $r->last_checked_at, 'label' => is_string($config['_label'] ?? null) ? $config['_label'] : null,
-            ] : null],
+            'provider' => $p + ['key' => $provider, 'redirect_uri' => isset($p['oauth']) ? \App\Services\Integrations\OAuthAccounts::redirectUri($p['id']) : null, 'saved' => $saved],
+            'guide' => self::afterSignIn($request, $desk->forPerson($request->user(), $provider, $p, $saved)),
             'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
             // Lane R5: the wizard asks who owns the connection first, and shows the signed-in account.
             'owners' => $this->ownerChoices($request->user(), $p),
@@ -75,10 +85,44 @@ class ServicesController extends Controller
         ]);
     }
 
+    /** The guide of a service for an organization. An officer opens it; another person is told who can. */
+    private function organizationSetup(Request $request, string $service, ConnectGuideDesk $desk)
+    {
+        $d = $request->validate(['id' => 'required|uuid', 'account' => 'nullable|uuid']);
+        abort_unless(app(OrgAccounts::class)->mayManage($request->user(), $d['id']), 403, __('Only an officer of the organization does this.'));
+        $guide = $desk->forOrganization($request->user(), $d['id'], $service, $d['account'] ?? null);
+        abort_if($guide === null, 404);
+
+        return Inertia::render('Personal/ServiceSetup', [
+            'family' => 'service', 'recipe' => $service, 'provider' => null, 'secrets' => [], 'owners' => [], 'account' => null, 'syncs' => false, 'guide' => self::afterSignIn($request, $guide),
+        ]);
+    }
+
+    /** The guide says that the sign-in the person just came back from failed. An older sign-in can still work, so "signed_in" does not tell it. */
+    private static function afterSignIn(Request $request, ?array $guide): ?array
+    {
+        if ($guide === null) {
+            return null;
+        }
+        $failed = (bool) $request->session()->get('sign_in_failed');
+
+        // A wrong key shows here first, so the fix of the guide file stands beside the words of the provider.
+        return $guide + ['sign_in_failed' => $failed, 'sign_in_fix' => $failed ? ConnectGuides::fix(ConnectGuides::find($guide['service']), (string) $request->session()->get('status')) : null];
+    }
+
+    /** The things a person chooses from in the guided setup: the Pages, the numbers. Names and ids only. */
+    public function choices(Request $request, string $provider, ConnectGuideDesk $desk)
+    {
+        abort_unless(Integrations::validKey($provider), 404);
+        $d = $request->validate(['choice' => 'required|integer|min:0|max:20', 'picks' => 'nullable|array|max:12', 'picks.*' => 'nullable|string|max:300']);
+
+        return response()->json($desk->personChoices($request->user(), $provider, (int) $d['choice'], $d['picks'] ?? []));
+    }
+
     /**
      * Lane R5: who can own a connection of this service, for the first step of its wizard.
      * A person's own connection is saved on this page. An organization's account is connected on
-     * the organization's page by an officer (OrgAccounts). A household and the box hold no
+     * the same guide with the organization as the owner, by an officer (OrgAccounts). A household and the box hold no
      * connection of a service of this list: the reason is named, so the page states it.
      * An operator-only service (the box's address lookup, monitoring, network) belongs to the box:
      * the owner of the box saves it here.
@@ -103,7 +147,7 @@ class ServicesController extends Controller
         $orgs = $offered ? rescue(fn () => app(\App\Services\Credentials\CredentialAccess::class)->organizationsManagedBy($uid), [], false) : [];
         foreach (array_slice($orgs, 0, 12) as $id) {
             $label = (string) rescue(fn () => app(\App\Services\Credentials\AssetOwners::class)->label('organization', $id), '', false);
-            $out[] = ['type' => 'organization', 'id' => (string) $id, 'label' => $label, 'available' => true, 'href' => '/organizations/'.rawurlencode((string) $id), 'note' => 'org_there'];
+            $out[] = ['type' => 'organization', 'id' => (string) $id, 'label' => $label, 'available' => true, 'href' => OrgAccounts::guideHref($p['id'], (string) $id), 'note' => 'org_there'];
         }
         if ($orgs === []) {
             $out[] = ['type' => 'organization', 'id' => '', 'label' => '', 'available' => false, 'href' => null, 'note' => $offered ? 'org_none' : 'org_not_offered'];
@@ -269,7 +313,7 @@ class ServicesController extends Controller
 
         $back = \App\Services\Integrations\SetupRecipes::service($provider) !== null ? '/connections/services/'.$provider.'/setup' : '/connections/services';
 
-        return $to ? redirect()->away($to) : redirect($back)->with('status', __('Save the service settings first.'));
+        return $to ? redirect()->away($to) : redirect($back)->with(['status' => __('Save the service settings first.'), 'sign_in_failed' => true]);
     }
 
     public function oauthCallback(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
@@ -284,14 +328,11 @@ class ServicesController extends Controller
         $back = Integrations::validKey($key) && Integrations::base($key) === Integrations::base($provider) && \App\Services\Integrations\SetupRecipes::service($key) !== null
             ? '/connections/services/'.$key.'/setup' : '/connections/services';
         if (! $request->filled('code') || ! $request->filled('state')) {
-            // The provider names its reason in "error_description" (OAuth 2.0). It is shown as the provider's words.
-            $said = mb_substr(trim((string) $request->query('error_description', $request->query('error', ''))), 0, 200);
-
-            return redirect($back)->with('status', __('The provider did not approve the connection.:value', ['value' => $said !== '' ? ' The provider said: '.$said : '']));
+            return redirect($back)->with(['status' => ProviderWords::after(__('The provider did not approve the connection.'), ProviderWords::ofReturn($request)), 'sign_in_failed' => true]);
         }
         $problem = $accounts->finish($request, (string) $request->user()->id, $provider, (string) $request->query('code'), (string) $request->query('state'));
 
-        return redirect($back)->with('status', $problem ?? __('The account is connected.'));
+        return redirect($back)->with(['status' => $problem ?? __('The account is connected.'), 'sign_in_failed' => $problem !== null]);
     }
 
     public function remove(Request $request, string $provider)

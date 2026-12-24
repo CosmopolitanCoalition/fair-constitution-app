@@ -49,6 +49,14 @@ class OrgDiscordRolesTest extends TestCase
     /** The Discord user ID every call fails for, or null. */
     private ?string $refuseMember = null;
 
+    /** The roles of the made-up server, as Discord lists them. */
+    private const ROLES = [
+        ['id' => self::GUILD, 'name' => '@everyone', 'position' => 0, 'managed' => false],
+        ['id' => self::ROLE_SILVER, 'name' => 'Silver friend', 'position' => 1, 'managed' => false],
+        ['id' => self::ROLE_GOLD, 'name' => 'Gold friend', 'position' => 2, 'managed' => false],
+        ['id' => '777777777777777777', 'name' => 'Club bot', 'position' => 3, 'managed' => true],
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -72,8 +80,13 @@ class OrgDiscordRolesTest extends TestCase
         }
         Cache::flush();
         Http::preventStrayRequests();
-        Http::fake(['discord.com/api/v10/guilds/*' => function (ClientRequest $request) {
+        Http::fake(['discord.com/api/v10/users/@me/guilds' => fn (ClientRequest $request) => $request->header('Authorization')[0] === 'Bot '.self::BOT
+            ? Http::response([['id' => self::GUILD, 'name' => 'Garden server', 'owner' => false]]) : Http::response(['message' => '401: Unauthorized'], 401),
+            'discord.com/api/v10/guilds/*' => function (ClientRequest $request) {
             $this->assertSame('Bot '.self::BOT, $request->header('Authorization')[0] ?? null);
+            if ($request->url() === 'https://discord.com/api/v10/guilds/'.self::GUILD.'/roles') {
+                return Http::response(self::ROLES);
+            }
             $this->assertSame(1, preg_match('#/guilds/(\d+)/members/(\d+)/roles/(\d+)$#', $request->url(), $m));
             $this->calls[] = $request->method().' '.$m[2].' '.$m[3];
             if ($m[2] === $this->refuseMember) {
@@ -311,6 +324,28 @@ class OrgDiscordRolesTest extends TestCase
         $this->assertTrue(OrgDiscordRoles::ready());
     }
 
+    /** An officer chooses the server and the role by name. The answer holds no token, and a member reads nothing. */
+    public function test_an_officer_chooses_the_server_and_the_role_by_name(): void
+    {
+        ['agent' => $agent, 'org' => $org, 'bot' => $bot] = $this->club();
+        $at = "/organizations/$org/discord-roles/choices?account_id=$bot";
+        $servers = $this->actingAs($agent)->getJson($at)->assertOk()->assertExactJson(['items' => [['id' => self::GUILD, 'name' => 'Garden server']], 'message' => '']);
+        $this->assertStringNotContainsString(self::BOT, $servers->getContent());
+        // The role of everyone and the role of the bot itself are not in the list. The highest role is first.
+        $this->actingAs($agent)->getJson("$at&guild_id=".self::GUILD)->assertOk()
+            ->assertExactJson(['items' => [['id' => self::ROLE_GOLD, 'name' => 'Gold friend'], ['id' => self::ROLE_SILVER, 'name' => 'Silver friend']], 'message' => '']);
+        $this->actingAs($agent)->getJson("$at&guild_id=garden")->assertOk()->assertJsonPath('items', [])->assertJsonPath('message', 'An ID of Discord is a number of 15 to 20 digits.');
+
+        $ada = $this->person('ada@example.org');
+        $this->member($org, $ada, null);
+        $this->actingAs($ada)->getJson($at)->assertStatus(403);
+        $this->actingAs($agent)->getJson("/organizations/$org/discord-roles/choices?account_id=".Str::uuid())->assertStatus(422);
+        // The organization switches the use off: the bot answers nothing.
+        $this->actingAs($agent)->patchJson("/organizations/$org/accounts/$bot", ['uses' => ['post']])->assertOk();
+        $this->actingAs($agent)->getJson($at)->assertStatus(422);
+        $this->assertSame([], $this->calls);
+    }
+
     /** The guide discord-roles: its reads follow the real state, and its test asks Discord. */
     public function test_the_guide_reads_the_bot_and_the_levels_and_tests_with_one_member(): void
     {
@@ -320,7 +355,7 @@ class OrgDiscordRolesTest extends TestCase
         $run = fn ($who, string $id) => app(\App\Services\Flows\Box\KeysGuide::class)->run($id, \App\Services\Flows\FlowHolder::person($who), ['answers' => ['org' => ['id' => $org]], 'organization_id' => $org]);
         $this->assertSame([$org], array_column($run($agent, 'keys.orgs')['items'], 'id'));
         $this->assertSame([], $run($ada, 'keys.orgs')['items']);
-        $this->assertSame([true, "/organizations/$org#org-accounts"], [$run($agent, 'keys.bot')['done'], $run($agent, 'keys.bot')['page']]);
+        $this->assertSame([true, "/organizations/$org?section=accounts#org-accounts"], [$run($agent, 'keys.bot')['done'], $run($agent, 'keys.bot')['page']]);
         $this->assertSame([true, '/organizations/mine'], [$run($agent, 'keys.roles')['done'], $run($agent, 'keys.roles')['page']]);
         $this->assertSame([false, null], [$run($ada, 'keys.bot')['done'], $run($ada, 'keys.bot')['page']]);
         $this->assertSame('refused', $run($agent, 'keys.roletest')['status']); // nobody wrote an ID yet

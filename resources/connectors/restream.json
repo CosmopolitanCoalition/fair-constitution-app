@@ -3,7 +3,7 @@
   "name": "Restream",
   "group": "social",
   "does": "Your Restream account: profile, channels and stream key.",
-  "docs": "https://developers.restream.io/docs",
+  "docs": "https://developers.restream.io/guide/getting-started",
   "secret": "Client secret of your Restream app",
   "fields": [
     {

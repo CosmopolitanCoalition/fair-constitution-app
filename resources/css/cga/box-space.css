@@ -70,8 +70,9 @@
 
 /* The numbered steps: done, now and later, each with a mark and a word. */
 .wz-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+/* The place of a step holds its hidden name, so the row clips it and the page never scrolls sideways. */
 .wz-step {
-  display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: var(--frame-target, 2.75rem);
+  position: relative; display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: var(--frame-target, 2.75rem);
   padding: .3rem .6rem; border: 1px solid transparent; border-radius: var(--radius-lg);
   background: none; color: var(--gov-fg); font: inherit; text-align: start; cursor: pointer;
 }
@@ -158,12 +159,14 @@
 
 /* Numbered steps shown all at once (a payment provider): a number, a name and the step's parts. */
 .wz-steps-plain { counter-reset: wzs; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
-.wz-steps-plain > li { counter-increment: wzs; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-3); align-items: start; }
+.wz-steps-plain > li { counter-increment: wzs; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-3); align-items: start; }
 .wz-steps-plain > li::before {
   content: counter(wzs); grid-row: 1 / span 20; inline-size: 2rem; block-size: 2rem; border-radius: var(--radius-full);
   display: grid; place-items: center; font-weight: 700; border: 2px solid var(--gov-border-strong); background: var(--gov-surface);
 }
+/* The number spans many rows, so a row gap would stand 19 times below a short step. The space is on the parts. */
 .wz-steps-plain > li > * { grid-column: 2; margin: 0; min-inline-size: 0; }
+.wz-steps-plain > li > * + * { margin-block-start: var(--space-2); }
 .wz-steps-plain h4 { font-size: var(--text-base); }
 
 /* Groups of rows by owner on Accounts and keys. */

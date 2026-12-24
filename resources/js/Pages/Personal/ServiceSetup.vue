@@ -11,7 +11,10 @@
    The wizard: who owns it first, then the numbered steps, each with the values the provider's
    console asks for (each with a Copy button), a link to the provider's console and help page in
    a new tab, plain fields (never type=password; Show and Hide), the one sign-in button, and the
-   result: connected as whom, what it may do, when the present access runs out, and Disconnect. */
+   result: connected as whom, what it may do, when the present access runs out, and Disconnect.
+
+   Lane guide-core: a service with a guide file (resources/guides/connect) shows that guide in place of
+   the steps (Components/Connect/ConnectGuide.vue). An organization as the owner always has a guide. */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -20,6 +23,7 @@ import WizardSteps from '@/Components/Wizard/WizardSteps.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
+import ConnectGuide from '@/Components/Connect/ConnectGuide.vue';
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import HELP from '@/lib/setupHelp.json';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -43,19 +47,22 @@ const props = defineProps({
     account: { type: Object, default: null },
     /** Lane R5: the service copies calendar and contacts (AccountSync::PROVIDERS). */
     syncs: { type: Boolean, default: false },
+    /** Lane guide-core: the guide of the service (ConnectGuideDesk), for the person or for an organization. */
+    guide: { type: Object, default: null },
 });
 const { t } = useI18n();
 const fmt = useLocaleFormat();
 const page = usePage();
 const isNode = props.family === 'node';
-const id = isNode ? props.recipe : props.provider.id;
-const key = isNode ? props.recipe : (props.provider.key || props.provider.id);
+// An organization's guide carries no connection of the person, so "provider" is null there.
+const id = props.provider?.id || props.recipe;
+const key = props.provider?.key || id;
 const recipeOf = (isNode ? NODE_RECIPES : RECIPES)[id] || {};
 const recipeSteps = recipeOf.steps || [];
-const name = isNode ? t(`c_personal.srp_${id}_name`) : props.provider.name;
+const name = isNode ? t(`c_personal.srp_${id}_name`) : (props.provider?.name || props.guide?.name || '');
 const w = (k, args) => t(`c_personal.srp_${k}`, args || {});
 
-const cfg = reactive(isNode ? {} : Object.fromEntries(props.provider.fields.map(f => [f.key, props.provider.saved?.config?.[f.key] || ''])));
+const cfg = reactive(isNode ? {} : Object.fromEntries((props.provider?.fields || []).map(f => [f.key, props.provider.saved?.config?.[f.key] || ''])));
 const secretId = ref(props.provider?.saved?.secret_id || '');
 const secretValue = ref('');
 const mailbox = ref(props.mailboxes[0]?.id || '');
@@ -204,12 +211,15 @@ onMounted(() => go(at.value));
 
 <template>
     <MePage settings compact :title="w('title', { name })">
-        <template v-if="!isNode && provider?.does" #intro>{{ provider.does }}</template>
+        <template v-if="!isNode && (provider?.does || guide?.does)" #intro>{{ provider?.does || guide.does }}</template>
         <div class="wz">
-            <p v-if="!steps.length" class="wz-msg wz-msg--bad" role="alert"><Icon name="alert-triangle" size="sm" />{{ w('unknown') }}</p>
+            <ConnectGuide v-if="guide" :key="guide.owner.type + guide.owner.id + guide.service" :guide="guide" :owners="owners" :back="guideHref" />
+            <p v-if="guide && notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" />{{ notice }}</p>
+            <p v-if="guide && error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
+            <p v-if="!guide && !steps.length" class="wz-msg wz-msg--bad" role="alert"><Icon name="alert-triangle" size="sm" />{{ w('unknown') }}</p>
             <template v-else>
                 <!-- What the provider answered after a sign-in, in its own words. -->
-                <div v-if="flash" class="wz-msg" :class="signedIn ? 'wz-msg--ok' : 'wz-msg--bad'" role="status">
+                <div v-if="flash && !guide" class="wz-msg" :class="signedIn ? 'wz-msg--ok' : 'wz-msg--bad'" role="status">
                     <Icon :name="signedIn ? 'check' : 'alert-triangle'" size="sm" />
                     <div class="wz-msg-body"><p>{{ flash }}</p><p v-if="!signedIn">{{ t('c_boxspace.wz_signin_failed_do') }}</p></div>
                 </div>
@@ -261,7 +271,7 @@ onMounted(() => go(at.value));
                     <p class="frame-row-s">{{ t('c_boxspace.wz_disconnect_note') }}</p>
                 </section>
 
-                <div class="wz-layout">
+                <div v-if="!guide" class="wz-layout">
                     <WizardSteps :steps="bar" :at="at" :label="t('c_boxspace.wz_steps', { name })" @go="go" />
 
                     <section class="wz-card is-now" aria-live="polite" :aria-labelledby="'wz-step-' + at">

@@ -1,0 +1,170 @@
+{
+  "service": "microsoft",
+  "need": [
+    "The Microsoft account you want to connect, for example Outlook.com or Microsoft 365.",
+    "An Azure account with an active subscription. Microsoft asks for it to register an app. The Microsoft guide links to a free one.",
+    "For a work account: the role Application Developer. Your administrator gives it.",
+    "A computer, if you have one. The Microsoft pages are easier on a computer than on a phone."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in to the Microsoft Entra admin center. Go to Entra ID, then App registrations. Press New registration.",
+      "link": "https://entra.microsoft.com",
+      "link_label": "Open Microsoft Entra",
+      "copy": null
+    },
+    {
+      "text": "At Name, type a name you will know, for example Statecraft. At Supported account types, choose Any Entra ID Tenant + Personal Microsoft accounts. Press Register.",
+      "link": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": null
+    },
+    {
+      "text": "In your app, under Manage, open Authentication. Press Add Redirect URI and choose Web. Paste this address at Redirect URI. Press Configure.",
+      "link": "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Open API permissions. Press Add a permission, then Microsoft Graph, then Delegated permissions.",
+      "link": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-configure-app-access-web-apis",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": null
+    },
+    {
+      "text": "Find and tick each of these: offline_access, User.Read, Calendars.Read, Contacts.Read and Mail.Read. Press Add permissions.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "For a work account only: an administrator presses Grant admin consent on the same page.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Certificates & secrets, then Client secrets. Press New client secret. Type a description and choose when it ends. The longest time is 24 months. Press Add.",
+      "link": "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials",
+      "link_label": "Open the Microsoft guide for this step",
+      "copy": null
+    },
+    {
+      "text": "The new secret is in the list. Leave this page open until you have saved the text of the column Value in this guide. Microsoft does not show it again after you leave the page. Write the end date in your calendar.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Application (client) ID",
+      "where": "In Microsoft Entra, open Entra ID, then App registrations, then your app. Its Overview page shows the ID. Keep the page with the secret open in its own tab.",
+      "link": "https://entra.microsoft.com"
+    },
+    "tenant": {
+      "label": "Directory (tenant) ID",
+      "where": "Leave this empty when you chose Any Entra ID Tenant + Personal Microsoft accounts. Fill it in only for a single tenant app. Entra ID, Overview, Properties shows it as Tenant ID.",
+      "link": "https://learn.microsoft.com/en-us/entra/fundamentals/how-to-find-tenant"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "Certificates & secrets, then Client secrets, column Value. Microsoft shows it one time. Do not copy the ID of the secret.",
+      "link": "https://entra.microsoft.com"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Your Microsoft account answered. The box can read your calendar, your contacts and your inbox.",
+    "errors": [
+      {
+        "match": "AADSTS50011",
+        "say": "The return address at Microsoft is not the same as the address of this box. Copy the return address again. Add it under Authentication, with the type Web."
+      },
+      {
+        "match": "AADSTS7000215",
+        "say": "The client secret is wrong. Copy the text in the column Value, not the ID of the secret. If you cannot see the Value, make a new secret."
+      },
+      {
+        "match": "AADSTS7000222",
+        "say": "The client secret has ended. Make a new one under Certificates and secrets, and paste its Value here."
+      },
+      {
+        "match": "AADSTS700016",
+        "say": "Microsoft does not know this app in this directory. Check the Application (client) ID and the Directory (tenant) ID."
+      },
+      {
+        "match": "AADSTS90002",
+        "say": "Microsoft does not know this directory. Check the Directory (tenant) ID."
+      },
+      {
+        "match": "AADSTS50194",
+        "say": "The app is for one directory only. Paste the Directory (tenant) ID, or register the app again for any account."
+      },
+      {
+        "match": "AADSTS50020",
+        "say": "This account is not in the directory of the app. Choose a different account, or register the app for any account."
+      },
+      {
+        "match": "AADSTS90094",
+        "say": "The administrator of the work account must allow the app. Ask for Grant admin consent on the page API permissions."
+      },
+      {
+        "match": "AADSTS65001",
+        "say": "The app has no permission from this account yet. Sign in again and accept the permissions."
+      },
+      {
+        "match": "AADSTS65004",
+        "say": "You did not accept the permissions. Sign in again and accept them."
+      },
+      {
+        "match": "access_denied",
+        "say": "Microsoft gave no access. Sign in again and accept the permissions. For a work account, an administrator can have to allow the app first."
+      },
+      {
+        "match": "refused the request",
+        "say": "Microsoft refused the sign-in. You can have the ID of the secret and not its Value. Make a new secret, paste the Value, save, and sign in again."
+      },
+      {
+        "match": "ended the connection",
+        "say": "No account is signed in, or Microsoft ended the sign-in. Sign in again. If that fails, the client secret can have ended. Make a new one."
+      },
+      {
+        "match": "401",
+        "say": "Microsoft ended the sign-in. Sign in again."
+      },
+      {
+        "match": "403",
+        "say": "A permission is missing. Check the five delegated permissions on the page API permissions. Then sign in again."
+      },
+      {
+        "match": "did not answer",
+        "say": "Microsoft did not answer. Check that this box has a connection to the internet. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "Your Microsoft calendar and contacts show on this box, read only.",
+    "Your inbox shows on this box, read only.",
+    "The box copies them again every half hour.",
+    "You can add a second Microsoft account with the same app."
+  ],
+  "done_links": [
+    {
+      "text": "Open your calendar",
+      "href": "/workspace/calendar"
+    },
+    {
+      "text": "Open your inbox",
+      "href": "/workspace/inbox"
+    },
+    {
+      "text": "Add a second account",
+      "href": "/connections/services?open=microsoft"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The organization can sign in to its Microsoft account and test it. No page copies its calendar, contacts or mail yet. To read them on this box, connect the account as your own."
+  }
+}

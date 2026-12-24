@@ -1,0 +1,177 @@
+{
+  "service": "stripe",
+  "need": [
+    "A Stripe account. You can make one during this guide.",
+    "For a test you need no bank account and no real card.",
+    "For an organization you must be its agent."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Stripe and sign in, or make an account.",
+      "link": "https://dashboard.stripe.com",
+      "link_label": "Open Stripe",
+      "copy": null
+    },
+    {
+      "text": "At Stripe, click the account name. Then click Switch to sandbox.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Select a sandbox from the list. When the list is empty, click Create sandbox and type a name.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Stay in this sandbox. Open the page of the API keys.",
+      "link": "https://dashboard.stripe.com/apikeys",
+      "link_label": "Open the API keys at Stripe",
+      "copy": null
+    },
+    {
+      "text": "Find the secret key that starts with sk_test_. Reveal it and copy it. Do not copy the key that starts with pk_.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Go back to Statecraft and save the secret key. Then Statecraft makes the webhook address for the next steps.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the webhooks page in the same sandbox. Click Create an event destination.",
+      "link": "https://dashboard.stripe.com/webhooks",
+      "link_label": "Open the webhooks at Stripe",
+      "copy": null
+    },
+    {
+      "text": "Select Your account.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "For the payload format choose Snapshot. Do not choose Thin. When Stripe asks for an API version, keep the one it shows.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Select the event of a finished payment. Copy its name and search for it in the list of Stripe.",
+      "link": null,
+      "link_label": null,
+      "copy": "checkout.session.completed"
+    },
+    {
+      "text": "Select the event of a payment that arrives some days later.",
+      "link": null,
+      "link_label": null,
+      "copy": "checkout.session.async_payment_succeeded"
+    },
+    {
+      "text": "Select the event of a monthly or yearly payment.",
+      "link": null,
+      "link_label": null,
+      "copy": "invoice.paid"
+    },
+    {
+      "text": "Select the event of a refund.",
+      "link": null,
+      "link_label": null,
+      "copy": "charge.refunded"
+    },
+    {
+      "text": "Click Continue. Select Webhook endpoint. Click Continue.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Paste the webhook address of this box in Endpoint URL. Then finish the form.",
+      "link": null,
+      "link_label": null,
+      "copy": "webhook_url"
+    },
+    {
+      "text": "On the page of the new webhook, click Reveal secret. Copy the value that starts with whsec_.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "key": {
+      "label": "Secret key",
+      "where": "On the API keys page of your sandbox. It starts with sk_test_.",
+      "link": "https://dashboard.stripe.com/apikeys"
+    },
+    "signing": {
+      "label": "Signing secret",
+      "where": "On the page of your webhook, under Reveal secret. It starts with whsec_.",
+      "link": "https://dashboard.stripe.com/webhooks"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Stripe accepts the key. To test the webhook too, make a pay button of a small amount and open its address. Pay with the test card 4242 4242 4242 4242, a date in the future and any three digits. Do not use a real card.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "Stripe does not accept the key. It is wrong or it ended. Copy the secret key again and save it."
+      },
+      {
+        "match": "403",
+        "say": "The key has too few rights. At Stripe, make a key that can write Checkout Sessions, write Subscriptions and read Invoices."
+      },
+      {
+        "match": "A Stripe key starts with",
+        "say": "This is not the secret key. Copy the key that starts with sk_test_, not the key that starts with pk_."
+      },
+      {
+        "match": "A Stripe signing secret starts with",
+        "say": "This is not the signing secret. Open the webhook at Stripe, click Reveal secret and copy the value that starts with whsec_."
+      },
+      {
+        "match": "The signing value is not saved yet",
+        "say": "The key is right. Now add the webhook at Stripe. Then save its signing secret in Statecraft."
+      },
+      {
+        "match": "No payment notice arrived yet",
+        "say": "The key is right. Make a test payment. Then open the webhook at Stripe and look at the tab Event deliveries. The event must say Delivered."
+      },
+      {
+        "match": "Stripe did not answer",
+        "say": "Stripe did not answer. Wait a minute and test again."
+      }
+    ]
+  },
+  "done": [
+    "People can pay you by card on the page of Stripe.",
+    "You can take one payment, or a payment every month or every year.",
+    "The money goes to your own Stripe account. This box never holds it.",
+    "For real money, change from the sandbox to live mode at Stripe. On the page of the API keys, click Create secret key. Choose custom permissions: write Checkout Sessions, write Subscriptions, read Invoices.",
+    "Live mode also needs its own webhook, with its own signing secret. Save both values in Statecraft over the test values. Do not disconnect Stripe, because then the pay buttons stop."
+  ],
+  "done_links": [
+    {
+      "text": "Make a pay button",
+      "href": "/connections/payments"
+    },
+    {
+      "text": "Follow the payments guide",
+      "href": "/flows/take-payments"
+    },
+    {
+      "text": "Put a donation block on your site",
+      "href": "/settings/sites"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Only the agent of the organization can connect its payments. The money goes to the Stripe account of the organization."
+  }
+}

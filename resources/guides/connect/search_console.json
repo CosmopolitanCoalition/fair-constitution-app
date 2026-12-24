@@ -1,0 +1,186 @@
+{
+  "service": "search_console",
+  "need": [
+    "A Google account.",
+    "A site in Statecraft that is published.",
+    "A verified domain of your own on that site. To set it, open Settings, then Sites, and press Edit the site. Use the card Your own domain. An address of this box gives no search figures."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Search Console with the Google account that will own the site.",
+      "link": "https://search.google.com/search-console/welcome",
+      "link_label": "Open Search Console",
+      "copy": null
+    },
+    {
+      "text": "Is your domain in the list of Search Console already? Then go to the step \"Open the API Library\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose URL-prefix property. Type the full address of your domain, for example https://www.example.org/ .",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose the method HTML tag. Copy the whole tag. Do not press Verify yet, and leave this page open.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In Statecraft, open Settings, then Sites. Press Edit the site. In the card Search services, paste the tag in \"Mark of Google Search Console\". Press Save the marks.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Go up to the card Publish. Press Publish the changes.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Go back to Search Console and press Verify.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the API Library. At the top, choose a project or make one. Use this project for all the next steps.",
+      "link": "https://console.developers.google.com/apis/library",
+      "link_label": "Open the API Library",
+      "copy": null
+    },
+    {
+      "text": "Search for Search Console. Select the Google Search Console API and click Enable.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Branding. When the page shows your app already, go to the step \"Open Audience\". When it is not configured yet, click Get Started.",
+      "link": "https://console.developers.google.com/auth/branding",
+      "link_label": "Open Branding",
+      "copy": null
+    },
+    {
+      "text": "Type an app name and choose your email address for the user support. Click Next. Choose External and click Next.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Type your email address as the contact and click Next. Read the policy of Google. When you agree, select the box, click Continue and then Create.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Audience. Under Test users, click Add users. Type the Google account that has your site. Click Save.",
+      "link": "https://console.developers.google.com/auth/audience",
+      "link_label": "Open Audience",
+      "copy": null
+    },
+    {
+      "text": "Open Clients. Click Create client. For the application type choose Web application.",
+      "link": "https://console.cloud.google.com/auth/clients",
+      "link_label": "Open Clients",
+      "copy": null
+    },
+    {
+      "text": "Under Authorized redirect URIs, press Add URI. Paste this return address.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Click Create. Google shows the Client ID and the Client secret. Leave this window open until both values are saved in Statecraft. Google shows the secret in full one time only.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Client ID",
+      "where": "On the page of your client, in the Google Cloud console under Clients.",
+      "link": "https://console.cloud.google.com/auth/clients"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "In the window after you click Create. When you closed it, open your client under Clients and click Add Secret. That makes a new one.",
+      "link": "https://console.cloud.google.com/auth/clients"
+    }
+  },
+  "choose": [
+    {
+      "field": "site_url",
+      "action": "my_sites",
+      "id": "siteEntry.*.siteUrl",
+      "name": "siteEntry.*.siteUrl",
+      "prompt": "Which site do you want to see figures of? A name that starts with sc-domain: is a whole domain.",
+      "fallback_where": "In Search Console, open the property selector. It lists your sites. For a Domain property, type sc-domain: and then the domain.",
+      "fallback_link": "https://search.google.com/search-console"
+    }
+  ],
+  "test": {
+    "ok": "Google answers. Now open Settings, then Sites, and press Edit the site. In the card Search services, choose this account under \"Search data connection\" and press Save. Then press Copy the figures now.",
+    "errors": [
+      {
+        "match": "redirect_uri_mismatch",
+        "say": "The return address at Google is not the same. Copy it again and add it under Authorized redirect URIs. Google can need some minutes to a few hours."
+      },
+      {
+        "match": "access_denied",
+        "say": "You refused the access, or your account is not a test user. Add your account under Test users on the page Audience. Then sign in again."
+      },
+      {
+        "match": "invalid_client",
+        "say": "The Client ID or the Client secret is wrong. Copy both again from the same client."
+      },
+      {
+        "match": "invalid_grant",
+        "say": "Google ended the sign-in. Sign in again. While the app has the status Testing, Google ends the sign-in after seven days."
+      },
+      {
+        "match": "403",
+        "say": "Google refused the request. Turn on the Google Search Console API in the same project. Then sign in again."
+      },
+      {
+        "match": "401",
+        "say": "Google ended the sign-in. Sign in again."
+      },
+      {
+        "match": "No account is connected",
+        "say": "Nobody is signed in, or Google ended the sign-in. Sign in again. While the app has the status Testing, this happens after seven days."
+      },
+      {
+        "match": "The search service has no verified site",
+        "say": "Your Google account has no verified site with the domain of your site. Verify the same domain in Search Console with the same Google account."
+      }
+    ]
+  },
+  "done": [
+    "The editor of your site can show the clicks, the views and the top queries of the last 28 days.",
+    "The box copies the figures once a day. A new site has no figures for the first days.",
+    "The box can only read. It cannot change anything at Google.",
+    "While your app at Google has the status Testing, Google ends the sign-in after seven days. Then you sign in again. To stop this, press Publish app on the page Audience. Google can ask for a check of your app."
+  ],
+  "done_links": [
+    {
+      "text": "Choose this account for your site",
+      "href": "/settings/sites"
+    },
+    {
+      "text": "Follow the search figures guide",
+      "href": "/flows/site-search"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "For the site of an organization, connect with your own name. The site editor shows the connections of the person who edits the site. When you no longer edit the site, another editor connects."
+  }
+}

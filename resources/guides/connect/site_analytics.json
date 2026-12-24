@@ -1,0 +1,88 @@
+{
+  "service": "site_analytics",
+  "need": [
+    "A Google account.",
+    "A site in Statecraft that is published.",
+    "In an Analytics account that exists already, the role Editor for the property."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Google Analytics and sign in.",
+      "link": "https://analytics.google.com",
+      "link_label": "Open Google Analytics",
+      "copy": null
+    },
+    {
+      "text": "The first time, click Start Measuring. Type a name for the account and a name for the property. Follow Next and Create.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Admin. Under Data collection and modification, click Data streams.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "When there is no stream for your site, click Add stream, then Web.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Type the address of your site and a name. In Statecraft, the card Publish of your site shows the address. Click Create stream.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Click the name of the stream. Under Stream details, copy the Measurement ID.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "When Google asks you to install a tag, do nothing. This box puts the tag on your pages.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "measurement_id": {
+      "label": "Measurement ID",
+      "where": "In Admin, Data streams, your stream, Stream details. It starts with G-. The stream ID has digits only and is not the right value.",
+      "link": "https://analytics.google.com"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "The Measurement ID has the right form. The box does not ask Google. Open Settings, then Sites, and press Edit the site. In the card Analytics, choose this account and press Save. Then open your site in a private window and look at the Realtime report of Google Analytics.",
+    "errors": [
+      {
+        "match": "That is not a Measurement ID",
+        "say": "You pasted a different value, for example the stream ID. Copy the Measurement ID. It starts with G-."
+      },
+      {
+        "match": "Not connected",
+        "say": "Nothing is saved yet. Paste the Measurement ID and save it."
+      }
+    ]
+  },
+  "done": [
+    "Google Analytics can count the visits to the public pages of your site.",
+    "The counts are in your Google account, not in this box.",
+    "The site does not count a visitor who is signed in to this box."
+  ],
+  "done_links": [
+    {
+      "text": "Choose this account for your site",
+      "href": "/settings/sites"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "For the site of an organization, connect with your own name. The site editor shows the connections of the person who edits the site. When you no longer edit the site, the counting stops."
+  }
+}

@@ -27,7 +27,7 @@ trait MoneyFixture
         Schema::dropIfExists('personal_calendars');
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_12_140000_owned_credentials',
             '2026_12_13_120000_create_households', '2026_12_18_100000_create_item_audiences', '2026_12_31_120000_create_payment_connections',
-            '2027_01_30_100000_gifts_level_prices_and_member_links', '2027_01_31_100000_payment_refunds_and_subscriptions'] as $m) {
+            '2027_01_30_100000_gifts_level_prices_and_member_links', '2027_01_31_100000_payment_refunds_and_subscriptions', '2027_01_31_120000_payment_account_notice_time'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         // What the membership rows read beside the tables of the sites.

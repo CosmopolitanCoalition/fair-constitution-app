@@ -1,0 +1,175 @@
+{
+  "service": "threads",
+  "need": [
+    "A Threads profile.",
+    "A Meta developer account. It is free. You can use the same app as for Facebook Pages.",
+    "A computer. On a phone, open the pages in the browser and turn on \"Desktop site\" in its menu.",
+    "To publish the app: the web address of a privacy policy, and a web address that tells people how to delete their data.",
+    "A square picture for the app. It has 512 by 512 pixels or more."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Meta for Developers and sign in. If you have an app, open it and go to the step with \"Use cases\".",
+      "link": "https://developers.facebook.com/apps",
+      "link_label": "Open Meta for Developers",
+      "copy": null
+    },
+    {
+      "text": "If you have no app, make one. Enter a name and your email address. Choose \"Next\".",
+      "link": "https://developers.facebook.com/apps/creation/",
+      "link_label": "Make an app at Meta",
+      "copy": null
+    },
+    {
+      "text": "Choose the use case for the Threads API. Choose \"Next\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "If Meta asks for a business portfolio, choose yours, or choose \"I don't want to connect a business portfolio yet\". Choose \"Next\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose \"Next\" until you see \"Go to dashboard\". Choose it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In the left menu, choose \"Use cases\". Open the use case for the Threads API. If the app does not have it, add it.",
+      "link": "https://developers.facebook.com/documentation/development/create-an-app/threads-use-case",
+      "link_label": "Read the Meta guide for this app",
+      "copy": null
+    },
+    {
+      "text": "Choose \"Add\" at threads_content_publish. The permission threads_basic is there already. The button copies the names, so you can compare them. You do not paste them at Meta.",
+      "link": null,
+      "link_label": null,
+      "copy": "scopes"
+    },
+    {
+      "text": "In the left menu of the use case, choose \"Settings\". Under \"Client OAuth Settings\", paste this return address as a valid OAuth redirect URI.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "The same page has the boxes \"Deauthorize callback URL\" and \"Data Deletion Requests URL\". Statecraft has no address for them. If Meta asks for them, enter the address of your own privacy page. Choose \"Save\".",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Choose \"Add or Remove Threads Test Users\". Choose \"Add People\", then \"Threads Tester\". Enter your Threads name and send the invitation.",
+      "link": "https://developers.facebook.com/documentation/threads/get-started",
+      "link_label": "Read about Threads testers",
+      "copy": null
+    },
+    {
+      "text": "Open the settings of your Threads account. Open \"Website permissions\" and accept the invitation of your app.",
+      "link": "https://www.threads.com/settings/account",
+      "link_label": "Open your Threads settings",
+      "copy": null
+    },
+    {
+      "text": "Go back to your app at Meta. If it is published already, go to the last step. If it is not, choose \"App settings\", then \"Basic\". Enter the \"Privacy Policy URL\" and the \"User Data Deletion\" address. Add the \"App Icon\". Save the changes.",
+      "link": "https://developers.facebook.com/apps",
+      "link_label": "Open Meta for Developers",
+      "copy": null
+    },
+    {
+      "text": "In the left menu, choose \"Publish\". Then choose \"Publish\" at the lower right. Before this, only people with a role in the app see your posts.",
+      "link": "https://developers.facebook.com/documentation/development/build-and-test/app-modes",
+      "link_label": "Read what Meta says about this",
+      "copy": null
+    },
+    {
+      "text": "Choose \"Use cases\", then the use case for the Threads API, then \"Settings\". Keep this page open. The next step of this guide asks for the Threads app ID and the Threads app secret.",
+      "link": "https://developers.facebook.com/apps",
+      "link_label": "Open Meta for Developers",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Threads app ID",
+      "where": "Open your app at Meta. Choose \"Use cases\", then the use case for the Threads API, then \"Settings\". It is not the App ID of the Meta app.",
+      "link": "https://developers.facebook.com/apps"
+    },
+    "secret": {
+      "label": "Threads app secret",
+      "where": "The same Settings page shows the Threads app secret. It is not the App secret of the Meta app.",
+      "link": "https://developers.facebook.com/apps"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Threads answered. Your profile is connected.",
+    "errors": [
+      {
+        "match": "denied",
+        "say": "The sign-in stopped before the end. Sign in again and allow every permission."
+      },
+      {
+        "match": "Error validating client secret",
+        "say": "The Threads app secret is wrong. Copy it again from Meta, paste it and save."
+      },
+      {
+        "match": "Invalid Client ID",
+        "say": "The Threads app ID is wrong. Copy the number again from Meta, paste it and save."
+      },
+      {
+        "match": "Error validating application",
+        "say": "The Threads app ID is wrong. Copy the number again from Meta, paste it and save."
+      },
+      {
+        "match": "redirect_uri",
+        "say": "The return address at Meta is not the same as the address of this box. Copy it again from the step at the provider and save it at Meta."
+      },
+      {
+        "match": "URL Blocked",
+        "say": "Meta does not know the return address of this box. Copy it again from the step at the provider and save it at Meta."
+      },
+      {
+        "match": "Error validating access token",
+        "say": "The sign-in at Meta ended. Go back to the sign-in step and sign in to Threads again."
+      },
+      {
+        "match": "(#200)",
+        "say": "Meta says that a permission is missing. Sign in again and allow every permission."
+      },
+      {
+        "match": "(#10)",
+        "say": "Meta says that a permission is missing. Sign in again and allow every permission."
+      },
+      {
+        "match": "request limit reached",
+        "say": "Meta received too many requests. Wait one hour, then press the test button again."
+      },
+      {
+        "match": "An unknown error",
+        "say": "Meta could not answer now. Wait some minutes, then press the test button again."
+      },
+      {
+        "match": "190",
+        "say": "The sign-in at Meta ended. Go back to the sign-in step and sign in to Threads again."
+      }
+    ]
+  },
+  "done": [
+    "Write a post in Statecraft. After you approve it, it goes to your Threads profile."
+  ],
+  "done_links": [
+    {
+      "text": "Write a post",
+      "href": "/workspace/posts"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "The organization owns the account. An officer of the organization connects it. That person signs in with the Threads profile of the organization. This profile must accept the tester invitation."
+  }
+}
