@@ -116,6 +116,14 @@ test('the scan finds raw text and leaves keyed text alone', () => {
     assert.deepEqual(texts('a.js', "const x = { k: 'c_x.y', en: 'Not saved' }; if (s === 'Not saved') go();"), []);
 });
 
+test('a function that only shares a short name with the translation call is read as code', () => {
+    const texts = (src) => scanSource('a.js', src).map((x) => x.text);
+    // copy() puts text on the clipboard, msg() and T() are not translation calls of this app.
+    assert.deepEqual(texts("copy('server_id', 'Not saved yet');"), ['Not saved yet']);
+    assert.deepEqual(texts("msg('warn', 'Not saved yet'); T('warn', 'Try again now');"), ['Not saved yet', 'Try again now']);
+    assert.deepEqual(texts("text('not_saved', 'Not saved yet'); tx('again', 'Try again now');"), []);
+});
+
 /* A plural made by adding an English letter, or a word chosen by `n === 1` without a key. */
 const HAND_PLURAL = /(?:[=!]==?|>)\s*1\s*\?\s*(?:''|'e?s'|'ies'|'y')\s*:/;
 
@@ -129,6 +137,67 @@ test('no page builds a plural by adding a letter', () => {
     assert.deepEqual(bad, [], "use a plural key: t('ns.key', { n }, n) with 'one | many'");
     assert.match("n === 1 ? '' : 's'", HAND_PLURAL);
     assert.match("n > 1 ? 's' : ''", HAND_PLURAL);
+});
+
+/* A text chosen by `n === 1` between two keys. A language with more than two plural forms gets the
+   wrong form for some numbers. The 12 places that put a chosen WORD beside a number are plural keys
+   now (review of wave R). The list below is what is left: whole sentences, right for a language
+   with two forms. A new place fails here: write one plural key, t('ns.key_n', { n }, n). A place
+   that becomes a plural key leaves the list. */
+const PICK = /([\w.?()[\]]+)\s*(?:[=!]==?|>|<=)\s*1\s*\?\s*(?:t|text|tx|say)\(\s*'([^']+)'(?:[^?:]|:(?!\s*(?:t|text|tx|say)\())*?:\s*(?:t|text|tx|say)\(\s*'([^']+)'/g;
+const PICK_LEFT = {
+    'Components/BackgroundJobsWidget.vue': ['c_shell_components.background_jobs_widget.count_one'],
+    'Components/Demo/DemoDisplayBands.vue': ['c_demo.demo_label_chamber_one'],
+    'Components/Geodata/GeodataPullPanel.vue': ['c_shell_components.geodata_pull_panel.hold_retries_after_one', 'c_shell_components.geodata_pull_panel.idle_between_other'],
+    'Components/Geodata/ScanDetectorBars.vue': ['c_shell_components.scan_detector_bars.flag_one'],
+    'Components/Messages/RoomsList.vue': ['places.messages.just_you'],
+    'Components/SchemaUpdateBanner.vue': ['c_shell_components.schema_update_banner.pending_one'],
+    'Components/Shell/DevPersonaSwitcher.vue': ['c_shell_components.dev_persona_switcher.count_one'],
+    'Components/ShellV2/LearnFlyout.vue': ['c_learn.ui.also_part_one'],
+    'Pages/Civic/PrivateRoom.vue': ['c_civic.private_room.just_you'],
+    'Pages/Elections/Results.vue': ['c_elections.results.write_in_note_one'],
+    'Pages/Invite/Landing.vue': ['c_front.landing.member_one'],
+    'Pages/Jurisdictions/Show.vue': ['c_jurisdictions.show.orphans_one', 'c_jurisdictions.show.flags_one', 'c_jurisdictions.show.ack_one'],
+    'Pages/Operator/Home.vue': ['active_operator_one', 'coaffected_peer_one'],
+    'lib/carGlance.js': ['c_personal.cgl_unread_one'],
+};
+/* The same shape where 1 is a code or a different sentence, not a count of things. */
+const PICK_NOT_A_COUNT = {
+    'Components/FirstStart/WhereStep.vue': ['c_firststart.where_geo_denied'],          // error code of the browser
+    'Pages/Civic/Residency.vue': ['c_app.location_denied', 'c_app.location_denied'],     // error code of the browser
+    'Pages/System/AppPermissions.vue': ['c_app.location_denied'],                       // error code of the browser
+    'Pages/Jurisdictions/Show.vue': ['c_jurisdictions.show.hover_parent'],              // a depth in the tree
+    'Components/Frame/AccountNotice.vue': ['c_frame.notice_needs_more'],                // the count in the text is n - 1
+    'Pages/Elections/ElectionDetail.vue': ['c_institutions.election_detail.seats_across', 'c_institutions.election_detail.finalist_across'], // one race or several: two labels
+};
+
+test('no new text is chosen by n === 1 between two keys', () => {
+    const seen = {};
+    for (const rel of sourceFiles()) {
+        if (rel.startsWith('Pages/Dev/')) continue;
+        for (const m of readFileSync(path.join(jsRoot, rel), 'utf8').matchAll(PICK)) (seen[rel] ??= []).push(m[2]);
+    }
+    const expected = {};
+    for (const list of [PICK_LEFT, PICK_NOT_A_COUNT]) for (const [rel, ks] of Object.entries(list)) (expected[rel] ??= []).push(...ks);
+    const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, [...o[k]].sort()]));
+    assert.deepEqual(sorted(seen), sorted(expected), "use one plural key: t('ns.key_n', { n }, n) with 'one | many'");
+    assert.equal(Object.values(PICK_LEFT).flat().length, 18);
+    const hit = [..."n === 1 ? t('a.one', { n }) : t('a.many', { n })".matchAll(PICK)];
+    assert.equal(hit[0]?.[2], 'a.one');
+});
+
+test('the plural keys of the review hold one whole sentence for each form', () => {
+    for (const key of ['c_operator_pages.sim_console.over_bound_n', 'c_operator_pages.sim_console.seat_gap_n',
+        'c_legislature_workspace.session_console.due_banner_n', 'c_legislature_workspace.show.district_maps_n',
+        'c_institutions.org_detail.job_applications_n', 'c_civic.home.page_title_count_n',
+        'c_setup_components.review_issues_section.rows_n']) {
+        assert.ok(keys.has(key), key);
+        const forms = byText.size && [...byText.entries()].find(([, ks]) => ks.includes(key))[0].split(' | ');
+        assert.equal(forms.length, 2, key);
+    }
+    const typeB = readFileSync(path.join(jsRoot, 'Pages/Legislature/TypeBDistricts.vue'), 'utf8');
+    assert.doesNotMatch(typeB, /type_b_districts\.(seat|seats|cut|cuts|jurisdiction|jurisdictions)'/);
+    assert.equal(typeB.match(/c_legislature_pages\.districts\.seats_n'/g)?.length, 3);
 });
 
 test('the video menus name each language in the language of the reader', () => {

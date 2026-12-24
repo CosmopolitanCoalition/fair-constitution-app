@@ -247,5 +247,6 @@
   "stacked_progress_bars.total": "total",
   "stacked_progress_bars.waiting": "waiting…",
   "stacked_progress_bars.waiting_etl": "Waiting for the ETL to start…",
-  "export_backup_panel.err_start": "export start failed (HTTP {status})"
+  "export_backup_panel.err_start": "export start failed (HTTP {status})",
+  "review_issues_section.rows_n": "{n} row | {n} rows"
 }

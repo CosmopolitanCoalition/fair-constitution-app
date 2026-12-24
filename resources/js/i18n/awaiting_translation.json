@@ -97,6 +97,7 @@
     ],
     "c_civic.json": [
       "home.feed_loading",
+      "home.page_title_count_n",
       "home.verified_associated_n",
       "journey.check_record",
       "journey.checked",
@@ -282,6 +283,7 @@
       "opening.executive_body",
       "opening.given_by",
       "opening.opened_at",
+      "org_detail.job_applications_n",
       "registry.start_join_guided",
       "registry.start_join_join_note",
       "registry.start_join_line",
@@ -338,6 +340,10 @@
       "institution_acts.field_which_court",
       "institution_acts.hint_subject"
     ],
+    "c_legislature_workspace.json": [
+      "session_console.due_banner_n",
+      "show.district_maps_n"
+    ],
     "c_loading.json": [
       "go_back",
       "home"
@@ -387,7 +393,9 @@
       "host_proposals.schema_bump",
       "mesh.relation_word_host",
       "mesh.relation_word_mirror",
-      "mesh.relation_word_sovereign"
+      "mesh.relation_word_sovereign",
+      "sim_console.over_bound_n",
+      "sim_console.seat_gap_n"
     ],
     "c_references.json": [
       "form.F-SPK-011",
@@ -522,7 +530,8 @@
       "review_issues_section.fixed_order_area",
       "review_issues_section.fixed_order_gap",
       "review_issues_section.found_n",
-      "review_issues_section.found_none"
+      "review_issues_section.found_none",
+      "review_issues_section.rows_n"
     ],
     "c_setupcard.json": [
       "card_progress",
@@ -688,7 +697,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 23273,
+    "page_texts": 23280,
     "server_texts": 8259,
     "groups": [
       {
@@ -782,6 +791,7 @@
           ],
           "c_civic.json": [
             "home.feed_loading",
+            "home.page_title_count_n",
             "home.verified_associated_n",
             "journey.check_record",
             "journey.checked",
@@ -967,6 +977,7 @@
             "opening.executive_body",
             "opening.given_by",
             "opening.opened_at",
+            "org_detail.job_applications_n",
             "registry.start_join_guided",
             "registry.start_join_join_note",
             "registry.start_join_line",
@@ -1023,6 +1034,10 @@
             "institution_acts.field_which_court",
             "institution_acts.hint_subject"
           ],
+          "c_legislature_workspace.json": [
+            "session_console.due_banner_n",
+            "show.district_maps_n"
+          ],
           "c_loading.json": [
             "go_back",
             "home"
@@ -1072,7 +1087,9 @@
             "host_proposals.schema_bump",
             "mesh.relation_word_host",
             "mesh.relation_word_mirror",
-            "mesh.relation_word_sovereign"
+            "mesh.relation_word_sovereign",
+            "sim_console.over_bound_n",
+            "sim_console.seat_gap_n"
           ],
           "c_references.json": [
             "form.F-SPK-011",
@@ -1207,7 +1224,8 @@
             "review_issues_section.fixed_order_area",
             "review_issues_section.fixed_order_gap",
             "review_issues_section.found_n",
-            "review_issues_section.found_none"
+            "review_issues_section.found_none",
+            "review_issues_section.rows_n"
           ],
           "c_setupcard.json": [
             "card_progress",

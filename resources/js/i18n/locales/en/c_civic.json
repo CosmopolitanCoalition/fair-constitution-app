@@ -620,5 +620,6 @@
   "residency.vouch_take_back": "Take back my vouch",
   "residency.ver_declared": "A home is confirmed at once when you declare it. Nobody verifies a resident on this box yet.",
   "residency.seen_by_verified": "Who can see a home that waits: verified residents of the same place see the name of the person, the name of the place and the number of vouchers on this page. They do not see the address or the point on the map. When the home is confirmed, it leaves their list.",
-  "residency.seen_by_nobody": "Who can see a home that waits: only you. This page shows it to no other resident."
+  "residency.seen_by_nobody": "Who can see a home that waits: only you. This page shows it to no other resident.",
+  "home.page_title_count_n": "Home: {count} thing happening now | Home: {count} things happening now"
 }

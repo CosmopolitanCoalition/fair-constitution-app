@@ -880,5 +880,7 @@
   "host_proposals.constitutional_bump": "constitution bump | constitution bumps",
   "host_proposals.schema_bump": "schema bump | schema bumps",
   "host_proposals.app_release": "app release | app releases",
-  "host_proposals.role_grant": "role grant | role grants"
+  "host_proposals.role_grant": "role grant | role grants",
+  "sim_console.over_bound_n": "Over the Type B bound: {n} chamber | Over the Type B bound: {n} chambers",
+  "sim_console.seat_gap_n": "Seats that cannot be filled: {n} chamber | Seats that cannot be filled: {n} chambers"
 }

@@ -382,7 +382,7 @@
                                         <span class="shrink-0">⛔</span>
                                         <span>
                                             <a @click.prevent="drillTo(sc.scope_id)" href="#" class="underline hover:text-red-300 cursor-pointer">{{ sc.scope_name }}</a>:
-                                            {{ t('c_legislature_pages_b.type_b_districts.unassigned', { n: sc.unassigned_count, unit: sc.unassigned_count === 1 ? t('c_legislature_pages_b.type_b_districts.jurisdiction', 'jurisdiction') : t('c_legislature_pages_b.type_b_districts.jurisdictions', 'jurisdictions') }, '{n} unassigned {unit}') }}
+                                            {{ t('c_legislature_pages.districts.unassigned_n', { n: sc.unassigned_count }, sc.unassigned_count) }}
                                         </span>
                                     </div>
                                     <div v-if="(props.flags.floor_exceptions ?? []).length > 0"
@@ -865,7 +865,7 @@
                                 <span class="text-amber-300 font-semibold">{{ t('c_legislature_pages_b.type_b_districts.autoseed_proposal', '⚡ Autoseed proposal') }}</span>
                                 <!-- Labels the PLAN's template (what commit will send), not the picker's. -->
                                 <span class="text-gray-300 tabular-nums shrink-0">
-                                    {{ autoseedTemplateLabel(autoseedPlan.template) }}<template v-if="autoseedPlan.cuts.length"> · {{ autoseedPlan.cuts.length }} {{ autoseedPlan.cuts.length === 1 ? t('c_legislature_pages_b.type_b_districts.cut', 'cut') : t('c_legislature_pages_b.type_b_districts.cuts', 'cuts') }}</template>
+                                    {{ autoseedTemplateLabel(autoseedPlan.template) }}<template v-if="autoseedPlan.cuts.length"> · {{ t('c_legislature_pages.districts.cuts_n', { n: autoseedPlan.cuts.length }, autoseedPlan.cuts.length) }}</template>
                                 </span>
                             </div>
                             <div class="text-amber-300/80 mb-1">
@@ -946,7 +946,7 @@
                                         <span class="text-gray-400">{{ t('c_legislature_pages_b.type_b_districts.side_label', 'Side') }} {{ i === 0 ? 'A' : 'B' }}</span>
                                         <span class="tabular-nums text-gray-200">{{ formatPop(s.population) }}</span>
                                         <span class="tabular-nums shrink-0" :class="s.in_band ? 'text-emerald-400' : 'text-red-400'">
-                                            {{ s.implied_seats }} {{ s.implied_seats === 1 ? t('c_legislature_pages_b.type_b_districts.seat', 'seat') : t('c_legislature_pages_b.type_b_districts.seats', 'seats') }}
+                                            {{ t('c_legislature_pages.districts.seats_n', { n: s.implied_seats }, s.implied_seats) }}
                                             <span class="text-gray-300">({{ s.implied_fractional_seats }})</span>
                                         </span>
                                     </div>
@@ -1545,7 +1545,7 @@
                                 <span v-for="(s, i) in splitSides.sides" :key="i"
                                       class="px-2 py-1 rounded whitespace-nowrap tabular-nums"
                                       :class="s.in_band ? 'bg-emerald-950/70 text-emerald-300' : 'bg-red-950/70 text-red-300'">
-                                    {{ i === 0 ? 'A' : 'B' }} · {{ formatPop(s.population) }} · {{ s.implied_seats }} {{ s.implied_seats === 1 ? t('c_legislature_pages_b.type_b_districts.seat', 'seat') : t('c_legislature_pages_b.type_b_districts.seats', 'seats') }}
+                                    {{ i === 0 ? 'A' : 'B' }} · {{ formatPop(s.population) }} · {{ t('c_legislature_pages.districts.seats_n', { n: s.implied_seats }, s.implied_seats) }}
                                 </span>
                             </div>
                             <div v-else class="mt-1.5 text-amber-300/80">{{ splitHint }}</div>
@@ -1561,7 +1561,7 @@
                         </template>
                         <template v-else>
                             <div v-if="drawProbe" class="flex items-center gap-1.5 mt-1.5 overflow-x-auto">
-                                <span class="px-2 py-1 rounded bg-gray-800 text-gray-200 whitespace-nowrap tabular-nums">{{ formatPop(drawProbe.population) }} · {{ drawProbe.implied_seats }} {{ drawProbe.implied_seats === 1 ? t('c_legislature_pages_b.type_b_districts.seat', 'seat') : t('c_legislature_pages_b.type_b_districts.seats', 'seats') }}</span>
+                                <span class="px-2 py-1 rounded bg-gray-800 text-gray-200 whitespace-nowrap tabular-nums">{{ formatPop(drawProbe.population) }} · {{ t('c_legislature_pages.districts.seats_n', { n: drawProbe.implied_seats }, drawProbe.implied_seats) }}</span>
                                 <span class="px-2 py-1 rounded whitespace-nowrap" :class="drawProbe.in_band ? 'bg-emerald-950/70 text-emerald-300' : 'bg-red-950/70 text-red-300'">{{ drawProbe.in_band ? t('c_legislature_pages_b.type_b_districts.band_yes', '✓ band') : t('c_legislature_pages_b.type_b_districts.band_no', '✕ band') }}</span>
                                 <span class="px-2 py-1 rounded whitespace-nowrap" :class="drawProbe.contiguous ? 'bg-emerald-950/70 text-emerald-300' : 'bg-red-950/70 text-red-300'">{{ drawProbe.contiguous ? t('c_legislature_pages_b.type_b_districts.contiguous_yes', '✓ contiguous') : t('c_legislature_pages_b.type_b_districts.contiguous_no', '✕ split') }}</span>
                                 <span class="px-2 py-1 rounded whitespace-nowrap" :class="drawProbe.within_giant ? 'bg-emerald-950/70 text-emerald-300' : 'bg-red-950/70 text-red-300'">{{ drawProbe.within_giant ? t('c_legislature_pages_b.type_b_districts.inside', '✓ inside') : t('c_legislature_pages_b.type_b_districts.outside', '✕ outside') }}</span>

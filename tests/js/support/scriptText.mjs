@@ -18,7 +18,7 @@ export const isKey = (s) => typeof s === 'string' && KEY.test(s) && /[._]/.test(
 
 // The translation call and the local wrappers around it. The name is enough: the default text of
 // such a call is the English entry of the catalogue.
-const CALLS = /^(\$?t|\$?te|tr|tt|tx|text|translate|say|label|word|words|msg|copy|i18nT|tc|\$?rt|L|T)$/;
+const CALLS = /^(\$?t|\$?te|\$?rt|tr|tx|text|translate|say|label|word)$/;
 
 const DEV_CALL = /^(console|performance)$/;
 const MACHINE_CALL = new Set([

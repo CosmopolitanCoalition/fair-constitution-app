@@ -1248,5 +1248,6 @@
   "maps.send_org": "Record the map",
   "maps.open_org": "Areas where the organization works",
   "maps.open_legislature": "Maps of the legislature",
-  "maps.open_place": "Municipal areas of the place"
+  "maps.open_place": "Municipal areas of the place",
+  "org_detail.job_applications_n": "· {count} application | · {count} applications"
 }

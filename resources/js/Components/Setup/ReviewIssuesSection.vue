@@ -344,7 +344,7 @@ function admLabel(lvl) {
                                 >✓ {{ t('c_setup_components.review_issues_section.acknowledged', 'acknowledged') }}</span>
                             </div>
                             <div class="text-gov-fg-muted text-xs">
-                                {{ fmtInt(cat.count) }} {{ cat.count === 1 ? t('c_setup_components.review_issues_section.row', 'row') : t('c_setup_components.review_issues_section.rows', 'rows') }}
+                                {{ t('c_setup_components.review_issues_section.rows_n', { n: fmtInt(cat.count) }, cat.count) }}
                             </div>
                         </div>
                     </div>
