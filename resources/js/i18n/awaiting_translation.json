@@ -448,9 +448,6 @@
             "show.mobile_details",
             "show.orphans_n"
           ],
-          "c_learn.json": [
-            "ui.also_part_n"
-          ],
           "c_legislature_pages.json": [
             "committee_detail.adjourn_meeting",
             "committee_detail.minutes_body",
@@ -14221,6 +14218,7 @@
         ],
         "keys": {
           "c_learn.json": [
+            "ui.also_part_n",
             "ui.lesson_video_demo_note"
           ],
           "c_rehearsal.json": [

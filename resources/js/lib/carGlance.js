@@ -11,6 +11,9 @@
 /** The cards, in the order the car home shows them. */
 export const GLANCE_CARDS = ['event', 'unread', 'deadline'];
 
+/** The texts that hold the words a driver asks for each card with. */
+const SAID = { event: 'c_personal.cgl_said_event', unread: 'c_personal.cgl_said_unread', deadline: 'c_personal.cgl_said_deadline' };
+
 /** Where the car reads the cards as data. */
 export const GLANCE_URL = '/car/data';
 
@@ -61,15 +64,13 @@ export function glanceLine(card, glance, t, { locale = 'en', now = new Date() } 
 
 /**
  * The card a driver asks for with spoken words, or null when the words ask for something else.
- * The words are English, as the phrase router of the node is.
+ * The words of each card are a text of the catalogue in the language of the screens: phrases with a
+ * semicolon between them. A card is asked for when the words hold one of its phrases.
  */
-export function spokenGlance(words) {
+export function spokenGlance(words, t) {
     const said = String(words ?? '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
     if (!said) return null;
-    if (/\b(next|upcoming) (event|appointment|meeting)\b/.test(said) || /\bwhere (am i|do i) (going|go) next\b/.test(said)) return 'event';
-    if (/\bunread\b/.test(said) || /\b(how many|any) (new )?messages\b/.test(said) || /\bnew messages\b/.test(said)) return 'unread';
-    if (/\b(civic|next|voting) deadline\b/.test(said) || /\bwhen does (the )?voting close\b/.test(said)) return 'deadline';
-    return null;
+    return GLANCE_CARDS.find(card => String(t(SAID[card])).split(';').some(p => p.trim() && ` ${said} `.includes(` ${p.trim()} `))) ?? null;
 }
 
 /**

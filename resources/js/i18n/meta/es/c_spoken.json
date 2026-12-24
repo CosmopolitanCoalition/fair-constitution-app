@@ -1,7 +1,7 @@
 {
   "spoken_words_alarm_set": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_answer_and": {
     "status": "machine",
@@ -45,7 +45,7 @@
   },
   "spoken_words_approve_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_approve_numbers": {
     "status": "machine",
@@ -57,7 +57,7 @@
   },
   "spoken_words_approve_plain_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_approve_yes": {
     "status": "machine",
@@ -121,7 +121,7 @@
   },
   "spoken_words_brain_back": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_brain_carry": {
     "status": "machine",
@@ -153,19 +153,19 @@
   },
   "spoken_words_calendar_next": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_calendar_next_day": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_calendar_next_month": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_calendar_next_week": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_calendar_prev_day": {
     "status": "machine",
@@ -181,11 +181,11 @@
   },
   "spoken_words_calendar_today": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_calendar_tomorrow": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_calendar_view_day": {
     "status": "machine",
@@ -205,7 +205,7 @@
   },
   "spoken_words_call_hangup": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_call_hold": {
     "status": "machine",
@@ -225,19 +225,19 @@
   },
   "spoken_words_clock_oclock": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_command_lead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_command_numbers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_command_tail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_comms_call": {
     "status": "machine",
@@ -249,27 +249,55 @@
   },
   "spoken_words_comms_lead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_comms_mail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_comms_mail_about": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_comms_text": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_confirm_no": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_confirm_yes": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_connect_ask": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_connect_for": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_connect_lead": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_connect_owner_lead": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_connect_self": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_connect_services": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_connect_tail": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_control_article": {
     "status": "machine",
@@ -751,6 +779,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_words_length_and_quarter": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "spoken_words_length_couple": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -761,7 +793,7 @@
   },
   "spoken_words_length_ones": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_length_tens": {
     "status": "machine",
@@ -769,7 +801,7 @@
   },
   "spoken_words_length_units": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_lists_find_contact": {
     "status": "machine",
@@ -961,7 +993,7 @@
   },
   "spoken_words_mail_read": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_mail_reply": {
     "status": "machine",
@@ -969,7 +1001,7 @@
   },
   "spoken_words_mail_reply_cancel": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_mail_reply_change_lead": {
     "status": "machine",
@@ -1099,6 +1131,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_words_mode_dictation_end": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "spoken_words_mode_leave": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1106,6 +1142,10 @@
   "spoken_words_mode_name": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_words_mode_names": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_mode_noun": {
     "status": "machine",
@@ -1409,39 +1449,39 @@
   },
   "spoken_words_nav_back": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_commands": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_hide": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_home": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_open_any": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_pages": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_scroll_down": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_nav_scroll_up": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_network_ack": {
     "status": "machine",
@@ -1501,7 +1541,7 @@
   },
   "spoken_words_page_open": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_page_search": {
     "status": "machine",
@@ -1613,7 +1653,7 @@
   },
   "spoken_words_player_close": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_player_forward": {
     "status": "machine",
@@ -1629,7 +1669,7 @@
   },
   "spoken_words_player_next": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_player_noplaylist": {
     "status": "machine",
@@ -1637,7 +1677,7 @@
   },
   "spoken_words_player_pause": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_player_playlist": {
     "status": "machine",
@@ -1645,11 +1685,11 @@
   },
   "spoken_words_player_prev": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_player_resume": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_player_rewind": {
     "status": "machine",
@@ -1673,7 +1713,7 @@
   },
   "spoken_words_question_subject": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_question_words": {
     "status": "machine",
@@ -1745,11 +1785,11 @@
   },
   "spoken_words_room_raise": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_room_tail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_room_unmute": {
     "status": "machine",
@@ -1873,7 +1913,7 @@
   },
   "spoken_words_sound_down": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_sound_down_by": {
     "status": "machine",
@@ -1889,7 +1929,7 @@
   },
   "spoken_words_sound_mute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_sound_quieter": {
     "status": "machine",
@@ -1901,11 +1941,11 @@
   },
   "spoken_words_sound_unmute": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_sound_up": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_sound_up_by": {
     "status": "machine",
@@ -1929,11 +1969,11 @@
   },
   "spoken_words_task_add": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_complete": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_days": {
     "status": "machine",
@@ -1941,7 +1981,7 @@
   },
   "spoken_words_task_due": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_it": {
     "status": "machine",
@@ -1949,19 +1989,19 @@
   },
   "spoken_words_task_lead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_list_names": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_move": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_read_list": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_spans": {
     "status": "machine",
@@ -1969,7 +2009,7 @@
   },
   "spoken_words_task_tail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_task_tell_me": {
     "status": "machine",
@@ -1985,15 +2025,15 @@
   },
   "spoken_words_text_read": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_text_saying": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_text_to": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_the_my": {
     "status": "machine",
@@ -2083,9 +2123,17 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_words_time_after_hour": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "spoken_words_time_am": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_words_time_before_hour": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_time_half": {
     "status": "machine",
@@ -2093,33 +2141,25 @@
   },
   "spoken_words_time_lead": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_time_midnight": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "spoken_words_time_minutes": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_time_noon": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_time_numbers": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_time_oclock": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "spoken_words_time_oh": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "spoken_words_time_past": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2131,25 +2171,21 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "spoken_words_time_to": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "spoken_words_timer_add": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_add_more": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_cancel": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_cancel_all": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_hey": {
     "status": "machine",
@@ -2157,23 +2193,23 @@
   },
   "spoken_words_timer_left": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_list": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_nouns": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_pause": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_resume": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_room": {
     "status": "machine",
@@ -2181,23 +2217,23 @@
   },
   "spoken_words_timer_silence": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_snooze": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_start": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_timer_turn_off": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_agenda": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_bkp_status": {
     "status": "machine",
@@ -2213,7 +2249,7 @@
   },
   "spoken_words_tool_blt_cast_ballot": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_blt_referendum_vote": {
     "status": "machine",
@@ -2225,7 +2261,7 @@
   },
   "spoken_words_tool_community_balance": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_community_bills": {
     "status": "machine",
@@ -2233,11 +2269,11 @@
   },
   "spoken_words_tool_community_cases": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_community_elections": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_community_meeting": {
     "status": "machine",
@@ -2245,7 +2281,7 @@
   },
   "spoken_words_tool_community_representatives": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_contacts": {
     "status": "machine",
@@ -2269,7 +2305,7 @@
   },
   "spoken_words_tool_draft_mail": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_flc_followers": {
     "status": "machine",
@@ -2277,7 +2313,7 @@
   },
   "spoken_words_tool_frm_file_form": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_frm_forms_here": {
     "status": "machine",
@@ -2289,7 +2325,7 @@
   },
   "spoken_words_tool_journal": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_mus_control": {
     "status": "machine",
@@ -2309,7 +2345,7 @@
   },
   "spoken_words_tool_next": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_nvc_ack": {
     "status": "machine",
@@ -2325,11 +2361,11 @@
   },
   "spoken_words_tool_nvc_problems": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_pac_device": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_pac_invite": {
     "status": "machine",
@@ -2337,7 +2373,7 @@
   },
   "spoken_words_tool_pac_message": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_pac_post": {
     "status": "machine",
@@ -2357,7 +2393,7 @@
   },
   "spoken_words_tool_play": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_ptl_deck": {
     "status": "machine",
@@ -2381,7 +2417,7 @@
   },
   "spoken_words_tool_schedule": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_server_status": {
     "status": "machine",
@@ -2389,7 +2425,7 @@
   },
   "spoken_words_tool_show_page": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_tasks": {
     "status": "machine",
@@ -2397,7 +2433,7 @@
   },
   "spoken_words_tool_texts": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_tool_tmr_timers": {
     "status": "machine",
@@ -2669,7 +2705,7 @@
   },
   "spoken_words_watch_ways": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_watch_when": {
     "status": "machine",

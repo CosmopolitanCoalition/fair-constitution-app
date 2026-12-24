@@ -79,7 +79,9 @@ def step_words(text):
     """The words when they name a workout step, else ""."""
     t = norm(text)
     t = SOUNDS_LIKE.get(t, t)
-    return t if WORDS.match(t) else ""
+    if WORDS.match(t):
+        return t
+    return flows.plain(text) if flows.loop_word("workout", text) else ""   # the lists of the person's language
 
 
 def _url():
@@ -199,7 +201,7 @@ def write_down(pcm, said_at):
     cfg = settings()
     try:
         text = wyoming.transcribe(pcm + bytes(RATE), language=flows.speech_language(cfg),
-                                  port=flows.live_port(cfg) or None, prompt=HINT)
+                                  port=flows.live_port(cfg) or None, prompt=HINT if flows.english() else "")
     except Exception:
         return None
     words = step_words(text)

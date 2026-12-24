@@ -34,7 +34,7 @@ class ModeVoice
         $this->modes->touch($display);
 
         if ($mode['dictation']) {
-            [$text, $ended] = self::splitEnd($message, $mode['end_words']);
+            [$text, $ended] = self::splitEnd($message, ModeBook::endWords($mode));
             $typed = self::marks($text);
             if ($typed !== '') {
                 $this->modes->type($display, $typed);

@@ -11,10 +11,12 @@ import { GLANCE_CARDS, GLANCE_URL, glanceLine, glanceWhen, loadGlance, sayGlance
 const read = rel => readFile(new URL('../../' + rel, import.meta.url), 'utf8');
 const en = JSON.parse(await read('resources/js/i18n/locales/en/c_personal.json'));
 /* The English catalogue, read the way the app reads it. */
-const t = (key, values = {}) => {
+const t = (key, values = {}, count = 1) => {
     const text = en[key.replace(/^c_personal\./, '')];
     assert.equal(typeof text, 'string', 'missing key ' + key);
-    return text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+    const forms = text.split(' | ');
+    const form = forms.length > 1 && count !== 1 ? forms[1] : forms[0];
+    return form.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
 };
 const now = new Date('2026-03-02T08:00:00');
 const glance = {
@@ -49,10 +51,19 @@ test('each card has words for what it holds and for nothing', () => {
 });
 
 test('spoken words pick a card, and other words pick none', () => {
-    for (const said of ['What is my next event?', 'next appointment', 'where am I going next']) assert.equal(spokenGlance(said), 'event', said);
-    for (const said of ['Do I have unread messages?', 'how many new messages', 'any messages', 'read the unread count']) assert.equal(spokenGlance(said), 'unread', said);
-    for (const said of ['What is the next civic deadline?', 'next deadline', 'when does voting close']) assert.equal(spokenGlance(said), 'deadline', said);
-    for (const said of ['', 'call my sister', 'play music', 'add an event for tomorrow', 'send a message to Bo']) assert.equal(spokenGlance(said), null, said);
+    for (const said of ['What is my next event?', 'next appointment', 'where am I going next']) assert.equal(spokenGlance(said, t), 'event', said);
+    for (const said of ['Do I have unread messages?', 'how many new messages', 'any messages', 'read the unread count']) assert.equal(spokenGlance(said, t), 'unread', said);
+    for (const said of ['What is the next civic deadline?', 'next deadline', 'when does voting close']) assert.equal(spokenGlance(said, t), 'deadline', said);
+    for (const said of ['', 'call my sister', 'play music', 'add an event for tomorrow', 'send a message to Bo']) assert.equal(spokenGlance(said, t), null, said);
+});
+
+test('a driver asks for a card in Spanish', async () => {
+    const texts = JSON.parse(await read('resources/js/i18n/locales/es/c_personal.json'));
+    const es = key => texts[key.replace(/^c_personal\./, '')];
+    for (const said of ['¿Cuál es mi próximo evento?', 'próxima cita', '¿adónde voy ahora?', 'dime mi próxima reunión']) assert.equal(spokenGlance(said, es), 'event', said);
+    for (const said of ['¿Tengo mensajes sin leer?', '¿cuántos mensajes nuevos tengo?', 'hay mensajes nuevos']) assert.equal(spokenGlance(said, es), 'unread', said);
+    for (const said of ['¿Cuál es el próximo plazo?', '¿cuándo cierra la votación?', 'cuándo termina la votación']) assert.equal(spokenGlance(said, es), 'deadline', said);
+    for (const said of ['', 'llama a mi hermana', 'pon música', 'añade un evento para mañana', 'envía un mensaje a Ana']) assert.equal(spokenGlance(said, es), null, said);
 });
 
 test('a card asked for by voice is read from the node and said', async () => {
@@ -87,7 +98,7 @@ test('the car home shows the cards large, with a Read button each and the naviga
     assert.match(page, /\.carhome-card-btn \{ min-block-size: 4rem/, 'a large target');
     // The voice button of the car bar says a card before it sends the words to the assistant.
     const voice = await read('resources/js/Layouts/carVoice.js');
-    const at = voice.indexOf('const card = spokenGlance(said);');
+    const at = voice.indexOf('const card = spokenGlance(said, glanceWords);');
     assert.ok(at > 0 && at < voice.indexOf('await send(said, { path: path.value });'));
     assert.match(voice, /if \(card && await sayGlance\(card, \{ load: \(\) => loadGlance\(\), t: glanceWords, say: readAloud, /);
 });

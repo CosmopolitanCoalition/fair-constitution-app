@@ -18,7 +18,7 @@ import { i18n } from '@/i18n/index.js';
 import { useCarMotion } from '@/lib/carMotion.js';
 
 /* The words of a glance card, from the catalogue of the language of the screens. */
-const glanceWords = (key, values) => i18n.global.t(key, values ?? {});
+const glanceWords = (key, values, count) => (count === undefined ? i18n.global.t(key, values ?? {}) : i18n.global.t(key, values ?? {}, count));
 
 /**
  * @param {import('vue').ComputedRef<string>} path  the address of the page, with no query
@@ -60,7 +60,7 @@ export function useCarVoice(path, thinking) {
         if (now || !said) return;
         heard.value = '';
         // Work row W-0926: a glance card asked for by voice is read from the node and said. It is not a turn of the assistant.
-        const card = spokenGlance(said);
+        const card = spokenGlance(said, glanceWords);
         if (card && await sayGlance(card, { load: () => loadGlance(), t: glanceWords, say: readAloud, locale: document.documentElement.lang || 'en' })) return;
         await send(said, { path: path.value });
         // Work row W-0925: while the car moves every reply is read aloud, also one the node would only show.

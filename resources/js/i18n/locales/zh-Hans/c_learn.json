@@ -115,6 +115,7 @@
   "ui.about_fallback": "本页面的快速指南。",
   "ui.after_this": "→ 之后：{step}",
   "ui.all_tracks": "所有路径",
+  "ui.also_part_n": "也是其他 {count} 个流程的一部分",
   "ui.back_to_learn": "学习",
   "ui.before_this": "← 之前：{step}",
   "ui.check_heading": "检查你的理解",

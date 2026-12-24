@@ -3,6 +3,7 @@
 namespace App\Services\Timers;
 
 use App\Services\Assistant\Voice\CommandWords;
+use App\Services\Flows\Spoken\SpokenAnswers;
 use Illuminate\Support\Carbon;
 
 /**
@@ -50,6 +51,10 @@ class TimerWords
             // "an hour and a half"
             if (($m = $lex->after('length_and_half', $rest)) !== null) {
                 $total += 0.5 * $unit;
+                $rest = $m['rest'];
+            } elseif (($m = $lex->after('length_and_quarter', $rest)) !== null) {
+                // "an hour and a quarter"
+                $total += 0.25 * $unit;
                 $rest = $m['rest'];
             }
         }
@@ -130,24 +135,31 @@ class TimerWords
         $now = ($now ?? now())->copy()->setTimezone($tz);
         $lex = CommandWords::current();
         $said = trim($words);
+        // "Doce de la noche" is midnight, so the names of noon and midnight are read before the half of the day.
+        $name = $lex->withoutLead('time_lead', $lex->swap('day_today', $lex->swap('day_tomorrow', $said)));
+        $midnight = $lex->is('time_midnight', $name);
         // The half of the day comes off first: in Spanish "de la mañana" is "in the morning" and "mañana" is "tomorrow".
         $half = $lex->swap('time_pm', $lex->swap('time_am', $said, '#am'), '#pm');
         $t = $lex->swap('day_tomorrow', $half);
         $tomorrow = $t !== $half;
         $t = $lex->swap('day_today', $t);
         $t = $lex->swap('clock_oclock', $t);
-        if ($t === '') {
+        // The half of the day may stand before the hour: "mañana por la mañana a las siete".
+        $half = preg_match('/#(am|pm)/', $t, $p) ? $p[1] : null;
+        $t = $lex->withoutLead('time_lead', trim((string) preg_replace(['/#(am|pm)/', '/ +/'], ['', ' '], $t)));
+        if ($t === '' && ! $midnight) {
             return null;
         }
-        $half = null;
-        if ($lex->is('time_noon', $t)) {
-            [$h, $m, $half] = [12, 0, 'pm'];
-        } elseif ($lex->is('time_midnight', $t)) {
+        if ($midnight) {
             [$h, $m, $half] = [0, 0, 'am'];
+        } elseif ($lex->is('time_noon', $t)) {
+            [$h, $m, $half] = [12, 0, 'pm'];
+        } elseif (($beside = SpokenAnswers::besideHour($t)) !== null) {
+            [$h, $m] = $beside;
         } else {
-            if (preg_match('/^(\d{1,2})(\d{2})(?: (\S+))?$/', $t, $p)) {
+            if (preg_match('/^(\d{1,2})(\d{2})$/', $t, $p)) {
                 // "730" or "1930"
-                [$h, $m, $rest] = [(int) $p[1], (int) $p[2], $p[3] ?? ''];
+                [$h, $m, $rest] = [(int) $p[1], (int) $p[2], ''];
             } else {
                 $num = self::read($t, false);
                 if ($num === null) {
@@ -159,7 +171,7 @@ class TimerWords
                 $one = $oh === null ? null : self::first('length_ones', $oh['rest']);
                 if ($one !== null) {
                     [$m, $rest] = $one;
-                } elseif ($rest !== '' && $rest[0] !== '#') {
+                } elseif ($rest !== '') {
                     $mm = self::read($rest, false);
                     if ($mm === null) {
                         return null;
@@ -167,8 +179,7 @@ class TimerWords
                     [$m, $rest] = [(int) $mm[0], $mm[1]];
                 }
             }
-            $half = in_array($rest, ['#am', '#pm'], true) ? substr($rest, 1) : null;
-            if ($rest !== '' && $half === null) {
+            if ($rest !== '') {
                 return null;
             }
         }
@@ -232,13 +243,13 @@ class TimerWords
         $s = $seconds % 60;
         $parts = [];
         if ($h > 0) {
-            $parts[] = __(':count hour', ['count' => $h]);
+            $parts[] = trans_choice('{1} :count hour|[2,*] :count hour', $h, ['count' => $h]);
         }
         if ($m > 0) {
-            $parts[] = __(':count minute', ['count' => $m]);
+            $parts[] = trans_choice('{1} :count minute|[2,*] :count minute', $m, ['count' => $m]);
         }
         if ($s > 0 || $parts === []) {
-            $parts[] = __(':count second', ['count' => $s]);
+            $parts[] = trans_choice('{1} :count second|[2,*] :count second', $s, ['count' => $s]);
         }
 
         return implode(' ', $parts);

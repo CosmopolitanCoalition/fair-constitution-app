@@ -463,6 +463,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "ui.also_part_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "ui.back_to_learn": {
     "status": "machine",
     "provider": "ollama"
