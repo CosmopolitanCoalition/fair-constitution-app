@@ -141,6 +141,21 @@ This run took the interface from another copy. It did not build it.
 The container images of run 2 came from the build cache of run 1. A PC with no cache takes longer
 (point 4 below).
 
+### The run on a busy laptop
+
+2026-12-24, the same laptop, `-Prefix lane-windows -Port 8195 -InterfaceFrom <a built interface>`. Many
+other programs used all processor cores during the run, and Windows had less than 1 GB of memory
+free. The container images came from the build cache.
+
+| Run | Result | Step 7 | Step 9 | Step 10 | All, seconds |
+|---|---|---|---|---|---|
+| A clean folder | Exit code 0 | 22 | 1115 | 29 | 1169 |
+| The same command again in a folder where two runs were cut off in step 9 | Exit code 0. The code, the names and the settings stayed. | 0 | 497 | 30 | 533 |
+
+These runs found three defects, and they are repaired: a first run with another prefix read the list
+of database changes six times before it loaded the database; a warning of a program was read as "the
+database did not answer"; the wait for the first page ended each try after 5 seconds, and the page took 45.
+
 ## Exit codes
 
 | Code | Meaning |
