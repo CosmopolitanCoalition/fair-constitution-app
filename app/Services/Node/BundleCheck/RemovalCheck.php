@@ -98,10 +98,12 @@ class RemovalCheck
             $lines[] = __('The assistant loses these tools: :tools.', ['tools' => implode(', ', array_column($tools, 'name'))]);
         }
         foreach ($routines as $routine) {
-            $lines[] = __('Your routine ":name" uses it in :steps :value. That step will fail.', ['name' => $routine['name'], 'steps' => $routine['steps'], 'value' => $routine['steps'] === 1 ? 'step' : 'steps']);
+            $lines[] = trans_choice('{1} Your routine ":name" uses it in :count step. That step will fail.|[2,*] Your routine ":name" uses it in :count steps. Those steps will fail.', $routine['steps'], ['name' => $routine['name']]);
         }
         if ($others['count'] > 0) {
-            $lines[] = __(':value:count :value_2 of other people on this box use it.', ['value' => $others['at_least'] ? 'At least ' : '', 'count' => $others['count'], 'value_2' => $others['count'] === 1 ? 'routine' : 'routines']);
+            $lines[] = $others['at_least']
+                ? trans_choice('{1} At least :count routine of other people on this box uses it.|[2,*] At least :count routines of other people on this box use it.', $others['count'])
+                : trans_choice('{1} :count routine of other people on this box uses it.|[2,*] :count routines of other people on this box use it.', $others['count']);
         }
         if ($connections !== []) {
             $lines[] = __('These connections stay but nothing here uses them then: :connections.', ['connections' => implode(', ', $connections)]);

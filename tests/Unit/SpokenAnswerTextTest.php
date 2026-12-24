@@ -33,8 +33,6 @@ class SpokenAnswerTextTest extends TestCase
 {
     /** path after app/Services/ => method => why its English stays. */
     private const ALLOWED = [
-        'Assistant/Brain/AgentQuestionBrain.php' => ['answer' => 'words for the model, not for a person'],
-        'Assistant/Brain/CodingAgentBrain.php' => ['answer' => 'words for the model, not for a person'],
         'Assistant/Brain/BrainSwitch.php' => ['brief' => 'the brief is written for the model', 'nameOf' => 'the brief is written for the model'],
         'Assistant/OneConversation.php' => ['fold' => 'the summary is written for the model'],
         'Assistant/Brain/BridgeAgentProcess.php' => ['run' => 'a line of the log of the program'],
@@ -47,12 +45,12 @@ class SpokenAnswerTextTest extends TestCase
         'Assistant/Voice/CaptionSpeech.php' => ['name' => 'the internal name of a speech program'],
         'Assistant/Voice/WyomingSpeech.php' => ['name' => 'the internal name of a speech program'],
         'Assistant/VoiceCommands.php' => ['questions' => 'a command the class gives itself again', 'fileReply' => 'the reply mark of a mail subject, the same in every language'],
-        'Display/DisplayActs.php' => ['layoutOf' => 'words that recognise a command', 'changeMode' => 'a command given back to the command reader'],
+        'Display/DisplayActs.php' => ['layoutOf' => 'words that recognise a command'],
         'Display/DisplayAlerts.php' => ['queueFor' => 'the name of a database table'],
         'Display/SpokenUndo.php' => ['mode' => 'commands that are run again to undo an action', 'room' => 'commands that are run again to undo an action', 'home' => 'commands that are run again to undo an action'],
         'Timers/SpokenTimers.php' => ['startWords' => 'a pattern that recognises a command'],
         'Watches/SpokenWatches.php' => ['handle' => 'a command given back to the command reader'],
-        'Watches/WatchWords.php' => ['threshold' => 'patterns that recognise a command', 'sayUnit' => 'the symbols of a unit'],
+        'Watches/WatchWords.php' => ['threshold' => 'patterns that recognise a command'],
     ];
 
     public function test_no_answer_is_built_from_fixed_english(): void
@@ -178,14 +176,14 @@ class SpokenAnswerTextTest extends TestCase
         'Display/Launcher.php' => ['pages' => ['Launcher::PAGES' => 'reads the address and the group of a page'], 'spoken' => ['Launcher::PAGES' => 'the words a person says for a page: recognition']],
         'Flows/Spoken/SpokenLexicon.php' => ['__construct' => ['VoiceFailures::SENTENCES' => 'reads the codes; VoiceFailures::sentence sends the text through the call']],
         'Routines/Pack/RoutinePack.php' => [
-            'list' => ['RoutinePack::TEMPLATES' => 'the values a template starts with, which the person changes'],
-            'filled' => ['RoutinePack::TEMPLATES' => 'the values a template starts with, which the person changes'],
+            'defaults' => ['RoutinePack::TEMPLATES' => 'the method sends each value that is a word through the call'],
+            'defaultTexts' => ['RoutinePack::TEMPLATES' => 'gives the English words to the scan that keeps their entries'],
             'check' => ['RoutineTools::ARGS' => 'reads the type of a value'],
         ],
         'Routines/RoutineTools.php' => ['cleanArgs' => ['RoutineTools::ARGS' => 'the method sends each label through the call']],
         'Routines/Steps/ToolStep.php' => ['clean' => ['RoutineTools::ARGS' => 'reads the names and the types of the values']],
         'Watches/WatchWords.php' => ['device' => ['WatchWords::VERBS' => 'the words a person says for a state: recognition']],
-        'Workouts/ExerciseCatalogue.php' => ['all' => ['ExerciseCatalogue::ROWS' => 'the rows of the exercise list, kept as data']],
+        'Workouts/ExerciseCatalogue.php' => ['all' => ['ExerciseCatalogue::ROWS' => 'the rows of the exercise list, kept as data'], 'names' => ['ExerciseCatalogue::ROWS' => 'the English names that a name of the person is compared with']],
     ];
 
     /**

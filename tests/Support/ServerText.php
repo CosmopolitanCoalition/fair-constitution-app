@@ -88,7 +88,7 @@ final class ServerText
         '#^config/cga/media\.php#' => 'The titles and file names of the recorded videos. A video has its title in its own language file.',
         '#^app/Services/Assistant/AssistantService\.php\#(viaModel|instructions|summarize|remembered|rightNow|guide|toolSchemas)$#' => 'Text for the language model.',
         '#^app/Support/ReaderLanguage\.php\#answerLine$#' => 'Text for the language model: the one line that names the answer language of the person.',
-        '#^app/Services/Assistant/(SetupGuide\.php\#promptLines|ThisItem\.php\#line|Memories\.php\#promptBlock|Publish/PostDraftWriter\.php\#instructions|Brain/(AgentQuestionBrain|CodingAgentBrain)\.php\#(prompt|SPOKEN)|Brain/BrainSwitch\.php\#since|ReadContent\.php\#RULE)$#' => 'Text for the language model.',
+        '#^app/Services/Assistant/(SetupGuide\.php\#promptLines|ThisItem\.php\#line|Memories\.php\#promptBlock|Publish/PostDraftWriter\.php\#instructions|Brain/(AgentQuestionBrain|CodingAgentBrain)\.php\#(prompt|SPOKEN)|Brain/BrainSwitch\.php\#since|ReadContent\.php\#(RULE|toolResult))$#' => 'Text for the language model.',
         '#^app/Services/(Admin/Lab/LabAgentBrain\.php\#prompt|Media/(Decks/DeckDrafter|Translation/CaptionTranslator)\.php\#instructions|Messages/Translation/MessageTranslations\.php\#viaModel)$#' => 'Text for the language model.',
     ];
 

@@ -200,7 +200,7 @@ class InstallCheck
         $kind = ($raw['kind'] ?? '') === 'package' ? 'package' : 'container';
         $d = [
             'id' => self::text($raw['id'] ?? '', 80),
-            'name' => self::text($raw['name'] ?? ($raw['id'] ?? 'Unnamed'), 120),
+            'name' => self::text($raw['name'] ?? ($raw['id'] ?? __('Unnamed')), 120),
             'kind' => $kind,
             'origin' => ($raw['origin'] ?? '') === 'catalogue' ? 'catalogue' : 'declared',
             'image' => null, 'source' => null, 'address' => '', 'insecure' => false, 'tag' => '', 'digest' => null,

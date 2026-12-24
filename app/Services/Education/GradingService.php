@@ -78,6 +78,6 @@ class GradingService
      */
     private function explainKeyFor(string $moduleKey, string $questionKey): string
     {
-        return 'c_education.learn.q.'.str_replace('-', '_', $moduleKey).'.'.$questionKey.'.explain';
+        return 'c_learn.q.'.str_replace('-', '_', $moduleKey).'.'.$questionKey.'.explain';
     }
 }

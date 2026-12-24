@@ -43,6 +43,12 @@ class CodeWordsPinTest extends TestCase
         'app/Services/Legislature/MinutesDraftBuilder.php#Motion by ' => 'The draft of the minutes, a public record in one language.',
         'app/Services/Legislature/MinutesDraftBuilder.php#Act adopted: ' => 'The draft of the minutes, a public record in one language.',
         'app/Services/Watches/WatchSources.php#entity_id' => 'The id of a device in Home Assistant, used as its name when it has none. It is a name, not a code of this program.',
+        'app/Support/SpokenCodes.php#return __(self::WORDS' => 'The owner of the words of a code inside a spoken sentence: the whole answer goes into the call.',
+        'app/Services/Assistant/Modes/ModeBook.php#$name = ucfirst(' => 'The stored name of a mode a person made with a key and no name. It is the key the person typed.',
+        'app/Services/Assistant/ModuleDocs.php#$out[$id] ??=' => 'Writes the documents under docs/, which are in English.',
+        'app/Services/Assistant/PersonalActs.php#$want = str_replace(' => 'Recognition: the words a person said are compared with the list of settings. Nothing is shown.',
+        'app/Services/Display/ScreenLayouts.php#Integrations::base($provider)' => 'Recognition: a name a person can say for a connected service. Nothing is shown.',
+        'app/Services/Routines/Routines.php#SpokenTasks::words(str_replace' => 'Recognition: the id of a scene is compared with the name that was said. Nothing is shown.',
         'app/Http/Controllers/SetupController.php#ucwords(' => 'A step name on the map data build page of the box operator, which the page scan leaves out too.',
     ];
 

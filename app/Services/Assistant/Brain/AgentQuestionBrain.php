@@ -124,7 +124,7 @@ class AgentQuestionBrain implements AssistantBrain
                 $approval = $res['approval'] ?? $approval;
                 $ran[] = (string) ($res['text'] ?? '');
                 // The result is data: one wrapper, secret values marked.
-                $results[] = "Result of tool {$name}:\n".\App\Services\Assistant\ReadContent::wrap($name, mb_substr((string) ($res['text'] ?? ''), 0, 4000));
+                $results[] = \App\Services\Assistant\ReadContent::toolResult($name, mb_substr((string) ($res['text'] ?? ''), 0, 4000));
             }
             // The program reads these results before it asks for anything else.
             $read = true;

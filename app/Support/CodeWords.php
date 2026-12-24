@@ -46,6 +46,7 @@ final class CodeWords
             'base of a levy' => \App\Services\PublicFinance\FinanceActSchedules::BASES,
             'who owes a levy' => \App\Services\PublicFinance\FinanceActSchedules::PAYERS,
             'period of a levy' => \App\Services\PublicFinance\FinanceActSchedules::PERIODS,
+            'choice of a form' => \App\Services\Assistant\Forms\FormFields::choiceCodes(),
             'money setting+' => \App\Services\ConstitutionalValidator::MONETARY_KEYS,
         ];
     }

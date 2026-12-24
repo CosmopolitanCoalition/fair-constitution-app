@@ -651,9 +651,19 @@ class FormTools
                 return [$out !== [], $out];
             case 'choice':
                 // A choice said in words ("public square") is read as its value ("public_square").
-                $word = is_scalar($value) ? str_replace(' ', '_', strtolower(trim((string) $value))) : '';
+                $word = is_scalar($value) ? str_replace(' ', '_', mb_strtolower(trim((string) $value))) : '';
 
-                return in_array($word, (array) $f['choices'], true) ? [true, $word] : [false, null];
+                if (in_array($word, (array) $f['choices'], true)) {
+                    return [true, $word];
+                }
+                // The question named the choices in the language of the person, so an answer in those words counts too.
+                foreach ((array) $f['choices'] as $choice) {
+                    if ($word !== '' && $word === str_replace(' ', '_', mb_strtolower(\App\Support\CodeWords::of((string) $choice)))) {
+                        return [true, $choice];
+                    }
+                }
+
+                return [false, null];
             case 'number':
                 $text = is_scalar($value) && ! is_bool($value) ? trim((string) $value) : '';
                 if (! is_numeric($text)) {
@@ -692,7 +702,7 @@ class FormTools
     private static function hint(array $f): string
     {
         return match (true) {
-            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => str_replace('_', ' ', (string) $c), (array) $f['choices']))]),
+            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], 'strlen'))))]),
             $f['type'] === 'boolean' => '. '.__('Say yes or no.'),
             $f['type'] === 'number' => '. '.__('Say a number.'),
             $f['source'] === 'in_front' => '. '.__('Open its page and ask again, so I can see which one you mean.'),

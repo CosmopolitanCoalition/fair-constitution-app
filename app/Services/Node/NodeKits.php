@@ -204,7 +204,7 @@ class NodeKits
     public function set(string $kit, bool $on, ?string $actorId = null): array
     {
         if (! in_array($kit, self::SWITCHABLE, true)) {
-            throw new InvalidArgumentException($kit === 'individual' ? __('The Individual kit is always on.') : "Unknown node kit: {$kit}");
+            throw new InvalidArgumentException($kit === 'individual' ? __('The Individual kit is always on.') : __('Unknown node kit: :kit', ['kit' => $kit]));
         }
 
         $this->forget();

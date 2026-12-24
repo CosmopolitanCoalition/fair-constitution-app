@@ -44,7 +44,7 @@ final class MyCases
     /** Where a case stands and its next step. @return array{0: string, 1: string} */
     public static function step(string $status): array
     {
-        return isset(self::STEPS[$status]) ? [__(self::STEPS[$status][0]), __(self::STEPS[$status][1])] : [str_replace('_', ' ', $status), __('The case page shows the next step.')];
+        return isset(self::STEPS[$status]) ? [__(self::STEPS[$status][0]), __(self::STEPS[$status][1])] : [\App\Support\CodeWords::of($status), __('The case page shows the next step.')];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */

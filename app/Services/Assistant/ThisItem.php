@@ -744,7 +744,7 @@ class ThisItem
 
     private static function state(string $kind, string $code): string
     {
-        return isset(self::STATES[$kind][$code]) ? __(self::STATES[$kind][$code]) : ucfirst(str_replace('_', ' ', $code));
+        return isset(self::STATES[$kind][$code]) ? __(self::STATES[$kind][$code]) : \App\Support\CodeWords::of($code, true);
     }
 
     /**

@@ -37,7 +37,7 @@ final class BillStatus
     /** The status of a bill in plain words. */
     public static function words(string $status): string
     {
-        return __(self::WORDS[$status] ?? str_replace('_', ' ', $status));
+        return isset(self::WORDS[$status]) ? __(self::WORDS[$status]) : \App\Support\CodeWords::of($status);
     }
 
     /** @return array{text: string, data: array<string, mixed>} */

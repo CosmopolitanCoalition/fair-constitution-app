@@ -70,7 +70,7 @@ final class PeopleGuide
 
         return ['status' => 'accepted', 'known' => $known, 'words' => $known
             ? __('That person already has an account on this box. They got a request to link with you.')
-            : __('The invite link is ready on :value.', ['value' => (BoxOwner::is($holder) ? 'the People page' : 'the Relationships page')])];
+            : (BoxOwner::is($holder) ? __('The invite link is ready on the People page.') : __('The invite link is ready on the Relationships page.'))];
     }
 
     private function page(FlowHolder $holder, array $p): array

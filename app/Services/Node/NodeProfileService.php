@@ -74,7 +74,7 @@ class NodeProfileService
     {
         foreach ($hosted as $kit) {
             if (! in_array($kit, self::KITS, true)) {
-                throw new InvalidArgumentException("Unknown node kit: {$kit}");
+                throw new InvalidArgumentException(__('Unknown node kit: :kit', ['kit' => $kit]));
             }
         }
         foreach ($scopes as $kit => $row) {

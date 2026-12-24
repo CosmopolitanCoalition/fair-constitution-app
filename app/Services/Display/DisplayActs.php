@@ -230,7 +230,7 @@ class DisplayActs
             return ['refused' => $refused, 'mode' => $before ?? $this->modes->current($display, $userId), 'said' => $refused];
         }
         $now = $this->modes->current($display, $userId);
-        $said = $now['dictation'] ? __('Dictation mode. Say :end_words when you are done.', ['end_words' => $now['end_words'][0] ?? 'end dictation']) : __(':name mode.', ['name' => $now['name']]);
+        $said = $now['dictation'] ? __('Dictation mode. Say :end_words when you are done.', ['end_words' => $now['end_words'][0] ?? '']) : __(':name mode.', ['name' => $now['name']]);
 
         return ['refused' => null, 'mode' => $now, 'said' => $said];
     }
