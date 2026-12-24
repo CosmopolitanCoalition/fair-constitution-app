@@ -22,7 +22,7 @@ import { parseTs } from '@/lib/workspaceApi';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
-const emit = defineEmits(['changed']); // lane follower-counts: an account came, went or changed
+const emit = defineEmits(['changed', 'ready']); // changed: an account came, went or changed. ready: the list has its place on the page
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const base = `/organizations/${props.organizationId}/accounts`;
@@ -59,7 +59,10 @@ async function call(path, options, done) {
         if (options.method !== 'GET') emit('changed');
         if (done) notice.value = done;
         return j;
-    } catch (e) { error.value = e.message; return null; } finally { busy.value = false; loaded.value = true; }
+    } catch (e) { error.value = e.message; return null; } finally {
+        busy.value = false;
+        if (!loaded.value) { loaded.value = true; emit('ready'); }
+    }
 }
 
 function signIn(a) { window.location.assign(`${base}/${a.id}/connect`); }

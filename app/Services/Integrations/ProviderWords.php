@@ -84,6 +84,30 @@ final class ProviderWords
             }
         }
 
-        return mb_substr(trim((string) preg_replace('/\s+/u', ' ', strip_tags($said))), 0, self::MOST);
+        return self::cut(trim((string) preg_replace('/\s+/u', ' ', strip_tags($said))));
+    }
+
+    /**
+     * Long words end at the end of a sentence, or else after a whole word with "…". A web address is whole or not there:
+     * the first half of an address leads nowhere.
+     */
+    public static function cut(string $text, int $most = self::MOST): string
+    {
+        if (mb_strlen($text) <= $most) {
+            return $text;
+        }
+        $start = mb_substr($text, 0, $most);
+        // The words up to the last space. A word that ends exactly at the limit is whole.
+        $whole = preg_match('/^\s/u', mb_substr($text, $most, 1)) ? $start : (string) preg_replace('/\S*$/u', '', $start);
+        if (trim($whole) === '' || (mb_strlen($whole) < $most / 2 && ! preg_match('#\w+://\S*$#u', $start))) {
+            // A language that writes with no spaces, or one very long word. An address in it goes.
+            $whole = (string) preg_replace('#\w+://\S*$#u', '', $start);
+        }
+        // "U.S." and "3.5" are no end: a space must follow, or the text is Chinese or Japanese.
+        if (preg_match('/^.*(?:[.!?](?=\s)|[。！？])/us', $whole.' ', $m) && mb_strlen($m[0]) >= $most / 2) {
+            return trim($m[0]);
+        }
+
+        return rtrim($whole, " \t\n,;:-(").'…';
     }
 }

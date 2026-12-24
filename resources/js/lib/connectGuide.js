@@ -75,7 +75,8 @@ export function stepDone(step, guide, ticks = []) {
         case 'values': return !!guide.saved;
         case 'uses': return ticked || (!!guide.saved && !!guide.signed_in);
         case 'sign_in': return !!guide.signed_in;
-        case 'choose': return ticked || !!step.choice.value || (!step.choice.saves && !!guide.tested);
+        // The service refused the chosen thing at the last test, so the choice is open again.
+        case 'choose': return !step.choice.refused && (ticked || !!step.choice.value || (!step.choice.saves && !!guide.tested));
         case 'test': return ticked || !!guide.tested;
         default: return false;
     }
@@ -111,8 +112,8 @@ export function resumeAt(steps, guide, { asked = '', kept = '', ticks = [] } = {
     return steps[at].id === 'sign_in' && guide.signed_in ? Math.min(at + 1, steps.length - 1) : at;
 }
 
-/** The choices that are not made yet and are kept as a setting. The test and the last step name them. */
-export const openChoices = (guide) => (guide.choose || []).filter((c) => c.saves && !c.optional && !c.value);
+/** The choices that are kept as a setting and are not made yet, or that the service refused. The test and the last step name them. */
+export const openChoices = (guide) => (guide.choose || []).filter((c) => c.saves && (c.refused || (!c.optional && !c.value)));
 
 /** The name of the place in the browser store. An account that is not added yet has its own place. */
 export const guideKey = (guide) => `cg_${guide.owner?.type || 'user'}_${guide.owner?.id || ''}_${guide.account?.id || guide.service}`;

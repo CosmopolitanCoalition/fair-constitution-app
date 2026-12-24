@@ -231,6 +231,7 @@ export const SPACE_RULES = [
 /* The owner filter of Accounts and keys names a space: /keys?owner=household is in Household. */
 /* A part of the start page belongs to the space it shows (W-0579): /workspace?part=community is in Community. */
 const HOME_PART_SPACE = { community: 'community', display: 'household' };
+const CONNECTION_OWNER_SPACE = { organization: 'organizations', household: 'household', community: 'community' };
 const KEYS_OWNER_SPACE = { me: 'me', household: 'household', organization: 'organizations', box: 'box' };
 
 /** The address part of a url: no query, no hash, no trailing slash. */
@@ -257,11 +258,16 @@ export function spaceOfPath(path) {
     return best;
 }
 
-/** The space of a full url. Accounts and keys follows its owner filter; Settings opened at its box group is in This box. */
+/** The space of a full url. Accounts and keys follows its owner filter; a guided setup follows its owner; Settings opened at its box group is in This box. */
 export function spaceOfUrl(url) {
     const path = pathOf(url);
     const query = new URLSearchParams(String(url).split('?')[1]?.split('#')[0] || '');
     if (path === '/keys' && KEYS_OWNER_SPACE[query.get('owner')]) return KEYS_OWNER_SPACE[query.get('owner')];
+    /* The guided setup and the payments name the holder they are for: ?owner=organization or ?owner_type=organization. */
+    if (path.startsWith('/connections/')) {
+        const space = CONNECTION_OWNER_SPACE[query.get('owner') || query.get('owner_type')];
+        if (space) return space;
+    }
     if (path === '/workspace' && HOME_PART_SPACE[query.get('part')]) return HOME_PART_SPACE[query.get('part')];
     /* The box group of Settings is the Box settings page of This box. */
     if (path === '/settings' && query.get('group') === 'box') return 'box';

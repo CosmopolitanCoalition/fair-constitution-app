@@ -18,7 +18,7 @@
 import { computed, inject, useSlots } from 'vue';
 import { claimFrameTitle } from '@/lib/frameTitle.js';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { pathOf } from '@/lib/spaces.js';
+import { pathOf, spaceById, spaceOfUrl } from '@/lib/spaces.js';
 import { pageById } from '@/registry/surfaces.js';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -53,6 +53,8 @@ const pageTitle = computed(() => props.title
     || frameTitle?.value
     || '');
 const page = usePage();
+/* The space of the address, as the frame shows it: the guided setup of an organization is in Organizations. */
+const space = computed(() => spaceById(spaceOfUrl(page.url ?? '/')) ?? spaceById('me'));
 /* The link back to Settings shows on every settings page but Settings itself. */
 const backToSettings = computed(() => props.settings && pathOf(page.url ?? '/') !== '/settings');
 const hasActions = computed(() => backToSettings.value || !!slots.actions);
@@ -60,10 +62,10 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 
 <template>
     <Head :title="pageTitle" />
-    <div class="frame-page me-page sp-me" :class="{ 'me-page--compact': compact }">
+    <div class="frame-page me-page" :class="['sp-' + space.id, { 'me-page--compact': compact }]">
         <header class="frame-page-head">
             <div class="frame-ph-text">
-                <p class="frame-eyebrow"><span class="frame-dotmark" aria-hidden="true"></span>{{ t('c_frame.space_me', 'Me') }}</p>
+                <p class="frame-eyebrow"><span class="frame-dotmark" aria-hidden="true"></span>{{ t(space.labelKey, space.label) }}</p>
                 <h1>{{ pageTitle }}</h1>
                 <p v-if="$slots.intro" class="frame-intro"><ReferenceText><slot name="intro" /></ReferenceText></p>
             </div>

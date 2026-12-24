@@ -178,7 +178,7 @@ const useChoice = () => run(async () => {
     pickNames[c.field] = list.items.find((i) => i.id === answer.value)?.name || '';
     // The channel "news" of the server "Choir" is kept as "Choir, news".
     const label = pickNames[c.field] && [...(c.needs || []).map((k) => pickNames[k]), pickNames[c.field]].filter(Boolean).join(', ');
-    if (c.saves) { await call(guideUrls(g.value).save, isOrg ? 'PATCH' : 'PUT', choiceBody(g.value, c.field, answer.value, label)); await reload(); }
+    if (c.saves) { await call(guideUrls(g.value).save, isOrg ? 'PATCH' : 'PUT', choiceBody(g.value, c.field, answer.value, label)); ticks.value = ticks.value.filter((x) => x !== 'test'); await reload(); }
     next();
 });
 
@@ -190,7 +190,7 @@ const test = () => run(async () => {
     // A refused test takes the mark of an older good test away.
     if (result.value.ok) tick('test'); else ticks.value = ticks.value.filter((x) => x !== 'test');
     remember();
-    if (!isOrg) await reload();
+    await reload(); // the test can end or bring the refusal of a choice
 });
 const notChosen = computed(() => openChoices(g.value));
 
@@ -316,6 +316,7 @@ onMounted(() => {
 
                 <!-- The person picks a name. An id is typed only when the list does not help. -->
                 <form v-else-if="step.kind === 'choose'" class="wz-form" @submit.prevent="useChoice">
+                    <div v-if="step.choice.refused" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><div class="wz-msg-body"><p>{{ t('c_connectguide.refused_here', { name, id: step.choice.value }) }}</p></div></div>
                     <p v-if="list.state === 'loading'" role="status">{{ t('c_connectguide.loading', { name }) }}</p>
                     <div v-else-if="list.state === 'failed'" class="wz-msg wz-msg--bad" role="alert">
                         <Icon name="alert-triangle" size="sm" />
@@ -352,7 +353,7 @@ onMounted(() => {
                     <p>{{ t('c_connectguide.test_b', { name }) }}</p>
                     <div v-for="c in notChosen" :key="c.at" class="wz-msg wz-msg--bad">
                         <Icon name="alert-triangle" size="sm" />
-                        <div class="wz-msg-body"><p>{{ t('c_connectguide.open_choice', { what: c.prompt }) }}</p><Btn variant="secondary" size="sm" @click="goTo(`choose-${c.at}`)">{{ t('c_connectguide.go_choose') }}</Btn></div>
+                        <div class="wz-msg-body"><p>{{ t(c.refused ? 'c_connectguide.refused_choice' : 'c_connectguide.open_choice', { what: c.prompt }) }}</p><Btn variant="secondary" size="sm" @click="goTo(`choose-${c.at}`)">{{ t('c_connectguide.go_choose') }}</Btn></div>
                     </div>
                     <div role="status" aria-live="polite">
                         <p v-if="busy">{{ t('c_connectguide.testing') }}</p>
@@ -380,7 +381,7 @@ onMounted(() => {
                 <template v-else>
                     <div v-for="c in notChosen" :key="c.at" class="wz-msg wz-msg--bad">
                         <Icon name="alert-triangle" size="sm" />
-                        <div class="wz-msg-body"><p>{{ t('c_connectguide.open_choice', { what: c.prompt }) }}</p><Btn variant="secondary" size="sm" @click="goTo(`choose-${c.at}`)">{{ t('c_connectguide.go_choose') }}</Btn></div>
+                        <div class="wz-msg-body"><p>{{ t(c.refused ? 'c_connectguide.refused_choice' : 'c_connectguide.open_choice', { what: c.prompt }) }}</p><Btn variant="secondary" size="sm" @click="goTo(`choose-${c.at}`)">{{ t('c_connectguide.go_choose') }}</Btn></div>
                     </div>
                     <template v-if="g.done.length">
                         <p>{{ t('c_connectguide.done_b') }}</p>
@@ -416,6 +417,11 @@ onMounted(() => {
 .cg-field { display: grid; gap: var(--space-2); padding-block-end: var(--space-4); border-block-end: 1px solid var(--gov-border); min-inline-size: 0; }
 .cg-where { display: grid; gap: var(--space-1); justify-items: start; font-size: var(--text-base); }
 .cg-where .btn, .cg-other .btn { max-inline-size: 100%; white-space: normal; text-align: start; }
+/* A button with no border stands on the text edge, alone in its line or at the start of a new line. The wider gap keeps it apart from a button before it. */
+.cg-step :deep(.btn--ghost) { justify-content: flex-start; padding-inline: 0; border-inline-width: 0; text-align: start; }
+.cg-step :deep(.btn--ghost:hover) { background: none; text-decoration: underline; }
+.cg-other .btn { align-self: start; }
+.cg-step .wz-actions { column-gap: var(--space-4); }
 .cg-choices { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: var(--space-2); }
 .cg-choice { display: flex; gap: var(--space-3); align-items: center; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); cursor: pointer; overflow-wrap: anywhere; }
 .cg-choice:has(input:checked) { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }

@@ -73,6 +73,8 @@
   "test_failed": "It does not work yet.",
   "fix": "What to do:",
   "open_choice": "Not chosen yet: {what}",
+  "refused_choice": "The service refused this choice at the last test: {what}",
+  "refused_here": "{name} refused {id} at the last test. Choose another one, or sign in again and allow everything.",
   "go_choose": "Choose now",
   "done_b": "You can do this now:",
   "done_not_b": "Finish the steps before this one.",

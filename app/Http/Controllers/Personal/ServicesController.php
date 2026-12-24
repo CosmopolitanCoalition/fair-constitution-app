@@ -70,7 +70,7 @@ class ServicesController extends Controller
         $saved = $r ? [
             'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
             'last_message' => $r->last_message, 'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected($config),
-            'enabled' => (bool) $r->enabled, 'last_checked_at' => $r->last_checked_at, 'label' => is_string($config['_label'] ?? null) ? $config['_label'] : null,
+            'refused' => \App\Services\Integrations\ChoiceAnswers::refused($config), 'enabled' => (bool) $r->enabled, 'last_checked_at' => $r->last_checked_at, 'label' => is_string($config['_label'] ?? null) ? $config['_label'] : null,
         ] : null;
 
         return Inertia::render('Personal/ServiceSetup', [

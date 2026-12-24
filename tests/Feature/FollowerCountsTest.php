@@ -316,6 +316,20 @@ class FollowerCountsTest extends TestCase
         $this->assertSame(0, DB::table('follower_sources')->count());
     }
 
+    public function test_a_linkedin_page_account_counts_the_chosen_page_and_keeps_its_posting(): void
+    {
+        $ann = $this->person('Ann');
+        $org = $this->organization($ann);
+        $in = $this->account($ann, $org, 'linkedin', ['post_as' => 'page', 'page_id' => '4567']);
+        $this->answers = ['/rest/networkSizes/urn:li:organization:4567' => [['firstDegreeSize' => 321]]];
+        $this->postJson("/organizations/$org/reach/$in/read")->assertOk()->assertJsonPath('rows.0.count', 321)->assertJsonPath('rows.0.target.value', '4567');
+
+        // The sign-in for a Page holds the permission of the count already, so nothing is taken away from it.
+        $page = 'openid profile w_organization_social rw_organization_admin';
+        $this->assertSame($page, FollowerCounts::scopes('linkedin', $page, true, 'org_account_id', $in));
+        $this->assertSame('rw_organization_admin', FollowerCounts::scopes('linkedin', 'openid profile w_member_social', true, 'org_account_id', $in));
+    }
+
     public function test_a_hidden_number_is_not_kept_and_too_many_calls_stop_that_service_for_the_run(): void
     {
         $ann = $this->person('Ann');

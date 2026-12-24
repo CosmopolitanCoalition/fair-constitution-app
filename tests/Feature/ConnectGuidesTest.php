@@ -305,6 +305,62 @@ class ConnectGuidesTest extends TestCase
         $this->assertSame('made-up-new-secret', $this->sealed($id)['client_secret']);
     }
 
+    public function test_the_choice_follows_the_last_answer_of_the_service(): void
+    {
+        $agent = $this->person('agent@example.test');
+        $org = $this->organization($agent);
+        $pages = ['1002' => [200, ['id' => '1002', 'name' => 'Hall Page']]];
+        Http::fake(function (OutRequest $r) use (&$pages) {
+            if (str_contains($r->url(), '/oauth/access_token')) {
+                return Http::response(['access_token' => 'long-token', 'expires_in' => 5184000]);
+            }
+            [$status, $body] = $pages[trim((string) preg_replace('#^/v[\d.]+/#', '', (string) parse_url($r->url(), PHP_URL_PATH)), '/')] ?? [400, ['error' => ['message' => 'Unsupported get request.', 'code' => 100]]];
+
+            return Http::response($body, $status);
+        });
+        $id = $this->add($agent, $org);
+        $this->signIn($org, $id);
+        $refused = fn () => $this->get("/connections/services/facebook/setup?owner=organization&id=$org&account=$id")->assertOk()->viewData('page')['props']['guide']['choose'][0]['refused'];
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['page_id' => '1001']])->assertOk();
+        $this->assertFalse($refused(), 'not tested yet');
+        $this->postJson("/organizations/$org/accounts/$id/check")->assertOk()->assertJsonPath('ok', false);
+        $this->assertTrue($refused());
+        $list = $this->getJson("/organizations/$org/accounts")->assertOk();
+        $list->assertJsonPath('accounts.0.settings', ['client_id' => '555', 'page_id' => '1001'])->assertJsonPath('accounts.0.refused', ['page_id']);
+
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['page_id' => '1002']])->assertOk();
+        $this->assertFalse($refused());
+        $this->postJson("/organizations/$org/accounts/$id/check")->assertOk()->assertJsonPath('ok', true);
+        $this->assertFalse($refused());
+        $pages = [];
+        $this->postJson("/organizations/$org/accounts/$id/check")->assertOk();
+        $this->assertTrue($refused(), 'a Page that worked before and is refused now loses its tick');
+
+        // The same for the connection of a person.
+        $this->putJson('/connections/services/facebook', ['config' => ['client_id' => '555', 'page_id' => '1001'], 'secret_value' => self::SECRET])->assertNoContent();
+        $to = (string) $this->get('/connections/services/facebook/oauth/start')->assertRedirect()->headers->get('Location');
+        parse_str((string) parse_url($to, PHP_URL_QUERY), $q);
+        $this->get('/connections/services/facebook/oauth/callback?code=good-code&state='.$q['state'])->assertRedirect();
+        $this->postJson('/connections/services/facebook/setup/check')->assertOk()->assertJsonPath('ok', false);
+        $this->assertTrue($this->get('/connections/services/facebook/setup')->assertOk()->viewData('page')['props']['guide']['choose'][0]['refused']);
+    }
+
+    public function test_the_list_shows_only_uses_the_service_can_do(): void
+    {
+        $agent = $this->person('agent@example.test');
+        $org = $this->organization($agent);
+        $id = $this->add($agent, $org);
+        $discord = $this->add($agent, $org, ['service' => 'discord', 'name' => 'Server']);
+        // Accounts from before the box knew the uses of each service: every use is on.
+        DB::table('org_accounts')->update(['uses' => json_encode(['read', 'post', 'upload', 'stream', 'roles'])]);
+        $rows = collect($this->getJson("/organizations/$org/accounts")->assertOk()->json('accounts'))->keyBy('id');
+        $this->assertSame(['read', 'post', 'upload', 'stream'], $rows[$id]['uses']);
+        $this->assertSame(['read'], $rows[$discord]['uses']);
+        $this->assertSame(['read'], $rows[$discord]['uses_offered']);
+        $g = $this->get("/connections/services/discord/setup?owner=organization&id=$org&account=$discord")->assertOk()->viewData('page')['props']['guide'];
+        $this->assertSame([['read'], ['read']], [array_column($g['uses']['offered'], 'key'), $g['uses']['on']]);
+    }
+
     public function test_a_person_picks_a_page_by_its_name(): void
     {
         $this->fakeMeta();

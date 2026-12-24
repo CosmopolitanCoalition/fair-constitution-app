@@ -51,7 +51,7 @@ final class ConnectGuideDesk
         return $this->page($g, true, $key, $p, [
             'secret' => $secretText, 'secret_needed' => $secretText !== null && empty($p['secret_optional']),
             'config' => (array) ($saved['config'] ?? []), 'saved' => $saved !== null, 'secret_kept' => ! empty($saved['secret_id']),
-            'signed_in' => (bool) ($saved['account_connected'] ?? false), 'copy_user' => (string) $by->id,
+            'signed_in' => (bool) ($saved['account_connected'] ?? false), 'copy_user' => (string) $by->id, 'refused' => $saved['refused'] ?? [],
         ]) + [
             'owner' => ['type' => 'user', 'id' => (string) $by->id, 'label' => (string) ($by->display_name ?: $by->name)],
             'account' => null, 'uses' => null, 'secret_id' => $saved['secret_id'] ?? null,
@@ -82,7 +82,7 @@ final class ConnectGuideDesk
         return $this->page($g ?? self::plain($offer), $g !== null, $service, $offer, [
             'secret' => $offer['secret'], 'secret_needed' => $offer['secret'] !== null && ! $offer['secret_optional'],
             'config' => (array) ($account['settings'] ?? []), 'saved' => $account !== null, 'secret_kept' => $account !== null && $offer['secret'] !== null,
-            'signed_in' => (bool) ($account['connected'] ?? false), 'copy_user' => null,
+            'signed_in' => (bool) ($account['connected'] ?? false), 'copy_user' => null, 'refused' => $account['refused'] ?? [],
         ]) + [
             'owner' => ['type' => 'organization', 'id' => $organizationId, 'label' => app(AssetOwners::class)->label('organization', $organizationId)],
             'account' => $account === null ? null : ['id' => $account['id'], 'name' => $account['name']],
@@ -204,7 +204,7 @@ final class ConnectGuideDesk
                 'after' => $split !== null && $i > $split,
             ], $g['provider_steps'], array_keys($g['provider_steps'])),
             'fields' => $fields,
-            'choose' => array_map(fn ($c) => $c + ['value' => (string) ($have['config'][$c['field']] ?? ''), 'saves' => $names->has($c['field'])], $choose),
+            'choose' => array_map(fn ($c) => $c + ['value' => (string) ($have['config'][$c['field']] ?? ''), 'saves' => $names->has($c['field']), 'refused' => in_array($c['field'], $have['refused'] ?? [], true)], $choose),
             'sign_in' => $signIn, 'signed_in' => $have['signed_in'], 'saved' => $have['saved'],
             'test_ok' => $g['test']['ok'], 'done' => $g['done'], 'done_links' => $g['done_links'], 'testable' => true,
         ];
@@ -422,7 +422,7 @@ final class ConnectGuideDesk
             $items = array_map(fn ($i) => ['id' => $short($i['id']), 'name' => $short($i['name'])], $items);
         }
 
-        return ['ok' => true, 'items' => $choice['names'] === null ? $items : $this->named($g, $choice['names'], $items, $config, $client), 'message' => null];
+        return ['ok' => true, 'items' => $choice['names'] === null ? $items : $this->withNames($g, $choice['names'], $items, $config, $client), 'message' => null];
     }
 
     /**
@@ -433,7 +433,7 @@ final class ConnectGuideDesk
      * @param  list<array{id: string, name: string}>  $items
      * @return list<array{id: string, name: string}>
      */
-    private function named(array $g, array $names, array $items, array $config, PendingRequest $client): array
+    private function withNames(array $g, array $names, array $items, array $config, PendingRequest $client): array
     {
         $service = ['actions' => [['id' => $names['action']] + (array) ConnectGuides::listCall((string) $g['service'], $names['action'])]];
         foreach (array_slice($items, 0, self::NAMED, true) as $at => $item) {
