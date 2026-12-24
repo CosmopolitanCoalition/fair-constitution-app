@@ -167,6 +167,14 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: \App\Http\Middleware\RedirectIfSetupIncomplete::class,
         );
 
+        // The language is known before a sign-in check or a model lookup can refuse the request, so the
+        // refusal page (a place that does not exist) stands in the reader's language. The session has
+        // started at this point.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: \App\Http\Middleware\SetLocale::class,
+        );
+
         // Lane qr-short-links (W-0698): a short page address is turned into the row id before the
         // route binds its model, so the page's controller and its permission checks run unchanged.
         $middleware->prependToPriorityList(

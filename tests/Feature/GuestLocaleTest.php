@@ -78,4 +78,29 @@ class GuestLocaleTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('locale');
     }
+
+    public function test_the_language_is_known_before_a_sign_in_check_or_a_lookup_can_refuse(): void
+    {
+        app(\Illuminate\Contracts\Http\Kernel::class); // Gives the router its middleware groups and their order.
+        $router = app('router');
+        $seen = 0;
+        foreach ($router->getRoutes() as $route) {
+            $order = array_map(fn ($m) => is_string($m) ? explode(':', $m)[0] : '', $router->gatherRouteMiddleware($route));
+            $locale = array_search(SetLocale::class, $order, true);
+            if ($locale === false) {
+                continue;
+            }
+            $seen++;
+            $session = array_search(\Illuminate\Session\Middleware\StartSession::class, $order, true);
+            $this->assertNotFalse($session, $route->uri());
+            $this->assertLessThan($locale, $session, $route->uri().': the session has started');
+            foreach ([\Illuminate\Routing\Middleware\SubstituteBindings::class, \Illuminate\Auth\Middleware\Authenticate::class] as $refuses) {
+                $at = array_search($refuses, $order, true);
+                if ($at !== false) {
+                    $this->assertLessThan($at, $locale, $route->uri().': the language is set before '.$refuses);
+                }
+            }
+        }
+        $this->assertGreaterThan(100, $seen);
+    }
 }
