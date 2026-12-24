@@ -19,32 +19,35 @@ POLL="${CLOUD_POLL_SECONDS:-15}"
 
 say() { printf '%s\n' "$*"; }
 die() { printf '\n%s\n' "$*" >&2; exit 1; }
+# The help of a script. The name of an option and an example of a command are not translated; what
+# they do is. A provider script with an option of its own defines usage_more.
+opt() { printf '  %-18s%s\n' "$1" "$2"; }
 usage() {
-  cat <<TEXT
-$PROVIDER: make a Statecraft box at this provider, from nothing to the first start screen.
-
-  bash scripts/install/cloud/$(basename "$0") create --host earth.example.org   make the box
-  bash scripts/install/cloud/$(basename "$0") open   --host earth.example.org   let everybody in, after your account exists
-  bash scripts/install/cloud/$(basename "$0") owner                             your own network address changed: let the new one in
-  bash scripts/install/cloud/$(basename "$0") status                            show the parts of the box
-  bash scripts/install/cloud/$(basename "$0") remove                            delete the box, its disk and its address
-
-  --dry-run         print every step and its command; change nothing, sign in to nothing
-  --yes             do not ask before create or remove
-  --name NAME       the name of the box at the provider (default box)
-  --region REGION   where it runs (default $REGION)
-  --arch TYPE       amd64 or arm64 (default amd64)
-  --machine TYPE    the machine type (default $MACHINE_X86, or $MACHINE_ARM for arm64)
-  --data-gb N       the size of the data disk (default 128)
-  --ssh-key FILE    your public SSH key (default: the one in ~/.ssh)
-  --owner-ip IP     the address you work from (default: looked up)
-  --email ADDRESS   where the certificate service writes to (default admin@ the domain)
-  --ref BRANCH      the branch or tag of the code (default main)
-  --map-builder     also start the part that builds map data from the public sources
-  --dns-minutes N   how long to wait for the three address records (default 30)
-  --force           open the box although it has no owner yet
-  ${USAGE_MORE:-}
-TEXT
+  local self; self="$(basename "$0")"
+  example() { printf '  bash scripts/install/cloud/%s %-34s%s\n' "$self" "$1" "$2"; }
+  say "$(txt S0_1_cloud_usage_head "{PROVIDER}: make a Statecraft box at this provider, from nothing to the first start screen." '{PROVIDER}' "$PROVIDER")"
+  say ""
+  example "create --host earth.example.org" "$(txt S0_1_cloud_usage_create "make the box")"
+  example "open   --host earth.example.org" "$(txt S0_1_cloud_usage_open "let everybody in, after your account exists")"
+  example "owner" "$(txt S0_1_cloud_usage_owner "your own network address changed: let the new one in")"
+  example "status" "$(txt S0_1_cloud_usage_status "show the parts of the box")"
+  example "remove" "$(txt S0_1_cloud_usage_remove "delete the box, its disk and its address")"
+  say ""
+  opt "--dry-run" "$(txt S0_1_cloud_usage_dry_run "print every step and its command; change nothing, sign in to nothing")"
+  opt "--yes" "$(txt S0_1_cloud_usage_yes "do not ask before create or remove")"
+  opt "--name NAME" "$(txt S0_1_cloud_usage_name "the name of the box at the provider (default box)")"
+  opt "--region REGION" "$(txt S0_1_cloud_usage_region "where it runs (default {REGION})" '{REGION}' "$REGION")"
+  opt "--arch TYPE" "$(txt S0_1_cloud_usage_arch "amd64 or arm64 (default amd64)")"
+  opt "--machine TYPE" "$(txt S0_1_cloud_usage_machine "the machine type (default {MACHINE_X86}, or {MACHINE_ARM} for arm64)" '{MACHINE_X86}' "$MACHINE_X86" '{MACHINE_ARM}' "$MACHINE_ARM")"
+  opt "--data-gb N" "$(txt S0_1_cloud_usage_data_gb "the size of the data disk (default 128)")"
+  opt "--ssh-key FILE" "$(txt S0_1_cloud_usage_ssh_key "your public SSH key (default: the one in ~/.ssh)")"
+  opt "--owner-ip IP" "$(txt S0_1_cloud_usage_owner_ip "the address you work from (default: looked up)")"
+  opt "--email ADDRESS" "$(txt S0_1_cloud_usage_email "where the certificate service writes to (default admin@ the domain)")"
+  opt "--ref BRANCH" "$(txt S0_1_cloud_usage_ref "the branch or tag of the code (default main)")"
+  opt "--map-builder" "$(txt S0_1_cloud_usage_map_builder "also start the part that builds map data from the public sources")"
+  opt "--dns-minutes N" "$(txt S0_1_cloud_usage_dns_minutes "how long to wait for the three address records (default 30)")"
+  opt "--force" "$(txt S0_1_cloud_usage_force "open the box although it has no owner yet")"
+  if declare -F usage_more >/dev/null; then usage_more; else say "  "; fi
 }
 
 parse_args() {

@@ -6,8 +6,8 @@
 # shellcheck source=scripts/install/cloud/cloud_lib.sh disable=SC2034
 PROVIDER="Google Cloud"; REGION=us-central1; MACHINE_X86=e2-standard-4; MACHINE_ARM=t2a-standard-4; ACCOUNT=statecraft
 COST_X86=117; COST_ARM=132; COST_REGION=us-central1; COST_DATE=2026-12-23; PRICE_PAGE=https://cloud.google.com/products/calculator
-USAGE_MORE="--project ID      the Google Cloud project the box goes into"
 . "$(dirname "${BASH_SOURCE[0]}")/cloud_lib.sh"
+usage_more() { opt "--project ID" "$(txt S0_1_cloud_usage_project "the Google Cloud project the box goes into")"; }
 
 part() { printf 'statecraft-%s' "$NAME"; }
 zone() { printf '%s-%s' "$REGION" "${CLOUD_ZONE:-a}"; }

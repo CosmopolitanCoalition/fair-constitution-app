@@ -81,6 +81,9 @@ test('every line the installers print goes through txt', () => {
     const raw = SCRIPTS.filter((f) => !ALLOWED.has(f)).flatMap((f) => rawLines(read(f)).map((l) => `${f}:${l}`));
     assert.deepEqual(raw, [], 'Print it with txt KEY "English", add KEY to c_installer.json and run node scripts/i18n/installer_text.mjs');
     for (const f of ALLOWED.keys()) assert.ok(SCRIPTS.includes(f), f);
+    // The help of the cloud scripts is printed line by line through txt: no block of text, and no option text of a provider in a variable.
+    for (const f of dir('scripts/install/cloud').filter((x) => !ALLOWED.has(x))) assert.doesNotMatch(read(f), /cat <<|USAGE_MORE/, f);
+    assert.equal(Object.keys(catalogue).filter((k) => k.startsWith('S0_1_cloud_usage_')).length, 21);
     // The Windows scripts: a text of three words or more after a word that prints.
     for (const f of ['get-started.ps1', 'scripts/install/windows/install-windows.ps1']) {
         const loud = read(f).split('\n').filter((l) => !/^\s*#/.test(l)
