@@ -161,11 +161,11 @@ final class ReaderLanguage
      * The one line a prompt builder adds: the answer language of the person. The prompt is English;
      * only the answer is in the language of the person.
      */
-    public static function answerLine(mixed $person = null): string
+    public static function answerLine(mixed $person = null, string $do = 'Answer'): string
     {
         $locale = $person === null ? (string) app()->getLocale() : self::of($person);
 
-        return 'Answer in '.self::name($locale).' (language code '.$locale.'), the language of this person, unless the person asks for another language.';
+        return $do.' in '.self::name($locale).' (language code '.$locale.'), the language of this person, unless the person asks for another language.';
     }
 
     /** The two-letter code a speech engine takes ("es" for "es-MX"). */

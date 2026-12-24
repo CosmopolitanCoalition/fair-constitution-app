@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Music;
 
+use App\Support\ReaderLanguage;
 use App\Services\Music\MusicLibrary;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -37,6 +38,6 @@ class ScanMusicLibraryJob implements ShouldQueue
     /** The last try failed. The scan is marked as stopped. The person starts it again from the page. */
     public function failed(?\Throwable $e): void
     {
-        app(MusicLibrary::class)->failScan($this->userId, __('The scan stopped before the end. Start it again.'));
+        app(MusicLibrary::class)->failScan($this->userId, ReaderLanguage::as($this->userId, fn () => __('The scan stopped before the end. Start it again.')));
     }
 }

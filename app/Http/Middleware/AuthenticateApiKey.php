@@ -14,6 +14,8 @@ class AuthenticateApiKey
         // A signed-in browser session (the workspace screens) acts as its own user with every scope.
         // Any bearer header is still checked as a key, so a key can never borrow a session.
         if (! $request->bearerToken() && $request->hasSession() && $request->user()) {
+            \App\Support\ReaderLanguage::useFor($request->user());
+
             return $next($request);
         }
         // Lane sec-signin (W-0655): wrong keys are counted per address and recorded. A key of a closed or
@@ -36,6 +38,9 @@ class AuthenticateApiKey
         $user = $owner;
         $request->setUserResolver(fn () => $user);
         $request->attributes->set('api_key_id', $key->id);
+        // Lane reader-language: no SetLocale middleware runs on a key route. Every sentence this request makes
+        // (a spoken answer of the room loop, a satellite, Alexa, a notifier line) is in the language of the owner of the key.
+        \App\Support\ReaderLanguage::useFor($user);
 
         return $next($request);
     }
