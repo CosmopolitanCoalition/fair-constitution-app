@@ -40,6 +40,7 @@ class ServerFixedTextTest extends TestCase
         'app/Services/Assistant/TurnRedactor.php#BALLOT' => 'app/Services/Assistant/OneConversation.php',
         'app/Services/Publishing/Platforms/MetaErrors.php#CODES' => 'app/Services/Publishing/Platforms/MetaErrors.php',
         'app/Support/MarkedText.php#TEMPLATES' => 'app/Support/MarkedText.php',
+        'app/Support/MarkedText.php#LINES' => 'app/Support/MarkedText.php',
         'app/Services/Workouts/ExerciseCatalogue.php#ROWS' => 'app/Services/Workouts/ExerciseLibrary.php',
     ];
 
@@ -193,6 +194,83 @@ class ServerFixedTextTest extends TestCase
             $this->assertSame('Una carrera de 0 puestos no es legal.', MarkedText::of('Race seat count 0 is not a lawful race — a race elects at least one seat.'));
             $this->assertSame('Another text.', MarkedText::of('Another text.'));
         });
+    }
+
+    /** The files of a map build whose stored lines a page shows. */
+    private const BUILD = ['app/Services/DistrictingService.php', 'app/Services/Districting/LeafGiantResolver.php', 'app/Services/Autoscale/SweepScopeProcessor.php',
+        'app/Services/Autoscale/SinglesBatchProcessor.php', 'app/Services/Geodata/GeodataFlagService.php'];
+
+    /** Lines whose value is a word of the code ("the root scope"): the list holds a whole sentence for each word. */
+    private const BUILD_BRANCHES = [
+        'Spread repair: :x (Δ :x°)' => ['Spread repair: compensated exchange toward nearest hosts (Δ :gain°)', 'Spread repair: moved a detached piece to its nearest host (Δ :gain°)'],
+        'Type B panel map missing (panel scope :x:x:x)' => ['Type B panel map missing (panel scope :status: :reason; no current active grouping)', 'Type B panel map missing (panel scope :status: :reason)',
+            'Type B panel map missing (panel scope :status; no current active grouping)', 'Type B panel map missing (panel scope :status)'],
+        ':x unassigned constituents at :x' => [':count unassigned constituents at the root scope', ':count unassigned constituents at :place'],
+        ':x geometry-less giant constituents at :x' => [':count geometry-less giant constituents at the root scope', ':count geometry-less giant constituents at :place'],
+    ];
+
+    /** A map build stores its lines in English. MarkedText knows each line a page shows, and holds no line the build does not write. */
+    public function test_the_stored_lines_of_a_map_build_are_known(): void
+    {
+        $tool = new ServerText;
+        $this->assertSame(['Bin :count of :count_2', 'None here', 'line two', 'It is odd.', 'search on'], $tool->buildLines(
+            '<?php $a = ["phase_label" => sprintf("Bin %d of %d", $i, count2($n)), "x" => "Not this one", "reasons" => ["None here", __("Said well.")]]; $reasons[] = "line two"; $x = ["title" => $n ? "It is odd." : __("Fine line.")]; $this->beat($id, "search on");'));
+        $plain = fn (string $t): string => (string) preg_replace('/:[a-z_]+\d*/', ':x', $t);
+        $written = [];
+        foreach (self::BUILD as $path) {
+            foreach ($tool->buildLines((string) file_get_contents(base_path($path))) as $line) {
+                foreach (self::BUILD_BRANCHES[$plain($line)] ?? [$line] as $whole) {
+                    $written[$plain($whole)] = $path;
+                }
+            }
+        }
+        // The zero-population reason stands in a constant.
+        $written[\App\Services\DistrictingService::ZERO_POPULATION_REASON] = self::BUILD[0];
+        $known = array_map($plain, MarkedText::LINES);
+        $this->assertSame([], array_values(array_diff(array_keys($written), $known)), 'Add the line to MarkedText::LINES.');
+        $this->assertSame([], array_values(array_diff($known, array_keys($written))), 'The build does not write this line. Remove it from MarkedText::LINES.');
+        // Every line of the lists is found again as itself, and not as a wider line that stands before it.
+        foreach ([...MarkedText::TEMPLATES, ...MarkedText::LINES] as $line) {
+            $sample = (string) preg_replace('/:[a-z_]+/', '7', $line);
+            $this->inSpanish([$line => 'known'], fn () => $this->assertSame('known', MarkedText::of($sample), $line));
+        }
+    }
+
+    public function test_the_stored_lines_of_a_map_build_are_said_in_the_language_of_the_reader(): void
+    {
+        $this->inSpanish([
+            ':count unassigned constituents at the root scope' => ':count sin distrito en la raíz', 'sweep produced no districts' => 'ningún distrito',
+            'transient retry :count/3: :error' => 'intento :count de 3: :error', 'Mass reseed failed: :error' => 'Fallo: :error',
+            'Seat budget resolver returned null for scope :scope — refusing to approximate (operator ruling 2026-08-30).' => 'Sin presupuesto en :scope.',
+            'Loading children + centroids' => 'Cargando',
+        ], function () {
+            $this->assertSame('4 sin distrito en la raíz | ningún distrito | a new line', MarkedText::lines('4 unassigned constituents at the root scope | sweep produced no districts | a new line'));
+            $this->assertSame('intento 2 de 3: ningún distrito', MarkedText::of('transient retry 2/3: sweep produced no districts'));
+
+            // The progress of a run: written by a worker with no reader, asked for by a page.
+            $label = StoredText::of('Mass reseed failed: :error', ['error' => MarkedText::stored('Seat budget resolver returned null for scope 12 — refusing to approximate (operator ruling 2026-08-30).')]);
+            $read = new \ReflectionMethod(\App\Http\Controllers\LegislatureController::class, 'progressForReader');
+            $page = (new \ReflectionClass(\App\Http\Controllers\LegislatureController::class))->newInstanceWithoutConstructor();
+            $this->assertSame(['phase' => 'failed', 'phase_label' => 'Fallo: Sin presupuesto en 12.'], $read->invoke($page, ['phase' => 'failed', 'phase_label' => $label]));
+            $this->assertSame('Cargando', $read->invoke($page, ['phase_label' => 'Loading children + centroids'])['phase_label']);
+            $this->assertNull($read->invoke($page, null));
+        });
+
+        // The pages that show such a line ask for it.
+        foreach (['app/Http/Controllers/LegislatureController.php' => 'progressForReader(Cache::get(', 'app/Http/Controllers/SetupController.php' => "MarkedText::lines((string) \$h['reason'])",
+            'app/Http/Controllers/GeodataRepairController.php' => 'MarkedText::of((string) $f->title)'] as $path => $ask) {
+            $this->assertTrue(str_contains((string) file_get_contents(base_path($path)), $ask), $path);
+        }
+        // A run has no reader, so a progress line is stored as a sentence and never as finished text.
+        foreach (['app/Http/Controllers/LegislatureController.php', 'app/Jobs/MassReseedJob.php'] as $path) {
+            $code = (string) file_get_contents(base_path($path));
+            $this->assertSame([], (new ServerText)->buildLines($code), $path);
+            preg_match_all("/'phase_label'\s*=>(.*?)(?:\]\);|'\w+'\s+=>)/s", $code, $m);
+            $this->assertNotEmpty($m[1]);
+            foreach ($m[1] as $label) {
+                $this->assertDoesNotMatchRegularExpression('/(?<!\w)__\(/', $label, $path);
+            }
+        }
     }
 
     public function test_a_stored_sentence_is_read_in_the_language_of_the_reader(): void

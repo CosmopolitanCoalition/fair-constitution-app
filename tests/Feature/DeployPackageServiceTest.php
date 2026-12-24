@@ -124,6 +124,26 @@ class DeployPackageServiceTest extends TestCase
         $svc->render('unix', 'join');
     }
 
+    /** The join scripts without the database: the key service gives a fixed sample key. */
+    public function test_the_join_scripts_hold_the_host_the_key_and_the_messages(): void
+    {
+        config(['cga.federation_self_url' => 'http://box-a.example:8080']);
+        $key = str_repeat('a', 12).'.'.str_repeat('0', 64);
+        $this->mock(\App\Services\Mirror\MirrorJoinKeyService::class)->shouldReceive('mint')->twice()->andReturn([$key]);
+        $svc = app(DeployPackageService::class);
+
+        $unix = $svc->render('unix', 'join')['body'];
+        $this->assertMatchesRegularExpression('/^\.\/deploy\.sh .*--join "http:\/\/box-a\.example:8080" --key "'.preg_quote($key, '/').'"$/m', $unix);
+        $this->assertStringContainsString("\nsay \"This box is now a read-only mirror of http://box-a.example:8080.\"\n", $unix);
+
+        $windows = $svc->render('windows', 'join')['body'];
+        $this->assertMatchesRegularExpression('/^\.\/deploy\.ps1 .*-Join "http:\/\/box-a\.example:8080" -Key "'.preg_quote($key, '/').'"$/m', $windows);
+        $this->assertStringContainsString("\nSay (('This box is now a read-only mirror of :host.').Replace(':host', 'http://box-a.example:8080'))\n", $windows);
+        foreach ([$unix, $windows] as $body) {
+            $this->assertDoesNotMatchRegularExpression('/\{[A-Z_]+\}/', $body, 'Every placeholder is filled.');
+        }
+    }
+
     public function test_join_bakes_the_host_self_url_and_a_key_for_both_os(): void
     {
         $this->onLivePg(function () {

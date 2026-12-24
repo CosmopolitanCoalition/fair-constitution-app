@@ -59,8 +59,8 @@ final class ServerText
      */
     public const ALLOWED = [
         '#^app/Console/#' => 'The command line of the box. It speaks English to the person who runs the box.',
-        '#^app/(Services/Autoscale/(?!AutoscaleRunControl)|Services/Geodata/(?!GeodataRemediationService)|Services/Districting/LeafGiantResolver\.php|Services/InitialDistrictMapService\.php|Support/(Autoscale\w*|WorldBuildVerifier)\.php|Jobs/(Autoscale|Geodata))#' => 'The lanes of the map build. They write these lines into the rows of the build (a reason, a finding, a progress line) with no reader and no language, and later lanes read the rows. The answers to a button and the refusals of a map page are in the call.',
-        '#^app/Services/DistrictingService\.php#' => 'A hardened file with a marked text, as below. The refusals that a map page shows enter the call there, through App\\Support\\MarkedText (LegislatureController). The other lines are progress lines of the build.',
+        '#^app/(Services/Autoscale/(?!AutoscaleRunControl)|Services/Geodata/(?!GeodataRemediationService)|Services/Districting/LeafGiantResolver\.php|Services/InitialDistrictMapService\.php|Support/(Autoscale\w*|WorldBuildVerifier)\.php|Jobs/(Autoscale|Geodata))#' => 'The lanes of the map build. They write these lines into the rows of the build with no reader, and later lanes read the rows, so a row holds one language. App\\Support\\MarkedText says the progress line, the title of a map check and the reason of a review row in the language of the reader where a page shows them. The answers to a button and the refusals of a map page are in the call.',
+        '#^app/Services/DistrictingService\.php#' => 'A hardened file with a marked text, as below. The refusals that a map page shows enter the call there, through App\\Support\\MarkedText (LegislatureController). The progress line of the build enters it there too.',
         '#^app/Domain/Counting/#' => 'The counting core, a hardened surface with a marked text. The rounds a person reads are worded by App\\Http\\Presenters\\StvRoundPresenter, not here.',
         '#^app/Domain/Ballots/(BallotCrypto\.php|BallotBox\.php\#(participantKeyset|decryptReferendumForCount|opened|openingKey)$)#' => 'Faults of a key, a stored row or a caller. The forms check a ballot before it comes here, and the fault stops a count, not a voter.',
         '#^app/(Services/Demo/|Services/Dev/RoleUsers\.php|Jobs/Sim|Support/SimWorldCounters)#' => 'The simulation. Its console pages are left out of the page scan too (tests/js/i18nRawScan.test.mjs), and its lines are stored on the rows of the run. RoleUsers writes made-up records.',
@@ -100,7 +100,7 @@ final class ServerText
      * to the scan, so the table is named here, and each of its texts needs an English entry.
      */
     public const WORD_TABLES = [
-        'app/Support/SettingLabels.php#NAMES', 'app/Support/StatusWords.php#WORDS', 'app/Support/MarkedText.php#TEMPLATES',
+        'app/Support/SettingLabels.php#NAMES', 'app/Support/StatusWords.php#WORDS', 'app/Support/MarkedText.php#TEMPLATES', 'app/Support/MarkedText.php#LINES',
         'app/Services/Assistant/Community/MyCases.php#STEPS', 'app/Services/Assistant/Community/MyCases.php#PARTIES',
         'app/Services/Flows/FlowRefusal.php#PLAIN',
         'app/Services/Mesh/TwoNodeCheck.php#LABELS', 'app/Services/Mesh/TwoNodeRows.php#ROWS',
@@ -307,6 +307,36 @@ final class ServerText
         }
 
         return $out;
+    }
+
+    /**
+     * The lines that a map build stores and a page shows later: the progress line (phase_label, beat()), the
+     * title of a map check and the reasons of a review row. App\Support\MarkedText knows each one.
+     *
+     * @return list<string> each with :name for a value
+     */
+    public function buildLines(string $code): array
+    {
+        $this->code = $code;
+        $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
+        $tree = (new NodeTraverser(new ParentConnectingVisitor))->traverse($tree);
+        $out = [];
+        foreach ((new NodeFinder)->find($tree, fn (Node $n) => true) as $n) {
+            $value = match (true) {
+                $n instanceof Node\ArrayItem && $n->key instanceof Scalar\String_ && in_array($n->key->value, ['phase_label', 'title', 'reason', 'reasons'], true) => $n->value,
+                $n instanceof Expr\Assign && $n->var instanceof Expr\ArrayDimFetch && $n->var->dim === null && $n->var->var instanceof Expr\Variable
+                    && in_array($n->var->var->name, ['reasons', 'typeBReasons', 'notes'], true) => $n->expr,
+                $n instanceof Expr\MethodCall && $n->name instanceof Node\Identifier && $n->name->name === 'beat' && isset($n->args[1]) => $n->args[1]->value,
+                default => null,
+            };
+            foreach ($value instanceof Expr\Array_ ? array_map(fn ($i) => $i->value, $value->items) : [$value] as $line) {
+                if ($line instanceof Node && ! $this->isCall($line)) {
+                    array_push($out, ...array_filter($this->literals($line), fn ($t) => preg_match('/[a-z]{2,} \S/', $t)));
+                }
+            }
+        }
+
+        return array_values(array_unique($out));
     }
 
     /** The texts with a word of two letters or more that stand outside the call, with :name for a value. @return list<string> */

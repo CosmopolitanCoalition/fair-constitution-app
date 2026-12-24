@@ -3314,6 +3314,16 @@ class SetupController extends Controller
         $payload['snapshot_state'] = $payload['snapshot_state'] ?? 'ready';
         $payload['snapshot_stale'] = ! $fresh;
 
+        // The build stores the reason of a review row in English, and one snapshot serves every
+        // reader, so the reason is said in the language of the reader here and not in the snapshot.
+        if (isset($payload['review_items'])) {
+            $payload['review_items'] = collect($payload['review_items'])->map(function ($h) {
+                $h = (array) $h;
+
+                return ($h['reason'] ?? null) === null ? $h : ['reason' => \App\Support\MarkedText::lines((string) $h['reason'])] + $h;
+            })->all();
+        }
+
         // The live overlay: cheap reads, fresh on every poll.
         $autoKill = $run->getAttributes()['auto_kill_minutes'] ?? null;
         $payload['run'] = array_merge(is_array($payload['run'] ?? null) ? $payload['run'] : [], [

@@ -52,7 +52,9 @@ class GeodataRepairController extends Controller
             ->orderByRaw("CASE severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END")
             ->orderByDesc('detected_at')
             ->limit(500)
-            ->get();
+            ->get()
+            // The check stores the title in English. The page gets it in the language of the reader.
+            ->each(fn (GeodataFlag $f) => $f->title = \App\Support\MarkedText::of((string) $f->title));
 
         return response()->json([
             'flags'     => $flags,
