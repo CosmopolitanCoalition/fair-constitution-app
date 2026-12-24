@@ -99,11 +99,11 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
             <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
             <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
-            <ul class="settings-list">
-                <li v-for="a in view.accounts" :key="a.id">
+            <ul class="settings-list oac-list">
+                <li v-for="a in view.accounts" :key="a.id" class="oac-account">
                     <div class="cluster org-split">
                         <span><strong>{{ a.name }}</strong> <span class="muted">· {{ a.service_name }}</span></span>
-                        <span class="muted">
+                        <span class="oac-state" :class="a.connected ? 'oac-state--on' : 'oac-state--off'">
                             <template v-if="a.connected">{{ t('c_personal.oac_connected_by', { who: a.connected_by || '', when: when(a.connected_at) }) }}</template>
                             <template v-else>{{ t('c_personal.oac_not_signed_in') }}</template>
                         </span>
@@ -119,13 +119,16 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="toggleLog(a)">{{ logs[a.id] ? t('c_personal.oac_hide_log') : t('c_personal.oac_show_log') }}</button>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(a)">{{ t('c_personal.oac_remove') }}</button>
                     </div>
-                    <form v-if="view.can_manage" class="cluster" @submit.prevent="saveUses(a)">
-                        <fieldset class="cluster">
-                            <legend>{{ t('c_personal.oac_uses_legend') }}</legend>
-                            <label v-for="u in view.uses" :key="u.key"><input v-model="edits[a.id]" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
-                        </fieldset>
-                        <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.oac_save_uses') }}</button>
-                    </form>
+                    <details v-if="view.can_manage" class="oac-uses">
+                        <summary>{{ t('c_personal.oac_uses_legend') }}</summary>
+                        <form class="cluster" @submit.prevent="saveUses(a)">
+                            <fieldset class="cluster">
+                                <legend class="visually-hidden">{{ t('c_personal.oac_uses_legend') }}</legend>
+                                <label v-for="u in view.uses" :key="u.key"><input v-model="edits[a.id]" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
+                            </fieldset>
+                            <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.oac_save_uses') }}</button>
+                        </form>
+                    </details>
                     <div v-if="logs[a.id]">
                         <h5>{{ t('c_personal.oac_log_title') }}</h5>
                         <div v-if="logs[a.id].length" class="org-scroll" tabindex="0" role="region" :aria-label="t('c_personal.oac_log_title')"><SortedRows :rows="logs[a.id]" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table table--stack">
@@ -145,7 +148,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                 <li v-if="!view.accounts.length" class="muted">{{ t('c_personal.oac_none') }}</li>
             </ul>
 
-            <form v-if="view.can_manage" @submit.prevent="add">
+            <form v-if="view.can_manage" class="oac-add" @submit.prevent="add">
                 <h4>{{ t('c_personal.oac_add_title') }}</h4>
                 <p class="muted">{{ t('c_personal.oac_add_help') }}</p>
                 <label>{{ t('c_personal.oac_service') }}
@@ -182,5 +185,19 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
 .org-split > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }
 .org-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .org-scroll { overflow-x: auto; max-inline-size: 100%; }
+/* Each account is one box; the form that adds an account is a separate, marked box below the list. */
+.oac-list { display: grid; gap: var(--space-3, 0.75rem); padding: 0; list-style: none; }
+.oac-account { border: 1px solid var(--gov-border); border-radius: var(--radius-md); padding: var(--space-3, 0.75rem); background: var(--gov-surface); display: grid; gap: var(--space-2, 0.5rem); }
+.oac-account p { margin: 0; }
+.oac-state { font-size: 0.875em; }
+.oac-state--on::before, .oac-state--off::before { content: ''; display: inline-block; inline-size: 0.6em; block-size: 0.6em; border-radius: 50%; margin-inline-end: 0.4em; border: 2px solid currentColor; }
+.oac-state--on::before { background: currentColor; }
+.oac-state--off { font-weight: 600; }
+.oac-uses > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
+.oac-add { margin-block-start: var(--space-5, 1.5rem); border: 2px dashed var(--gov-border); border-radius: var(--radius-md); padding: var(--space-4, 1rem); background: var(--gov-surface-2); display: grid; gap: var(--space-2, 0.5rem); }
+.oac-add h4 { margin: 0; }
+/* One field per line: the name of a field stands above its own box, so a name is never read with the box of its neighbour. */
+.oac-add > label { display: grid; gap: 0.25rem; font-weight: 600; }
+.oac-add > label > input, .oac-add > label > select { inline-size: 100%; max-inline-size: 40rem; font-weight: 400; }
 :deep(.btn), :deep(input:not([type=checkbox]):not([type=radio])), :deep(select) { min-block-size: var(--frame-target, 2.75rem); }
 </style>

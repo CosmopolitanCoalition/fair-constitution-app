@@ -8,7 +8,7 @@
   "fields": [
     {
       "key": "client_id",
-      "label": "Client ID of your app",
+      "label": "App ID of your Meta app",
       "required": true
     },
     {

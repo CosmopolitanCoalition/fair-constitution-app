@@ -8,12 +8,12 @@
   "fields": [
     {
       "key": "client_id",
-      "label": "Client ID of your app",
+      "label": "App ID of your Meta app",
       "required": true
     },
     {
       "key": "page_id",
-      "label": "Page ID to go live on (run 'Pages I manage' after sign-in to see your Page IDs)",
+      "label": "Page ID (the number of your Facebook Page; needed to post and to go live). Facebook shows it on the Page under About, then Page transparency.",
       "required": false
     }
   ],
