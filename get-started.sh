@@ -123,7 +123,9 @@ txt() {
   shift 2
   [ -n "$TXT_CACHE" ] || txt_load
   case "$TXT_CACHE" in
-    *$'\n'"$key="*) rest="${TXT_CACHE#*$'\n'"$key"=}"; text="${rest%%$'\n'*}" ;;
+    # What stands before the key is cut from the end (%%). To cut it from the front (#*) takes bash
+    # 15 seconds for a line at the end of the file.
+    *$'\n'"$key="*) rest="${TXT_CACHE%%$'\n'"$key="*}"; rest="${TXT_CACHE:$(( ${#rest} + ${#key} + 2 ))}"; text="${rest%%$'\n'*}" ;;
   esac
   fill_in_v "$text" '{URL}' "${URL:-}"; text="$REPLY"
   fill_in_v "$text" '{LAN_URL}' "${LAN_URL:-}"; text="$REPLY"

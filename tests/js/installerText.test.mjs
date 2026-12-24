@@ -183,6 +183,10 @@ test('get-started.sh takes the language of the computer or of --lang, and prints
     const asked = body.replace('has_tty() { false; }; ask() { :; }', 'has_tty() { true; }; ask() { printf "%s" "$ANSWER"; }');
     assert.match(run(`set -euo pipefail\nANSWER=es\n${asked}`), /^Languages: en English, .*es Español\n\[1\/5\] Comprobando/);
     assert.match(run(`set -euo pipefail\nANSWER=qq\n${asked}`), /There are no lines in qq\. The language stays en\.\n\[1\/5\] Checking/);
+    // The last line of the text file is found as fast as the first (15 seconds with a cut from the front).
+    assert.doesNotMatch(src, /\$\{TXT_CACHE#/);
+    const last = read('scripts/install/setup_text.env').trimEnd().split('\n').pop();
+    assert.equal(run(`set -euo pipefail\n${body.replace(/choose_language;.*$/, '')}\ntxt ${last.slice(0, last.indexOf('='))} "x"`), last.slice(last.indexOf('=') + 1));
     assert.match(src, /set_env CGA_SETUP_LANG "\$SETUP_LANG"/, 'the choice is kept for the next runs');
 });
 
