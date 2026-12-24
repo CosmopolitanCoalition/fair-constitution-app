@@ -510,6 +510,8 @@ class AssistantService
             'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue' => ['text' => $message],
             // Lane watches (W-0737): the watch commands read the person's whole words.
             'wch_watches' => ['text' => $message],
+            // Lane follower-counts: the service and whose accounts are read from the person's own words.
+            'flc_followers' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -1103,6 +1105,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ptl_schedule' => ['platform' => ['type' => 'string', 'description' => 'The platform of the post, for example Mastodon or YouTube'], 'time' => ['type' => 'string', 'description' => 'When to publish, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'post' => ['type' => 'string', 'description' => 'A few words of the text of the post. Needed only when there is more than one draft for that platform']],
             // Lane watches (W-0737).
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
+            // Lane follower-counts.
+            'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],

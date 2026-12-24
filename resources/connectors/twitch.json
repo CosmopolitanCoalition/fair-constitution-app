@@ -14,6 +14,19 @@
   ],
   "api": "https://api.twitch.tv/helix",
   "ping": "/users",
+  "followers": {
+    "noun": "followers",
+    "steps": [
+      {
+        "path": "/users",
+        "take": {
+          "broadcaster_id": "data.0.id"
+        }
+      }
+    ],
+    "path": "/channels/followers?broadcaster_id={broadcaster_id}&first=1",
+    "count": "total"
+  },
   "headers": {
     "Client-Id": "{client_id}"
   },

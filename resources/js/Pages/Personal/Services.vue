@@ -19,6 +19,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FollowerLine from '@/Components/Followers/FollowerLine.vue'; // lane follower-counts
+import ReachSection from '@/Components/Followers/ReachSection.vue'; // lane follower-counts
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
@@ -272,6 +274,7 @@ function addAnother(p) {
             <p v-if="notice" role="status" class="frame-chip frame-chip--ok svc-note"><Icon name="check" size="sm" />{{ notice }}</p>
             <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
             <p v-if="p.saved?.last_status && p.saved.last_status !== 'ok'" class="frame-chip frame-chip--warn svc-note"><Icon name="alert-triangle" size="sm" />{{ p.saved.last_message || t('c_personal.svc_state_problem') }}</p>
+            <FollowerLine v-if="p.followers" :row="p.followers" />
             <div v-if="RECIPES[p.id] && !rehearsal" class="frame-card-foot"><a class="btn btn--primary" :href="`/connections/services/${p.key}/setup`"><Icon name="list-checks" size="sm" />{{ t('c_personal.srp_start') }}</a></div>
 
             <ol class="svc-steps">
@@ -428,6 +431,8 @@ function addAnother(p) {
                 </a></li>
             </ul>
         </section>
+        <!-- Lane follower-counts: the person's own numbers, when an account that counts followers is connected. -->
+        <ReachSection v-if="!inStep && (providers || []).some((p) => p.followers)" />
         <!-- Setup flow: the step goes on. The cards save on their own forms. -->
         <div v-if="inStep && setup" class="frame-card-foot">
             <a v-if="setup.back_url" class="btn btn--secondary" :href="setup.back_url"><Icon name="arrow-left" size="sm" />{{ t('c_setupconnect.back') }}</a>

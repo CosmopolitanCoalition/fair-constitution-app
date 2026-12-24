@@ -25,6 +25,25 @@
   ],
   "api": "https://api.linkedin.com",
   "ping": "/v2/userinfo",
+  "followers": {
+    "noun": "followers",
+    "path": "/rest/networkSizes/urn:li:organization:{target}?edgeType=COMPANY_FOLLOWED_BY_MEMBER",
+    "count": "firstDegreeSize",
+    "scope": "rw_organization_admin",
+    "sign_in": "rw_organization_admin",
+    "headers": {
+      "LinkedIn-Version": "{linkedin_version}",
+      "X-Restli-Protocol-Version": "2.0.0"
+    },
+    "permission": "LinkedIn gives this number only to an app with the product Community Management API. In the LinkedIn developer portal, open Products and request it. LinkedIn must approve it. Use a second LinkedIn app for this, connected as a second account. An account that is signed in for the count cannot post.",
+    "permission_link": "https://www.linkedin.com/developers/apps",
+    "target": {
+      "label": "ID of the LinkedIn Page",
+      "setting": "page_id",
+      "where": "Open your Page as its administrator. The number in the web address after /company/ is the ID.",
+      "digits": true
+    }
+  },
   "oauth": {
     "authorize": "https://www.linkedin.com/oauth/v2/authorization",
     "token": "https://www.linkedin.com/oauth/v2/accessToken",

@@ -12,6 +12,7 @@ import SortTh from '@/Components/Ui/SortTh.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import FollowerLine from '@/Components/Followers/FollowerLine.vue'; // lane follower-counts
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -21,6 +22,7 @@ import { parseTs } from '@/lib/workspaceApi';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
+const emit = defineEmits(['changed']); // lane follower-counts: an account came, went or changed
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const base = `/organizations/${props.organizationId}/accounts`;
@@ -54,6 +56,7 @@ async function call(path, options, done) {
         if (!r.ok && path === '' && options.method === 'GET') { closed.value = true; return null; }
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         take(j);
+        if (options.method !== 'GET') emit('changed');
         if (done) notice.value = done;
         return j;
     } catch (e) { error.value = e.message; return null; } finally { busy.value = false; loaded.value = true; }
@@ -115,6 +118,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                     </p>
                     <p v-if="settingsOf(a).length" class="muted">{{ t('c_connectguide.org_chosen', { what: settingsOf(a).join(', ') }) }}</p>
                     <p v-if="a.goes_to">{{ a.goes_to }}</p>
+                    <FollowerLine v-if="a.followers" :row="a.followers" />
                     <p v-if="a.note" class="muted">{{ a.note }}</p>
                     <div v-if="results[a.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !results[a.id].ok }">
                         <p>{{ results[a.id].ok ? t('c_personal.oac_check_ok', { name: a.name }) : t('c_personal.oac_check_failed', { name: a.name, why: results[a.id].message || '' }) }}</p>

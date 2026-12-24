@@ -2,6 +2,7 @@
 
 namespace App\Services\Integrations;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 
@@ -51,6 +52,27 @@ final class ProviderWords
     public static function after(string $sentence, ?string $said): string
     {
         return $said === null || $said === '' ? $sentence : $sentence.' '.__('The provider said: :said', ['said' => $said]);
+    }
+
+    /**
+     * The keys a client sends in its headers. A service can repeat a token in its refusal ("Malformed access
+     * token ..."), so a caller that does not hold the token itself gives these to of().
+     *
+     * @return list<string>
+     */
+    public static function keysOf(PendingRequest $client): array
+    {
+        $out = [];
+        foreach ((array) ($client->getOptions()['headers'] ?? []) as $name => $values) {
+            if (in_array(strtolower((string) $name), ['accept', 'user-agent', 'content-type'], true) || str_ends_with(strtolower((string) $name), '-version')) {
+                continue;
+            }
+            foreach ((array) $values as $v) {
+                $out[] = trim((string) preg_replace('/^(Bearer|Basic|Bot)\s+/i', '', (string) $v));
+            }
+        }
+
+        return $out;
     }
 
     /** @param  list<?string>  $hide */

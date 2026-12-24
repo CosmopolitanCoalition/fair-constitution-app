@@ -53,6 +53,16 @@ Builds a deck, drafts outside posts, sets the time of a draft and reads your pos
 - Words that start it: "What is in my post queue", "My post queue", "Post queue", "My outside posts", "My scheduled posts".
 - State: Built.
 
+### Followers (`flc_followers`)
+
+- What it does: Say how many people follow the connected accounts of your organizations, or your own: the number of each account, the day it was read, the change since 30 days, and the total. Give the person's words in text.
+- Reads: The kept numbers of followers of your organizations and of your own connections.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "How many followers", "How many people follow", "How many subscribers", "How many Discord members", "How many members on Discord", "How many members do we have on", "What is our reach", "Our reach", "My reach", "Follower count".
+- State: Built.
+
 ## Limits
 
 1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.

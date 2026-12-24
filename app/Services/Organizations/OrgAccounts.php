@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Auth\OidcClient;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Followers\FollowerCounts;
 use App\Services\Integrations\ConnectGuides;
 use App\Services\Integrations\ConnectorTemplates;
 use App\Services\Integrations\Integrations;
@@ -229,6 +230,7 @@ class OrgAccounts
         $manage = $this->mayManage($by, $organizationId);
         $rows = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
             ->orderBy('created_at')->limit(self::PER_ORGANIZATION)->get();
+        $followers = array_column(app(FollowerCounts::class)->of('organization', $organizationId, $manage)['rows'], null, 'id'); // lane follower-counts
         $names = $this->names($rows->pluck('connected_by')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
 
         return [
@@ -239,7 +241,7 @@ class OrgAccounts
             'uses' => array_map(fn ($u) => ['key' => $u, 'label' => self::useLabel($u)], self::USES),
             'services' => $manage ? self::services() : [],
             'groups' => $manage ? array_intersect_key(ConnectorTemplates::groups(), ['accounts' => 1, 'social' => 1, 'messaging' => 1]) + ['live' => __('Live stream with a key')] : [],
-            'accounts' => $rows->map(fn ($r) => $this->present($r, $names, $manage))->values()->all(),
+            'accounts' => $rows->map(fn ($r) => ['followers' => $followers[(string) $r->id] ?? null] + $this->present($r, $names, $manage))->values()->all(),
         ];
     }
 
@@ -379,7 +381,8 @@ class OrgAccounts
         ]);
         $query = ($spec['extra'] ?? []) + [
             'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'],
-            'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider), 'scope' => $spec['scopes'], 'state' => $state,
+            'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider), 'state' => $state,
+            'scope' => FollowerCounts::scopes((string) $row->provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'org_account_id', (string) $row->id),
         ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []);
 
         return ['ok' => true, 'url' => $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query($query)];
@@ -450,6 +453,7 @@ class OrgAccounts
         DB::table('org_accounts')->where('id', $row->id)->update(['connected_by' => (string) $by->id, 'connected_at' => now(), 'updated_at' => now(),
             'config' => json_encode($marks + self::noAccount($config))]);
         $this->note((string) $row->credential_id, $by, 'sign_in', 'ok');
+        FollowerCounts::signedIn('org_account_id', (string) $row->id, $by); // lane follower-counts
 
         return null;
     }
@@ -768,6 +772,13 @@ class OrgAccounts
         if ($open === null) {
             return null;
         }
+
+        return self::signedIn($open);
+    }
+
+    /** The client of a signed-in account. @param  array{config: array<string, mixed>, spec: ?array, token: string}  $open */
+    private static function signedIn(array $open): PendingRequest
+    {
         ['config' => $config, 'spec' => $spec, 'token' => $token] = $open;
         $req = Http::timeout(15)->acceptJson()->baseUrl($spec['api'])->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft').' node');
         foreach ($spec['headers'] ?? [] as $header => $value) {
@@ -775,6 +786,21 @@ class OrgAccounts
         }
 
         return $req;
+    }
+
+    /**
+     * Lane follower-counts: the client that reads an account for its number of followers. $by is the officer who
+     * asked, or null for the daily step of this box, which the use log names "This box". The use "read" must be on.
+     * An account added with an access token reads with that token.
+     */
+    public function reader(string $accountId, ?User $by, ?array &$refusal = null): ?PendingRequest
+    {
+        $open = $this->gate($accountId, $by, ['read'], $refusal, 'followers');
+        if ($open === null) {
+            return null;
+        }
+
+        return $open['spec'] === null ? $this->keyClient($open['row']) : self::signedIn($open);
     }
 
     /**
@@ -810,7 +836,7 @@ class OrgAccounts
 
         $this->keepName($row, $spec, $ping, $r);
 
-        return self::answered($r, self::serviceOf($row), []);
+        return self::answered($r, self::serviceOf($row), ProviderWords::keysOf($client));
     }
 
     /** Lane guide-core: the test of an account with a key. The service is read once with the key. A stream key has no such address. */
@@ -953,7 +979,7 @@ class OrgAccounts
      * @param  list<string>  $uses
      * @return array{row: object, config: array<string, mixed>, spec: ?array, token: string}|null
      */
-    private function gate(string $accountId, User $by, array $uses, ?array &$refusal, ?string $detail = null): ?array
+    private function gate(string $accountId, ?User $by, array $uses, ?array &$refusal, ?string $detail = null): ?array
     {
         $refusal = null;
         $uses = array_values(array_unique(array_map('strval', $uses)));
@@ -977,7 +1003,8 @@ class OrgAccounts
                 return $refuse(422, __('That use is not known.'), __('Unknown use.'), $use);
             }
         }
-        if (! $this->mayUseAccounts($by, (string) $row->organization_id)) {
+        // Null is this box itself (reader(), for the daily number). It only reads, and only what the organization allows.
+        if ($by === null ? $uses !== ['read'] || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
             return $refuse(403, __('Only an officer or a staff member of the organization uses its accounts.'), __('Not an officer or staff member.'), $uses[0]);
         }
         $allowed = self::decodeUses($row->uses);
@@ -1185,9 +1212,9 @@ class OrgAccounts
     }
 
     /** One line in the use log. The log is credential_uses, the same log every owned credential has. */
-    private function note(string $credentialId, User $by, string $use, string $outcome, ?string $detail = null): void
+    private function note(string $credentialId, ?User $by, string $use, string $outcome, ?string $detail = null): void
     {
-        $this->access->log((object) ['id' => $credentialId], (string) $by->id, $use, $outcome, null, $detail);
+        $this->access->log((object) ['id' => $credentialId], $by === null ? null : (string) $by->id, $use, $outcome, null, $detail);
     }
 
     /** @return array<string, mixed> */

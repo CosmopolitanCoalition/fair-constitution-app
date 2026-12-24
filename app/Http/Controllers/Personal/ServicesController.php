@@ -26,6 +26,7 @@ class ServicesController extends Controller
         $saved = DB::table('user_integrations')->where('user_id', $uid)->orderBy('created_at')->get();
         $accounts = app(\App\Services\Integrations\OAuthAccounts::class);
         $cards = [];
+        $followers = array_column(app(\App\Services\Followers\FollowerCounts::class)->of('user', (string) $uid, true)['rows'], null, 'id'); // lane follower-counts
         foreach (array_merge(Integrations::catalog(), \App\Services\Integrations\ConnectorTemplates::all()) as $p) {
             $p += ['group' => self::BUILT_IN_GROUPS[$p['id']] ?? 'home', 'actions' => []];
             // A call marked "internal" serves the node only (a step that returns a token). The card does not offer it.
@@ -38,7 +39,7 @@ class ServicesController extends Controller
             foreach (array_unique(array_merge([$p['id']], $rows->keys()->all())) as $key) {
                 $r = $rows->get($key);
                 $config = $r ? (json_decode((string) $r->config, true) ?: []) : [];
-                $cards[] = $p + ['key' => $key, 'label' => $config['_label'] ?? null, 'saved' => $r ? [
+                $cards[] = $p + ['followers' => $r ? ($followers[(string) $r->id] ?? null) : null, 'key' => $key, 'label' => $config['_label'] ?? null, 'saved' => $r ? [
                     'account_connected' => isset($p['oauth']) && $accounts->connected($config),
                     'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
                     'last_status' => $r->last_status, 'last_message' => $r->last_message, 'last_checked_at' => $r->last_checked_at,

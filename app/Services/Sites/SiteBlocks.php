@@ -56,6 +56,8 @@ class SiteBlocks
         'donate' => \App\Services\Sites\Blocks\DonateBlock::class,
         // Wave O, lane sites (W-1050): the public counts of the toolkit requests by place.
         'toolkitmap' => \App\Services\Sites\Blocks\ToolkitMapBlock::class,
+        // Lane follower-counts: the numbers of followers of the accounts the owner lets a site show.
+        'followers' => \App\Services\Sites\Blocks\FollowersBlock::class,
     ];
 
     /** The most blocks one page holds. */

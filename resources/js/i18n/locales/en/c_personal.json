@@ -11184,6 +11184,7 @@
   "olc_new_hold": "Hold message",
   "blt_receipt_salt": "Check value:",
   "pay_result_received": "Thank you. The provider confirmed the payment.",
+  "sit_kind_followers": "Numbers of followers",
   "sit_kind_support": "Support: pay buttons and payment handles",
   "sit6_support_note": "This block shows the pay buttons you list and the payment handles you show to everyone. Add them on the Payments page. A pay button opens the provider's own payment page.",
   "sit6_f_text": "A line below the title",

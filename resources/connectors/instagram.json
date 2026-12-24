@@ -19,6 +19,21 @@
   ],
   "api": "https://graph.facebook.com/v21.0",
   "ping": "/{ig_user_id|me}?fields=id",
+  "followers": {
+    "noun": "followers",
+    "steps": [
+      {
+        "unless": "ig_user_id",
+        "path": "/me/accounts?fields=instagram_business_account&limit=100",
+        "take": {
+          "ig_user_id": "data.*.instagram_business_account.id"
+        }
+      }
+    ],
+    "path": "/{ig_user_id}?fields=followers_count",
+    "count": "followers_count",
+    "scope": "instagram_basic"
+  },
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",

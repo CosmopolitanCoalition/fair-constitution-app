@@ -28,7 +28,7 @@ final class OrgKeyServices
         ['id' => 'mastodon_token', 'provider' => 'mastodon', 'name' => 'Mastodon (access token)',
             'does' => 'Posts to a Mastodon account with an access token made on the server.',
             'secret' => 'Access token of the application on your server', 'fields' => [['key' => 'base_url', 'label' => 'Address of your server (for example https://mastodon.social)', 'required' => true, 'form' => 'https']],
-            'uses' => ['post', 'upload']],
+            'uses' => ['read', 'post', 'upload']],
         ['id' => 'rtmp', 'provider' => 'rtmp', 'name' => 'Stream target (RTMP)',
             'does' => 'A place to send a live stream to, with its server address and stream key.',
             'secret' => 'Stream key', 'fields' => [['key' => 'server', 'label' => 'Server address (for example rtmps://live.example.com/app)', 'required' => true, 'form' => 'rtmp']],
