@@ -24,7 +24,9 @@ use Illuminate\Support\Facades\DB;
 class CommandTurn
 {
     /** The catalog tool of each command step that has one. A typed answer names it as its tool. */
-    public const TOOLS = ['tasks' => 'tasks', 'timers' => \App\Services\Timers\SpokenTimers::TOOL, 'watches' => \App\Services\Watches\SpokenWatches::TOOL];
+    public const TOOLS = ['tasks' => 'tasks', 'timers' => \App\Services\Timers\SpokenTimers::TOOL, 'watches' => \App\Services\Watches\SpokenWatches::TOOL,
+        // Work row W-1111: a change of the code of this box, asked in words.
+        'code' => \App\Services\Admin\Code\SpokenCodeWork::TOOL];
 
     /**
      * Lane wl-assistant-faults: the steps a typed turn runs. They make or change the person's own records (tasks, timers,
@@ -33,7 +35,8 @@ class CommandTurn
      */
     // Work row W-0629: "done", "next" and "pause" typed in the drawer act on the person's own live workout. With no live
     // workout the step passes and the words go on as before.
-    public const TYPED_STEPS = ['workout', 'watches', 'timers', 'tasks'];
+    // Work row W-1111: "change the code so that ..." typed in the drawer files the change request, as the spoken words do.
+    public const TYPED_STEPS = ['workout', 'watches', 'timers', 'tasks', 'code'];
 
     /**
      * Runs the commands on the words. Null when no command knows them: the turn then goes on to a brain.

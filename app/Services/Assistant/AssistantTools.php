@@ -56,6 +56,8 @@ class AssistantTools
         'flw_guide',
         // Work row W-0920.
         'bkp_status',
+        // Work row W-1111: ask for a change of the code of this box, and hear where it stands.
+        'cdw_change',
         // Lane follower-counts.
         'flc_followers',
     ];
@@ -245,6 +247,8 @@ class AssistantTools
             'journal' => $this->journal($userId, (string) ($args['action'] ?? 'add'), (string) ($args['section'] ?? 'note'), (string) ($args['body'] ?? ''), $permit->households),
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
+            // Work row W-1111: file a change request for the coding agent, or say where one stands. It approves and joins nothing.
+            'cdw_change' => app(\App\Services\Admin\Code\SpokenCodeWork::class)->tool($userId, $args),
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
             'schedule' => $this->schedule($userId, $args),

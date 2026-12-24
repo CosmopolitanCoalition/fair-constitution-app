@@ -69,6 +69,8 @@ class AssistantPermissionsTest extends TestCase
         'flw_guide',
         // Work row W-0920.
         'bkp_status',
+        // Work row W-1111.
+        'cdw_change',
         // Lane follower-counts.
         'flc_followers',
     ];
