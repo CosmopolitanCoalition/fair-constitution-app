@@ -208,3 +208,34 @@ test('writing the files puts one file for each language and removes a retired on
     assert.deepEqual(done, { differ: ['setup_text.env', 'setup_text.es.env'], extra: ['setup_text.zz.env'] });
     assert.deepEqual(readdirSync(out).sort(), ['setup_text.env', 'setup_text.es.env']);
 });
+
+// The Windows script. It runs where PowerShell 7 is; a host with none skips.
+let pwsh = true;
+try { execFileSync('pwsh', ['-NoProfile', '-Command', 'exit 0']); } catch { pwsh = false; }
+
+test('get-started.ps1 takes the language of -Lang or of the answer, and prints English for the rest', { skip: !pwsh }, () => {
+    const w = box();
+    const src = read('get-started.ps1');
+    const cut = src.slice(src.indexOf('function Say('), src.indexOf('function Set-EnvValue('));
+    assert.ok(cut.includes('function Txt(') && cut.includes('function Choose-Language') && cut.includes('function Get-EnvValue('));
+    const ps = (head, tail, env = {}) => {
+        const file = path.join(w, 'run.ps1');
+        writeFileSync(file, `$Lang = ''; $Rederive = $false\n${head}\n${cut}\nfunction Say([string]$msg) { [Console]::Out.WriteLine($msg) }\n${tail}\n`);
+        return execFileSync('pwsh', ['-NoProfile', '-File', file], { cwd: w, env: { ...process.env, CGA_SETUP_LANG: '', ...env }, encoding: 'utf8' }).replace(/\r\n/g, '\n').trim();
+    };
+    const lines = "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Say (Txt 'S0_1_step1' 'x'); Say (Txt 'S0_1_step3' 'x'); Say (Txt 'S0_1_none' 'Open {URL}' @{ URL = 'http://x' })";
+    const english = `[1/5] Checking Docker...\n${plain(catalogue.S0_1_step3)}\nOpen http://x`;
+    assert.equal(ps('', lines), english);
+    assert.equal(ps("$Lang = 'es'", lines), `[1/5] Comprobando Docker...\n${plain(catalogue.S0_1_step3)}\nOpen http://x`);
+    assert.equal(ps('', lines, { CGA_SETUP_LANG: 'es' }), `[1/5] Comprobando Docker...\n${plain(catalogue.S0_1_step3)}\nOpen http://x`);
+    assert.equal(ps("$Lang = 'xx'", lines), english);
+    assert.equal(ps("$Lang = '..\\es'", lines), english);
+    // A person at the first install is asked once and can choose a language that has lines.
+    const asked = (answer) => ps('', `function Ask([string]$prompt, [string]$default) { return '${answer}' }\nChoose-Language\n${lines}`);
+    assert.match(asked('es'), /^Languages: en English, .*es Español\n\[1\/5\] Comprobando/);
+    assert.match(asked('qq'), /There are no lines in qq\. The language stays \w[\w-]*\.\n\[1\/5\] /);
+    // A box that has its settings file is not asked again: the kept language is read.
+    writeFileSync(path.join(w, '.env'), 'A=1\nCGA_SETUP_LANG=es\n');
+    assert.equal(ps('', `function Ask([string]$prompt, [string]$default) { throw 'asked' }\nChoose-Language\n${lines}`), `[1/5] Comprobando Docker...\n${plain(catalogue.S0_1_step3)}\nOpen http://x`);
+    assert.match(src, /Set-EnvValue 'CGA_SETUP_LANG' \$script:SetupLang/, 'the choice is kept for the next runs');
+});
