@@ -345,6 +345,41 @@ class ConnectGuidesTest extends TestCase
         $this->assertTrue($this->get('/connections/services/facebook/setup')->assertOk()->viewData('page')['props']['guide']['choose'][0]['refused']);
     }
 
+    public function test_a_page_changed_while_the_service_is_asked_stays_as_the_person_set_it(): void
+    {
+        $agent = $this->person('agent@example.test');
+        $org = $this->organization($agent);
+        $during = null;
+        Http::fake(function (OutRequest $r) use (&$during) {
+            if (str_contains($r->url(), '/oauth/access_token')) {
+                return Http::response(['access_token' => 'long-token', 'expires_in' => 5184000]);
+            }
+            $during && $during();
+
+            return Http::response(['error' => ['message' => 'Unsupported get request.', 'code' => 100]], 400);
+        });
+        $id = $this->add($agent, $org);
+        $this->signIn($org, $id);
+        $this->patchJson("/organizations/$org/accounts/$id", ['config' => ['page_id' => '1001']])->assertOk();
+        $other = fn (string $table, string $key) => function () use ($table, $key) {
+            $c = json_decode((string) DB::table($table)->where('id', $key)->value('config'), true);
+            DB::table($table)->where('id', $key)->update(['config' => json_encode(['page_id' => '1002'] + $c)]);
+        };
+        $during = $other('org_accounts', $id);
+        $this->postJson("/organizations/$org/accounts/$id/check")->assertOk()->assertJsonPath('ok', false);
+        $row = $this->getJson("/organizations/$org/accounts")->assertOk()->json('accounts.0');
+        $this->assertSame(['1002', []], [$row['settings']['page_id'], $row['refused']]);
+
+        $during = null;
+        $this->putJson('/connections/services/facebook', ['config' => ['client_id' => '555', 'page_id' => '1001'], 'secret_value' => self::SECRET])->assertNoContent();
+        $to = (string) $this->get('/connections/services/facebook/oauth/start')->assertRedirect()->headers->get('Location');
+        parse_str((string) parse_url($to, PHP_URL_QUERY), $q);
+        $this->get('/connections/services/facebook/oauth/callback?code=good-code&state='.$q['state'])->assertRedirect();
+        $during = $other('user_integrations', (string) DB::table('user_integrations')->where('provider', 'facebook')->value('id'));
+        $this->postJson('/connections/services/facebook/setup/check')->assertOk()->assertJsonPath('ok', false);
+        $this->assertSame('1002', json_decode((string) DB::table('user_integrations')->where('provider', 'facebook')->value('config'), true)['page_id']);
+    }
+
     public function test_the_list_shows_only_uses_the_service_can_do(): void
     {
         $agent = $this->person('agent@example.test');
@@ -359,6 +394,15 @@ class ConnectGuidesTest extends TestCase
         $this->assertSame(['read'], $rows[$discord]['uses_offered']);
         $g = $this->get("/connections/services/discord/setup?owner=organization&id=$org&account=$discord")->assertOk()->viewData('page')['props']['guide'];
         $this->assertSame([['read'], ['read']], [array_column($g['uses']['offered'], 'key'), $g['uses']['on']]);
+        // The use check follows the same rule: an old stored use gives no key, and the reason is the true one.
+        DB::table('org_accounts')->update(['connected_at' => now()]);
+        $accounts = app(\App\Services\Organizations\OrgAccounts::class);
+        $this->assertSame('This kind of account cannot do "Publish posts".', $accounts->useProblem($org, $discord, ['post']));
+        $this->assertNull($accounts->key($discord, $agent, ['post'], $no));
+        $this->assertSame('This kind of account cannot do "Publish posts".', $no['message']);
+        $this->assertNull($accounts->useProblem($org, $id, ['post']));
+        DB::table('org_accounts')->update(['uses' => json_encode(['read'])]);
+        $this->assertStringContainsString('has switched off', (string) $accounts->useProblem($org, $id, ['post']));
     }
 
     public function test_a_person_picks_a_page_by_its_name(): void

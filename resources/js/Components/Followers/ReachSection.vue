@@ -17,6 +17,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const props = defineProps({ organizationId: { type: String, default: '' },
     // It counts up when the list of accounts above changes. The numbers are read again then.
     changes: { type: Number, default: 0 } });
+const emit = defineEmits(['ready']); // the numbers have their place on the page
 const { t } = useI18n();
 const fmt = useLocaleFormat();
 const ours = props.organizationId !== '';
@@ -50,7 +51,10 @@ async function call(path, method, data, done) {
         if (j.read && !j.read.ok) error.value = j.read.message || t('c_personal.failed');
         else if (done) notice.value = done;
         return true;
-    } catch (e) { error.value = e.message; return false; } finally { busy.value = false; loaded.value = true; }
+    } catch (e) { error.value = e.message; return false; } finally {
+        busy.value = false;
+        if (!loaded.value) { loaded.value = true; emit('ready'); }
+    }
 }
 const readNow = (r) => call(`/${r.id}/read`, 'POST', {}, t('c_followers.read_done'));
 const saveTarget = (r) => call(`/${r.id}`, 'PATCH', { target: targets[r.id] || '' }, t('c_followers.saved'));

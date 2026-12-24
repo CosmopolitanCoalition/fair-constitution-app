@@ -3,6 +3,7 @@
 namespace App\Services\Integrations;
 
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What a service said about the thing a person chose (the Page ID), at the last test that asked for it.
@@ -40,6 +41,31 @@ final class ChoiceAnswers
         unset($config[self::KEY]);
 
         return $kept === [] ? $config : $config + [self::KEY => $kept];
+    }
+
+    /**
+     * Keep what one test showed: the refusal of the chosen thing, or its end, and the name of the account when the box
+     * had none. A test can take seconds. The settings are read again here, so a setting that a person changed while the
+     * service was asked stays as the person set it.
+     *
+     * @param  array<string, mixed>  $asked  the settings the test was made with
+     */
+    public static function keep(string $table, string $id, array $asked, string $ping, Response $r, ?string $account): void
+    {
+        $answer = self::after($asked, $ping, $r);
+        if ($answer === $asked && $account === null) {
+            return;
+        }
+        DB::transaction(function () use ($table, $id, $answer, $account) {
+            $old = json_decode((string) DB::table($table)->where('id', $id)->lockForUpdate()->value('config'), true) ?: [];
+            $new = array_diff_key($old, [self::KEY => 1]) + array_intersect_key($answer, [self::KEY => 1]);
+            if ($account !== null && empty($new['_account'])) {
+                $new['_account'] = $account;
+            }
+            if ($new !== $old) {
+                DB::table($table)->where('id', $id)->update(['config' => json_encode($new)]);
+            }
+        });
     }
 
     /**

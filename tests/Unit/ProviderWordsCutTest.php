@@ -21,7 +21,9 @@ class ProviderWordsCutTest extends TestCase
     #[DataProvider('texts')]
     public function test_a_text_is_never_cut_in_a_word_or_an_address(string $text, int $most, string $want): void
     {
-        $this->assertSame($want, ProviderWords::cut($text, $most));
+        $got = ProviderWords::cut($text, $most);
+        $this->assertSame($want, $got);
+        $this->assertLessThanOrEqual($most, mb_strlen($got), 'the words go in a column of this length');
     }
 
     public static function texts(): array
@@ -29,12 +31,17 @@ class ProviderWordsCutTest extends TestCase
         return [
             'short' => ['No permission.', 20, 'No permission.'],
             'a word' => ['The app has no permission for this', 20, 'The app has no…'],
-            'a word that ends at the limit' => ['The app has no permission', 14, 'The app has no…'],
+            'a word that ends at the limit' => ['The app has no permission', 15, 'The app has no…'],
             'an address' => ['Read https://example.org/a/very/long/path first', 20, 'Read…'],
-            'an address that fits' => ['See https://a.org/b now or later', 23, 'See https://a.org/b now…'],
-            'a number is no end of a sentence' => ['Version 3.5 is too old for this call', 18, 'Version 3.5 is too…'],
+            'an address that fits' => ['See https://a.org/b now or later', 24, 'See https://a.org/b now…'],
+            'a number is no end of a sentence' => ['Version 3.5 is too old for this call', 19, 'Version 3.5 is too…'],
             'no spaces' => ['这个应用没有权限。请再次登录并允许所有权限', 12, '这个应用没有权限。'],
-            'one long word' => ['aaaaaaaaaaaaaaaaaaaa', 8, 'aaaaaaaa…'],
+            'one long word' => ['aaaaaaaaaaaaaaaaaaaa', 8, 'aaaaaaa…'],
+            'no room for the mark' => ['The app has no permission', 14, 'The app has…'],
+            'a whole address at the end' => ['See https://a.org/b now or later', 22, 'See https://a.org/b …'],
+            'no spaces and an address' => ['这个应用没有权限，请阅读https://example.org/docs/graph', 24, '这个应用没有权限，请阅读…'],
+            'a short word, no spaces and an address' => ['错误 这个应用没有权限，请阅读https://example.org/docs/graph', 28, '错误 这个应用没有权限，请阅读…'],
+            'Arabic' => ['لا يملك التطبيق الإذن المطلوب لهذا الطلب', 24, 'لا يملك التطبيق الإذن…'],
         ];
     }
 

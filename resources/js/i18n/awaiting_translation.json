@@ -619,7 +619,7 @@
       "zu"
     ],
     "page_texts": 23361,
-    "server_texts": 9816,
+    "server_texts": 9818,
     "groups": [
       {
         "languages": "all",
@@ -8886,6 +8886,7 @@
           "This Google account has no YouTube channel. Make a channel at YouTube, then test again.",
           "This Twilio account does not hold the number :number.",
           "This account",
+          "This account cannot do this.",
           "This account cannot post and cannot give roles.",
           "This account does not see \":name\". Check the name.",
           "This account is already closed.",
@@ -9362,6 +9363,7 @@
           "This key has too many shares. End one first.",
           "This key lacks the :scope scope.",
           "This key may not change the DNS records of :domain. Nothing is stored. Make a key with the right to edit DNS.",
+          "This kind of account cannot do \":use\".",
           "This kind of file is not kept here. Use a document, a picture, a sheet, a sound or video file, or a zip file.",
           "This kind of file is not sent here. Use a document, a picture, a sheet, a sound or video file, or a zip file.",
           "This kind of text is never saved as a draft.",

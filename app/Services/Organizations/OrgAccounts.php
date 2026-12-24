@@ -64,6 +64,8 @@ class OrgAccounts
     /** Lane guide-core: the sign-in services a post of an organization can go out through. Each has a sender in Publishing/Platforms. */
     private const POSTS = ['facebook', 'instagram', 'threads', 'x', 'linkedin', 'reddit', 'mastodon', 'tiktok', 'twitch', 'youtube'];
 
+    private const CANNOT = 'This kind of account cannot do ":use".';
+
     private const RENEW_BEFORE_SECONDS = 120;
 
     private const LOG_ROWS = 50;
@@ -609,14 +611,8 @@ class OrgAccounts
     private function keepAnswer(object $row, ?array $spec, string $ping, Response $r): void
     {
         $config = self::config($row);
-        $new = ChoiceAnswers::after($config, $ping, $r);
         $name = $r->successful() && empty($config['_account']) && ($spec['who']['path'] ?? null) === $ping ? OAuthAccounts::nameIn($spec, $r) : null;
-        if ($name !== null) {
-            $new['_account'] = $name;
-        }
-        if ($new !== $config) {
-            DB::table('org_accounts')->where('id', $row->id)->update(['config' => json_encode($new)]);
-        }
+        ChoiceAnswers::keep('org_accounts', (string) $row->id, $config, $ping, $r, $name);
     }
 
     /**
@@ -940,8 +936,11 @@ class OrgAccounts
         if ($row->connected_at === null) {
             return __('The account is not signed in yet. An officer connects it on the organization page.');
         }
-        $allowed = self::decodeUses($row->uses);
+        $allowed = self::doableUses($row);
         foreach ($uses as $use) {
+            if (! in_array($use, self::usesOf(self::serviceOf($row)), true)) {
+                return __(self::CANNOT, ['use' => self::useLabel($use)]);
+            }
             if (! in_array($use, $allowed, true)) {
                 return __('The organization has switched off ":use" for this account. An officer changes that on the organization page.', ['use' => self::useLabel($use)]);
             }
@@ -1012,8 +1011,11 @@ class OrgAccounts
         if ($by === null ? $uses !== ['read'] || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
             return $refuse(403, __('Only an officer or a staff member of the organization uses its accounts.'), __('Not an officer or staff member.'), $uses[0]);
         }
-        $allowed = self::decodeUses($row->uses);
+        $allowed = self::doableUses($row);
         foreach ($uses as $use) {
+            if (! in_array($use, self::usesOf(self::serviceOf($row)), true)) {
+                return $refuse(403, __(self::CANNOT, ['use' => self::useLabel($use)]), __('This account cannot do this.'), $use);
+            }
             if (! in_array($use, $allowed, true)) {
                 return $refuse(403, __('The organization has not allowed this account for ":use". An officer changes that on the organization page.', ['use' => self::useLabel($use)]), __('Use is off.'), $use);
             }

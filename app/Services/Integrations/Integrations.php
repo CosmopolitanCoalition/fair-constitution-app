@@ -182,7 +182,7 @@ class Integrations
             }
         }
 
-        return ['config' => $config, 'secret' => $secret, 'enabled' => true];
+        return ['id' => (string) $row->id, 'config' => $config, 'secret' => $secret, 'enabled' => true];
     }
 
     /** An address the server may call. Web addresses only. The cloud metadata range is refused. */
@@ -274,14 +274,9 @@ class Integrations
                 }
                 // A connector may name a setting here ("/{page_id|me}"), so a wrong Page ID does not pass.
                 $r = $client->get(ConnectorTemplates::fill((string) $oauth['ping'], $cfg));
-                $new = ChoiceAnswers::after($cfg, (string) $oauth['ping'], $r);
                 // An account from before the box kept its name: the test reads it, so a post can say where it goes.
-                if ($r->successful() && empty($cfg['_account']) && ($oauth['who']['path'] ?? null) === $oauth['ping'] && ($name = OAuthAccounts::nameIn($oauth, $r)) !== null) {
-                    $new['_account'] = $name;
-                }
-                if ($new !== $cfg) {
-                    DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->update(['config' => json_encode($new)]);
-                }
+                $name = $r->successful() && empty($cfg['_account']) && ($oauth['who']['path'] ?? null) === $oauth['ping'] ? OAuthAccounts::nameIn($oauth, $r) : null;
+                ChoiceAnswers::keep('user_integrations', (string) $c['id'], $cfg, (string) $oauth['ping'], $r, $name);
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The account answered.') : __('The provider answered with :status.', ['status' => $r->status()])] + self::said($r, $c['secret']);
             }

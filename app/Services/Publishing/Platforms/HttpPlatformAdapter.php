@@ -359,6 +359,6 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
         $text = (string) preg_replace('#[a-z][a-z0-9+.-]*://\S+#i', '(address)', strip_tags($text));
         $text = trim((string) preg_replace('/\s+/', ' ', $text));
 
-        return mb_substr($text, 0, 200);
+        return \App\Services\Integrations\ProviderWords::cut($text);
     }
 }

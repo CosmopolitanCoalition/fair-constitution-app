@@ -54,9 +54,9 @@ test('the title and the text of an alert are two lines', async () => {
 
 test('the accounts stand first, and the blocks below wait for the list', async () => {
     const file = 'resources/js/Pages/Organizations/OrgDetail.vue', drawn = [], stubs = {};
-    let ready = null;
+    const ready = {};
     for (const [, name, spec] of readFileSync(file, 'utf8').matchAll(/^import (\w+) from '([^']+\.vue)'/gm)) {
-        stubs[spec] = { default: { inheritAttrs: false, setup: (_, { slots, attrs }) => { drawn.push(name); if (name === 'OrgAccountsSection') ready = attrs.onReady; return () => h('i', { block: name }, slots.default?.()); } } };
+        stubs[spec] = { default: { inheritAttrs: false, setup: (_, { slots, attrs }) => { drawn.push(name); ready[name] = attrs.onReady; return () => h('i', { block: name }, slots.default?.()); } } };
     }
     const page = reactive({ url: '/organizations/o1?section=accounts', props: { auth: { user: { id: 'u1' } }, flash: {}, errors: {} } });
     stubs['@inertiajs/vue3'] = { Link: link, Head: { render: () => null }, usePage: () => page, router: { get() {}, post() {} }, useForm: (d) => reactive({ ...d, processing: false, errors: {} }) };
@@ -71,7 +71,11 @@ test('the accounts stand first, and the blocks below wait for the list', async (
     const late = ['ReachSection', 'SupportHandles', 'OrgCredentialGrantsSection', 'OrgAssetsSection'];
     assert.ok(drawn.includes('OrgAccountsSection'), drawn.join());
     assert.deepEqual(drawn.filter((n) => late.includes(n)), []);
-    ready();
+    ready.OrgAccountsSection();
+    await settle();
+    // The numbers of followers grow when they load. The pay buttons under them come after that.
+    assert.deepEqual(drawn.filter((n) => late.includes(n)), ['ReachSection']);
+    ready.ReachSection();
     await settle();
     const order = m.find((n) => n.props.block).map((n) => n.props.block).filter((n) => late.includes(n) || n === 'OrgAccountsSection');
     assert.deepEqual(order, ['OrgAccountsSection', ...late]);

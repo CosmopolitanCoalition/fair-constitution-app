@@ -165,7 +165,8 @@ function decide(requestId, decision) {
  * stands). Per-row busy tracking, with error/success feedback. */
 const accountChanges = ref(0); // lane follower-counts: the reach is read again after a change of the accounts
 const accountsReady = ref(false); // the list of accounts is on the page, so the blocks below it can come
-watch([section, () => props.organization.id], () => { accountsReady.value = false; });
+const reachReady = ref(false); // the same for the numbers of followers, which stand above the pay buttons
+watch([section, () => props.organization.id], () => { accountsReady.value = false; reachReady.value = false; });
 const endorseBusyId = ref(null);
 const endorseNotice = ref('');
 const endorseError = ref('');
@@ -817,7 +818,9 @@ function contractStatusBadge(contract) {
             <OrgAccountsSection v-if="page.props.auth?.user" :key="'accounts-' + organization.id" :organization-id="organization.id" @changed="accountChanges++" @ready="accountsReady = true" />
             <template v-if="accountsReady || !page.props.auth?.user">
                 <!-- Lane follower-counts: the number of followers of each account, and the total. -->
-                <ReachSection v-if="page.props.auth?.user" :key="'reach-' + organization.id" :organization-id="organization.id" :changes="accountChanges" />
+                <ReachSection v-if="page.props.auth?.user" :key="'reach-' + organization.id" :organization-id="organization.id" :changes="accountChanges" @ready="reachReady = true" />
+            </template>
+            <template v-if="reachReady || !page.props.auth?.user">
                 <!-- Lane pay-connections (W-0750): the organization's payment handles and pay buttons this viewer may see. Signed-out visitors see the public ones. -->
                 <SupportHandles :key="'pay-' + organization.id" owner-type="organization" :owner-id="organization.id" />
                 <!-- household-rules lane (W-0720): the agent and holders of the credentials task grant use of the organization's credentials. -->
