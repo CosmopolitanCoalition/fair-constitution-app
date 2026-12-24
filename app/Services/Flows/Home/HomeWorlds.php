@@ -41,8 +41,8 @@ final class HomeWorlds
         }
 
         return match ($make) {
-            'screen' => $this->screen((string) ($with['name'] ?? 'Sample screen')),
-            'event' => $this->event($for, (string) ($with['title'] ?? 'Sample event'), (string) ($with['at'] ?? '17:00')),
+            'screen' => $this->screen((string) ($with['name'] ?? __('Sample screen'))),
+            'event' => $this->event($for, (string) ($with['title'] ?? __('Sample event')), (string) ($with['at'] ?? '17:00')),
         };
     }
 

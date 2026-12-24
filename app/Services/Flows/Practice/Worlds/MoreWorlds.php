@@ -52,8 +52,11 @@ use Ramsey\Uuid\Uuid;
  */
 final class MoreWorlds
 {
-    /** The committees of the more-committees world, in the order they were made. */
-    public const COMMITTEES = ['Sample budget committee', 'Sample works committee', 'Sample health committee'];
+    /** The committees of the more-committees world, in the order they were made. @return list<string> */
+    private static function committeeNames(): array
+    {
+        return [__('Sample budget committee'), __('Sample works committee'), __('Sample health committee')];
+    }
 
     /**
      * @param  array<string, array{user: User, name: string, acts?: bool}>  $cast
@@ -80,13 +83,13 @@ final class MoreWorlds
     private function referendum(User $holder, array $cast, array $names, \Closure $key, array $super = []): array
     {
         $now = now();
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         $this->residents($place, $holder, $cast, $names, $key);
         $creator = $names[0] ?? null;
         $petition = $key('petition');
         DB::table('petitions')->insert(['id' => $petition, 'creator_user_id' => (string) ($creator !== null ? $cast[$creator]['user']->getKey() : $holder->getKey()),
-            'jurisdiction_id' => $place, 'title' => 'Sample question: shall the sample town open a library on Sundays?',
-            'law_text' => 'Sample text of a sample law. The sample library opens on Sundays. It has no effect.', 'act_type' => 'ordinary',
+            'jurisdiction_id' => $place, 'title' => __('Sample question: shall the sample town open a library on Sundays?'),
+            'law_text' => __('Sample text of a sample law. The sample library opens on Sundays. It has no effect.'), 'act_type' => 'ordinary',
             'scale' => json_encode([$place]), 'population_basis' => 1 + count($names), 'threshold_pct' => 5.00,
             'threshold_count' => PetitionService::thresholdCount(1 + count($names), 5.00), 'status' => Petition::STATUS_ON_BALLOT,
             'created_at' => $now, 'updated_at' => $now]);
@@ -98,8 +101,8 @@ final class MoreWorlds
         app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(Election::query()->findOrFail($election));
         $question = $key('question');
         DB::table('referendum_questions')->insert(['id' => $question, 'jurisdiction_id' => $place, 'origin' => ReferendumQuestion::ORIGIN_PETITION,
-            'petition_id' => $petition, 'question' => 'Sample question: shall the sample town open a library on Sundays?',
-            'law_text' => 'Sample text of a sample law. The sample library opens on Sundays. It has no effect.', 'act_type' => 'ordinary',
+            'petition_id' => $petition, 'question' => __('Sample question: shall the sample town open a library on Sundays?'),
+            'law_text' => __('Sample text of a sample law. The sample library opens on Sundays. It has no effect.'), 'act_type' => 'ordinary',
             'threshold' => ReferendumQuestion::THRESHOLD_MAJORITY, 'election_id' => $election, 'status' => ReferendumQuestion::STATUS_SCHEDULED,
             'created_at' => $now, 'updated_at' => $now]);
         DB::table('petitions')->where('id', $petition)->update(['referendum_question_id' => $question]);
@@ -113,8 +116,8 @@ final class MoreWorlds
             DB::table('elections')->insert(['id' => $closed, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
                 'status' => Election::STATUS_TABULATING, 'trigger' => 'scheduled', 'ranked_opens_at' => $now->copy()->subDays(8),
                 'ranked_closes_at' => $now->copy()->subDay(), 'created_at' => $now, 'updated_at' => $now]);
-            $text = 'Sample question: shall the sample town change its charter to elect its board every three years?';
-            $law = 'Sample text of a sample charter change. It has no effect.';
+            $text = __('Sample question: shall the sample town change its charter to elect its board every three years?');
+            $law = __('Sample text of a sample charter change. It has no effect.');
             $superPetition = $key('super-petition');
             DB::table('petitions')->insert(['id' => $superPetition, 'creator_user_id' => (string) $holder->getKey(),
                 'jurisdiction_id' => $place, 'title' => $text, 'law_text' => $law, 'act_type' => 'supermajority', 'scale' => json_encode([$place]),
@@ -135,7 +138,7 @@ final class MoreWorlds
 
     private function town(User $holder, array $cast, array $names, \Closure $key): array
     {
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         $this->residents($place, $holder, $cast, $names, $key);
 
         return ['id' => $place, 'jurisdiction_id' => $place];
@@ -144,7 +147,7 @@ final class MoreWorlds
     private function committees(User $holder, array $cast, array $names, array $with, \Closure $key): array
     {
         $now = now();
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         $panel = max(0, min(count($names), (int) ($with['panel'] ?? 0)));
         $districtNames = array_slice($names, 0, count($names) - $panel);
         $panelNames = array_slice($names, count($names) - $panel);
@@ -186,10 +189,10 @@ final class MoreWorlds
         $b = count($panelNames);
         $split = CommitteeService::kindSplit(2, $a, $b);
         $committees = [];
-        foreach (self::COMMITTEES as $i => $name) {
+        foreach (self::committeeNames() as $i => $name) {
             $id = $key('committee:'.$i);
             DB::table('committees')->insert(['id' => $id, 'legislature_id' => $legislature, 'name' => $name,
-                'purpose' => 'A sample committee of a practice run.', 'seats' => 2,
+                'purpose' => __('A sample committee of a practice run.'), 'seats' => 2,
                 'type_a_seats' => $b === 0 ? null : $split['type_a'], 'type_b_seats' => $b === 0 ? null : $split['type_b'],
                 'status' => Committee::STATUS_CREATED, 'created_at' => $now->copy()->addSeconds($i), 'updated_at' => $now]
                 + ($b === 0 ? [] : CommitteeService::splitBasisColumns($a, $b)));
@@ -206,7 +209,7 @@ final class MoreWorlds
 
     private function emergency(User $holder, array $cast, array $names, \Closure $key): array
     {
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         [$legislature, $members] = $this->chamber($place, $holder, $cast, $names, 'F-LEG-024', $key);
 
         return ['id' => $legislature, 'jurisdiction_id' => $place, 'member_id' => $members['holder']];
@@ -215,7 +218,7 @@ final class MoreWorlds
     private function department(User $holder, array $cast, array $names, array $residents, \Closure $key): array
     {
         $now = now();
-        $place = $this->place($key('place'), 'Sample town');
+        $place = $this->place($key('place'), __('Sample town'));
         [$legislature, $members] = $this->chamber($place, $holder, $cast, $names, 'F-LEG-004', $key);
         $this->residents($place, null, $cast, $residents, $key);
         $executive = $key('executive');
@@ -228,12 +231,12 @@ final class MoreWorlds
         SampleOffices::forget($holder);
         $law = $key('charter');
         DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => 'Act '.$now->year.'-1',
-            'title' => 'Sample charter of the sample parks department', 'kind' => 'charter', 'scale' => json_encode([$place]), 'origin' => 'bill',
+            'title' => __('Sample charter of the sample parks department'), 'kind' => 'charter', 'scale' => json_encode([$place]), 'origin' => 'bill',
             'status' => 'in_force', 'current_version_no' => 1, 'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         $department = $key('department');
         $board = $key('board');
         DB::table('departments')->insert(['id' => $department, 'jurisdiction_id' => $place, 'executive_id' => $executive, 'kind' => 'other',
-            'name' => 'Sample parks department', 'charter_law_id' => $law, 'status' => 'oversight_assigned', 'created_at' => $now, 'updated_at' => $now]);
+            'name' => __('Sample parks department'), 'charter_law_id' => $law, 'status' => 'oversight_assigned', 'created_at' => $now, 'updated_at' => $now]);
         DB::table('boards')->insert(['id' => $board, 'boardable_type' => 'departments', 'boardable_id' => $department, 'owner_seats' => 3,
             'worker_seats' => 0, 'status' => 'forming', 'created_at' => $now, 'updated_at' => $now]);
         for ($no = 1; $no <= 3; $no++) {

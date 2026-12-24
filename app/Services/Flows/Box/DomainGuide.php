@@ -194,7 +194,7 @@ final class DomainGuide
                 $rows[] = ['server_id' => (string) $id, 'name' => (string) ($name ?? __('A box'))];
             }
         } else {
-            $all = Rehearsal::open() ? [['server_id' => self::SAMPLE_BOX, 'name' => 'Sample box']] : $this->domains->boxes();
+            $all = Rehearsal::open() ? [['server_id' => self::SAMPLE_BOX, 'name' => __('Sample box')]] : $this->domains->boxes();
             $rows = array_values(array_filter($all, fn ($b) => ! array_key_exists((string) $b['server_id'], $hosts)));
         }
         $items = [];

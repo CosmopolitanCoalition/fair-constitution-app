@@ -126,7 +126,7 @@ final class CertificateGuide
 
     private function boxes(): array
     {
-        $rows = Rehearsal::open() ? [['server_id' => self::SAMPLE_BOX, 'name' => 'Sample box']] : app(DomainAssets::class)->boxes();
+        $rows = Rehearsal::open() ? [['server_id' => self::SAMPLE_BOX, 'name' => __('Sample box')]] : app(DomainAssets::class)->boxes();
         $items = [];
         foreach (array_slice($rows, 0, 20) as $b) {
             $items[] = ['id' => (string) $b['server_id'], 'name' => (string) $b['name'], 'line' => ['key' => 'bc_box_item', 'args' => ['name' => (string) $b['name']]]];

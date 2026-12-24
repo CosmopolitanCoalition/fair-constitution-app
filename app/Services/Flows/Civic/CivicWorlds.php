@@ -140,7 +140,7 @@ final class CivicWorlds
     private function election(array $with, \Closure $key, \Closure $person): array
     {
         $place = $key('place');
-        $this->place($place, (string) ($with['place'] ?? 'Sample town'));
+        $this->place($place, (string) ($with['place'] ?? __('Sample town')));
         $election = $key('election');
         $race = $key('race');
         DB::table('elections')->insert([
@@ -181,7 +181,7 @@ final class CivicWorlds
     private function board(array $with, \Closure $key, \Closure $person): array
     {
         $place = $key('place');
-        $this->place($place, (string) ($with['place'] ?? 'Sample town'));
+        $this->place($place, (string) ($with['place'] ?? __('Sample town')));
         $org = $key('organization');
         $board = $key('board');
         $owners = (array) ($with['owners'] ?? []);
@@ -195,7 +195,7 @@ final class CivicWorlds
             'composition_valid' => true, 'status' => Board::STATUS_ACTIVE, 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('organizations')->insert([
-            'id' => $org, 'jurisdiction_id' => $place, 'type' => 'business', 'name' => (string) ($with['name'] ?? 'Sample organization'),
+            'id' => $org, 'jurisdiction_id' => $place, 'type' => 'business', 'name' => (string) ($with['name'] ?? __('Sample organization')),
             'slug' => 'practice-'.$org, 'worker_count' => (int) $with['workers'], 'is_active' => true, 'is_registered' => true,
             'status' => Organization::STATUS_ACTIVE, 'board_id' => $board, 'created_at' => now(), 'updated_at' => now(),
         ]);
