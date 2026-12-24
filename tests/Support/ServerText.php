@@ -77,6 +77,7 @@ final class ServerText
         '#^app/Services/Node/TemplateOrganizations\.php\#ORGS$#' => 'The stored record of an organization: its own words.',
         '#^app/Services/I18n/LanguagePackageCatalog\.php\#(readme|instructions|export|NAMESPACE_CONTEXT)$#' => 'The text for the translator in a language package. It is the English source by design.',
         '#^app/Services/Assistant/AssistantService\.php\#(viaModel|instructions|summarize|remembered|rightNow|guide|toolSchemas)$#' => 'Text for the language model.',
+        '#^app/Support/ReaderLanguage\.php\#answerLine$#' => 'Text for the language model: the one line that names the answer language of the person.',
         '#^app/Services/Assistant/(SetupGuide\.php\#promptLines|ThisItem\.php\#line|Memories\.php\#promptBlock|Publish/PostDraftWriter\.php\#instructions|Brain/(AgentQuestionBrain|CodingAgentBrain)\.php\#(prompt|SPOKEN)|Brain/BrainSwitch\.php\#since|ReadContent\.php\#RULE)$#' => 'Text for the language model.',
         '#^app/Services/(Admin/Lab/LabAgentBrain\.php\#prompt|Media/(Decks/DeckDrafter|Translation/CaptionTranslator)\.php\#instructions|Messages/Translation/MessageTranslations\.php\#viaModel)$#' => 'Text for the language model.',
     ];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Personal;
 
+use App\Support\ReaderLanguage;
 use App\Http\Controllers\Controller;
 use App\Services\Outside\OutsideThreads;
 use App\Services\Outside\TwilioChannel;
@@ -23,6 +24,8 @@ class TwilioHookController extends Controller
         $channel = $threads->channelByToken($token);
         abort_unless($channel && TwilioChannel::is($channel), 404);
         abort_unless($twilio->verify($request, $channel), 403, __('The signature is not valid.'));
+        // Lane reader-language: the spoken menu, the answers of the assistant and a text reply are in the language of the owner of the number.
+        ReaderLanguage::useFor((string) $channel->user_id);
 
         $voice = app(TwilioVoice::class);
         $fields = TwilioChannel::fields($request);

@@ -2,6 +2,7 @@
 
 namespace App\Services\Articles;
 
+use App\Support\ReaderLanguage;
 use App\Jobs\SendArticleMail;
 use App\Mail\ArticleMailConfirm;
 use App\Mail\NewArticleMail;
@@ -98,7 +99,7 @@ class ArticleMail
                 DB::table('article_mail_readers')->insert([
                     'id' => $id, 'writer_type' => $type, 'writer_id' => $writerId, 'email' => Crypt::encryptString($email), 'email_hash' => $hash,
                     'user_id' => $by?->getKey(), 'confirm_sent_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-                ]);
+                ] + self::language());
             } catch (\Illuminate\Database\QueryException) {
                 // The same address arrived twice at once. The first request sends the mail.
                 return;
@@ -108,7 +109,7 @@ class ArticleMail
             DB::table('article_mail_readers')->where('id', $id)->update([
                 'email' => Crypt::encryptString($email), 'confirmed_at' => null, 'unsubscribed_at' => null, 'confirm_sent_at' => now(),
                 'updated_at' => now(), 'user_id' => $by?->getKey() ?? $row->user_id,
-            ]);
+            ] + self::language());
         }
         $link = URL::temporarySignedRoute('articles.mail.confirm', now()->addDays(self::CONFIRM_DAYS), ['reader' => $id]);
         try {
@@ -210,7 +211,8 @@ class ArticleMail
             try {
                 $email = Crypt::decryptString((string) $reader->email);
                 $stop = URL::signedRoute('articles.mail.stop', ['reader' => (string) $reader->id]);
-                Mail::to($email)->send(new NewArticleMail($writer, (string) $article->title, (string) ($article->summary ?? ''), $url, $stop));
+                // Lane reader-language: the mail is in the language the reader asked in, else of the reader's account, else of the box.
+                Mail::to($email)->locale(self::languageOf($reader))->send(new NewArticleMail($writer, (string) $article->title, (string) ($article->summary ?? ''), $url, $stop));
                 DB::table('article_mail_sends')->where('id', $send->id)->update(['status' => 'sent', 'sent_at' => now()]);
             } catch (\Throwable $e) {
                 DB::table('article_mail_sends')->where('id', $send->id)->update(['status' => 'failed', 'error' => mb_substr(class_basename($e).': '.$e->getMessage(), 0, 200)]);
@@ -218,6 +220,29 @@ class ArticleMail
         }
 
         return $readers->count() >= $batch || $sends->count() >= $batch;
+    }
+
+    /**
+     * Lane reader-language: the language of the page on which the reader asks, kept on the row. On a
+     * box whose table has no language column yet nothing is kept. Only a yes is remembered.
+     *
+     * @return array{locale?: string}
+     */
+    private static function language(): array
+    {
+        static $there = [];
+        $c = DB::getDefaultConnection();
+        $there[$c] = ($there[$c] ?? false) ?: Schema::hasColumn('article_mail_readers', 'locale');
+
+        return $there[$c] ? ['locale' => (string) app()->getLocale()] : [];
+    }
+
+    /** The language of one reader: the one kept on the row, else of the reader's account, else of the box. */
+    public static function languageOf(object $reader): string
+    {
+        $kept = $reader->locale ?? null;
+
+        return is_string($kept) && $kept !== '' && ReaderLanguage::known($kept) ? $kept : ReaderLanguage::of($reader->user_id ?? null);
     }
 
     /** The key that finds a repeat request for the same address. It is keyed, so it cannot be looked up from a list of addresses. */

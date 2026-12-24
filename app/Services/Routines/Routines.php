@@ -4,6 +4,7 @@ namespace App\Services\Routines;
 
 use App\Services\Assistant\SpokenTasks;
 use App\Services\Integrations\Integrations;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -246,6 +247,12 @@ class Routines
      */
     public function run(string $userId, string $routineId, string $via, ?string $tz = null, array $trigger = []): ?string
     {
+        // Lane reader-language: the clock starts most runs. The words are made in the language of the person who hears them.
+        return ReaderLanguage::as($userId, fn () => $this->runIn($userId, $routineId, $via, $tz, $trigger));
+    }
+
+    private function runIn(string $userId, string $routineId, string $via, ?string $tz, array $trigger): ?string
+    {
         $r = DB::table('routines')->where('id', $routineId)->whereNull('deleted_at')->first();
         if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {
             return null;
@@ -311,7 +318,7 @@ class Routines
         $moved = 0;
         foreach ($rows as $run) {
             try {
-                $moved += $this->resume($run) ? 1 : 0;
+                $moved += ReaderLanguage::as((string) $run->user_id, fn () => $this->resume($run)) ? 1 : 0;
             } catch (\Throwable) {
                 // One run that cannot go on is closed, so it never holds up the runs after it.
                 $this->close($run);
@@ -331,6 +338,11 @@ class Routines
 
     /** Closes a run that cannot go on. The step it waited at is marked as not done. */
     private function close(object $run): void
+    {
+        ReaderLanguage::as((string) $run->user_id, fn () => $this->closeIn($run));
+    }
+
+    private function closeIn(object $run): void
     {
         try {
             DB::table('routine_runs')->where('id', $run->id)->whereIn('status', ['waiting', 'resuming'])

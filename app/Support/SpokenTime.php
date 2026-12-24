@@ -29,11 +29,11 @@ final class SpokenTime
     /** A date by a PHP format, with the names of days and months in the language: 'D j M Y'. */
     public static function date(CarbonInterface $at, string $format): string
     {
-        return self::local($at)->translatedFormat($format);
+        return ReaderLanguage::date($at, $format);
     }
 
     private static function local(CarbonInterface $at): CarbonInterface
     {
-        return $at->copy()->locale((string) app()->getLocale());
+        return $at->copy()->locale(ReaderLanguage::carbon((string) app()->getLocale()));
     }
 }

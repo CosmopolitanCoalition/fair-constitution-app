@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows\Offers;
 
+use App\Support\ReaderLanguage;
 use App\Models\User;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
@@ -186,15 +187,18 @@ final class FlowOffers
                 $start = app(\App\Services\Education\TrainingStart::class);
                 $flow = $start->flow($user, $owed[$role]);
                 $def = $flow !== null ? $this->flows->get($flow) : null;
-                $body = __('The training is a short guide of the tools of the office, followed by a few questions. It starts when you open the tools of the office.');
-                if ($def !== null) {
-                    $body .= ' '.__('You can also start it now in Learn: :title.', ['title' => $this->words->t($def, $def['title'] ?? null)]);
-                }
-                // Work row W-0963: the notice carries the address of the training (the guide the lesson names, in
-                // practice mode; with none, the lesson page of the track). A tap on the notice opens it.
-                $body .= ' '.__('Open this notice to start the training.');
-                app(Notifier::class)->toPerson($uid, 'learn', 2, __('Complete the training of your new office'), $body,
-                    'office-training:'.$owed[$role].':'.now()->format('YmdHis'), ['open' => $start->href($user, $owed[$role])]);
+                // Lane reader-language: the notice is made in the language of the person who gets it.
+                ReaderLanguage::as($user, function () use ($def, $uid, $start, $user, $owed, $role) {
+                    $body = __('The training is a short guide of the tools of the office, followed by a few questions. It starts when you open the tools of the office.');
+                    if ($def !== null) {
+                        $body .= ' '.__('You can also start it now in Learn: :title.', ['title' => $this->words->t($def, $def['title'] ?? null)]);
+                    }
+                    // Work row W-0963: the notice carries the address of the training (the guide the lesson names, in
+                    // practice mode; with none, the lesson page of the track). A tap on the notice opens it.
+                    $body .= ' '.__('Open this notice to start the training.');
+                    app(Notifier::class)->toPerson($uid, 'learn', 2, __('Complete the training of your new office'), $body,
+                        'office-training:'.$owed[$role].':'.now()->format('YmdHis'), ['open' => $start->href($user, $owed[$role])]);
+                });
                 $sent[] = $role;
 
                 continue;
@@ -208,11 +212,14 @@ final class FlowOffers
                     continue;
                 }
                 $detail = $this->facts->roleDetail($uid, $role);
-                $reason = $this->reasonText($def, $rule['reason'], $detail['place']);
-                $title = $this->words->t($def, $def['title'] ?? null);
-                app(Notifier::class)->toPerson($uid, 'learn', 2, __('A guide for your new role'),
-                    trim($reason.' '.__('Try the guide: :title.', ['title' => $title])),
-                    'flow-offer:'.$role.':'.now()->format('YmdHis'));
+                // Lane reader-language: the notice is made in the language of the person who gets it.
+                ReaderLanguage::as($user, function () use ($def, $rule, $detail, $uid, $role) {
+                    $reason = $this->reasonText($def, $rule['reason'], $detail['place']);
+                    $title = $this->words->t($def, $def['title'] ?? null);
+                    app(Notifier::class)->toPerson($uid, 'learn', 2, __('A guide for your new role'),
+                        trim($reason.' '.__('Try the guide: :title.', ['title' => $title])),
+                        'flow-offer:'.$role.':'.now()->format('YmdHis'));
+                });
                 $this->ensure($uid, $id);
                 DB::table(self::TABLE)->where('user_id', $uid)->where('flow_id', $id)->update(['notified_at' => now(), 'updated_at' => now()]);
                 $sent[] = $role;

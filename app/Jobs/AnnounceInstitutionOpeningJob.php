@@ -63,9 +63,10 @@ class AnnounceInstitutionOpeningJob implements ShouldQueue
             return;
         }
 
-        [$title, $body] = self::words((string) $opening->institution, $place, (int) $opening->open_seats);
+        // Lane reader-language: the words are made for each resident in the language of that resident.
+        $words = fn (int $part) => fn () => self::words((string) $opening->institution, $place, (int) $opening->open_seats)[$part];
         foreach ($people as $userId) {
-            rescue(fn () => $notifier->toPerson($userId, 'civic', 3, $title, $body, 'institution-open:'.$this->openingId), null, false);
+            rescue(fn () => $notifier->toPerson($userId, 'civic', 3, $words(0), $words(1), 'institution-open:'.$this->openingId), null, false);
         }
 
         if (count($people) === self::CHUNK) {
@@ -74,7 +75,7 @@ class AnnounceInstitutionOpeningJob implements ShouldQueue
     }
 
     /**
-     * The words of the notice.
+     * The words of the notice, in the language in use (the job calls it once for each reader).
      *
      * @return array{0:string, 1:string}
      */

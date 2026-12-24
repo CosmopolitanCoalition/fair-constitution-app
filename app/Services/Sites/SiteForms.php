@@ -324,8 +324,8 @@ class SiteForms
             }
             app(Notifier::class)->signal(
                 'sites', $kind, $kind === 'people' ? null : (string) $site->owner_id, 2,
-                'A new entry came in on your site',
-                __('A visitor sent the form ":form_title". Read it in the site editor, under Form entries.', ['form_title' => $formTitle]),
+                fn () => __('A new entry came in on your site'),
+                fn () => __('A visitor sent the form ":form_title". Read it in the site editor, under Form entries.', ['form_title' => $formTitle]),
                 'site-form:'.$site->id, $options,
             );
         }, null, false);

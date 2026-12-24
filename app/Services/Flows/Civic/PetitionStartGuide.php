@@ -88,7 +88,7 @@ final class PetitionStartGuide
         $lines = [
             self::line('ps_place', ['place' => (string) $name]),
             self::line('ps_people', ['n' => $people]),
-            self::line('ps_rule', ['pct' => rtrim(rtrim(number_format($pct, 2, '.', ''), '0'), '.'), 'need' => PetitionService::thresholdCount($people, $pct)]),
+            self::line('ps_rule', ['pct' => \App\Support\ReaderLanguage::number($pct, 2, false, true), 'need' => PetitionService::thresholdCount($people, $pct)]),
             self::line($resident ? 'ps_you_resident' : 'ps_you_not_resident'),
         ];
         if (! $resident) {
@@ -115,7 +115,7 @@ final class PetitionStartGuide
             'link' => ['href' => '/civic/petitions/'.$p->id, 'key' => 'ps_mine_open'], 'lines' => [
             self::line('ps_mine_made', ['title' => (string) $p->title], ['kind' => $p->act_type === 'supermajority' ? 'ps_kind_super' : 'ps_kind_ordinary']),
             self::line('ps_mine_count', ['n' => $signed, 'need' => (int) $p->threshold_count]),
-            self::line('ps_mine_snapshot', ['pct' => rtrim(rtrim(number_format((float) $p->threshold_pct, 2, '.', ''), '0'), '.'), 'people' => (int) $p->population_basis]),
+            self::line('ps_mine_snapshot', ['pct' => \App\Support\ReaderLanguage::number((float) $p->threshold_pct, 2, false, true), 'people' => (int) $p->population_basis]),
             self::line('ps_mine_where', ['place' => $place]),
             self::line('ps_mine_show') + ['only' => 'voice'],
             self::line('ps_mine_sign'),

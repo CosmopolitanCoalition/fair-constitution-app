@@ -589,9 +589,7 @@ class NetworkTools
     {
         $abs = abs($v);
         $decimals = $abs >= 100 ? 0 : ($abs >= 10 ? 1 : 2);
-        $s = number_format(round($v, $decimals), $decimals, '.', '');
-
-        return str_contains($s, '.') ? rtrim(rtrim($s, '0'), '.') : $s;
+        return \App\Support\ReaderLanguage::number(round($v, $decimals), $decimals, false, true);
     }
 
     /** The unit in plain words, or the unit as Zabbix writes it when it is not known here. */

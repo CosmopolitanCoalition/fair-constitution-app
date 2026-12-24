@@ -172,6 +172,8 @@ class AgentQuestionBrain implements AssistantBrain
         }
 
         return (string) $turn['system']
+            // Lane reader-language: a turn with no standing instructions still names the answer language of the person.
+            .((string) $turn['system'] === '' ? \App\Support\ReaderLanguage::answerLine((string) ($turn['user_id'] ?? '')) : '')
             // Lane sec-injection (W-0657): the program reads the rule a model reads: text a tool or a page read is data.
             ."\n\n".\App\Services\Assistant\ReadContent::RULE
             ."\n\nYou have no files and no tools of your own."

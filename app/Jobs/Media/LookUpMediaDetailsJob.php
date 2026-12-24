@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Media;
 
+use App\Support\ReaderLanguage;
 use App\Services\Media\Details\MediaDetails;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,7 +39,8 @@ class LookUpMediaDetailsJob implements ShouldQueue
         if (! $details->currentChain($this->userId, $this->chain)) {
             return;
         }
-        $out = $details->step($this->userId);
+        // Lane reader-language: a message the step keeps on the run is in the language of its person.
+        $out = ReaderLanguage::as($this->userId, fn () => $details->step($this->userId));
         if (! $out['more']) {
             return;
         }
@@ -66,6 +68,6 @@ class LookUpMediaDetailsJob implements ShouldQueue
         if (! $details->currentChain($this->userId, $this->chain)) {
             return;
         }
-        $details->halt($this->userId, 'stopped', __('The lookup stopped before the end. Press Start to go on.'));
+        $details->halt($this->userId, 'stopped', ReaderLanguage::as($this->userId, fn () => __('The lookup stopped before the end. Press Start to go on.')));
     }
 }

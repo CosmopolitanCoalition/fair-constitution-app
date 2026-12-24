@@ -711,7 +711,7 @@ class ThisItem
 
         return [
             'title' => (string) $j->name, 'state' => $j->is_civic_active ? __('Civic life is active here') : __('Civic life is not active here yet'),
-            'lines' => array_merge($parent !== '' ? [__('Part of: :place', ['place' => $parent])] : [], $j->population ? [__('People: :count', ['count' => number_format((int) $j->population)])] : []),
+            'lines' => array_merge($parent !== '' ? [__('Part of: :place', ['place' => $parent])] : [], $j->population ? [__('People: :count', ['count' => \App\Support\ReaderLanguage::number((int) $j->population)])] : []),
             'acts' => $resident
                 ? [__('You are a resident here. You can vote, stand for office and sign petitions here.')]
                 : [__('You can read everything here. To vote or to stand here, confirm your residency in this place.')],

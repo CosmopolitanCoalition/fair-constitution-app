@@ -2,6 +2,8 @@
 
 namespace App\Services\Backup;
 
+use Closure;
+use App\Support\ReaderLanguage;
 use App\Services\Display\DisplayAlerts;
 use App\Services\Notifier\Notifier;
 use App\Support\RealPeople;
@@ -44,8 +46,8 @@ class BackupAlerts
         $what = self::KIND_WORDS[$kind] ?? 'a backup';
         $how = self::ACTION_WORDS[$action] ?? 'failed';
 
-        return $this->raise('backup:failed:'.$action.':'.$kind.':'.$backup, __('A backup failed'),
-            __(':What :how. Open the Backups page to see why and to run it again.', ['What' => ucfirst($what), 'how' => $how]));
+        return $this->raise('backup:failed:'.$action.':'.$kind.':'.$backup, fn () => __('A backup failed'),
+            fn () => __(':What :how. Open the Backups page to see why and to run it again.', ['What' => ucfirst($what), 'how' => $how]));
     }
 
     /**
@@ -66,8 +68,9 @@ class BackupAlerts
         $what = self::KIND_WORDS[$kind] ?? 'a backup';
         $alerts = app(DisplayAlerts::class);
         foreach ($people as $userId) {
-            $alerts->toPerson($userId, __('The backup finished'),
-                __(':What you asked for is complete and passed its check.', ['What' => ucfirst($what)]), 'info', 'banner', 'backup', self::DONE_MINUTES);
+            // Lane reader-language: each operator reads the banner in their own language.
+            ReaderLanguage::as($userId, fn () => $alerts->toPerson($userId, __('The backup finished'),
+                __(':What you asked for is complete and passed its check.', ['What' => ucfirst($what)]), 'info', 'banner', 'backup', self::DONE_MINUTES));
         }
 
         return count($people);
@@ -93,17 +96,17 @@ class BackupAlerts
                 continue;
             }
             $what = self::KIND_WORDS[$kind];
-            $body = $made === null
+            $body = fn () => $made === null
                 ? __('There is no :what yet. A backup should have run by now. Open the Backups page to run one.', ['what' => substr($what, 4)])
                 : __(':What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.', ['What' => ucfirst($what), 'when' => $made->utc()->format('Y-m-d H:i')]);
-            if ($this->raise('backup:missed:'.$kind.':'.($made?->format('YmdHis') ?? 'none'), __('A backup did not run'), $body) !== null) {
+            if ($this->raise('backup:missed:'.$kind.':'.($made?->format('YmdHis') ?? 'none'), fn () => __('A backup did not run'), $body) !== null) {
                 $reported[] = $kind;
             }
         }
         // W-0513: the monthly restore test of the whole-database backup is late.
         $plan = app(DatabasePlan::class);
-        if ($plan->weekly() && $plan->testLate() && $this->raise('backup:missed:restore:'.($plan->lastTest()?->format('YmdHis') ?? 'none'), __('A restore test did not run'),
-            __('No restore test of the database backup passed in the last :days days. Open the Backups page to see the last one.', ['days' => $plan->testDays()])) !== null) {
+        if ($plan->weekly() && $plan->testLate() && $this->raise('backup:missed:restore:'.($plan->lastTest()?->format('YmdHis') ?? 'none'), fn () => __('A restore test did not run'),
+            fn () => __('No restore test of the database backup passed in the last :days days. Open the Backups page to see the last one.', ['days' => $plan->testDays()])) !== null) {
             $reported[] = 'restore';
         }
 
@@ -151,7 +154,8 @@ class BackupAlerts
         return $first !== null && Carbon::parse($first)->lt(now()->subHours($hours));
     }
 
-    private function raise(string $key, string $title, string $body): ?string
+    /** The title and the body are functions: the notifier makes them once for each language of the operators. */
+    private function raise(string $key, Closure $title, Closure $body): ?string
     {
         if (! Notifier::ready() || ($people = $this->operators()) === []) {
             return null;

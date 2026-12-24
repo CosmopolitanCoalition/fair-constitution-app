@@ -448,8 +448,8 @@ class Phrases:
         self.mode_read = mode_read
         self.failed = 0
         cfg = settings()
-        self.lang = str(cfg.get("language") or "en")
-        self.live = int(cfg.get("live_port") or 0)   # 0 once the streaming engine failed in this request
+        self.lang = flows.speech_language(cfg)       # lane reader-language: the language of the person, as the node served it
+        self.live = flows.live_port(cfg)             # 0 once the streaming engine failed in this request, and for a language it does not hear
         self.held = []                               # phrases that wait for the larger engine
         self.ended = False                           # the microphone closed: the words still come in as "transcribing"
         self.th = threading.Thread(target=self._run, daemon=True)

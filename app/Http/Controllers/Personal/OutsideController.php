@@ -128,6 +128,8 @@ class OutsideController extends Controller
         abort_unless($channel, 404);
         $adapter = $this->threads->adapter((string) $channel->kind, $channel);
         abort_unless($adapter->verify($request, $channel), 403, __('The signature is not valid.'));
+        // Lane reader-language: what an incoming text makes (a notice, an automatic reply) is in the language of the owner of the channel.
+        \App\Support\ReaderLanguage::useFor((string) ($channel->user_id ?? ''));
 
         return response()->json(['ok' => true, 'stored' => $this->threads->take($channel, $adapter->receive($channel, $request))]);
     }

@@ -152,7 +152,7 @@ class PublicSquareController extends Controller
                 'id'             => (string) $p->id,
                 'author_display' => $p->author_display,
                 'body'           => $p->body,
-                'at'             => $p->created_at?->toDayDateTimeString(),
+                'at'             => $p->created_at !== null ? \App\Support\ReaderLanguage::date($p->created_at, 'D, M j, Y g:i A') : null,
             ])->all(),
         ];
     }

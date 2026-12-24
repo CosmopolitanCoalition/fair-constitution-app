@@ -284,8 +284,8 @@ class NodeWatches
         }
         $name = $this->peerLabel($row);
         app(Notifier::class)->toPerson((string) $row->notify_user_id, 'node_watch', 1,
-            __('Your box :name is not answering', ['name' => $name]),
-            __('The last answer came at :time. This box checks it every :minutes minutes.', [
+            fn () => __('Your box :name is not answering', ['name' => $name]),
+            fn () => __('The last answer came at :time. This box checks it every :minutes minutes.', [
                 'time' => $since->utc()->format('Y-m-d H:i').' UTC', 'minutes' => max(1, intdiv((int) $row->every_seconds, 60)),
             ]),
             'nwc:'.$row->wire_id.':down:'.$since->timestamp);
@@ -298,10 +298,11 @@ class NodeWatches
             return;
         }
         $since = $row->down_since !== null ? Carbon::parse($row->down_since) : $now;
-        $for = CarbonInterval::seconds(max(0, $now->getTimestamp() - $since->getTimestamp()))->cascade()->forHumans(['parts' => 2]);
+        // Lane reader-language: the words and the length of time are in the language of the person who is told.
+        $for = fn () => CarbonInterval::seconds(max(0, $now->getTimestamp() - $since->getTimestamp()))->cascade()->locale(str_replace('-', '_', app()->getLocale()))->forHumans(['parts' => 2]);
         app(Notifier::class)->toPerson((string) $row->notify_user_id, 'node_watch', 2,
-            __('Your box :name answers again', ['name' => $this->peerLabel($row)]),
-            __('It was down for :time.', ['time' => $for]),
+            fn () => __('Your box :name answers again', ['name' => $this->peerLabel($row)]),
+            fn () => __('It was down for :time.', ['time' => $for()]),
             'nwc:'.$row->wire_id.':back:'.$now->timestamp);
     }
 

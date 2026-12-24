@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Personal\Api;
 
+use App\Support\ReaderLanguage;
 use App\Http\Controllers\Controller;
 use App\Services\Integrations\Integrations;
 use Carbon\CarbonImmutable;
@@ -221,7 +222,10 @@ class ReceptionistApiController extends Controller
 
     private function say(Request $r, CarbonImmutable $t): string
     {
-        return $t->setTimezone($r->user()->timezone ?: 'UTC')->format('l F j \a\t g:i A');
+        // Lane reader-language: whole sentence, with the day and month names of the language in use.
+        $t = $t->setTimezone($r->user()->timezone ?: 'UTC');
+
+        return __(':day at :time', ['day' => ReaderLanguage::date($t, 'l F j'), 'time' => ReaderLanguage::date($t, 'g:i A')]);
     }
 
     private function text(string $uid, string $to, string $body): bool

@@ -266,9 +266,7 @@ class WatchWords
     /** A number as a watch says it: no trailing zeros. */
     public static function sayNumber(float $value): string
     {
-        $s = number_format($value, abs($value) >= 100 ? 0 : 2, '.', '');
-
-        return str_contains($s, '.') ? rtrim(rtrim($s, '0'), '.') : $s;
+        return \App\Support\ReaderLanguage::number($value, abs($value) >= 100 ? 0 : 2, false, true);
     }
 
     /** A value with its unit, for example "80 ms" or "90 percent". */

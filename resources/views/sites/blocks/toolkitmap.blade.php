@@ -9,7 +9,7 @@
     <p class="site-form-note">{{ __('No place has :count requests or more yet.', ['count' => $b['min']]) }}</p>
 @else
     @if ($b['total'] > 0)
-        <p>{{ __('Toolkits asked for: :count.', ['count' => number_format($b['total'])]) }}</p>
+        <p>{{ __('Toolkits asked for: :count.', ['count' => \App\Support\ReaderLanguage::number($b['total'])]) }}</p>
     @endif
     @if ($b['dots'] !== [])
         <svg class="site-toolkit-map" viewBox="0 0 720 360" role="img" aria-label="{{ __('A world sheet with one dot for each place. The table below gives the same counts.') }}">
@@ -26,7 +26,7 @@
         <thead><tr><th scope="col">{{ __('Place') }}</th><th scope="col">{{ __('Requests') }}</th><th scope="col"><span class="site-toolkit-hide">{{ __('Share') }}</span></th></tr></thead>
         <tbody>
             @foreach ($b['places'] as $p)
-                <tr><th scope="row">{{ $p['name'] }}</th><td>{{ number_format($p['count']) }}</td><td><meter min="0" max="{{ $b['max'] }}" value="{{ $p['count'] }}">{{ $p['count'] }}</meter></td></tr>
+                <tr><th scope="row">{{ $p['name'] }}</th><td>{{ \App\Support\ReaderLanguage::number($p['count']) }}</td><td><meter min="0" max="{{ $b['max'] }}" value="{{ $p['count'] }}">{{ $p['count'] }}</meter></td></tr>
             @endforeach
         </tbody>
     </table>

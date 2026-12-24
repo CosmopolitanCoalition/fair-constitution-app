@@ -57,7 +57,7 @@ class NoticeBridge
         $uid = (string) $t->user_id;
         $priority = app(NotifierJoinSettings::class)->alarmsInQuiet($uid) ? 1 : 2;
         $name = trim((string) ($t->name ?? ''));
-        $title = ($t->kind ?? 'timer') === 'alarm' ? __('Alarm') : __('Timer done');
+        $title = fn () => ($t->kind ?? 'timer') === 'alarm' ? __('Alarm') : __('Timer done');
         $options = ['channels' => $s['push'] ? ['screen', 'push'] : ['screen'], 'own' => ['screen']];
         // The moment is part of the event and of the key. A timer that got more time starts its ring numbers again at 1.
         $moment = now()->getTimestamp();
@@ -77,7 +77,7 @@ class NoticeBridge
             return false;
         }
 
-        return $this->notifier->toPerson($uid, 'messages', 2, __('New message'), '', 'dm:'.$conversationId.':'.$messageId, [
+        return $this->notifier->toPerson($uid, 'messages', 2, fn () => __('New message'), '', 'dm:'.$conversationId.':'.$messageId, [
             'channels' => ['push'],
             'push' => ['category' => 'messages', 'event' => 'dm:'.$messageId,
                 'context' => ['path' => '/messages?open='.$conversationId, 'dm_conversation_id' => $conversationId, 'dm_message_id' => $messageId]],
@@ -96,7 +96,7 @@ class NoticeBridge
             return true;
         }
 
-        return $this->notifier->toPerson($uid, 'calls', 1, __('Incoming call'), '', $key, [
+        return $this->notifier->toPerson($uid, 'calls', 1, fn () => __('Incoming call'), '', $key, [
             'channels' => ['push'],
             'push' => ['category' => 'calls', 'event' => 'call:'.$spaceId.':'.$minute, 'context' => ['space_id' => $spaceId], 'expires_seconds' => 120],
         ]) !== null;
@@ -113,7 +113,7 @@ class NoticeBridge
             return true;
         }
 
-        return $this->notifier->toPerson($uid, 'calls', 1, __('Incoming call'), '', $key, [
+        return $this->notifier->toPerson($uid, 'calls', 1, fn () => __('Incoming call'), '', $key, [
             'channels' => ['push'],
             'push' => ['category' => 'calls', 'event' => $key, 'expires_seconds' => 120,
                 'context' => ['path' => '/messages?open='.$conversationId, 'dm_conversation_id' => $conversationId, 'dm_message_id' => $messageId]],
@@ -132,7 +132,7 @@ class NoticeBridge
             return true;
         }
 
-        return $this->notifier->toPerson($uid, 'tasks', 2, __('Reminder'), Str::limit((string) ($task->title ?? ''), 120), $key, [
+        return $this->notifier->toPerson($uid, 'tasks', 2, fn () => __('Reminder'), Str::limit((string) ($task->title ?? ''), 120), $key, [
             'channels' => ['push'], 'open' => \App\Services\Notifications\AppNotificationService::taskPath((string) $task->id), // W-0919
             'push' => ['category' => 'reminders', 'event' => 'task:'.$task->id.':'.$task->remind_at, 'context' => ['task_id' => (string) $task->id], 'expires_seconds' => 3600],
         ]) !== null;
@@ -155,7 +155,7 @@ class NoticeBridge
             return true;
         }
 
-        return $this->notifier->toPerson($uid, 'clocks', 2, __('Civic deadline'), '', $key, [
+        return $this->notifier->toPerson($uid, 'clocks', 2, fn () => __('Civic deadline'), '', $key, [
             'channels' => ['push'], 'open' => \App\Services\Notifications\AppNotificationService::clockPath($timer), // W-0919
             'push' => ['category' => 'clocks', 'event' => 'clock:'.$timer->id.':'.$at, 'context' => ['timer_id' => (string) $timer->id, 'fires_at' => $at],
                 'expires_seconds' => max(60, now()->diffInSeconds($timer->fires_at, false))],
@@ -173,7 +173,7 @@ class NoticeBridge
             return true;
         }
 
-        return $this->notifier->toPerson($inviterId, 'invitations', 3, __('Someone accepted your invitation.'), '', $key) !== null;
+        return $this->notifier->toPerson($inviterId, 'invitations', 3, fn () => __('Someone accepted your invitation.'), '', $key) !== null;
     }
 
     /**
@@ -190,8 +190,8 @@ class NoticeBridge
             return true;
         }
 
-        return $this->notifier->toPerson($userId, 'invitations', 2, __('Household invitation'),
-            __('You are invited to join a household. Open the Household page to accept or refuse.'), $key, [
+        return $this->notifier->toPerson($userId, 'invitations', 2, fn () => __('Household invitation'),
+            fn () => __('You are invited to join a household. Open the Household page to accept or refuse.'), $key, [
                 'channels' => ['screen', 'push'],
                 'push' => ['category' => 'invitations', 'event' => $event, 'context' => ['household_id' => $householdId], 'expires_seconds' => 7 * 86400],
             ]) !== null;
@@ -210,7 +210,7 @@ class NoticeBridge
         if ($this->seen($uid, $key)) {
             return true;
         }
-        $title = $category === 'invitations' ? __('You have a room invitation.') : __('You have a new private message.');
+        $title = fn () => $category === 'invitations' ? __('You have a room invitation.') : __('You have a new private message.');
 
         return $this->notifier->toPerson($uid, 'matrix', 2, $title, '', $key, [
             'channels' => ['push'],
@@ -239,7 +239,7 @@ class NoticeBridge
                 continue;
             }
             $said = trim((string) $row->said);
-            if ($this->notifier->toPerson((string) $row->user_id, 'routines', 3, mb_substr(__('Your routine :name ran', ['name' => (string) $row->name]), 0, 160),
+            if ($this->notifier->toPerson((string) $row->user_id, 'routines', 3, fn () => mb_substr(__('Your routine :name ran', ['name' => (string) $row->name]), 0, 160),
                 $said, 'routine:'.$row->id) !== null) {
                 $sent++;
             }

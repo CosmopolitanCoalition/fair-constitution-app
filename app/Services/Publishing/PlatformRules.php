@@ -274,10 +274,10 @@ class PlatformRules
     {
         $mb = $bytes / 1048576;
         if ($mb >= 1024) {
-            return rtrim(rtrim(number_format($mb / 1024, 1, '.', ''), '0'), '.').' GB';
+            return \App\Support\ReaderLanguage::number($mb / 1024, 1, false, true).' GB';
         }
 
-        return rtrim(rtrim(number_format($mb, 1, '.', ''), '0'), '.').' MB';
+        return \App\Support\ReaderLanguage::number($mb, 1, false, true).' MB';
     }
 
     /** A length in plain words: hours, minutes and seconds. */
