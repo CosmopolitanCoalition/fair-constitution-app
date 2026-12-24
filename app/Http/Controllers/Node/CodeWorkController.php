@@ -201,14 +201,14 @@ class CodeWorkController extends Controller
         $ready = $this->work->ready();
         $on = $ready && $this->work->enabled();
         // The box is asked only while the lab is on. A switched-off lab starts no program.
-        $box = $on ? $this->box->status() : ['ok' => false, 'agent' => false, 'agent_program' => null, 'php' => false, 'contained' => false, 'base' => null, 'error' => null];
+        $box = $on ? $this->box->status() : ['ok' => false, 'agent' => false, 'agent_program' => null, 'php' => false, 'contained' => false, 'runs' => false, 'base' => null, 'error' => null];
         $sent = $ready ? $this->offers->sent() : [];
 
         return [
             'ready' => $ready,
             'enabled' => $on,
             'two_factor_on' => (bool) rescue(fn () => $this->twoFactor->enabled((string) $r->user()->id), false, false),
-            'box' => ['reached' => $box['ok'], 'agent' => $box['agent'], 'program' => $box['agent'] ? $box['agent_program'] : null, 'contained' => $box['contained'],
+            'box' => ['reached' => $box['ok'], 'agent' => $box['agent'], 'program' => $box['agent'] ? $box['agent_program'] : null, 'contained' => $box['contained'], 'runs' => $box['runs'],
                 'base' => $box['base'], 'error' => $box['error']],
             'settings' => $this->work->settings(),
             'agents' => $ready ? $this->work->agents((string) $r->user()->id) : [],

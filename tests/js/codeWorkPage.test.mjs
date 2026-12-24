@@ -48,7 +48,24 @@ test('the owner reads the change before the approve button works, and the hash s
     assert.match(page, /const approve = c => call\(`\/\$\{c\.id\}\/approve`, \{ hash: c\.hash, code: code\.value \|\| null \}/);
     // An offer of a linked box has no approve button before it was taken and checked here.
     assert.match(page, /canApprove = c => c\.status === 'ready' && c\.hash/);
-    assert.match(page, /v-if="c\.status === 'offered'"[^>]*>\s*<Btn variant="primary" :disabled="busy" @click="take\(c\)"/);
+    assert.match(page, /v-if="linkedOpen\(c\)"[^>]*>\s*<Btn v-if="c\.status !== 'refused'" variant="primary" :disabled="busy" @click="take\(c\)"/);
+});
+
+test('the owner can end every open request, and no state leaves a request with no button', () => {
+    const list = (name) => [...page.match(new RegExp(`const ${name} = c => [^\\[]*\\[([^\\]]+)\\]`))[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    assert.deepEqual(list('stoppable'), ['waiting', 'working', 'checking', 'queued']);
+    // A linked change that met a held part or did not fit holds parts of the code: its owner takes it again or declines it.
+    assert.deepEqual(list('linkedOpen'), ['offered', 'conflict', 'failed', 'refused', 'join_failed']);
+    const server = read('app/Services/Admin/Code/CodeWork.php');
+    const closes = server.match(/const CLOSE_FROM = \[([^\]]+)\]/)[1];
+    for (const s of [...list('stoppable'), ...list('linkedOpen'), 'ready']) assert.ok(closes.includes(`'${s}'`), s);
+});
+
+test('the page takes no request on a box that cannot close the agent in, and the seconds are not read out each time', () => {
+    assert.match(page, /<form v-if="state\.box\.runs" class="cdw-form" @submit\.prevent="ask">/);
+    const status = page.match(/<span role="status">.*?<\/span>/)[0];
+    assert.ok(!status.includes('cdw_quiet'));
+    assert.ok(!/aria-live/.test(page));
 });
 
 test('text of agents, checks and other boxes is shown as plain text, and request lines of an agent are not shown', () => {

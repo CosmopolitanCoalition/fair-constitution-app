@@ -450,7 +450,7 @@ No caller text reaches a shell, with one owner-only exception (`box_admin.py run
 | voice-assistant/statecraft_voice (audio, loop, sounds) | `wpctl status`, `ffplay <file>`, `ffmpeg -f pulse -i <source>` | Fixed files of the repository; the source name comes from `wpctl`. |
 | host-admin/box_admin.py | `swaynag ... -Z Approve "touch '<flag>'"` | swaynag runs the action through a shell. The flag path is built from the process id and the time only. |
 | host-admin/box_admin.py | `git -C <tree> ...`, `systemctl --user restart <service>`, `docker compose exec -T app php artisan <fixed step>` | Fixed lists. Service names come from a fixed map. Test file names must match `tests/...Test.php`. |
-| host-admin/box_admin.py | the php and coding-agent programs | Argument lists the owner sets at the box (`lab.json`, `agent-set`). The request goes to the agent on its input, never as an argument. |
+| host-admin/box_admin.py | the php and coding-agent programs | Argument lists the owner sets at the box (`lab.json`, `agent-set`). The request goes to the agent on its input, never as an argument. The agent of a change request (W-1111) runs only inside bubblewrap, and the tests of a change only in a throwaway container or inside bubblewrap. |
 | host-admin/box_admin.py | `bash -c <command>` (`run` verb) | The one shell. Only the owner starts it at the box. The website reaches box_admin only through `HostBoxAdmin::call`, which always adds the `lab` verb, so it cannot reach `run`. Each command is checked against a refusal list and needs a click on the box's own screen. |
 | kiosk/kiosk.sh, kiosk/mode.sh | `sed`, `curl`, `swaymsg exec <script path>` | The display name comes from the Sway configuration; the script path from the script's own folder. |
 

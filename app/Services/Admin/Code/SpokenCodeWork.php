@@ -81,6 +81,7 @@ class SpokenCodeWork
                 'not-owner' => $this->say($uid, 'spoken_cdw_not_owner'),
                 'off' => $this->say($uid, 'spoken_cdw_off'),
                 'no-agent' => $this->say($uid, 'spoken_cdw_no_agent'),
+                'not-contained' => $this->say($uid, 'spoken_cdw_not_closed'),
                 'too-many' => $this->say($uid, 'spoken_cdw_too_many'),
                 default => $this->say($uid, 'spoken_cdw_not_ready'),
             };

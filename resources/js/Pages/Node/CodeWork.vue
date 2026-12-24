@@ -57,6 +57,10 @@ async function call(path, data, done) {
 const builders = computed(() => state.value.agents.filter(a => a.enabled && a.builds));
 const reviewersFor = c => state.value.agents.filter(a => a.enabled && a.reviews && a.name !== c.agent);
 const working = c => ['waiting', 'working', 'checking', 'joining', 'rolling_back'].includes(c.status);
+// The owner can stop a request at any time before it joins.
+const stoppable = c => ['waiting', 'working', 'checking', 'queued'].includes(c.status);
+// An offer of a linked box that waits, or that did not fit here: take it (again) or decline it.
+const linkedOpen = c => c.origin === 'linked' && ['offered', 'conflict', 'failed', 'refused', 'join_failed'].includes(c.status);
 const lastJoined = computed(() => state.value.changes.filter(c => c.status === 'joined').sort((a, b) => String(b.joined_at).localeCompare(String(a.joined_at)))[0] || null);
 // The owner decides on a change that is staged here. A review must stand first when the rule of the box says so.
 const canApprove = c => c.status === 'ready' && c.hash && (!state.value.settings.review_needed || c.reviewed);
@@ -146,8 +150,12 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
                 </template>
                 <template v-else>
                     <p class="muted">{{ t('c_personal.cdw_program', { program: state.box.program || '' }) }}</p>
-                    <p v-if="!state.box.contained" class="field-error">{{ t('c_personal.cdw_not_contained') }}</p>
-                    <form class="cdw-form" @submit.prevent="ask">
+                    <template v-if="!state.box.runs">
+                        <p class="field-error">{{ t('c_personal.cdw_not_contained') }}</p>
+                        <p>{{ t('c_personal.cdw_contain_install') }} <code data-no-i18n>sudo apt install bubblewrap</code></p>
+                    </template>
+                    <p v-else-if="!state.box.contained" class="field-error">{{ t('c_personal.cdw_runs_open') }}</p>
+                    <form v-if="state.box.runs" class="cdw-form" @submit.prevent="ask">
                         <Field :label="t('c_personal.cdw_request')" :hint="t('c_personal.cdw_request_hint')">
                             <template #control="{ id }"><textarea :id="id" v-model="askForm.request" class="field-input" rows="4" maxlength="4000" required></textarea></template>
                         </Field>
@@ -195,9 +203,8 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
                 <p v-if="c.queue_place" role="status">{{ t('c_personal.cdw_queue_place', { n: c.queue_place }) }}</p>
                 <p v-if="c.problem" class="field-error">{{ c.problem }}</p>
 
-                <div v-if="working(c)" role="status" aria-live="polite">
-                    <p>{{ t('c_personal.cdw_working_now') }}<span v-if="live[c.id] && live[c.id].quiet != null" class="muted"> {{ t('c_personal.cdw_quiet', { n: live[c.id].quiet }) }}</span></p>
-                </div>
+                <!-- The seconds change every few seconds. They stand outside the status, so that a screen reader does not say them each time. -->
+                <p v-if="working(c)"><span role="status">{{ statusWord(c.status) }}</span><span v-if="live[c.id] && live[c.id].quiet != null" class="muted"> {{ t('c_personal.cdw_quiet', { n: live[c.id].quiet }) }}</span></p>
                 <pre v-if="live[c.id] && live[c.id].text && working(c)" tabindex="0" role="region" :aria-label="t('c_personal.cdw_live_label', { ref: c.ref })" class="cdw-pre">{{ live[c.id].text }}</pre>
 
                 <pre v-if="c.words && !working(c)" tabindex="0" role="region" :aria-label="t('c_personal.cdw_words_label', { ref: c.ref })" class="cdw-pre">{{ c.words }}</pre>
@@ -229,8 +236,11 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
                 <pre v-if="c.result" tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="cdw-pre">{{ c.result }}</pre>
 
                 <template v-if="state.enabled">
-                    <div v-if="c.status === 'offered'" class="cluster">
-                        <Btn variant="primary" :disabled="busy" @click="take(c)">{{ t('c_personal.cdw_take') }}</Btn>
+                    <div v-if="stoppable(c)" class="cluster">
+                        <Btn variant="secondary" :disabled="busy" @click="reject(c)">{{ c.status === 'queued' ? t('c_personal.cdw_cancel_queued') : t('c_personal.cdw_stop') }}</Btn>
+                    </div>
+                    <div v-if="linkedOpen(c)" class="cluster">
+                        <Btn v-if="c.status !== 'refused'" variant="primary" :disabled="busy" @click="take(c)">{{ t('c_personal.cdw_take') }}</Btn>
                         <Btn variant="secondary" :disabled="busy" @click="reject(c)">{{ t('c_personal.cdw_decline') }}</Btn>
                     </div>
                     <p v-if="c.status === 'offered'" class="muted">{{ t('c_personal.cdw_take_hint') }}</p>

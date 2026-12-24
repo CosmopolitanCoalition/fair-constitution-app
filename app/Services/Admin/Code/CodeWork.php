@@ -6,6 +6,7 @@ use App\Jobs\Admin\CodeWorkJob;
 use App\Services\Admin\Lab\ChangeLab;
 use App\Services\Admin\Lab\ChangeLabGuard;
 use App\Services\AuditService;
+use App\Services\Notifier\Notifier;
 use App\Support\StoredText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,10 @@ class CodeWork
     public const OPEN = ['waiting', 'working', 'checking', 'ready', 'conflict', 'queued', 'joining'];
 
     /** The states an agent run can start from: a new request, or more work on a change that is not on its way in. */
-    private const MORE_FROM = ['ready', 'conflict', 'failed', 'refused'];
+    private const MORE_FROM = ['ready', 'conflict', 'failed', 'refused', 'join_failed'];
+
+    /** The states the owner can end at any time. A change that joins or rolls back runs to its end first. */
+    private const CLOSE_FROM = ['waiting', 'working', 'checking', 'ready', 'conflict', 'queued', 'refused', 'failed', 'offered', 'join_failed'];
 
     /** The name of the agent of a change that a linked box offered. No agent of this node can have it. */
     public const LINKED_AGENT = 'linked-box';
@@ -168,23 +172,34 @@ class CodeWork
         if (! $this->lab->enabled()) {
             return 'off';
         }
-        if (! $this->box->status()['agent']) {
+        $box = $this->box->status();
+        if (! $box['agent']) {
             return 'no-agent';
+        }
+        if (! $box['runs']) {
+            return 'not-contained';
         }
 
         return null;
     }
 
-    /** The words for a refusal code. */
+    /** The words for a refusal code, in the language of the reader. */
     public static function refusalWords(string $why): string
     {
+        return StoredText::read(self::refusalStored($why));
+    }
+
+    /** The same words in the stored form, for a row that a person reads later. */
+    private static function refusalStored(string $why): string
+    {
         return match ($why) {
-            'not-owner' => __('Only an owner of this box can ask for a change of its code.'),
-            'off' => __('The change lab is switched off on this box. The owner switches it on on the change lab page.'),
-            'no-agent' => __('No coding agent program is installed on the box. The code changes page says how to set one.'),
-            'no-such-agent' => __('That agent is not on this box, or it is switched off.'),
-            'too-many' => __('Too many change requests are open. Close one first.'),
-            default => __('This box cannot keep code changes yet. Run the database update first.'),
+            'not-owner' => StoredText::of('Only an owner of this box can ask for a change of its code.'),
+            'off' => StoredText::of('The change lab is switched off on this box. The owner switches it on on the change lab page.'),
+            'no-agent' => StoredText::of('No coding agent program is installed on the box. The code changes page says how to set one.'),
+            'not-contained' => StoredText::of('This box cannot close the agent in, so it runs none. Install the bubblewrap program on the box first.'),
+            'no-such-agent' => StoredText::of('That agent is not on this box, or it is switched off.'),
+            'too-many' => StoredText::of('Too many change requests are open. Close one first.'),
+            default => StoredText::of('This box cannot keep code changes yet. Run the database update first.'),
         };
     }
 
@@ -259,24 +274,32 @@ class CodeWork
         // A change that never had a working copy gets one now.
         $fresh = $fresh || $c->base_commit === null;
         if (($why = $this->refusal($uid)) !== null) {
-            $this->close($id, 'failed', self::refusalWords($why), 'agent');
+            $this->close($id, 'failed', self::refusalStored($why), 'agent');
 
             return;
         }
-        if ($fresh) {
-            $open = $this->box->open($id, (string) $c->branch);
+        if ($fresh || $c->queue_no !== null) {
+            // A change that did not join starts again from the code that runs now, with its own lines put in when they still fit.
+            $open = ! $fresh && (string) $c->diff !== '' ? $this->box->open($id, (string) $c->branch, (string) $c->diff) : ['ok' => false];
             if (! $open['ok']) {
-                $this->close($id, 'failed', __('The working copy could not be opened.').' '.$open['error'], 'agent');
+                $open = $this->box->open($id, (string) $c->branch);
+                $fresh = true;
+            }
+            if (! $open['ok']) {
+                $this->close($id, 'failed', StoredText::of('The working copy could not be opened.').' '.$open['error'], 'agent');
 
                 return;
             }
-            DB::table('code_changes')->where('id', $id)->update(['base_commit' => $open['base']]);
+            DB::table('code_changes')->where('id', $id)->update(['base_commit' => $open['base'], 'queue_no' => null]);
         }
         $seconds = max(10, min(1800, (int) config('change_lab.agent_seconds', 600)));
         $kb = max(4, min(512, (int) config('change_lab.agent_kb', 256)));
         $r = $this->box->agent($id, AgentWords::build((string) $c->ref, (string) $c->agent_name, (string) $c->request, $this->heldByOthers($id), $this->notesFor($id), ! $fresh), $seconds, $kb * 1024);
+        if ($this->find($id)?->status !== 'working') {
+            return; // the owner stopped it while it ran
+        }
         if (! $r['ok']) {
-            $this->close($id, 'failed', __('The coding agent did not run.').' '.$r['error'], 'agent');
+            $this->close($id, 'failed', StoredText::of('The coding agent did not run.').' '.$r['error'], 'agent');
 
             return;
         }
@@ -288,12 +311,12 @@ class CodeWork
                 $this->note($id, 'message', 'agent', (string) $c->agent_name, $m['text'], to: $to === null ? null : (string) $to);
             }
         }
-        $words = $read['words'] !== '' ? $read['words'] : __('The coding agent gave no words.');
-        DB::table('code_changes')->where('id', $id)->update(['words' => $words, 'summary' => mb_substr((string) strtok($words, "\n"), 0, 300),
+        $words = $read['words'];
+        DB::table('code_changes')->where('id', $id)->update(['words' => $words, 'summary' => mb_substr((string) strtok($words, "\n"), 0, 300) ?: null,
             'tests' => json_encode($read['tests']), 'contained' => $r['contained'], 'updated_at' => now()]);
         if ($r['timed_out'] || ($r['exit'] ?? 0) !== 0) {
-            $this->close($id, 'failed', $r['timed_out'] ? __('The coding agent was stopped at the time limit of :seconds seconds. Nothing was staged.', ['seconds' => $seconds])
-                : __('The coding agent stopped with an error. Nothing was staged.'), 'agent');
+            $this->close($id, 'failed', $r['timed_out'] ? StoredText::of('The coding agent was stopped at the time limit of :seconds seconds. Nothing was staged.', ['seconds' => $seconds])
+                : StoredText::of('The coding agent stopped with an error. Nothing was staged.'), 'agent');
 
             return;
         }
@@ -315,18 +338,18 @@ class CodeWork
         }
         $d = $this->box->diff($id);
         if (! $d['ok']) {
-            $this->close($id, 'failed', $d['error'] ?: __('The working copy could not be read.'), 'stage');
+            $this->close($id, 'failed', $d['error'] ?: StoredText::of('The working copy could not be read.'), 'stage');
 
             return;
         }
         $diff = $d['diff'];
         if (trim($diff) === '') {
-            $this->close($id, 'failed', __('The working copy holds no change.'), 'stage');
+            $this->close($id, 'failed', StoredText::of('The working copy holds no change.'), 'stage');
 
             return;
         }
         if (strlen($diff) > max(1, (int) config('change_lab.diff_kb', 512)) * 1024 || ! mb_check_encoding($diff, 'UTF-8')) {
-            $this->close($id, 'failed', __('The change is too large or is not plain text. It was not staged.'), 'stage');
+            $this->close($id, 'failed', StoredText::of('The change is too large or is not plain text. It was not staged.'), 'stage');
 
             return;
         }
@@ -334,11 +357,13 @@ class CodeWork
         $files = ChangeLabGuard::files($diff) ?? [];
         DB::table('code_changes')->where('id', $id)->update(['diff' => $diff, 'diff_hash' => $hash, 'files' => json_encode($files), 'updated_at' => now()]);
         if (($bad = ChangeLabGuard::refused($diff)) !== []) {
-            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad', ['bad' => implode(', ', array_slice($bad, 0, 20))]), 'stage');
+            $this->close($id, 'refused', StoredText::of('This change touches files the lab may never change: :bad', ['bad' => implode(', ', array_slice($bad, 0, 20))]), 'stage');
 
             return;
         }
-        if (($taken = $this->conflicts($id, $files)) !== []) {
+        // The files are held in the same step that finds them free. The checks can take long, and another change
+        // request that touches one of these files meanwhile is held back.
+        if (($taken = $this->hold($id, $files)) !== []) {
             // The change stays open. The owner asks the agent for more work, or cancels one of the two.
             $list = implode(', ', array_map(fn ($t) => $t['file'].' ('.$t['ref'].')', array_slice($taken, 0, 12)));
             DB::table('code_changes')->where('id', $id)->update(['status' => 'conflict', 'finished_at' => now(), 'updated_at' => now(),
@@ -350,7 +375,7 @@ class CodeWork
         $tests = json_decode((string) $c->tests, true) ?: [];
         $chk = $this->box->check($id, is_array($tests) ? $tests : []);
         if ($chk['hash'] !== null && $chk['hash'] !== $hash) {
-            $this->close($id, 'failed', __('The working copy changed while it was checked. Ask the agent again.'), 'stage');
+            $this->close($id, 'failed', StoredText::of('The working copy changed while it was checked. Ask the agent again.'), 'stage');
 
             return;
         }
@@ -358,11 +383,12 @@ class CodeWork
         if (! $chk['ok'] && $checks === [] && $chk['error'] !== null) {
             $checks = [['name' => 'checks', 'ok' => false, 'output' => (string) $chk['error']]];
         }
-        // From now on the files of this change are held: a later change that touches one is held back.
-        $this->claim($id, $files, 'diff');
-        DB::table('code_changes')->where('id', $id)->where('status', 'checking')->update(['status' => 'ready', 'checks' => json_encode($checks),
-            'problem' => null, 'finished_at' => now(), 'updated_at' => now()]);
+        if (DB::table('code_changes')->where('id', $id)->where('status', 'checking')->update(['status' => 'ready', 'checks' => json_encode($checks),
+            'problem' => null, 'finished_at' => now(), 'updated_at' => now()]) !== 1) {
+            return; // the owner stopped it while it was checked
+        }
         $this->note($id, 'step', 'node', 'node', StoredText::of('staged: hash :hash, files: :count, checks passed: :ok', ['hash' => $hash, 'count' => count($files), 'ok' => (int) $chk['ok']]), ok: $chk['ok'], step: 'stage');
+        $this->tellOwner($id);
     }
 
     // ── Reviews ──────────────────────────────────────────────────────────────────────────────
@@ -488,24 +514,69 @@ class CodeWork
         return [200, __('Approved. The change joins the code of this box when its turn comes.')];
     }
 
-    /** The owner refuses a change, or cancels a request. Its parts of the code are free again. */
+    /** The owner refuses a change, cancels a request, or stops the agent that works on it. Its parts of the code are free again. */
     public function reject(string $userId, string $id): bool
     {
         $c = $this->find($id);
-        if (! $c || ! in_array($c->status, ['waiting', 'ready', 'conflict', 'refused', 'failed', 'offered', 'join_failed'], true)) {
+        if (! $c || ! in_array($c->status, self::CLOSE_FROM, true)) {
             return false;
         }
-        $to = $c->origin === 'linked' ? 'declined' : ($c->status === 'waiting' ? 'cancelled' : 'rejected');
-        if (DB::table('code_changes')->where('id', $id)->where('status', $c->status)->update(['status' => $to, 'updated_at' => now()]) !== 1) {
+        $to = $c->origin === 'linked' ? 'declined' : (in_array($c->status, ['waiting', 'working', 'checking', 'queued'], true) ? 'cancelled' : 'rejected');
+        if (DB::table('code_changes')->where('id', $id)->where('status', $c->status)->update(['status' => $to, 'finished_at' => now(), 'updated_at' => now()]) !== 1) {
             return false;
         }
         $this->release($id);
         $this->note($id, 'step', 'person', $userId, StoredText::of($to), step: 'reject');
+        if ($c->status === 'working' || $c->status === 'checking') {
+            $this->box->stop($id); // the row is closed first, so a run that ends now changes nothing
+        }
+        if ($c->status !== 'offered') {
+            CodeWorkJob::dispatch('close', $id); // the working copy and its branch go away
+        }
         if ($c->origin === 'linked') {
             rescue(fn () => app(CodeOffers::class)->answer($id, 'declined'), null, false);
         }
 
         return true;
+    }
+
+    /** Removes the working copy of a change request that is closed. A queued job calls this. */
+    public function closeCopy(string $id): void
+    {
+        if (in_array($this->find($id)?->status, ['cancelled', 'rejected', 'declined'], true)) {
+            $this->box->close($id);
+        }
+    }
+
+    /**
+     * A step that was cut off (the worker or the box restarted) leaves a row that nobody works on. It is
+     * closed after the longest time the step can take, so that it holds up neither the queue nor the
+     * change lab. Then the queue goes on. The scheduler calls this. Returns the number of rows it closed.
+     */
+    public function sweep(): int
+    {
+        if (! $this->ready()) {
+            return 0;
+        }
+        $agent = 2 * max(10, min(1800, (int) config('change_lab.agent_seconds', 600)));
+        $deploy = 2 * (int) config('change_lab.deploy_seconds', 3600) + (int) config('change_lab.busy_wait_seconds', 1200);
+        $n = 0;
+        foreach (['working' => $agent + 3 * (int) config('change_lab.busy_wait_seconds', 1200), 'checking' => $deploy, 'joining' => $deploy, 'rolling_back' => $deploy] as $status => $seconds) {
+            foreach (DB::table('code_changes')->where('status', $status)->where('updated_at', '<', now()->subSeconds($seconds))->limit(20)->pluck('id') as $id) {
+                $why = StoredText::of('This step was cut off, so it was closed.').($status === 'joining' || $status === 'rolling_back' ? ' '.StoredText::of('Check the live code before you try again.') : '');
+                if ($status === 'rolling_back') {
+                    DB::table('code_changes')->where('id', $id)->where('status', $status)->update(['status' => 'joined', 'result' => $why, 'updated_at' => now()]);
+                } else {
+                    $this->close((string) $id, $status === 'joining' ? 'join_failed' : 'failed', $why, 'sweep', $status);
+                }
+                $n++;
+            }
+        }
+        if (DB::table('code_changes')->where('status', 'queued')->exists()) {
+            CodeWorkJob::dispatch('join', '');
+        }
+
+        return $n;
     }
 
     /**
@@ -523,30 +594,44 @@ class CodeWork
             if (! $next || DB::table('code_changes')->where('id', $next->id)->where('status', 'queued')->update(['status' => 'joining', 'updated_at' => now()]) !== 1) {
                 return;
             }
-            $this->joinNow((string) $next->id);
+            if (! $this->joinNow((string) $next->id)) {
+                return; // the box is busy: the change keeps its place, and the scheduler starts the queue again
+            }
         }
     }
 
-    private function joinNow(string $id): void
+    /** Joins one change. False when the box was busy and the change went back to its place in the queue. */
+    private function joinNow(string $id): bool
     {
         $c = $this->find($id);
         $diff = (string) $c->diff;
         // The approval is of a person who is an owner or operator at this moment too.
         if (! $this->isOperator((string) $c->approved_by)) {
-            $this->close($id, 'join_failed', __('The person who approved this change is no longer an owner of this box. Nothing was applied.'), 'join');
+            $this->close($id, 'join_failed', StoredText::of('The person who approved this change is no longer an owner of this box. Nothing was applied.'), 'join');
 
-            return;
+            return true;
         }
         if (! hash_equals(hash('sha256', $diff), (string) $c->diff_hash) || ChangeLabGuard::refused($diff) !== []) {
-            $this->close($id, 'refused', __('The stored change does not match its hash, or touches files the lab may never change. Nothing was applied.'), 'join');
+            $this->close($id, 'refused', StoredText::of('The stored change does not match its hash, or touches files the lab may never change. Nothing was applied.'), 'join');
 
-            return;
+            return true;
+        }
+        // The live code changed after this request was made: the change is put on the code as it is now and checked again.
+        if (DB::table('code_changes')->where('id', '!=', $id)->where(fn ($q) => $q->where('joined_at', '>=', $c->created_at)->orWhere('rolled_back_at', '>=', $c->created_at))->exists() && ($why = $this->checkAgain($c)) !== null) {
+            $this->close($id, 'join_failed', $why, 'join');
+
+            return true;
         }
         $r = $this->box->join($id, $diff, (string) $c->diff_hash);
-        if (! $r['ok']) {
-            $this->close($id, 'join_failed', ($r['error'] ?: __('The deploy step failed.')).($r['output'] !== '' ? "\n".$r['output'] : ''), 'join');
+        if (! $r['ok'] && ($r['busy'] ?? false)) {
+            DB::table('code_changes')->where('id', $id)->where('status', 'joining')->update(['status' => 'queued', 'updated_at' => now()]);
 
-            return;
+            return false;
+        }
+        if (! $r['ok']) {
+            $this->close($id, 'join_failed', ($r['error'] ?: StoredText::of('The deploy step failed.')).($r['output'] !== '' ? "\n".$r['output'] : ''), 'join');
+
+            return true;
         }
         $rollback = $r['rollback'] !== [] ? implode(' ', $r['rollback']) : 'box_admin.py lab tree-rollback '.$id;
         DB::table('code_changes')->where('id', $id)->update(['status' => 'joined', 'joined_at' => now(), 'base_commit' => $r['base'] ?? $c->base_commit,
@@ -558,6 +643,31 @@ class CodeWork
         if ($c->origin === 'linked') {
             rescue(fn () => app(CodeOffers::class)->answer($id, 'applied'), null, false);
         }
+
+        return true;
+    }
+
+    /**
+     * Puts an approved change on the code that runs now and runs its checks again. Null when it is the same
+     * change and no check that passed before fails now, else the reason why it does not join.
+     */
+    private function checkAgain(object $c): ?string
+    {
+        $id = (string) $c->id;
+        $open = $this->box->open($id, (string) $c->branch, (string) $c->diff);
+        $now = $open['ok'] ? $this->box->diff($id) : ['ok' => false, 'hash' => null];
+        if (! $open['ok'] || ! $now['ok'] || $now['hash'] !== (string) $c->diff_hash) {
+            return StoredText::of('Another change joined before this one, and this change does not fit the code any more. Nothing was applied. Ask the agent for more work.');
+        }
+        $passed = array_column(array_filter(json_decode((string) $c->checks, true) ?: [], fn ($k) => ($k['ok'] ?? null) === true), 'name');
+        $checks = $this->box->check($id, json_decode((string) $c->tests, true) ?: [])['checks'];
+        $bad = array_filter($checks, fn ($k) => $k['ok'] === false && in_array($k['name'], $passed, true));
+        if ($bad === []) {
+            return null;
+        }
+        DB::table('code_changes')->where('id', $id)->update(['checks' => json_encode($checks)]);
+
+        return StoredText::of('Another change joined before this one, and now these checks fail: :list. Nothing was applied. Ask the agent for more work.', ['list' => implode(', ', array_column($bad, 'name'))]);
     }
 
     /** Files the rollback of the change that joined last. Returns its id, or null when there is none or the live code is busy. */
@@ -734,6 +844,28 @@ class CodeWork
     }
 
     /**
+     * Holds the files of a staged change, or gives back the ones another open change request holds. One
+     * at a time: the row of the settings is locked while the parts are compared and written.
+     *
+     * @param  list<string>  $files
+     * @return list<array{file: string, ref: string}>
+     */
+    private function hold(string $id, array $files): array
+    {
+        DB::table('code_work_settings')->insertOrIgnore(['id' => 'node', 'review_needed' => false, 'take_offers' => false, 'created_at' => now(), 'updated_at' => now()]);
+
+        return DB::transaction(function () use ($id, $files): array {
+            DB::table('code_work_settings')->where('id', 'node')->lockForUpdate()->first();
+            $taken = $this->conflicts($id, $files);
+            if ($taken === []) {
+                $this->claim($id, $files, 'diff');
+            }
+
+            return $taken;
+        });
+    }
+
+    /**
      * Holds parts of the code for this change request. A part that a change request before it already
      * holds, or that lies in or around such a part, is not held a second time: the first one keeps it.
      * The files of a staged diff are always held, because the diff was checked against the others first.
@@ -794,9 +926,13 @@ class CodeWork
     }
 
     /** Closes a change request in a final state with the words for the page. Its parts of the code are free again. */
-    public function close(string $id, string $status, string $why, string $step): void
+    public function close(string $id, string $status, string $why, string $step, ?string $from = null): void
     {
-        DB::table('code_changes')->where('id', $id)->update(['status' => $status, 'problem' => mb_substr($why, 0, 4000), 'finished_at' => now(), 'updated_at' => now()]);
+        // A change the owner closed meanwhile stays closed.
+        if (DB::table('code_changes')->where('id', $id)->when($from !== null, fn ($q) => $q->where('status', $from))->whereNotIn('status', ['cancelled', 'rejected', 'declined'])
+            ->update(['status' => $status, 'problem' => StoredText::fit($why, 4000), 'finished_at' => now(), 'updated_at' => now()]) !== 1) {
+            return;
+        }
         if (! in_array($status, self::OPEN, true) && ! in_array($status, self::MORE_FROM, true)) {
             $this->release($id);
         }
@@ -806,6 +942,20 @@ class CodeWork
             if ($c && $c->origin === 'linked') {
                 rescue(fn () => app(CodeOffers::class)->answer($id, 'refused'), null, false);
             }
+        }
+        if (in_array($status, ['failed', 'refused', 'join_failed'], true)) {
+            $this->tellOwner($id);
+        }
+    }
+
+    /** Tells the person who asked that a change waits for them, on their own channels. No code and no words of an agent are in the notice. */
+    private function tellOwner(string $id): void
+    {
+        $c = $this->find($id);
+        if ($c) {
+            $title = $c->status === 'ready' ? fn () => __('A code change is ready for you to read') : fn () => __('A code change did not work out');
+            rescue(fn () => app(Notifier::class)->signal('code', 'person', (string) $c->user_id, 2, $title,
+                fn () => __('Change :ref. Open the code changes page.', ['ref' => (string) $c->ref]), 'code-change:'.$id.':'.$c->status, ['open' => SpokenCodeWork::PAGE]), null, false);
         }
     }
 

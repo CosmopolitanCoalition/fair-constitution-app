@@ -119,18 +119,33 @@ class CodeWorkTest extends TestCase
 
             public bool $joinOk = true;
 
+            /** Can this box close the agent in, or did its owner allow an open run. */
+            public bool $runs = true;
+
+            /** A step of the change lab holds the live code now. */
+            public bool $busy = false;
+
+            /** @var list<string> the changes whose lines do not fit the code any more */
+            public array $noFit = [];
+
+            /** Runs while the checks run: it gets the change id and returns the result of the test check. */
+            public ?\Closure $checking = null;
+
             /** @var list<string> the changes in the live code, in the order they joined */
             public array $live = [];
 
             public function status(): array
             {
-                return ['ok' => true, 'agent' => $this->agentInstalled, 'agent_program' => $this->agentInstalled ? 'agent-tool' : null, 'php' => true, 'contained' => true,
+                return ['ok' => true, 'agent' => $this->agentInstalled, 'agent_program' => $this->agentInstalled ? 'agent-tool' : null, 'php' => true, 'contained' => $this->runs, 'runs' => $this->runs,
                     'base' => str_repeat('a', 40), 'error' => null];
             }
 
             public function open(string $changeId, string $branch, ?string $diff = null): array
             {
                 $this->calls[] = ['open', $changeId, $branch, $diff];
+                if ($diff !== null && in_array($changeId, $this->noFit, true)) {
+                    return ['ok' => false, 'base' => null, 'error' => 'The change does not fit the code of this box.'];
+                }
                 $this->trees[$changeId] = (string) $diff;
                 $this->branches[$changeId] = $branch;
 
@@ -149,7 +164,9 @@ class CodeWorkTest extends TestCase
             {
                 $this->calls[] = ['check', $changeId, $tests];
 
-                return ['ok' => true, 'checks' => [['name' => 'syntax', 'ok' => true, 'output' => 'No syntax errors detected']], 'hash' => hash('sha256', $this->trees[$changeId] ?? ''), 'error' => null];
+                $ok = $this->checking ? ($this->checking)($changeId) : true;
+
+                return ['ok' => $ok, 'checks' => [['name' => 'syntax', 'ok' => $ok, 'output' => 'No syntax errors detected']], 'hash' => hash('sha256', $this->trees[$changeId] ?? ''), 'error' => null];
             }
 
             public function agent(string $changeId, string $request, int $seconds, int $maxBytes, bool $review = false): array
@@ -171,6 +188,9 @@ class CodeWorkTest extends TestCase
             public function join(string $changeId, string $diff, string $hash): array
             {
                 $this->calls[] = ['join', $changeId, $hash];
+                if ($this->busy) {
+                    return ['ok' => false, 'busy' => true, 'base' => null, 'db_marker' => null, 'rollback' => [], 'output' => '', 'error' => 'Busy.'];
+                }
                 if (! $this->joinOk || $hash !== hash('sha256', $diff) || $hash !== hash('sha256', $this->trees[$changeId] ?? '')) {
                     return ['ok' => false, 'base' => null, 'db_marker' => null, 'rollback' => [], 'output' => '', 'error' => 'The change does not fit the live code. Nothing was changed.'];
                 }
@@ -188,6 +208,11 @@ class CodeWorkTest extends TestCase
                 array_pop($this->live);
 
                 return ['ok' => true, 'base' => str_repeat('a', 40), 'output' => 'Taken back.', 'error' => null];
+            }
+
+            public function stop(string $changeId): void
+            {
+                $this->calls[] = ['stop', $changeId];
             }
 
             public function close(string $changeId): void
@@ -510,12 +535,12 @@ class CodeWorkTest extends TestCase
         $this->assertTrue(app(ChangeLab::class)->busy());
         DB::table('code_changes')->where('id', $ids[2])->update(['status' => 'queued']);
 
-        // The second one in the queue does not fit the live code. It does not hold up the one behind it.
-        $this->box->trees[$ids[0]] = 'changed';
+        // The second one in the queue does not fit the code any more. It does not hold up the one behind it.
+        $this->box->noFit = [$ids[0]];
         app(CodeWork::class)->joinNext();
         $this->assertSame([$ids[2], $ids[1]], $this->box->live);
         $this->assertSame(['joined', 'join_failed', 'joined'], [$this->row($ids[2])->status, $this->row($ids[0])->status, $this->row($ids[1])->status]);
-        $this->assertSame([[$ids[2]], [$ids[0]], [$ids[1]]], array_map(fn ($j) => [$j[1]], $this->callsOf('join')));
+        $this->assertSame([[$ids[2]], [$ids[1]]], array_map(fn ($j) => [$j[1]], $this->callsOf('join')));
         // A joined change gives its parts back and its working copy is removed.
         $this->assertSame(0, DB::table('code_change_claims')->where('change_id', $ids[2])->whereNull('released_at')->count());
         $this->assertContains(['close', $ids[2]], $this->box->calls);
@@ -558,6 +583,130 @@ class CodeWorkTest extends TestCase
         $this->postJson('/node/code/rollback')->assertOk();
         $this->assertSame('joined', $this->row($ids[0])->status);
         $this->assertCount(1, $this->callsOf('rollback'));
+    }
+
+    public function test_a_change_is_checked_again_on_the_code_that_another_change_joined(): void
+    {
+        $this->owner();
+        $rows = [];
+        foreach (['app/Services/A/One.php', 'app/Services/B/Two.php'] as $path) {
+            $this->agentWrites($this->diffFor($path));
+            $rows[] = $this->asked('Change '.$path);
+        }
+        $this->postJson("/node/code/{$rows[0]->id}/approve", ['hash' => $rows[0]->diff_hash])->assertOk();
+        // The second one passed its checks before the first one joined. On the joined code they fail.
+        $this->box->checking = fn () => false;
+        $this->postJson("/node/code/{$rows[1]->id}/approve", ['hash' => $rows[1]->diff_hash])->assertOk();
+        $this->assertSame('join_failed', $this->row($rows[1]->id)->status);
+        $this->assertSame([$rows[0]->id], $this->box->live);
+        $this->getJson('/node/code/data')->assertJsonFragment(['problem' => 'Another change joined before this one, and now these checks fail: syntax. Nothing was applied. Ask the agent for more work.']);
+
+        // The agent works on it again, from the code that runs now with the lines of the change put in, and it joins.
+        $this->box->checking = null;
+        $this->box->agent = fn () => ['Mended', $this->diffFor('app/Services/B/Two.php', 'return 5;')];
+        $this->postJson("/node/code/{$rows[1]->id}/more", ['request' => 'Mend it.'])->assertOk();
+        $opened = array_values(array_filter($this->callsOf('open'), fn ($o) => $o[1] === $rows[1]->id));
+        $this->assertSame($rows[1]->diff, end($opened)[3]);
+        $c = $this->row($rows[1]->id);
+        $this->assertSame('ready', $c->status);
+        $this->postJson("/node/code/{$c->id}/approve", ['hash' => $c->diff_hash])->assertOk();
+        $this->assertSame([$rows[0]->id, $rows[1]->id], $this->box->live);
+    }
+
+    public function test_a_busy_box_does_not_fail_a_join_and_the_scheduler_starts_the_queue_again(): void
+    {
+        $this->owner();
+        $this->agentWrites($this->diffFor('app/Services/Feed/Example.php'));
+        $c = $this->asked();
+        $this->box->busy = true;
+        $this->postJson("/node/code/{$c->id}/approve", ['hash' => $c->diff_hash])->assertOk();
+        $this->assertSame('queued', $this->row($c->id)->status);
+        $this->box->busy = false;
+        $this->artisan('code:resend-offers')->assertSuccessful();
+        $this->assertSame('joined', $this->row($c->id)->status);
+    }
+
+    public function test_a_step_that_was_cut_off_is_closed_and_holds_up_nothing(): void
+    {
+        $owner = $this->owner();
+        $this->agentWrites($this->diffFor('app/Services/Feed/Example.php'));
+        $a = $this->asked('First');
+        // A restart of the worker in the middle of a join leaves the row in "joining".
+        DB::table('code_changes')->where('id', $a->id)->update(['status' => 'joining', 'approved_by' => $owner->id, 'updated_at' => now()->subMinutes(5)]);
+        $this->assertSame(0, app(CodeWork::class)->sweep());
+        $this->assertTrue(app(ChangeLab::class)->busy());
+        DB::table('code_changes')->where('id', $a->id)->update(['updated_at' => now()->subDay()]);
+        $this->assertSame(1, app(CodeWork::class)->sweep());
+        $this->assertSame('join_failed', $this->row($a->id)->status);
+        $this->assertFalse(app(ChangeLab::class)->busy());
+    }
+
+    public function test_the_owner_stops_an_agent_at_any_time_and_a_closed_request_leaves_no_copy(): void
+    {
+        $this->owner();
+        // The owner stops the request while the agent runs. The end of the run changes nothing.
+        $this->box->agent = function (string $id) {
+            $this->postJson("/node/code/$id/reject")->assertOk();
+
+            return ['Done', $this->diffFor('app/Services/Feed/Example.php')];
+        };
+        $c = $this->asked();
+        $this->assertSame('cancelled', $c->status);
+        $this->assertSame([['stop', $c->id]], $this->callsOf('stop'));
+        $this->assertSame([['close', $c->id]], $this->callsOf('close'));
+        $this->assertNull($c->diff);
+        // A refused change leaves no copy on the disk either.
+        $this->agentWrites($this->diffFor('app/Services/Feed/Example.php'));
+        $d = $this->asked('Another');
+        $this->postJson("/node/code/{$d->id}/reject")->assertOk();
+        $this->assertContains(['close', $d->id], $this->box->calls);
+        // Approved and still in the queue: the owner takes it out of the queue.
+        $e = $this->asked('Third');
+        $this->box->busy = true;
+        $this->postJson("/node/code/{$e->id}/approve", ['hash' => $e->diff_hash])->assertOk();
+        $this->postJson("/node/code/{$e->id}/reject")->assertOk();
+        $this->box->busy = false;
+        app(CodeWork::class)->joinNext();
+        $this->assertSame([], $this->box->live);
+    }
+
+    public function test_a_box_that_cannot_close_the_agent_in_runs_none(): void
+    {
+        $this->owner();
+        $this->box->runs = false;
+        $this->postJson('/node/code/ask', ['request' => 'x'])->assertStatus(422)->assertJsonPath('message', 'This box cannot close the agent in, so it runs none. Install the bubblewrap program on the box first.');
+        $this->assertSame(0, DB::table('code_changes')->count());
+        $this->getJson('/node/code/data')->assertJsonPath('box.runs', false);
+        $this->assertStringContainsString('cannot close the coding agent in', app(SpokenCodeWork::class)->handle((string) auth()->id(), 'change the code so that the list is longer'));
+    }
+
+    public function test_the_files_of_a_change_are_held_while_its_checks_run(): void
+    {
+        $this->owner();
+        $this->agentWrites($this->diffFor('app/Services/Feed/Example.php'));
+        $second = null;
+        // While the checks of the first change run, a second agent finishes a change of the same file.
+        $this->box->checking = function () use (&$second) {
+            $this->box->checking = null;
+            $second = app(CodeWork::class)->ask((string) auth()->id(), 'Second')['id'];
+
+            return true;
+        };
+        $first = $this->asked('First');
+        $this->assertSame(['ready', 'conflict'], [$first->status, $this->row($second)->status]);
+    }
+
+    public function test_a_step_waits_while_the_live_code_changes(): void
+    {
+        \Illuminate\Support\Sleep::fake();
+        $answers = [['ok' => false, 'busy' => true, 'error' => 'busy'], ['ok' => false, 'busy' => true, 'error' => 'busy'], ['ok' => true, 'base' => 'abc']];
+        $host = \Mockery::mock(\App\Services\Admin\Lab\HostBoxAdmin::class);
+        $host->shouldReceive('call')->times(3)->andReturnUsing(function () use (&$answers) {
+            return array_shift($answers);
+        });
+        $id = (string) Str::uuid();
+        $this->assertTrue((new HostCodeBox($host))->open($id, 'change/builder/'.substr($id, 0, 8))['ok']);
+        \Illuminate\Support\Sleep::assertSleptTimes(2);
     }
 
     // ── By voice and by the assistant ────────────────────────────────────────────────────────
@@ -666,6 +815,19 @@ class CodeWorkTest extends TestCase
         $this->assertSame([200, 'noted'], [$status, $answer['state']]);
         $this->assertSame('applied', DB::table('code_change_offers')->value('status'));
 
+        // A box that takes no offers says so. The owner can offer the change again when it does.
+        $third = $this->linkedBox('Elm box');
+        $this->wireAnswer = [403, ['state' => 'off']];
+        $this->postJson("/node/code/{$c->id}/offer", ['boxes' => [$third->server_id]])->assertOk();
+        $this->assertSame('off', DB::table('code_change_offers')->where('peer_server_id', $third->server_id)->value('status'));
+        $this->wireAnswer = [200, ['state' => 'kept']];
+        $this->postJson("/node/code/{$c->id}/offer", ['boxes' => [$third->server_id]])->assertOk()->assertJsonPath('offered', 1);
+        $this->assertSame('kept', DB::table('code_change_offers')->where('peer_server_id', $third->server_id)->value('status'));
+        // A box that has the offer does not get it a second time.
+        $before = count($this->wire);
+        $this->postJson("/node/code/{$c->id}/offer", ['boxes' => [$third->server_id]])->assertOk()->assertJsonPath('offered', 0);
+        $this->assertCount($before, $this->wire);
+
         // A box that did not answer gets the offer again by the resend.
         $second = $this->linkedBox('Ash box');
         $this->wireAnswer = [503, []];
@@ -722,6 +884,20 @@ class CodeWorkTest extends TestCase
         $this->assertSame(['answer', $offer['wire_id'], 'applied'], [$this->wire[0][1]['type'], $this->wire[0][1]['wire_id'], $this->wire[0][1]['state']]);
         $this->assertNull($this->row($c->id)->answer_owed);
 
+        // An offer that does not fit here stays with the owner: take it again, or decline it.
+        $odd = ['wire_id' => (string) Str::uuid()] + $offer;
+        $offers->receive($peer, $odd);
+        $o = DB::table('code_changes')->where('wire_id', $odd['wire_id'])->first();
+        $this->box->noFit = [$o->id];
+        $this->postJson("/node/code/{$o->id}/take")->assertOk();
+        $this->assertSame('failed', $this->row($o->id)->status);
+        $this->box->noFit = [];
+        $this->postJson("/node/code/{$o->id}/take")->assertOk();
+        $this->assertSame('ready', $this->row($o->id)->status);
+        $this->postJson("/node/code/{$o->id}/reject")->assertOk();
+        $this->assertSame('declined', $this->row($o->id)->status);
+        $this->box->calls = [];
+
         // The owner declines another offer. Nothing is opened for it.
         $second = ['wire_id' => (string) Str::uuid()] + $offer;
         $offers->receive($peer, $second);
@@ -729,7 +905,7 @@ class CodeWorkTest extends TestCase
         $this->postJson("/node/code/{$d->id}/reject")->assertOk();
         $this->assertSame('declined', $this->row($d->id)->status);
         $this->assertSame('declined', end($this->wire)[1]['state']);
-        $this->assertCount(1, $this->callsOf('open'));
+        $this->assertCount(0, $this->callsOf('open'));
     }
 
     // ── The wiring ───────────────────────────────────────────────────────────────────────────

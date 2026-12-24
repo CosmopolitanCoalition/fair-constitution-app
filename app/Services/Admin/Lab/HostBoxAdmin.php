@@ -127,7 +127,7 @@ class HostBoxAdmin implements BoxAdmin
             // The app runs in a container: the box service starts the program on the host.
             $r = $this->bridge->lab($verb, $input, $limit, self::OUTPUT_BYTES);
             if ($r['reason'] !== null) {
-                return ['ok' => false, 'error' => __(self::BRIDGE_REASONS[$r['reason']] ?? 'The box service refused the lab step.')];
+                return ['ok' => false, 'busy' => $r['reason'] === 'busy', 'error' => __(self::BRIDGE_REASONS[$r['reason']] ?? 'The box service refused the lab step.')];
             }
         } else {
             $script = base_path('host-admin/box_admin.py');

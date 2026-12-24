@@ -4,6 +4,7 @@ namespace App\Jobs\Admin;
 
 use App\Services\Admin\Code\CodeOffers;
 use App\Services\Admin\Code\CodeWork;
+use App\Support\StoredText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -38,6 +39,7 @@ class CodeWorkJob implements ShouldQueue
             'join' => $work->joinNext(),
             'rollback' => $work->rollbackNow($this->id, (string) $this->with),
             'take' => app(CodeOffers::class)->takeNow($this->id),
+            'close' => $work->closeCopy($this->id),
             default => null,
         };
     }
@@ -45,14 +47,14 @@ class CodeWorkJob implements ShouldQueue
     /** A step that broke leaves its row in a state the page can read, never in the middle. */
     public function failed(?\Throwable $e): void
     {
-        $why = __('The step stopped with an error.');
+        $why = StoredText::of('The step stopped with an error.');
         $set = fn (array $from, string $to, string $words) => DB::table('code_changes')->where('id', $this->id)->whereIn('status', $from)
             ->update(['status' => $to, 'problem' => $words, 'finished_at' => now(), 'updated_at' => now()]);
         match ($this->step) {
             'agent', 'more', 'take' => $set(['waiting', 'working', 'checking'], 'failed', $why),
             // The queue is not held up by a join that broke. The owner checks the live code.
-            'join' => DB::table('code_changes')->where('status', 'joining')->update(['status' => 'join_failed', 'problem' => $why.' '.__('Check the live code before you try again.'), 'finished_at' => now(), 'updated_at' => now()]),
-            'rollback' => DB::table('code_changes')->where('id', $this->id)->where('status', 'rolling_back')->update(['status' => 'joined', 'result' => $why.' '.__('The change may still be applied.'), 'updated_at' => now()]),
+            'join' => DB::table('code_changes')->where('status', 'joining')->update(['status' => 'join_failed', 'problem' => $why.' '.StoredText::of('Check the live code before you try again.'), 'finished_at' => now(), 'updated_at' => now()]),
+            'rollback' => DB::table('code_changes')->where('id', $this->id)->where('status', 'rolling_back')->update(['status' => 'joined', 'result' => $why.' '.StoredText::of('The change may still be applied.'), 'updated_at' => now()]),
             default => null,
         };
     }

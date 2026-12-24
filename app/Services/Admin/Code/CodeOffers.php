@@ -40,6 +40,8 @@ class CodeOffers
         FederationPeer::STATUS_CONFLICT_RESOLUTION, FederationPeer::STATUS_BORDER_SETTLED,
     ];
 
+    private const TAKE_FROM = ['offered', 'conflict', 'failed', 'join_failed'];
+
     private const ANSWERS = ['kept', 'declined', 'applied', 'refused'];
 
     public function __construct(private readonly CodeWork $work, private readonly CodeBox $box, private readonly FederationClient $client) {}
@@ -103,6 +105,11 @@ class CodeOffers
                 $this->work->note($changeId, 'step', 'person', $userId, StoredText::of('offered to :box', ['box' => $b['name']]), step: 'offer');
             } else {
                 $id = (string) $row->id;
+                if (in_array($row->status, ['kept', 'applied', 'declined'], true)) {
+                    continue; // that box has it, or its owner decided
+                }
+                // The box took no offers then, or had no link. The owner offers it again.
+                DB::table('code_change_offers')->where('id', $id)->update(['owed' => true, 'status' => 'offered', 'link_id' => $b['link_id'], 'updated_at' => now()]);
             }
             $this->deliver($id);
             $n++;
@@ -135,7 +142,7 @@ class CodeOffers
         // The rule is checked again at each send: the change is still joined here and the link still stands.
         if (! $o || ! $c || $c->status !== 'joined' || ! $this->linked((string) $o->peer_server_id)) {
             if ($o) {
-                DB::table('code_change_offers')->where('id', $offerId)->update(['owed' => false, 'status' => 'refused', 'updated_at' => now()]);
+                DB::table('code_change_offers')->where('id', $offerId)->update(['owed' => false, 'status' => $c && $c->status === 'joined' ? 'no_link' : 'refused', 'updated_at' => now()]);
             }
 
             return false;
@@ -156,8 +163,8 @@ class CodeOffers
             return true;
         }
         if (in_array($state, ['refused', 'off', 'no_link', 'invalid'], true)) {
-            // The other box will never take this offer.
-            DB::table('code_change_offers')->where('id', $offerId)->update(['owed' => false, 'status' => 'refused', 'updated_at' => now()]);
+            // The other box does not take this offer now. It is not sent again by itself; the owner can offer it again.
+            DB::table('code_change_offers')->where('id', $offerId)->update(['owed' => false, 'status' => $state, 'updated_at' => now()]);
         }
 
         return false;
@@ -267,14 +274,15 @@ class CodeOffers
      */
     public function take(string $userId, string $changeId): ?string
     {
-        if (($why = $this->work->refusal($userId)) !== null && $why !== 'no-agent') {
+        if (($why = $this->work->refusal($userId)) !== null && ! in_array($why, ['no-agent', 'not-contained'], true)) {
             return CodeWork::refusalWords($why);
         }
         $c = $this->work->find($changeId);
-        if (! $c || $c->origin !== 'linked' || $c->status !== 'offered') {
+        // An offer that did not fit or met a held part can be taken again when the code here is another.
+        if (! $c || $c->origin !== 'linked' || ! in_array($c->status, self::TAKE_FROM, true)) {
             return __('This offer is not waiting to be taken.');
         }
-        if (DB::table('code_changes')->where('id', $changeId)->where('status', 'offered')->update(['status' => 'waiting', 'user_id' => $userId, 'updated_at' => now()]) !== 1) {
+        if (DB::table('code_changes')->where('id', $changeId)->where('status', $c->status)->update(['status' => 'waiting', 'problem' => null, 'queue_no' => null, 'user_id' => $userId, 'updated_at' => now()]) !== 1) {
             return __('This offer is not waiting to be taken.');
         }
         $this->work->note($changeId, 'step', 'person', $userId, StoredText::of('taken into a working copy'), step: 'take');
@@ -292,13 +300,13 @@ class CodeOffers
         $c = $this->work->find($changeId);
         $diff = (string) $c->diff;
         if (! hash_equals(hash('sha256', $diff), (string) $c->diff_hash) || ChangeLabGuard::refused($diff) !== []) {
-            $this->work->close($changeId, 'refused', __('The offered change does not match its hash, or touches files the lab may never change. It was refused.'), 'take');
+            $this->work->close($changeId, 'refused', StoredText::of('The offered change does not match its hash, or touches files the lab may never change. It was refused.'), 'take');
 
             return;
         }
         $open = $this->box->open($changeId, (string) $c->branch, $diff);
         if (! $open['ok']) {
-            $this->work->close($changeId, 'failed', __('The offered change could not be put into a working copy of this box.').' '.$open['error'], 'take');
+            $this->work->close($changeId, 'failed', StoredText::of('The offered change could not be put into a working copy of this box.').' '.$open['error'], 'take');
 
             return;
         }

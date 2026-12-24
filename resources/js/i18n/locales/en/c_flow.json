@@ -311,6 +311,7 @@
   "spoken_cdw_not_owner": "Only an owner of this box can ask for a change of its code.",
   "spoken_cdw_off": "The change lab is switched off on this box. The owner switches it on on the change lab page.",
   "spoken_cdw_no_agent": "No coding agent program is set on this box. The code changes page says how to set one.",
+  "spoken_cdw_not_closed": "This box cannot close the coding agent in, so no agent runs. The code changes page says what to install.",
   "spoken_cdw_too_many": "Too many change requests are open. Close one on the code changes page first.",
   "spoken_cdw_not_ready": "This box cannot keep code changes yet. It needs its database update first.",
   "spoken_cdw_shown": "The code changes are on the screen.",

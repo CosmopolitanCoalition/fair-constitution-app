@@ -12,6 +12,12 @@ return [
     'call_seconds' => (int) env('CHANGE_LAB_CALL_SECONDS', 120),
     'deploy_seconds' => (int) env('CHANGE_LAB_DEPLOY_SECONDS', 3600),
 
+    // How long a step of a change request waits while the live code of the box changes, in seconds (W-1111).
+    'busy_wait_seconds' => (int) env('CHANGE_LAB_BUSY_WAIT_SECONDS', 1200),
+
+    // How many change requests can be open at one time (W-1111).
+    'open_changes' => (int) env('CHANGE_LAB_OPEN_CHANGES', 12),
+
     // The time and output bounds of one coding agent run in the working copy.
     'agent_seconds' => (int) env('CHANGE_LAB_AGENT_SECONDS', 600),
     'agent_kb' => (int) env('CHANGE_LAB_AGENT_KB', 256),

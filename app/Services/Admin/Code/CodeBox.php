@@ -11,9 +11,10 @@ namespace App\Services\Admin\Code;
 interface CodeBox
 {
     /**
-     * Is there a coding agent program and php on the box, and does an agent run in a contained place.
+     * Is there a coding agent program and php on the box, does an agent run in a contained place, and
+     * may one run at all (runs): a box that cannot close the agent in runs none, until its owner allows it at the box.
      *
-     * @return array{ok: bool, agent: bool, agent_program: ?string, php: bool, contained: bool, base: ?string, error: ?string}
+     * @return array{ok: bool, agent: bool, agent_program: ?string, php: bool, contained: bool, runs: bool, base: ?string, error: ?string}
      */
     public function status(): array;
 
@@ -55,10 +56,13 @@ interface CodeBox
      */
     public function progress(string $changeId): array;
 
+    /** Ends the agent run of this change request now. It never waits for the run. */
+    public function stop(string $changeId): void;
+
     /**
      * The fixed deploy step for this exact diff: backup first, then the diff goes into the live tree.
      *
-     * @return array{ok: bool, base: ?string, db_marker: ?array<string, mixed>, rollback: list<string>, output: string, error: ?string}
+     * @return array{ok: bool, base: ?string, db_marker: ?array<string, mixed>, rollback: list<string>, output: string, error: ?string, busy?: bool}
      */
     public function join(string $changeId, string $diff, string $hash): array;
 
