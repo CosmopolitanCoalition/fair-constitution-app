@@ -15,6 +15,9 @@
                                  namespace catalog (locales/<code>/<ns>.json)
                                  merged on top under its namespace key, exactly
                                  the shape index.js used to build in memory.
+     public/i18n/app/          = the installed app in each language: the app list
+                                 of the phone, the offline page and the words of
+                                 a notification (installed_app.mjs).
      public/i18n/manifest.json = {code: {bytes, hash, namespaces}} for diagnostics.
 
    The bundles are generated, never committed (.gitignore /public/i18n/). The
@@ -29,12 +32,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appFilesFor, writeAppFiles } from './installed_app.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, '..', '..');
 export const I18N_DIR = join(ROOT, 'resources', 'js', 'i18n');
 export const LOCALES_DIR = join(I18N_DIR, 'locales');
-export const OUT_DIR = join(ROOT, 'public', 'i18n');
+export const PUBLIC_DIR = join(ROOT, 'public');
+export const OUT_DIR = join(PUBLIC_DIR, 'i18n');
 
 function readJson(path) {
     return JSON.parse(readFileSync(path, 'utf8'));
@@ -97,6 +102,7 @@ export function bundleLocales({ i18nDir = I18N_DIR, localesDir = LOCALES_DIR, ou
         if (f.endsWith('.json') && f !== 'manifest.json' && !keep.has(f)) unlinkSync(join(outDir, f));
     }
     writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+    writeAppFiles(codes, { localesDir, publicDir: PUBLIC_DIR, outDir });
     log(`i18n bundles: ${codes.length} locales, ${(total / 1048576).toFixed(1)} MB -> ${outDir}`);
     return manifest;
 }
@@ -108,6 +114,10 @@ export function bundlesFresh({ i18nDir = I18N_DIR, localesDir = LOCALES_DIR, out
         if (!existsSync(path)) return false;
         const { messages } = bundleFor(code, { i18nDir, localesDir });
         if (readFileSync(path, 'utf8') !== JSON.stringify(messages)) return false;
+        for (const [name, text] of Object.entries(appFilesFor(code, { localesDir, publicDir: PUBLIC_DIR }) || {})) {
+            const file = join(outDir, 'app', name);
+            if (!existsSync(file) || readFileSync(file, 'utf8') !== text) return false;
+        }
     }
     return true;
 }
