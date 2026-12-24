@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Community;
 
 use App\Models\User;
 use App\Services\RoleService;
+use App\Support\SpokenTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -66,7 +67,7 @@ final class PersonPlaces
         }
         $order = [];
         foreach ($places as $i => $p) {
-            $order[$p['id']] = ['rank' => $i, 'name' => (string) ($p['name'] ?? 'your community')];
+            $order[$p['id']] = ['rank' => $i, 'name' => (string) ($p['name'] ?? __('your community'))];
         }
         $rows = DB::table('legislatures')->whereIn('jurisdiction_id', array_keys($order))
             ->where('status', 'active')->whereNull('deleted_at')
@@ -91,8 +92,14 @@ final class PersonPlaces
      */
     public static function missing(string $need): array
     {
+        $page = ['residency_page' => self::RESIDENCY_PAGE];
+
         return [
-            'text' => __('You have no confirmed residency yet, so I cannot tell :need. Confirm where you live first. Page: :residency_page', ['need' => $need, 'residency_page' => self::RESIDENCY_PAGE]),
+            'text' => match ($need) {
+                'elections' => __('You have no confirmed residency yet, so I cannot tell which elections are yours. Confirm where you live first. Page: :residency_page', $page),
+                'representatives' => __('You have no confirmed residency yet, so I cannot tell who represents you. Confirm where you live first. Page: :residency_page', $page),
+                default => __('You have no confirmed residency yet, so I cannot tell which legislature is yours. Confirm where you live first. Page: :residency_page', $page),
+            },
             'data' => ['missing' => 'residency', 'href' => self::RESIDENCY_PAGE],
         ];
     }
@@ -119,7 +126,7 @@ final class PersonPlaces
         try {
             $time = $at instanceof \DateTimeInterface ? CarbonImmutable::instance($at) : CarbonImmutable::parse((string) $at, 'UTC');
 
-            return $time->setTimezone($zone)->format('D j M Y, H:i T');
+            return SpokenTime::date($time->setTimezone($zone), 'D j M Y, H:i T');
         } catch (\Throwable) {
             return null;
         }

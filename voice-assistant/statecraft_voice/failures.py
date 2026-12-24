@@ -1,9 +1,12 @@
 """Every failure of the room voice loop in one plain sentence that says what to do.
 
 The node holds the same sentences in app/Services/Assistant/Voice/VoiceFailures.php. A test on the
-node checks that both copies match, so the room and the screen always say the same words."""
+node checks that both copies match, so the room and the screen always say the same words. The node
+serves them in the language of the person with the spoken words (lines.py)."""
 import socket
 import urllib.error
+
+from . import lines
 
 SENTENCES = {
     "no_mic": "No microphone is working, so check that it is plugged in and switched on.",
@@ -19,7 +22,9 @@ SENTENCES = {
 
 
 def sentence(code):
-    return SENTENCES.get(code, SENTENCES["server_error"])
+    """The sentence in the language of the person when the node served it, else the English above."""
+    known = code if code in SENTENCES else "server_error"
+    return lines.SERVED["say"].get("fault_" + known) or SENTENCES[known]
 
 
 def for_http(status):

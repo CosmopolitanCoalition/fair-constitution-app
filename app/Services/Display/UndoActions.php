@@ -53,10 +53,10 @@ class UndoActions
         if ($s >= 60 && $s % 60 === 0) {
             $m = intdiv($s, 60);
 
-            return $m === 1 ? '1 minute' : $m.' minutes';
+            return trans_choice('{1} :count minute|[2,*] :count minutes', $m, ['count' => $m]);
         }
 
-        return $s.' seconds';
+        return trans_choice('{1} :count second|[2,*] :count seconds', $s, ['count' => $s]);
     }
 
     /**
@@ -120,7 +120,7 @@ class UndoActions
             return __('I could not undo that.:value', ['value' => $said !== null && $said !== '' ? ' '.$said : '']);
         }
 
-        return 'Undone.';
+        return __('Undone.');
     }
 
     /** Says the words through the spoken command path, with the same checks. Nothing said here is recorded. */

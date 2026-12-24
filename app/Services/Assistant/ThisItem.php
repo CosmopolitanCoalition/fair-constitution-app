@@ -6,6 +6,8 @@ use App\Models\Election;
 use App\Services\Node\NodeChoices;
 use App\Services\Node\NodeKits;
 use App\Services\Personal\ChangeFeed;
+use App\Support\SpokenCodes;
+use App\Support\SpokenTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -256,7 +258,7 @@ class ThisItem
                 $new = ['tool_args' => json_encode(self::keepArgs($sheet)), 'title' => self::keepTitle($sheet), 'detail' => self::keepDetail($sheet)];
             } else {
                 $sheet = $this->sheet($userId, $front);
-                $line = $sheet === null ? '' : 'This '.$sheet['word'].': '.$sheet['title'];
+                $line = $sheet === null ? '' : self::thisLine($sheet);
                 if ($sheet === null || ! self::names($args, $sheet['id']) || str_contains((string) $a->detail, $line)) {
                     return $out;
                 }
@@ -305,16 +307,56 @@ class ThisItem
         };
     }
 
+    /** "This is a bill: name." One whole sentence for each kind, so every language sets the article itself. */
+    private static function isLine(array $sheet): string
+    {
+        $facts = ['title' => $sheet['title']];
+
+        return match ($sheet['kind']) {
+            'election' => __('This is an election: :title.', $facts),
+            'race' => __('This is a race: :title.', $facts),
+            'bill' => __('This is a bill: :title.', $facts),
+            'petition' => __('This is a petition: :title.', $facts),
+            'case' => __('This is a court case: :title.', $facts),
+            'organization' => __('This is an organization: :title.', $facts),
+            default => __('This is a place: :title.', $facts),
+        };
+    }
+
+    /** "This bill: name", the line of a card that names the item an act is about. */
+    public static function thisLine(array $sheet): string
+    {
+        $facts = ['title' => $sheet['title']];
+
+        return match ($sheet['kind']) {
+            'election' => __('This election: :title', $facts),
+            'race' => __('This race: :title', $facts),
+            'bill' => __('This bill: :title', $facts),
+            'petition' => __('This petition: :title', $facts),
+            'case' => __('This court case: :title', $facts),
+            'organization' => __('This organization: :title', $facts),
+            default => __('This place: :title', $facts),
+        };
+    }
+
+    /** The kind of the item as a label of its own. */
+    private static function kindLabel(string $kind): string
+    {
+        return match ($kind) {
+            'election' => __('Election'), 'race' => __('Race'), 'bill' => __('Bill'), 'petition' => __('Petition'),
+            'case' => __('Court case'), 'organization' => __('Organization'), default => __('Place'),
+        };
+    }
+
     /** The fact sheet as the answer to "what is this?". */
     public static function text(array $sheet): string
     {
-        $an = in_array($sheet['word'][0], ['a', 'e', 'i', 'o', 'u'], true) ? 'an' : 'a';
-        $out = [__('This is :an :word: :title.', ['an' => $an, 'word' => $sheet['word'], 'title' => $sheet['title']]), 'State: '.$sheet['state'].'.'];
+        $out = [self::isLine($sheet), __('State: :state', ['state' => $sheet['state']]).'.'];
         foreach ($sheet['lines'] as $line) {
             $out[] = $line.'.';
         }
         $out[] = __('What you can do: :acts', ['acts' => implode(' ', $sheet['acts'])]);
-        $out[] = 'Page: '.$sheet['address'];
+        $out[] = __('Page: :href', ['href' => $sheet['address']]);
 
         return implode("\n", $out);
     }
@@ -322,7 +364,17 @@ class ThisItem
     /** The answer to "what can I do with this?". */
     private static function actsText(array $sheet): string
     {
-        return 'With this '.$sheet['word'].' ('.$sheet['title'].'): '.implode(' ', $sheet['acts']);
+        $facts = ['title' => $sheet['title'], 'acts' => implode(' ', $sheet['acts'])];
+
+        return match ($sheet['kind']) {
+            'election' => __('With this election (:title): :acts', $facts),
+            'race' => __('With this race (:title): :acts', $facts),
+            'bill' => __('With this bill (:title): :acts', $facts),
+            'petition' => __('With this petition (:title): :acts', $facts),
+            'case' => __('With this court case (:title): :acts', $facts),
+            'organization' => __('With this organization (:title): :acts', $facts),
+            default => __('With this place (:title): :acts', $facts),
+        };
     }
 
     private static function whichOne(): string
@@ -417,17 +469,17 @@ class ThisItem
     private static function keepDetail(array $sheet): string
     {
         return implode("\n", [
-            'Kind: '.ucfirst($sheet['word']),
-            'Name: '.$sheet['title'],
-            'State: '.$sheet['state'],
-            'Page: '.$sheet['address'],
+            __('Kind: :kind', ['kind' => self::kindLabel($sheet['kind'])]),
+            __('Name: :name', ['name' => $sheet['title']]),
+            __('State: :state', ['state' => $sheet['state']]),
+            __('Page: :href', ['href' => $sheet['address']]),
             __('Saved as: one new note in your own notes. Only you can read it.'),
         ]);
     }
 
     private static function noteBody(array $sheet): string
     {
-        return implode("\n", array_merge([ucfirst($sheet['word']).': '.$sheet['title'], 'State when saved: '.$sheet['state']], $sheet['lines'], ['Page: '.$sheet['address']]));
+        return implode("\n", array_merge([self::kindLabel($sheet['kind']).': '.$sheet['title'], __('State when saved: :state', ['state' => $sheet['state']])], $sheet['lines'], [__('Page: :href', ['href' => $sheet['address']])]));
     }
 
     /** True when one of the values of a tool call is this id. */
@@ -469,11 +521,17 @@ class ThisItem
             return null;
         }
         $place = $this->placeName((string) $r->jurisdiction_id);
-        $title = ($r->district_id === null ? 'At-large race' : 'District race').($place !== '' ? ' in '.$place : '').', '.lcfirst($this->electionTitle($e));
+        $facts = ['place' => $place, 'election' => $this->electionTitle($e, false)];
+        $title = match (true) {
+            $r->district_id === null && $place !== '' => __('At-large race in :place, :election', $facts),
+            $r->district_id === null => __('At-large race, :election', $facts),
+            $place !== '' => __('District race in :place, :election', $facts),
+            default => __('District race, :election', $facts),
+        };
 
         return [
             'title' => $title, 'state' => self::state('election', (string) $e->status),
-            'lines' => array_merge(['Seats to fill: '.(int) $r->seats, 'Places for finalists: '.(int) $r->finalist_count], $this->electionDates($e)),
+            'lines' => array_merge([__('Seats to fill: :count', ['count' => (int) $r->seats]), __('Places for finalists: :count', ['count' => (int) $r->finalist_count])], $this->electionDates($e)),
             'acts' => $this->electionActs($userId, $e, (string) $r->jurisdiction_id),
             'address' => '/elections/'.$e->id.'/results?race='.$r->id,
         ];
@@ -485,19 +543,23 @@ class ThisItem
             ->first(['id', 'jurisdiction_id', 'kind', 'status', 'approval_opens_at', 'finalist_cutoff_at', 'ranked_opens_at', 'ranked_closes_at', 'certified_at']);
     }
 
-    private function electionTitle(object $e): string
+    /** The kind of election and its place. $first is false inside a longer sentence, where it does not start with a capital. */
+    private function electionTitle(object $e, bool $first = true): string
     {
         $place = $this->placeName((string) $e->jurisdiction_id);
 
-        return ucfirst(Election::kindLabel((string) $e->kind)).($place !== '' ? ' in '.$place : '');
+        $kind = __(Election::kindLabel((string) $e->kind));
+        $title = $place !== '' ? __(':election in :place', ['election' => $kind, 'place' => $place]) : $kind;
+
+        return $first ? Str::ucfirst($title) : $title;
     }
 
     /** @return list<string> */
     private function electionDates(object $e): array
     {
         return self::dates([
-            'Open ballot starts' => $e->approval_opens_at, 'Finalists are set' => $e->finalist_cutoff_at,
-            'Voting opens' => $e->ranked_opens_at, 'Voting closes' => $e->ranked_closes_at, 'Certified' => $e->certified_at,
+            [__('Open ballot starts: :date'), $e->approval_opens_at], [__('Finalists are set: :date'), $e->finalist_cutoff_at],
+            [__('Voting opens: :date'), $e->ranked_opens_at], [__('Voting closes: :date'), $e->ranked_closes_at], [__('Certified: :date'), $e->certified_at],
         ]);
     }
 
@@ -546,8 +608,8 @@ class ThisItem
 
         return [
             'title' => (string) $b->title, 'state' => self::state('bill', (string) $b->status),
-            'lines' => array_merge($place !== '' ? ['Legislature of: '.$place] : [], self::dates([
-                'Introduced' => $b->introduced_at, 'Passed' => $b->passed_at, 'Failed' => $b->failed_at, 'Became law' => $b->enacted_at, 'Takes effect' => $b->effective_at,
+            'lines' => array_merge($place !== '' ? [__('Legislature of: :place', ['place' => $place])] : [], self::dates([
+                [__('Introduced: :date'), $b->introduced_at], [__('Passed: :date'), $b->passed_at], [__('Failed: :date'), $b->failed_at], [__('Became law: :date'), $b->enacted_at], [__('Takes effect: :date'), $b->effective_at],
             ])),
             'acts' => match (true) {
                 $open && $member => [__('You are a member of this legislature. You can debate it, propose a change to it and vote when a vote is open.')],
@@ -573,7 +635,7 @@ class ThisItem
 
         return [
             'title' => (string) $p->title, 'state' => self::state('petition', (string) $p->status),
-            'lines' => array_merge($place !== '' ? ['Place: '.$place] : [], ['Signatures needed: '.(int) $p->threshold_count], self::dates(['Created' => $p->created_at])),
+            'lines' => array_merge($place !== '' ? [__('Place: :place', ['place' => $place])] : [], [__('Signatures needed: :count', ['count' => (int) $p->threshold_count])], self::dates([[__('Created: :date'), $p->created_at]])),
             'acts' => match (true) {
                 $signable && $signed => [__('You signed it. You can take your signature back while it is open.')],
                 $signable && $this->resident($userId, (string) $p->jurisdiction_id) => [__('You can sign it.')],
@@ -599,8 +661,8 @@ class ThisItem
 
         return [
             'title' => (string) $c->title, 'state' => self::state('case', $status),
-            'lines' => array_merge(['Docket number: '.$c->docket_no, 'Kind: '.str_replace('_', ' ', (string) $c->kind)], $place !== '' ? ['Court of: '.$place] : [], self::dates([
-                'Filed' => $c->created_at, 'Accepted' => $c->accepted_at, 'Decided' => $c->decided_at, 'Closed' => $c->closed_at,
+            'lines' => array_merge([__('Docket number: :number', ['number' => $c->docket_no]), __('Kind: :kind', ['kind' => SpokenCodes::word('case_kind', (string) $c->kind)])], $place !== '' ? [__('Court of: :place', ['place' => $place])] : [], self::dates([
+                [__('Filed: :date'), $c->created_at], [__('Accepted: :date'), $c->accepted_at], [__('Decided: :date'), $c->decided_at], [__('Closed: :date'), $c->closed_at],
             ])),
             'acts' => match (true) {
                 $party && in_array($status, ['decided', 'sentenced'], true) => [__('You are a party to this case. You can file an appeal.')],
@@ -626,7 +688,7 @@ class ThisItem
 
         return [
             'title' => (string) $o->name, 'state' => self::state('organization', (string) $o->status),
-            'lines' => array_merge(['Type: '.str_replace('_', ' ', (string) $o->type)], $place !== '' ? ['Place: '.$place] : [], self::dates(['Registered' => $o->registered_at])),
+            'lines' => array_merge([__('Type: :type', ['type' => SpokenCodes::word('org_type', (string) $o->type)])], $place !== '' ? [__('Place: :place', ['place' => $place])] : [], self::dates([[__('Registered: :date'), $o->registered_at]])),
             'acts' => match (true) {
                 $agent => [__('You are its registered agent. You can manage its profile, its members and its documents.')],
                 $member => [__('You are a member. You can read its records and take part in its votes.')],
@@ -648,8 +710,8 @@ class ThisItem
         $resident = $this->resident($userId, (string) $j->id);
 
         return [
-            'title' => (string) $j->name, 'state' => $j->is_civic_active ? 'Civic life is active here' : 'Civic life is not active here yet',
-            'lines' => array_merge($parent !== '' ? ['Part of: '.$parent] : [], $j->population ? ['People: '.number_format((int) $j->population)] : []),
+            'title' => (string) $j->name, 'state' => $j->is_civic_active ? __('Civic life is active here') : __('Civic life is not active here yet'),
+            'lines' => array_merge($parent !== '' ? [__('Part of: :place', ['place' => $parent])] : [], $j->population ? [__('People: :count', ['count' => number_format((int) $j->population)])] : []),
             'acts' => $resident
                 ? [__('You are a resident here. You can vote, stand for office and sign petitions here.')]
                 : [__('You can read everything here. To vote or to stand here, confirm your residency in this place.')],
@@ -682,24 +744,24 @@ class ThisItem
 
     private static function state(string $kind, string $code): string
     {
-        return self::STATES[$kind][$code] ?? ucfirst(str_replace('_', ' ', $code));
+        return isset(self::STATES[$kind][$code]) ? __(self::STATES[$kind][$code]) : ucfirst(str_replace('_', ' ', $code));
     }
 
     /**
      * The dates that are set, each as one line, in the order given.
      *
-     * @param  array<string, mixed>  $named
+     * @param  list<array{0: string, 1: mixed}>  $named  the whole line with :date in it, and the date
      * @return list<string>
      */
     private static function dates(array $named): array
     {
         $out = [];
-        foreach ($named as $label => $value) {
+        foreach ($named as [$line, $value]) {
             if ($value === null || $value === '') {
                 continue;
             }
             try {
-                $out[] = $label.': '.Carbon::parse((string) $value)->utc()->format('j M Y');
+                $out[] = str_replace(':date', SpokenTime::date(Carbon::parse((string) $value)->utc(), 'j M Y'), $line);
             } catch (\Throwable) {
                 // A value that is not a date is left out.
             }

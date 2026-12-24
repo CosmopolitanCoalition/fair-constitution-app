@@ -53,10 +53,10 @@ class SoundTools
 
         return match ($toolId) {
             'play' => $this->play($userId, $speaker, trim((string) ($args['what'] ?? ''))),
-            'pause' => $this->transport($userId, $speaker, ! empty($args['stop']) ? 'stop' : 'pause', ! empty($args['stop']) ? 'Stopped' : 'Paused'),
+            'pause' => $this->transport($userId, $speaker, ! empty($args['stop']) ? 'stop' : 'pause'),
             'next' => ($args['direction'] ?? '') === 'previous'
-                ? $this->transport($userId, $speaker, 'previous', 'Went back one')
-                : $this->transport($userId, $speaker, 'next', 'Skipped'),
+                ? $this->transport($userId, $speaker, 'previous')
+                : $this->transport($userId, $speaker, 'next'),
             'volume' => $this->volume($userId, $speaker, $args),
             default => $this->say(__('That tool is not built yet.')),
         };
@@ -201,16 +201,27 @@ class SoundTools
      * @param  array<string, mixed>|null  $speaker
      * @return array{text: string, data: array<string, mixed>}
      */
-    private function transport(string $userId, ?array $speaker, string $action, string $done): array
+    private function transport(string $userId, ?array $speaker, string $action): array
     {
         if ($speaker === null) {
             VoiceCommands::sendToScreen($userId, 'media', ['play' => 'resume', 'pause' => 'pause', 'stop' => 'close', 'next' => 'next', 'previous' => 'prev'][$action]);
 
-            return $this->say(__(':done on this screen.', ['done' => $done]), ['where' => SoundChoices::SCREEN]);
+            return $this->say(match ($action) {
+                'stop' => __('Stopped on this screen.'), 'pause' => __('Paused on this screen.'),
+                'previous' => __('Went back one on this screen.'), 'next' => __('Skipped on this screen.'), default => __('Playing on this screen.'),
+            }, ['where' => SoundChoices::SCREEN]);
         }
         $said = $this->output->act($userId, (string) $speaker['id'], $action);
 
-        return $said !== '' ? $this->say($said) : $this->say(__(':done on :name.', ['done' => $done, 'name' => $speaker['name']]), ['where' => $speaker['id']]);
+        if ($said !== '') {
+            return $this->say($said);
+        }
+        $on = ['name' => $speaker['name']];
+
+        return $this->say(match ($action) {
+            'stop' => __('Stopped on :name.', $on), 'pause' => __('Paused on :name.', $on),
+            'previous' => __('Went back one on :name.', $on), 'next' => __('Skipped on :name.', $on), default => __('Playing on :name.', $on),
+        }, ['where' => $speaker['id']]);
     }
 
     /**
@@ -235,7 +246,11 @@ class SoundTools
                 return $this->say($said);
             }
 
-            return $this->say($level !== null ? __('Volume :level on :name.', ['level' => $level, 'name' => $speaker['name']]) : __('Volume :direction on :name.', ['direction' => $direction, 'name' => $speaker['name']]), ['where' => $speaker['id']]);
+            return $this->say(match (true) {
+                $level !== null => __('Volume :level on :name.', ['level' => $level, 'name' => $speaker['name']]),
+                $direction === 'up' => __('Volume up on :name.', ['name' => $speaker['name']]),
+                default => __('Volume down on :name.', ['name' => $speaker['name']]),
+            }, ['where' => $speaker['id']]);
         }
         // The speaker of the box with the display. Only the person the box names may change it.
         $room = app(RoomDevices::class);

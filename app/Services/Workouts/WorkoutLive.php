@@ -235,7 +235,7 @@ class WorkoutLive
         $entry = self::entry($this->plan($row), $this->rounds($row), (int) $row->live_index);
         $seconds = self::timed($entry);
         if (! $this->claim($row, ['work_ends_at' => now()->utc()->addSeconds($seconds)] + $this->cleared())) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         $this->cancelRest($userId, $row);
 
@@ -291,7 +291,7 @@ class WorkoutLive
         try {
             DB::transaction(function () use ($row, $userId, $data, $nextIndex, $nextSet) {
                 if (! $this->claim($row, ['live_index' => $nextIndex, 'live_set' => $nextSet] + $this->cleared())) {
-                    throw new \DomainException(self::CHANGED);
+                    throw new \DomainException(__(self::CHANGED));
                 }
                 $out = $this->sessions->recordSet($userId, (string) $row->id, $data);
                 if ($out['error'] !== null) {
@@ -340,7 +340,7 @@ class WorkoutLive
         }
         $to = $by > 0 ? $index + 1 : min($index, $count) - 1;
         if (! $this->claim($row, ['live_index' => $to, 'live_set' => 1] + $this->cleared())) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         $this->cancelRest($userId, $row);
         if ($to >= $count) {
@@ -410,7 +410,7 @@ class WorkoutLive
     private function end(string $userId, object $row): array
     {
         if (! $this->claim($row, $this->cleared() + ['paused_at' => null])) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         $this->cancelRest($userId, $row);
         $said = $this->sessions->finish($userId, (string) $row->id, 'done');
@@ -419,7 +419,7 @@ class WorkoutLive
         }
         $count = DB::table('workout_sets')->where('session_id', $row->id)->count();
 
-        return ['error' => null, 'said' => __('Workout ended. :count :value recorded.', ['count' => $count, 'value' => $count === 1 ? 'set' : 'sets'])];
+        return ['error' => null, 'said' => trans_choice('{1} Workout ended. :count set recorded.|[2,*] Workout ended. :count sets recorded.', $count, ['count' => $count])];
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────────────
@@ -510,7 +510,7 @@ class WorkoutLive
                     return $row;
                 }
                 $out = $this->advance($userId, $row, [], $ends);
-                if ($out['error'] !== null && $out['error'] !== self::CHANGED) {
+                if ($out['error'] !== null && $out['error'] !== __(self::CHANGED)) {
                     // The set cannot be recorded (the workout is full, for example): the clock stops here.
                     $this->claim($row, ['work_ends_at' => null, 'work_left_seconds' => null]);
                 }

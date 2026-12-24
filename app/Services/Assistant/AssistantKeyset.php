@@ -467,7 +467,7 @@ class AssistantKeyset
             'received' => $received->map(fn ($s) => $this->row($s))->values()->all(),
             // Lane subkeys (W-0530): a share with another node names that node.
             'issued' => $issued->map(fn ($s) => $this->row($s) + [
-                'receiver' => ($s->receiver_label ?? null) ?: ($names[(string) $s->receiver_id] ?? 'Person'),
+                'receiver' => ($s->receiver_label ?? null) ?: ($names[(string) $s->receiver_id] ?? __('Person')),
                 'to_node' => ($s->receiver_server_id ?? null) !== null,
             ])->values()->all(),
             'can_issue' => $this->issuerChoices($user),
@@ -550,14 +550,14 @@ class AssistantKeyset
     private function issuerLabel(object $s): string
     {
         if ($s->issuer_type === 'household' && $s->issuer_id !== null) {
-            return (string) (DB::table('households')->where('id', $s->issuer_id)->value('name') ?? 'your household');
+            return (string) (DB::table('households')->where('id', $s->issuer_id)->value('name') ?? __('your household'));
         }
         if ($s->issuer_type === 'organization' && $s->issuer_id !== null && $this->hasOrganizations()) {
-            return (string) (DB::table('organizations')->where('id', $s->issuer_id)->value('name') ?? 'your organization');
+            return (string) (DB::table('organizations')->where('id', $s->issuer_id)->value('name') ?? __('your organization'));
         }
 
         // The operator shares for the community this box hosts.
-        return 'the community of this box';
+        return __('the community of this box');
     }
 
     /**
@@ -601,7 +601,7 @@ class AssistantKeyset
         }
         $out = [];
         foreach (DB::table('users')->whereIn('id', $ids)->get() as $u) {
-            $out[(string) $u->id] = (string) ($u->display_name ?? $u->name ?? 'Person');
+            $out[(string) $u->id] = (string) ($u->display_name ?? $u->name ?? __('Person'));
         }
 
         return $out;

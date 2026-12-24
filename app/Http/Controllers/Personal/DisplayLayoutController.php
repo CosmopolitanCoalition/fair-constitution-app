@@ -103,7 +103,7 @@ class DisplayLayoutController extends Controller
         DisplaySession::refuseGuestWrite($r);
         $said = $this->undo->undo($this->me($r), DisplayKey::of($r));
 
-        return response()->json(['done' => $said === 'Undone.', 'said' => $said]);
+        return response()->json(['done' => $said === __('Undone.'), 'said' => $said]);
     }
 
     /** A refusal is a 422 with its sentence. Otherwise the new layout. */

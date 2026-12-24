@@ -159,7 +159,7 @@ class OneConversation
         rescue(function () use (&$turn, $conversation, $userId, $said, $channel, $device, $facts, $ballot) {
             $turn['history'] = $this->history($conversation);
             $turn['said_id'] = $this->insert($conversation, $userId, 'user', $ballot ? __(TurnRedactor::BALLOT) : $said, $channel, $device, $facts);
-            if (str_starts_with((string) $conversation->title, 'New conversation') && ! $ballot) {
+            if (self::untitled((string) $conversation->title) && ! $ballot) {
                 DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
                     ->update(['title' => Str::limit(TurnRedactor::text($said), 60, '')]);
             }
@@ -450,6 +450,12 @@ class OneConversation
         return $id;
     }
 
+    /** A conversation that still carries the title it was made with, in English or in the language of the person. */
+    private static function untitled(string $title): bool
+    {
+        return str_starts_with($title, 'New conversation') || str_starts_with($title, (string) __('New conversation'));
+    }
+
     /** Replace the newest stored words of the person in this conversation with the ballot mark. */
     private function blankLastUserTurn(object $conversation, string $userId, string $with = TurnRedactor::BALLOT): void
     {
@@ -459,7 +465,7 @@ class OneConversation
             DB::table('assistant_messages')->where('id', $id)->update(['body' => __($with)]);
         }
         // W-0602: a conversation with no title took its title from these words. The title goes back to what it was.
-        if (str_starts_with((string) $conversation->title, 'New conversation')) {
+        if (self::untitled((string) $conversation->title)) {
             DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update(['title' => (string) $conversation->title]);
         }
     }

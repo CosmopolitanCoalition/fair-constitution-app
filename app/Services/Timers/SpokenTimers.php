@@ -4,7 +4,9 @@ namespace App\Services\Timers;
 
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\SpokenTasks;
+use App\Support\SpokenTime;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Lane timers (W-0623): spoken and typed timer commands that need no model.
@@ -149,9 +151,11 @@ class SpokenTimers
             return $r;
         }
         // Lane wi-voice-state-card: the screen shows a card of the new timer, with Open and Undo.
-        app(\App\Services\Assistant\TurnResult::class)->made('timer', (string) ($r['id'] ?? ''), ($name !== '' ? ucfirst($name).', ' : '').TimerWords::say($seconds), 'Timers');
+        app(\App\Services\Assistant\TurnResult::class)->made('timer', (string) ($r['id'] ?? ''), ($name !== '' ? ucfirst($name).', ' : '').TimerWords::say($seconds), __('Timers'));
 
-        return ($name !== '' ? 'Timer '.$name.' set for ' : 'Timer set for ').TimerWords::say($seconds).'.'.($room ? ' '.__('It shows on the shared screen.') : '');
+        $length = TimerWords::say($seconds);
+
+        return ($name !== '' ? __('Timer :name set for :length.', ['name' => $name, 'length' => $length]) : __('Timer set for :length.', ['length' => $length])).($room ? ' '.__('It shows on the shared screen.') : '');
     }
 
     private function alarm(string $uid, \Illuminate\Support\Carbon $at, string $name, bool $room, string $tz): string
@@ -161,11 +165,12 @@ class SpokenTimers
             return $r;
         }
         $local = $at->copy()->setTimezone($tz);
-        $day = $local->isSameDay(now($tz)) ? 'today' : 'tomorrow';
+        $time = SpokenTime::time($local);
+        $today = $local->isSameDay(now($tz));
         // Lane wi-voice-state-card: the screen shows a card of the new alarm, with Open and Undo.
-        app(\App\Services\Assistant\TurnResult::class)->made('alarm', (string) ($r['id'] ?? ''), (trim($name) !== '' ? ucfirst(trim($name)).', ' : '').$local->format('g:i A').' '.$day, 'Alarms');
+        app(\App\Services\Assistant\TurnResult::class)->made('alarm', (string) ($r['id'] ?? ''), (trim($name) !== '' ? ucfirst(trim($name)).', ' : '').($today ? __(':time today', ['time' => $time]) : __(':time tomorrow', ['time' => $time])), __('Alarms'));
 
-        return __('Alarm set for :date :day.', ['date' => $local->format('g:i A'), 'day' => $day]);
+        return $today ? __('Alarm set for :time today.', ['time' => $time]) : __('Alarm set for :time tomorrow.', ['time' => $time]);
     }
 
     /** The time left on one named timer, or on every active timer of the person. */
@@ -193,10 +198,10 @@ class SpokenTimers
         $left = $this->timers->secondsLeft($r);
 
         return match ((string) $r->status) {
-            'ringing' => __(':what is ringing now.', ['what' => ucfirst($what)]),
-            'paused' => __(':what is paused with :left left.', ['what' => ucfirst($what), 'left' => TimerWords::say($left)]),
+            'ringing' => __(':what is ringing now.', ['what' => Str::ucfirst($what)]),
+            'paused' => __(':what is paused with :left left.', ['what' => Str::ucfirst($what), 'left' => TimerWords::say($left)]),
             default => $r->kind === 'alarm'
-                ? __(':what rings in :left.', ['what' => ucfirst($what), 'left' => TimerWords::say($left)])
+                ? __(':what rings in :left.', ['what' => Str::ucfirst($what), 'left' => TimerWords::say($left)])
                 : __(':left left on :what.', ['left' => TimerWords::say($left), 'what' => $what]),
         };
     }
@@ -232,8 +237,9 @@ class SpokenTimers
         return match ($act) {
             'pause' => __('Paused :what with :remaining_seconds left.', ['what' => $what, 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds'])]),
             'resume' => __('Resumed :what. :remaining_seconds left.', ['what' => $what, 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds'])]),
-            'add' => __(':value:remaining_seconds left on :what.', ['value' => ($snooze ? __('Snoozed for :seconds.', ['seconds' => TimerWords::say($seconds)]).' ' : 'Added '.TimerWords::say($seconds).'. '), 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds']), 'what' => $what]),
-            default => 'Cancelled '.$what.'.',
+            'add' => ($snooze ? __('Snoozed for :seconds.', ['seconds' => TimerWords::say($seconds)]) : __('Added :length.', ['length' => TimerWords::say($seconds)]))
+                .' '.__(':left left on :what.', ['left' => TimerWords::say((int) $done['remaining_seconds']), 'what' => $what]),
+            default => __('Cancelled :what.', ['what' => $what]),
         };
     }
 
@@ -244,7 +250,7 @@ class SpokenTimers
             $this->timers->dismiss($uid, (string) $r->id);
         }
 
-        return count($ringing) === 1 ? 'Stopped '.self::spokenName($ringing[0]).'.' : __('Stopped :count timers.', ['count' => count($ringing)]);
+        return count($ringing) === 1 ? __('Stopped :what.', ['what' => self::spokenName($ringing[0])]) : __('Stopped :count timers.', ['count' => count($ringing)]);
     }
 
     private function cancelAll(string $uid): string
@@ -254,7 +260,7 @@ class SpokenTimers
             $this->timers->cancel($uid, (string) $r->id);
         }
 
-        return $all === [] ? __('You have no timers.') : 'Cancelled '.count($all).' '.(count($all) === 1 ? 'timer' : 'timers').'.';
+        return $all === [] ? __('You have no timers.') : trans_choice('{1} Cancelled :count timer.|[2,*] Cancelled :count timers.', count($all), ['count' => count($all)]);
     }
 
     /**
@@ -299,12 +305,12 @@ class SpokenTimers
     /** "the eggs timer", "your 10 minute timer", "your alarm". */
     public static function spokenName(object $r): string
     {
-        $kind = $r->kind === 'alarm' ? 'alarm' : 'timer';
-        if (trim((string) $r->name) !== '') {
-            return 'the '.trim((string) $r->name).' '.$kind;
+        $name = trim((string) $r->name);
+        if ($name !== '') {
+            return $r->kind === 'alarm' ? __('the :name alarm', ['name' => $name]) : __('the :name timer', ['name' => $name]);
         }
 
-        return $kind === 'alarm' ? 'your alarm' : 'your '.TimerWords::label((int) $r->duration_seconds).' timer';
+        return $r->kind === 'alarm' ? __('your alarm') : __('your :length timer', ['length' => TimerWords::label((int) $r->duration_seconds)]);
     }
 
     /**

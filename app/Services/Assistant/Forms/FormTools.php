@@ -178,7 +178,7 @@ class FormTools
             if (! $ok) {
                 $wrong[] = '- '.$f['label'].self::hint($f);
             } elseif ($f['must_be'] !== null && $value !== $f['must_be']) {
-                $wrong[] = '- '.$f['label'].'. This form is filed only when you say yes to this.';
+                $wrong[] = '- '.$f['label'].'. '.__('This form is filed only when you say yes to this.');
             }
         }
         if ($wrong !== []) {
@@ -203,13 +203,13 @@ class FormTools
     {
         $raw = (string) (is_scalar($args['form_id'] ?? null) ? $args['form_id'] : '');
         if (! FormRegistry::exists($raw) || ($entry = FormFields::for(FormRegistry::canonical($raw))) === null) {
-            return ['Form: '.mb_substr($raw, 0, 40)];
+            return [__('Form: :form', ['form' => mb_substr($raw, 0, 40)])];
         }
-        $lines = ['Form: '.$entry['name'].' ('.$entry['id'].')', __('Filed by: you, in your own name.')];
+        $lines = [__('Form: :form', ['form' => $entry['name'].' ('.$entry['id'].')']), __('Filed by: you, in your own name.')];
         foreach ($this->payload($entry, $this->given($args)) as $key => $value) {
             $label = (string) (collect($entry['fields'])->firstWhere('name', $key)['label'] ?? $key);
             $shown = match (true) {
-                is_bool($value) => $value ? 'yes' : 'no',
+                is_bool($value) => $value ? __('yes') : __('no'),
                 is_array($value) && array_is_list($value) && $value === array_filter($value, 'is_scalar') => implode(', ', $value),
                 is_array($value) => (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
                 default => (string) $value,
@@ -255,7 +255,7 @@ class FormTools
         }
         $seq = $result->entry->seq ?? null;
 
-        return ['text' => __('Filed: :name. It is in the record in your name:value.', ['name' => $entry['name'], 'value' => $seq !== null ? ', entry '.$seq : '']),
+        return ['text' => $seq !== null ? __('Filed: :name. It is in the record in your name, entry :entry.', ['name' => $entry['name'], 'entry' => $seq]) : __('Filed: :name. It is in the record in your name.', ['name' => $entry['name']]),
             'data' => ['filed' => true, 'form_id' => $id, 'seq' => $seq]];
     }
 
@@ -692,10 +692,10 @@ class FormTools
     private static function hint(array $f): string
     {
         return match (true) {
-            $f['type'] === 'choice' => '. Choose one: '.implode(', ', array_map(fn ($c) => str_replace('_', ' ', (string) $c), (array) $f['choices'])).'.',
-            $f['type'] === 'boolean' => '. Say yes or no.',
-            $f['type'] === 'number' => '. Say a number.',
-            $f['source'] === 'in_front' => '. Open its page and ask again, so I can see which one you mean.',
+            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => str_replace('_', ' ', (string) $c), (array) $f['choices']))]),
+            $f['type'] === 'boolean' => '. '.__('Say yes or no.'),
+            $f['type'] === 'number' => '. '.__('Say a number.'),
+            $f['source'] === 'in_front' => '. '.__('Open its page and ask again, so I can see which one you mean.'),
             default => '.',
         };
     }

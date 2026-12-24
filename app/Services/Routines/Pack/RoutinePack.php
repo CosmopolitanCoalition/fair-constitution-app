@@ -338,12 +338,12 @@ class RoutinePack
                 }
                 $args = app(RoutineTools::class)->checkArgs((string) $s['tool'], $given);
                 if (is_string($args)) {
-                    return __('Step :count: :problem', ['count' => $n, 'problem' => $args]);
+                    return __('Step :number: :text', ['number' => $n, 'text' => $args]);
                 }
             } else {
                 $own = $handler->clean('', $s);
                 if (is_string($own)) {
-                    return __('Step :count: :problem', ['count' => $n, 'problem' => $own]);
+                    return __('Step :number: :text', ['number' => $n, 'text' => $own]);
                 }
             }
             foreach (['next', 'then', 'else'] as $way) {

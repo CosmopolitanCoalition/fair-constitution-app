@@ -230,7 +230,7 @@ class DisplayActs
             return ['refused' => $refused, 'mode' => $before ?? $this->modes->current($display, $userId), 'said' => $refused];
         }
         $now = $this->modes->current($display, $userId);
-        $said = $now['dictation'] ? __('Dictation mode. Say :end_words when you are done.', ['end_words' => $now['end_words'][0] ?? 'end dictation']) : $now['name'].' mode.';
+        $said = $now['dictation'] ? __('Dictation mode. Say :end_words when you are done.', ['end_words' => $now['end_words'][0] ?? 'end dictation']) : __(':name mode.', ['name' => $now['name']]);
 
         return ['refused' => null, 'mode' => $now, 'said' => $said];
     }
@@ -283,7 +283,7 @@ class DisplayActs
                 }
                 $no = $this->setLayout($userId, $layout);
 
-                return self::say($no ?? __('The layout is now :names.', ['names' => ScreenLayouts::NAMES[$layout]]), ['layout' => $layout]);
+                return self::say($no ?? __('The layout is now :names.', ['names' => ScreenLayouts::name($layout)]), ['layout' => $layout]);
             case self::PLACE:
                 if ($tile === null) {
                     return self::say(__('Say which screen, from 1 to 8. For example: put the calendar on screen 2.'));

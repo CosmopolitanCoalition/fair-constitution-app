@@ -116,9 +116,16 @@ class SpokenTasks
         $said = $rows->map(function ($r) {
             $late = $r->due_at && Carbon::parse((string) $r->due_at, 'UTC')->lt(now());
 
-            return rtrim((string) $r->title, '.!? ').($late ? ', which is late' : '').'.';
+            $title = rtrim((string) $r->title, '.!? ');
+
+            return $late ? __(':title, which is late.', ['title' => $title]) : $title.'.';
         })->implode(' ');
-        $head = __('You have :count :value:value_2:value_3.', ['count' => $count, 'value' => $span === 'all' ? 'open ' : '', 'value_2' => Str::plural('task', $count), 'value_3' => $span === 'all' ? '' : ' due '.$span]);
+        $head = match ($span) {
+            'all' => trans_choice('{1} You have :count open task.|[2,*] You have :count open tasks.', $count, ['count' => $count]),
+            'tomorrow' => trans_choice('{1} You have :count task due tomorrow.|[2,*] You have :count tasks due tomorrow.', $count, ['count' => $count]),
+            'this week' => trans_choice('{1} You have :count task due this week.|[2,*] You have :count tasks due this week.', $count, ['count' => $count]),
+            default => trans_choice('{1} You have :count task due today.|[2,*] You have :count tasks due today.', $count, ['count' => $count]),
+        };
 
         return $head.' '.$said.($count > $rows->count() ? ' '.__('And :count more.', ['count' => ($count - $rows->count())]) : '');
     }
@@ -144,9 +151,9 @@ class SpokenTasks
         app(\App\Services\Personal\ChangeFeed::class)->record($uid, 'task', $id, 'added');
         $this->remember($uid, $id);
         // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
-        app(TurnResult::class)->made('task', $id, $title, 'Tasks');
+        app(TurnResult::class)->made('task', $id, $title, __('Tasks'));
 
-        return __('Added the task: :title:value.', ['title' => $title, 'value' => ($day ? ', due '.$this->dayWords($day) : '')]);
+        return $day ? __('Added the task: :title, due :day.', ['title' => $title, 'day' => $this->dayWords($day)]) : __('Added the task: :title.', ['title' => $title]);
     }
 
     /** Null when the words name no task of the speaker and the word "task" was not said. The words then go on to the other commands. */
@@ -166,7 +173,7 @@ class SpokenTasks
         app(\App\Services\Personal\ChangeFeed::class)->recordFor([$uid, $task->user_id ?? null], 'task', (string) $task->id, 'changed');
         $this->remember($uid, (string) $task->id);
 
-        return 'Done: '.rtrim((string) $task->title, '.!? ').'.';
+        return __('Done: :title.', ['title' => rtrim((string) $task->title, '.!? ')]);
     }
 
     /** Null when the words name no task of the speaker and the word "task" was not said, so "move the meeting to Friday" goes on to the assistant. */
@@ -244,7 +251,7 @@ class SpokenTasks
             $d = $d->copy()->addWeek();
         } elseif ($word !== 'today') {
             $d = $d->copy()->addDay();
-            for ($i = 0; $i < 7 && strtolower($d->format('l')) !== $word; $i++) {
+            for ($i = 0; $i < 7 && strtolower($d->englishDayOfWeek) !== $word; $i++) {
                 $d = $d->copy()->addDay();
             }
         }
@@ -254,7 +261,12 @@ class SpokenTasks
 
     private function dayWords(string $word): string
     {
-        return in_array($word, ['today', 'tomorrow', 'next week'], true) ? $word : ucfirst($word);
+        return match ($word) {
+            'today' => __('today'), 'tomorrow' => __('tomorrow'), 'next week' => __('next week'),
+            'monday' => __('Monday'), 'tuesday' => __('Tuesday'), 'wednesday' => __('Wednesday'), 'thursday' => __('Thursday'),
+            'friday' => __('Friday'), 'saturday' => __('Saturday'), 'sunday' => __('Sunday'),
+            default => ucfirst($word),
+        };
     }
 
     private function remember(string $uid, string $taskId): void
