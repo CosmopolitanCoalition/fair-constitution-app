@@ -28,6 +28,7 @@
   "why_executive_order_none": "You hold no seat on an executive. Start it from the actions page of your executive.",
   "why_certify_election_none": "You hold no seat on an election board.",
   "why_back_up_box_owner": "Only the owner of this box makes backups. You can practice.",
+  "why_map_data_owner": "Only the owner of this box gets or shares the map data. You can practice.",
   "why_join_mesh_owner": "Only the owner of this box links it to other boxes. You can practice.",
   "why_join_mesh_not_ready": "This box is not ready for links yet.",
   "why_start_organization_not_resident": "Become a resident first. Then you may found an organization.",

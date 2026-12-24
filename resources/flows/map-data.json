@@ -1,0 +1,220 @@
+{
+    "id": "map-data",
+    "version": 1,
+    "title": "md_title",
+    "spoken_names": [
+        "get the map data",
+        "the map of earth",
+        "share the map data",
+        "map data"
+    ],
+    "keywords": [
+        "map",
+        "communities",
+        "earth",
+        "download",
+        "files"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-map-data",
+    "learn": "md_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.bundles",
+            "label": "md_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "map-data",
+            "reason": "md_offer_empty"
+        }
+    ],
+    "done": "/node/bundles",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "md_what_h",
+            "lede": "md_what_lede",
+            "say": "md_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "now",
+            "kind": "info",
+            "chapter": "what",
+            "title": "md_now_h",
+            "lede": "md_now_lede",
+            "say": "md_now_say",
+            "read": {
+                "service": "mapdata.state"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "do",
+            "kind": "choice",
+            "chapter": "do",
+            "title": "md_do_h",
+            "say": "md_do_say",
+            "options": [
+                {
+                    "value": "get",
+                    "label": "md_do_get",
+                    "desc": "md_do_get_d"
+                },
+                {
+                    "value": "share",
+                    "label": "md_do_share",
+                    "desc": "md_do_share_d"
+                },
+                {
+                    "value": "nothing",
+                    "label": "md_do_nothing",
+                    "desc": "md_do_nothing_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.do.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "get",
+            "kind": "act",
+            "chapter": "do",
+            "title": "md_get_h",
+            "lede": "md_get_lede",
+            "say": "md_get_say",
+            "act": {
+                "service": "mapdata.get",
+                "label": "md_get_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "get"
+                ]
+            }
+        },
+        {
+            "id": "coming",
+            "kind": "info",
+            "chapter": "do",
+            "title": "md_coming_h",
+            "lede": "md_coming_lede",
+            "say": "md_coming_say",
+            "when": {
+                "eq": [
+                    "answers.get.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "share",
+            "kind": "act",
+            "chapter": "do",
+            "title": "md_share_h",
+            "lede": "md_share_lede",
+            "say": "md_share_say",
+            "act": {
+                "service": "mapdata.share",
+                "label": "md_share_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "share"
+                ]
+            }
+        },
+        {
+            "id": "shared",
+            "kind": "info",
+            "chapter": "do",
+            "title": "md_shared_h",
+            "lede": "md_shared_lede",
+            "say": "md_shared_say",
+            "read": {
+                "service": "mapdata.state"
+            },
+            "when": {
+                "eq": [
+                    "answers.share.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "md_check_h",
+            "lede": "md_check_lede",
+            "say": "md_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "person",
+                    "q": "md_check_person_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "md_check_person_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "md_check_person_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "stop",
+                    "q": "md_check_stop_q",
+                    "answer": "on",
+                    "options": [
+                        {
+                            "value": "on",
+                            "label": "md_check_stop_on"
+                        },
+                        {
+                            "value": "again",
+                            "label": "md_check_stop_again"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

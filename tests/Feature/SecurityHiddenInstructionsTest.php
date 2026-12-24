@@ -81,6 +81,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'mus_find', 'ctl_status', 'ptl_queue', 'nvc_problems', 'nvc_graph', 'nvc_ap',
         // Work row W-0920: the backup status, read from the backup folders and the backup record.
         'bkp_status',
+        // Rows W-0779, W-0793: the state of the map data files, read from this box only.
+        'mbd_status',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers'];
 

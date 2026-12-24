@@ -73,6 +73,7 @@ final class PracticeProver
         'executives', 'executive_members', 'executive_orders', 'election_boards', 'election_board_members', 'tabulations', 'tabulation_rounds', 'published_rankings',
         'race_results', 'election_certifications', 'terms',
         'node_bundles', 'node_public_access', 'credential_assets', // rows W-0498, W-0527, W-0673: the guides of a box
+        'map_bundle_settings', // rows W-0779, W-0793: the map-data guide
         'juries', 'jury_members', 'matrix_identities', // lane GF6-A: the court room guides
         // Lane GF9: referendum, petition start, committee preferences, emergency powers, department governors.
         'referendum_questions', 'petitions', 'petition_signatures', 'committees', 'committee_preferences', 'committee_seats',

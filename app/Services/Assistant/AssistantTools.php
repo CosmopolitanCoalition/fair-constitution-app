@@ -56,6 +56,8 @@ class AssistantTools
         'flw_guide',
         // Work row W-0920.
         'bkp_status',
+        // Rows W-0779, W-0793.
+        'mbd_status', 'mbd_get', 'mbd_stop',
         // Lane follower-counts.
         'flc_followers',
     ];
@@ -247,6 +249,8 @@ class AssistantTools
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
+            // Rows W-0779, W-0793: the map data and the communities of Earth. The get and the stop ran through an approval first.
+            'mbd_status', 'mbd_get', 'mbd_stop' => app(\App\Services\Node\MapDataTools::class)->run($userId, $permit->toolId),
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

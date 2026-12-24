@@ -122,7 +122,8 @@
                 "leave-mesh",
                 "connect-account",
                 "reach-box",
-                "set-up-bundle"
+                "set-up-bundle",
+                "map-data"
             ]
         },
         "Operator": {
