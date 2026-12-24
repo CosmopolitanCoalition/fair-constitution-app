@@ -42,7 +42,7 @@ class FlowKeysTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['discord-roles', 'first-broadcast', 'second-account', 'site-search', 'take-payments'];
+    public const WALKS = ['discord-roles', 'first-broadcast', 'phone-assistant', 'second-account', 'site-search', 'take-payments'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -215,6 +215,8 @@ class FlowKeysTest extends TestCase
         $this->assertSame([
             'discord-roles' => ['stops at bot'],
             'first-broadcast' => ['stops at key', 'stops at key'],
+            // W-0622: no step of this guide needs a screen, so both walks finish by voice.
+            'phone-assistant' => ['finishes', 'finishes'],
             'second-account' => ['stops at second', 'stops at second'],
             'site-search' => ['stops at mark'],
             'take-payments' => ['stops at provider', 'stops at provider', 'stops at provider', 'stops at provider'],
@@ -224,12 +226,12 @@ class FlowKeysTest extends TestCase
     public function test_every_guide_opens_by_its_phrase_and_has_its_place_on_a_page(): void
     {
         $flows = app(SpokenFlows::class)->spokenFlows();
-        foreach (['link levels to Discord roles' => 'discord-roles', 'set up the search figures' => 'site-search', 'take payments' => 'take-payments', 'set up donations' => 'take-payments',
+        foreach (['link levels to Discord roles' => 'discord-roles', 'set up the search figures' => 'site-search', 'take payments' => 'take-payments', 'set up donations' => 'take-payments', 'set up the phone assistant' => 'phone-assistant',
             'broadcast my room' => 'first-broadcast', 'add a second account' => 'second-account'] as $phrase => $id) {
             $this->assertSame(['one', [$id]], SpokenIntents::resolve($phrase, $flows, app(SpokenWords::class)), $phrase);
         }
         $this->actingAs($this->person('Ann'));
-        foreach (['organizations.discord-roles' => 'discord-roles', 'sites.search' => 'site-search', 'connections.payments' => 'take-payments', 'broadcasts.send' => 'first-broadcast', 'connections.services' => 'second-account'] as $surface => $id) {
+        foreach (['organizations.discord-roles' => 'discord-roles', 'sites.search' => 'site-search', 'connections.payments' => 'take-payments', 'outside.phone' => 'phone-assistant', 'broadcasts.send' => 'first-broadcast', 'connections.services' => 'second-account'] as $surface => $id) {
             $this->assertContains($id, array_column($this->getJson('/api/flows?surface='.$surface)->assertOk()->json('flows') ?? [], 'id'), $surface);
         }
     }

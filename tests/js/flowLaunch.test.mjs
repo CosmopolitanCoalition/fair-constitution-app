@@ -166,6 +166,9 @@ test('every launch surface of a flow file is placed on a page', () => {
     assert.match(read('resources/js/Pages/Personal/SiteEditor.vue'), /<SearchServicesCard v-if/);
     assert.match(read('resources/js/Pages/Organizations/Mine.vue'), /<DiscordRoles v-if/);
     pages.push(read('resources/js/Components/Sites/SearchServicesCard.vue'), read('resources/js/Components/Organizations/DiscordRoles.vue'));
+    // W-0622: the phone numbers part of the page People outside the mesh.
+    assert.match(read('resources/js/Pages/Personal/Outside.vue'), /<PhoneNumbers :phone/);
+    pages.push(read('resources/js/Components/Outside/PhoneNumbers.vue'));
     const src = pages.join('\n');
     // The lesson page places learn.<track> for every track (Pages/Learn/Lesson.vue).
     assert.match(src, /<FlowLaunchCards :surface="'learn\.' \+ String\(track\.key\)/);

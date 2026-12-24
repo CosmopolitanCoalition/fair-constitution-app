@@ -17,6 +17,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 import Icon from '@/Components/Ui/Icon.vue';
 import PhoneAssistant from '@/Components/Outside/PhoneAssistant.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 
 const props = defineProps({ phone: { type: Object, default: () => ({}) } });
 const emit = defineEmits(['changed']);
@@ -89,6 +90,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
         <p v-if="state.numbers.length" class="muted">{{ t('c_personal.twl_say') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <FlowStart v-if="state.numbers.length" surface="outside.phone" flow="phone-assistant" variant="secondary" :label="t('c_flow_keys.pha_launch')" />
 
         <section class="twl-part" aria-labelledby="twl-numbers">
             <h4 id="twl-numbers">{{ t('c_personal.twl_numbers') }}</h4>

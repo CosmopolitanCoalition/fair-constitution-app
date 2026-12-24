@@ -155,6 +155,8 @@
   "walk_take_payments__gifts_on_a_site": "Gifts on a site",
   "walk_take_payments__dues_of_members": "The dues of members",
   "walk_take_payments__links_of_members": "The links of members",
+  "walk_phone_assistant__messages_only": "The phone assistant takes messages only",
+  "walk_phone_assistant__with_booking": "The phone assistant also books a time",
   "walk_first_broadcast__youtube": "A room goes to YouTube",
   "walk_first_broadcast__another_service": "A room goes to another service",
   "walk_second_account__microsoft": "A second Microsoft account",

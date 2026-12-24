@@ -213,6 +213,9 @@ class FlowActs
         'leave.end' => ['writes' => true, 'fields' => ['box'], 'class' => Box\LeaveMeshGuide::class],
         'outside.state' => ['writes' => false, 'fields' => [], 'class' => Box\AccountGuide::class],
         'outside.check' => ['writes' => true, 'fields' => ['provider'], 'class' => Box\AccountGuide::class],
+        // The phone-assistant guide (W-0622): the telephone number of the person, and the switch of its phone assistant.
+        'phone.number' => ['writes' => false, 'fields' => [], 'class' => Box\PhoneGuide::class],
+        'phone.on' => ['writes' => true, 'fields' => ['allow', 'keep'], 'class' => Box\PhoneGuide::class],
         'voice.voices' => ['writes' => false, 'fields' => [], 'class' => Box\VoiceGuide::class],
         'voice.save' => ['writes' => true, 'fields' => ['how', 'length', 'voice'], 'class' => Box\VoiceGuide::class],
         'voice.wake' => ['writes' => false, 'fields' => [], 'class' => Box\VoiceGuide::class],

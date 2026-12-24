@@ -1,0 +1,37 @@
+{
+    "id": "sample-phone-assistant",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "messages-only",
+            "answers": {
+                "allow": {
+                    "value": "message"
+                },
+                "keep": {
+                    "value": "yes"
+                }
+            },
+            "expect": {
+                "on": "accepted"
+            }
+        },
+        {
+            "name": "with-booking",
+            "answers": {
+                "allow": {
+                    "value": "book"
+                },
+                "keep": {
+                    "value": "no"
+                }
+            },
+            "expect": {
+                "on": "accepted"
+            }
+        }
+    ]
+}
