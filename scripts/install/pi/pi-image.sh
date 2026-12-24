@@ -30,7 +30,7 @@ MNT="${PI_MNT:-/mnt/pi}"
 # The words of this script: setup_txt.sh and the setup_text files, beside it in /pi (build-pi.sh).
 SETUP_TXT_DIR="$FILES"
 # shellcheck source=scripts/install/setup_txt.sh
-if [ -f "$FILES/setup_txt.sh" ]; then . "$FILES/setup_txt.sh"; else txt() { printf '%s' "$2"; }; fi
+if [ -f "$FILES/setup_txt.sh" ]; then . "$FILES/setup_txt.sh"; else txt() { local t="$2"; shift 2; while [ $# -ge 2 ]; do t="${t//"$1"/"$2"}"; shift 2; done; printf '%s' "$t"; }; fi
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'pi-image: %s\n' "$*" >&2; cleanup; exit 8; }

@@ -39,7 +39,7 @@ T0=$(date +%s)
 # maker of the stick chose (the line CGA_SETUP_LANG of usb.conf; none = English).
 SETUP_TXT_DIR="$PAYLOAD"; SETUP_TXT_ENV="$PAYLOAD/usb.conf"
 # shellcheck source=scripts/install/setup_txt.sh
-if [ -f "$PAYLOAD/setup_txt.sh" ]; then . "$PAYLOAD/setup_txt.sh"; else _txt_lang=""; txt() { printf '%s' "$2"; }; fi
+if [ -f "$PAYLOAD/setup_txt.sh" ]; then . "$PAYLOAD/setup_txt.sh"; else _txt_lang=""; txt() { local t="$2"; shift 2; while [ $# -ge 2 ]; do t="${t//"$1"/"$2"}"; shift 2; done; printf '%s' "$t"; }; fi
 [ -z "$_txt_lang" ] || export CGA_SETUP_LANG="$_txt_lang"
 
 ACCOUNT=statecraft
