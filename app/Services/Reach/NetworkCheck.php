@@ -414,7 +414,7 @@ class NetworkCheck
         return [
             'way' => $way,
             'reason' => $reason,
-            // Text from the router list (English). The tunnel steps of the page are translated keys.
+            // Text from the router list, in the language of the person (RouterGuide). The tunnel steps of the page are translated keys.
             'steps' => $steps,
             'notes' => $notes,
             'router' => $router,
