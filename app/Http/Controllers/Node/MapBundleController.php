@@ -8,7 +8,6 @@ use App\Services\Node\BaselineBundle;
 use App\Services\Node\MapBundleShare;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -61,14 +60,20 @@ class MapBundleController extends Controller
             // nginx answers the byte range of the request itself (docker/nginx/default.conf).
             return response('', 200, $headers + ['X-Accel-Redirect' => $inside, 'X-Accel-Limit-Rate' => (string) $rate]);
         }
-        if ($range === null) {
-            return new BinaryFileResponse($path, 200, $headers);
-        }
-        // Another web server: PHP answers one page of the range, small enough for its memory.
-        // Whoever downloads asks for the next one, as BaselineFetch does.
+        // Another web server: PHP answers one page, small enough for its memory, and the worker is
+        // free again. Whoever downloads asks for the next page, as BaselineFetch does. A request
+        // with no range for a file larger than one page gets the first page as a part (206): PHP
+        // never sends a whole large file, because each such download held a worker to its end.
+        $whole = $range === null && $entry['bytes'] <= BaselineFiles::pageBytes();
+        $range ??= [0, $entry['bytes'] - 1];
+        $want = $range[1] - $range[0] + 1;
         $part = $files->readRange($name, $range[0], $want);
         if ($part === null || $part['bytes'] === '') {
             return response('', 404);
+        }
+
+        if ($whole && strlen($part['bytes']) === $entry['bytes']) {
+            return response($part['bytes'], 200, $headers);
         }
 
         return response($part['bytes'], 206, $headers + [

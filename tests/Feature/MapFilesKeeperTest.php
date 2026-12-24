@@ -353,6 +353,23 @@ class MapFilesKeeperTest extends TestCase
         $this->assertStringContainsString('CGA_MAP_BUNDLE_ACCEL 1;', $nginx);
     }
 
+    public function test_without_the_web_server_no_request_holds_a_worker_for_a_whole_large_file(): void
+    {
+        $this->makeFiles();
+        $this->writeBaseline($this->dir.'/out');
+        app(BaselineBundle::class)->publish();
+        MapBundleSettings::save(['share_public' => true]);
+        // One page is 64 KiB here. The first file is larger, the third is smaller.
+        $large = $this->get('/map-bundle/01_jurisdictions.copy.zst')->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 0-65535/'.strlen($this->files['01_jurisdictions.copy.zst']));
+        $this->assertNotInstanceOf(\Symfony\Component\HttpFoundation\BinaryFileResponse::class, $large->baseResponse);
+        $this->assertSame(substr($this->files['01_jurisdictions.copy.zst'], 0, 65536), $large->getContent());
+        $open = $this->get('/map-bundle/01_jurisdictions.copy.zst', ['Range' => 'bytes=65536-'])->assertStatus(206);
+        $this->assertSame(65536, strlen($open->getContent()));
+        $small = $this->get('/map-bundle/03_legislature_districts.copy.zst')->assertStatus(200);
+        $this->assertSame($this->files['03_legislature_districts.copy.zst'], $small->getContent());
+    }
+
     public function test_all_downloads_together_stay_under_the_budget_of_a_minute(): void
     {
         $this->makeFiles();
