@@ -698,7 +698,7 @@ class VoiceCommands
         }
         $url = (string) ($this->integrations->load($uid, $id)['config']['base_url'] ?? '');
         if ($url === '') {
-            return __(':value is not connected.', ['value' => ucfirst(str_replace('_', ' ', $id))]);
+            return $id === 'zabbix' ? __('Zabbix is not connected.') : __('Home Assistant is not connected.');
         }
         $this->open = $url;
 

@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Services\Assistant\Voice\PersonalRoomVoice;
 use App\Services\Assistant\Voice\RoomVoice;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /**
  * Work row W-0935: the words that turn live captions on and off in a room. Both room voices read
