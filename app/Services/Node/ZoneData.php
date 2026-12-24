@@ -318,9 +318,18 @@ class ZoneData
         foreach ($this->servicesOn() as $service) {
             switch ($service) {
                 case 'mail':
-                    $add('@', 'MX', '10 mail', 'service', $service);
+                    // W-0501: when another box or a relay service takes the mail of this box, its hosts stand here.
+                    $way = rescue(fn () => app(\App\Services\NodeMail\MailWay::class), null, false);
+                    $others = $way?->mxHosts();
+                    $spf = '"'.($way?->spf() ?? 'v=spf1 mx -all').'"';
+                    $mx = function (string $at) use ($add, $others, $service) {
+                        foreach ($others ?? ['mail'] as $i => $host) {
+                            $add($at, 'MX', (10 * ($i + 1)).' '.$host.($others === null ? '' : '.'), 'service', $service);
+                        }
+                    };
+                    $mx('@');
                     $here('mail', 'service', $service);
-                    $add('@', 'TXT', '"v=spf1 mx -all"', 'service', $service);
+                    $add('@', 'TXT', $spf, 'service', $service);
                     $add('_dmarc', 'TXT', '"v=DMARC1; p=quarantine"', 'service', $service);
                     // Lane node-mail (W-0501): the public half of the mail signing key of this zone, once one is made.
                     $dkim = rescue(fn () => app(\App\Services\NodeMail\NodeMailKeys::class)->record((string) $this->origin()), null, false);
@@ -332,8 +341,8 @@ class ZoneData
                     foreach ($this->groupNames() as $label) {
                         $here($label, 'service', $service);
                         $here('*.'.$label, 'service', $service);
-                        $add($label, 'MX', '10 mail', 'service', $service);
-                        $add($label, 'TXT', '"v=spf1 mx -all"', 'service', $service);
+                        $mx($label);
+                        $add($label, 'TXT', $spf, 'service', $service);
                         $add('_dmarc.'.$label, 'TXT', '"v=DMARC1; p=quarantine"', 'service', $service);
                     }
                     break;

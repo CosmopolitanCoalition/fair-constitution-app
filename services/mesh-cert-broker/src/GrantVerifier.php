@@ -23,18 +23,50 @@ final class GrantVerifier
     /** @return array{fqdn:string, domain:string, domainCfg:array, target:?string, grant:array} */
     public function verify(array $body): array
     {
+        $csr = $body['csr'] ?? null;
+        if (! is_string($csr)) {
+            throw new BrokerError('Malformed request.', 400);
+        }
+        $ok = $this->authorize($body);
+        $fqdn = $ok['fqdn'];
+
+        // ── 5. the CSR asks for EXACTLY this name, nothing more ────────────
+        $csrNames = CsrInspector::names($csr);
+        if ($csrNames === [] || array_diff($csrNames, [$fqdn]) !== []) {
+            throw new BrokerError('CSR must request exactly the granted name ('.$fqdn.') and no other.', 400);
+        }
+
+        // target (optional) — the A/AAAA content must be a BARE IP, never arbitrary text.
+        $target = null;
+        if (isset($body['target']) && $body['target'] !== '') {
+            if (! is_string($body['target']) || filter_var($body['target'], FILTER_VALIDATE_IP) === false) {
+                throw new BrokerError('target must be a bare IPv4/IPv6 address.', 400);
+            }
+            $target = $body['target'];
+        }
+
+        return ['fqdn' => $fqdn, 'domain' => $ok['domain'], 'domainCfg' => $ok['domainCfg'], 'target' => $target, 'grant' => $ok['grant']];
+    }
+
+    /**
+     * Steps 1 to 4 for any request made under a grant: a certificate request, and (W-0824) a request to
+     * change the DNS records of the granted name. The caller checks what is asked for.
+     *
+     * @return array{fqdn:string, domain:string, domainCfg:array, grant:array}
+     */
+    public function authorize(array $body): array
+    {
         $now = time();
 
         // ── shape ──────────────────────────────────────────────────────────
         $grant = $body['grant'] ?? null;
         $grantSig = $body['grant_signature'] ?? null;
         $reqSig = $body['request_signature'] ?? null;
-        $csr = $body['csr'] ?? null;
         $nonce = $body['nonce'] ?? null;
         $requestedAt = $body['requested_at'] ?? null;
 
         if (! is_array($grant) || ! is_string($grantSig) || ! is_string($reqSig)
-            || ! is_string($csr) || ! is_string($nonce) || ! is_int($requestedAt)) {
+            || ! is_string($nonce) || ! is_int($requestedAt)) {
             throw new BrokerError('Malformed request.', 400);
         }
         foreach (['domain', 'subdomain', 'peer_pubkey', 'authority_pubkey'] as $k) {
@@ -99,21 +131,6 @@ final class GrantVerifier
         }
         $fqdn = $subdomain.'.'.strtolower((string) $grant['domain']);
 
-        // ── 5. the CSR asks for EXACTLY this name, nothing more ────────────
-        $csrNames = CsrInspector::names($csr);
-        if ($csrNames === [] || array_diff($csrNames, [$fqdn]) !== []) {
-            throw new BrokerError('CSR must request exactly the granted name ('.$fqdn.') and no other.', 400);
-        }
-
-        // target (optional) — the A/AAAA content must be a BARE IP, never arbitrary text.
-        $target = null;
-        if (isset($body['target']) && $body['target'] !== '') {
-            if (! is_string($body['target']) || filter_var($body['target'], FILTER_VALIDATE_IP) === false) {
-                throw new BrokerError('target must be a bare IPv4/IPv6 address.', 400);
-            }
-            $target = $body['target'];
-        }
-
-        return ['fqdn' => $fqdn, 'domain' => (string) $grant['domain'], 'domainCfg' => $domainCfg, 'target' => $target, 'grant' => $grant];
+        return ['fqdn' => $fqdn, 'domain' => (string) $grant['domain'], 'domainCfg' => $domainCfg, 'grant' => $grant];
     }
 }

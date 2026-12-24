@@ -20,7 +20,9 @@ final class Cloudflare
 
         $type = str_contains($target, ':') ? 'AAAA' : 'A';
         $proxied = (bool) ($domainCfg['a_record_proxied'] ?? false);
-        $record = ['type' => $type, 'name' => $fqdn, 'content' => $target, 'ttl' => 120, 'proxied' => $proxied];
+        $record = ['type' => $type, 'name' => $fqdn, 'content' => $target, 'ttl' => 120, 'proxied' => $proxied,
+            // The mark of a record a box made. The app changes a record only when it carries this mark (CloudflareZone::MARK).
+            'comment' => 'made by a Statecraft box'];
 
         $existing = self::api($token, 'GET', "/zones/{$zone}/dns_records?type={$type}&name=".rawurlencode($fqdn));
         $id = $existing['result'][0]['id'] ?? null;

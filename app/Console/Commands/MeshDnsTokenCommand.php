@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Federation\BrokerCredentialService;
+use App\Services\Federation\CloudflareZone;
 use App\Support\SecretInput;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
@@ -128,16 +129,13 @@ class MeshDnsTokenCommand extends Command
         return self::SUCCESS;
     }
 
-    /** @return array<string,mixed>|null the zone of this exact name as the provider shows it to the key */
+    /** @return array<string,mixed>|null the zone of this name, or the zone that holds it, as the provider shows it to the key */
     private function zone(string $domain, string $token): ?array
     {
         try {
-            $r = Http::withToken($token)->acceptJson()->timeout(20)->get(self::API.'/zones', ['name' => $domain, 'per_page' => 1]);
+            return CloudflareZone::nearest($domain, $token);
         } catch (Throwable) {
             return null;
         }
-        $zone = $r->successful() ? ($r->json('result.0') ?? null) : null;
-
-        return is_array($zone) && isset($zone['id']) && strtolower((string) ($zone['name'] ?? '')) === $domain ? $zone : null;
     }
 }

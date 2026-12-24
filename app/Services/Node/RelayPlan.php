@@ -645,7 +645,9 @@ class RelayPlan
         $routes = $this->passthroughRoutes();
         $uplink = $this->uplink();
         $own = self::target((string) config('cga.relay.own_tls', 'tlsproxy:443')) ?? 'tlsproxy:443';
-        if ($routes === [] && ($uplink === null || self::ip4((string) $uplink->my_address) === null)) {
+        // W-0501: the mail of a box that a linked box carries goes through the same tunnel, on ports of its own.
+        $mail = rescue(fn () => app(\App\Services\NodeMail\MailPath::class)->tunnelStreams(), [], false);
+        if ($routes === [] && $mail === [] && ($uplink === null || self::ip4((string) $uplink->my_address) === null)) {
             return null;
         }
         $lines = [
@@ -704,6 +706,19 @@ class RelayPlan
             $lines[] = 'frontend tunnel_in';
             $lines[] = '    bind '.$uplink->my_address.':'.self::TLS_PORT;
             $lines[] = '    default_backend own_tls';
+        }
+        if ($mail !== []) {
+            $lines[] = '';
+            $lines[] = '# The name server of the box network. It finds the mail server again after a restart.';
+            $lines[] = 'resolvers box';
+            $lines[] = '    nameserver box 127.0.0.11:53';
+        }
+        foreach ($mail as $stream) {
+            $lines[] = '';
+            $lines[] = '# Mail between two linked boxes. It is encrypted by the two mail servers.';
+            $lines[] = 'listen '.$stream['name'];
+            $lines[] = '    bind '.$stream['bind'];
+            $lines[] = '    server next '.$stream['to'].($stream['name'] === 'mail_in' ? ' resolvers box resolve-prefer ipv4 init-addr last,libc,none' : '');
         }
         $lines[] = '';
         $lines[] = 'backend own_tls';

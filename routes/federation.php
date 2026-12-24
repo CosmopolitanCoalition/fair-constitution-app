@@ -261,6 +261,16 @@ Route::post('/mesh-setting', [\App\Http\Controllers\Federation\MeshWireControlle
 Route::post('/mesh-resync', [\App\Http\Controllers\Federation\MeshWireController::class, 'resync'])
     ->middleware(['federation.signed', 'throttle:30,1,yq-mesh-resync']);
 
+// Row W-0824 - a pinned peer that holds a signed right to one name asks this box, which keeps the DNS key, to change the records of that name.
+Route::post('/dns-records', [\App\Http\Controllers\Federation\DnsRecordsController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:30,1,nmx-dns-records']);
+// Row W-0501 - a pinned peer asks this box to try its mail port (25) from outside. Only the caller's own address is tried.
+Route::post('/mail-probe', [\App\Http\Controllers\Federation\MailPathController::class, 'probe'])
+    ->middleware(['federation.signed', 'throttle:6,1,nmx-mail-probe']);
+// Row W-0501 - a pinned peer asks this box to carry its mail, changes what it asked for, or ends it. Only a box the owner permitted is taken.
+Route::post('/mail-path', [\App\Http\Controllers\Federation\MailPathController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:30,1,nmx-mail-path']);
+
 // Lane mapserve (W-0794) - a pinned peer reads the map baseline files of this node: the signed list (manifest, spec, manifest sha256, source commit), or one byte range of one file. GET only. A file name must be a line of the manifest.
 Route::get('/baseline/list', [\App\Http\Controllers\Federation\BaselineController::class, 'list'])
     ->middleware(['federation.signed', 'throttle:30,1,mps-baseline-list']);
