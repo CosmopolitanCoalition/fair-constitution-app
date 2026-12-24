@@ -50,7 +50,7 @@ class BundleChecks
             return null;
         }
 
-        return InstallCheck::run($declaration, $this->facts->read($programId), \App\Support\Words::of((array) config('bundle_check'), ['sentences', 'label', 'levels']));
+        return InstallCheck::run($declaration, $this->facts->read($programId), \App\Support\Words::of((array) config('bundle_check'), ['sentences', 'label', 'levels', 'parts']));
     }
 
     /**
@@ -63,7 +63,7 @@ class BundleChecks
     {
         $declaration['origin'] = 'declared';
 
-        return InstallCheck::run($declaration, $this->facts->read(), \App\Support\Words::of((array) config('bundle_check'), ['sentences', 'label', 'levels']));
+        return InstallCheck::run($declaration, $this->facts->read(), \App\Support\Words::of((array) config('bundle_check'), ['sentences', 'label', 'levels', 'parts']));
     }
 
     /**

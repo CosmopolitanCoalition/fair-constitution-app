@@ -484,7 +484,7 @@ class Bundles
             $notes = [];
 
             if ($answer['by'] === 'kit') {
-                $missing[] = self::item('kit', self::kitSentence((string) $bundle['kit']), [['name' => 'This box', 'href' => '/node']]);
+                $missing[] = self::item('kit', self::kitSentence((string) $bundle['kit']), [['name' => __('This box'), 'href' => '/node']]);
             } elseif ($answer['by'] === 'node') {
                 $missing[] = self::item('node', __('This box does not allow this bundle. The box operator can change that.'));
             } elseif (! $answer['installed']) {
@@ -498,7 +498,7 @@ class Bundles
                     continue;
                 }
                 if ($tool['on']) {
-                    $works[] = $tool['name'].' works.';
+                    $works[] = __(':name works.', ['name' => $tool['name']]);
                 } elseif ($tool['by'] === 'not-built') {
                     $notes[] = self::item('not-built', __(':name is not built yet. Nothing is wrong on your side.', ['name' => $tool['name']]));
                 } elseif ($tool['by'] === 'kit') {
@@ -507,7 +507,7 @@ class Bundles
                 } elseif ($tool['by'] === 'node') {
                     $missing[] = self::item('tool', __('This box does not allow the tool :name.', ['name' => $tool['name']]));
                 } else {
-                    $missing[] = self::item('tool', __('You switched the tool :name off.', ['name' => $tool['name']]), [['name' => 'Assistant tools', 'href' => '/settings/tools']]);
+                    $missing[] = self::item('tool', __('You switched the tool :name off.', ['name' => $tool['name']]), [['name' => __('Assistant tools'), 'href' => '/settings/tools']]);
                 }
             }
 
@@ -531,9 +531,9 @@ class Bundles
                     $asked[$slot] ??= $this->ask($userId, $service, $now);
                     $result = $asked[$slot];
                     if ($result['ok'] === false) {
-                        $missing[] = self::item('service', __(':name does not answer.', ['name' => $service['name']]).' '.$result['message'], [['name' => 'Connected services', 'href' => '/connections/services']]);
+                        $missing[] = self::item('service', __(':name does not answer.', ['name' => $service['name']]).' '.$result['message'], [['name' => __('Connected services'), 'href' => '/connections/services']]);
                     } elseif ($result['ok'] === true) {
-                        $works[] = $service['name'].' answers.';
+                        $works[] = __(':name answers.', ['name' => $service['name']]);
                     } else {
                         $works[] = __(':name is connected. It was not tested yet.', ['name' => $service['name']]);
                     }
@@ -713,7 +713,7 @@ class Bundles
     /** The sentence for a bundle whose node kit is off. */
     private static function kitSentence(string $kit): string
     {
-        return __('The :kit part of this box is switched off. The box operator switches it on under This box.', ['kit' => ucfirst($kit)]);
+        return __('The :kit part of this box is switched off. The box operator switches it on under This box.', ['kit' => __(ucfirst($kit))]);
     }
 
     /**
